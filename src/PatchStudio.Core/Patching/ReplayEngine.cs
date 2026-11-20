@@ -42,36 +42,30 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
         {
             _types.Forget();
         }
-        var old = _index ?? new StepIndex([], _compile, records, _types.Typed);
-        var index = new StepIndex(actions, _compile, records, _types.Typed);
-        var before = old.Steps.ToHashSet();
-        var after = index.Steps.ToHashSet();
+        var fresh = _index is null;
+        var index = _index ??= new StepIndex(_compile, records, _types.Typed);
+        var (removed, steps, foundAgain, flagsBefore) = index.Update(actions, recreated);
+        // a step indexed again in the same place is neither taken out nor added
+        var added = steps.Except(removed).ToHashSet();
 
         // records a taken out step applied to, records named by steps added or found otherwise than before, and records the project made again
         var affected = new HashSet<FormKey>(recreated);
-        foreach (var step in old.Steps.Where(s => !after.Contains(s)))
+        foreach (var step in removed.Except(steps))
         {
             if (_reached.Remove(step, out var reached))
             {
                 affected.UnionWith(reached);
             }
         }
-        foreach (var step in index.Steps.Where(s => !before.Contains(s) && s.Forms is not null))
+        foreach (var step in added.Where(s => s.Forms is not null))
         {
             affected.UnionWith(step.Forms!.Where(f => index.NamedRecord(f) is not null));
         }
-        foreach (var (key, record) in index.Named)
-        {
-            if (!ReferenceEquals(old.NamedRecord(key), record))
-            {
-                affected.Add(key);
-            }
-        }
-        affected.UnionWith(old.Named.Select(n => n.Key).Where(k => index.NamedRecord(k) is null));
+        affected.UnionWith(foundAgain);
 
         // a record of a type that steps were added for changes only from the first added step that matches it
-        var added = index.Types.ToDictionary(t => t, t => index.OfType(t).Where(p => !before.Contains(index.Steps[p])).ToList(), StringComparer.Ordinal);
-        var probed = added.Where(a => a.Value.Count > 0).SelectMany(a => _types.Of(a.Key).Keys).Where(k => !affected.Contains(k)).ToHashSet();
+        var addedOf = index.Types.ToDictionary(t => t, t => index.OfType(t).Where(p => added.Contains(index.Steps[p])).ToList(), StringComparer.Ordinal);
+        var probed = addedOf.Where(a => a.Value.Count > 0).SelectMany(a => _types.Of(a.Key).Keys).Where(k => !affected.Contains(k)).ToHashSet();
 
         // a record's outcome depends only on it and the steps, so records are replayed side by side once every type is listed
         List<FormKey> keys = [.. probed, .. affected];
@@ -120,18 +114,16 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
                 reached.Add(key);
             }
         }
-        var fresh = _index is null;
         (_state, var touched) = _state.With(changes);
-        _index = index;
-        var flagged = old.Flags.Keys.Union(index.Flags.Keys).Where(k => old.Flags.GetValueOrDefault(k) != index.Flags.GetValueOrDefault(k));
+        var flagged = flagsBefore.Keys.Union(index.Flags.Keys).Where(k => flagsBefore.GetValueOrDefault(k) != index.Flags.GetValueOrDefault(k));
         return new ReplayResult(_state, index.Rules, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet());
 
         (bool Changed, RecordOutcome? Outcome) Probed(FormKey key)
         {
             var listed = ListedUnder(index, key).ToList();
             var (record, _) = _types.Of(listed[0])[key];
-            var positions = listed.Aggregate((IEnumerable<int>)[], (merged, type) => StepIndex.Merge(merged, added[type]));
-            return Probe(index, record, sessions, positions, listed, before);
+            var positions = listed.Aggregate((IEnumerable<int>)[], (merged, type) => StepIndex.Merge(merged, addedOf[type]));
+            return Probe(index, record, sessions, positions, listed, added);
         }
     }
 
@@ -141,7 +133,8 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
     /// <param name="only">The records to replay.</param>
     public ReplayResult Trial(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlySet<FormKey> only)
     {
-        var index = new StepIndex(actions, _compile, records, _types.Typed, only);
+        var index = new StepIndex(_compile, records, _types.Typed, only);
+        index.Update(actions, []);
         var (state, _) = ReplayState.None.With(only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions) : null));
         return new ReplayResult(state, index.Rules, Problems(index, state), index.Flags, null);
     }
@@ -161,14 +154,14 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
 
     // walks the steps that applied before and those added, until an added one matches; from there every step that may apply runs
     private (bool Changed, RecordOutcome? Outcome) Probe(
-        StepIndex index, IRecordContext record, PatcherSessions sessions, IEnumerable<int> added, IReadOnlyList<string> listed, HashSet<ReplayStep> before)
+        StepIndex index, IRecordContext record, PatcherSessions sessions, IEnumerable<int> positions, IReadOnlyList<string> listed, HashSet<ReplayStep> added)
     {
         var replay = new RecordReplay(record, sessions, modlist!);
         var applied = _state.Outcomes.GetValueOrDefault(record.FormKey)?.Applied.Select(index.PositionOf) ?? [];
-        foreach (var position in StepIndex.Merge(applied, added))
+        foreach (var position in StepIndex.Merge(applied, positions))
         {
             var step = index.Steps[position];
-            if (before.Contains(step))
+            if (!added.Contains(step))
             {
                 replay.Run(step, position);
             }

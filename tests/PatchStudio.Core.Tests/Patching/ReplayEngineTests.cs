@@ -42,6 +42,10 @@ public sealed class ReplayEngineTests
     private readonly Core.Records.RecordContext _list = FakeRecords.Armor("EngineList", "List");
     private bool _madeExists;
 
+    // not found until some change, as a record a later read finds without the project making it again
+    private readonly Core.Records.RecordContext _late = FakeRecords.Armor("EngineLate", "Iron Late");
+    private bool _lateFound;
+
     [Theory]
     [InlineData(1u)]
     [InlineData(2u)]
@@ -67,6 +71,9 @@ public sealed class ReplayEngineTests
                 case 2 or 3 when history.CanRedo:
                     history.Redo();
                     redos++;
+                    break;
+                case 5 when !_lateFound && n > 100:
+                    _lateFound = true;
                     break;
                 case 4:
                     _madeExists = !_madeExists;
@@ -98,6 +105,7 @@ public sealed class ReplayEngineTests
             previous = result;
         }
 
+        _lateFound.ShouldBeTrue();
         (undos, redos, recreations).ShouldSatisfyAllConditions(() => undos.ShouldBeGreaterThan(40), () => redos.ShouldBeGreaterThan(10), () => recreations.ShouldBeGreaterThan(20));
         partial.ShouldBe(400);
     }
@@ -205,7 +213,7 @@ public sealed class ReplayEngineTests
 
     private FormKey Some(Lcg random) => random.Next(8) switch
     {
-        0 => random.Next(2) == 0 ? _made.FormKey : _madeWeapon.FormKey,
+        0 => random.Next(3) switch { 0 => _made.FormKey, 1 => _madeWeapon.FormKey, _ => _late.FormKey },
         1 => _weapons[random.Next(_weapons.Count)].FormKey,
         _ => _armors[random.Next(_armors.Count)].FormKey,
     };
@@ -225,6 +233,7 @@ public sealed class ReplayEngineTests
     private Core.Records.RecordContext? Find(FormKey key) =>
         key == _made.FormKey || key == _madeWeapon.FormKey ? (_madeExists ? (key == _made.FormKey ? _made : _madeWeapon) : null)
         : key == _list.FormKey ? _list
+        : key == _late.FormKey ? (_lateFound ? _late : null)
         : _armors.Concat(_weapons).FirstOrDefault(a => a.FormKey == key);
 
     private IEnumerable<IRecordContext> OfType(string type) => type switch

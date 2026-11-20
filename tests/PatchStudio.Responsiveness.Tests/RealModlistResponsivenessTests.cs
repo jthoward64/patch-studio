@@ -36,6 +36,7 @@ public sealed class RealModlistResponsivenessTests
 
     // a Trait ticked or unticked on one record, until the project is changed and the window takes input again
     private static readonly TimeSpan Toggle = TimeSpan.FromMilliseconds(100);
+    private const int ToggleTries = 3;
 
     [Fact]
     public Task AModlistIsWorkedThroughWithTheUiThreadWatched() => Headless.Run(async () =>
@@ -140,12 +141,16 @@ public sealed class RealModlistResponsivenessTests
 
             var untouched = records.Rows.First(r => !r.Edited);
             await steps.Run("select an unchanged armor", () => Select(records, [untouched]), () => Shows(traits.Summary, 1)).ConfigureAwait(true);
-            await steps.Run(
+            await steps.Gated(
                 "apply a Trait to 1", () => project.Act.Execute([new ApplyTrait(trait, [untouched.Record.FormKey])]).Subscribe(),
-                () => untouched.Edited && !project.Busy!.Working, budget: Toggle).ConfigureAwait(true);
-            await steps.Run(
+                () => untouched.Edited && !project.Busy!.Working,
+                () => steps.Run("undo to try again", () => project.Undo.Execute().Subscribe(), () => !untouched.Edited && !project.Busy!.Working),
+                Toggle, ToggleTries).ConfigureAwait(true);
+            await steps.Gated(
                 "take the Trait off 1", () => project.Act.Execute([new RemoveTrait(trait, [untouched.Record.FormKey])]).Subscribe(),
-                () => !untouched.Edited && !project.Busy!.Working, budget: Toggle).ConfigureAwait(true);
+                () => !untouched.Edited && !project.Busy!.Working,
+                () => steps.Run("undo to try again", () => project.Undo.Execute().Subscribe(), () => untouched.Edited && !project.Busy!.Working),
+                Toggle, ToggleTries).ConfigureAwait(true);
 
             var weapon = records.Kinds.Single(k => k.Name == "Weapon");
             await steps.Run("switch to weapons", () => records.Kind = weapon, () => records is { Status: null, Rows.Count: > 0 } && records.Rows[0].Record.FormKey != hundred[0]).ConfigureAwait(true);

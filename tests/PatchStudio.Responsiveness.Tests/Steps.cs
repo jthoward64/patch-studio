@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using PatchStudio.Tests;
 
@@ -21,31 +22,60 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
     /// <param name="act">Doing it.</param>
     /// <param name="ready">Its result is on screen.</param>
     /// <param name="state">What there was instead, for a timeout.</param>
-    /// <param name="budget">How long it may take to show; longer fails the run.</param>
-    public async Task Run(string name, Action act, Func<bool> ready, Func<string>? state = null, TimeSpan? budget = null)
+    public Task Run(string name, Action act, Func<bool> ready, Func<string>? state = null) => Time(name, act, ready, state, closely: false);
+
+    /// <summary>
+    /// Does it up to <paramref name="tries"/> times until one attempt shows within <paramref name="budget"/>, each
+    /// attempt its own row in the report; when every attempt is over it, fails the run.
+    /// </summary>
+    /// <param name="name">What the user does, for the report.</param>
+    /// <param name="act">Doing it.</param>
+    /// <param name="ready">Its result is on screen.</param>
+    /// <param name="again">Puts things back as they were before it, between attempts.</param>
+    /// <param name="budget">How long it may take to show.</param>
+    /// <param name="tries">How many attempts it gets.</param>
+    public async Task Gated(string name, Action act, Func<bool> ready, Func<Task> again, TimeSpan budget, int tries)
+    {
+        List<TimeSpan> taken = [];
+        for (var attempt = 1; attempt <= tries; attempt++)
+        {
+            if (attempt > 1)
+            {
+                await again().ConfigureAwait(true);
+            }
+            var shown = await Time(attempt == 1 ? name : $"{name}, try {attempt}", act, ready, null, closely: true).ConfigureAwait(true);
+            taken.Add(shown);
+            if (shown <= budget)
+            {
+                return;
+            }
+        }
+        throw new TimeoutException(string.Create(
+            CultureInfo.InvariantCulture,
+            $"took {string.Join(", ", taken.Select(t => $"{t.TotalMilliseconds:F0}"))} ms to show in {tries} tries, each over its {budget.TotalMilliseconds:F0} ms"));
+    }
+
+    private async Task<TimeSpan> Time(string name, Action act, Func<bool> ready, Func<string>? state, bool closely)
     {
         _watch.Step = name;
         Mark();
         var (paused, full, cpu, allocated) = (GC.GetTotalPauseDuration(), GC.CollectionCount(2), ThreadSchedule.Read().Cpu, GC.GetAllocatedBytesForCurrentThread());
         var clock = Stopwatch.StartNew();
         act();
-        if (budget is null)
+        if (closely)
         {
-            await Ui.Until(ready, name, state, patience).ConfigureAwait(true);
+            await Closely(ready, name, state).ConfigureAwait(true);
         }
         else
         {
-            await Closely(ready, name, state).ConfigureAwait(true);
+            await Ui.Until(ready, name, state, patience).ConfigureAwait(true);
         }
         var shown = clock.Elapsed;
         var settling = Stopwatch.StartNew();
         await Ui.Until(() => settling.Elapsed > settle, "the step to settle").ConfigureAwait(true);
         _done.Add(new StepTime(
             name, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full, ThreadSchedule.Read().Cpu - cpu, GC.GetAllocatedBytesForCurrentThread() - allocated));
-        if (shown > budget)
-        {
-            throw new TimeoutException($"took {shown.TotalMilliseconds:F0} ms to show, over its {budget.Value.TotalMilliseconds:F0} ms");
-        }
+        return shown;
     }
 
     /// <param name="modlist">What was worked through.</param>

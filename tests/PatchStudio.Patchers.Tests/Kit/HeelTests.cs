@@ -43,6 +43,18 @@ public sealed class HeelTests
         new HeelHeight("left heel", [Heel, Toes]).Value(new CoverageReadings(c => results[c]))!.Value.ShouldBe(0.2, tolerance: 1e-4);
     }
 
+    [Theory]
+    [InlineData(false, 4.0)]
+    [InlineData(true, null)]
+    public void AStockingsSheerFootShapedForHeelsIsNoSole(bool sheer, double? height)
+    {
+        var alpha = new HitAlpha(sheer, false, 0, sheer ? 60 : null);
+        CoverageResult At(CoverageCheck check, float distance) => new(check, [new(new CoverageRay(new Vector3(0, 0, -25), Vector3.UnitZ, 0, 50), distance, "Foot", alpha)]);
+        var results = new Dictionary<CoverageCheck, CoverageResult> { [Heel] = At(Heel, 29), [Toes] = At(Toes, 25) };
+
+        new HeelHeight("left heel", [Heel, Toes]).Value(new CoverageReadings(c => results[c])).ShouldBe(height);
+    }
+
     [Fact]
     public void NoShoeIsNoHeel() =>
         new HeelHeight("left heel", [Heel, Toes]).Value(new CoverageReadings(c => new CoverageResult(c, [Hit(null)]))).ShouldBeNull();

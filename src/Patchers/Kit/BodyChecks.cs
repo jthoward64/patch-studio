@@ -119,6 +119,9 @@ public static class BodyChecks
     /// <summary>Cloth under the foot: what a ray from below meets before the foot's skin.</summary>
     public static ClothFilter UnderFootCloth { get; } = new(ClothOpacity.Any) { BeforeSkin = true };
 
+    /// <summary>A shoe's sole: opaque cloth under the foot, not the sheer foot of a stocking.</summary>
+    public static ClothFilter SoleCloth { get; } = new(ClothOpacity.Opaque) { BeforeSkin = true };
+
     /// <summary>Round the waist from side to side across the front.</summary>
     public static CoverageCheck Waist { get; } = new(new BodyPoint(BodyRegion.Waist), new Aim(0), new Fan(180, 49));
 

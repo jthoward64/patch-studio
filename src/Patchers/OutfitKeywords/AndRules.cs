@@ -53,8 +53,7 @@ internal static class AndRules
         // a skirt so short it covers nothing that matters: round the hips, not over the genitals or rear
         .. ForEach("AND_Microskirt", "AND_Microskirt_Male", sex => [Covered(Regions.LeftHip, LeftHip, 0.8, Any), Covered(Regions.RightHip, RightHip, 0.8, Any), Covered(Regions.PelvisFront, PelvisFront, 0.5, Any), Open(Regions.Genitals, Genitals(sex), 0.25), Open(Regions.Rear, ButtLowerHalf, 0.25), Open(Regions.InnerThigh(Leg.Left), Leg.Left.InnerThigh, 0.3, Any)]),
         // pasties: patches over the nipples, or the vulva alone with nothing between the thighs or behind
-        Female("AND_NipplePasties", Pasties(ClothFilter.Visible)),
-        Male("AND_NipplePasties_Male", [Within(new CoverageShare(Regions.Breasts, Breasts), 0.02, 0.15), Open(Regions.Body, Body, 0.05)]),
+        .. ForEach("AND_NipplePasties", "AND_NipplePasties_Male", _ => Pasties(ClothFilter.Visible)),
         Female("AND_VaginaPasties", [Covered(Regions.Genitals, Vulva, 0.6, ClothFilter.Visible), Open(Regions.BetweenThighs, BetweenThighs, 0.1, ClothFilter.Visible), Open(Regions.Cleft, ButtCleft, 0.05, ClothFilter.Visible), Open(Regions.LeftHip, LeftHip, 0.05, ClothFilter.Visible), Open(Regions.RightHip, RightHip, 0.05, ClothFilter.Visible), Open(Regions.Body, Body, 0.03, ClothFilter.Visible)]),
         // how much of the body is covered; a body slot piece hiding nothing is nearly naked if it covers some of the torso, effectively if none
         .. ForEach("AND_CoversAll", "AND_CoversAll_Male", _ => [Covered(Regions.Body, Body, 0.95)]),

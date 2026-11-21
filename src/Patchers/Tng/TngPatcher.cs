@@ -28,6 +28,7 @@ public sealed class TngPatcher() : GamePatcher(TngFramework.Identity, GameCatego
                 ItemTypes.Armor,
                 [.. TngStatus.All.Where(o => o != s).Select(o => (KeywordRef)new KeywordForm(o.Keyword(plugin)))])),
         ];
-        return PatcherOpening.Opened(new PatcherSession(traits, writers: [new TngWriter(plugin)], runtimeLayers: () => [new TngRuntimeLayer(modlist, plugin, TngInis.Read(modlist))]));
+        return PatcherOpening.Opened(new PatcherSession(traits, writers: [new TngWriter(plugin)], runtimeLayers: () => [new TngRuntimeLayer(modlist, plugin, TngInis.Read(modlist))],
+            layout: KeywordLayout.Build(traits, help: (_, section) => section is null ? Strings.Help : null)));
     }
 }

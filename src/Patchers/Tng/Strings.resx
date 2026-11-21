@@ -45,4 +45,7 @@
   <data name="RevealingOnlyMenDescription" xml:space="preserve">
     <value>Leaves a man's genitals shown and covers a woman's</value>
   </data>
+  <data name="Help" xml:space="preserve">
+    <value>The New Gentleman shows genitals on bodies and hides them under covering armor. As the game starts it gives each body (slot 32) armor without a status its own: covering, or revealing when the armor's mod has slot 52 pieces and TNG is set to treat such mods as revealing. Armor on slot 52 hides them by the slot itself. A status set here wins.</value>
+  </data>
 </root>

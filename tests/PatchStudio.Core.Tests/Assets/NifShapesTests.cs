@@ -28,5 +28,13 @@ public sealed class NifShapesTests
         read.Where(s => s.Name != hidden.Name?.String).ShouldAllBe(s => s.Drawn);
     }
 
+    [Theory]
+    [InlineData("", null, false, false)]
+    [InlineData("", null, true, true)]
+    [InlineData("", "Armor/Raider/Raider.bgsm", false, true)]
+    [InlineData("cloth.dds", null, false, true)]
+    public void AShapeLeftWithNoTextureAndNoMaterialIsNotDrawnThoughSkinIs(string diffuse, string? material, bool skin, bool drawn) =>
+        new NifShape("Shape", [diffuse, ""], material, Skin: skin).Textured().Drawn.ShouldBe(drawn);
+
     private static MemoryStream Open(string relative) => new(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "assets", relative)));
 }

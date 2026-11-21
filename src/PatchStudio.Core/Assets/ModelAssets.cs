@@ -196,7 +196,7 @@ public static class ModelAssets
                         session.Skeletons.For([.. part.Bones], file.Skeleton, read);
                     }
                 }
-                return parts.Select(part => part with { Shape = WithMaterial(session, part.Shape, read) });
+                return parts.Select(part => part with { Shape = WithMaterial(session, file.Swaps.Aggregate(part.Shape, (shape, swap) => swap.Apply(shape)), read).Textured() });
             }),
         ];
     }
@@ -206,7 +206,7 @@ public static class ModelAssets
 
     private static IMajorRecordGetter? Find(ProjectSession session, FormKey key)
     {
-        var kinds = ModelKinds.GetValue(session.Records.Kinds, all => [.. all.Where(k => k.Name is "ArmorAddon" or "Race" or "Armor" || k.Getter.IsAssignableTo(typeof(Fallout4.IAObjectModificationGetter)))]);
+        var kinds = ModelKinds.GetValue(session.Records.Kinds, all => [.. all.Where(k => k.Name is "ArmorAddon" or "Race" or "Armor" or "TextureSet" or "MaterialSwap" || k.Getter.IsAssignableTo(typeof(Fallout4.IAObjectModificationGetter)))]);
         return session.Records.ResolveAmong([key], kinds).GetValueOrDefault(key)?.Record;
     }
 

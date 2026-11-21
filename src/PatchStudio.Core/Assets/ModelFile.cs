@@ -27,7 +27,16 @@ public sealed record ModelFile(ModelPart Part, string Path, string? Skeleton = n
     /// <summary>Meshes drawn with it in the same space, relative to the data folder, such as the mods a power armor piece is built from.</summary>
     public IReadOnlyList<string> Attachments { get; init; } = [];
 
-    /// <summary>What of a set of meshes a cast reads: the files, the skeleton each is placed on, and what is drawn with them; equal for sets that cast alike.</summary>
+    /// <summary>What the armor addon changes on the mesh's shapes' textures and materials.</summary>
+    public IReadOnlyList<ShapeSwap> Swaps { get; init; } = [];
+
+    /// <summary>Equal when every part is, its lists compared item by item.</summary>
+    public bool Equals(ModelFile? other) =>
+        other is not null && Part == other.Part && Addon == other.Addon && Worn == other.Worn && Key([this]) == Key([other]);
+
+    public override int GetHashCode() => HashCode.Combine(Part, Path, Sex, Addon);
+
+    /// <summary>What of a set of meshes a cast reads: the files, the skeleton each is placed on, what is drawn with them and what their shapes are drawn with; equal for sets that cast alike.</summary>
     public static string Key(IEnumerable<ModelFile> files) =>
-        string.Join("|", files.Select(f => $"{f.Path}>{f.Skeleton}>{f.Sex}>{string.Join(",", f.Attachments)}"));
+        string.Join("|", files.Select(f => $"{f.Path}>{f.Skeleton}>{f.Sex}>{string.Join(",", f.Attachments)}>{string.Join(";", f.Swaps.Select(s => s.Key))}"));
 }

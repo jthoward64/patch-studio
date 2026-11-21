@@ -21,14 +21,14 @@ public static class ModelFiles
         [
             .. armor.Armature.Select(link => resolve(link.FormKey)).OfType<Skyrim.IArmorAddonGetter>()
                 .Where(a => Wears(wearer, a.Race.FormKey, a.AdditionalRaces.Select(r => r.FormKey)) && ((uint)(a.BodyTemplate?.FirstPersonFlags ?? 0) & covered) == 0)
-                .SelectMany(a => Addon(a.EditorID, a.WorldModel?.Male?.File.DataRelativePath.Path, a.WorldModel?.Female?.File.DataRelativePath.Path, resolve(wearer ?? a.Race.FormKey) is Skyrim.IRaceGetter r ? (r.SkeletalModel?.Male?.File.DataRelativePath.Path, r.SkeletalModel?.Female?.File.DataRelativePath.Path) : default)),
+                .SelectMany(a => Addon(a.EditorID, a.WorldModel?.Male?.File.DataRelativePath.Path, a.WorldModel?.Female?.File.DataRelativePath.Path, resolve(wearer ?? a.Race.FormKey) is Skyrim.IRaceGetter r ? (r.SkeletalModel?.Male?.File.DataRelativePath.Path, r.SkeletalModel?.Female?.File.DataRelativePath.Path) : default, (Swaps(a.WorldModel?.Male, resolve), Swaps(a.WorldModel?.Female, resolve)))),
             .. wearer is null ? Model(ModelPart.Ground, armor.WorldModel?.Male?.Model?.File.DataRelativePath.Path) : [],
         ],
         Fallout4.IArmorGetter armor =>
         [
             .. DefaultTier(armor, resolve).Select(m => resolve(m.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>()
                 .Where(a => Wears(wearer, a.Race.FormKey, a.AdditionalRaces.Select(r => r.FormKey)) && ((uint)(a.BodyTemplate?.FirstPersonFlags ?? 0) & covered) == 0)
-                .SelectMany(a => Addon(a.EditorID, Meshes(a.WorldModel?.Male?.File), Meshes(a.WorldModel?.Female?.File), resolve(wearer ?? a.Race.FormKey) is Fallout4.IRaceGetter r ? (Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)) : default))
+                .SelectMany(a => Addon(a.EditorID, Meshes(a.WorldModel?.Male?.File), Meshes(a.WorldModel?.Female?.File), resolve(wearer ?? a.Race.FormKey) is Fallout4.IRaceGetter r ? (Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)) : default, (Swaps(a.WorldModel?.Male, resolve), Swaps(a.WorldModel?.Female, resolve))))
                 .Select(f => f with { Attachments = DefaultModMeshes(armor, resolve) }),
         ],
         Skyrim.IModeledGetter { Model.File: var file } => [.. Model(ModelPart.Model, file.DataRelativePath.Path)],
@@ -121,10 +121,29 @@ public static class ModelFiles
         return "Meshes/" + (path.StartsWith("meshes/", StringComparison.OrdinalIgnoreCase) ? path["meshes/".Length..] : path);
     }
 
-    private static IEnumerable<ModelFile> Addon(string? editorId, string? male, string? female, (string? Male, string? Female) skeletons) =>
+    private static IEnumerable<ModelFile> Addon(string? editorId, string? male, string? female, (string? Male, string? Female) skeletons, (IReadOnlyList<ShapeSwap> Male, IReadOnlyList<ShapeSwap> Female) swaps) =>
     [
-        .. Model(ModelPart.Addon, male, skeletons.Male, MaleFemaleGender.Male).Select(f => f with { Addon = editorId }),
-        .. Model(ModelPart.Addon, female, skeletons.Female, MaleFemaleGender.Female).Select(f => f with { Addon = editorId }),
+        .. Model(ModelPart.Addon, male, skeletons.Male, MaleFemaleGender.Male).Select(f => f with { Addon = editorId, Swaps = swaps.Male }),
+        .. Model(ModelPart.Addon, female, skeletons.Female, MaleFemaleGender.Female).Select(f => f with { Addon = editorId, Swaps = swaps.Female }),
+    ];
+
+    // a Skyrim model's alternate textures, each shape given a texture set's textures in the mesh's slot order
+    private static IReadOnlyList<ShapeSwap> Swaps(Skyrim.IModelGetter? model, Func<FormKey, IMajorRecordGetter?> resolve) =>
+    [
+        .. (model?.AlternateTextures ?? []).Select(t => resolve(t.NewTexture.FormKey) is Skyrim.ITextureSetGetter set ? new ShapeSwap(t.Name, null, Slots(set), null) : null).OfType<ShapeSwap>(),
+    ];
+
+    // a Fallout 4 model's material swap, each original material given its replacement
+    private static IReadOnlyList<ShapeSwap> Swaps(Fallout4.IModelGetter? model, Func<FormKey, IMajorRecordGetter?> resolve) =>
+        model is null || resolve(model.MaterialSwap.FormKey) is not Fallout4.IMaterialSwapGetter swap
+            ? []
+            : [.. swap.Substitutions.Where(s => !string.IsNullOrWhiteSpace(s.OriginalMaterial) && !string.IsNullOrWhiteSpace(s.ReplacementMaterial)).Select(s => new ShapeSwap(null, s.OriginalMaterial, null, s.ReplacementMaterial))];
+
+    // a texture set's textures in the order a mesh's shader lists them: colour, normal, glow, height, environment, environment mask, multilayer, backlight
+    private static string[] Slots(Skyrim.ITextureSetGetter set) =>
+    [
+        .. new[] { set.Diffuse, set.NormalOrGloss, set.GlowOrDetailMap, set.Height, set.Environment, set.EnvironmentMaskOrSubsurfaceTint, set.Multilayer, set.BacklightMaskOrSpecular }
+            .Select(t => t?.DataRelativePath.Path ?? ""),
     ];
 
     private static IEnumerable<ModelFile> Model(ModelPart part, string? path, string? skeleton = null, MaleFemaleGender? sex = null) =>

@@ -73,6 +73,29 @@ public sealed class ModelFilesTests
         ]);
     }
 
+    [Fact]
+    public void AnAddonsAlternateTextureGivesTheNamedShapeTheTextureSetsTexturesForThatSexOnly()
+    {
+        var nord = Race("NordRace", "Actors/Character/skeleton.nif");
+        var addon = Addon("MaidDressBlack", nord, BipedObjectFlag.Body, "dress.nif");
+        var black = _mod.TextureSets.AddNew("MaidBlack");
+        black.Diffuse = @"Maid\black.dds";
+        black.NormalOrGloss = @"Maid\black_n.dds";
+        _records[black.FormKey] = black;
+        var swap = new AlternateTexture { Name = "unused", Index = 0 };
+        swap.NewTexture.SetTo(black);
+        addon.WorldModel!.Female!.AlternateTextures = [swap];
+
+        var files = ModelFiles.Of(Armor(addon), Resolve, nord.FormKey);
+        var female = files.Single(f => f.Sex == MaleFemaleGender.Female);
+        var dress = new NifShape("unused", ["", ""], null);
+
+        files.Single(f => f.Sex == MaleFemaleGender.Male).Swaps.ShouldBeEmpty();
+        female.Swaps.Single().Apply(dress).Textures.Take(2).Select(ModelAssets.TexturePath).ShouldBe(["Textures/Maid/black.dds", "Textures/Maid/black_n.dds"]);
+        female.Swaps.Single().Apply(dress with { Name = "frills" }).Textures.ShouldBe(["", ""]);
+        ModelFile.Key([female]).ShouldNotBe(ModelFile.Key([female with { Swaps = [] }]));
+    }
+
     private IMajorRecordGetter? Resolve(FormKey key) => _records.GetValueOrDefault(key);
 
     private Race Race(string editorId, string skeleton)

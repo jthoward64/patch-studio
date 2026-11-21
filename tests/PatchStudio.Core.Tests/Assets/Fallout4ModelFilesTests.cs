@@ -36,4 +36,27 @@ public sealed class Fallout4ModelFilesTests
             "Meshes/Raider/F_Legs.nif",
         ]);
     }
+
+    [Fact]
+    public void AnAddonsMaterialSwapGivesEveryShapeDrawnWithTheOriginalMaterialTheReplacementAndItsTextures()
+    {
+        var swap = _mod.MaterialSwaps.AddNew("RaiderSheer");
+        swap.Substitutions.Add(new MaterialSubstitution { OriginalMaterial = @"Armor\Raider\Raider.bgsm", ReplacementMaterial = @"Armor\Raider\RaiderSheer.bgsm" });
+        _records[swap.FormKey] = swap;
+        var addon = _mod.ArmorAddons.AddNew();
+        addon.WorldModel = new GenderedItem<Model?>(null, new Model { File = @"Raider\F_Torso.nif" });
+        addon.WorldModel.Female!.MaterialSwap.SetTo(swap);
+        _records[addon.FormKey] = addon;
+        var armor = _mod.Armors.AddNew("Armor");
+        var model = new ArmorAddonModel();
+        model.ArmorAddon.SetTo(addon);
+        armor.Armatures.Add(model);
+
+        var swapped = ModelFiles.Of(armor, key => _records.GetValueOrDefault(key)).Single().Swaps.Single();
+
+        var torso = swapped.Apply(new NifShape("Torso", ["raider_d.dds"], "Materials/armor/raider/raider.bgsm"));
+        torso.Material.ShouldBe(@"Armor\Raider\RaiderSheer.bgsm");
+        torso.Textures.ShouldBeEmpty();
+        swapped.Apply(new NifShape("Belt", ["belt_d.dds"], "Materials/Armor/Raider/Belt.bgsm")).Material.ShouldBe("Materials/Armor/Raider/Belt.bgsm");
+    }
 }

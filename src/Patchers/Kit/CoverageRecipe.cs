@@ -70,14 +70,16 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 continue;
             }
             var values = measures.Zip(measured).ToDictionary(p => p.First, p => p.Second);
-            foreach (var rule in sexRules)
+            List<RuleOutcome> outcomes =
+            [
+                .. sexRules.Select(rule => gated.Contains(rule)
+                    ? new RuleOutcome(rule, true, [], [])
+                    : new RuleOutcome(rule, false, [.. rule.Terms.Select(t => (t, values[t.Measure]))], [.. (rule.Reported ?? []).Select(t => (t, values[t.Measure]))])),
+            ];
+            var held = outcomes.Where(o => o.Holds).Select(o => o.Rule.Keyword).ToHashSet(StringComparer.Ordinal);
+            foreach (var outcome in outcomes)
             {
-                var isGated = gated.Contains(rule);
-                yield return new RuleOutcome(
-                    rule,
-                    isGated,
-                    isGated ? [] : [.. rule.Terms.Select(t => (t, values[t.Measure]))],
-                    isGated ? [] : [.. (rule.Reported ?? []).Select(t => (t, values[t.Measure]))]);
+                yield return outcome.Rule.Outranked?.FirstOrDefault(held.Contains) is { } by ? outcome with { OutrankedBy = by } : outcome;
             }
         }
     }
@@ -90,6 +92,9 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
 /// <param name="Reported">Each reported term with its measured value.</param>
 public sealed record RuleOutcome(CoverageRule Rule, bool Gated, IReadOnlyList<(CoverageTerm Term, double? Value)> Terms, IReadOnlyList<(CoverageTerm Term, double? Value)> Reported)
 {
-    /// <summary>Whether the rule holds: not gated, and every term within its bounds.</summary>
-    public bool Holds => !Gated && Terms.All(t => t.Term.Holds(t.Value));
+    /// <summary>The keyword holding for the same wearer that leaves this one unsaid; null when none does.</summary>
+    public string? OutrankedBy { get; init; }
+
+    /// <summary>Whether the rule holds: not gated, not outranked, and every term within its bounds.</summary>
+    public bool Holds => !Gated && OutrankedBy is null && Terms.All(t => t.Term.Holds(t.Value));
 }

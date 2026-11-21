@@ -29,7 +29,7 @@ public static class CoverageRays
             Fan fan => FanDirections(frame, aim, fan),
             _ => throw new NotSupportedException(check.Pattern.GetType().Name),
         };
-        return [.. directions.Select(d => new CoverageRay(origin - (d * inset), d, check.MinDistance, check.MaxDistance + inset))];
+        return [.. directions.Select(d => new CoverageRay(origin - (d * inset), d, check.MinDistance, check.MaxDistance + inset, check.PastSkin))];
     }
 
     /// <summary>The rays a check casts from each of a region's or area's starts.</summary>

@@ -52,6 +52,10 @@ public sealed class AndCoverageRulesTests
     }
 
     [Fact]
+    public void StudsOnTheNipplesOfABandOfArmorRoundTheChestAreNipplePasties() =>
+        Suggested(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.34, [ChestBack] = 0.6, [UpperBack] = 0.7, Gaps = { [ChestBack] = 0.5f } }).ShouldContain("outfit:AND_NipplePasties");
+
+    [Fact]
     public void CupsUnderTheBreastsMakeItABraNotPasties()
     {
         var suggested = Suggested(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.6, [BreastUndersides] = 1 });
@@ -220,13 +224,56 @@ public sealed class AndCoverageRulesTests
     public void ASkirtHangingOverTheTopOfTheThighsIsNoUnderwear() =>
         Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.2, [Leg.Left.AroundThigh(0.1f)] = 1, [Leg.Right.AroundThigh(0.1f)] = 1 }).ShouldNotContain("outfit:AND_Underwear");
 
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    public void AFlapOverTrousersIsACurtainOnlyWhereTheTrousersAreSheer(double sheer, bool curtain)
+    {
+        var flap = Under(Trousers(), front: 0.67);
+        flap[PelvisFrontOuter] = 1;
+        flap.Sheer[PelvisFront] = sheer;
+
+        Suggested(flap).Contains("outfit:AND_PelvicCurtain").ShouldBe(curtain);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void PantiesUnderAnOutfitAreUnderwearUnlessUnderAnOpaqueBottom(bool trousers, bool underwear)
+    {
+        var outfit = Trousers();
+        if (!trousers)
+        {
+            outfit.Clear();
+        }
+        outfit[Vulva] = 1;
+        outfit[Buttocks] = 1;
+        outfit[Body] = 0.7;
+
+        Suggested(outfit).Contains("outfit:AND_Underwear").ShouldBe(underwear);
+    }
+
     [Fact]
     public void ARigidFlapOpenAtTheSidesIsAPelvicCurtainOverUnderwearBetweenTheThighs() =>
-        Suggested(new() { [PelvisFrontOuter] = 1, [Vulva] = 1, [BetweenThighs] = 1 }).ShouldContain("outfit:AND_PelvicCurtain");
+        Suggested(Under(new() { [PelvisFrontOuter] = 1, [Vulva] = 1, [BetweenThighs] = 1 }, front: 0.67)).ShouldContain("outfit:AND_PelvicCurtain");
 
     [Fact]
     public void PanelsOpenAtTheSidesBehindAreAnAssCurtain() =>
-        Suggested(new() { [ButtLowerHalfOuter] = 1, [RightOuterThigh] = 1 }).ShouldContain("outfit:AND_AssCurtain");
+        Suggested(Under(new() { [ButtLowerHalfOuter] = 1, [RightOuterThigh] = 1 }, rear: 0.67)).ShouldContain("outfit:AND_AssCurtain");
+
+    [Theory]
+    [InlineData(0.22, false)]
+    [InlineData(0.33, true)]
+    public void AFlapInFrontIsAPelvicCurtainOnlyHangingPastTheCrotch(double front, bool curtain) =>
+        Suggested(Under(new() { [PelvisFrontOuter] = 1 }, front)).Contains("outfit:AND_PelvicCurtain").ShouldBe(curtain);
+
+    [Theory]
+    [InlineData(0.67, 0.75, true)]
+    [InlineData(0.89, 0.75, false)]
+    [InlineData(0.67, 0.15, false)]
+    [InlineData(0.67, 0.75, false, 1)]
+    public void ALongDressClosedAtTheSidesWithItsFrontSlitUpTheMiddleIsAPelvicCurtainAsTrousersAndAShortDressAreNot(double front, double legs, bool curtain, double betweenThighs = 0) =>
+        Suggested(Under(Hanging(new() { [PelvisFrontOuter] = 0.3, [LeftOuterThigh] = 1, [RightOuterThigh] = 1, [BetweenThighs] = betweenThighs }, legs), front)).Contains("outfit:AND_PelvicCurtain").ShouldBe(curtain);
 
     [Fact]
     public void ASkirtClosedRoundTheThighsWithSkinShowingUnderItIsAMiniskirtNotAPelvicCurtain()
@@ -281,27 +328,19 @@ public sealed class AndCoverageRulesTests
         Suggested(new() { [Rear] = 1, [ChestBack] = 1, Gaps = { [ChestBack] = gap } }).Contains("outfit:AND_ShowgirlSkirt").ShouldBe(skirt);
 
     [Theory]
-    [InlineData(0, "outfit:AND_PelvicFlashRiskUltra")]
-    [InlineData(0.05, "outfit:AND_PelvicFlashRiskExtreme")]
-    [InlineData(0.1, "outfit:AND_PelvicFlashRiskHigh")]
-    [InlineData(0.15, "outfit:AND_PelvicFlashRisk")]
-    [InlineData(0.3, "outfit:AND_PelvicFlashRiskLow")]
-    public void ACurtainTakesOneFlashRiskByHowFarDownTheLegItHangs(double hem, string risk) =>
-        Suggested(Hanging(new FakeCoverage { [Body] = 0.5 }, hem), "AND_PelvicCurtain").Where(t => t.Contains("FlashRisk", StringComparison.Ordinal)).ShouldBe([risk]);
-
-    [Fact]
-    public void PantiesUnderASkirtDoNotLowerItsFlashRisk()
-    {
-        var skirt = Hanging(new FakeCoverage { [Body] = 0.5, [PelvisBelow] = 1, [BetweenThighs] = 1 }, 0.05);
-
-        Suggested(skirt, "AND_Miniskirt").Where(t => t.Contains("PelvicFlashRisk", StringComparison.Ordinal)).ShouldBe(["outfit:AND_PelvicFlashRiskExtreme"]);
-    }
+    [InlineData(0.33, "outfit:AND_PelvicFlashRiskUltra")]
+    [InlineData(0.44, "outfit:AND_PelvicFlashRiskExtreme")]
+    [InlineData(0.56, "outfit:AND_PelvicFlashRiskHigh")]
+    [InlineData(0.67, "outfit:AND_PelvicFlashRisk")]
+    [InlineData(0.89, "outfit:AND_PelvicFlashRiskLow")]
+    public void ACurtainTakesOneFlashRiskByHowSteepALookUpUnderItItHides(double front, string risk) =>
+        Suggested(Under(new FakeCoverage { [Body] = 0.5 }, front), "AND_PelvicCurtain").Where(t => t.Contains("PelvicFlashRisk", StringComparison.Ordinal)).ShouldBe([risk]);
 
     [Fact]
     public void ACurtainsMeasuredFlashRiskTakesThePlaceOfTheOneEveryCurtainIsGiven()
     {
         var panel = _andd.Armors.AddNew("Panel");
-        var hanging = Hanging(new FakeCoverage { [Body] = 0.5, [PelvisFrontOuter] = 1, [RightOuterThigh] = 1 }, 0.4);
+        var hanging = Under(new FakeCoverage { [Body] = 0.5, [PelvisFrontOuter] = 1, [RightOuterThigh] = 1 }, front: 0.89);
         var modlist = new TestModlist(GameRelease.SkyrimSE, _andd) { Coverage = hanging };
         var sessions = PatcherSessions.Open(BuiltPatchers.All, modlist);
         var context = modlist.Context(panel);
@@ -396,6 +435,31 @@ public sealed class AndCoverageRulesTests
             [RightOuterThigh] = outerThighs,
         },
         0.9);
+
+    // closed round the hips and under the crotch, front and back
+    private static FakeCoverage Trousers() => new()
+    {
+        [PelvisFront] = 1,
+        [PelvisFrontUnderBelt] = 1,
+        [LeftHipUnderBelt] = 1,
+        [RightHipUnderBelt] = 1,
+        [Rear] = 1,
+        [PelvisBelow] = 1,
+        [BetweenThighs] = 1,
+    };
+
+    // cloth before and behind the crotch hiding a look up under it this steep
+    private static FakeCoverage Under(FakeCoverage coverage, double front = 0, double rear = 0)
+    {
+        foreach (var (hem, steep) in new[] { (UnderCurtain("front", 0, ClothFilter.Opaque), front), (UnderCurtain("rear", 180, ClothFilter.Opaque), rear) })
+        {
+            foreach (var (_, step) in hem.Steps.Where(s => s.At <= steep))
+            {
+                coverage[step] = 1;
+            }
+        }
+        return coverage;
+    }
 
     // panels before and behind each leg reaching this far down it
     private static FakeCoverage Hanging(FakeCoverage coverage, double hem)

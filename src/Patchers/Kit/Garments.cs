@@ -49,6 +49,13 @@ public static class Garments
     public static CoverageTerm[] Pasties(ClothFilter? cloth = null) =>
         [.. NipplesCovered(0.5, cloth), Open(Regions.UnderTheBreasts, BreastUndersides, PastiesUnder, cloth), Open(Regions.UpperBack, UpperBack, PastiesBack, cloth), Open(Regions.Breasts, Breasts, PastiesBreasts, cloth)];
 
+    /// <summary>Patches over both nipples, whatever holds them on: nothing under the breasts, and little of them covered beyond the nipples, as a bikini's cups or a bandeau cover more.</summary>
+    public static CoverageTerm[] PastiesOnArmor(ClothFilter? cloth = null) =>
+        [.. NipplesCovered(0.5, cloth), Open(Regions.UnderTheBreasts, BreastUndersides, PastiesUnder, cloth), Open(Regions.Breasts, Breasts, BandPastiesBreasts, cloth)];
+
+    // the most of the breasts a band carrying pasties covers
+    private const double BandPastiesBreasts = 0.4;
+
     // a one-piece top down the front covers this much of the breasts or more
     private const double PastiesBreasts = 0.6;
 

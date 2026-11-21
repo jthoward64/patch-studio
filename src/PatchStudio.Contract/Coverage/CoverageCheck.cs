@@ -9,4 +9,5 @@ namespace PatchStudio.Contract.Coverage;
 /// <param name="Pattern">The rays around that direction.</param>
 /// <param name="MinDistance">Hits nearer than this are ignored; small, as a slim limb's sleeve can sit within two units of its bone.</param>
 /// <param name="MaxDistance">Hits further than this are ignored.</param>
-public sealed record CoverageCheck(CoverageOrigin Origin, Aim Aim, RayPattern Pattern, float MinDistance = 0.5f, float MaxDistance = 40);
+/// <param name="PastSkin">Cloth less than this beyond where a ray first crosses the skin is passed, as panties under a skirt are by rays from inside the body; 0 to meet all.</param>
+public sealed record CoverageCheck(CoverageOrigin Origin, Aim Aim, RayPattern Pattern, float MinDistance = 0.5f, float MaxDistance = 40, float PastSkin = 0);

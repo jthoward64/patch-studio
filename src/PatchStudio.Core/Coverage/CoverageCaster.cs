@@ -76,6 +76,7 @@ public sealed class CoverageCaster
         var masks = Masks(sides);
         var geometry = new TraceGeometry(_own.Mesh, (_body ?? FlatShapes.None).Mesh, _own.Order.Length, OneAtLeast(_flatShapes), masks);
         var hits = Tracer.Cast(geometry, traced);
+        PassSkin(geometry, traced, hits, [.. sets.SelectMany(s => s.Rays.Select(r => r.PastSkin))]);
         var (cutOut, sheer) = PassSeeThrough(geometry, traced, hits);
         var mapped = new RayHit[traced.Length];
         at = 0;
@@ -87,6 +88,41 @@ public sealed class CoverageCaster
             }
         }
         return mapped;
+    }
+
+    // rays meeting cloth less than their past-skin reach off the skin, back along them, cast on past it
+    private static void PassSkin(TraceGeometry geometry, TraceRay[] rays, TraceHit[] hits, float[] pastSkin)
+    {
+        List<int> cast = [.. Enumerable.Range(0, hits.Length).Where(i => pastSkin[i] > 0)];
+        for (var pass = 0; pass < MaxPassed && cast.Count > 0; pass++)
+        {
+            cast = [.. cast.Where(i => hits[i].Shape >= 0)];
+            var back = new TraceRay[cast.Count];
+            for (var k = 0; k < cast.Count; k++)
+            {
+                var (ray, hit) = (rays[cast[k]], hits[cast[k]]);
+                back[k] = new TraceRay { Origin = ray.Origin + (ray.Direction * hit.Distance), Direction = ray.Direction * -1, Min = 0, Max = pastSkin[cast[k]], Side = -1, After = -1 };
+            }
+            var behind = Tracer.Cast(geometry, back);
+            List<int> passed = [.. cast.Where((i, k) => behind[k].Skin >= 0 || (hits[i].Skin >= 0 && hits[i].Distance < hits[i].Skin + pastSkin[i]))];
+            if (passed.Count == 0)
+            {
+                return;
+            }
+            var again = new TraceRay[passed.Count];
+            for (var k = 0; k < passed.Count; k++)
+            {
+                var i = passed[k];
+                (rays[i].Min, rays[i].After) = (hits[i].Distance, hits[i].Triangle);
+                again[k] = rays[i];
+            }
+            var next = Tracer.Cast(geometry, again);
+            for (var k = 0; k < passed.Count; k++)
+            {
+                hits[passed[k]] = next[k];
+            }
+            cast = passed;
+        }
     }
 
     // rays meeting a surface not drawn solid where they meet it, a cut-out's hole or sheer cloth, cast on from there to

@@ -9,4 +9,5 @@ namespace PatchStudio.Contract.Coverage;
 /// <param name="Direction">Which way it goes; unit length.</param>
 /// <param name="MinDistance">Hits nearer than this are ignored.</param>
 /// <param name="MaxDistance">Hits further than this are ignored.</param>
-public readonly record struct CoverageRay(Vector3 Origin, Vector3 Direction, float MinDistance, float MaxDistance);
+/// <param name="PastSkin">Cloth less than this beyond where it first crosses the skin is passed; 0 to meet all.</param>
+public readonly record struct CoverageRay(Vector3 Origin, Vector3 Direction, float MinDistance, float MaxDistance, float PastSkin = 0);

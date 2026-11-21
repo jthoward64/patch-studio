@@ -90,6 +90,18 @@ public sealed class CoverageRecipeTests
         outcomes[1].Terms.ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(0.5, true)]
+    public void AKeywordIsLeftUnsaidWhileOneOutrankingItHoldsForTheSameWearer(double front, bool curtain)
+    {
+        var curtainRule = new CoverageRule("Curtain", MaleFemaleGender.Female, [new CoverageTerm(new CoverageShare("low", Low), AtLeast: 0.5)], Outranked: ["Top"]);
+        var recipe = Recipe(new FakeCoverage { [Front] = front, [Back] = 0, [Low] = 1 }, [Top, curtainRule]);
+
+        recipe.Suggest(Armor(), RecipeAsks.Run()).Any(s => s.Trait == "test:Curtain").ShouldBe(curtain);
+        recipe.Outcomes(Armor()).Single(o => o.Rule.Keyword == "Curtain").OutrankedBy.ShouldBe(curtain ? null : "Top");
+    }
+
     [Fact]
     public void ReportedTermsAreGivenButNotRequiredAndAKeywordIsSuggestedOnce()
     {

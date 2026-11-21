@@ -181,6 +181,22 @@ public static class BodyChecks
     /// <param name="degrees">The ring's half angle: the narrower, the higher the risk.</param>
     public static CoverageCheck FlashRing(BodyPoint from, Aim aim, float degrees) => new(from, aim, new Cone(degrees, 48, Ring: true), MaxDistance: 80);
 
+    /// <summary>
+    /// How steep a look up under a curtain it still hides: fans out from the crotch, in front (azimuth 0) or behind (180),
+    /// tilted down from level in steps, the steepest of a run blocked without a gap; 0 to 1 is level to straight down. Cloth
+    /// on the skin is passed, so a panel's top lying on the belly leaves the steps above its run open.
+    /// </summary>
+    /// <param name="name">How a reason names it.</param>
+    /// <param name="azimuth">Which way the fans look.</param>
+    /// <param name="cloth">Which cloth counts.</param>
+    public static CoverageHem UnderCurtain(string name, float azimuth, ClothFilter cloth) =>
+        new(name, [.. Below.Select(b => (Math.Round(b / 90d, 2), new CoverageCheck(new BodyPoint(BodyRegion.Crotch, 0), new Aim(azimuth, -b), new Fan(10, 5), MaxDistance: 60, PastSkin: OnSkin)))], 0.5, cloth, Lead: Below.Length - 1);
+
+    private static readonly float[] Below = [10, 20, 30, 40, 50, 60, 70, 80];
+
+    // cloth on the skin, as panties under a curtain are
+    private const float OnSkin = 3;
+
     private static CoverageCheck UnderFoot(BodyRegion sole, float along) => new(new BodyPoint(sole, along), new Aim(Elevation: 90), new Cone(), MinDistance: 0, MaxDistance: 50);
 
     /// <summary>Straight out from the skin of an area.</summary>

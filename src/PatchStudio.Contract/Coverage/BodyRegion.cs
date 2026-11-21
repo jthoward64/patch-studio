@@ -60,6 +60,9 @@ public enum BodyRegion
     /// <summary>The male genitals: rays start from each of their base and scrotum bones the skeleton has, or the pelvis without them.</summary>
     Groin,
 
+    /// <summary>Where the legs part: from the pelvis, framed as the body stands rather than on the spine, which starts behind it.</summary>
+    Crotch,
+
     /// <summary>The vulva: rays start from each of its bones the skeleton has, or the pelvis without them.</summary>
     Vulva,
 }

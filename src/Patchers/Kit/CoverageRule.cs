@@ -11,4 +11,5 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Terms">What must hold.</param>
 /// <param name="Requires">What the record must already be; null when anything will do.</param>
 /// <param name="Reported">Measured and given in the reason, but not required, such as the other leg's.</param>
-public sealed record CoverageRule(string Keyword, MaleFemaleGender Sex, IReadOnlyList<CoverageTerm> Terms, RecordTest? Requires = null, IReadOnlyList<CoverageTerm>? Reported = null);
+/// <param name="Outranked">Keywords that, holding for the same wearer, leave this one unsaid, as a curtain over trousers covers nothing they do not.</param>
+public sealed record CoverageRule(string Keyword, MaleFemaleGender Sex, IReadOnlyList<CoverageTerm> Terms, RecordTest? Requires = null, IReadOnlyList<CoverageTerm>? Reported = null, IReadOnlyList<string>? Outranked = null);

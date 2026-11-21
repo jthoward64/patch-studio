@@ -58,6 +58,27 @@ public sealed class CoverageCasterTests
     }
 
     [Fact]
+    public void ARayReachingPastTheSkinPassesClothLyingOnItToClothHangingOff()
+    {
+        List<MeshPart> worn = [Wall("Body", 4, skin: true), Wall("Panties", 4.5f), Wall("Skirt", 12)];
+
+        new CoverageCaster(worn, _ => null).Cast(Forward with { MinDistance = 0 }).Shape.ShouldBe("Panties");
+        new CoverageCaster(worn, _ => null).Cast(Forward with { MinDistance = 0, PastSkin = 1.5f }).Shape.ShouldBe("Skirt");
+    }
+
+    [Fact]
+    public void ARayReachingPastTheSkinPassesClothOnSkinItMeetsFurtherOn()
+    {
+        // leaving the body at 4, then grazing a thigh at 10 under a stocking
+        List<MeshPart> worn = [Wall("Body", 4, skin: true), Wall("Thigh", 10, skin: true), Wall("Stocking", 10.5f), Wall("Skirt", 20)];
+
+        var hit = new CoverageCaster(worn, _ => null).Cast(Forward with { MinDistance = 0, PastSkin = 1.5f });
+
+        hit.Shape.ShouldBe("Skirt");
+        hit.Skin.ShouldBe(4);
+    }
+
+    [Fact]
     public void AnOpaqueSurfaceSaysSo() =>
         new CoverageCaster([Wall("Cloth", 10)], _ => null).Cast(Forward).Alpha!.Value.Opaque.ShouldBeTrue();
 

@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using PatchStudio.Contract.Coverage;
+using PatchStudio.Core.Assets;
 using PatchStudio.Core.Coverage;
 using Shouldly;
 
@@ -29,6 +30,20 @@ public sealed class RegionBonesTests
         RegionBones.Of(GameCategory.Skyrim, BodyRegion.LeftBreast).ShouldBe([new BonePair("NPC L Breast", "NPC L Breast01"), new BonePair("L Breast00", "L Breast03")]);
         RegionBones.Of(GameCategory.Fallout4, BodyRegion.RightBreast).ShouldContain(new BonePair("Breast_R_00", "Breast_R_02"));
         RegionBones.OtherSide(GameCategory.Skyrim, BodyRegion.LeftBreast).ShouldBeNull();
+    }
+
+    [Fact]
+    public void TheCrotchIsFramedAsTheBodyStandsThoughTheSpineStartsBehindIt()
+    {
+        var skeleton = Skeleton.Read(new MemoryStream(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "assets", "skyrimse/skeletons/3ba/skeleton_female.nif"))), "NPC Root [Root]")!;
+        var wearer = new Wearer(b => skeleton.TryGet(b, out var t) ? t.Translation : null, []);
+        var (point, axis) = RegionBones.Of(GameCategory.Skyrim, BodyRegion.Crotch).Single().Locate(wearer, 0)!.Starts[0];
+
+        // behind and a little down
+        var rear = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.Crotch, 0), new Aim(180, -20), new Cone()), point, axis).Single().Direction;
+
+        rear.Y.ShouldBeLessThan(-0.9f);
+        rear.Z.ShouldBe(-MathF.Sin(20 * MathF.PI / 180), 0.001f);
     }
 
     [Fact]

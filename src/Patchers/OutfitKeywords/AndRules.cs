@@ -36,8 +36,8 @@ internal static class AndRules
         // thong-like pants: across the front below the belt and round the tops of the thighs, not the rear; a thong with
         // pieces at the hips leaves the front either side of it bare
         .. Layer("AND_Hotpants", "AND_Hotpants_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), Covered(Regions.PelvisFront, PelvisFrontUnderBelt, 0.8, c), Open(Regions.Buttocks, Buttocks, 0.35, c), Covered(Regions.LeftHighThigh, Leg.Left.AroundThigh(0.1f), 0.5, c), Covered(Regions.RightHighThigh, Leg.Right.AroundThigh(0.1f), 0.5, c)], Genitals),
-        // cloth behind, none in front
-        .. Layer("AND_ShowgirlSkirt", "AND_HimboSkirt", (sex, c) => [Covered(Regions.PelvisBack, Rear, 0.8, c), Open(Regions.PelvisFront, PelvisFront, 0.7, c), Open(Regions.Genitals, Genitals(sex), 0.25, c), Open(Regions.UpperBackHanging, ChestBack, 0.5, HangingCloth)], _ => Rear),
+        // cloth behind, none in front, hanging from the waist, not the shoulders or head
+        .. Layer("AND_ShowgirlSkirt", "AND_HimboSkirt", (sex, c) => [Covered(Regions.PelvisBack, Rear, 0.8, c), Open(Regions.PelvisFront, PelvisFront, 0.7, c), Open(Regions.Genitals, Genitals(sex), 0.25, c), Open(Regions.UpperBackHanging, ChestBack, 0.5, HangingCloth), Open(Regions.OverTheHead, OverHead, 0.5, Any)], _ => Rear),
         // the crotch, then how much of the buttocks, a strip across them, or nothing behind or at the hips, the thighs bare
         // under whatever hangs over them; worn under an opaque bottom, left unsaid
         .. Layer("AND_Underwear", "AND_Underwear_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), OnCrotch(Regions.Genitals, sex), FullBack(c), .. HighThighsBare(c with { MaxGap = TrouserGap })], Genitals, noCover: true, over: "AND_ArmorBottom"),

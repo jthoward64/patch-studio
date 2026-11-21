@@ -19,8 +19,7 @@ public static class RegionBones
 
     private static readonly Dictionary<BodyRegion, RegionOrigin[]> Skyrim = new()
     {
-        [BodyRegion.Pelvis] = [new BonePair("NPC Pelvis [Pelv]", "NPC Spine [Spn0]")],
-        [BodyRegion.Crotch] = [new BonePair("NPC Pelvis [Pelv]", "NPC Spine [Spn0]") { Upright = true }],
+        [BodyRegion.Pelvis] = [new BonePair("NPC Pelvis [Pelv]", "NPC Spine [Spn0]") { Upright = true }],
         [BodyRegion.Waist] = [new BonePair("NPC Spine [Spn0]", "NPC Spine1 [Spn1]")],
         [BodyRegion.Belly] = [new BonePair("NPC Spine1 [Spn1]", "NPC Spine2 [Spn2]")],
         [BodyRegion.Chest] = [new BonePair("NPC Spine2 [Spn2]", "NPC Neck [Neck]")],
@@ -51,8 +50,7 @@ public static class RegionBones
 
     private static readonly Dictionary<BodyRegion, RegionOrigin[]> Fallout4 = new()
     {
-        [BodyRegion.Pelvis] = [new BonePair("Pelvis", "SPINE1")],
-        [BodyRegion.Crotch] = [new BonePair("Pelvis", "SPINE1") { Upright = true }],
+        [BodyRegion.Pelvis] = [new BonePair("Pelvis", "SPINE1") { Upright = true }],
         [BodyRegion.Waist] = [new BonePair("SPINE1", "SPINE2")],
         [BodyRegion.Belly] = [new BonePair("SPINE2", "Chest")],
         [BodyRegion.Chest] = [new BonePair("Chest", "Neck")],

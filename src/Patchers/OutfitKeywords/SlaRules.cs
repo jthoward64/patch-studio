@@ -29,12 +29,16 @@ internal static class SlaRules
     // back from the calf: a long cape hangs well behind it
     private static readonly CoverageCheck BehindCalf = new(new BodyPoint(BodyRegion.LeftCalf, 0.3f), new Aim(180), new Cone(10, 20), MaxDistance: 30);
 
+    // forward and down under the crotch from low on the pelvis
+    private static readonly CoverageCheck UnderTheCrotchFront = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -56), new Cone(20, 36));
+
     private static readonly CoverageTerm[] Cape = [Covered(Regions.Back, ChestBack, 0.6, Any), OffSkin(Regions.Back, ChestBack, 1, double.PositiveInfinity), Open(Regions.BellyFront, BellyFront, 0.3, Any), Covered(Regions.Shoulders, Shoulders, 0.4, Any)];
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         .. Both("SLA_ArmorPartTop", sex => Front(sex, Any)),
-        .. Both("SLA_ArmorPartBottom", sex => [Covered(Regions.Crotch, Genitals(sex), 0.8, Any), Covered(Regions.Rear, Rear, 0.8, Any)]),
+        // a piece over the crotch, from the front and below; a thong's bare rear still makes one
+        .. Both("SLA_ArmorPartBottom", sex => [Covered(Regions.Crotch, Genitals(sex), 0.8, Any), Covered(Regions.CrotchFront, UnderTheCrotchFront, 0.75, Any)]),
         .. Both("SLA_HasSleeves", _ => [Covered(Regions.LeftUpperArm, LeftUpperArm, 0.45, Any), Covered(Regions.RightUpperArm, RightUpperArm, 0.45, Any)]),
         .. Held(Any).SelectMany(held => Both("SLA_Brabikini", _ => [.. Bra(0.3, 1, Any), held])),
         .. Both("SLA_PastiesNipple", _ => Pasties(ClothFilter.Visible)),

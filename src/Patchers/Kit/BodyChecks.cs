@@ -134,7 +134,7 @@ public static class BodyChecks
     public static CoverageCheck OverHead { get; } = new(new BodyPoint(BodyRegion.Neck, 1), new Aim(180, 60), new Cone(30, 36), MaxDistance: 25);
 
     /// <summary>Back and down over the buttocks.</summary>
-    public static CoverageCheck Rear { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -20), new Cone(20, 36));
+    public static CoverageCheck Rear { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(180, -45), new Cone(20, 36));
 
     public static CoverageCheck BetweenThighs { get; } = new(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(180, -70), new Cone(10, 20), MaxDistance: 20);
 
@@ -190,7 +190,7 @@ public static class BodyChecks
     /// <param name="azimuth">Which way the fans look.</param>
     /// <param name="cloth">Which cloth counts.</param>
     public static CoverageHem UnderCurtain(string name, float azimuth, ClothFilter cloth) =>
-        new(name, [.. Below.Select(b => (Math.Round(b / 90d, 2), new CoverageCheck(new BodyPoint(BodyRegion.Crotch, 0), new Aim(azimuth, -b), new Fan(10, 5), MaxDistance: 60, PastSkin: OnSkin)))], 0.5, cloth, Lead: Below.Length - 1);
+        new(name, [.. Below.Select(b => (Math.Round(b / 90d, 2), new CoverageCheck(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(azimuth, -b), new Fan(10, 5), MaxDistance: 60, PastSkin: OnSkin)))], 0.5, cloth, Lead: Below.Length - 1);
 
     private static readonly float[] Below = [10, 20, 30, 40, 50, 60, 70, 80];
 

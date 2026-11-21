@@ -33,14 +33,14 @@ public sealed class RegionBonesTests
     }
 
     [Fact]
-    public void TheCrotchIsFramedAsTheBodyStandsThoughTheSpineStartsBehindIt()
+    public void ThePelvisIsFramedAsTheBodyStandsThoughTheSpineStartsBehindIt()
     {
         var skeleton = Skeleton.Read(new MemoryStream(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "assets", "skyrimse/skeletons/3ba/skeleton_female.nif"))), "NPC Root [Root]")!;
         var wearer = new Wearer(b => skeleton.TryGet(b, out var t) ? t.Translation : null, []);
-        var (point, axis) = RegionBones.Of(GameCategory.Skyrim, BodyRegion.Crotch).Single().Locate(wearer, 0)!.Starts[0];
+        var (point, axis) = RegionBones.Of(GameCategory.Skyrim, BodyRegion.Pelvis).Single().Locate(wearer, 0)!.Starts[0];
 
         // behind and a little down
-        var rear = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.Crotch, 0), new Aim(180, -20), new Cone()), point, axis).Single().Direction;
+        var rear = CoverageRays.For(new CoverageCheck(new BodyPoint(BodyRegion.Pelvis, 0), new Aim(180, -20), new Cone()), point, axis).Single().Direction;
 
         rear.Y.ShouldBeLessThan(-0.9f);
         rear.Z.ShouldBe(-MathF.Sin(20 * MathF.PI / 180), 0.001f);

@@ -6,7 +6,7 @@ namespace PatchStudio.Contract.Coverage;
 /// <summary>A stretch of the body between two bones, which coverage is checked around.</summary>
 public enum BodyRegion
 {
-    /// <summary>From the pelvis to the base of the spine.</summary>
+    /// <summary>From the pelvis to the base of the spine, framed as the body stands, as the spine starts behind the pelvis.</summary>
     Pelvis,
 
     /// <summary>The lower spine.</summary>
@@ -59,9 +59,6 @@ public enum BodyRegion
 
     /// <summary>The male genitals: rays start from each of their base and scrotum bones the skeleton has, or the pelvis without them.</summary>
     Groin,
-
-    /// <summary>Where the legs part: from the pelvis, framed as the body stands rather than on the spine, which starts behind it.</summary>
-    Crotch,
 
     /// <summary>The vulva: rays start from each of its bones the skeleton has, or the pelvis without them.</summary>
     Vulva,

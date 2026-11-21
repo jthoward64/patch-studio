@@ -18,7 +18,7 @@ public sealed class OrfCoverageRulesTests
     public OrfCoverageRulesTests()
     {
         _skyrim.Keywords.Add(new Keyword(new FormKey(_skyrim.ModKey, 0x6C0EC), SkyrimRelease.SkyrimSE) { EditorID = "ArmorCuirass" });
-        foreach (var (id, editorId) in new[] { (0xAF0u, "ORF_Dress"), (0x811u, "ORF_ShortSkirt") })
+        foreach (var (id, editorId) in new[] { (0xAF0u, "ORF_Dress"), (0x811u, "ORF_ShortSkirt"), (0x810u, "ORF_Revealing"), (0x812u, "ORF_NearlyNaked") })
         {
             _orf.Keywords.Add(new Keyword(new FormKey(_orf.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -40,6 +40,20 @@ public sealed class OrfCoverageRulesTests
 
         Suggested(dress).Where(t => t is "outfit:ORF_Dress" or "outfit:ORF_ShortSkirt").ShouldBe([skirt]);
     }
+
+    [Theory]
+    [InlineData(0.5, true)]
+    [InlineData(0.95, false)]
+    public void SheerClothCountsAsCoverButClothNearlyClearDoesNot(double seeThrough, bool nearlyNaked)
+    {
+        var piece = new FakeCoverage { [Body] = 0.1, Sheer = { [Body] = seeThrough } };
+
+        Suggested(piece).Contains("outfit:ORF_NearlyNaked").ShouldBe(nearlyNaked);
+    }
+
+    [Fact]
+    public void SheerClothOverAThirdOfTheBodyIsRevealing() =>
+        Suggested(new() { [Body] = 0.3, Sheer = { [Body] = 0.5 } }).ShouldContain("outfit:ORF_Revealing");
 
     private List<string> Suggested(FakeCoverage coverage)
     {

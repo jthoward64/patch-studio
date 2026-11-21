@@ -148,6 +148,13 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/dock.avalonia.themes.fluent/12.0.0.2/dock.avalonia.themes.fluent.12.0.0.2.nupkg",
+        "sha512": "02be529787003cc9fb0f73c6bbb361b092db8523ab8d61d82180fe697790a9c8c4ecd6c542aa299a2ed598aff366e432efae11a644ce0cf104ad0d5a6fd70cd6",
+        "dest": "nuget-sources",
+        "dest-filename": "dock.avalonia.themes.fluent.12.0.0.2.nupkg"
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/dock.controls.deferredcontentcontrol/12.0.0.2/dock.controls.deferredcontentcontrol.12.0.0.2.nupkg",
         "sha512": "4280a72505bc9308fdbb6d9ce4107e371a7905294afbfc12f56d8bcfddeaa9de894ab4f28529cb871cd34bc3262666166d5e6952c310dee17e31d2d0697dc1e4",
         "dest": "nuget-sources",
@@ -313,13 +320,6 @@
         "sha512": "06817cd9e40872759e0b11d82613cf8793e1b432237618f9b4fc5537a4dd446d8a4c44b27cb31d2416d76069cefcafbf75170f5e7078ebe88c8ca25c06565c2a",
         "dest": "nuget-sources",
         "dest-filename": "ini-parser-netstandard.2.5.3.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/irihi.avalonia.shared/0.4.0/irihi.avalonia.shared.0.4.0.nupkg",
-        "sha512": "d2f5f905e821a10db4c4f1e92820e885d16f1e0fd9b2cf76e1bd529911cb8b59afb79beb17e3c9d638d7ba3a6d4c0442f2cd0c2afa948c383d36985f065c1ca4",
-        "dest": "nuget-sources",
-        "dest-filename": "irihi.avalonia.shared.0.4.0.nupkg"
     },
     {
         "type": "file",
@@ -575,24 +575,10 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/semi.avalonia.avaloniaedit/12.0.0/semi.avalonia.avaloniaedit.12.0.0.nupkg",
-        "sha512": "aca919f8b5b64da756e39c4849949c10558d2549cc99014908f28f1cbce7841f4952262398e45c3751babc7c96808cf17b6881f44b76dc2c6287b6ebb4829980",
-        "dest": "nuget-sources",
-        "dest-filename": "semi.avalonia.avaloniaedit.12.0.0.nupkg"
-    },
-    {
-        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/semi.avalonia.datagrid/12.1.0.1/semi.avalonia.datagrid.12.1.0.1.nupkg",
         "sha512": "48bfd126ba7fe4e1735667abe0045ee6aab77384f0717b84ada6e5fefcfbebbf36348a70a6bad7b110dad87b9bbce3b809ce83146e30a451aa340fd8329e04fc",
         "dest": "nuget-sources",
         "dest-filename": "semi.avalonia.datagrid.12.1.0.1.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/semi.avalonia.dock/12.0.0.2/semi.avalonia.dock.12.0.0.2.nupkg",
-        "sha512": "99c5585d51b7cb4193217ed75cdfc6923a6aca4f410e47a8bdca23dfa452321033410481a881354f58f39b362fbad18cbb48beab9613366b4931e18970a4cecb",
-        "dest": "nuget-sources",
-        "dest-filename": "semi.avalonia.dock.12.0.0.2.nupkg"
     },
     {
         "type": "file",

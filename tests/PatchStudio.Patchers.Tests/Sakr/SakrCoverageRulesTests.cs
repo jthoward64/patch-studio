@@ -272,7 +272,7 @@ public sealed class SakrCoverageRulesTests
     [Theory]
     [InlineData(0, true)]
     [InlineData(1, false)]
-    public void PanelsSlitUpToABaredHipAreALongTightSkirt(double leftHip, bool slit)
+    public void PanelsToTheAnklesAreALongSkirtTightWhereSlitUpToABaredHip(double leftHip, bool slit)
     {
         var dress = new FakeCoverage { [LeftHip] = leftHip, [RightHip] = 1, [PelvisFrontLow] = 1, [ButtLowerHalf] = 1, [Buttocks] = 1 };
         foreach (var leg in new[] { Leg.Left, Leg.Right })
@@ -285,7 +285,7 @@ public sealed class SakrCoverageRulesTests
 
         var suggested = Suggested(dress);
 
-        suggested.Contains("sakr:sakr_kwd_skirtLong").ShouldBe(slit);
+        suggested.ShouldContain("sakr:sakr_kwd_skirtLong");
         suggested.Contains("sakr:sakr_kwd_skirtTagTight").ShouldBe(slit);
         suggested.Count(t => t is "sakr:sakr_kwd_skirtLong" or "sakr:sakr_kwd_skirtShort" or "sakr:sakr_kwd_skirtMini" or "sakr:sakr_kwd_skirtMicro").ShouldBe(1);
     }

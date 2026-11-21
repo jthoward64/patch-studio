@@ -17,7 +17,7 @@ public sealed record SkirtLength(string Keyword, double From, double To, params 
 /// <summary>A way a skirt hangs: its terms on a leg, and how far down that leg it reaches.</summary>
 /// <param name="Terms">The shape's terms on the leg.</param>
 /// <param name="Hem">How far down the leg it reaches.</param>
-public sealed record SkirtShape(Func<Leg, CoverageTerm[]> Terms, Func<Leg, CoverageHem> Hem);
+public sealed record SkirtShape(Func<Leg, CoverageTerm[]> Terms, Func<Leg, CoverageMeasure> Hem);
 
 /// <summary>Skirt shapes, and lengths read from both legs at once so a skirt takes one length.</summary>
 public static class Skirts
@@ -40,12 +40,12 @@ public static class Skirts
     /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
     public static IReadOnlyList<SkirtShape> Shapes(ClothFilter? cloth = null) =>
     [
-        new(leg => Skirt(leg, cloth), leg => leg.Hem(cloth)),
+        new(leg => Skirt(leg, cloth), leg => new LongerHem(leg.Hem(cloth), leg.PanelHem(cloth))),
         new(leg => [.. PanelSkirt(leg, cloth), Under(Regions.LeftHip, LeftHip, SkirtHips, cloth)], leg => leg.PanelHem(cloth)),
         new(leg => [.. PanelSkirt(leg, cloth), Under(Regions.RightHip, RightHip, SkirtHips, cloth)], leg => leg.PanelHem(cloth)),
     ];
 
-    private static IEnumerable<(string Keyword, Func<CoverageHem, CoverageHem, CoverageTerm[]> Terms)> Choices(IReadOnlyList<SkirtLength> lengths)
+    private static IEnumerable<(string Keyword, Func<CoverageMeasure, CoverageMeasure, CoverageTerm[]> Terms)> Choices(IReadOnlyList<SkirtLength> lengths)
     {
         for (var i = 0; i < lengths.Count; i++)
         {
@@ -59,5 +59,5 @@ public static class Skirts
         }
     }
 
-    private static CoverageTerm[] Own(SkirtLength length, CoverageHem hem) => [Within(hem, length.From, length.To), .. length.Also];
+    private static CoverageTerm[] Own(SkirtLength length, CoverageMeasure hem) => [Within(hem, length.From, length.To), .. length.Also];
 }

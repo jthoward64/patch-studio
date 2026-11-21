@@ -55,6 +55,27 @@ public sealed class SlaCoverageRulesTests
         Suggested(new() { [ChestBack] = 1, [Shoulders] = shoulders, Gaps = { [ChestBack] = 3 } }).Contains("outfit:SLA_ArmorCapeMini").ShouldBe(cape);
 
     [Theory]
+    [InlineData(0.15, 1, "outfit:SLA_FullSkirt")]
+    [InlineData(0.3, 0.45, "outfit:SLA_MiniSkirt")]
+    public void ASkirtSlitUpTheFrontIsAsLongAsItsPanelsWhereAFlaredOneKeepsItsHem(double round, double panels, string skirt)
+    {
+        var worn = new FakeCoverage { [LeftHip] = 1, [RightHip] = 1, [PelvisFrontLow] = 1 };
+        foreach (var leg in new[] { Leg.Left, Leg.Right })
+        {
+            foreach (var (_, step) in leg.Hem().Steps.Where(s => s.At <= round))
+            {
+                worn[step] = 1;
+            }
+            foreach (var (_, step) in leg.PanelHem().Steps.Where(s => s.At <= panels))
+            {
+                worn[step] = 1;
+            }
+        }
+
+        Suggested(worn).Where(t => t.EndsWith("Skirt", StringComparison.Ordinal)).ShouldBe([skirt]);
+    }
+
+    [Theory]
     [InlineData(0.85, 0.25, "outfit:SLA_FullSkirt")]
     [InlineData(0.3, 0.25, "outfit:SLA_MiniSkirt")]
     [InlineData(0.05, 0.05, "outfit:SLA_MicroSkirt")]

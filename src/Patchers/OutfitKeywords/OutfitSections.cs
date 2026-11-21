@@ -10,7 +10,7 @@ internal static class OutfitSections
     {
         "ANDD Female" or "ANDD Male" => AndSections.Of(editorId),
         "CAEKD" => CaekdSections.Of(editorId),
-        "SLA" => new(SlaSections.Of(editorId)),
+        "SLA" => SlaSections.Of(editorId),
         "ORF" => new(OrfSections.Of(editorId)),
         _ => OutfitSection.None,
     };

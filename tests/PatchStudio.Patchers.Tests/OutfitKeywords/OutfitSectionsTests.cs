@@ -68,6 +68,30 @@ public sealed class OutfitSectionsTests
     }
 
     [Fact]
+    public void SexLabArousedOffersOneLengthCutOrHeelPerGarmentAndLeavesWhatStacksAsCheckboxes()
+    {
+        var root = BuiltPatchers.Open("outfit", Offering()).Layout.ShouldBeOfType<TraitSection>();
+
+        var sla = root.Children.OfType<TraitSection>().Single(s => s.Name == "SexLab Aroused").Children;
+        TraitNode[] After(string heading, int count) => [.. sla.SkipWhile(c => c.Name != heading).Take(count)];
+
+        sla.Select(c => c.Name).OfType<string>().ShouldBe(["Body outfit", "Parts", "Chest", "Bottom", "Legs", "Skirt", "Panties", "Shoes", "Cape", "Jewelry and piercings", "Toys", "Other"]);
+
+        var bottom = After("Bottom", 2);
+        bottom[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["SLA_PantsNormal", "SLA_MicroHotpants"]);
+        bottom[1].ShouldBeOfType<TraitCheckboxes>().Traits.ShouldBe(["SLA_PelvicCurtain"]);
+        var skirt = After("Skirt", 2);
+        skirt[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["SLA_FullSkirt", "SLA_MiniSkirt", "SLA_MicroSkirt"]);
+        skirt[1].ShouldBeOfType<TraitCheckboxes>().Traits.ShouldBe(["SLA_ShowgirlSkirt"]);
+        After("Panties", 1)[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(
+            ["SLA_PantiesNormal", "SLA_ThongT", "SLA_ThongLowleg", "SLA_ThongGstring", "SLA_ThongCString", "SLA_PastiesCrotch"]);
+        After("Legs", 1)[0].ShouldBeOfType<TraitCheckboxes>().Traits.ShouldBe(["SLA_HasLeggings", "SLA_HasStockings"]);
+        After("Shoes", 1)[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["SLA_BootsHeels", "SLA_KillerHeels"]);
+        After("Cape", 1)[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["SLA_ArmorCapeFull", "SLA_ArmorCapeMini"]);
+        After("Body outfit", 1)[0].ShouldBeOfType<TraitCheckboxes>();
+    }
+
+    [Fact]
     public void ASeeThroughBraTakesTheOpaqueBraOffTheItem()
     {
         var armors = new SkyrimMod(ModKey.FromFileName("Armors.esp"), SkyrimRelease.SkyrimSE);

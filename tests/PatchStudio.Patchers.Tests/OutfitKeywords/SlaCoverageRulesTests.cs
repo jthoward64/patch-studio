@@ -18,7 +18,7 @@ public sealed class SlaCoverageRulesTests
     public SlaCoverageRulesTests()
     {
         _skyrim.Keywords.Add(new Keyword(new FormKey(_skyrim.ModKey, 0x6C0EC), SkyrimRelease.SkyrimSE) { EditorID = "ArmorCuirass" });
-        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini"), (0x8F40Du, "SLA_FullSkirt"), (0x8F40Eu, "SLA_MiniSkirt"), (0x8F326u, "SLA_KillerHeels"), (0x8E856u, "SLA_Brabikini"), (0x8F40Au, "SLA_PastiesNipple"), (0x8EDC1u, "SLA_PantiesNormal") })
+        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini"), (0x8F40Du, "SLA_FullSkirt"), (0x8F40Eu, "SLA_MiniSkirt"), (0x8F326u, "SLA_KillerHeels"), (0x8E856u, "SLA_Brabikini"), (0x8F40Au, "SLA_PastiesNipple"), (0x8EDC1u, "SLA_PantiesNormal"), (0x8EDC2u, "SLA_ThongLowleg") })
         {
             _sla.Keywords.Add(new Keyword(new FormKey(_sla.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -37,6 +37,11 @@ public sealed class SlaCoverageRulesTests
     [InlineData(10, false)]
     public void PantiesLieOnTheCrotchWhereALoinclothsFlapHangsOffIt(float gap, bool panties) =>
         Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.1, Gaps = { [Vulva] = gap } }).Contains("outfit:SLA_PantiesNormal").ShouldBe(panties);
+
+    [Fact]
+    public void FullBackedPantiesWithBareHipsAreNormalPantiesNotLowLeg() =>
+        Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.1 }).Where(k => k.StartsWith("outfit:SLA_Panties", StringComparison.Ordinal) || k.StartsWith("outfit:SLA_Thong", StringComparison.Ordinal))
+            .ShouldBe(["outfit:SLA_PantiesNormal"]);
 
     [Fact]
     public void SheerPantiesAreTransparent() =>

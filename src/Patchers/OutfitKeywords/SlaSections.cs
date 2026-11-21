@@ -3,57 +3,63 @@
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
-/// <summary>SexLab Aroused's keywords by what they describe.</summary>
+/// <summary>SexLab Aroused's keywords by what they describe; one garment has one length, cut or heel, so those exclude each other.</summary>
 internal static class SlaSections
 {
-    private static readonly Dictionary<string, Func<string>> Sections = new(StringComparer.Ordinal)
-    {
-        ["EroticArmor"] = () => Strings.SectionBodyOutfit,
-        ["SLA_ArmorPretty"] = () => Strings.SectionBodyOutfit,
-        ["SLA_ArmorHalfNaked"] = () => Strings.SectionBodyOutfit,
-        ["SLA_ArmorHalfNakedBikini"] = () => Strings.SectionBodyOutfit,
-        ["SLA_ArmorLewdLeotard"] = () => Strings.SectionBodyOutfit,
-        ["SLA_ArmorSpendex"] = () => Strings.SectionBodyOutfit,
-        ["SLA_ArmorTransparent"] = () => Strings.SectionBodyOutfit,
-        ["SLA_ArmorCurtain"] = () => Strings.SectionBodyOutfit,
-        ["SLA_ArmorPartTop"] = () => Strings.SectionParts,
-        ["SLA_ArmorPartBottom"] = () => Strings.SectionParts,
-        ["SLA_ArmorFemaleOnly"] = () => Strings.SectionParts,
-        ["SLA_HasSleeves"] = () => Strings.SectionParts,
-        ["SLA_Brabikini"] = () => Strings.SectionChest,
-        ["SLA_PastiesNipple"] = () => Strings.SectionChest,
-        ["SLA_PantsNormal"] = () => Strings.SectionBottom,
-        ["SLA_MicroHotpants"] = () => Strings.SectionBottom,
-        ["SLA_PelvicCurtain"] = () => Strings.SectionBottom,
-        ["SLA_FullSkirt"] = () => Strings.SectionSkirt,
-        ["SLA_MiniSkirt"] = () => Strings.SectionSkirt,
-        ["SLA_MicroSkirt"] = () => Strings.SectionSkirt,
-        ["SLA_ShowgirlSkirt"] = () => Strings.SectionSkirt,
-        ["SLA_PantiesNormal"] = () => Strings.SectionPanties,
-        ["SLA_ThongT"] = () => Strings.SectionPanties,
-        ["SLA_ThongLowleg"] = () => Strings.SectionPanties,
-        ["SLA_ThongGstring"] = () => Strings.SectionPanties,
-        ["SLA_ThongCString"] = () => Strings.SectionPanties,
-        ["SLA_PastiesCrotch"] = () => Strings.SectionPanties,
-        ["SLA_HasLeggings"] = () => Strings.SectionLegs,
-        ["SLA_HasStockings"] = () => Strings.SectionLegs,
-        ["SLA_BootsHeels"] = () => Strings.SectionShoes,
-        ["SLA_KillerHeels"] = () => Strings.SectionShoes,
-        ["SLA_ArmorCapeFull"] = () => Strings.SectionCape,
-        ["SLA_ArmorCapeMini"] = () => Strings.SectionCape,
-        ["SLA_Earrings"] = () => Strings.SectionJewelry,
-        ["SLA_PiercingNose"] = () => Strings.SectionJewelry,
-        ["SLA_PiercingLips"] = () => Strings.SectionJewelry,
-        ["SLA_PiercingNipple"] = () => Strings.SectionJewelry,
-        ["SLA_PiercingBelly"] = () => Strings.SectionJewelry,
-        ["SLA_PiercingVulva"] = () => Strings.SectionJewelry,
-        ["SLA_PiercingClit"] = () => Strings.SectionJewelry,
-        ["SLA_AnalPlug"] = () => Strings.SectionToys,
-        ["SLA_AnalPlugTail"] = () => Strings.SectionToys,
-        ["SLA_AnalPlugBeads"] = () => Strings.SectionToys,
-        ["SLA_VaginalBeads"] = () => Strings.SectionToys,
-        ["SLA_VaginalDildo"] = () => Strings.SectionToys,
-    };
+    // in the order they show
+    private static readonly Entry[] Entries =
+    [
+        new("EroticArmor", () => Strings.SectionBodyOutfit),
+        new("SLA_ArmorPretty", () => Strings.SectionBodyOutfit),
+        new("SLA_ArmorHalfNaked", () => Strings.SectionBodyOutfit),
+        new("SLA_ArmorHalfNakedBikini", () => Strings.SectionBodyOutfit),
+        new("SLA_ArmorLewdLeotard", () => Strings.SectionBodyOutfit),
+        new("SLA_ArmorSpendex", () => Strings.SectionBodyOutfit),
+        new("SLA_ArmorTransparent", () => Strings.SectionBodyOutfit),
+        new("SLA_ArmorCurtain", () => Strings.SectionBodyOutfit),
+        new("SLA_ArmorPartTop", () => Strings.SectionParts),
+        new("SLA_ArmorPartBottom", () => Strings.SectionParts),
+        new("SLA_ArmorFemaleOnly", () => Strings.SectionParts),
+        new("SLA_HasSleeves", () => Strings.SectionParts),
+        new("SLA_Brabikini", () => Strings.SectionChest),
+        new("SLA_PastiesNipple", () => Strings.SectionChest),
+        new("SLA_PantsNormal", () => Strings.SectionBottom, "SLA/Pants"),
+        new("SLA_MicroHotpants", () => Strings.SectionBottom, "SLA/Pants"),
+        new("SLA_PelvicCurtain", () => Strings.SectionBottom),
+        new("SLA_HasLeggings", () => Strings.SectionLegs),
+        new("SLA_HasStockings", () => Strings.SectionLegs),
+        new("SLA_FullSkirt", () => Strings.SectionSkirt, "SLA/Skirt"),
+        new("SLA_MiniSkirt", () => Strings.SectionSkirt, "SLA/Skirt"),
+        new("SLA_MicroSkirt", () => Strings.SectionSkirt, "SLA/Skirt"),
+        new("SLA_ShowgirlSkirt", () => Strings.SectionSkirt),
+        new("SLA_PantiesNormal", () => Strings.SectionPanties, "SLA/Panties"),
+        new("SLA_ThongT", () => Strings.SectionPanties, "SLA/Panties"),
+        new("SLA_ThongLowleg", () => Strings.SectionPanties, "SLA/Panties"),
+        new("SLA_ThongGstring", () => Strings.SectionPanties, "SLA/Panties"),
+        new("SLA_ThongCString", () => Strings.SectionPanties, "SLA/Panties"),
+        new("SLA_PastiesCrotch", () => Strings.SectionPanties, "SLA/Panties"),
+        new("SLA_BootsHeels", () => Strings.SectionShoes, "SLA/Heels"),
+        new("SLA_KillerHeels", () => Strings.SectionShoes, "SLA/Heels"),
+        new("SLA_ArmorCapeFull", () => Strings.SectionCape, "SLA/Cape"),
+        new("SLA_ArmorCapeMini", () => Strings.SectionCape, "SLA/Cape"),
+        new("SLA_Earrings", () => Strings.SectionJewelry),
+        new("SLA_PiercingNose", () => Strings.SectionJewelry),
+        new("SLA_PiercingLips", () => Strings.SectionJewelry),
+        new("SLA_PiercingNipple", () => Strings.SectionJewelry),
+        new("SLA_PiercingBelly", () => Strings.SectionJewelry),
+        new("SLA_PiercingVulva", () => Strings.SectionJewelry),
+        new("SLA_PiercingClit", () => Strings.SectionJewelry),
+        new("SLA_AnalPlug", () => Strings.SectionToys),
+        new("SLA_AnalPlugTail", () => Strings.SectionToys),
+        new("SLA_AnalPlugBeads", () => Strings.SectionToys),
+        new("SLA_VaginalBeads", () => Strings.SectionToys),
+        new("SLA_VaginalDildo", () => Strings.SectionToys),
+    ];
 
-    public static string Of(string editorId) => Sections.TryGetValue(editorId, out var section) ? section() : Strings.SectionOther;
+    private static readonly Dictionary<string, int> Ranks = Entries.Index().ToDictionary(e => e.Item.EditorId, e => e.Index, StringComparer.Ordinal);
+
+    public static OutfitSection Of(string editorId) =>
+        Ranks.TryGetValue(editorId, out var rank) ? new(Entries[rank].Section(), Entries[rank].ExclusiveGroup, rank) : new(Strings.SectionOther);
+
+    private sealed record Entry(string EditorId, Func<string> Section, string? ExclusiveGroup = null);
 }

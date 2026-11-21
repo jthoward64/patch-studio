@@ -18,9 +18,10 @@ internal static class OutfitTraits
     public static IReadOnlyList<ITrait> Build(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist)
     {
         var sections = keywords.Values.Where(k => k.Owned).ToDictionary(k => k.EditorId, k => OutfitSections.Of(k.Group.Name, k.EditorId), StringComparer.Ordinal);
-        // each vocabulary's odd ones out last
+        // each vocabulary's odd ones out last, the rest as its sections rank them
         var owned = keywords.Values.Where(k => k.Owned)
-            .OrderBy(k => catalog.Groups.Index().First(g => g.Item == k.Group).Index).ThenBy(k => sections[k.EditorId].Name == Strings.SectionOther).ToList();
+            .OrderBy(k => catalog.Groups.Index().First(g => g.Item == k.Group).Index).ThenBy(k => sections[k.EditorId].Name == Strings.SectionOther)
+            .ThenBy(k => sections[k.EditorId].Rank).ToList();
         var exclusive = sections.Where(s => s.Value.ExclusiveGroup is not null).ToDictionary(s => s.Key, s => s.Value.ExclusiveGroup!, StringComparer.Ordinal);
         foreach (var pair in catalog.Opposites.Where(p => p.Count == 2))
         {

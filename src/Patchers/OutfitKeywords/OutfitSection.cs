@@ -6,7 +6,8 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <summary>Where a keyword sits within its vocabulary.</summary>
 /// <param name="Name">The part of the vocabulary it is listed under; null for none.</param>
 /// <param name="ExclusiveGroup">The keywords it excludes on one item, as the mod reading them settles on one; null when it excludes none.</param>
-internal sealed record OutfitSection(string? Name, string? ExclusiveGroup = null)
+/// <param name="Rank">Its place within its vocabulary, which otherwise keeps the catalogue's order.</param>
+internal sealed record OutfitSection(string? Name, string? ExclusiveGroup = null, int Rank = 0)
 {
     public static readonly OutfitSection None = new((string?)null);
 }

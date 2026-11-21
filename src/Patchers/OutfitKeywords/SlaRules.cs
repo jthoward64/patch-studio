@@ -42,8 +42,6 @@ internal static class SlaRules
         .. Both("SLA_PelvicCurtain", sex => [.. Hangs(Regions.Genitals, Genitals(sex)), Open(Regions.BetweenThighs, BetweenThighs, 0.3, Any)]),
         .. EitherLeg("SLA_PantiesNormal", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any)]),
         .. Thong(Any).SelectMany(back => EitherLeg("SLA_ThongT", (sex, leg) => [.. Panty(sex, leg, Any), .. back])),
-        // full behind, cut high at the sides
-        .. EitherLeg("SLA_ThongLowleg", (sex, leg) => [.. Panty(sex, leg, Any), FullBack(Any), Open(Regions.LeftHip, LeftHip, 0.2, Any), Open(Regions.RightHip, RightHip, 0.2, Any)]),
         // a string behind and at the hips, or none at all
         .. EitherLeg("SLA_ThongGstring", (sex, leg) => [.. Panty(sex, leg, Any), .. GStringBack(Any)]),
         .. EitherLeg("SLA_ThongCString", (sex, leg) => [.. Panty(sex, leg, Any), .. CStringBack(Any)]),

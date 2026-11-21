@@ -14,7 +14,7 @@ public static class CoverageAssets
 {
     /// <param name="session">The project, for the data folder, skeletons and textures.</param>
     /// <param name="files">An armor's meshes for one wearer, as <see cref="ModelAssets.Files"/> lists them, checked together.</param>
-    /// <param name="body">The wearer's whole naked body, for where rays cross the skin.</param>
+    /// <param name="body">The wearer's whole naked body, for where rays cross the skin, unless the armor carries its own (<see cref="OwnBody"/>).</param>
     /// <param name="textures">Textures' alpha, shared across the armors checked.</param>
     /// <param name="checks">The checks to run.</param>
     /// <param name="read">Given every data file the results can depend on, read now or kept from before; null when not wanted.</param>
@@ -25,6 +25,7 @@ public static class CoverageAssets
         ICollection<Problem>? skipped = null)
     {
         var parts = files.SelectMany(f => ModelAssets.Geometry(session, f, read, skipped)).ToList();
+        var worn = OwnBody.For(body, parts);
         // the bones the armor is placed on: a power armor piece stands on the frame's, not the wearer race's
         var skeleton = session.Skeletons.For([.. parts.SelectMany(p => p.Bones).Distinct()], files.Select(f => f.Skeleton).FirstOrDefault(s => s is not null), read);
         static string? DiffusePath(MeshPart part) => part.Shape.Textures is [{ Length: > 0 } path, ..] ? path : null;
@@ -37,8 +38,8 @@ public static class CoverageAssets
             }
         }
         var swings = SwingingBones.Of(skeleton);
-        var caster = new CoverageCaster([.. parts.Where(p => !HairShapes.Of(p, swings) && body.Reaches(p))], Diffuse, body, swings);
-        var wearer = new Wearer(b => skeleton is not null && skeleton.TryGet(b, out var t) ? t.Translation : null, body.Skin);
+        var caster = new CoverageCaster([.. parts.Except(worn.Parts).Where(p => !HairShapes.Of(p, swings) && worn.Reaches(p))], Diffuse, worn, swings);
+        var wearer = new Wearer(b => skeleton is not null && skeleton.TryGet(b, out var t) ? t.Translation : null, worn.Skin);
         var game = session.Records.Data.Source.Release.ToCategory();
         // every check's rays cast together, then handed back to each check
         List<CastRays?> sets = [.. checks.Select(check => check.Origin switch
@@ -46,7 +47,7 @@ public static class CoverageAssets
             BodyPoint point => RegionBones.Of(game, point.Region).Select(o => o.Locate(wearer, point.Along)).FirstOrDefault(o => o is not null) is { } origins
                 ? new CastRays(CoverageRays.For(check, origins), RegionBones.OtherSide(game, point.Region))
                 : null,
-            SkinArea area => body.SkinRays(check, area),
+            SkinArea area => worn.SkinRays(check, area),
             _ => throw new ArgumentOutOfRangeException(nameof(checks), check.Origin, null),
         })];
         var hits = caster.Cast([.. sets.OfType<CastRays>()]);

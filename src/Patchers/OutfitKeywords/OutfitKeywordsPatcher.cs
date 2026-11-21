@@ -17,8 +17,9 @@ public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.Patc
     {
         var catalog = Catalog.Value;
         var keywords = OutfitKeyword.Resolve(catalog, modlist, Manifest.Id);
+        var traits = OutfitTraits.Build(catalog, keywords, modlist);
         return PatcherOpening.Opened(new PatcherSession(
-            OutfitTraits.Build(catalog, keywords, modlist),
+            traits,
             [
                 new SuggestRecipe(new Suggestions(catalog, keywords, modlist, modlist.Coverage is null ? new HashSet<string>(StringComparer.Ordinal) : CoverageRules.Keywords)),
                 .. modlist.Coverage is { } coverage
@@ -28,6 +29,7 @@ public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.Patc
                         CoverageRules.All,
                         id => keywords.TryGetValue(id, out var k) && k.Form is not null ? k.Trait : null)]
                     : Array.Empty<IRecipe>(),
-            ]));
+            ],
+            layout: KeywordLayout.Build(traits, help: OutfitHelp.For(catalog, modlist))));
     }
 }

@@ -117,4 +117,49 @@
   <data name="SectionStyle" xml:space="preserve">
     <value>Style</value>
   </data>
+  <data name="HelpModesty" xml:space="preserve">
+    <value>Dynamic Feminine Female Modesty Animations has a woman cover herself when what she wears leaves her exposed. Modesty marks a piece that covers her and No Modesty a slot 32, 49 or 52 piece that does not; the No Modesty Top, Bottom and All keywords stop the animations while worn.</value>
+  </data>
+  <data name="HelpModestyWithAnd" xml:space="preserve">
+    <value>With Advanced Nudity Detection installed its nudity state decides instead: the blocking keywords do nothing, and a body piece with no AND keyword counts as covering.</value>
+  </data>
+  <data name="HelpAnd" xml:space="preserve">
+    <value>Advanced Nudity Detection works out a nudity state from these, such as showing bra, topless or nude, which modesty, arousal, dialogue and undressing mods read. Underwear sits under armor and armor under curtains, and each layer covers those beneath it unless it flashes. Give each part one keyword: the plain one covers, the see-through ones (T Low, T, T High) show what is under them 30, 50 or 70% of the time by default, and No Cover counts as worn but covers nothing. A body (slot 32) piece with no AND keyword counts as covering everything.</value>
+  </data>
+  <data name="HelpAndMale" xml:space="preserve">
+    <value>Advanced Nudity Detection's male set, read like the female one: underwear under armor under curtains, with the same see-through and No Cover levels. A body (slot 32) piece with no AND keyword counts as covering everything.</value>
+  </data>
+  <data name="HelpAndWithBare" xml:space="preserve">
+    <value>With BARE, an aroused character takes off items whose AND keywords do not fit their modesty stage, and an item with no AND keyword comes off at the first stage.</value>
+  </data>
+  <data name="HelpAndCurtain" xml:space="preserve">
+    <value>Loose cloth hanging over the body, meant for physics outfits. It covers only while it is not flashing, so it needs a {0} keyword too; without one it always flashes and covers nothing.</value>
+  </data>
+  <data name="HelpAndMiniskirt" xml:space="preserve">
+    <value>A pelvic and a rear curtain in one: it needs a {0} and an {1} keyword too, or it always flashes and covers nothing.</value>
+  </data>
+  <data name="HelpAndFlashRisk" xml:space="preserve">
+    <value>How often the curtain above slips and shows what is under it, by default 20% Low, 35% plain, 50% High, 65% Extreme and 80% Ultra, or 55 to 95% on a see-through curtain. Running and sprinting raise the odds.</value>
+  </data>
+  <data name="HelpOrf" xml:space="preserve">
+    <value>Outfit Recognition Framework has NPCs comment on what you wear, choosing lines by these keywords. Put them on the main body piece rather than boots, gloves or jewelry; more keywords give more varied comments. It also reads some AND, SexLab Aroused and TNG keywords as its own.</value>
+  </data>
+  <data name="HelpSla" xml:space="preserve">
+    <value>Tags other mods read to judge an outfit, such as BaboDialogue. OSL Aroused itself reads only Erotic Armor: on the body piece it makes the wearer count as naked, so those who see them grow aroused as if they were nude.</value>
+  </data>
+  <data name="HelpLicenses" xml:space="preserve">
+    <value>Licenses - Player Oppression decides from these which of its licenses an item needs; Ignore leaves the item out of its checks.</value>
+  </data>
+  <data name="HelpBare" xml:space="preserve">
+    <value>BARE undresses aroused characters stage by stage, judging each item by its Advanced Nudity Detection keywords. Ignore keeps an item on at every stage.</value>
+  </data>
+  <data name="HelpCaekd" xml:space="preserve">
+    <value>Which areas an item leaves exposed or covers, for mods such as Piercings Auto Show and Hide that show or hide piercings by them; CAEKD does nothing alone. A body piece with no CAEKD keyword counts as covering everything. Covered beats Exposed, and Exposed counts on any worn item, so Exposed on a bra or panties worn under clothes shows piercings through them. The UW keywords count only on an item with Clothing Underwear worn without a body piece.</value>
+  </data>
+  <data name="NoteAndIgnore" xml:space="preserve">
+    <value>Does nothing: Advanced Nudity Detection dropped it in 4.0.0. Use Effectively Naked to have it ignore an item.</value>
+  </data>
+  <data name="NoteAndMicroskirt" xml:space="preserve">
+    <value>So short it covers nothing: it only stops the wearer counting as bottomless, and needs no flash risk keyword.</value>
+  </data>
 </root>

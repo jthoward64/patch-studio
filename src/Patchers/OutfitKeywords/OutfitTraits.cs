@@ -51,12 +51,20 @@ internal static class OutfitTraits
         ];
     }
 
+    // catalogue notes that misstate what the keyword does
+    private static readonly Dictionary<string, string> Rewritten = new(StringComparer.Ordinal)
+    {
+        ["AND_Ignore"] = Strings.NoteAndIgnore,
+        ["AND_Microskirt"] = Strings.NoteAndMicroskirt,
+        ["AND_Microskirt_Male"] = Strings.NoteAndMicroskirt,
+    };
+
     private static string? Description(OutfitKeyword keyword, IModlistContext modlist)
     {
         var notes = (keyword.Entry.IfLoaded ?? [])
             .Where(n => n.Note is not null && modlist.IsActive(ModKey.FromFileName(n.Plugin)))
             .Select(n => n.Note);
-        var text = string.Join(' ', new[] { keyword.Entry.Note }.OfType<string>().Concat(notes));
+        var text = string.Join(' ', new[] { Rewritten.GetValueOrDefault(keyword.EditorId) ?? keyword.Entry.Note }.OfType<string>().Concat(notes));
         return text.Length == 0 ? keyword.EditorId : Punctuation.Qualified(text, keyword.EditorId);
     }
 

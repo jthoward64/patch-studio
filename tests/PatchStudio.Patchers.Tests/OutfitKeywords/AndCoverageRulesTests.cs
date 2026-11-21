@@ -19,7 +19,7 @@ public sealed class AndCoverageRulesTests
 
     public AndCoverageRulesTests()
     {
-        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt"), (0x806u, "AND_ChestCurtain"), (0x83Bu, "AND_ArmorTop_NoCover"), (0x817u, "AND_ShowgirlSkirt"), (0x810u, "AND_PelvicFlashRiskLow"), (0x80Du, "AND_PelvicFlashRisk"), (0x80Fu, "AND_PelvicFlashRiskHigh"), (0x80Eu, "AND_PelvicFlashRiskExtreme"), (0x81Au, "AND_PelvicFlashRiskUltra"), (0x82Cu, "AND_ArmorBottom"), (0x83Fu, "AND_ArmorBottomT_Low"), (0x804u, "AND_Bra"), (0x849u, "AND_BraT_Low"), (0x81Du, "AND_BraT"), (0x826u, "AND_NipplePasties"), (0x825u, "AND_NearlyNaked"), (0x876u, "AND_EffectivelyNaked"), (0x887u, "AND_NearlyNaked_Male"), (0x888u, "AND_NipplePasties_Male"), (0x839u, "AND_Bra_NoCover"), (0x82Au, "AND_ArmorTop") })
+        foreach (var (id, editorId) in new[] { (0x824u, "AND_Microskirt"), (0x80Au, "AND_CString"), (0x805u, "AND_Underwear"), (0x822u, "AND_PelvicCurtain"), (0x80Cu, "AND_AssCurtain"), (0x821u, "AND_Miniskirt"), (0x806u, "AND_ChestCurtain"), (0x83Bu, "AND_ArmorTop_NoCover"), (0x817u, "AND_ShowgirlSkirt"), (0x810u, "AND_PelvicFlashRiskLow"), (0x80Du, "AND_PelvicFlashRisk"), (0x80Fu, "AND_PelvicFlashRiskHigh"), (0x80Eu, "AND_PelvicFlashRiskExtreme"), (0x81Au, "AND_PelvicFlashRiskUltra"), (0x82Cu, "AND_ArmorBottom"), (0x83Fu, "AND_ArmorBottomT_Low"), (0x804u, "AND_Bra"), (0x849u, "AND_BraT_Low"), (0x81Du, "AND_BraT"), (0x826u, "AND_NipplePasties"), (0x825u, "AND_NearlyNaked"), (0x876u, "AND_EffectivelyNaked"), (0x887u, "AND_NearlyNaked_Male"), (0x888u, "AND_NipplePasties_Male"), (0x839u, "AND_Bra_NoCover"), (0x82Au, "AND_ArmorTop"), (0x828u, "AND_Hotpants") })
         {
             _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -58,6 +58,16 @@ public sealed class AndCoverageRulesTests
 
         suggested.ShouldContain("outfit:AND_Bra");
         suggested.ShouldNotContain("outfit:AND_NipplePasties");
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0.4, false)]
+    public void HotpantsCoverTheFrontBelowTheBeltWhereAThongWithPiecesAtTheHipsDoesNot(double front, bool hotpants)
+    {
+        var worn = new FakeCoverage { [Vulva] = 1, [PelvisFrontUnderBelt] = front, [Leg.Left.AroundThigh(0.1f)] = 0.7, [Leg.Right.AroundThigh(0.1f)] = 0.7, [Buttocks] = 0.27 };
+
+        Suggested(worn).Contains("outfit:AND_Hotpants").ShouldBe(hotpants);
     }
 
     [Fact]

@@ -117,7 +117,8 @@ public static class SuggestionStates
             for (var i = 0; i < recipes.Count; i++)
             {
                 cancel.ThrowIfCancellationRequested();
-                var suggested = Untrusted.Try(() => recipes[i].Recipe.Suggest(context, recipeAsk).ToList()) ?? [];
+                var asked = recipeAsk with { Assumed = context.Keywords.Except(record.Keywords).ToHashSet() };
+                var suggested = Untrusted.Try(() => recipes[i].Recipe.Suggest(context, asked).ToList()) ?? [];
                 foreach (var suggestion in suggested)
                 {
                     if (sessions.FindTrait(suggestion.Trait) is { } trait && !applied.Contains(suggestion.Trait)

@@ -120,6 +120,24 @@ public sealed class OutfitKeywordsPatcherTests
         suggested.ShouldContain("vanilla:Survival_ArmorCold");
     }
 
+    [Theory]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    public void AnotherFrameworksKeywordOnlyAssumedLeavesWhatCoverageMeasuresToTheMeshItCanMeasure(bool mesh, bool assumed, bool linked)
+    {
+        var sla = Plugin("SexLabAroused.esm", (0x8F40E, "SLA_MiniSkirt"));
+        _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, 0x821), SkyrimRelease.SkyrimSE) { EditorID = "AND_Miniskirt" });
+        var skirt = _armors.Armors.AddNew("Skirt");
+        skirt.Keywords = [sla.Keywords.Single().ToLink()];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, sla, _update, _andd, _caekd, _armors) { Coverage = mesh ? new FakeCoverage { [BodyChecks.Body] = 0.2 } : [] };
+        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "suggest");
+
+        var ask = RecipeAsks.Shown() with { Assumed = new HashSet<FormKey>(assumed ? [sla.Keywords.Single().FormKey] : []) };
+
+        recipe.Suggest(modlist.Context(skirt), ask).Select(s => s.Trait).Contains("outfit:AND_Miniskirt").ShouldBe(linked);
+    }
+
     [Fact]
     public void WhatTheLinksAddFollowsFromTheSuggestionsAndGoesWithADismissedOne()
     {

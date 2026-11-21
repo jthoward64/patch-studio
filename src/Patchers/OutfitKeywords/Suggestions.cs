@@ -13,8 +13,9 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <summary>The catalogue's suggestions for an armor, as Outfit Keyword Tagger's <c>Store::ArmorSuggestions</c> makes them.</summary>
 /// <remarks>
 /// Name rules, links from its keywords, then type rules; opposites dropped last. Rules for rings, necklaces and circlets
-/// pass over an item that covers more of the body than jewellery does, such as a cape keyed as a necklace. Name rules
-/// leave out keywords coverage measures on an item it can measure, so a name does not overrule its mesh.
+/// pass over an item that covers more of the body than jewellery does, such as a cape keyed as a necklace. Name rules, and
+/// links from keywords only assumed for now, leave out keywords coverage measures on an item it can measure, so neither a
+/// name nor another framework's reading of the mesh, whose meaning seldom matches, overrules coverage's own.
 /// </remarks>
 internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist, IReadOnlySet<string> measured)
 {
@@ -40,7 +41,8 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
 
     /// <param name="record">The armor.</param>
     /// <param name="declined">Qualified Trait names the user dismissed; not offered.</param>
-    public IReadOnlyList<(OutfitKeyword Keyword, string Reason)> For(IRecordContext record, IReadOnlySet<string> declined)
+    /// <param name="assumed">Keywords the armor carries only because other suggestions are assumed taken.</param>
+    public IReadOnlyList<(OutfitKeyword Keyword, string Reason)> For(IRecordContext record, IReadOnlySet<string> declined, IReadOnlySet<FormKey> assumed)
     {
         var current = record.Keywords;
         var found = new List<(OutfitKeyword Keyword, string Reason)>();
@@ -52,21 +54,22 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
             }
         }
 
+        var measurable = new Lazy<bool>(() => Measurable(record));
+        bool Measured(string editorId) => measured.Contains(editorId) && measurable.Value;
         if (record.Name is { Length: > 0 } name)
         {
             var lowered = AsciiText.Lower(name);
-            var measurable = new Lazy<bool>(() => Measurable(record));
             foreach (var words in _names)
             {
                 if (words.Find(lowered) is { } word)
                 {
-                    words.Rule.Add.Where(k => !measured.Contains(k) || !measurable.Value).ToList().ForEach(k => Add(k, Strings.FormatNameContains(word)));
+                    words.Rule.Add.Where(k => !Measured(k)).ToList().ForEach(k => Add(k, Strings.FormatNameContains(word)));
                 }
             }
         }
         foreach (var keyword in keywords.Values.Where(k => k.Form is { } form && current.Contains(form)))
         {
-            foreach (var (linked, reason) in Linked(keyword.EditorId))
+            foreach (var (linked, reason) in Linked(keyword.EditorId).Where(l => !assumed.Contains(keyword.Form!.Value) || !Measured(l.Keyword)))
             {
                 Add(linked, Strings.FormatAlreadyHas(keyword.EditorId, reason));
             }

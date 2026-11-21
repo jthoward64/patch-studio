@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 
 namespace PatchStudio.Contract;
@@ -35,6 +36,9 @@ public interface IRecipe
 /// <param name="Sex">Whose meshes to measure; null for both.</param>
 public sealed record RecipeAsk(IReadOnlySet<string> Dismissed, bool Running = false, MaleFemaleGender? Sex = null)
 {
+    /// <summary>The keywords the record carries only because other suggestions are assumed taken, to see what follows from them.</summary>
+    public IReadOnlySet<FormKey> Assumed { get; init; } = new HashSet<FormKey>();
+
     /// <summary>Always-on suggestions with nothing dismissed.</summary>
     public static RecipeAsk Shown { get; } = new(new HashSet<string>());
 }

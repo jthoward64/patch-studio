@@ -15,5 +15,5 @@ internal sealed class SuggestRecipe(Suggestions suggestions) : IRecipe
     public IReadOnlySet<string> Traits => suggestions.Traits;
 
     public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) =>
-        record.RecordType == "Armor" ? suggestions.For(record, ask.Dismissed).Select(s => new Suggestion(s.Keyword.Trait, s.Reason, Fallback: OutfitSections.Of(s.Keyword.Group.Name, s.Keyword.EditorId).ExclusiveGroup is not null)) : [];
+        record.RecordType == "Armor" ? suggestions.For(record, ask.Dismissed, ask.Assumed).Select(s => new Suggestion(s.Keyword.Trait, s.Reason, Fallback: OutfitSections.Of(s.Keyword.Group.Name, s.Keyword.EditorId).ExclusiveGroup is not null)) : [];
 }

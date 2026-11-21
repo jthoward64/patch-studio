@@ -143,6 +143,29 @@ public sealed class AndCoverageRulesTests
         SuggestedInTheBodySlot(new() { [Chest] = 1, [Belly] = 1, [Pelvis] = 1, [Buttocks] = 1, [Breasts] = 0.6 }).ShouldNotContain(t => t.EndsWith("Naked", StringComparison.Ordinal));
 
     [Fact]
+    public void AStrapHarnessCrossingTheNipplesButLeavingTheBreastsBareIsNearlyNaked() =>
+        SuggestedInTheBodySlot(new() { [LeftNipple] = 0.6, [RightNipple] = 0.7, [Breasts] = 0.25, [Belly] = 0.2, [Chest] = 0.2 }).ShouldContain("outfit:AND_NearlyNaked");
+
+    [Fact]
+    public void ATinyBikiniTopHidingBothNipplesIsABraNotNaked()
+    {
+        var suggested = SuggestedInTheBodySlot(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.2, [UpperBack] = 0.1, [Chest] = 0.05 });
+
+        suggested.ShouldContain("outfit:AND_Bra");
+        suggested.ShouldNotContain("outfit:AND_Bra_NoCover");
+        suggested.ShouldNotContain("outfit:AND_NearlyNaked");
+    }
+
+    [Fact]
+    public void ATopPulledUpOffOneNippleIsABraCoveringNothing()
+    {
+        var suggested = Suggested(new() { [Breasts] = 0.45, [LeftNipple] = 0.06, [RightNipple] = 0.64, [UpperBack] = 0.5, [ChestBack] = 0.45 });
+
+        suggested.ShouldContain("outfit:AND_Bra_NoCover");
+        suggested.ShouldNotContain("outfit:AND_Bra");
+    }
+
+    [Fact]
     public void AMansHarnessHidingNeitherChestNorGroinIsNearlyNaked() =>
         SuggestedInTheBodySlot(new() { [Belly] = 0.5, [Chest] = 0.3 }).ShouldContain("outfit:AND_NearlyNaked_Male");
 

@@ -27,7 +27,7 @@ internal static class AndRules
         .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [BreastsCovered(sex, 0.6, c), .. sex == MaleFemaleGender.Female ? NipplesCovered(0.8, c) : [], Covered(Regions.Belly, BellyFront, 0.6, c)], BreastsOrChest, noCover: true),
         // a bra is held on round the back or under the breasts, as pasties are not, and hides the nipples; shoulder
         // pieces standing off the back are not its back
-        .. Enumerable.Range(0, Held().Count).SelectMany(way => Layer("AND_Bra", "AND_Bra_Male", (sex, c) => [BreastsCovered(sex, 0.3, c), Open(Regions.ChestBack, ChestBack, 0.5, c with { MaxGap = OnTheBack }), Open(Regions.Navel, Navel, 0.25, c), Open(Regions.Body, Body, UnderwearBody, c), .. sex == MaleFemaleGender.Female ? [Held(c)[way], .. NipplesCovered(0.5, c)] : Array.Empty<CoverageTerm>()], BreastsOrChest, noCover: true)),
+        .. Enumerable.Range(0, Held().Count).SelectMany(way => Layer("AND_Bra", "AND_Bra_Male", (sex, c) => [BreastsCovered(sex, sex == MaleFemaleGender.Female ? BraBreasts : BraChest, c), Open(Regions.ChestBack, ChestBack, 0.5, c with { MaxGap = OnTheBack }), Open(Regions.Navel, Navel, 0.25, c), Open(Regions.Body, Body, UnderwearBody, c), .. sex == MaleFemaleGender.Female ? [Held(c)[way], .. NipplesCovered(NipplesHidden, c)] : Array.Empty<CoverageTerm>()], BreastsOrChest, noCover: true)),
         .. new[] { false, true }.SelectMany(skirt => Layer("AND_ArmorBottom", "AND_ArmorBottom_Male", (_, c) => ArmorBottom(c, skirt), _ => PelvisFront, noCover: true)),
         // thong-like pants: across the front below the belt and round the tops of the thighs, not the rear; a thong with
         // pieces at the hips leaves the front either side of it bare
@@ -39,7 +39,9 @@ internal static class AndRules
         .. Enumerable.Range(0, Thong().Count).SelectMany(form => Layer("AND_Thong", "AND_Thong_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), OnCrotch(Regions.Genitals, sex), .. Thong(c)[form], Open(Regions.Body, Body, UnderwearBody, c)], Genitals, noCover: true)),
         .. Layer("AND_CString", "AND_BananaHammock", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), OnCrotch(Regions.Genitals, sex), .. CStringBack(c), .. sex == MaleFemaleGender.Female ? [Open(Regions.LeftHip, LeftHip, 0.1, c), Open(Regions.RightHip, RightHip, 0.1, c)] : Array.Empty<CoverageTerm>(), Open(Regions.Body, Body, UnderwearBody, c)], Genitals),
         // worn but covering nothing: a frame round the breasts, a top that leaves them out, a bottom open at crotch and rear, crotchless panties
-        .. ForEach("AND_Bra_NoCover", "AND_Bra_NoCover_Male", sex => [.. sex == MaleFemaleGender.Female ? (CoverageTerm[])[.. NipplesBare(), Covered(Regions.Breasts, Breasts, FrameOnBreasts, Any)] : [BreastsBare(sex, 0.1, Any)], Within(new CoverageShare(Regions.ChestBack, ChestBack, Any), 0.05, 0.5), Open(Regions.Body, Body, UnderwearBody, Any)]),
+        // on the breasts but not hiding them: a nipple left bare, as a top pulled up off them or a strap across them leaves it
+        .. NippleOpen(Any).Select(open => Female("AND_Bra_NoCover", [open, Covered(Regions.Breasts, Breasts, FrameOnBreasts, Any), .. NoCoverBack()])),
+        Male("AND_Bra_NoCover_Male", [BreastsBare(MaleFemaleGender.Male, 0.1, Any), .. NoCoverBack()]),
         .. ForEach("AND_ArmorTop_NoCover", "AND_ArmorTop_NoCover_Male", sex => [BreastsBare(sex, 0.2, Any), Covered(Regions.ChestBackClose, ChestBack, 0.6, CloseCloth)]),
         .. ForEach("AND_ArmorBottom_NoCover", "AND_ArmorBottom_NoCover_Male", sex => [Covered(Regions.LeftHip, LeftHip, 0.8, Any), Covered(Regions.RightHip, RightHip, 0.8, Any), Open(Regions.Genitals, Genitals(sex), 0.1, Any), Open(Regions.Rear, ButtLowerHalf, 0.1, Any)]),
         .. ForEach("AND_Underwear_NoCover", "AND_Underwear_NoCover_Male", sex => [Covered(Regions.LeftHip, LeftHip, 0.3, Any), Covered(Regions.RightHip, RightHip, 0.3, Any), Open(Regions.Genitals, Genitals(sex), 0.1, Any), FullBack(Any), Open(Regions.RearHanging, ButtLowerHalfOuter, 0.5, Any), .. HighThighsBare(Any), Open(Regions.Body, Body, UnderwearBody, Any)]),
@@ -60,8 +62,8 @@ internal static class AndRules
         Female("AND_VaginaPasties", [Covered(Regions.Genitals, Vulva, 0.6, ClothFilter.Visible), Open(Regions.BetweenThighs, BetweenThighs, 0.1, ClothFilter.Visible), Open(Regions.Cleft, ButtCleft, 0.05, ClothFilter.Visible), Open(Regions.LeftHip, LeftHip, 0.05, ClothFilter.Visible), Open(Regions.RightHip, RightHip, 0.05, ClothFilter.Visible), Open(Regions.Body, Body, 0.03, ClothFilter.Visible)]),
         // how much of the body is covered; a body slot piece hiding nothing is nearly naked if it covers some of the torso, effectively if none
         .. ForEach("AND_CoversAll", "AND_CoversAll_Male", _ => [Covered(Regions.Body, Body, 0.95)]),
-        .. ForEach("AND_NearlyNaked", "AND_NearlyNaked_Male", sex => [Within(Torso(ClothFilter.Visible), NakedTorso, NearlyNakedTorso), .. Bare(sex)]),
-        .. ForEach("AND_EffectivelyNaked", "AND_EffectivelyNaked_Male", sex => [Within(Torso(ClothFilter.Visible), 0, Math.BitDecrement(NakedTorso)), .. Bare(sex)]),
+        .. Naked("AND_NearlyNaked", "AND_NearlyNaked_Male", Within(Torso(ClothFilter.Visible), NakedTorso, NearlyNakedTorso)),
+        .. Naked("AND_EffectivelyNaked", "AND_EffectivelyNaked_Male", Within(Torso(ClothFilter.Visible), 0, Math.BitDecrement(NakedTorso))),
         // a skirt or panel flashes the more often the shorter it hangs
         .. HemFlash("Pelvic", ["AND_PelvicCurtain", "AND_PelvicCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
         .. HemFlash("Ass", ["AND_AssCurtain", "AND_AssCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
@@ -86,7 +88,21 @@ internal static class AndRules
     // the least of the breasts a frame round them, or a top pulled up off them, still lies on
     private const double FrameOnBreasts = 0.05;
 
-    private static CoverageTerm[] NipplesBare() => [Open(Regions.LeftNipple, LeftNipple, 0.25, Any), Open(Regions.RightNipple, RightNipple, 0.25, Any)];
+    private static CoverageTerm[] NoCoverBack() => [Within(new CoverageShare(Regions.ChestBack, ChestBack, Any), 0.05, 0.5), Open(Regions.Body, Body, UnderwearBody, Any)];
+
+    // either nipple less than a bra hides it
+    private static CoverageTerm[] NippleOpen(ClothFilter cloth) =>
+        [Open(Regions.LeftNipple, LeftNipple, Math.BitDecrement(NipplesHidden), cloth), Open(Regions.RightNipple, RightNipple, Math.BitDecrement(NipplesHidden), cloth)];
+
+    // how much of each nipple a bra hides, and the least of the breasts it covers, however small its cups
+    private const double NipplesHidden = 0.75;
+    private const double BraBreasts = 0.15;
+
+    // the least of a man's chest a bra covers
+    private const double BraChest = 0.3;
+
+    // the most of the breasts an outfit hiding nothing covers
+    private const double BreastsBare = 0.3;
 
     // how far down the leg a skirt closed round the thighs hangs before it is too long to fly up and flash
     private const double CurtainHem = 0.2;
@@ -95,11 +111,14 @@ internal static class AndRules
     private const double NakedTorso = 0.01;
     private const double NearlyNakedTorso = 0.5;
 
-    // nothing hidden: neither genitals nor nipples, or a man's chest
-    private static CoverageTerm[] Bare(MaleFemaleGender sex) =>
+    private static IEnumerable<CoverageRule> Naked(string female, string male, CoverageTerm torso) =>
+        Sexes.SelectMany(sex => Bare(sex).Select(bare => sex == MaleFemaleGender.Female ? Female(female, [torso, .. bare]) : Male(male, [torso, .. bare])));
+
+    // nothing hidden, each way it can be so: neither genitals nor most of the breasts with a nipple left bare, or a man's chest
+    private static IEnumerable<CoverageTerm[]> Bare(MaleFemaleGender sex) =>
         sex == MaleFemaleGender.Female
-            ? [Open(Regions.Genitals, Vulva, 0.25, ClothFilter.Visible), Open(Regions.LeftNipple, LeftNipple, 0.25, ClothFilter.Visible), Open(Regions.RightNipple, RightNipple, 0.25, ClothFilter.Visible)]
-            : [Open(Regions.Genitals, Groin, 0.25, ClothFilter.Visible), BreastsBare(sex, 0.25, ClothFilter.Visible)];
+            ? NippleOpen(ClothFilter.Visible).Select(open => (CoverageTerm[])[Open(Regions.Genitals, Vulva, 0.25, ClothFilter.Visible), Open(Regions.Breasts, Breasts, Math.BitDecrement(BreastsBare), ClothFilter.Visible), open])
+            : [[Open(Regions.Genitals, Groin, 0.25, ClothFilter.Visible), BreastsBare(sex, 0.25, ClothFilter.Visible)]];
 
     // the keyword, its see-through grades, and where it has one, its no-cover form for cloth nearly all see-through
     private static IEnumerable<CoverageRule> Layer(string female, string male, Func<MaleFemaleGender, ClothFilter, CoverageTerm[]> terms, Func<MaleFemaleGender, CoverageCheck> key, bool noCover = false) =>

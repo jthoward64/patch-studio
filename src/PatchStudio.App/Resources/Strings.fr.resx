@@ -2730,12 +2730,6 @@
   <data name="RunRecipesRun" xml:space="preserve">
     <value>_Exécuter</value>
   </data>
-  <data name="RecipesKeptTitle" xml:space="preserve">
-    <value>Traits laissés en place</value>
-  </data>
-  <data name="RecipesKeptIntro" xml:space="preserve">
-    <value>Un framework d'exécution les donne en jeu, donc l'exécution les a laissés sur les enregistrements.</value>
-  </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>Suggéré : {0}</value>
   </data>

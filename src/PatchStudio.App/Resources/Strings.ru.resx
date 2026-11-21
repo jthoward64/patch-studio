@@ -2739,12 +2739,6 @@
   <data name="RunRecipesRun" xml:space="preserve">
     <value>_Запустить</value>
   </data>
-  <data name="RecipesKeptTitle" xml:space="preserve">
-    <value>Оставленные особенности</value>
-  </data>
-  <data name="RecipesKeptIntro" xml:space="preserve">
-    <value>Их выдаёт фреймворк во время игры, поэтому запуск оставил их на записях.</value>
-  </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>Предложено: {0}</value>
   </data>

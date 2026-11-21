@@ -2901,12 +2901,6 @@
   <data name="RunRecipesRun" xml:space="preserve">
     <value>_Run</value>
   </data>
-  <data name="RecipesKeptTitle" xml:space="preserve">
-    <value>Traits Left in Place</value>
-  </data>
-  <data name="RecipesKeptIntro" xml:space="preserve">
-    <value>A runtime framework gives these in game, so the run left them on the records.</value>
-  </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>Suggested: {0}</value>
   </data>

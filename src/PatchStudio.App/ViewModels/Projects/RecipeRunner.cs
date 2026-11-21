@@ -118,11 +118,5 @@ internal sealed class RecipeRunner(
                 Strings.SuggestionProblemsTitle, Strings.SuggestionProblemsIntro,
                 [.. problems.Select(p => Punctuation.Labeled(names[p.Record], ProblemText.Of(p.Problem)))])).ConfigureAwait(true);
         }
-        if (run.Kept is { Count: > 0 } kept)
-        {
-            await showNotice.Handle(new NoticeList(
-                Strings.RecipesKeptTitle, Strings.RecipesKeptIntro,
-                [.. kept.Select(k => Punctuation.Labeled(names[k.Record], Punctuation.Qualified(k.Trait.Trait.Info.DisplayName, Punctuation.List(k.Frameworks))))])).ConfigureAwait(true);
-        }
     }
 }

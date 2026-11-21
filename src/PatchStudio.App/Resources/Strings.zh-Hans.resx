@@ -2745,12 +2745,6 @@
   <data name="RunRecipesRun" xml:space="preserve">
     <value>运行(_R)</value>
   </data>
-  <data name="RecipesKeptTitle" xml:space="preserve">
-    <value>保留的特性</value>
-  </data>
-  <data name="RecipesKeptIntro" xml:space="preserve">
-    <value>运行时框架会在游戏中添加这些，因此运行将其保留在记录上。</value>
-  </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>建议：{0}</value>
   </data>

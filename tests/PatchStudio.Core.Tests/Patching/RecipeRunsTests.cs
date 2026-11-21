@@ -17,7 +17,7 @@ public sealed class RecipeRunsTests
     private static readonly TestModlist Modlist = new(GameRelease.SkyrimSE);
 
     [Fact]
-    public void ReplacingTakesOffWhatIsNotSuggestedAgainKeepsWhatIsAndLeavesAFrameworksTraitListed()
+    public void ReplacingTakesOffWhatIsNotSuggestedAgainWhetherThePluginOrAFrameworkGivesItAndKeepsWhatIs()
     {
         var setup = Setup.Open("Replace");
         ProjectAction[] applied = [new ApplyTrait("p:applied", [setup.Record.FormKey]), new ApplyTrait("p:again", [setup.Record.FormKey])];
@@ -27,14 +27,14 @@ public sealed class RecipeRunsTests
         var run = RecipeRuns.Run(setup.Sessions, replay, [setup.Record], Modlist, setup.Baseline, ask, TestContext.Current.CancellationToken);
 
         run.Removed.ShouldBe([("p:applied", setup.Record.FormKey)]);
-        run.Unkeyworded.Select(u => u.Keyword).ShouldBe([new KeywordForm(setup.Keywords["plugin"]), new KeywordForm(setup.Keywords["needer"])]);
-        run.Kept.ShouldHaveSingleItem().ShouldSatisfyAllConditions(k => k.Trait.QualifiedName.ShouldBe("p:framework"), k => k.Frameworks.ShouldBe(["Fw"]));
+        run.Unkeyworded.Select(u => u.Keyword)
+            .ShouldBe([new KeywordForm(setup.Keywords["plugin"]), new KeywordForm(setup.Keywords["framework"]), new KeywordForm(setup.Keywords["needer"])]);
         run.Suggestions.Select(s => s.Trait.QualifiedName).ShouldBe(["p:fresh"]);
 
         var after = GestureReplay.Replay([.. applied, .. RecipeRuns.Actions([run])], setup.Sessions, setup.Find, Modlist);
         var keywords = TraitStates.Effective(after, [setup.Record], Modlist, setup.Baseline, TestContext.Current.CancellationToken).Single().Keywords;
         keywords.ShouldBe(
-            [setup.Keywords["kept"], setup.Keywords["shared"], setup.Keywords["framework"], setup.Keywords["again"], setup.Keywords["fresh"]],
+            [setup.Keywords["kept"], setup.Keywords["shared"], setup.Keywords["again"], setup.Keywords["fresh"]],
             ignoreOrder: true);
         after.Traits[setup.Record.FormKey].Keys.ShouldBe(["p:again", "p:fresh"], ignoreOrder: true);
     }
@@ -52,7 +52,7 @@ public sealed class RecipeRunsTests
 
         RecipeRuns.Actions([alongside]).Select(a => a.ShouldBeOfType<ApplyTrait>()).Select(a => (a.Trait, a.Records.Single(), a.Recipe))
             .ShouldBe([("p:again", setup.Record.FormKey, "p:r"), ("p:fresh", setup.Record.FormKey, "p:r")]);
-        alongside.Kept.ShouldBeEmpty();
+        alongside.Unkeyworded.ShouldBeEmpty();
         RecipeRuns.Actions([skipped]).ShouldBeEmpty();
     }
 
@@ -61,7 +61,7 @@ public sealed class RecipeRunsTests
     {
         var (first, second) = (FakeRecords.Armor("BatchFirst", "First"), FakeRecords.Armor("BatchSecond", "Second"));
         var keyword = new KeywordForm(FakeRecords.Keyword("BatchKeyword"));
-        RecipeRun Batch(IRecordContext record) => new([], [("p:t", record.FormKey)], [(keyword, record.FormKey)], [], []);
+        RecipeRun Batch(IRecordContext record) => new([], [("p:t", record.FormKey)], [(keyword, record.FormKey)], []);
 
         var actions = RecipeRuns.Actions([Batch(first), Batch(second)]);
 
@@ -109,7 +109,7 @@ public sealed class RecipeRunsTests
     }
 
     [Fact]
-    public void ATraitAnotherProjectTraitGivesIsNotListedAsLeftByAFramework()
+    public void AKeywordAnotherProjectTraitGivesStaysOn()
     {
         var keyword = FakeRecords.Keyword("SharedByProject");
         var record = FakeRecords.Armor("SharedByProjectArmor", "Armor");
@@ -122,7 +122,7 @@ public sealed class RecipeRunsTests
 
         var run = RecipeRuns.Run(sessions, replay, [record], Modlist, _ => [], ask, TestContext.Current.CancellationToken);
 
-        run.Kept.ShouldBeEmpty();
+        run.Unkeyworded.ShouldBeEmpty();
         run.Removed.ShouldBe([("p:replaced", record.FormKey)]);
     }
 

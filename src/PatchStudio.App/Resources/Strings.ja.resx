@@ -2763,12 +2763,6 @@
   <data name="RunRecipesRun" xml:space="preserve">
     <value>実行(_R)</value>
   </data>
-  <data name="RecipesKeptTitle" xml:space="preserve">
-    <value>残した特性</value>
-  </data>
-  <data name="RecipesKeptIntro" xml:space="preserve">
-    <value>ランタイムフレームワークがゲーム内で付与するため、実行ではレコードに残しました。</value>
-  </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>提案: {0}</value>
   </data>

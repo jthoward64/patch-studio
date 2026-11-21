@@ -2700,12 +2700,6 @@
   <data name="RunRecipesRun" xml:space="preserve">
     <value>_Ausführen</value>
   </data>
-  <data name="RecipesKeptTitle" xml:space="preserve">
-    <value>Belassene Traits</value>
-  </data>
-  <data name="RecipesKeptIntro" xml:space="preserve">
-    <value>Ein Laufzeit-Framework vergibt diese im Spiel, daher hat der Lauf sie an den Records belassen.</value>
-  </data>
   <data name="SuggestedTrait" xml:space="preserve">
     <value>Vorgeschlagen: {0}</value>
   </data>

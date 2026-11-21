@@ -4,6 +4,7 @@
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
@@ -64,30 +65,33 @@ public sealed class OutfitKeywordsCoverageTests
     }
 
     [Fact]
-    public void ReplacingLeavesATraitKidGivesListedUnderKidWithItsKeywordOnAndTakesOffTheProjects()
+    public void ReplacingTakesOffATraitKidGivesWithARuleOnlyAWriterAfterKidKeeps()
     {
         using var game = new SkyrimMo2();
         var outfits = Outfits(game, "3ba");
         game.Files("Tops", "Tops_KID.ini", $"Keyword = AND_ArmorTop|Armor|0x{outfits.Guard.ID:X}~Outfits.esp\n");
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var session = Open(game);
         var guard = ListedRecord.Of(session, outfits.Guard);
         session.Do([new ApplyTrait("outfit:AND_Hotpants", [outfits.Guard])]).Problems.ShouldBeEmpty();
         SessionRecipe[] recipes = [session.Patchers.FindRecipe(Recipe)!];
         var replace = RecipeGroups.Of(session.Patchers, recipes).ToDictionary(g => g.Group, _ => GroupChoice.Replace);
+        var top = new KeywordForm(Keyword(game, "AND_ArmorTop"));
 
         var run = session.RunRecipes([guard], RecipeGroups.Run(session.Patchers, recipes, replace, null, followOns: true), TestContext.Current.CancellationToken);
-
-        var kept = run.Kept.ShouldHaveSingleItem();
-        (kept.Record, kept.Trait.QualifiedName).ShouldBe((outfits.Guard, "outfit:AND_ArmorTop"));
-        kept.Frameworks.ShouldBe(["Keyword Item Distributor (KID)"]);
-        run.Removed.ShouldBe([("outfit:AND_Hotpants", outfits.Guard)]);
-        run.Unkeyworded.ShouldBeEmpty();
         var replay = session.Do(RecipeRuns.Actions([run]));
+
+        run.Removed.ShouldBe([("outfit:AND_Hotpants", outfits.Guard)]);
+        run.Unkeyworded.ShouldBe([(top, outfits.Guard)]);
         replay.Problems.ShouldBeEmpty();
         replay.Traits.GetValueOrDefault(outfits.Guard)?.Keys.ShouldNotContain("outfit:AND_Hotpants");
         var keywords = TraitStates.Effective(replay, [guard], session.Modlist, session.Baseline, TestContext.Current.CancellationToken).Single().Keywords;
-        keywords.ShouldContain(Keyword(game, "AND_ArmorTop"));
+        keywords.ShouldNotContain(top.FormKey);
         keywords.ShouldNotContain(Keyword(game, "AND_Hotpants"));
+        session.RuntimeConflicts(ExportFormat.Plugin, "Out").ShouldContain(c => c.Record == outfits.Guard && c.Change == new KeywordAspect(top)
+            && c.UndoneBy!.Framework == "Keyword Item Distributor (KID)");
+        session.ChooseFormat(new EditType(nameof(RemoveKeyword), "Armor"), "skypatcher");
+        session.RuntimeConflicts(ExportFormat.PatcherConfig, "Out").ShouldNotContain(c => c.Record == outfits.Guard && c.Change == new KeywordAspect(top));
     }
 
     [Fact]

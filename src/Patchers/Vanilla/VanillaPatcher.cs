@@ -16,14 +16,14 @@ public sealed class VanillaPatcher() : GamePatcher("vanilla", Strings.PatcherNam
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log)
     {
         var skyrim = modlist.Release.ToCategory() == GameCategory.Skyrim;
-        var (families, advanced) = skyrim ? (SkyrimFamilies.All, SkyrimFamilies.Advanced) : (Fallout4Families.All, Fallout4Families.Advanced);
+        var (families, advanced, help) = skyrim ? (SkyrimFamilies.All, SkyrimFamilies.Advanced, SkyrimFamilies.Help) : (Fallout4Families.All, Fallout4Families.Advanced, Fallout4Families.Help);
         var masters = BaseMasters(modlist);
         var traits = KeywordTraits.Build(modlist, families, masters.Contains);
         IReadOnlyList<ITrait> all = [.. traits, .. CraftedAt(modlist)];
         return PatcherOpening.Opened(new PatcherSession(
             all,
             [skyrim ? new SkyrimSuggestions(Manifest.Id, traits) : new Fallout4Suggestions(Manifest.Id, traits)],
-            layout: KeywordLayout.Build(all, WarnOn, advanced)));
+            layout: KeywordLayout.Build(all, WarnOn, advanced, (category, section) => section is not null ? null : category == Strings.CategoryCraftedAt ? Strings.HelpCraftedAt : help.GetValueOrDefault(category))));
     }
 
     // a recipe moves to any workbench the load order's recipes are crafted at, a mod's included

@@ -34,6 +34,9 @@ internal static class Fallout4Families
         new(Strings.CategorySound, "s_", ItemTypes.Weapon, OfficialTag: true, KeywordType: "Sound"),
     ];
 
+    /// <summary>What a category's keywords do in game, by category.</summary>
+    public static readonly IReadOnlyDictionary<string, string> Help = new Dictionary<string, string>(StringComparer.Ordinal);
+
     /// <summary>Categories rarely changed: instance naming, and keywords that set how the game treats a record rather than describe it.</summary>
     public static readonly IReadOnlySet<string> Advanced = new HashSet<string> { Strings.CategoryInstanceNaming, Strings.CategoryAnimations, Strings.CategorySound };
 }

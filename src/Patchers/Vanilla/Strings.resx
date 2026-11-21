@@ -171,4 +171,64 @@
   <data name="RecipeSkyrimDescription" xml:space="preserve">
     <value>Weight class, slot, material, weapon type and vendor keywords from the item's data and name</value>
   </data>
+  <data name="HelpCraftedAt" xml:space="preserve">
+    <value>The workbench whose menu lists the recipe; it shows at every workbench carrying that keyword and nowhere else.</value>
+  </data>
+  <data name="HelpSkyrimWeightClass" xml:space="preserve">
+    <value>Juggernaut and Agile Defender raise the armor rating of Heavy and Light pieces by it, and Well Fitted, Custom Fit, Conditioning and Unhindered check it. Oakflesh and the other flesh spells work only while neither is worn. Nothing in the base game reads Clothing or Jewelry. The skill a piece trains comes from its armor type, not this keyword.</value>
+  </data>
+  <data name="HelpSkyrimSlot" xml:space="preserve">
+    <value>The body part a piece counts as. The enchanter offers enchantments by it, such as Fortify Carry Weight only on gauntlets, boots, rings and necklaces, and Well Fitted and Custom Fit need a cuirass, helmet, gauntlets and boots. NPCs remark that you are naked while nothing worn has Armor Cuirass or Clothing Body.</value>
+  </data>
+  <data name="HelpSkyrimArmorMaterial" xml:space="preserve">
+    <value>The smithing perk that doubles tempering reads it (Steel Smithing for steel and so on), and Well Fitted and Custom Fit count only a full set of one material. An item normally has one.</value>
+  </data>
+  <data name="HelpSkyrimClothingQuality" xml:space="preserve">
+    <value>No base game record reads these; mods judging how well dressed someone is may.</value>
+  </data>
+  <data name="HelpSkyrimJewelry" xml:space="preserve">
+    <value>Necklace, Ring and Circlet decide which enchantments the enchanter offers, as the slot keywords do. No base game record reads Jewelry Expensive.</value>
+  </data>
+  <data name="HelpSkyrimWeaponMaterial" xml:space="preserve">
+    <value>The smithing perk that doubles tempering reads it (Steel Smithing for steel and so on), and Silver adds silver's extra damage to undead and werewolves.</value>
+  </data>
+  <data name="HelpSkyrimWeaponType" xml:space="preserve">
+    <value>Which weapon perks apply: Bladesman to swords, Bone Breaker to maces, Hack and Slash to war axes, the two-handed critical perks to greatswords, battleaxes and warhammers, the archery ones to bows. Some dialogue and kill moves check it too. The animations and the skill come from the weapon's own type, not this keyword.</value>
+  </data>
+  <data name="HelpSkyrimFistsPerk" xml:space="preserve">
+    <value>Fists of Steel's extra unarmed damage depends on which of these the worn gauntlets carry; heavy gauntlets with none get no bonus.</value>
+  </data>
+  <data name="HelpSkyrimSurvival" xml:space="preserve">
+    <value>Survival Mode counts Warm pieces as warmer and Cold ones as colder; an item with neither keeps its normal warmth.</value>
+  </data>
+  <data name="HelpSkyrimVendor" xml:space="preserve">
+    <value>Which merchants buy it: each merchant buys only items carrying a vendor keyword on their own list.</value>
+  </data>
+  <data name="HelpSkyrimLocation" xml:space="preserve">
+    <value>Quests, random encounters and dialogue pick places by these, such as a cleared dungeon for a radiant quest or an inn for a bard; a wrong one can send quests to the wrong place.</value>
+  </data>
+  <data name="HelpSkyrimActorType" xml:space="preserve">
+    <value>Spells, perks, kill moves and dialogue decide who they affect by these, such as Turn Undead and silver weapons on Undead and Banish on Daedra.</value>
+  </data>
+  <data name="HelpSkyrimJob" xml:space="preserve">
+    <value>A few lines of dialogue and AI packages check it; it does not make anyone a merchant or trainer, which their factions decide.</value>
+  </data>
+  <data name="HelpSkyrimImmunity" xml:space="preserve">
+    <value>Protects the actor from one effect, such as paralysis, soul trap, reanimation, Disintegrate or decapitating kill moves.</value>
+  </data>
+  <data name="HelpSkyrimFurniture" xml:space="preserve">
+    <value>Picks the idle animations actors play on it.</value>
+  </data>
+  <data name="HelpSkyrimWorkbench" xml:space="preserve">
+    <value>Which recipes it offers: each recipe names the workbench keyword it needs, so a forge without Crafting Smithing Forge lists no smithing recipes.</value>
+  </data>
+  <data name="NoteDaedricArtifact" xml:space="preserve">
+    <value>Vigilants of Stendarr stop you over it, and witch hunters remark on it.</value>
+  </data>
+  <data name="NoteMagicDisallowEnchanting" xml:space="preserve">
+    <value>Cannot be disenchanted at an enchanting table.</value>
+  </data>
+  <data name="NoteVendorNoSale" xml:space="preserve">
+    <value>No merchant buys it.</value>
+  </data>
 </root>

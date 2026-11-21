@@ -38,9 +38,9 @@ internal static class AndRules
         .. Layer("AND_Hotpants", "AND_Hotpants_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), Covered(Regions.PelvisFront, PelvisFrontUnderBelt, 0.8, c), Open(Regions.Buttocks, Buttocks, 0.35, c), Covered(Regions.LeftHighThigh, Leg.Left.AroundThigh(0.1f), 0.5, c), Covered(Regions.RightHighThigh, Leg.Right.AroundThigh(0.1f), 0.5, c)], Genitals),
         // cloth behind, none in front
         .. Layer("AND_ShowgirlSkirt", "AND_HimboSkirt", (sex, c) => [Covered(Regions.PelvisBack, Rear, 0.8, c), Open(Regions.PelvisFront, PelvisFront, 0.7, c), Open(Regions.Genitals, Genitals(sex), 0.25, c), Open(Regions.UpperBackHanging, ChestBack, 0.5, HangingCloth)], _ => Rear),
-        // the crotch, then how much of the buttocks, a strip across them, or nothing behind or at the hips; worn under an
-        // opaque bottom, left unsaid
-        .. Layer("AND_Underwear", "AND_Underwear_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), OnCrotch(Regions.Genitals, sex), FullBack(c), .. HighThighsBare(c)], Genitals, noCover: true, over: "AND_ArmorBottom"),
+        // the crotch, then how much of the buttocks, a strip across them, or nothing behind or at the hips, the thighs bare
+        // under whatever hangs over them; worn under an opaque bottom, left unsaid
+        .. Layer("AND_Underwear", "AND_Underwear_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), OnCrotch(Regions.Genitals, sex), FullBack(c), .. HighThighsBare(c with { MaxGap = TrouserGap })], Genitals, noCover: true, over: "AND_ArmorBottom"),
         .. Enumerable.Range(0, Thong().Count).SelectMany(form => Layer("AND_Thong", "AND_Thong_Male", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), OnCrotch(Regions.Genitals, sex), .. Thong(c)[form]], Genitals, noCover: true, over: "AND_ArmorBottom")),
         .. Layer("AND_CString", "AND_BananaHammock", (sex, c) => [Covered(Regions.Genitals, Genitals(sex), 0.6, c), OnCrotch(Regions.Genitals, sex), .. CStringBack(c), .. sex == MaleFemaleGender.Female ? [Open(Regions.LeftHip, LeftHip, 0.1, c), Open(Regions.RightHip, RightHip, 0.1, c)] : Array.Empty<CoverageTerm>()], Genitals, over: "AND_ArmorBottom"),
         // worn but covering nothing: a frame round the breasts, a top that leaves them out, a bottom open at crotch and rear, crotchless panties
@@ -82,15 +82,15 @@ internal static class AndRules
         .. Flash("Chest", new BodyPoint(BodyRegion.Belly, 1), new Aim(0, 70), ["AND_ChestCurtain", "AND_ChestCurtainT"]),
     ];
 
-    // the crotch, rear and hips below the belt, closed under the crotch as pants are, or a skirt closed round the thighs
-    // too long to fly up
+    // the crotch, rear and hips below the belt, closed under the crotch and round the tops of the thighs as pants are, not
+    // panties under panels, or a skirt closed round the thighs too long to fly up
     private static CoverageTerm[] ArmorBottom(ClothFilter c, bool skirt) =>
     [
         Covered(Regions.PelvisFront, PelvisFrontUnderBelt, 0.8, c), Covered(Regions.PelvisBack, Rear, 0.8, c),
         Covered(Regions.LeftHip, LeftHipUnderBelt, 0.8, c), Covered(Regions.RightHip, RightHipUnderBelt, 0.8, c),
         .. skirt
             ? (CoverageTerm[])[.. ClearOfLegs(c, Leg.Left, Leg.Right), Covered(Regions.LeftOuterThigh, LeftOuterThigh, 0.5, c), Covered(Regions.RightOuterThigh, RightOuterThigh, 0.5, c), Within(Leg.Left.PanelHem(c), CurtainHem, 1)]
-            : [Covered(Regions.PelvisBelow, PelvisBelow, 0.8, c), Covered(Regions.BetweenThighs, BetweenThighs, 0.8, c)],
+            : [Covered(Regions.PelvisBelow, PelvisBelow, 0.8, c), Covered(Regions.BetweenThighs, BetweenThighs, 0.8, c), .. new[] { Leg.Left, Leg.Right }.Select(leg => Covered(Regions.HighThigh(leg), leg.AroundThigh(0.1f), TrouserLegs, c with { MaxGap = TrouserGap }))],
     ];
 
     // the least of the breasts a top down the front over the belly covers, the nipples hidden
@@ -98,6 +98,10 @@ internal static class AndRules
 
     // the most of the chest's back a top with nothing round it covers
     private const double BareBack = 0.05;
+
+    // how much of the top of each thigh a trouser leg covers, and the most it stands off the skin, where a panel hangs
+    private const double TrouserLegs = 0.5;
+    private const double TrouserGap = 2;
 
     // a bra's band lies on the back, a pauldron or mantle stands off it
     private const double OnTheBack = 2;

@@ -221,8 +221,8 @@ public sealed class AndCoverageRulesTests
         Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.2, Gaps = { [Vulva] = gap } }).Contains("outfit:AND_Underwear").ShouldBe(underwear);
 
     [Fact]
-    public void ASkirtHangingOverTheTopOfTheThighsIsNoUnderwear() =>
-        Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.2, [Leg.Left.AroundThigh(0.1f)] = 1, [Leg.Right.AroundThigh(0.1f)] = 1 }).ShouldNotContain("outfit:AND_Underwear");
+    public void ShortsLyingRoundTheTopsOfTheThighsAreNoUnderwear() =>
+        Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.2, [Leg.Left.AroundThigh(0.1f)] = 1, [Leg.Right.AroundThigh(0.1f)] = 1, Gaps = { [Leg.Left.AroundThigh(0.1f)] = 0.5f, [Leg.Right.AroundThigh(0.1f)] = 0.5f } }).ShouldNotContain("outfit:AND_Underwear");
 
     [Theory]
     [InlineData(0, false)]
@@ -234,6 +234,31 @@ public sealed class AndCoverageRulesTests
         flap.Sheer[PelvisFront] = sheer;
 
         Suggested(flap).Contains("outfit:AND_PelvicCurtain").ShouldBe(curtain);
+    }
+
+    [Fact]
+    public void PantiesUnderPanelsClosingRoundTheHipsAreUnderwearNotTrousers()
+    {
+        var outfit = Trousers(legs: false);
+        outfit[Vulva] = 1;
+        outfit[Buttocks] = 1;
+
+        var suggested = Suggested(outfit);
+        suggested.ShouldContain("outfit:AND_Underwear");
+        suggested.ShouldNotContain("outfit:AND_ArmorBottom");
+    }
+
+    [Fact]
+    public void PantiesUnderASkirtHangingOverTheThighsAreUnderwear()
+    {
+        var outfit = new FakeCoverage { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.6 };
+        foreach (var leg in new[] { Leg.Left, Leg.Right })
+        {
+            outfit[leg.AroundThigh(0.1f)] = 1;
+            outfit.Gaps[leg.AroundThigh(0.1f)] = 5;
+        }
+
+        Suggested(outfit).ShouldContain("outfit:AND_Underwear");
     }
 
     [Theory]
@@ -398,8 +423,8 @@ public sealed class AndCoverageRulesTests
     [Fact]
     public void OpaqueClothBehindASheerLayerIsOnlyItsSeeThroughGrade()
     {
-        CoverageCheck[] bottom = [PelvisFront, PelvisFrontUnderBelt, Rear, PelvisBelow, BetweenThighs, LeftHipUnderBelt, RightHipUnderBelt];
-        var robe = new FakeCoverage { Solid = [.. bottom], Sheer = { [PelvisFront] = 0.3 } };
+        CoverageCheck[] bottom = [PelvisFront, PelvisFrontUnderBelt, Rear, PelvisBelow, BetweenThighs, LeftHipUnderBelt, RightHipUnderBelt, Leg.Left.AroundThigh(0.1f), Leg.Right.AroundThigh(0.1f)];
+        var robe = new FakeCoverage { Solid = [.. bottom], Sheer = { [PelvisFront] = 0.3 }, Gaps = { [Leg.Left.AroundThigh(0.1f)] = 0.5f, [Leg.Right.AroundThigh(0.1f)] = 0.5f } };
         foreach (var check in bottom)
         {
             robe[check] = 1;
@@ -409,9 +434,15 @@ public sealed class AndCoverageRulesTests
     }
 
     [Fact]
-    public void TrousersCoveringTheHipsBelowTheBeltAreAnArmorBottomWhateverShowsAboveIt() =>
-        Suggested(new() { [PelvisFront] = 0.6, [LeftHip] = 0.6, [RightHip] = 0.6, [PelvisFrontUnderBelt] = 1, [LeftHipUnderBelt] = 1, [RightHipUnderBelt] = 1, [Rear] = 1, [PelvisBelow] = 1, [BetweenThighs] = 1 })
-            .ShouldContain("outfit:AND_ArmorBottom");
+    public void TrousersCoveringTheHipsBelowTheBeltAreAnArmorBottomWhateverShowsAboveIt()
+    {
+        var trousers = Trousers();
+        trousers[PelvisFront] = 0.6;
+        trousers[LeftHip] = 0.6;
+        trousers[RightHip] = 0.6;
+
+        Suggested(trousers).ShouldContain("outfit:AND_ArmorBottom");
+    }
 
     [Fact]
     public void ALongSkirtClosedRoundTheThighsIsAnArmorBottomThoughOpenBetweenThem() =>
@@ -445,17 +476,27 @@ public sealed class AndCoverageRulesTests
         },
         0.9);
 
-    // closed round the hips and under the crotch, front and back
-    private static FakeCoverage Trousers() => new()
+    // closed round the hips, under the crotch, front and back, and round the tops of the thighs; panties under panels
+    // without the legs
+    private static FakeCoverage Trousers(bool legs = true)
     {
-        [PelvisFront] = 1,
-        [PelvisFrontUnderBelt] = 1,
-        [LeftHipUnderBelt] = 1,
-        [RightHipUnderBelt] = 1,
-        [Rear] = 1,
-        [PelvisBelow] = 1,
-        [BetweenThighs] = 1,
-    };
+        var trousers = new FakeCoverage
+        {
+            [PelvisFront] = 1,
+            [PelvisFrontUnderBelt] = 1,
+            [LeftHipUnderBelt] = 1,
+            [RightHipUnderBelt] = 1,
+            [Rear] = 1,
+            [PelvisBelow] = 1,
+            [BetweenThighs] = 1,
+        };
+        foreach (var leg in new[] { Leg.Left, Leg.Right })
+        {
+            trousers[leg.AroundThigh(0.1f)] = legs ? 1 : 0;
+            trousers.Gaps[leg.AroundThigh(0.1f)] = 0.5f;
+        }
+        return trousers;
+    }
 
     // cloth before and behind the crotch hiding a look up under it this steep
     private static FakeCoverage Under(FakeCoverage coverage, double front = 0, double rear = 0)

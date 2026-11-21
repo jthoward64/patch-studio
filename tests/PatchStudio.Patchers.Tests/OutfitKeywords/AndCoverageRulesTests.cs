@@ -179,13 +179,26 @@ public sealed class AndCoverageRulesTests
     }
 
     [Fact]
-    public void ALongSkirtHidingTheSkinUnderItIsNoCurtain()
+    public void ASkirtClosedRoundTheThighsToNearTheKneeIsNoCurtain()
     {
-        var under = FlashRing(new(PatchStudio.Contract.Coverage.BodyRegion.Pelvis, 0), new(0, -90), 20);
-        var suggested = Suggested(new() { [PelvisFrontOuter] = 1, [ButtLowerHalfOuter] = 1, [LeftOuterThigh] = 1, [RightOuterThigh] = 1, [under] = 1 });
+        var suggested = Suggested(Hanging(new() { [PelvisFrontOuter] = 1, [ButtLowerHalfOuter] = 1, [LeftOuterThigh] = 1, [RightOuterThigh] = 1 }, 0.3));
 
         suggested.ShouldNotContain("outfit:AND_Miniskirt");
         suggested.ShouldNotContain("outfit:AND_PelvicCurtain");
+    }
+
+    [Fact]
+    public void ASkirtClosedRoundTheThighsToNearTheKneeOverPantiesIsAnArmorBottomAndNoCurtain()
+    {
+        var skirt = Hanging(LongSkirt(outerThighs: 1), 0.3);
+        skirt[PelvisFrontOuter] = 1;
+        skirt[ButtLowerHalfOuter] = 1;
+        skirt[PelvisBelow] = 1;
+
+        var suggested = Suggested(skirt);
+        suggested.ShouldContain("outfit:AND_ArmorBottom");
+        suggested.ShouldNotContain("outfit:AND_Miniskirt");
+        suggested.Where(t => t.Contains("FlashRisk", StringComparison.Ordinal)).ShouldBeEmpty();
     }
 
     [Fact]
@@ -311,18 +324,19 @@ public sealed class AndCoverageRulesTests
         Suggested(trousers).ShouldNotContain("outfit:AND_ArmorBottom");
     }
 
-    private static FakeCoverage LongSkirt(double outerThighs) => new()
-    {
-        [PelvisFront] = 1,
-        [PelvisFrontUnderBelt] = 1,
-        [LeftHipUnderBelt] = 1,
-        [RightHipUnderBelt] = 1,
-        [Rear] = 1,
-        [PelvisBelow] = 1,
-        [BetweenThighs] = 0,
-        [LeftOuterThigh] = 1,
-        [RightOuterThigh] = outerThighs,
-    };
+    private static FakeCoverage LongSkirt(double outerThighs) => Hanging(
+        new()
+        {
+            [PelvisFront] = 1,
+            [PelvisFrontUnderBelt] = 1,
+            [LeftHipUnderBelt] = 1,
+            [RightHipUnderBelt] = 1,
+            [Rear] = 1,
+            [BetweenThighs] = 0,
+            [LeftOuterThigh] = 1,
+            [RightOuterThigh] = outerThighs,
+        },
+        0.9);
 
     // panels before and behind each leg reaching this far down it
     private static FakeCoverage Hanging(FakeCoverage coverage, double hem)

@@ -17,10 +17,6 @@ internal static class AndRules
 {
     private static readonly ClothFilter Any = new(ClothOpacity.Any);
 
-    // under the crotch, looking down: where a pelvic curtain flashes
-    private static readonly BodyPoint PelvisUnder = new(BodyRegion.Pelvis, 0);
-    private static readonly Aim StraightDown = new(0, -90);
-
     // each flash risk by how far down the leg the cloth before and behind it reaches; the shortest is Ultra
     private static readonly (string Level, double From)[] FlashHems = [("Ultra", 0), ("Extreme", 0.05), ("High", 0.1), ("", 0.15), ("Low", 0.2)];
 
@@ -45,10 +41,10 @@ internal static class AndRules
         .. ForEach("AND_Underwear_NoCover", "AND_Underwear_NoCover_Male", sex => [Covered(Regions.LeftHip, LeftHip, 0.3, Any), Covered(Regions.RightHip, RightHip, 0.3, Any), Open(Regions.Genitals, Genitals(sex), 0.1, Any), FullBack(Any), Open(Regions.RearHanging, ButtLowerHalfOuter, 0.5, Any), .. HighThighsBare(Any), Open(Regions.Body, Body, UnderwearBody, Any)]),
         .. ForEach("AND_Thong_NoCover", "AND_Thong_NoCover_Male", sex => [Covered(Regions.LeftHip, LeftHip, 0.3, Any), Covered(Regions.RightHip, RightHip, 0.3, Any), Open(Regions.Genitals, Genitals(sex), 0.1, Any), .. ThongBack(Any), Open(Regions.Body, Body, UnderwearBody, Any)]),
         // curtains: cloth hanging over whatever is worn beneath. Panels open at a side, in front or behind; a skirt closed
-        // round the thighs only while skin shows under it
+        // round the thighs only while short enough to fly up
         .. OpenSided("AND_PelvicCurtain", side => [Covered(Regions.FrontHanging, PelvisFrontOuter, 0.5, Any), side], PelvisFrontOuter),
         .. OpenSided("AND_AssCurtain", side => [Covered(Regions.RearHanging, ButtLowerHalfOuter, 0.5, Any), side], ButtLowerHalfOuter),
-        .. Curtain("AND_Miniskirt", _ => [Covered(Regions.FrontHanging, PelvisFrontOuter, 0.5, Any), Covered(Regions.RearHanging, ButtLowerHalfOuter, 0.5, Any), Covered(Regions.LeftOuterThigh, LeftOuterThigh, 0.5, Any), Covered(Regions.RightOuterThigh, RightOuterThigh, 0.5, Any), Open(Regions.DegreesUnder(20), FlashRing(PelvisUnder, StraightDown, 20), 0.5)], _ => PelvisFrontOuter),
+        .. Curtain("AND_Miniskirt", _ => [Covered(Regions.FrontHanging, PelvisFrontOuter, 0.5, Any), Covered(Regions.RearHanging, ButtLowerHalfOuter, 0.5, Any), Covered(Regions.LeftOuterThigh, LeftOuterThigh, 0.5, Any), Covered(Regions.RightOuterThigh, RightOuterThigh, 0.5, Any), Within(Leg.Left.PanelHem(Any), 0, Math.BitDecrement(CurtainHem))], _ => PelvisFrontOuter),
         // strips over the breasts hanging free below them; however little they cover, that is only flash risk
         .. Curtain("AND_ChestCurtain", sex => sex == MaleFemaleGender.Female
             ? [Covered(Regions.BreastsFronts, BreastFronts, 0.1, Any), Covered(Regions.UnderTheBreastsHanging, BreastUndersides, 0.3, HangingCloth), Open(Regions.BreastsOuterSides, BreastOuterSides, 0.5, Any)]
@@ -69,15 +65,19 @@ internal static class AndRules
         .. Flash("Chest", new BodyPoint(BodyRegion.Belly, 1), new Aim(0, 70), ["AND_ChestCurtain", "AND_ChestCurtainT"]),
     ];
 
-    // the crotch, rear and hips below the belt, closed under the crotch as pants are, or a long skirt closed round the thighs
+    // the crotch, rear and hips below the belt, closed under the crotch as pants are, or a skirt closed round the thighs
+    // too long to fly up
     private static CoverageTerm[] ArmorBottom(ClothFilter c, bool skirt) =>
     [
-        Covered(Regions.PelvisFront, PelvisFrontUnderBelt, 0.8, c), Covered(Regions.PelvisBack, Rear, 0.8, c), Covered(Regions.PelvisBelow, PelvisBelow, 0.8, c),
+        Covered(Regions.PelvisFront, PelvisFrontUnderBelt, 0.8, c), Covered(Regions.PelvisBack, Rear, 0.8, c),
         Covered(Regions.LeftHip, LeftHipUnderBelt, 0.8, c), Covered(Regions.RightHip, RightHipUnderBelt, 0.8, c),
         .. skirt
-            ? (CoverageTerm[])[.. ClearOfLegs(c, Leg.Left, Leg.Right), Covered(Regions.LeftOuterThigh, LeftOuterThigh, 0.5, c), Covered(Regions.RightOuterThigh, RightOuterThigh, 0.5, c)]
-            : [Covered(Regions.BetweenThighs, BetweenThighs, 0.8, c)],
+            ? (CoverageTerm[])[.. ClearOfLegs(c, Leg.Left, Leg.Right), Covered(Regions.LeftOuterThigh, LeftOuterThigh, 0.5, c), Covered(Regions.RightOuterThigh, RightOuterThigh, 0.5, c), Within(Leg.Left.PanelHem(c), CurtainHem, 1)]
+            : [Covered(Regions.PelvisBelow, PelvisBelow, 0.8, c), Covered(Regions.BetweenThighs, BetweenThighs, 0.8, c)],
     ];
+
+    // how far down the leg a skirt closed round the thighs hangs before it is too long to fly up and flash
+    private const double CurtainHem = 0.2;
 
     // the share of the torso a piece covering nothing at all may still catch, and the most a nearly naked one covers
     private const double NakedTorso = 0.01;

@@ -17,9 +17,9 @@ public sealed class KeywordPacksPatcher() : GamePatcher("packs", Strings.Patcher
         IReadOnlyList<ITrait> keywords = KeywordTraits.Build(modlist, fallout4 ? Fallout4Packs.All : SkyrimPacks.All, _ => true);
         if (!fallout4)
         {
-            return PatcherOpening.Opened(new PatcherSession(keywords, layout: KeywordLayout.Build(keywords)));
+            return PatcherOpening.Opened(new PatcherSession(keywords, layout: KeywordLayout.Build(keywords, help: PackHelp.Of)));
         }
         IReadOnlyList<ITrait> all = [.. keywords, .. EcoEntryPoint.For(modlist) is { } eco ? [eco] : Array.Empty<ITrait>(), .. new EcoAmmoFramework(modlist).Conversions()];
-        return PatcherOpening.Opened(new PatcherSession(all, layout: KeywordLayout.Build(all)));
+        return PatcherOpening.Opened(new PatcherSession(all, layout: KeywordLayout.Build(all, help: PackHelp.Of)));
     }
 }

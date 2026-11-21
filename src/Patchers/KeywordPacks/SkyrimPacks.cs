@@ -7,8 +7,10 @@ namespace PatchStudio.Patchers.KeywordPacks;
 
 internal static class SkyrimPacks
 {
-    private const string OcfName = "Object Categorization Framework";
-    private const string WaccfName = "Weapons Armor Clothing & Clutter Fixes";
+    public const string OcfName = "Object Categorization Framework";
+    public const string SexLab = "SexLab";
+
+    public const string WaccfName = "Weapons Armor Clothing & Clutter Fixes";
 
     private static readonly IReadOnlySet<string> Ocf = Plugins.Of("OCF.esp", "Update.esm");
 
@@ -58,7 +60,7 @@ internal static class SkyrimPacks
         Waccf(Levels("WAF_PerkFists", 5, 12), "WACCF/PerkFists"),
         Waccf(Levels("WAF_ProtectiveClothingCCF_", 1, 30), "WACCF/ProtectiveClothing"),
         Waccf(),
-        new("SexLab", "SexLab", ItemTypes.Armor, Only: new HashSet<string> { "SexLabNoStrip" }, Group: "SexLab"),
+        new(SexLab, "SexLab", ItemTypes.Armor, Only: new HashSet<string> { "SexLabNoStrip" }, Group: "SexLab"),
         new(Strings.CategoryHeels, "", ItemTypes.Armor, Only: new HashSet<string> { "ClothingHH", "HighHeel", "checkHeels", "SLA_KillerHeels", "ArmorTypeHeels", "HeelsFixKeyword" }, Group: "Heels"),
         .. Boobies.All,
         .. HelmetToggle.All,

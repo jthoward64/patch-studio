@@ -8,7 +8,7 @@ namespace PatchStudio.Patchers.KeywordPacks;
 /// <summary>Helmet Toggle 2's keywords: the kind of headgear an armor is, headgear it leaves alone, and where headgear goes on or off.</summary>
 internal static class HelmetToggle
 {
-    private const string Name = "Helmet Toggle";
+    public const string Name = "Helmet Toggle";
 
     private const string Group = "HT";
 

@@ -7,7 +7,7 @@ namespace PatchStudio.Patchers.KeywordPacks;
 
 internal static class Fallout4Packs
 {
-    private const string Iaf = "Immersive Animation Framework";
+    public const string Iaf = "Immersive Animation Framework";
 
     public static readonly IReadOnlyList<KeywordFamily> All =
     [

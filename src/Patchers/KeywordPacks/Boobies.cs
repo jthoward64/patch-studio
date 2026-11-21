@@ -8,7 +8,7 @@ namespace PatchStudio.Patchers.KeywordPacks;
 /// <summary>B.O.O.B.I.E.S's keywords, which its KID files create and its InventoryInjector rules give icons to.</summary>
 internal static class Boobies
 {
-    private const string Name = "B.O.O.B.I.E.S";
+    public const string Name = "B.O.O.B.I.E.S";
 
     private const string Plugin = "BOOBIES_ImmersiveIcons.esp";
 

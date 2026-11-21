@@ -99,4 +99,43 @@
   <data name="WordTreat" xml:space="preserve">
     <value>Treat as material</value>
   </data>
+  <data name="HelpOcf" xml:space="preserve">
+    <value>Object Categorization Framework sorts items into categories that other mods use as conditions; nothing changes in game unless such a mod reads them.</value>
+  </data>
+  <data name="HelpWaccf" xml:space="preserve">
+    <value>Weapons Armor Clothing &amp; Clutter Fixes' own keywords for materials, matching sets and perks. The Perk Fists and Protective Clothing levels each give an item one level, of fist damage and of a clothing's armor rating.</value>
+  </data>
+  <data name="HelpSexLab" xml:space="preserve">
+    <value>SexLab leaves an item with No Strip on when it undresses actors for a scene, as wigs, ears and tails want.</value>
+  </data>
+  <data name="HelpHeels" xml:space="preserve">
+    <value>Each heels mod reads its own keyword here, for its walk animation, footsteps or effects, so an item may want several. How far the heel lifts the body comes from the mesh, not these.</value>
+  </data>
+  <data name="HelpBoobies" xml:space="preserve">
+    <value>Gives items carrying these their own inventory icon through Inventory Injector: the plain part for clothing and jewelry, Light or Heavy matching the piece's weight class.</value>
+  </data>
+  <data name="HelpHelmetToggle" xml:space="preserve">
+    <value>Helmet Toggle 2 takes headgear off and puts it back by situation, such as combat, interiors, weather and dialogue, for the player, followers and NPCs. Its settings treat hoods, masks and helmets apart by these keywords; a piece with neither hood nor mask counts as a helmet when it has Armor Helmet. Ignore Headgear leaves an item on, as circlets are.</value>
+  </data>
+  <data name="HelpWeaponTypes" xml:space="preserve">
+    <value>Mods and animation replacers read these to treat a weapon as a katana, spear, rapier and so on. Keep its vanilla type keyword too: the vanilla weapon perks check only those.</value>
+  </data>
+  <data name="HelpShieldTypes" xml:space="preserve">
+    <value>Mods and animation replacers read these to treat a shield as large, a buckler and so on.</value>
+  </data>
+  <data name="HelpEatingAnimations" xml:space="preserve">
+    <value>Eating Animations and Sounds plays the animation and sound for the food named here when the item is eaten; an item takes one.</value>
+  </data>
+  <data name="HelpDlh" xml:space="preserve">
+    <value>Dynamic Looting and Harvesting picks the animation for harvesting the plant by these.</value>
+  </data>
+  <data name="HelpFpi" xml:space="preserve">
+    <value>First Person Interactions plays its animation for praying at a shrine or gathering firewood by these.</value>
+  </data>
+  <data name="HelpIi" xml:space="preserve">
+    <value>Immersive Interactions picks the animation for eating an ingredient by its size, from the first of these the ingredient carries.</value>
+  </data>
+  <data name="HelpIaf" xml:space="preserve">
+    <value>Immersive Animation Framework plays an animation when an item carrying one of these is used.</value>
+  </data>
 </root>

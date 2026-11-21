@@ -11,7 +11,7 @@ namespace PatchStudio.Patchers.KeywordPacks;
 /// </summary>
 internal static class EatingAnimations
 {
-    private const string Name = "Eating Animations and Sounds";
+    public const string Name = "Eating Animations and Sounds";
 
     private const string Prefix = "EASkey_";
 

@@ -152,7 +152,15 @@ public static class Garments
 
     /// <summary>A panty: the crotch, not the thighs or belly, and little of the body; how much behind is the caller's.</summary>
     public static CoverageTerm[] Panty(MaleFemaleGender sex, Leg leg, ClothFilter? cloth = null) =>
-        [Covered(Regions.Crotch, Genitals(sex), 0.8, cloth), Open(Regions.HighThigh(leg), leg.AroundThigh(0.1f), 0.3, cloth), Open(Regions.Belly, BellyFront, 0.2, cloth), Open(Regions.Body, Body, UnderwearBody, cloth)];
+        [Covered(Regions.Crotch, Genitals(sex), 0.8, cloth), OnCrotch(Regions.Crotch, sex), Open(Regions.HighThigh(leg), leg.AroundThigh(0.1f), 0.3, cloth), Open(Regions.Belly, BellyFront, 0.2, cloth), Open(Regions.Body, Body, UnderwearBody, cloth)];
+
+    // the furthest underwear lies off the skin at the crotch; a loincloth's flap hangs 10 off
+    private const double UnderwearGap = 3;
+
+    /// <summary>Cloth over the crotch lying on the skin, as underwear does and a flap hanging in front does not; holds where the skin is unknown.</summary>
+    /// <param name="name">How a reason names the crotch.</param>
+    /// <param name="sex">Whose crotch.</param>
+    public static CoverageTerm OnCrotch(string name, MaleFemaleGender sex) => OffSkin(name, Genitals(sex), 0, UnderwearGap) with { HoldsUnknown = true };
 
     // the share of the buttocks a panty's back covers that a thong's does not
     private const double FullBackButtocks = 0.35;

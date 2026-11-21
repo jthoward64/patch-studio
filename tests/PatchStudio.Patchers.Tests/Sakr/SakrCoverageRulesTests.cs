@@ -40,6 +40,12 @@ public sealed class SakrCoverageRulesTests
         suggested.ShouldNotContain("sakr:sakr_kwd_pantsThong");
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(10, false)]
+    public void AThongPantyLiesOnTheCrotch(float gap, bool panty) =>
+        Suggested(new() { [Vulva] = 1, [Rear] = 1, [ButtCleft] = 1, [PelvisFront] = 1, [Body] = 0.1, Gaps = { [Vulva] = gap } }).Contains("sakr:sakr_kwd_pantyThong").ShouldBe(panty);
+
     [Fact]
     public void PantsCoveringTheButtocksBottomAreNotThongPants() =>
         Suggested(new() { [Vulva] = 1, [Rear] = 1, [ButtLowerHalf] = 1, [BellyFront] = 1 }).ShouldNotContain("sakr:sakr_kwd_pantsThong");

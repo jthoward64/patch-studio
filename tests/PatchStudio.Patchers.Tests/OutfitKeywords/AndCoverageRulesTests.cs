@@ -151,6 +151,12 @@ public sealed class AndCoverageRulesTests
     public void UnderwearLeavesTheTopOfTheThighsBare() =>
         Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.2 }).ShouldContain("outfit:AND_Underwear");
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(10, false)]
+    public void UnderwearLiesOnTheCrotchWhereAFlapHangsOffIt(float gap, bool underwear) =>
+        Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.2, Gaps = { [Vulva] = gap } }).Contains("outfit:AND_Underwear").ShouldBe(underwear);
+
     [Fact]
     public void ASkirtHangingOverTheTopOfTheThighsIsNoUnderwear() =>
         Suggested(new() { [Vulva] = 1, [Buttocks] = 1, [Body] = 0.2, [Leg.Left.AroundThigh(0.1f)] = 1, [Leg.Right.AroundThigh(0.1f)] = 1 }).ShouldNotContain("outfit:AND_Underwear");

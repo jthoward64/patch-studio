@@ -5,7 +5,11 @@ namespace PatchStudio.Contract.Layout;
 
 /// <summary>Part of how a patcher lays out its Traits; Traits are named as in <see cref="TraitInfo.Name"/>.</summary>
 /// <param name="Name">Shown as a subheader; null for none.</param>
-public closed record TraitNode(string? Name);
+public closed record TraitNode(string? Name)
+{
+    /// <summary>Shown under its name: what its Traits mean in game, where their names do not say; null for none.</summary>
+    public string? Help { get; init; }
+}
 
 /// <summary>Nodes shown one after another.</summary>
 /// <param name="Name">Shown as a subheader.</param>

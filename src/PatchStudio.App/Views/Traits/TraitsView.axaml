@@ -178,16 +178,20 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataTemplate DataType="lvm:TraitFoldViewModel">
       <Expander HorizontalAlignment="Stretch">
         <Expander.Header><TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" /></Expander.Header>
-        <ItemsControl ItemsSource="{Binding Children}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-        </ItemsControl>
+        <StackPanel Spacing="{StaticResource FormRowSpacing}">
+          <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <ItemsControl ItemsSource="{Binding Children}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
       </Expander>
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitSectionViewModel">
       <StackPanel>
         <TextBlock Classes="heading" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Children}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
@@ -199,6 +203,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <StackPanel Spacing="2">
         <TextBlock Classes.heading="{Binding !Nested}" Classes.subheader="{Binding Nested}" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}"
                    IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{Binding Radio, DataType=lvm:TraitChecksViewModel, Converter={StaticResource RowTemplates}}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -247,6 +252,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" Classes.set="{Binding Dropdown.IsSet}" Classes.own="{Binding Dropdown.IsOwn}" AutomationProperties.Name="{Binding Name}">
           <c:FieldRow.Note>
             <StackPanel>
+              <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <TextBlock Classes="warning" FontSize="11" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <ContentControl Content="{Binding Suggested}" />
             </StackPanel>
@@ -289,6 +295,7 @@ SPDX-License-Identifier: GPL-3.0-only
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </DockPanel>
+          <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <TextBlock Classes="warning" FontSize="11" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ContentControl Content="{Binding Suggested}" />
         </StackPanel>
@@ -308,7 +315,11 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitChoiceViewModel">
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
-        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" Classes.set="{Binding Dropdown.IsSet}" Classes.own="{Binding Dropdown.IsOwn}" AutomationProperties.Name="{Binding Name}" />
+        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" Classes.set="{Binding Dropdown.IsSet}" Classes.own="{Binding Dropdown.IsOwn}" AutomationProperties.Name="{Binding Name}">
+          <c:FieldRow.Note>
+            <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </c:FieldRow.Note>
+        </c:FieldRow>
         <ContentControl Content="{Binding Content}" />
       </StackPanel>
     </DataTemplate>

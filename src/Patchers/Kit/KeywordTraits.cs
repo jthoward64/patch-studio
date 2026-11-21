@@ -65,9 +65,7 @@ public static class KeywordTraits
         return
         [
             .. members.OrderBy(m => categoryOrder[m.Family.Category]).ThenBy(Other).ThenBy(m => m.Order).ThenBy(m => m.EditorId, StringComparer.Ordinal).Select(m => new KeywordTrait(
-                m.Family.Notes?.GetValueOrDefault(m.EditorId) is { } note
-                    ? new TraitInfo(m.EditorId, note.Name, Punctuation.Qualified(note.Description, m.EditorId), m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName, Section: SectionOf(m))
-                    : new TraitInfo(m.EditorId, m.Family.NameOf(m.EditorId), m.EditorId, m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName, Section: SectionOf(m)),
+                new TraitInfo(m.EditorId, NoteOf(m)?.Name ?? m.Family.NameOf(m.EditorId), DescriptionOf(m), m.Family.Category, m.Family.ExclusiveGroup, Group: m.Family.Group, Missing: m.Missing, GroupName: m.Family.GroupName, Section: SectionOf(m)),
                 m.Keyword,
                 m.Family.RecordTypes,
                 m.Family.ExclusiveGroup is { } group ? [.. groups[group].SelectMany(k => k).Distinct().Except([m.Keyword, .. Needed(m)])] : [],
@@ -75,6 +73,11 @@ public static class KeywordTraits
                 Needed(m))),
         ];
     }
+
+    private static KeywordNote? NoteOf(Member m) => m.Family.Notes?.GetValueOrDefault(m.EditorId);
+
+    private static string DescriptionOf(Member m) =>
+        (NoteOf(m)?.Description ?? m.Family.Description) is { } description ? Punctuation.Qualified(description, m.EditorId) : m.EditorId;
 
     // Missing: the plugin of the mod creating it that the load order lacks; null when installed
     private sealed record Member(int Order, KeywordFamily Family, string EditorId, KeywordRef Keyword, string? Missing);

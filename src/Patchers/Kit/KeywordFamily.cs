@@ -30,6 +30,7 @@ namespace PatchStudio.Patchers.Kit;
 /// removes what the others need and it does not.
 /// </param>
 /// <param name="Suffix">Editor IDs may end with it; it is left out of display names.</param>
+/// <param name="Description">What its keywords do in game, for those without a note of their own.</param>
 public sealed partial record KeywordFamily(
     string Category,
     string Prefix,
@@ -47,7 +48,8 @@ public sealed partial record KeywordFamily(
     IReadOnlySet<string>? Created = null,
     string? CreatedBy = null,
     IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs = null,
-    string? Suffix = null)
+    string? Suffix = null,
+    string? Description = null)
 {
     /// <summary>A keyword's display name from its editor ID, less the prefix and suffix.</summary>
     public string NameOf(string editorId) =>

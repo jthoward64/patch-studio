@@ -13,4 +13,7 @@ internal abstract class TraitNodeViewModel(string? name) : ReactiveObject
 
     /// <summary>Spells out the short group names in <see cref="Name"/>; null when it has none.</summary>
     public string? Tip { get; set; }
+
+    /// <summary>What its Traits mean in game, shown under its name; null for none.</summary>
+    public string? Help { get; set; }
 }

@@ -19,9 +19,11 @@ public static class KeywordLayout
     /// <param name="traits">The Traits, in the order their categories should show.</param>
     /// <param name="warn">Categories that warn when the project takes away a keyword the records' plugins gave.</param>
     /// <param name="advanced">Categories rarely changed.</param>
-    public static TraitNode Build(IEnumerable<ITrait> traits, IReadOnlySet<string>? warn = null, IReadOnlySet<string>? advanced = null)
+    /// <param name="help">Help shown under a category, given a null section, or under one of its sections; null for none.</param>
+    public static TraitNode Build(IEnumerable<ITrait> traits, IReadOnlySet<string>? warn = null, IReadOnlySet<string>? advanced = null, Func<string, string?, string?>? help = null)
     {
-        var categories = traits.GroupBy(t => t.Info.Category ?? "").Select(g => (Name: g.Key, Node: Category(g.Key, [.. g], warn?.Contains(g.Key) ?? false))).ToList();
+        help ??= (_, _) => null;
+        var categories = traits.GroupBy(t => t.Info.Category ?? "").Select(g => (Name: g.Key, Node: Category(g.Key, [.. g], warn?.Contains(g.Key) ?? false, help))).ToList();
         var shown = categories.Where(c => !(advanced?.Contains(c.Name) ?? false)).Select(c => c.Node).ToList();
         var folded = categories.Where(c => advanced?.Contains(c.Name) ?? false).Select(c => c.Node).ToList();
         if (folded.Count > 0)
@@ -31,18 +33,21 @@ public static class KeywordLayout
         return new TraitSection(null, shown);
     }
 
-    private static TraitNode Category(string name, List<ITrait> traits, bool warns)
+    private static TraitNode Category(string name, List<ITrait> traits, bool warns, Func<string, string?, string?> help)
     {
         if (traits.Any(t => t.Info.Section is not null))
         {
-            return new TraitSection(name, [.. traits.GroupBy(t => t.Info.Section).SelectMany(s => Nodes(s.Key, [.. s], warns))]);
+            return new TraitSection(name, [.. traits.GroupBy(t => t.Info.Section).SelectMany(s => Nodes(s.Key, [.. s], warns, s.Key is null ? null : help(name, s.Key)))])
+            {
+                Help = help(name, null),
+            };
         }
-        var nodes = Nodes(name, traits, warns);
+        var nodes = Nodes(name, traits, warns, help(name, null));
         return nodes is [var only] ? only : new TraitSection(null, nodes);
     }
 
-    // the first node takes the label
-    private static List<TraitNode> Nodes(string? label, List<ITrait> traits, bool warns)
+    // the first node takes the label and the help
+    private static List<TraitNode> Nodes(string? label, List<ITrait> traits, bool warns, string? help)
     {
         var nodes = new List<TraitNode>();
         foreach (var group in traits.Where(t => t.Info.ExclusiveGroup is not null).GroupBy(t => t.Info.ExclusiveGroup))
@@ -57,6 +62,10 @@ public static class KeywordLayout
         else if (rest.Count > 0)
         {
             nodes.Add(new TraitCheckboxes(nodes.Count == 0 ? label : null, rest));
+        }
+        if (nodes is [var first, ..])
+        {
+            nodes[0] = first with { Help = help };
         }
         return nodes;
     }

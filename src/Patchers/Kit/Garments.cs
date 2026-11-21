@@ -45,9 +45,12 @@ public static class Garments
     private const double PastiesBack = 0.005;
     private const double PastiesUnder = 0.1;
 
-    /// <summary>Patches over both nipples held on by nothing round the back or under the breasts, whatever else is worn.</summary>
+    /// <summary>Patches over both nipples held on by nothing round the back or under the breasts, whatever else is worn, leaving most of the breasts bare.</summary>
     public static CoverageTerm[] Pasties(ClothFilter? cloth = null) =>
-        [.. NipplesCovered(0.5, cloth), Open(Regions.UnderTheBreasts, BreastUndersides, PastiesUnder, cloth), Open(Regions.UpperBack, UpperBack, PastiesBack, cloth)];
+        [.. NipplesCovered(0.5, cloth), Open(Regions.UnderTheBreasts, BreastUndersides, PastiesUnder, cloth), Open(Regions.UpperBack, UpperBack, PastiesBack, cloth), Open(Regions.Breasts, Breasts, PastiesBreasts, cloth)];
+
+    // a one-piece top down the front covers this much of the breasts or more
+    private const double PastiesBreasts = 0.6;
 
     /// <summary>What holds a top on that pasties lack, each alone enough: a strap or band round the back, or cloth under the breasts.</summary>
     public static IReadOnlyList<CoverageTerm> Held(ClothFilter? cloth = null) =>

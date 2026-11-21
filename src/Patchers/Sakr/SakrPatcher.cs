@@ -22,22 +22,25 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
             .Where(k => k.Offered is not null)
             .ToList();
         var groups = offered.Where(k => k.Keyword.Radio && k.Form is not null).ToLookup(k => Group(k.Keyword), k => (KeywordRef)new KeywordForm(k.Form!.Value));
-        return offered.Count == 0 ? Openings.Needs(Manifest.Name) : PatcherOpening.Opened(new PatcherSession(
+        IReadOnlyList<ITrait> traits =
         [
             .. offered.Select(k => new KeywordTrait(
-                new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, k.Keyword.EditorId, k.Keyword.Sex == "Female" ? Strings.Female : Strings.Male, k.Keyword.Radio ? Group(k.Keyword) : null,
+                new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, SakrHelp.NoteOf(k.Keyword.EditorId) is { } note ? Punctuation.Qualified(note, k.Keyword.EditorId) : k.Keyword.EditorId, k.Keyword.Sex == "Female" ? Strings.Female : Strings.Male, k.Keyword.Radio ? Group(k.Keyword) : null,
                     Group: "SAKR", Missing: k.Form is null ? Manifest.Name : null, GroupName: Manifest.Name, Section: k.Keyword.GroupLabel),
                 k.Offered!,
                 ItemTypes.Armor,
                 k.Keyword.Radio ? [.. groups[Group(k.Keyword)].Where(f => f != k.Offered)] : Array.Empty<KeywordRef>())),
-        ],
+        ];
+        return offered.Count == 0 ? Openings.Needs(Manifest.Name) : PatcherOpening.Opened(new PatcherSession(
+        traits,
         modlist.Coverage is { } coverage
             ? [new CoverageRecipe(
                 new RecipeInfo("coverage", Strings.RecipeName, Strings.RecipeDescription),
                 coverage,
                 CoverageRules.All,
                 id => offered.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null)]
-            : null));
+            : null,
+        layout: KeywordLayout.Build(traits, help: (_, section) => SakrHelp.Of(section))));
     }
 
     private static string Group(SakrKeyword keyword) => $"{keyword.Sex}/{keyword.Group}";

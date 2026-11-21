@@ -7,6 +7,15 @@ namespace PatchStudio.Patchers.Vanilla;
 
 internal static class Fallout4Families
 {
+    private static readonly Dictionary<string, KeywordNote> OtherNotes = new(StringComparer.Ordinal)
+    {
+        ["FeaturedItem"] = new(null, Strings.NoteFeaturedItem),
+        ["UnscrappableObject"] = new(null, Strings.NoteUnscrappableObject),
+        ["playerCannotEquip"] = new(null, Strings.NotePlayerCannotEquip),
+        ["NoRicochet"] = new(null, Strings.NoteNoRicochet),
+        ["AnimHelmetCoversMouth"] = new(null, Strings.NoteAnimHelmetCoversMouth),
+    };
+
     public static readonly IReadOnlyList<KeywordFamily> All =
     [
         new(Strings.CategoryObjectType, "ObjectType", ItemTypes.Inventory, "ObjectType"),
@@ -23,9 +32,9 @@ internal static class Fallout4Families
         new(Strings.CategorySurvival, "HC_", ItemTypes.Ingestible),
         new(Strings.CategoryAddiction, "AddictionKeyword", ItemTypes.Ingestible),
         new(Strings.CategoryCompanionReaction, "CA_ObjType_", ItemTypes.Inventory),
-        new(Strings.CategoryOther, "", ItemTypes.InventoryAndMods, Only: new HashSet<string> { "FeaturedItem", "UnscrappableObject" }),
-        new(Strings.CategoryOther, "", ItemTypes.ArmorAndWeapon, Only: new HashSet<string> { "playerCannotEquip", "NoRicochet" }),
-        new(Strings.CategoryOther, "", ItemTypes.Armor, Only: new HashSet<string> { "AnimHelmetCoversMouth" }),
+        new(Strings.CategoryOther, "", ItemTypes.InventoryAndMods, Only: new HashSet<string> { "FeaturedItem", "UnscrappableObject" }, Notes: OtherNotes),
+        new(Strings.CategoryOther, "", ItemTypes.ArmorAndWeapon, Only: new HashSet<string> { "playerCannotEquip", "NoRicochet" }, Notes: OtherNotes),
+        new(Strings.CategoryOther, "", ItemTypes.Armor, Only: new HashSet<string> { "AnimHelmetCoversMouth" }, Notes: OtherNotes),
         new(Strings.CategoryLocationType, "LocType", ItemTypes.Location),
         new(Strings.CategoryLocationSet, "LocSet", ItemTypes.Location, "LocationSet"),
         new(Strings.CategoryLocationEncounter, "LocEnc", ItemTypes.Location),
@@ -35,7 +44,23 @@ internal static class Fallout4Families
     ];
 
     /// <summary>What a category's keywords do in game, by category.</summary>
-    public static readonly IReadOnlyDictionary<string, string> Help = new Dictionary<string, string>(StringComparer.Ordinal);
+    public static readonly IReadOnlyDictionary<string, string> Help = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [Strings.CategoryObjectType] = Strings.HelpFallout4ObjectType,
+        [Strings.CategoryArmorType] = Strings.HelpFallout4ArmorType,
+        [Strings.CategoryBodyPart] = Strings.HelpFallout4BodyPart,
+        [Strings.CategoryWeaponType] = Strings.HelpFallout4WeaponType,
+        [Strings.CategoryModAssociation] = Strings.HelpFallout4ModAssociation,
+        [Strings.CategoryInstanceNaming] = Strings.HelpFallout4InstanceNaming,
+        [Strings.CategoryVATS] = Strings.HelpFallout4Vats,
+        [Strings.CategorySurvival] = Strings.HelpFallout4Survival,
+        [Strings.CategoryAddiction] = Strings.HelpFallout4Addiction,
+        [Strings.CategoryCompanionReaction] = Strings.HelpFallout4CompanionReaction,
+        [Strings.CategoryLocationType] = Strings.HelpFallout4Location,
+        [Strings.CategoryLocationSet] = Strings.HelpFallout4Location,
+        [Strings.CategoryLocationEncounter] = Strings.HelpFallout4Location,
+        [Strings.CategoryActorType] = Strings.HelpFallout4ActorType,
+    };
 
     /// <summary>Categories rarely changed: instance naming, and keywords that set how the game treats a record rather than describe it.</summary>
     public static readonly IReadOnlySet<string> Advanced = new HashSet<string> { Strings.CategoryInstanceNaming, Strings.CategoryAnimations, Strings.CategorySound };

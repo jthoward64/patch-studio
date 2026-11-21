@@ -231,4 +231,55 @@
   <data name="NoteVendorNoSale" xml:space="preserve">
     <value>No merchant buys it.</value>
   </data>
+  <data name="HelpFallout4ObjectType" xml:space="preserve">
+    <value>What the item is to the game. Survival Mode reads Food, Drink, Water, Caffeinated, Nuka Cola and Alcohol for hunger, thirst and sleep, merchants buy food, drink and chems by it, and legendary effects pick armor and weapons by it.</value>
+  </data>
+  <data name="HelpFallout4ArmorType" xml:space="preserve">
+    <value>Power marks power armor pieces, which perks, critical hits and dialogue check. A little guard dialogue checks Hat; nothing in the base game reads Helmet.</value>
+  </data>
+  <data name="HelpFallout4BodyPart" xml:space="preserve">
+    <value>Legendary armor effects go only on pieces whose body part keyword the effect's rule allows.</value>
+  </data>
+  <data name="HelpFallout4WeaponType" xml:space="preserve">
+    <value>Which weapon perks apply: Gunslinger to pistols, Rifleman to rifles, Commando to automatics, Heavy Gunner to heavy guns, Big Leagues to melee, Iron Fist to unarmed and Steady Aim's later ranks to shotguns. Gunslinger and Rifleman skip weapons that are also Automatic. Legendary effects and some dialogue check it too.</value>
+  </data>
+  <data name="HelpFallout4ModAssociation" xml:space="preserve">
+    <value>Which mods fit it: each mod names the keyword it attaches to, so taking one away drops those mods from the workbench.</value>
+  </data>
+  <data name="HelpFallout4InstanceNaming" xml:space="preserve">
+    <value>The naming rules build the item's shown name from these, such as the prefixes its mods add.</value>
+  </data>
+  <data name="HelpFallout4Vats" xml:space="preserve">
+    <value>Which VATS kill cameras play for the weapon.</value>
+  </data>
+  <data name="HelpFallout4Survival" xml:space="preserve">
+    <value>Survival Mode reads these: which food carries disease risk, what quenches thirst or adds hunger, and what clears sleep effects.</value>
+  </data>
+  <data name="HelpFallout4Addiction" xml:space="preserve">
+    <value>The chem addiction the item counts toward.</value>
+  </data>
+  <data name="HelpFallout4CompanionReaction" xml:space="preserve">
+    <value>Companions like or dislike it when you use or take items with these, such as chems, drinks or pre-war valuables.</value>
+  </data>
+  <data name="HelpFallout4Location" xml:space="preserve">
+    <value>Quests, encounters and dialogue pick places by these; a wrong one can send quests to the wrong place.</value>
+  </data>
+  <data name="HelpFallout4ActorType" xml:space="preserve">
+    <value>Perks, effects and dialogue decide who they affect by these.</value>
+  </data>
+  <data name="NoteFeaturedItem" xml:space="preserve">
+    <value>Shows its model in a pop-up when picked up, as bobbleheads and magazines do.</value>
+  </data>
+  <data name="NoteUnscrappableObject" xml:space="preserve">
+    <value>Cannot be scrapped in workshop mode.</value>
+  </data>
+  <data name="NotePlayerCannotEquip" xml:space="preserve">
+    <value>The player cannot equip it.</value>
+  </data>
+  <data name="NoteNoRicochet" xml:space="preserve">
+    <value>Ricochet cannot send its shots back.</value>
+  </data>
+  <data name="NoteAnimHelmetCoversMouth" xml:space="preserve">
+    <value>Actors wearing it skip eating animations that need the mouth.</value>
+  </data>
 </root>

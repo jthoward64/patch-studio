@@ -130,6 +130,8 @@ internal static class CoverageRules
         Female("sakr_kwd_braBikini", [.. Bra(0.25, 0.6, Worn)]),
         Female("sakr_kwd_braMicroBikini", [.. Bra(0.02, 0.25, Worn), .. NipplesCovered(MicroNipples, Worn)]),
         Female("sakr_kwd_braTagSheer", [.. Bra(0.05, 1, Worn), SeeThrough(Regions.Breasts, Breasts, Sheer, 1)]),
+        // SAKR has no word for a bra leaving most of each nipple showing; sheer is the nearest
+        Female("sakr_kwd_braTagSheer", [.. Bra(0.02, 0.25, Worn), .. NipplesCovered(MicroNipples, Worn), Open(Regions.LeftNipple, LeftNipple, 0.5, Worn), Open(Regions.RightNipple, RightNipple, 0.5, Worn)]),
         // the crotch covered and not the thighs or belly; then how much of the buttocks, or of a strip across them
         .. EitherLeg("sakr_kwd_pantyNormal", (sex, leg) => [.. Panty(sex, leg, Worn), FullBack(Worn)]),
         .. Thong(Worn).SelectMany(back => EitherLeg("sakr_kwd_pantyThong", (sex, leg) => [.. Panty(sex, leg, Worn), .. back])),

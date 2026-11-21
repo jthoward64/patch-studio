@@ -16,11 +16,17 @@ public sealed class SakrCoverageRulesTests
 
     public SakrCoverageRulesTests()
     {
-        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight", "sakr_kwd_pantsHotPants", "sakr_kwd_skirtLong", "sakr_kwd_skirtShort", "sakr_kwd_skirtMini", "sakr_kwd_skirtMicro", "sakr_kwd_topCleavage", "sakr_kwd_skirtTagTight", "sakr_kwd_braMicroBikini" })
+        foreach (var id in new[] { "sakr_kwd_pantsThong", "sakr_kwd_pantyThong", "sakr_kwd_pantsShorts", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop", "sakr_kwd_topTagSheer", "sakr_kwd_topFull", "sakr_kwd_armorTopFull", "sakr_kwd_armorTopBreast", "sakr_kwd_shoesHighHeels", "sakr_kwd_shoesKillerHeels", "sakr_kwd_pantsTagTight", "sakr_kwd_pantsHotPants", "sakr_kwd_skirtLong", "sakr_kwd_skirtShort", "sakr_kwd_skirtMini", "sakr_kwd_skirtMicro", "sakr_kwd_topCleavage", "sakr_kwd_skirtTagTight", "sakr_kwd_braMicroBikini", "sakr_kwd_braTagSheer" })
         {
             _sakr.Keywords.AddNew(id);
         }
     }
+
+    [Theory]
+    [InlineData(0.3, true)]
+    [InlineData(0.8, false)]
+    public void AMicroBikiniLeavingMostOfEachNippleShowingIsTaggedSheer(double nipples, bool sheer) =>
+        Suggested(new() { [LeftNipple] = nipples, [RightNipple] = nipples, [Breasts] = 0.15 }).Contains("sakr:sakr_kwd_braTagSheer").ShouldBe(sheer);
 
     [Theory]
     [InlineData(0.05, true)]

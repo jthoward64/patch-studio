@@ -18,6 +18,9 @@ internal static class CoverageRules
 {
     private static readonly ClothFilter Worn = new(ClothOpacity.Any);
 
+    // a strap crossing each nipple will do, as a sling bikini's does
+    private const double MicroNipples = 0.01;
+
     // declared before the rules, which read it as they are built
     private static readonly HashSet<string> Catalogued = [.. SakrCatalog.All.Select(k => k.EditorId)];
 
@@ -125,7 +128,7 @@ internal static class CoverageRules
         // how much of the breasts' skin is covered, and not the belly as a top would
         Female("sakr_kwd_braNormal", [.. Bra(0.6, 1, Worn)]),
         Female("sakr_kwd_braBikini", [.. Bra(0.25, 0.6, Worn)]),
-        Female("sakr_kwd_braMicroBikini", [.. Bra(0.02, 0.25, Worn)]),
+        Female("sakr_kwd_braMicroBikini", [.. Bra(0.02, 0.25, Worn), .. NipplesCovered(MicroNipples, Worn)]),
         Female("sakr_kwd_braTagSheer", [.. Bra(0.05, 1, Worn), SeeThrough(Regions.Breasts, Breasts, Sheer, 1)]),
         // the crotch covered and not the thighs or belly; then how much of the buttocks, or of a strip across them
         .. EitherLeg("sakr_kwd_pantyNormal", (sex, leg) => [.. Panty(sex, leg, Worn), FullBack(Worn)]),

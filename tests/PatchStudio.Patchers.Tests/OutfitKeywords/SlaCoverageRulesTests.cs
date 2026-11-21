@@ -18,7 +18,7 @@ public sealed class SlaCoverageRulesTests
     public SlaCoverageRulesTests()
     {
         _skyrim.Keywords.Add(new Keyword(new FormKey(_skyrim.ModKey, 0x6C0EC), SkyrimRelease.SkyrimSE) { EditorID = "ArmorCuirass" });
-        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini"), (0x8F40Du, "SLA_FullSkirt"), (0x8F40Eu, "SLA_MiniSkirt"), (0x8F326u, "SLA_KillerHeels"), (0x8E856u, "SLA_Brabikini"), (0x8F40Au, "SLA_PastiesNipple"), (0x8EDC1u, "SLA_PantiesNormal"), (0x8EDC2u, "SLA_ThongLowleg") })
+        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini"), (0x8F40Du, "SLA_FullSkirt"), (0x8F40Eu, "SLA_MiniSkirt"), (0x8F326u, "SLA_KillerHeels"), (0x8E856u, "SLA_Brabikini"), (0x8F40Au, "SLA_PastiesNipple"), (0x8EDC1u, "SLA_PantiesNormal"), (0x8EDC2u, "SLA_ThongLowleg"), (0x8E858u, "SLA_ArmorSpendex"), (0x8FE9Fu, "SLA_HasLeggings"), (0x8FEA3u, "SLA_HasStockings") })
         {
             _sla.Keywords.Add(new Keyword(new FormKey(_sla.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -126,6 +126,56 @@ public sealed class SlaCoverageRulesTests
 
         suggested.ShouldContain("outfit:SLA_Brabikini");
         suggested.ShouldNotContain("outfit:SLA_PastiesNipple");
+    }
+
+    [Theory]
+    [InlineData(0.1f, true)]
+    [InlineData(0.4f, false)]
+    public void SpandexLiesOnTheSkinWhereOrdinaryClothesStandOffIt(float gap, bool spandex) =>
+        Suggested(new() { [Body] = 0.9, Gaps = { [Body] = gap } }).Contains("outfit:SLA_ArmorSpendex").ShouldBe(spandex);
+
+    [Fact]
+    public void LeggingsLyingOnTheSkinAreSpandexAndLeggings()
+    {
+        var suggested = Suggested(Legs(gap: 0.1f, betweenThighs: 1));
+
+        suggested.ShouldContain("outfit:SLA_ArmorSpendex");
+        suggested.ShouldContain("outfit:SLA_HasLeggings");
+        suggested.ShouldNotContain("outfit:SLA_HasStockings");
+    }
+
+    [Fact]
+    public void StockingsLyingOnTheSkinAreNoSpandex()
+    {
+        var suggested = Suggested(Legs(gap: 0.1f, betweenThighs: 0));
+
+        suggested.ShouldContain("outfit:SLA_HasStockings");
+        suggested.ShouldNotContain("outfit:SLA_ArmorSpendex");
+    }
+
+    [Fact]
+    public void ABootsSolidLegIsNoStocking()
+    {
+        var boots = Legs(gap: 0.5f, betweenThighs: 0);
+        boots.Solid.Add(Leg.Left.AroundCalf(0.5f));
+        boots.Solid.Add(Leg.Right.AroundCalf(0.5f));
+
+        Suggested(boots).ShouldNotContain("outfit:SLA_HasStockings");
+    }
+
+    // both legs covered from the thigh to the calf this far off the skin
+    private static FakeCoverage Legs(float gap, double betweenThighs)
+    {
+        var legs = new FakeCoverage { [InnerThighsTop] = betweenThighs };
+        foreach (var leg in new[] { Leg.Left, Leg.Right })
+        {
+            foreach (var check in new[] { leg.AroundThigh(0.5f), leg.AroundThigh(0.9f), leg.AroundCalf(0.5f) })
+            {
+                legs[check] = 1;
+                legs.Gaps[check] = gap;
+            }
+        }
+        return legs;
     }
 
     private List<string> Suggested(FakeCoverage coverage)

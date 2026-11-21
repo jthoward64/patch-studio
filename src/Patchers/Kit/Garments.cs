@@ -15,6 +15,9 @@ public static class Garments
     /// <summary>Cloth hugging the leg.</summary>
     public static ClothFilter Stocking { get; } = new(ClothOpacity.Any, MaxGap: 1);
 
+    // the share of the calf's cloth modelled solid from which it is a boot or greave
+    private const double StockingSolid = 0.5;
+
     private const int NecklineBands = 6;
 
     /// <summary>
@@ -211,10 +214,11 @@ public static class Garments
     /// <summary>A C-string: a string behind, or nothing, and nothing round the waist.</summary>
     public static CoverageTerm[] CStringBack(ClothFilter? cloth = null) => [.. StringBack(cloth), Under(Regions.Waist, WaistRing, SideStrings, cloth)];
 
-    /// <summary>Cloth hugging the low thigh and calf, with nothing between the thighs as pants and pantyhose have.</summary>
+    /// <summary>Cloth hugging the low thigh and calf, a sheet as a boot's leather or a greave is not, with nothing between the thighs as pants and pantyhose have.</summary>
     public static CoverageTerm[] Stockings(Leg leg) =>
     [
         Covered(Regions.LowThighStocking(leg), leg.AroundThigh(0.9f), 0.6, Stocking), Covered(Regions.CalfStocking(leg), leg.AroundCalf(0.5f), 0.6, Stocking),
+        new(new CoverageSolid(Regions.CalfStocking(leg), leg.AroundCalf(0.5f)), AtMost: Math.BitDecrement(StockingSolid)) { HoldsUnknown = true },
         Open(Regions.InnerThighsTop, InnerThighsTop, 0.3, new ClothFilter(ClothOpacity.Any)),
     ];
 }

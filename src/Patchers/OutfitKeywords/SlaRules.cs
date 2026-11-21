@@ -14,6 +14,10 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <remarks>These name a garment's shape, so see-through cloth counts except where the keyword is about what shows.</remarks>
 internal static class SlaRules
 {
+    // how much a skin-tight piece covers of what it is worn on, and the most it stands off the skin, in game units
+    private const double SkinTightCovered = 0.8;
+    private const double SkinTight = 0.25;
+
     // how far a heel lifts the foot to count as one, in game units
     private const double Heeled = 2;
 
@@ -60,14 +64,15 @@ internal static class SlaRules
         // body outfits, one to a piece: how much of the body, how tight, how see-through
         // as SexLab Aroused names them: Sexy, form-fitting but not revealing; Naked, showing too much to be clothed; Slooty,
         // revealing without a bikini's cut
-        .. Both("SLA_ArmorPretty", _ => [Within(Torso(), 0.65, 1)], BodySlot),
         .. Both("EroticArmor", sex => [BreastsBare(sex, 0.2)], BodySlot),
         .. Both("EroticArmor", sex => [Open(Regions.Genitals, Genitals(sex), 0.2)], BodySlot),
         .. Both("SLA_ArmorHalfNaked", _ => [Within(Torso(), 0.15, 0.45), Covered(Regions.Belly, Belly, 0.15)], BodySlot),
         .. Both("SLA_ArmorHalfNakedBikini", sex => [.. Front(sex, Any), Covered(Regions.Genitals, Genitals(sex), 0.6, Any), Open(Regions.Belly, BellyFront, 0.25, Any), Open(Regions.Body, Body, 0.25, Any)], BodyPieces),
         // one piece over the torso and crotch, the legs bare
         .. Both("SLA_ArmorLewdLeotard", sex => [.. Front(sex, Any), Covered(Regions.Belly, BellyFront, 0.6, Any), Covered(Regions.Genitals, Genitals(sex), 0.6, Any), Within(Leg.Left.Hem(Any), 0, 0.1), Open(Regions.Body, Body, 0.6, Any)], BodyPieces),
-        .. Both("SLA_ArmorSpendex", _ => [Covered(Regions.Body, Body, 0.6, Any), OffSkin(Regions.Body, Body, 0, 0.6)], BodyPieces),
+        // skin-tight: nearly all the body, or both legs whole, in cloth lying on the skin; stockings are their own
+        .. Both("SLA_ArmorSpendex", _ => [Covered(Regions.Body, Body, SkinTightCovered, Any), OffSkin(Regions.Body, Body, 0, SkinTight)], BodyPieces),
+        .. Both("SLA_ArmorSpendex", _ => [.. new[] { Leg.Left, Leg.Right }.SelectMany(leg => (CoverageTerm[])[Covered(Regions.LowThigh(leg), leg.AroundThigh(0.5f), SkinTightCovered, Any), OffSkin(Regions.LowThigh(leg), leg.AroundThigh(0.5f), 0, SkinTight), Covered(Regions.Calf(leg), leg.AroundCalf(0.5f), SkinTightCovered, Any), OffSkin(Regions.Calf(leg), leg.AroundCalf(0.5f), 0, SkinTight)])]).Select(r => r with { Outranked = ["SLA_HasStockings"] }),
         .. Both("SLA_ArmorTransparent", _ => [Covered(Regions.Body, Body, 0.3, Any), SeeThrough(Regions.Body, Body, 0.3, 1)], BodyPieces),
         // or a sheer top or bottom, however little else it covers; cloth all cut away is not there to see through
         .. Both("SLA_ArmorTransparent", sex => [.. Front(sex, Any), BreastsSeeThrough(sex, 0.2, Sheerest)], BodyPieces),

@@ -10,4 +10,7 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 internal static class CoverageRules
 {
     public static IReadOnlyList<CoverageRule> All { get; } = [.. AndRules.All, .. SlaRules.All, .. OrfRules.All, .. CaekdRules.All];
+
+    /// <summary>The keywords the rules measure.</summary>
+    public static IReadOnlySet<string> Keywords { get; } = All.Select(r => r.Keyword).ToHashSet(StringComparer.Ordinal);
 }

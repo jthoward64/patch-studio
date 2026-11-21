@@ -13,9 +13,10 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <summary>The catalogue's suggestions for an armor, as Outfit Keyword Tagger's <c>Store::ArmorSuggestions</c> makes them.</summary>
 /// <remarks>
 /// Name rules, links from its keywords, then type rules; opposites dropped last. Rules for rings, necklaces and circlets
-/// pass over an item that covers more of the body than jewellery does, such as a cape keyed as a necklace.
+/// pass over an item that covers more of the body than jewellery does, such as a cape keyed as a necklace. Name rules
+/// leave out keywords coverage measures on an item it can measure, so a name does not overrule its mesh.
 /// </remarks>
-internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist)
+internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist, IReadOnlySet<string> measured)
 {
     private readonly NameWords[] _names = [.. catalog.NameRules.Select(r => new NameWords(r))];
     // jewellery covers almost none of the body; a cape a tenth or more
@@ -54,11 +55,12 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
         if (record.Name is { Length: > 0 } name)
         {
             var lowered = AsciiText.Lower(name);
+            var measurable = new Lazy<bool>(() => Measurable(record));
             foreach (var words in _names)
             {
                 if (words.Find(lowered) is { } word)
                 {
-                    words.Rule.Add.ToList().ForEach(k => Add(k, Strings.FormatNameContains(word)));
+                    words.Rule.Add.Where(k => !measured.Contains(k) || !measurable.Value).ToList().ForEach(k => Add(k, Strings.FormatNameContains(word)));
                 }
             }
         }
@@ -133,6 +135,9 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
             }
         }
     }
+
+    // coverage reads the item's women's mesh
+    private bool Measurable(IRecordContext record) => modlist.Coverage?.Check(record, MaleFemaleGender.Female, [BodyChecks.Body]) is [_];
 
     // as little of the body as jewellery covers; with no coverage or no women's mesh, taken as so
     private bool JewellerySized(IRecordContext record) =>

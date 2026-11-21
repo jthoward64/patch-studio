@@ -20,7 +20,7 @@ public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.Patc
         return PatcherOpening.Opened(new PatcherSession(
             OutfitTraits.Build(catalog, keywords, modlist),
             [
-                new SuggestRecipe(new Suggestions(catalog, keywords, modlist)),
+                new SuggestRecipe(new Suggestions(catalog, keywords, modlist, modlist.Coverage is null ? new HashSet<string>(StringComparer.Ordinal) : CoverageRules.Keywords)),
                 .. modlist.Coverage is { } coverage
                     ? [new CoverageRecipe(
                         new RecipeInfo("coverage", Strings.CoverageName, Strings.CoverageDescription),

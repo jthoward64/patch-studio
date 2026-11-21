@@ -103,6 +103,23 @@ public sealed class OutfitKeywordsPatcherTests
         recipe.Traits.ShouldContain("outfit:AND_Bra");
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void ANameLeavesWhatCoverageMeasuresToTheMeshItCanMeasure(bool mesh, bool named)
+    {
+        var bikini = _armors.Armors.AddNew("Bikini");
+        bikini.Name = "Steel Bikini";
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _update, _andd, _caekd, _armors) { Coverage = mesh ? new FakeCoverage { [BodyChecks.Body] = 0.2 } : [] };
+        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "suggest");
+
+        var suggested = recipe.Suggest(modlist.Context(bikini), RecipeAsks.Shown()).Select(s => s.Trait).ToList();
+
+        suggested.Contains("outfit:AND_Bra").ShouldBe(named);
+        suggested.Contains("outfit:AND_Thong").ShouldBe(named);
+        suggested.ShouldContain("vanilla:Survival_ArmorCold");
+    }
+
     [Fact]
     public void WhatTheLinksAddFollowsFromTheSuggestionsAndGoesWithADismissedOne()
     {

@@ -62,9 +62,12 @@ public static class Garments
     // a one-piece top down the front covers this much of the breasts or more
     private const double PastiesBreasts = 0.6;
 
-    /// <summary>What holds a top on that pasties lack, each alone enough: a strap or band round the back, or cloth under the breasts.</summary>
+    /// <summary>What holds a top on that pasties lack, each alone enough: a strap or band round the back, or a band lying under the breasts, not cloth hanging there.</summary>
     public static IReadOnlyList<CoverageTerm> Held(ClothFilter? cloth = null) =>
-        [Covered(Regions.UpperBack, UpperBack, Math.BitIncrement(PastiesBack), cloth), Covered(Regions.UnderTheBreasts, BreastUndersides, Math.BitIncrement(PastiesUnder), cloth)];
+        [Covered(Regions.UpperBack, UpperBack, Math.BitIncrement(PastiesBack), cloth), Covered(Regions.UnderTheBreasts, BreastUndersides, Math.BitIncrement(PastiesUnder), (cloth ?? ClothFilter.Opaque) with { MaxGap = BandGap })];
+
+    // the most a band under the breasts stands off the skin, where hanging cloth stands further
+    private const double BandGap = 1.5;
 
     /// <summary><see cref="BodyChecks.BreastsOrChest"/> at most this covered.</summary>
     public static CoverageTerm BreastsBare(MaleFemaleGender sex, double atMost, ClothFilter? cloth = null) => Open(BreastsName(sex), BreastsOrChest(sex), atMost, cloth);

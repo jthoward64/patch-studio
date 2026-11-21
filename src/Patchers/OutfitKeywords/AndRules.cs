@@ -56,7 +56,11 @@ internal static class AndRules
         .. Hanging("AND_PelvicCurtain", UnderFront, Regions.FrontHanging, PelvisFrontOuter, slit: true),
         .. Hanging("AND_AssCurtain", UnderRear, Regions.RearHanging, ButtLowerHalfOuter),
         .. Curtain("AND_Miniskirt", _ => [Covered(Regions.FrontHanging, PelvisFrontOuter, 0.5, Any), Covered(Regions.RearHanging, ButtLowerHalfOuter, 0.5, Any), Covered(Regions.LeftOuterThigh, LeftOuterThigh, 0.5, Any), Covered(Regions.RightOuterThigh, RightOuterThigh, 0.5, Any), Within(Leg.Left.PanelHem(Any), 0, Math.BitDecrement(CurtainHem))], _ => PelvisFrontOuter),
-        // strips over the breasts hanging free below them; however little they cover, that is only flash risk
+        // strips over the breasts hanging free below them, open at the sides or with nothing round the back, as a halter
+        // tied at the neck has; however little they cover, that is only flash risk
+        .. Curtain("AND_ChestCurtain", sex => sex == MaleFemaleGender.Female
+            ? [Covered(Regions.BreastsFronts, BreastFronts, 0.1, Any), Covered(Regions.UnderTheBreastsHanging, BreastUndersides, 0.3, HangingCloth), Open(Regions.ChestBack, ChestBack, BareBack, Any)]
+            : [Covered(Regions.ChestHanging, ChestFront, 0.6, HangingCloth), Open(Regions.LeftSide, ChestLeftSide, 0.3, Any), Open(Regions.RightSide, ChestRightSide, 0.3, Any)], sex => sex == MaleFemaleGender.Female ? BreastFronts : ChestFront, over: "AND_ArmorTop"),
         .. Curtain("AND_ChestCurtain", sex => sex == MaleFemaleGender.Female
             ? [Covered(Regions.BreastsFronts, BreastFronts, 0.1, Any), Covered(Regions.UnderTheBreastsHanging, BreastUndersides, 0.3, HangingCloth), Open(Regions.BreastsOuterSides, BreastOuterSides, 0.5, Any)]
             : [Covered(Regions.ChestHanging, ChestFront, 0.6, HangingCloth), Open(Regions.LeftSide, ChestLeftSide, 0.3, Any), Open(Regions.RightSide, ChestRightSide, 0.3, Any)], sex => sex == MaleFemaleGender.Female ? BreastFronts : ChestFront, over: "AND_ArmorTop"),
@@ -91,6 +95,9 @@ internal static class AndRules
 
     // the least of the breasts a top down the front over the belly covers, the nipples hidden
     private const double OnePieceBreasts = 0.5;
+
+    // the most of the chest's back a top with nothing round it covers
+    private const double BareBack = 0.05;
 
     // a bra's band lies on the back, a pauldron or mantle stands off it
     private const double OnTheBack = 2;

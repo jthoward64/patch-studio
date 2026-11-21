@@ -58,7 +58,7 @@ public sealed class AndCoverageRulesTests
     [Fact]
     public void CupsUnderTheBreastsMakeItABraNotPasties()
     {
-        var suggested = Suggested(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.6, [BreastUndersides] = 1 });
+        var suggested = Suggested(new() { [LeftNipple] = 1, [RightNipple] = 1, [Breasts] = 0.6, [BreastUndersides] = 1, Gaps = { [BreastUndersides] = 0.5f } });
 
         suggested.ShouldContain("outfit:AND_Bra");
         suggested.ShouldNotContain("outfit:AND_NipplePasties");
@@ -310,6 +310,15 @@ public sealed class AndCoverageRulesTests
     [Fact]
     public void StripsOverTheBreastsHangingFreeBelowThemAreAChestCurtain() =>
         Suggested(new() { [BreastFronts] = 0.4, [BreastUndersides] = 0.6, Gaps = { [BreastUndersides] = 2 } }).ShouldContain("outfit:AND_ChestCurtain");
+
+    [Fact]
+    public void AHalterTiedAtTheNeckHangingFreeUnderTheBreastsIsAChestCurtainNotABra()
+    {
+        var suggested = Suggested(new() { [Breasts] = 0.8, [BreastFronts] = 0.9, [BreastUndersides] = 0.9, [BreastOuterSides] = 0.6, [LeftNipple] = 1, [RightNipple] = 1, [UpperBack] = 0.02, Gaps = { [BreastUndersides] = 3 } });
+
+        suggested.ShouldContain("outfit:AND_ChestCurtain");
+        suggested.ShouldNotContain("outfit:AND_Bra");
+    }
 
     [Fact]
     public void ACupClosingUnderAndRoundTheBreastIsNoChestCurtain() =>

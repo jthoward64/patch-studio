@@ -17,7 +17,7 @@ internal static class RuleTraits
 
     /// <summary>A subsection for each thing the rules show, in the order of <see cref="Shown"/>, the long ones as lists.</summary>
     public static TraitNode Layout(IEnumerable<ITrait> traits) =>
-        KeywordLayout.Build(traits.OrderBy(t => Array.FindIndex(Shown, s => s.Category == t.Info.Category) is var i and >= 0 ? i : Shown.Length));
+        KeywordLayout.Build(traits.OrderBy(t => Array.FindIndex(Shown, s => s.Category == t.Info.Category) is var i and >= 0 ? i : Shown.Length)) with { Help = Strings.Help };
 
     /// <param name="rules">The installed mods' rules.</param>
     /// <param name="modlist">Where the keywords they match are found.</param>

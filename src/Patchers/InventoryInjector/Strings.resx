@@ -60,4 +60,7 @@
   <data name="Rules" xml:space="preserve">
     <value>{0} rules</value>
   </data>
+  <data name="Help" xml:space="preserve">
+    <value>InventoryInjector's rules change what SkyUI's inventory shows for items carrying these: the type, material or weight class column and the icon. Only the display changes; the game treats the item as before.</value>
+  </data>
 </root>

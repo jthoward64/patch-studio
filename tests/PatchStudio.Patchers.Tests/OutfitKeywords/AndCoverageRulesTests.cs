@@ -209,21 +209,27 @@ public sealed class AndCoverageRulesTests
         Suggested(new() { [Rear] = 1, [ChestBack] = 1, Gaps = { [ChestBack] = gap } }).Contains("outfit:AND_ShowgirlSkirt").ShouldBe(skirt);
 
     [Theory]
-    [InlineData(1, 1, 0.5, "outfit:AND_PelvicFlashRiskLow")]
-    [InlineData(1, 0.5, 0, "outfit:AND_PelvicFlashRisk")]
-    [InlineData(0, 1, 1, "outfit:AND_PelvicFlashRiskUltra")] // skin straight under, whatever covers further out
-    public void ACurtainTakesOneFlashRiskByTheNarrowestRingShowingSkin(double five, double ten, double twenty, string risk)
-    {
-        var under = new FakeCoverage { [Body] = 0.5, [FlashRing(PelvisUnder, StraightDown, 5)] = five, [FlashRing(PelvisUnder, StraightDown, 10)] = ten, [FlashRing(PelvisUnder, StraightDown, 20)] = twenty };
+    [InlineData(0, "outfit:AND_PelvicFlashRiskUltra")]
+    [InlineData(0.05, "outfit:AND_PelvicFlashRiskExtreme")]
+    [InlineData(0.1, "outfit:AND_PelvicFlashRiskHigh")]
+    [InlineData(0.15, "outfit:AND_PelvicFlashRisk")]
+    [InlineData(0.3, "outfit:AND_PelvicFlashRiskLow")]
+    public void ACurtainTakesOneFlashRiskByHowFarDownTheLegItHangs(double hem, string risk) =>
+        Suggested(Hanging(new FakeCoverage { [Body] = 0.5 }, hem), "AND_PelvicCurtain").Where(t => t.Contains("FlashRisk", StringComparison.Ordinal)).ShouldBe([risk]);
 
-        Suggested(under, "AND_PelvicCurtain").Where(t => t.Contains("FlashRisk", StringComparison.Ordinal)).ShouldBe([risk]);
+    [Fact]
+    public void PantiesUnderASkirtDoNotLowerItsFlashRisk()
+    {
+        var skirt = Hanging(new FakeCoverage { [Body] = 0.5, [PelvisBelow] = 1, [BetweenThighs] = 1 }, 0.05);
+
+        Suggested(skirt, "AND_Miniskirt").Where(t => t.Contains("PelvicFlashRisk", StringComparison.Ordinal)).ShouldBe(["outfit:AND_PelvicFlashRiskExtreme"]);
     }
 
     [Fact]
     public void ACurtainsMeasuredFlashRiskTakesThePlaceOfTheOneEveryCurtainIsGiven()
     {
         var panel = _andd.Armors.AddNew("Panel");
-        var hanging = new FakeCoverage { [Body] = 0.5, [PelvisFrontOuter] = 1, [RightOuterThigh] = 1, [FlashRing(PelvisUnder, StraightDown, 5)] = 1, [FlashRing(PelvisUnder, StraightDown, 10)] = 1, [FlashRing(PelvisUnder, StraightDown, 20)] = 1 };
+        var hanging = Hanging(new FakeCoverage { [Body] = 0.5, [PelvisFrontOuter] = 1, [RightOuterThigh] = 1 }, 0.4);
         var modlist = new TestModlist(GameRelease.SkyrimSE, _andd) { Coverage = hanging };
         var sessions = PatcherSessions.Open(BuiltPatchers.All, modlist);
         var context = modlist.Context(panel);
@@ -318,8 +324,18 @@ public sealed class AndCoverageRulesTests
         [RightOuterThigh] = outerThighs,
     };
 
-    private static readonly BodyPoint PelvisUnder = new(BodyRegion.Pelvis, 0);
-    private static readonly Aim StraightDown = new(0, -90);
+    // panels before and behind each leg reaching this far down it
+    private static FakeCoverage Hanging(FakeCoverage coverage, double hem)
+    {
+        foreach (var leg in new[] { Leg.Left, Leg.Right })
+        {
+            foreach (var (_, step) in leg.PanelHem().Steps.Where(s => s.At <= hem))
+            {
+                coverage[step] = 1;
+            }
+        }
+        return coverage;
+    }
 
     private List<string> Suggested(FakeCoverage coverage, params string[] keywords)
     {

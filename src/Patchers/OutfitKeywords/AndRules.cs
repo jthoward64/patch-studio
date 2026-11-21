@@ -21,6 +21,9 @@ internal static class AndRules
     private static readonly BodyPoint PelvisUnder = new(BodyRegion.Pelvis, 0);
     private static readonly Aim StraightDown = new(0, -90);
 
+    // each flash risk by how far down the leg the cloth before and behind it reaches; the shortest is Ultra
+    private static readonly (string Level, double From)[] FlashHems = [("Ultra", 0), ("Extreme", 0.05), ("High", 0.1), ("", 0.15), ("Low", 0.2)];
+
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         .. Layer("AND_ArmorTop", "AND_ArmorTop_Male", (sex, c) => [BreastsCovered(sex, 0.8, c), Covered(Regions.ChestBack, ChestBack, 0.6, c)], BreastsOrChest, noCover: true),
@@ -59,9 +62,10 @@ internal static class AndRules
         .. ForEach("AND_CoversAll", "AND_CoversAll_Male", _ => [Covered(Regions.Body, Body, 0.95)]),
         .. ForEach("AND_NearlyNaked", "AND_NearlyNaked_Male", sex => [Within(Torso(ClothFilter.Visible), NakedTorso, NearlyNakedTorso), .. Bare(sex)]),
         .. ForEach("AND_EffectivelyNaked", "AND_EffectivelyNaked_Male", sex => [Within(Torso(ClothFilter.Visible), 0, Math.BitDecrement(NakedTorso)), .. Bare(sex)]),
-        // a curtain flashes when skin shows that close to straight under it: the narrower the gap, the higher the risk
-        .. Flash("Pelvic", PelvisUnder, StraightDown, ["AND_PelvicCurtain", "AND_PelvicCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
-        .. Flash("Ass", PelvisUnder, new Aim(180, -70), ["AND_AssCurtain", "AND_AssCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
+        // a skirt or panel flashes the more often the shorter it hangs
+        .. HemFlash("Pelvic", ["AND_PelvicCurtain", "AND_PelvicCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
+        .. HemFlash("Ass", ["AND_AssCurtain", "AND_AssCurtainT", "AND_Miniskirt", "AND_MiniskirtT"]),
+        // a curtain over the breasts flashes when skin shows that close to straight under it: the narrower the gap, the higher the risk
         .. Flash("Chest", new BodyPoint(BodyRegion.Belly, 1), new Aim(0, 70), ["AND_ChestCurtain", "AND_ChestCurtainT"]),
     ];
 
@@ -125,6 +129,15 @@ internal static class AndRules
 
     private static IEnumerable<CoverageRule> ForEach(string female, string male, Func<MaleFemaleGender, CoverageTerm[]> terms, RecordTest? requires = null) =>
         [Female(female, terms(MaleFemaleGender.Female), requires), Male(male, terms(MaleFemaleGender.Male), requires)];
+
+    private static IEnumerable<CoverageRule> HemFlash(string part, string[] curtains) =>
+        from sex in Sexes
+        let male = sex == MaleFemaleGender.Male ? "_Male" : ""
+        let requires = RecordTest.AnyKeyword([.. curtains.Select(c => c + male)])
+        let hem = Leg.Left.PanelHem(Any)
+        from i in Enumerable.Range(0, FlashHems.Length)
+        let to = i + 1 < FlashHems.Length ? Math.BitDecrement(FlashHems[i + 1].From) : 1
+        select new CoverageRule($"AND_{part}FlashRisk{FlashHems[i].Level}{male}", sex, [Within(hem, FlashHems[i].From, to)], requires);
 
     // risk by the narrowest of the rings of 5, 10 and 20 degrees round straight under the curtain where skin shows
     private static IEnumerable<CoverageRule> Flash(string part, BodyPoint origin, Aim aim, string[] curtains) =>

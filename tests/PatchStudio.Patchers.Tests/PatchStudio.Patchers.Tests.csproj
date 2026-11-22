@@ -8,5 +8,8 @@
     <ProjectReference Include="..\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
     <ProjectReference Include="..\..\src\Patchers\Kit\PatchStudio.Patchers.Kit.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Kit/Data/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
 </Project>

@@ -336,7 +336,7 @@ public sealed class SakrCoverageRulesTests
         var pants = _sakr.Armors.AddNew("Pants");
         shape?.Invoke(pants);
         var modlist = new TestModlist(GameRelease.Fallout4, _sakr) { Coverage = coverage };
-        var recipe = BuiltPatchers.Open("sakr", modlist).Recipes.ShouldHaveSingleItem();
+        var recipe = BuiltPatchers.Open("sakr", modlist).Recipes.ShouldHaveSingleItem().RulesAlone();
         return [.. recipe.Suggest(modlist.Context(pants), RecipeAsks.Run()).Select(s => s.Trait)];
     }
 }

@@ -348,4 +348,7 @@
   <data name="GameSkyrim" xml:space="preserve">
     <value>Skyrim</value>
   </data>
+  <data name="CoverageLearned" xml:space="preserve">
+    <value>タグ付きの衣装から学習：可能性 {0}</value>
+  </data>
 </root>

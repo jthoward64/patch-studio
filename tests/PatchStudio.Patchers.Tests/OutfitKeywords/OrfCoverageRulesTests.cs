@@ -60,7 +60,7 @@ public sealed class OrfCoverageRulesTests
         var item = _orf.Armors.AddNew("Item");
         item.Keywords = [_skyrim.Keywords.Single().ToLink()];
         var modlist = new TestModlist(GameRelease.SkyrimSE, _skyrim, _orf) { Coverage = coverage };
-        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage");
+        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage").RulesAlone();
         return [.. recipe.Suggest(modlist.Context(item), RecipeAsks.Run()).Select(s => s.Trait)];
     }
 }

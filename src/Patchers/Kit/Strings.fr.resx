@@ -348,4 +348,7 @@
   <data name="GameFallout4" xml:space="preserve">
     <value>Fallout 4</value>
   </data>
+  <data name="CoverageLearned" xml:space="preserve">
+    <value>appris des tenues étiquetées : {0} probable</value>
+  </data>
 </root>

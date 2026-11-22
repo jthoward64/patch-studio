@@ -77,6 +77,11 @@ internal static class CoverageRules
     private static readonly CoverageTerm[][] NotClothes =
         [.. from sleeve in Clothes[0] from pelvis in Clothes[1] select new[] { Short(sleeve), Short(pelvis) }];
 
+    private static readonly Lazy<CoverageModel?> LearnedModel = new(() => CoverageModel.Embedded(typeof(CoverageRules).Assembly, "CoverageModel.json.gz"));
+
+    /// <summary>Trees learned from curated outfits deciding the keywords they beat the rules on, for women.</summary>
+    public static CoverageModel? Model => LearnedModel.Value;
+
     public static IReadOnlyList<CoverageRule> All { get; } =
     [
         // sleeveless, or a tube top

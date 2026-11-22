@@ -348,4 +348,7 @@
   <data name="GameFallout4" xml:space="preserve">
     <value>異塵餘生 4</value>
   </data>
+  <data name="CoverageLearned" xml:space="preserve">
+    <value>從已標記的服裝學習：可能性 {0}</value>
+  </data>
 </root>

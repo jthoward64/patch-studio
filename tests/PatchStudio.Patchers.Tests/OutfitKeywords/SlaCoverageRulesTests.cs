@@ -183,7 +183,7 @@ public sealed class SlaCoverageRulesTests
         var item = _sla.Armors.AddNew("Item");
         item.Keywords = [_skyrim.Keywords.Single().ToLink()];
         var modlist = new TestModlist(GameRelease.SkyrimSE, _skyrim, _sla) { Coverage = coverage };
-        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage");
+        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage").RulesAlone();
         return [.. recipe.Suggest(modlist.Context(item), RecipeAsks.Run()).Select(s => s.Trait)];
     }
 }

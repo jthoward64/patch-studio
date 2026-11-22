@@ -38,7 +38,8 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
                 new RecipeInfo("coverage", Strings.RecipeName, Strings.RecipeDescription),
                 coverage,
                 CoverageRules.All,
-                id => offered.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null)]
+                id => offered.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null,
+                CoverageRules.Model)]
             : null,
         layout: KeywordLayout.Build(traits, help: (_, section) => SakrHelp.Of(section))));
     }

@@ -541,7 +541,7 @@ public sealed class AndCoverageRulesTests
     private List<string> Suggested(Armor item, FakeCoverage coverage)
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, _andd) { Coverage = coverage };
-        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage");
+        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage").RulesAlone();
         return [.. recipe.Suggest(modlist.Context(item), RecipeAsks.Run()).Select(s => s.Trait)];
     }
 }

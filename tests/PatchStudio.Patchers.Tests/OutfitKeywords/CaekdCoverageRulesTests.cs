@@ -49,7 +49,7 @@ public sealed class CaekdCoverageRulesTests
             item.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body };
         }
         var modlist = new TestModlist(GameRelease.SkyrimSE, _skyrim, _caekd) { Coverage = coverage };
-        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage");
+        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage").RulesAlone();
         return [.. recipe.Suggest(modlist.Context(item), RecipeAsks.Run()).Select(s => s.Trait)];
     }
 }

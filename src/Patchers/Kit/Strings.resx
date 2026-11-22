@@ -354,4 +354,7 @@
   <data name="Qualified" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>
+  <data name="CoverageLearned" xml:space="preserve">
+    <value>learned from tagged outfits: {0} likely</value>
+  </data>
 </root>

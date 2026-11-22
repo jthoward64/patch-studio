@@ -16,13 +16,13 @@ namespace PatchStudio.Patchers.Tests.Kit;
 
 public sealed class CoverageModelTests
 {
-    private static readonly CoverageCheck PelvisFront = CoverageFeatures.Raw.Single(r => r.Name == "Pelvis.Front.0.op").Measure.Checks[0];
+    private static readonly CoverageCheck PelvisFront = CoverageFeatures.Raw.Single(r => r.Name == "Pelvis.Front.Left.0.Opaque").Measure.Checks[0];
     private static readonly CoverageCheck Low = new(new BodyPoint(BodyRegion.LeftCalf), new Aim(0), new Cone(20, 4));
     private static readonly CoverageRule Curtain = new("Curtain", MaleFemaleGender.Female, [new CoverageTerm(new CoverageShare("low", Low), AtLeast: 0.5)]);
     private static readonly CoverageRule Top = new("Top", MaleFemaleGender.Female, [new CoverageTerm(new CoverageShare("low", Low), AtMost: 0.5)]);
 
     // one tree on the pelvis front's opaque share: below a half -2, else 2, missing to the right
-    private const string OneSplit = """{"features":["Pelvis.Front.0.op"],"keywords":{"Curtain":{"threshold":0.5,"base":0,"trees":[{"f":[0,0,0],"c":[0.5,-2,2],"l":[1,-1,-1],"r":[2,-1,-1],"m":[0,0,0]}]}}}""";
+    private const string OneSplit = """{"features":["Pelvis.Front.Left.0.Opaque"],"keywords":{"Curtain":{"threshold":0.5,"base":0,"trees":[{"f":[0,0,0],"c":[0.5,-2,2],"l":[1,-1,-1],"r":[2,-1,-1],"m":[0,0,0]}]}}}""";
 
     private readonly SkyrimMod _mod = new(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
 
@@ -37,7 +37,7 @@ public sealed class CoverageModelTests
     [Fact]
     public void AFeatureAnArmorLacksIsMissingForARawReadingAndNoneForAWord()
     {
-        CoverageFeatures.Absent("Pelvis.Front.0.op").ShouldBe(double.NaN);
+        CoverageFeatures.Absent("Pelvis.Front.Left.0.Opaque").ShouldBe(double.NaN);
         CoverageFeatures.Absent("word:SKIRT").ShouldBe(0);
         CoverageFeatures.Absent("slot52").ShouldBe(0);
     }
@@ -51,7 +51,9 @@ public sealed class CoverageModelTests
         foreach (var armor in fixture.RootElement.GetProperty("armors").EnumerateArray())
         {
             var features = armor.GetProperty("features").EnumerateObject().ToDictionary(f => f.Name, f => f.Value.GetDouble());
-            model.Likelihood(keyword, features).ShouldBe(armor.GetProperty("likelihood").GetDouble(), 1e-6);
+            // as the trainer read them: a cloth reading the armor lacks missing, anything else 0
+            double[] vector = [.. model.Features.Select(f => features.TryGetValue(f, out var v) ? v : f.Contains('.', StringComparison.Ordinal) ? double.NaN : 0)];
+            model.Likelihood(keyword, vector).ShouldBe(armor.GetProperty("likelihood").GetDouble(), 1e-6);
         }
     }
 

@@ -5,6 +5,5 @@
   </ItemGroup>
   <ItemGroup>
     <!-- trees learned from curated outfits by the learning probe, see docs/coverage/learning-sources.md -->
-    <EmbeddedResource Include="Data/CoverageModel.json.gz" LogicalName="CoverageModel.json.gz" />
   </ItemGroup>
 </Project>

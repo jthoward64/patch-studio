@@ -12,7 +12,8 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="rules">The keywords and what implies them.</param>
 /// <param name="trait">The qualified name of the Trait adding a keyword, by editor ID; null when none is loaded.</param>
 /// <param name="model">Trees learned from curated outfits deciding some keywords for women in place of their rules; null to go by the rules alone.</param>
-public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnlyList<CoverageRule> rules, Func<string, string?> trait, CoverageModel? model = null) : IRecipe
+/// <param name="modlist">Where a model reads an armor's keywords and the game; null to read neither.</param>
+public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnlyList<CoverageRule> rules, Func<string, string?> trait, CoverageModel? model = null, IModlistContext? modlist = null) : IRecipe
 {
     public RecipeInfo Info => info;
 
@@ -44,7 +45,7 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
     }
 
     /// <summary>This Recipe going by its rules alone, without the model.</summary>
-    public CoverageRecipe Rules() => new(info, coverage, rules, trait);
+    public CoverageRecipe Rules() => new(info, coverage, rules, trait, modlist: modlist);
 
     /// <summary>Every rule weighed for a record, wearer by wearer: none for a record that is not an armor, or a wearer it has no mesh for.</summary>
     /// <param name="record">The record.</param>
@@ -89,7 +90,7 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 ? new RuleOutcome(rule, true, [], [])
                 : new RuleOutcome(rule, false, [.. rule.Terms.Select(t => (t, values[t.Measure]))], [.. (rule.Reported ?? []).Select(t => (t, values[t.Measure]))])),
         ];
-        var read = reads ? CoverageFeatures.Of(record, m => values.GetValueOrDefault(m), Outranked(outcomes).Where(o => o.Holds).Select(o => o.Rule.Keyword).Distinct()) : null;
+        var read = reads ? CoverageFeatures.Of(record, m => values.GetValueOrDefault(m), modlist) : null;
         foreach (var keyword in learned)
         {
             List<CoverageRule> own = [.. sexRules.Where(r => r.Keyword == keyword)];

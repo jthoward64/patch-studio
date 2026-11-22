@@ -11,11 +11,6 @@ internal static class CoverageRules
 {
     public static IReadOnlyList<CoverageRule> All { get; } = [.. AndRules.All, .. SlaRules.All, .. OrfRules.All, .. CaekdRules.All];
 
-    private static readonly Lazy<CoverageModel?> LearnedModel = new(() => CoverageModel.Embedded(typeof(CoverageRules).Assembly, "CoverageModel.json.gz"));
-
-    /// <summary>Trees learned from curated outfits deciding the keywords they beat the rules on, for women.</summary>
-    public static CoverageModel? Model => LearnedModel.Value;
-
     /// <summary>The keywords the rules measure.</summary>
     public static IReadOnlySet<string> Keywords { get; } = All.Select(r => r.Keyword).ToHashSet(StringComparer.Ordinal);
 }

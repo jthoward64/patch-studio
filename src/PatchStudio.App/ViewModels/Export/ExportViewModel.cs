@@ -380,7 +380,7 @@ internal sealed class ExportViewModel : ReactiveObject
             var result = ExportRun.Write(_session, format, folder, name, zip, switchOff, loadLast);
             return (result, Words(_session, result.Problems));
         }).ConfigureAwait(true);
-        Result = Formats.Format(Formats.ExportDone, Punctuation.List(result.Files.Select(f => Path.Combine(folder, f))));
+        Result = Formats.Format(Formats.ExportDone, result.Files.Count, folder);
         Problems = problems;
     }
 

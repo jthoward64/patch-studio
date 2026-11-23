@@ -322,7 +322,7 @@
     <value>閉じる(_C)</value>
   </data>
   <data name="ExportDone" xml:space="preserve">
-    <value>{0}を書き出しました</value>
+    <value>{0}個のファイルを{1}に書き出しました</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
     <value>プロジェクトにはまだ編集がありません。</value>

@@ -94,7 +94,7 @@ public sealed class ExportViewModelTests
         await export.Export.Execute().ToTask().ConfigureAwait(true);
 
         export.Problems.ShouldBeEmpty();
-        export.Result!.ShouldContain(game.Tree.Path("out/Out.esp"));
+        export.Result.ShouldBe(Formats.Format(Formats.ExportDone, 1, game.Tree.Path("out")));
         using var written = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
         written.Armors.ShouldHaveSingleItem().Keywords!.Select(k => k.FormKey).ShouldBe([game.Keyword("ArmorHeavy")]);
     });

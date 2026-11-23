@@ -322,7 +322,7 @@
     <value>關閉(_C)</value>
   </data>
   <data name="ExportDone" xml:space="preserve">
-    <value>已寫出 {0}</value>
+    <value>已將 {0} 個檔案寫出至 {1}</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
     <value>專案尚無任何修改項。</value>

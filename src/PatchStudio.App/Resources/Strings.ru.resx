@@ -319,7 +319,7 @@
     <value>_Закрыть</value>
   </data>
   <data name="ExportDone" xml:space="preserve">
-    <value>Записано: {0}</value>
+    <value>Записано файлов в {1}: {0}</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
     <value>В проекте пока нет правок.</value>

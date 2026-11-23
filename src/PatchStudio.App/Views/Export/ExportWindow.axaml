@@ -21,16 +21,16 @@ SPDX-License-Identifier: GPL-3.0-only
       <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ExportRun}" Command="{Binding Export}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
       <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     </StackPanel>
-    <StackPanel DockPanel.Dock="Bottom" Spacing="{StaticResource FormRowSpacing}">
-      <TextBlock Text="{Binding Result}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <ScrollViewer MaxHeight="120">
+    <ScrollViewer x:Name="Outcome" DockPanel.Dock="Bottom" MaxHeight="160">
+      <StackPanel Spacing="{StaticResource FormRowSpacing}">
+        <TextBlock Text="{Binding Result}" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Problems}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String"><TextBlock Classes="secondary" Text="{Binding}" TextWrapping="Wrap" FontSize="11" /></DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-      </ScrollViewer>
-    </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
     <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource FormRowSpacing}">
       <StackPanel Margin="{StaticResource GroupMargin}">
         <RadioButton GroupName="ExportFormat" Content="{x:Static res:Strings.ExportToPlugin}" IsChecked="{Binding !ToPatcherConfig, Mode=OneWay}" />

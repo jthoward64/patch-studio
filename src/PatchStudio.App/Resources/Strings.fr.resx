@@ -307,7 +307,7 @@
     <value>_Fermer</value>
   </data>
   <data name="ExportDone" xml:space="preserve">
-    <value>{0} écrit</value>
+    <value>{0} fichiers écrits dans {1}</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
     <value>Le projet ne contient encore aucune modification.</value>

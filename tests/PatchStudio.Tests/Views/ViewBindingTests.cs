@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Threading.Tasks;
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -83,6 +86,38 @@ public sealed class ViewBindingTests
         window.Close();
 
         errors.Logged.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task AnExportWritingHundredsOfFilesSaysHowManyAndLeavesTheFormClearOfItsOutcome() => Headless.Run(async () =>
+    {
+        const int Plugins = 200;
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var armors = Enumerable.Range(0, Plugins).Select(i => game.Mod($"Armory{i:000}").Armors.AddNew($"Plate{i}").FormKey).ToList();
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", armors)]);
+        var folder = game.Tree.Path("out");
+        var export = new ExportViewModel(session, session.ChooseFormat, folder, "Out") { ToPatcherConfig = true };
+        var window = new ExportWindow { ViewModel = export };
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+
+        window.Show();
+        await Ui.Until(() => export.HasChoices, "the format choices").ConfigureAwait(true);
+        var choice = export.Choices.ShouldHaveSingleItem();
+        choice.Selected = choice.Options.Single(o => o.Writer == "kid");
+        await Ui.Until(() => canExport && !export.Working, "export to be ready").ConfigureAwait(true);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+        var message = Formats.Format(Formats.ExportDone, Plugins, folder);
+        await Ui.Until(() => Shows(window, message), "the outcome on screen", () => export.Result ?? "none").ConfigureAwait(true);
+
+        var outcome = window.FindControl<ScrollViewer>("Outcome")!;
+        var preview = window.GetVisualDescendants().OfType<ToggleButton>().Single(b => Equals(b.Content, Strings.ExportPreview));
+        outcome.Bounds.Height.ShouldBeLessThanOrEqualTo(outcome.MaxHeight);
+        var previewBottom = preview.TranslatePoint(new Point(0, preview.Bounds.Height), window)!.Value.Y;
+        previewBottom.ShouldBeLessThanOrEqualTo(outcome.TranslatePoint(default, window)!.Value.Y);
+        window.Close();
     });
 
     [Fact]

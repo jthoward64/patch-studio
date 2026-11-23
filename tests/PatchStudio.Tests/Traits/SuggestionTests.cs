@@ -170,7 +170,7 @@ public sealed class SuggestionTests
         using var project = ProjectSetup.Open(game.Write(), patchers: [patcher]);
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, [.. project.Records!.Rows]);
-        await Ui.Until(() => Suggested(project).Count == 2 && !project.Traits!.Working, "the suggestions").ConfigureAwait(true);
+        await Ui.Until(() => Suggested(project).SequenceEqual(["covered"]) && !project.Traits!.Working, "the suggestion both share", () => string.Join(", ", Suggested(project))).ConfigureAwait(true);
         Row(project, "covered").ClashWarning.ShouldNotBeNull();
 
         await project.Traits!.AcceptAll.Execute().ToTask().ConfigureAwait(true);
@@ -178,6 +178,33 @@ public sealed class SuggestionTests
         var plain = project.Records.Rows.Single(r => r.Name == "Plain").Record.FormKey;
         await Ui.Until(() => project.Session!.Replay.Traits.ContainsKey(plain), "covered accepted for the plain armor").ConfigureAwait(true);
         project.Session!.Replay.Traits.Keys.ShouldBe([plain]);
+    });
+
+    [Fact]
+    public Task RecordsSelectedTogetherShowOnlyWhatEachIsSuggestedOrAlreadyHas() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Top").Name = "Top";
+        armory.Armors.AddNew("Plain").Name = "Plain";
+        var suggests = new FakeRecipe("suggest", r => r.Name == "Top" ? ["p:held", "p:marked", "p:shared", "p:only"] : ["p:marked", "p:shared"]);
+        var patcher = new FakePatcher("p",
+            [new FakeTrait("held", _ => [], present: r => r.Name == "Plain"), new FakeTrait("marked", _ => []), new FakeTrait("shared", _ => []), new FakeTrait("only", _ => [])],
+            [suggests]);
+        using var project = ProjectSetup.Open(game.Write(), patchers: [patcher]);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        var plain = project.Records!.Rows.Single(r => r.Name == "Plain");
+        ProjectSetup.Select(project, plain);
+        await Ui.Until(() => Suggested(project).Contains("marked") && !project.Traits!.Working, "the plain armor's suggestions").ConfigureAwait(true);
+        await Row(project, "marked").Accept.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Replay.Traits.ContainsKey(plain.Record.FormKey), "marked applied to the plain armor").ConfigureAwait(true);
+
+        ProjectSetup.Select(project, [.. project.Records.Rows]);
+
+        await Ui.Until(() => Suggested(project).Order().SequenceEqual(["held", "marked", "shared"]) && !project.Traits!.Working, "only what both agree on", () => string.Join(", ", Suggested(project))).ConfigureAwait(true);
+        ShownByTrait(project).Select(s => s.DisplayName).Order().ShouldBe(["held", "marked", "shared"]);
+        Row(project, "held").Tip.ShouldContain(Formats.Format(Formats.SuggestionRecords, 1));
+        Row(project, "shared").Tip.ShouldContain(Formats.Format(Formats.SuggestionRecords, 2));
     });
 
     [Fact]

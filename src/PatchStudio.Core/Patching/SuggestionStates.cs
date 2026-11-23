@@ -85,6 +85,25 @@ public static class SuggestionStates
         }
     }
 
+    /// <summary>The suggestions of Traits every record is suggested or already has, so records that disagree on a Trait show nothing of it.</summary>
+    /// <param name="states">What is suggested for the records.</param>
+    /// <param name="replay">The Traits applied.</param>
+    /// <param name="records">The records the suggestions were made for, as given to <c>For</c>.</param>
+    public static IReadOnlyList<SuggestionState> Shared(IReadOnlyList<SuggestionState> states, ReplayResult replay, IReadOnlyList<IRecordContext> records)
+    {
+        ArgumentNullException.ThrowIfNull(states);
+        ArgumentNullException.ThrowIfNull(replay);
+        ArgumentNullException.ThrowIfNull(records);
+        var shared = states.GroupBy(s => s.Trait.QualifiedName, StringComparer.Ordinal)
+            .Where(g => Covers(g.First().Trait, [.. g.SelectMany(s => s.Records)]))
+            .Select(g => g.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        return [.. states.Where(s => shared.Contains(s.Trait.QualifiedName))];
+
+        bool Covers(SessionTrait trait, HashSet<FormKey> suggested) => records.All(r =>
+            suggested.Contains(r.FormKey) || (replay.Traits.GetValueOrDefault(r.FormKey)?.ContainsKey(trait.QualifiedName) ?? false) || Present(trait, r));
+    }
+
     /// <summary>Accepts the suggestions but those that clash: one action per Recipe and Trait, for every record either is suggested for.</summary>
     /// <param name="states">Suggestions, such as those for several batches of records.</param>
     public static IReadOnlyList<ApplyTrait> Accepting(IEnumerable<SuggestionState> states) =>

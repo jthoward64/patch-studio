@@ -106,8 +106,24 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 ? new RuleOutcome(rule, true, [], [])
                 : new RuleOutcome(rule, false, [.. rule.Terms.Select(t => (t, values[t.Measure]))], [.. (rule.Reported ?? []).Select(t => (t, values[t.Measure]))])),
         ];
-        return (Outranked(outcomes), read);
+        return (OnePerGroup(Outranked(outcomes)), read);
     }
+
+    // of the keywords holding for a wearer that exclude each other, only the one furthest over its threshold holds; one
+    // the model does not decide gives way to one it does
+    private List<RuleOutcome> OnePerGroup(List<RuleOutcome> outcomes)
+    {
+        if (learned?.Group is not { } group)
+        {
+            return outcomes;
+        }
+        var likeliest = outcomes.Where(o => o.Holds && group(o.Rule.Keyword) is not null).GroupBy(o => group(o.Rule.Keyword)!, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.MaxBy(Margin)!.Rule.Keyword, StringComparer.Ordinal);
+        return [.. outcomes.Select(o => o.Holds && group(o.Rule.Keyword) is { } g && likeliest[g] != o.Rule.Keyword ? o with { OutrankedBy = likeliest[g] } : o)];
+    }
+
+    private static double Margin(RuleOutcome outcome) =>
+        outcome.Terms.FirstOrDefault(t => t.Term.Measure is LearnedLikelihood) is { Value: { } likelihood, Term: var term } ? likelihood / term.AtLeast : 0;
 
     // each outcome marked with the first keyword holding for the same wearer that outranks it
     private static List<RuleOutcome> Outranked(List<RuleOutcome> outcomes)

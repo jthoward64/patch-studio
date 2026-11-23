@@ -31,6 +31,7 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
                 ItemTypes.Armor,
                 k.Keyword.Radio ? [.. groups[Group(k.Keyword)].Where(f => f != k.Offered)] : Array.Empty<KeywordRef>())),
         ];
+        var exclusive = traits.Where(t => t.Info.ExclusiveGroup is not null).ToDictionary(t => t.Info.Name, t => t.Info.ExclusiveGroup!, StringComparer.Ordinal);
         return offered.Count == 0 ? Openings.Needs(Manifest.Name) : PatcherOpening.Opened(new PatcherSession(
         traits,
         modlist.Coverage is { } coverage
@@ -39,7 +40,7 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
                 coverage,
                 CoverageRules.All,
                 id => offered.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null,
-                LearnedHeads.Of(CoverageModel.Shipped),
+                LearnedHeads.Of(CoverageModel.Shipped) with { Group = id => exclusive.GetValueOrDefault(id) },
                 modlist)]
             : null,
         layout: KeywordLayout.Build(traits, help: (_, section) => SakrHelp.Of(section))));

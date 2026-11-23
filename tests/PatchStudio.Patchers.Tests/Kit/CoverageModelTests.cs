@@ -147,6 +147,18 @@ public sealed class CoverageModelTests
     }
 
     [Fact]
+    public void OfKeywordsThatExcludeEachOtherOnlyTheOneFurthestOverItsThresholdHolds()
+    {
+        // both read the same head, the second with a threshold it clears by less
+        var mini = Curtain with { Keyword = "Mini" };
+        var learned = new LearnedKeywords(Tiny(), _ => "Curtain") { Group = _ => "skirts" };
+        var outcomes = Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain, mini, Top], learned).Outcomes(Armor()).ToList();
+
+        outcomes.Count(o => o.Holds).ShouldBe(1);
+        outcomes.Where(o => !o.Holds && !o.Gated).ShouldAllBe(o => o.OutrankedBy != null);
+    }
+
+    [Fact]
     public void WithoutTheModelTheRulesDecide() =>
         Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain]).Rules().Suggest(Armor(), RecipeAsks.Run()).ShouldBeEmpty();
 

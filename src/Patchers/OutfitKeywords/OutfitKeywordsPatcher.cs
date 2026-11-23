@@ -18,6 +18,7 @@ public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.Patc
         var catalog = Catalog.Value;
         var keywords = OutfitKeyword.Resolve(catalog, modlist, Manifest.Id);
         var traits = OutfitTraits.Build(catalog, keywords, modlist);
+        var exclusive = traits.Where(t => t.Info.ExclusiveGroup is not null).ToDictionary(t => t.Info.Name, t => t.Info.ExclusiveGroup!, StringComparer.Ordinal);
         return PatcherOpening.Opened(new PatcherSession(
             traits,
             [
@@ -28,7 +29,7 @@ public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.Patc
                         coverage,
                         CoverageRules.All,
                         id => keywords.TryGetValue(id, out var k) && k.Form is not null ? k.Trait : null,
-                        LearnedHeads.Of(CoverageModel.Shipped),
+                        LearnedHeads.Of(CoverageModel.Shipped) with { Group = id => exclusive.GetValueOrDefault(id) },
                         modlist)]
                     : Array.Empty<IRecipe>(),
             ],

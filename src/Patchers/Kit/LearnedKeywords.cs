@@ -9,6 +9,9 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Kept">The terms of a keyword's rules that still must hold beside the model, as how see-through its cloth is; null for none.</param>
 public sealed record LearnedKeywords(CoverageModel Model, Func<string, string?> Head, Func<CoverageRule, CoverageTerm, bool>? Kept = null)
 {
+    /// <summary>The group of keywords a keyword excludes on one item, of which only the likeliest holding is said; null for a keyword that excludes none.</summary>
+    public Func<string, string?>? Group { get; init; }
+
     /// <summary>
     /// The rules as they run: a keyword the model has a head for is one rule, the head's likelihood over its threshold for
     /// that wearer with the terms kept, under its rules' gate and everything outranking any of them; the rest are as written.

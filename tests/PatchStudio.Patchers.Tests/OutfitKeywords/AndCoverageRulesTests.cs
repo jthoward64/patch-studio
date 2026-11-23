@@ -362,9 +362,10 @@ public sealed class AndCoverageRulesTests
         Suggested(new() { [Rear] = 1, [ChestBack] = 1, Gaps = { [ChestBack] = gap } }).Contains("outfit:AND_ShowgirlSkirt").ShouldBe(skirt);
 
     [Theory]
-    [InlineData(0.33, "outfit:AND_PelvicFlashRiskUltra")]
-    [InlineData(0.44, "outfit:AND_PelvicFlashRiskExtreme")]
-    [InlineData(0.56, "outfit:AND_PelvicFlashRiskHigh")]
+    [InlineData(0, "outfit:AND_PelvicFlashRiskExtreme")]
+    [InlineData(0.33, "outfit:AND_PelvicFlashRiskHigh")]
+    [InlineData(0.44, "outfit:AND_PelvicFlashRiskHigh")]
+    [InlineData(0.56, "outfit:AND_PelvicFlashRisk")]
     [InlineData(0.67, "outfit:AND_PelvicFlashRisk")]
     [InlineData(0.89, "outfit:AND_PelvicFlashRiskLow")]
     public void ACurtainTakesOneFlashRiskByHowSteepALookUpUnderItItHides(double front, string risk) =>

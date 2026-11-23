@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="written">The keywords and what implies them, as written.</param>
 /// <param name="trait">The qualified name of the Trait adding a keyword, by editor ID; null when none is loaded.</param>
 /// <param name="learned">The keywords a model decides in place of their rules; null to go by the rules alone.</param>
-/// <param name="modlist">Where a model reads an armor's keywords and the game; null to read neither.</param>
+/// <param name="modlist">Where a model reads which game it is; null not to.</param>
 public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnlyList<CoverageRule> written, Func<string, string?> trait, LearnedKeywords? learned = null, IModlistContext? modlist = null) : IRecipe
 {
     private readonly IReadOnlyList<CoverageRule> _rules = learned?.Over(written) ?? written;

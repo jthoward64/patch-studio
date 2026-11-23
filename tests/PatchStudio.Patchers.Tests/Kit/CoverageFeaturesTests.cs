@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.Tests.Kit;
 public sealed class CoverageFeaturesTests
 {
     [Fact]
-    public void AnArmorReadsTheGamesOwnKeywordsItsGarmentWordsSlotsAndGameButNoFrameworksKeywords()
+    public void AnArmorReadsItsGarmentWordsSlotsAndGameButNoKeywords()
     {
         var skyrim = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
         var cuirass = skyrim.Keywords.AddNew("ArmorCuirass");
@@ -27,7 +27,7 @@ public sealed class CoverageFeaturesTests
 
         var features = CoverageFeatures.Of(modlist.Context(armor), _ => null, modlist);
 
-        features.Keys.ShouldBe(["slot32", "word:THONG", "word:BIKINI", "word:LACE", "game:Skyrim", "kw:ArmorCuirass"], ignoreOrder: true);
+        features.Keys.ShouldBe(["slot32", "word:THONG", "word:BIKINI", "word:LACE", "game:Skyrim"], ignoreOrder: true);
     }
 
     [Fact]
@@ -36,6 +36,5 @@ public sealed class CoverageFeaturesTests
         CoverageFeatures.Raw.Select(r => r.Name).ShouldBeUnique();
         CoverageFeatures.Absent("Pelvis.Front.Left.0.Opaque").ShouldBe(double.NaN);
         CoverageFeatures.Absent("Under.Front.0.89.Swinging").ShouldBe(double.NaN);
-        CoverageFeatures.Absent("kw:ArmorCuirass").ShouldBe(0);
     }
 }

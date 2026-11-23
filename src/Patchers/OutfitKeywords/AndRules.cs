@@ -21,8 +21,9 @@ internal static class AndRules
     private static readonly CoverageHem UnderFront = UnderCurtain(Regions.FrontHanging, 0, Any);
     private static readonly CoverageHem UnderRear = UnderCurtain(Regions.RearHanging, 180, Any);
 
-    // each flash risk by how steep a look under the curtain it hides; the shallowest is Ultra
-    private static readonly (string Level, double From)[] FlashHems = [("Ultra", 0), ("Extreme", 0.4), ("High", 0.5), ("", 0.6), ("Low", 0.85)];
+    // each flash risk by how steep a look under the curtain it hides; one hiding nothing is Extreme, as lists give it,
+    // and none is Ultra, which they hardly use
+    private static readonly (string Level, double From)[] FlashHems = [("Extreme", 0), ("High", 0.1), ("", 0.5), ("Low", 0.75)];
 
     public static IReadOnlyList<CoverageRule> All { get; } =
     [

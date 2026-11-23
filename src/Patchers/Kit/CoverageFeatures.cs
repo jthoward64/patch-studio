@@ -4,7 +4,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Coverage;
 
@@ -12,8 +11,8 @@ namespace PatchStudio.Patchers.Kit;
 
 /// <summary>
 /// What a learned model reads of an armor, each by a name that stays put: statistics of the cloth over the skin round the
-/// body, at its landmarks and hanging below the pelvis, the body slots it fills, the game's own keywords it carries, the
-/// garment words of its names, and the game.
+/// body, at its landmarks and hanging below the pelvis, the body slots it fills, the garment words of its
+/// names, and the game. No keywords: a mod may put the game's own on every armor.
 /// </summary>
 public static partial class CoverageFeatures
 {
@@ -81,10 +80,10 @@ public static partial class CoverageFeatures
         "LEWD", "SLUTTY", "SEXY", "SKIMPY", "REVEALING", "XXTRA", "XTRA", "NSFW", "LONG", "SHORT", "FULL", "HALF",
     ];
 
-    /// <summary>An armor's features: the cloth readings it has, and each slot, game keyword, garment word and the game as 1.</summary>
+    /// <summary>An armor's features: the cloth readings it has, and each slot, garment word and the game as 1.</summary>
     /// <param name="record">The armor.</param>
     /// <param name="value">A cloth reading's value; null where its skin is not reached.</param>
-    /// <param name="modlist">Where the armor's keywords are named; without it none are read, nor the game.</param>
+    /// <param name="modlist">Which game it is; without it the game is not read.</param>
     public static Dictionary<string, double> Of(IRecordContext record, Func<CoverageMeasure, double?> value, IModlistContext? modlist)
     {
         Dictionary<string, double> features = [with(StringComparer.Ordinal)];
@@ -106,14 +105,6 @@ public static partial class CoverageFeatures
         if (modlist is not null)
         {
             features[$"game:{modlist.Release.ToCategory()}"] = 1;
-            var masters = Implicits.Get(modlist.Release).Listings.ToHashSet();
-            foreach (var keyword in record.Keywords.Where(k => masters.Contains(k.ModKey)))
-            {
-                if (modlist.KeywordEditorId(keyword) is { } editorId)
-                {
-                    features[$"kw:{editorId}"] = 1;
-                }
-            }
         }
         return features;
     }

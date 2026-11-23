@@ -94,6 +94,19 @@ public static partial class CoverageFeatures
                 features[name] = v;
             }
         }
+        foreach (var (name, _) in About(record, modlist))
+        {
+            features[name] = 1;
+        }
+        return features;
+    }
+
+    /// <summary>What a model reads of an armor besides its cloth: each slot, garment word and the game, as 1.</summary>
+    /// <param name="record">The armor.</param>
+    /// <param name="modlist">Which game it is; without it the game is not read.</param>
+    public static Dictionary<string, double> About(IRecordContext record, IModlistContext? modlist)
+    {
+        Dictionary<string, double> features = [with(StringComparer.Ordinal)];
         foreach (var slot in record.BipedSlots ?? new HashSet<int>())
         {
             features[string.Create(CultureInfo.InvariantCulture, $"slot{slot}")] = 1;

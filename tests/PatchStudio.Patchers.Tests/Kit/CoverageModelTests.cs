@@ -132,6 +132,21 @@ public sealed class CoverageModelTests
         Recipe(new FakeCoverage { [PelvisFront] = 0.1, [Low] = 0 }, [Top, Top]).Outcomes(Armor()).Select(o => o.Rule).ShouldBe([Top, Top]);
 
     [Fact]
+    public void CoverageIsAskedToKeepALikelihoodByWhatItDependsOnAndNoneOfTheClothReadingsBehindIt()
+    {
+        var asked = new Asked(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 });
+        var armor = _mod.Armors.AddNew("LaceBikini");
+        armor.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body };
+
+        new CoverageRecipe(new RecipeInfo("c", "C"), asked, [Curtain, Top], id => $"test:{id}", new LearnedKeywords(Tiny(), k => k))
+            .Outcomes(new TestModlist(GameRelease.SkyrimSE, _mod).Context(armor)).Count().ShouldBe(2);
+
+        asked.Measures.OfType<CoverageStatistic>().ShouldBeEmpty();
+        asked.Measures.OfType<LearnedReading>().ShouldHaveSingleItem().ShouldBe(new LearnedReading("Curtain", Tiny().Id, MaleFemaleGender.Female, "slot32,word:BIKINI,word:LACE"));
+        asked.Measures.Count.ShouldBe(2);
+    }
+
+    [Fact]
     public void WithoutTheModelTheRulesDecide() =>
         Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain]).Rules().Suggest(Armor(), RecipeAsks.Run()).ShouldBeEmpty();
 
@@ -175,4 +190,19 @@ public sealed class CoverageModelTests
         new(new RecipeInfo("c", "C"), coverage, rules, id => $"test:{id}", learned ?? new LearnedKeywords(Tiny(), k => k));
 
     private IRecordContext Armor() => new TestModlist(GameRelease.SkyrimSE, _mod).Context(_mod.Armors.AddNew("Item"));
+
+    // coverage that notes the measures it is asked to keep values for
+    private sealed class Asked(FakeCoverage inner) : ICoverage
+    {
+        public List<object> Measures { get; } = [];
+
+        public IReadOnlyList<CoverageResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks) => inner.Check(record, sex, checks);
+
+        public IReadOnlyList<double?>? Measure(
+            IRecordContext record, MaleFemaleGender sex, IReadOnlyList<CoverageCheck> checks, IReadOnlyList<object> measures, Func<IReadOnlyList<CoverageResult>, IReadOnlyList<double?>> values)
+        {
+            Measures.AddRange(measures);
+            return Check(record, sex, checks) is { } results ? values(results) : null;
+        }
+    }
 }

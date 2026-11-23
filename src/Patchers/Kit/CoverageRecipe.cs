@@ -67,30 +67,38 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
         var gated = sexRules.Where(r => r.Requires?.Holds(record) == false).ToHashSet();
         // measures are records, so the same measure in different rules is one
         List<CoverageMeasure> asked = [.. sexRules.Where(r => !gated.Contains(r)).SelectMany(r => r.Terms.Concat(r.Reported ?? [])).Select(t => t.Measure).Distinct()];
-        List<LearnedLikelihood> heads = [.. asked.OfType<LearnedLikelihood>()];
-        var reads = features || heads.Count > 0;
-        List<CoverageMeasure> measures = [.. asked.Except(heads).Concat(reads ? CoverageFeatures.Raw.Select(r => r.Measure) : []).Distinct()];
-        var checks = measures.SelectMany(m => m.Checks).Distinct().ToList();
         var wearer = sexRules.Key;
-        if (coverage.Measure(record, wearer, checks, measures, results =>
+        var learns = asked.OfType<LearnedLikelihood>().Any();
+        var about = learns ? string.Join(",", CoverageFeatures.About(record, modlist).Keys.Order(StringComparer.Ordinal)) : "";
+        // a likelihood is asked for by what it depends on, and the cloth readings behind it only when they are wanted themselves
+        List<object> passed =
+        [
+            .. asked.Select(m => m is LearnedLikelihood l ? new LearnedReading(l.Head, learned!.Model.Id, wearer, about) : (object)m),
+            .. features ? CoverageFeatures.Raw.Select(r => r.Measure) : [],
+        ];
+        var checks = asked.Concat(learns || features ? CoverageFeatures.Raw.Select(r => r.Measure) : []).SelectMany(m => m.Checks).Distinct().ToList();
+        if (coverage.Measure(record, wearer, checks, passed, results =>
         {
             var byCheck = checks.Zip(results).ToDictionary(p => p.First, p => p.Second);
             var heel = new Lazy<float?>(() => coverage.HeelHeight(record, wearer));
             var readings = new CoverageReadings(check => byCheck[check], () => heel.Value);
-            return [.. measures.Select(m => m.Value(readings))];
+            IReadOnlyDictionary<string, double>? rated = null;
+            return
+            [
+                .. passed.Select(m => m is LearnedReading l
+                    ? (rated ??= learned!.Model.Likelihoods(CoverageFeatures.Of(record, raw => raw.Value(readings), modlist), wearer))[l.Head]
+                    : ((CoverageMeasure)m).Value(readings)),
+            ];
         }) is not { } measured)
         {
             return null;
         }
-        var values = measures.Zip(measured).ToDictionary(p => p.First, p => p.Second);
-        var read = reads ? CoverageFeatures.Of(record, m => values.GetValueOrDefault(m), modlist) : null;
-        if (heads.Count > 0)
+        var values = asked.Zip(measured).ToDictionary(p => p.First, p => p.Second);
+        Dictionary<string, double>? read = null;
+        if (features)
         {
-            var likelihoods = learned!.Model.Likelihoods(read!, wearer);
-            foreach (var head in heads)
-            {
-                values[head] = likelihoods[head.Head];
-            }
+            var raw = CoverageFeatures.Raw.Select(r => r.Measure).Zip(measured.Skip(asked.Count)).ToDictionary(p => p.First, p => p.Second);
+            read = CoverageFeatures.Of(record, m => raw.GetValueOrDefault(m), modlist);
         }
         List<RuleOutcome> outcomes =
         [

@@ -23,7 +23,6 @@ public sealed record CoverageStatistic(string Name, CoverageCheck Check, ClothSt
 
     public override double? Value(CoverageReadings readings)
     {
-        var hits = readings.Result(Check).Hits;
         return Statistic switch
         {
             ClothStatistic.Opaque => readings.Share(ClothFilter.Opaque, Check),
@@ -31,13 +30,13 @@ public sealed record CoverageStatistic(string Name, CoverageCheck Check, ClothSt
             ClothStatistic.Swinging => readings.Share(Swings, Check),
             ClothStatistic.Hanging => readings.Share(Hangs, Check),
             ClothStatistic.OnSkin => readings.Share(Lies, Check),
-            ClothStatistic.CutOut => Share(hits, h => h.CutOut is not null),
-            ClothStatistic.Sheer => Share(hits, h => h.Sheer is not null),
-            ClothStatistic.GapLow => Gap(hits, 0.1),
-            ClothStatistic.GapMid => Gap(hits, 0.5),
-            ClothStatistic.GapHigh => Gap(hits, 0.9),
-            ClothStatistic.Thickness => Mean(hits?.Where(h => h.Distance is not null && h.Through is not null).Select(h => (double)(h.Through!.Value - h.Distance!.Value))),
-            ClothStatistic.SeeThrough => Mean(hits?.Where(h => h.Drawn is not null || h.CutOut is not null).Select(h => h.Sheer?.Alpha.Transparency ?? (h.Blocked ? h.Alpha?.Transparency ?? 0 : 1))),
+            ClothStatistic.CutOut => readings.Tally(Check).CutOut,
+            ClothStatistic.Sheer => readings.Tally(Check).Sheer,
+            ClothStatistic.GapLow => readings.Tally(Check).Gap(0.1),
+            ClothStatistic.GapMid => readings.Tally(Check).Gap(0.5),
+            ClothStatistic.GapHigh => readings.Tally(Check).Gap(0.9),
+            ClothStatistic.Thickness => readings.Tally(Check).Thickness,
+            ClothStatistic.SeeThrough => readings.Tally(Check).SeeThrough,
             _ => throw new ArgumentOutOfRangeException(nameof(readings), Statistic, null),
         };
     }
@@ -48,15 +47,4 @@ public sealed record CoverageStatistic(string Name, CoverageCheck Check, ClothSt
         ClothStatistic.SeeThrough => Strings.FormatCoverageSeeThrough(Name, Percent(value)),
         _ => Strings.FormatCoverageCovered(Name, Percent(value)),
     };
-
-    private static double? Share(IReadOnlyList<RayHit>? hits, Func<RayHit, bool> counts) => hits is { Count: > 0 } ? hits.Count(counts) / (double)hits.Count : null;
-
-    private static double? Mean(IEnumerable<double>? values) => values?.ToList() is { Count: > 0 } list ? list.Average() : null;
-
-    // the share-th of the gaps of cloth met beyond the skin, nearest first
-    private static double? Gap(IReadOnlyList<RayHit>? hits, double share)
-    {
-        List<double> gaps = [.. (hits ?? []).Where(h => h.Drawn > h.Skin).Select(h => (double)(h.Drawn!.Value - h.Skin!.Value)).Order()];
-        return gaps.Count == 0 ? null : gaps[(int)Math.Round(share * (gaps.Count - 1))];
-    }
 }

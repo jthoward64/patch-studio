@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Mutagen.Bethesda.Plugins.Records;
@@ -31,8 +33,9 @@ public sealed class CoverageModel
     private readonly Network[] _networks;
     private readonly Trees _trees;
 
-    private CoverageModel(JsonElement header, Dictionary<string, Array> arrays)
+    private CoverageModel(JsonElement header, Dictionary<string, Array> arrays, string id)
     {
+        Id = id;
         _inputs = Strings(header, "inputs");
         _keywords = Strings(header, "keywords");
         _index = _keywords.Index().ToDictionary(k => k.Item, k => k.Index, StringComparer.Ordinal);
@@ -50,6 +53,9 @@ public sealed class CoverageModel
 
     /// <summary>The model the Kit ships, read once.</summary>
     public static CoverageModel Shipped => Own.Value;
+
+    /// <summary>Which model this is: a fingerprint of the file it was read from.</summary>
+    public string Id { get; }
 
     /// <summary>The keywords it rates.</summary>
     public IReadOnlyList<string> Keywords => _keywords;
@@ -107,7 +113,7 @@ public sealed class CoverageModel
             };
             at += count * wide;
         }
-        return new CoverageModel(document.RootElement, arrays);
+        return new CoverageModel(document.RootElement, arrays, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))[..16]);
     }
 
     /// <summary>The likelihood above which a keyword is taken for a wearer.</summary>
@@ -167,15 +173,34 @@ public sealed class CoverageModel
             var output = new float[Bias.Length];
             for (var o = 0; o < output.Length; o++)
             {
-                var sum = Bias[o];
-                var row = Weights.AsSpan(o * input.Length, input.Length);
-                for (var i = 0; i < input.Length; i++)
-                {
-                    sum += row[i] * input[i];
-                }
+                var sum = Bias[o] + Dot(Weights.AsSpan(o * input.Length, input.Length), input);
                 output[o] = activate ? Gelu(sum) : sum;
             }
             return output;
+        }
+
+        // several floats at a stride, four strides abreast: the first layer is millions of products an armor
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        private static float Dot(ReadOnlySpan<float> a, ReadOnlySpan<float> b)
+        {
+            ref var x = ref MemoryMarshal.GetReference(a);
+            ref var y = ref MemoryMarshal.GetReference(b);
+            var width = Vector<float>.Count;
+            var (s0, s1, s2, s3) = (Vector<float>.Zero, Vector<float>.Zero, Vector<float>.Zero, Vector<float>.Zero);
+            var i = 0;
+            for (; i <= a.Length - (4 * width); i += 4 * width)
+            {
+                s0 += Vector.LoadUnsafe(ref x, (nuint)i) * Vector.LoadUnsafe(ref y, (nuint)i);
+                s1 += Vector.LoadUnsafe(ref x, (nuint)(i + width)) * Vector.LoadUnsafe(ref y, (nuint)(i + width));
+                s2 += Vector.LoadUnsafe(ref x, (nuint)(i + (2 * width))) * Vector.LoadUnsafe(ref y, (nuint)(i + (2 * width)));
+                s3 += Vector.LoadUnsafe(ref x, (nuint)(i + (3 * width))) * Vector.LoadUnsafe(ref y, (nuint)(i + (3 * width)));
+            }
+            var sum = Vector.Sum(s0 + s1 + s2 + s3);
+            for (; i < a.Length; i++)
+            {
+                sum += a[i] * b[i];
+            }
+            return sum;
         }
 
         // the tanh form the networks were trained with

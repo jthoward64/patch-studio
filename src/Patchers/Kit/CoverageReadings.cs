@@ -17,4 +17,10 @@ public sealed record CoverageReadings(Func<CoverageCheck, CoverageResult> Result
     /// <param name="cloth">Which cloth counts.</param>
     /// <param name="check">The check.</param>
     public double? Share(ClothFilter cloth, CoverageCheck check) => _shares.GetOrAdd((cloth, check), static (key, result) => key.Cloth.Share(result(key.Check)), Result);
+
+    private readonly ConcurrentDictionary<CoverageCheck, ClothTally> _tallies = new();
+
+    /// <summary>What a check's rays met, tallied in one pass however many statistics ask.</summary>
+    /// <param name="check">The check.</param>
+    public ClothTally Tally(CoverageCheck check) => _tallies.GetOrAdd(check, static (key, result) => ClothTally.Of(result(key).Hits), Result);
 }

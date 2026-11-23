@@ -9,18 +9,20 @@ namespace PatchStudio.Patchers.Kit;
 /// <summary>Suggests keywords from what of the body an armor's meshes cover, only when the user runs it.</summary>
 /// <param name="info">Identity and description.</param>
 /// <param name="coverage">The host's coverage.</param>
-/// <param name="rules">The keywords and what implies them.</param>
+/// <param name="written">The keywords and what implies them, as written.</param>
 /// <param name="trait">The qualified name of the Trait adding a keyword, by editor ID; null when none is loaded.</param>
-/// <param name="model">What was learned from tagged outfits, deciding its keywords for women in place of their rules; null to go by the rules alone.</param>
+/// <param name="learned">The keywords a model decides in place of their rules; null to go by the rules alone.</param>
 /// <param name="modlist">Where a model reads an armor's keywords and the game; null to read neither.</param>
-public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnlyList<CoverageRule> rules, Func<string, string?> trait, CoverageModel? model = null, IModlistContext? modlist = null) : IRecipe
+public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnlyList<CoverageRule> written, Func<string, string?> trait, LearnedKeywords? learned = null, IModlistContext? modlist = null) : IRecipe
 {
+    private readonly IReadOnlyList<CoverageRule> _rules = learned?.Over(written) ?? written;
+
     public RecipeInfo Info => info;
 
-    public IReadOnlySet<string> Traits { get; } = rules.Select(r => trait(r.Keyword)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+    public IReadOnlySet<string> Traits { get; } = written.Select(r => trait(r.Keyword)).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
     public IReadOnlyDictionary<string, IReadOnlySet<Mutagen.Bethesda.Plugins.Records.MaleFemaleGender>> Measured { get; } =
-        rules.Select(r => (Trait: trait(r.Keyword), r.Sex)).Where(r => r.Trait is not null).GroupBy(r => r.Trait!, StringComparer.Ordinal)
+        written.Select(r => (Trait: trait(r.Keyword), r.Sex)).Where(r => r.Trait is not null).GroupBy(r => r.Trait!, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => (IReadOnlySet<Mutagen.Bethesda.Plugins.Records.MaleFemaleGender>)g.Select(r => r.Sex).ToHashSet(), StringComparer.Ordinal);
 
     public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask)
@@ -45,32 +47,29 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
     }
 
     /// <summary>This Recipe going by its rules alone, without the model.</summary>
-    public CoverageRecipe Rules() => new(info, coverage, rules, trait, modlist: modlist);
+    public CoverageRecipe Rules() => new(info, coverage, written, trait, modlist: modlist);
 
     /// <summary>Every rule weighed for a record, wearer by wearer: none for a record that is not an armor, or a wearer it has no mesh for.</summary>
     /// <param name="record">The record.</param>
     /// <param name="sex">Whose meshes only; null for both.</param>
-    /// <remarks>A measure several rules share is worked out once. A keyword the model decides is one outcome, its likelihood.</remarks>
+    /// <remarks>A measure several rules share is worked out once.</remarks>
     public IEnumerable<RuleOutcome> Outcomes(IRecordContext record, Mutagen.Bethesda.Plugins.Records.MaleFemaleGender? sex = null) =>
-        record.RecordType != "Armor" ? [] : rules.Where(r => sex is null || r.Sex == sex).GroupBy(r => r.Sex).SelectMany(g => Weigh(record, g, false)?.Outcomes ?? []);
+        record.RecordType != "Armor" ? [] : _rules.Where(r => sex is null || r.Sex == sex).GroupBy(r => r.Sex).SelectMany(g => Weigh(record, g, false)?.Outcomes ?? []);
 
     /// <summary>What a model reads of an armor on a wearer, as <see cref="CoverageFeatures.Of"/> gives it; null for a record that is not an armor, or a wearer it has no mesh for.</summary>
     /// <param name="record">The armor.</param>
     /// <param name="sex">The wearer's sex.</param>
     public IReadOnlyDictionary<string, double>? Features(IRecordContext record, Mutagen.Bethesda.Plugins.Records.MaleFemaleGender sex) =>
-        record.RecordType != "Armor" ? null : rules.Where(r => r.Sex == sex).GroupBy(r => r.Sex).Select(g => Weigh(record, g, true)?.Features).FirstOrDefault();
+        record.RecordType != "Armor" ? null : _rules.Where(r => r.Sex == sex).GroupBy(r => r.Sex).Select(g => Weigh(record, g, true)?.Features).FirstOrDefault();
 
     private (List<RuleOutcome> Outcomes, Dictionary<string, double>? Features)? Weigh(IRecordContext record, IGrouping<Mutagen.Bethesda.Plugins.Records.MaleFemaleGender, CoverageRule> sexRules, bool features)
     {
         var gated = sexRules.Where(r => r.Requires?.Holds(record) == false).ToHashSet();
-        List<string> learned = model is null || sexRules.Key != Mutagen.Bethesda.Plugins.Records.MaleFemaleGender.Female ? [] : [.. model.Keywords.Where(k => sexRules.Any(r => r.Keyword == k))];
-        var reads = features || learned.Count > 0;
         // measures are records, so the same measure in different rules is one
-        List<CoverageMeasure> measures =
-        [
-            .. sexRules.Where(r => !gated.Contains(r)).SelectMany(r => r.Terms.Concat(r.Reported ?? [])).Select(t => t.Measure)
-                .Concat(reads ? CoverageFeatures.Raw.Select(r => r.Measure) : []).Distinct(),
-        ];
+        List<CoverageMeasure> asked = [.. sexRules.Where(r => !gated.Contains(r)).SelectMany(r => r.Terms.Concat(r.Reported ?? [])).Select(t => t.Measure).Distinct()];
+        List<LearnedLikelihood> heads = [.. asked.OfType<LearnedLikelihood>()];
+        var reads = features || heads.Count > 0;
+        List<CoverageMeasure> measures = [.. asked.Except(heads).Concat(reads ? CoverageFeatures.Raw.Select(r => r.Measure) : []).Distinct()];
         var checks = measures.SelectMany(m => m.Checks).Distinct().ToList();
         var wearer = sexRules.Key;
         if (coverage.Measure(record, wearer, checks, measures, results =>
@@ -84,23 +83,21 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
             return null;
         }
         var values = measures.Zip(measured).ToDictionary(p => p.First, p => p.Second);
+        var read = reads ? CoverageFeatures.Of(record, m => values.GetValueOrDefault(m), modlist) : null;
+        if (heads.Count > 0)
+        {
+            var likelihoods = learned!.Model.Likelihoods(read!, wearer);
+            foreach (var head in heads)
+            {
+                values[head] = likelihoods[head.Head];
+            }
+        }
         List<RuleOutcome> outcomes =
         [
             .. sexRules.Select(rule => gated.Contains(rule)
                 ? new RuleOutcome(rule, true, [], [])
                 : new RuleOutcome(rule, false, [.. rule.Terms.Select(t => (t, values[t.Measure]))], [.. (rule.Reported ?? []).Select(t => (t, values[t.Measure]))])),
         ];
-        var read = reads ? CoverageFeatures.Of(record, m => values.GetValueOrDefault(m), modlist) : null;
-        var likelihoods = learned.Count > 0 ? model!.Likelihoods(read!, wearer) : null;
-        foreach (var keyword in learned)
-        {
-            List<CoverageRule> own = [.. sexRules.Where(r => r.Keyword == keyword)];
-            var rule = new CoverageRule(keyword, wearer, [new CoverageTerm(new LearnedLikelihood(), AtLeast: model!.Threshold(keyword, wearer))], own[0].Requires,
-                Outranked: own.SelectMany(r => r.Outranked ?? []).Distinct().ToList() is { Count: > 0 } over ? over : null);
-            var isGated = own.All(gated.Contains);
-            outcomes.RemoveAll(o => o.Rule.Keyword == keyword);
-            outcomes.Add(new RuleOutcome(rule, isGated, isGated ? [] : [(rule.Terms[0], likelihoods![keyword])], []));
-        }
         return (Outranked(outcomes), read);
     }
 

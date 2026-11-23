@@ -39,7 +39,8 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
                 coverage,
                 CoverageRules.All,
                 id => offered.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null,
-                modlist: modlist)]
+                LearnedHeads.Of(CoverageModel.Shipped),
+                modlist)]
             : null,
         layout: KeywordLayout.Build(traits, help: (_, section) => SakrHelp.Of(section))));
     }

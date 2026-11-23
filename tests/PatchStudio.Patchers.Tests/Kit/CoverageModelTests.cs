@@ -37,6 +37,10 @@ public sealed class CoverageModelTests
         Tiny().Likelihoods(new Dictionary<string, double>(), MaleFemaleGender.Female)["Curtain"].ShouldBe(Blend(2), 1e-9);
 
     [Fact]
+    public void AnInputIsClampedToTheModelsDeviations() =>
+        Tiny(clip: 0.4).Likelihoods(new Dictionary<string, double> { [Opaque] = 0.9 }, MaleFemaleGender.Female)["Curtain"].ShouldBe(Blend(-2), 1e-9);
+
+    [Fact]
     public void TheWearersSexIsAnInputAndEachSexHasItsOwnThreshold()
     {
         var bySex = Tiny(split: 1);
@@ -103,6 +107,31 @@ public sealed class CoverageModelTests
     }
 
     [Fact]
+    public void AMensKeywordSharesTheWomensHeadUnderTheMensThreshold()
+    {
+        var mens = Curtain with { Keyword = "Curtain_Male", Sex = MaleFemaleGender.Male };
+        var outcomes = Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain, mens], new LearnedKeywords(Tiny(), k => k.Replace("_Male", "", StringComparison.Ordinal))).Outcomes(Armor()).ToList();
+
+        outcomes.Single(o => o.Rule.Keyword == "Curtain").Holds.ShouldBeTrue();
+        var male = outcomes.Single(o => o.Rule.Keyword == "Curtain_Male");
+        male.Terms.ShouldHaveSingleItem().Term.ShouldBe(new CoverageTerm(new LearnedLikelihood("Curtain"), AtLeast: 0.9f));
+        male.Holds.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ATermKeptFromAKeywordsRulesMustHoldBesideTheModel()
+    {
+        var kept = new LearnedKeywords(Tiny(), k => k, (_, t) => t.Measure.Name == "low");
+
+        Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain], kept).Suggest(Armor(), RecipeAsks.Run()).ShouldBeEmpty();
+        Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 1 }, [Curtain, Curtain], kept).Outcomes(Armor()).ShouldHaveSingleItem().Terms.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void AKeywordTheModelHasNoHeadForKeepsItsRules() =>
+        Recipe(new FakeCoverage { [PelvisFront] = 0.1, [Low] = 0 }, [Top, Top]).Outcomes(Armor()).Select(o => o.Rule).ShouldBe([Top, Top]);
+
+    [Fact]
     public void WithoutTheModelTheRulesDecide() =>
         Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain]).Rules().Suggest(Armor(), RecipeAsks.Run()).ShouldBeEmpty();
 
@@ -110,7 +139,7 @@ public sealed class CoverageModelTests
     private static double Blend(double margin) => (0.5 + (1 / (1 + Math.Exp(-margin)))) / 2;
 
     // one keyword, one network of zeros, and one tree splitting an input below a half: -2 to the left, 2 to the right
-    private static CoverageModel Tiny(int split = 0)
+    private static CoverageModel Tiny(int split = 0, double clip = 6)
     {
         (string Name, string Type, int[] Shape, byte[] Bytes)[] arrays =
         [
@@ -120,7 +149,7 @@ public sealed class CoverageModelTests
             Ints("tree.left", [1, -1, -1]), Ints("tree.right", [2, -1, -1]), Ints("tree.start", [0, 3]), Ints("tree.count", [1]),
         ];
         var listed = string.Join(",", arrays.Select(a => $$"""{"name":"{{a.Name}}","type":"{{a.Type}}","shape":[{{string.Join(",", a.Shape)}}]}"""));
-        var header = Encoding.UTF8.GetBytes($$"""{"inputs":["{{Opaque}}","sex:male"],"keywords":["Curtain"],"women":[0.5],"men":[0.9],"networks":1,"arrays":[{{listed}}]}""");
+        var header = Encoding.UTF8.GetBytes($$"""{"inputs":["{{Opaque}}","sex:male"],"keywords":["Curtain"],"women":[0.5],"men":[0.9],"networks":1,"clip":{{clip.ToString(System.Globalization.CultureInfo.InvariantCulture)}},"arrays":[{{listed}}]}""");
         using var model = new MemoryStream();
         model.Write(Encoding.ASCII.GetBytes("PSCM"));
         model.Write(BitConverter.GetBytes(header.Length));
@@ -142,8 +171,8 @@ public sealed class CoverageModelTests
     private static byte[] Bytes<T>(T[] values)
         where T : struct => System.Runtime.InteropServices.MemoryMarshal.AsBytes<T>(values).ToArray();
 
-    private static CoverageRecipe Recipe(FakeCoverage coverage, IReadOnlyList<CoverageRule> rules) =>
-        new(new RecipeInfo("c", "C"), coverage, rules, id => $"test:{id}", Tiny());
+    private static CoverageRecipe Recipe(FakeCoverage coverage, IReadOnlyList<CoverageRule> rules, LearnedKeywords? learned = null) =>
+        new(new RecipeInfo("c", "C"), coverage, rules, id => $"test:{id}", learned ?? new LearnedKeywords(Tiny(), k => k));
 
     private IRecordContext Armor() => new TestModlist(GameRelease.SkyrimSE, _mod).Context(_mod.Armors.AddNew("Item"));
 }

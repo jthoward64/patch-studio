@@ -381,7 +381,7 @@ public sealed class AndCoverageRulesTests
 
         // both Recipes, as a run asks them
         var states = SuggestionStates.For(sessions, GestureReplay.Replay([], sessions, _ => context), [context], modlist,
-            new SuggestionAsk([.. sessions.Recipes], Running: true, Sex: MaleFemaleGender.Female), TestContext.Current.CancellationToken);
+            new SuggestionAsk(ByRules(sessions), Running: true, Sex: MaleFemaleGender.Female), TestContext.Current.CancellationToken);
 
         states.Select(s => s.Trait.QualifiedName).ShouldContain("outfit:AND_PelvicCurtain");
         states.Where(s => s.Trait.QualifiedName.Contains("FlashRisk", StringComparison.Ordinal)).Select(s => (s.Trait.QualifiedName, s.Clash))
@@ -399,7 +399,7 @@ public sealed class AndCoverageRulesTests
         var context = modlist.Context(bra);
 
         var states = SuggestionStates.For(sessions, GestureReplay.Replay([], sessions, _ => context), [context], modlist,
-            new SuggestionAsk([.. sessions.Recipes], Running: true, Sex: MaleFemaleGender.Female), TestContext.Current.CancellationToken);
+            new SuggestionAsk(ByRules(sessions), Running: true, Sex: MaleFemaleGender.Female), TestContext.Current.CancellationToken);
 
         states.Where(s => s.Trait.Trait.Info.ExclusiveGroup == "AND/Bra").Select(s => (s.Trait.QualifiedName, s.Recipe.QualifiedName, s.Clash))
             .ShouldBe([("outfit:AND_BraT_Low", "outfit:coverage", null)]);
@@ -415,7 +415,7 @@ public sealed class AndCoverageRulesTests
         var context = modlist.Context(bra);
 
         var states = SuggestionStates.For(sessions, GestureReplay.Replay([], sessions, _ => context), [context], modlist,
-            new SuggestionAsk([.. sessions.Recipes], Running: true, Sex: MaleFemaleGender.Female), TestContext.Current.CancellationToken);
+            new SuggestionAsk(ByRules(sessions), Running: true, Sex: MaleFemaleGender.Female), TestContext.Current.CancellationToken);
 
         states.Where(s => s.Trait.Trait.Info.ExclusiveGroup == "AND/Bra").Select(s => (s.Trait.QualifiedName, s.Clash)).ShouldBe([("outfit:AND_Bra", null)]);
     }
@@ -537,6 +537,10 @@ public sealed class AndCoverageRulesTests
         piece.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.Clothing, FirstPersonFlags = BipedObjectFlag.Body };
         return Suggested(piece, coverage);
     }
+
+    // every Recipe, coverage's going by its rules: a faked reading is no mesh for the model to read
+    private static IReadOnlyList<SessionRecipe> ByRules(PatcherSessions sessions) =>
+        [.. sessions.Recipes.Select(r => r.Recipe.Info.Name == "coverage" ? r with { Recipe = r.Recipe.RulesAlone() } : r)];
 
     private List<string> Suggested(Armor item, FakeCoverage coverage)
     {

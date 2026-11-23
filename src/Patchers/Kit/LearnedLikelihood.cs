@@ -5,8 +5,9 @@ using PatchStudio.Contract.Coverage;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>How likely a <see cref="CoverageModel"/> rates a keyword; the recipe gives the value, as it reads no checks of its own.</summary>
-public sealed record LearnedLikelihood() : CoverageMeasure("")
+/// <summary>How likely a <see cref="CoverageModel"/> rates one of its keywords; the recipe gives the value, as it reads no checks of its own.</summary>
+/// <param name="Head">The model's keyword.</param>
+public sealed record LearnedLikelihood(string Head) : CoverageMeasure("")
 {
     public override IReadOnlyList<CoverageCheck> Checks => [];
 

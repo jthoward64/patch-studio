@@ -10,7 +10,8 @@ namespace PatchStudio.Patchers.Kit;
 /// <summary>
 /// What was learned from tagged outfits: for each keyword, how likely an armor is to carry it on a wearer, read from
 /// <see cref="CoverageFeatures"/>. A few small networks and one set of boosted trees per keyword read the same
-/// standardized inputs, and the likelihood is the networks' mean averaged with the trees'.
+/// standardized inputs, and the likelihood is the networks' mean averaged with the trees'. An input is clamped to so many
+/// deviations, so a reading nearly always empty does not swamp the rest where it is not.
 /// </summary>
 public sealed class CoverageModel
 {
@@ -26,6 +27,7 @@ public sealed class CoverageModel
     private readonly float[] _fill;
     private readonly float[] _mean;
     private readonly float[] _scale;
+    private readonly float _clip;
     private readonly Network[] _networks;
     private readonly Trees _trees;
 
@@ -36,6 +38,7 @@ public sealed class CoverageModel
         _index = _keywords.Index().ToDictionary(k => k.Item, k => k.Index, StringComparer.Ordinal);
         (_women, _men) = (Floats(header, "women"), Floats(header, "men"));
         (_fill, _mean, _scale) = ((float[])arrays["fill"], (float[])arrays["mean"], (float[])arrays["scale"]);
+        _clip = header.GetProperty("clip").GetSingle();
         _networks =
         [
             .. Enumerable.Range(0, header.GetProperty("networks").GetInt32()).Select(n => new Network(
@@ -71,7 +74,7 @@ public sealed class CoverageModel
     /// <summary>
     /// Reads a model as the trainer writes it: <c>PSCM</c>, the length of a JSON header, the header, then the arrays the
     /// header lists one after another, little-endian. The header names the inputs and keywords, each keyword's threshold
-    /// for women and for men, and how many networks there are.
+    /// for women and for men, how many networks there are, and how many deviations an input is clamped to.
     /// </summary>
     /// <param name="model">The model, not compressed.</param>
     public static CoverageModel Read(Stream model)
@@ -121,7 +124,7 @@ public sealed class CoverageModel
         for (var i = 0; i < x.Length; i++)
         {
             var value = _inputs[i] == Male ? (sex == MaleFemaleGender.Male ? 1 : 0) : features.TryGetValue(_inputs[i], out var v) ? (float)v : _fill[i];
-            x[i] = (value - _mean[i]) / _scale[i];
+            x[i] = Math.Clamp((value - _mean[i]) / _scale[i], -_clip, _clip);
         }
         var learned = new double[_keywords.Length];
         foreach (var network in _networks)

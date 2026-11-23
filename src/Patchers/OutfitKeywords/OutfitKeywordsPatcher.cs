@@ -28,7 +28,8 @@ public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.Patc
                         coverage,
                         CoverageRules.All,
                         id => keywords.TryGetValue(id, out var k) && k.Form is not null ? k.Trait : null,
-                        modlist: modlist)]
+                        LearnedHeads.Of(CoverageModel.Shipped),
+                        modlist)]
                     : Array.Empty<IRecipe>(),
             ],
             layout: KeywordLayout.Build(traits, help: OutfitHelp.For(catalog, modlist))));

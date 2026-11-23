@@ -22,6 +22,9 @@ dotnet build PatchStudio.slnx
 dotnet test
 ```
 
+The learned coverage model (`src/Patchers/Kit/Data/CoverageModel.bin.gz`) is in Git LFS: run `git lfs install` once in a
+clone, or the build embeds a pointer and the model will not load.
+
 Warnings are errors, with `AnalysisLevel` `latest-all` and code style enforced in the build. Fix the code rather than
 suppressing; a genuinely inapplicable rule gets a narrowly scoped suppression with a reason.
 

@@ -16,13 +16,12 @@ namespace PatchStudio.Patchers.Tests.Kit;
 
 public sealed class CoverageModelTests
 {
-    private static readonly CoverageCheck PelvisFront = CoverageFeatures.Raw.Single(r => r.Name == "Pelvis.Front.Left.0.Opaque").Measure.Checks[0];
+    private const string Opaque = "Pelvis.Front.Left.0.Opaque";
+
+    private static readonly CoverageCheck PelvisFront = CoverageFeatures.Raw.Single(r => r.Name == Opaque).Measure.Checks[0];
     private static readonly CoverageCheck Low = new(new BodyPoint(BodyRegion.LeftCalf), new Aim(0), new Cone(20, 4));
     private static readonly CoverageRule Curtain = new("Curtain", MaleFemaleGender.Female, [new CoverageTerm(new CoverageShare("low", Low), AtLeast: 0.5)]);
     private static readonly CoverageRule Top = new("Top", MaleFemaleGender.Female, [new CoverageTerm(new CoverageShare("low", Low), AtMost: 0.5)]);
-
-    // one tree on the pelvis front's opaque share: below a half -2, else 2, missing to the right
-    private const string OneSplit = """{"features":["Pelvis.Front.Left.0.Opaque"],"keywords":{"Curtain":{"threshold":0.5,"base":0,"trees":[{"f":[0,0,0],"c":[0.5,-2,2],"l":[1,-1,-1],"r":[2,-1,-1],"m":[0,0,0]}]}}}""";
 
     private readonly SkyrimMod _mod = new(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
 
@@ -30,31 +29,54 @@ public sealed class CoverageModelTests
     [InlineData(0.4, -2)]
     [InlineData(0.6, 2)]
     [InlineData(0.49999999999, 2)]
-    [InlineData(double.NaN, 2)]
-    public void ATreeSplitsInSinglePrecisionAndSendsMissingValuesTheWayItLearned(double share, double margin) =>
-        Model(OneSplit).Likelihood("Curtain", [share]).ShouldBe(1 / (1 + Math.Exp(-margin)), 1e-9);
+    public void ALikelihoodIsTheNetworksMeanAveragedWithTheTreesReadInSinglePrecision(double share, double margin) =>
+        Tiny().Likelihoods(new Dictionary<string, double> { [Opaque] = share }, MaleFemaleGender.Female)["Curtain"].ShouldBe(Blend(margin), 1e-9);
+
+    [Fact]
+    public void AClothReadingAnArmorLacksReadsAsTheModelsFill() =>
+        Tiny().Likelihoods(new Dictionary<string, double>(), MaleFemaleGender.Female)["Curtain"].ShouldBe(Blend(2), 1e-9);
+
+    [Fact]
+    public void TheWearersSexIsAnInputAndEachSexHasItsOwnThreshold()
+    {
+        var bySex = Tiny(split: 1);
+
+        bySex.Likelihoods(new Dictionary<string, double>(), MaleFemaleGender.Female)["Curtain"].ShouldBe(Blend(-2), 1e-9);
+        bySex.Likelihoods(new Dictionary<string, double>(), MaleFemaleGender.Male)["Curtain"].ShouldBe(Blend(2), 1e-9);
+        bySex.Threshold("Curtain", MaleFemaleGender.Female).ShouldBe(0.5, 1e-6);
+        bySex.Threshold("Curtain", MaleFemaleGender.Male).ShouldBe(0.9, 1e-6);
+    }
 
     [Fact]
     public void AFeatureAnArmorLacksIsMissingForARawReadingAndNoneForAWord()
     {
-        CoverageFeatures.Absent("Pelvis.Front.Left.0.Opaque").ShouldBe(double.NaN);
+        CoverageFeatures.Absent(Opaque).ShouldBe(double.NaN);
         CoverageFeatures.Absent("word:SKIRT").ShouldBe(0);
         CoverageFeatures.Absent("slot52").ShouldBe(0);
     }
 
     [Fact]
-    public void TheExportedTreesGiveTheLikelihoodsTheirTrainerDid()
+    public void TheShippedModelGivesTheLikelihoodsItsTrainerDid()
     {
-        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Kit", "Data", "learned-fixture.json")));
-        var keyword = fixture.RootElement.GetProperty("keyword").GetString()!;
-        var model = Model(fixture.RootElement.GetProperty("model").GetRawText());
-        foreach (var armor in fixture.RootElement.GetProperty("armors").EnumerateArray())
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Kit", "Data", "coverage-model-fixture.json")));
+        var model = CoverageModel.Shipped;
+        foreach (var armor in fixture.RootElement.EnumerateArray())
         {
             var features = armor.GetProperty("features").EnumerateObject().ToDictionary(f => f.Name, f => f.Value.GetDouble());
-            // as the trainer read them: a cloth reading the armor lacks missing, anything else 0
-            double[] vector = [.. model.Features.Select(f => features.TryGetValue(f, out var v) ? v : f.Contains('.', StringComparison.Ordinal) ? double.NaN : 0)];
-            model.Likelihood(keyword, vector).ShouldBe(armor.GetProperty("likelihood").GetDouble(), 1e-6);
+            var got = model.Likelihoods(features, armor.GetProperty("male").GetBoolean() ? MaleFemaleGender.Male : MaleFemaleGender.Female);
+            foreach (var expected in armor.GetProperty("likelihoods").EnumerateObject())
+            {
+                got[expected.Name].ShouldBe(expected.Value.GetDouble(), 2e-3, expected.Name);
+            }
         }
+    }
+
+    [Fact]
+    public void TheShippedModelReadsOnlyWhatAnArmorsFeaturesGive()
+    {
+        var read = CoverageFeatures.Raw.Select(r => r.Name).ToHashSet(StringComparer.Ordinal);
+
+        CoverageModel.Shipped.Inputs.Where(i => i.Contains('.', StringComparison.Ordinal)).ShouldAllBe(i => read.Contains(i));
     }
 
     [Fact]
@@ -67,7 +89,7 @@ public sealed class CoverageModelTests
         var suggestions = Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain]).Suggest(Armor(), RecipeAsks.Run()).ToList();
 
         suggestions.ShouldHaveSingleItem().Trait.ShouldBe("test:Curtain");
-        suggestions[0].Reason.ShouldBe("learned from tagged outfits: 88% likely");
+        suggestions[0].Reason.ShouldBe("learned from tagged outfits: 69% likely");
         Recipe(new FakeCoverage { [PelvisFront] = 0.1, [Low] = 1 }, [Curtain]).Suggest(Armor(), RecipeAsks.Run()).ShouldBeEmpty();
     }
 
@@ -84,10 +106,44 @@ public sealed class CoverageModelTests
     public void WithoutTheModelTheRulesDecide() =>
         Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain]).Rules().Suggest(Armor(), RecipeAsks.Run()).ShouldBeEmpty();
 
-    private static CoverageModel Model(string json) => CoverageModel.Read(new MemoryStream(Encoding.UTF8.GetBytes(json)));
+    // one network rating every keyword even, averaged with the trees' logistic
+    private static double Blend(double margin) => (0.5 + (1 / (1 + Math.Exp(-margin)))) / 2;
+
+    // one keyword, one network of zeros, and one tree splitting an input below a half: -2 to the left, 2 to the right
+    private static CoverageModel Tiny(int split = 0)
+    {
+        (string Name, string Type, int[] Shape, byte[] Bytes)[] arrays =
+        [
+            Floats("fill", [0.9f, 0]), Floats("mean", [0, 0]), Floats("scale", [1, 1]),
+            Halves("n0.w1", [1, 2]), Floats("n0.b1", [0]), Halves("n0.w2", [1, 1]), Floats("n0.b2", [0]), Halves("n0.w3", [1, 1]), Floats("n0.b3", [0]),
+            Floats("tree.base", [0]), ("tree.feature", "int16", [3], Bytes<short>([(short)split, -1, -1])), Floats("tree.cut", [0.5f, -2, 2]),
+            Ints("tree.left", [1, -1, -1]), Ints("tree.right", [2, -1, -1]), Ints("tree.start", [0, 3]), Ints("tree.count", [1]),
+        ];
+        var listed = string.Join(",", arrays.Select(a => $$"""{"name":"{{a.Name}}","type":"{{a.Type}}","shape":[{{string.Join(",", a.Shape)}}]}"""));
+        var header = Encoding.UTF8.GetBytes($$"""{"inputs":["{{Opaque}}","sex:male"],"keywords":["Curtain"],"women":[0.5],"men":[0.9],"networks":1,"arrays":[{{listed}}]}""");
+        using var model = new MemoryStream();
+        model.Write(Encoding.ASCII.GetBytes("PSCM"));
+        model.Write(BitConverter.GetBytes(header.Length));
+        model.Write(header);
+        foreach (var array in arrays)
+        {
+            model.Write(array.Bytes);
+        }
+        model.Position = 0;
+        return CoverageModel.Read(model);
+    }
+
+    private static (string, string, int[], byte[]) Floats(string name, float[] values) => (name, "float32", [values.Length], Bytes<float>(values));
+
+    private static (string, string, int[], byte[]) Ints(string name, int[] values) => (name, "int32", [values.Length], Bytes<int>(values));
+
+    private static (string, string, int[], byte[]) Halves(string name, int[] shape) => (name, "float16", shape, new byte[shape.Aggregate(2, (a, b) => a * b)]);
+
+    private static byte[] Bytes<T>(T[] values)
+        where T : struct => System.Runtime.InteropServices.MemoryMarshal.AsBytes<T>(values).ToArray();
 
     private static CoverageRecipe Recipe(FakeCoverage coverage, IReadOnlyList<CoverageRule> rules) =>
-        new(new RecipeInfo("c", "C"), coverage, rules, id => $"test:{id}", Model(OneSplit));
+        new(new RecipeInfo("c", "C"), coverage, rules, id => $"test:{id}", Tiny());
 
     private IRecordContext Armor() => new TestModlist(GameRelease.SkyrimSE, _mod).Context(_mod.Armors.AddNew("Item"));
 }

@@ -11,7 +11,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="coverage">The host's coverage.</param>
 /// <param name="rules">The keywords and what implies them.</param>
 /// <param name="trait">The qualified name of the Trait adding a keyword, by editor ID; null when none is loaded.</param>
-/// <param name="model">Trees learned from curated outfits deciding some keywords for women in place of their rules; null to go by the rules alone.</param>
+/// <param name="model">What was learned from tagged outfits, deciding its keywords for women in place of their rules; null to go by the rules alone.</param>
 /// <param name="modlist">Where a model reads an armor's keywords and the game; null to read neither.</param>
 public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnlyList<CoverageRule> rules, Func<string, string?> trait, CoverageModel? model = null, IModlistContext? modlist = null) : IRecipe
 {
@@ -91,14 +91,15 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 : new RuleOutcome(rule, false, [.. rule.Terms.Select(t => (t, values[t.Measure]))], [.. (rule.Reported ?? []).Select(t => (t, values[t.Measure]))])),
         ];
         var read = reads ? CoverageFeatures.Of(record, m => values.GetValueOrDefault(m), modlist) : null;
+        var likelihoods = learned.Count > 0 ? model!.Likelihoods(read!, wearer) : null;
         foreach (var keyword in learned)
         {
             List<CoverageRule> own = [.. sexRules.Where(r => r.Keyword == keyword)];
-            var rule = new CoverageRule(keyword, wearer, [new CoverageTerm(new LearnedLikelihood(), AtLeast: model!.Threshold(keyword))], own[0].Requires,
+            var rule = new CoverageRule(keyword, wearer, [new CoverageTerm(new LearnedLikelihood(), AtLeast: model!.Threshold(keyword, wearer))], own[0].Requires,
                 Outranked: own.SelectMany(r => r.Outranked ?? []).Distinct().ToList() is { Count: > 0 } over ? over : null);
             var isGated = own.All(gated.Contains);
             outcomes.RemoveAll(o => o.Rule.Keyword == keyword);
-            outcomes.Add(new RuleOutcome(rule, isGated, isGated ? [] : [(rule.Terms[0], model.Likelihood(keyword, read!))], []));
+            outcomes.Add(new RuleOutcome(rule, isGated, isGated ? [] : [(rule.Terms[0], likelihoods![keyword])], []));
         }
         return (Outranked(outcomes), read);
     }

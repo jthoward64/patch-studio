@@ -1,26 +1,58 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Runtime.InteropServices;
 using System.Text.Json;
+using Mutagen.Bethesda.Plugins.Records;
 
 namespace PatchStudio.Patchers.Kit;
 
 /// <summary>
-/// Boosted trees learned from curated outfits, one ensemble per keyword, reading <see cref="CoverageFeatures"/> of an
-/// armor on a woman: the keyword's likelihood is the logistic of a base margin plus each tree's leaf.
+/// What was learned from tagged outfits: for each keyword, how likely an armor is to carry it on a wearer, read from
+/// <see cref="CoverageFeatures"/>. A few small networks and one set of boosted trees per keyword read the same
+/// standardized inputs, and the likelihood is the networks' mean averaged with the trees'.
 /// </summary>
 public sealed class CoverageModel
 {
-    private readonly string[] _features;
-    private readonly Dictionary<string, Ensemble> _keywords;
+    private const string Male = "sex:male";
 
-    private CoverageModel(string[] features, Dictionary<string, Ensemble> keywords) => (_features, _keywords) = (features, keywords);
+    private static readonly Lazy<CoverageModel> Own = new(() => Embedded(typeof(CoverageModel).Assembly, "CoverageModel.bin.gz")!);
 
-    /// <summary>The keywords it decides.</summary>
-    public IReadOnlyCollection<string> Keywords => _keywords.Keys;
+    private readonly string[] _inputs;
+    private readonly string[] _keywords;
+    private readonly Dictionary<string, int> _index;
+    private readonly float[] _women;
+    private readonly float[] _men;
+    private readonly float[] _fill;
+    private readonly float[] _mean;
+    private readonly float[] _scale;
+    private readonly Network[] _networks;
+    private readonly Trees _trees;
 
-    /// <summary>The features it reads, in the order its trees index them.</summary>
-    public IReadOnlyList<string> Features => _features;
+    private CoverageModel(JsonElement header, Dictionary<string, Array> arrays)
+    {
+        _inputs = Strings(header, "inputs");
+        _keywords = Strings(header, "keywords");
+        _index = _keywords.Index().ToDictionary(k => k.Item, k => k.Index, StringComparer.Ordinal);
+        (_women, _men) = (Floats(header, "women"), Floats(header, "men"));
+        (_fill, _mean, _scale) = ((float[])arrays["fill"], (float[])arrays["mean"], (float[])arrays["scale"]);
+        _networks =
+        [
+            .. Enumerable.Range(0, header.GetProperty("networks").GetInt32()).Select(n => new Network(
+                [.. Enumerable.Range(1, 3).Select(l => new Layer((float[])arrays[$"n{n}.w{l}"], (float[])arrays[$"n{n}.b{l}"]))])),
+        ];
+        _trees = new Trees((float[])arrays["tree.base"], (short[])arrays["tree.feature"], (float[])arrays["tree.cut"], (int[])arrays["tree.left"],
+            (int[])arrays["tree.right"], (int[])arrays["tree.start"], (int[])arrays["tree.count"]);
+    }
+
+    /// <summary>The model the Kit ships, read once.</summary>
+    public static CoverageModel Shipped => Own.Value;
+
+    /// <summary>The keywords it rates.</summary>
+    public IReadOnlyList<string> Keywords => _keywords;
+
+    /// <summary>The features it reads, in its own order; one of them tells the wearer's sex.</summary>
+    public IReadOnlyList<string> Inputs => _inputs;
 
     /// <summary>A model embedded gzipped in an assembly; null when it has none by that name.</summary>
     /// <param name="assembly">The assembly.</param>
@@ -32,75 +64,153 @@ public sealed class CoverageModel
         {
             return null;
         }
-        using var json = new System.IO.Compression.GZipStream(stream, System.IO.Compression.CompressionMode.Decompress);
-        return Read(json);
+        using var plain = new System.IO.Compression.GZipStream(stream, System.IO.Compression.CompressionMode.Decompress);
+        return Read(plain);
     }
 
-    /// <summary>Reads a model as <c>learn/export.py</c> writes it: its features, and per keyword a threshold, a base margin and trees as parallel arrays of split feature, split value or leaf value, children and the side missing values go.</summary>
-    /// <param name="json">The model.</param>
-    public static CoverageModel Read(Stream json)
+    /// <summary>
+    /// Reads a model as the trainer writes it: <c>PSCM</c>, the length of a JSON header, the header, then the arrays the
+    /// header lists one after another, little-endian. The header names the inputs and keywords, each keyword's threshold
+    /// for women and for men, and how many networks there are.
+    /// </summary>
+    /// <param name="model">The model, not compressed.</param>
+    public static CoverageModel Read(Stream model)
     {
-        using var document = JsonDocument.Parse(json);
-        var root = document.RootElement;
-        string[] features = [.. root.GetProperty("features").EnumerateArray().Select(f => f.GetString()!)];
-        Dictionary<string, Ensemble> keywords = [with(StringComparer.Ordinal)];
-        foreach (var keyword in root.GetProperty("keywords").EnumerateObject())
+        using var buffer = new MemoryStream();
+        model.CopyTo(buffer);
+        ReadOnlySpan<byte> bytes = buffer.GetBuffer().AsSpan(0, (int)buffer.Length);
+        if (!bytes[..4].SequenceEqual("PSCM"u8))
         {
-            Tree[] trees = [.. keyword.Value.GetProperty("trees").EnumerateArray().Select(t => new Tree(
-                Ints(t, "f"), [.. t.GetProperty("c").EnumerateArray().Select(c => c.GetSingle())], Ints(t, "l"), Ints(t, "r"), [.. Ints(t, "m").Select(m => m != 0)]))];
-            keywords[keyword.Name] = new Ensemble(keyword.Value.GetProperty("threshold").GetDouble(), keyword.Value.GetProperty("base").GetDouble(), trees);
+            throw new InvalidDataException("not a coverage model");
         }
-        return new CoverageModel(features, keywords);
-    }
-
-    /// <summary>The likelihood above which it takes the keyword.</summary>
-    /// <param name="keyword">The keyword, one of <see cref="Keywords"/>.</param>
-    public double Threshold(string keyword) => _keywords[keyword].Threshold;
-
-    /// <summary>How likely the keyword is for an armor with these features.</summary>
-    /// <param name="keyword">The keyword, one of <see cref="Keywords"/>.</param>
-    /// <param name="features">The armor's features, by name; one it lacks reads as <see cref="CoverageFeatures.Absent"/>.</param>
-    public double Likelihood(string keyword, IReadOnlyDictionary<string, double> features)
-    {
-        var vector = new double[_features.Length];
-        for (var i = 0; i < vector.Length; i++)
+        var length = MemoryMarshal.Read<int>(bytes[4..8]);
+        using var document = JsonDocument.Parse(bytes.Slice(8, length).ToArray());
+        var at = 8 + length;
+        Dictionary<string, Array> arrays = [with(StringComparer.Ordinal)];
+        foreach (var array in document.RootElement.GetProperty("arrays").EnumerateArray())
         {
-            vector[i] = features.TryGetValue(_features[i], out var v) ? v : CoverageFeatures.Absent(_features[i]);
-        }
-        return Likelihood(keyword, vector);
-    }
-
-    /// <summary>How likely the keyword is for an armor whose features are already in <see cref="Features"/>' order.</summary>
-    /// <param name="keyword">The keyword, one of <see cref="Keywords"/>.</param>
-    /// <param name="vector">The features; NaN where missing.</param>
-    public double Likelihood(string keyword, double[] vector)
-    {
-        var ensemble = _keywords[keyword];
-        var margin = ensemble.Base;
-        foreach (var tree in ensemble.Trees)
-        {
-            margin += tree.Leaf(vector);
-        }
-        return 1 / (1 + Math.Exp(-margin));
-    }
-
-    private static int[] Ints(JsonElement tree, string name) => [.. tree.GetProperty(name).EnumerateArray().Select(e => e.GetInt32())];
-
-    private sealed record Ensemble(double Threshold, double Base, Tree[] Trees);
-
-    // node i splits on feature F[i] below value C[i] to the left, compared in single precision as the trees were learned;
-    // a leaf has no left child and holds its value in C
-    private sealed record Tree(int[] F, float[] C, int[] L, int[] R, bool[] MissingLeft)
-    {
-        public double Leaf(double[] vector)
-        {
-            var node = 0;
-            while (L[node] >= 0)
+            var type = array.GetProperty("type").GetString();
+            var count = array.GetProperty("shape").EnumerateArray().Aggregate(1, (a, b) => a * b.GetInt32());
+            var wide = type is "float32" or "int32" ? 4 : 2;
+            var raw = bytes.Slice(at, count * wide);
+            // little-endian as written, which is every platform the app runs on
+            arrays[array.GetProperty("name").GetString()!] = type switch
             {
-                var x = vector[F[node]];
-                node = double.IsNaN(x) ? (MissingLeft[node] ? L[node] : R[node]) : (float)x < C[node] ? L[node] : R[node];
+                "float32" => MemoryMarshal.Cast<byte, float>(raw).ToArray(),
+                "float16" => Widen(MemoryMarshal.Cast<byte, Half>(raw)),
+                "int16" => MemoryMarshal.Cast<byte, short>(raw).ToArray(),
+                "int32" => MemoryMarshal.Cast<byte, int>(raw).ToArray(),
+                _ => throw new InvalidDataException($"array type {type}"),
+            };
+            at += count * wide;
+        }
+        return new CoverageModel(document.RootElement, arrays);
+    }
+
+    /// <summary>The likelihood above which a keyword is taken for a wearer.</summary>
+    /// <param name="keyword">The keyword, one of <see cref="Keywords"/>.</param>
+    /// <param name="sex">The wearer's sex.</param>
+    public double Threshold(string keyword, MaleFemaleGender sex) => (sex == MaleFemaleGender.Male ? _men : _women)[_index[keyword]];
+
+    /// <summary>How likely each keyword is for an armor with these features on a wearer.</summary>
+    /// <param name="features">The armor's features, by name; a cloth reading it lacks reads as nothing there to measure.</param>
+    /// <param name="sex">The wearer's sex.</param>
+    public IReadOnlyDictionary<string, double> Likelihoods(IReadOnlyDictionary<string, double> features, MaleFemaleGender sex)
+    {
+        var x = new float[_inputs.Length];
+        for (var i = 0; i < x.Length; i++)
+        {
+            var value = _inputs[i] == Male ? (sex == MaleFemaleGender.Male ? 1 : 0) : features.TryGetValue(_inputs[i], out var v) ? (float)v : _fill[i];
+            x[i] = (value - _mean[i]) / _scale[i];
+        }
+        var learned = new double[_keywords.Length];
+        foreach (var network in _networks)
+        {
+            var rated = network.Rate(x);
+            for (var k = 0; k < learned.Length; k++)
+            {
+                learned[k] += Logistic(rated[k]) / _networks.Length;
             }
-            return C[node];
+        }
+        Dictionary<string, double> likelihoods = [with(StringComparer.Ordinal)];
+        for (var k = 0; k < learned.Length; k++)
+        {
+            likelihoods[_keywords[k]] = (learned[k] + Logistic(_trees.Margin(k, x))) / 2;
+        }
+        return likelihoods;
+    }
+
+    private static double Logistic(double margin) => 1 / (1 + Math.Exp(-margin));
+
+    private static float[] Widen(ReadOnlySpan<Half> halves)
+    {
+        var floats = new float[halves.Length];
+        for (var i = 0; i < floats.Length; i++)
+        {
+            floats[i] = (float)halves[i];
+        }
+        return floats;
+    }
+
+    private static string[] Strings(JsonElement header, string name) => [.. header.GetProperty(name).EnumerateArray().Select(e => e.GetString()!)];
+
+    private static float[] Floats(JsonElement header, string name) => [.. header.GetProperty(name).EnumerateArray().Select(e => e.GetSingle())];
+
+    // weights row by row, one row an output
+    private sealed record Layer(float[] Weights, float[] Bias)
+    {
+        public float[] Apply(float[] input, bool activate)
+        {
+            var output = new float[Bias.Length];
+            for (var o = 0; o < output.Length; o++)
+            {
+                var sum = Bias[o];
+                var row = Weights.AsSpan(o * input.Length, input.Length);
+                for (var i = 0; i < input.Length; i++)
+                {
+                    sum += row[i] * input[i];
+                }
+                output[o] = activate ? Gelu(sum) : sum;
+            }
+            return output;
+        }
+
+        // the tanh form the networks were trained with
+        private static float Gelu(float x) => 0.5f * x * (1 + MathF.Tanh(0.7978845608f * (x + (0.044715f * x * x * x))));
+    }
+
+    private sealed record Network(Layer[] Layers)
+    {
+        public float[] Rate(float[] input)
+        {
+            var values = input;
+            for (var l = 0; l < Layers.Length; l++)
+            {
+                values = Layers[l].Apply(values, l < Layers.Length - 1);
+            }
+            return values;
+        }
+    }
+
+    // every keyword's trees end to end: a node splits on Feature below Cut to the left, a leaf has no feature and holds
+    // its value in Cut; Start is where each tree's nodes begin, Count how many trees each keyword has
+    private sealed record Trees(float[] Base, short[] Feature, float[] Cut, int[] Left, int[] Right, int[] Start, int[] Count)
+    {
+        private readonly int[] _first = [0, .. Count.Select((_, k) => Count.Take(k + 1).Sum())];
+
+        public double Margin(int keyword, float[] x)
+        {
+            double margin = Base[keyword];
+            for (var t = _first[keyword]; t < _first[keyword + 1]; t++)
+            {
+                var node = Start[t];
+                while (Feature[node] >= 0)
+                {
+                    node = x[Feature[node]] < Cut[node] ? Left[node] : Right[node];
+                }
+                margin += Cut[node];
+            }
+            return margin;
         }
     }
 }

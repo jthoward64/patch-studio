@@ -1,2 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Data/CoverageModel.bin.gz" LogicalName="CoverageModel.bin.gz" />
+  </ItemGroup>
 </Project>

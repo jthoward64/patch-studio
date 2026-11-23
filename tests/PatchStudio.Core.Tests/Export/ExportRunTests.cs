@@ -161,6 +161,27 @@ public sealed class ExportRunTests
     }
 
     [Fact]
+    public void AModManagersOwnNotesInAModItJustMadeDoNotMakeTheFolderSomeoneElses()
+    {
+        using var tree = new TempTree();
+        var session = Session(tree);
+        var made = tree.Path("made");
+        tree.File("made/meta.ini", "[General]\n");
+        tree.File("made/.mm_overwrite_log.txt", "");
+
+        ExportedMods.Foreign(made).ShouldBeFalse();
+        ExportRun.Write(session, ExportFormat.Plugin, made, "Out", zip: false).Problems.ShouldBeEmpty();
+
+        File.ReadAllText(Path.Combine(made, "meta.ini")).ShouldBe("[General]\n");
+        File.Exists(Path.Combine(made, "Out.esp")).ShouldBeTrue();
+        tree.File("deeper/textures/meta.ini", "theirs");
+        ExportedMods.Foreign(tree.Path("deeper")).ShouldBeTrue();
+        tree.File("mod/meta.ini", "");
+        tree.File("mod/Their.esp", "theirs");
+        ExportedMods.Foreign(tree.Path("mod")).ShouldBeTrue();
+    }
+
+    [Fact]
     public void WhatAStoppedExportLeftHalfWrittenIsRemovedAndNeverMakesAFolderSomeoneElses()
     {
         using var tree = new TempTree();

@@ -13,9 +13,10 @@ public static partial class ExportedMods
 
     public static bool IsExport(string folder) => File.Exists(Path.Combine(folder, Marker));
 
-    /// <summary>Whether the folder holds anything and no export marker, so its files are someone else's.</summary>
+    /// <summary>Whether the folder holds anything but a mod manager's own notes on it and no export marker, so its files are someone else's.</summary>
     public static bool Foreign(string folder) =>
-        Directory.Exists(folder) && !IsExport(folder) && Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Any(f => !Leftover(f));
+        Directory.Exists(folder) && !IsExport(folder)
+        && Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Any(f => !Leftover(f) && !ModManagers.ManagerFiles.Bookkeeping(folder, f));
 
     /// <summary>Where a file is written before it is renamed over its target: beside it, hidden, and named so <see cref="Leftover"/> knows it.</summary>
     public static string Partial(string target) => Path.Combine(Path.GetDirectoryName(target)!, $".{Path.GetFileName(target)}.{Guid.NewGuid():N}.partial");

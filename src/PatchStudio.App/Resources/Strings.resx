@@ -3111,4 +3111,25 @@
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>Re_ferences</value>
   </data>
+  <data name="ExportSplitPlugins" xml:space="preserve">
+    <value>Split into se_veral plugins</value>
+  </data>
+  <data name="ExportNeedsPlugins" xml:space="preserve">
+    <value>Needs {0} plugins: {1} masters is over the limit of {2}</value>
+  </data>
+  <data name="ExportLightPlugins" xml:space="preserve">
+    <value>Flag as li_ght plugins</value>
+  </data>
+  <data name="ExportLightHint" xml:space="preserve">
+    <value>Light plugins take none of the full plugin slots.</value>
+  </data>
+  <data name="ExportTooManyNew" xml:space="preserve">
+    <value>{0} new records are more than one light plugin holds ({1}).</value>
+  </data>
+  <data name="ExportSpreadNew" xml:space="preserve">
+    <value>Sprea_d them over several light plugins</value>
+  </data>
+  <data name="ExportOneFullPlugin" xml:space="preserve">
+    <value>Keep them in one _full plugin</value>
+  </data>
 </root>

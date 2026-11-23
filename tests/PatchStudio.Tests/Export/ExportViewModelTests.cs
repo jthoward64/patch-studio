@@ -259,6 +259,34 @@ public sealed class ExportViewModelTests
         rule.Changes.ShouldBe([Punctuation.Labeled("Plate Cuirass", "keyword ArmorHeavy")]);
     });
 
+    [Fact]
+    public Task APluginExportOverTheMasterLimitSaysHowManyPluginsItNeedsAndWritesThemLightByDefault() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var armors = Enumerable.Range(1, 260).Select(i => game.Mod($"Mod{i:D3}").Armors.AddNew($"Armor{i:D3}").FormKey).ToList();
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", armors)]);
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+
+        await Ui.Until(() => canExport && export.SplitText is not null, "the plan to say a split is needed").ConfigureAwait(true);
+        export.SplitText.ShouldBe(Formats.Format(Formats.ExportNeedsPlugins, 2, 261, PluginLayout.MasterLimit));
+        (export.SplitPlugins, export.LightPlugins, export.AskSpread).ShouldBe((true, true, false));
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+
+        export.Problems.ShouldBeEmpty();
+        using var first = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
+        using var second = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("out/Out 2.esp"), SkyrimRelease.SkyrimSE);
+        foreach (var part in new[] { first, second })
+        {
+            part.ModHeader.Flags.HasFlag(SkyrimModHeader.HeaderFlag.Small).ShouldBeTrue();
+            part.ModHeader.MasterReferences.Count.ShouldBeLessThanOrEqualTo(PluginLayout.MasterLimit);
+            part.Armors.ShouldAllBe(a => a.Keywords!.Single().FormKey == game.Keyword("ArmorHeavy"));
+        }
+        first.Armors.Concat(second.Armors).Select(a => a.FormKey).Order().ShouldBe(armors.Order());
+    });
+
     private static Armor Plate(SkyrimMo2 game)
     {
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");

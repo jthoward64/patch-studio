@@ -22,32 +22,71 @@ namespace PatchStudio.Core.Export;
 /// <param name="resolve">Finds records' winning versions, for the armor addons that follow an armor's biped slots; null leaves addons alone.</param>
 /// <param name="open">Opens a plugin, for records that sit inside others such as cells; null leaves those unwritten.</param>
 /// <param name="keywordIds">The ID a keyword no plugin defines takes, by editor ID; null gives each the plugin's next.</param>
+/// <param name="layout">How the records are laid out over plugins; null for one full plugin.</param>
 public sealed class EspWriter(
     GameRelease release,
     PluginLoadOrder loadOrder,
     Language language,
     Func<IReadOnlyCollection<FormKey>, IReadOnlyDictionary<FormKey, ResolvedRecord>>? resolve = null,
     Func<ModKey, IModDisposeGetter>? open = null,
-    Func<string, uint>? keywordIds = null)
+    Func<string, uint>? keywordIds = null,
+    PluginLayout? layout = null)
     : IWriter
 {
     public const string Id = "esp";
 
     private readonly IRecordMutator _mutator = RecordMutators.For(release);
+    private readonly PluginLayout _layout = layout ?? PluginLayout.One;
+    private readonly Lazy<Dictionary<ModKey, int>> _loadIndex = new(() => loadOrder.Active.Select((p, i) => (p.ModKey, i)).DistinctBy(p => p.ModKey).ToDictionary());
 
     public WriterInfo Info { get; } = new(Id, Id, CreatesRecords: true);
 
     public bool CanExpress(Edit edit, IRecordContext target) => RecordPatcher.CanCarry(_mutator, edit, target);
 
+    /// <summary>The same writer, laying its records out as given.</summary>
+    public EspWriter Laid(PluginLayout laid) => new(release, loadOrder, language, resolve, open, keywordIds, laid);
+
     public WriteResult Write(WriteRequest request)
     {
-        var fileName = request.Name + ".esp";
-        var patch = ModFactory.Activator(ModKey.FromFileName(fileName), release);
+        var built = Build(request);
+        var parts = Parts(built, KeyOf(request.Name));
+        Directory.CreateDirectory(request.OutputDirectory);
+        var order = new MastersListOrderingByLoadOrder(loadOrder.Active.Select(p => p.ModKey).Concat(parts.Select(p => p.ModKey)).Distinct());
+        foreach (var part in parts)
+        {
+            part.WriteToBinary(Path.Combine(request.OutputDirectory, part.ModKey.FileName), new BinaryWriteParameters
+            {
+                MastersListContent = MastersListContentOption.NoCheck,
+                MastersListOrdering = order,
+                TargetLanguageOverride = language,
+            });
+        }
+        return new WriteResult([.. parts.Select(p => p.ModKey.FileName.String)], built.Problems);
+    }
+
+    /// <summary>What the plugins written from the request would need, for choosing how to lay them out.</summary>
+    public PluginShape Shape(WriteRequest request)
+    {
+        var built = Build(request);
+        var keyOf = KeyOf(request.Name);
+        var light = LightRange(built.Patch);
+        var records = Weigh(built, _mutator.Records(built.Patch));
+        var split = PluginParts.Lay(records, keyOf, light, new PluginLayout(Split: true), LoadIndex);
+        return new PluginShape(
+            Masters(built.Patch, built.Winners.Values).Count(), split.Parts.Count, records.Count(r => r.Created), light is { } range ? (int)(range.High - range.Low + 1) : 0);
+    }
+
+    private sealed record Built(IMod Patch, Dictionary<FormKey, ModKey> Winners, List<Problem> Problems);
+
+    // every Edit in one plugin, with the plugin whose version each override overrides
+    private Built Build(WriteRequest request)
+    {
+        var patch = ModFactory.Activator(KeyOf(request.Name)(0), release);
         // created records keep their project IDs, so records the export defines start past them
         patch.NextFormID = request.Records.Keys.Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID + 1).Append(patch.NextFormID).Max();
         var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => _mutator.DefineKeyword(patch, editorId, keywordIds?.Invoke(editorId))), request.Modlist);
         var problems = new List<Problem>();
-        var winners = new HashSet<ModKey>();
+        var winners = new Dictionary<FormKey, ModKey>();
         var addons = new Dictionary<FormKey, IMajorRecord>();
         // each record the project created, with the FormKey it takes in this plugin
         var created = new Dictionary<FormKey, FormKey>();
@@ -78,7 +117,7 @@ public sealed class EspWriter(
                 problems.Add(new CannotOverride(edits.Key, target.RecordType));
                 continue;
             }
-            winners.Add(target.Plugin);
+            winners[target.FormKey] = target.Plugin;
             Follow(patcher, target, [.. edits], patch, addons, winners);
         }
         foreach (var target in request.Records.Values.Where(r => r.Plugin == ProjectRecords.Plugin && !created.ContainsKey(r.FormKey)).ToList())
@@ -89,16 +128,88 @@ public sealed class EspWriter(
         HashSet<FormKey> unwritten = [.. Links(patch).Where(k => k.ModKey == ProjectRecords.Plugin && !created.ContainsKey(k))];
         problems.AddRange(unwritten.Select(k => new LinkCleared(k)));
         patch.RemapLinks(created.Concat(unwritten.Select(k => KeyValuePair.Create(k, FormKey.Null))).ToDictionary());
-        _mutator.SetMasters(patch, Masters(patch, winners));
+        return new Built(patch, winners, problems);
+    }
 
-        Directory.CreateDirectory(request.OutputDirectory);
-        patch.WriteToBinary(Path.Combine(request.OutputDirectory, fileName), new BinaryWriteParameters
+    private static Func<int, ModKey> KeyOf(string name) => i => ModKey.FromFileName(i == 0 ? $"{name}.esp" : $"{name} {i + 1}.esp");
+
+    private int LoadIndex(ModKey plugin) => _loadIndex.Value.GetValueOrDefault(plugin, int.MaxValue);
+
+    // the IDs below the default range need a master, which a plugin of new records alone lacks
+    private static (uint Low, uint High)? LightRange(IMod patch) =>
+        patch.CanBeSmallMaster ? (patch.GetDefaultInitialNextFormID(forceUseLowerFormIDRanges: false), FormID.SmallIdMask) : null;
+
+    // the built plugin as the layout spreads it; itself when it stays whole
+    private List<IMod> Parts(Built built, Func<int, ModKey> keyOf)
+    {
+        var records = _mutator.Records(built.Patch).ToList();
+        var laid = PluginParts.Lay(Weigh(built, records), keyOf, LightRange(built.Patch), _layout, LoadIndex);
+        if (laid.Parts.Count == 1 && laid.Moved.Count == 0)
         {
-            MastersListContent = MastersListContentOption.NoCheck,
-            MastersListOrdering = new MastersListOrderingByLoadOrder(loadOrder.Active.Select(p => p.ModKey)),
-            TargetLanguageOverride = language,
-        });
-        return new WriteResult([fileName], problems);
+            Finish(built.Patch, built.Winners, laid.Parts[0].Light);
+            return [built.Patch];
+        }
+        var byKey = records.ToDictionary(r => r.Record.FormKey);
+        var parts = new List<IMod>();
+        foreach (var (part, index) in laid.Parts.Select((p, i) => (p, i)))
+        {
+            var mod = ModFactory.Activator(keyOf(index), release);
+            foreach (var record in part.Records.Select(k => byKey[k]))
+            {
+                if (record.Record.FormKey.ModKey == built.Patch.ModKey)
+                {
+                    record.Duplicate(mod, laid.Moved.GetValueOrDefault(record.Record.FormKey, record.Record.FormKey));
+                }
+                else
+                {
+                    record.Override(mod);
+                }
+            }
+            mod.RemapLinks(laid.Moved);
+            mod.NextFormID = mod.EnumerateMajorRecords().Where(r => r.FormKey.ModKey == mod.ModKey).Select(r => r.FormKey.ID + 1).Append(mod.NextFormID).Max();
+            Finish(mod, built.Winners, part.Light);
+            parts.Add(mod);
+        }
+        return parts;
+    }
+
+    private void Finish(IMod part, Dictionary<FormKey, ModKey> winners, bool light)
+    {
+        _mutator.SetMasters(part, Masters(part, part.EnumerateMajorRecords().Select(r => r.FormKey).Where(winners.ContainsKey).Select(k => winners[k])));
+        part.IsSmallMaster = light;
+    }
+
+    // what each record needs as masters, its parents and the version it overrides included
+    private static List<PartRecord> Weigh(Built built, IEnumerable<PatchRecord> records)
+    {
+        var own = built.Patch.ModKey;
+        var weighed = new List<PartRecord>();
+        foreach (var record in records)
+        {
+            var masters = new HashSet<ModKey>();
+            var links = new HashSet<FormKey>();
+            foreach (var held in record.Parents.Prepend(record.Record))
+            {
+                foreach (var key in held.EnumerateFormLinks(iterateNestedRecords: false).Select(l => l.FormKey).Append(held.FormKey).Where(k => !k.IsNull))
+                {
+                    if (key.ModKey == own)
+                    {
+                        links.Add(key);
+                    }
+                    else if (key.ModKey != ProjectRecords.Plugin)
+                    {
+                        masters.Add(key.ModKey);
+                    }
+                }
+                if (built.Winners.TryGetValue(held.FormKey, out var winner))
+                {
+                    masters.Add(winner);
+                }
+            }
+            links.Remove(record.Record.FormKey);
+            weighed.Add(new PartRecord(record.Record.FormKey, record.Record.FormKey.ModKey == own, masters, links));
+        }
+        return weighed;
     }
 
     // a created record keeps its ID in the plugin it is written to
@@ -115,7 +226,7 @@ public sealed class EspWriter(
     private static IEnumerable<FormKey> Links(IMod patch) => patch.EnumerateMajorRecords().SelectMany(r => r.EnumerateFormLinks().Select(l => l.FormKey));
 
     // an armor's addons take and lose the same slots, as runtime patchers change them
-    private void Follow(RecordPatcher patcher, IRecordContext armor, IReadOnlyList<Edit> edits, IMod patch, Dictionary<FormKey, IMajorRecord> addons, HashSet<ModKey> winners)
+    private void Follow(RecordPatcher patcher, IRecordContext armor, IReadOnlyList<Edit> edits, IMod patch, Dictionary<FormKey, IMajorRecord> addons, Dictionary<FormKey, ModKey> winners)
     {
         var (added, removed) = patcher.SlotChange(armor, edits);
         if (resolve is null || added.Count + removed.Count == 0)
@@ -128,7 +239,7 @@ public sealed class EspWriter(
             {
                 addon = addons[key] = found.Record.DeepCopy();
                 patch.TryGetTopLevelGroup(addon.GetType())!.AddUntyped(addon);
-                winners.Add(found.Plugin);
+                winners[key] = found.Plugin;
             }
             var slots = (BipedSlotMask.Of(addon) ?? new HashSet<int>()).Union(added).Except(removed);
             _mutator.SetBipedSlots(addon, BipedSlotFlags.Of(slots));

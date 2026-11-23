@@ -3063,4 +3063,25 @@
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>R_eferenzen</value>
   </data>
+  <data name="ExportSplitPlugins" xml:space="preserve">
+    <value>In mehrere Plugins _aufteilen</value>
+  </data>
+  <data name="ExportNeedsPlugins" xml:space="preserve">
+    <value>Braucht {0} Plugins: {1} Master liegen über der Grenze von {2}</value>
+  </data>
+  <data name="ExportLightPlugins" xml:space="preserve">
+    <value>Als Lig_ht-Plugins markieren</value>
+  </data>
+  <data name="ExportLightHint" xml:space="preserve">
+    <value>Light-Plugins belegen keinen der Plätze für volle Plugins.</value>
+  </data>
+  <data name="ExportTooManyNew" xml:space="preserve">
+    <value>{0} neue Datensätze sind mehr, als ein Light-Plugin fasst ({1}).</value>
+  </data>
+  <data name="ExportSpreadNew" xml:space="preserve">
+    <value>Auf mehrere Light-Plugins ve_rteilen</value>
+  </data>
+  <data name="ExportOneFullPlugin" xml:space="preserve">
+    <value>In einem vollen Plugin _behalten</value>
+  </data>
 </root>

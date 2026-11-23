@@ -3063,4 +3063,25 @@
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>Re_ferencias</value>
   </data>
+  <data name="ExportSplitPlugins" xml:space="preserve">
+    <value>Dividir en va_rios plugins</value>
+  </data>
+  <data name="ExportNeedsPlugins" xml:space="preserve">
+    <value>Necesita {0} plugins: {1} másteres superan el límite de {2}</value>
+  </data>
+  <data name="ExportLightPlugins" xml:space="preserve">
+    <value>Marcar como plugins li_geros</value>
+  </data>
+  <data name="ExportLightHint" xml:space="preserve">
+    <value>Los plugins ligeros no ocupan ninguna de las plazas de plugin completo.</value>
+  </data>
+  <data name="ExportTooManyNew" xml:space="preserve">
+    <value>{0} registros nuevos superan lo que cabe en un plugin ligero ({1}).</value>
+  </data>
+  <data name="ExportSpreadNew" xml:space="preserve">
+    <value>Repar_tirlos en varios plugins ligeros</value>
+  </data>
+  <data name="ExportOneFullPlugin" xml:space="preserve">
+    <value>Mantenerlos en un plugin c_ompleto</value>
+  </data>
 </root>

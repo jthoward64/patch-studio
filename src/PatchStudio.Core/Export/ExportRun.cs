@@ -20,11 +20,12 @@ public static class ExportRun
     /// their frameworks nothing to read; a path the export writes itself is left as written.
     /// </param>
     /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
+    /// <param name="layout">How a plugin export lays its records out; null for one full plugin.</param>
     /// <returns>
     /// Paths relative to <paramref name="folder"/>, and what was not written; nothing is written into a folder holding files no export wrote, and
     /// no file an export did not write is replaced or removed.
     /// </returns>
-    public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip, bool switchOff = false, bool loadLast = false)
+    public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip, bool switchOff = false, bool loadLast = false, PluginLayout? layout = null)
     {
         if (!zip && ExportedMods.Foreign(folder))
         {
@@ -34,7 +35,7 @@ public static class ExportRun
         var staging = Directory.CreateTempSubdirectory("patchstudio-export-").FullName;
         try
         {
-            var result = session.Export(format, staging, name, loadLast);
+            var result = session.Export(format, staging, name, loadLast, layout);
             if (switchOff)
             {
                 result = result with { Files = [.. result.Files, .. Blank(session.TakenIn, staging, result.Files)] };

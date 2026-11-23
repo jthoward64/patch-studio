@@ -68,6 +68,19 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.ExportName}" MinWidth="{StaticResource FieldLabelWidth}" />
         <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ExportName}" />
       </DockPanel>
+      <StackPanel IsVisible="{Binding !ToPatcherConfig}" Margin="{StaticResource FieldIndent}">
+        <StackPanel IsVisible="{Binding SplitText, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Classes="warning" Text="{Binding SplitText}" TextWrapping="Wrap" />
+          <CheckBox Content="{x:Static res:Strings.ExportSplitPlugins}" IsChecked="{Binding SplitPlugins}" />
+        </StackPanel>
+        <CheckBox Content="{x:Static res:Strings.ExportLightPlugins}" IsChecked="{Binding LightPlugins}" />
+        <TextBlock Classes="hint" Text="{x:Static res:Strings.ExportLightHint}" TextWrapping="Wrap" Margin="24,0,0,0" />
+        <StackPanel IsVisible="{Binding AskSpread}" Margin="24,4,0,0">
+          <TextBlock Classes="warning" Text="{Binding TooManyNewText}" TextWrapping="Wrap" />
+          <RadioButton GroupName="SpreadNew" Content="{x:Static res:Strings.ExportSpreadNew}" IsChecked="{Binding SpreadChosen}" />
+          <RadioButton GroupName="SpreadNew" Content="{x:Static res:Strings.ExportOneFullPlugin}" IsChecked="{Binding OneFullChosen}" />
+        </StackPanel>
+      </StackPanel>
       <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" IsVisible="{Binding ToPatcherConfig}" Margin="{StaticResource FieldIndent}" />
       <StackPanel IsVisible="{Binding ToPatcherConfig}" Margin="{StaticResource FieldIndent}">
         <CheckBox Content="{x:Static res:Strings.ExportLoadLast}" IsChecked="{Binding LoadLast}" />

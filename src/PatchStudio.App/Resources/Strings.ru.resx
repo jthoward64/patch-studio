@@ -3063,4 +3063,25 @@
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>_Ссылки</value>
   </data>
+  <data name="ExportSplitPlugins" xml:space="preserve">
+    <value>_Разделить на несколько plugin</value>
+  </data>
+  <data name="ExportNeedsPlugins" xml:space="preserve">
+    <value>Нужно {0} plugin: {1} master больше предела в {2}</value>
+  </data>
+  <data name="ExportLightPlugins" xml:space="preserve">
+    <value>Пометить как _лёгкие plugin</value>
+  </data>
+  <data name="ExportLightHint" xml:space="preserve">
+    <value>Лёгкие plugin не занимают ни одного из мест для полных plugin.</value>
+  </data>
+  <data name="ExportTooManyNew" xml:space="preserve">
+    <value>{0} новых записей больше, чем вмещает один лёгкий plugin ({1}).</value>
+  </data>
+  <data name="ExportSpreadNew" xml:space="preserve">
+    <value>Распре_делить их по нескольким лёгким plugin</value>
+  </data>
+  <data name="ExportOneFullPlugin" xml:space="preserve">
+    <value>Остави_ть их в одном полном plugin</value>
+  </data>
 </root>

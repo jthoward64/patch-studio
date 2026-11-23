@@ -104,6 +104,10 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         return (key, getter) => links.ResolveContext(key, getter).GetOrAddAsOverride((ISkyrimMod)patch);
     }
 
+    public IEnumerable<PatchRecord> Records(IMod patch) =>
+        ((ISkyrimMod)patch).EnumerateMajorRecordContexts<IMajorRecord, IMajorRecordGetter>(patch.ToUntypedImmutableLinkCache())
+            .Select(c => new PatchRecord(c.Record, PatchRecord.ParentsOf(c), into => c.GetOrAddAsOverride((ISkyrimMod)into), (into, key) => c.DuplicateIntoAsNewRecord((ISkyrimMod)into, key)));
+
     public bool CanDistributeTo(IMajorRecordGetter record) =>
         record is ILeveledItemGetter or ILeveledNpcGetter or ILeveledSpellGetter or IContainerGetter or IOutfitGetter or INpcGetter;
 

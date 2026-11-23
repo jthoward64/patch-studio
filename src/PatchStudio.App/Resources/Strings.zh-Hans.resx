@@ -3063,4 +3063,25 @@
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>引用(_F)</value>
   </data>
+  <data name="ExportSplitPlugins" xml:space="preserve">
+    <value>拆分为多个 plugin(_V)</value>
+  </data>
+  <data name="ExportNeedsPlugins" xml:space="preserve">
+    <value>需要 {0} 个 plugin：{1} 个 master 超过了 {2} 的上限</value>
+  </data>
+  <data name="ExportLightPlugins" xml:space="preserve">
+    <value>标记为轻量 plugin(_G)</value>
+  </data>
+  <data name="ExportLightHint" xml:space="preserve">
+    <value>轻量 plugin 不占用完整 plugin 的位置。</value>
+  </data>
+  <data name="ExportTooManyNew" xml:space="preserve">
+    <value>{0} 条新记录超过了一个轻量 plugin 的容量（{1}）。</value>
+  </data>
+  <data name="ExportSpreadNew" xml:space="preserve">
+    <value>分散到多个轻量 plugin(_D)</value>
+  </data>
+  <data name="ExportOneFullPlugin" xml:space="preserve">
+    <value>保留在一个完整 plugin 中(_F)</value>
+  </data>
 </root>

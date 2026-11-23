@@ -59,8 +59,9 @@ internal sealed class ExportViewModel : ReactiveObject
         var names = this.WhenAnyValue(e => e.Name).Throttle(TimeSpan.FromMilliseconds(250))
             .CombineLatest(this.WhenAnyValue(e => e.LoadLast), (n, last) => (Name: n, Last: last));
         // the names decide which files the export writes, and so where its rules fall among the installed ones
-        var checks = format.CombineLatest(Choose.StartWith(Unit.Default), names, (f, _, n) => (Format: f, n.Name, n.Last))
-            .Select(c => Observable.FromAsync(() => Task.Run(() => Check(session, c.Format, c.Name, c.Last)))
+        var layouts = this.WhenAnyValue(e => e.Layout);
+        var checks = format.CombineLatest(Choose.StartWith(Unit.Default), names, layouts, (f, _, n, l) => (Format: f, n.Name, n.Last, Layout: l))
+            .Select(c => Observable.FromAsync(() => Task.Run(() => Check(session, c.Format, c.Name, c.Last, c.Layout)))
                 .Catch((Exception e) => Observable.Return(new ConflictCheck([], Formats.Format(Formats.ExportConflictsFailed, ProblemText.Of(e)))))
                 .Select(c => (ConflictCheck?)c)
                 .StartWith((ConflictCheck?)null));
@@ -75,9 +76,9 @@ internal sealed class ExportViewModel : ReactiveObject
                 }
             });
         var previews = this.WhenAnyValue(e => e.ShowPreview, e => e.SwitchOff, (show, off) => (Show: show, Off: off))
-            .CombineLatest(format, Choose.StartWith(Unit.Default), names, (s, f, _, n) => (s.Show, s.Off, Format: f, n.Name, n.Last))
+            .CombineLatest(format, Choose.StartWith(Unit.Default), names, layouts, (s, f, _, n, l) => (s.Show, s.Off, Format: f, n.Name, n.Last, Layout: l))
             .Select(p => p.Show
-                ? Observable.FromAsync(() => Task.Run(() => PreviewOf(session, p.Format, p.Name, p.Off, p.Last)))
+                ? Observable.FromAsync(() => Task.Run(() => PreviewOf(session, p.Format, p.Name, p.Off, p.Last, p.Layout)))
                     .Catch((Exception e) => Observable.Return(new PreviewResult([], [], Formats.Format(Formats.ExportFailed, ProblemText.Of(e)))))
                     .Select(r => (PreviewResult?)r)
                     .StartWith((PreviewResult?)null)
@@ -94,7 +95,9 @@ internal sealed class ExportViewModel : ReactiveObject
             });
         ShowConflictList = ReactiveCommand.CreateFromTask(() => ShowConflicts.Handle(ConflictGroup.Of(Conflicts.Found, Conflicts.Names ?? (form => form.ToString()))));
         this.WhenAnyValue(e => e.Folder, e => e.Zip, ModFolderWarning).Subscribe(w => Warning = w);
-        var ready = this.WhenAnyValue(e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, (f, n, p, w) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null);
+        var ready = this.WhenAnyValue(
+            e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, e => e.AskSpread, e => e.SpreadNew,
+            (f, n, p, w, ask, spread) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null && !(ask && spread is null));
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Export.IsExecuting.Subscribe(r => SetWorking(ref _running, r));
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, ProblemText.Of(e)), []));
@@ -219,8 +222,91 @@ internal sealed class ExportViewModel : ReactiveObject
     public PlanSummary Plan
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(SplitText));
+            this.RaisePropertyChanged(nameof(TooManyNewText));
+            this.RaisePropertyChanged(nameof(AskSpread));
+        }
     } = new([], false, []);
+
+    /// <summary>Spreads a plugin export over as many plugins as its masters need.</summary>
+    public bool SplitPlugins
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Layout));
+        }
+    } = true;
+
+    /// <summary>Says how many plugins the export needs when one would have too many masters.</summary>
+    public string? SplitText => Plan.Shape is { OverMasters: true } shape
+        ? Formats.Format(Formats.ExportNeedsPlugins, shape.Plugins, shape.Masters, PluginLayout.MasterLimit)
+        : null;
+
+    /// <summary>Flags each plugin light that fits.</summary>
+    public bool LightPlugins
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(TooManyNewText));
+            this.RaisePropertyChanged(nameof(AskSpread));
+            this.RaisePropertyChanged(nameof(Layout));
+        }
+    } = true;
+
+    /// <summary>Says how many new records there are when one light plugin cannot hold them.</summary>
+    public string? TooManyNewText => LightPlugins && Plan.Shape is { OverLight: true } shape
+        ? Formats.Format(Formats.ExportTooManyNew, shape.NewRecords, shape.LightCapacity)
+        : null;
+
+    /// <summary>Whether to ask where new records too many for one light plugin go.</summary>
+    public bool AskSpread => TooManyNewText is not null;
+
+    /// <summary>Spreads new records over several light plugins, or keeps them in one full one; null until chosen.</summary>
+    public bool? SpreadNew
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(SpreadChosen));
+            this.RaisePropertyChanged(nameof(OneFullChosen));
+            this.RaisePropertyChanged(nameof(Layout));
+        }
+    }
+
+    public bool SpreadChosen
+    {
+        get => SpreadNew == true;
+        set
+        {
+            if (value)
+            {
+                SpreadNew = true;
+            }
+        }
+    }
+
+    public bool OneFullChosen
+    {
+        get => SpreadNew == false;
+        set
+        {
+            if (value)
+            {
+                SpreadNew = false;
+            }
+        }
+    }
+
+    /// <summary>How a plugin export lays its records out, as chosen.</summary>
+    public PluginLayout Layout => new(SplitPlugins, LightPlugins, SpreadNew == true);
 
     public string? Result
     {
@@ -336,16 +422,17 @@ internal sealed class ExportViewModel : ReactiveObject
         ];
         var missing = plan.MissingMasters(session.Modlist);
         return new PlanSummary(lines, plan.Assignments.Count > 0 || plan.Rules.Count > 0, plan.Choices,
-            missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, Punctuation.List(missing.Select(m => m.FileName.String))) : null);
+            missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, Punctuation.List(missing.Select(m => m.FileName.String))) : null,
+            session.PluginShape(format));
     }
 
-    private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, string name, bool switchOff, bool loadLast)
+    private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, string name, bool switchOff, bool loadLast, PluginLayout layout)
     {
         if (name.Trim().Length == 0)
         {
             return PreviewResult.None;
         }
-        var (files, result) = ExportPreview.Of(session, format, name, switchOff, loadLast);
+        var (files, result) = ExportPreview.Of(session, format, name, switchOff, loadLast, layout);
         return new PreviewResult(files, Words(session, result.Problems), null);
     }
 
@@ -362,22 +449,22 @@ internal sealed class ExportViewModel : ReactiveObject
         }
     }
 
-    private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name, bool loadLast)
+    private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name, bool loadLast, PluginLayout layout)
     {
         if (name.Trim().Length == 0)
         {
             return new ConflictCheck([], null);
         }
-        var found = session.RuntimeConflicts(format, name, loadLast);
+        var found = session.RuntimeConflicts(format, name, loadLast, layout);
         return new ConflictCheck(found, null, FormNames.Of(session, ConflictText.Forms(found.Select(c => c.Change))));
     }
 
     private async Task ExportAsync()
     {
-        var (format, folder, name, zip, switchOff, loadLast) = (Format, Folder, Name, Zip, SwitchOff, LoadLast);
+        var (format, folder, name, zip, switchOff, loadLast, layout) = (Format, Folder, Name, Zip, SwitchOff, LoadLast, Layout);
         var (result, problems) = await Task.Run(() =>
         {
-            var result = ExportRun.Write(_session, format, folder, name, zip, switchOff, loadLast);
+            var result = ExportRun.Write(_session, format, folder, name, zip, switchOff, loadLast, layout);
             return (result, Words(_session, result.Problems));
         }).ConfigureAwait(true);
         Result = Formats.Format(Formats.ExportDone, result.Files.Count, folder);
@@ -395,7 +482,8 @@ internal sealed class ExportViewModel : ReactiveObject
 /// <param name="CanWrite">Some writer has Edits.</param>
 /// <param name="Choices">The kinds of Edit some format can write.</param>
 /// <param name="MissingMasters">Says which plugins the load order lacks the written plugin would need as masters; null when none.</param>
-internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, IReadOnlyList<FormatChoice> Choices, string? MissingMasters = null);
+/// <param name="Shape">What a plugin export needs of its plugins; null for patcher config.</param>
+internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, IReadOnlyList<FormatChoice> Choices, string? MissingMasters = null, PluginShape? Shape = null);
 
 /// <param name="Found">What does not last in game.</param>
 /// <param name="Failure">Why the check could not run; null when it ran.</param>

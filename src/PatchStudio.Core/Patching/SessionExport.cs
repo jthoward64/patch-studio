@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using PatchStudio.Contract;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
@@ -23,6 +24,8 @@ internal sealed class SessionExport
     private readonly SessionRecords _records;
     private readonly IReadOnlyList<IPatcher> _installed;
     private readonly Func<SessionState> _state;
+    private readonly EspWriter _plugin;
+    private readonly GameRelease _release;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="resolver">Finds the load order's records.</param>
@@ -39,14 +42,17 @@ internal sealed class SessionExport
         _formats = [with(project.Formats)];
         _keywordIds = new Dictionary<string, uint>(project.KeywordIds, StringComparer.OrdinalIgnoreCase);
         var addons = resolver.Kind("ArmorAddon");
-        var plugin = new EspWriter(data.Source.Release, data.LoadOrder, data.Language, keys => resolver.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open, KeywordId);
-        BuiltIn = [plugin, new SpriggitWriter(plugin, data.Source.Release, SpriggitCli.Find)];
+        _release = data.Source.Release;
+        _plugin = new EspWriter(_release, data.LoadOrder, data.Language, keys => resolver.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open, KeywordId);
+        OneLayout = BuiltIn(_plugin);
     }
 
     /// <summary>The built-in plugin writer, then those the patchers contribute.</summary>
-    public IReadOnlyList<IWriter> Writers => WritersOf(_state().Frameworks.Patchers);
+    public IReadOnlyList<IWriter> Writers => WritersOf(_state().Frameworks.Patchers, PluginLayout.One);
 
-    private IReadOnlyList<IWriter> BuiltIn { get; }
+    private IReadOnlyList<IWriter> OneLayout { get; }
+
+    private IReadOnlyList<IWriter> BuiltIn(EspWriter plugin) => [plugin, new SpriggitWriter(plugin, _release, SpriggitCli.Find)];
 
     /// <summary>The writer ID chosen for each kind of Edit a patcher config export writes.</summary>
     public IReadOnlyDictionary<EditType, string> Formats
@@ -73,12 +79,12 @@ internal sealed class SessionExport
     }
 
     /// <summary>The writers an export in the format writes with, most preferred first.</summary>
-    public IReadOnlyList<IWriter> WritersFor(ExportFormat format) => WritersFor(format, _state().Frameworks.Patchers);
+    public IReadOnlyList<IWriter> WritersFor(ExportFormat format) => WritersFor(format, _state().Frameworks.Patchers, PluginLayout.One);
 
-    private IReadOnlyList<IWriter> WritersFor(ExportFormat format, PatcherSessions patchers) => format switch
+    private IReadOnlyList<IWriter> WritersFor(ExportFormat format, PatcherSessions patchers, PluginLayout layout) => format switch
     {
-        ExportFormat.Plugin => [WritersOf(patchers).First(w => w.Info.Id == EspWriter.Id)],
-        ExportFormat.Spriggit => [WritersOf(patchers).First(w => w.Info.Id == SpriggitWriter.Id)],
+        ExportFormat.Plugin => [WritersOf(patchers, layout).First(w => w.Info.Id == EspWriter.Id)],
+        ExportFormat.Spriggit => [WritersOf(patchers, layout).First(w => w.Info.Id == SpriggitWriter.Id)],
         ExportFormat.PatcherConfig => [.. patchers.Writers.OrderBy(w => Array.IndexOf(PreferredConfigWriters, w.Info.Id) is var i and >= 0 ? i : int.MaxValue)],
         _ => throw new System.Diagnostics.UnreachableException(),
     };
@@ -100,35 +106,54 @@ internal sealed class SessionExport
         }
     }
 
-    public ExportPlan Plan(ExportFormat format) => Plan(format, _state());
+    public ExportPlan Plan(ExportFormat format) => Plan(format, _state(), PluginLayout.One);
+
+    /// <summary>What a plugin export in the format would need of its plugins; null for a format that writes none.</summary>
+    public PluginShape? PluginShape(ExportFormat format)
+    {
+        if (format == ExportFormat.PatcherConfig)
+        {
+            return null;
+        }
+        var plan = Plan(format);
+        var edits = plan.Assignments.SelectMany(a => a.Edits).Select(e => e.Edit).ToList();
+        return edits.Count == 0 ? null : _plugin.Shape(new WriteRequest(edits, _records.KnownRecords(), _modlist, "", "Shape"));
+    }
 
     /// <summary>What an export would change that runtime frameworks change back in game.</summary>
     /// <param name="format">What to write.</param>
     /// <param name="name">Base name for the plugin, as the export will use it.</param>
     /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
-    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name, bool loadLast = false)
+    /// <param name="layout">How a plugin export lays its records out; null for one full plugin.</param>
+    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name, bool loadLast = false, PluginLayout? layout = null)
     {
         var state = _state();
+        var plan = Plan(format, state, layout ?? PluginLayout.One);
         return Core.Export.RuntimeConflicts.Find(
-            Plan(format, state), folder => Export(format, folder, name, loadLast, state), _records.KnownRecords(), _modlist, _modlist.ModOf, _installed, _records.Of);
+            plan, folder => Export(plan, format, folder, name, loadLast, state), _records.KnownRecords(), _modlist, _modlist.ModOf, _installed, _records.Of);
     }
 
     /// <param name="format">What to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="name">Base name for the plugin.</param>
     /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
-    public ExportResult Export(ExportFormat format, string outputDirectory, string name, bool loadLast = false) => Export(format, outputDirectory, name, loadLast, _state());
+    /// <param name="layout">How a plugin export lays its records out; null for one full plugin.</param>
+    public ExportResult Export(ExportFormat format, string outputDirectory, string name, bool loadLast = false, PluginLayout? layout = null)
+    {
+        var state = _state();
+        return Export(Plan(format, state, layout ?? PluginLayout.One), format, outputDirectory, name, loadLast, state);
+    }
 
-    private ExportResult Export(ExportFormat format, string outputDirectory, string name, bool loadLast, SessionState state) =>
-        Exporter.Export(
-            Plan(format, state), _records.KnownRecords(), _modlist, outputDirectory, name, format == ExportFormat.PatcherConfig ? state.Frameworks.Patchers.GroupOf : null, loadLast);
+    private ExportResult Export(ExportPlan plan, ExportFormat format, string outputDirectory, string name, bool loadLast, SessionState state) =>
+        Exporter.Export(plan, _records.KnownRecords(), _modlist, outputDirectory, name, format == ExportFormat.PatcherConfig ? state.Frameworks.Patchers.GroupOf : null, loadLast);
 
-    private ExportPlan Plan(ExportFormat format, SessionState state) =>
+    private ExportPlan Plan(ExportFormat format, SessionState state, PluginLayout layout) =>
         RuleExports.Lift(
-            ExportPlan.Make(state.Replay.Edits, WritersFor(format, state.Frameworks.Patchers), _records.KnownRecords(), format == ExportFormat.PatcherConfig ? Formats : null),
+            ExportPlan.Make(state.Replay.Edits, WritersFor(format, state.Frameworks.Patchers, layout), _records.KnownRecords(), format == ExportFormat.PatcherConfig ? Formats : null),
             state.Replay.Matched, _records.Of, _modlist);
 
-    private IReadOnlyList<IWriter> WritersOf(PatcherSessions patchers) => [.. BuiltIn, .. patchers.Writers];
+    private IReadOnlyList<IWriter> WritersOf(PatcherSessions patchers, PluginLayout layout) =>
+        [.. layout == PluginLayout.One ? OneLayout : BuiltIn(_plugin.Laid(layout)), .. patchers.Writers];
 
     // a keyword no plugin defines keeps the ID its first export gave it; created records count up from 0x800, these down from the top
     private uint KeywordId(string editorId)

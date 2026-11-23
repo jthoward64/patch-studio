@@ -74,6 +74,9 @@ internal interface IRecordMutator
     /// <returns>Overrides one record, given its key and getter type.</returns>
     Func<FormKey, Type, IMajorRecord> NestedOverrides(IMod patch, IModGetter winner);
 
+    /// <summary>Every record of a built plugin, nested ones included, parents before what they hold.</summary>
+    IEnumerable<PatchRecord> Records(IMod patch);
+
     /// <summary>Whether the record is a leveled list, container, outfit or NPC that items can be added to and taken out of.</summary>
     bool CanDistributeTo(IMajorRecordGetter record);
 

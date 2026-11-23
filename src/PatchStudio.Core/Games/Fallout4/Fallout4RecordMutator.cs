@@ -140,6 +140,10 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         return (key, getter) => links.ResolveContext(key, getter).GetOrAddAsOverride((IFallout4Mod)patch);
     }
 
+    public IEnumerable<PatchRecord> Records(IMod patch) =>
+        ((IFallout4Mod)patch).EnumerateMajorRecordContexts<IMajorRecord, IMajorRecordGetter>(patch.ToUntypedImmutableLinkCache())
+            .Select(c => new PatchRecord(c.Record, PatchRecord.ParentsOf(c), into => c.GetOrAddAsOverride((IFallout4Mod)into), (into, key) => c.DuplicateIntoAsNewRecord((IFallout4Mod)into, key)));
+
     public bool CanDistributeTo(IMajorRecordGetter record) => record is ILeveledItemGetter or ILeveledNpcGetter or IContainerGetter or IOutfitGetter or INpcGetter;
 
     public bool HasEntryChances(IMajorRecordGetter record) => record is ILeveledItemGetter or ILeveledNpcGetter;

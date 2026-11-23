@@ -389,13 +389,20 @@ public sealed class ProjectSession
     /// <param name="format">What to write.</param>
     /// <param name="name">Base name for the plugin, as the export will use it.</param>
     /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
-    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name, bool loadLast = false) => _export.RuntimeConflicts(format, name, loadLast);
+    /// <param name="layout">How a plugin export lays its records out; null for one full plugin.</param>
+    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name, bool loadLast = false, PluginLayout? layout = null) =>
+        _export.RuntimeConflicts(format, name, loadLast, layout);
 
     /// <param name="format">What to write.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="name">Base name for the plugin.</param>
     /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
-    public ExportResult Export(ExportFormat format, string outputDirectory, string name, bool loadLast = false) => _export.Export(format, outputDirectory, name, loadLast);
+    /// <param name="layout">How a plugin export lays its records out; null for one full plugin.</param>
+    public ExportResult Export(ExportFormat format, string outputDirectory, string name, bool loadLast = false, PluginLayout? layout = null) =>
+        _export.Export(format, outputDirectory, name, loadLast, layout);
+
+    /// <summary>What a plugin export in the format would need of its plugins; null for a format that writes none.</summary>
+    public PluginShape? PluginShape(ExportFormat format) => _export.PluginShape(format);
 
     private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
         state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);

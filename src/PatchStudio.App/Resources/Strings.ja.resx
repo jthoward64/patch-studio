@@ -3063,4 +3063,25 @@
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>リファレンス(_F)</value>
   </data>
+  <data name="ExportSplitPlugins" xml:space="preserve">
+    <value>複数のpluginに分割する(_V)</value>
+  </data>
+  <data name="ExportNeedsPlugins" xml:space="preserve">
+    <value>{0}個のpluginが必要です: master {1}個は上限の{2}を超えています</value>
+  </data>
+  <data name="ExportLightPlugins" xml:space="preserve">
+    <value>軽量pluginとしてマークする(_G)</value>
+  </data>
+  <data name="ExportLightHint" xml:space="preserve">
+    <value>軽量pluginは通常のpluginの枠を使いません。</value>
+  </data>
+  <data name="ExportTooManyNew" xml:space="preserve">
+    <value>新しいレコード{0}個は1つの軽量pluginに収まる数({1})を超えています。</value>
+  </data>
+  <data name="ExportSpreadNew" xml:space="preserve">
+    <value>複数の軽量pluginに分散する(_D)</value>
+  </data>
+  <data name="ExportOneFullPlugin" xml:space="preserve">
+    <value>1つの通常のpluginにまとめる(_F)</value>
+  </data>
 </root>

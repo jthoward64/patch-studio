@@ -212,6 +212,8 @@ internal static class Formats
     public static readonly CompositeFormat TraitsGivenBy = CompositeFormat.Parse(Strings.TraitsGivenBy);
     public static readonly CompositeFormat TraitsGivenByMod = CompositeFormat.Parse(Strings.TraitsGivenByMod);
     public static readonly CompositeFormat TraitsGivenByMany = CompositeFormat.Parse(Strings.TraitsGivenByMany);
+    public static readonly CompositeFormat ExportNeedsPlugins = CompositeFormat.Parse(Strings.ExportNeedsPlugins);
+    public static readonly CompositeFormat ExportTooManyNew = CompositeFormat.Parse(Strings.ExportTooManyNew);
     public static readonly CompositeFormat ExportConflictCount = CompositeFormat.Parse(Strings.ExportConflictCount);
     public static readonly CompositeFormat ExportConflictsFailed = CompositeFormat.Parse(Strings.ExportConflictsFailed);
     public static readonly CompositeFormat PatchersFailed = CompositeFormat.Parse(Strings.PatchersFailed);

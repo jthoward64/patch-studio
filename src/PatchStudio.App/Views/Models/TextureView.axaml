@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-only
              x:DataType="vm:TextureViewerViewModel">
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
+      <ToggleButton Content="{x:Static res:Strings.PanelPin}" IsChecked="{Binding IsPinned}" HorizontalAlignment="Right" ToolTip.Tip="{x:Static res:Strings.PanelPinTip}" />
       <ComboBox ItemsSource="{Binding Paths}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
                 AutomationProperties.Name="{x:Static res:Strings.TextureChoice}" />
       <TextBlock Classes="hint" Text="{Binding Size}" FontSize="11" IsVisible="{Binding Size, Converter={x:Static ObjectConverters.IsNotNull}}" />

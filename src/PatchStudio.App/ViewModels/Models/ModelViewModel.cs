@@ -12,7 +12,7 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Models;
 
 /// <summary>The meshes the focused record is drawn from, each shape's textures, and thumbnails of them.</summary>
-internal sealed class ModelViewModel : ReactiveObject, IDisposable
+internal sealed class ModelViewModel : ReactiveObject, IRecordPanel
 {
     private const int ThumbnailSize = 192;
 
@@ -62,6 +62,13 @@ internal sealed class ModelViewModel : ReactiveObject, IDisposable
     {
         get => _requests.IsShown;
         set => _requests.IsShown = value;
+    }
+
+    /// <summary>Whether it keeps showing its record while others are focused.</summary>
+    public bool IsPinned
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
     public void Show(RecordKind kind, RecordSummary record) => _requests.Request((kind, record));

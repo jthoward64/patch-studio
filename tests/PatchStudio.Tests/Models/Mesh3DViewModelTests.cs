@@ -28,7 +28,7 @@ public sealed class Mesh3DViewModelTests
             _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
-            () => sex);
+            () => sex, new Orbit());
         mesh.IsShown = true;
 
         mesh.Show(Armor, Record("Both", 1));
@@ -56,7 +56,7 @@ public sealed class Mesh3DViewModelTests
             _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
-            () => sex);
+            () => sex, new Orbit());
         mesh.IsShown = true;
 
         mesh.Show(Armor, Record("Wig", 1));
@@ -79,7 +79,7 @@ public sealed class Mesh3DViewModelTests
                 cast.Add(record.EditorId!);
                 return Task.FromResult<IReadOnlyList<RenderPart>>([]);
             },
-            () => MaleFemaleGender.Female);
+            () => MaleFemaleGender.Female, new Orbit());
         mesh.ShowRays = true;
         mesh.IsShown = true;
 
@@ -100,7 +100,7 @@ public sealed class Mesh3DViewModelTests
             _ => Task.FromResult<IReadOnlyList<RenderPart>>([part]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             null,
-            () => MaleFemaleGender.Female);
+            () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
 
         mesh.CanShowRays.ShouldBeFalse();
@@ -119,7 +119,7 @@ public sealed class Mesh3DViewModelTests
             _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
-            () => MaleFemaleGender.Female);
+            () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
 
         mesh.Show(Armor, Record("Both", 1));
@@ -134,6 +134,70 @@ public sealed class Mesh3DViewModelTests
         mesh.IsWorn.ShouldBeFalse();
         mesh.CanShowRays.ShouldBeFalse();
     });
+
+    [Fact]
+    public Task AMeshPickedStaysPickedThroughARecordWithoutOneLikeItAndOnTheNextThatHasOne() => Headless.Run(async () =>
+    {
+        var khajiitFemale = Female with { Path = "khajiit_f.nif", Race = "KhajiitRace" };
+        var files = new Dictionary<string, IReadOnlyList<ModelFile>>
+        {
+            ["Both"] = [Male, Female],
+            ["Ground"] = [Ground],
+            ["Races"] = [Female with { Race = "NordRace" }, khajiitFemale],
+            ["MoreRaces"] = [Female with { Race = "NordRace" }, khajiitFemale with { Path = "other.nif" }],
+        };
+        using var mesh = new Mesh3DViewModel(
+            (_, record) => Task.FromResult(files[record.EditorId!]),
+            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
+            null,
+            () => MaleFemaleGender.Female, new Orbit());
+        mesh.IsShown = true;
+        mesh.Show(Armor, Record("Both", 1));
+        await Ui.Until(() => mesh.Selected == Female, "the preview sex's mesh").ConfigureAwait(true);
+        mesh.Choice.ShouldBeNull();
+
+        mesh.Selected = Male;
+        mesh.Show(Armor, Record("Ground", 2));
+        await Ui.Until(() => mesh.Selected == Ground, "the ground mesh, all there is").ConfigureAwait(true);
+        mesh.Choice.ShouldBe(MeshChoice.Of(Male));
+        mesh.Show(Armor, Record("Both", 3));
+        await Ui.Until(() => mesh.Selected == Male, "the male mesh again", () => $"{mesh.Selected}").ConfigureAwait(true);
+
+        mesh.Show(Armor, Record("Races", 4));
+        await Ui.Until(() => mesh.Files.Count == 2 && mesh.Selected?.Path == "female.nif", "a woman's mesh, there being no man's").ConfigureAwait(true);
+        mesh.Selected = khajiitFemale;
+        mesh.Show(Armor, Record("MoreRaces", 5));
+        await Ui.Until(() => mesh.Selected?.Path == "other.nif", "the Khajiit mesh again", () => $"{mesh.Selected}").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public void LinkedViewsShareOneCameraAndOneUnlinkedKeepsWhereItWasThenGoesItsOwnWay()
+    {
+        var linked = new Orbit();
+        Mesh3DViewModel View() => new(
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
+            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
+            null,
+            () => MaleFemaleGender.Female,
+            linked);
+        using var first = View();
+        using var second = View();
+        using var apart = View();
+
+        first.LinkCamera = second.LinkCamera = true;
+        first.Orbit.Yaw = 90;
+        second.Orbit.Zoom = 0.5f;
+
+        second.Orbit.ShouldBeSameAs(first.Orbit);
+        (first.Orbit.Yaw, first.Orbit.Zoom).ShouldBe((90, 0.5f));
+        (apart.Orbit.Yaw, apart.Orbit.Zoom).ShouldBe((30, 1));
+        second.LinkCamera = false;
+        (second.Orbit.Yaw, second.Orbit.Zoom).ShouldBe((90, 0.5f));
+        first.Orbit.Yaw = 10;
+        second.Orbit.Yaw.ShouldBe(90);
+    }
 
     private static RecordSummary Record(string editorId, uint id) => new(new FormKey(ModKey.FromFileName("Armory.esp"), id), editorId, null, []);
 }

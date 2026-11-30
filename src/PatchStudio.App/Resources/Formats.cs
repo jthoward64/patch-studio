@@ -36,6 +36,7 @@ internal static class Formats
     public static readonly CompositeFormat EditSkipped = CompositeFormat.Parse(Strings.EditSkipped);
     public static readonly CompositeFormat EditSkippedOn = CompositeFormat.Parse(Strings.EditSkippedOn);
     public static readonly CompositeFormat TraitsMissing = CompositeFormat.Parse(Strings.TraitsMissing);
+    public static readonly CompositeFormat PanelCopy = CompositeFormat.Parse(Strings.PanelCopy);
     public static readonly CompositeFormat PatcherInactive = CompositeFormat.Parse(Strings.PatcherInactive);
     public static readonly CompositeFormat ExportMissingMasters = CompositeFormat.Parse(Strings.ExportMissingMasters);
     public static readonly CompositeFormat EditSkippedMore = CompositeFormat.Parse(Strings.EditSkippedMore);

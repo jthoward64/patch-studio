@@ -8,6 +8,7 @@ using Dock.Model.Inpc.Controls;
 using PatchStudio.Core.Logging;
 using PatchStudio.Logging;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Models;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Projects.Panels;
 
@@ -22,8 +23,11 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     /// <summary>The panels by id, as layouts name them.</summary>
     public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Inspector", "Previews", "Model", "Mesh3D", "Texture", "References"];
 
-    /// <summary>A new panel; null for an id no panel has.</summary>
-    public static IDockable? Panel(string id) => id switch
+    /// <summary>A new panel, another of a model, mesh or texture panel by its <c>kind:number</c> ID; null for an ID no panel has.</summary>
+    public static IDockable? Panel(string id) =>
+        !ModelPanels.IsCopy(id) ? First(id) : First(ModelPanels.KindOf(id)) is ModelsPanel { Title: var title } panel ? Copied(panel, id, title) : null;
+
+    private static IDockable? First(string id) => id switch
     {
         "Records" => new RecordsPanel { Id = id, Title = Strings.PanelRecords },
         "Traits" => new TraitsPanel { Id = id, Title = Strings.EditorTitle, CanClose = false, CanDrag = false, AllowedDropOperations = DockOperationMask.None },
@@ -35,6 +39,12 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         "References" => new ReferencesPanel { Id = id, Title = Strings.PanelReferences },
         _ => null,
     };
+
+    private static ModelsPanel Copied(ModelsPanel panel, string id, string title)
+    {
+        (panel.Id, panel.Title) = (id, Formats.Format(Formats.PanelCopy, title, ModelPanels.NumberOf(id)));
+        return panel;
+    }
 
     /// <summary>A root holding the layout's main dock, whose panels stay in the window.</summary>
     public IRootDock Root(IDockable main)
@@ -109,12 +119,27 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
                 TraitsPanel => project.Document,
                 InspectorPanel => project.Inspector,
                 PreviewsPanel => project.Previews,
-                ModelPanel => project.Model,
-                Mesh3DPanel => project.Mesh3D,
-                TexturePanel => project.Texture,
+                ModelsPanel => project.Panels?.For(dockable.Id),
                 ReferencesPanel => project.References,
                 _ => dockable.Context,
             };
+            Kept(dockable);
+        }
+    }
+
+    // a panel restored with the choice its layout kept hands it to its view model, unless that has one of its own
+    private static void Kept(IDockable dockable)
+    {
+        switch (dockable)
+        {
+            case Mesh3DPanel { Choice: { } choice, Context: Mesh3DViewModel { Choice: null } mesh }:
+                mesh.Choice = choice;
+                break;
+            case TexturePanel { Kind: { } kind, Context: TextureViewerViewModel { Kind: null } texture }:
+                texture.Kind = kind;
+                break;
+            default:
+                break;
         }
     }
 
@@ -146,6 +171,12 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         {
             project.Release(kept.Tab);
         }
+        // another model, mesh or texture panel goes for good, not waiting with the closed panels
+        if (dockable is ModelsPanel && ModelPanels.IsCopy(dockable.Id))
+        {
+            (TopOf(dockable) as IRootDock)?.HiddenDockables?.Remove(dockable);
+            project.Panels?.Release(dockable.Id);
+        }
         if (dockable is { Title.Length: > 0 })
         {
             Log.For(UiTrace.Category).PanelClosed(dockable.Title);
@@ -158,6 +189,26 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     {
         var panel = new KeptTraitsPanel(tab) { Id = "KeptTraits", Title = tab.Title, Context = tab.Document, CanDrag = false, AllowedDropOperations = DockOperationMask.None };
         AddDockable(Docked(root).OfType<IDocumentDock>().First(), panel);
+        return panel;
+    }
+
+    /// <summary>Opens another panel of a model, mesh or texture panel's kind, beside the first of it or in the inspector's dock.</summary>
+    public IDockable? Copy(IRootDock root, string kind)
+    {
+        if (project.Panels is not { } panels || Panel(panels.NextId(kind)) is not { } panel)
+        {
+            return null;
+        }
+        panel.Context = panels.For(panel.Id);
+        if (Docked(root).FirstOrDefault(d => d.Id == kind)?.Owner is IDock beside)
+        {
+            AddDockable(beside, panel);
+        }
+        else if (!Home(root, panel))
+        {
+            return null;
+        }
+        SetActiveDockable(panel);
         return panel;
     }
 
@@ -214,14 +265,8 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
                 case PreviewsPanel when project.Previews is { } previews:
                     previews.IsShown = shown;
                     break;
-                case ModelPanel when project.Model is { } model:
-                    model.IsShown = shown;
-                    break;
-                case Mesh3DPanel when project.Mesh3D is { } mesh3D:
-                    mesh3D.IsShown = shown;
-                    break;
-                case TexturePanel when project.Texture is { } texture:
-                    texture.IsShown = shown;
+                case ModelsPanel { Context: IRecordPanel models }:
+                    models.IsShown = shown;
                     break;
                 case ReferencesPanel when project.References is { } references:
                     references.IsShown = shown;

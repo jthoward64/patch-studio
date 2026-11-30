@@ -53,7 +53,7 @@ public sealed class ModelFilesTests
         var files = ModelFiles.WornFirst(wig, Resolve, nord.FormKey);
 
         files.First(f => f.Sex == sex).Addon.ShouldBe("Wig");
-        files.Select(f => (f.Addon, f.Worn)).ShouldBe([("Wig", true), ("Wig", true), ("HelmetOrc", false), ("HelmetOrc", false)]);
+        files.Select(f => (f.Addon, f.Worn, f.Race)).ShouldBe([("Wig", true, "NordRace"), ("Wig", true, "NordRace"), ("HelmetOrc", false, "OrcRace"), ("HelmetOrc", false, "OrcRace")]);
     }
 
     [Fact]

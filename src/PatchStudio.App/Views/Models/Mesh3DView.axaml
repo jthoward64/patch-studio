@@ -13,6 +13,10 @@ SPDX-License-Identifier: GPL-3.0-only
              x:DataType="vm:Mesh3DViewModel">
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
+      <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+        <ToggleButton Content="{x:Static res:Strings.Mesh3DLinkCamera}" IsChecked="{Binding LinkCamera}" ToolTip.Tip="{x:Static res:Strings.Mesh3DLinkCameraTip}" />
+        <ToggleButton Content="{x:Static res:Strings.PanelPin}" IsChecked="{Binding IsPinned}" ToolTip.Tip="{x:Static res:Strings.PanelPinTip}" />
+      </StackPanel>
       <c:WorkingBar IsVisible="{Binding Working}" />
       <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch" IsVisible="{Binding HasChoice}"
                 AutomationProperties.Name="{x:Static res:Strings.Mesh3DChoice}">

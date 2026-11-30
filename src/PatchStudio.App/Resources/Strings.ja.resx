@@ -993,6 +993,27 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>テクスチャ</value>
   </data>
+  <data name="Mesh3DLinkCamera" xml:space="preserve">
+    <value>カメラを連動</value>
+  </data>
+  <data name="Mesh3DLinkCameraTip" xml:space="preserve">
+    <value>カメラを連動させた他の3Dビューと一緒に回転・ズームします</value>
+  </data>
+  <data name="MenuPanelNewMesh3D" xml:space="preserve">
+    <value>新しい3Dビュー(_W)</value>
+  </data>
+  <data name="MenuPanelNewTexture" xml:space="preserve">
+    <value>新しいテクスチャビュー(_X)</value>
+  </data>
+  <data name="MenuPanelNewModel" xml:space="preserve">
+    <value>新しいモデルビュー(_L)</value>
+  </data>
+  <data name="PanelPin" xml:space="preserve">
+    <value>固定</value>
+  </data>
+  <data name="PanelPinTip" xml:space="preserve">
+    <value>別のレコードを選択しても、このレコードを表示し続けます</value>
+  </data>
   <data name="TextureChoice" xml:space="preserve">
     <value>表示するテクスチャ</value>
   </data>

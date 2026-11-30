@@ -23,17 +23,22 @@ internal sealed partial class Mesh3DView : UserControl
 
     private void Attach(Mesh3DViewModel? viewModel)
     {
-        _viewModel?.PropertyChanged -= PartsChanged;
+        _viewModel?.PropertyChanged -= Changed;
         _viewModel = viewModel;
-        _viewModel?.PropertyChanged += PartsChanged;
+        _viewModel?.PropertyChanged += Changed;
+        _renderer.Orbit = _viewModel?.Orbit ?? new Orbit();
         _renderer.Show(_viewModel?.Parts ?? []);
     }
 
-    private void PartsChanged(object? sender, PropertyChangedEventArgs e)
+    private void Changed(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(Mesh3DViewModel.Parts))
         {
             _renderer.Show(_viewModel?.Parts ?? []);
+        }
+        else if (e.PropertyName == nameof(Mesh3DViewModel.Orbit))
+        {
+            _renderer.Orbit = _viewModel!.Orbit;
         }
     }
 }

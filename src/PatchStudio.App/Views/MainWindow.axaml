@@ -55,6 +55,10 @@ SPDX-License-Identifier: GPL-3.0-only
           <MenuItem Header="{x:Static res:Strings.MenuPanelMesh3D}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Mesh3D" />
           <MenuItem Header="{x:Static res:Strings.MenuPanelTexture}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Texture" />
           <MenuItem Header="{x:Static res:Strings.MenuPanelReferences}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="References" />
+          <Separator />
+          <MenuItem Header="{x:Static res:Strings.MenuPanelNewMesh3D}" Command="{Binding Project.NewPanel, FallbackValue={x:Null}}" CommandParameter="Mesh3D" />
+          <MenuItem Header="{x:Static res:Strings.MenuPanelNewTexture}" Command="{Binding Project.NewPanel, FallbackValue={x:Null}}" CommandParameter="Texture" />
+          <MenuItem Header="{x:Static res:Strings.MenuPanelNewModel}" Command="{Binding Project.NewPanel, FallbackValue={x:Null}}" CommandParameter="Model" />
         </MenuItem>
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuSettings}">

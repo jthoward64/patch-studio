@@ -12,13 +12,15 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Models;
 
 /// <summary>One of the focused record's textures at full size.</summary>
-internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
+internal sealed class TextureViewerViewModel : ReactiveObject, IRecordPanel
 {
     private readonly CompositeDisposable _subscriptions = [];
     private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
     private readonly Subject<string?> _loads = new();
     private string? _listError;
     private string? _wanted;
+    // set while the panel picks a texture itself, which leaves the user's kind alone
+    private bool _picking;
 
     /// <param name="models">The meshes of a record and their shapes.</param>
     /// <param name="texture">A texture at full size; null when the data folder lacks it.</param>
@@ -28,7 +30,9 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
         {
             _listError = ProblemText.Optional(a.Error);
             Paths = a.Result is { } found ? TexturesOf(found) : [];
-            Selected = Find(_wanted) ?? (Paths.Count > 0 ? Paths[0] : null);
+            _picking = true;
+            Selected = Find(_wanted) ?? (Kind is { } kind ? Paths.FirstOrDefault(p => TextureKinds.Of(p) == kind) : null) ?? (Paths.Count > 0 ? Paths[0] : null);
+            _picking = false;
             if (Paths.Count == 0)
             {
                 _loads.OnNext(null);
@@ -46,12 +50,22 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
-    /// <summary>The texture shown.</summary>
+    /// <summary>The texture shown; one the user picks sets the <see cref="Kind"/>.</summary>
     public string? Selected
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            if (!_picking && value is not null)
+            {
+                Kind = TextureKinds.Of(value);
+            }
+        }
     }
+
+    /// <summary>The kind of texture the user last picked, as <see cref="TextureKinds"/> reads it, shown first for each record; null until one is picked.</summary>
+    public string? Kind { get; set; }
 
     public DdsImage? Image
     {
@@ -80,6 +94,13 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
         set => _requests.IsShown = value;
     }
 
+    /// <summary>Whether it keeps showing its record while others are focused.</summary>
+    public bool IsPinned
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     public void Show(RecordKind kind, RecordSummary record)
     {
         _wanted = null;
@@ -90,6 +111,7 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IDisposable
     public void Open(string path)
     {
         _wanted = path;
+        Kind = TextureKinds.Of(path);
         if (Find(path) is { } found)
         {
             Selected = found;

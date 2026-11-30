@@ -21,14 +21,16 @@ public static class ModelFiles
         [
             .. armor.Armature.Select(link => resolve(link.FormKey)).OfType<Skyrim.IArmorAddonGetter>()
                 .Where(a => Wears(wearer, a.Race.FormKey, a.AdditionalRaces.Select(r => r.FormKey)) && ((uint)(a.BodyTemplate?.FirstPersonFlags ?? 0) & covered) == 0)
-                .SelectMany(a => Addon(a.EditorID, a.WorldModel?.Male?.File.DataRelativePath.Path, a.WorldModel?.Female?.File.DataRelativePath.Path, resolve(wearer ?? a.Race.FormKey) is Skyrim.IRaceGetter r ? (r.SkeletalModel?.Male?.File.DataRelativePath.Path, r.SkeletalModel?.Female?.File.DataRelativePath.Path) : default, (Swaps(a.WorldModel?.Male, resolve), Swaps(a.WorldModel?.Female, resolve)))),
+                .SelectMany(a => Addon(a.EditorID, a.WorldModel?.Male?.File.DataRelativePath.Path, a.WorldModel?.Female?.File.DataRelativePath.Path, resolve(wearer ?? a.Race.FormKey) is Skyrim.IRaceGetter r ? (r.SkeletalModel?.Male?.File.DataRelativePath.Path, r.SkeletalModel?.Female?.File.DataRelativePath.Path) : default, (Swaps(a.WorldModel?.Male, resolve), Swaps(a.WorldModel?.Female, resolve)))
+                    .Select(f => f with { Race = resolve(a.Race.FormKey)?.EditorID })),
             .. wearer is null ? Model(ModelPart.Ground, armor.WorldModel?.Male?.Model?.File.DataRelativePath.Path) : [],
         ],
         Fallout4.IArmorGetter armor =>
         [
             .. DefaultTier(armor, resolve).Select(m => resolve(m.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>()
                 .Where(a => Wears(wearer, a.Race.FormKey, a.AdditionalRaces.Select(r => r.FormKey)) && ((uint)(a.BodyTemplate?.FirstPersonFlags ?? 0) & covered) == 0)
-                .SelectMany(a => Addon(a.EditorID, Meshes(a.WorldModel?.Male?.File), Meshes(a.WorldModel?.Female?.File), resolve(wearer ?? a.Race.FormKey) is Fallout4.IRaceGetter r ? (Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)) : default, (Swaps(a.WorldModel?.Male, resolve), Swaps(a.WorldModel?.Female, resolve))))
+                .SelectMany(a => Addon(a.EditorID, Meshes(a.WorldModel?.Male?.File), Meshes(a.WorldModel?.Female?.File), resolve(wearer ?? a.Race.FormKey) is Fallout4.IRaceGetter r ? (Meshes(r.SkeletalModel?.Male?.File), Meshes(r.SkeletalModel?.Female?.File)) : default, (Swaps(a.WorldModel?.Male, resolve), Swaps(a.WorldModel?.Female, resolve)))
+                    .Select(f => f with { Race = resolve(a.Race.FormKey)?.EditorID }))
                 .Select(f => f with { Attachments = DefaultModMeshes(armor, resolve) }),
         ],
         Skyrim.IModeledGetter { Model.File: var file } => [.. Model(ModelPart.Model, file.DataRelativePath.Path)],

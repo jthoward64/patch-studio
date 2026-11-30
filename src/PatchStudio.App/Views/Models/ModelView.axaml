@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-only
              x:DataType="vm:ModelViewModel">
   <ScrollViewer>
     <StackPanel Spacing="8">
+      <ToggleButton Content="{x:Static res:Strings.PanelPin}" IsChecked="{Binding IsPinned}" HorizontalAlignment="Right" ToolTip.Tip="{x:Static res:Strings.PanelPinTip}" />
       <c:WorkingBar IsVisible="{Binding Working}" />
       <TextBlock Classes="hint" Text="{Binding Message}" TextWrapping="Wrap"
                  IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />

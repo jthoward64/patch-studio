@@ -108,13 +108,17 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Busy);
             var icons = new IconFiles(queries.MovieAsync, queries.SvgAsync);
             Previews = new PreviewsViewModel(queries.PreviewAsync, icons);
-            Model = new ModelViewModel(queries.ModelsAsync, queries.TextureAsync, path =>
+            var linked = new Orbit();
+            Panels = new ModelPanels(new Dictionary<string, Func<IRecordPanel>>(StringComparer.Ordinal)
             {
-                Texture!.Open(path);
-                ShowPanel.Run("Texture");
+                ["Model"] = () => new ModelViewModel(queries.ModelsAsync, queries.TextureAsync, path =>
+                {
+                    Texture!.Open(path);
+                    ShowPanel.Run("Texture");
+                }),
+                ["Mesh3D"] = () => new Mesh3DViewModel(queries.MeshFilesAsync, queries.DrawAsync, queries.BodyFilesAsync, options.Coverage ? queries.RaysAsync : null, previewSex, linked),
+                ["Texture"] = () => new TextureViewerViewModel(queries.ModelsAsync, queries.FullTextureAsync),
             });
-            Mesh3D = new Mesh3DViewModel(queries.MeshFilesAsync, queries.DrawAsync, queries.BodyFilesAsync, options.Coverage ? queries.RaysAsync : null, previewSex);
-            Texture = new TextureViewerViewModel(queries.ModelsAsync, queries.FullTextureAsync);
             SelectionTraits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
@@ -146,12 +150,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .WhereNotNull()
                 .DistinctUntilChanged(row => (row.Kind, row.Record.FormKey))
-                .Subscribe(row =>
-                {
-                    Model!.Show(row.Kind, row.Record);
-                    Mesh3D!.Show(row.Kind, row.Record);
-                    Texture!.Show(row.Kind, row.Record);
-                }));
+                .Subscribe(row => Panels.Focus(row.Kind, row.Record)));
         }
     }
 
@@ -322,13 +321,19 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     public PreviewsViewModel? Previews { get; }
 
     /// <summary>The meshes and textures of the selected record; null when the modlist cannot be read.</summary>
-    public ModelViewModel? Model { get; }
+    public ModelViewModel? Model => Panels?.For("Model") as ModelViewModel;
 
     /// <summary>The selected record drawn in 3D; null when the modlist cannot be read.</summary>
-    public Mesh3DViewModel? Mesh3D { get; }
+    public Mesh3DViewModel? Mesh3D => Panels?.For("Mesh3D") as Mesh3DViewModel;
 
     /// <summary>One of the selected record's textures at full size; null when the modlist cannot be read.</summary>
-    public TextureViewerViewModel? Texture { get; }
+    public TextureViewerViewModel? Texture => Panels?.For("Texture") as TextureViewerViewModel;
+
+    /// <summary>The panels of models, meshes and textures, the first of each kind and any more opened.</summary>
+    public ModelPanels? Panels { get; }
+
+    /// <summary>Asks for another panel of a kind, by the kind's panel ID.</summary>
+    public ReactiveCommand<string, string> NewPanel { get; } = ReactiveCommand.Create<string, string>(kind => kind);
 
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
     public TraitsViewModel? Traits => SelectionTraits?.Traits;
@@ -380,9 +385,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         Inspector?.Dispose();
         Previews?.Dispose();
-        Model?.Dispose();
-        Mesh3D?.Dispose();
-        Texture?.Dispose();
+        Panels?.Dispose();
         Records?.Dispose();
     }
 

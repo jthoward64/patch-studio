@@ -957,6 +957,27 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Textur</value>
   </data>
+  <data name="Mesh3DLinkCamera" xml:space="preserve">
+    <value>Kamera koppeln</value>
+  </data>
+  <data name="Mesh3DLinkCameraTip" xml:space="preserve">
+    <value>Mit den anderen 3D-Ansichten mit gekoppelter Kamera drehen und zoomen</value>
+  </data>
+  <data name="MenuPanelNewMesh3D" xml:space="preserve">
+    <value>Neue 3D-Ansic_ht</value>
+  </data>
+  <data name="MenuPanelNewTexture" xml:space="preserve">
+    <value>Neue Te_xturansicht</value>
+  </data>
+  <data name="MenuPanelNewModel" xml:space="preserve">
+    <value>Neue Mode_llansicht</value>
+  </data>
+  <data name="PanelPin" xml:space="preserve">
+    <value>Anheften</value>
+  </data>
+  <data name="PanelPinTip" xml:space="preserve">
+    <value>Diesen Datensatz weiter zeigen, wenn ein anderer ausgewählt wird</value>
+  </data>
   <data name="TextureChoice" xml:space="preserve">
     <value>Anzuzeigende Textur</value>
   </data>

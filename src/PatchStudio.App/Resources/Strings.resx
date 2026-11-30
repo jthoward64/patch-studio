@@ -1017,6 +1017,30 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Texture</value>
   </data>
+  <data name="Mesh3DLinkCamera" xml:space="preserve">
+    <value>Link Camera</value>
+  </data>
+  <data name="Mesh3DLinkCameraTip" xml:space="preserve">
+    <value>Turn and zoom with the other 3D views whose camera is linked</value>
+  </data>
+  <data name="MenuPanelNewMesh3D" xml:space="preserve">
+    <value>New 3D Vie_w</value>
+  </data>
+  <data name="MenuPanelNewTexture" xml:space="preserve">
+    <value>New Te_xture View</value>
+  </data>
+  <data name="MenuPanelNewModel" xml:space="preserve">
+    <value>New Mode_l View</value>
+  </data>
+  <data name="PanelPin" xml:space="preserve">
+    <value>Pin</value>
+  </data>
+  <data name="PanelPinTip" xml:space="preserve">
+    <value>Keep showing this record when another is selected</value>
+  </data>
+  <data name="PanelCopy" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="TextureChoice" xml:space="preserve">
     <value>Texture to view</value>
   </data>

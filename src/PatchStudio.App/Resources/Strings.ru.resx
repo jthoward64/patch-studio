@@ -987,6 +987,27 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Текстура</value>
   </data>
+  <data name="Mesh3DLinkCamera" xml:space="preserve">
+    <value>Связать камеру</value>
+  </data>
+  <data name="Mesh3DLinkCameraTip" xml:space="preserve">
+    <value>Вращать и масштабировать вместе с другими 3D-видами со связанной камерой</value>
+  </data>
+  <data name="MenuPanelNewMesh3D" xml:space="preserve">
+    <value>Новый _вид 3D</value>
+  </data>
+  <data name="MenuPanelNewTexture" xml:space="preserve">
+    <value>Новый вид те_кстуры</value>
+  </data>
+  <data name="MenuPanelNewModel" xml:space="preserve">
+    <value>Новый вид мо_дели</value>
+  </data>
+  <data name="PanelPin" xml:space="preserve">
+    <value>Закрепить</value>
+  </data>
+  <data name="PanelPinTip" xml:space="preserve">
+    <value>Показывать эту запись, даже когда выбрана другая</value>
+  </data>
   <data name="TextureChoice" xml:space="preserve">
     <value>Текстура для просмотра</value>
   </data>

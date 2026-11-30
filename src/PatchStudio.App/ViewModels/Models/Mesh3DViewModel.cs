@@ -13,7 +13,7 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Models;
 
 /// <summary>The focused record's chosen mesh, with its textures, and the body it is worn over, to draw in 3D.</summary>
-internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
+internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
 {
     private readonly CompositeDisposable _subscriptions = [];
     private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
@@ -21,19 +21,25 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
     private string? _listError;
     private IReadOnlyList<ModelFile> _body = [];
     private (RecordKind Kind, RecordSummary Record)? _shown;
+    // set while the panel picks a mesh itself, which leaves the user's choice alone
+    private bool _picking;
+    private readonly Orbit _linked;
 
     /// <param name="files">The meshes a record is drawn from.</param>
     /// <param name="draw">A mesh's shapes with their textures.</param>
     /// <param name="body">The body a record is worn over.</param>
     /// <param name="rays">The coverage rays patchers cast for a record on a wearer of that sex; null where there is no coverage.</param>
     /// <param name="previewSex">Whose mesh to draw first when a record has one for each.</param>
+    /// <param name="linked">The camera of every 3D view linked to the others.</param>
     public Mesh3DViewModel(
         Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> files,
         Func<ModelFile, Task<IReadOnlyList<RenderPart>>> draw,
         Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> body,
         Func<RecordKind, RecordSummary, MaleFemaleGender, Task<IReadOnlyList<RenderPart>>>? rays,
-        Func<MaleFemaleGender> previewSex)
+        Func<MaleFemaleGender> previewSex,
+        Orbit linked)
     {
+        _linked = linked;
         HasRays = rays is not null;
         var lists = _requests.Requests.Do(r => (_shown, Working) = (r, true))
             .Latest(async (r, _) => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)));
@@ -42,9 +48,10 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
             _listError = ProblemText.Optional(a.Error);
             _body = a.Result.Body ?? [];
             Files = a.Result.Files ?? [];
-            var sex = previewSex();
-            // what is worn, of the chosen sex if it has one; another race's mesh only when nothing is worn
-            var selected = Files.FirstOrDefault(m => m.Worn && m.Sex == sex) ?? Files.FirstOrDefault(m => m.Worn) ?? Files.FirstOrDefault(m => m.Sex == sex) ?? (Files.Count > 0 ? Files[0] : null);
+            var sex = Choice?.Sex ?? previewSex();
+            // the user's choice where this record has one like it; else what is worn, of the chosen sex if it has one; another race's mesh only when nothing is worn
+            var selected = Files.Where(m => Choice?.Fits(m) == true).OrderBy(m => !m.Worn).FirstOrDefault()
+                ?? Files.FirstOrDefault(m => m.Worn && m.Sex == sex) ?? Files.FirstOrDefault(m => m.Worn) ?? Files.FirstOrDefault(m => m.Sex == sex) ?? (Files.Count > 0 ? Files[0] : null);
             // another record built from the same mesh is drawn again, its rays being its own
             if (Equals(selected, Selected))
             {
@@ -52,7 +59,9 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
             }
             else
             {
+                _picking = true;
                 Selected = selected;
+                _picking = false;
             }
         }));
         _subscriptions.Add(this.WhenAnyValue(m => m.Selected).Skip(1).Subscribe(_draws.OnNext));
@@ -94,17 +103,24 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
     /// <summary>The focused record's mesh when it has exactly one.</summary>
     public ModelFile? Only => Files.Count == 1 ? Files[0] : null;
 
-    /// <summary>The mesh drawn.</summary>
+    /// <summary>The mesh drawn; one the user picks becomes the <see cref="Choice"/>.</summary>
     public ModelFile? Selected
     {
         get;
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
+            if (!_picking && value is not null)
+            {
+                Choice = MeshChoice.Of(value);
+            }
             this.RaisePropertyChanged(nameof(IsWorn));
             this.RaisePropertyChanged(nameof(CanShowRays));
         }
     }
+
+    /// <summary>The kind of mesh the user last picked, drawn for each record that has one like it; null until one is picked.</summary>
+    public MeshChoice? Choice { get; set; }
 
     /// <summary>Whether the mesh drawn is worn, an armor addon's model for one sex, so a body and coverage go with it.</summary>
     public bool IsWorn => Selected?.Sex is not null;
@@ -146,11 +162,36 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = Strings.InspectorEmpty;
 
+    /// <summary>Its camera: its own, or the one linked views share.</summary>
+    public Orbit Orbit
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = new();
+
+    /// <summary>Whether its camera moves with the other linked views'; unlinked, it keeps its own from where the linked one was.</summary>
+    public bool LinkCamera
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            Orbit = value ? _linked : _linked.Copy();
+        }
+    }
+
     /// <summary>Whether the panel is in view; records focused while it is not are read once it is.</summary>
     public bool IsShown
     {
         get => _requests.IsShown;
         set => _requests.IsShown = value;
+    }
+
+    /// <summary>Whether it keeps showing its record while others are focused.</summary>
+    public bool IsPinned
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
     private bool HasRays { get; }

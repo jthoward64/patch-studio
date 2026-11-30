@@ -3,6 +3,7 @@
 
 using Dock.Controls.DeferredContentControl;
 using Dock.Model.Inpc.Controls;
+using PatchStudio.ViewModels.Models;
 using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects.Panels;
@@ -51,11 +52,22 @@ internal sealed class PreviewsPanel : PanelTool;
 /// <summary>The placed references of the base objects the current Traits tab shows.</summary>
 internal sealed class ReferencesPanel : PanelTool;
 
+/// <summary>A panel of a record's models, meshes or textures, of which several can be open.</summary>
+internal abstract class ModelsPanel : PanelTool;
+
 /// <summary>The meshes and textures the focused record is drawn from.</summary>
-internal sealed class ModelPanel : PanelTool;
+internal sealed class ModelPanel : ModelsPanel;
 
 /// <summary>The focused record's first mesh, drawn in 3D.</summary>
-internal sealed class Mesh3DPanel : PanelTool;
+internal sealed class Mesh3DPanel : ModelsPanel
+{
+    /// <summary>The kind of mesh the layout kept for it, handed to its view model as it is laid out.</summary>
+    public MeshChoice? Choice { get; set; }
+}
 
 /// <summary>One of the focused record's textures at full size.</summary>
-internal sealed class TexturePanel : PanelTool;
+internal sealed class TexturePanel : ModelsPanel
+{
+    /// <summary>The kind of texture the layout kept for it, handed to its view model as it is laid out.</summary>
+    public string? Kind { get; set; }
+}

@@ -29,4 +29,27 @@ public sealed class TextureViewerViewModelTests
         texture.Open("textures/a.dds");
         texture.Selected.ShouldBe("textures/a.dds");
     });
+
+    [Fact]
+    public Task ATexturePickedOpensTheNextRecordsTextureOfTheSameKind() => Headless.Run(async () =>
+    {
+        static ModelInfo Model(string name) => new(new ModelFile(ModelPart.Model, $"{name}.nif"), [new NifShape("Body", [$"textures/{name}.dds", $"textures/{name}_n.dds"], null)], null);
+        using var texture = new TextureViewerViewModel((_, record) => Task.FromResult<IReadOnlyList<ModelInfo>>([Model(record.EditorId!)]), _ => Task.FromResult<DdsImage?>(null));
+        texture.IsShown = true;
+        texture.Show(Armor, new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 1), "iron", null, []));
+        await Ui.Until(() => texture.Paths.Count == 2, "the iron textures").ConfigureAwait(true);
+        texture.Selected.ShouldBe("textures/iron.dds");
+
+        texture.Selected = "textures/iron_n.dds";
+        texture.Show(Armor, new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 2), "steel", null, []));
+        await Ui.Until(() => texture.Selected == "textures/steel_n.dds", "the steel normal map", () => $"{texture.Selected}").ConfigureAwait(true);
+    });
+
+    [Theory]
+    [InlineData("textures/iron_n.dds", "N")]
+    [InlineData("Textures\\Iron\\Cuirass_MSN.DDS", "MSN")]
+    [InlineData("textures/iron.dds", "")]
+    [InlineData("textures/body_1.dds", "")]
+    [InlineData("textures/iron_cuirass.dds", "")]
+    public void ATexturesKindIsTheShortLetterSuffixOfItsName(string path, string kind) => TextureKinds.Of(path).ShouldBe(kind);
 }

@@ -172,8 +172,9 @@ public sealed class PanelClosingTests
         var window = new MainWindow { ViewModel = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data) };
         var panels = window.GetLogicalDescendants().OfType<MenuItem>().Single(m => Equals(m.Header, Strings.MenuPanels));
 
-        var items = panels.Items.OfType<MenuItem>().ToList();
+        var items = panels.Items.TakeWhile(i => i is not Separator).OfType<MenuItem>().ToList();
         items.Select(m => m.CommandParameter).ShouldBe(ToolIds);
+        panels.Items.SkipWhile(i => i is not Separator).OfType<MenuItem>().Select(m => m.CommandParameter).ShouldBe(["Mesh3D", "Texture", "Model"]);
         // read past each item's access key
         items.Select(m => ((string)m.Header!).Replace("_", "", StringComparison.Ordinal)).ShouldBe(ToolIds.Select(id => ProjectDockFactory.Panel(id)!.Title));
         return Task.CompletedTask;

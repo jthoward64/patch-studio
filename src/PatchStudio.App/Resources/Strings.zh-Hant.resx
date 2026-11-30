@@ -993,6 +993,27 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>貼圖</value>
   </data>
+  <data name="Mesh3DLinkCamera" xml:space="preserve">
+    <value>連動相機</value>
+  </data>
+  <data name="Mesh3DLinkCameraTip" xml:space="preserve">
+    <value>與其他已連動相機的 3D 檢視一起旋轉和縮放</value>
+  </data>
+  <data name="MenuPanelNewMesh3D" xml:space="preserve">
+    <value>新增 3D 檢視(_W)</value>
+  </data>
+  <data name="MenuPanelNewTexture" xml:space="preserve">
+    <value>新增貼圖檢視(_X)</value>
+  </data>
+  <data name="MenuPanelNewModel" xml:space="preserve">
+    <value>新增模型檢視(_L)</value>
+  </data>
+  <data name="PanelPin" xml:space="preserve">
+    <value>釘選</value>
+  </data>
+  <data name="PanelPinTip" xml:space="preserve">
+    <value>選取其他記錄時仍顯示此記錄</value>
+  </data>
   <data name="TextureChoice" xml:space="preserve">
     <value>要檢視的貼圖</value>
   </data>

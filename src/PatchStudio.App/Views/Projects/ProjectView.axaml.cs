@@ -124,6 +124,7 @@ internal sealed partial class ProjectView : UserControl
             project.ResetLayout.Subscribe(_ => Lay(project, project.Layouts.Default)),
             project.ApplyLayout.Subscribe(c => Lay(project, c)),
             project.ShowPanel.Subscribe(id => factory.Show(layout, id)),
+            project.NewPanel.Subscribe(kind => factory.Copy(layout, kind)),
             project.References?.AskBase.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new PickRecordWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))) ?? Disposable.Empty,
             project.AskNewRecord.RegisterHandler(async context =>

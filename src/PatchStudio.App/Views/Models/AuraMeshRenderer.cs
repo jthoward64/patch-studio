@@ -22,8 +22,7 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
     private bool _ready;
     private Vector3 _target;
     private float _distance = 100;
-    private float _yaw = 30;
-    private float _pitch = 10;
+    private Orbit _orbit = new();
     private Avalonia.Point? _drag;
 
     public AuraMeshRenderer(Aura3DView view)
@@ -35,6 +34,17 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         _view.PointerMoved += Moved;
         _view.PointerReleased += Released;
         _view.PointerWheelChanged += Wheel;
+    }
+
+    public Orbit Orbit
+    {
+        set
+        {
+            _orbit.PropertyChanged -= Turned;
+            _orbit = value;
+            _orbit.PropertyChanged += Turned;
+            Place();
+        }
     }
 
     public void Show(IReadOnlyList<RenderPart> parts)
@@ -59,6 +69,7 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         {
             _target = (min + max) / 2;
             _distance = Math.Max(1, (max - min).Length() * 0.75f);
+            _orbit.Zoom = 1;
             Place();
         }
     }
@@ -138,14 +149,14 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
 
     private void Place()
     {
-        var (yaw, pitch) = (_yaw * MathF.PI / 180, _pitch * MathF.PI / 180);
-        var offset = new Vector3(MathF.Cos(pitch) * MathF.Sin(yaw), MathF.Sin(pitch), MathF.Cos(pitch) * MathF.Cos(yaw)) * _distance;
+        var (yaw, pitch, distance) = (_orbit.Yaw * MathF.PI / 180, _orbit.Pitch * MathF.PI / 180, _distance * _orbit.Zoom);
+        var offset = new Vector3(MathF.Cos(pitch) * MathF.Sin(yaw), MathF.Sin(pitch), MathF.Cos(pitch) * MathF.Cos(yaw)) * distance;
         if (!_ready)
         {
             return;
         }
         var camera = _view.MainCamera;
-        camera.FarPlane = Math.Max(1000, _distance * 10);
+        camera.FarPlane = Math.Max(1000, distance * 10);
         camera.Position = _target + offset;
         camera.LookAt(_target);
         // a headlight: lit wherever the camera looks from
@@ -175,10 +186,9 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
             return;
         }
         var to = e.GetPosition(_view);
-        _yaw -= (float)(to.X - from.X) * 0.5f;
-        _pitch = Math.Clamp(_pitch + ((float)(to.Y - from.Y) * 0.5f), -85, 85);
         _drag = to;
-        Place();
+        _orbit.Yaw -= (float)(to.X - from.X) * 0.5f;
+        _orbit.Pitch = Math.Clamp(_orbit.Pitch + ((float)(to.Y - from.Y) * 0.5f), -85, 85);
     }
 
     private void Wheel(object? sender, PointerWheelEventArgs e)
@@ -187,7 +197,9 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         {
             return;
         }
-        _distance = Math.Max(1, _distance * (e.Delta.Y > 0 ? 0.9f : 1.1f));
-        Place();
+        _orbit.Zoom = Math.Max(1 / _distance, _orbit.Zoom * (e.Delta.Y > 0 ? 0.9f : 1.1f));
     }
+
+    // the camera moved, here or in a linked view
+    private void Turned(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Place();
 }

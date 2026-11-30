@@ -7,6 +7,8 @@ using System.Xml.Linq;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Model.Inpc.Controls;
+using PatchStudio.Core.Assets;
+using PatchStudio.ViewModels.Models;
 using PatchStudio.Views.Projects.Panels;
 
 namespace PatchStudio.Views.Projects;
@@ -80,6 +82,13 @@ internal static class LayoutStore
         IDocumentDock dock => Dock("documents", dock),
         RecordsPanel records =>
             new XElement("panel", new XAttribute("id", dockable.Id), new XAttribute("hidden", string.Join(' ', records.HiddenColumns.Order(StringComparer.Ordinal)))),
+        Mesh3DPanel { Context: Mesh3DViewModel { Choice: { } choice } } => new XElement(
+            "panel",
+            new XAttribute("id", dockable.Id),
+            new XAttribute("part", choice.Part),
+            choice.Sex is { } sex ? new XAttribute("sex", sex) : null,
+            choice.Race is { } race ? new XAttribute("race", race) : null),
+        TexturePanel { Context: TextureViewerViewModel { Kind: { } kind } } => new XElement("panel", new XAttribute("id", dockable.Id), new XAttribute("kind", kind)),
         _ => new XElement("panel", new XAttribute("id", dockable.Id)),
     };
 
@@ -97,9 +106,20 @@ internal static class LayoutStore
         if (e.Name.LocalName == "panel")
         {
             var panel = ProjectDockFactory.Panel((string?)e.Attribute("id") ?? "");
-            if (panel is RecordsPanel records && (string?)e.Attribute("hidden") is { } hidden)
+            switch (panel)
             {
-                records.HiddenColumns = hidden.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+                case RecordsPanel records when (string?)e.Attribute("hidden") is { } hidden:
+                    records.HiddenColumns = hidden.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+                    break;
+                case Mesh3DPanel mesh when Enum.TryParse<ModelPart>((string?)e.Attribute("part"), out var part):
+                    mesh.Choice = new MeshChoice(
+                        part, Enum.TryParse<Mutagen.Bethesda.Plugins.Records.MaleFemaleGender>((string?)e.Attribute("sex"), out var sex) ? sex : null, (string?)e.Attribute("race"));
+                    break;
+                case TexturePanel texture:
+                    texture.Kind = (string?)e.Attribute("kind");
+                    break;
+                default:
+                    break;
             }
             return panel;
         }

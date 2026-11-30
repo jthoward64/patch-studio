@@ -57,6 +57,10 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="ItemsControl.fields > ContentPresenter" x:DataType="vm:HandEditField">
       <Setter Property="IsVisible" Value="{Binding Applies}" />
     </Style>
+    <!-- a card set beside the next where the layout pairs them -->
+    <Style Selector="ItemsControl.cards > ContentPresenter" x:DataType="lvm:TraitNodeViewModel">
+      <Setter Property="c:CardColumns.PairsWithNext" Value="{Binding PairsWithNext}" />
+    </Style>
     <!-- a patcher's section brought into view to show one of its Traits -->
     <Style Selector="StackPanel.revealed">
       <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
@@ -207,9 +211,9 @@ SPDX-License-Identifier: GPL-3.0-only
         </ToggleButton>
         <StackPanel Spacing="{StaticResource CardSpacing}" IsVisible="{Binding Fold.IsOpen}">
           <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <ItemsControl ItemsSource="{Binding Children}">
+          <ItemsControl Classes="cards" ItemsSource="{Binding Children}">
             <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><StackPanel Spacing="{StaticResource CardSpacing}" /></ItemsPanelTemplate>
+              <ItemsPanelTemplate><c:CardColumns Spacing="{StaticResource CardSpacing}" MinColumnWidth="{StaticResource CardMinWidth}" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
           </ItemsControl>
         </StackPanel>

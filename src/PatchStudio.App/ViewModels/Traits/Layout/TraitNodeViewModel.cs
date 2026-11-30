@@ -17,6 +17,9 @@ internal abstract class TraitNodeViewModel(string? name) : ReactiveObject
     /// <summary>What its Traits mean in game, shown under its name; null for none.</summary>
     public string? Help { get; set; }
 
+    /// <summary>Whether it sits beside the card after it where there is room for both.</summary>
+    public bool PairsWithNext { get; set; }
+
     /// <summary>Says which mods every Trait under it needs that are not installed, shown once by its name; null otherwise.</summary>
     public string? Missing
     {

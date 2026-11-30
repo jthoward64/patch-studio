@@ -24,7 +24,7 @@ public sealed class KeywordLayoutTests
             Trait("plainB", "Plain"),
         ]);
 
-        LayoutText.Of(layout).ShouldBe("Section()[Card(Female)[Select(Bra:braOpaque,braSheer+braStraps) Checks(Top:topFull)] Card(Plain)[Checks(:plainA,plainB)]]");
+        LayoutText.Of(layout).ShouldBe("Section()[Card(Female)[Select(Bra:braOpaque,braSheer+braStraps) Checks(Top:topFull)] & Card(Plain)[Checks(:plainA,plainB)]]");
     }
 
     [Fact]
@@ -52,8 +52,30 @@ public sealed class KeywordLayoutTests
             Trait("strap", "Bra", BodyRegions.Top), Trait("odd", BodyRegions.Other, BodyRegions.Other),
         ]);
 
-        LayoutText.Of(layout).ShouldBe("Section()[Section(Mod)[Card(Top)[Checks(Bra:bra,strap)] Card(Bottom)[Checks(Panty:panty)] Card(Other)[Checks(Cape:cape) Checks(Other:odd)]]]");
+        LayoutText.Of(layout).ShouldBe("Section()[Section(Mod)[Card(Top)[Checks(Bra:bra,strap)] & Card(Bottom)[Checks(Panty:panty)] Card(Other)[Checks(Cape:cape) Checks(Other:odd)]]]");
         LayoutText.Of(KeywordLayout.Build([Trait("odd", BodyRegions.Other, BodyRegions.Other)])).ShouldBe("Section()[Section(Mod)[Card(Other)[Checks(:odd)]]]");
+    }
+
+    [Fact]
+    public void TwoNarrowCardsInARowPairAndACardWithAListOrRegionsOutOfOrderStandAlone()
+    {
+        static FakeTrait Plain(string name, string category) => new(name, _ => [], category: category);
+        static FakeTrait Region(string name, string region) => new(name, _ => [], category: "Body", section: name, region: region);
+
+        var categories = KeywordLayout.Build(
+        [
+            Plain("a", "A"), Plain("b", "B"), Plain("c", "C"),
+            .. Enumerable.Range(0, KeywordLayout.ListAbove + 1).Select(i => Plain($"l{i}", "Long")), Plain("d", "D"),
+        ]);
+        var regions = KeywordLayout.Build(
+        [
+            Region("legs", BodyRegions.LegsAndFeet), Region("cape", BodyRegions.Accessories), Region("bottom", BodyRegions.Bottom), Region("top", BodyRegions.Top),
+        ]);
+
+        LayoutText.Of(categories).ShouldBe(
+            "Section()[Card(A)[Checks(:a)] & Card(B)[Checks(:b)] Card(C)[Checks(:c)] Card(Long)[List(:l0,l1,l2,l3,l4,l5,l6,l7,l8)] Card(D)[Checks(:d)]]");
+        LayoutText.Of(regions).ShouldBe(
+            "Section()[Section(Body)[Card(Legs and feet)[Checks(legs:legs)] & Card(Accessories)[Checks(cape:cape)] Card(Bottom)[Checks(bottom:bottom)] Card(Top)[Checks(top:top)]]]");
     }
 
     [Fact]

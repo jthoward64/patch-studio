@@ -28,8 +28,8 @@ public static class KeywordLayout
     {
         help ??= (_, _) => null;
         var categories = traits.GroupBy(t => t.Category ?? "").Select(g => (Name: g.Key, Node: Category(g.Key, [.. g], warn?.Contains(g.Key) ?? false, help))).ToList();
-        var shown = categories.Where(c => !(advanced?.Contains(c.Name) ?? false)).Select(c => c.Node).ToList();
-        var folded = categories.Where(c => advanced?.Contains(c.Name) ?? false).Select(c => c.Node).ToList();
+        var shown = NarrowPaired([.. categories.Where(c => !(advanced?.Contains(c.Name) ?? false)).Select(c => c.Node)]);
+        var folded = NarrowPaired([.. categories.Where(c => advanced?.Contains(c.Name) ?? false).Select(c => c.Node)]);
         if (folded.Count > 0)
         {
             shown.Add(new TraitSection(Strings.SectionAdvanced, folded, Collapsed: true));
@@ -42,7 +42,7 @@ public static class KeywordLayout
     {
         if (traits.Any(t => t.Region is not null))
         {
-            return new TraitSection(name, [.. traits.GroupBy(t => t.Region ?? BodyRegions.Other).Select(r => Card(r.Key, name, [.. r], warns, help))])
+            return new TraitSection(name, RegionsPaired([.. traits.GroupBy(t => t.Region ?? BodyRegions.Other).Select(r => Card(r.Key, name, [.. r], warns, help))]))
             {
                 Help = help(name, null),
             };
@@ -52,6 +52,33 @@ public static class KeywordLayout
             return Card(name, name, traits, warns, help) with { Help = help(name, null) };
         }
         return new TraitSection(name, Nodes(null, traits, warns, null), Card: true) { Help = help(name, null) };
+    }
+
+    // the top beside the bottom, and the legs and feet beside the accessories
+    private static List<TraitNode> RegionsPaired(List<TraitSection> cards) =>
+    [
+        .. cards.Select((card, i) => i + 1 < cards.Count && (card.Name, cards[i + 1].Name) is var (first, second)
+            && ((first == BodyRegions.Top && second == BodyRegions.Bottom) || (first == BodyRegions.LegsAndFeet && second == BodyRegions.Accessories))
+                ? card with { PairsWithNext = true }
+                : card),
+    ];
+
+    // two cards in a row side by side while neither holds a list, whose chips want the width
+    private static List<TraitNode> NarrowPaired(List<TraitNode> nodes)
+    {
+        static bool Narrow(TraitNode node) => node is TraitSection { Card: true } card && !card.Children.OfType<TraitList>().Any();
+        var paired = new List<TraitNode>(nodes.Count);
+        for (var i = 0; i < nodes.Count; i++)
+        {
+            if (i + 1 < nodes.Count && Narrow(nodes[i]) && Narrow(nodes[i + 1]))
+            {
+                paired.Add((TraitSection)nodes[i] with { PairsWithNext = true });
+                paired.Add(nodes[++i]);
+                continue;
+            }
+            paired.Add(nodes[i]);
+        }
+        return paired;
     }
 
     // a section alone in a card of its name goes unlabelled

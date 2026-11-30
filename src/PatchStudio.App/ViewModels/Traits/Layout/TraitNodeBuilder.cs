@@ -45,49 +45,62 @@ internal sealed class TraitNodeBuilder(
     {
         var listed = Traits(layout);
         _unlisted = [.. states.Values.Where(s => s.Trait.Patcher.Id == patcher.Id && !s.PresentOnNone && !listed.Contains(s.Trait.QualifiedName))];
-        return Build(layout, patcher.Id, true, null, false);
+        cache.Layout.Missing = Missing(layout);
+        return Build(layout, patcher.Id, true, null, false, cache.Layout.Missing is not null);
     }
 
-    // fallback: the nearest enclosing branch default, applied when a dropdown under it is cleared; nested: under a named section or a choice
-    private TraitNodeViewModel? Build(TraitNode node, string path, bool enabled, TraitState? fallback, bool nested) => node switch
+    // fallback: the nearest enclosing branch default, applied when a dropdown under it is cleared; nested: under a named section or a choice;
+    // covered: a heading above already says the mod its Traits need is missing
+    private TraitNodeViewModel? Build(TraitNode node, string path, bool enabled, TraitState? fallback, bool nested, bool covered) => node switch
     {
-        TraitSection section => Section(section, path, enabled, fallback, nested),
-        TraitCheckboxes checkboxes => Checks(checkboxes, checkboxes.Traits, false, path, nested),
-        TraitRadios radios => Checks(radios, radios.Traits, true, path, nested),
-        TraitList list => List(list, path),
-        TraitSelect select => Select(select, path, enabled, fallback),
+        TraitSection section => Section(section, path, enabled, fallback, nested, covered),
+        TraitCheckboxes checkboxes => Checks(checkboxes, checkboxes.Traits, false, path, nested, covered),
+        TraitRadios radios => Checks(radios, radios.Traits, true, path, nested, covered),
+        TraitList list => List(list, path, covered),
+        TraitSelect select => Select(select, path, enabled, fallback, covered),
         TraitPair pair => Pair(pair, path, enabled, fallback),
-        TraitChoice choice => Choice(choice, path, enabled, fallback),
+        TraitChoice choice => Choice(choice, path, enabled, fallback, covered),
     };
 
-    private TraitSectionViewModel? Section(TraitSection section, string path, bool enabled, TraitState? fallback, bool nested)
+    private TraitSectionViewModel? Section(TraitSection section, string path, bool enabled, TraitState? fallback, bool nested, bool covered)
     {
-        var children = section.Children.Select((c, i) => Build(c, $"{path}/{i}", enabled, fallback, nested || section.Name is not null)).OfType<TraitNodeViewModel>().ToList();
+        var missing = covered || section.Name is null ? null : Missing(section);
+        var children = section.Children.Select((c, i) => Build(c, $"{path}/{i}", enabled, fallback, nested || section.Name is not null, covered || missing is not null))
+            .OfType<TraitNodeViewModel>().ToList();
         if (children.Count == 0)
         {
             return null;
         }
-        return section.Collapsed
+        var node = section.Collapsed
             ? Node(path, section, () => new TraitFoldViewModel(section.Name)).Update(children)
             : Node(path, section, () => new TraitSectionViewModel(section.Name)).Update(children);
+        node.Missing = missing;
+        return node;
     }
 
-    private TraitChecksViewModel? Checks(TraitNode checks, IReadOnlyList<string> traits, bool radio, string path, bool nested)
+    private TraitChecksViewModel? Checks(TraitNode checks, IReadOnlyList<string> traits, bool radio, string path, bool nested, bool covered)
     {
-        var rows = Fitting(traits).Select(row).ToList();
-        return rows.Count > 0 ? Node(path, checks, () => new TraitChecksViewModel(checks.Name, radio, nested)).Update(rows) : null;
+        var missing = covered || checks.Name is null ? null : Missing(checks);
+        var rows = Rows(traits, covered || missing is not null);
+        if (rows.Count == 0)
+        {
+            return null;
+        }
+        var node = Node(path, checks, () => new TraitChecksViewModel(checks.Name, radio, nested)).Update(rows);
+        node.Missing = missing;
+        return node;
     }
 
-    private TraitNodeViewModel? Select(TraitSelect select, string path, bool enabled, TraitState? fallback)
+    private TraitNodeViewModel? Select(TraitSelect select, string path, bool enabled, TraitState? fallback, bool covered)
     {
         var options = Fitting(select.Traits);
         var on = options.FirstOrDefault(s => s.PresentOnAll);
         var mixed = on is null && options.Any(s => !s.PresentOnNone);
         var other = on is null && !mixed ? Other(options) : null;
-        var refinement = select.Refinement is { } r ? Build(r, path + "/r", enabled && on is null && !mixed && other is null, fallback, true) : null;
+        var refinement = select.Refinement is { } r ? Build(r, path + "/r", enabled && on is null && !mixed && other is null, fallback, true, covered) : null;
         if (options.Count == 0)
         {
-            var alone = select.Toggles is { } t ? Checks(select, t, false, path + "/t", true) : null;
+            var alone = select.Toggles is { } t ? Checks(select, t, false, path + "/t", true, covered) : null;
             return (alone, refinement) switch
             {
                 (null, var only) => only,
@@ -125,11 +138,11 @@ internal sealed class TraitNodeBuilder(
             sidecar,
             (on ?? other) is { } held ? held.Applied > 0 : options.Any(o => o.Applied > 0));
         node.Suggested.Show([.. options.Select(o => o.Trait.QualifiedName)], suggested);
-        return node.Update([.. Fitting(select.Toggles ?? []).Select(row)], refinement, Warning(select.WarnOnReplace, options));
+        return node.Update(Rows(select.Toggles ?? [], covered), refinement, Warning(select.WarnOnReplace, options));
     }
 
     // the Traits some of the records have as chips, the rest to add
-    private TraitListViewModel? List(TraitList list, string path)
+    private TraitListViewModel? List(TraitList list, string path, bool covered)
     {
         var options = Fitting(list.Traits);
         if (options.Count == 0)
@@ -139,7 +152,7 @@ internal sealed class TraitNodeBuilder(
         var node = Node(path, list, () => new TraitListViewModel(list.Name));
         node.Suggested.Show([.. options.Select(o => o.Trait.QualifiedName)], suggested);
         return node.Update(
-            [.. options.Where(s => !s.PresentOnNone).Select(row)],
+            [.. options.Where(s => !s.PresentOnNone).Select(s => Row(s, covered))],
             [.. options.Where(s => s.PresentOnNone).Select(Entry)],
             ApplyNow,
             Warning(list.WarnOnReplace, options));
@@ -186,7 +199,7 @@ internal sealed class TraitNodeBuilder(
         return node.Update(pair.FirstName, pair.SecondName, held.Swapped, enabled && held.CanSwap ? () => Act(now => now.Swap()) : null);
     }
 
-    private TraitChoiceViewModel? Choice(TraitChoice choice, string path, bool enabled, TraitState? fallback)
+    private TraitChoiceViewModel? Choice(TraitChoice choice, string path, bool enabled, TraitState? fallback, bool covered)
     {
         var shown = new List<(TraitBranch Branch, TraitState? Preset)>();
         string? holding = null;
@@ -216,7 +229,7 @@ internal sealed class TraitNodeBuilder(
         // a branch with a default and nothing under it still shows, empty
         TraitNodeViewModel? Content(string name) =>
             shown.FirstOrDefault(s => s.Branch.Name == name) is ({ } branch, var preset)
-                ? Build(branch.Content, $"{path}/{name}", enabled, preset ?? fallback, true)
+                ? Build(branch.Content, $"{path}/{name}", enabled, preset ?? fallback, true, covered)
                     ?? (preset is null ? null : Node($"{path}/{name}#", null, () => new TraitSectionViewModel(null)))
                 : null;
         // none takes off what the project put under the choice, back to the enclosing default
@@ -252,6 +265,24 @@ internal sealed class TraitNodeBuilder(
         }
         var last = chosen.TryGetValue(path, out var remembered) && shown.Any(s => s.Branch.Name == remembered) ? remembered : null;
         return Node(path, choice, () => new TraitChoiceViewModel(choice.Name)).Update(options, holding ?? last, Content, Choose, sidecar, own);
+    }
+
+    private List<TraitRowViewModel> Rows(IEnumerable<string> traits, bool covered) => [.. Fitting(traits).Select(s => Row(s, covered))];
+
+    private TraitRowViewModel Row(TraitState state, bool covered)
+    {
+        var made = row(state);
+        made.MissingAbove = covered;
+        return made;
+    }
+
+    // one line per mod, when every Trait under the node that applies to the records needs one that is not installed
+    private string? Missing(TraitNode node)
+    {
+        var applying = Traits(node).Select(states.GetValueOrDefault).OfType<TraitState>().ToList();
+        return applying.Count > 0 && applying.All(s => s.Trait.Trait.Info.Missing is not null)
+            ? string.Join('\n', applying.Select(s => s.Trait.Trait.Info.Missing).Distinct(StringComparer.Ordinal).Select(m => Formats.Format(Formats.TraitsMissing, m)))
+            : null;
     }
 
     private IReadOnlySet<string> Traits(TraitNode node) =>

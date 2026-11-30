@@ -55,6 +55,20 @@ internal sealed class TraitRowViewModel : ReactiveObject
     /// <summary>Says which mod it needs that is not installed; null when it needs none.</summary>
     public string? Missing => State.Trait.Trait.Info.Missing is { } mod ? Formats.Format(Formats.TraitsMissing, mod) : null;
 
+    /// <summary>Whether a heading above it already says its mod is missing, so it does not repeat it.</summary>
+    public bool MissingAbove
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(ShowsMissing));
+        }
+    }
+
+    /// <summary>Whether it marks itself as needing a missing mod.</summary>
+    public bool ShowsMissing => Missing is not null && !MissingAbove;
+
     /// <summary>The mod it needs that is not installed, its description, the runtime rules that give it to the records in game, then why it cannot be unchecked.</summary>
     public string? Tip => string.Join('\n', new[] { Missing, Description, GivenBy, Locked }.OfType<string>()) is { Length: > 0 } tip ? tip : null;
 

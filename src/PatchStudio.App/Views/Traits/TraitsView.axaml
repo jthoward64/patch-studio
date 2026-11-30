@@ -21,7 +21,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <StackPanel Orientation="Horizontal" Spacing="4">
               <t:UsageGlyph UsedOn="{Binding UsedOn}" />
               <TextBlock Text="{Binding DisplayName}" Classes.set="{Binding IsSet}" Classes.own="{Binding IsOwn}" />
-              <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <TextBlock Classes="caution" Margin="0" IsVisible="{Binding ShowsMissing}" />
             </StackPanel>
           </CheckBox>
           <ContentControl Content="{Binding Suggestion}" />
@@ -38,7 +38,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <StackPanel Orientation="Horizontal" Spacing="4">
                   <t:UsageGlyph UsedOn="{Binding UsedOn}" />
                   <TextBlock Text="{Binding DisplayName}" Classes.set="{Binding IsSet}" Classes.own="{Binding IsOwn}" />
-                  <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Classes="caution" Margin="0" IsVisible="{Binding ShowsMissing}" />
                 </StackPanel>
               </RadioButton>
               <ContentControl Content="{Binding Suggestion}" />
@@ -175,7 +175,12 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitFoldViewModel">
       <Expander HorizontalAlignment="Stretch">
-        <Expander.Header><TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" /></Expander.Header>
+        <Expander.Header>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" />
+            <TextBlock Classes="caution" ToolTip.Tip="{Binding Missing}" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </Expander.Header>
         <StackPanel Spacing="{StaticResource FormRowSpacing}">
           <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ItemsControl ItemsSource="{Binding Children}">
@@ -188,7 +193,11 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitSectionViewModel">
       <StackPanel>
-        <TextBlock Classes="heading" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel Orientation="Horizontal" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Classes="heading" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" />
+          <TextBlock Classes="caution" VerticalAlignment="Bottom" Margin="{StaticResource HeadingCautionMargin}" ToolTip.Tip="{Binding Missing}"
+                     IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
         <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Children}">
           <ItemsControl.ItemsPanel>
@@ -199,8 +208,11 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitChecksViewModel">
       <StackPanel Spacing="2">
-        <TextBlock Classes.heading="{Binding !Nested}" Classes.subheader="{Binding Nested}" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}"
-                   IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel Orientation="Horizontal" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Classes.heading="{Binding !Nested}" Classes.subheader="{Binding Nested}" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" />
+          <TextBlock Classes="caution" VerticalAlignment="Bottom" Margin="{StaticResource HeadingCautionMargin}" ToolTip.Tip="{Binding Missing}"
+                     IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
         <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{Binding Radio, DataType=lvm:TraitChecksViewModel, Converter={StaticResource RowTemplates}}">
           <ItemsControl.ItemsPanel>
@@ -294,7 +306,7 @@ SPDX-License-Identifier: GPL-3.0-only
                     <StackPanel Orientation="Horizontal" Spacing="4">
                       <t:UsageGlyph UsedOn="{Binding UsedOn}" />
                       <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
-                      <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <TextBlock Classes="caution" Margin="0" IsVisible="{Binding ShowsMissing}" />
                     </StackPanel>
                   </c:Chip>
                 </DataTemplate>
@@ -500,7 +512,12 @@ SPDX-License-Identifier: GPL-3.0-only
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="lvm:TraitLayoutViewModel">
                 <StackPanel Margin="{StaticResource GroupMargin}" Spacing="{StaticResource FormRowSpacing}" Classes.revealed="{Binding Revealed}">
-                  <Border Classes="title"><TextBlock Classes="title" Text="{Binding Title}" /></Border>
+                  <Border Classes="title">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Classes="title" Text="{Binding Title}" />
+                      <TextBlock Classes="caution" ToolTip.Tip="{Binding Missing}" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </Border>
                   <ContentControl Content="{Binding Root}" />
                 </StackPanel>
               </DataTemplate>

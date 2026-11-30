@@ -11,13 +11,13 @@ using PatchStudio.ViewModels.Traits.Entries;
 
 namespace PatchStudio.ViewModels.Previews;
 
-/// <summary>The preview every record has: what it is, where it comes from, a few things that matter when patching it, and its keywords.</summary>
+/// <summary>The previews every record has: what it is, where it comes from and a few things that matter when patching it, then apart its keywords.</summary>
 internal static class RecordCard
 {
     /// <param name="session">The project's session.</param>
     /// <param name="record">The record, read earlier through the session.</param>
-    /// <returns>Null for a record the session has not read.</returns>
-    public static ShownPreview? Of(ProjectSession session, RecordSummary record)
+    /// <returns>The record's card, and its keywords when it has any; null for a record the session has not read.</returns>
+    public static (ShownPreview Card, ShownPreview? Keywords)? Of(ProjectSession session, RecordSummary record)
     {
         if (session.Overview(record.FormKey) is not { } overview)
         {
@@ -36,9 +36,10 @@ internal static class RecordCard
             new(Strings.PreviewRecordDefinedIn, record.Origin.FileName),
             new(Strings.PreviewRecordLastChangedIn, record.Plugin.FileName, record.Overrides.Count > 1 ? Formats.Format(Formats.PreviewRecordPlugins, record.Overrides.Count) : null),
             .. highlights.Select(h => Highlight(h, effective, formName, game)).OfType<PreviewRow>(),
-            .. Keywords(overview, session.Patchers.TraitName),
         ];
-        return new ShownPreview(Strings.PreviewRecord, Strings.PreviewRecordDescription, rows, null);
+        List<PreviewRow> keywords = [.. Keywords(overview, session.Patchers.TraitName)];
+        return (new ShownPreview(Strings.PreviewRecord, Strings.PreviewRecordDescription, rows, null),
+            keywords.Count > 0 ? new ShownPreview(Strings.PreviewRecordKeywords, null, keywords, null) : null);
     }
 
     private static IEnumerable<PreviewRow> Optional(string label, string? value) => value is { Length: > 0 } ? [new PreviewRow(label, value)] : [];
@@ -54,8 +55,8 @@ internal static class RecordCard
 
     // the label once, on the first
     private static IEnumerable<PreviewRow> Keywords(RecordOverview overview, Func<string, string> traitName) =>
-        overview.Keywords.Select((keyword, i) => new PreviewRow(
-            i == 0 ? Strings.PreviewRecordKeywords : "",
+        overview.Keywords.Select(keyword => new PreviewRow(
+            "",
             keyword.EditorId ?? keyword.Form?.ToString() ?? "",
             keyword.RemovedBy is { } removed ? Formats.Format(Formats.EntryRemovedBy, Source(overview.Effective, removed, traitName)) : Source(overview.Effective, keyword.By, traitName)));
 

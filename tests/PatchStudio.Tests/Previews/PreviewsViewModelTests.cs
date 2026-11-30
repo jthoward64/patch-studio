@@ -92,7 +92,7 @@ public sealed class PreviewsViewModelTests
 
         ProjectSetup.Select(project, project.Records!.Rows.Single());
 
-        await Ui.Until(() => Card(project).Count > 0 && Card(project)[^1].Value == "Shiny", "the cuirass's card", () => string.Join(" / ", Card(project))).ConfigureAwait(true);
+        await Ui.Until(() => Keywords(project).Count > 0 && Keywords(project)[^1].Value == "Shiny", "the cuirass's keywords", () => string.Join(" / ", Keywords(project))).ConfigureAwait(true);
         project.Previews.Previews[0].Description.ShouldBe(Strings.PreviewRecordDescription);
         Card(project).ShouldBe(
         [
@@ -107,7 +107,11 @@ public sealed class PreviewsViewModelTests
             new(RecordLabels.Field(RecordField.ArmorRating), "40"),
             new(RecordLabels.Field(RecordField.Weight), "30"),
             new(RecordLabels.Field(RecordField.Value), "200"),
-            new(Strings.PreviewRecordKeywords, "ArmorHeavy", "Patch.esp"),
+        ]);
+        project.Previews.Previews[^1].Name.ShouldBe(Strings.PreviewRecordKeywords);
+        Keywords(project).ShouldBe(
+        [
+            new("", "ArmorHeavy", "Patch.esp"),
             new("", "VendorItemArmor", Formats.Format(Formats.EntryRemovedBy, Strings.RulesProject)),
             new("", "Shiny", "Keyword Item Distributor (KID), Rules, A_KID.ini:1"),
         ]);
@@ -155,6 +159,9 @@ public sealed class PreviewsViewModelTests
 
     private static List<PreviewRow> Card(ProjectViewModel project) =>
         [.. project.Previews!.Previews.Take(1).Where(p => p.Name == Strings.PreviewRecord).SelectMany(p => p.Rows).Select(r => r.Row)];
+
+    private static List<PreviewRow> Keywords(ProjectViewModel project) =>
+        [.. project.Previews!.Previews.Where(p => p.Name == Strings.PreviewRecordKeywords).SelectMany(p => p.Rows).Select(r => r.Row)];
 
     private static List<string> Rows(ProjectViewModel project) =>
         [.. project.Previews!.Previews.Where(p => p.Name == "SkyUI").SelectMany(p => p.Rows).Select(r => $"{r.Row.Label}={r.Row.Value}")];

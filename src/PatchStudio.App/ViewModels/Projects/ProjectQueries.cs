@@ -175,7 +175,8 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
         return await Task.Run(() =>
         {
             session.Contexts(kind, [record]);
-            return new RecordPreviews(session.Patchers.Previews.Any(p => p.Info.RecordTypes.Contains(kind.Name)), session.Previews(record.FormKey), RecordCard.Of(session, record));
+            var card = RecordCard.Of(session, record);
+            return new RecordPreviews(session.Patchers.Previews.Any(p => p.Info.RecordTypes.Contains(kind.Name)), session.Previews(record.FormKey), card?.Card, card?.Keywords);
         }).ConfigureAwait(false);
     }
 

@@ -3,6 +3,7 @@
 
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
@@ -23,7 +24,16 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
         {
             Working = false;
             var shown = a.Result?.Shown ?? [];
-            var cards = a.Result?.Record is { } record ? shown.Prepend(record) : shown;
+            // the record's card first, its keywords last, as their list can be long
+            List<ShownPreview> cards = [.. shown];
+            if (a.Result?.Record is { } record)
+            {
+                cards.Insert(0, record);
+            }
+            if (a.Result?.Keywords is { } keywords)
+            {
+                cards.Add(keywords);
+            }
             Previews = [.. cards.Select(s => new PreviewViewModel(s, files))];
             Message = ProblemText.Optional(a.Error) ?? (shown.Count > 0 ? null : a.Result!.Covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind);
         }));

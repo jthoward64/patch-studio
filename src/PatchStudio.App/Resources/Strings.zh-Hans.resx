@@ -987,6 +987,30 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>纹理</value>
   </data>
+  <data name="ChipMissing" xml:space="preserve">
+    <value>此项目中没有：{0}</value>
+  </data>
+  <data name="SavedFilters" xml:space="preserve">
+    <value>已保存的筛选器</value>
+  </data>
+  <data name="SavedFiltersTip" xml:space="preserve">
+    <value>以名称保存当前筛选器，或应用已保存的筛选器</value>
+  </data>
+  <data name="SavedFilterName" xml:space="preserve">
+    <value>当前筛选器的名称</value>
+  </data>
+  <data name="SavedFilterSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="SavedFiltersNone" xml:space="preserve">
+    <value>还没有已保存的筛选器</value>
+  </data>
+  <data name="SavedFilterApply" xml:space="preserve">
+    <value>应用 {0} 以替换当前筛选器</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>删除 {0}</value>
+  </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
     <value>联动相机</value>
   </data>

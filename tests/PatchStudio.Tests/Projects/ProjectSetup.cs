@@ -9,6 +9,7 @@ using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Settings;
 using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Tests.Projects;
@@ -23,13 +24,16 @@ internal static class ProjectSetup
     /// <param name="patchers">The patchers; every built one when null.</param>
     /// <param name="pluginsOnly">Whether the project leaves framework files unread.</param>
     /// <param name="readOnly">Whether the project is open read-only.</param>
+    /// <param name="filters">The saved filters; none, in a new file, when null.</param>
     public static ProjectViewModel Open(
-        Modlist modlist, string? layouts = null, SessionOptions? options = null, string? kind = "Armor", IReadOnlyList<IPatcher>? patchers = null, bool pluginsOnly = false, bool readOnly = false)
+        Modlist modlist, string? layouts = null, SessionOptions? options = null, string? kind = "Armor", IReadOnlyList<IPatcher>? patchers = null, bool pluginsOnly = false, bool readOnly = false,
+        SavedFilters? filters = null)
     {
         var project = new ProjectViewModel(
             null, new Project(modlist.Id, []) { PluginsOnly = pluginsOnly }, readOnly, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), patchers ?? BuiltPatchers.All,
             options ?? SessionOptions.Default,
             new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
+            filters ?? SavedFilters.Load(Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml")),
             () => MaleFemaleGender.Male);
         if (kind is not null)
         {

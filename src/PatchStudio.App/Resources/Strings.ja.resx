@@ -993,6 +993,30 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>テクスチャ</value>
   </data>
+  <data name="ChipMissing" xml:space="preserve">
+    <value>このプロジェクトにはありません: {0}</value>
+  </data>
+  <data name="SavedFilters" xml:space="preserve">
+    <value>保存したフィルター</value>
+  </data>
+  <data name="SavedFiltersTip" xml:space="preserve">
+    <value>現在のフィルターを名前を付けて保存するか、保存したフィルターを適用します</value>
+  </data>
+  <data name="SavedFilterName" xml:space="preserve">
+    <value>現在のフィルターの名前</value>
+  </data>
+  <data name="SavedFilterSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="SavedFiltersNone" xml:space="preserve">
+    <value>保存したフィルターはまだありません</value>
+  </data>
+  <data name="SavedFilterApply" xml:space="preserve">
+    <value>現在のフィルターの代わりに {0} を適用</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>{0} を削除</value>
+  </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
     <value>カメラを連動</value>
   </data>

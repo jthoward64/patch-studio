@@ -20,6 +20,7 @@ using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Logging;
 using PatchStudio.Resources;
+using PatchStudio.Settings;
 using PatchStudio.ViewModels.Inspection;
 using PatchStudio.ViewModels.Models;
 using PatchStudio.ViewModels.Previews;
@@ -50,8 +51,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="options">Whether there is coverage and which patchers suggest.</param>
     /// <param name="layouts">The panel layouts the view lays the project out with.</param>
+    /// <param name="filters">The record list's filters saved by name, for every project.</param>
     /// <param name="previewSex">Whose mesh the 3D preview draws first, read as each record is shown.</param>
-    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, Func<MaleFemaleGender> previewSex)
+    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, Func<MaleFemaleGender> previewSex)
     {
         Layouts = layouts;
         Kept = new(_kept);
@@ -98,7 +100,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options, working));
             var queries = new ProjectQueries(_session);
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
-            Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct);
+            Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct, filters);
             Inspector = new InspectorViewModel(queries.InspectAsync);
             // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then the record list reading its records
             Busy = new BusyOverlay(Observable.CombineLatest(

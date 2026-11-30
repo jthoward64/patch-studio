@@ -6,6 +6,7 @@ using PatchStudio.Core.Records;
 namespace PatchStudio.ViewModels.Projects.Filters;
 
 /// <summary>What a filter chip narrows the record list by, such as a race or a keyword.</summary>
+/// <param name="id">Names it in saved filters; the same in every language and release.</param>
 /// <param name="prefixes">What a search names it by, typed as <c>prefix:value</c>; none when it cannot be typed.</param>
 /// <param name="name">What its chip and offers say, such as "Race"; empty when its values say it all.</param>
 /// <param name="negatedName">What its chip says turned around, such as "Not Race"; null when it cannot be.</param>
@@ -13,9 +14,12 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 /// <param name="together">Makes one test of a chip's values taken together; null for a chip taking any of its values.</param>
 /// <param name="title">What its section of the Filters flyout is called, a section's name in place of <c>{0}</c> where values come in sections; its name when null.</param>
 internal sealed class FilterKind(
+    string id,
     IReadOnlyList<string> prefixes, string name, string? negatedName, Func<RecordKind, bool> appliesTo, Func<IReadOnlyList<IRowTest>, IRowTest>? together = null,
     string? title = null)
 {
+    public string Id => id;
+
     public IReadOnlyList<string> Prefixes => prefixes;
 
     public string Name => name;

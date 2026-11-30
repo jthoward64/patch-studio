@@ -104,6 +104,57 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         return chip;
     }
 
+    /// <returns>The chips as a saved filter of that name; a chip for the same meshes is left out, as it names records of this project alone.</returns>
+    public SavedFilter Snapshot(string name) =>
+        new(name, [.. _chips.Where(c => c.Kind != FilterKinds.SameMeshes).Select(c => new SavedChip(c.Kind.Id, c.IsNegated, [.. c.Values.Select(v => v.ToSaved())]))]);
+
+    /// <summary>
+    /// Puts the saved filter's chips in place of these. A value not on offer stands in until its kind's values are read, then is the value read or is
+    /// marked missing; a chip of a kind the type listed lacks is left out.
+    /// </summary>
+    public void Apply(SavedFilter filter)
+    {
+        foreach (var chip in _chips.ToList())
+        {
+            Remove(chip);
+        }
+        foreach (var saved in filter.Chips)
+        {
+            if (FilterKinds.ById(saved.Kind) is not { } kind || saved.Values.Count == 0 || (Reads.Listed is { } listed && !kind.AppliesTo(listed.Kind)))
+            {
+                continue;
+            }
+            var values = saved.Values.Select(v => Found(kind, v) ?? FilterOffer.Placeholder(kind, v, Reads.Kinds.ContainsKey(kind))).ToList();
+            var chip = Add(values[0], saved.Negated);
+            foreach (var value in values.Skip(1))
+            {
+                chip.Include(value);
+            }
+        }
+    }
+
+    // a saved value as the values on offer have it
+    private FilterOffer? Found(FilterKind kind, SavedValue saved) => Offers.FirstOrDefault(o => o.Kind == kind && o.Saved is null && FilterOffer.KeyText(o.Key) == saved.Key);
+
+    // saved values standing in become the values read, or are marked missing once their kind is read without them
+    private void Settle()
+    {
+        foreach (var chip in _chips.ToList())
+        {
+            foreach (var value in chip.Values.Where(v => v is { Saved: not null, IsMissing: false }).ToList())
+            {
+                if (Found(chip.Kind, value.Saved!) is { } found)
+                {
+                    chip.Replace(value, found);
+                }
+                else if (Reads.Kinds.ContainsKey(chip.Kind))
+                {
+                    chip.Replace(value, FilterOffer.Placeholder(chip.Kind, value.Saved!, missing: true));
+                }
+            }
+        }
+    }
+
     /// <summary>Adds a chip for the values the text names as <c>kind:value</c>, once the values of its kind are read.</summary>
     /// <returns>What the text names, or why it names nothing; null for text that is no filter.</returns>
     /// <param name="text">What was typed.</param>
@@ -303,6 +354,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         _counts = counted.Counts;
         Reads = new(counted.Listed, counted.Read);
         ShowSections();
+        Settle();
     }
 
     // a section is kept while its values are offered, so what is typed into it and whether it is open stay

@@ -36,8 +36,14 @@ internal sealed class FilterChip : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(Text));
+            this.RaisePropertyChanged(nameof(Missing));
         }
     }
+
+    /// <summary>Says which of its values the records listed lack, as a saved filter named them; null when it lacks none.</summary>
+    public string? Missing => Values.Where(v => v.IsMissing).Select(v => v.Name).ToList() is { Count: > 0 } missing
+        ? Formats.Format(Formats.ChipMissing, Punctuation.List(missing))
+        : null;
 
     /// <summary>Whether it picks the records with none of its values.</summary>
     public bool IsNegated
@@ -70,6 +76,9 @@ internal sealed class FilterChip : ReactiveObject
             Values = [.. Values, value];
         }
     }
+
+    /// <summary>Puts one value in the place of another it takes, as a saved value is found or found missing.</summary>
+    public void Replace(FilterOffer old, FilterOffer value) => Values = [.. Values.Select(v => v.Equals(old) ? value : v)];
 
     /// <summary>Takes the value off; the last takes the chip off.</summary>
     public void Drop(FilterOffer value)

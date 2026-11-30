@@ -137,6 +137,36 @@ SPDX-License-Identifier: GPL-3.0-only
             </Flyout>
           </Button.Flyout>
         </Button>
+        <!-- the chips saved by name, for every project -->
+        <Button Name="SavedFiltersButton" DockPanel.Dock="Left" Content="{x:Static res:Strings.SavedFilters}" ToolTip.Tip="{x:Static res:Strings.SavedFiltersTip}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel Width="300" Spacing="6">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SavedFilterSave}" Command="{Binding Saved.Save}" Margin="4,0,0,0" />
+                  <TextBox Text="{Binding Saved.Name}" PlaceholderText="{x:Static res:Strings.SavedFilterName}" AutomationProperties.Name="{x:Static res:Strings.SavedFilterName}">
+                    <TextBox.KeyBindings>
+                      <KeyBinding Gesture="Enter" Command="{Binding Saved.Save}" />
+                    </TextBox.KeyBindings>
+                  </TextBox>
+                </DockPanel>
+                <TextBlock Classes="hint" Text="{x:Static res:Strings.SavedFiltersNone}" IsVisible="{Binding Saved.None}" />
+                <ItemsControl Name="SavedFilterRows" ItemsSource="{Binding Saved.Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="f:SavedFilterRow">
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Content="×" Padding="4,0" Command="{Binding Delete}"
+                                ToolTip.Tip="{Binding DeleteName}" AutomationProperties.Name="{Binding DeleteName}" />
+                        <Button Theme="{DynamicResource BorderlessButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding Name}"
+                                Command="{Binding Apply}" ToolTip.Tip="{Binding ApplyName}" AutomationProperties.Name="{Binding ApplyName}" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" />
         <!-- what changes how rows show rather than which -->
         <DropDownButton Name="ViewOptions" DockPanel.Dock="Right" Content="⋯" ToolTip.Tip="{x:Static res:Strings.RecordsViewOptions}" AutomationProperties.Name="{x:Static res:Strings.RecordsViewOptions}">
@@ -173,6 +203,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <!-- clicking turns a chip that can be around -->
                 <Button Name="Flip" Theme="{DynamicResource BorderlessButton}" Padding="2,0" MinHeight="0" Content="{Binding Text}" Command="{Binding Flip}"
                         IsHitTestVisible="{Binding Kind.Negatable}" ToolTip.Tip="{Binding FlipName}" AutomationProperties.Name="{Binding Text}" />
+                <TextBlock Classes="caution" ToolTip.Tip="{Binding Missing}" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
             </c:Chip>
           </DataTemplate>

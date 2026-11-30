@@ -33,6 +33,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private readonly UserData _data;
     private readonly CoreSettings _settings;
     private readonly GuiSettings _gui;
+    private readonly SavedFilters _filters;
 
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="data">Where the user's modlists and settings are kept.</param>
@@ -41,6 +42,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         (_loaded, _data) = (patchers, data);
         _settings = CoreSettings.Load(data.Settings);
         _gui = GuiSettings.Load(data.Gui);
+        _filters = SavedFilters.Load(data.Filters);
         this.WhenAnyValue(m => m.Project!.Path).Where(p => p is not null).Subscribe(path =>
         {
             _gui.LastProject = path;
@@ -359,7 +361,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     }
 
     private ProjectViewModel ProjectFor(string? path, Project project, bool readOnly, ModlistLibrary library) =>
-        new(path, project, readOnly, library, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions(), _data.Layouts, () => _gui.PreviewSex);
+        new(path, project, readOnly, library, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions(), _data.Layouts, _filters, () => _gui.PreviewSex);
 
     private async Task ImportAsync()
     {

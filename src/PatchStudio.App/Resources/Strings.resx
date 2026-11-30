@@ -1017,6 +1017,30 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Texture</value>
   </data>
+  <data name="ChipMissing" xml:space="preserve">
+    <value>Not in this project: {0}</value>
+  </data>
+  <data name="SavedFilters" xml:space="preserve">
+    <value>Saved Filters</value>
+  </data>
+  <data name="SavedFiltersTip" xml:space="preserve">
+    <value>Save the current filters by name, or apply filters saved before</value>
+  </data>
+  <data name="SavedFilterName" xml:space="preserve">
+    <value>Name for the current filters</value>
+  </data>
+  <data name="SavedFilterSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SavedFiltersNone" xml:space="preserve">
+    <value>No saved filters yet</value>
+  </data>
+  <data name="SavedFilterApply" xml:space="preserve">
+    <value>Apply {0} in place of the current filters</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>Delete {0}</value>
+  </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
     <value>Link Camera</value>
   </data>

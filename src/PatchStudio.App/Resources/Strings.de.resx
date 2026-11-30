@@ -957,6 +957,30 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Textur</value>
   </data>
+  <data name="ChipMissing" xml:space="preserve">
+    <value>Nicht in diesem Projekt: {0}</value>
+  </data>
+  <data name="SavedFilters" xml:space="preserve">
+    <value>Gespeicherte Filter</value>
+  </data>
+  <data name="SavedFiltersTip" xml:space="preserve">
+    <value>Die aktuellen Filter unter einem Namen speichern oder gespeicherte Filter anwenden</value>
+  </data>
+  <data name="SavedFilterName" xml:space="preserve">
+    <value>Name für die aktuellen Filter</value>
+  </data>
+  <data name="SavedFilterSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="SavedFiltersNone" xml:space="preserve">
+    <value>Noch keine gespeicherten Filter</value>
+  </data>
+  <data name="SavedFilterApply" xml:space="preserve">
+    <value>{0} statt der aktuellen Filter anwenden</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>{0} löschen</value>
+  </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
     <value>Kamera koppeln</value>
   </data>

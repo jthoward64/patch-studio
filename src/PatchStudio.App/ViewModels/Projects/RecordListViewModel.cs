@@ -12,6 +12,7 @@ using PatchStudio.Contract;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
+using PatchStudio.Settings;
 using PatchStudio.ViewModels.Projects.Filters;
 using ReactiveUI.Reactive;
 
@@ -55,12 +56,13 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <param name="act">Records actions as one undo step.</param>
     /// <param name="lookups">What the filters ask of the session.</param>
     /// <param name="changeable">Whether the project can be changed, as it says each time that changes.</param>
+    /// <param name="saved">The filters saved by name, for every project.</param>
     public RecordListViewModel(
         Func<RecordKind, Task<RecordCatalog>> read,
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed,
         IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups,
         Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks, Action<IReadOnlyList<ProjectAction>> act,
-        FilterLookups lookups, IObservable<bool> changeable)
+        FilterLookups lookups, IObservable<bool> changeable, SavedFilters saved)
     {
         _slotNames = slotNames;
         _act = act;
@@ -72,6 +74,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         RunRecipes = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
         _subscriptions.Add(Filters);
+        Saved = new SavedFiltersViewModel(saved, Filters);
+        _subscriptions.Add(Saved);
         _subscriptions.Add(this.WhenAnyValue(l => l.FiltersOpen, l => l.Search, (open, search) => open || FilterQuery.Prefixed(search)).Subscribe(w => Filters.Wanted = w));
         _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ => this.RaisePropertyChanged(nameof(Status))));
         // the rows are filtered again whenever something a filter reads of them is marked
@@ -138,6 +142,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>The filter chips every row shown passes, and the values on offer to add.</summary>
     public RecordFilters Filters { get; }
+
+    /// <summary>The filters saved by name, for every project.</summary>
+    public SavedFiltersViewModel Saved { get; }
 
     /// <summary>Whether the type's records have a type of their own, such as heavy armor or a bow.</summary>
     public bool ShowsTypes => Kind?.Typed ?? false;

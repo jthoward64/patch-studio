@@ -993,6 +993,30 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>貼圖</value>
   </data>
+  <data name="ChipMissing" xml:space="preserve">
+    <value>此專案中沒有：{0}</value>
+  </data>
+  <data name="SavedFilters" xml:space="preserve">
+    <value>已儲存的篩選器</value>
+  </data>
+  <data name="SavedFiltersTip" xml:space="preserve">
+    <value>以名稱儲存目前的篩選器，或套用已儲存的篩選器</value>
+  </data>
+  <data name="SavedFilterName" xml:space="preserve">
+    <value>目前篩選器的名稱</value>
+  </data>
+  <data name="SavedFilterSave" xml:space="preserve">
+    <value>儲存</value>
+  </data>
+  <data name="SavedFiltersNone" xml:space="preserve">
+    <value>還沒有已儲存的篩選器</value>
+  </data>
+  <data name="SavedFilterApply" xml:space="preserve">
+    <value>套用 {0} 以取代目前的篩選器</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>刪除 {0}</value>
+  </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
     <value>連動相機</value>
   </data>

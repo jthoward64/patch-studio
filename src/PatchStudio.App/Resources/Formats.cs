@@ -117,6 +117,9 @@ internal static class Formats
     public static readonly CompositeFormat ChipValuesAnd = CompositeFormat.Parse(Strings.ChipValuesAnd);
     public static readonly CompositeFormat ChipTypedNotNegatable = CompositeFormat.Parse(Strings.ChipTypedNotNegatable);
     public static readonly CompositeFormat ChipTypedNone = CompositeFormat.Parse(Strings.ChipTypedNone);
+    public static readonly CompositeFormat ChipMissing = CompositeFormat.Parse(Strings.ChipMissing);
+    public static readonly CompositeFormat SavedFilterApply = CompositeFormat.Parse(Strings.SavedFilterApply);
+    public static readonly CompositeFormat SavedFilterDelete = CompositeFormat.Parse(Strings.SavedFilterDelete);
     public static readonly CompositeFormat ChipTypedMany = CompositeFormat.Parse(Strings.ChipTypedMany);
     public static readonly CompositeFormat ExportPreviewBinary = CompositeFormat.Parse(Strings.ExportPreviewBinary);
     public static readonly CompositeFormat TextureSize = CompositeFormat.Parse(Strings.TextureSize);

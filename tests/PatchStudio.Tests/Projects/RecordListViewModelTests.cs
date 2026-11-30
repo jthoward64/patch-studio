@@ -556,7 +556,7 @@ public sealed class RecordListViewModelTests
             new Dictionary<int, string>(), [],
             (_, _, _) => Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([]),
             _ => { },
-            lookups, System.Reactive.Linq.Observable.Return(true));
+            lookups, System.Reactive.Linq.Observable.Return(true), Projects.TestFilters.New());
         records.Offer([.. RecordKinds.For(GameRelease.SkyrimSE).Where(k => k.Name is "Armor" or "Weapon")]);
         return records;
     }
@@ -605,7 +605,7 @@ public sealed class RecordListViewModelTests
             new Dictionary<int, string>(), [],
             (_, _, _) => Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([]),
             _ => { },
-            StubLookups.With(sameMeshes: (_, _, _) => Task.FromResult(same)), System.Reactive.Linq.Observable.Return(true));
+            StubLookups.With(sameMeshes: (_, _, _) => Task.FromResult(same)), System.Reactive.Linq.Observable.Return(true), Projects.TestFilters.New());
         records.Offer([armor]);
         records.Kind = armor;
         await Ui.Until(() => records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
@@ -736,7 +736,7 @@ public sealed class RecordListViewModelTests
                 }
                 return session.Catalog(kind);
             },
-            listed, new Dictionary<int, string>(), [], queries.StacksAsync, _ => { }, queries.Filters with { Facts = facts }, System.Reactive.Linq.Observable.Return(true));
+            listed, new Dictionary<int, string>(), [], queries.StacksAsync, _ => { }, queries.Filters with { Facts = facts }, System.Reactive.Linq.Observable.Return(true), Projects.TestFilters.New());
     }
 
     private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate, bool heavy = false)

@@ -30,6 +30,34 @@ internal sealed class FilterOffer(
 
     public IReadOnlyList<string> Terms { get; } = terms ?? [name];
 
+    /// <summary>For a value a saved filter names that is not on offer, what it saved; null for a value on offer.</summary>
+    public SavedValue? Saved { get; private init; }
+
+    /// <summary>Whether it is a saved value the records listed were read for and found without, so it matches none of them.</summary>
+    public bool IsMissing { get; private init; }
+
+    /// <summary>A saved value standing in for one not on offer, matching no record.</summary>
+    /// <param name="kind">The kind the saved filter named it under.</param>
+    /// <param name="saved">What the saved filter kept of it.</param>
+    /// <param name="missing">Whether its kind's values were read and it was not among them; else they are still to be read.</param>
+    public static FilterOffer Placeholder(FilterKind kind, SavedValue saved, bool missing) =>
+        new(kind, saved.Name, saved, NoRows.Instance) { Saved = saved, IsMissing = missing };
+
+    /// <summary>What a saved filter keeps of it.</summary>
+    public SavedValue ToSaved() => Saved ?? new(KeyText(key), Label);
+
+    /// <returns>A value's key as saved, the same in every project.</returns>
+    public static string KeyText(object key) => Convert.ToString(key, System.Globalization.CultureInfo.InvariantCulture) ?? "";
+
+    private sealed class NoRows : IRowTest
+    {
+        public static readonly NoRows Instance = new();
+
+        public bool Ready(FilterScope scope) => true;
+
+        public Task<Func<RecordRowViewModel, bool>> Prepare(FilterScope scope, CancellationToken cancel) => Task.FromResult<Func<RecordRowViewModel, bool>>(_ => false);
+    }
+
     /// <summary>What it says on its own, such as "Fits Race: Nord".</summary>
     public string Text => ChipText.Of(kind.Name, [name]);
 

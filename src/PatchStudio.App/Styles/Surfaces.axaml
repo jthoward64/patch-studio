@@ -3,7 +3,8 @@ SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 SPDX-License-Identifier: GPL-3.0-only
 -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:PatchStudio.Views.Controls">
   <Styles.Resources>
     <ResourceDictionary>
       <!-- surface levels: the ground behind panels, panels raised on it, and Dock's headers a step off the panel -->
@@ -108,6 +109,25 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="8" />
     <Setter Property="BoxShadow" Value="{DynamicResource SemiShadowElevated}" />
+  </Style>
+
+  <!-- a token field: chips and the box adding more, drawn as one field like the drop-downs -->
+  <Style Selector="Border.tokens">
+    <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ComboBoxSelectorCornerRadius}" />
+    <Setter Property="Padding" Value="4,4,0,0" />
+  </Style>
+  <Style Selector="Border.tokens:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorPointeroverBorderBrush}" />
+  </Style>
+  <Style Selector="Border.tokens:focus-within">
+    <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorFocusBorderBrush}" />
+  </Style>
+  <Style Selector="Border.tokens c|SearchComboBox.inline">
+    <Setter Property="MinWidth" Value="{StaticResource ListAddWidth}" />
+    <Setter Property="Margin" Value="0,0,0,4" />
   </Style>
 
   <!-- a 24 by 24 glyph from SourceIcons.axaml, in its row's text colour -->

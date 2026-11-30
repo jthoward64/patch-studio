@@ -22,17 +22,19 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="MinHeight" Value="{DynamicResource ComboBoxDefaultHeight}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="c:SearchComboBox">
-        <Grid ColumnDefinitions="*,Auto">
-          <Border Name="Background" Grid.ColumnSpan="2"
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Name="Background" Grid.ColumnSpan="3"
                   Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
                   MinHeight="{TemplateBinding MinHeight}" />
-          <TextBlock Name="PlaceholderTextBlock" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+          <TextBlock Name="AddGlyph" Text="＋" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource ComboBoxSelectorPlaceHolderForeground}"
+                     IsVisible="False" AutomationProperties.AccessibilityView="Raw" />
+          <TextBlock Name="PlaceholderTextBlock" Grid.Column="1" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                      Foreground="{DynamicResource ComboBoxSelectorPlaceHolderForeground}" Text="{TemplateBinding PlaceholderText}"
                      IsVisible="{TemplateBinding SelectedItem, Converter={x:Static ObjectConverters.IsNull}}" />
-          <ContentPresenter Name="ContentPresenter" Margin="{TemplateBinding Padding}" VerticalContentAlignment="Center"
+          <ContentPresenter Name="ContentPresenter" Grid.Column="1" Margin="{TemplateBinding Padding}" VerticalContentAlignment="Center"
                             Content="{TemplateBinding SelectedItem}" ContentTemplate="{TemplateBinding ItemTemplate}" />
-          <PathIcon Name="DropDownGlyph" Grid.Column="1" Theme="{DynamicResource InnerPathIcon}" Width="{DynamicResource ComboBoxIconWidth}"
+          <PathIcon Name="DropDownGlyph" Grid.Column="2" Theme="{DynamicResource InnerPathIcon}" Width="{DynamicResource ComboBoxIconWidth}"
                     Data="{DynamicResource ComboBoxIcon}" Foreground="{DynamicResource ComboBoxIconDefaultForeground}"
                     IsHitTestVisible="False" UseLayoutRounding="False" />
           <Popup Name="PART_Popup" MaxHeight="{TemplateBinding MaxDropDownHeight}" InheritsTransform="True" IsLightDismissEnabled="True"
@@ -55,6 +57,17 @@ SPDX-License-Identifier: GPL-3.0-only
       </ControlTemplate>
     </Setter>
 
+    <!-- the add box at the end of a token field: no box of its own, a plus in place of the chevron -->
+    <Style Selector="^.inline">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Style Selector="^ /template/ TextBlock#AddGlyph">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector="^ /template/ PathIcon#DropDownGlyph">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </Style>
     <Style Selector="^:pointerover">
       <Setter Property="Background" Value="{DynamicResource ComboBoxSelectorPointeroverBackground}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorPointeroverBorderBrush}" />

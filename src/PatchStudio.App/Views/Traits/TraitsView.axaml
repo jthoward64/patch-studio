@@ -145,25 +145,13 @@ SPDX-License-Identifier: GPL-3.0-only
       <c:FieldRow Classes="top" Label="{Binding Name}">
         <DockPanel>
           <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <DockPanel>
-            <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4"
-                              MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
-                              TextSearch.TextBinding="{Binding Label, DataType=vm:LinkChoice}" AutomationProperties.Name="{Binding Name}">
-              <c:SearchComboBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:LinkChoice">
-                  <TextBlock Text="{Binding Label}" />
-                </DataTemplate>
-              </c:SearchComboBox.ItemTemplate>
-            </c:SearchComboBox>
-            <ItemsControl ItemsSource="{Binding Rows}" Margin="0,3,0,0">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
+          <Border Classes="tokens">
+            <c:TokenField ItemsSource="{Binding Rows}">
+              <c:TokenField.ItemTemplate>
                 <DataTemplate x:DataType="evm:EntryRow">
                   <c:Chip IsPartial="{Binding Gives}" Classes.removed="{Binding IsRemoved}" Classes.own="{Binding IsOwn}" ToolTip.Tip="{Binding SourceTip}"
-                          RemoveCommand="{Binding $parent[ItemsControl].((evm:EntryListViewModel)DataContext).Change}" RemoveParameter="{Binding Remove}" RemoveName="{Binding RemoveName}"
-                          GiveCommand="{Binding $parent[ItemsControl].((evm:EntryListViewModel)DataContext).Change}" GiveParameter="{Binding Fill}" GiveName="{Binding GiveName}">
+                          RemoveCommand="{Binding $parent[c:TokenField].((evm:EntryListViewModel)DataContext).Change}" RemoveParameter="{Binding Remove}" RemoveName="{Binding RemoveName}"
+                          GiveCommand="{Binding $parent[c:TokenField].((evm:EntryListViewModel)DataContext).Change}" GiveParameter="{Binding Fill}" GiveName="{Binding GiveName}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                       <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                       <TextBlock Classes="secondary" Text="{Binding Detail}" VerticalAlignment="Center" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -171,9 +159,19 @@ SPDX-License-Identifier: GPL-3.0-only
                     </StackPanel>
                   </c:Chip>
                 </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </DockPanel>
+              </c:TokenField.ItemTemplate>
+              <c:TokenField.Adder>
+                <c:SearchComboBox Classes="inline" ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.TraitsAdd}"
+                                  TextSearch.TextBinding="{Binding Label, DataType=vm:LinkChoice}" AutomationProperties.Name="{Binding Name}">
+                  <c:SearchComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LinkChoice">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </c:SearchComboBox.ItemTemplate>
+                </c:SearchComboBox>
+              </c:TokenField.Adder>
+            </c:TokenField>
+          </Border>
         </DockPanel>
       </c:FieldRow>
     </DataTemplate>
@@ -315,24 +313,23 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataTemplate DataType="lvm:TraitListViewModel">
       <c:FieldRow Classes="top" Label="{Binding Name}" LabelTip="{Binding Tip}">
         <StackPanel Spacing="4">
-          <DockPanel>
-            <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" DockPanel.Dock="Left" Width="{StaticResource ListAddWidth}" VerticalAlignment="Top" Margin="0,0,4,4" MaxDropDownHeight="400"
-                              PlaceholderText="{x:Static res:Strings.TraitsAdd}" TextSearch.TextBinding="{Binding Label, DataType=lvm:TraitOptionViewModel}"
-                              AutomationProperties.Name="{x:Static res:Strings.TraitsAdd}">
-              <c:SearchComboBox.ItemTemplate>
-                <DataTemplate x:DataType="lvm:TraitOptionViewModel">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <t:UsageGlyph UsedOn="{Binding UsedOn}" />
-                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                  </StackPanel>
-                </DataTemplate>
-              </c:SearchComboBox.ItemTemplate>
-            </c:SearchComboBox>
-            <ItemsControl ItemsSource="{Binding Chips}" Margin="0,3,0,0">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
+          <Border Classes="tokens">
+            <c:TokenField ItemsSource="{Binding Chips}">
+              <c:TokenField.Adder>
+                <c:SearchComboBox Classes="inline" ItemsSource="{Binding Choices}" SelectedItem="{Binding Adding}" MaxDropDownHeight="400"
+                                  PlaceholderText="{x:Static res:Strings.TraitsAdd}" TextSearch.TextBinding="{Binding Label, DataType=lvm:TraitOptionViewModel}"
+                                  AutomationProperties.Name="{x:Static res:Strings.TraitsAdd}">
+                  <c:SearchComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="lvm:TraitOptionViewModel">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <t:UsageGlyph UsedOn="{Binding UsedOn}" />
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </c:SearchComboBox.ItemTemplate>
+                </c:SearchComboBox>
+              </c:TokenField.Adder>
+              <c:TokenField.ItemTemplate>
                 <DataTemplate x:DataType="vm:TraitRowViewModel">
                   <c:Chip ToolTip.Tip="{Binding Tip}" IsPartial="{Binding IsPartial}" RemoveCommand="{Binding Toggle}" GiveCommand="{Binding Toggle}"
                           RemoveName="{Binding DisplayName, StringFormat={x:Static res:Strings.TraitRemoveNamed}}" GiveName="{Binding DisplayName, StringFormat={x:Static res:Strings.TraitGiveNamed}}">
@@ -343,9 +340,9 @@ SPDX-License-Identifier: GPL-3.0-only
                     </StackPanel>
                   </c:Chip>
                 </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </DockPanel>
+              </c:TokenField.ItemTemplate>
+            </c:TokenField>
+          </Border>
           <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <TextBlock Classes="warning" FontSize="11" Text="{Binding Warning, StringFormat='⚠ {0}'}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ContentControl Content="{Binding Suggested}" />

@@ -993,6 +993,111 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>貼圖</value>
   </data>
+  <data name="PresetGroupSex" xml:space="preserve">
+    <value>穿著者</value>
+  </data>
+  <data name="PresetGroupTopSheer" xml:space="preserve">
+    <value>上衣透明度</value>
+  </data>
+  <data name="PresetGroupBraSheer" xml:space="preserve">
+    <value>胸罩透明度</value>
+  </data>
+  <data name="PresetGroupBottomSheer" xml:space="preserve">
+    <value>下身衣物透明度</value>
+  </data>
+  <data name="PresetGroupSkirtSheer" xml:space="preserve">
+    <value>裙子透明度</value>
+  </data>
+  <data name="PresetGroupPantiesSheer" xml:space="preserve">
+    <value>內褲透明度</value>
+  </data>
+  <data name="PresetGroupChestCurtain" xml:space="preserve">
+    <value>胸前垂布</value>
+  </data>
+  <data name="PresetGroupChestFlashRisk" xml:space="preserve">
+    <value>胸部走光風險</value>
+  </data>
+  <data name="PresetGroupPelvicCurtain" xml:space="preserve">
+    <value>前垂布</value>
+  </data>
+  <data name="PresetGroupPelvicFlashRisk" xml:space="preserve">
+    <value>前方走光風險</value>
+  </data>
+  <data name="PresetGroupAssCurtain" xml:space="preserve">
+    <value>後垂布</value>
+  </data>
+  <data name="PresetGroupAssFlashRisk" xml:space="preserve">
+    <value>後方走光風險</value>
+  </data>
+  <data name="PresetGroupCape" xml:space="preserve">
+    <value>披風</value>
+  </data>
+  <data name="PresetGroupWaist" xml:space="preserve">
+    <value>腰部</value>
+  </data>
+  <data name="PresetGroupWhole" xml:space="preserve">
+    <value>整套服裝</value>
+  </data>
+  <data name="PresetStateFemale" xml:space="preserve">
+    <value>女性</value>
+  </data>
+  <data name="PresetStateMale" xml:space="preserve">
+    <value>男性</value>
+  </data>
+  <data name="PresetStateBoth" xml:space="preserve">
+    <value>兩者</value>
+  </data>
+  <data name="PresetStateNoCover" xml:space="preserve">
+    <value>不遮擋</value>
+  </data>
+  <data name="PresetStateOpaque" xml:space="preserve">
+    <value>不透明</value>
+  </data>
+  <data name="PresetStateLow" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="PresetStateMedium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="PresetStateHigh" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="PresetStateExtreme" xml:space="preserve">
+    <value>極端</value>
+  </data>
+  <data name="PresetStateUltra" xml:space="preserve">
+    <value>最高</value>
+  </data>
+  <data name="PresetStateThongPants" xml:space="preserve">
+    <value>丁字褲式褲</value>
+  </data>
+  <data name="PresetStateShowgirl" xml:space="preserve">
+    <value>歌舞女郎裙</value>
+  </data>
+  <data name="PresetStateBananaHammock" xml:space="preserve">
+    <value>男士丁字褲</value>
+  </data>
+  <data name="PresetStateCurtain" xml:space="preserve">
+    <value>垂布</value>
+  </data>
+  <data name="PresetStateSheerCurtain" xml:space="preserve">
+    <value>透明垂布</value>
+  </data>
+  <data name="PresetStateFull" xml:space="preserve">
+    <value>長款</value>
+  </data>
+  <data name="PresetStateExposedUnderwear" xml:space="preserve">
+    <value>內衣露出</value>
+  </data>
+  <data name="PresetStateNoModestyAll" xml:space="preserve">
+    <value>完全不害羞</value>
+  </data>
+  <data name="PresetStateNearlyNaked" xml:space="preserve">
+    <value>幾乎全裸</value>
+  </data>
+  <data name="PresetStateCoversAll" xml:space="preserve">
+    <value>完全遮蓋</value>
+  </data>
   <data name="PresetSave" xml:space="preserve">
     <value>儲存(_S)</value>
   </data>
@@ -1019,9 +1124,6 @@
   </data>
   <data name="PresetGroupLegs" xml:space="preserve">
     <value>腿</value>
-  </data>
-  <data name="PresetGroupRevealing" xml:space="preserve">
-    <value>整套服裝</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
     <value>羞恥</value>

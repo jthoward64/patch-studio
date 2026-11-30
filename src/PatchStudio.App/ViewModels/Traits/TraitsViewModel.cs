@@ -6,6 +6,7 @@ using System.Reactive;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Settings;
+using PatchStudio.Core.Facts;
 using PatchStudio.Core.Presets;
 using PatchStudio.Contract;
 using PatchStudio.Core.Patching;
@@ -38,6 +39,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private readonly Folds _folds;
     // the selection's Trait states as last shown, for a preset read off it
     private IReadOnlyDictionary<string, TraitState> _states = new Dictionary<string, TraitState>();
+    private OutfitFactMap _facts = new([]);
     private readonly StagedSync<TraitLayoutViewModel> _shownLayouts;
     private IReadOnlyList<TraitRowViewModel> _rows = [];
     private List<FormKey> _records = [];
@@ -63,7 +65,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         Folds folds,
         UserPresets presets)
     {
-        Presets = new PresetsViewModel(PresetCatalog.Shipped, presets, plan, () => _states);
+        Presets = new PresetsViewModel(PresetCatalog.Shipped, presets, plan, () => _states, () => _facts);
         (_act, _plan, _files, Record, Entries, Distribute, _folds) = (act, plan, files, record, entries, distribute, folds);
         (RecordFold, DistributeFold, EntriesFold) = (folds.Of("#record"), folds.Of("#distribute"), folds.Of("#entries"));
         _shownLayouts = new(Layouts);
@@ -167,7 +169,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         Mark(_records.SequenceEqual(_suggested) ? _held : []);
         _rows = [.. selection.Traits.Select(Row)];
         var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
-        _states = states;
+        (_states, _facts) = (states, selection.Facts);
         var layouts = new List<TraitLayoutViewModel>();
         var tips = new GroupTips(selection.Traits.Select(s => s.Trait));
         foreach (var (patcher, layout) in selection.Layouts.ByPatcher(l => l.Patcher))

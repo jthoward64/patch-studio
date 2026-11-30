@@ -987,6 +987,111 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Текстура</value>
   </data>
+  <data name="PresetGroupSex" xml:space="preserve">
+    <value>Кто носит</value>
+  </data>
+  <data name="PresetGroupTopSheer" xml:space="preserve">
+    <value>Прозрачность верха</value>
+  </data>
+  <data name="PresetGroupBraSheer" xml:space="preserve">
+    <value>Прозрачность бюстгальтера</value>
+  </data>
+  <data name="PresetGroupBottomSheer" xml:space="preserve">
+    <value>Прозрачность низа</value>
+  </data>
+  <data name="PresetGroupSkirtSheer" xml:space="preserve">
+    <value>Прозрачность юбки</value>
+  </data>
+  <data name="PresetGroupPantiesSheer" xml:space="preserve">
+    <value>Прозрачность трусиков</value>
+  </data>
+  <data name="PresetGroupChestCurtain" xml:space="preserve">
+    <value>Занавес на груди</value>
+  </data>
+  <data name="PresetGroupChestFlashRisk" xml:space="preserve">
+    <value>Риск оголения груди</value>
+  </data>
+  <data name="PresetGroupPelvicCurtain" xml:space="preserve">
+    <value>Занавес спереди</value>
+  </data>
+  <data name="PresetGroupPelvicFlashRisk" xml:space="preserve">
+    <value>Риск оголения спереди</value>
+  </data>
+  <data name="PresetGroupAssCurtain" xml:space="preserve">
+    <value>Занавес сзади</value>
+  </data>
+  <data name="PresetGroupAssFlashRisk" xml:space="preserve">
+    <value>Риск оголения сзади</value>
+  </data>
+  <data name="PresetGroupCape" xml:space="preserve">
+    <value>Плащ</value>
+  </data>
+  <data name="PresetGroupWaist" xml:space="preserve">
+    <value>Талия</value>
+  </data>
+  <data name="PresetGroupWhole" xml:space="preserve">
+    <value>Весь наряд</value>
+  </data>
+  <data name="PresetStateFemale" xml:space="preserve">
+    <value>Женщины</value>
+  </data>
+  <data name="PresetStateMale" xml:space="preserve">
+    <value>Мужчины</value>
+  </data>
+  <data name="PresetStateBoth" xml:space="preserve">
+    <value>Оба</value>
+  </data>
+  <data name="PresetStateNoCover" xml:space="preserve">
+    <value>Ничего не закрывает</value>
+  </data>
+  <data name="PresetStateOpaque" xml:space="preserve">
+    <value>Непрозрачно</value>
+  </data>
+  <data name="PresetStateLow" xml:space="preserve">
+    <value>Низкий</value>
+  </data>
+  <data name="PresetStateMedium" xml:space="preserve">
+    <value>Средний</value>
+  </data>
+  <data name="PresetStateHigh" xml:space="preserve">
+    <value>Высокий</value>
+  </data>
+  <data name="PresetStateExtreme" xml:space="preserve">
+    <value>Крайний</value>
+  </data>
+  <data name="PresetStateUltra" xml:space="preserve">
+    <value>Предельный</value>
+  </data>
+  <data name="PresetStateThongPants" xml:space="preserve">
+    <value>Брюки-стринги</value>
+  </data>
+  <data name="PresetStateShowgirl" xml:space="preserve">
+    <value>Шоу-юбка</value>
+  </data>
+  <data name="PresetStateBananaHammock" xml:space="preserve">
+    <value>Мужские стринги</value>
+  </data>
+  <data name="PresetStateCurtain" xml:space="preserve">
+    <value>Занавес</value>
+  </data>
+  <data name="PresetStateSheerCurtain" xml:space="preserve">
+    <value>Прозрачный занавес</value>
+  </data>
+  <data name="PresetStateFull" xml:space="preserve">
+    <value>Длинный</value>
+  </data>
+  <data name="PresetStateExposedUnderwear" xml:space="preserve">
+    <value>Открыто бельём</value>
+  </data>
+  <data name="PresetStateNoModestyAll" xml:space="preserve">
+    <value>Совсем без скромности</value>
+  </data>
+  <data name="PresetStateNearlyNaked" xml:space="preserve">
+    <value>Почти обнажённый</value>
+  </data>
+  <data name="PresetStateCoversAll" xml:space="preserve">
+    <value>Закрывает всё</value>
+  </data>
   <data name="PresetSave" xml:space="preserve">
     <value>Со_хранить</value>
   </data>
@@ -1013,9 +1118,6 @@
   </data>
   <data name="PresetGroupLegs" xml:space="preserve">
     <value>Ноги</value>
-  </data>
-  <data name="PresetGroupRevealing" xml:space="preserve">
-    <value>Весь наряд</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
     <value>Скромность</value>

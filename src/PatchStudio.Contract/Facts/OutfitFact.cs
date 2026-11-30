@@ -1,0 +1,32 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Contract.Facts;
+
+/// <summary>Something about an outfit a user can say of it whatever keywords describe it, such as what its top is.</summary>
+/// <param name="Id">Names it in mappings, presets and the app's text.</param>
+/// <param name="States">What it can be; <see cref="OutfitFacts.None"/>, for none of them, comes on top of these.</param>
+/// <param name="AskedWhen">It is asked only while one of these holds; null to ask it always.</param>
+/// <param name="Default">The state it takes once asked while nothing says it, such as opaque for how see-through a garment is; null for none.</param>
+public sealed record OutfitFact(string Id, IReadOnlyList<string> States, IReadOnlyList<FactIs>? AskedWhen = null, string? Default = null);
+
+/// <summary>A fact being one of some of its states.</summary>
+public sealed record FactIs(string Fact, IReadOnlyList<string> States)
+{
+    /// <summary>A fact being one of the states named.</summary>
+    public FactIs(string fact, string state, params string[] more) : this(fact, [state, .. more])
+    {
+    }
+
+    /// <summary>Whether the answers given hold it.</summary>
+    public bool Holds(IReadOnlyDictionary<string, string> answers) => answers.TryGetValue(Fact, out var answer) && States.Contains(answer);
+}
+
+/// <summary>Traits of a patcher saying, together, that each of some facts is one of its states.</summary>
+/// <param name="When">The facts it says, all of them at once.</param>
+/// <param name="Traits">The patcher's Traits, named as in <see cref="TraitInfo.Name"/>.</param>
+public sealed record FactKeywords(IReadOnlyList<FactIs> When, IReadOnlyList<string> Traits)
+{
+    /// <summary>Whether the answers given hold every fact it says.</summary>
+    public bool Holds(IReadOnlyDictionary<string, string> answers) => When.All(w => w.Holds(answers));
+}

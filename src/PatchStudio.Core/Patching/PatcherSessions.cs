@@ -69,6 +69,9 @@ public sealed class PatcherSessions
 
     public IEnumerable<IRecordPreview> Previews => Sessions.SelectMany(s => s.Session.Previews);
 
+    /// <summary>The patchers' Traits saying facts about outfits, gathered once.</summary>
+    public Facts.OutfitFactMap Facts => field ??= PatchStudio.Core.Facts.OutfitFactMap.Of(this);
+
     /// <summary>What one open patcher reads in game and writes on export, read through its own code; empty when it is not open.</summary>
     /// <remarks>Reading the layers can read the patcher's rule files.</remarks>
     public Result<(IReadOnlyList<RuntimeLayerInfo> Layers, IReadOnlyList<WriterInfo> Writers)> Parts(string patcher) =>

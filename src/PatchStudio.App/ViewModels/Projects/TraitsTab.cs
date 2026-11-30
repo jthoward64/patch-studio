@@ -148,7 +148,8 @@ internal sealed class TraitsTab : IDisposable
                 PropertyForms(session, manual),
                 manual.ObjectModRecords == 0 ? [] : session.Records.Kinds,
                 EntriesSelections.Of(session, records),
-                DistributeStates.Of(session, kind, records));
+                DistributeStates.Of(session, kind, records),
+                session.Patchers.Facts);
         }, cancel).ConfigureAwait(false);
     }
 

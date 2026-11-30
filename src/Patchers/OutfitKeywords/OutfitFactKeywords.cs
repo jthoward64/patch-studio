@@ -1,0 +1,127 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract.Facts;
+using static PatchStudio.Patchers.Kit.FactSay;
+
+namespace PatchStudio.Patchers.OutfitKeywords;
+
+/// <summary>Which outfit keywords say which facts about an outfit, after the catalogue's links between vocabularies.</summary>
+internal static class OutfitFactKeywords
+{
+    private static readonly string[] Tops = ["covered", "cleavage", "lowCut"];
+    private static readonly string[] Bras = ["bra", "bikini", "microBikini"];
+    private static readonly string[] Curtains = ["curtain", "sheerCurtain"];
+    private static readonly (string Risk, string Suffix)[] Risks = [("low", "Low"), ("medium", ""), ("high", "High"), ("extreme", "Extreme"), ("ultra", "Ultra")];
+    private static readonly (string Fact, string Name)[] Areas = [("nipples", "Nipples"), ("navel", "Navel"), ("waist", "Waist"), ("genitals", "Genitals")];
+
+    public static IReadOnlyList<FactKeywords> All { get; } = [.. And(Women, ""), .. And(Men, "_Male"), .. Sla(), .. Orf(), .. Caekd(Women, ""), .. Caekd(Men, "M"), .. Modesty()];
+
+    // the female set unsuffixed, the male set with _Male after its grade
+    private static IEnumerable<FactKeywords> And(FactIs sex, string male)
+    {
+        var men = male.Length > 0;
+        IEnumerable<FactKeywords> Graded(string garment, FactIs what, string grade) =>
+            AndGrades.Select(g => Says($"AND_{garment}{g.Suffix}{male}", sex, what, Is(grade, g.Grade)));
+        foreach (var entry in Graded("ArmorTop", Is("top", Tops), "topSheer")
+            .Concat(Graded("Bra", Is("bra", Bras), "braSheer"))
+            .Concat(Graded("ArmorBottom", Is("bottom", "pants", "shorts", "thongPants"), "bottomSheer"))
+            .Concat(Graded("Hotpants", Is("bottom", "hotpants"), "bottomSheer"))
+            .Concat(Graded("Underwear", Is("panties", "panties"), "pantiesSheer"))
+            .Concat(Graded("Thong", Is("panties", "thong"), "pantiesSheer")))
+        {
+            yield return entry;
+        }
+        foreach (var (garment, fact, state) in new[] { ("ArmorTop", "top", "noCover"), ("Bra", "bra", "noCover"), ("ArmorBottom", "bottom", "noCover"), ("Underwear", "panties", "noCover") })
+        {
+            yield return Says($"AND_{garment}_NoCover{male}", sex, Is(fact, state));
+        }
+        foreach (var (grade, suffix) in AndGrades)
+        {
+            yield return men
+                ? Says($"AND_BananaHammock{suffix}", sex, Is("panties", "bananaHammock"), Is("pantiesSheer", grade))
+                : Says($"AND_CString{suffix}", sex, Is("panties", "cString"), Is("pantiesSheer", grade));
+            yield return Says(men ? $"AND_HimboSkirt{suffix}" : $"AND_ShowgirlSkirt{suffix}", sex, Is("skirt", "showgirl"), Is("skirtSheer", grade));
+        }
+        yield return Says($"AND_Miniskirt{male}", sex, Is("skirt", "mini"), Is("skirtSheer", "opaque"));
+        yield return Says($"AND_MiniskirtT{male}", sex, Is("skirt", "mini"), Is("skirtSheer", "low", "medium", "high"));
+        yield return Says($"AND_Microskirt{male}", sex, Is("skirt", "micro"));
+        yield return Says($"AND_NipplePasties{male}", sex, Is("bra", "pasties"));
+        if (!men)
+        {
+            yield return Says("AND_VaginaPasties", sex, Is("panties", "pasties"));
+        }
+        foreach (var area in new[] { "Chest", "Pelvic", "Ass" })
+        {
+            var fact = char.ToLowerInvariant(area[0]) + area[1..];
+            yield return Says($"AND_{area}Curtain{male}", sex, Is($"{fact}Curtain", "curtain"));
+            yield return Says($"AND_{area}CurtainT{male}", sex, Is($"{fact}Curtain", "sheerCurtain"));
+            foreach (var (risk, suffix) in Risks)
+            {
+                yield return Says($"AND_{area}FlashRisk{suffix}{male}", sex, Is($"{fact}FlashRisk", risk));
+            }
+        }
+        yield return Says($"AND_NearlyNaked{male}", sex, Is("whole", "nearlyNaked"));
+        yield return Says($"AND_CoversAll{male}", sex, Is("whole", "coversAll"));
+    }
+
+    // SexLab Aroused reads women's outfits
+    private static IEnumerable<FactKeywords> Sla() =>
+    [
+        Says("SLA_ArmorPartTop", Women, Is("top", Tops)),
+        Says("SLA_Brabikini", Women, Is("bra", Bras)),
+        Says("SLA_PastiesNipple", Women, Is("bra", "pasties")),
+        Says("SLA_ArmorPartBottom", Women, Is("bottom", "pants", "shorts", "hotpants", "thongPants")),
+        Says("SLA_PantsNormal", Women, Is("bottom", "pants", "shorts")),
+        Says("SLA_MicroHotpants", Women, Is("bottom", "hotpants")),
+        Says("SLA_FullSkirt", Women, Is("skirt", "long")),
+        Says("SLA_MiniSkirt", Women, Is("skirt", "short", "mini")),
+        Says("SLA_MicroSkirt", Women, Is("skirt", "micro")),
+        Says("SLA_ShowgirlSkirt", Women, Is("skirt", "showgirl")),
+        Says("SLA_PantiesNormal", Women, Is("panties", "panties")),
+        Says("SLA_ThongT", Women, Is("panties", "thong")),
+        Says("SLA_ThongGstring", Women, Is("panties", "gString")),
+        Says("SLA_ThongCString", Women, Is("panties", "cString")),
+        Says("SLA_PastiesCrotch", Women, Is("panties", "pasties")),
+        Says("SLA_ArmorCurtain", Women, Is("chestCurtain", Curtains)),
+        Says("SLA_PelvicCurtain", Women, Is("pelvicCurtain", Curtains)),
+        Says("SLA_BootsHeels", Women, Is("shoes", "heels")),
+        Says("SLA_KillerHeels", Women, Is("shoes", "killerHeels")),
+        Says("SLA_HasStockings", Women, Is("legs", "stockings")),
+        Says("SLA_HasLeggings", Women, Is("legs", "leggings")),
+        Says("SLA_ArmorCapeFull", Women, Is("cape", "full")),
+        Says("SLA_ArmorCapeMini", Women, Is("cape", "mini")),
+        Says("EroticArmor", Women, Is("whole", "erotic", "halfNaked", "bikiniArmor")),
+        Says("SLA_ArmorHalfNaked", Women, Is("whole", "halfNaked")),
+        Says("SLA_ArmorHalfNakedBikini", Women, Is("whole", "bikiniArmor")),
+    ];
+
+    // Outfit Recognition Framework reads anyone's outfit
+    private static IEnumerable<FactKeywords> Orf() =>
+    [
+        Says("ORF_Bra", Is("bra", Bras)),
+        Says("ORF_Underwear", Is("panties", "panties")),
+        Says("ORF_Cleavage", Is("top", "cleavage", "lowCut")),
+        Says("ORF_ShortSkirt", Is("skirt", "short", "mini", "micro")),
+        Says("ORF_NearlyNaked", Is("whole", "nearlyNaked")),
+        Says("ORF_Revealing", Is("whole", "erotic", "halfNaked", "bikiniArmor")),
+    ];
+
+    // an area exposed by underwear counts only on an item marked as underwear
+    private static IEnumerable<FactKeywords> Caekd(FactIs sex, string male) =>
+        Areas.SelectMany(area => new[]
+        {
+            Says($"Covered{area.Name}{male}", sex, Is(area.Fact, "covered")),
+            Says($"Exposed{area.Name}{male}", sex, Is(area.Fact, "exposed")),
+            Says([$"UWExposed{area.Name}{male}", "ClothingUnderwear"], sex, Is(area.Fact, "exposedUnderwear")),
+        });
+
+    private static IEnumerable<FactKeywords> Modesty() =>
+    [
+        Says("Modesty", Is("modesty", "modesty")),
+        Says("NoModesty", Is("modesty", "noModesty")),
+        Says("NoModestyTop", Is("modesty", "noModestyTop")),
+        Says("NoModestyBottom", Is("modesty", "noModestyBottom")),
+        Says("NoModestyAll", Is("modesty", "noModestyAll")),
+    ];
+}

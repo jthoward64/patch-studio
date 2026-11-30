@@ -33,6 +33,7 @@ public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.Patc
                         modlist)]
                     : Array.Empty<IRecipe>(),
             ],
-            layout: KeywordLayout.Build(OutfitTraits.Listed(traits), help: OutfitHelp.For(catalog, modlist))));
+            layout: KeywordLayout.Build(OutfitTraits.Listed(traits), help: OutfitHelp.For(catalog, modlist)),
+            facts: OutfitFactKeywords.All));
     }
 }

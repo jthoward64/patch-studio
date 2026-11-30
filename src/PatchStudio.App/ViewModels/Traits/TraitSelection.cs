@@ -21,6 +21,7 @@ namespace PatchStudio.ViewModels.Traits;
 /// <param name="FormKinds">The record types an object mod property's form can be, when some of them are object mods.</param>
 /// <param name="Entries">What those of them that are NPCs hold.</param>
 /// <param name="Distribute">Where they are given and can go.</param>
+/// <param name="Facts">The installed patchers' Traits saying facts about outfits.</param>
 internal sealed record TraitSelection(
     IReadOnlyList<TraitState> Traits,
     IReadOnlyList<(PatcherManifest Patcher, TraitNode Layout)> Layouts,
@@ -31,8 +32,9 @@ internal sealed record TraitSelection(
     Func<Mutagen.Bethesda.Plugins.FormKey, string> PropertyForms,
     IReadOnlyList<RecordKind> FormKinds,
     EntriesSelection Entries,
-    DistributeState Distribute)
+    DistributeState Distribute,
+    Core.Facts.OutfitFactMap Facts)
 {
     public static TraitSelection None { get; } =
-        new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<LinkChoice>>(), [], form => form.ToString(), [], EntriesSelection.None, DistributeState.None);
+        new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<LinkChoice>>(), [], form => form.ToString(), [], EntriesSelection.None, DistributeState.None, new([]));
 }

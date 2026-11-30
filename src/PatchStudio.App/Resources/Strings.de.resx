@@ -957,6 +957,111 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Textur</value>
   </data>
+  <data name="PresetGroupSex" xml:space="preserve">
+    <value>Getragen von</value>
+  </data>
+  <data name="PresetGroupTopSheer" xml:space="preserve">
+    <value>Oberteil durchsichtig</value>
+  </data>
+  <data name="PresetGroupBraSheer" xml:space="preserve">
+    <value>BH durchsichtig</value>
+  </data>
+  <data name="PresetGroupBottomSheer" xml:space="preserve">
+    <value>Unterteil durchsichtig</value>
+  </data>
+  <data name="PresetGroupSkirtSheer" xml:space="preserve">
+    <value>Rock durchsichtig</value>
+  </data>
+  <data name="PresetGroupPantiesSheer" xml:space="preserve">
+    <value>Slip durchsichtig</value>
+  </data>
+  <data name="PresetGroupChestCurtain" xml:space="preserve">
+    <value>Brustvorhang</value>
+  </data>
+  <data name="PresetGroupChestFlashRisk" xml:space="preserve">
+    <value>Blitzrisiko Brust</value>
+  </data>
+  <data name="PresetGroupPelvicCurtain" xml:space="preserve">
+    <value>Beckenvorhang</value>
+  </data>
+  <data name="PresetGroupPelvicFlashRisk" xml:space="preserve">
+    <value>Blitzrisiko vorne</value>
+  </data>
+  <data name="PresetGroupAssCurtain" xml:space="preserve">
+    <value>Gesäßvorhang</value>
+  </data>
+  <data name="PresetGroupAssFlashRisk" xml:space="preserve">
+    <value>Blitzrisiko hinten</value>
+  </data>
+  <data name="PresetGroupCape" xml:space="preserve">
+    <value>Umhang</value>
+  </data>
+  <data name="PresetGroupWaist" xml:space="preserve">
+    <value>Taille</value>
+  </data>
+  <data name="PresetGroupWhole" xml:space="preserve">
+    <value>Ganzes Outfit</value>
+  </data>
+  <data name="PresetStateFemale" xml:space="preserve">
+    <value>Frauen</value>
+  </data>
+  <data name="PresetStateMale" xml:space="preserve">
+    <value>Männer</value>
+  </data>
+  <data name="PresetStateBoth" xml:space="preserve">
+    <value>Beide</value>
+  </data>
+  <data name="PresetStateNoCover" xml:space="preserve">
+    <value>Bedeckt nichts</value>
+  </data>
+  <data name="PresetStateOpaque" xml:space="preserve">
+    <value>Blickdicht</value>
+  </data>
+  <data name="PresetStateLow" xml:space="preserve">
+    <value>Gering</value>
+  </data>
+  <data name="PresetStateMedium" xml:space="preserve">
+    <value>Mittel</value>
+  </data>
+  <data name="PresetStateHigh" xml:space="preserve">
+    <value>Hoch</value>
+  </data>
+  <data name="PresetStateExtreme" xml:space="preserve">
+    <value>Extrem</value>
+  </data>
+  <data name="PresetStateUltra" xml:space="preserve">
+    <value>Ultra</value>
+  </data>
+  <data name="PresetStateThongPants" xml:space="preserve">
+    <value>Tangahose</value>
+  </data>
+  <data name="PresetStateShowgirl" xml:space="preserve">
+    <value>Showgirl</value>
+  </data>
+  <data name="PresetStateBananaHammock" xml:space="preserve">
+    <value>Herrenslip</value>
+  </data>
+  <data name="PresetStateCurtain" xml:space="preserve">
+    <value>Vorhang</value>
+  </data>
+  <data name="PresetStateSheerCurtain" xml:space="preserve">
+    <value>Durchsichtiger Vorhang</value>
+  </data>
+  <data name="PresetStateFull" xml:space="preserve">
+    <value>Lang</value>
+  </data>
+  <data name="PresetStateExposedUnderwear" xml:space="preserve">
+    <value>Durch Unterwäsche entblößt</value>
+  </data>
+  <data name="PresetStateNoModestyAll" xml:space="preserve">
+    <value>Gar keine Scham</value>
+  </data>
+  <data name="PresetStateNearlyNaked" xml:space="preserve">
+    <value>Fast nackt</value>
+  </data>
+  <data name="PresetStateCoversAll" xml:space="preserve">
+    <value>Bedeckt alles</value>
+  </data>
   <data name="PresetSave" xml:space="preserve">
     <value>Speic_hern</value>
   </data>
@@ -983,9 +1088,6 @@
   </data>
   <data name="PresetGroupLegs" xml:space="preserve">
     <value>Beine</value>
-  </data>
-  <data name="PresetGroupRevealing" xml:space="preserve">
-    <value>Ganzes Outfit</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
     <value>Scham</value>

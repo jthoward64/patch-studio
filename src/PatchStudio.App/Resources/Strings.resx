@@ -1017,6 +1017,111 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Texture</value>
   </data>
+  <data name="PresetGroupSex" xml:space="preserve">
+    <value>Worn by</value>
+  </data>
+  <data name="PresetGroupTopSheer" xml:space="preserve">
+    <value>Top see-through</value>
+  </data>
+  <data name="PresetGroupBraSheer" xml:space="preserve">
+    <value>Bra see-through</value>
+  </data>
+  <data name="PresetGroupBottomSheer" xml:space="preserve">
+    <value>Bottom see-through</value>
+  </data>
+  <data name="PresetGroupSkirtSheer" xml:space="preserve">
+    <value>Skirt see-through</value>
+  </data>
+  <data name="PresetGroupPantiesSheer" xml:space="preserve">
+    <value>Panties see-through</value>
+  </data>
+  <data name="PresetGroupChestCurtain" xml:space="preserve">
+    <value>Chest curtain</value>
+  </data>
+  <data name="PresetGroupChestFlashRisk" xml:space="preserve">
+    <value>Chest flash risk</value>
+  </data>
+  <data name="PresetGroupPelvicCurtain" xml:space="preserve">
+    <value>Pelvic curtain</value>
+  </data>
+  <data name="PresetGroupPelvicFlashRisk" xml:space="preserve">
+    <value>Pelvic flash risk</value>
+  </data>
+  <data name="PresetGroupAssCurtain" xml:space="preserve">
+    <value>Rear curtain</value>
+  </data>
+  <data name="PresetGroupAssFlashRisk" xml:space="preserve">
+    <value>Rear flash risk</value>
+  </data>
+  <data name="PresetGroupCape" xml:space="preserve">
+    <value>Cape</value>
+  </data>
+  <data name="PresetGroupWaist" xml:space="preserve">
+    <value>Waist</value>
+  </data>
+  <data name="PresetGroupWhole" xml:space="preserve">
+    <value>Whole outfit</value>
+  </data>
+  <data name="PresetStateFemale" xml:space="preserve">
+    <value>Women</value>
+  </data>
+  <data name="PresetStateMale" xml:space="preserve">
+    <value>Men</value>
+  </data>
+  <data name="PresetStateBoth" xml:space="preserve">
+    <value>Both</value>
+  </data>
+  <data name="PresetStateNoCover" xml:space="preserve">
+    <value>Covers nothing</value>
+  </data>
+  <data name="PresetStateOpaque" xml:space="preserve">
+    <value>Opaque</value>
+  </data>
+  <data name="PresetStateLow" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="PresetStateMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="PresetStateHigh" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="PresetStateExtreme" xml:space="preserve">
+    <value>Extreme</value>
+  </data>
+  <data name="PresetStateUltra" xml:space="preserve">
+    <value>Ultra</value>
+  </data>
+  <data name="PresetStateThongPants" xml:space="preserve">
+    <value>Thong pants</value>
+  </data>
+  <data name="PresetStateShowgirl" xml:space="preserve">
+    <value>Showgirl</value>
+  </data>
+  <data name="PresetStateBananaHammock" xml:space="preserve">
+    <value>Banana hammock</value>
+  </data>
+  <data name="PresetStateCurtain" xml:space="preserve">
+    <value>Curtain</value>
+  </data>
+  <data name="PresetStateSheerCurtain" xml:space="preserve">
+    <value>See-through curtain</value>
+  </data>
+  <data name="PresetStateFull" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="PresetStateExposedUnderwear" xml:space="preserve">
+    <value>Exposed by underwear</value>
+  </data>
+  <data name="PresetStateNoModestyAll" xml:space="preserve">
+    <value>No modesty at all</value>
+  </data>
+  <data name="PresetStateNearlyNaked" xml:space="preserve">
+    <value>Nearly naked</value>
+  </data>
+  <data name="PresetStateCoversAll" xml:space="preserve">
+    <value>Covers all</value>
+  </data>
   <data name="PresetSave" xml:space="preserve">
     <value>_Save</value>
   </data>
@@ -1043,9 +1148,6 @@
   </data>
   <data name="PresetGroupLegs" xml:space="preserve">
     <value>Legs</value>
-  </data>
-  <data name="PresetGroupRevealing" xml:space="preserve">
-    <value>Whole outfit</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
     <value>Modesty</value>

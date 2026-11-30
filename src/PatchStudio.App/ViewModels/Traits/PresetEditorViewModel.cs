@@ -3,6 +3,8 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
+using PatchStudio.Contract.Facts;
+using PatchStudio.Core.Facts;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Presets;
 using PatchStudio.Resources;
@@ -11,22 +13,22 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Traits;
 
-/// <summary>The user's presets: made new or from the selected records, named, set group by group, and deleted.</summary>
+/// <summary>The user's presets: made new or from the selected records, named, set fact by fact, and deleted.</summary>
 internal sealed class PresetEditorViewModel : ReactiveObject, IDisposable
 {
     private readonly UserPresets _user;
     private readonly IDisposable _listed;
 
-    /// <param name="catalog">The groups presets set.</param>
     /// <param name="user">The user's presets.</param>
     /// <param name="states">The selected records' Trait states, by qualified name, as last shown.</param>
-    public PresetEditorViewModel(PresetCatalog catalog, UserPresets user, Func<IReadOnlyDictionary<string, TraitState>> states)
+    /// <param name="facts">The installed patchers' Traits saying facts about outfits, as last shown.</param>
+    public PresetEditorViewModel(UserPresets user, Func<IReadOnlyDictionary<string, TraitState>> states, Func<OutfitFactMap> facts)
     {
         _user = user;
-        Groups = [.. catalog.Groups.Select(g => new PresetGroupRow(g))];
+        Groups = [.. OutfitFacts.All.Select(f => new PresetGroupRow(f))];
         _listed = user.WhenAnyValue(u => u.All).Subscribe(all => Presets = all);
         New = ReactiveCommand.Create(() => Add(new Dictionary<string, string>(StringComparer.Ordinal)));
-        FromSelection = ReactiveCommand.Create(() => Add(PresetCapture.Of(catalog, states())));
+        FromSelection = ReactiveCommand.Create(() => Add(facts().Read(states()).Answers));
         var picked = this.WhenAnyValue(e => e.Selected).Select(s => s is not null);
         Delete = ReactiveCommand.Create(() => user.Delete(Selected!.Id), picked);
         Save = ReactiveCommand.Create(
@@ -66,7 +68,7 @@ internal sealed class PresetEditorViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
 
-    /// <summary>What the preset does to each group.</summary>
+    /// <summary>What the preset says of each fact.</summary>
     public IReadOnlyList<PresetGroupRow> Groups { get; }
 
     public ReactiveCommand<Unit, Unit> New { get; }
@@ -90,14 +92,14 @@ internal sealed class PresetEditorViewModel : ReactiveObject, IDisposable
     }
 }
 
-/// <summary>One group as the preset edited sets it: left as is, cleared, or set to a state.</summary>
+/// <summary>One fact as the preset edited says it: left as is, none, or a state.</summary>
 internal sealed class PresetGroupRow : ReactiveObject
 {
-    public PresetGroupRow(PresetGroup group)
+    public PresetGroupRow(OutfitFact fact)
     {
-        Id = group.Id;
-        Label = PresetText.Group(group.Id);
-        Options = [new(Strings.PresetLeave, null), new(Strings.PresetNone, PresetGroup.None), .. group.States.Select(s => new PresetOption(PresetText.State(s.Id), s.Id))];
+        Id = fact.Id;
+        Label = PresetText.Fact(fact.Id);
+        Options = [new(Strings.PresetLeave, null), new(Strings.PresetNone, OutfitFacts.None), .. fact.States.Select(s => new PresetOption(PresetText.State(s), s))];
         Chosen = Options[0];
     }
 
@@ -117,7 +119,7 @@ internal sealed class PresetGroupRow : ReactiveObject
 }
 
 /// <param name="Label">What it is called.</param>
-/// <param name="State">The state set; null to leave the group as is.</param>
+/// <param name="State">The state said; null to leave the fact as is.</param>
 internal sealed record PresetOption(string Label, string? State)
 {
     public override string ToString() => Label;

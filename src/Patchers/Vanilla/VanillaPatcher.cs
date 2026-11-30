@@ -23,7 +23,8 @@ public sealed class VanillaPatcher() : GamePatcher("vanilla", Strings.PatcherNam
         return PatcherOpening.Opened(new PatcherSession(
             all,
             [skyrim ? new SkyrimSuggestions(Manifest.Id, traits) : new Fallout4Suggestions(Manifest.Id, traits)],
-            layout: KeywordLayout.Build(all, WarnOn, advanced, (category, section) => section is not null ? null : category == Strings.CategoryCraftedAt ? Strings.HelpCraftedAt : help.GetValueOrDefault(category))));
+            layout: KeywordLayout.Build(all, WarnOn, advanced, (category, section) => section is not null ? null : category == Strings.CategoryCraftedAt ? Strings.HelpCraftedAt : help.GetValueOrDefault(category)),
+            facts: VanillaFacts.All));
     }
 
     // a recipe moves to any workbench the load order's recipes are crafted at, a mod's included

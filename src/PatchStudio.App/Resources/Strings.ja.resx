@@ -993,6 +993,111 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>テクスチャ</value>
   </data>
+  <data name="PresetGroupSex" xml:space="preserve">
+    <value>着用者</value>
+  </data>
+  <data name="PresetGroupTopSheer" xml:space="preserve">
+    <value>トップスの透け</value>
+  </data>
+  <data name="PresetGroupBraSheer" xml:space="preserve">
+    <value>ブラの透け</value>
+  </data>
+  <data name="PresetGroupBottomSheer" xml:space="preserve">
+    <value>ボトムスの透け</value>
+  </data>
+  <data name="PresetGroupSkirtSheer" xml:space="preserve">
+    <value>スカートの透け</value>
+  </data>
+  <data name="PresetGroupPantiesSheer" xml:space="preserve">
+    <value>ショーツの透け</value>
+  </data>
+  <data name="PresetGroupChestCurtain" xml:space="preserve">
+    <value>胸の垂れ布</value>
+  </data>
+  <data name="PresetGroupChestFlashRisk" xml:space="preserve">
+    <value>胸のチラ見えリスク</value>
+  </data>
+  <data name="PresetGroupPelvicCurtain" xml:space="preserve">
+    <value>前垂れ</value>
+  </data>
+  <data name="PresetGroupPelvicFlashRisk" xml:space="preserve">
+    <value>前のチラ見えリスク</value>
+  </data>
+  <data name="PresetGroupAssCurtain" xml:space="preserve">
+    <value>後ろ垂れ</value>
+  </data>
+  <data name="PresetGroupAssFlashRisk" xml:space="preserve">
+    <value>後ろのチラ見えリスク</value>
+  </data>
+  <data name="PresetGroupCape" xml:space="preserve">
+    <value>マント</value>
+  </data>
+  <data name="PresetGroupWaist" xml:space="preserve">
+    <value>腰</value>
+  </data>
+  <data name="PresetGroupWhole" xml:space="preserve">
+    <value>衣装全体</value>
+  </data>
+  <data name="PresetStateFemale" xml:space="preserve">
+    <value>女性</value>
+  </data>
+  <data name="PresetStateMale" xml:space="preserve">
+    <value>男性</value>
+  </data>
+  <data name="PresetStateBoth" xml:space="preserve">
+    <value>両方</value>
+  </data>
+  <data name="PresetStateNoCover" xml:space="preserve">
+    <value>何も覆わない</value>
+  </data>
+  <data name="PresetStateOpaque" xml:space="preserve">
+    <value>透けない</value>
+  </data>
+  <data name="PresetStateLow" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="PresetStateMedium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="PresetStateHigh" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="PresetStateExtreme" xml:space="preserve">
+    <value>極端</value>
+  </data>
+  <data name="PresetStateUltra" xml:space="preserve">
+    <value>最大</value>
+  </data>
+  <data name="PresetStateThongPants" xml:space="preserve">
+    <value>Tバックパンツ</value>
+  </data>
+  <data name="PresetStateShowgirl" xml:space="preserve">
+    <value>ショーガール</value>
+  </data>
+  <data name="PresetStateBananaHammock" xml:space="preserve">
+    <value>ビキニブリーフ</value>
+  </data>
+  <data name="PresetStateCurtain" xml:space="preserve">
+    <value>垂れ布</value>
+  </data>
+  <data name="PresetStateSheerCurtain" xml:space="preserve">
+    <value>透ける垂れ布</value>
+  </data>
+  <data name="PresetStateFull" xml:space="preserve">
+    <value>フル</value>
+  </data>
+  <data name="PresetStateExposedUnderwear" xml:space="preserve">
+    <value>下着で露出</value>
+  </data>
+  <data name="PresetStateNoModestyAll" xml:space="preserve">
+    <value>まったく恥じらいなし</value>
+  </data>
+  <data name="PresetStateNearlyNaked" xml:space="preserve">
+    <value>ほぼ裸</value>
+  </data>
+  <data name="PresetStateCoversAll" xml:space="preserve">
+    <value>全身を覆う</value>
+  </data>
   <data name="PresetSave" xml:space="preserve">
     <value>保存(_S)</value>
   </data>
@@ -1019,9 +1124,6 @@
   </data>
   <data name="PresetGroupLegs" xml:space="preserve">
     <value>脚</value>
-  </data>
-  <data name="PresetGroupRevealing" xml:space="preserve">
-    <value>衣装全体</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
     <value>恥じらい</value>

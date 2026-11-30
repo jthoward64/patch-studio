@@ -43,7 +43,8 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
                 LearnedHeads.Of(CoverageModel.Shipped) with { Group = id => exclusive.GetValueOrDefault(id) },
                 modlist)]
             : null,
-        layout: KeywordLayout.Build(traits, help: (_, section) => SakrHelp.Of(section))));
+        layout: KeywordLayout.Build(traits, help: (_, section) => SakrHelp.Of(section)),
+        facts: SakrFacts.All));
     }
 
     private static string Group(SakrKeyword keyword) => $"{keyword.Sex}/{keyword.Group}";

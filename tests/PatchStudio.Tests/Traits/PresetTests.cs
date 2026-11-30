@@ -3,6 +3,8 @@
 
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using PatchStudio.Contract.Facts;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Presets;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -16,38 +18,39 @@ namespace PatchStudio.Tests.Traits;
 /// <summary>Presets set common keywords at once across vocabularies: picked by name, made by the user, kept for every project.</summary>
 public sealed class PresetTests
 {
-    private static readonly FakePatcher Outfit = new(
-        "outfit",
-        [
-            new FakeTrait("AND_ArmorTop", _ => []), new FakeTrait("AND_Bra", _ => []), new FakeTrait("SLA_Brabikini", _ => []),
-            new FakeTrait("CoveredNipples", _ => [], exclusiveGroup: "nipples"), new FakeTrait("ExposedNipples", _ => [], exclusiveGroup: "nipples"),
-        ]);
+    private static readonly SessionOptions Offering = SessionOptions.Default with { OffersMissing = true };
 
     [Fact]
-    public Task TheBraPresetTakesOffTheTopTheProjectPutOnAndPutsOnEveryInstalledBraAndCoversTheNipples() => Headless.Run(async () =>
+    public Task TheBraPresetTakesOffTheTopTheProjectPutOnAndPutsOnEveryVocabularysBraAndCoversTheNipples() => Headless.Run(async () =>
     {
-        using var panel = await TraitsWindow.Show([Outfit], applied: ["outfit:AND_ArmorTop"]).ConfigureAwait(true);
+        using var panel = await TraitsWindow.Show([BuiltPatchers.Get("outfit")], Offering, applied: ["outfit:AND_ArmorTop"]).ConfigureAwait(true);
         var presets = panel.Traits.Presets;
-        await Ui.Until(() => TraitTree.Row(panel.Traits, "AND_Bra") is not null, "the Traits").ConfigureAwait(true);
+        await Ui.Until(() => TraitTree.SelectNamed(panel.Traits, "Bra") is not null, "the outfit Traits").ConfigureAwait(true);
 
         presets.Picked = presets.Choices.Single(c => c.Label == Strings.PresetBra);
         await Ui.Until(() => panel.Acted.Count > 0, "the preset applied").ConfigureAwait(true);
 
-        panel.Acted.Select(a => a switch
-        {
-            ApplyTrait apply => $"+{apply.Trait}",
-            RemoveTrait remove => $"-{remove.Trait}",
-            _ => a.ToString(),
-        }).ShouldBe(["-outfit:AND_ArmorTop", "+outfit:AND_Bra", "+outfit:SLA_Brabikini", "+outfit:CoveredNipples"], ignoreOrder: true);
+        Said(panel).ShouldBe(["-outfit:AND_ArmorTop", "+outfit:AND_Bra", "+outfit:SLA_Brabikini", "+outfit:ORF_Bra", "+outfit:CoveredNipples"], ignoreOrder: true);
         presets.Picked.ShouldBeNull();
     });
 
     [Fact]
-    public Task APresetMadeFromTheSelectionSetsWhatEveryRecordHasAndLeavesTheRestAlone() => Headless.Run(async () =>
+    public Task SayingNoBraTakesOffASeeThroughOneAsItsGradeIsNoLongerAsked() => Headless.Run(async () =>
     {
-        var bra = new FakePatcher("outfit", [new FakeTrait("AND_Bra", _ => [], present: _ => true), new FakeTrait("SLA_Brabikini", _ => [], present: _ => true), new FakeTrait("AND_ArmorTop", _ => [])]);
-        using var panel = await TraitsWindow.Show([bra]).ConfigureAwait(true);
-        await Ui.Until(() => TraitTree.Row(panel.Traits, "AND_Bra") is not null, "the Traits").ConfigureAwait(true);
+        using var panel = await TraitsWindow.Show([BuiltPatchers.Get("outfit")], Offering, applied: ["outfit:AND_BraT_High"]).ConfigureAwait(true);
+        await Ui.Until(() => TraitTree.SelectNamed(panel.Traits, "Bra") is not null, "the outfit Traits").ConfigureAwait(true);
+
+        panel.Traits.Presets.Apply(new Dictionary<string, string> { ["bra"] = OutfitFacts.None });
+        await Ui.Until(() => panel.Acted.Count > 0, "the answer applied").ConfigureAwait(true);
+
+        Said(panel).ShouldBe(["-outfit:AND_BraT_High"]);
+    });
+
+    [Fact]
+    public Task APresetMadeFromTheSelectionSaysWhatEveryRecordsKeywordsSay() => Headless.Run(async () =>
+    {
+        using var panel = await TraitsWindow.Show([BuiltPatchers.Get("outfit")], Offering, applied: ["outfit:AND_Bra", "outfit:SLA_Brabikini"]).ConfigureAwait(true);
+        await Ui.Until(() => TraitTree.SelectNamed(panel.Traits, "Bra") is not null, "the outfit Traits").ConfigureAwait(true);
         PresetEditorViewModel? editor = null;
         using var handler = panel.Traits.Presets.ShowEditor.RegisterHandler(context =>
         {
@@ -58,15 +61,14 @@ public sealed class PresetTests
 
         await editor!.FromSelection.Execute().ToTask().ConfigureAwait(true);
 
-        editor.Selected!.Settings.ShouldBe(new Dictionary<string, string> { ["bra"] = "bra" });
-        editor.Groups.Single(g => g.Id == "bra").Chosen.Label.ShouldBe(PresetText.State("bra"));
+        editor.Selected!.Settings.ShouldBe(new Dictionary<string, string> { ["sex"] = "female", ["bra"] = "bra", ["braSheer"] = "opaque" }, ignoreOrder: true);
         editor.Groups.Single(g => g.Id == "top").Chosen.Label.ShouldBe(Strings.PresetLeave);
         editor.Name = "Just a bra";
-        editor.Groups.Single(g => g.Id == "top").Chosen = editor.Groups.Single(g => g.Id == "top").Options.Single(o => o.State == PresetGroup.None);
+        editor.Groups.Single(g => g.Id == "top").Chosen = editor.Groups.Single(g => g.Id == "top").Options.Single(o => o.State == OutfitFacts.None);
         await editor.Save.Execute().ToTask().ConfigureAwait(true);
         var mine = panel.Traits.Presets.Choices[^1];
         mine.Label.ShouldBe("Just a bra");
-        mine.Settings.ShouldBe(new Dictionary<string, string> { ["bra"] = "bra", ["top"] = PresetGroup.None }, ignoreOrder: true);
+        mine.Settings["top"].ShouldBe(OutfitFacts.None);
         editor.Dispose();
     });
 
@@ -78,7 +80,7 @@ public sealed class PresetTests
         store.Save(new Preset("One", new Dictionary<string, string> { ["bra"] = "bra" }));
         store.Save(new Preset("Two", new Dictionary<string, string> { ["shoes"] = "heels" }));
 
-        store.Save(new Preset("First", new Dictionary<string, string> { ["bra"] = PresetGroup.None }), "One");
+        store.Save(new Preset("First", new Dictionary<string, string> { ["bra"] = OutfitFacts.None }), "One");
 
         UserPresets.Load(path).All.Select(p => (p.Id, string.Join(",", p.Settings.Select(s => $"{s.Key}={s.Value}")))).ShouldBe([("First", "bra=none"), ("Two", "shoes=heels")]);
         store.Delete("First");
@@ -86,13 +88,22 @@ public sealed class PresetTests
     }
 
     [Fact]
-    public void EveryShippedPresetGroupAndStateHasTextOfItsOwn()
+    public void EveryFactStateAndShippedPresetHasTextOfItsOwn()
     {
-        var catalog = PresetCatalog.Shipped;
-        catalog.Groups.Where(g => PresetText.Group(g.Id) == g.Id).Select(g => g.Id).ShouldBeEmpty();
-        catalog.Groups.SelectMany(g => g.States).Where(s => PresetText.State(s.Id) == s.Id).Select(s => s.Id).ShouldBeEmpty();
-        catalog.Presets.Where(p => PresetText.Preset(p.Id) == p.Id).Select(p => p.Id).ShouldBeEmpty();
+        OutfitFacts.All.Where(f => PresetText.Fact(f.Id) == f.Id).Select(f => f.Id).ShouldBeEmpty();
+        OutfitFacts.All.SelectMany(f => f.States).Distinct().Where(s => PresetText.State(s) == s).ShouldBeEmpty();
+        PresetCatalog.Shipped.Presets.Where(p => PresetText.Preset(p.Id) == p.Id).Select(p => p.Id).ShouldBeEmpty();
     }
+
+    private static List<string> Said(TraitsWindow panel) =>
+    [
+        .. panel.Acted.Select(a => a switch
+        {
+            ApplyTrait apply => $"+{apply.Trait}",
+            RemoveTrait remove => $"-{remove.Trait}",
+            _ => a.ToString() ?? "",
+        }),
+    ];
 
     [Fact]
     public Task TheShortcutListsThePresetsOfTheTraitsTabShown() => Headless.Run(async () =>

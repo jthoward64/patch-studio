@@ -3,6 +3,7 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
+using PatchStudio.Core.Facts;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Presets;
 using PatchStudio.Resources;
@@ -14,23 +15,24 @@ namespace PatchStudio.ViewModels.Traits;
 /// <summary>The presets offered for the selected records: those that ship, then the user's; picking one applies it as one undo step.</summary>
 internal sealed class PresetsViewModel : ReactiveObject, IDisposable
 {
-    private readonly PresetCatalog _catalog;
+    private readonly Func<OutfitFactMap> _facts;
     private readonly PlanOnStates _plan;
     private readonly IDisposable _choices;
 
-    /// <param name="catalog">The groups presets set, and the presets that ship.</param>
+    /// <param name="catalog">The presets that ship.</param>
     /// <param name="user">The user's presets.</param>
     /// <param name="plan">Records as one undo step the actions worked out from the records' Trait states as the change finds them.</param>
     /// <param name="states">The selected records' Trait states, by qualified name, as last shown.</param>
-    public PresetsViewModel(PresetCatalog catalog, UserPresets user, PlanOnStates plan, Func<IReadOnlyDictionary<string, TraitState>> states)
+    /// <param name="facts">The installed patchers' Traits saying facts about outfits, as last shown.</param>
+    public PresetsViewModel(PresetCatalog catalog, UserPresets user, PlanOnStates plan, Func<IReadOnlyDictionary<string, TraitState>> states, Func<OutfitFactMap> facts)
     {
-        (_catalog, _plan) = (catalog, plan);
+        (_facts, _plan) = (facts, plan);
         _choices = user.WhenAnyValue(u => u.All).Subscribe(mine => Choices =
         [
             .. catalog.Presets.Select(p => new PresetChoice(PresetText.Preset(p.Id), p.Settings)),
             .. mine.Select(p => new PresetChoice(p.Id, p.Settings)),
         ]);
-        Edit = ReactiveCommand.CreateFromTask(() => ShowEditor.Handle(new PresetEditorViewModel(catalog, user, states)));
+        Edit = ReactiveCommand.CreateFromTask(() => ShowEditor.Handle(new PresetEditorViewModel(user, states, facts)));
     }
 
     public IReadOnlyList<PresetChoice> Choices
@@ -65,15 +67,15 @@ internal sealed class PresetsViewModel : ReactiveObject, IDisposable
 
     public Interaction<PresetEditorViewModel, Unit> ShowEditor { get; } = new();
 
-    /// <summary>Sets the groups to the states the settings name, as one undo step.</summary>
-    public void Apply(IReadOnlyDictionary<string, string> settings) => _plan(now => PresetActions.For(_catalog, settings, now));
+    /// <summary>Says the facts the settings name of the records, as one undo step.</summary>
+    public void Apply(IReadOnlyDictionary<string, string> settings) => _plan(now => _facts().Write(settings, now));
 
     public void Dispose() => _choices.Dispose();
 }
 
 /// <summary>A preset to pick, by what it is called.</summary>
 /// <param name="Label">What it is called.</param>
-/// <param name="Settings">The state each group it sets is set to, by group ID.</param>
+/// <param name="Settings">The state of each fact it says, by fact ID.</param>
 internal sealed record PresetChoice(string Label, IReadOnlyDictionary<string, string> Settings)
 {
     public override string ToString() => Label;

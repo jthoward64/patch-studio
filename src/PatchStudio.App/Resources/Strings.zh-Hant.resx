@@ -993,6 +993,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>貼圖</value>
   </data>
+  <data name="OutfitTakeCoverage" xml:space="preserve">
+    <value>採用覆蓋範圍的回答</value>
+  </data>
+  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+    <value>將覆蓋範圍為所選服裝建議的所有回答作為一次可復原的修改套用</value>
+  </data>
+  <data name="OutfitSuggestedTip" xml:space="preserve">
+    <value>覆蓋範圍根據服裝的網格建議此項</value>
+  </data>
+  <data name="OutfitReading" xml:space="preserve">
+    <value>覆蓋範圍正在讀取服裝…</value>
+  </data>
   <data name="OutfitView" xml:space="preserve">
     <value>服裝</value>
   </data>

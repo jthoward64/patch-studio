@@ -975,6 +975,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Texture</value>
   </data>
+  <data name="OutfitTakeCoverage" xml:space="preserve">
+    <value>Prendre les réponses de la couverture</value>
+  </data>
+  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+    <value>Dire toutes les réponses que la couverture suggère pour les tenues sélectionnées, en une seule modification annulable</value>
+  </data>
+  <data name="OutfitSuggestedTip" xml:space="preserve">
+    <value>La couverture suggère ceci, d'après les maillages de la tenue</value>
+  </data>
+  <data name="OutfitReading" xml:space="preserve">
+    <value>La couverture lit la tenue…</value>
+  </data>
   <data name="OutfitView" xml:space="preserve">
     <value>Tenue</value>
   </data>

@@ -32,15 +32,25 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
     /// from which sexes those entries allow; and the facts some records' entries say and others' do not, as mixed.
     /// </returns>
     /// <param name="states">The records' Trait states, by qualified name.</param>
-    public FactReading Read(IReadOnlyDictionary<string, TraitState> states)
+    public FactReading Read(IReadOnlyDictionary<string, TraitState> states) =>
+        Read(t => states.TryGetValue(t, out var s) ? new Holding(s.PresentOnAll, !s.PresentOnNone) : null);
+
+    /// <returns>What a set of Traits says, such as a Recipe's suggestions, of the Traits installed.</returns>
+    /// <param name="installed">The qualified names of the Traits applying to the records.</param>
+    /// <param name="said">The qualified names of the Traits taken as held.</param>
+    public FactReading Read(IReadOnlySet<string> installed, IReadOnlySet<string> said) =>
+        Read(t => installed.Contains(t) ? new Holding(said.Contains(t), said.Contains(t)) : null);
+
+    // a Trait installed holds on all the records, some, or none; null for one not installed
+    private FactReading Read(Func<string, Holding?> holding)
     {
         Dictionary<string, string> answers = [with(StringComparer.Ordinal)];
         HashSet<string> mixed = [with(StringComparer.Ordinal)];
         var installed = entries
-            .Select(e => (Entry: e, States: e.Traits.Select(states.GetValueOrDefault).OfType<TraitState>().ToList()))
+            .Select(e => (Entry: e, States: e.Traits.Select(holding).OfType<Holding>().ToList()))
             .Where(e => e.States.Count > 0)
             .ToList();
-        var held = installed.Where(e => e.States.All(s => s.PresentOnAll)).Select(e => e.Entry).OrderByDescending(e => e.When.Count).ToList();
+        var held = installed.Where(e => e.States.All(s => s.All)).Select(e => e.Entry).OrderByDescending(e => e.When.Count).ToList();
         // what an entry says outright first, then the first of what one says loosely, as AND's top for any top
         foreach (var said in held.SelectMany(e => e.When).Where(w => w.Fact != Sex).OrderBy(w => w.States.Count > 1))
         {
@@ -52,7 +62,7 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
             var (female, male) = (sexes.Any(s => !s.States.Contains("male")), sexes.Any(s => !s.States.Contains("female")));
             answers[Sex] = female && male ? "both" : male ? "male" : DefaultSex;
         }
-        foreach (var (entry, _) in installed.Where(e => e.States.Any(s => !s.PresentOnNone) && !e.States.All(s => s.PresentOnAll)))
+        foreach (var (entry, _) in installed.Where(e => e.States.Any(s => s.Some) && !e.States.All(s => s.All)))
         {
             mixed.UnionWith(entry.When.Select(w => w.Fact).Where(f => !answers.ContainsKey(f)));
         }
@@ -102,6 +112,10 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
         ];
     }
 }
+
+/// <param name="All">Whether every record has it.</param>
+/// <param name="Some">Whether any record has it.</param>
+internal readonly record struct Holding(bool All, bool Some);
 
 /// <summary>What records' Traits say about them as outfits.</summary>
 /// <param name="Answers">The state of each fact every record's Traits say, by fact ID.</param>

@@ -987,6 +987,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Текстура</value>
   </data>
+  <data name="OutfitTakeCoverage" xml:space="preserve">
+    <value>Принять ответы покрытия</value>
+  </data>
+  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+    <value>Применить все ответы, которые покрытие предлагает для выбранных нарядов, одним отменяемым изменением</value>
+  </data>
+  <data name="OutfitSuggestedTip" xml:space="preserve">
+    <value>Покрытие предлагает это по сеткам наряда</value>
+  </data>
+  <data name="OutfitReading" xml:space="preserve">
+    <value>Покрытие читает наряд…</value>
+  </data>
   <data name="OutfitView" xml:space="preserve">
     <value>Наряд</value>
   </data>

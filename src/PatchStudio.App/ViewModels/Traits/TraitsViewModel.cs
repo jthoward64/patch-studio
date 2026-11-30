@@ -55,6 +55,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="distribute">Where the records are given, shown below their fields.</param>
     /// <param name="folds">What is folded away, shared with the project's other Traits panels.</param>
     /// <param name="presets">The user's presets.</param>
+    /// <param name="coverage">What coverage reads of the records shown as facts; null where it reads nothing.</param>
     public TraitsViewModel(
         Action<IReadOnlyList<ProjectAction>> act,
         PlanOnStates plan,
@@ -63,10 +64,11 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         NpcEntriesViewModel entries,
         DistributeViewModel distribute,
         Folds folds,
-        UserPresets presets)
+        UserPresets presets,
+        Func<CancellationToken, Task<FactReading?>> coverage)
     {
         Presets = new PresetsViewModel(PresetCatalog.Shipped, presets, plan, () => _states, () => _facts);
-        Outfit = new OutfitViewModel(plan);
+        Outfit = new OutfitViewModel(plan, coverage);
         (_act, _plan, _files, Record, Entries, Distribute, _folds) = (act, plan, files, record, entries, distribute, folds);
         (RecordFold, DistributeFold, EntriesFold) = (folds.Of("#record"), folds.Of("#distribute"), folds.Of("#entries"));
         _shownLayouts = new(Layouts);
@@ -256,6 +258,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     public void Dispose()
     {
         Presets.Dispose();
+        Outfit.Dispose();
         _search.Dispose();
         _unmarking?.Dispose();
         _revealing.OnCompleted();

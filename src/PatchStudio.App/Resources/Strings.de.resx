@@ -957,6 +957,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Textur</value>
   </data>
+  <data name="OutfitTakeCoverage" xml:space="preserve">
+    <value>Antworten der Abdeckung übernehmen</value>
+  </data>
+  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+    <value>Alle Antworten, die die Abdeckung für die gewählten Outfits vorschlägt, als eine rückgängig machbare Änderung setzen</value>
+  </data>
+  <data name="OutfitSuggestedTip" xml:space="preserve">
+    <value>Die Abdeckung schlägt das vor, nach den Meshes des Outfits</value>
+  </data>
+  <data name="OutfitReading" xml:space="preserve">
+    <value>Die Abdeckung liest das Outfit…</value>
+  </data>
   <data name="OutfitView" xml:space="preserve">
     <value>Outfit</value>
   </data>

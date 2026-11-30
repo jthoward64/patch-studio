@@ -1017,6 +1017,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Texture</value>
   </data>
+  <data name="OutfitTakeCoverage" xml:space="preserve">
+    <value>Take Coverage's Answers</value>
+  </data>
+  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+    <value>Say every answer coverage suggests of the selected outfits, as one change you can undo</value>
+  </data>
+  <data name="OutfitSuggestedTip" xml:space="preserve">
+    <value>Coverage suggests this, from the outfit's meshes</value>
+  </data>
+  <data name="OutfitReading" xml:space="preserve">
+    <value>Coverage is reading the outfit…</value>
+  </data>
   <data name="OutfitView" xml:space="preserve">
     <value>Outfit</value>
   </data>

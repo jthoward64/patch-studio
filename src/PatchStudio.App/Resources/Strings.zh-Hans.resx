@@ -987,6 +987,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>纹理</value>
   </data>
+  <data name="OutfitTakeCoverage" xml:space="preserve">
+    <value>采用覆盖范围的回答</value>
+  </data>
+  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+    <value>将覆盖范围为所选服装建议的所有回答作为一次可撤销的更改应用</value>
+  </data>
+  <data name="OutfitSuggestedTip" xml:space="preserve">
+    <value>覆盖范围根据服装的网格建议此项</value>
+  </data>
+  <data name="OutfitReading" xml:space="preserve">
+    <value>覆盖范围正在读取服装…</value>
+  </data>
   <data name="OutfitView" xml:space="preserve">
     <value>服装</value>
   </data>

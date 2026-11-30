@@ -993,6 +993,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Textura</value>
   </data>
+  <data name="OutfitTakeCoverage" xml:space="preserve">
+    <value>Aceptar las respuestas de la cobertura</value>
+  </data>
+  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+    <value>Indicar todas las respuestas que sugiere la cobertura para los atuendos seleccionados, como un solo cambio que se puede deshacer</value>
+  </data>
+  <data name="OutfitSuggestedTip" xml:space="preserve">
+    <value>La cobertura sugiere esto, a partir de las mallas del atuendo</value>
+  </data>
+  <data name="OutfitReading" xml:space="preserve">
+    <value>La cobertura está leyendo el atuendo…</value>
+  </data>
   <data name="OutfitView" xml:space="preserve">
     <value>Atuendo</value>
   </data>

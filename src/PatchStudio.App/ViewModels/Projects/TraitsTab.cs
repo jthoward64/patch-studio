@@ -51,7 +51,7 @@ internal sealed class TraitsTab : IDisposable
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets);
+        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, CoverageFactsAsync);
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems));
         var shared = _requests.Requests.Select((target, index) => (Target: target, Number: index + 1)).Publish();
@@ -150,6 +150,34 @@ internal sealed class TraitsTab : IDisposable
                 EntriesSelections.Of(session, records),
                 DistributeStates.Of(session, kind, records),
                 session.Patchers.Facts);
+        }, cancel).ConfigureAwait(false);
+    }
+
+    // coverage's suggestions for the first record shown as facts, when every record shown is built from the same meshes; nothing with coverage off
+    private async Task<Core.Facts.FactReading?> CoverageFactsAsync(CancellationToken cancel)
+    {
+        var session = await _session.ConfigureAwait(false);
+        if (_shown is not { Kind: { } kind, Rows: [var first, ..] } shown)
+        {
+            return null;
+        }
+        List<SessionRecipe> coverage = [.. session.Patchers.Recipes.Where(r => r.Recipe.Info.Name == "coverage")];
+        if (coverage.Count == 0)
+        {
+            return null;
+        }
+        return await Task.Run(() =>
+        {
+            List<RecordSummary> summaries = [.. shown.Rows.Select(r => r.Record)];
+            var stacks = summaries.Count > 1 ? SameMeshes.Stacks(session.Records, kind, summaries, textures: false) : null;
+            if (stacks is not null && (stacks.Count != 1 || stacks[0].Count != summaries.Count))
+            {
+                return null;
+            }
+            var records = session.Contexts(kind, [first.Record]);
+            var run = session.RunRecipes(records, new SuggestionAsk(coverage, Running: true), cancel);
+            var installed = TraitStates.For(session.Patchers, session.Replay, records, session.Modlist, session.Baseline, cancel).Select(t => t.Trait.QualifiedName).ToHashSet(StringComparer.Ordinal);
+            return session.Patchers.Facts.Read(installed, run.Suggestions.Select(s => s.Trait.QualifiedName).ToHashSet(StringComparer.Ordinal));
         }, cancel).ConfigureAwait(false);
     }
 

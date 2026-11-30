@@ -6,12 +6,23 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="using:PatchStudio.Resources"
              xmlns:vm="using:PatchStudio.ViewModels.Traits"
+             xmlns:c="using:PatchStudio.Views.Controls"
              x:Class="PatchStudio.Views.Traits.OutfitView"
              x:DataType="vm:OutfitViewModel">
+  <UserControl.Styles>
+    <!-- coverage's answer, tinted as suggested Traits are -->
+    <Style Selector="ToggleButton.suggested">
+      <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+    </Style>
+  </UserControl.Styles>
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="{StaticResource PanelPadding}" Spacing="{StaticResource CardSpacing}">
       <TextBlock Classes="hint" TextWrapping="Wrap" Text="{x:Static res:Strings.OutfitHelp}" />
       <TextBlock Classes="hint" TextWrapping="Wrap" Text="{x:Static res:Strings.OutfitNothing}" IsVisible="{Binding Unsayable}" />
+      <c:WorkingBar Text="{x:Static res:Strings.OutfitReading}" IsVisible="{Binding Suggesting}" />
+      <Button Content="{x:Static res:Strings.OutfitTakeCoverage}" Command="{Binding TakeSuggested}" ToolTip.Tip="{x:Static res:Strings.OutfitTakeCoverageTip}"
+              HorizontalAlignment="Left" IsVisible="{Binding Suggested, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ItemsControl ItemsSource="{Binding Questions}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><StackPanel Spacing="{StaticResource CardSpacing}" /></ItemsPanelTemplate>
@@ -29,7 +40,8 @@ SPDX-License-Identifier: GPL-3.0-only
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:OutfitAnswer">
-                    <ToggleButton Content="{Binding Label}" IsChecked="{Binding IsChosen}" Margin="0,0,4,4" AutomationProperties.Name="{Binding Label}" />
+                    <ToggleButton Content="{Binding Label}" IsChecked="{Binding IsChosen}" Classes.suggested="{Binding IsSuggested}" ToolTip.Tip="{Binding Tip}"
+                                  Margin="0,0,4,4" AutomationProperties.Name="{Binding Label}" />
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

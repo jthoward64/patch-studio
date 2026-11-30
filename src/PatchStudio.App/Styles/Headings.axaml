@@ -25,6 +25,12 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="Margin" Value="{StaticResource HeadingMargin}" />
   </Style>
 
+  <!-- a card's title -->
+  <Style Selector="TextBlock.cardtitle">
+    <Setter Property="FontSize" Value="{StaticResource HeadingFontSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
   <!-- a group of checkboxes within a category -->
   <Style Selector="TextBlock.subheader">
     <Setter Property="FontSize" Value="{StaticResource SubheaderFontSize}" />

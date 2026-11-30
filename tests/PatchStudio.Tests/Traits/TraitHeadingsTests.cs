@@ -29,7 +29,7 @@ public sealed class TraitHeadingsTests
         var extras = Text(panel.Window, "Extras")!;
         (title.FontSize, title.FontWeight, title.Opacity).ShouldBe((15, FontWeight.SemiBold, 1));
         title.Foreground.ShouldNotBe(body.Foreground);
-        var rule = title.FindAncestorOfType<Border>()!;
+        var rule = title.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("title"));
         (rule.BorderThickness.Bottom, rule.Margin.Top).ShouldBe((1, 12));
         foreach (var category in new[] { body, extras })
         {

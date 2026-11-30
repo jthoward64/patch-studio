@@ -80,7 +80,7 @@ internal sealed class GatedTraitsTab : IDisposable
         gated._rows = opened.Records.Catalog(gated._armor).Records.ToDictionary(r => r.EditorId!, r => new RecordRowViewModel(gated._armor, r, new Dictionary<int, string>()));
         var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<string?>(null));
         var targets = first.Count == 0 ? gated._targets : gated._targets.StartWith(gated.Target(first));
-        gated.Tab = new TraitsTab("Traits", session, targets, gated._act, gated._plan, icons, _ => { });
+        gated.Tab = new TraitsTab("Traits", session, targets, gated._act, gated._plan, icons, _ => { }, new ViewModels.Traits.Folds());
         return gated;
     }
 

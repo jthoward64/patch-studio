@@ -33,6 +33,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private readonly Dictionary<string, IconViewModel?> _traitIcons = [];
     private readonly Dictionary<string, IconViewModel> _branchIcons = [];
     private readonly Dictionary<string, string> _chosen = [];
+    private readonly Folds _folds;
     private readonly StagedSync<TraitLayoutViewModel> _shownLayouts;
     private IReadOnlyList<TraitRowViewModel> _rows = [];
     private List<FormKey> _records = [];
@@ -46,15 +47,18 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="record">The fields set by hand, shown above the Traits.</param>
     /// <param name="entries">An NPC's entries, shown below the Traits.</param>
     /// <param name="distribute">Where the records are given, shown below their fields.</param>
+    /// <param name="folds">What is folded away, shared with the project's other Traits panels.</param>
     public TraitsViewModel(
         Action<IReadOnlyList<ProjectAction>> act,
         PlanOnStates plan,
         IconFiles files,
         RecordFieldsViewModel record,
         NpcEntriesViewModel entries,
-        DistributeViewModel distribute)
+        DistributeViewModel distribute,
+        Folds folds)
     {
-        (_act, _plan, _files, Record, Entries, Distribute) = (act, plan, files, record, entries, distribute);
+        (_act, _plan, _files, Record, Entries, Distribute, _folds) = (act, plan, files, record, entries, distribute, folds);
+        (RecordFold, DistributeFold, EntriesFold) = (folds.Of("#record"), folds.Of("#distribute"), folds.Of("#entries"));
         _shownLayouts = new(Layouts);
         AcceptAll = ReactiveCommand.Create(
             () => act(Accepting(Suggested)),
@@ -65,6 +69,12 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     }
 
     public RecordFieldsViewModel Record { get; }
+
+    public Fold RecordFold { get; }
+
+    public Fold DistributeFold { get; }
+
+    public Fold EntriesFold { get; }
 
     public NpcEntriesViewModel Entries { get; }
 
@@ -153,9 +163,9 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         {
             if (!_layouts.TryGetValue(patcher.Id, out var cache))
             {
-                _layouts[patcher.Id] = cache = new TraitLayoutCache(patcher.Name);
+                _layouts[patcher.Id] = cache = new TraitLayoutCache(patcher.Name, _folds.Of(patcher.Id));
             }
-            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _plan, Row, TraitIcon, BranchIcon, _chosen, tips, Suggested).Build(layout);
+            cache.Layout.Root = new TraitNodeBuilder(patcher, cache, states, selection.Records, _plan, Row, TraitIcon, BranchIcon, _chosen, tips, Suggested, _folds).Build(layout);
             if (cache.Layout.Root is not null)
             {
                 layouts.Add(cache.Layout);

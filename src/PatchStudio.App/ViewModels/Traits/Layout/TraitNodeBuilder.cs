@@ -25,6 +25,7 @@ namespace PatchStudio.ViewModels.Traits.Layout;
 /// <param name="chosen">The branch the user last chose for each choice, by its path; kept across selections.</param>
 /// <param name="tips">Spells out the short group names in node names.</param>
 /// <param name="suggested">What is suggested for the records, by qualified name, shown under selects and lists.</param>
+/// <param name="folds">What is folded away, by node path.</param>
 internal sealed class TraitNodeBuilder(
     PatcherManifest patcher,
     TraitLayoutCache cache,
@@ -36,7 +37,8 @@ internal sealed class TraitNodeBuilder(
     Func<string, PreviewIcon, IconViewModel> branchIcon,
     IDictionary<string, string> chosen,
     GroupTips tips,
-    IReadOnlyDictionary<string, SuggestionViewModel> suggested)
+    IReadOnlyDictionary<string, SuggestionViewModel> suggested,
+    Folds folds)
 {
     private List<TraitState> _unlisted = [];
 
@@ -46,8 +48,17 @@ internal sealed class TraitNodeBuilder(
         var listed = Traits(layout);
         _unlisted = [.. states.Values.Where(s => s.Trait.Patcher.Id == patcher.Id && !s.PresentOnNone && !listed.Contains(s.Trait.QualifiedName))];
         cache.Layout.Missing = Missing(layout);
-        return Build(layout, patcher.Id, true, null, false, cache.Layout.Missing is not null);
+        var root = Build(layout, patcher.Id, true, null, false, cache.Layout.Missing is not null);
+        return root is null || HasCard(layout) ? root : Node(patcher.Id + "#card", null, () => new TraitCardViewModel(null)).Update([root]);
     }
+
+    private static bool HasCard(TraitNode node) => node switch
+    {
+        TraitSection section => section.Card || section.Children.Any(HasCard),
+        TraitSelect { Refinement: { } refinement } => HasCard(refinement),
+        TraitChoice choice => choice.Branches.Any(b => HasCard(b.Content)),
+        _ => false,
+    };
 
     // fallback: the nearest enclosing branch default, applied when a dropdown under it is cleared; nested: under a named section or a choice;
     // covered: a heading above already says the mod its Traits need is missing
@@ -71,10 +82,11 @@ internal sealed class TraitNodeBuilder(
         {
             return null;
         }
-        var node = section.Collapsed
-            ? Node(path, section, () => new TraitFoldViewModel(section.Name)).Update(children)
+        var node = section.Card ? Node(path, section, () => new TraitCardViewModel(section.Name)).Update(children)
+            : children.Any(c => c is TraitCardViewModel or TraitBandViewModel) ? Node(path, section, () => new TraitBandViewModel(section.Name)).Update(children)
             : Node(path, section, () => new TraitSectionViewModel(section.Name)).Update(children);
         node.Missing = missing;
+        node.Fold = folds.Of(path, !section.Collapsed);
         return node;
     }
 

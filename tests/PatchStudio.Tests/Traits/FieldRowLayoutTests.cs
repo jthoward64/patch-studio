@@ -7,14 +7,11 @@ using Avalonia.Controls.Presenters;
 using PatchStudio.Contract.Layout;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Projects;
-using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Traits;
-using PatchStudio.ViewModels.Traits.Layout;
 using PatchStudio.Views.Controls;
 using PatchStudio.Views.Projects;
 using PatchStudio.Views.Traits;
@@ -57,19 +54,25 @@ public sealed class FieldRowLayoutTests
     });
 
     [Fact]
-    public Task AnArmorsRecordFieldsAndItsTraitSelectsShareOneColumn() => Headless.Run(async () =>
+    public Task FieldsShareTheirCardsLabelColumnAndALongLabelInOneCardLeavesTheOthersAlone() => Headless.Run(async () =>
     {
         using var errors = BindingErrors.Capture();
-        using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
-        game.Mod("Armory").Armors.AddNew("Plate").Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))];
-        using var project = ProjectSetup.Open(game.Write());
-        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
-        ProjectSetup.Select(project, project.Records!.Rows.Single());
-        var window = Show(project);
-        await Ui.Until(() => Weight(window) is { IsEffectivelyVisible: true } && Name(window) is { IsEffectivelyVisible: true }, "the name field and the weight class on screen").ConfigureAwait(true);
+        var patcher = new FakePatcher(
+            "Cuts",
+            [new FakeTrait("long", _ => [], exclusiveGroup: "length"), new FakeTrait("short", _ => [], exclusiveGroup: "length"),
+             new FakeTrait("split", _ => [], exclusiveGroup: "hem"), new FakeTrait("plain", _ => [], exclusiveGroup: "hem"),
+             new FakeTrait("high", _ => [], exclusiveGroup: "collar"), new FakeTrait("low", _ => [], exclusiveGroup: "collar")],
+            layout: new TraitSection(null,
+            [
+                new TraitSection("Wide", [new TraitSelect("A very long label for the length", ["long", "short"]), new TraitSelect("Hem", ["split", "plain"])], Card: true),
+                new TraitSection("Narrow", [new TraitSelect("Collar", ["high", "low"])], Card: true),
+            ]));
+        using var panel = await TraitsWindow.Show(patcher).ConfigureAwait(true);
+        FieldRow? Row(string label) => panel.Window.GetVisualDescendants().OfType<FieldRow>().FirstOrDefault(r => r.Label == label && r.IsEffectivelyVisible);
+        await Ui.Until(() => Row("Hem") is not null && Row("Collar") is not null, "both cards on screen").ConfigureAwait(true);
 
-        Left(window, Weight(window)!).ShouldBe(Left(window, Name(window)!), 0.5);
-        window.Close();
+        Left(panel.Window, Field(Row("Hem")!)).ShouldBe(Left(panel.Window, Field(Row("A very long label for the length")!)), 0.5);
+        Left(panel.Window, Field(Row("Collar")!)).ShouldBeLessThan(Left(panel.Window, Field(Row("Hem")!)) - 20);
         errors.Logged.ShouldBeEmpty();
     });
 
@@ -131,14 +134,6 @@ public sealed class FieldRowLayoutTests
 
     private static List<SearchComboBox> Links(Window window) =>
         [.. window.GetVisualDescendants().OfType<SearchComboBox>().Where(c => c.DataContext is RecordLinkViewModel && c.IsEffectivelyVisible).OrderBy(c => Top(window, c))];
-
-    private static SearchComboBox? Weight(Window window) =>
-        window.GetVisualDescendants().OfType<SearchComboBox>().FirstOrDefault(c => c.DataContext is TraitDropdownViewModel dropdown && dropdown == WeightClass(window)?.Dropdown);
-
-    private static TraitSelectViewModel? WeightClass(Window window) => TraitTree.SelectNamed((TraitsViewModel)((TraitsView)window.Content!).DataContext!, "Weight class");
-
-    private static TextBox? Name(Window window) =>
-        window.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => Avalonia.Automation.AutomationProperties.GetName(t) == Strings.EditName);
 
     private static double Left(Visual window, Visual control) => control.TranslatePoint(default, window)!.Value.X;
 

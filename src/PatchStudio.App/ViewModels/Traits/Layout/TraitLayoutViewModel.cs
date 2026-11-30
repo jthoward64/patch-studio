@@ -6,9 +6,13 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Traits.Layout;
 
 /// <summary>One patcher's Traits for the selected records, as it lays them out.</summary>
-internal sealed class TraitLayoutViewModel(string title) : ReactiveObject
+/// <param name="title">The patcher's name.</param>
+/// <param name="fold">Whether its Traits are open under its title.</param>
+internal sealed class TraitLayoutViewModel(string title, Fold fold) : ReactiveObject
 {
     public string Title => title;
+
+    public Fold Fold => fold;
 
     public TraitNodeViewModel? Root
     {

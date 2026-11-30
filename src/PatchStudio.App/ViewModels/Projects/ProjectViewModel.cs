@@ -118,7 +118,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             SelectionTraits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
-                .Select(rows => new TraitsTarget(rows)), Act, Plan, icons, ShowProblems);
+                .Select(rows => new TraitsTarget(rows)), Act, Plan, icons, ShowProblems, _folds);
             _icons = icons;
             CurrentTraits = SelectionTraits;
             var references = new ReferenceQueries(_session);
@@ -499,9 +499,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
     }
 
+    // what is folded away in every Traits tab of the project
+    private readonly Folds _folds = new();
+
     // a kept tab follows the project's changes to its records, never the selection
     private void Keep(TraitsTarget target, string title) =>
-        _kept.Add(new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, Plan, _icons!, ShowProblems));
+        _kept.Add(new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds));
 
     private async Task CreateRecordAsync(NewRecordRequest request)
     {

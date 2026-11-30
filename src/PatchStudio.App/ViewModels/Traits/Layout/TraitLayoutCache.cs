@@ -6,12 +6,14 @@ using PatchStudio.Contract.Layout;
 namespace PatchStudio.ViewModels.Traits.Layout;
 
 /// <summary>What one patcher's layout keeps across selections: its node view models, and the Traits each layout node names.</summary>
-internal sealed class TraitLayoutCache(string title) : IDisposable
+/// <param name="title">The patcher's name.</param>
+/// <param name="fold">Whether the patcher's Traits are open under its title.</param>
+internal sealed class TraitLayoutCache(string title, Fold fold) : IDisposable
 {
     private readonly Dictionary<string, TraitNodeViewModel> _nodes = [with(StringComparer.Ordinal)];
     private readonly Dictionary<TraitNode, IReadOnlySet<string>> _traits = [with(ReferenceEqualityComparer.Instance)];
 
-    public TraitLayoutViewModel Layout { get; } = new(title);
+    public TraitLayoutViewModel Layout { get; } = new(title, fold);
 
     /// <summary>The node at a path, made when there is none of its type yet.</summary>
     public T Node<T>(string path, Func<T> make)

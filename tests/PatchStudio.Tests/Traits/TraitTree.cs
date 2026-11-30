@@ -45,6 +45,10 @@ internal static class TraitTree
             _ => null,
         }).FirstOrDefault(n => n is not null);
 
+    /// <returns>The card or band with that title, anywhere in the panel's layouts.</returns>
+    public static TraitSectionViewModel? Titled(TraitsViewModel traits, string name) =>
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitSectionViewModel>().FirstOrDefault(s => s is TraitCardViewModel or TraitBandViewModel && s.Name == name);
+
     /// <returns>The first pair of slot dropdowns anywhere in the panel's layouts.</returns>
     public static TraitPairViewModel? FirstPair(TraitsViewModel traits) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitPairViewModel>().FirstOrDefault();

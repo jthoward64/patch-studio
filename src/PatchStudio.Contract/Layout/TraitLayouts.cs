@@ -17,7 +17,7 @@ public static class TraitLayouts
         TraitCheckboxes checkboxes => checkboxes.Traits,
         TraitRadios radios => radios.Traits,
         TraitList list => list.Traits,
-        TraitSelect select => select.Refinement is { } refinement ? select.Traits.Concat(Traits(refinement)) : select.Traits,
+        TraitSelect select => select.Traits.Concat(select.Toggles ?? []).Concat(select.Refinement is { } refinement ? Traits(refinement) : []),
         TraitPair pair => pair.First.Concat(pair.Second).SelectMany(o => new[] { o.FirstSlot, o.SecondSlot }),
         TraitChoice choice => choice.Branches.SelectMany(b => b.Default is { } d ? Traits(b.Content).Prepend(d) : Traits(b.Content)),
     };

@@ -24,7 +24,21 @@ public sealed class KeywordLayoutTests
             Trait("plainB", "Plain"),
         ]);
 
-        LayoutText.Of(layout).ShouldBe("Section()[Section(Female)[Select(Bra:braOpaque,braSheer) Checks(:braStraps) Checks(Top:topFull)] Checks(Plain:plainA,plainB)]");
+        LayoutText.Of(layout).ShouldBe("Section()[Section(Female)[Select(Bra:braOpaque,braSheer+braStraps) Checks(Top:topFull)] Checks(Plain:plainA,plainB)]");
+    }
+
+    [Fact]
+    public void OnlyALoneSelectTakesItsSectionsOtherKeywordsAndOnlyAsManyAsCheckboxesWouldShow()
+    {
+        static FakeTrait Trait(string name, string section, string? group = null) => new(name, _ => [], group, "Mod", section: section);
+
+        var layout = KeywordLayout.Build(
+        [
+            Trait("a1", "Two", "a"), Trait("b1", "Two", "b"), Trait("loose", "Two"),
+            Trait("g1", "Many", "g"), .. Enumerable.Range(0, KeywordLayout.ListAbove + 1).Select(i => Trait($"m{i}", "Many")),
+        ]);
+
+        LayoutText.Of(layout).ShouldBe("Section()[Section(Mod)[Select(Two:a1) Select(:b1) Checks(:loose) Select(Many:g1) List(:m0,m1,m2,m3,m4,m5,m6,m7,m8)]]");
     }
 
     [Fact]
@@ -46,7 +60,7 @@ public sealed class KeywordLayoutTests
 
         var female = (TraitSection)layout.Children[0];
         female.Help.ShouldBe("Female help");
-        female.Children.Select(c => c.Help).ShouldBe(["Female/Bra help", null]);
+        female.Children.ShouldHaveSingleItem().Help.ShouldBe("Female/Bra help");
         layout.Children[1].Help.ShouldBe("Plain help");
     }
 }

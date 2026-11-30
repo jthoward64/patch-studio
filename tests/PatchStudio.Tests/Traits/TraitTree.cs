@@ -9,9 +9,14 @@ namespace PatchStudio.Tests.Traits;
 /// <summary>The Traits panel's layouts, walked as a user reads them.</summary>
 internal static class TraitTree
 {
-    /// <returns>The row with that label in a group of checkboxes or radios, anywhere in the panel's layouts.</returns>
+    /// <returns>The row with that label in a group of checkboxes or radios or among a select's toggles, anywhere in the panel's layouts.</returns>
     public static TraitRowViewModel? Row(TraitsViewModel traits, string label) =>
-        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitChecksViewModel>().SelectMany(c => c.Rows).FirstOrDefault(r => r.DisplayName == label);
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).SelectMany(n => n switch
+        {
+            TraitChecksViewModel checks => checks.Rows,
+            TraitSelectViewModel select => select.Toggles,
+            _ => [],
+        }).FirstOrDefault(r => r.DisplayName == label);
 
     /// <returns>The group of checkboxes or radios holding the Trait with that name, anywhere in the panel's layouts.</returns>
     public static TraitChecksViewModel? Checks(TraitsViewModel traits, string trait) =>

@@ -87,7 +87,13 @@ internal sealed class TraitNodeBuilder(
         var refinement = select.Refinement is { } r ? Build(r, path + "/r", enabled && on is null && !mixed && other is null, fallback, true) : null;
         if (options.Count == 0)
         {
-            return refinement;
+            var alone = select.Toggles is { } t ? Checks(select, t, false, path + "/t", true) : null;
+            return (alone, refinement) switch
+            {
+                (null, var only) => only,
+                (var only, null) => only,
+                var (checks, refined) => Node(path + "/s", null, () => new TraitSectionViewModel(null)).Update([checks, refined]),
+            };
         }
         var entries = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
         entries.AddRange(options.Select(Entry));
@@ -119,7 +125,7 @@ internal sealed class TraitNodeBuilder(
             sidecar,
             (on ?? other) is { } held ? held.Applied > 0 : options.Any(o => o.Applied > 0));
         node.Suggested.Show([.. options.Select(o => o.Trait.QualifiedName)], suggested);
-        return node.Update(refinement, Warning(select.WarnOnReplace, options));
+        return node.Update([.. Fitting(select.Toggles ?? []).Select(row)], refinement, Warning(select.WarnOnReplace, options));
     }
 
     // the Traits some of the records have as chips, the rest to add

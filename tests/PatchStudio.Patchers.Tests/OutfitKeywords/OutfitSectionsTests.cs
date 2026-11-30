@@ -61,10 +61,21 @@ public sealed class OutfitSectionsTests
 
         var female = root.Children.OfType<TraitSection>().Single(s => s.Name == "Advanced Nudity Detection, female");
         female.Children.OfType<TraitSelect>().Single(s => s.Name == "Bra").Traits.ShouldBe(["AND_Bra", "AND_BraT_Low", "AND_BraT", "AND_BraT_High", "AND_Bra_NoCover"]);
-        var top = female.Children.SkipWhile(c => c.Name != "Armor Top").Take(2).ToList();
-        top[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["AND_ArmorTop", "AND_ArmorTopT_Low", "AND_ArmorTopT", "AND_ArmorTopT_High"]);
-        top[1].ShouldBeOfType<TraitCheckboxes>().Traits.ShouldBe(["AND_ArmorTop_NoCover"]);
+        var top = female.Children.Single(c => c.Name == "Armor Top").ShouldBeOfType<TraitSelect>();
+        top.Traits.ShouldBe(["AND_ArmorTop", "AND_ArmorTopT_Low", "AND_ArmorTopT", "AND_ArmorTopT_High"]);
+        top.Toggles.ShouldBe(["AND_ArmorTop_NoCover"]);
         female.Children[^1].ShouldBeOfType<TraitCheckboxes>().Name.ShouldBe("Other");
+    }
+
+    [Fact]
+    public void ACaekdAreaIsOneSelectOfCoveredOrExposedWithExposedByUnderwearOnItsLine()
+    {
+        var root = BuiltPatchers.Open("outfit", Offering()).Layout;
+
+        var nipples = Nodes(root).OfType<TraitSelect>().Single(s => s.Name == "Nipples (female)");
+
+        nipples.Traits.ShouldBe(["CoveredNipples", "ExposedNipples"], ignoreOrder: true);
+        nipples.Toggles.ShouldBe(["UWExposedNipples"]);
     }
 
     [Fact]
@@ -77,12 +88,12 @@ public sealed class OutfitSectionsTests
 
         sla.Select(c => c.Name).OfType<string>().ShouldBe(["Body outfit", "Parts", "Chest", "Bottom", "Legs", "Skirt", "Panties", "Shoes", "Cape", "Jewelry and piercings", "Toys", "Other"]);
 
-        var bottom = After("Bottom", 2);
-        bottom[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["SLA_PantsNormal", "SLA_MicroHotpants"]);
-        bottom[1].ShouldBeOfType<TraitCheckboxes>().Traits.ShouldBe(["SLA_PelvicCurtain"]);
-        var skirt = After("Skirt", 2);
-        skirt[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["SLA_FullSkirt", "SLA_MiniSkirt", "SLA_MicroSkirt"]);
-        skirt[1].ShouldBeOfType<TraitCheckboxes>().Traits.ShouldBe(["SLA_ShowgirlSkirt"]);
+        var bottom = After("Bottom", 1)[0].ShouldBeOfType<TraitSelect>();
+        bottom.Traits.ShouldBe(["SLA_PantsNormal", "SLA_MicroHotpants"]);
+        bottom.Toggles.ShouldBe(["SLA_PelvicCurtain"]);
+        var skirt = After("Skirt", 1)[0].ShouldBeOfType<TraitSelect>();
+        skirt.Traits.ShouldBe(["SLA_FullSkirt", "SLA_MiniSkirt", "SLA_MicroSkirt"]);
+        skirt.Toggles.ShouldBe(["SLA_ShowgirlSkirt"]);
         After("Panties", 1)[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(
             ["SLA_PantiesNormal", "SLA_ThongT", "SLA_ThongLowleg", "SLA_ThongGstring", "SLA_ThongCString", "SLA_PastiesCrotch"]);
         After("Legs", 1)[0].ShouldBeOfType<TraitCheckboxes>().Traits.ShouldBe(["SLA_HasLeggings", "SLA_HasStockings"]);
@@ -109,6 +120,8 @@ public sealed class OutfitSectionsTests
             new Edit(top.FormKey, new AddKeyword(new KeywordForm(andd.Keywords.Single(k => k.EditorID == "AND_BraT").FormKey))),
         ]);
     }
+
+    private static IEnumerable<TraitNode> Nodes(TraitNode node) => node is TraitSection section ? section.Children.SelectMany(Nodes).Prepend(node) : [node];
 
     private static IReadOnlyList<ITrait> Every() => BuiltPatchers.Open("outfit", Offering()).Traits;
 

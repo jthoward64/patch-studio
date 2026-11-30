@@ -149,13 +149,10 @@ public sealed class VanillaPatcherTests
 
         var root = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.SkyrimSE, master)).Layout.ShouldBeOfType<TraitSection>();
 
-        var vendor = root.Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSection>();
-        var select = vendor.Children[0].ShouldBeOfType<TraitSelect>();
+        var select = root.Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSelect>();
         select.Name.ShouldBe("Vendor");
         select.Traits.ShouldBe(["VendorItemArmor", "VendorItemClothing"]);
-        var rest = vendor.Children[1].ShouldBeOfType<TraitCheckboxes>();
-        rest.Name.ShouldBeNull();
-        rest.Traits.ShouldBe(["VendorNoSale"]);
+        select.Toggles.ShouldBe(["VendorNoSale"]);
     }
 
     [Fact]

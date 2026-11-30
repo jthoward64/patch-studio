@@ -1,14 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.ObjectModel;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Traits.Layout;
 
-/// <summary>A dropdown of Traits, with more specific choices under it.</summary>
+/// <summary>A dropdown of Traits with checkboxes on its line, and more specific choices under it.</summary>
 internal sealed class TraitSelectViewModel(string? name) : TraitNodeViewModel(name)
 {
     public TraitDropdownViewModel Dropdown { get; } = new();
+
+    /// <summary>Updated in place, so rows kept keep their controls.</summary>
+    public ObservableCollection<TraitRowViewModel> Toggles { get; } = [];
 
     public TraitNodeViewModel? Refinement
     {
@@ -26,8 +30,9 @@ internal sealed class TraitSelectViewModel(string? name) : TraitNodeViewModel(na
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public TraitSelectViewModel Update(TraitNodeViewModel? refinement, string? warning = null)
+    public TraitSelectViewModel Update(IReadOnlyList<TraitRowViewModel> toggles, TraitNodeViewModel? refinement, string? warning = null)
     {
+        CollectionSync.To(Toggles, toggles);
         (Refinement, Warning) = (refinement, warning);
         return this;
     }

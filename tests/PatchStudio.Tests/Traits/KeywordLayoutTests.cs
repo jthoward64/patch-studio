@@ -35,6 +35,24 @@ public sealed class KeywordLayoutTests
     });
 
     [Fact]
+    public Task AToggleOnASelectsLineAppliesItsKeywordAndLeavesTheSelectAlone() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("VendorItemArmor", "VendorItemClothing", "VendorNoSale");
+        var plate = game.Mod("Armory").Armors.AddNew("Plate");
+        plate.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("VendorItemArmor"))];
+        using var project = await Selected(game).ConfigureAwait(true);
+        var vendor = TraitTree.SelectNamed(project.Traits!, "Vendor")!;
+        vendor.Toggles.Select(r => r.State.Trait.QualifiedName).ShouldBe(["vanilla:VendorNoSale"]);
+        vendor.Dropdown.Selected!.Key.ShouldBe("vanilla:VendorItemArmor");
+
+        await vendor.Toggles.Single().Toggle.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => TraitTree.SelectNamed(project.Traits!, "Vendor")!.Toggles.Single().IsChecked == true, "the toggle to show on").ConfigureAwait(true);
+
+        project.Project.Actions.ShouldBe([Actions.Applied("vanilla:VendorNoSale", plate.FormKey)], Actions.Comparer);
+        TraitTree.SelectNamed(project.Traits!, "Vendor")!.Dropdown.Selected!.Key.ShouldBe("vanilla:VendorItemArmor");
+    });
+
+    [Fact]
     public Task AChipListShowsWhatALocationHasAndAddsAndTakesOffOthers() => Headless.Run(async () =>
     {
         string[] types = ["LocTypeCity", "LocTypeTown", "LocTypeDungeon", "LocTypeInn", "LocTypeStore", "LocTypeFarm", "LocTypeMine", "LocTypeCastle", "LocTypeTemple", "LocTypeCave"];

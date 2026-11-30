@@ -19,16 +19,16 @@ public sealed class TraitLayoutsTests
     }
 
     [Fact]
-    public void TraitsListsEveryTraitUnderANodeBothSlotsIncluded()
+    public void TraitsListsEveryTraitUnderANodeBothSlotsAndTogglesIncluded()
     {
         var layout = new TraitChoice("Tag",
         [
             new TraitBranch("A", new TraitSection(null, [new TraitCheckboxes(null, ["c"]), new TraitRadios(null, ["r"])])),
-            new TraitBranch("B", new TraitSelect(null, ["g"], Refinement: new TraitPair(null, "Left", [new SlotOption("p", "p#2")], "Right", [new SlotOption("q", "q#2")]))),
+            new TraitBranch("B", new TraitSelect(null, ["g"], Refinement: new TraitPair(null, "Left", [new SlotOption("p", "p#2")], "Right", [new SlotOption("q", "q#2")]), Toggles: ["t"])),
             new TraitBranch("C", new TraitSection(null, []), Default: "d"),
         ]);
 
-        TraitLayouts.Traits(layout).ShouldBe(["c", "r", "g", "p", "p#2", "q", "q#2", "d"]);
+        TraitLayouts.Traits(layout).ShouldBe(["c", "r", "g", "t", "p", "p#2", "q", "q#2", "d"]);
     }
 
     [Fact]

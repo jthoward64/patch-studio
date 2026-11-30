@@ -125,7 +125,7 @@ public sealed class TraitSetHighlightTests
     private static Avalonia.Controls.Presenters.ContentPresenter Field(FieldRow row) =>
         row.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First(p => p.Name == "PART_ContentPresenter");
 
-    private static TraitDropdownViewModel Dropdown(Window window, string label) => (TraitDropdownViewModel)Row(window, label).Content!;
+    private static TraitDropdownViewModel Dropdown(Window window, string label) => ((TraitSelectViewModel)Row(window, label).DataContext!).Dropdown;
 
     private static double Left(Window window, Visual control) => control.TranslatePoint(default, window)!.Value.X;
 }

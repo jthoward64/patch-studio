@@ -68,6 +68,8 @@ SPDX-License-Identifier: GPL-3.0-only
   <!-- a field label's width and the gap after it -->
   <Thickness x:Key="FieldIndent">108 0 0 0</Thickness>
   <x:Double x:Key="ListAddWidth">140</x:Double>
+  <!-- a dropdown sharing its line with checkboxes, narrowest before they go under it -->
+  <x:Double x:Key="SelectMinWidth">160</x:Double>
   <Thickness x:Key="DialogPadding">8</Thickness>
   <!-- the gap above a dialog's buttons -->
   <Thickness x:Key="DialogFooterMargin">0 8 0 0</Thickness>

@@ -46,15 +46,20 @@ public static class KeywordLayout
         return nodes is [var only] ? only : new TraitSection(null, nodes);
     }
 
-    // the first node takes the label and the help
+    // the first node takes the label and the help; a lone select takes up to ListAbove other keywords as its toggles
     private static List<TraitNode> Nodes(string? label, List<ITrait> traits, bool warns, string? help)
     {
         var nodes = new List<TraitNode>();
-        foreach (var group in traits.Where(t => t.Info.ExclusiveGroup is not null).GroupBy(t => t.Info.ExclusiveGroup))
+        var groups = traits.Where(t => t.Info.ExclusiveGroup is not null).GroupBy(t => t.Info.ExclusiveGroup).ToList();
+        var rest = traits.Where(t => t.Info.ExclusiveGroup is null).Select(t => t.Info.Name).ToList();
+        if (groups is [var only] && rest.Count is > 0 and <= ListAbove)
+        {
+            return [new TraitSelect(label, [.. only.Select(t => t.Info.Name)], WarnOnReplace: warns, Toggles: rest) { Help = help }];
+        }
+        foreach (var group in groups)
         {
             nodes.Add(new TraitSelect(nodes.Count == 0 ? label : null, [.. group.Select(t => t.Info.Name)], WarnOnReplace: warns));
         }
-        var rest = traits.Where(t => t.Info.ExclusiveGroup is null).Select(t => t.Info.Name).ToList();
         if (rest.Count > ListAbove)
         {
             nodes.Add(new TraitList(nodes.Count == 0 ? label : null, rest, warns));

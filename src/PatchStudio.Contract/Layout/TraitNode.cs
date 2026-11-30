@@ -35,7 +35,9 @@ public sealed record TraitList(string? Name, IReadOnlyList<string> Traits, bool 
 /// <param name="Sidecar">A button beside it whose pick is a Trait name.</param>
 /// <param name="Refinement">More specific choices shown under it, enabled while it is set to none.</param>
 /// <param name="WarnOnReplace">Warns when its value replaces one the records' plugins gave, such as an item's type.</param>
-public sealed record TraitSelect(string? Name, IReadOnlyList<string> Traits, TraitSidecar? Sidecar = null, TraitNode? Refinement = null, bool WarnOnReplace = false)
+/// <param name="Toggles">Traits any number of which can be on, shown as checkboxes on its line; null for none.</param>
+public sealed record TraitSelect(
+    string? Name, IReadOnlyList<string> Traits, TraitSidecar? Sidecar = null, TraitNode? Refinement = null, bool WarnOnReplace = false, IReadOnlyList<string>? Toggles = null)
     : TraitNode(Name);
 
 /// <summary>

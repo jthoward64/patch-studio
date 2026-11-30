@@ -14,23 +14,21 @@ SPDX-License-Identifier: GPL-3.0-only
              x:Class="PatchStudio.Views.Traits.TraitsView"
              x:DataType="vm:TraitsViewModel">
   <UserControl.Resources>
-    <t:RowTemplates x:Key="RowTemplates">
-      <t:RowTemplates.Check>
-        <DataTemplate x:DataType="vm:TraitRowViewModel">
-          <Border Classes.suggested="{Binding Suggestion, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,8,0">
-            <StackPanel Orientation="Horizontal">
-              <CheckBox Theme="{StaticResource TraitCheckBox}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150">
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                  <t:UsageGlyph UsedOn="{Binding UsedOn}" />
-                  <TextBlock Text="{Binding DisplayName}" Classes.set="{Binding IsSet}" Classes.own="{Binding IsOwn}" />
-                  <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </StackPanel>
-              </CheckBox>
-              <ContentControl Content="{Binding Suggestion}" />
+    <DataTemplate x:Key="CheckRow" x:DataType="vm:TraitRowViewModel">
+      <Border Classes.suggested="{Binding Suggestion, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,8,0">
+        <StackPanel Orientation="Horizontal">
+          <CheckBox Theme="{StaticResource TraitCheckBox}" IsChecked="{Binding IsChecked, Mode=OneWay}" Command="{Binding Toggle}" ToolTip.Tip="{Binding Tip}" MinWidth="150">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <t:UsageGlyph UsedOn="{Binding UsedOn}" />
+              <TextBlock Text="{Binding DisplayName}" Classes.set="{Binding IsSet}" Classes.own="{Binding IsOwn}" />
+              <TextBlock Classes="caution" Margin="0" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
-          </Border>
-        </DataTemplate>
-      </t:RowTemplates.Check>
+          </CheckBox>
+          <ContentControl Content="{Binding Suggestion}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <t:RowTemplates x:Key="RowTemplates" Check="{StaticResource CheckRow}">
       <t:RowTemplates.Radio>
         <DataTemplate x:DataType="vm:TraitRowViewModel">
           <Border Classes.suggested="{Binding Suggestion, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,8,0">
@@ -249,7 +247,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="lvm:TraitSelectViewModel">
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
-        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Content="{Binding Dropdown}" Classes.set="{Binding Dropdown.IsSet}" Classes.own="{Binding Dropdown.IsOwn}" AutomationProperties.Name="{Binding Name}">
+        <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Classes.set="{Binding Dropdown.IsSet}" Classes.own="{Binding Dropdown.IsOwn}" AutomationProperties.Name="{Binding Name}">
           <c:FieldRow.Note>
             <StackPanel>
               <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -257,6 +255,14 @@ SPDX-License-Identifier: GPL-3.0-only
               <ContentControl Content="{Binding Suggested}" />
             </StackPanel>
           </c:FieldRow.Note>
+          <c:BesidePanel Spacing="8">
+            <ContentControl Content="{Binding Dropdown}" MinWidth="{StaticResource SelectMinWidth}" AutomationProperties.Name="{Binding Name}" />
+            <ItemsControl ItemsSource="{Binding Toggles}" ItemTemplate="{StaticResource CheckRow}" IsVisible="{Binding !!Toggles.Count}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+          </c:BesidePanel>
         </c:FieldRow>
         <ContentControl Classes="refinement" Content="{Binding Refinement}" IsVisible="{Binding Refinement, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>

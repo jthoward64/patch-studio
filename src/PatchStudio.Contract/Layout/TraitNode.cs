@@ -15,7 +15,8 @@ public closed record TraitNode(string? Name)
 /// <param name="Name">Shown as a subheader.</param>
 /// <param name="Children">The nodes.</param>
 /// <param name="Collapsed">Folded away under its name until opened, for what is rarely changed.</param>
-public sealed record TraitSection(string? Name, IReadOnlyList<TraitNode> Children, bool Collapsed = false) : TraitNode(Name);
+/// <param name="Card">Shown as a card of its own, its name its title; a layout without one shows as a single card.</param>
+public sealed record TraitSection(string? Name, IReadOnlyList<TraitNode> Children, bool Collapsed = false, bool Card = false) : TraitNode(Name);
 
 /// <summary>Traits any number of which can be on at once.</summary>
 public sealed record TraitCheckboxes(string? Name, IReadOnlyList<string> Traits) : TraitNode(Name);

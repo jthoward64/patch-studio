@@ -37,7 +37,7 @@ public sealed class IerPatcherTests
         string[] sections = ["Female", "Male", "Player", "NPC", "In combat"];
         string[] flags = ["Female", "Male", "Player", "NPC", "Combat"];
         LayoutText.Of(session.Layout.ShouldBeOfType<TraitSection>().Children[0]).ShouldBe(
-            $"Section(Who can equip it)[{string.Join(" ", sections.Zip(flags, (s, f) => $"Select({s}:RestrictEquip:{f},RestrictEquip:!{f})"))} "
+            $"Card(Who can equip it)[{string.Join(" ", sections.Zip(flags, (s, f) => $"Select({s}:RestrictEquip:{f},RestrictEquip:!{f})"))} "
             + "Checks(:RestrictEquip:Level(10)+Player,!ActorTypeVampire,Smithing(50):DebuffPerk)]");
         var notFemale = traits.Single(t => t.Info.Name == "RestrictEquip:!Female");
         notFemale.Info.DisplayName.ShouldBe("not female");

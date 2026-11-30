@@ -342,6 +342,24 @@
   <data name="SectionAdvanced" xml:space="preserve">
     <value>高级</value>
   </data>
+  <data name="RegionWholeBody" xml:space="preserve">
+    <value>全身</value>
+  </data>
+  <data name="RegionTop" xml:space="preserve">
+    <value>上身</value>
+  </data>
+  <data name="RegionBottom" xml:space="preserve">
+    <value>下身</value>
+  </data>
+  <data name="RegionLegsAndFeet" xml:space="preserve">
+    <value>腿和脚</value>
+  </data>
+  <data name="RegionAccessories" xml:space="preserve">
+    <value>配饰</value>
+  </data>
+  <data name="RegionOther" xml:space="preserve">
+    <value>其他</value>
+  </data>
   <data name="ListSeparator" xml:space="preserve">
     <value>，</value>
   </data>

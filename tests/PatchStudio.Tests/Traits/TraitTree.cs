@@ -30,13 +30,20 @@ internal static class TraitTree
     public static TraitChoiceViewModel? Choice(TraitsViewModel traits, string name) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitChoiceViewModel>().FirstOrDefault(c => c.Name == name);
 
-    /// <returns>The select with that name, anywhere in the panel's layouts.</returns>
-    public static TraitSelectViewModel? SelectNamed(TraitsViewModel traits, string name) =>
-        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitSelectViewModel>().FirstOrDefault(s => s.Name == name);
+    /// <returns>The select with that name, or alone under a card with it, anywhere in the panel's layouts.</returns>
+    public static TraitSelectViewModel? SelectNamed(TraitsViewModel traits, string name) => Named<TraitSelectViewModel>(traits, name);
 
-    /// <returns>The chip list with that name, anywhere in the panel's layouts.</returns>
-    public static TraitListViewModel? ListNamed(TraitsViewModel traits, string name) =>
-        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitListViewModel>().FirstOrDefault(l => l.Name == name);
+    /// <returns>The chip list with that name, or alone under a card with it, anywhere in the panel's layouts.</returns>
+    public static TraitListViewModel? ListNamed(TraitsViewModel traits, string name) => Named<TraitListViewModel>(traits, name);
+
+    private static T? Named<T>(TraitsViewModel traits, string name)
+        where T : TraitNodeViewModel =>
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).Select(n => n switch
+        {
+            T named when named.Name == name => named,
+            TraitSectionViewModel { Children: [T alone] } section when section.Name == name => alone,
+            _ => null,
+        }).FirstOrDefault(n => n is not null);
 
     /// <returns>The first pair of slot dropdowns anywhere in the panel's layouts.</returns>
     public static TraitPairViewModel? FirstPair(TraitsViewModel traits) =>

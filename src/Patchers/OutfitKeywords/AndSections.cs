@@ -20,6 +20,14 @@ internal static partial class AndSections
     // parts whose no cover keyword the scans read as the last step of the part's own choice
     private static readonly HashSet<string> NoCoverInChoice = [with(StringComparer.Ordinal), "Bra", "Underwear", "Thong"];
 
+    private static readonly HashSet<string> TopParts = [with(StringComparer.Ordinal), "Bra", "ArmorTop", "ChestCurtain", "Chest"];
+
+    private static readonly HashSet<string> BottomParts =
+    [
+        with(StringComparer.Ordinal), "Underwear", "Thong", "CString", "Hotpants", "Miniskirt", "ArmorBottom", "PelvicCurtain", "Pelvic", "AssCurtain", "Ass",
+        "ShowgirlSkirt", "HimboSkirt", "BananaHammock",
+    ];
+
     // parts made of a single keyword, listed together
     private static readonly HashSet<string> Single =
     [
@@ -31,16 +39,18 @@ internal static partial class AndSections
         if (FlashRisk().Match(editorId) is { Success: true } risk)
         {
             var area = risk.Groups["area"].Value + "FlashRisk";
-            return new(DisplayNames.FromEditorId(area), Exclusive(area, risk.Groups["male"].Success));
+            return new(DisplayNames.FromEditorId(area), Exclusive(area, risk.Groups["male"].Success), Region: Region(risk.Groups["area"].Value));
         }
         if (Part().Match(editorId) is not { Success: true } part || Single.Contains(part.Groups["part"].Value))
         {
-            return new(Strings.SectionOther);
+            return new(Strings.SectionOther, Region: BodyRegions.Other);
         }
         var name = part.Groups["part"].Value;
         var noCover = part.Groups["level"].Value == "_NoCover";
-        return new(DisplayNames.FromEditorId(name), noCover && !NoCoverInChoice.Contains(name) ? null : Exclusive(name, part.Groups["male"].Success));
+        return new(DisplayNames.FromEditorId(name), noCover && !NoCoverInChoice.Contains(name) ? null : Exclusive(name, part.Groups["male"].Success), Region: Region(name));
     }
+
+    private static string Region(string part) => TopParts.Contains(part) ? BodyRegions.Top : BottomParts.Contains(part) ? BodyRegions.Bottom : BodyRegions.Other;
 
     private static string Exclusive(string part, bool male) => male ? $"AND/{part}/Male" : $"AND/{part}";
 

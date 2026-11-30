@@ -26,7 +26,7 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
         [
             .. offered.Select(k => new KeywordTrait(
                 new TraitInfo(k.Keyword.EditorId, k.Keyword.Label, SakrHelp.NoteOf(k.Keyword.EditorId) is { } note ? Punctuation.Qualified(note, k.Keyword.EditorId) : k.Keyword.EditorId, k.Keyword.Sex == "Female" ? Strings.Female : Strings.Male, k.Keyword.Radio ? Group(k.Keyword) : null,
-                    Group: "SAKR", Missing: k.Form is null ? Manifest.Name : null, GroupName: Manifest.Name, Section: k.Keyword.GroupLabel),
+                    Group: "SAKR", Missing: k.Form is null ? Manifest.Name : null, GroupName: Manifest.Name, Section: k.Keyword.GroupLabel, Region: Region(k.Keyword.Group)),
                 k.Offered!,
                 ItemTypes.Armor,
                 k.Keyword.Radio ? [.. groups[Group(k.Keyword)].Where(f => f != k.Offered)] : Array.Empty<KeywordRef>())),
@@ -47,4 +47,12 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
     }
 
     private static string Group(SakrKeyword keyword) => $"{keyword.Sex}/{keyword.Group}";
+
+    private static string Region(string group) => group switch
+    {
+        "armorTop" or "bra" or "top" => BodyRegions.Top,
+        "armorBottom" or "panty" or "pants" or "skirt" => BodyRegions.Bottom,
+        "stockings" or "shoes" => BodyRegions.LegsAndFeet,
+        _ => BodyRegions.Other,
+    };
 }

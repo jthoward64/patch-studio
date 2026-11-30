@@ -137,7 +137,8 @@ public sealed class InjectorPreviewTests
 
         var layout = BuiltPatchers.Open("inventoryinjector", modlist).Layout.ShouldBeOfType<TraitSection>();
 
-        layout.Children.Select(c => (c.GetType().Name, c.Name)).ShouldBe([(nameof(TraitList), "Item type"), (nameof(TraitCheckboxes), "Material")]);
+        layout.Children.Select(c => (c.Name, c.ShouldBeOfType<TraitSection>().Card, c.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().GetType().Name))
+            .ShouldBe([("Item type", true, nameof(TraitList)), ("Material", true, nameof(TraitCheckboxes))]);
         layout.Children.SelectMany(TraitLayouts.Traits).ShouldBe([.. types, .. materials]);
     }
 

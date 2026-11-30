@@ -60,11 +60,13 @@ public sealed class OutfitSectionsTests
         var root = BuiltPatchers.Open("outfit", Offering()).Layout.ShouldBeOfType<TraitSection>();
 
         var female = root.Children.OfType<TraitSection>().Single(s => s.Name == "Advanced Nudity Detection, female");
-        female.Children.OfType<TraitSelect>().Single(s => s.Name == "Bra").Traits.ShouldBe(["AND_Bra", "AND_BraT_Low", "AND_BraT", "AND_BraT_High", "AND_Bra_NoCover"]);
-        var top = female.Children.Single(c => c.Name == "Armor Top").ShouldBeOfType<TraitSelect>();
+        var parts = Nodes(female).Where(n => n is not TraitSection).ToList();
+        parts.OfType<TraitSelect>().Single(s => s.Name == "Bra").Traits.ShouldBe(["AND_Bra", "AND_BraT_Low", "AND_BraT", "AND_BraT_High", "AND_Bra_NoCover"]);
+        var top = parts.Single(c => c.Name == "Armor Top").ShouldBeOfType<TraitSelect>();
         top.Traits.ShouldBe(["AND_ArmorTop", "AND_ArmorTopT_Low", "AND_ArmorTopT", "AND_ArmorTopT_High"]);
         top.Toggles.ShouldBe(["AND_ArmorTop_NoCover"]);
-        female.Children[^1].ShouldBeOfType<TraitCheckboxes>().Name.ShouldBe("Other");
+        female.Children.Select(c => (c.Name, c.ShouldBeOfType<TraitSection>().Card)).ShouldBe([("Top", true), ("Bottom", true), ("Other", true)]);
+        female.Children[^1].ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitCheckboxes>().Name.ShouldBeNull();
     }
 
     [Fact]
@@ -79,14 +81,36 @@ public sealed class OutfitSectionsTests
     }
 
     [Fact]
+    public void EachVocabularysSectionsAreCardsByBodyRegion()
+    {
+        var root = BuiltPatchers.Open("outfit", Offering()).Layout.ShouldBeOfType<TraitSection>();
+        string Regions(string category) =>
+            string.Join("; ", root.Children.Single(c => c.Name == category).ShouldBeOfType<TraitSection>().Children
+                .Select(card => $"{card.Name}: {string.Join(", ", ((TraitSection)card).Children.Select(n => n.Name).OfType<string>())}"));
+
+        Regions("Advanced Nudity Detection, female").ShouldBe(
+            "Top: Chest Curtain, Chest Flash Risk, Armor Top, Bra; Bottom: Ass Curtain, Pelvic Curtain, Miniskirt, Pelvic Flash Risk, Ass Flash Risk, Armor Bottom, "
+            + "Hotpants, Showgirl Skirt, Underwear, Thong, C String; Other: ");
+        Regions("Advanced Nudity Detection, male").ShouldBe(
+            "Top: Chest Curtain, Chest Flash Risk, Armor Top, Bra; Bottom: Ass Curtain, Pelvic Curtain, Miniskirt, Pelvic Flash Risk, Ass Flash Risk, Armor Bottom, "
+            + "Hotpants, Himbo Skirt, Underwear, Thong, Banana Hammock; Other: ");
+        Regions("SexLab Aroused").ShouldBe(
+            "Whole body: Body outfit, Parts; Top: Chest; Bottom: Bottom, Skirt, Panties; Legs and feet: Legs, Shoes; Accessories: Cape, Jewelry and piercings, Toys; Other: ");
+        Regions("Clothing & Armor Exposure Keyword Distribution").ShouldBe(
+            "Top: Nipples (female), Navel (female), Nipples (male), Navel (male); Bottom: Genitals (female), Waist (female), Genitals (male), Waist (male); Other: ");
+    }
+
+    [Fact]
     public void SexLabArousedOffersOneLengthCutOrHeelPerGarmentAndLeavesWhatStacksAsCheckboxes()
     {
         var root = BuiltPatchers.Open("outfit", Offering()).Layout.ShouldBeOfType<TraitSection>();
 
-        var sla = root.Children.OfType<TraitSection>().Single(s => s.Name == "SexLab Aroused").Children;
+        var slaSection = root.Children.OfType<TraitSection>().Single(s => s.Name == "SexLab Aroused");
+        var sla = Nodes(slaSection).Where(n => n is not TraitSection).ToList();
         TraitNode[] After(string heading, int count) => [.. sla.SkipWhile(c => c.Name != heading).Take(count)];
 
-        sla.Select(c => c.Name).OfType<string>().ShouldBe(["Body outfit", "Parts", "Chest", "Bottom", "Legs", "Skirt", "Panties", "Shoes", "Cape", "Jewelry and piercings", "Toys", "Other"]);
+        slaSection.Children.Select(c => c.Name).ShouldBe(["Whole body", "Top", "Bottom", "Legs and feet", "Accessories", "Other"]);
+        sla.Select(c => c.Name).OfType<string>().ShouldBe(["Body outfit", "Parts", "Chest", "Bottom", "Skirt", "Panties", "Legs", "Shoes", "Cape", "Jewelry and piercings", "Toys"]);
 
         var bottom = After("Bottom", 1)[0].ShouldBeOfType<TraitSelect>();
         bottom.Traits.ShouldBe(["SLA_PantsNormal", "SLA_MicroHotpants"]);

@@ -6,15 +6,15 @@ using PatchStudio.Contract.Layout;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>Keyword Traits laid out by category, then by section within one, in the order each first appears.</summary>
+/// <summary>Keyword Traits laid out by category, then by region and section within one, in the order each first appears.</summary>
 public static class KeywordLayout
 {
     /// <summary>Above this many, keywords a record can take any number of are a list rather than checkboxes.</summary>
     public const int ListAbove = 8;
 
     /// <summary>
-    /// A select for each exclusive group, then a list or checkboxes for the other keywords, per section of a category under the
-    /// category's heading, or per category without sections; categories in <paramref name="advanced"/> go last, folded away.
+    /// A select for each exclusive group, then a list or checkboxes for the other keywords, per section of a category. A category is a
+    /// card, or with regions a heading over a card per region; categories in <paramref name="advanced"/> go last, folded away.
     /// </summary>
     /// <param name="traits">The Traits, in the order their categories should show.</param>
     /// <param name="warn">Categories that warn when the project takes away a keyword the records' plugins gave.</param>
@@ -33,17 +33,31 @@ public static class KeywordLayout
         return new TraitSection(null, shown);
     }
 
-    private static TraitNode Category(string name, List<ITrait> traits, bool warns, Func<string, string?, string?> help)
+    // a card per region, under the category's heading, or the category as one card
+    private static TraitSection Category(string name, List<ITrait> traits, bool warns, Func<string, string?, string?> help)
     {
-        if (traits.Any(t => t.Info.Section is not null))
+        if (traits.Any(t => t.Info.Region is not null))
         {
-            return new TraitSection(name, [.. traits.GroupBy(t => t.Info.Section).SelectMany(s => Nodes(s.Key, [.. s], warns, s.Key is null ? null : help(name, s.Key)))])
+            return new TraitSection(name, [.. traits.GroupBy(t => t.Info.Region ?? BodyRegions.Other).Select(r => Card(r.Key, name, [.. r], warns, help))])
             {
                 Help = help(name, null),
             };
         }
-        var nodes = Nodes(name, traits, warns, help(name, null));
-        return nodes is [var only] ? only : new TraitSection(null, nodes);
+        if (traits.Any(t => t.Info.Section is not null))
+        {
+            return Card(name, name, traits, warns, help) with { Help = help(name, null) };
+        }
+        return new TraitSection(name, Nodes(null, traits, warns, null), Card: true) { Help = help(name, null) };
+    }
+
+    // a section alone in a card of its name goes unlabelled
+    private static TraitSection Card(string title, string category, List<ITrait> traits, bool warns, Func<string, string?, string?> help)
+    {
+        var sections = traits.GroupBy(t => t.Info.Section).ToList();
+        return new TraitSection(
+            title,
+            [.. sections.SelectMany(s => Nodes(sections is [_] && s.Key == title ? null : s.Key, [.. s], warns, s.Key is null ? null : help(category, s.Key)))],
+            Card: true);
     }
 
     // the first node takes the label and the help; a lone select takes up to ListAbove other keywords as its toggles

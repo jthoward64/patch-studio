@@ -127,15 +127,15 @@ public sealed class VanillaPatcherTests
 
         var root = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.Fallout4, master)).Layout.ShouldBeOfType<TraitSection>();
 
-        var type = root.Children[0].ShouldBeOfType<TraitSelect>();
-        (type.Name, type.WarnOnReplace, type.Traits.Count).ShouldBe(("Object type", true, 2));
-        var armorType = root.Children[1].ShouldBeOfType<TraitSelect>();
-        (armorType.Name, armorType.WarnOnReplace, armorType.Traits.Count).ShouldBe(("Armor type", true, 2));
-        var mods = root.Children[2].ShouldBeOfType<TraitList>();
-        (mods.Name, mods.WarnOnReplace, mods.Traits.Count).ShouldBe(("Mod association", false, Patchers.Kit.KeywordLayout.ListAbove + 1));
+        var type = Sole(root.Children[0], "Object type").ShouldBeOfType<TraitSelect>();
+        (type.WarnOnReplace, type.Traits.Count).ShouldBe((true, 2));
+        var armorType = Sole(root.Children[1], "Armor type").ShouldBeOfType<TraitSelect>();
+        (armorType.WarnOnReplace, armorType.Traits.Count).ShouldBe((true, 2));
+        var mods = Sole(root.Children[2], "Mod association").ShouldBeOfType<TraitList>();
+        (mods.WarnOnReplace, mods.Traits.Count).ShouldBe((false, Patchers.Kit.KeywordLayout.ListAbove + 1));
         var advanced = root.Children[^1].ShouldBeOfType<TraitSection>();
         (advanced.Name, advanced.Collapsed).ShouldBe(("Advanced", true));
-        advanced.Children.ShouldHaveSingleItem().ShouldBeOfType<TraitCheckboxes>().Name.ShouldBe("Instance naming");
+        Sole(advanced.Children.ShouldHaveSingleItem(), "Instance naming").ShouldBeOfType<TraitCheckboxes>();
     }
 
     [Fact]
@@ -149,8 +149,8 @@ public sealed class VanillaPatcherTests
 
         var root = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.SkyrimSE, master)).Layout.ShouldBeOfType<TraitSection>();
 
-        var select = root.Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSelect>();
-        select.Name.ShouldBe("Vendor");
+        var select = Sole(root.Children.ShouldHaveSingleItem(), "Vendor").ShouldBeOfType<TraitSelect>();
+        select.Name.ShouldBeNull();
         select.Traits.ShouldBe(["VendorItemArmor", "VendorItemClothing"]);
         select.Toggles.ShouldBe(["VendorNoSale"]);
     }
@@ -303,10 +303,11 @@ public sealed class VanillaPatcherTests
         ]);
         behaviour.ShouldAllBe(t => t.AppliesTo(modlist.Context(anvil)));
         var root = session.Layout.ShouldBeOfType<TraitSection>();
-        root.Children[0].ShouldBeOfType<TraitCheckboxes>().Name.ShouldBe("Job");
+        Sole(root.Children[0], "Job").ShouldBeOfType<TraitCheckboxes>();
         var advanced = root.Children[^1].ShouldBeOfType<TraitSection>();
         (advanced.Name, advanced.Collapsed).ShouldBe(("Advanced", true));
-        advanced.Children.Select(c => c.ShouldBeOfType<TraitCheckboxes>().Name).ShouldBe(["Furniture", "Workbench"]);
+        advanced.Children.Select(c => c.Name).ShouldBe(["Furniture", "Workbench"]);
+        advanced.Children.ShouldAllBe(c => Sole(c, c.Name!) is TraitCheckboxes);
     }
 
     [Fact]
@@ -371,7 +372,8 @@ public sealed class VanillaPatcherTests
         }, ignoreOrder: true);
         var advanced = session.Layout.ShouldBeOfType<TraitSection>().Children[^1].ShouldBeOfType<TraitSection>();
         (advanced.Name, advanced.Collapsed).ShouldBe(("Advanced", true));
-        advanced.Children.Select(c => c.ShouldBeOfType<TraitCheckboxes>().Name).ShouldBe(["Animations", "Sound"]);
+        advanced.Children.Select(c => c.Name).ShouldBe(["Animations", "Sound"]);
+        advanced.Children.ShouldAllBe(c => Sole(c, c.Name!) is TraitCheckboxes);
     }
 
     [Fact]
@@ -416,7 +418,7 @@ public sealed class VanillaPatcherTests
         toAmmo.IsPresent(modlist.Context(stim)).ShouldBeFalse();
         benches.Single(t => t.Info.Description == "WorkbenchChemlab").IsPresent(modlist.Context(stim)).ShouldBeTrue();
         toAmmo.Expand(modlist.Context(stim)).ShouldBe([new Edit(stim.FormKey, new SetLink(RecordLink.WorkbenchKeyword, ammo.FormKey))]);
-        session.Layout.ShouldBeOfType<TraitSection>().Children.OfType<TraitSelect>().Single(s => s.Name == "Crafted at").Traits.Count.ShouldBe(2);
+        Sole(session.Layout.ShouldBeOfType<TraitSection>().Children.Single(s => s.Name == "Crafted at"), "Crafted at").ShouldBeOfType<TraitSelect>().Traits.Count.ShouldBe(2);
     }
 
     [Fact]
@@ -526,5 +528,13 @@ public sealed class VanillaPatcherTests
         {
             keyword.Type = Fallout4.Keyword.TypeEnum.ModAssociation;
         }
+    }
+
+    // a category's card, and the one node in it
+    private static TraitNode Sole(TraitNode card, string name)
+    {
+        var section = card.ShouldBeOfType<TraitSection>();
+        (section.Name, section.Card).ShouldBe((name, true));
+        return section.Children.ShouldHaveSingleItem();
     }
 }

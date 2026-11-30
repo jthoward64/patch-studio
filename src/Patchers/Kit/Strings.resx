@@ -348,6 +348,24 @@
   <data name="SectionAdvanced" xml:space="preserve">
     <value>Advanced</value>
   </data>
+  <data name="RegionWholeBody" xml:space="preserve">
+    <value>Whole body</value>
+  </data>
+  <data name="RegionTop" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="RegionBottom" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="RegionLegsAndFeet" xml:space="preserve">
+    <value>Legs and feet</value>
+  </data>
+  <data name="RegionAccessories" xml:space="preserve">
+    <value>Accessories</value>
+  </data>
+  <data name="RegionOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
   <data name="ListSeparator" xml:space="preserve">
     <value>, </value>
   </data>

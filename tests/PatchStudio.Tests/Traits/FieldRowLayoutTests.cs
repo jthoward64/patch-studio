@@ -133,7 +133,9 @@ public sealed class FieldRowLayoutTests
         [.. window.GetVisualDescendants().OfType<SearchComboBox>().Where(c => c.DataContext is RecordLinkViewModel && c.IsEffectivelyVisible).OrderBy(c => Top(window, c))];
 
     private static SearchComboBox? Weight(Window window) =>
-        window.GetVisualDescendants().OfType<SearchComboBox>().FirstOrDefault(c => c.FindAncestorOfType<FieldRow>() is { Label: "Weight class" } && c.DataContext is TraitDropdownViewModel);
+        window.GetVisualDescendants().OfType<SearchComboBox>().FirstOrDefault(c => c.DataContext is TraitDropdownViewModel dropdown && dropdown == WeightClass(window)?.Dropdown);
+
+    private static TraitSelectViewModel? WeightClass(Window window) => TraitTree.SelectNamed((TraitsViewModel)((TraitsView)window.Content!).DataContext!, "Weight class");
 
     private static TextBox? Name(Window window) =>
         window.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => Avalonia.Automation.AutomationProperties.GetName(t) == Strings.EditName);

@@ -13,6 +13,7 @@ namespace PatchStudio.Contract;
 /// <param name="GroupName">The full name of <paramref name="Group"/>, shown where it is not an identifier; null when <paramref name="Group"/> is not short.</param>
 /// <param name="Section">Divides its <paramref name="Category"/> into named parts, such as a garment or a body area; null for none.</param>
 /// <param name="Missing">The mod it needs that the load order lacks, by name, offered as <see cref="IModlistContext.OffersMissing"/> asks; null when installed.</param>
+/// <param name="Region">The part of the body its <paramref name="Section"/> belongs to, such as the top, which groups sections of a category; null for none.</param>
 public sealed record TraitInfo(
     string Name, string DisplayName, string? Description = null, string? Category = null, string? ExclusiveGroup = null, PreviewIcon? Icon = null,
-    string? Group = null, string? Missing = null, string? GroupName = null, string? Section = null);
+    string? Group = null, string? Missing = null, string? GroupName = null, string? Section = null, string? Region = null);

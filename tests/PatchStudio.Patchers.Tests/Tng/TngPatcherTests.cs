@@ -180,7 +180,7 @@ public sealed class TngPatcherTests
 
         traits.Select(t => t.Info.Name).ShouldBe(["TNG_Covering", "TNG_Revealing", "TNG_RevealingOnlyWomen", "TNG_RevealingOnlyMen"]);
         traits.ShouldAllBe(t => t.Info.ExclusiveGroup == "TNG" && t.Info.Group == "TNG");
-        BuiltPatchers.Open("tng", modlist).Layout.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSelect>().Traits
+        BuiltPatchers.Open("tng", modlist).Layout.ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSection>().Children.ShouldHaveSingleItem().ShouldBeOfType<TraitSelect>().Traits
             .ShouldBe(["TNG_Covering", "TNG_Revealing", "TNG_RevealingOnlyWomen", "TNG_RevealingOnlyMen"]);
         traits[1].Expand(modlist.Context(revealing)).Select(e => e.Change).ShouldBe(
             [new RemoveKeyword(new KeywordForm(Status(0xFFD))), new AddKeyword(new KeywordForm(Status(0xFFF)))]);

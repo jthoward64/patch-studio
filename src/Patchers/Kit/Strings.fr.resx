@@ -336,6 +336,24 @@
   <data name="SectionAdvanced" xml:space="preserve">
     <value>Avancé</value>
   </data>
+  <data name="RegionWholeBody" xml:space="preserve">
+    <value>Corps entier</value>
+  </data>
+  <data name="RegionTop" xml:space="preserve">
+    <value>Haut du corps</value>
+  </data>
+  <data name="RegionBottom" xml:space="preserve">
+    <value>Bas du corps</value>
+  </data>
+  <data name="RegionLegsAndFeet" xml:space="preserve">
+    <value>Jambes et pieds</value>
+  </data>
+  <data name="RegionAccessories" xml:space="preserve">
+    <value>Accessoires</value>
+  </data>
+  <data name="RegionOther" xml:space="preserve">
+    <value>Autres</value>
+  </data>
   <data name="ListSeparator" xml:space="preserve">
     <value>, </value>
   </data>

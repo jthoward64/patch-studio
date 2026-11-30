@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Layout;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Sakr;
@@ -31,7 +32,7 @@ public sealed class SakrPatcherTests
             ("Bikini", "Female", "Bra", "Female/bra", "SAKR"),
             ("Sheer", "Female", "Bra", null, "SAKR"),
         ]);
-        LayoutText.Of(BuiltPatchers.Open("sakr", modlist).Layout).ShouldBe("Section()[Section(Female)[Select(Bra:sakr_kwd_braNormal,sakr_kwd_braBikini+sakr_kwd_braTagSheer)]]");
+        LayoutText.Of(BuiltPatchers.Open("sakr", modlist).Layout).ShouldBe("Section()[Section(Female)[Card(Top)[Select(Bra:sakr_kwd_braNormal,sakr_kwd_braBikini+sakr_kwd_braTagSheer)]]]");
         traits.Single(t => t.Info.Name == "sakr_kwd_braBikini").Expand(modlist.Context(top)).ShouldBe(
         [
             new Edit(top.FormKey, new RemoveKeyword(new KeywordForm(normal.FormKey))),
@@ -52,5 +53,16 @@ public sealed class SakrPatcherTests
 
         bikini.Info.Missing.ShouldBe("Skimpy Armor Keyword Resource");
         bikini.Expand(modlist.Context(top)).ShouldBe([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("sakr_kwd_braBikini")))]);
+    }
+
+    [Fact]
+    public void EachSexsGroupsAreCardsByBodyRegion()
+    {
+        var modlist = new TestModlist(GameRelease.Fallout4, new Fallout4Mod(ModKey.FromFileName("Armors.esp"), Fallout4Release.Fallout4)) { OffersMissing = true };
+
+        var female = BuiltPatchers.Open("sakr", modlist).Layout.ShouldBeOfType<TraitSection>().Children[0].ShouldBeOfType<TraitSection>();
+
+        female.Children.Select(c => $"{c.Name}: {string.Join(", ", c.ShouldBeOfType<TraitSection>().Children.Select(n => n.Name))}").ShouldBe(
+            ["Top: Top armor, Bra, Top", "Bottom: Bottom armor, Panty, Pants, Skirt", "Legs and feet: Stockings, Shoes"], ignoreOrder: true);
     }
 }

@@ -339,6 +339,24 @@
   <data name="SectionAdvanced" xml:space="preserve">
     <value>詳細設定</value>
   </data>
+  <data name="RegionWholeBody" xml:space="preserve">
+    <value>全身</value>
+  </data>
+  <data name="RegionTop" xml:space="preserve">
+    <value>上半身</value>
+  </data>
+  <data name="RegionBottom" xml:space="preserve">
+    <value>下半身</value>
+  </data>
+  <data name="RegionLegsAndFeet" xml:space="preserve">
+    <value>脚と足</value>
+  </data>
+  <data name="RegionAccessories" xml:space="preserve">
+    <value>アクセサリー</value>
+  </data>
+  <data name="RegionOther" xml:space="preserve">
+    <value>その他</value>
+  </data>
   <data name="ListSeparator" xml:space="preserve">
     <value>、</value>
   </data>

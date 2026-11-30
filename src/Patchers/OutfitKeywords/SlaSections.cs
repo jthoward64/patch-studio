@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Patchers.Kit;
+
 namespace PatchStudio.Patchers.OutfitKeywords;
 
 /// <summary>SexLab Aroused's keywords by what they describe; one garment has one length, cut or heel, so those exclude each other.</summary>
@@ -59,7 +61,17 @@ internal static class SlaSections
     private static readonly Dictionary<string, int> Ranks = Entries.Index().ToDictionary(e => e.Item.EditorId, e => e.Index, StringComparer.Ordinal);
 
     public static OutfitSection Of(string editorId) =>
-        Ranks.TryGetValue(editorId, out var rank) ? new(Entries[rank].Section(), Entries[rank].ExclusiveGroup, rank) : new(Strings.SectionOther);
+        Ranks.TryGetValue(editorId, out var rank)
+            ? new(Entries[rank].Section(), Entries[rank].ExclusiveGroup, rank, Region(Entries[rank].Section()))
+            : new(Strings.SectionOther, Region: BodyRegions.Other);
+
+    private static string Region(string section) =>
+        section == Strings.SectionBodyOutfit || section == Strings.SectionParts ? BodyRegions.WholeBody
+        : section == Strings.SectionChest ? BodyRegions.Top
+        : section == Strings.SectionBottom || section == Strings.SectionSkirt || section == Strings.SectionPanties ? BodyRegions.Bottom
+        : section == Strings.SectionLegs || section == Strings.SectionShoes ? BodyRegions.LegsAndFeet
+        : section == Strings.SectionCape || section == Strings.SectionJewelry || section == Strings.SectionToys ? BodyRegions.Accessories
+        : BodyRegions.Other;
 
     private sealed record Entry(string EditorId, Func<string> Section, string? ExclusiveGroup = null);
 }

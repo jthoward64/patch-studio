@@ -10,7 +10,7 @@ internal static class LayoutText
 {
     public static string Of(TraitNode node) => node switch
     {
-        TraitSection section => $"{(section.Collapsed ? "Fold" : "Section")}({section.Name})[{string.Join(" ", section.Children.Select(Of))}]",
+        TraitSection section => $"{(section.Collapsed ? "Fold" : section.Card ? "Card" : "Section")}({section.Name})[{string.Join(" ", section.Children.Select(Of))}]",
         TraitSelect select => $"Select({select.Name}:{string.Join(",", select.Traits)}{(select.Toggles is { } toggles ? "+" + string.Join(",", toggles) : "")})",
         TraitList list => $"List({list.Name}:{string.Join(",", list.Traits)})",
         TraitCheckboxes checks => $"Checks({checks.Name}:{string.Join(",", checks.Traits)})",

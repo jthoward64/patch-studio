@@ -69,6 +69,6 @@ internal static class SakrHelp
                 : null);
     }
 
-    /// <summary>Help by category and section, as <see cref="Kit.KeywordLayout.Build"/> takes it.</summary>
+    /// <summary>Help by category and section, as <see cref="Kit.KeywordLayout.Build(IEnumerable{PatchStudio.Contract.TraitInfo}, IReadOnlySet{string}?, IReadOnlySet{string}?, Func{string, string?, string?}?)"/> takes it.</summary>
     public static string? Of(string? section) => section is null ? Strings.Help : Groups.GetValueOrDefault(section);
 }

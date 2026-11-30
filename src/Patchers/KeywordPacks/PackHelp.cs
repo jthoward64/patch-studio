@@ -23,6 +23,6 @@ internal static class PackHelp
         [Fallout4Packs.Iaf] = Strings.HelpIaf,
     };
 
-    /// <summary>Help by category and section, as <see cref="Kit.KeywordLayout.Build"/> takes it.</summary>
+    /// <summary>Help by category and section, as <see cref="Kit.KeywordLayout.Build(IEnumerable{PatchStudio.Contract.TraitInfo}, IReadOnlySet{string}?, IReadOnlySet{string}?, Func{string, string?, string?}?)"/> takes it.</summary>
     public static string? Of(string category, string? section) => section is null ? ByCategory.GetValueOrDefault(category) : null;
 }

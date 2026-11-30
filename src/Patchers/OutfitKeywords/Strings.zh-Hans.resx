@@ -33,6 +33,12 @@
   <data name="GroupAndMale" xml:space="preserve">
     <value>Advanced Nudity Detection，男性</value>
   </data>
+  <data name="GroupCaekdFemale" xml:space="preserve">
+    <value>Clothing &amp; Armor Exposure Keyword Distribution，女性</value>
+  </data>
+  <data name="GroupCaekdMale" xml:space="preserve">
+    <value>Clothing &amp; Armor Exposure Keyword Distribution，男性</value>
+  </data>
   <data name="NameContains" xml:space="preserve">
     <value>名称包含“{0}”</value>
   </data>
@@ -47,12 +53,6 @@
   </data>
   <data name="SectionOther" xml:space="preserve">
     <value>其他</value>
-  </data>
-  <data name="SectionFemaleArea" xml:space="preserve">
-    <value>{0}（女性）</value>
-  </data>
-  <data name="SectionMaleArea" xml:space="preserve">
-    <value>{0}（男性）</value>
   </data>
   <data name="SectionBodyOutfit" xml:space="preserve">
     <value>身体服装</value>

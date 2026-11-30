@@ -20,7 +20,7 @@ public sealed class OutfitSectionsTests
     {
         var traits = Every();
 
-        string[] large = ["Advanced Nudity Detection, female", "Advanced Nudity Detection, male", "SexLab Aroused", "Outfit Reaction Framework", "Clothing & Armor Exposure Keyword Distribution"];
+        string[] large = ["Advanced Nudity Detection, female", "Advanced Nudity Detection, male", "SexLab Aroused", "Outfit Reaction Framework", CaekdFemale, CaekdMale];
         traits.Where(t => large.Contains(t.Info.Category)).ShouldAllBe(t => t.Info.Section != null);
         traits.Where(t => t.Info.Section == "Other").Select(t => t.Info.Name).Distinct().Order(StringComparer.Ordinal).ShouldBe(
         [
@@ -50,8 +50,8 @@ public sealed class OutfitSectionsTests
         Members("AND_ChestCurtain").ShouldBe(["AND_ChestCurtain", "AND_ChestCurtainT"]);
         Members("AND_CString").ShouldBe(["AND_CString", "AND_CStringT_Low", "AND_CStringT", "AND_CStringT_High"]);
         traits["AND_Ignore"].Info.ExclusiveGroup.ShouldBeNull();
-        traits["CoveredNipplesM"].Info.Section.ShouldBe("Nipples (male)");
-        traits["UWExposedNipples"].Info.Section.ShouldBe("Nipples (female)");
+        (traits["CoveredNipplesM"].Info.Category, traits["CoveredNipplesM"].Info.Section).ShouldBe((CaekdMale, "Nipples"));
+        (traits["UWExposedNipples"].Info.Category, traits["UWExposedNipples"].Info.Section).ShouldBe((CaekdFemale, "Nipples"));
     }
 
     [Fact]
@@ -74,7 +74,8 @@ public sealed class OutfitSectionsTests
     {
         var root = BuiltPatchers.Open("outfit", Offering()).Layout;
 
-        var nipples = Nodes(root).OfType<TraitSelect>().Single(s => s.Name == "Nipples (female)");
+        var female = ((TraitSection)root).Children.Single(c => c.Name == CaekdFemale);
+        var nipples = Nodes(female).OfType<TraitSelect>().Single(s => s.Name == "Nipples");
 
         nipples.Traits.ShouldBe(["CoveredNipples", "ExposedNipples"], ignoreOrder: true);
         nipples.Toggles.ShouldBe(["UWExposedNipples"]);
@@ -96,8 +97,23 @@ public sealed class OutfitSectionsTests
             + "Hotpants, Himbo Skirt, Underwear, Thong, Banana Hammock; Other: ");
         Regions("SexLab Aroused").ShouldBe(
             "Whole body: Body outfit, Parts; Top: Chest; Bottom: Bottom, Skirt, Panties; Legs and feet: Legs, Shoes; Accessories: Cape, Jewelry and piercings, Toys; Other: ");
-        Regions("Clothing & Armor Exposure Keyword Distribution").ShouldBe(
-            "Top: Nipples (female), Navel (female), Nipples (male), Navel (male); Bottom: Genitals (female), Waist (female), Genitals (male), Waist (male); Other: ");
+        Regions(CaekdFemale).ShouldBe("Top: Nipples, Navel; Bottom: Genitals, Waist; Other: ");
+        Regions(CaekdMale).ShouldBe("Top: Nipples, Navel; Bottom: Genitals, Waist; Other: ");
+    }
+
+    [Fact]
+    public void CaekdsFemaleAndMaleBandsEachHaveItsHelpAndClothingUnderwearWhichServesBoth()
+    {
+        var root = BuiltPatchers.Open("outfit", Offering()).Layout.ShouldBeOfType<TraitSection>();
+
+        var bands = root.Children.Where(c => c.Name is CaekdFemale or CaekdMale).ToList();
+        bands.Count.ShouldBe(2);
+        foreach (var band in bands)
+        {
+            band.Help.ShouldNotBeNullOrEmpty();
+            LayoutText.Of(((TraitSection)band).Children[^1]).ShouldBe("Card(Other)[Checks(:ClothingUnderwear)]");
+        }
+        Every().Count(t => t.Info.Name == "ClothingUnderwear").ShouldBe(1);
     }
 
     [Fact]
@@ -144,6 +160,10 @@ public sealed class OutfitSectionsTests
             new Edit(top.FormKey, new AddKeyword(new KeywordForm(andd.Keywords.Single(k => k.EditorID == "AND_BraT").FormKey))),
         ]);
     }
+
+    private const string CaekdFemale = "Clothing & Armor Exposure Keyword Distribution, female";
+
+    private const string CaekdMale = "Clothing & Armor Exposure Keyword Distribution, male";
 
     private static IEnumerable<TraitNode> Nodes(TraitNode node) => node is TraitSection section ? section.Children.SelectMany(Nodes).Prepend(node) : [node];
 

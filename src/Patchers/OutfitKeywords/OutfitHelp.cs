@@ -14,10 +14,11 @@ internal static class OutfitHelp
 
     private static readonly ModKey Bare = ModKey.FromFileName("BARE_ArousalUndress.esp");
 
-    /// <returns>Help by category and section, as <see cref="KeywordLayout.Build"/> takes it.</returns>
+    /// <returns>Help by category and section, as <see cref="KeywordLayout.Build(IEnumerable{PatchStudio.Contract.TraitInfo}, IReadOnlySet{string}?, IReadOnlySet{string}?, Func{string, string?, string?}?)"/> takes it.</returns>
     public static Func<string, string?, string?> For(Catalog catalog, IModlistContext modlist)
     {
         var groups = catalog.Groups.ToDictionary(g => GroupNames.Of(g.Name), g => g.Name, StringComparer.Ordinal);
+        groups[Strings.GroupCaekdFemale] = groups[Strings.GroupCaekdMale] = "CAEKD";
         return (category, section) => groups.GetValueOrDefault(category) is { } group ? section is null ? Of(group, modlist) : SectionOf(group, section) : null;
     }
 

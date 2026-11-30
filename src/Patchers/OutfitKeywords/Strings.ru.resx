@@ -33,6 +33,12 @@
   <data name="GroupAndMale" xml:space="preserve">
     <value>Advanced Nudity Detection, мужской</value>
   </data>
+  <data name="GroupCaekdFemale" xml:space="preserve">
+    <value>Clothing &amp; Armor Exposure Keyword Distribution, женский</value>
+  </data>
+  <data name="GroupCaekdMale" xml:space="preserve">
+    <value>Clothing &amp; Armor Exposure Keyword Distribution, мужской</value>
+  </data>
   <data name="NameContains" xml:space="preserve">
     <value>Название содержит «{0}»</value>
   </data>
@@ -47,12 +53,6 @@
   </data>
   <data name="SectionOther" xml:space="preserve">
     <value>Прочее</value>
-  </data>
-  <data name="SectionFemaleArea" xml:space="preserve">
-    <value>{0} (женщины)</value>
-  </data>
-  <data name="SectionMaleArea" xml:space="preserve">
-    <value>{0} (мужчины)</value>
   </data>
   <data name="SectionBodyOutfit" xml:space="preserve">
     <value>Одежда на тело</value>

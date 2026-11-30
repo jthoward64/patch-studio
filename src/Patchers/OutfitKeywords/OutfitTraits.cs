@@ -42,7 +42,7 @@ internal static class OutfitTraits
                     // a keyword no plugin defines but its framework's is missing only when that plugin is
                     var missing = k.Form is null && !modlist.IsActive(k.Plugin) ? k.Plugin.FileName.String : null;
                     return new KeywordTrait(
-                        new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), GroupNames.Of(k.Group.Name), group,
+                        new TraitInfo(k.EditorId, DisplayNames.FromEditorId(k.EditorId, prefixes[k.Group.Name]), Description(k, modlist), sections[k.EditorId].Category ?? GroupNames.Of(k.Group.Name), group,
                             Group: GroupNames.ShortOf(k.Group.Name), Missing: missing, GroupName: GroupNames.Of(k.Group.Name), Section: sections[k.EditorId].Name, Region: sections[k.EditorId].Region),
                         o.Offered!,
                         ItemTypes.Armor,
@@ -51,6 +51,11 @@ internal static class OutfitTraits
                 }),
         ];
     }
+
+    /// <summary>The Traits' details to lay out: each Trait, then again under another category for one that shows in two.</summary>
+    public static IEnumerable<TraitInfo> Listed(IReadOnlyList<ITrait> traits) =>
+        traits.Select(t => t.Info).Concat(traits.Select(t => t.Info).Where(i => i.Group is { } group && OutfitSections.Of(group, i.Name).AlsoUnder is not null)
+            .Select(i => i with { Category = OutfitSections.Of(i.Group!, i.Name).AlsoUnder }));
 
     // catalogue notes that misstate what the keyword does
     private static readonly Dictionary<string, string> Rewritten = new(StringComparer.Ordinal)

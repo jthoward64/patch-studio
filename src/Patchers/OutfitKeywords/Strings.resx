@@ -33,6 +33,12 @@
   <data name="GroupAndMale" xml:space="preserve">
     <value>Advanced Nudity Detection, male</value>
   </data>
+  <data name="GroupCaekdFemale" xml:space="preserve">
+    <value>Clothing &amp; Armor Exposure Keyword Distribution, female</value>
+  </data>
+  <data name="GroupCaekdMale" xml:space="preserve">
+    <value>Clothing &amp; Armor Exposure Keyword Distribution, male</value>
+  </data>
   <data name="GroupBare" xml:space="preserve">
     <value>Brimming Arousal Reveals Everything</value>
   </data>
@@ -59,12 +65,6 @@
   </data>
   <data name="SectionOther" xml:space="preserve">
     <value>Other</value>
-  </data>
-  <data name="SectionFemaleArea" xml:space="preserve">
-    <value>{0} (female)</value>
-  </data>
-  <data name="SectionMaleArea" xml:space="preserve">
-    <value>{0} (male)</value>
   </data>
   <data name="SectionBodyOutfit" xml:space="preserve">
     <value>Body outfit</value>

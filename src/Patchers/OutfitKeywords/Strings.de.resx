@@ -42,12 +42,6 @@
   <data name="SectionOther" xml:space="preserve">
     <value>Sonstiges</value>
   </data>
-  <data name="SectionFemaleArea" xml:space="preserve">
-    <value>{0} (weiblich)</value>
-  </data>
-  <data name="SectionMaleArea" xml:space="preserve">
-    <value>{0} (männlich)</value>
-  </data>
   <data name="SectionBodyOutfit" xml:space="preserve">
     <value>Körperoutfit</value>
   </data>
@@ -104,5 +98,11 @@
   </data>
   <data name="GroupAndMale" xml:space="preserve">
     <value>Advanced Nudity Detection, männlich</value>
+  </data>
+  <data name="GroupCaekdFemale" xml:space="preserve">
+    <value>Clothing &amp; Armor Exposure Keyword Distribution, weiblich</value>
+  </data>
+  <data name="GroupCaekdMale" xml:space="preserve">
+    <value>Clothing &amp; Armor Exposure Keyword Distribution, männlich</value>
   </data>
 </root>

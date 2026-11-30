@@ -66,7 +66,8 @@ public sealed partial class TranslationTests
             .ShouldBeEmpty();
     }
 
-    private static readonly string[] ModsNamedForKeywords = ["Skimpy Armor Keyword Resource", "Outfit Keyword Tagger", "Keyword Item Distributor"];
+    private static readonly string[] ModsNamedForKeywords =
+        ["Skimpy Armor Keyword Resource", "Outfit Keyword Tagger", "Keyword Item Distributor", "Clothing & Armor Exposure Keyword Distribution"];
 
     // the English word, not a mod named with it nor an editor ID or file name containing it
     [Theory]

@@ -1017,6 +1017,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Texture</value>
   </data>
+  <data name="OutfitView" xml:space="preserve">
+    <value>Outfit</value>
+  </data>
+  <data name="OutfitViewTip" xml:space="preserve">
+    <value>Say what the selected outfits are, in every outfit vocabulary installed at once</value>
+  </data>
+  <data name="OutfitHelp" xml:space="preserve">
+    <value>Each answer goes at once on the selected records in every outfit vocabulary installed, as a change you can undo; questions come and go with the answers.</value>
+  </data>
+  <data name="OutfitNothing" xml:space="preserve">
+    <value>No outfit vocabulary installed applies to the selected records.</value>
+  </data>
   <data name="PresetGroupSex" xml:space="preserve">
     <value>Worn by</value>
   </data>

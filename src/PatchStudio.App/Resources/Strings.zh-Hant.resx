@@ -993,6 +993,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>貼圖</value>
   </data>
+  <data name="OutfitView" xml:space="preserve">
+    <value>服裝</value>
+  </data>
+  <data name="OutfitViewTip" xml:space="preserve">
+    <value>一次在所有已安裝的服裝詞彙中說明所選服裝是什麼</value>
+  </data>
+  <data name="OutfitHelp" xml:space="preserve">
+    <value>每個回答都會立即在所有已安裝的服裝詞彙中套用到所選記錄，作為可復原的修改；問題會隨回答出現或消失。</value>
+  </data>
+  <data name="OutfitNothing" xml:space="preserve">
+    <value>沒有已安裝的服裝詞彙適用於所選記錄。</value>
+  </data>
   <data name="PresetGroupSex" xml:space="preserve">
     <value>穿著者</value>
   </data>

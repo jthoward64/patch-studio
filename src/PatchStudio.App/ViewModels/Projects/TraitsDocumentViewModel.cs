@@ -18,6 +18,9 @@ internal enum TraitsDocumentView
 
     /// <summary>The rules touching the records.</summary>
     Rules,
+
+    /// <summary>The records as outfits, asked fact by fact.</summary>
+    Outfit,
 }
 
 /// <summary>A Traits tab's records, shown one of several ways; each tab keeps its own.</summary>
@@ -54,6 +57,7 @@ internal sealed class TraitsDocumentViewModel : ReactiveObject
             this.RaisePropertyChanged(nameof(ShowsTraits));
             this.RaisePropertyChanged(nameof(ShowsEdits));
             this.RaisePropertyChanged(nameof(ShowsRules));
+            this.RaisePropertyChanged(nameof(ShowsOutfit));
         }
     }
 
@@ -76,5 +80,12 @@ internal sealed class TraitsDocumentViewModel : ReactiveObject
     {
         get => View == TraitsDocumentView.Rules;
         set => View = value ? TraitsDocumentView.Rules : View;
+    }
+
+    /// <summary>Whether the Outfit view is the one shown; setting it shows it.</summary>
+    public bool ShowsOutfit
+    {
+        get => View == TraitsDocumentView.Outfit;
+        set => View = value ? TraitsDocumentView.Outfit : View;
     }
 }

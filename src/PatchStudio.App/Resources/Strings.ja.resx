@@ -993,6 +993,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>テクスチャ</value>
   </data>
+  <data name="OutfitView" xml:space="preserve">
+    <value>衣装</value>
+  </data>
+  <data name="OutfitViewTip" xml:space="preserve">
+    <value>選んだ衣装が何かを、インストール済みのすべての衣装語彙にまとめて設定します</value>
+  </data>
+  <data name="OutfitHelp" xml:space="preserve">
+    <value>回答はそのまま、インストール済みのすべての衣装語彙で選んだレコードに反映され、元に戻せる変更になります。質問は回答に応じて増減します。</value>
+  </data>
+  <data name="OutfitNothing" xml:space="preserve">
+    <value>選んだレコードに当てはまる衣装語彙がインストールされていません。</value>
+  </data>
   <data name="PresetGroupSex" xml:space="preserve">
     <value>着用者</value>
   </data>

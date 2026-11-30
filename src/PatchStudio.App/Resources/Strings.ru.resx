@@ -987,6 +987,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Текстура</value>
   </data>
+  <data name="OutfitView" xml:space="preserve">
+    <value>Наряд</value>
+  </data>
+  <data name="OutfitViewTip" xml:space="preserve">
+    <value>Указать, что представляют собой выбранные наряды, сразу во всех установленных словарях нарядов</value>
+  </data>
+  <data name="OutfitHelp" xml:space="preserve">
+    <value>Каждый ответ сразу применяется к выбранным записям во всех установленных словарях нарядов как отменяемое изменение; вопросы появляются и исчезают в зависимости от ответов.</value>
+  </data>
+  <data name="OutfitNothing" xml:space="preserve">
+    <value>Ни один установленный словарь нарядов не относится к выбранным записям.</value>
+  </data>
   <data name="PresetGroupSex" xml:space="preserve">
     <value>Кто носит</value>
   </data>

@@ -15,11 +15,13 @@ SPDX-License-Identifier: GPL-3.0-only
       <ToggleButton Content="{x:Static res:Strings.TraitsTitle}" IsChecked="{Binding ShowsTraits}" ToolTip.Tip="{x:Static res:Strings.TraitsViewTip}" />
       <ToggleButton Content="{x:Static res:Strings.EditsView}" IsChecked="{Binding ShowsEdits}" ToolTip.Tip="{x:Static res:Strings.EditsViewTip}" />
       <ToggleButton Content="{x:Static res:Strings.RulesView}" IsChecked="{Binding ShowsRules}" ToolTip.Tip="{x:Static res:Strings.RulesViewTip}" />
+      <ToggleButton Content="{x:Static res:Strings.OutfitView}" IsChecked="{Binding ShowsOutfit}" ToolTip.Tip="{x:Static res:Strings.OutfitViewTip}" />
     </StackPanel>
     <Grid>
       <t:TraitsView DataContext="{Binding Traits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsTraits}" />
       <p:EditsView DataContext="{Binding Edits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsEdits}" />
       <p:RulesView DataContext="{Binding Rules}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsRules}" />
+      <t:OutfitView DataContext="{Binding Traits.Outfit}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsOutfit}" />
     </Grid>
   </DockPanel>
 </UserControl>

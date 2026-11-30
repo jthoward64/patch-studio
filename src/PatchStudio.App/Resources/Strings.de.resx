@@ -957,6 +957,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Textur</value>
   </data>
+  <data name="OutfitView" xml:space="preserve">
+    <value>Outfit</value>
+  </data>
+  <data name="OutfitViewTip" xml:space="preserve">
+    <value>Angeben, was die gewählten Outfits sind, in allen installierten Outfit-Vokabularen zugleich</value>
+  </data>
+  <data name="OutfitHelp" xml:space="preserve">
+    <value>Jede Antwort wirkt sofort auf die gewählten Datensätze in allen installierten Outfit-Vokabularen, als rückgängig machbare Änderung; Fragen kommen und gehen mit den Antworten.</value>
+  </data>
+  <data name="OutfitNothing" xml:space="preserve">
+    <value>Kein installiertes Outfit-Vokabular gilt für die gewählten Datensätze.</value>
+  </data>
   <data name="PresetGroupSex" xml:space="preserve">
     <value>Getragen von</value>
   </data>

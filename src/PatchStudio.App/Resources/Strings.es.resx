@@ -993,6 +993,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Textura</value>
   </data>
+  <data name="OutfitView" xml:space="preserve">
+    <value>Atuendo</value>
+  </data>
+  <data name="OutfitViewTip" xml:space="preserve">
+    <value>Indicar qué son los atuendos seleccionados, en todos los vocabularios de atuendos instalados a la vez</value>
+  </data>
+  <data name="OutfitHelp" xml:space="preserve">
+    <value>Cada respuesta se aplica en el acto a los registros seleccionados en todos los vocabularios de atuendos instalados, como un cambio que se puede deshacer; las preguntas aparecen y desaparecen según las respuestas.</value>
+  </data>
+  <data name="OutfitNothing" xml:space="preserve">
+    <value>Ningún vocabulario de atuendos instalado se aplica a los registros seleccionados.</value>
+  </data>
   <data name="PresetGroupSex" xml:space="preserve">
     <value>Lo lleva</value>
   </data>

@@ -987,6 +987,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>纹理</value>
   </data>
+  <data name="OutfitView" xml:space="preserve">
+    <value>服装</value>
+  </data>
+  <data name="OutfitViewTip" xml:space="preserve">
+    <value>一次在所有已安装的服装词汇中说明所选服装是什么</value>
+  </data>
+  <data name="OutfitHelp" xml:space="preserve">
+    <value>每个回答都会立即在所有已安装的服装词汇中应用到所选记录，作为可撤销的更改；问题会随回答出现或消失。</value>
+  </data>
+  <data name="OutfitNothing" xml:space="preserve">
+    <value>没有已安装的服装词汇适用于所选记录。</value>
+  </data>
   <data name="PresetGroupSex" xml:space="preserve">
     <value>穿着者</value>
   </data>

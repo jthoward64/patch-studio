@@ -66,6 +66,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         UserPresets presets)
     {
         Presets = new PresetsViewModel(PresetCatalog.Shipped, presets, plan, () => _states, () => _facts);
+        Outfit = new OutfitViewModel(plan);
         (_act, _plan, _files, Record, Entries, Distribute, _folds) = (act, plan, files, record, entries, distribute, folds);
         (RecordFold, DistributeFold, EntriesFold) = (folds.Of("#record"), folds.Of("#distribute"), folds.Of("#entries"));
         _shownLayouts = new(Layouts);
@@ -83,6 +84,9 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
 
     /// <summary>The presets offered for the selected records.</summary>
     public PresetsViewModel Presets { get; }
+
+    /// <summary>The selected records as outfits, asked fact by fact.</summary>
+    public OutfitViewModel Outfit { get; }
 
     public Fold DistributeFold { get; }
 
@@ -170,6 +174,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         _rows = [.. selection.Traits.Select(Row)];
         var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
         (_states, _facts) = (states, selection.Facts);
+        Outfit.Show(_facts, _facts.Read(states), states.Keys.ToHashSet(StringComparer.Ordinal));
         var layouts = new List<TraitLayoutViewModel>();
         var tips = new GroupTips(selection.Traits.Select(s => s.Trait));
         foreach (var (patcher, layout) in selection.Layouts.ByPatcher(l => l.Patcher))

@@ -17,8 +17,12 @@ SPDX-License-Identifier: GPL-3.0-only
     </Style>
   </UserControl.Styles>
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-    <StackPanel Margin="{StaticResource PanelPadding}" Spacing="{StaticResource CardSpacing}">
+    <StackPanel Margin="{StaticResource ScrollGutter}" Spacing="{StaticResource CardSpacing}">
       <TextBlock Classes="hint" TextWrapping="Wrap" Text="{x:Static res:Strings.OutfitHelp}" />
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
+        <ToggleButton Content="{x:Static res:Strings.OutfitWomen}" IsChecked="{Binding ForWomen}" ToolTip.Tip="{x:Static res:Strings.OutfitWomenTip}" />
+        <ToggleButton Content="{x:Static res:Strings.OutfitMen}" IsChecked="{Binding ForMen}" ToolTip.Tip="{x:Static res:Strings.OutfitMenTip}" />
+      </StackPanel>
       <TextBlock Classes="hint" TextWrapping="Wrap" Text="{x:Static res:Strings.OutfitNothing}" IsVisible="{Binding Unsayable}" />
       <c:WorkingBar Text="{x:Static res:Strings.OutfitReading}" IsVisible="{Binding Suggesting}" />
       <Button Content="{x:Static res:Strings.OutfitTakeCoverage}" Command="{Binding TakeSuggested}" ToolTip.Tip="{x:Static res:Strings.OutfitTakeCoverageTip}"

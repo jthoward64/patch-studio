@@ -112,6 +112,7 @@ internal static class OutfitFactKeywords
         Areas.SelectMany(area => new[]
         {
             Says($"Covered{area.Name}{male}", sex, Is(area.Fact, "covered")),
+            Says($"Covered{area.Name}{male}", sex, Is("whole", "coversAll")),
             Says($"Exposed{area.Name}{male}", sex, Is(area.Fact, "exposed")),
             Says([$"UWExposed{area.Name}{male}", "ClothingUnderwear"], sex, Is(area.Fact, "exposedUnderwear")),
         });

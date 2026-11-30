@@ -987,6 +987,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>纹理</value>
   </data>
+  <data name="OutfitWomen" xml:space="preserve">
+    <value>女性</value>
+  </data>
+  <data name="OutfitMen" xml:space="preserve">
+    <value>男性</value>
+  </data>
+  <data name="OutfitWomenTip" xml:space="preserve">
+    <value>按女性穿着回答，写入女性和通用的关键字</value>
+  </data>
+  <data name="OutfitMenTip" xml:space="preserve">
+    <value>按男性穿着回答，写入男性和通用的关键字</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>采用覆盖范围的回答</value>
   </data>

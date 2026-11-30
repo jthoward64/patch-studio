@@ -993,6 +993,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>テクスチャ</value>
   </data>
+  <data name="OutfitWomen" xml:space="preserve">
+    <value>女性</value>
+  </data>
+  <data name="OutfitMen" xml:space="preserve">
+    <value>男性</value>
+  </data>
+  <data name="OutfitWomenTip" xml:space="preserve">
+    <value>女性が着る衣装として回答し、女性用と共通のキーワードを書き込みます</value>
+  </data>
+  <data name="OutfitMenTip" xml:space="preserve">
+    <value>男性が着る衣装として回答し、男性用と共通のキーワードを書き込みます</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>カバー範囲の回答を採用</value>
   </data>

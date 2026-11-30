@@ -3,6 +3,8 @@
 
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Facts;
 using PatchStudio.Core.Facts;
 using PatchStudio.Core.Patching;
@@ -24,7 +26,6 @@ public sealed class OutfitTests
         using var panel = await Shown(["outfit:AND_Bra"]).ConfigureAwait(true);
         var outfit = panel.Traits.Outfit;
 
-        Chosen(outfit, "sex").ShouldBe("female");
         Chosen(outfit, "bra").ShouldBe("bra");
         Chosen(outfit, "braSheer").ShouldBe("opaque");
         Question(outfit, "top").IsShown.ShouldBeTrue();
@@ -57,16 +58,16 @@ public sealed class OutfitTests
     [Fact]
     public void AFactTheRecordsDisagreeOnIsMarkedMixedAndOneNoVocabularySaysIsNotAsked()
     {
-        using var outfit = new OutfitViewModel(_ => { }, _ => Task.FromResult<FactReading?>(null));
+        using var outfit = new OutfitViewModel(_ => { }, (_, _) => Task.FromResult<IReadOnlySet<string>?>(null));
         var map = new OutfitFactMap([new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"])]);
 
-        outfit.Show(map, new FactReading(new Dictionary<string, string>(), new HashSet<string> { "bra" }), new HashSet<string> { "p:Bra" });
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1, of: 2) });
 
         Question(outfit, "bra").IsMixed.ShouldBeTrue();
         Question(outfit, "bra").IsShown.ShouldBeTrue();
         outfit.Questions.Where(q => q.Id != "bra").ShouldAllBe(q => !q.IsShown);
 
-        outfit.Show(map, new FactReading(new Dictionary<string, string>(), new HashSet<string>()), new HashSet<string>());
+        outfit.Show(map, new Dictionary<string, TraitState>());
         outfit.Unsayable.ShouldBeTrue();
         outfit.Questions.ShouldAllBe(q => !q.IsShown);
     }
@@ -74,36 +75,58 @@ public sealed class OutfitTests
     [Fact]
     public Task CoverageMarksItsAnswersWhileTheViewIsShownAndTakingThemWritesThemAsOneStep() => Headless.Run(async () =>
     {
-        var record = new Mutagen.Bethesda.Plugins.FormKey(Mutagen.Bethesda.Plugins.ModKey.FromFileName("Armory.esp"), 1);
-        var patcher = new Contract.PatcherManifest("p", "p", new Version(1, 0), Contract.HostContract.Version);
-        TraitState State(string name) => new(new SessionTrait($"p:{name}", patcher, new FakeTrait(name, _ => [])), [record], new HashSet<Mutagen.Bethesda.Plugins.FormKey>(),
-            new HashSet<Mutagen.Bethesda.Plugins.FormKey>(), new HashSet<Mutagen.Bethesda.Plugins.FormKey>());
         var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra"), ["p:Mini"] = State("Mini") };
         var map = new OutfitFactMap([new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"]), new FactKeywords([new FactIs("skirt", "mini")], ["p:Mini"])]);
-        var asked = 0;
+        List<MaleFemaleGender> asked = [];
         List<IReadOnlyList<ProjectAction>> planned = [];
         using var outfit = new OutfitViewModel(
             change => planned.Add(change(states)),
-            _ =>
+            (sex, _) =>
             {
-                asked++;
-                return Task.FromResult<FactReading?>(new FactReading(new Dictionary<string, string> { ["bra"] = "bra" }, new HashSet<string>()));
+                asked.Add(sex);
+                return Task.FromResult<IReadOnlySet<string>?>(new HashSet<string> { "p:Bra" });
             });
 
-        outfit.Show(map, new FactReading(new Dictionary<string, string>(), new HashSet<string>()), states.Keys.ToHashSet());
-        asked.ShouldBe(0);
+        outfit.Show(map, states);
+        asked.ShouldBeEmpty();
         outfit.IsShown = true;
         await Ui.Until(() => outfit.Suggested is not null, "coverage's answers").ConfigureAwait(true);
 
-        asked.ShouldBe(1);
+        asked.ShouldBe([MaleFemaleGender.Female]);
         Question(outfit, "bra").Answers.Single(a => a.IsSuggested).State.ShouldBe("bra");
         Question(outfit, "skirt").Answers.ShouldAllBe(a => !a.IsSuggested);
         await outfit.TakeSuggested.Execute().ToTask().ConfigureAwait(true);
         planned.ShouldHaveSingleItem().Select(a => ((ApplyTrait)a).Trait).ShouldBe(["p:Bra"]);
+
+        outfit.ForMen = true;
+        await Ui.Until(() => asked.Count == 2, "coverage asked of men's meshes").ConfigureAwait(true);
+        asked[1].ShouldBe(MaleFemaleGender.Male);
         outfit.IsShown = false;
-        outfit.Show(map, new FactReading(new Dictionary<string, string>(), new HashSet<string>()), states.Keys.ToHashSet());
-        asked.ShouldBe(1);
+        outfit.Show(map, states);
+        asked.Count.ShouldBe(2);
     });
+
+    [Fact]
+    public void APieceForTheFeetAsksOnlyShoesAndLegsAndOneForTheHeadNeither()
+    {
+        var map = new OutfitFactMap([.. OutfitFacts.All.Select(f => new FactKeywords([new FactIs(f.Id, [.. f.States])], [$"p:{f.Id}"]))]);
+        var states = OutfitFacts.All.ToDictionary(f => $"p:{f.Id}", f => State(f.Id));
+        using var outfit = new OutfitViewModel(_ => { }, (_, _) => Task.FromResult<IReadOnlySet<string>?>(null));
+        string[] clothes = ["whole", "top", "bra", "bottom", "skirt", "panties", "chestCurtain", "cape", "nipples", "modesty"];
+
+        outfit.Show(map, states);
+        clothes.Concat(["shoes", "legs"]).ShouldAllBe(f => Question(outfit, f).IsShown);
+
+        states["p:piece"] = State("piece", presentOn: 1, of: 1);
+        var feet = new OutfitFactMap([.. map.Entries.Select(e => e.When[0].Fact == "piece" ? e with { When = [new FactIs("piece", "clothingFeet")] } : e)]);
+        outfit.Show(feet, states);
+        clothes.ShouldAllBe(f => !Question(outfit, f).IsShown);
+        Question(outfit, "shoes").IsShown.ShouldBeTrue();
+
+        outfit.Show(new OutfitFactMap([.. map.Entries.Select(e => e.When[0].Fact == "piece" ? e with { When = [new FactIs("piece", "helmet")] } : e)]), states);
+        Question(outfit, "shoes").IsShown.ShouldBeFalse();
+        Question(outfit, "piece").IsShown.ShouldBeTrue();
+    }
 
     [Fact]
     public Task WithCoverageOffTheFormIsFilledFromTheKeywordsAloneAndNothingIsSuggested() => Headless.Run(async () =>
@@ -139,6 +162,51 @@ public sealed class OutfitTests
         await Ui.Until(() => !project.Document.OffersOutfit, "the Outfit view no longer offered").ConfigureAwait(true);
         project.Document.ShowsTraits.ShouldBeTrue();
     });
+
+    [Fact]
+    public Task CoveringAllTakesOffWhatIsUnderneathAndSaysEveryAreaCovered() => Headless.Run(async () =>
+    {
+        using var panel = await Shown(["outfit:AND_Bra", "outfit:SLA_Brabikini"]).ConfigureAwait(true);
+        var outfit = panel.Traits.Outfit;
+
+        Question(outfit, "whole").Answers.Single(a => a.State == "coversAll").IsChosen = true;
+        await Ui.Until(() => panel.Acted.Count > 0, "covers all said").ConfigureAwait(true);
+
+        Said(panel).ShouldContain("+outfit:AND_CoversAll");
+        Said(panel).ShouldContain("-outfit:AND_Bra");
+        Said(panel).ShouldContain("-outfit:SLA_Brabikini");
+        Said(panel).ShouldContain("+outfit:CoveredNipples");
+        Said(panel).ShouldContain("+outfit:CoveredGenitals");
+        Said(panel).ShouldNotContain("+outfit:CoveredNipplesM");
+    });
+
+    [Fact]
+    public Task MensAnswersReadAndWriteMensKeywordsAndThoseOfNoSexLeavingWomensAlone() => Headless.Run(async () =>
+    {
+        using var panel = await Shown(["outfit:AND_Bra"]).ConfigureAwait(true);
+        var outfit = panel.Traits.Outfit;
+
+        outfit.ForMen = true;
+        Chosen(outfit, "bra").ShouldBeNull();
+        Question(outfit, "skirt").Answers.Single(a => a.State == "mini").IsChosen = true;
+        await Ui.Until(() => panel.Acted.Count > 0, "the skirt said").ConfigureAwait(true);
+
+        var said = Said(panel);
+        said.ShouldNotBeEmpty();
+        said.ShouldAllBe(t => t.StartsWith('+'));
+        said.ShouldContain("+outfit:ORF_ShortSkirt");
+        said.ShouldContain("+outfit:AND_Miniskirt_Male");
+        said.ShouldNotContain("+outfit:SLA_MiniSkirt");
+        said.ShouldNotContain("+outfit:AND_Miniskirt");
+    });
+
+    private static TraitState State(string name, int presentOn = 0, int of = 1)
+    {
+        List<FormKey> records = [.. Enumerable.Range(1, of).Select(i => new FormKey(ModKey.FromFileName("Armory.esp"), (uint)i))];
+        HashSet<FormKey> present = [.. records.Take(presentOn)];
+        var patcher = new Contract.PatcherManifest("p", "p", new Version(1, 0), Contract.HostContract.Version);
+        return new(new SessionTrait($"p:{name}", patcher, new FakeTrait(name, _ => [])), records, present, present, new HashSet<FormKey>());
+    }
 
     private static async Task<TraitsWindow> Shown(string[] applied)
     {

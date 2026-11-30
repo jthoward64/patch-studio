@@ -987,6 +987,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Текстура</value>
   </data>
+  <data name="OutfitWomen" xml:space="preserve">
+    <value>Женщины</value>
+  </data>
+  <data name="OutfitMen" xml:space="preserve">
+    <value>Мужчины</value>
+  </data>
+  <data name="OutfitWomenTip" xml:space="preserve">
+    <value>Отвечать о наряде, как его носят женщины, записывая женские ключевые слова и общие</value>
+  </data>
+  <data name="OutfitMenTip" xml:space="preserve">
+    <value>Отвечать о наряде, как его носят мужчины, записывая мужские ключевые слова и общие</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Принять ответы покрытия</value>
   </data>

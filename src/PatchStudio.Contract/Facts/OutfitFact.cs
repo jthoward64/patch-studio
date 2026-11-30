@@ -8,7 +8,8 @@ namespace PatchStudio.Contract.Facts;
 /// <param name="States">What it can be; <see cref="OutfitFacts.None"/>, for none of them, comes on top of these.</param>
 /// <param name="AskedWhen">It is asked only while one of these holds; null to ask it always.</param>
 /// <param name="Default">The state it takes once asked while nothing says it, such as opaque for how see-through a garment is; null for none.</param>
-public sealed record OutfitFact(string Id, IReadOnlyList<string> States, IReadOnlyList<FactIs>? AskedWhen = null, string? Default = null);
+/// <param name="HiddenWhen">It is not asked while any of these holds, such as a bra's question for a helmet; null to hide it never.</param>
+public sealed record OutfitFact(string Id, IReadOnlyList<string> States, IReadOnlyList<FactIs>? AskedWhen = null, string? Default = null, IReadOnlyList<FactIs>? HiddenWhen = null);
 
 /// <summary>A fact being one of some of its states.</summary>
 public sealed record FactIs(string Fact, IReadOnlyList<string> States)

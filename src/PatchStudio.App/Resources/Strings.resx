@@ -1017,6 +1017,18 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Texture</value>
   </data>
+  <data name="OutfitWomen" xml:space="preserve">
+    <value>Women</value>
+  </data>
+  <data name="OutfitMen" xml:space="preserve">
+    <value>Men</value>
+  </data>
+  <data name="OutfitWomenTip" xml:space="preserve">
+    <value>Answer for the outfit as women wear it, writing women's keywords and those for anyone</value>
+  </data>
+  <data name="OutfitMenTip" xml:space="preserve">
+    <value>Answer for the outfit as men wear it, writing men's keywords and those for anyone</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Take Coverage's Answers</value>
   </data>

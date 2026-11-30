@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Facts;
 using PatchStudio.Core.Facts;
+using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
@@ -11,28 +13,56 @@ namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>
 /// The selected records as outfits: a question for each fact an installed vocabulary can say, asked while the answers so far call for it, each answer
-/// written at once to every vocabulary as one undo step.
+/// written at once to every vocabulary as one undo step. Women's and men's answers are asked apart, each written to its own sex's keywords
+/// and to those of no sex.
 /// </summary>
 internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 {
     private static readonly FactReading Nothing = new(new Dictionary<string, string>(), new HashSet<string>());
 
     private readonly PlanOnStates _plan;
-    private readonly Func<CancellationToken, Task<FactReading?>> _coverage;
+    private readonly Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>> _coverage;
+    private OutfitFactMap _all = new([]);
+    private IReadOnlyDictionary<string, TraitState> _states = new Dictionary<string, TraitState>();
     private OutfitFactMap _facts = new([]);
     private FactReading _reading = Nothing;
-    private IReadOnlySet<string> _installed = new HashSet<string>();
     private CancellationTokenSource? _suggesting;
 
     /// <param name="plan">Records as one undo step the actions worked out from the records' Trait states as the change finds them.</param>
-    /// <param name="coverage">What coverage reads of the records as facts; null where it reads nothing, as with coverage off or records of different meshes.</param>
-    public OutfitViewModel(PlanOnStates plan, Func<CancellationToken, Task<FactReading?>> coverage)
+    /// <param name="coverage">
+    /// The qualified names of the Traits coverage suggests for the records, measured on one sex's meshes; null where it reads nothing, as with coverage off
+    /// or records of different meshes.
+    /// </param>
+    public OutfitViewModel(PlanOnStates plan, Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>> coverage)
     {
         (_plan, _coverage) = (plan, coverage);
-        Questions = [.. OutfitFacts.All.Select(f => new OutfitQuestion(f, Answer))];
+        Questions = [.. OutfitFacts.All.Where(f => f.Id != "sex").Select(f => new OutfitQuestion(f, Answer))];
         TakeSuggested = ReactiveCommand.Create(
             () => _plan(now => _facts.Write(Suggested!.Answers, now)),
             this.WhenAnyValue(o => o.Suggested, s => s is { Answers.Count: > 0 }));
+    }
+
+    /// <summary>Whether men's answers are asked rather than women's; kept as the selection changes.</summary>
+    public bool ForMen
+    {
+        get;
+        set
+        {
+            if (value != field)
+            {
+                this.RaiseAndSetIfChanged(ref field, value);
+                this.RaisePropertyChanged(nameof(ForWomen));
+                Read();
+                Suggest();
+            }
+        }
+    }
+
+    /// <summary>Whether women's answers are asked; setting it asks them.</summary>
+    public bool ForWomen
+    {
+        get => !ForMen;
+        set => ForMen = !value;
     }
 
     /// <summary>Every fact's question, in the order asked; those not asked or not sayable are hidden.</summary>
@@ -78,18 +108,24 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 
     /// <summary>Shows what the records' Traits say, as their selection or the project changes.</summary>
     /// <param name="facts">The installed patchers' Traits saying facts.</param>
-    /// <param name="reading">What the records' Traits say.</param>
-    /// <param name="installed">The qualified names of the Traits applying to the records.</param>
-    public void Show(OutfitFactMap facts, FactReading reading, IReadOnlySet<string> installed)
+    /// <param name="states">The records' Trait states, by qualified name.</param>
+    public void Show(OutfitFactMap facts, IReadOnlyDictionary<string, TraitState> states)
     {
-        (_facts, _reading, _installed) = (facts, reading, installed);
-        Render();
+        (_all, _states) = (facts, states);
+        Read();
         Suggest();
+    }
+
+    private void Read()
+    {
+        _facts = _all.For(ForMen ? "male" : "female");
+        _reading = _facts.Read(_states);
+        Render();
     }
 
     private void Render()
     {
-        var sayable = _facts.Entries.Where(e => e.Traits.Any(_installed.Contains)).ToList();
+        var sayable = _facts.Entries.Where(e => e.Traits.Any(_states.ContainsKey)).ToList();
         foreach (var question in Questions)
         {
             var states = sayable.SelectMany(e => e.When).Where(w => w.Fact == question.Id).SelectMany(w => w.States).ToHashSet(StringComparer.Ordinal);
@@ -117,10 +153,10 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         Suggesting = true;
         try
         {
-            var read = await _coverage(cancel.Token).ConfigureAwait(true);
+            var said = await _coverage(ForMen ? MaleFemaleGender.Male : MaleFemaleGender.Female, cancel.Token).ConfigureAwait(true);
             if (!cancel.IsCancellationRequested)
             {
-                Suggested = read;
+                Suggested = said is null ? null : _facts.Read(_states.Keys.ToHashSet(StringComparer.Ordinal), said);
                 Render();
             }
         }
@@ -190,7 +226,7 @@ internal sealed class OutfitQuestion : ReactiveObject
     {
         Answers =
         [
-            .. Fact.Id == "sex" ? [] : new[] { new OutfitAnswer(Strings.PresetNone, OutfitFacts.None, said == OutfitFacts.None, false, () => _answer(Id, OutfitFacts.None)) },
+            new OutfitAnswer(Strings.PresetNone, OutfitFacts.None, said == OutfitFacts.None, false, () => _answer(Id, OutfitFacts.None)),
             .. Fact.States.Where(sayable.Contains).Select(s => new OutfitAnswer(PresetText.State(s), s, said == s, suggested == s, () => _answer(Id, s))),
         ];
         (IsMixed, IsShown) = (mixed, asked && sayable.Count > 0);

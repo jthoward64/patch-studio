@@ -26,6 +26,14 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
             : []),
     ]);
 
+    /// <returns>The entries saying facts of one sex's outfit, and those saying no sex, the sex left out of what they say.</returns>
+    /// <param name="sex">The sex, <c>female</c> or <c>male</c>.</param>
+    public OutfitFactMap For(string sex) => new(
+    [
+        .. entries.Where(e => e.When.All(w => w.Fact != Sex || w.States.Contains(sex)))
+            .Select(e => e with { When = [.. e.When.Where(w => w.Fact != Sex)] }),
+    ]);
+
     /// <returns>
     /// What the records' Traits say: each fact an entry says whose installed Traits every record has, the entry saying more facts first and a fact said
     /// outright before one said loosely, which takes the first of its states; the sex
@@ -87,7 +95,7 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
         HashSet<string> touched = [.. changes.Keys];
         foreach (var fact in OutfitFacts.All)
         {
-            if (fact.AskedWhen?.Any(w => touched.Contains(w.Fact)) == true)
+            if ((fact.AskedWhen ?? []).Concat(fact.HiddenWhen ?? []).Any(w => touched.Contains(w.Fact)))
             {
                 touched.Add(fact.Id);
             }

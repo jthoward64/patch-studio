@@ -15,41 +15,52 @@ public static class OutfitFacts
 
     private static readonly string[] Areas = ["covered", "exposed", "exposedUnderwear"];
 
+    // a piece that is no outfit's body leaves its clothes unasked; one on the head, hands or a shield its shoes and legs too
+    private static readonly FactIs NotBody = new("piece", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet");
+    private static readonly FactIs NotWorn = new("piece", "helmet", "hat", "armorHands", "clothingHands", "shield", "circlet");
+
+    // an outfit covering all leaves what is under it unasked
+    private static readonly FactIs CoversAll = new("whole", "coversAll");
+
+    private static readonly FactIs[] Body = [NotBody];
+    private static readonly FactIs[] Under = [NotBody, CoversAll];
+
     /// <summary>Every fact, in the order asked.</summary>
     public static IReadOnlyList<OutfitFact> All { get; } =
     [
         new("sex", ["female", "male", "both"]),
         new("piece", ["armorBody", "clothingBody", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet"]),
-        new("whole", ["erotic", "halfNaked", "bikiniArmor", "nearlyNaked", "coversAll"]),
-        new("top", ["covered", "cleavage", "lowCut", "noCover"]),
-        new("topSheer", Grades, [new("top", "covered", "cleavage", "lowCut")], "opaque"),
-        new("bra", ["bra", "bikini", "microBikini", "pasties", "noCover"]),
-        new("braSheer", Grades, [new("bra", "bra", "bikini", "microBikini")], "opaque"),
-        new("bottom", ["pants", "shorts", "hotpants", "thongPants", "noCover"]),
-        new("bottomSheer", Grades, [new("bottom", "pants", "shorts", "hotpants", "thongPants")], "opaque"),
-        new("skirt", ["long", "short", "mini", "micro", "showgirl"]),
-        new("skirtSheer", Grades, [new("skirt", "long", "short", "mini", "micro", "showgirl")], "opaque"),
-        new("panties", ["panties", "thong", "gString", "cString", "pasties", "bananaHammock", "noCover"]),
-        new("pantiesSheer", Grades, [new("panties", "panties", "thong", "cString", "bananaHammock")], "opaque"),
-        new("chestCurtain", ["curtain", "sheerCurtain"]),
-        new("chestFlashRisk", Risks, [new("chestCurtain", "curtain", "sheerCurtain")], "medium"),
-        new("pelvicCurtain", ["curtain", "sheerCurtain"]),
-        new("pelvicFlashRisk", Risks, [new("pelvicCurtain", "curtain", "sheerCurtain"), new("skirt", "mini", "micro")], "medium"),
-        new("assCurtain", ["curtain", "sheerCurtain"]),
-        new("assFlashRisk", Risks, [new("assCurtain", "curtain", "sheerCurtain"), new("skirt", "mini", "micro")], "medium"),
-        new("shoes", ["heels", "killerHeels"]),
-        new("legs", ["stockings", "leggings"]),
-        new("cape", ["full", "mini"]),
-        new("nipples", Areas),
-        new("navel", Areas),
-        new("waist", Areas),
-        new("genitals", Areas),
-        new("modesty", ["modesty", "noModesty", "noModestyTop", "noModestyBottom", "noModestyAll"]),
+        new("whole", ["erotic", "halfNaked", "bikiniArmor", "nearlyNaked", "coversAll"], HiddenWhen: Body),
+        new("top", ["covered", "cleavage", "lowCut", "noCover"], HiddenWhen: Body),
+        new("topSheer", Grades, [new("top", "covered", "cleavage", "lowCut")], "opaque", HiddenWhen: Body),
+        new("bra", ["bra", "bikini", "microBikini", "pasties", "noCover"], HiddenWhen: Under),
+        new("braSheer", Grades, [new("bra", "bra", "bikini", "microBikini")], "opaque", HiddenWhen: Under),
+        new("bottom", ["pants", "shorts", "hotpants", "thongPants", "noCover"], HiddenWhen: Under),
+        new("bottomSheer", Grades, [new("bottom", "pants", "shorts", "hotpants", "thongPants")], "opaque", HiddenWhen: Under),
+        new("skirt", ["long", "short", "mini", "micro", "showgirl"], HiddenWhen: Body),
+        new("skirtSheer", Grades, [new("skirt", "long", "short", "mini", "micro", "showgirl")], "opaque", HiddenWhen: Body),
+        new("panties", ["panties", "thong", "gString", "cString", "pasties", "bananaHammock", "noCover"], HiddenWhen: Under),
+        new("pantiesSheer", Grades, [new("panties", "panties", "thong", "cString", "bananaHammock")], "opaque", HiddenWhen: Under),
+        new("chestCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Body),
+        new("chestFlashRisk", Risks, [new("chestCurtain", "curtain", "sheerCurtain")], "medium", HiddenWhen: Body),
+        new("pelvicCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Body),
+        new("pelvicFlashRisk", Risks, [new("pelvicCurtain", "curtain", "sheerCurtain"), new("skirt", "mini", "micro")], "medium", HiddenWhen: Body),
+        new("assCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Body),
+        new("assFlashRisk", Risks, [new("assCurtain", "curtain", "sheerCurtain"), new("skirt", "mini", "micro")], "medium", HiddenWhen: Body),
+        new("shoes", ["heels", "killerHeels"], HiddenWhen: [NotWorn]),
+        new("legs", ["stockings", "leggings"], HiddenWhen: [NotWorn]),
+        new("cape", ["full", "mini"], HiddenWhen: Body),
+        new("nipples", Areas, HiddenWhen: Under),
+        new("navel", Areas, HiddenWhen: Under),
+        new("waist", Areas, HiddenWhen: Under),
+        new("genitals", Areas, HiddenWhen: Under),
+        new("modesty", ["modesty", "noModesty", "noModestyTop", "noModestyBottom", "noModestyAll"], HiddenWhen: Body),
     ];
 
     /// <returns>The fact with that ID; null for none.</returns>
     public static OutfitFact? Of(string id) => All.FirstOrDefault(f => f.Id == id);
 
     /// <returns>Whether a fact is asked given the answers so far.</returns>
-    public static bool Asked(OutfitFact fact, IReadOnlyDictionary<string, string> answers) => fact.AskedWhen is not { } when || when.Any(w => w.Holds(answers));
+    public static bool Asked(OutfitFact fact, IReadOnlyDictionary<string, string> answers) =>
+        (fact.AskedWhen is not { } when || when.Any(w => w.Holds(answers))) && !(fact.HiddenWhen?.Any(w => w.Holds(answers)) ?? false);
 }

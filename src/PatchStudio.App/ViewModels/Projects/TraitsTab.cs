@@ -6,6 +6,7 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Settings;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -154,8 +155,8 @@ internal sealed class TraitsTab : IDisposable
         }, cancel).ConfigureAwait(false);
     }
 
-    // coverage's suggestions for the first record shown as facts, when every record shown is built from the same meshes; nothing with coverage off
-    private async Task<Core.Facts.FactReading?> CoverageFactsAsync(CancellationToken cancel)
+    // the Traits coverage suggests for the first record shown, when every record shown is built from the same meshes; nothing with coverage off
+    private async Task<IReadOnlySet<string>?> CoverageFactsAsync(MaleFemaleGender sex, CancellationToken cancel)
     {
         var session = await _session.ConfigureAwait(false);
         if (_shown is not { Kind: { } kind, Rows: [var first, ..] } shown)
@@ -176,9 +177,8 @@ internal sealed class TraitsTab : IDisposable
                 return null;
             }
             var records = session.Contexts(kind, [first.Record]);
-            var run = session.RunRecipes(records, new SuggestionAsk(coverage, Running: true), cancel);
-            var installed = TraitStates.For(session.Patchers, session.Replay, records, session.Modlist, session.Baseline, cancel).Select(t => t.Trait.QualifiedName).ToHashSet(StringComparer.Ordinal);
-            return session.Patchers.Facts.Read(installed, run.Suggestions.Select(s => s.Trait.QualifiedName).ToHashSet(StringComparer.Ordinal));
+            var run = session.RunRecipes(records, new SuggestionAsk(coverage, Running: true, Sex: sex), cancel);
+            return (IReadOnlySet<string>)run.Suggestions.Select(s => s.Trait.QualifiedName).ToHashSet(StringComparer.Ordinal);
         }, cancel).ConfigureAwait(false);
     }
 

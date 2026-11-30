@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Settings;
 using PatchStudio.Core.Facts;
 using PatchStudio.Core.Presets;
@@ -55,7 +56,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="distribute">Where the records are given, shown below their fields.</param>
     /// <param name="folds">What is folded away, shared with the project's other Traits panels.</param>
     /// <param name="presets">The user's presets.</param>
-    /// <param name="coverage">What coverage reads of the records shown as facts; null where it reads nothing.</param>
+    /// <param name="coverage">The qualified names of the Traits coverage suggests for the records shown, measured on one sex's meshes; null where it reads nothing.</param>
     public TraitsViewModel(
         Action<IReadOnlyList<ProjectAction>> act,
         PlanOnStates plan,
@@ -65,7 +66,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         DistributeViewModel distribute,
         Folds folds,
         UserPresets presets,
-        Func<CancellationToken, Task<FactReading?>> coverage)
+        Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>> coverage)
     {
         Presets = new PresetsViewModel(PresetCatalog.Shipped, presets, plan, () => _states, () => _facts);
         Outfit = new OutfitViewModel(plan, coverage);
@@ -176,7 +177,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         _rows = [.. selection.Traits.Select(Row)];
         var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
         (_states, _facts) = (states, selection.Facts);
-        Outfit.Show(_facts, _facts.Read(states), states.Keys.ToHashSet(StringComparer.Ordinal));
+        Outfit.Show(_facts, states);
         var layouts = new List<TraitLayoutViewModel>();
         var tips = new GroupTips(selection.Traits.Select(s => s.Trait));
         foreach (var (patcher, layout) in selection.Layouts.ByPatcher(l => l.Patcher))

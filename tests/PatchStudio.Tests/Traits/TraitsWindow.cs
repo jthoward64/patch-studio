@@ -71,7 +71,7 @@ internal sealed class TraitsWindow : IDisposable
         var plan = ReactiveCommand.Create<Func<ProjectSession, IReadOnlyList<ProjectAction>>>(p => acted.AddRange(p(session)));
         var targets = new BehaviorSubject<TraitsTarget>(new([row]));
         var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<string?>(null));
-        var tab = new TraitsTab("Traits", Task.FromResult(session), targets, act, plan, icons, _ => { }, new ViewModels.Traits.Folds());
+        var tab = new TraitsTab("Traits", Task.FromResult(session), targets, act, plan, icons, _ => { }, new ViewModels.Traits.Folds(), PatchStudio.Settings.UserPresets.Load(Path.Combine(Path.GetTempPath(), "patchstudio-presets-" + Guid.NewGuid().ToString("N"), "presets.xml")));
         var window = new Window { Width = width, Height = height, RequestedThemeVariant = theme, Content = new TraitsView { DataContext = tab.Traits } };
         window.Show();
         return new TraitsWindow(game, act, plan, targets, tab, window, acted);

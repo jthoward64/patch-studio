@@ -987,6 +987,258 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Текстура</value>
   </data>
+  <data name="PresetSave" xml:space="preserve">
+    <value>Со_хранить</value>
+  </data>
+  <data name="PresetGroupPiece" xml:space="preserve">
+    <value>Предмет</value>
+  </data>
+  <data name="PresetGroupTop" xml:space="preserve">
+    <value>Верх</value>
+  </data>
+  <data name="PresetGroupBra" xml:space="preserve">
+    <value>Бюстгальтер</value>
+  </data>
+  <data name="PresetGroupBottom" xml:space="preserve">
+    <value>Низ</value>
+  </data>
+  <data name="PresetGroupSkirt" xml:space="preserve">
+    <value>Юбка</value>
+  </data>
+  <data name="PresetGroupPanties" xml:space="preserve">
+    <value>Трусики</value>
+  </data>
+  <data name="PresetGroupShoes" xml:space="preserve">
+    <value>Обувь</value>
+  </data>
+  <data name="PresetGroupLegs" xml:space="preserve">
+    <value>Ноги</value>
+  </data>
+  <data name="PresetGroupRevealing" xml:space="preserve">
+    <value>Весь наряд</value>
+  </data>
+  <data name="PresetGroupModesty" xml:space="preserve">
+    <value>Скромность</value>
+  </data>
+  <data name="PresetGroupNipples" xml:space="preserve">
+    <value>Соски</value>
+  </data>
+  <data name="PresetGroupNavel" xml:space="preserve">
+    <value>Пупок</value>
+  </data>
+  <data name="PresetGroupGenitals" xml:space="preserve">
+    <value>Гениталии</value>
+  </data>
+  <data name="PresetStateArmorBody" xml:space="preserve">
+    <value>Доспех на тело</value>
+  </data>
+  <data name="PresetStateClothingBody" xml:space="preserve">
+    <value>Одежда на тело</value>
+  </data>
+  <data name="PresetStateHelmet" xml:space="preserve">
+    <value>Шлем</value>
+  </data>
+  <data name="PresetStateHat" xml:space="preserve">
+    <value>Шляпа</value>
+  </data>
+  <data name="PresetStateArmorHands" xml:space="preserve">
+    <value>Латные перчатки</value>
+  </data>
+  <data name="PresetStateClothingHands" xml:space="preserve">
+    <value>Перчатки</value>
+  </data>
+  <data name="PresetStateArmorFeet" xml:space="preserve">
+    <value>Сапоги</value>
+  </data>
+  <data name="PresetStateClothingFeet" xml:space="preserve">
+    <value>Туфли</value>
+  </data>
+  <data name="PresetStateShield" xml:space="preserve">
+    <value>Щит</value>
+  </data>
+  <data name="PresetStateCirclet" xml:space="preserve">
+    <value>Венец</value>
+  </data>
+  <data name="PresetStateCovered" xml:space="preserve">
+    <value>Закрыто</value>
+  </data>
+  <data name="PresetStateExposed" xml:space="preserve">
+    <value>Открыто</value>
+  </data>
+  <data name="PresetStateCleavage" xml:space="preserve">
+    <value>Декольте</value>
+  </data>
+  <data name="PresetStateLowCut" xml:space="preserve">
+    <value>Глубокий вырез</value>
+  </data>
+  <data name="PresetStateBra" xml:space="preserve">
+    <value>Бюстгальтер</value>
+  </data>
+  <data name="PresetStateBikini" xml:space="preserve">
+    <value>Верх бикини</value>
+  </data>
+  <data name="PresetStateMicroBikini" xml:space="preserve">
+    <value>Верх микробикини</value>
+  </data>
+  <data name="PresetStatePasties" xml:space="preserve">
+    <value>Пэстисы</value>
+  </data>
+  <data name="PresetStatePants" xml:space="preserve">
+    <value>Брюки</value>
+  </data>
+  <data name="PresetStateShorts" xml:space="preserve">
+    <value>Шорты</value>
+  </data>
+  <data name="PresetStateHotpants" xml:space="preserve">
+    <value>Хотпэнтс</value>
+  </data>
+  <data name="PresetStateLong" xml:space="preserve">
+    <value>Длинная</value>
+  </data>
+  <data name="PresetStateShort" xml:space="preserve">
+    <value>Короткая</value>
+  </data>
+  <data name="PresetStateMini" xml:space="preserve">
+    <value>Мини</value>
+  </data>
+  <data name="PresetStateMicro" xml:space="preserve">
+    <value>Микро</value>
+  </data>
+  <data name="PresetStatePanties" xml:space="preserve">
+    <value>Трусики</value>
+  </data>
+  <data name="PresetStateThong" xml:space="preserve">
+    <value>Стринги</value>
+  </data>
+  <data name="PresetStateGString" xml:space="preserve">
+    <value>Танга</value>
+  </data>
+  <data name="PresetStateCString" xml:space="preserve">
+    <value>C-стринги</value>
+  </data>
+  <data name="PresetStateHeels" xml:space="preserve">
+    <value>Каблуки</value>
+  </data>
+  <data name="PresetStateKillerHeels" xml:space="preserve">
+    <value>Сверхвысокие каблуки</value>
+  </data>
+  <data name="PresetStateStockings" xml:space="preserve">
+    <value>Чулки</value>
+  </data>
+  <data name="PresetStateLeggings" xml:space="preserve">
+    <value>Леггинсы</value>
+  </data>
+  <data name="PresetStateErotic" xml:space="preserve">
+    <value>Откровенный</value>
+  </data>
+  <data name="PresetStateHalfNaked" xml:space="preserve">
+    <value>Полуобнажённый</value>
+  </data>
+  <data name="PresetStateBikiniArmor" xml:space="preserve">
+    <value>Бронебикини</value>
+  </data>
+  <data name="PresetStateModesty" xml:space="preserve">
+    <value>Скромно</value>
+  </data>
+  <data name="PresetStateNoModesty" xml:space="preserve">
+    <value>Без скромности</value>
+  </data>
+  <data name="PresetStateNoModestyTop" xml:space="preserve">
+    <value>Без скромности сверху</value>
+  </data>
+  <data name="PresetStateNoModestyBottom" xml:space="preserve">
+    <value>Без скромности снизу</value>
+  </data>
+  <data name="PresetHeels" xml:space="preserve">
+    <value>Каблуки</value>
+  </data>
+  <data name="PresetHeelBoots" xml:space="preserve">
+    <value>Сапоги на каблуке</value>
+  </data>
+  <data name="PresetKillerHeels" xml:space="preserve">
+    <value>Сверхвысокие каблуки</value>
+  </data>
+  <data name="PresetBra" xml:space="preserve">
+    <value>Бюстгальтер</value>
+  </data>
+  <data name="PresetPanties" xml:space="preserve">
+    <value>Трусики</value>
+  </data>
+  <data name="PresetThong" xml:space="preserve">
+    <value>Стринги</value>
+  </data>
+  <data name="PresetBikini" xml:space="preserve">
+    <value>Бикини</value>
+  </data>
+  <data name="PresetFullArmor" xml:space="preserve">
+    <value>Полный доспех</value>
+  </data>
+  <data name="PresetPants" xml:space="preserve">
+    <value>Брюки</value>
+  </data>
+  <data name="PresetDress" xml:space="preserve">
+    <value>Платье</value>
+  </data>
+  <data name="PresetMiniskirt" xml:space="preserve">
+    <value>Мини-юбка</value>
+  </data>
+  <data name="PresetMicroskirt" xml:space="preserve">
+    <value>Микро-юбка</value>
+  </data>
+  <data name="PresetStockings" xml:space="preserve">
+    <value>Чулки</value>
+  </data>
+  <data name="PresetHat" xml:space="preserve">
+    <value>Шляпа</value>
+  </data>
+  <data name="PresetHelmet" xml:space="preserve">
+    <value>Шлем</value>
+  </data>
+  <data name="PresetShield" xml:space="preserve">
+    <value>Щит</value>
+  </data>
+  <data name="PresetTopless" xml:space="preserve">
+    <value>Топлес</value>
+  </data>
+  <data name="PresetNoModestyTop" xml:space="preserve">
+    <value>Без скромности сверху</value>
+  </data>
+  <data name="PresetsPlaceholder" xml:space="preserve">
+    <value>Применить набор…</value>
+  </data>
+  <data name="PresetsTip" xml:space="preserve">
+    <value>Задать обычные ключевые слова сразу, одним отменяемым изменением (Ctrl+K)</value>
+  </data>
+  <data name="PresetsEdit" xml:space="preserve">
+    <value>Изменить наборы…</value>
+  </data>
+  <data name="PresetsTitle" xml:space="preserve">
+    <value>Наборы</value>
+  </data>
+  <data name="PresetNew" xml:space="preserve">
+    <value>_Создать</value>
+  </data>
+  <data name="PresetFromSelection" xml:space="preserve">
+    <value>Создать из _выбранного</value>
+  </data>
+  <data name="PresetDelete" xml:space="preserve">
+    <value>_Удалить</value>
+  </data>
+  <data name="PresetName" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="PresetNewName" xml:space="preserve">
+    <value>Новый набор</value>
+  </data>
+  <data name="PresetLeave" xml:space="preserve">
+    <value>Не менять</value>
+  </data>
+  <data name="PresetNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="PresetsHelp" xml:space="preserve">
+    <value>Набор задаёт каждую часть как указано и снимает то, что проект поставил на неё раньше; части, оставленные как есть, не меняются. Ключевые слова, которые дают сами плагины, остаются.</value>
+  </data>
   <data name="ChipMissing" xml:space="preserve">
     <value>Нет в этом проекте: {0}</value>
   </data>

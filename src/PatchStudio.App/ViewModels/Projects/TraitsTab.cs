@@ -6,6 +6,7 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Settings;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -43,13 +44,14 @@ internal sealed class TraitsTab : IDisposable
     /// <param name="icons">Reads icons.</param>
     /// <param name="problems">Shows failures.</param>
     /// <param name="folds">What is folded away, shared with the project's other Traits tabs.</param>
+    /// <param name="presets">The user's presets.</param>
     public TraitsTab(string title, Task<ProjectSession> session, IObservable<TraitsTarget> targets, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
-        ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> plan, IconFiles icons, Action<string[]> problems, Folds folds)
+        ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> plan, IconFiles icons, Action<string[]> problems, Folds folds, UserPresets presets)
     {
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds);
+        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets);
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems));
         var shared = _requests.Requests.Select((target, index) => (Target: target, Number: index + 1)).Publish();

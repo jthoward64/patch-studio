@@ -13,6 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="**/*.xsd" />
+    <EmbeddedResource Include="Presets/Data/presets.json" LogicalName="PatchStudio.Core.Presets.presets.json" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />

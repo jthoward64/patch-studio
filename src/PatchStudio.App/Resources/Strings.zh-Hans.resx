@@ -987,6 +987,258 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>纹理</value>
   </data>
+  <data name="PresetSave" xml:space="preserve">
+    <value>保存(_S)</value>
+  </data>
+  <data name="PresetGroupPiece" xml:space="preserve">
+    <value>部件</value>
+  </data>
+  <data name="PresetGroupTop" xml:space="preserve">
+    <value>上衣</value>
+  </data>
+  <data name="PresetGroupBra" xml:space="preserve">
+    <value>胸罩</value>
+  </data>
+  <data name="PresetGroupBottom" xml:space="preserve">
+    <value>下装</value>
+  </data>
+  <data name="PresetGroupSkirt" xml:space="preserve">
+    <value>裙子</value>
+  </data>
+  <data name="PresetGroupPanties" xml:space="preserve">
+    <value>内裤</value>
+  </data>
+  <data name="PresetGroupShoes" xml:space="preserve">
+    <value>鞋</value>
+  </data>
+  <data name="PresetGroupLegs" xml:space="preserve">
+    <value>腿</value>
+  </data>
+  <data name="PresetGroupRevealing" xml:space="preserve">
+    <value>整套服装</value>
+  </data>
+  <data name="PresetGroupModesty" xml:space="preserve">
+    <value>羞耻</value>
+  </data>
+  <data name="PresetGroupNipples" xml:space="preserve">
+    <value>乳头</value>
+  </data>
+  <data name="PresetGroupNavel" xml:space="preserve">
+    <value>肚脐</value>
+  </data>
+  <data name="PresetGroupGenitals" xml:space="preserve">
+    <value>生殖器</value>
+  </data>
+  <data name="PresetStateArmorBody" xml:space="preserve">
+    <value>身体护甲</value>
+  </data>
+  <data name="PresetStateClothingBody" xml:space="preserve">
+    <value>身体衣物</value>
+  </data>
+  <data name="PresetStateHelmet" xml:space="preserve">
+    <value>头盔</value>
+  </data>
+  <data name="PresetStateHat" xml:space="preserve">
+    <value>帽子</value>
+  </data>
+  <data name="PresetStateArmorHands" xml:space="preserve">
+    <value>护手</value>
+  </data>
+  <data name="PresetStateClothingHands" xml:space="preserve">
+    <value>手套</value>
+  </data>
+  <data name="PresetStateArmorFeet" xml:space="preserve">
+    <value>靴子</value>
+  </data>
+  <data name="PresetStateClothingFeet" xml:space="preserve">
+    <value>鞋</value>
+  </data>
+  <data name="PresetStateShield" xml:space="preserve">
+    <value>盾牌</value>
+  </data>
+  <data name="PresetStateCirclet" xml:space="preserve">
+    <value>头环</value>
+  </data>
+  <data name="PresetStateCovered" xml:space="preserve">
+    <value>遮盖</value>
+  </data>
+  <data name="PresetStateExposed" xml:space="preserve">
+    <value>暴露</value>
+  </data>
+  <data name="PresetStateCleavage" xml:space="preserve">
+    <value>乳沟</value>
+  </data>
+  <data name="PresetStateLowCut" xml:space="preserve">
+    <value>低胸</value>
+  </data>
+  <data name="PresetStateBra" xml:space="preserve">
+    <value>胸罩</value>
+  </data>
+  <data name="PresetStateBikini" xml:space="preserve">
+    <value>比基尼上衣</value>
+  </data>
+  <data name="PresetStateMicroBikini" xml:space="preserve">
+    <value>迷你比基尼上衣</value>
+  </data>
+  <data name="PresetStatePasties" xml:space="preserve">
+    <value>乳贴</value>
+  </data>
+  <data name="PresetStatePants" xml:space="preserve">
+    <value>长裤</value>
+  </data>
+  <data name="PresetStateShorts" xml:space="preserve">
+    <value>短裤</value>
+  </data>
+  <data name="PresetStateHotpants" xml:space="preserve">
+    <value>热裤</value>
+  </data>
+  <data name="PresetStateLong" xml:space="preserve">
+    <value>长</value>
+  </data>
+  <data name="PresetStateShort" xml:space="preserve">
+    <value>短</value>
+  </data>
+  <data name="PresetStateMini" xml:space="preserve">
+    <value>迷你</value>
+  </data>
+  <data name="PresetStateMicro" xml:space="preserve">
+    <value>超短</value>
+  </data>
+  <data name="PresetStatePanties" xml:space="preserve">
+    <value>内裤</value>
+  </data>
+  <data name="PresetStateThong" xml:space="preserve">
+    <value>丁字裤</value>
+  </data>
+  <data name="PresetStateGString" xml:space="preserve">
+    <value>G 字裤</value>
+  </data>
+  <data name="PresetStateCString" xml:space="preserve">
+    <value>C 字裤</value>
+  </data>
+  <data name="PresetStateHeels" xml:space="preserve">
+    <value>高跟鞋</value>
+  </data>
+  <data name="PresetStateKillerHeels" xml:space="preserve">
+    <value>超高跟鞋</value>
+  </data>
+  <data name="PresetStateStockings" xml:space="preserve">
+    <value>长筒袜</value>
+  </data>
+  <data name="PresetStateLeggings" xml:space="preserve">
+    <value>打底裤</value>
+  </data>
+  <data name="PresetStateErotic" xml:space="preserve">
+    <value>暴露</value>
+  </data>
+  <data name="PresetStateHalfNaked" xml:space="preserve">
+    <value>半裸</value>
+  </data>
+  <data name="PresetStateBikiniArmor" xml:space="preserve">
+    <value>比基尼铠甲</value>
+  </data>
+  <data name="PresetStateModesty" xml:space="preserve">
+    <value>害羞</value>
+  </data>
+  <data name="PresetStateNoModesty" xml:space="preserve">
+    <value>不害羞</value>
+  </data>
+  <data name="PresetStateNoModestyTop" xml:space="preserve">
+    <value>上身不害羞</value>
+  </data>
+  <data name="PresetStateNoModestyBottom" xml:space="preserve">
+    <value>下身不害羞</value>
+  </data>
+  <data name="PresetHeels" xml:space="preserve">
+    <value>高跟鞋</value>
+  </data>
+  <data name="PresetHeelBoots" xml:space="preserve">
+    <value>高跟靴</value>
+  </data>
+  <data name="PresetKillerHeels" xml:space="preserve">
+    <value>超高跟鞋</value>
+  </data>
+  <data name="PresetBra" xml:space="preserve">
+    <value>胸罩</value>
+  </data>
+  <data name="PresetPanties" xml:space="preserve">
+    <value>内裤</value>
+  </data>
+  <data name="PresetThong" xml:space="preserve">
+    <value>丁字裤</value>
+  </data>
+  <data name="PresetBikini" xml:space="preserve">
+    <value>比基尼</value>
+  </data>
+  <data name="PresetFullArmor" xml:space="preserve">
+    <value>全身护甲</value>
+  </data>
+  <data name="PresetPants" xml:space="preserve">
+    <value>长裤</value>
+  </data>
+  <data name="PresetDress" xml:space="preserve">
+    <value>连衣裙</value>
+  </data>
+  <data name="PresetMiniskirt" xml:space="preserve">
+    <value>迷你裙</value>
+  </data>
+  <data name="PresetMicroskirt" xml:space="preserve">
+    <value>超短裙</value>
+  </data>
+  <data name="PresetStockings" xml:space="preserve">
+    <value>长筒袜</value>
+  </data>
+  <data name="PresetHat" xml:space="preserve">
+    <value>帽子</value>
+  </data>
+  <data name="PresetHelmet" xml:space="preserve">
+    <value>头盔</value>
+  </data>
+  <data name="PresetShield" xml:space="preserve">
+    <value>盾牌</value>
+  </data>
+  <data name="PresetTopless" xml:space="preserve">
+    <value>上身赤裸</value>
+  </data>
+  <data name="PresetNoModestyTop" xml:space="preserve">
+    <value>上身不害羞</value>
+  </data>
+  <data name="PresetsPlaceholder" xml:space="preserve">
+    <value>应用预设…</value>
+  </data>
+  <data name="PresetsTip" xml:space="preserve">
+    <value>一次设置常用关键字，作为可撤销的一次更改 (Ctrl+K)</value>
+  </data>
+  <data name="PresetsEdit" xml:space="preserve">
+    <value>编辑预设…</value>
+  </data>
+  <data name="PresetsTitle" xml:space="preserve">
+    <value>预设</value>
+  </data>
+  <data name="PresetNew" xml:space="preserve">
+    <value>新建(_N)</value>
+  </data>
+  <data name="PresetFromSelection" xml:space="preserve">
+    <value>从所选新建(_L)</value>
+  </data>
+  <data name="PresetDelete" xml:space="preserve">
+    <value>删除(_D)</value>
+  </data>
+  <data name="PresetName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="PresetNewName" xml:space="preserve">
+    <value>新预设</value>
+  </data>
+  <data name="PresetLeave" xml:space="preserve">
+    <value>保持不变</value>
+  </data>
+  <data name="PresetNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="PresetsHelp" xml:space="preserve">
+    <value>预设把每个部位设为它指定的内容，并去掉项目之前在该部位加上的内容；保持不变的部位不受影响。插件自身给出的关键字会保留。</value>
+  </data>
   <data name="ChipMissing" xml:space="preserve">
     <value>此项目中没有：{0}</value>
   </data>

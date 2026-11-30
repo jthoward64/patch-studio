@@ -993,6 +993,258 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>テクスチャ</value>
   </data>
+  <data name="PresetSave" xml:space="preserve">
+    <value>保存(_S)</value>
+  </data>
+  <data name="PresetGroupPiece" xml:space="preserve">
+    <value>部位</value>
+  </data>
+  <data name="PresetGroupTop" xml:space="preserve">
+    <value>トップス</value>
+  </data>
+  <data name="PresetGroupBra" xml:space="preserve">
+    <value>ブラ</value>
+  </data>
+  <data name="PresetGroupBottom" xml:space="preserve">
+    <value>ボトムス</value>
+  </data>
+  <data name="PresetGroupSkirt" xml:space="preserve">
+    <value>スカート</value>
+  </data>
+  <data name="PresetGroupPanties" xml:space="preserve">
+    <value>ショーツ</value>
+  </data>
+  <data name="PresetGroupShoes" xml:space="preserve">
+    <value>靴</value>
+  </data>
+  <data name="PresetGroupLegs" xml:space="preserve">
+    <value>脚</value>
+  </data>
+  <data name="PresetGroupRevealing" xml:space="preserve">
+    <value>衣装全体</value>
+  </data>
+  <data name="PresetGroupModesty" xml:space="preserve">
+    <value>恥じらい</value>
+  </data>
+  <data name="PresetGroupNipples" xml:space="preserve">
+    <value>乳首</value>
+  </data>
+  <data name="PresetGroupNavel" xml:space="preserve">
+    <value>へそ</value>
+  </data>
+  <data name="PresetGroupGenitals" xml:space="preserve">
+    <value>性器</value>
+  </data>
+  <data name="PresetStateArmorBody" xml:space="preserve">
+    <value>胴鎧</value>
+  </data>
+  <data name="PresetStateClothingBody" xml:space="preserve">
+    <value>胴衣服</value>
+  </data>
+  <data name="PresetStateHelmet" xml:space="preserve">
+    <value>兜</value>
+  </data>
+  <data name="PresetStateHat" xml:space="preserve">
+    <value>帽子</value>
+  </data>
+  <data name="PresetStateArmorHands" xml:space="preserve">
+    <value>籠手</value>
+  </data>
+  <data name="PresetStateClothingHands" xml:space="preserve">
+    <value>手袋</value>
+  </data>
+  <data name="PresetStateArmorFeet" xml:space="preserve">
+    <value>ブーツ</value>
+  </data>
+  <data name="PresetStateClothingFeet" xml:space="preserve">
+    <value>靴</value>
+  </data>
+  <data name="PresetStateShield" xml:space="preserve">
+    <value>盾</value>
+  </data>
+  <data name="PresetStateCirclet" xml:space="preserve">
+    <value>サークレット</value>
+  </data>
+  <data name="PresetStateCovered" xml:space="preserve">
+    <value>覆う</value>
+  </data>
+  <data name="PresetStateExposed" xml:space="preserve">
+    <value>露出</value>
+  </data>
+  <data name="PresetStateCleavage" xml:space="preserve">
+    <value>谷間</value>
+  </data>
+  <data name="PresetStateLowCut" xml:space="preserve">
+    <value>深い襟ぐり</value>
+  </data>
+  <data name="PresetStateBra" xml:space="preserve">
+    <value>ブラ</value>
+  </data>
+  <data name="PresetStateBikini" xml:space="preserve">
+    <value>ビキニトップ</value>
+  </data>
+  <data name="PresetStateMicroBikini" xml:space="preserve">
+    <value>マイクロビキニトップ</value>
+  </data>
+  <data name="PresetStatePasties" xml:space="preserve">
+    <value>ニップレス</value>
+  </data>
+  <data name="PresetStatePants" xml:space="preserve">
+    <value>パンツ</value>
+  </data>
+  <data name="PresetStateShorts" xml:space="preserve">
+    <value>ショートパンツ</value>
+  </data>
+  <data name="PresetStateHotpants" xml:space="preserve">
+    <value>ホットパンツ</value>
+  </data>
+  <data name="PresetStateLong" xml:space="preserve">
+    <value>ロング</value>
+  </data>
+  <data name="PresetStateShort" xml:space="preserve">
+    <value>ショート</value>
+  </data>
+  <data name="PresetStateMini" xml:space="preserve">
+    <value>ミニ</value>
+  </data>
+  <data name="PresetStateMicro" xml:space="preserve">
+    <value>マイクロ</value>
+  </data>
+  <data name="PresetStatePanties" xml:space="preserve">
+    <value>ショーツ</value>
+  </data>
+  <data name="PresetStateThong" xml:space="preserve">
+    <value>Tバック</value>
+  </data>
+  <data name="PresetStateGString" xml:space="preserve">
+    <value>Gストリング</value>
+  </data>
+  <data name="PresetStateCString" xml:space="preserve">
+    <value>Cストリング</value>
+  </data>
+  <data name="PresetStateHeels" xml:space="preserve">
+    <value>ヒール</value>
+  </data>
+  <data name="PresetStateKillerHeels" xml:space="preserve">
+    <value>超ハイヒール</value>
+  </data>
+  <data name="PresetStateStockings" xml:space="preserve">
+    <value>ストッキング</value>
+  </data>
+  <data name="PresetStateLeggings" xml:space="preserve">
+    <value>レギンス</value>
+  </data>
+  <data name="PresetStateErotic" xml:space="preserve">
+    <value>露出の多い</value>
+  </data>
+  <data name="PresetStateHalfNaked" xml:space="preserve">
+    <value>半裸</value>
+  </data>
+  <data name="PresetStateBikiniArmor" xml:space="preserve">
+    <value>ビキニアーマー</value>
+  </data>
+  <data name="PresetStateModesty" xml:space="preserve">
+    <value>恥じらう</value>
+  </data>
+  <data name="PresetStateNoModesty" xml:space="preserve">
+    <value>恥じらいなし</value>
+  </data>
+  <data name="PresetStateNoModestyTop" xml:space="preserve">
+    <value>上半身は恥じらいなし</value>
+  </data>
+  <data name="PresetStateNoModestyBottom" xml:space="preserve">
+    <value>下半身は恥じらいなし</value>
+  </data>
+  <data name="PresetHeels" xml:space="preserve">
+    <value>ヒール</value>
+  </data>
+  <data name="PresetHeelBoots" xml:space="preserve">
+    <value>ヒールブーツ</value>
+  </data>
+  <data name="PresetKillerHeels" xml:space="preserve">
+    <value>超ハイヒール</value>
+  </data>
+  <data name="PresetBra" xml:space="preserve">
+    <value>ブラ</value>
+  </data>
+  <data name="PresetPanties" xml:space="preserve">
+    <value>ショーツ</value>
+  </data>
+  <data name="PresetThong" xml:space="preserve">
+    <value>Tバック</value>
+  </data>
+  <data name="PresetBikini" xml:space="preserve">
+    <value>ビキニ</value>
+  </data>
+  <data name="PresetFullArmor" xml:space="preserve">
+    <value>全身鎧</value>
+  </data>
+  <data name="PresetPants" xml:space="preserve">
+    <value>パンツ</value>
+  </data>
+  <data name="PresetDress" xml:space="preserve">
+    <value>ドレス</value>
+  </data>
+  <data name="PresetMiniskirt" xml:space="preserve">
+    <value>ミニスカート</value>
+  </data>
+  <data name="PresetMicroskirt" xml:space="preserve">
+    <value>マイクロスカート</value>
+  </data>
+  <data name="PresetStockings" xml:space="preserve">
+    <value>ストッキング</value>
+  </data>
+  <data name="PresetHat" xml:space="preserve">
+    <value>帽子</value>
+  </data>
+  <data name="PresetHelmet" xml:space="preserve">
+    <value>兜</value>
+  </data>
+  <data name="PresetShield" xml:space="preserve">
+    <value>盾</value>
+  </data>
+  <data name="PresetTopless" xml:space="preserve">
+    <value>トップレス</value>
+  </data>
+  <data name="PresetNoModestyTop" xml:space="preserve">
+    <value>上半身は恥じらいなし</value>
+  </data>
+  <data name="PresetsPlaceholder" xml:space="preserve">
+    <value>プリセットを適用…</value>
+  </data>
+  <data name="PresetsTip" xml:space="preserve">
+    <value>よく使うキーワードをまとめて設定します。1 回の変更として元に戻せます (Ctrl+K)</value>
+  </data>
+  <data name="PresetsEdit" xml:space="preserve">
+    <value>プリセットを編集…</value>
+  </data>
+  <data name="PresetsTitle" xml:space="preserve">
+    <value>プリセット</value>
+  </data>
+  <data name="PresetNew" xml:space="preserve">
+    <value>新規(_N)</value>
+  </data>
+  <data name="PresetFromSelection" xml:space="preserve">
+    <value>選択から新規(_L)</value>
+  </data>
+  <data name="PresetDelete" xml:space="preserve">
+    <value>削除(_D)</value>
+  </data>
+  <data name="PresetName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="PresetNewName" xml:space="preserve">
+    <value>新しいプリセット</value>
+  </data>
+  <data name="PresetLeave" xml:space="preserve">
+    <value>そのまま</value>
+  </data>
+  <data name="PresetNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="PresetsHelp" xml:space="preserve">
+    <value>プリセットは各部位を指定どおりに設定し、プロジェクトがその部位に付けていたものを外します。「そのまま」の部位は変更しません。プラグイン自体が付けるキーワードは残ります。</value>
+  </data>
   <data name="ChipMissing" xml:space="preserve">
     <value>このプロジェクトにはありません: {0}</value>
   </data>

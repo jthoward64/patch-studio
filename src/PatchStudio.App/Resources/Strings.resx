@@ -1017,6 +1017,258 @@
   <data name="PanelTexture" xml:space="preserve">
     <value>Texture</value>
   </data>
+  <data name="PresetSave" xml:space="preserve">
+    <value>_Save</value>
+  </data>
+  <data name="PresetGroupPiece" xml:space="preserve">
+    <value>Piece</value>
+  </data>
+  <data name="PresetGroupTop" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="PresetGroupBra" xml:space="preserve">
+    <value>Bra</value>
+  </data>
+  <data name="PresetGroupBottom" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="PresetGroupSkirt" xml:space="preserve">
+    <value>Skirt</value>
+  </data>
+  <data name="PresetGroupPanties" xml:space="preserve">
+    <value>Panties</value>
+  </data>
+  <data name="PresetGroupShoes" xml:space="preserve">
+    <value>Shoes</value>
+  </data>
+  <data name="PresetGroupLegs" xml:space="preserve">
+    <value>Legs</value>
+  </data>
+  <data name="PresetGroupRevealing" xml:space="preserve">
+    <value>Whole outfit</value>
+  </data>
+  <data name="PresetGroupModesty" xml:space="preserve">
+    <value>Modesty</value>
+  </data>
+  <data name="PresetGroupNipples" xml:space="preserve">
+    <value>Nipples</value>
+  </data>
+  <data name="PresetGroupNavel" xml:space="preserve">
+    <value>Navel</value>
+  </data>
+  <data name="PresetGroupGenitals" xml:space="preserve">
+    <value>Genitals</value>
+  </data>
+  <data name="PresetStateArmorBody" xml:space="preserve">
+    <value>Body armor</value>
+  </data>
+  <data name="PresetStateClothingBody" xml:space="preserve">
+    <value>Body clothing</value>
+  </data>
+  <data name="PresetStateHelmet" xml:space="preserve">
+    <value>Helmet</value>
+  </data>
+  <data name="PresetStateHat" xml:space="preserve">
+    <value>Hat</value>
+  </data>
+  <data name="PresetStateArmorHands" xml:space="preserve">
+    <value>Gauntlets</value>
+  </data>
+  <data name="PresetStateClothingHands" xml:space="preserve">
+    <value>Gloves</value>
+  </data>
+  <data name="PresetStateArmorFeet" xml:space="preserve">
+    <value>Boots</value>
+  </data>
+  <data name="PresetStateClothingFeet" xml:space="preserve">
+    <value>Shoes</value>
+  </data>
+  <data name="PresetStateShield" xml:space="preserve">
+    <value>Shield</value>
+  </data>
+  <data name="PresetStateCirclet" xml:space="preserve">
+    <value>Circlet</value>
+  </data>
+  <data name="PresetStateCovered" xml:space="preserve">
+    <value>Covered</value>
+  </data>
+  <data name="PresetStateExposed" xml:space="preserve">
+    <value>Exposed</value>
+  </data>
+  <data name="PresetStateCleavage" xml:space="preserve">
+    <value>Cleavage</value>
+  </data>
+  <data name="PresetStateLowCut" xml:space="preserve">
+    <value>Low-cut</value>
+  </data>
+  <data name="PresetStateBra" xml:space="preserve">
+    <value>Bra</value>
+  </data>
+  <data name="PresetStateBikini" xml:space="preserve">
+    <value>Bikini top</value>
+  </data>
+  <data name="PresetStateMicroBikini" xml:space="preserve">
+    <value>Micro bikini top</value>
+  </data>
+  <data name="PresetStatePasties" xml:space="preserve">
+    <value>Pasties</value>
+  </data>
+  <data name="PresetStatePants" xml:space="preserve">
+    <value>Pants</value>
+  </data>
+  <data name="PresetStateShorts" xml:space="preserve">
+    <value>Shorts</value>
+  </data>
+  <data name="PresetStateHotpants" xml:space="preserve">
+    <value>Hotpants</value>
+  </data>
+  <data name="PresetStateLong" xml:space="preserve">
+    <value>Long</value>
+  </data>
+  <data name="PresetStateShort" xml:space="preserve">
+    <value>Short</value>
+  </data>
+  <data name="PresetStateMini" xml:space="preserve">
+    <value>Mini</value>
+  </data>
+  <data name="PresetStateMicro" xml:space="preserve">
+    <value>Micro</value>
+  </data>
+  <data name="PresetStatePanties" xml:space="preserve">
+    <value>Panties</value>
+  </data>
+  <data name="PresetStateThong" xml:space="preserve">
+    <value>Thong</value>
+  </data>
+  <data name="PresetStateGString" xml:space="preserve">
+    <value>G-string</value>
+  </data>
+  <data name="PresetStateCString" xml:space="preserve">
+    <value>C-string</value>
+  </data>
+  <data name="PresetStateHeels" xml:space="preserve">
+    <value>Heels</value>
+  </data>
+  <data name="PresetStateKillerHeels" xml:space="preserve">
+    <value>Killer heels</value>
+  </data>
+  <data name="PresetStateStockings" xml:space="preserve">
+    <value>Stockings</value>
+  </data>
+  <data name="PresetStateLeggings" xml:space="preserve">
+    <value>Leggings</value>
+  </data>
+  <data name="PresetStateErotic" xml:space="preserve">
+    <value>Revealing</value>
+  </data>
+  <data name="PresetStateHalfNaked" xml:space="preserve">
+    <value>Half naked</value>
+  </data>
+  <data name="PresetStateBikiniArmor" xml:space="preserve">
+    <value>Bikini armor</value>
+  </data>
+  <data name="PresetStateModesty" xml:space="preserve">
+    <value>Modest</value>
+  </data>
+  <data name="PresetStateNoModesty" xml:space="preserve">
+    <value>No modesty</value>
+  </data>
+  <data name="PresetStateNoModestyTop" xml:space="preserve">
+    <value>No modesty on top</value>
+  </data>
+  <data name="PresetStateNoModestyBottom" xml:space="preserve">
+    <value>No modesty below</value>
+  </data>
+  <data name="PresetHeels" xml:space="preserve">
+    <value>Heels</value>
+  </data>
+  <data name="PresetHeelBoots" xml:space="preserve">
+    <value>Heel Boots</value>
+  </data>
+  <data name="PresetKillerHeels" xml:space="preserve">
+    <value>Killer Heels</value>
+  </data>
+  <data name="PresetBra" xml:space="preserve">
+    <value>Bra</value>
+  </data>
+  <data name="PresetPanties" xml:space="preserve">
+    <value>Panties</value>
+  </data>
+  <data name="PresetThong" xml:space="preserve">
+    <value>Thong</value>
+  </data>
+  <data name="PresetBikini" xml:space="preserve">
+    <value>Bikini</value>
+  </data>
+  <data name="PresetFullArmor" xml:space="preserve">
+    <value>Full Armor</value>
+  </data>
+  <data name="PresetPants" xml:space="preserve">
+    <value>Pants</value>
+  </data>
+  <data name="PresetDress" xml:space="preserve">
+    <value>Dress</value>
+  </data>
+  <data name="PresetMiniskirt" xml:space="preserve">
+    <value>Miniskirt</value>
+  </data>
+  <data name="PresetMicroskirt" xml:space="preserve">
+    <value>Microskirt</value>
+  </data>
+  <data name="PresetStockings" xml:space="preserve">
+    <value>Stockings</value>
+  </data>
+  <data name="PresetHat" xml:space="preserve">
+    <value>Hat</value>
+  </data>
+  <data name="PresetHelmet" xml:space="preserve">
+    <value>Helmet</value>
+  </data>
+  <data name="PresetShield" xml:space="preserve">
+    <value>Shield</value>
+  </data>
+  <data name="PresetTopless" xml:space="preserve">
+    <value>Topless</value>
+  </data>
+  <data name="PresetNoModestyTop" xml:space="preserve">
+    <value>No Modesty Top</value>
+  </data>
+  <data name="PresetsPlaceholder" xml:space="preserve">
+    <value>Apply preset…</value>
+  </data>
+  <data name="PresetsTip" xml:space="preserve">
+    <value>Set common keywords at once, as one change you can undo (Ctrl+K)</value>
+  </data>
+  <data name="PresetsEdit" xml:space="preserve">
+    <value>Edit Presets…</value>
+  </data>
+  <data name="PresetsTitle" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="PresetNew" xml:space="preserve">
+    <value>_New</value>
+  </data>
+  <data name="PresetFromSelection" xml:space="preserve">
+    <value>New From Se_lection</value>
+  </data>
+  <data name="PresetDelete" xml:space="preserve">
+    <value>_Delete</value>
+  </data>
+  <data name="PresetName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="PresetNewName" xml:space="preserve">
+    <value>New preset</value>
+  </data>
+  <data name="PresetLeave" xml:space="preserve">
+    <value>Leave as is</value>
+  </data>
+  <data name="PresetNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="PresetsHelp" xml:space="preserve">
+    <value>A preset sets each part to what it says and takes off what the project put on that part before; parts left as is are not touched. Keywords the plugins themselves give stay.</value>
+  </data>
   <data name="ChipMissing" xml:space="preserve">
     <value>Not in this project: {0}</value>
   </data>

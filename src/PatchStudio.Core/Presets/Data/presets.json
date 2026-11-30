@@ -1,0 +1,543 @@
+{
+  "groups": [
+    {
+      "id": "piece",
+      "states": [
+        {
+          "id": "armorBody",
+          "traits": [
+            "vanilla:ArmorCuirass",
+            "vanilla:ArmorBodyPartChest"
+          ]
+        },
+        {
+          "id": "clothingBody",
+          "traits": [
+            "vanilla:ClothingBody",
+            "vanilla:ArmorBodyPartChest"
+          ]
+        },
+        {
+          "id": "helmet",
+          "traits": [
+            "vanilla:ArmorHelmet",
+            "vanilla:ArmorTypeHelmet",
+            "vanilla:ArmorBodyPartHead"
+          ]
+        },
+        {
+          "id": "hat",
+          "traits": [
+            "vanilla:ClothingHead",
+            "vanilla:ArmorTypeHat",
+            "vanilla:ArmorBodyPartHead"
+          ]
+        },
+        {
+          "id": "armorHands",
+          "traits": [
+            "vanilla:ArmorGauntlets",
+            "vanilla:ArmorBodyPartHands"
+          ]
+        },
+        {
+          "id": "clothingHands",
+          "traits": [
+            "vanilla:ClothingHands",
+            "vanilla:ArmorBodyPartHands"
+          ]
+        },
+        {
+          "id": "armorFeet",
+          "traits": [
+            "vanilla:ArmorBoots",
+            "vanilla:ArmorBodyPartFeet"
+          ]
+        },
+        {
+          "id": "clothingFeet",
+          "traits": [
+            "vanilla:ClothingFeet",
+            "vanilla:ArmorBodyPartFeet"
+          ]
+        },
+        {
+          "id": "shield",
+          "traits": [
+            "vanilla:ArmorShield"
+          ]
+        },
+        {
+          "id": "circlet",
+          "traits": [
+            "vanilla:ClothingCirclet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "states": [
+        {
+          "id": "covered",
+          "traits": [
+            "outfit:AND_ArmorTop",
+            "outfit:SLA_ArmorPartTop",
+            "sakr:sakr_kwd_topFull"
+          ]
+        },
+        {
+          "id": "cleavage",
+          "traits": [
+            "outfit:AND_ArmorTop",
+            "outfit:ORF_Cleavage",
+            "sakr:sakr_kwd_topCleavage"
+          ]
+        },
+        {
+          "id": "lowCut",
+          "traits": [
+            "outfit:AND_ArmorTop",
+            "outfit:ORF_Cleavage",
+            "sakr:sakr_kwd_topLowCutCleavage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bra",
+      "states": [
+        {
+          "id": "bra",
+          "traits": [
+            "outfit:AND_Bra",
+            "outfit:SLA_Brabikini",
+            "outfit:ORF_Bra",
+            "sakr:sakr_kwd_braNormal"
+          ]
+        },
+        {
+          "id": "bikini",
+          "traits": [
+            "outfit:AND_Bra",
+            "outfit:SLA_Brabikini",
+            "outfit:ORF_Bra",
+            "sakr:sakr_kwd_braBikini"
+          ]
+        },
+        {
+          "id": "microBikini",
+          "traits": [
+            "outfit:AND_Bra",
+            "outfit:SLA_Brabikini",
+            "sakr:sakr_kwd_braMicroBikini"
+          ]
+        },
+        {
+          "id": "pasties",
+          "traits": [
+            "outfit:AND_NipplePasties",
+            "outfit:SLA_PastiesNipple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bottom",
+      "states": [
+        {
+          "id": "pants",
+          "traits": [
+            "outfit:AND_ArmorBottom",
+            "outfit:SLA_PantsNormal",
+            "outfit:SLA_ArmorPartBottom",
+            "sakr:sakr_kwd_pantsLong"
+          ]
+        },
+        {
+          "id": "shorts",
+          "traits": [
+            "outfit:AND_ArmorBottom",
+            "outfit:SLA_PantsNormal",
+            "sakr:sakr_kwd_pantsShorts"
+          ]
+        },
+        {
+          "id": "hotpants",
+          "traits": [
+            "outfit:AND_Hotpants",
+            "outfit:SLA_MicroHotpants",
+            "sakr:sakr_kwd_pantsHotPants"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skirt",
+      "states": [
+        {
+          "id": "long",
+          "traits": [
+            "outfit:SLA_FullSkirt",
+            "sakr:sakr_kwd_skirtLong"
+          ]
+        },
+        {
+          "id": "short",
+          "traits": [
+            "sakr:sakr_kwd_skirtShort"
+          ]
+        },
+        {
+          "id": "mini",
+          "traits": [
+            "outfit:AND_Miniskirt",
+            "outfit:SLA_MiniSkirt",
+            "outfit:ORF_ShortSkirt",
+            "sakr:sakr_kwd_skirtMini"
+          ]
+        },
+        {
+          "id": "micro",
+          "traits": [
+            "outfit:AND_Microskirt",
+            "outfit:SLA_MicroSkirt",
+            "outfit:ORF_ShortSkirt",
+            "sakr:sakr_kwd_skirtMicro"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panties",
+      "states": [
+        {
+          "id": "panties",
+          "traits": [
+            "outfit:AND_Underwear",
+            "outfit:SLA_PantiesNormal",
+            "outfit:ORF_Underwear",
+            "sakr:sakr_kwd_pantyNormal"
+          ]
+        },
+        {
+          "id": "thong",
+          "traits": [
+            "outfit:AND_Thong",
+            "outfit:SLA_ThongT",
+            "sakr:sakr_kwd_pantyThong"
+          ]
+        },
+        {
+          "id": "gString",
+          "traits": [
+            "outfit:SLA_ThongGstring",
+            "sakr:sakr_kwd_pantyGString"
+          ]
+        },
+        {
+          "id": "cString",
+          "traits": [
+            "outfit:AND_CString",
+            "outfit:SLA_ThongCString"
+          ]
+        },
+        {
+          "id": "pasties",
+          "traits": [
+            "outfit:AND_VaginaPasties",
+            "outfit:SLA_PastiesCrotch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shoes",
+      "states": [
+        {
+          "id": "heels",
+          "traits": [
+            "outfit:SLA_BootsHeels",
+            "sakr:sakr_kwd_shoesHighHeels"
+          ]
+        },
+        {
+          "id": "killerHeels",
+          "traits": [
+            "outfit:SLA_KillerHeels",
+            "sakr:sakr_kwd_shoesKillerHeels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legs",
+      "states": [
+        {
+          "id": "stockings",
+          "traits": [
+            "outfit:SLA_HasStockings",
+            "sakr:sakr_kwd_stockingsLong"
+          ]
+        },
+        {
+          "id": "leggings",
+          "traits": [
+            "outfit:SLA_HasLeggings"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "revealing",
+      "states": [
+        {
+          "id": "erotic",
+          "traits": [
+            "outfit:EroticArmor"
+          ]
+        },
+        {
+          "id": "halfNaked",
+          "traits": [
+            "outfit:SLA_ArmorHalfNaked",
+            "outfit:EroticArmor"
+          ]
+        },
+        {
+          "id": "bikiniArmor",
+          "traits": [
+            "outfit:SLA_ArmorHalfNakedBikini",
+            "outfit:EroticArmor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modesty",
+      "states": [
+        {
+          "id": "modesty",
+          "traits": [
+            "outfit:Modesty"
+          ]
+        },
+        {
+          "id": "noModesty",
+          "traits": [
+            "outfit:NoModesty"
+          ]
+        },
+        {
+          "id": "noModestyTop",
+          "traits": [
+            "outfit:NoModestyTop"
+          ]
+        },
+        {
+          "id": "noModestyBottom",
+          "traits": [
+            "outfit:NoModestyBottom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nipples",
+      "states": [
+        {
+          "id": "covered",
+          "traits": [
+            "outfit:CoveredNipples"
+          ]
+        },
+        {
+          "id": "exposed",
+          "traits": [
+            "outfit:ExposedNipples"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "navel",
+      "states": [
+        {
+          "id": "covered",
+          "traits": [
+            "outfit:CoveredNavel"
+          ]
+        },
+        {
+          "id": "exposed",
+          "traits": [
+            "outfit:ExposedNavel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "genitals",
+      "states": [
+        {
+          "id": "covered",
+          "traits": [
+            "outfit:CoveredGenitals"
+          ]
+        },
+        {
+          "id": "exposed",
+          "traits": [
+            "outfit:ExposedGenitals"
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "heels",
+      "settings": {
+        "shoes": "heels",
+        "piece": "clothingFeet"
+      }
+    },
+    {
+      "id": "heelBoots",
+      "settings": {
+        "shoes": "heels",
+        "piece": "armorFeet"
+      }
+    },
+    {
+      "id": "killerHeels",
+      "settings": {
+        "shoes": "killerHeels"
+      }
+    },
+    {
+      "id": "bra",
+      "settings": {
+        "bra": "bra",
+        "top": "none",
+        "nipples": "covered"
+      }
+    },
+    {
+      "id": "panties",
+      "settings": {
+        "panties": "panties",
+        "bottom": "none",
+        "skirt": "none",
+        "genitals": "covered"
+      }
+    },
+    {
+      "id": "thong",
+      "settings": {
+        "panties": "thong",
+        "bottom": "none",
+        "skirt": "none",
+        "genitals": "covered"
+      }
+    },
+    {
+      "id": "bikini",
+      "settings": {
+        "bra": "bikini",
+        "panties": "thong",
+        "top": "none",
+        "bottom": "none",
+        "skirt": "none",
+        "revealing": "bikiniArmor",
+        "nipples": "covered",
+        "navel": "exposed",
+        "genitals": "covered"
+      }
+    },
+    {
+      "id": "fullArmor",
+      "settings": {
+        "piece": "armorBody",
+        "top": "covered",
+        "bottom": "pants",
+        "skirt": "none",
+        "revealing": "none",
+        "nipples": "covered",
+        "navel": "covered",
+        "genitals": "covered"
+      }
+    },
+    {
+      "id": "pants",
+      "settings": {
+        "bottom": "pants",
+        "skirt": "none"
+      }
+    },
+    {
+      "id": "dress",
+      "settings": {
+        "top": "covered",
+        "skirt": "long",
+        "bottom": "none",
+        "nipples": "covered",
+        "navel": "covered",
+        "genitals": "covered"
+      }
+    },
+    {
+      "id": "miniskirt",
+      "settings": {
+        "skirt": "mini",
+        "bottom": "none"
+      }
+    },
+    {
+      "id": "microskirt",
+      "settings": {
+        "skirt": "micro",
+        "bottom": "none"
+      }
+    },
+    {
+      "id": "stockings",
+      "settings": {
+        "legs": "stockings"
+      }
+    },
+    {
+      "id": "hat",
+      "settings": {
+        "piece": "hat"
+      }
+    },
+    {
+      "id": "helmet",
+      "settings": {
+        "piece": "helmet"
+      }
+    },
+    {
+      "id": "shield",
+      "settings": {
+        "piece": "shield"
+      }
+    },
+    {
+      "id": "topless",
+      "settings": {
+        "top": "none",
+        "bra": "none",
+        "nipples": "exposed",
+        "modesty": "noModestyTop"
+      }
+    },
+    {
+      "id": "noModestyTop",
+      "settings": {
+        "modesty": "noModestyTop"
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.RegularExpressions;
+using PatchStudio.Resources;
 using Shouldly;
 
 namespace PatchStudio.Tests.Localization;
@@ -125,9 +126,10 @@ public sealed partial class TranslationTests
             .SelectMany(p => WordRegex().Matches(File.ReadAllText(p)).Select(m => m.Value))
             .ToHashSet(StringComparer.Ordinal);
 
-        // slot names are read by a key made from the game and the slot
+        // slot names are read by a key made from the game and the slot, and the shipped presets' by keys made from their IDs
+        var presets = PresetText.Keys(Core.Presets.PresetCatalog.Shipped).ToHashSet(StringComparer.Ordinal);
         ResxFile.Read(Path.Combine(app, "Resources", "Strings.resx")).Keys
-            .Where(k => !used.Contains(k) && !SlotKeyRegex().IsMatch(k))
+            .Where(k => !used.Contains(k) && !SlotKeyRegex().IsMatch(k) && !presets.Contains(k))
             .ShouldBeEmpty("strings nothing shows");
     }
 

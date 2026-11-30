@@ -52,8 +52,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="options">Whether there is coverage and which patchers suggest.</param>
     /// <param name="layouts">The panel layouts the view lays the project out with.</param>
     /// <param name="filters">The record list's filters saved by name, for every project.</param>
+    /// <param name="presets">The user's presets, for every project.</param>
     /// <param name="previewSex">Whose mesh the 3D preview draws first, read as each record is shown.</param>
-    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, Func<MaleFemaleGender> previewSex)
+    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets, Func<MaleFemaleGender> previewSex)
     {
         Layouts = layouts;
         Kept = new(_kept);
@@ -124,7 +125,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             SelectionTraits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
-                .Select(rows => new TraitsTarget(rows)), Act, Plan, icons, ShowProblems, _folds);
+                .Select(rows => new TraitsTarget(rows)), Act, Plan, icons, ShowProblems, _folds, presets);
+            _presets = presets;
             _icons = icons;
             CurrentTraits = SelectionTraits;
             var references = new ReferenceQueries(_session);
@@ -334,6 +336,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>The panels of models, meshes and textures, the first of each kind and any more opened.</summary>
     public ModelPanels? Panels { get; }
 
+    /// <summary>Lists the presets to pick from in the Traits tab shown.</summary>
+    public ReactiveCommand<Unit, Unit> OpenPresets => field ??= ReactiveCommand.Create(() =>
+    {
+        if ((CurrentTraits ?? SelectionTraits)?.Traits.Presets is { } presets)
+        {
+            presets.IsOpen = true;
+        }
+    });
+
     /// <summary>Asks for another panel of a kind, by the kind's panel ID.</summary>
     public ReactiveCommand<string, string> NewPanel { get; } = ReactiveCommand.Create<string, string>(kind => kind);
 
@@ -506,10 +517,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     // what is folded away in every Traits tab of the project
     private readonly Folds _folds = new();
+    private readonly UserPresets? _presets;
 
     // a kept tab follows the project's changes to its records, never the selection
     private void Keep(TraitsTarget target, string title) =>
-        _kept.Add(new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds));
+        _kept.Add(new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!));
 
     private async Task CreateRecordAsync(NewRecordRequest request)
     {

@@ -5,6 +5,8 @@ using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Settings;
+using PatchStudio.Core.Presets;
 using PatchStudio.Contract;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -34,6 +36,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     private readonly Dictionary<string, IconViewModel> _branchIcons = [];
     private readonly Dictionary<string, string> _chosen = [];
     private readonly Folds _folds;
+    // the selection's Trait states as last shown, for a preset read off it
+    private IReadOnlyDictionary<string, TraitState> _states = new Dictionary<string, TraitState>();
     private readonly StagedSync<TraitLayoutViewModel> _shownLayouts;
     private IReadOnlyList<TraitRowViewModel> _rows = [];
     private List<FormKey> _records = [];
@@ -48,6 +52,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="entries">An NPC's entries, shown below the Traits.</param>
     /// <param name="distribute">Where the records are given, shown below their fields.</param>
     /// <param name="folds">What is folded away, shared with the project's other Traits panels.</param>
+    /// <param name="presets">The user's presets.</param>
     public TraitsViewModel(
         Action<IReadOnlyList<ProjectAction>> act,
         PlanOnStates plan,
@@ -55,8 +60,10 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         RecordFieldsViewModel record,
         NpcEntriesViewModel entries,
         DistributeViewModel distribute,
-        Folds folds)
+        Folds folds,
+        UserPresets presets)
     {
+        Presets = new PresetsViewModel(PresetCatalog.Shipped, presets, plan, () => _states);
         (_act, _plan, _files, Record, Entries, Distribute, _folds) = (act, plan, files, record, entries, distribute, folds);
         (RecordFold, DistributeFold, EntriesFold) = (folds.Of("#record"), folds.Of("#distribute"), folds.Of("#entries"));
         _shownLayouts = new(Layouts);
@@ -71,6 +78,9 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     public RecordFieldsViewModel Record { get; }
 
     public Fold RecordFold { get; }
+
+    /// <summary>The presets offered for the selected records.</summary>
+    public PresetsViewModel Presets { get; }
 
     public Fold DistributeFold { get; }
 
@@ -157,6 +167,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         Mark(_records.SequenceEqual(_suggested) ? _held : []);
         _rows = [.. selection.Traits.Select(Row)];
         var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
+        _states = states;
         var layouts = new List<TraitLayoutViewModel>();
         var tips = new GroupTips(selection.Traits.Select(s => s.Trait));
         foreach (var (patcher, layout) in selection.Layouts.ByPatcher(l => l.Patcher))
@@ -237,6 +248,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
 
     public void Dispose()
     {
+        Presets.Dispose();
         _search.Dispose();
         _unmarking?.Dispose();
         _revealing.OnCompleted();

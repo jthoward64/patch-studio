@@ -22,6 +22,9 @@ internal sealed record UserData(string Modlists, string Settings, string Gui, Fu
     /// <summary>The record list's saved filters, kept beside the stored modlists.</summary>
     public string Filters => Path.Combine(Path.GetDirectoryName(Modlists)!, "filters.xml");
 
+    /// <summary>The user's presets, kept beside the stored modlists.</summary>
+    public string Presets => Path.Combine(Path.GetDirectoryName(Modlists)!, "presets.xml");
+
     /// <summary>The panel layouts, kept beside the stored modlists.</summary>
     public LayoutLibrary Layouts => new(Path.GetDirectoryName(Modlists)!);
 

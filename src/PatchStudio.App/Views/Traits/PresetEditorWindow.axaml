@@ -1,0 +1,65 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Traits"
+        xmlns:core="using:PatchStudio.Core.Presets"
+        x:Class="PatchStudio.Views.Traits.PresetEditorWindow"
+        x:DataType="vm:PresetEditorViewModel"
+        Title="{x:Static res:Strings.PresetsTitle}"
+        Width="720" Height="560"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="{StaticResource DialogFooterMargin}" Content="{x:Static res:Strings.ExportClose}" Click="CloseClicked"
+            IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    <Grid ColumnDefinitions="220,12,*">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0">
+          <Button Content="{x:Static res:Strings.PresetNew}" Command="{Binding New}" HorizontalAlignment="Stretch" />
+          <Button Content="{x:Static res:Strings.PresetFromSelection}" Command="{Binding FromSelection}" HorizontalAlignment="Stretch" />
+          <Button Content="{x:Static res:Strings.PresetDelete}" Command="{Binding Delete}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <ListBox ItemsSource="{Binding Presets}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{x:Static res:Strings.PresetsTitle}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="core:Preset">
+              <TextBlock Text="{Binding Id}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+      <DockPanel Grid.Column="2" IsEnabled="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,8,0,0" Content="{x:Static res:Strings.PresetSave}" Command="{Binding Save}" IsDefault="True"
+                MinWidth="{StaticResource DialogButtonWidth}" />
+        <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+          <TextBox Text="{Binding Name}" PlaceholderText="{x:Static res:Strings.PresetName}" AutomationProperties.Name="{x:Static res:Strings.PresetName}" />
+          <TextBlock Classes="hint" TextWrapping="Wrap" Text="{x:Static res:Strings.PresetsHelp}" />
+        </StackPanel>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Groups}" Grid.IsSharedSizeScope="True">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PresetGroupRow">
+                <Grid Margin="0,0,0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="PresetGroup" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Classes="label" Text="{Binding Label}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" SelectedItem="{Binding Chosen}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Label}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PresetOption">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

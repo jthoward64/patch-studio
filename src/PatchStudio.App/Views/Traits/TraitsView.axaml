@@ -395,7 +395,7 @@ SPDX-License-Identifier: GPL-3.0-only
               HorizontalAlignment="Right" Margin="0,4,0,0" IsVisible="{Binding !!Suggested.Count}" />
     </StackPanel>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-      <StackPanel>
+      <StackPanel Margin="{StaticResource ScrollGutter}">
         <StackPanel IsVisible="{Binding !Searching}">
           <Border Classes="card" Margin="{StaticResource GroupMargin}" IsVisible="{Binding Record.HasSelection}">
             <StackPanel Spacing="{StaticResource FormRowSpacing}" Grid.IsSharedSizeScope="True">

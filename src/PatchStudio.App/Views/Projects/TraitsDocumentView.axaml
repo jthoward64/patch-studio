@@ -10,8 +10,8 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:t="using:PatchStudio.Views.Traits"
              x:Class="PatchStudio.Views.Projects.TraitsDocumentView"
              x:DataType="vm:TraitsDocumentViewModel">
-  <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="4" Spacing="{StaticResource ToolbarSpacing}">
+  <DockPanel Margin="{StaticResource EditorPadding}">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="{StaticResource EditorBarMargin}" Spacing="{StaticResource ToolbarSpacing}">
       <ToggleButton Content="{x:Static res:Strings.TraitsTitle}" IsChecked="{Binding ShowsTraits}" ToolTip.Tip="{x:Static res:Strings.TraitsViewTip}" />
       <ToggleButton Content="{x:Static res:Strings.EditsView}" IsChecked="{Binding ShowsEdits}" ToolTip.Tip="{x:Static res:Strings.EditsViewTip}" />
       <ToggleButton Content="{x:Static res:Strings.RulesView}" IsChecked="{Binding ShowsRules}" ToolTip.Tip="{x:Static res:Strings.RulesViewTip}" />

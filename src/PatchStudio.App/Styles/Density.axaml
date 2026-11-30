@@ -52,6 +52,10 @@ SPDX-License-Identifier: GPL-3.0-only
   <Thickness x:Key="PanelContentPadding">2</Thickness>
   <Thickness x:Key="SectionMargin">0 0 0 4</Thickness>
   <x:Double x:Key="ToolbarSpacing">4</x:Double>
+  <Thickness x:Key="EditorPadding">8</Thickness>
+  <Thickness x:Key="EditorBarMargin">0 0 0 8</Thickness>
+  <!-- clears Semi's 8px overlay scrollbar -->
+  <Thickness x:Key="ScrollGutter">0 0 12 0</Thickness>
   <Thickness x:Key="GroupMargin">0 0 0 8</Thickness>
   <x:Double x:Key="FormRowSpacing">6</x:Double>
   <x:Double x:Key="CardSpacing">8</x:Double>

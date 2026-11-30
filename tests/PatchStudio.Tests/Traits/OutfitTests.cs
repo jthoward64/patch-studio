@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Mutagen.Bethesda;
 using PatchStudio.Contract.Facts;
 using PatchStudio.Core.Facts;
 using PatchStudio.Core.Patching;
@@ -116,6 +117,27 @@ public sealed class OutfitTests
         outfit.Suggested.ShouldBeNull();
         outfit.Questions.SelectMany(q => q.Answers).ShouldAllBe(a => !a.IsSuggested);
         Chosen(outfit, "bra").ShouldBe("bra");
+    });
+
+    [Fact]
+    public Task TheOutfitViewIsOfferedForArmorAloneAndLeavingArmorGoesBackToTraits() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Plate");
+        armory.Weapons.AddNew("Sword");
+        using var project = Projects.ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
+        Projects.ProjectSetup.Select(project, project.Records!.Rows.Single());
+        await Ui.Until(() => project.Document!.OffersOutfit, "the Outfit view offered").ConfigureAwait(true);
+        project.Document!.ShowsOutfit = true;
+
+        project.Records.Kind = project.Records.Kinds.Single(k => k.Name == "Weapon");
+        await Ui.Until(() => project.Records.Rows.Count == 1 && project.Records.Rows[0].Kind.Name == "Weapon", "the sword listed").ConfigureAwait(true);
+        Projects.ProjectSetup.Select(project, project.Records.Rows.Single());
+
+        await Ui.Until(() => !project.Document.OffersOutfit, "the Outfit view no longer offered").ConfigureAwait(true);
+        project.Document.ShowsTraits.ShouldBeTrue();
     });
 
     private static async Task<TraitsWindow> Shown(string[] applied)

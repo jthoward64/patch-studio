@@ -83,6 +83,20 @@ internal sealed class TraitsDocumentViewModel : ReactiveObject
         set => View = value ? TraitsDocumentView.Rules : View;
     }
 
+    /// <summary>Whether the records shown are armor, which alone the Outfit view asks about; once they are not, the Traits view takes its place.</summary>
+    public bool OffersOutfit
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            if (!value && View == TraitsDocumentView.Outfit)
+            {
+                View = TraitsDocumentView.Traits;
+            }
+        }
+    }
+
     /// <summary>Whether the Outfit view is the one shown; setting it shows it.</summary>
     public bool ShowsOutfit
     {

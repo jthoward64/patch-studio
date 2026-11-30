@@ -1005,6 +1005,24 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>男性が着る衣装として回答し、男性用と共通のキーワードを書き込みます</value>
   </data>
+  <data name="OutfitCardOutfit" xml:space="preserve">
+    <value>衣装</value>
+  </data>
+  <data name="OutfitCardChest" xml:space="preserve">
+    <value>胸</value>
+  </data>
+  <data name="OutfitCardHips" xml:space="preserve">
+    <value>腰回り</value>
+  </data>
+  <data name="OutfitCardRear" xml:space="preserve">
+    <value>お尻</value>
+  </data>
+  <data name="OutfitCardLegs" xml:space="preserve">
+    <value>脚と足</value>
+  </data>
+  <data name="OutfitCardAreas" xml:space="preserve">
+    <value>露出部位</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>カバー範囲の回答を採用</value>
   </data>

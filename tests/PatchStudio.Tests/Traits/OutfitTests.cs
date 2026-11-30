@@ -200,6 +200,18 @@ public sealed class OutfitTests
         said.ShouldNotContain("+outfit:AND_Miniskirt");
     });
 
+    [Fact]
+    public void EveryQuestionHasOneCardAndACardShowsWhileAnyOfItsQuestionsDoes()
+    {
+        var map = new OutfitFactMap([new FactKeywords([new FactIs("shoes", "heels")], ["p:Heels"])]);
+        using var outfit = new OutfitViewModel(_ => { }, (_, _) => Task.FromResult<IReadOnlySet<string>?>(null));
+
+        outfit.Cards.SelectMany(c => c.Questions).ShouldBe(outfit.Questions, ignoreOrder: true);
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Heels"] = State("Heels") });
+
+        outfit.Cards.Where(c => c.IsShown).Select(c => c.Title).ShouldBe([Strings.OutfitCardLegs]);
+    }
+
     private static TraitState State(string name, int presentOn = 0, int of = 1)
     {
         List<FormKey> records = [.. Enumerable.Range(1, of).Select(i => new FormKey(ModKey.FromFileName("Armory.esp"), (uint)i))];

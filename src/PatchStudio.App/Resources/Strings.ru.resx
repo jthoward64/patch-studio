@@ -999,6 +999,24 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>Отвечать о наряде, как его носят мужчины, записывая мужские ключевые слова и общие</value>
   </data>
+  <data name="OutfitCardOutfit" xml:space="preserve">
+    <value>Наряд</value>
+  </data>
+  <data name="OutfitCardChest" xml:space="preserve">
+    <value>Грудь</value>
+  </data>
+  <data name="OutfitCardHips" xml:space="preserve">
+    <value>Бёдра</value>
+  </data>
+  <data name="OutfitCardRear" xml:space="preserve">
+    <value>Ягодицы</value>
+  </data>
+  <data name="OutfitCardLegs" xml:space="preserve">
+    <value>Ноги и ступни</value>
+  </data>
+  <data name="OutfitCardAreas" xml:space="preserve">
+    <value>Открытые места</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Принять ответы покрытия</value>
   </data>

@@ -37,6 +37,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     {
         (_plan, _coverage) = (plan, coverage);
         Questions = [.. OutfitFacts.All.Where(f => f.Id != "sex").Select(f => new OutfitQuestion(f, Answer))];
+        Cards = OutfitCard.Of(Questions);
         TakeSuggested = ReactiveCommand.Create(
             () => _plan(now => _facts.Write(Suggested!.Answers, now)),
             this.WhenAnyValue(o => o.Suggested, s => s is { Answers.Count: > 0 }));
@@ -67,6 +68,9 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 
     /// <summary>Every fact's question, in the order asked; those not asked or not sayable are hidden.</summary>
     public IReadOnlyList<OutfitQuestion> Questions { get; }
+
+    /// <summary>The questions by body area, in rows.</summary>
+    public IReadOnlyList<OutfitCard> Cards { get; }
 
     /// <summary>Whether no installed vocabulary can say anything of the records.</summary>
     public bool Unsayable
@@ -132,6 +136,10 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             question.Show(
                 states, _reading.Answers.GetValueOrDefault(question.Id), _reading.Mixed.Contains(question.Id), OutfitFacts.Asked(question.Fact, _reading.Answers),
                 Suggested?.Answers.GetValueOrDefault(question.Id));
+        }
+        foreach (var card in Cards)
+        {
+            card.Refresh();
         }
         Unsayable = sayable.Count == 0;
     }
@@ -257,4 +265,39 @@ internal sealed class OutfitAnswer(string label, string state, bool chosen, bool
             }
         }
     }
+}
+
+/// <summary>The questions about one area of the body, shown while any of them is.</summary>
+/// <param name="title">The area's name.</param>
+/// <param name="questions">Its questions, in the order asked.</param>
+/// <param name="sharesRowWithNext">Whether the card after it stands in the same row.</param>
+internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> questions, bool sharesRowWithNext) : ReactiveObject
+{
+    private static readonly (Func<string> Title, string[] Facts, bool SharesRowWithNext)[] Layout =
+    [
+        (() => Strings.OutfitCardOutfit, ["piece", "whole", "cape", "modesty"], false),
+        (() => Strings.OutfitCardChest, ["top", "topSheer", "bra", "braSheer", "chestCurtain", "chestFlashRisk"], true),
+        (() => Strings.OutfitCardHips, ["bottom", "bottomSheer", "skirt", "skirtSheer", "panties", "pantiesSheer", "pelvicCurtain", "pelvicFlashRisk"], true),
+        (() => Strings.OutfitCardRear, ["assCurtain", "assFlashRisk"], false),
+        (() => Strings.OutfitCardLegs, ["shoes", "legs"], true),
+        (() => Strings.OutfitCardAreas, ["nipples", "navel", "waist", "genitals"], false),
+    ];
+
+    public string Title => title;
+
+    public IReadOnlyList<OutfitQuestion> Questions => questions;
+
+    public bool SharesRowWithNext => sharesRowWithNext;
+
+    public bool IsShown
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <returns>Every question in its area's card.</returns>
+    public static IReadOnlyList<OutfitCard> Of(IReadOnlyList<OutfitQuestion> questions) =>
+        [.. Layout.Select(c => new OutfitCard(c.Title(), [.. c.Facts.Select(f => questions.Single(q => q.Id == f))], c.SharesRowWithNext))];
+
+    public void Refresh() => IsShown = questions.Any(q => q.IsShown);
 }

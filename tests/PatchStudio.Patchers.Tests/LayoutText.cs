@@ -20,5 +20,5 @@ internal static class LayoutText
 
     // a card beside the next joined to it by an ampersand
     private static string Children(TraitSection section) =>
-        string.Concat(section.Children.Select((c, i) => Of(c) + (i == section.Children.Count - 1 ? "" : c is TraitSection { PairsWithNext: true } ? " & " : " ")));
+        string.Concat(section.Children.Select((c, i) => Of(c) + (i == section.Children.Count - 1 ? "" : c is TraitSection { SharesRowWithNext: true } ? " & " : " ")));
 }

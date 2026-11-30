@@ -59,7 +59,7 @@ public static class KeywordLayout
     [
         .. cards.Select((card, i) => i + 1 < cards.Count && (card.Name, cards[i + 1].Name) is var (first, second)
             && ((first == BodyRegions.Top && second == BodyRegions.Bottom) || (first == BodyRegions.LegsAndFeet && second == BodyRegions.Accessories))
-                ? card with { PairsWithNext = true }
+                ? card with { SharesRowWithNext = true }
                 : card),
     ];
 
@@ -72,7 +72,7 @@ public static class KeywordLayout
         {
             if (i + 1 < nodes.Count && Narrow(nodes[i]) && Narrow(nodes[i + 1]))
             {
-                paired.Add((TraitSection)nodes[i] with { PairsWithNext = true });
+                paired.Add((TraitSection)nodes[i] with { SharesRowWithNext = true });
                 paired.Add(nodes[++i]);
                 continue;
             }

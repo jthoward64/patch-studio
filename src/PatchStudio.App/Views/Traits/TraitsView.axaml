@@ -59,7 +59,7 @@ SPDX-License-Identifier: GPL-3.0-only
     </Style>
     <!-- a card set beside the next where the layout pairs them -->
     <Style Selector="ItemsControl.cards > ContentPresenter" x:DataType="lvm:TraitNodeViewModel">
-      <Setter Property="c:CardColumns.PairsWithNext" Value="{Binding PairsWithNext}" />
+      <Setter Property="c:CardColumns.SharesRowWithNext" Value="{Binding SharesRowWithNext}" />
     </Style>
     <!-- a patcher's section brought into view to show one of its Traits -->
     <Style Selector="StackPanel.revealed">

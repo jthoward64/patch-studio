@@ -87,7 +87,7 @@ internal sealed class TraitNodeBuilder(
             : Node(path, section, () => new TraitSectionViewModel(section.Name)).Update(children);
         node.Missing = missing;
         node.Fold = folds.Of(path, !section.Collapsed);
-        node.PairsWithNext = section.PairsWithNext;
+        node.SharesRowWithNext = section.SharesRowWithNext;
         return node;
     }
 

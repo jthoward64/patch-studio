@@ -15,6 +15,11 @@ SPDX-License-Identifier: GPL-3.0-only
       <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
       <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
     </Style>
+    <!-- the card container, so CardColumns sees what is hidden and what shares a row -->
+    <Style Selector="ItemsControl.outfitcards > ContentPresenter" x:DataType="vm:OutfitCard">
+      <Setter Property="IsVisible" Value="{Binding IsShown}" />
+      <Setter Property="c:CardColumns.SharesRowWithNext" Value="{Binding SharesRowWithNext}" />
+    </Style>
   </UserControl.Styles>
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="{StaticResource ScrollGutter}" Spacing="{StaticResource CardSpacing}">
@@ -27,29 +32,43 @@ SPDX-License-Identifier: GPL-3.0-only
       <c:WorkingBar Text="{x:Static res:Strings.OutfitReading}" IsVisible="{Binding Suggesting}" />
       <Button Content="{x:Static res:Strings.OutfitTakeCoverage}" Command="{Binding TakeSuggested}" ToolTip.Tip="{x:Static res:Strings.OutfitTakeCoverageTip}"
               HorizontalAlignment="Left" IsVisible="{Binding Suggested, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <ItemsControl ItemsSource="{Binding Questions}">
+      <ItemsControl Classes="outfitcards" ItemsSource="{Binding Cards}">
         <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><StackPanel Spacing="{StaticResource CardSpacing}" /></ItemsPanelTemplate>
+          <ItemsPanelTemplate><c:CardColumns Spacing="{StaticResource CardSpacing}" MinColumnWidth="{StaticResource CardMinWidth}" /></ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:OutfitQuestion">
-            <StackPanel Spacing="4" IsVisible="{Binding IsShown}">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock Classes="cardtitle" Text="{Binding Label}" />
-                <TextBlock Classes="hint" Text="{x:Static res:Strings.TraitsMixed}" IsVisible="{Binding IsMixed}" VerticalAlignment="Center" />
+          <DataTemplate x:DataType="vm:OutfitCard">
+            <Border Classes="card">
+              <StackPanel Spacing="{StaticResource FormRowSpacing}">
+                <TextBlock Classes="cardtitle" Text="{Binding Title}" />
+                <ItemsControl ItemsSource="{Binding Questions}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:OutfitQuestion">
+                      <StackPanel Spacing="2" IsVisible="{Binding IsShown}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock Text="{Binding Label}" />
+                          <TextBlock Classes="hint" Text="{x:Static res:Strings.TraitsMixed}" IsVisible="{Binding IsMixed}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Answers}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:OutfitAnswer">
+                              <ToggleButton Content="{Binding Label}" IsChecked="{Binding IsChosen}" Classes.suggested="{Binding IsSuggested}" ToolTip.Tip="{Binding Tip}"
+                                            Margin="0,0,4,4" AutomationProperties.Name="{Binding Label}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
               </StackPanel>
-              <ItemsControl ItemsSource="{Binding Answers}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:OutfitAnswer">
-                    <ToggleButton Content="{Binding Label}" IsChecked="{Binding IsChosen}" Classes.suggested="{Binding IsSuggested}" ToolTip.Tip="{Binding Tip}"
-                                  Margin="0,0,4,4" AutomationProperties.Name="{Binding Label}" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
+            </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

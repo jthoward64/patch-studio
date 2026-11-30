@@ -8,12 +8,15 @@ using Avalonia.Layout;
 namespace PatchStudio.Views.Controls;
 
 /// <summary>
-/// Cards one under another across the whole width, a card marked <see cref="PairsWithNextProperty"/> beside the one after it at half
-/// the width each, while each half stays at least <see cref="MinColumnWidth"/> wide; a pair's row is as tall as its taller card.
+/// Cards one under another across the whole width, a card marked <see cref="SharesRowWithNextProperty"/> in a row with the one after it, up to
+/// <see cref="MaxRow"/> to a row at equal widths. A row too narrow for its cards at <see cref="MinColumnWidth"/> each goes one under another, a row of
+/// four going two by two first; each line is as tall as its tallest card.
 /// </summary>
 internal sealed class CardColumns : Panel
 {
-    public static readonly AttachedProperty<bool> PairsWithNextProperty = AvaloniaProperty.RegisterAttached<CardColumns, Layoutable, bool>("PairsWithNext");
+    public const int MaxRow = 4;
+
+    public static readonly AttachedProperty<bool> SharesRowWithNextProperty = AvaloniaProperty.RegisterAttached<CardColumns, Layoutable, bool>("SharesRowWithNext");
 
     public static readonly StyledProperty<double> SpacingProperty = AvaloniaProperty.Register<CardColumns, double>(nameof(Spacing));
 
@@ -22,10 +25,10 @@ internal sealed class CardColumns : Panel
     static CardColumns()
     {
         AffectsMeasure<CardColumns>(SpacingProperty, MinColumnWidthProperty);
-        AffectsParentMeasure<CardColumns>(PairsWithNextProperty);
+        AffectsParentMeasure<CardColumns>(SharesRowWithNextProperty);
     }
 
-    /// <summary>The gap between rows and between a pair.</summary>
+    /// <summary>The gap between lines and between cards in a line.</summary>
     public double Spacing
     {
         get => GetValue(SpacingProperty);
@@ -38,22 +41,24 @@ internal sealed class CardColumns : Panel
         set => SetValue(MinColumnWidthProperty, value);
     }
 
-    public static bool GetPairsWithNext(Layoutable card) => card.GetValue(PairsWithNextProperty);
+    public static bool GetSharesRowWithNext(Layoutable card) => card.GetValue(SharesRowWithNextProperty);
 
-    public static void SetPairsWithNext(Layoutable card, bool value) => card.SetValue(PairsWithNextProperty, value);
+    public static void SetSharesRowWithNext(Layoutable card, bool value) => card.SetValue(SharesRowWithNextProperty, value);
 
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = 0.0;
-        var rows = Rows(availableSize.Width);
-        var height = Math.Max(0, rows.Count - 1) * Spacing;
-        foreach (var (first, second) in rows)
+        var lines = Lines(availableSize.Width);
+        var height = Math.Max(0, lines.Count - 1) * Spacing;
+        foreach (var line in lines)
         {
-            var across = second is null ? availableSize.Width : (availableSize.Width - Spacing) / 2;
-            first.Measure(new Size(across, double.PositiveInfinity));
-            second?.Measure(new Size(across, double.PositiveInfinity));
-            width = Math.Max(width, second is null ? first.DesiredSize.Width : first.DesiredSize.Width + Spacing + second.DesiredSize.Width);
-            height += Math.Max(first.DesiredSize.Height, second?.DesiredSize.Height ?? 0);
+            var across = Across(availableSize.Width, line.Count);
+            foreach (var card in line)
+            {
+                card.Measure(new Size(across, double.PositiveInfinity));
+            }
+            width = Math.Max(width, line.Sum(c => c.DesiredSize.Width) + ((line.Count - 1) * Spacing));
+            height += line.Max(c => c.DesiredSize.Height);
         }
         return new Size(double.IsInfinity(availableSize.Width) ? width : availableSize.Width, height);
     }
@@ -61,34 +66,42 @@ internal sealed class CardColumns : Panel
     protected override Size ArrangeOverride(Size finalSize)
     {
         var top = 0.0;
-        foreach (var (first, second) in Rows(finalSize.Width))
+        foreach (var line in Lines(finalSize.Width))
         {
-            var tall = Math.Max(first.DesiredSize.Height, second?.DesiredSize.Height ?? 0);
-            if (second is null)
+            var (across, tall) = (Across(finalSize.Width, line.Count), line.Max(c => c.DesiredSize.Height));
+            for (var i = 0; i < line.Count; i++)
             {
-                first.Arrange(new Rect(0, top, finalSize.Width, tall));
-            }
-            else
-            {
-                var half = (finalSize.Width - Spacing) / 2;
-                first.Arrange(new Rect(0, top, half, tall));
-                second.Arrange(new Rect(half + Spacing, top, half, tall));
+                line[i].Arrange(new Rect(i * (across + Spacing), top, across, tall));
             }
             top += tall + Spacing;
         }
         return finalSize;
     }
 
-    // the shown cards a row each, or two to a row where paired and there is room
-    private List<(Control First, Control? Second)> Rows(double width)
+    private double Across(double width, int count) => double.IsInfinity(width) ? double.PositiveInfinity : (width - ((count - 1) * Spacing)) / count;
+
+    // the shown cards in rows as marked, each row split into lines as narrow as the width needs
+    private List<List<Control>> Lines(double width)
     {
-        var shown = Children.Where(c => c.IsVisible).ToList();
-        var room = !double.IsInfinity(width) && (width - Spacing) / 2 >= MinColumnWidth;
-        var rows = new List<(Control, Control?)>();
-        for (var i = 0; i < shown.Count; i++)
+        List<List<Control>> rows = [];
+        var joins = false;
+        foreach (var card in Children.Where(c => c.IsVisible))
         {
-            rows.Add(room && GetPairsWithNext(shown[i]) && i + 1 < shown.Count ? (shown[i], shown[++i]) : (shown[i], null));
+            if (joins && rows[^1].Count < MaxRow)
+            {
+                rows[^1].Add(card);
+            }
+            else
+            {
+                rows.Add([card]);
+            }
+            joins = GetSharesRowWithNext(card);
         }
-        return rows;
+        return [.. rows.SelectMany(row => row.Chunk(Columns(width, row.Count)).Select(line => line.ToList()))];
     }
+
+    private int Columns(double width, int count) =>
+        !double.IsInfinity(width) && Across(width, count) >= MinColumnWidth ? count
+        : count == MaxRow && !double.IsInfinity(width) && Across(width, 2) >= MinColumnWidth ? 2
+        : 1;
 }

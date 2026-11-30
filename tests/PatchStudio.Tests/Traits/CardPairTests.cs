@@ -22,7 +22,7 @@ public sealed class CardPairTests
         [
             new TraitSection("Body",
             [
-                new TraitSection("Top", [new TraitCheckboxes(null, ["Bra"])], Card: true, PairsWithNext: true),
+                new TraitSection("Top", [new TraitCheckboxes(null, ["Bra"])], Card: true, SharesRowWithNext: true),
                 new TraitSection("Bottom", [new TraitCheckboxes(null, ["Panty"])], Card: true),
                 new TraitSection("Other", [new TraitCheckboxes(null, ["Cape"])], Card: true),
             ]),

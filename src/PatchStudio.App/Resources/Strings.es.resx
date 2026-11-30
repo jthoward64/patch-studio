@@ -1005,6 +1005,24 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>Responder sobre el atuendo tal como lo llevan los hombres, escribiendo las palabras clave de hombre y las de cualquiera</value>
   </data>
+  <data name="OutfitCardOutfit" xml:space="preserve">
+    <value>Atuendo</value>
+  </data>
+  <data name="OutfitCardChest" xml:space="preserve">
+    <value>Pecho</value>
+  </data>
+  <data name="OutfitCardHips" xml:space="preserve">
+    <value>Caderas</value>
+  </data>
+  <data name="OutfitCardRear" xml:space="preserve">
+    <value>Trasero</value>
+  </data>
+  <data name="OutfitCardLegs" xml:space="preserve">
+    <value>Piernas y pies</value>
+  </data>
+  <data name="OutfitCardAreas" xml:space="preserve">
+    <value>Zonas expuestas</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Aceptar las respuestas de la cobertura</value>
   </data>

@@ -18,7 +18,7 @@ internal abstract class TraitNodeViewModel(string? name) : ReactiveObject
     public string? Help { get; set; }
 
     /// <summary>Whether it sits beside the card after it where there is room for both.</summary>
-    public bool PairsWithNext { get; set; }
+    public bool SharesRowWithNext { get; set; }
 
     /// <summary>Says which mods every Trait under it needs that are not installed, shown once by its name; null otherwise.</summary>
     public string? Missing

@@ -1005,6 +1005,24 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>按男性穿著回答，寫入男性和通用的關鍵字</value>
   </data>
+  <data name="OutfitCardOutfit" xml:space="preserve">
+    <value>服裝</value>
+  </data>
+  <data name="OutfitCardChest" xml:space="preserve">
+    <value>胸部</value>
+  </data>
+  <data name="OutfitCardHips" xml:space="preserve">
+    <value>臀胯</value>
+  </data>
+  <data name="OutfitCardRear" xml:space="preserve">
+    <value>臀部</value>
+  </data>
+  <data name="OutfitCardLegs" xml:space="preserve">
+    <value>腿和腳</value>
+  </data>
+  <data name="OutfitCardAreas" xml:space="preserve">
+    <value>暴露部位</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>採用覆蓋範圍的回答</value>
   </data>

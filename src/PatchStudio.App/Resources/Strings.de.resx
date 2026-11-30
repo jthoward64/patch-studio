@@ -969,6 +969,24 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>Für das Outfit antworten, wie Männer es tragen, mit den Schlüsselwörtern für Männer und denen für alle</value>
   </data>
+  <data name="OutfitCardOutfit" xml:space="preserve">
+    <value>Outfit</value>
+  </data>
+  <data name="OutfitCardChest" xml:space="preserve">
+    <value>Brust</value>
+  </data>
+  <data name="OutfitCardHips" xml:space="preserve">
+    <value>Hüften</value>
+  </data>
+  <data name="OutfitCardRear" xml:space="preserve">
+    <value>Gesäß</value>
+  </data>
+  <data name="OutfitCardLegs" xml:space="preserve">
+    <value>Beine und Füße</value>
+  </data>
+  <data name="OutfitCardAreas" xml:space="preserve">
+    <value>Freie Stellen</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Antworten der Abdeckung übernehmen</value>
   </data>

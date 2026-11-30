@@ -1029,6 +1029,24 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>Answer for the outfit as men wear it, writing men's keywords and those for anyone</value>
   </data>
+  <data name="OutfitCardOutfit" xml:space="preserve">
+    <value>Outfit</value>
+  </data>
+  <data name="OutfitCardChest" xml:space="preserve">
+    <value>Chest</value>
+  </data>
+  <data name="OutfitCardHips" xml:space="preserve">
+    <value>Hips</value>
+  </data>
+  <data name="OutfitCardRear" xml:space="preserve">
+    <value>Rear</value>
+  </data>
+  <data name="OutfitCardLegs" xml:space="preserve">
+    <value>Legs and Feet</value>
+  </data>
+  <data name="OutfitCardAreas" xml:space="preserve">
+    <value>Exposed Areas</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Take Coverage's Answers</value>
   </data>

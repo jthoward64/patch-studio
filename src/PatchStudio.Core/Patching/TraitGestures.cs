@@ -17,7 +17,7 @@ namespace PatchStudio.Core.Patching;
 public static class TraitGestures
 {
     // the most records a rule names for a gesture to take records out of it rather than override it for them
-    private const int Few = 16;
+    internal const int Few = 16;
 
     /// <param name="step">The actions one command records, gestures among them.</param>
     /// <param name="done">The project's actions before the step.</param>

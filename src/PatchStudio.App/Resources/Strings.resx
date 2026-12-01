@@ -1062,6 +1062,12 @@
   <data name="OutfitAutoTip" xml:space="preserve">
     <value>Take every answer coverage suggests, as one undo step</value>
   </data>
+  <data name="OutfitReset" xml:space="preserve">
+    <value>_Reset</value>
+  </data>
+  <data name="OutfitResetTip" xml:space="preserve">
+    <value>Take the selected records' outfit keywords back to what the load order gives, as one undo step</value>
+  </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>Coverage suggests this, from the outfit's meshes</value>
   </data>

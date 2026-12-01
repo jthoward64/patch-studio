@@ -132,6 +132,28 @@ public sealed class OutfitTests
     }
 
     [Fact]
+    public Task ResetAsksToTakeBackEveryOutfitTraitOfEitherSexOnlyWhileTheProjectChangesOne() => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("sex", "female"), new FactIs("bra", "bra")], ["p:Bra"]),
+            new FactKeywords([new FactIs("sex", "male"), new FactIs("bra", "bra")], ["p:BraM"]),
+        ]);
+        List<IReadOnlySet<string>> reset = [];
+        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlySet<string>?>(null), _ => Task.FromResult(false), Reset: reset.Add));
+        bool? can = null;
+        using var watch = outfit.Reset.CanExecute.Subscribe(c => can = c);
+
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra"), ["p:BraM"] = State("BraM") });
+        can.ShouldBe(false);
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1), ["p:BraM"] = State("BraM") });
+        can.ShouldBe(true);
+        await outfit.Reset.Execute().ToTask().ConfigureAwait(true);
+
+        reset.ShouldHaveSingleItem().ShouldBe(["p:Bra", "p:BraM"], ignoreOrder: true);
+    });
+
+    [Fact]
     public void CoveringNothingSaysForEachPieceWhetherItShowsAsUnderwear()
     {
         string?[] tips = [.. Covering.Select(f => PresetText.StateTip(f, OutfitFacts.Of(f)!.States.Single(s => s == "noCover")))];

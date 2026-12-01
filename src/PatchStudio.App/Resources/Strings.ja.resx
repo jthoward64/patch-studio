@@ -1038,6 +1038,12 @@
   <data name="OutfitAutoTip" xml:space="preserve">
     <value>カバー範囲の提案をすべて採用 (1 回で元に戻せる)</value>
   </data>
+  <data name="OutfitReset" xml:space="preserve">
+    <value>リセット(_R)</value>
+  </data>
+  <data name="OutfitResetTip" xml:space="preserve">
+    <value>選択したレコードの装備キーワードをロード順の状態に戻す (1 回で元に戻せる)</value>
+  </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>衣装のメッシュからカバー範囲がこれを提案しています</value>
   </data>

@@ -58,6 +58,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
                 _plan(now => Writing.Write(Suggested!.Answers, now));
             },
             this.WhenAnyValue(o => o.Suggested, s => s is { Answers.Count: > 0 }));
+        Reset = ReactiveCommand.Create(() => _lookups.Reset?.Invoke(Outfitting()), this.WhenAnyValue(o => o.CanReset));
     }
 
     /// <summary>Whether men's answers are asked rather than women's; kept as the selection changes.</summary>
@@ -132,6 +133,16 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     /// <summary>The facts answers are written through: the sex asked, or both while synced.</summary>
     public OutfitFactMap Writing { get; private set; } = new([]);
 
+    /// <summary>Takes the records' outfit keywords, either sex's, back to the load order's, as one undo step.</summary>
+    public ReactiveCommand<Unit, Unit> Reset { get; }
+
+    /// <summary>Whether the project gives or takes away any outfit keyword of the records.</summary>
+    public bool CanReset
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Says every answer coverage suggests, as one undo step, first unsyncing where women's and men's meshes differ.</summary>
     public ReactiveCommand<Unit, Unit> TakeSuggested { get; }
 
@@ -155,6 +166,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     public void Show(OutfitFactMap facts, IReadOnlyDictionary<string, TraitState> states)
     {
         (_all, _states) = (facts, states);
+        CanReset = _lookups.Reset is not null && Outfitting().Any(t => _states.GetValueOrDefault(t) is { } s && (s.Applied > 0 || s.Replaced));
         var records = states.Values.FirstOrDefault()?.Records ?? [];
         var fresh = !records.SequenceEqual(_records);
         if (fresh)
@@ -196,6 +208,9 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 
     // sync as the records call for, turning it on only where the user lets it
     private void Settle(bool synced) => SetSync(synced && (Sync || (_lookups.SyncsOn?.Invoke() ?? true)));
+
+    // every Trait saying a fact of either sex's outfit
+    private HashSet<string> Outfitting() => [.. _all.Entries.SelectMany(e => e.Traits)];
 
     // syncing by hand makes the other sex's answers the sex asked's, as one step; a fact the records disagree on is left to each
     private void CopyToOtherSex()
@@ -329,6 +344,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         _suggesting?.Cancel();
         _suggesting?.Dispose();
         TakeSuggested.Dispose();
+        Reset.Dispose();
     }
 
     private void Answer(string fact, string state) => _plan(now => Writing.Write(new Dictionary<string, string> { [fact] = state }, now));

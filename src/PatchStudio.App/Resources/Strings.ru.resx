@@ -1032,6 +1032,12 @@
   <data name="OutfitAutoTip" xml:space="preserve">
     <value>Принять все ответы, предложенные покрытием, одним отменяемым шагом</value>
   </data>
+  <data name="OutfitReset" xml:space="preserve">
+    <value>_Сбросить</value>
+  </data>
+  <data name="OutfitResetTip" xml:space="preserve">
+    <value>Вернуть ключевые слова наряда выбранных записей к тому, что даёт порядок загрузки, одним шагом отмены</value>
+  </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>Покрытие предлагает это по сеткам наряда</value>
   </data>

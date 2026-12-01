@@ -1002,6 +1002,12 @@
   <data name="OutfitAutoTip" xml:space="preserve">
     <value>Alle von der Abdeckung vorgeschlagenen Antworten übernehmen, als ein Rückgängig-Schritt</value>
   </data>
+  <data name="OutfitReset" xml:space="preserve">
+    <value>_Zurücksetzen</value>
+  </data>
+  <data name="OutfitResetTip" xml:space="preserve">
+    <value>Die Outfit-Schlüsselwörter der ausgewählten Records auf den Stand der Ladereihenfolge zurücksetzen, als ein Rückgängig-Schritt</value>
+  </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>Die Abdeckung schlägt das vor, nach den Meshes des Outfits</value>
   </data>

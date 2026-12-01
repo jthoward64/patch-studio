@@ -54,7 +54,7 @@ internal sealed class TraitsTab : IDisposable
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(CoverageFactsAsync, SexesDifferAsync, syncsOn));
+        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(CoverageFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit));
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
             new FlagStripViewModel(actions => act.Run(actions)));
@@ -286,6 +286,14 @@ internal sealed class TraitsTab : IDisposable
             await _act.Execute(step.Actions);
         }
         return step;
+    }
+
+    private void ResetOutfit(IReadOnlySet<string> traits)
+    {
+        if (_shown is { Kind: { } kind } shown)
+        {
+            _plan.Run(session => OutfitReset.Of(session, session.Contexts(kind, shown.Rows.Select(r => r.Record)), traits));
+        }
     }
 
     private string Named(FormKey record) => _shown.Rows.FirstOrDefault(r => r.Record.FormKey == record)?.Name ?? record.ToString();

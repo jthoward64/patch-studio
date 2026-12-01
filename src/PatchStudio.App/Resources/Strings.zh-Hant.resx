@@ -1038,6 +1038,12 @@
   <data name="OutfitAutoTip" xml:space="preserve">
     <value>採用覆蓋範圍建議的所有回答，作為一步可復原操作</value>
   </data>
+  <data name="OutfitReset" xml:space="preserve">
+    <value>重設(_R)</value>
+  </data>
+  <data name="OutfitResetTip" xml:space="preserve">
+    <value>將所選記錄的服裝關鍵字恢復為載入順序給出的狀態，可一步復原</value>
+  </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>覆蓋範圍根據服裝的網格建議此項</value>
   </data>

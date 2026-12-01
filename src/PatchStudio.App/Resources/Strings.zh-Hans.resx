@@ -1032,6 +1032,12 @@
   <data name="OutfitAutoTip" xml:space="preserve">
     <value>采用覆盖范围建议的所有回答，作为一步可撤销操作</value>
   </data>
+  <data name="OutfitReset" xml:space="preserve">
+    <value>重置(_R)</value>
+  </data>
+  <data name="OutfitResetTip" xml:space="preserve">
+    <value>将所选记录的服装关键字恢复为加载顺序给出的状态，可一步撤销</value>
+  </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>覆盖范围根据服装的网格建议此项</value>
   </data>

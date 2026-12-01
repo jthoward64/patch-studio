@@ -1038,6 +1038,12 @@
   <data name="OutfitAutoTip" xml:space="preserve">
     <value>Aceptar todas las respuestas que sugiere la cobertura, como un solo paso deshacible</value>
   </data>
+  <data name="OutfitReset" xml:space="preserve">
+    <value>_Restablecer</value>
+  </data>
+  <data name="OutfitResetTip" xml:space="preserve">
+    <value>Devolver las palabras clave de atuendo de los registros seleccionados a lo que da el orden de carga, en un solo paso de deshacer</value>
+  </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>La cobertura sugiere esto, a partir de las mallas del atuendo</value>
   </data>

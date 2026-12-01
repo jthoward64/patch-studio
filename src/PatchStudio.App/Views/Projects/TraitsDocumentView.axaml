@@ -39,6 +39,8 @@ SPDX-License-Identifier: GPL-3.0-only
       <p:RulesView DataContext="{Binding Rules}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsRules}" />
       <DockPanel IsVisible="{Binding ShowsOutfit}">
         <DockPanel DockPanel.Dock="Top" Margin="{StaticResource SectionMargin}">
+          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.OutfitReset}" Command="{Binding Traits.Outfit.Reset}" ToolTip.Tip="{x:Static res:Strings.OutfitResetTip}"
+                  Margin="4,0,0,0" />
           <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.OutfitAuto}" Command="{Binding Traits.Outfit.TakeSuggested}" ToolTip.Tip="{x:Static res:Strings.OutfitAutoTip}"
                   Margin="4,0,0,0" IsVisible="{Binding Traits.Outfit.Suggested, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <t:PresetsBar DataContext="{Binding Traits.Presets}" />

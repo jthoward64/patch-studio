@@ -28,6 +28,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly Subject<ListRequest> _listRequests = new();
     private readonly Subject<Unit> _stackRequests = new();
     private readonly Subject<Unit> _reloads = new();
+    private readonly Subject<RecordRowViewModel> _scrollRequests = new();
+    // how many times the stacks have been asked for
+    private int _stacksAsked;
+    // a record to scroll to once listed
+    private FormKey? _scrolling;
     // counts the project's changes, and those that may change outfits, which filters turn on
     private long _changes;
     private long _outfitChanges;
@@ -94,7 +99,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .Filter(filters)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Bind(out _visibleRows)
-            .Subscribe(_ => Summary = Formats.Format(Formats.RecordsSummary, _visibleRows.Count)));
+            .Subscribe(_ =>
+            {
+                Summary = Formats.Format(Formats.RecordsSummary, _visibleRows.Count);
+                ScrollListed();
+            }));
         var loads = this.WhenAnyValue(l => l.Kind)
             .Merge(_reloads.Select(_ => Kind))
             .Where(k => k is not null)
@@ -104,12 +113,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => Show(a.Result, ProblemText.Optional(a.Error))));
         _subscriptions.Add(this.WhenAnyValue(l => l.StackSameMeshes, l => l.MatchTextures).Skip(1).Subscribe(_ => _stackRequests.OnNext(Unit.Default)));
-        _subscriptions.Add(_stackRequests.Latest((_, _) => StacksOf(stacks))
+        _subscriptions.Add(_stackRequests.Select(_ => ++_stacksAsked).Do(_ => Stacking = true)
+            .Latest((_, _) => StacksOf(stacks))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
                 Error = ProblemText.Optional(a.Error) ?? Error;
                 Stack(a.Result ?? []);
+                Stacking = a.Request != _stacksAsked;
             }));
         _subscriptions.Add(_listRequests.Latest((request, _) => ListedOf(listed, request.Records))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -131,6 +142,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         get;
         set
         {
+            if (value != field)
+            {
+                _scrolling = null;
+            }
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(ShowsSlots));
             this.RaisePropertyChanged(nameof(ShowsTypes));
@@ -206,6 +221,53 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             this.RaiseAndSetIfChanged(ref field, WithStacks(value));
         }
     } = [];
+
+    /// <summary>Whether the records sharing meshes are being worked out for the records listed.</summary>
+    public bool Stacking
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>How the grid sorts the rows; null for the order read. Kept by the view.</summary>
+    public ColumnSort? Sort
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The record at the top of the grid as scrolled. Kept by the view.</summary>
+    public FormKey? Top
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The rows to scroll to the top of the grid.</summary>
+    public IObservable<RecordRowViewModel> ScrollRequests => _scrollRequests;
+
+    /// <summary>Scrolls the record to the top of the grid once it is listed, unless another type is listed first.</summary>
+    public void ScrollTo(FormKey record)
+    {
+        (_scrolling, Top) = (record, record);
+        ScrollListed();
+    }
+
+    /// <returns>The rows of the records, shown or not, in the order read.</returns>
+    public IReadOnlyList<RecordRowViewModel> Find(IReadOnlyCollection<FormKey> records)
+    {
+        var wanted = records.ToHashSet();
+        return [.. _rows.Items.Where(r => wanted.Contains(r.Record.FormKey))];
+    }
+
+    private void ScrollListed()
+    {
+        if (_scrolling is { } wanted && _visibleRows.FirstOrDefault(r => r.Record.FormKey == wanted) is { } row)
+        {
+            _scrolling = null;
+            _scrollRequests.OnNext(row);
+        }
+    }
 
     /// <summary>Narrows the list to the records built from the same meshes as the selection, as it is now.</summary>
     public void NarrowToSameMeshes() => Filters.NarrowToSameMeshes(SelectedRows);
@@ -452,6 +514,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _listRequests.Dispose();
         _stackRequests.Dispose();
         _reloads.Dispose();
+        _scrollRequests.Dispose();
         SelectNext.Dispose();
         SelectPrevious.Dispose();
         DoneAndNext.Dispose();

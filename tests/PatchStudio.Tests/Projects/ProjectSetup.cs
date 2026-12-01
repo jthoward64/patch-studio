@@ -26,16 +26,19 @@ internal static class ProjectSetup
     /// <param name="readOnly">Whether the project is open read-only.</param>
     /// <param name="filters">The saved filters; none, in a new file, when null.</param>
     /// <param name="presets">The user's presets; none, in a new file, when null.</param>
+    /// <param name="path">The project file, as though saved; null for a project never saved.</param>
+    /// <param name="leftOff">Where the user left off in each project; a new folder when null.</param>
     public static ProjectViewModel Open(
         Modlist modlist, string? layouts = null, SessionOptions? options = null, string? kind = "Armor", IReadOnlyList<IPatcher>? patchers = null, bool pluginsOnly = false, bool readOnly = false,
-        SavedFilters? filters = null, UserPresets? presets = null)
+        SavedFilters? filters = null, UserPresets? presets = null, string? path = null, LeftOffFiles? leftOff = null)
     {
         var project = new ProjectViewModel(
-            null, new Project(modlist.Id, []) { PluginsOnly = pluginsOnly }, readOnly, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), patchers ?? BuiltPatchers.All,
+            path, new Project(modlist.Id, []) { PluginsOnly = pluginsOnly }, readOnly, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), patchers ?? BuiltPatchers.All,
             options ?? SessionOptions.Default,
             new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
             filters ?? SavedFilters.Load(Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml")),
             presets ?? UserPresets.Load(Path.Combine(Path.GetTempPath(), "patchstudio-presets-" + Guid.NewGuid().ToString("N"), "presets.xml")),
+            leftOff ?? new LeftOffFiles(Path.Combine(Path.GetTempPath(), "patchstudio-leftoff-" + Guid.NewGuid().ToString("N"))),
             () => MaleFemaleGender.Male);
         if (kind is not null)
         {

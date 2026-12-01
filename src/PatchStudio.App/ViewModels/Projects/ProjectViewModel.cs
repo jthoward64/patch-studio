@@ -43,6 +43,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly RecipeRunner _recipes;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
+    private readonly LeftOffKeeper _leftOff;
 
     /// <param name="path">The project file, if saved.</param>
     /// <param name="project">The project as loaded.</param>
@@ -53,8 +54,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="layouts">The panel layouts the view lays the project out with.</param>
     /// <param name="filters">The record list's filters saved by name, for every project.</param>
     /// <param name="presets">The user's presets, for every project.</param>
+    /// <param name="leftOff">Where the user left off in each project, restored as this one opens and kept as it changes.</param>
     /// <param name="previewSex">Whose mesh the 3D preview draws first, read as each record is shown.</param>
-    public ProjectViewModel(string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets, Func<MaleFemaleGender> previewSex)
+    public ProjectViewModel(
+        string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets,
+        LeftOffFiles leftOff, Func<MaleFemaleGender> previewSex)
     {
         Layouts = layouts;
         Kept = new(_kept);
@@ -135,8 +139,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Observable.Switch(this.WhenAnyValue(p => p.CurrentTraits).Select(tab => tab?.ShownTargets ?? Observable.Return(new TraitsTarget([]))))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(References.Show));
-            _subscriptions.Add(Records.KeepTraits.Subscribe(rows =>
-                Keep(new TraitsTarget(rows), rows is [var row] ? row.Name : Formats.Format(Formats.TraitsSelection, rows.Count))));
+            _subscriptions.Add(Records.KeepTraits.Subscribe(rows => Keep(new TraitsTarget(rows))));
             _subscriptions.Add(_changed.Subscribe(Relist));
             _subscriptions.Add(Records.NewRecord.Subscribe(kind => CreateRecord.Run(new NewRecordRequest(kind, []))));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => CreateRecord.Run(new NewRecordRequest(Session!.Records.Kind(RecordLinks.Takes(RecordLink.Location)!), rows))));
@@ -163,6 +166,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 .DistinctUntilChanged(row => (row.Kind, row.Record.FormKey))
                 .Subscribe(row => Panels.Focus(row.Kind, row.Record)));
         }
+        _leftOff = new LeftOffKeeper(this, leftOff);
     }
 
     public LayoutLibrary Layouts { get; }
@@ -374,6 +378,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         set => this.RaiseAndSetIfChanged(ref field, value ?? SelectionTraits);
     }
 
+    /// <summary>Asks the view to bring a Traits tab to the front.</summary>
+    public ReactiveCommand<TraitsTab, TraitsTab> ShowTraits { get; } = ReactiveCommand.Create<TraitsTab, TraitsTab>(tab => tab);
+
     /// <summary>Traits kept for the records they were opened on, in the order opened.</summary>
     public ReadOnlyObservableCollection<TraitsTab> Kept { get; }
 
@@ -392,6 +399,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     public void Dispose()
     {
+        _leftOff.Dispose();
         _disposed = true;
         _subscriptions.Dispose();
         _changed.Dispose();
@@ -428,6 +436,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             Records?.Offer(Session.Records.Kinds);
             Records?.OfferFrameworks(Session.Frameworks);
             Refresh(Session.Replay);
+            _ = _leftOff.RestoreAsync(Session);
         }
         catch (Exception e)
         {
@@ -517,8 +526,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         foreach (var group in references.GroupBy(r => r.Kind))
         {
             var kind = Session!.Records.PlacedKind(group.Key);
-            IReadOnlyList<RecordRowViewModel> rows = [.. group.Select(r => new RecordRowViewModel(kind, r.Summary, new Dictionary<int, string>()))];
-            Keep(new TraitsTarget(rows), rows is [var row] ? row.Record.FormKey.ToString() : Formats.Format(Formats.TraitsSelection, rows.Count));
+            Keep(new TraitsTarget([.. group.Select(r => new RecordRowViewModel(kind, r.Summary, new Dictionary<int, string>()))]));
         }
     }
 
@@ -526,9 +534,17 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly Folds _folds = new();
     private readonly UserPresets? _presets;
 
-    // a kept tab follows the project's changes to its records, never the selection
-    private void Keep(TraitsTarget target, string title) =>
-        _kept.Add(new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!));
+    /// <summary>Keeps the Traits of records in a tab of their own, which follows the project's changes to them, never the selection.</summary>
+    /// <param name="target">The records, a placed reference called by its FormKey when alone.</param>
+    public TraitsTab Keep(TraitsTarget target)
+    {
+        var title = target.Rows is [var row]
+            ? Session?.Records.PlacedKinds.Contains(row.Kind) == true ? row.Record.FormKey.ToString() : row.Name
+            : Formats.Format(Formats.TraitsSelection, target.Rows.Count);
+        var tab = new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!);
+        _kept.Add(tab);
+        return tab;
+    }
 
     private async Task CreateRecordAsync(NewRecordRequest request)
     {

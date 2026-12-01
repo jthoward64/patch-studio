@@ -1,0 +1,172 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Patching;
+using PatchStudio.Settings;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Projects.Filters;
+using Shouldly;
+
+namespace PatchStudio.Tests.Projects;
+
+/// <summary>A saved project opens where the user left off in it, from a file of its own beside the app's settings, skipping what is gone since.</summary>
+public sealed class LeftOffTests
+{
+    // the outfit vocabularies offered, so the Outfit view can say something of the armors
+    private static readonly SessionOptions Offering = SessionOptions.Default with { OffersMissing = true };
+
+    [Fact]
+    public Task ReopenedAProjectComesBackWithItsRecordListTraitsTabsAndOutfitAsLeft() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _, out var helmet);
+        var modlist = game.Write();
+        var files = Files();
+        var path = game.Tree.Path("Armory.patchstudio");
+        var first = ProjectSetup.Open(modlist, options: Offering, path: path, leftOff: files);
+        await Ui.Until(() => first.Session is not null && first.Records!.Rows.Count == 4, "the armors listed").ConfigureAwait(true);
+        var list = first.Records!;
+        (await list.Filters.AddTypedAsync("plugin:Armory.esp", TestContext.Current.CancellationToken).ConfigureAwait(true))!.Problem.ShouldBeNull();
+        (list.StackSameMeshes, list.MatchTextures, list.Search) = (true, false, "u");
+        await Ui.Until(() => ProjectSetup.Listed(first).Order().SequenceEqual(["Iron Gauntlets", "Plate Cuirass"]), "the Armory's armors with a u",
+            () => string.Join(", ", ProjectSetup.Listed(first))).ConfigureAwait(true);
+        var (plate, gauntlets) = (Row(first, "Plate Cuirass"), Row(first, "Iron Gauntlets"));
+        ProjectSetup.Select(first, gauntlets, plate);
+        list.Sort = new ColumnSort("Name", Descending: true);
+        list.Top = plate.Record.FormKey;
+        var document = first.Document!;
+        await Ui.Until(() => document.OffersOutfit && first.SelectionTraits!.Asked.Rows.Count == 3, "the Outfit view offered for both and the steel plate stacked under one").ConfigureAwait(true);
+        document.ShowsOutfit = true;
+        var outfit = first.Traits!.Outfit;
+        outfit.ForMen = true;
+        await Ui.Until(() => outfit.Sync, "synced by default, the meshes alike").ConfigureAwait(true);
+        outfit.Sync = false;
+        await list.KeepTraits.Execute(list.Find([helmet]).Single()).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => first.Kept.Count == 1, "the helmet kept").ConfigureAwait(true);
+        var kept = first.Kept.Single();
+        kept.Document.ShowsRules = true;
+        first.CurrentTraits = kept;
+        first.Dispose();
+
+        using var reopened = ProjectSetup.Open(modlist, options: Offering, kind: null, path: path, leftOff: files);
+        var records = reopened.Records!;
+        await Ui.Until(() => reopened.Kept.Count == 1 && records.Rows.Count == 2, "the list and kept tab back",
+            () => $"{records.Kind?.Name}, {string.Join(", ", ProjectSetup.Listed(reopened))}, {reopened.Kept.Count} kept").ConfigureAwait(true);
+        records.Kind!.Name.ShouldBe("Armor");
+        (records.StackSameMeshes, records.MatchTextures, records.Search, records.Sort, records.Top).ShouldBe((true, false, "u", new ColumnSort("Name", true), plate.Record.FormKey));
+        records.Filters.Chips.ShouldHaveSingleItem().Values.Single().ToSaved().Key.ShouldBe("Armory.esp");
+        records.SelectedRows.Select(r => r.Name).Order().ShouldBe(["Iron Gauntlets", "Plate Cuirass", "Steel Plate"]);
+        records.Selected!.Name.ShouldBe("Iron Gauntlets");
+        var restored = reopened.Traits!.Outfit;
+        await Ui.Until(() => reopened.Document!.ShowsOutfit && !restored.Sync, "the Outfit view, unsynced", () => $"{reopened.Document!.View}, sync {restored.Sync}").ConfigureAwait(true);
+        restored.ForMen.ShouldBeTrue();
+        var tab = reopened.Kept.Single();
+        (tab.Title, tab.Document.View).ShouldBe(("Iron Helmet", TraitsDocumentView.Rules));
+        tab.Asked.Rows.Select(r => r.Record.FormKey).ShouldBe([helmet]);
+        reopened.CurrentTraits.ShouldBeSameAs(tab);
+
+        ProjectSetup.Select(reopened, records.Rows.Single(r => r.Name == "Plate Cuirass"));
+        await Ui.Until(() => reopened.SelectionTraits!.Asked.Rows.Count == 2, "the plate and its stack alone selected").ConfigureAwait(true);
+        await Ui.Until(() => restored.Sync, "the plate's own default sync, the kept one not fighting it").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task RecordsAndTypesGoneSinceAreSkippedAndATabLeftWithNoneIsNotReopened() => Headless.Run(async () =>
+    {
+        using var game = Armory(out var plate, out _);
+        var modlist = game.Write();
+        var files = Files();
+        var path = game.Tree.Path("Armory.patchstudio");
+        var gone = FormKey.Factory("000ABC:Gone.esp");
+        var none = new TabLeftOff(TraitsDocumentView.Traits, false, false);
+        files.Save(path, new LeftOff(
+            new RecordsLeftOff("Armor", new SavedFilter("", []), "", [gone, plate], gone, gone, null),
+            none,
+            [new KeptLeftOff("Armor", [gone], none), new KeptLeftOff("NoSuchType", [plate], none), new KeptLeftOff("Armor", [gone, plate], new TabLeftOff(TraitsDocumentView.Edits, false, false))],
+            2));
+
+        using var project = ProjectSetup.Open(modlist, kind: null, path: path, leftOff: files);
+        var records = project.Records!;
+        await Ui.Until(() => project.Kept.Count == 1 && records.SelectedRows.Count == 1, "the plate selected and kept", () => $"{project.Kept.Count} kept").ConfigureAwait(true);
+
+        records.Selected!.Name.ShouldBe("Plate Cuirass");
+        records.Rows.Count.ShouldBe(4);
+        var tab = project.Kept.Single();
+        (tab.Title, tab.Document.View).ShouldBe(("Plate Cuirass", TraitsDocumentView.Edits));
+        project.CurrentTraits.ShouldBeSameAs(tab);
+    });
+
+    [Fact]
+    public Task AnUnreadableFileOpensAsNewAndIsWrittenAgainAsTheUserWorks() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _, out _);
+        var modlist = game.Write();
+        var files = Files();
+        var path = game.Tree.Path("Armory.patchstudio");
+        Directory.CreateDirectory(Path.GetDirectoryName(files.PathOf(path))!);
+        await File.WriteAllTextAsync(files.PathOf(path), "<leftOff version=\"0\"", TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+        var project = ProjectSetup.Open(modlist, kind: null, path: path, leftOff: files);
+        await Ui.Until(() => project.Session is not null && project.Records!.Kinds.Count > 0, "the project open").ConfigureAwait(true);
+        var records = project.Records!;
+        records.Kind.ShouldBeNull();
+        (records.Search, project.Kept.Count, project.Document!.View).ShouldBe(("", 0, TraitsDocumentView.Traits));
+        records.Search = "plate";
+        await Ui.Until(() => files.Load(path)?.Records.Search == "plate", "kept while the project is open").ConfigureAwait(true);
+        project.Dispose();
+
+        files.Load(path)!.Records.Search.ShouldBe("plate");
+    });
+
+    [Fact]
+    public Task EachProjectKeepsAFileOfItsOwnAndAProjectNeverSavedKeepsNone() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _, out _);
+        var modlist = game.Write();
+        var files = Files();
+        var (one, other) = (game.Tree.Path("One.patchstudio"), game.Tree.Path("Other.patchstudio"));
+        files.PathOf(one).ShouldNotBe(files.PathOf(other));
+        files.PathOf(one).ShouldBe(files.PathOf(Path.Combine(game.Tree.Path(""), ".", "One.patchstudio")));
+
+        using (var unsaved = ProjectSetup.Open(modlist, leftOff: files))
+        {
+            await Ui.Until(() => unsaved.Session is not null && unsaved.Records!.Rows.Count == 4, "the armors listed").ConfigureAwait(true);
+            unsaved.Records!.Search = "plate";
+        }
+        using (var saved = ProjectSetup.Open(modlist, path: one, leftOff: files))
+        {
+            await Ui.Until(() => saved.Session is not null && saved.Records!.Rows.Count == 4, "the armors listed").ConfigureAwait(true);
+            saved.Records!.Search = "iron";
+        }
+
+        files.Load(one)!.Records.Search.ShouldBe("iron");
+        Directory.GetFiles(Path.GetDirectoryName(files.PathOf(one))!).ShouldBe([files.PathOf(one)]);
+    });
+
+    private static LeftOffFiles Files() => new(Path.Combine(Path.GetTempPath(), "patchstudio-leftoff-" + Guid.NewGuid().ToString("N")));
+
+    // the plate and the steel plate share meshes
+    private static SkyrimMo2 Armory(out FormKey plateKey, out FormKey helmetKey)
+    {
+        var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var addon = armory.ArmorAddons.AddNew("PlateAA");
+        addon.WorldModel = new Mutagen.Bethesda.Plugins.Records.GenderedItem<Mutagen.Bethesda.Skyrim.Model?>(
+            new Mutagen.Bethesda.Skyrim.Model { File = "armor/plate.nif" }, new Mutagen.Bethesda.Skyrim.Model { File = "armor/plate.nif" });
+        var plate = armory.Armors.AddNew("PlateCuirass");
+        plate.Name = "Plate Cuirass";
+        plate.Armature.Add(addon);
+        armory.Armors.AddNew("IronGauntlets").Name = "Iron Gauntlets";
+        var helmet = armory.Armors.AddNew("IronHelmet");
+        helmet.Name = "Iron Helmet";
+        (plateKey, helmetKey) = (plate.FormKey, helmet.FormKey);
+        var steel = game.Mod("Smithy").Armors.AddNew("SteelPlate");
+        steel.Name = "Steel Plate";
+        steel.Armature.Add(addon);
+        return game;
+    }
+
+    private static RecordRowViewModel Row(ProjectViewModel project, string name) => project.Records!.Rows.Single(r => r.Name == name);
+}

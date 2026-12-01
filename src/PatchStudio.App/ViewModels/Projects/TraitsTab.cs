@@ -97,10 +97,17 @@ internal sealed class TraitsTab : IDisposable
             }));
         // connected once every subscriber is on, so a target sent on subscribing reaches them all
         _subscriptions.Add(shared.Connect());
-        _subscriptions.Add(targets.Subscribe(_requests.Request));
+        _subscriptions.Add(targets.Subscribe(target =>
+        {
+            Asked = target;
+            _requests.Request(target);
+        }));
     }
 
     public string Title { get; }
+
+    /// <summary>The records the tab was last asked to show, which it may not show yet.</summary>
+    public TraitsTarget Asked { get; private set; } = new([]);
 
     /// <summary>Whether the tab is in view; out of view it holds the latest records back until it is. In view until the dock says otherwise.</summary>
     public bool IsShown

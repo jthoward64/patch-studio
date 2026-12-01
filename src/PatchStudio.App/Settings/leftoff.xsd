@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:patchstudio:leftoff"
+           targetNamespace="urn:patchstudio:leftoff" elementFormDefault="qualified">
+  <xs:element name="leftOff">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="records">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="sort" minOccurs="0">
+                <xs:complexType>
+                  <xs:attribute name="column" type="xs:string" use="required"/>
+                  <xs:attribute name="descending" type="xs:boolean" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="chip" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="value" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:attribute name="key" type="xs:string" use="required"/>
+                        <xs:attribute name="name" type="xs:string" use="required"/>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="kind" type="xs:string" use="required"/>
+                  <xs:attribute name="negated" type="xs:boolean" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="selected" type="s:Record" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:attribute name="kind" type="xs:string"/>
+            <xs:attribute name="search" type="xs:string" use="required"/>
+            <xs:attribute name="group" type="xs:boolean" use="required"/>
+            <xs:attribute name="textures" type="xs:boolean" use="required"/>
+            <xs:attribute name="focused" type="xs:string"/>
+            <xs:attribute name="top" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="selection" type="s:Tab"/>
+        <xs:element name="kept" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:complexContent>
+              <xs:extension base="s:Tab">
+                <xs:sequence>
+                  <xs:element name="record" type="s:Record" maxOccurs="unbounded"/>
+                </xs:sequence>
+                <xs:attribute name="kind" type="xs:string" use="required"/>
+              </xs:extension>
+            </xs:complexContent>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
+      <xs:attribute name="active" type="xs:nonNegativeInteger"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Tab">
+    <xs:attribute name="view" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="Traits"/>
+          <xs:enumeration value="Edits"/>
+          <xs:enumeration value="Rules"/>
+          <xs:enumeration value="Outfit"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="men" type="xs:boolean" use="required"/>
+    <xs:attribute name="sync" type="xs:boolean" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Record">
+    <xs:attribute name="key" type="xs:string" use="required"/>
+  </xs:complexType>
+</xs:schema>

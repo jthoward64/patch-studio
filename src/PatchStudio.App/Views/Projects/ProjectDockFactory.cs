@@ -200,6 +200,15 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         return panel;
     }
 
+    /// <summary>Brings a Traits tab to the front, the selection's or a kept one.</summary>
+    public void ShowTraits(IRootDock root, TraitsTab tab)
+    {
+        if (Docked(root).FirstOrDefault(d => d is KeptTraitsPanel kept ? ReferenceEquals(kept.Tab, tab) : d is TraitsPanel && ReferenceEquals(tab, project.SelectionTraits)) is { } panel)
+        {
+            SetActiveDockable(panel);
+        }
+    }
+
     /// <summary>Opens another panel of a model, mesh or texture panel's kind, beside the first of it or in the inspector's dock.</summary>
     public IDockable? Copy(IRootDock root, string kind)
     {

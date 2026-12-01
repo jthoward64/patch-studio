@@ -1,13 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Specialized;
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Collections;
 using System.Reactive.Linq;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -26,6 +30,11 @@ internal sealed partial class RecordListView : UserControl
     private readonly RecordsPanel _panel;
     private readonly AvaloniaList<MenuItem> _columnItems = [];
     private bool _replacingSelection;
+    // the grid's selection being written to the list
+    private bool _picking;
+    private IDisposable? _scrolling;
+    private IDisposable? _scrolled;
+    private INotifyCollectionChanged? _sorts;
     private RecordRowViewModel? _menuRow;
     private RecordListViewModel? _list;
     private IDisposable? _stepping;
@@ -61,6 +70,14 @@ internal sealed partial class RecordListView : UserControl
         rowMenu.Opening += (_, _) => newLocation.IsVisible = _list?.ShowsCells ?? false;
         GridRowMenu.OnEnter(Records, () => Keep(null));
         FillFlagMenu(rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "FlagMenu"));
+        // the grid makes its collection view as its rows are set
+        Records.GetObservable(DataGrid.ItemsSourceProperty).Subscribe(_ => Dispatcher.UIThread.Post(FollowSorts));
+        Records.TemplateApplied += (_, e) =>
+        {
+            _scrolled?.Dispose();
+            _scrolled = e.NameScope.Find<ScrollBar>("PART_VerticalScrollbar")?.GetObservable(RangeBase.ValueProperty)
+                .Subscribe(_ => Dispatcher.UIThread.Post(KeepTop, DispatcherPriority.Background));
+        };
         AttachedToVisualTree += (_, _) =>
         {
             _panel.PropertyChanged += PanelChanged;
@@ -71,6 +88,7 @@ internal sealed partial class RecordListView : UserControl
             _panel.PropertyChanged -= PanelChanged;
             _list?.PropertyChanged -= ListChanged;
             _stepping?.Dispose();
+            _scrolling?.Dispose();
         };
     }
 
@@ -85,12 +103,16 @@ internal sealed partial class RecordListView : UserControl
     {
         _list?.PropertyChanged -= ListChanged;
         _stepping?.Dispose();
+        _scrolling?.Dispose();
         _list = DataContext as RecordListViewModel;
         if (this.IsAttachedToVisualTree() && _list is not null)
         {
             _list.PropertyChanged += ListChanged;
             _stepping = Observable.Merge(_list.SelectNext, _list.SelectPrevious, _list.DoneAndNext, _list.DoneAndPrevious).Subscribe(Step);
+            _scrolling = _list.ScrollRequests.Subscribe(row => Dispatcher.UIThread.Post(() => ScrollToTop(row), DispatcherPriority.Background));
             ShowSelected(_list.Selected);
+            ShowSelectedRows();
+            ShowSort();
         }
         ShowColumns();
     }
@@ -113,6 +135,14 @@ internal sealed partial class RecordListView : UserControl
         if (e.PropertyName is nameof(RecordListViewModel.ShowsSlots) or nameof(RecordListViewModel.ShowsTypes))
         {
             ShowColumns();
+        }
+        if (e.PropertyName is nameof(RecordListViewModel.SelectedRows))
+        {
+            ShowSelectedRows();
+        }
+        if (e.PropertyName is nameof(RecordListViewModel.Sort))
+        {
+            ShowSort();
         }
         if (e.PropertyName is nameof(RecordListViewModel.Selected) && _list is not null)
         {
@@ -139,6 +169,101 @@ internal sealed partial class RecordListView : UserControl
         {
             _replacingSelection = false;
         }
+    }
+
+    // the list's selection among the rows the grid lists, unless it came from the grid
+    private void ShowSelectedRows()
+    {
+        if (_list is null || _picking)
+        {
+            return;
+        }
+        var listed = _list.Rows.ToHashSet();
+        List<RecordRowViewModel> rows = [.. _list.SelectedRows.Where(listed.Contains)];
+        List<RecordRowViewModel> shown = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
+        if (rows.ToHashSet().SetEquals(shown))
+        {
+            return;
+        }
+        _replacingSelection = true;
+        try
+        {
+            foreach (var gone in shown.Except(rows))
+            {
+                Records.SelectedItems.Remove(gone);
+            }
+            foreach (var row in rows.Except(shown))
+            {
+                Records.SelectedItems.Add(row);
+            }
+        }
+        finally
+        {
+            _replacingSelection = false;
+        }
+    }
+
+    private void FollowSorts()
+    {
+        _sorts?.CollectionChanged -= SortsChanged;
+        _sorts = Records.CollectionView?.SortDescriptions;
+        _sorts?.CollectionChanged += SortsChanged;
+        ShowSort();
+    }
+
+    // read once the grid has sorted
+    private void SortsChanged(object? sender, NotifyCollectionChangedEventArgs e) => Dispatcher.UIThread.Post(() => _list?.Sort = SortShown());
+
+    private ColumnSort? SortShown() =>
+        Records.CollectionView?.SortDescriptions.OfType<DataGridComparerSortDescription>().FirstOrDefault() is { } sort
+        && Records.Columns.FirstOrDefault(c => ReferenceEquals(c.CustomSortComparer, sort.SourceComparer)) is { } column
+            ? new ColumnSort(Id(column), sort.Direction == ListSortDirection.Descending)
+            : null;
+
+    private void ShowSort()
+    {
+        if (_list is null || _list.Sort == SortShown())
+        {
+            return;
+        }
+        if (_list.Sort is { } sort && Records.Columns.FirstOrDefault(c => Id(c) == sort.Column) is { } column)
+        {
+            column.Sort(sort.Descending ? ListSortDirection.Descending : ListSortDirection.Ascending);
+        }
+        else
+        {
+            foreach (var sorted in Records.Columns)
+            {
+                sorted.ClearSort();
+            }
+        }
+    }
+
+    private void KeepTop()
+    {
+        if (_list is not null && this.IsAttachedToVisualTree() && TopRow() is { } top)
+        {
+            _list.Top = top.Record.FormKey;
+        }
+    }
+
+    // the first row at least half in sight
+    private RecordRowViewModel? TopRow() =>
+        Records.GetVisualDescendants().OfType<DataGridRow>()
+            .Where(r => r.IsVisible && r.Bounds.Bottom > r.Bounds.Height / 2)
+            .OrderBy(r => r.Bounds.Top)
+            .Select(r => r.DataContext)
+            .OfType<RecordRowViewModel>()
+            .FirstOrDefault();
+
+    // a row scrolled to from below lands at the top
+    private void ScrollToTop(RecordRowViewModel row)
+    {
+        if (Records.CollectionView?.Cast<object>().LastOrDefault() is { } last)
+        {
+            Records.ScrollIntoView(last, null);
+        }
+        Records.ScrollIntoView(row, null);
     }
 
     private void NarrowToSameMeshes(object? sender, RoutedEventArgs e) => _list?.NarrowToSameMeshes();
@@ -350,7 +475,15 @@ internal sealed partial class RecordListView : UserControl
 
     private void Picked(RecordListViewModel list)
     {
-        list.SelectedRows = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
-        list.Selected = Records.SelectedItem as RecordRowViewModel;
+        _picking = true;
+        try
+        {
+            list.SelectedRows = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
+            list.Selected = Records.SelectedItem as RecordRowViewModel;
+        }
+        finally
+        {
+            _picking = false;
+        }
     }
 }

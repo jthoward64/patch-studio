@@ -315,6 +315,32 @@ public sealed class OutfitTests
     });
 
     [Fact]
+    public Task WithSyncNotLetTurnItselfOnNewRecordsOnlyTurnItOffAndTheUsersOnStandsWhereTheyMatch() => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("sex", "female"), new FactIs("bra", "bra")], ["p:Bra"]),
+            new FactKeywords([new FactIs("sex", "male"), new FactIs("bra", "bra")], ["p:BraM"]),
+        ]);
+        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlySet<string>?>(null), _ => Task.FromResult(false), () => false));
+        var record = new FormKey(ModKey.FromFileName("Armory.esp"), 1);
+        var other = new FormKey(ModKey.FromFileName("Armory.esp"), 2);
+        static Dictionary<string, TraitState> Alike(FormKey on) => new() { ["p:Bra"] = Held("Bra", on), ["p:BraM"] = Held("BraM", on) };
+
+        outfit.Show(map, Alike(record));
+        await Pump().ConfigureAwait(true);
+        outfit.Sync.ShouldBeFalse();
+
+        outfit.Sync = true;
+        outfit.Show(map, Alike(other));
+        await Pump().ConfigureAwait(true);
+        outfit.Sync.ShouldBeTrue();
+
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = Held("Bra", record), ["p:BraM"] = Held("BraM", record, on: false) });
+        await Ui.Until(() => !outfit.Sync, "unsynced where the sexes' keywords differ").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task SyncIsSetForNewRecordsAloneSoTheUsersChoiceStandsAsTheirAnswersComeBack() => Headless.Run(async () =>
     {
         var map = new OutfitFactMap([new FactKeywords([new FactIs("sex", "female", "both"), new FactIs("bra", "bra")], ["p:Bra"])]);
@@ -600,6 +626,24 @@ public sealed class OutfitTests
 
     private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>>? coverage = null, bool sexesDiffer = false) =>
         new(coverage ?? ((_, _) => Task.FromResult<IReadOnlySet<string>?>(null)), _ => Task.FromResult(sexesDiffer));
+
+    // a Trait of one record, on it or not
+    private static TraitState Held(string name, FormKey record, bool on = true)
+    {
+        var patcher = new Contract.PatcherManifest("p", "p", new Version(1, 0), Contract.HostContract.Version);
+        HashSet<FormKey> present = on ? [record] : [];
+        return new(new SessionTrait($"p:{name}", patcher, new FakeTrait(name, _ => [])), [record], present, present, new HashSet<FormKey>());
+    }
+
+    // lets a sync the records call for settle
+    private static async Task Pump()
+    {
+        for (var i = 0; i < 10; i++)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            await Task.Delay(10, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        }
+    }
 
     private static TraitState State(string name, int presentOn = 0, int of = 1)
     {

@@ -1524,6 +1524,9 @@
   <data name="SettingsReopenLastProject" xml:space="preserve">
     <value>Открывать последний проект при _запуске</value>
   </data>
+  <data name="SettingsAutoSync" xml:space="preserve">
+    <value>_Включать «Синхронно», когда ключевые слова для женщин и мужчин совпадают</value>
+  </data>
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>3D-предпросмотр по умолчанию</value>
   </data>

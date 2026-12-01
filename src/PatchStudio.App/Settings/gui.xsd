@@ -26,6 +26,11 @@ SPDX-License-Identifier: GPL-3.0-only
             </xs:attribute>
           </xs:complexType>
         </xs:element>
+        <xs:element name="outfit" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="autoSync" type="xs:boolean" use="required"/>
+          </xs:complexType>
+        </xs:element>
         <xs:element name="window" minOccurs="0">
           <xs:complexType>
             <xs:attribute name="width" type="s:Length" use="required"/>

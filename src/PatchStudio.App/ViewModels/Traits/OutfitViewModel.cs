@@ -78,7 +78,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 
     /// <summary>
     /// Whether each answer is written to women's and men's keywords alike. As other records are shown it turns on where their women's and men's
-    /// keywords say the same, off where they differ, and with nothing said, off where their meshes differ by sex.
+    /// keywords say the same, off where they differ, and with nothing said, off where their meshes differ by sex. It turns itself on only where
+    /// <see cref="OutfitLookups.SyncsOn"/> lets it.
     /// </summary>
     public bool Sync
     {
@@ -169,7 +170,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     {
         CancelSyncing();
         var (_, alike, said) = _all.ReadBoth(_states);
-        SetSync(!said || alike);
+        Settle(!said || alike);
         if (said)
         {
             return;
@@ -180,7 +181,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             var differ = await _lookups.SexesDiffer(cancel.Token).ConfigureAwait(true);
             if (!cancel.IsCancellationRequested)
             {
-                SetSync(!differ);
+                Settle(!differ);
             }
         }
         catch (OperationCanceledException)
@@ -188,6 +189,9 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             return;
         }
     }
+
+    // sync as the records call for, turning it on only where the user lets it
+    private void Settle(bool synced) => SetSync(synced && (Sync || (_lookups.SyncsOn?.Invoke() ?? true)));
 
     private void SetSync(bool value)
     {

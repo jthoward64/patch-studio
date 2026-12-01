@@ -1524,6 +1524,9 @@
   <data name="SettingsReopenLastProject" xml:space="preserve">
     <value>启动时重新打开上次的项目(_R)</value>
   </data>
+  <data name="SettingsAutoSync" xml:space="preserve">
+    <value>女性与男性关键字一致时开启同步(_T)</value>
+  </data>
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>默认 3D 预览</value>
   </data>

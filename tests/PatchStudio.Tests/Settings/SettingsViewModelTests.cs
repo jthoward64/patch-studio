@@ -70,7 +70,7 @@ public sealed class SettingsViewModelTests
         using var tree = new TempTree();
         var (guiPath, corePath) = (tree.Path("gui.xml"), tree.Path("settings.xml"));
         var gui = GuiSettings.Load(guiPath);
-        (gui.ReopenLastProject, gui.PreviewSex) = (false, MaleFemaleGender.Female);
+        (gui.ReopenLastProject, gui.PreviewSex, gui.AutoSync) = (false, MaleFemaleGender.Female, false);
         gui.Save();
         var core = CoreSettings.Load(corePath);
         core.DisabledPatchers.Add("kid");
@@ -85,7 +85,7 @@ public sealed class SettingsViewModelTests
         settings.HasDefaults.ShouldBeTrue();
         canRestore.ShouldBe(true);
         await settings.RestoreDefaults.Execute().ToTask().ConfigureAwait(true);
-        (general.ReopenLastProject, general.PreviewSex.Sex).ShouldBe((true, MaleFemaleGender.Male));
+        (general.ReopenLastProject, general.PreviewSex.Sex, general.AutoSync).ShouldBe((true, MaleFemaleGender.Male, true));
         canRestore.ShouldBe(false);
         settings.IsDirty.ShouldBeTrue();
         GuiSettings.Load(guiPath).ReopenLastProject.ShouldBeFalse();
@@ -101,7 +101,7 @@ public sealed class SettingsViewModelTests
 
         (await settings.Apply.Execute().ToTask().ConfigureAwait(true)).ShouldBeTrue();
         var applied = GuiSettings.Load(guiPath);
-        (applied.ReopenLastProject, applied.PreviewSex).ShouldBe((true, MaleFemaleGender.Male));
+        (applied.ReopenLastProject, applied.PreviewSex, applied.AutoSync).ShouldBe((true, MaleFemaleGender.Male, true));
         CoreSettings.Load(corePath).DisabledPatchers.ShouldBeEmpty();
     });
 

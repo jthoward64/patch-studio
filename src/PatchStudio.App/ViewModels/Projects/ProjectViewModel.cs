@@ -43,6 +43,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly RecipeRunner _recipes;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
+    private readonly Func<bool>? _syncsOn;
     private readonly LeftOffKeeper _leftOff;
 
     /// <param name="path">The project file, if saved.</param>
@@ -56,10 +57,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="presets">The user's presets, for every project.</param>
     /// <param name="leftOff">Where the user left off in each project, restored as this one opens and kept as it changes.</param>
     /// <param name="previewSex">Whose mesh the 3D preview draws first, read as each record is shown.</param>
+    /// <param name="syncsOn">Whether the Outfit view's Sync may turn itself on where women's and men's keywords match, read as each selection is shown; on when null.</param>
     public ProjectViewModel(
         string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets,
-        LeftOffFiles leftOff, Func<MaleFemaleGender> previewSex)
+        LeftOffFiles leftOff, Func<MaleFemaleGender> previewSex, Func<bool>? syncsOn = null)
     {
+        _syncsOn = syncsOn;
         Layouts = layouts;
         Kept = new(_kept);
         Path = path;
@@ -129,7 +132,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             SelectionTraits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
-                .Select(rows => new TraitsTarget(rows)), Act, Plan, icons, ShowProblems, _folds, presets);
+                .Select(rows => new TraitsTarget(rows)), Act, Plan, icons, ShowProblems, _folds, presets, syncsOn);
             _presets = presets;
             _icons = icons;
             CurrentTraits = SelectionTraits;
@@ -541,7 +544,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var title = target.Rows is [var row]
             ? Session?.Records.PlacedKinds.Contains(row.Kind) == true ? row.Record.FormKey.ToString() : row.Name
             : Formats.Format(Formats.TraitsSelection, target.Rows.Count);
-        var tab = new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!);
+        var tab = new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!, _syncsOn);
         _kept.Add(tab);
         return tab;
     }

@@ -21,6 +21,8 @@ internal sealed class GuiSettings
 
     public const MaleFemaleGender DefaultPreviewSex = MaleFemaleGender.Male;
 
+    public const bool DefaultAutoSync = true;
+
     private readonly SettingsFile _file;
 
     private GuiSettings(SettingsFile file)
@@ -36,6 +38,7 @@ internal sealed class GuiSettings
             "male" => MaleFemaleGender.Male,
             _ => DefaultPreviewSex,
         };
+        AutoSync = (bool?)file.Root?.Element(Namespace + "outfit")?.Attribute("autoSync") ?? DefaultAutoSync;
         MainWindow = file.Root?.Element(Namespace + "window") is { } window
             ? new WindowSize((double)window.Attribute("width")!, (double)window.Attribute("height")!, (bool)window.Attribute("maximized")!)
             : null;
@@ -56,6 +59,9 @@ internal sealed class GuiSettings
     /// <summary>Whose model the 3D preview shows first when a record has one for each.</summary>
     public MaleFemaleGender PreviewSex { get; set; }
 
+    /// <summary>Whether the Outfit view's Sync turns itself on where women's and men's keywords match.</summary>
+    public bool AutoSync { get; set; }
+
     /// <summary>The main window's size as the user last left it, for when the compositor does not restore it.</summary>
     public WindowSize? MainWindow { get; set; }
 
@@ -70,6 +76,7 @@ internal sealed class GuiSettings
                 new XAttribute("reopenLast", ReopenLastProject),
                 LastProject is null ? null : new XAttribute("last", LastProject)),
             new XElement(Namespace + "preview", new XAttribute("sex", PreviewSex == MaleFemaleGender.Female ? "female" : "male")),
+            new XElement(Namespace + "outfit", new XAttribute("autoSync", AutoSync)),
             MainWindow is null
                 ? null
                 : new XElement(

@@ -1557,6 +1557,9 @@
   <data name="SettingsReopenLastProject" xml:space="preserve">
     <value>_Reopen the last project at startup</value>
   </data>
+  <data name="SettingsAutoSync" xml:space="preserve">
+    <value>_Turn on Sync when women's and men's keywords match</value>
+  </data>
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>Default 3D preview</value>
   </data>

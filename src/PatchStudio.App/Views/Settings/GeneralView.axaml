@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-3.0-only
              x:DataType="vm:GeneralViewModel">
   <StackPanel Spacing="{StaticResource FormRowSpacing}">
     <CheckBox IsChecked="{Binding ReopenLastProject}" Content="{x:Static res:Strings.SettingsReopenLastProject}" />
+    <CheckBox IsChecked="{Binding AutoSync}" Content="{x:Static res:Strings.SettingsAutoSync}" />
     <StackPanel Orientation="Horizontal">
       <TextBlock Text="{x:Static res:Strings.SettingsPreviewSex}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" />
       <ComboBox x:Name="PreviewSex" ItemsSource="{Binding PreviewSexes}" SelectedItem="{Binding PreviewSex}" MinWidth="120"

@@ -10,7 +10,7 @@ namespace PatchStudio.Tests.Settings;
 public sealed class GuiSettingsTests
 {
     [Fact]
-    public void KeepsWhetherAndWhichProjectToReopenAndWhoseMeshesToPreview()
+    public void KeepsWhetherAndWhichProjectToReopenWhoseMeshesToPreviewAndWhetherSyncTurnsItselfOn()
     {
         using var tree = new TempTree();
         var path = tree.Path("PatchStudio/gui.xml");
@@ -19,6 +19,8 @@ public sealed class GuiSettingsTests
         settings.ReopenLastProject.ShouldBeTrue();
         settings.LastProject.ShouldBeNull();
         settings.PreviewSex.ShouldBe(MaleFemaleGender.Male);
+        settings.AutoSync.ShouldBeTrue();
+        settings.AutoSync = false;
         settings.ReopenLastProject = false;
         settings.PreviewSex = MaleFemaleGender.Female;
         settings.MainWindow.ShouldBeNull();
@@ -30,6 +32,7 @@ public sealed class GuiSettingsTests
         loaded.ReopenLastProject.ShouldBeFalse();
         loaded.LastProject.ShouldBe("/projects/Armory.patchstudio");
         loaded.PreviewSex.ShouldBe(MaleFemaleGender.Female);
+        loaded.AutoSync.ShouldBeFalse();
         loaded.MainWindow.ShouldBe(new WindowSize(1024.5, 700, Maximized: true));
     }
 

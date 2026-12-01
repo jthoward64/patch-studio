@@ -46,13 +46,15 @@ internal sealed class TraitsTab : IDisposable
     /// <param name="problems">Shows failures.</param>
     /// <param name="folds">What is folded away, shared with the project's other Traits tabs.</param>
     /// <param name="presets">The user's presets.</param>
+    /// <param name="syncsOn">Whether the Outfit view's Sync may turn itself on where women's and men's keywords match; on when null.</param>
     public TraitsTab(string title, Task<ProjectSession> session, IObservable<TraitsTarget> targets, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
-        ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> plan, IconFiles icons, Action<string[]> problems, Folds folds, UserPresets presets)
+        ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> plan, IconFiles icons, Action<string[]> problems, Folds folds, UserPresets presets,
+        Func<bool>? syncsOn = null)
     {
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(CoverageFactsAsync, SexesDifferAsync));
+        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(CoverageFactsAsync, SexesDifferAsync, syncsOn));
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
             new FlagStripViewModel(actions => act.Run(actions)));

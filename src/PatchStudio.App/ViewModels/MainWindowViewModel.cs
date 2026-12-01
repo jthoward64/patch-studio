@@ -363,7 +363,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     }
 
     private ProjectViewModel ProjectFor(string? path, Project project, bool readOnly, ModlistLibrary library) =>
-        new(path, project, readOnly, library, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions(), _data.Layouts, _filters, _presets, _data.LeftOff, () => _gui.PreviewSex);
+        new(path, project, readOnly, library, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions(), _data.Layouts, _filters, _presets, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync);
 
     private async Task ImportAsync()
     {

@@ -1530,6 +1530,9 @@
   <data name="SettingsReopenLastProject" xml:space="preserve">
     <value>_Reabrir el último proyecto al iniciar</value>
   </data>
+  <data name="SettingsAutoSync" xml:space="preserve">
+    <value>Activar _Sincronizar cuando las palabras clave de mujeres y hombres coincidan</value>
+  </data>
   <data name="SettingsPreviewSex" xml:space="preserve">
     <value>Vista previa 3D predeterminada</value>
   </data>

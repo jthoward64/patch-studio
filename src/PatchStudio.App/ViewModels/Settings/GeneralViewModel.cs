@@ -20,6 +20,7 @@ internal sealed class GeneralViewModel : ReactiveObject, IDefaultsPage
         _settings = settings;
         Caches = caches;
         ReopenLastProject = settings.ReopenLastProject;
+        AutoSync = settings.AutoSync;
         PreviewSex = PreviewSexes.Single(c => c.Sex == settings.PreviewSex);
         Language = Languages.Single(l => l.Culture == settings.Language);
     }
@@ -33,6 +34,17 @@ internal sealed class GeneralViewModel : ReactiveObject, IDefaultsPage
     public IReadOnlyList<LanguageChoice> Languages { get; } = Resources.Languages.All;
 
     public bool ReopenLastProject
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            WorkingCopyChanged();
+        }
+    }
+
+    /// <summary>Whether the Outfit view's Sync turns itself on where women's and men's keywords match.</summary>
+    public bool AutoSync
     {
         get;
         set
@@ -63,13 +75,14 @@ internal sealed class GeneralViewModel : ReactiveObject, IDefaultsPage
         }
     }
 
-    public bool IsDefault => ReopenLastProject == GuiSettings.DefaultReopenLastProject && PreviewSex.Sex == GuiSettings.DefaultPreviewSex && Language.Culture is null;
+    public bool IsDefault => ReopenLastProject == GuiSettings.DefaultReopenLastProject && AutoSync == GuiSettings.DefaultAutoSync && PreviewSex.Sex == GuiSettings.DefaultPreviewSex && Language.Culture is null;
 
-    public bool IsDirty => ReopenLastProject != _settings.ReopenLastProject || PreviewSex.Sex != _settings.PreviewSex || Language.Culture != _settings.Language;
+    public bool IsDirty => ReopenLastProject != _settings.ReopenLastProject || AutoSync != _settings.AutoSync || PreviewSex.Sex != _settings.PreviewSex || Language.Culture != _settings.Language;
 
     public string? Apply()
     {
         _settings.ReopenLastProject = ReopenLastProject;
+        _settings.AutoSync = AutoSync;
         _settings.PreviewSex = PreviewSex.Sex;
         _settings.Language = Language.Culture;
         _settings.Save();
@@ -80,6 +93,7 @@ internal sealed class GeneralViewModel : ReactiveObject, IDefaultsPage
     public void RestoreDefaults()
     {
         ReopenLastProject = GuiSettings.DefaultReopenLastProject;
+        AutoSync = GuiSettings.DefaultAutoSync;
         PreviewSex = PreviewSexes.Single(c => c.Sex == GuiSettings.DefaultPreviewSex);
         Language = Languages[0];
     }

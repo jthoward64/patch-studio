@@ -11,6 +11,8 @@ namespace PatchStudio.ViewModels.Traits;
 /// records of different meshes.
 /// </param>
 /// <param name="SexesDiffer">Whether any gives men and women different meshes.</param>
+/// <param name="SyncsOn">Whether Sync may turn itself on where women's and men's keywords match; on when null.</param>
 internal sealed record OutfitLookups(
     Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>> Coverage,
-    Func<CancellationToken, Task<bool>> SexesDiffer);
+    Func<CancellationToken, Task<bool>> SexesDiffer,
+    Func<bool>? SyncsOn = null);

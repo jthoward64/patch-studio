@@ -21,7 +21,7 @@ public static class ModelFiles
         [
             .. armor.Armature.Select(link => resolve(link.FormKey)).OfType<Skyrim.IArmorAddonGetter>()
                 .Where(a => Wears(wearer, a.Race.FormKey, a.AdditionalRaces.Select(r => r.FormKey)) && ((uint)(a.BodyTemplate?.FirstPersonFlags ?? 0) & covered) == 0)
-                .SelectMany(a => Addon(a.EditorID, a.WorldModel?.Male?.File.DataRelativePath.Path, a.WorldModel?.Female?.File.DataRelativePath.Path, resolve(wearer ?? a.Race.FormKey) is Skyrim.IRaceGetter r ? (r.SkeletalModel?.Male?.File.DataRelativePath.Path, r.SkeletalModel?.Female?.File.DataRelativePath.Path) : default, (Swaps(a.WorldModel?.Male, resolve), Swaps(a.WorldModel?.Female, resolve)))
+                .SelectMany(a => Addon(a.EditorID, a.WorldModel?.Male?.File.DataRelativePath.Path, FemaleOrMale(a)?.File.DataRelativePath.Path, resolve(wearer ?? a.Race.FormKey) is Skyrim.IRaceGetter r ? (r.SkeletalModel?.Male?.File.DataRelativePath.Path, r.SkeletalModel?.Female?.File.DataRelativePath.Path) : default, (Swaps(a.WorldModel?.Male, resolve), Swaps(FemaleOrMale(a), resolve)))
                     .Select(f => f with { Race = resolve(a.Race.FormKey)?.EditorID })),
             .. wearer is null ? Model(ModelPart.Ground, armor.WorldModel?.Male?.Model?.File.DataRelativePath.Path) : [],
         ],
@@ -53,7 +53,7 @@ public static class ModelFiles
         return [.. all.Select(f => worn.Contains((f.Addon, f.Sex, f.Path)) ? f with { Worn = true } : f).OrderBy(f => !f.Worn)];
     }
 
-    /// <returns>Whether an addon gives men and women different models; one with a man's model alone draws it on women too, one with a woman's alone draws nothing on men.</returns>
+    /// <returns>Whether an addon gives men and women different models; a man's model alone is listed for women too, as they wear it; one with a woman's alone draws nothing on men.</returns>
     /// <param name="files">An item's meshes.</param>
     public static bool SexesDiffer(IEnumerable<ModelFile> files) =>
         files.Where(f => f is { Part: ModelPart.Addon, Sex: not null }).GroupBy(f => f.Addon, StringComparer.Ordinal).Any(addon =>
@@ -140,6 +140,10 @@ public static class ModelFiles
         .. Model(ModelPart.Addon, male, skeletons.Male, MaleFemaleGender.Male).Select(f => f with { Addon = editorId, Swaps = swaps.Male }),
         .. Model(ModelPart.Addon, female, skeletons.Female, MaleFemaleGender.Female).Select(f => f with { Addon = editorId, Swaps = swaps.Female }),
     ];
+
+    // a woman wears the man's model where an addon has none of hers, as the Creation Kit documents; a man has no such fallback
+    private static Skyrim.IModelGetter? FemaleOrMale(Skyrim.IArmorAddonGetter addon) =>
+        string.IsNullOrEmpty(addon.WorldModel?.Female?.File.DataRelativePath.Path) ? addon.WorldModel?.Male : addon.WorldModel?.Female;
 
     // a Skyrim model's alternate textures, each shape given a texture set's textures in the mesh's slot order
     private static IReadOnlyList<ShapeSwap> Swaps(Skyrim.IModelGetter? model, Func<FormKey, IMajorRecordGetter?> resolve) =>

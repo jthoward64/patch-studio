@@ -31,6 +31,25 @@ public sealed class ModelFilesTests
     }
 
     [Fact]
+    public void AWomanWearsTheMansModelOfAnAddonWithNoneOfHersOnHerOwnSkeletonAndAManNothingOfOneWithOnlyHers()
+    {
+        var nord = Race("NordRace", "Actors/Character/skeleton.nif");
+        var hisOnly = Addon("HisOnly", nord, BipedObjectFlag.Body, "his.nif");
+        hisOnly.WorldModel = new GenderedItem<Model?>(new Model { File = "male/his.nif" }, null);
+        var hersOnly = Addon("HersOnly", nord, BipedObjectFlag.Hands, "hers.nif");
+        hersOnly.WorldModel = new GenderedItem<Model?>(null, new Model { File = "female/hers.nif" });
+
+        var files = ModelFiles.Of(Armor(hisOnly, hersOnly), Resolve, nord.FormKey);
+
+        files.Select(f => (f.Addon, f.Path, f.Skeleton, f.Sex)).ShouldBe([
+            ("HisOnly", "Meshes/male/his.nif", "Meshes/Actors/Character/skeleton.nif", MaleFemaleGender.Male),
+            ("HisOnly", "Meshes/male/his.nif", "Meshes/Actors/Character/skeleton_female.nif", MaleFemaleGender.Female),
+            ("HersOnly", "Meshes/female/hers.nif", "Meshes/Actors/Character/skeleton_female.nif", MaleFemaleGender.Female),
+        ]);
+        ModelFiles.SexesDiffer(files).ShouldBeFalse();
+    }
+
+    [Fact]
     public void AddonsInCoveredSlotsAreLeftOut()
     {
         var nord = Race("NordRace", "Actors/Character/skeleton.nif");

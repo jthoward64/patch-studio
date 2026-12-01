@@ -18,11 +18,14 @@ internal static class SakrFacts
         FactKeywords Kw(string name, params FactIs[] when) => Says($"sakr_kwd_{name}{male}", [sex, .. when]);
         yield return Kw("topFull", Is("top", "covered"));
         yield return Kw("topTagSheer", Is("topSheer", Sheer));
+        yield return Kw("topTagTight", Is("topTight", "tight"));
+        yield return Kw("topTagTankTop", Is("sleeves", "sleeveless"));
         yield return Kw("pantsLong", Is("bottom", "pants"));
         yield return Kw("pantsShorts", Is("bottom", "shorts"));
         yield return Kw("pantsHotPants", Is("bottom", "hotpants"));
         yield return Kw("pantsThong", Is("bottom", "thongPants"));
         yield return Kw("pantsTagSheer", Is("bottomSheer", Sheer));
+        yield return Kw("pantsTagTight", Is("bottomTight", "tight"));
         yield return Kw("pantyNormal", Is("panties", "panties"));
         yield return Kw("pantyThong", Is("panties", "thong"));
         yield return Kw("pantyGString", Is("panties", "gString"));
@@ -43,6 +46,7 @@ internal static class SakrFacts
             yield return Kw("skirtMini", Is("skirt", "mini"));
             yield return Kw("skirtMicro", Is("skirt", "micro"));
             yield return Kw("skirtTagSheer", Is("skirtSheer", Sheer));
+            yield return Kw("skirtTagTight", Is("skirtTight", "tight"));
         }
     }
 }

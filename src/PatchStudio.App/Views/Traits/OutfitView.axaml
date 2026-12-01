@@ -94,8 +94,15 @@ SPDX-License-Identifier: GPL-3.0-only
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:OutfitQuestion">
                                 <StackPanel Orientation="Horizontal" Spacing="6" Margin="12,0,0,2" IsVisible="{Binding IsShown}">
-                                  <TextBlock Classes="secondary" Text="{Binding DetailLabel}" VerticalAlignment="Center" />
-                                  <ComboBox ItemsSource="{Binding Answers}" SelectedItem="{Binding Chosen}" MinWidth="100" AutomationProperties.Name="{Binding Label}">
+                                  <ContentControl Content="{Binding Switch}" IsVisible="{Binding IsSwitch}">
+                                    <ContentControl.ContentTemplate>
+                                      <DataTemplate x:DataType="vm:OutfitAnswer">
+                                        <ToggleButton Content="{Binding Label}" IsChecked="{Binding IsChosen}" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Label}" />
+                                      </DataTemplate>
+                                    </ContentControl.ContentTemplate>
+                                  </ContentControl>
+                                  <TextBlock Classes="secondary" Text="{Binding DetailLabel}" VerticalAlignment="Center" IsVisible="{Binding !IsSwitch}" />
+                                  <ComboBox ItemsSource="{Binding Answers}" SelectedItem="{Binding Chosen}" MinWidth="100" AutomationProperties.Name="{Binding Label}" IsVisible="{Binding !IsSwitch}">
                                     <ComboBox.ItemTemplate>
                                       <DataTemplate x:DataType="vm:OutfitAnswer">
                                         <TextBlock Text="{Binding Label}" Classes.partial="{Binding IsPartial}" />

@@ -3675,4 +3675,67 @@
   <data name="OutfitMergedTip" xml:space="preserve">
     <value>已安装模组的关键字无法区分这些</value>
   </data>
+  <data name="PresetGroupMaterial" xml:space="preserve">
+    <value>材质</value>
+  </data>
+  <data name="PresetGroupHarness" xml:space="preserve">
+    <value>束带</value>
+  </data>
+  <data name="PresetGroupBondage" xml:space="preserve">
+    <value>束缚</value>
+  </data>
+  <data name="PresetGroupTopTight" xml:space="preserve">
+    <value>上衣贴合</value>
+  </data>
+  <data name="PresetGroupBottomTight" xml:space="preserve">
+    <value>下装贴合</value>
+  </data>
+  <data name="PresetGroupSkirtTight" xml:space="preserve">
+    <value>裙子贴合</value>
+  </data>
+  <data name="PresetGroupSleeves" xml:space="preserve">
+    <value>袖子</value>
+  </data>
+  <data name="PresetStateTight" xml:space="preserve">
+    <value>紧身</value>
+  </data>
+  <data name="PresetStateSpandex" xml:space="preserve">
+    <value>弹力紧身衣 / 连体衣</value>
+  </data>
+  <data name="PresetStateSleeves" xml:space="preserve">
+    <value>有袖</value>
+  </data>
+  <data name="PresetStateSleeveless" xml:space="preserve">
+    <value>无袖</value>
+  </data>
+  <data name="PresetStateTights" xml:space="preserve">
+    <value>连裤袜</value>
+  </data>
+  <data name="PresetStateRubber" xml:space="preserve">
+    <value>橡胶 / 乳胶</value>
+  </data>
+  <data name="PresetStateLeather" xml:space="preserve">
+    <value>皮革</value>
+  </data>
+  <data name="PresetStateHarness" xml:space="preserve">
+    <value>束带</value>
+  </data>
+  <data name="PresetStateBondage" xml:space="preserve">
+    <value>束缚</value>
+  </data>
+  <data name="PresetStateTipTight" xml:space="preserve">
+    <value>贴身，勾勒身体曲线</value>
+  </data>
+  <data name="PresetStateTipSpandex" xml:space="preserve">
+    <value>整套为紧身连体衣</value>
+  </data>
+  <data name="PresetStateTipSleeveless" xml:space="preserve">
+    <value>露出腋下和肩膀，像背心</value>
+  </data>
+  <data name="PresetStateTipHarness" xml:space="preserve">
+    <value>绑带束身</value>
+  </data>
+  <data name="PresetStateTipBondage" xml:space="preserve">
+    <value>束缚装（SLA 的风格，非 Devious Devices）</value>
+  </data>
 </root>

@@ -162,6 +162,31 @@ public sealed class OutfitFactsTests
         actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldContain("CoveredNipples");
     }
 
+    [Fact]
+    public void FitSleevesSpandexTightsAndMaterialWriteEachVocabularysKeywords()
+    {
+        var skyrim = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var sky = new OutfitFactMap(skyrim.Facts).For("female");
+        var skyTraits = skyrim.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var skyInstalled = sky.Entries.SelectMany(e => e.Traits).Where(skyTraits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+        static IEnumerable<string> Applied(OutfitFactMap map, Dictionary<string, Contract.ITrait> traits, HashSet<string> installed, Dictionary<string, string> said) =>
+            map.Write(said, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait);
+
+        Applied(sky, skyTraits, skyInstalled, new() { ["whole"] = "spandex" }).ShouldBe(["SLA_ArmorSpendex", "ORF_Tight"], ignoreOrder: true);
+        Applied(sky, skyTraits, skyInstalled, new() { ["material"] = "rubber" }).ShouldBe(["SLA_ArmorRubber"]);
+        Applied(sky, skyTraits, skyInstalled, new() { ["material"] = "leather" }).ShouldBe(["ORF_Leather"]);
+        sky.ReadsAs("legs", "tights", skyInstalled.Contains, new Dictionary<string, string>()).ShouldBe("stockings");
+
+        var fallout = BuiltPatchers.Open("sakr", new TestModlist(GameRelease.Fallout4) { OffersMissing = true });
+        var fo = new OutfitFactMap(fallout.Facts).For("female");
+        var foTraits = fallout.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var foInstalled = fo.Entries.SelectMany(e => e.Traits).Where(foTraits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+
+        Applied(fo, foTraits, foInstalled, new() { ["top"] = "covered", ["topTight"] = "tight", ["sleeves"] = "sleeveless" })
+            .ShouldBe(["sakr_kwd_topFull", "sakr_kwd_topTagTight", "sakr_kwd_topTagTankTop"], ignoreOrder: true);
+        Applied(fo, foTraits, foInstalled, new() { ["bottom"] = "pants", ["bottomTight"] = "tight" }).ShouldContain("sakr_kwd_pantsTagTight");
+    }
+
     private static Dictionary<string, TraitState> States(Dictionary<string, Contract.ITrait> traits, HashSet<string> installed, HashSet<string> present)
     {
         var record = new FormKey(ModKey.FromFileName("Armory.esp"), 1);

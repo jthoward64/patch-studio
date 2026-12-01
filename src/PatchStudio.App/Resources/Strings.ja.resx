@@ -3675,4 +3675,67 @@
   <data name="OutfitMergedTip" xml:space="preserve">
     <value>インストール済みモッドのキーワードでは区別できません</value>
   </data>
+  <data name="PresetGroupMaterial" xml:space="preserve">
+    <value>素材</value>
+  </data>
+  <data name="PresetGroupHarness" xml:space="preserve">
+    <value>ハーネス</value>
+  </data>
+  <data name="PresetGroupBondage" xml:space="preserve">
+    <value>ボンデージ</value>
+  </data>
+  <data name="PresetGroupTopTight" xml:space="preserve">
+    <value>トップスのフィット</value>
+  </data>
+  <data name="PresetGroupBottomTight" xml:space="preserve">
+    <value>ボトムのフィット</value>
+  </data>
+  <data name="PresetGroupSkirtTight" xml:space="preserve">
+    <value>スカートのフィット</value>
+  </data>
+  <data name="PresetGroupSleeves" xml:space="preserve">
+    <value>袖</value>
+  </data>
+  <data name="PresetStateTight" xml:space="preserve">
+    <value>タイト</value>
+  </data>
+  <data name="PresetStateSpandex" xml:space="preserve">
+    <value>スパンデックス / ボディスーツ</value>
+  </data>
+  <data name="PresetStateSleeves" xml:space="preserve">
+    <value>袖あり</value>
+  </data>
+  <data name="PresetStateSleeveless" xml:space="preserve">
+    <value>ノースリーブ</value>
+  </data>
+  <data name="PresetStateTights" xml:space="preserve">
+    <value>タイツ</value>
+  </data>
+  <data name="PresetStateRubber" xml:space="preserve">
+    <value>ラバー / ラテックス</value>
+  </data>
+  <data name="PresetStateLeather" xml:space="preserve">
+    <value>革</value>
+  </data>
+  <data name="PresetStateHarness" xml:space="preserve">
+    <value>ハーネス</value>
+  </data>
+  <data name="PresetStateBondage" xml:space="preserve">
+    <value>ボンデージ</value>
+  </data>
+  <data name="PresetStateTipTight" xml:space="preserve">
+    <value>体のラインに沿うぴったりした</value>
+  </data>
+  <data name="PresetStateTipSpandex" xml:space="preserve">
+    <value>全身を包むぴったりしたボディスーツ</value>
+  </data>
+  <data name="PresetStateTipSleeveless" xml:space="preserve">
+    <value>タンクトップのように脇と肩が出る</value>
+  </data>
+  <data name="PresetStateTipHarness" xml:space="preserve">
+    <value>ストラップのハーネス</value>
+  </data>
+  <data name="PresetStateTipBondage" xml:space="preserve">
+    <value>ボンデージ衣装 (SLA の分類、Devious Devices ではない)</value>
+  </data>
 </root>

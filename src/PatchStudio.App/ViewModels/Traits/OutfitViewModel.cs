@@ -301,7 +301,16 @@ internal sealed class OutfitQuestion : ReactiveObject
     public string? LabelTip => Id == Underwear ? Strings.OutfitUnderwearTip : null;
 
     /// <summary>What it is called after the answer it details, such as see-through after a bra.</summary>
-    public string DetailLabel => Id.EndsWith("Sheer", StringComparison.Ordinal) ? Strings.OutfitDetailSheer : Strings.OutfitDetailFlashRisk;
+    public string DetailLabel =>
+        Id.EndsWith("Sheer", StringComparison.Ordinal) ? Strings.OutfitDetailSheer
+        : Id.EndsWith("FlashRisk", StringComparison.Ordinal) ? Strings.OutfitDetailFlashRisk
+        : PresetText.Fact(Id);
+
+    /// <summary>Whether it has one answer, asked as a button that is on or off rather than as a list.</summary>
+    public bool IsSwitch => Answers.Count == 1;
+
+    /// <summary>Its one answer, while it has one.</summary>
+    public OutfitAnswer? Switch => IsSwitch ? Answers[0] : null;
 
     /// <summary>The questions detailing its answer, asked beside it as lists, such as how see-through a bra is.</summary>
     public IReadOnlyList<OutfitQuestion> Details { get; set; } = [];
@@ -314,6 +323,8 @@ internal sealed class OutfitQuestion : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(Chosen));
+            this.RaisePropertyChanged(nameof(IsSwitch));
+            this.RaisePropertyChanged(nameof(Switch));
         }
     } = [];
 
@@ -393,9 +404,10 @@ internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> row
 {
     private static readonly (Func<string> Title, (string Fact, string[] Details)[] Rows, bool SharesRowWithNext)[] Layout =
     [
-        (() => Strings.OutfitCardOutfit, [("piece", []), ("whole", []), ("cape", []), ("modesty", [])], false),
-        (() => Strings.OutfitCardChest, [("top", ["topSheer"]), ("bra", ["braSheer"]), ("chestCurtain", ["chestFlashRisk"])], true),
-        (() => Strings.OutfitCardHips, [("bottom", ["bottomSheer"]), ("skirt", ["skirtSheer"]), ("panties", ["pantiesSheer"]), ("pelvicCurtain", ["pelvicFlashRisk"])], true),
+        (() => Strings.OutfitCardOutfit, [("piece", []), ("whole", []), ("material", []), ("harness", []), ("bondage", []), ("cape", []), ("modesty", [])], false),
+        (() => Strings.OutfitCardChest, [("top", ["topSheer", "topTight", "sleeves"]), ("bra", ["braSheer"]), ("chestCurtain", ["chestFlashRisk"])], true),
+        (() => Strings.OutfitCardHips,
+            [("bottom", ["bottomSheer", "bottomTight"]), ("skirt", ["skirtSheer", "skirtTight"]), ("panties", ["pantiesSheer"]), ("pelvicCurtain", ["pelvicFlashRisk"])], true),
         (() => Strings.OutfitCardRear, [("assCurtain", ["assFlashRisk"])], false),
         (() => Strings.OutfitCardLegs, [("shoes", []), ("legs", [])], true),
         (() => Strings.OutfitCardAreas, [("nipples", []), ("navel", []), ("waist", []), ("genitals", [])], false),

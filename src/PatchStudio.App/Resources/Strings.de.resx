@@ -3675,4 +3675,67 @@
   <data name="OutfitMergedTip" xml:space="preserve">
     <value>Die Schlüsselwörter deiner installierten Mods unterscheiden diese nicht</value>
   </data>
+  <data name="PresetGroupMaterial" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="PresetGroupHarness" xml:space="preserve">
+    <value>Geschirr</value>
+  </data>
+  <data name="PresetGroupBondage" xml:space="preserve">
+    <value>Bondage</value>
+  </data>
+  <data name="PresetGroupTopTight" xml:space="preserve">
+    <value>Passform Oberteil</value>
+  </data>
+  <data name="PresetGroupBottomTight" xml:space="preserve">
+    <value>Passform Unterteil</value>
+  </data>
+  <data name="PresetGroupSkirtTight" xml:space="preserve">
+    <value>Passform Rock</value>
+  </data>
+  <data name="PresetGroupSleeves" xml:space="preserve">
+    <value>Ärmel</value>
+  </data>
+  <data name="PresetStateTight" xml:space="preserve">
+    <value>Eng</value>
+  </data>
+  <data name="PresetStateSpandex" xml:space="preserve">
+    <value>Elasthan / Body</value>
+  </data>
+  <data name="PresetStateSleeves" xml:space="preserve">
+    <value>Mit Ärmeln</value>
+  </data>
+  <data name="PresetStateSleeveless" xml:space="preserve">
+    <value>Ärmellos</value>
+  </data>
+  <data name="PresetStateTights" xml:space="preserve">
+    <value>Strumpfhose</value>
+  </data>
+  <data name="PresetStateRubber" xml:space="preserve">
+    <value>Gummi / Latex</value>
+  </data>
+  <data name="PresetStateLeather" xml:space="preserve">
+    <value>Leder</value>
+  </data>
+  <data name="PresetStateHarness" xml:space="preserve">
+    <value>Geschirr</value>
+  </data>
+  <data name="PresetStateBondage" xml:space="preserve">
+    <value>Bondage</value>
+  </data>
+  <data name="PresetStateTipTight" xml:space="preserve">
+    <value>Hauteng, liegt an den Kurven an</value>
+  </data>
+  <data name="PresetStateTipSpandex" xml:space="preserve">
+    <value>Ein hautenger Body als ganzes Outfit</value>
+  </data>
+  <data name="PresetStateTipSleeveless" xml:space="preserve">
+    <value>Zeigt Achseln und Schultern, wie ein Tanktop</value>
+  </data>
+  <data name="PresetStateTipHarness" xml:space="preserve">
+    <value>Ein Riemengeschirr</value>
+  </data>
+  <data name="PresetStateTipBondage" xml:space="preserve">
+    <value>Ein Bondage-Outfit (SLA-Stil, nicht Devious Devices)</value>
+  </data>
 </root>

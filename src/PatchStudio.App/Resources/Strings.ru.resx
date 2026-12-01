@@ -3675,4 +3675,67 @@
   <data name="OutfitMergedTip" xml:space="preserve">
     <value>Ключевые слова установленных модов их не различают</value>
   </data>
+  <data name="PresetGroupMaterial" xml:space="preserve">
+    <value>Материал</value>
+  </data>
+  <data name="PresetGroupHarness" xml:space="preserve">
+    <value>Портупея</value>
+  </data>
+  <data name="PresetGroupBondage" xml:space="preserve">
+    <value>Бондаж</value>
+  </data>
+  <data name="PresetGroupTopTight" xml:space="preserve">
+    <value>Посадка верха</value>
+  </data>
+  <data name="PresetGroupBottomTight" xml:space="preserve">
+    <value>Посадка низа</value>
+  </data>
+  <data name="PresetGroupSkirtTight" xml:space="preserve">
+    <value>Посадка юбки</value>
+  </data>
+  <data name="PresetGroupSleeves" xml:space="preserve">
+    <value>Рукава</value>
+  </data>
+  <data name="PresetStateTight" xml:space="preserve">
+    <value>Облегающий</value>
+  </data>
+  <data name="PresetStateSpandex" xml:space="preserve">
+    <value>Спандекс / боди</value>
+  </data>
+  <data name="PresetStateSleeves" xml:space="preserve">
+    <value>С рукавами</value>
+  </data>
+  <data name="PresetStateSleeveless" xml:space="preserve">
+    <value>Без рукавов</value>
+  </data>
+  <data name="PresetStateTights" xml:space="preserve">
+    <value>Колготки</value>
+  </data>
+  <data name="PresetStateRubber" xml:space="preserve">
+    <value>Резина / латекс</value>
+  </data>
+  <data name="PresetStateLeather" xml:space="preserve">
+    <value>Кожа</value>
+  </data>
+  <data name="PresetStateHarness" xml:space="preserve">
+    <value>Портупея</value>
+  </data>
+  <data name="PresetStateBondage" xml:space="preserve">
+    <value>Бондаж</value>
+  </data>
+  <data name="PresetStateTipTight" xml:space="preserve">
+    <value>В обтяжку, облегает изгибы тела</value>
+  </data>
+  <data name="PresetStateTipSpandex" xml:space="preserve">
+    <value>Облегающее боди как весь наряд</value>
+  </data>
+  <data name="PresetStateTipSleeveless" xml:space="preserve">
+    <value>Открывает подмышки и плечи, как майка</value>
+  </data>
+  <data name="PresetStateTipHarness" xml:space="preserve">
+    <value>Ременная портупея</value>
+  </data>
+  <data name="PresetStateTipBondage" xml:space="preserve">
+    <value>Бондажный наряд (стиль SLA, не Devious Devices)</value>
+  </data>
 </root>

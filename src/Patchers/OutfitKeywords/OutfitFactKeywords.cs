@@ -87,7 +87,12 @@ internal static class OutfitFactKeywords
         Says("SLA_PelvicCurtain", Women, Is("pelvicCurtain", Curtains)),
         Says("SLA_BootsHeels", Women, Is("shoes", "heels")),
         Says("SLA_KillerHeels", Women, Is("shoes", "killerHeels")),
-        Says("SLA_HasStockings", Women, Is("legs", "stockings")),
+        Says("SLA_HasStockings", Women, Is("legs", "stockings", "tights")),
+        Says("SLA_HasSleeves", Women, Is("sleeves", "sleeves")),
+        Says("SLA_ArmorSpendex", Women, Is("whole", "spandex")),
+        Says("SLA_ArmorRubber", Women, Is("material", "rubber")),
+        Says("SLA_ArmorHarness", Women, Is("harness", "harness")),
+        Says("SLA_ArmorBondage", Women, Is("bondage", "bondage")),
         Says("SLA_HasLeggings", Women, Is("legs", "leggings")),
         Says("SLA_ArmorCapeFull", Women, Is("cape", "full")),
         Says("SLA_ArmorCapeMini", Women, Is("cape", "mini")),
@@ -99,6 +104,12 @@ internal static class OutfitFactKeywords
     // Outfit Recognition Framework reads anyone's outfit
     private static IEnumerable<FactKeywords> Orf() =>
     [
+        Says("ORF_Leather", Is("material", "leather")),
+        // tight says no one garment, so it is written for each and read for none
+        Writes("ORF_Tight", Is("topTight", "tight")),
+        Writes("ORF_Tight", Is("bottomTight", "tight")),
+        Writes("ORF_Tight", Is("skirtTight", "tight")),
+        Writes("ORF_Tight", Is("whole", "spandex")),
         Says("ORF_Bra", Is("bra", Bras)),
         Says("ORF_Underwear", Is("panties", "panties")),
         Says("ORF_Cleavage", Is("top", "cleavage", "lowCut")),

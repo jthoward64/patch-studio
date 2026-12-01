@@ -383,6 +383,33 @@ public sealed class OutfitTests
         Question(panel.Traits.Outfit, "panties").LabelTip.ShouldBe(Strings.OutfitUnderwearTip);
     });
 
+    [Fact]
+    public Task ADetailWithOneAnswerIsAButtonBesideItsRow() => Headless.Run(() =>
+    {
+        using var errors = PatchStudio.Tests.Views.BindingErrors.Capture();
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("top", "covered")], ["p:Top"]),
+            new FactKeywords([new FactIs("topTight", "tight")], ["p:Tight"]),
+        ]);
+        var states = new Dictionary<string, TraitState> { ["p:Top"] = State("Top", presentOn: 1), ["p:Tight"] = State("Tight") };
+        List<IReadOnlyList<ProjectAction>> planned = [];
+        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups());
+        outfit.Show(map, states);
+        var window = new Avalonia.Controls.Window { Width = 900, Height = 600, Content = new PatchStudio.Views.Traits.OutfitView { DataContext = outfit } };
+        window.Show();
+        window.UpdateLayout();
+
+        window.GetVisualDescendants().OfType<Avalonia.Controls.ComboBox>().Where(c => c.IsEffectivelyVisible).ShouldBeEmpty();
+        var tight = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Single(b => b.DataContext is OutfitAnswer { State: "tight" });
+        tight.IsEffectivelyVisible.ShouldBeTrue();
+        tight.IsChecked = true;
+        planned.ShouldHaveSingleItem().ShouldBe([new ApplyTrait("p:Tight", states["p:Tight"].Records)]);
+        errors.Logged.ShouldBeEmpty();
+        window.Close();
+        return Task.CompletedTask;
+    });
+
     private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>>? coverage = null, bool sexesDiffer = false) =>
         new(coverage ?? ((_, _) => Task.FromResult<IReadOnlySet<string>?>(null)), _ => Task.FromResult(sexesDiffer));
 

@@ -47,8 +47,13 @@ internal static class OutfitFactKeywords
                 : Says($"AND_CString{suffix}", sex, Is("panties", "cString"), Is("pantiesSheer", grade));
             yield return Says(men ? $"AND_HimboSkirt{suffix}" : $"AND_ShowgirlSkirt{suffix}", sex, Is("skirt", "showgirl"), Is("skirtSheer", grade));
         }
-        yield return Says($"AND_Miniskirt{male}", sex, Is("skirt", "mini"), Is("skirtSheer", "opaque"));
-        yield return Says($"AND_MiniskirtT{male}", sex, Is("skirt", "mini"), Is("skirtSheer", "low", "medium", "high"));
+        // ANDD's miniskirt is a front and a rear curtain at once, as a short skirt is; a long one covers as a bottom does, which reads as no bottom of its own
+        yield return Says($"AND_Miniskirt{male}", sex, Is("skirt", "short", "mini"), Is("skirtSheer", "opaque"));
+        yield return Says($"AND_MiniskirtT{male}", sex, Is("skirt", "short", "mini"), Is("skirtSheer", "low", "medium", "high"));
+        foreach (var (grade, suffix) in AndGrades)
+        {
+            yield return Writes($"AND_ArmorBottom{suffix}{male}", sex, Is("skirt", "long"), Is("skirtSheer", grade));
+        }
         yield return Says($"AND_Microskirt{male}", sex, Is("skirt", "micro"));
         yield return Says($"AND_NipplePasties{male}", sex, Is("bra", "pasties"));
         if (!men)

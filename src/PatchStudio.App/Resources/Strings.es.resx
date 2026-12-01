@@ -3604,7 +3604,7 @@
     <value>Una parte inferior cortada como un tanga por detrás</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>Llega a las rodillas o más abajo</value>
+    <value>Llega a las rodillas o más abajo; cubre como una parte inferior. Si tiene aberturas, añade cortinas de riesgo bajo</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>Termina por encima de las rodillas</value>

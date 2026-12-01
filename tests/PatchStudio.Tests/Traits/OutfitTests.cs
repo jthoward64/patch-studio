@@ -47,10 +47,10 @@ public sealed class OutfitTests
         using var panel = await Shown(["outfit:AND_Bra", "outfit:SLA_Brabikini"]).ConfigureAwait(true);
         var outfit = panel.Traits.Outfit;
 
-        Question(outfit, "skirt").Answers.Single(a => a.State == "mini").IsChosen = true;
+        Question(outfit, "skirt").Answers.Single(a => a.State == "short").IsChosen = true;
         await Ui.Until(() => panel.Acted.Count > 0, "the skirt said").ConfigureAwait(true);
-        // a miniskirt asks how far it flashes, ANDD's default medium
-        Said(panel).ShouldBe(["+outfit:AND_Miniskirt", "+outfit:AND_PelvicFlashRisk", "+outfit:AND_AssFlashRisk", "+outfit:SLA_MiniSkirt", "+outfit:ORF_ShortSkirt"], ignoreOrder: true);
+        // a short skirt is ANDD's miniskirt, its flash risk low
+        Said(panel).ShouldBe(["+outfit:AND_Miniskirt", "+outfit:AND_PelvicFlashRiskLow", "+outfit:AND_AssFlashRiskLow", "+outfit:SLA_MiniSkirt", "+outfit:ORF_ShortSkirt"], ignoreOrder: true);
 
         panel.Acted.Clear();
         Question(outfit, "bra").Answers.Single(a => a.State == "bra").IsChosen = false;
@@ -201,7 +201,7 @@ public sealed class OutfitTests
 
         outfit.ForMen = true;
         Chosen(outfit, "bra").ShouldBeNull();
-        Question(outfit, "skirt").Answers.Single(a => a.State == "mini").IsChosen = true;
+        Question(outfit, "skirt").Answers.Single(a => a.State == "short").IsChosen = true;
         await Ui.Until(() => panel.Acted.Count > 0, "the skirt said").ConfigureAwait(true);
 
         var said = Said(panel);
@@ -279,7 +279,7 @@ public sealed class OutfitTests
 
         outfit.Sync = true;
         Question(outfit, "bra").Answers.Single(a => a.State == "bra").IsPartial.ShouldBeTrue();
-        Question(outfit, "skirt").Answers.Single(a => a.State == "mini").IsChosen = true;
+        Question(outfit, "skirt").Answers.Single(a => a.State == "short").IsChosen = true;
         await Ui.Until(() => panel.Acted.Count > 0, "the skirt said").ConfigureAwait(true);
 
         Said(panel).ShouldContain("+outfit:AND_Miniskirt");

@@ -3604,7 +3604,7 @@
     <value>後ろがTバックのようなボトム</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>膝丈かそれより長い</value>
+    <value>膝丈以上で、ボトムのように覆う。スリットがあれば低リスクの垂れ布を追加</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>膝より上の丈</value>

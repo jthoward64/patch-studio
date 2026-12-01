@@ -189,18 +189,40 @@ public sealed class OutfitFactsTests
 
     [Theory]
     [InlineData("SLA_FullSkirt", "long")]
-    [InlineData("SLA_MiniSkirt", "short")]
-    public void AWomensAnswerMenCannotGiveReadsBackSyncedRatherThanMixed(string keyword, string skirt)
+    [InlineData("SLA_MiniSkirt,ORF_ShortSkirt,AND_Miniskirt,AND_Miniskirt_Male", "short")]
+    public void AnAnswerReadsBackSyncedWhereMenHaveNoneOfItOrTheSame(string keywords, string skirt)
     {
         var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
         var map = new OutfitFactMap(session.Facts);
         var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
         var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
 
-        var (reading, _, _) = map.ReadBoth(States(traits, installed, [keyword]));
+        var (reading, _, _) = map.ReadBoth(States(traits, installed, [.. keywords.Split(',')]));
 
         reading.Answers.GetValueOrDefault("skirt").ShouldBe(skirt);
         reading.Mixed.ShouldNotContain("skirt");
+    }
+
+    [Fact]
+    public void AShortSkirtIsAnAnddMiniskirtAtLowRiskAndALongOneCoversAsABottomWithoutReadingAsOne()
+    {
+        var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts).For("female");
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+
+        var shortSkirt = map.Write(new Dictionary<string, string> { ["skirt"] = "short" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ToList();
+        shortSkirt.ShouldBe(["AND_Miniskirt", "SLA_MiniSkirt", "ORF_ShortSkirt", "AND_PelvicFlashRiskLow", "AND_AssFlashRiskLow"], ignoreOrder: true);
+
+        var toMini = map.Write(new Dictionary<string, string> { ["skirt"] = "mini" }, States(traits, installed, [.. shortSkirt]));
+        toMini.OfType<RemoveTrait>().Select(r => r.Trait).ShouldBe(["AND_PelvicFlashRiskLow", "AND_AssFlashRiskLow"], ignoreOrder: true);
+        toMini.OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe(["AND_PelvicFlashRisk", "AND_AssFlashRisk"], ignoreOrder: true);
+
+        var longSkirt = map.Write(new Dictionary<string, string> { ["skirt"] = "long" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ToList();
+        longSkirt.ShouldBe(["SLA_FullSkirt", "AND_ArmorBottom"], ignoreOrder: true);
+        var read = map.Read(States(traits, installed, [.. longSkirt])).Answers;
+        read.GetValueOrDefault("skirt").ShouldBe("long");
+        read.ShouldNotContainKey("bottom");
     }
 
     private static Dictionary<string, TraitState> States(Dictionary<string, Contract.ITrait> traits, HashSet<string> installed, HashSet<string> present)

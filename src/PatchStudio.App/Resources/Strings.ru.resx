@@ -3604,7 +3604,7 @@
     <value>Низ, сзади скроенный как стринги</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>До колен или ниже</value>
+    <value>До колен или ниже; закрывает как низ. Если есть разрезы, добавьте занавески с низким риском</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>Выше колен</value>

@@ -10,9 +10,22 @@ namespace PatchStudio.Contract.Facts;
 /// <param name="Default">The state it takes once asked while nothing says it, such as opaque for how see-through a garment is; null for none.</param>
 /// <param name="HiddenWhen">It is not asked while any of these holds, such as a bra's question for a helmet; null to hide it never.</param>
 /// <param name="RuledOut">States it cannot be while another fact is as said, such as a covered top on bikini armor; null for none.</param>
+/// <param name="Defaults">
+/// States it takes in place of <paramref name="Default"/> while another fact is as said, such as a low flash risk for a short skirt; saying that other
+/// fact sets it to them again. Null for none.
+/// </param>
 public sealed record OutfitFact(
     string Id, IReadOnlyList<string> States, IReadOnlyList<FactIs>? AskedWhen = null, string? Default = null, IReadOnlyList<FactIs>? HiddenWhen = null,
-    IReadOnlyList<FactExcludes>? RuledOut = null);
+    IReadOnlyList<FactExcludes>? RuledOut = null, IReadOnlyList<FactDefault>? Defaults = null)
+{
+    /// <returns>The state it takes given the answers so far while nothing says it; null for none.</returns>
+    public string? DefaultFor(IReadOnlyDictionary<string, string> answers) => Defaults?.FirstOrDefault(d => d.When.Holds(answers))?.State ?? Default;
+}
+
+/// <summary>The state a fact takes by default while another fact is as said.</summary>
+/// <param name="When">The other fact as it sets the default.</param>
+/// <param name="State">The state taken.</param>
+public sealed record FactDefault(FactIs When, string State);
 
 /// <summary>States a fact cannot be while another fact is one of some states.</summary>
 /// <param name="When">The other fact as it rules them out.</param>

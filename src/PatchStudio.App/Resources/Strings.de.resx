@@ -3604,7 +3604,7 @@
     <value>Ein Unterteil, hinten wie ein Tanga geschnitten</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>Reicht bis zu den Knien oder tiefer</value>
+    <value>Reicht bis zu den Knien oder tiefer; bedeckt wie ein Unterteil. Bei Schlitzen Vorhänge mit niedrigem Risiko hinzufügen</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>Endet über den Knien</value>

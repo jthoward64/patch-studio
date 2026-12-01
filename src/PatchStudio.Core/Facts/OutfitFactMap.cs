@@ -132,6 +132,15 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
         return both is null ? null : (OutfitFacts.Of(fact)?.States ?? [.. both]).FirstOrDefault(both.Contains);
     }
 
+    // the first state every entry allows, as ORF's cleavage narrowing AND's top for any top; where they disagree, what one says outright first
+    private static void Say(List<FactKeywords> held, Dictionary<string, string> answers)
+    {
+        foreach (var fact in held.SelectMany(e => e.When).Where(w => w.Fact != Sex).GroupBy(w => w.Fact, StringComparer.Ordinal))
+        {
+            answers[fact.Key] = First(fact.Key, fact.Select(w => w.States)) ?? fact.OrderBy(w => w.States.Count > 1).First().States[0];
+        }
+    }
+
     // a Trait installed holds on all the records, some, or none; null for one not installed
     private FactReading Read(Func<string, Holding?> holding)
     {
@@ -142,10 +151,20 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
             .Where(e => e.States.Count > 0)
             .ToList();
         var held = installed.Where(e => e.States.All(s => s.All)).Select(e => e.Entry).OrderByDescending(e => e.When.Count).ToList();
-        // the first state every entry allows, as ORF's cleavage narrowing AND's top for any top; where they disagree, what one says outright first
-        foreach (var fact in held.SelectMany(e => e.When).Where(w => w.Fact != Sex).GroupBy(w => w.Fact, StringComparer.Ordinal))
+        Say(held, answers);
+        // keywords written for what is read, as a long skirt's bottom for ANDD, say nothing more of their own
+        var asked = OutfitFacts.All.Where(f => OutfitFacts.Asked(f, answers) && !answers.ContainsKey(f.Id) && f.DefaultFor(answers) is not null)
+            .ToDictionary(f => f.Id, f => f.DefaultFor(answers)!, StringComparer.Ordinal);
+        Dictionary<string, string> withDefaults = new([.. answers, .. asked], StringComparer.Ordinal);
+        HashSet<string> explained =
+        [
+            .. entries.Where(e => e.WriteOnly && e.Traits.All(t => holding(t) is { All: true }) && e.When.Where(w => w.Fact != Sex).All(w => w.Holds(withDefaults)))
+                .SelectMany(e => e.Traits),
+        ];
+        if (explained.Count > 0)
         {
-            answers[fact.Key] = First(fact.Key, fact.Select(w => w.States)) ?? fact.OrderBy(w => w.States.Count > 1).First().States[0];
+            answers.Clear();
+            Say([.. held.Where(e => !e.Traits.All(explained.Contains))], answers);
         }
         var sexes = held.SelectMany(e => e.When.Where(w => w.Fact == Sex)).ToList();
         if (sexes.Count > 0)
@@ -194,7 +213,13 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
             {
                 answers.Remove(fact.Id);
             }
-            else if (fact.Default is { } state)
+            else if (fact.Defaults is { } defaults && defaults.Any(d => changes.ContainsKey(d.When.Fact)) && !changes.ContainsKey(fact.Id))
+            {
+                // saying what a default turns on sets it again, as a low flash risk once a skirt is said short
+                answers[fact.Id] = fact.DefaultFor(answers)!;
+                touched.Add(fact.Id);
+            }
+            else if (fact.DefaultFor(answers) is { } state)
             {
                 answers.TryAdd(fact.Id, state);
             }

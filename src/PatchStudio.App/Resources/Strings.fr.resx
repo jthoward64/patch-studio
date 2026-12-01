@@ -3604,7 +3604,7 @@
     <value>Un bas coupé comme un string à l'arrière</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>Descend aux genoux ou plus bas</value>
+    <value>Descend aux genoux ou plus bas ; couvre comme un bas. Pour des fentes qui s'ouvrent, ajoutez des rideaux à risque faible</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>S'arrête au-dessus des genoux</value>

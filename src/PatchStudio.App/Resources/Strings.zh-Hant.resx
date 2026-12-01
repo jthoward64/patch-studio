@@ -3604,7 +3604,7 @@
     <value>後面剪裁像丁字褲的下裝</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>長及膝蓋或更長</value>
+    <value>長及膝蓋或更長，像下裝一樣遮蓋。若有開衩，請加低風險垂布</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>在膝蓋以上</value>

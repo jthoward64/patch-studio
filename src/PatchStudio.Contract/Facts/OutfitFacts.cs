@@ -29,6 +29,9 @@ public static class OutfitFacts
     private static readonly FactIs Bikini = new("whole", "bikiniArmor");
     private static readonly FactIs NearlyNaked = new("whole", "nearlyNaked");
 
+    // a short skirt rides up less than a mini
+    private static readonly FactDefault[] ShortRisk = [new(new("skirt", "short"), "low")];
+
     /// <summary>Every fact, in the order asked.</summary>
     public static IReadOnlyList<OutfitFact> All { get; } =
     [
@@ -55,9 +58,9 @@ public static class OutfitFacts
         new("chestCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Under),
         new("chestFlashRisk", Risks, [new("chestCurtain", "curtain", "sheerCurtain")], "medium", HiddenWhen: Under),
         new("pelvicCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Under),
-        new("pelvicFlashRisk", Risks, [new("pelvicCurtain", "curtain", "sheerCurtain"), new("skirt", "mini", "micro")], "medium", HiddenWhen: Under),
+        new("pelvicFlashRisk", Risks, [new("pelvicCurtain", "curtain", "sheerCurtain"), new("skirt", "short", "mini", "micro")], "medium", HiddenWhen: Under, Defaults: ShortRisk),
         new("assCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Under),
-        new("assFlashRisk", Risks, [new("assCurtain", "curtain", "sheerCurtain"), new("skirt", "mini", "micro")], "medium", HiddenWhen: Under),
+        new("assFlashRisk", Risks, [new("assCurtain", "curtain", "sheerCurtain"), new("skirt", "short", "mini", "micro")], "medium", HiddenWhen: Under, Defaults: ShortRisk),
         new("shoes", ["heels", "killerHeels"], HiddenWhen: [NotWorn]),
         new("legs", ["stockings", "tights", "leggings"], HiddenWhen: [NotWorn]),
         new("cape", ["full", "mini"], HiddenWhen: Body),

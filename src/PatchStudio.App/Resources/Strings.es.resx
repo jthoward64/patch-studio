@@ -1008,6 +1008,9 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>Responder según lo llevan los hombres</value>
   </data>
+  <data name="OutfitMenNothing" xml:space="preserve">
+    <value>No se ve nada en hombres: no hay malla de hombre</value>
+  </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>Atuendo</value>
   </data>

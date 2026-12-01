@@ -39,6 +39,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private IReadOnlyDictionary<string, TraitState> _states = new Dictionary<string, TraitState>();
     private FactReading _reading = Nothing;
     private CancellationTokenSource? _suggesting;
+    private CancellationTokenSource? _asking;
 
     /// <param name="plan">Records as one undo step the actions worked out from the records' Trait states as the change finds them.</param>
     /// <param name="lookups">What coverage and the meshes say of the records shown.</param>
@@ -95,6 +96,23 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             SetSync(value);
         }
     }
+
+    /// <summary>Whether men can be asked: false where nothing the records put on shows on a man.</summary>
+    public bool CanMen
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(MenEnabled));
+            this.RaisePropertyChanged(nameof(MenTip));
+        }
+    } = true;
+
+    /// <summary>Whether men can be picked: not while synced, nor where nothing shows on a man.</summary>
+    public bool MenEnabled => CanMen && !Sync;
+
+    public string MenTip => CanMen ? Strings.OutfitMenTip : Strings.OutfitMenNothing;
 
     /// <summary>Whether women's answers are asked; setting it asks them.</summary>
     public bool ForWomen
@@ -172,7 +190,9 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         if (fresh)
         {
             (_records, _said) = (records, null);
+            CanMen = true;
             DefaultSync();
+            AskMen();
         }
         Read();
         if (fresh)
@@ -206,8 +226,30 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         }
     }
 
-    // sync as the records call for, turning it on only where the user lets it
-    private void Settle(bool synced) => SetSync(synced && (Sync || (_lookups.SyncsOn?.Invoke() ?? true)));
+    // sync as the records call for, turning it on only where the user lets it and men wear something
+    private void Settle(bool synced) => SetSync(synced && CanMen && (Sync || (_lookups.SyncsOn?.Invoke() ?? true)));
+
+    // where nothing shows on a man, women alone are asked
+    private async void AskMen()
+    {
+        _asking?.Cancel();
+        _asking?.Dispose();
+        var cancel = _asking = new CancellationTokenSource();
+        try
+        {
+            if (_lookups.MenWearNothing is { } nothing && await nothing(cancel.Token).ConfigureAwait(true) && !cancel.IsCancellationRequested)
+            {
+                CanMen = false;
+                ForMen = false;
+                CancelSyncing();
+                SetSync(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+    }
 
     // every Trait saying a fact of either sex's outfit
     private HashSet<string> Outfitting() => [.. _all.Entries.SelectMany(e => e.Traits)];
@@ -234,6 +276,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         if (value != Sync)
         {
             this.RaiseAndSetIfChanged(ref _sync, value, nameof(Sync));
+            this.RaisePropertyChanged(nameof(MenEnabled));
             Read();
         }
     }
@@ -343,6 +386,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         CancelSyncing();
         _suggesting?.Cancel();
         _suggesting?.Dispose();
+        _asking?.Cancel();
+        _asking?.Dispose();
         TakeSuggested.Dispose();
         Reset.Dispose();
     }

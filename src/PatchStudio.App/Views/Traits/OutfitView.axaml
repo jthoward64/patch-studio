@@ -44,8 +44,8 @@ SPDX-License-Identifier: GPL-3.0-only
       <Border Classes="sexes" Classes.synced="{Binding Sync}" HorizontalAlignment="Left">
         <StackPanel Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
           <ToggleButton Content="{x:Static res:Strings.OutfitWomen}" IsChecked="{Binding ForWomen}" ToolTip.Tip="{x:Static res:Strings.OutfitWomenTip}" IsEnabled="{Binding !Sync}" />
-          <ToggleButton Content="{x:Static res:Strings.OutfitMen}" IsChecked="{Binding ForMen}" ToolTip.Tip="{x:Static res:Strings.OutfitMenTip}" IsEnabled="{Binding !Sync}" />
-          <CheckBox Content="{x:Static res:Strings.OutfitSync}" IsChecked="{Binding Sync}" ToolTip.Tip="{x:Static res:Strings.OutfitSyncTip}" Margin="8,0,0,0" />
+          <ToggleButton Content="{x:Static res:Strings.OutfitMen}" IsChecked="{Binding ForMen}" ToolTip.Tip="{Binding MenTip}" ToolTip.ShowOnDisabled="True" IsEnabled="{Binding MenEnabled}" />
+          <CheckBox Content="{x:Static res:Strings.OutfitSync}" IsChecked="{Binding Sync}" ToolTip.Tip="{x:Static res:Strings.OutfitSyncTip}" Margin="8,0,0,0" IsEnabled="{Binding CanMen}" />
         </StackPanel>
       </Border>
       <TextBlock Classes="hint" TextWrapping="Wrap" Text="{x:Static res:Strings.OutfitNothing}" IsVisible="{Binding Unsayable}" />

@@ -7,11 +7,13 @@ using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Facts;
 using PatchStudio.Core.Facts;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Traits;
 using Shouldly;
 
@@ -151,6 +153,55 @@ public sealed class OutfitTests
         await outfit.Reset.Execute().ToTask().ConfigureAwait(true);
 
         reset.ShouldHaveSingleItem().ShouldBe(["p:Bra", "p:BraM"], ignoreOrder: true);
+    });
+
+    [Fact]
+    public Task WhereNothingShowsOnMenOnlyWomenAreAskedAndSyncStaysOffThoughTheirKeywordsMatch() => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("sex", "female"), new FactIs("bra", "bra")], ["p:Bra"]),
+            new FactKeywords([new FactIs("sex", "male"), new FactIs("bra", "bra")], ["p:BraM"]),
+        ]);
+        var menNothing = true;
+        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlySet<string>?>(null), _ => Task.FromResult(false), MenWearNothing: _ => Task.FromResult(menNothing)));
+        outfit.ForMen = true;
+
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = Held("Bra", new FormKey(ModKey.FromFileName("Armory.esp"), 1)), ["p:BraM"] = Held("BraM", new FormKey(ModKey.FromFileName("Armory.esp"), 1)) });
+
+        await Ui.Until(() => !outfit.CanMen, "men not asked").ConfigureAwait(true);
+        await Pump().ConfigureAwait(true);
+        (outfit.ForMen, outfit.Sync, outfit.MenEnabled, outfit.MenTip).ShouldBe((false, false, false, Strings.OutfitMenNothing));
+
+        menNothing = false;
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = Held("Bra", new FormKey(ModKey.FromFileName("Armory.esp"), 2)), ["p:BraM"] = Held("BraM", new FormKey(ModKey.FromFileName("Armory.esp"), 2)) });
+        await Ui.Until(() => outfit.CanMen && outfit.Sync, "men asked again, synced as their keywords match").ConfigureAwait(true);
+        outfit.MenTip.ShouldBe(Strings.OutfitMenTip);
+    });
+
+    [Theory]
+    [InlineData("female", false)]
+    [InlineData("male", true)]
+    [InlineData("both", true)]
+    public Task MenAreAskedOfAnOutfitOnlyWhereSomethingShowsOnThemAsAManWearsAMansMeshAndAWomanFallsBackToIt(string meshes, bool canMen) => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var mod = game.Mod("Armory");
+        var addon = mod.ArmorAddons.AddNew("TopAA");
+        addon.Race.SetTo(new FormKey(ModKey.FromFileName("Skyrim.esm"), 0x013746));
+        addon.WorldModel = new GenderedItem<Model?>(meshes == "female" ? null : new Model { File = "armory/top_m.nif" }, meshes == "male" ? null : new Model { File = "armory/top_f.nif" });
+        var top = mod.Armors.AddNew("Top");
+        top.Name = "Top";
+        top.Armature.Add(addon.ToLink());
+        // the outfit keywords offered though no mod of theirs is installed, as the Outfit view asks only what they can say
+        using var project = ProjectSetup.Open(game.Write(), options: Offering);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
+
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        await Ui.Until(() => project.Traits!.Outfit.CanMen == canMen, $"men asked: {canMen}").ConfigureAwait(true);
+        await Pump().ConfigureAwait(true);
+
+        project.Traits!.Outfit.CanMen.ShouldBe(canMen);
     });
 
     [Fact]

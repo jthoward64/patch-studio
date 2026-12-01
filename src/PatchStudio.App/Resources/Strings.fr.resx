@@ -990,6 +990,9 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>Répondre telle que la portent les hommes</value>
   </data>
+  <data name="OutfitMenNothing" xml:space="preserve">
+    <value>Rien ne s'affiche sur les hommes : pas de maillage masculin</value>
+  </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>Tenue</value>
   </data>

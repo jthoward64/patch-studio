@@ -1008,6 +1008,9 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>男性が着る場合で回答</value>
   </data>
+  <data name="OutfitMenNothing" xml:space="preserve">
+    <value>男性には何も表示されない: 男性用メッシュがない</value>
+  </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>衣装</value>
   </data>

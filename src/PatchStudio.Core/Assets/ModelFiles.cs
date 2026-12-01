@@ -53,7 +53,7 @@ public static class ModelFiles
         return [.. all.Select(f => worn.Contains((f.Addon, f.Sex, f.Path)) ? f with { Worn = true } : f).OrderBy(f => !f.Worn)];
     }
 
-    /// <returns>Whether an addon gives men and women different models; one with a model for one sex alone draws it for both.</returns>
+    /// <returns>Whether an addon gives men and women different models; one with a man's model alone draws it on women too, one with a woman's alone draws nothing on men.</returns>
     /// <param name="files">An item's meshes.</param>
     public static bool SexesDiffer(IEnumerable<ModelFile> files) =>
         files.Where(f => f is { Part: ModelPart.Addon, Sex: not null }).GroupBy(f => f.Addon, StringComparer.Ordinal).Any(addon =>

@@ -972,6 +972,9 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>Antworten, wie Männer es tragen</value>
   </data>
+  <data name="OutfitMenNothing" xml:space="preserve">
+    <value>Bei Männern ist nichts zu sehen: kein Männer-Mesh</value>
+  </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>Outfit</value>
   </data>

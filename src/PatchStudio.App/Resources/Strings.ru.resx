@@ -1002,6 +1002,9 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>Отвечать, как носят мужчины</value>
   </data>
+  <data name="OutfitMenNothing" xml:space="preserve">
+    <value>На мужчинах ничего не видно: нет мужской модели</value>
+  </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>Наряд</value>
   </data>

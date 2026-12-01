@@ -54,7 +54,7 @@ internal sealed class TraitsTab : IDisposable
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(CoverageFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit));
+        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(CoverageFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit, MenWearNothingAsync));
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
             new FlagStripViewModel(actions => act.Run(actions)));
@@ -169,6 +169,19 @@ internal sealed class TraitsTab : IDisposable
     }
 
     // whether any record shown gives men and women different meshes
+    // whether every record shown puts meshes on its wearer and none on a man, as a woman's model alone does
+    private async Task<bool> MenWearNothingAsync(CancellationToken cancel)
+    {
+        var session = await _session.ConfigureAwait(false);
+        if (_shown is not { Kind: { } kind, Rows.Count: > 0 } shown)
+        {
+            return false;
+        }
+        return await Task.Run(
+            () => session.Contexts(kind, [.. shown.Rows.Select(r => r.Record)]).All(r => Core.Assets.ModelAssets.Worn(session, r) is { Count: > 0 } worn && worn.All(f => f.Sex != MaleFemaleGender.Male)),
+            cancel).ConfigureAwait(false);
+    }
+
     private async Task<bool> SexesDifferAsync(CancellationToken cancel)
     {
         var session = await _session.ConfigureAwait(false);

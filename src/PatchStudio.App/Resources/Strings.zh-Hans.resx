@@ -1002,6 +1002,9 @@
   <data name="OutfitMenTip" xml:space="preserve">
     <value>按男性穿着回答</value>
   </data>
+  <data name="OutfitMenNothing" xml:space="preserve">
+    <value>男性身上不显示任何东西：没有男性网格</value>
+  </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>服装</value>
   </data>

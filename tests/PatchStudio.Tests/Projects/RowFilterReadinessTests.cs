@@ -39,4 +39,25 @@ public sealed class RowFilterReadinessTests
         await Ui.Until(() => records.Rows.Single(r => r.EditorId == "Bare").Name == "Bare Robe", "the robe named").ConfigureAwait(true);
         named.Ready(Scope()).ShouldBeFalse();
     });
+
+    [Fact]
+    public Task FilteringAgainLeavesTheProjectUsable() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var armory = game.Mod("Armory");
+        var bare = armory.Armors.AddNew("Bare");
+        armory.Armors.AddNew("Plate").Name = "Plate";
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors listed", () => $"{project.Session is not null} {project.Records?.Rows.Count} {string.Join(",", project.Records?.Rows.Select(r => r.EditorId) ?? [])}").ConfigureAwait(true);
+        var records = project.Records!;
+        List<string> overlays = [];
+        using var watching = project.Busy!.WhenAnyValue(b => b.Shown).Subscribe(w => overlays.AddRange(w is null ? [] : [w.Text]));
+
+        (await records.Filters.AddTypedAsync("named:", TestContext.Current.CancellationToken).ConfigureAwait(true))!.Problem.ShouldBeNull();
+        await Ui.Until(() => records.Rows.Count == 1, "only the named armor").ConfigureAwait(true);
+        await project.Act.Execute([new AddRule(new Edit(bare.FormKey, new SetName("Bare Robe")))]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => records.Rows.Count == 2, "the robe named too").ConfigureAwait(true);
+
+        overlays.ShouldBeEmpty();
+    });
 }

@@ -188,7 +188,8 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBox Name="Search" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}"
                  ToolTip.Tip="{x:Static res:Strings.RecordsSearchTip}" KeyDown="SearchKeyDown">
           <TextBox.InnerRightContent>
-            <ProgressBar Name="Resolving" IsIndeterminate="True" MinWidth="0" Width="48" Margin="4,0" VerticalAlignment="Center" IsVisible="{Binding Resolving}" />
+            <ProgressBar Name="Resolving" IsIndeterminate="True" MinWidth="0" Width="48" Margin="4,0" VerticalAlignment="Center" IsVisible="{Binding Working}"
+                         ToolTip.Tip="{Binding Refiltering}" />
           </TextBox.InnerRightContent>
         </TextBox>
         </DockPanel>

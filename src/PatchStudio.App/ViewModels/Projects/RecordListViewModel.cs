@@ -78,7 +78,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         Saved = new SavedFiltersViewModel(saved, Filters, this);
         _subscriptions.Add(Saved);
         _subscriptions.Add(this.WhenAnyValue(l => l.FiltersOpen, l => l.Search, (open, search) => open || FilterQuery.Prefixed(search)).Subscribe(w => Filters.Wanted = w));
-        _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ => this.RaisePropertyChanged(nameof(Status))));
+        _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ =>
+        {
+            this.RaisePropertyChanged(nameof(Refiltering));
+            this.RaisePropertyChanged(nameof(Working));
+        }));
         // the rows are filtered again whenever something a filter reads of them is marked
         var scopes = _marks.CombineLatest(this.WhenAnyValue(l => l.MatchTextures), (_, textures) => _listed is { } shown ? new FilterScope(shown, _changes, _outfitChanges, textures, [.. _rows.Items]) : null);
         // a filter being typed is no search; only typing waits for a pause
@@ -153,8 +157,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Whether the type's records carry biped slots.</summary>
     public bool ShowsSlots => Kind?.Slotted ?? false;
 
-    /// <summary>What is being read, while it is.</summary>
-    public string? Status => Reading ?? Filters.Finding;
+    /// <summary>The records being read, while they are; the list cannot be used until they are.</summary>
+    public string? Status => Reading;
+
+    /// <summary>What the list is filtered by again, while the rows from before stay shown.</summary>
+    public string? Refiltering => Filters.Finding;
+
+    /// <summary>Whether a typed filter is resolving or the list is filtered again, which goes on while the list is used.</summary>
+    public bool Working => Resolving || Refiltering is not null;
 
     // the records being read, while they are
     private string? Reading
@@ -232,7 +242,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public bool Resolving
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Working));
+        }
     }
 
     /// <summary>Whether the Filters flyout is open.</summary>

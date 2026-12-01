@@ -94,6 +94,13 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Whether the chips have changed since the rows were last tested against them.</summary>
+    public bool Preparing
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <returns>A new chip for the value, which every row shown then passes too.</returns>
     public FilterChip Add(FilterOffer value, bool negated = false)
     {
@@ -305,12 +312,12 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => ShowCounts(a.Request.Scope?.Listed, a.Result, ProblemText.Optional(a.Error))));
         return asked
-            .Do(a => Finding = Unready(a) is { } chip ? Formats.Format(Formats.ChipFinding, chip.Text) : null)
+            .Do(a => (Preparing, Finding) = (true, Unready(a) is { } chip ? Formats.Format(Formats.ChipFinding, chip.Text) : null))
             .Latest<Ask, Prepared>(Prepare)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(a =>
             {
-                Finding = null;
+                (Preparing, Finding) = (false, null);
                 foreach (var error in a.Result?.Errors ?? [])
                 {
                     _fail(error);

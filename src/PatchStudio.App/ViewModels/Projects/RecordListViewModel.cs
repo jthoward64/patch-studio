@@ -28,10 +28,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly Subject<ListRequest> _listRequests = new();
     private readonly Subject<Unit> _stackRequests = new();
     private readonly Subject<Unit> _reloads = new();
-    private readonly Subject<RecordRowViewModel> _scrollRequests = new();
     // how many times the stacks have been asked for
     private int _stacksAsked;
-    // a record to scroll to once listed
+    // a record to scroll to once listed and filtered
     private FormKey? _scrolling;
     // counts the project's changes, and those that may change outfits, which filters turn on
     private long _changes;
@@ -144,7 +143,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         {
             if (value != field)
             {
-                _scrolling = null;
+                (_scrolling, ScrollPending) = (null, null);
             }
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(ShowsSlots));
@@ -243,10 +242,20 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>The rows to scroll to the top of the grid.</summary>
-    public IObservable<RecordRowViewModel> ScrollRequests => _scrollRequests;
+    /// <summary>The row to scroll to the top of the grid, once it shows among the rows as filtered; null for none. The view clears it with <see cref="Scrolled"/>.</summary>
+    public RecordRowViewModel? ScrollPending
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
-    /// <summary>Scrolls the record to the top of the grid once it is listed, unless another type is listed first.</summary>
+    /// <summary>Whether a row is still to be scrolled to, so the row at the top is not the one left off at.</summary>
+    public bool ScrollWaiting => _scrolling is not null || ScrollPending is not null;
+
+    /// <summary>Says the row pending has been scrolled to.</summary>
+    public void Scrolled() => ScrollPending = null;
+
+    /// <summary>Scrolls the record to the top of the grid once it is listed and the filters have narrowed the list, unless another type is listed first.</summary>
     public void ScrollTo(FormKey record)
     {
         (_scrolling, Top) = (record, record);
@@ -262,10 +271,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     private void ScrollListed()
     {
-        if (_scrolling is { } wanted && _visibleRows.FirstOrDefault(r => r.Record.FormKey == wanted) is { } row)
+        // the rows are scrolled once filtered, as a scroll into the longer list before lands past the end of the shorter one
+        if (_scrolling is { } wanted && !Filters.Preparing && _visibleRows.FirstOrDefault(r => r.Record.FormKey == wanted) is { } row)
         {
             _scrolling = null;
-            _scrollRequests.OnNext(row);
+            ScrollPending = row;
         }
     }
 
@@ -514,7 +524,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _listRequests.Dispose();
         _stackRequests.Dispose();
         _reloads.Dispose();
-        _scrollRequests.Dispose();
         SelectNext.Dispose();
         SelectPrevious.Dispose();
         DoneAndNext.Dispose();

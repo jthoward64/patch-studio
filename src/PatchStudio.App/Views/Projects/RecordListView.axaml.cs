@@ -109,7 +109,7 @@ internal sealed partial class RecordListView : UserControl
         {
             _list.PropertyChanged += ListChanged;
             _stepping = Observable.Merge(_list.SelectNext, _list.SelectPrevious, _list.DoneAndNext, _list.DoneAndPrevious).Subscribe(Step);
-            _scrolling = _list.ScrollRequests.Subscribe(row => Dispatcher.UIThread.Post(() => ScrollToTop(row), DispatcherPriority.Background));
+            _scrolling = _list.WhenAnyValue(l => l.ScrollPending).Subscribe(row => Dispatcher.UIThread.Post(() => ScrollPending(row), DispatcherPriority.Background));
             ShowSelected(_list.Selected);
             ShowSelectedRows();
             ShowSort();
@@ -241,7 +241,7 @@ internal sealed partial class RecordListView : UserControl
 
     private void KeepTop()
     {
-        if (_list is not null && this.IsAttachedToVisualTree() && TopRow() is { } top)
+        if (_list is { ScrollWaiting: false } && this.IsAttachedToVisualTree() && TopRow() is { } top)
         {
             _list.Top = top.Record.FormKey;
         }
@@ -255,6 +255,15 @@ internal sealed partial class RecordListView : UserControl
             .Select(r => r.DataContext)
             .OfType<RecordRowViewModel>()
             .FirstOrDefault();
+
+    private void ScrollPending(RecordRowViewModel? row)
+    {
+        if (row is not null && _list is { } list && ReferenceEquals(list.ScrollPending, row))
+        {
+            ScrollToTop(row);
+            list.Scrolled();
+        }
+    }
 
     // a row scrolled to from below lands at the top
     private void ScrollToTop(RecordRowViewModel row)

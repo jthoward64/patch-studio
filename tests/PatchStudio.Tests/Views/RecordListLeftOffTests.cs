@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
+using PatchStudio.ViewModels.Projects.Filters;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Projects;
@@ -52,6 +53,42 @@ public sealed class RecordListLeftOffTests
         await Ui.Until(() => grid.SelectedItems.Count == 3, "the three selected in the grid", () => $"{grid.SelectedItems.Count}").ConfigureAwait(true);
         list.SelectedRows.ShouldBe(picked);
         list.Selected.ShouldBe(picked[1]);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task ARowScrolledToAsAFilterIsPutBackLandsAtTheTopOfTheFilteredListNotPastItsEnd(bool shownFirst) => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        // the plugin filtered out loads first, so the row wanted sits far lower in the whole list than in the filtered one
+        var (smithy, armory) = (game.Mod("Smithy"), game.Mod("Armory"));
+        for (var i = 0; i < 300; i++)
+        {
+            (i % 2 == 0 ? armory : smithy).Armors.AddNew("Armor" + i.ToString("000", CultureInfo.InvariantCulture)).Name = "Armor " + i.ToString("000", CultureInfo.InvariantCulture);
+        }
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 300, "the armors listed").ConfigureAwait(true);
+        var list = project.Records!;
+        var window = new Window { Width = 1000, Height = 400, Content = shownFirst ? new RecordListView { DataContext = list } : null };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var wanted = list.Rows.Single(r => r.Name == "Armor 240").Record.FormKey;
+
+        // as reopening a project puts its filter back, then asks for the row left at the top
+        list.Filters.Apply(new SavedFilter("", [new SavedChip("plugin", false, [new SavedValue("Armory.esp", "Armory.esp")])]));
+        list.ScrollTo(wanted);
+        if (!shownFirst)
+        {
+            await Ui.Until(() => list.Rows.Count == 150, "the list filtered").ConfigureAwait(true);
+            window.Content = new RecordListView { DataContext = list };
+        }
+
+        await Ui.Until(() => window.GetVisualDescendants().OfType<DataGrid>().Any(g => g.Name == "Records"), "the grid laid out").ConfigureAwait(true);
+        var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
+        await Ui.Until(() => list.Rows.Count == 150 && TopRow(grid) == "Armor 240", "Armor 240 at the top of the filtered list", () => $"{list.Rows.Count} rows, top {TopRow(grid)}").ConfigureAwait(true);
+        list.Top.ShouldBe(wanted);
         window.Close();
     });
 

@@ -108,4 +108,25 @@
   <data name="NoteAndIgnore" xml:space="preserve">
     <value>*Eliminado en AND 4* No lanza un análisis de AND al poner o quitar</value>
   </data>
+  <data name="NoteClothingUnderwear" xml:space="preserve">
+    <value>Marca el objeto como ropa interior: sin prenda de cuerpo puesta, PASH lee sus palabras clave UW. PASH solo la reconoce si un plugin define la palabra clave.</value>
+  </data>
+  <data name="NoteAndNearlyNaked" xml:space="preserve">
+    <value>Casi no cubre nada: solo evita contar como totalmente desnudo.</value>
+  </data>
+  <data name="NoteAndChestCurtain" xml:space="preserve">
+    <value>Tela del pecho que puede abrirse (SMP). Sin palabra clave de riesgo en el pecho, siempre cuenta como expuesta.</value>
+  </data>
+  <data name="NoteCaekdCoveredNipples" xml:space="preserve">
+    <value>Cubre los pezones, areolas incluidas. Gana a Exposed: úsalo en partes que cubren de atuendos modulares y en ropa interior llevada debajo.</value>
+  </data>
+  <data name="NoteCaekdCoveredNavel" xml:space="preserve">
+    <value>Cubre la zona del ombligo. Gana a Exposed: úsalo en partes que cubren de atuendos modulares y en ropa interior llevada debajo.</value>
+  </data>
+  <data name="NoteCaekdCoveredWaist" xml:space="preserve">
+    <value>Cubre la cintura, todo alrededor. Gana a Exposed: úsalo en partes que cubren de atuendos modulares y en ropa interior llevada debajo.</value>
+  </data>
+  <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
+    <value>Cubre los genitales. Gana a Exposed: úsalo en partes que cubren de atuendos modulares y en ropa interior llevada debajo.</value>
+  </data>
 </root>

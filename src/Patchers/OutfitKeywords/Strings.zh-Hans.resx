@@ -108,4 +108,25 @@
   <data name="NoteAndIgnore" xml:space="preserve">
     <value>*已在 AND 4 中移除* 穿上或脱下时不触发 AND 扫描</value>
   </data>
+  <data name="NoteClothingUnderwear" xml:space="preserve">
+    <value>标记为内衣：未穿身体装备时，PASH 读取其 UW 关键字。仅当有插件定义该关键字时 PASH 才能识别。</value>
+  </data>
+  <data name="NoteAndNearlyNaked" xml:space="preserve">
+    <value>几乎不遮盖：只防止被判定为全裸。</value>
+  </data>
+  <data name="NoteAndChestCurtain" xml:space="preserve">
+    <value>可能滑开的胸前布料（SMP）。没有胸部走光风险关键字时始终视为走光。</value>
+  </data>
+  <data name="NoteCaekdCoveredNipples" xml:space="preserve">
+    <value>遮盖乳头（含乳晕）。优先于 Exposed，适用于组合服装的遮盖部件和穿在里面的内衣。</value>
+  </data>
+  <data name="NoteCaekdCoveredNavel" xml:space="preserve">
+    <value>遮盖肚脐周围。优先于 Exposed，适用于组合服装的遮盖部件和穿在里面的内衣。</value>
+  </data>
+  <data name="NoteCaekdCoveredWaist" xml:space="preserve">
+    <value>遮盖腰部（一整圈）。优先于 Exposed，适用于组合服装的遮盖部件和穿在里面的内衣。</value>
+  </data>
+  <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
+    <value>遮盖生殖器。优先于 Exposed，适用于组合服装的遮盖部件和穿在里面的内衣。</value>
+  </data>
 </root>

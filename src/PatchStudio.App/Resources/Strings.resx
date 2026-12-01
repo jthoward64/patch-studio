@@ -1024,10 +1024,10 @@
     <value>Men</value>
   </data>
   <data name="OutfitWomenTip" xml:space="preserve">
-    <value>Answer for the outfit as women wear it, writing women's keywords and those for anyone</value>
+    <value>Answer as women wear it</value>
   </data>
   <data name="OutfitMenTip" xml:space="preserve">
-    <value>Answer for the outfit as men wear it, writing men's keywords and those for anyone</value>
+    <value>Answer as men wear it</value>
   </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>Outfit</value>
@@ -1051,13 +1051,13 @@
     <value>Sync</value>
   </data>
   <data name="OutfitSyncTip" xml:space="preserve">
-    <value>Write each answer for women and men alike; where they differ now, the answer shows as mixed, and Women or Men picks whose meshes coverage reads</value>
+    <value>Write each answer for women and men alike</value>
   </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Take Coverage's Answers</value>
   </data>
   <data name="OutfitTakeCoverageTip" xml:space="preserve">
-    <value>Say every answer coverage suggests of the selected outfits, as one change you can undo</value>
+    <value>Take every answer coverage suggests, as one undo step</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>Coverage suggests this, from the outfit's meshes</value>
@@ -1582,7 +1582,7 @@
     <value>C_lear Caches</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>Delete what PatchStudio built from your modlists, such as coverage and placed references. It is built again when next needed.</value>
+    <value>Delete what PatchStudio built from your modlists, such as coverage; it is rebuilt when needed</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>{0} files are in use and were kept</value>

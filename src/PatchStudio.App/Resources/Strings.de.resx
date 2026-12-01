@@ -964,10 +964,10 @@
     <value>Männer</value>
   </data>
   <data name="OutfitWomenTip" xml:space="preserve">
-    <value>Für das Outfit antworten, wie Frauen es tragen, mit den Schlüsselwörtern für Frauen und denen für alle</value>
+    <value>Antworten, wie Frauen es tragen</value>
   </data>
   <data name="OutfitMenTip" xml:space="preserve">
-    <value>Für das Outfit antworten, wie Männer es tragen, mit den Schlüsselwörtern für Männer und denen für alle</value>
+    <value>Antworten, wie Männer es tragen</value>
   </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>Outfit</value>
@@ -991,13 +991,13 @@
     <value>Synchron</value>
   </data>
   <data name="OutfitSyncTip" xml:space="preserve">
-    <value>Jede Antwort für Frauen und Männer gleich schreiben; wo sie jetzt abweichen, gilt die Antwort als gemischt, und Frauen oder Männer wählt, welche Meshes die Abdeckung liest</value>
+    <value>Jede Antwort für Frauen und Männer gleich schreiben</value>
   </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Antworten der Abdeckung übernehmen</value>
   </data>
   <data name="OutfitTakeCoverageTip" xml:space="preserve">
-    <value>Alle Antworten, die die Abdeckung für die gewählten Outfits vorschlägt, als eine rückgängig machbare Änderung setzen</value>
+    <value>Alle von der Abdeckung vorgeschlagenen Antworten übernehmen, als ein Rückgängig-Schritt</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>Die Abdeckung schlägt das vor, nach den Meshes des Outfits</value>
@@ -1519,7 +1519,7 @@
     <value>Caches _leeren</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>Löscht, was PatchStudio aus Ihren Modlisten aufgebaut hat, etwa Abdeckung und platzierte Referenzen. Es wird bei Bedarf neu aufgebaut.</value>
+    <value>Löschen, was PatchStudio aus deinen Modlisten erstellt hat, etwa die Abdeckung; wird bei Bedarf neu erstellt</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>{0} Dateien sind in Verwendung und wurden behalten</value>

@@ -108,4 +108,25 @@
   <data name="NoteAndIgnore" xml:space="preserve">
     <value>*Supprimé dans AND 4* Ne déclenche pas d'analyse AND à l'équipement ou au retrait</value>
   </data>
+  <data name="NoteClothingUnderwear" xml:space="preserve">
+    <value>Marque l'objet comme sous-vêtement : sans pièce de corps portée, PASH lit ses mots-clés UW. PASH ne le voit que si un plugin définit le mot-clé.</value>
+  </data>
+  <data name="NoteAndNearlyNaked" xml:space="preserve">
+    <value>Ne couvre presque rien : empêche seulement de compter comme entièrement nu.</value>
+  </data>
+  <data name="NoteAndChestCurtain" xml:space="preserve">
+    <value>Tissu de poitrine qui peut glisser (SMP). Sans mot-clé de risque à la poitrine, il compte toujours comme dévoilé.</value>
+  </data>
+  <data name="NoteCaekdCoveredNipples" xml:space="preserve">
+    <value>Couvre les tétons, aréoles comprises. L'emporte sur Exposed : à utiliser sur les pièces couvrantes des tenues modulaires et les sous-vêtements portés dessous.</value>
+  </data>
+  <data name="NoteCaekdCoveredNavel" xml:space="preserve">
+    <value>Couvre la zone du nombril. L'emporte sur Exposed : à utiliser sur les pièces couvrantes des tenues modulaires et les sous-vêtements portés dessous.</value>
+  </data>
+  <data name="NoteCaekdCoveredWaist" xml:space="preserve">
+    <value>Couvre la taille, tout autour. L'emporte sur Exposed : à utiliser sur les pièces couvrantes des tenues modulaires et les sous-vêtements portés dessous.</value>
+  </data>
+  <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
+    <value>Couvre les parties génitales. L'emporte sur Exposed : à utiliser sur les pièces couvrantes des tenues modulaires et les sous-vêtements portés dessous.</value>
+  </data>
 </root>

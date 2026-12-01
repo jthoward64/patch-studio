@@ -108,4 +108,25 @@
   <data name="NoteAndIgnore" xml:space="preserve">
     <value>*AND 4 で削除* 装備・解除時に AND のスキャンを起こさない</value>
   </data>
+  <data name="NoteClothingUnderwear" xml:space="preserve">
+    <value>下着として扱う: 胴装備がないとき PASH はその UW キーワードを読みます。キーワードを定義するプラグインがある場合のみ PASH が認識します。</value>
+  </data>
+  <data name="NoteAndNearlyNaked" xml:space="preserve">
+    <value>ほとんど覆わない: 完全な裸と判定されるのを防ぐだけ。</value>
+  </data>
+  <data name="NoteAndChestCurtain" xml:space="preserve">
+    <value>ずれて開く胸の布 (SMP)。胸のちら見えリスクのキーワードがないと常にちら見え扱い。</value>
+  </data>
+  <data name="NoteCaekdCoveredNipples" xml:space="preserve">
+    <value>乳首 (乳輪を含む)を覆う。Exposed より優先されるので、組み合わせ衣装の覆う部分や下に着る下着に使います。</value>
+  </data>
+  <data name="NoteCaekdCoveredNavel" xml:space="preserve">
+    <value>へその周りを覆う。Exposed より優先されるので、組み合わせ衣装の覆う部分や下に着る下着に使います。</value>
+  </data>
+  <data name="NoteCaekdCoveredWaist" xml:space="preserve">
+    <value>腰回り (一周)を覆う。Exposed より優先されるので、組み合わせ衣装の覆う部分や下に着る下着に使います。</value>
+  </data>
+  <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
+    <value>性器を覆う。Exposed より優先されるので、組み合わせ衣装の覆う部分や下に着る下着に使います。</value>
+  </data>
 </root>

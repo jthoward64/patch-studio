@@ -1000,10 +1000,10 @@
     <value>男性</value>
   </data>
   <data name="OutfitWomenTip" xml:space="preserve">
-    <value>女性が着る衣装として回答し、女性用と共通のキーワードを書き込みます</value>
+    <value>女性が着る場合で回答</value>
   </data>
   <data name="OutfitMenTip" xml:space="preserve">
-    <value>男性が着る衣装として回答し、男性用と共通のキーワードを書き込みます</value>
+    <value>男性が着る場合で回答</value>
   </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>衣装</value>
@@ -1027,13 +1027,13 @@
     <value>同期</value>
   </data>
   <data name="OutfitSyncTip" xml:space="preserve">
-    <value>各回答を女性と男性に同じく書き込みます。現在異なる箇所は混在と表示され、女性・男性でカバー範囲が読むメッシュを選びます</value>
+    <value>各回答を女性と男性に同じく書き込む</value>
   </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>カバー範囲の回答を採用</value>
   </data>
   <data name="OutfitTakeCoverageTip" xml:space="preserve">
-    <value>選んだ衣装についてカバー範囲が提案する回答をすべて、元に戻せる 1 回の変更として設定します</value>
+    <value>カバー範囲の提案をすべて採用 (1 回で元に戻せる)</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>衣装のメッシュからカバー範囲がこれを提案しています</value>
@@ -1555,7 +1555,7 @@
     <value>キャッシュを消去(_L)</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>モッドリストからPatchStudioが作成したデータ（カバー範囲や配置済みリファレンスなど）を削除します。次に必要になったときに再作成されます。</value>
+    <value>PatchStudio がモッドリストから作ったもの (カバー範囲など) を削除。必要になれば作り直します</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>{0}個のファイルが使用中のため残されました</value>

@@ -108,4 +108,25 @@
   <data name="NoteAndIgnore" xml:space="preserve">
     <value>*In AND 4 entfernt* Löst beim An- oder Ablegen keine AND-Prüfung aus</value>
   </data>
+  <data name="NoteClothingUnderwear" xml:space="preserve">
+    <value>Kennzeichnet den Gegenstand als Unterwäsche: ohne getragenes Körperteil liest PASH seine UW-Schlüsselwörter. PASH erkennt es nur, wenn ein Plugin das Schlüsselwort definiert.</value>
+  </data>
+  <data name="NoteAndNearlyNaked" xml:space="preserve">
+    <value>Bedeckt fast nichts: verhindert nur, als völlig nackt zu gelten.</value>
+  </data>
+  <data name="NoteAndChestCurtain" xml:space="preserve">
+    <value>Brusttuch, das verrutschen kann (SMP). Ohne Brust-Blitzrisiko-Schlüsselwort gilt es immer als aufblitzend.</value>
+  </data>
+  <data name="NoteCaekdCoveredNipples" xml:space="preserve">
+    <value>Bedeckt die Brustwarzen samt Warzenhof. Schlägt Exposed, also für bedeckende Teile modularer Outfits und darunter getragene Unterwäsche.</value>
+  </data>
+  <data name="NoteCaekdCoveredNavel" xml:space="preserve">
+    <value>Bedeckt den Nabelbereich. Schlägt Exposed, also für bedeckende Teile modularer Outfits und darunter getragene Unterwäsche.</value>
+  </data>
+  <data name="NoteCaekdCoveredWaist" xml:space="preserve">
+    <value>Bedeckt die Taille rundherum. Schlägt Exposed, also für bedeckende Teile modularer Outfits und darunter getragene Unterwäsche.</value>
+  </data>
+  <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
+    <value>Bedeckt die Genitalien. Schlägt Exposed, also für bedeckende Teile modularer Outfits und darunter getragene Unterwäsche.</value>
+  </data>
 </root>

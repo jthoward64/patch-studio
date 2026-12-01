@@ -994,10 +994,10 @@
     <value>男性</value>
   </data>
   <data name="OutfitWomenTip" xml:space="preserve">
-    <value>按女性穿着回答，写入女性和通用的关键字</value>
+    <value>按女性穿着回答</value>
   </data>
   <data name="OutfitMenTip" xml:space="preserve">
-    <value>按男性穿着回答，写入男性和通用的关键字</value>
+    <value>按男性穿着回答</value>
   </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>服装</value>
@@ -1021,13 +1021,13 @@
     <value>同步</value>
   </data>
   <data name="OutfitSyncTip" xml:space="preserve">
-    <value>将每个回答同样写入女性和男性；目前不同之处显示为混合，女性或男性选择覆盖范围读取谁的网格</value>
+    <value>每个回答对女性和男性同样写入</value>
   </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>采用覆盖范围的回答</value>
   </data>
   <data name="OutfitTakeCoverageTip" xml:space="preserve">
-    <value>将覆盖范围为所选服装建议的所有回答作为一次可撤销的更改应用</value>
+    <value>采用覆盖范围建议的所有回答，作为一步可撤销操作</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>覆盖范围根据服装的网格建议此项</value>
@@ -1549,7 +1549,7 @@
     <value>清除缓存(_L)</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>删除 PatchStudio 根据你的模组列表建立的内容，例如覆盖信息和已放置的引用。下次需要时会重新建立。</value>
+    <value>删除 PatchStudio 根据模组列表生成的内容（如覆盖范围）；需要时会重新生成</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>有 {0} 个文件正在使用，已保留</value>

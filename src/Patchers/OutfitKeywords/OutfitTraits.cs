@@ -57,10 +57,21 @@ internal static class OutfitTraits
         traits.Select(t => t.Info).Concat(traits.Select(t => t.Info).Where(i => i.Group is { } group && OutfitSections.Of(group, i.Name).AlsoUnder is not null)
             .Select(i => i with { Category = OutfitSections.Of(i.Group!, i.Name).AlsoUnder }));
 
-    // catalogue notes that misstate what the keyword does
+    // catalogue notes that misstate what the keyword does or say it at length
     private static readonly Dictionary<string, string> Rewritten = new(StringComparer.Ordinal)
     {
         ["AND_Ignore"] = Strings.NoteAndIgnore,
+        ["AND_NearlyNaked"] = Strings.NoteAndNearlyNaked,
+        ["AND_ChestCurtain"] = Strings.NoteAndChestCurtain,
+        ["ClothingUnderwear"] = Strings.NoteClothingUnderwear,
+        ["CoveredNipples"] = Strings.NoteCaekdCoveredNipples,
+        ["CoveredNipplesM"] = Strings.NoteCaekdCoveredNipples,
+        ["CoveredNavel"] = Strings.NoteCaekdCoveredNavel,
+        ["CoveredNavelM"] = Strings.NoteCaekdCoveredNavel,
+        ["CoveredWaist"] = Strings.NoteCaekdCoveredWaist,
+        ["CoveredWaistM"] = Strings.NoteCaekdCoveredWaist,
+        ["CoveredGenitals"] = Strings.NoteCaekdCoveredGenitals,
+        ["CoveredGenitalsM"] = Strings.NoteCaekdCoveredGenitals,
         ["AND_Microskirt"] = Strings.NoteAndMicroskirt,
         ["AND_Microskirt_Male"] = Strings.NoteAndMicroskirt,
     };

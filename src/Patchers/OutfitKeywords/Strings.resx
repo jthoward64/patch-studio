@@ -162,4 +162,25 @@
   <data name="NoteAndMicroskirt" xml:space="preserve">
     <value>So short it covers nothing: it only stops the wearer counting as bottomless, and needs no flash risk keyword.</value>
   </data>
+  <data name="NoteClothingUnderwear" xml:space="preserve">
+    <value>Marks the item as underwear: with no body item worn, PASH reads its UW keywords. PASH sees it only when a plugin defines the keyword.</value>
+  </data>
+  <data name="NoteAndNearlyNaked" xml:space="preserve">
+    <value>Covers almost nothing: it only stops the wearer counting as fully nude.</value>
+  </data>
+  <data name="NoteAndChestCurtain" xml:space="preserve">
+    <value>Chest cloth that can slip open (SMP). Without a chest flash risk keyword it always counts as flashing.</value>
+  </data>
+  <data name="NoteCaekdCoveredNipples" xml:space="preserve">
+    <value>Covers the nipples, areolae included. Beats Exposed, so use it on covering parts of modular outfits and underwear worn underneath.</value>
+  </data>
+  <data name="NoteCaekdCoveredNavel" xml:space="preserve">
+    <value>Covers the navel area. Beats Exposed, so use it on covering parts of modular outfits and underwear worn underneath.</value>
+  </data>
+  <data name="NoteCaekdCoveredWaist" xml:space="preserve">
+    <value>Covers the waist, all the way round. Beats Exposed, so use it on covering parts of modular outfits and underwear worn underneath.</value>
+  </data>
+  <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
+    <value>Covers the genitals. Beats Exposed, so use it on covering parts of modular outfits and underwear worn underneath.</value>
+  </data>
 </root>

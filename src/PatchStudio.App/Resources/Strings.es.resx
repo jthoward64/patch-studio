@@ -1000,10 +1000,10 @@
     <value>Hombres</value>
   </data>
   <data name="OutfitWomenTip" xml:space="preserve">
-    <value>Responder sobre el atuendo tal como lo llevan las mujeres, escribiendo las palabras clave de mujer y las de cualquiera</value>
+    <value>Responder según lo llevan las mujeres</value>
   </data>
   <data name="OutfitMenTip" xml:space="preserve">
-    <value>Responder sobre el atuendo tal como lo llevan los hombres, escribiendo las palabras clave de hombre y las de cualquiera</value>
+    <value>Responder según lo llevan los hombres</value>
   </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>Atuendo</value>
@@ -1027,13 +1027,13 @@
     <value>Sincronizar</value>
   </data>
   <data name="OutfitSyncTip" xml:space="preserve">
-    <value>Escribir cada respuesta igual para mujeres y hombres; donde ahora difieren, la respuesta aparece como mixta, y Mujeres u Hombres elige qué mallas lee la cobertura</value>
+    <value>Escribir cada respuesta igual para mujeres y hombres</value>
   </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Aceptar las respuestas de la cobertura</value>
   </data>
   <data name="OutfitTakeCoverageTip" xml:space="preserve">
-    <value>Indicar todas las respuestas que sugiere la cobertura para los atuendos seleccionados, como un solo cambio que se puede deshacer</value>
+    <value>Aceptar todas las respuestas que sugiere la cobertura, como un solo paso deshacible</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>La cobertura sugiere esto, a partir de las mallas del atuendo</value>
@@ -1555,7 +1555,7 @@
     <value>_Vaciar cachés</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>Eliminar lo que PatchStudio generó a partir de las modlists, como la cobertura y las referencias colocadas. Se vuelve a generar cuando haga falta.</value>
+    <value>Borrar lo que PatchStudio generó a partir de tus listas de mods, como la cobertura; se regenera cuando hace falta</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>{0} archivos están en uso y se conservaron</value>

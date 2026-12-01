@@ -108,4 +108,25 @@
   <data name="NoteAndIgnore" xml:space="preserve">
     <value>*Удалено в AND 4* Не запускает проверку AND при надевании или снятии</value>
   </data>
+  <data name="NoteClothingUnderwear" xml:space="preserve">
+    <value>Помечает предмет как бельё: без надетой одежды на тело PASH читает его ключевые слова UW. PASH видит его, только если плагин определяет ключевое слово.</value>
+  </data>
+  <data name="NoteAndNearlyNaked" xml:space="preserve">
+    <value>Почти ничего не закрывает: лишь не даёт считаться полностью голым.</value>
+  </data>
+  <data name="NoteAndChestCurtain" xml:space="preserve">
+    <value>Ткань на груди, которая может сползти (SMP). Без ключевого слова риска для груди всегда считается открытой.</value>
+  </data>
+  <data name="NoteCaekdCoveredNipples" xml:space="preserve">
+    <value>Закрывает соски вместе с ареолами. Важнее Exposed: для закрывающих частей составных нарядов и белья под одеждой.</value>
+  </data>
+  <data name="NoteCaekdCoveredNavel" xml:space="preserve">
+    <value>Закрывает область пупка. Важнее Exposed: для закрывающих частей составных нарядов и белья под одеждой.</value>
+  </data>
+  <data name="NoteCaekdCoveredWaist" xml:space="preserve">
+    <value>Закрывает талию по всему кругу. Важнее Exposed: для закрывающих частей составных нарядов и белья под одеждой.</value>
+  </data>
+  <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
+    <value>Закрывает половые органы. Важнее Exposed: для закрывающих частей составных нарядов и белья под одеждой.</value>
+  </data>
 </root>

@@ -1000,10 +1000,10 @@
     <value>男性</value>
   </data>
   <data name="OutfitWomenTip" xml:space="preserve">
-    <value>按女性穿著回答，寫入女性和通用的關鍵字</value>
+    <value>按女性穿著回答</value>
   </data>
   <data name="OutfitMenTip" xml:space="preserve">
-    <value>按男性穿著回答，寫入男性和通用的關鍵字</value>
+    <value>按男性穿著回答</value>
   </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>服裝</value>
@@ -1027,13 +1027,13 @@
     <value>同步</value>
   </data>
   <data name="OutfitSyncTip" xml:space="preserve">
-    <value>將每個回答同樣寫入女性和男性；目前不同之處顯示為混合，女性或男性選擇覆蓋範圍讀取誰的網格</value>
+    <value>每個回答對女性和男性同樣寫入</value>
   </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>採用覆蓋範圍的回答</value>
   </data>
   <data name="OutfitTakeCoverageTip" xml:space="preserve">
-    <value>將覆蓋範圍為所選服裝建議的所有回答作為一次可復原的修改套用</value>
+    <value>採用覆蓋範圍建議的所有回答，作為一步可復原操作</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>覆蓋範圍根據服裝的網格建議此項</value>
@@ -1555,7 +1555,7 @@
     <value>清除快取(_L)</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>刪除 PatchStudio 由您的 modlist 建立的內容，例如遮蓋範圍與放置的參照。下次需要時會重新建立。</value>
+    <value>刪除 PatchStudio 根據模組清單產生的內容（如覆蓋範圍）；需要時會重新產生</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>有 {0} 個檔案正在使用中，已保留</value>

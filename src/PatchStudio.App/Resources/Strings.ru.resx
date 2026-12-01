@@ -994,10 +994,10 @@
     <value>Мужчины</value>
   </data>
   <data name="OutfitWomenTip" xml:space="preserve">
-    <value>Отвечать о наряде, как его носят женщины, записывая женские ключевые слова и общие</value>
+    <value>Отвечать, как носят женщины</value>
   </data>
   <data name="OutfitMenTip" xml:space="preserve">
-    <value>Отвечать о наряде, как его носят мужчины, записывая мужские ключевые слова и общие</value>
+    <value>Отвечать, как носят мужчины</value>
   </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>Наряд</value>
@@ -1021,13 +1021,13 @@
     <value>Синхронно</value>
   </data>
   <data name="OutfitSyncTip" xml:space="preserve">
-    <value>Записывать каждый ответ одинаково для женщин и мужчин; где они сейчас различаются, ответ показан как смешанный, а Женщины или Мужчины выбирает, чьи сетки читает покрытие</value>
+    <value>Записывать каждый ответ одинаково для женщин и мужчин</value>
   </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Принять ответы покрытия</value>
   </data>
   <data name="OutfitTakeCoverageTip" xml:space="preserve">
-    <value>Применить все ответы, которые покрытие предлагает для выбранных нарядов, одним отменяемым изменением</value>
+    <value>Принять все ответы, предложенные покрытием, одним отменяемым шагом</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>Покрытие предлагает это по сеткам наряда</value>
@@ -1549,7 +1549,7 @@
     <value>Очистить _кэш</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>Удалить то, что PatchStudio построил из ваших модлистов, например покрытие и размещённые ссылки. При необходимости это строится заново.</value>
+    <value>Удалить то, что PatchStudio построил по вашим спискам модов, например покрытие; строится заново при необходимости</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>Файлов используется и сохранено: {0}</value>

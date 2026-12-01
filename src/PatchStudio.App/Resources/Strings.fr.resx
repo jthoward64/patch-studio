@@ -982,10 +982,10 @@
     <value>Hommes</value>
   </data>
   <data name="OutfitWomenTip" xml:space="preserve">
-    <value>Répondre pour la tenue telle que la portent les femmes, en écrivant les mots-clés féminins et ceux pour tous</value>
+    <value>Répondre telle que la portent les femmes</value>
   </data>
   <data name="OutfitMenTip" xml:space="preserve">
-    <value>Répondre pour la tenue telle que la portent les hommes, en écrivant les mots-clés masculins et ceux pour tous</value>
+    <value>Répondre telle que la portent les hommes</value>
   </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>Tenue</value>
@@ -1009,13 +1009,13 @@
     <value>Synchroniser</value>
   </data>
   <data name="OutfitSyncTip" xml:space="preserve">
-    <value>Écrire chaque réponse à l'identique pour les femmes et les hommes ; là où elles diffèrent, la réponse s'affiche comme mixte, et Femmes ou Hommes choisit les maillages que lit la couverture</value>
+    <value>Écrire chaque réponse à l'identique pour les femmes et les hommes</value>
   </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Prendre les réponses de la couverture</value>
   </data>
   <data name="OutfitTakeCoverageTip" xml:space="preserve">
-    <value>Dire toutes les réponses que la couverture suggère pour les tenues sélectionnées, en une seule modification annulable</value>
+    <value>Prendre toutes les réponses que suggère la couverture, en une seule étape annulable</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">
     <value>La couverture suggère ceci, d'après les maillages de la tenue</value>
@@ -1537,7 +1537,7 @@
     <value>Vider les _caches</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>Supprime ce que PatchStudio a construit à partir de vos modlists, comme la couverture et les références placées. Reconstruit au prochain besoin.</value>
+    <value>Supprimer ce que PatchStudio a construit depuis vos listes de mods, comme la couverture ; reconstruit au besoin</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>{0} fichiers sont utilisés et ont été conservés</value>

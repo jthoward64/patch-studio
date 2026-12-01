@@ -3549,9 +3549,6 @@
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>透明度</value>
   </data>
-  <data name="OutfitDetailFlashRisk" xml:space="preserve">
-    <value>走光风险</value>
-  </data>
   <data name="PresetStateTipArmorBody" xml:space="preserve">
     <value>身体护甲（32 号槽位）</value>
   </data>

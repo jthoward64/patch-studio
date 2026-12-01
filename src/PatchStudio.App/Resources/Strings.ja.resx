@@ -3549,9 +3549,6 @@
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>透け</value>
   </data>
-  <data name="OutfitDetailFlashRisk" xml:space="preserve">
-    <value>ちら見えリスク</value>
-  </data>
   <data name="PresetStateTipArmorBody" xml:space="preserve">
     <value>胴に着る鎧 (スロット 32)</value>
   </data>

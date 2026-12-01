@@ -3549,9 +3549,6 @@
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>Transparencia</value>
   </data>
-  <data name="OutfitDetailFlashRisk" xml:space="preserve">
-    <value>Riesgo de destape</value>
-  </data>
   <data name="PresetStateTipArmorBody" xml:space="preserve">
     <value>Armadura del cuerpo (ranura 32)</value>
   </data>

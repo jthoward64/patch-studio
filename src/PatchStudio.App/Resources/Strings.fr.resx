@@ -3549,9 +3549,6 @@
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>Transparence</value>
   </data>
-  <data name="OutfitDetailFlashRisk" xml:space="preserve">
-    <value>Risque de dévoiler</value>
-  </data>
   <data name="PresetStateTipArmorBody" xml:space="preserve">
     <value>Armure portée sur le corps (emplacement 32)</value>
   </data>

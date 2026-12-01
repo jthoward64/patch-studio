@@ -3549,9 +3549,6 @@
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>Durchsichtig</value>
   </data>
-  <data name="OutfitDetailFlashRisk" xml:space="preserve">
-    <value>Blitzrisiko</value>
-  </data>
   <data name="PresetStateTipArmorBody" xml:space="preserve">
     <value>Rüstung am Körper (Slot 32)</value>
   </data>

@@ -3600,9 +3600,6 @@
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>See-through</value>
   </data>
-  <data name="OutfitDetailFlashRisk" xml:space="preserve">
-    <value>Flash risk</value>
-  </data>
   <data name="PresetStateTipArmorBody" xml:space="preserve">
     <value>Armor worn on the body (slot 32)</value>
   </data>

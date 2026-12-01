@@ -228,7 +228,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             question.Show(
                 States(question.Fact), said, _reading.Partly.GetValueOrDefault(question.Id) ?? new HashSet<string>(),
                 OutfitFacts.Asked(question.Fact, _reading.Answers) && (!waiting || question.Id == Piece || said is not null || mixed),
-                Suggested?.Answers.GetValueOrDefault(question.Id), beneath);
+                Suggested?.Answers.GetValueOrDefault(question.Id), beneath, question.Fact.DefaultFor(_reading.Answers));
         }
         // flash risk goes beside a short skirt, which is its curtains, and else beside its curtain
         var skirted = _reading.Answers.GetValueOrDefault("skirt") is "short" or "mini" or "micro";
@@ -313,10 +313,7 @@ internal sealed class OutfitQuestion : ReactiveObject
     public string? LabelTip => Id == Underwear ? Strings.OutfitUnderwearTip : null;
 
     /// <summary>What it is called after the answer it details, such as see-through after a bra.</summary>
-    public string DetailLabel =>
-        Id.EndsWith("Sheer", StringComparison.Ordinal) ? Strings.OutfitDetailSheer
-        : Id.EndsWith("FlashRisk", StringComparison.Ordinal) ? Strings.OutfitDetailFlashRisk
-        : PresetText.Fact(Id);
+    public string DetailLabel => Id.EndsWith("Sheer", StringComparison.Ordinal) ? Strings.OutfitDetailSheer : PresetText.Fact(Id);
 
     /// <summary>Whether it has one answer, asked as a button that is on or off rather than as a list.</summary>
     public bool IsSwitch => Answers.Count == 1;
@@ -383,12 +380,20 @@ internal sealed class OutfitQuestion : ReactiveObject
         }
     } = [];
 
-    /// <summary>The answer the records' Traits say, as a list picks it; picking one says it.</summary>
+    /// <summary>The answer the records' Traits say, else the one saying it would take, as a list picks it; picking one says it.</summary>
     public OutfitAnswer? Chosen
     {
-        get => Answers.FirstOrDefault(a => a.IsChosen);
-        set => value?.IsChosen = true;
+        get => Answers.FirstOrDefault(a => a.IsChosen) ?? Answers.FirstOrDefault(a => a.State == _fallback);
+        set
+        {
+            if (value is not null && value != Chosen)
+            {
+                value.IsChosen = true;
+            }
+        }
     }
+
+    private string? _fallback;
 
     /// <summary>Whether it is shown: asked given the answers so far, with a state some vocabulary can say.</summary>
     public bool IsShown
@@ -405,8 +410,10 @@ internal sealed class OutfitQuestion : ReactiveObject
     /// <param name="asked">Whether the answers so far call for it.</param>
     /// <param name="suggested">What coverage suggests; null for nothing.</param>
     /// <param name="beneath">Whether a bottom or skirt is said, which underwear goes beneath.</param>
-    public void Show(IReadOnlyDictionary<string, List<string>> sayable, string? said, IReadOnlySet<string> partly, bool asked, string? suggested, bool beneath)
+    /// <param name="fallback">The state saying it would take while nothing says it; null for none.</param>
+    public void Show(IReadOnlyDictionary<string, List<string>> sayable, string? said, IReadOnlySet<string> partly, bool asked, string? suggested, bool beneath, string? fallback)
     {
+        _fallback = said is null ? fallback : null;
         List<string> offered = [.. Fact.States.Where(sayable.ContainsKey)];
         // the same answers kept while the same are offered, so a list showing them keeps its pick
         if (!offered.SequenceEqual(Answers.Select(a => a.State)))

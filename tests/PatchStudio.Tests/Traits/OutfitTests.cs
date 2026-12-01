@@ -457,6 +457,9 @@ public sealed class OutfitTests
             new FactKeywords([new FactIs("bra", "bra"), new FactIs("braSheer", "high")], ["p:BraT"]),
             new FactKeywords([new FactIs("skirt", "mini"), new FactIs("skirtSheer", "opaque")], ["p:Mini"]),
             new FactKeywords([new FactIs("skirt", "mini"), new FactIs("skirtSheer", "medium")], ["p:MiniT"]),
+            new FactKeywords([new FactIs("top", "covered"), new FactIs("topSheer", "opaque")], ["p:Top"]),
+            new FactKeywords([new FactIs("top", "covered"), new FactIs("topSheer", "high")], ["p:TopT"]),
+            new FactKeywords([new FactIs("top", "covered")], ["p:TopAny"]),
         ]);
         var states = new Dictionary<string, TraitState>
         {
@@ -464,6 +467,9 @@ public sealed class OutfitTests
             ["p:BraT"] = State("BraT"),
             ["p:Mini"] = State("Mini"),
             ["p:MiniT"] = State("MiniT", presentOn: 1),
+            ["p:Top"] = State("Top"),
+            ["p:TopT"] = State("TopT"),
+            ["p:TopAny"] = State("TopAny", presentOn: 1),
         };
         List<IReadOnlyList<ProjectAction>> planned = [];
         using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups());
@@ -472,13 +478,14 @@ public sealed class OutfitTests
         window.Show();
         window.UpdateLayout();
         string?[] Picked() => [.. window.GetVisualDescendants().OfType<Avalonia.Controls.ComboBox>().Where(c => c.IsEffectivelyVisible).Select(c => (c.SelectedItem as OutfitAnswer)?.State)];
-        Picked().ShouldBe(["opaque", "medium"]);
+        // the top's see-through says nothing, so its list shows what saying it would take
+        Picked().ShouldBe(["opaque", "opaque", "medium"]);
 
         for (var i = 0; i < 4; i++)
         {
             outfit.Show(map, states);
             window.UpdateLayout();
-            Picked().ShouldBe(["opaque", "medium"], $"render {i}");
+            Picked().ShouldBe(["opaque", "opaque", "medium"], $"render {i}");
         }
         planned.ShouldBeEmpty();
         window.Close();

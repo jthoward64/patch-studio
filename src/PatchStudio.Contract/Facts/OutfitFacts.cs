@@ -16,11 +16,11 @@ public static class OutfitFacts
     private static readonly string[] Areas = ["covered", "exposed", "exposedUnderwear"];
 
     // a piece that is no outfit's body leaves its clothes unasked; one on the head, hands or a shield its shoes and legs too
-    private static readonly FactIs NotBody = new("piece", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet");
-    private static readonly FactIs NotWorn = new("piece", "helmet", "hat", "armorHands", "clothingHands", "shield", "circlet");
+    private static readonly FactIs NotBody = new("piece", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet", "necklace", "ring");
+    private static readonly FactIs NotWorn = new("piece", "helmet", "hat", "armorHands", "clothingHands", "shield", "circlet", "necklace", "ring");
 
     // a hat can be a hooded cloak, hanging as a cape and over the rear
-    private static readonly FactIs NotCloak = new("piece", "helmet", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet");
+    private static readonly FactIs NotCloak = new("piece", "helmet", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet", "necklace", "ring");
 
     // an outfit covering all leaves what is under it unasked, and has nothing to flash
     private static readonly FactIs CoversAll = new("whole", "coversAll");
@@ -42,7 +42,7 @@ public static class OutfitFacts
     public static IReadOnlyList<OutfitFact> All { get; } =
     [
         new("sex", ["female", "male", "both"]),
-        new("piece", ["armorBody", "clothingBody", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet"]),
+        new("piece", ["armorBody", "clothingBody", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet", "necklace", "ring"]),
         new("whole", ["halfNaked", "bikiniArmor", "nearlyNaked", "effectivelyNaked", "spandex", "coversAll"], HiddenWhen: Body),
         new("material", ["rubber", "leather"]),
         new("harness", ["harness"], HiddenWhen: Body),

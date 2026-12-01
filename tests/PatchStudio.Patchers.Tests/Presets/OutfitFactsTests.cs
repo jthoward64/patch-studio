@@ -55,6 +55,28 @@ public sealed class OutfitFactsTests
         }
     }
 
+    [Theory]
+    [InlineData("necklace", "ClothingNecklace")]
+    [InlineData("ring", "ClothingRing")]
+    public void NecklacesAndRingsAreTheirVanillaPieceAndAskNothingOfTheBody(string piece, string keyword)
+    {
+        var skyrim = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        skyrim.Keywords.AddNew(keyword);
+        var session = BuiltPatchers.Open("vanilla", new TestModlist(GameRelease.SkyrimSE, skyrim));
+        var map = new OutfitFactMap(session.Facts).For("female");
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+        var said = new Dictionary<string, string> { ["piece"] = piece };
+
+        map.Write(said, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe([keyword]);
+        map.Read(States(traits, installed, [keyword])).Answers["piece"].ShouldBe(piece);
+        foreach (var fact in new[] { "top", "bottom", "skirt", "shoes", "legs", "cape", "assCurtain" })
+        {
+            OutfitFacts.Asked(OutfitFacts.Of(fact)!, said).ShouldBeFalse(fact);
+        }
+        OutfitFacts.Asked(OutfitFacts.Of("material")!, said).ShouldBeTrue();
+    }
+
     [Fact]
     public void EveryVanillaKeywordSayingAPieceIsOneTheVanillaPatcherOffersInOneGameOrTheOther()
     {

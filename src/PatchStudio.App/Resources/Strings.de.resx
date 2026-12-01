@@ -1203,6 +1203,12 @@
   <data name="PresetStateCirclet" xml:space="preserve">
     <value>Reif</value>
   </data>
+  <data name="PresetStateNecklace" xml:space="preserve">
+    <value>Halskette</value>
+  </data>
+  <data name="PresetStateRing" xml:space="preserve">
+    <value>Ring</value>
+  </data>
   <data name="PresetStateCovered" xml:space="preserve">
     <value>Bedeckt</value>
   </data>
@@ -3575,6 +3581,12 @@
   </data>
   <data name="PresetStateTipCirclet" xml:space="preserve">
     <value>Ein Reif oder anderer Kopfschmuck</value>
+  </data>
+  <data name="PresetStateTipNecklace" xml:space="preserve">
+    <value>Eine Halskette, ein Amulett oder anderer Halsschmuck</value>
+  </data>
+  <data name="PresetStateTipRing" xml:space="preserve">
+    <value>Ein Ring</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
     <value>Sexy gemacht, was auch immer das Outfit sonst ist</value>

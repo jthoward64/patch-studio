@@ -1263,6 +1263,12 @@
   <data name="PresetStateCirclet" xml:space="preserve">
     <value>Circlet</value>
   </data>
+  <data name="PresetStateNecklace" xml:space="preserve">
+    <value>Necklace</value>
+  </data>
+  <data name="PresetStateRing" xml:space="preserve">
+    <value>Ring</value>
+  </data>
   <data name="PresetStateCovered" xml:space="preserve">
     <value>Covered</value>
   </data>
@@ -3626,6 +3632,12 @@
   </data>
   <data name="PresetStateTipCirclet" xml:space="preserve">
     <value>A circlet or other head jewellery</value>
+  </data>
+  <data name="PresetStateTipNecklace" xml:space="preserve">
+    <value>A necklace, amulet or other neck jewellery</value>
+  </data>
+  <data name="PresetStateTipRing" xml:space="preserve">
+    <value>A ring</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
     <value>Made to be sexy, whatever else the outfit is</value>

@@ -21,6 +21,8 @@ internal static class VanillaFacts
         Says("ClothingFeet", Is("piece", "clothingFeet")),
         Says("ArmorShield", Is("piece", "shield")),
         Says("ClothingCirclet", Is("piece", "circlet")),
+        Says("ClothingNecklace", Is("piece", "necklace")),
+        Says("ClothingRing", Is("piece", "ring")),
         Says("ArmorBodyPartChest", Is("piece", "armorBody", "clothingBody")),
         Says("ArmorBodyPartHead", Is("piece", "helmet", "hat")),
         Says("ArmorTypeHelmet", Is("piece", "helmet")),

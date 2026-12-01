@@ -1233,6 +1233,12 @@
   <data name="PresetStateCirclet" xml:space="preserve">
     <value>Венец</value>
   </data>
+  <data name="PresetStateNecklace" xml:space="preserve">
+    <value>Ожерелье</value>
+  </data>
+  <data name="PresetStateRing" xml:space="preserve">
+    <value>Кольцо</value>
+  </data>
   <data name="PresetStateCovered" xml:space="preserve">
     <value>Закрыто</value>
   </data>
@@ -3575,6 +3581,12 @@
   </data>
   <data name="PresetStateTipCirclet" xml:space="preserve">
     <value>Венец или другое украшение для головы</value>
+  </data>
+  <data name="PresetStateTipNecklace" xml:space="preserve">
+    <value>Ожерелье, амулет или другое украшение для шеи</value>
+  </data>
+  <data name="PresetStateTipRing" xml:space="preserve">
+    <value>Кольцо</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
     <value>Сделано сексуальным, каким бы ни был остальной наряд</value>

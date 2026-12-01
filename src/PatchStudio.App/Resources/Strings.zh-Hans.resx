@@ -1233,6 +1233,12 @@
   <data name="PresetStateCirclet" xml:space="preserve">
     <value>头环</value>
   </data>
+  <data name="PresetStateNecklace" xml:space="preserve">
+    <value>项链</value>
+  </data>
+  <data name="PresetStateRing" xml:space="preserve">
+    <value>戒指</value>
+  </data>
   <data name="PresetStateCovered" xml:space="preserve">
     <value>遮盖</value>
   </data>
@@ -3575,6 +3581,12 @@
   </data>
   <data name="PresetStateTipCirclet" xml:space="preserve">
     <value>头环或其他头饰</value>
+  </data>
+  <data name="PresetStateTipNecklace" xml:space="preserve">
+    <value>项链、护身符或其他颈饰</value>
+  </data>
+  <data name="PresetStateTipRing" xml:space="preserve">
+    <value>戒指</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
     <value>为性感而设计，与其他整体回答无关</value>

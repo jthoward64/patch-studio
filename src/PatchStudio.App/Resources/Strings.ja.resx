@@ -1239,6 +1239,12 @@
   <data name="PresetStateCirclet" xml:space="preserve">
     <value>サークレット</value>
   </data>
+  <data name="PresetStateNecklace" xml:space="preserve">
+    <value>ネックレス</value>
+  </data>
+  <data name="PresetStateRing" xml:space="preserve">
+    <value>指輪</value>
+  </data>
   <data name="PresetStateCovered" xml:space="preserve">
     <value>覆う</value>
   </data>
@@ -3575,6 +3581,12 @@
   </data>
   <data name="PresetStateTipCirclet" xml:space="preserve">
     <value>サークレットなどの頭の装飾品</value>
+  </data>
+  <data name="PresetStateTipNecklace" xml:space="preserve">
+    <value>ネックレス、アミュレットなどの首の装飾品</value>
+  </data>
+  <data name="PresetStateTipRing" xml:space="preserve">
+    <value>指輪</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
     <value>セクシーに作られている (装備の他の答えとは別に)</value>

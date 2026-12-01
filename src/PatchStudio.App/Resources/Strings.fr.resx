@@ -1221,6 +1221,12 @@
   <data name="PresetStateCirclet" xml:space="preserve">
     <value>Diadème</value>
   </data>
+  <data name="PresetStateNecklace" xml:space="preserve">
+    <value>Collier</value>
+  </data>
+  <data name="PresetStateRing" xml:space="preserve">
+    <value>Anneau</value>
+  </data>
   <data name="PresetStateCovered" xml:space="preserve">
     <value>Couvert</value>
   </data>
@@ -3575,6 +3581,12 @@
   </data>
   <data name="PresetStateTipCirclet" xml:space="preserve">
     <value>Un diadème ou autre bijou de tête</value>
+  </data>
+  <data name="PresetStateTipNecklace" xml:space="preserve">
+    <value>Un collier, une amulette ou autre bijou de cou</value>
+  </data>
+  <data name="PresetStateTipRing" xml:space="preserve">
+    <value>Un anneau</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
     <value>Fait pour être sexy, quel que soit le reste de la tenue</value>

@@ -324,7 +324,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
                 Suggested?.Answers.GetValueOrDefault(question.Id), beneath, question.Fact.DefaultFor(_reading.Answers), Applies);
         }
         // flash risk goes beside a short skirt, which is its curtains, and else beside its curtain
-        var skirted = _reading.Answers.GetValueOrDefault("skirt") is "short" or "mini" or "micro";
+        var skirted = _reading.Answers.GetValueOrDefault("skirt") is "short" or "mini";
         foreach (var (risk, curtain) in Curtains)
         {
             Questions.Single(q => q.Id == risk).Host = skirted ? "skirt" : curtain;

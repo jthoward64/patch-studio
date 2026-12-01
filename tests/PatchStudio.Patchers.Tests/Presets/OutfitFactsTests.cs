@@ -202,6 +202,24 @@ public sealed class OutfitFactsTests
     }
 
     [Fact]
+    public void AMicroSkirtCoversNothingSoAsksNoFlashRiskAndTakesOffOneWritten()
+    {
+        var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts).For("female");
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+        var micro = new Dictionary<string, string> { ["skirt"] = "micro" };
+
+        OutfitFacts.Asked(OutfitFacts.Of("pelvicFlashRisk")!, micro).ShouldBeFalse();
+        OutfitFacts.Asked(OutfitFacts.Of("assFlashRisk")!, micro).ShouldBeFalse();
+        OutfitFacts.Asked(OutfitFacts.Of("pelvicFlashRisk")!, new Dictionary<string, string> { ["skirt"] = "mini" }).ShouldBeTrue();
+        var actions = map.Write(micro, States(traits, installed, ["AND_PelvicFlashRiskLow", "AND_AssFlashRiskLow"]));
+        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldContain("AND_Microskirt");
+        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldAllBe(t => !t.Contains("FlashRisk", StringComparison.Ordinal));
+        actions.OfType<RemoveTrait>().Select(r => r.Trait).ShouldBe(["AND_PelvicFlashRiskLow", "AND_AssFlashRiskLow"], ignoreOrder: true);
+    }
+
+    [Fact]
     public void RevealingIsItsOwnAnswerWritingEroticArmorAndOrfRevealingBesideWhateverTheWholeOutfitIs()
     {
         var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });

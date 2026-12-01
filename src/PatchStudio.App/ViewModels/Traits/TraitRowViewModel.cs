@@ -4,7 +4,6 @@
 using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Core.Patching;
-using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Traits;
@@ -53,7 +52,7 @@ internal sealed class TraitRowViewModel : ReactiveObject
     public string? Description => State.Trait.Trait.Info.Description;
 
     /// <summary>Says which mod it needs that is not installed; null when it needs none.</summary>
-    public string? Missing => State.Trait.Trait.Info.Missing is { } mod ? Formats.Format(Formats.TraitsMissing, mod) : null;
+    public string? Missing => TraitTips.Missing(State);
 
     /// <summary>Whether a heading above it already says its mod is missing, so it does not repeat it.</summary>
     public bool MissingAbove
@@ -70,17 +69,7 @@ internal sealed class TraitRowViewModel : ReactiveObject
     public bool ShowsMissing => Missing is not null && !MissingAbove;
 
     /// <summary>The mod it needs that is not installed, its description, the runtime rules that give it to the records in game, then why it cannot be unchecked.</summary>
-    public string? Tip => string.Join('\n', new[] { Missing, Description, GivenBy, Locked }.OfType<string>()) is { Length: > 0 } tip ? tip : null;
-
-    private string? GivenBy => State.GivenBy switch
-    {
-        null or [] => null,
-        [{ Mod: { } mod } rule] => Formats.Format(Formats.TraitsGivenByMod, rule.Framework, rule.Rule, mod),
-        [var rule] => Formats.Format(Formats.TraitsGivenBy, rule.Framework, rule.Rule),
-        var rules => Formats.Format(Formats.TraitsGivenByMany, rules.Count),
-    };
-
-    private string? Locked => State.Toggle() is null ? Strings.TraitsLocked : null;
+    public string? Tip => TraitTips.Of(State);
 
     /// <summary>True when all the selected records it applies to have what it gives, null when some do.</summary>
     public bool? IsChecked => State.PresentOnAll ? true : State.PresentOnNone ? false : null;

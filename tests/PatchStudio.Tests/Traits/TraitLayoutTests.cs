@@ -45,6 +45,25 @@ public sealed class TraitLayoutTests
     });
 
     [Fact]
+    public Task ASelectsTraitOptionsSayWhatTheirTraitsCheckRowsWould() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
+        game.Mod("Armory").Armors.AddNew("PlateCuirass").Name = "Plate Cuirass";
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        await Ui.Until(() => TraitTree.Select(project.Traits!, "Heavy") is not null, "the weight select").ConfigureAwait(true);
+
+        var weight = TraitTree.Select(project.Traits!, "Heavy")!;
+
+        var heavy = weight.Options.Single(o => o.Label == "Heavy");
+        var description = project.Session!.Patchers.FindTrait(heavy.Key!)!.Trait.Info.Description;
+        description.ShouldNotBeNullOrEmpty();
+        heavy.Tip.ShouldBe(description);
+        weight.Options.Single(o => o.IsNone).Tip.ShouldBeNull();
+    });
+
+    [Fact]
     public Task SortsKeywordsTheRecordsTypeUsesFirstAndShowsWhatUsesEach() => Headless.Run(async () =>
     {
         using var errors = BindingErrors.Capture();

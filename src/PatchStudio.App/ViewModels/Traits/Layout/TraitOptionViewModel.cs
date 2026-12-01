@@ -12,7 +12,8 @@ namespace PatchStudio.ViewModels.Traits.Layout;
 /// <param name="icon">Makes its icon when first shown.</param>
 /// <param name="enabled">Whether it can be picked.</param>
 /// <param name="usedOn">The record types the load order uses its Trait on, when that is worth showing.</param>
-internal sealed class TraitOptionViewModel(string? key, string label, Func<IconViewModel?>? icon = null, bool enabled = true, IReadOnlySet<string>? usedOn = null)
+/// <param name="tip">What its Trait's tooltip says; null for nothing.</param>
+internal sealed class TraitOptionViewModel(string? key, string label, Func<IconViewModel?>? icon = null, bool enabled = true, IReadOnlySet<string>? usedOn = null, string? tip = null)
 {
     private bool _made;
 
@@ -26,6 +27,8 @@ internal sealed class TraitOptionViewModel(string? key, string label, Func<IconV
     public bool IsEnabled => enabled;
 
     public IReadOnlySet<string>? UsedOn => usedOn;
+
+    public string? Tip => tip;
 
     public IconViewModel? Icon
     {

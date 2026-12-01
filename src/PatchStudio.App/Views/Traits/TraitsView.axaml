@@ -274,6 +274,11 @@ SPDX-License-Identifier: GPL-3.0-only
         <c:SearchComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsEnabled}" HorizontalAlignment="Stretch"
                           MaxDropDownHeight="400" TextSearch.TextBinding="{Binding Label, DataType=lvm:TraitOptionViewModel}"
                           AutomationProperties.Name="{Binding $parent[ContentControl].(AutomationProperties.Name)}">
+          <c:SearchComboBox.Styles>
+            <Style Selector="ComboBoxItem" x:DataType="lvm:TraitOptionViewModel">
+              <Setter Property="ToolTip.Tip" Value="{Binding Tip}" />
+            </Style>
+          </c:SearchComboBox.Styles>
           <c:SearchComboBox.ItemTemplate>
             <DataTemplate x:DataType="lvm:TraitOptionViewModel">
               <StackPanel Orientation="Horizontal" Spacing="6">

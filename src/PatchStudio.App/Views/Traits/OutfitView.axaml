@@ -81,6 +81,11 @@ SPDX-License-Identifier: GPL-3.0-only
                                   </ContentControl>
                                   <TextBlock Classes="secondary" Text="{Binding DetailLabel}" VerticalAlignment="Center" IsVisible="{Binding !IsSwitch}" />
                                   <ComboBox ItemsSource="{Binding Answers}" SelectedItem="{Binding Chosen}" MinWidth="100" AutomationProperties.Name="{Binding Label}" IsVisible="{Binding !IsSwitch}">
+                                    <ComboBox.Styles>
+                                      <Style Selector="ComboBoxItem" x:DataType="vm:OutfitAnswer">
+                                        <Setter Property="ToolTip.Tip" Value="{Binding Tip}" />
+                                      </Style>
+                                    </ComboBox.Styles>
                                     <ComboBox.ItemTemplate>
                                       <DataTemplate x:DataType="vm:OutfitAnswer">
                                         <TextBlock Text="{Binding Label}" Classes.partial="{Binding IsPartial}" />

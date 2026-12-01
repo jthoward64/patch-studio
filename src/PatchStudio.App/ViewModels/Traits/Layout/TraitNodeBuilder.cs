@@ -307,7 +307,7 @@ internal sealed class TraitNodeBuilder(
     private List<TraitState> Fitting(IEnumerable<string> traits) => [.. traits.Select(State).OfType<TraitState>().OrderBy(s => s.Fit)];
 
     private TraitOptionViewModel Entry(TraitState state) =>
-        new(state.Trait.QualifiedName, state.Trait.Trait.Info.DisplayName, state.Trait.Trait.Info.Icon is null ? null : () => traitIcon(state.Trait), usedOn: state.UsedOn);
+        new(state.Trait.QualifiedName, state.Trait.Trait.Info.DisplayName, state.Trait.Trait.Info.Icon is null ? null : () => traitIcon(state.Trait), usedOn: state.UsedOn, tip: TraitTips.Of(state));
 
     private static TraitOptionViewModel Add(List<TraitOptionViewModel> entries, TraitOptionViewModel entry)
     {

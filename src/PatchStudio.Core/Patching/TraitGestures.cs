@@ -20,10 +20,15 @@ public static class TraitGestures
     /// <param name="rules">The rules <paramref name="done"/> leaves, in order, as its replay has them.</param>
     /// <param name="replay">Replays actions for the given records only.</param>
     /// <param name="progress">Told the share of the step's actions resolved.</param>
+    /// <param name="given">
+    /// The keywords of a Trait that records still carry once the actions apply, such as those their plugin gives; each is taken off them as the Trait is.
+    /// Null to take off only what the project's rules give.
+    /// </param>
     /// <returns>The step with each gesture replaced by rule actions.</returns>
     public static IReadOnlyList<ProjectAction> Resolve(
         IReadOnlyList<ProjectAction> step, IReadOnlyList<ProjectAction> done, IReadOnlyList<Rule> rules,
-        Func<IReadOnlyList<ProjectAction>, IReadOnlySet<FormKey>, ReplayResult> replay, IProgress<double>? progress = null)
+        Func<IReadOnlyList<ProjectAction>, IReadOnlySet<FormKey>, ReplayResult> replay, IProgress<double>? progress = null,
+        Func<string, IReadOnlyList<FormKey>, IReadOnlyList<ProjectAction>, IReadOnlyList<(KeywordRef Keyword, FormKey Record)>>? given = null)
     {
         var resolved = new List<ProjectAction>();
         // the project's actions and those resolved so far, handed to each replay without a copy
@@ -70,6 +75,10 @@ public static class TraitGestures
             if (left.Count > 0)
             {
                 Resolved(new AddRule(new Rule(FormSets.Filter(left), [on ? new HasTrait(trait, recipe) : new NotTrait(trait)])));
+            }
+            foreach (var kept in on ? [] : (given?.Invoke(trait, records, actions) ?? []).GroupBy(k => k.Keyword))
+            {
+                Resolved(new AddRule(new Rule(FormSets.Filter([.. kept.Select(k => k.Record)]), [new RemoveKeyword(kept.Key)])));
             }
         }
 

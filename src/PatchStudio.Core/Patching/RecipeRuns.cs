@@ -75,10 +75,10 @@ public static class RecipeRuns
         var game = EffectiveContext.Of(record, runtime.Select(e => e.Edit), modlist);
         var full = EffectiveContext.Of(record, runtime.Concat(edits).Select(e => e.Edit), modlist);
         List<Given> given = [];
-        foreach (var trait in traits.Where(t => Present(t, game)))
+        foreach (var trait in traits.Where(t => TraitKeywords.Present(t, game)))
         {
             var own = Own(sessions, trait, game, names);
-            List<KeywordRef> off = [.. own.Where(k => !Carries(full, k))];
+            List<KeywordRef> off = [.. own.Where(k => !TraitKeywords.Carries(full, k))];
             given.Add(new Given(trait.QualifiedName, [.. own.Except(off)], off.All(k => Liftable(k, edits)) ? off : null));
         }
         var context = EffectiveContext.Of(
@@ -97,32 +97,20 @@ public static class RecipeRuns
         edits.Where(e => e.Edit.Change is RemoveKeyword removed && removed.Keyword == keyword).ToList() is { Count: > 0 } removers
         && removers.All(e => e.Origin is ProjectOrigin { ByHand: true } origin && FormSets.Of(origin.Rule.Filter) is not null);
 
-    private static bool Carries(EffectiveContext record, KeywordRef keyword) => keyword switch
-    {
-        KeywordForm form => record.Keywords.Contains(form.FormKey),
-        RuntimeKeyword runtime => record.HasKeyword(runtime.EditorId),
-    };
-
     // the keywords it adds, less those another Trait the record has and keeps adds too, such as one several need
     private static List<KeywordRef> Own(PatcherSessions sessions, SessionTrait trait, IRecordContext record, HashSet<string> replaced)
     {
-        List<KeywordRef> adds = [.. Added(trait, record)];
+        List<KeywordRef> adds = [.. TraitKeywords.Added(trait, record)];
         if (adds.Count < 2)
         {
             return adds;
         }
         var shared = sessions.Traits
-            .Where(t => !replaced.Contains(t.QualifiedName) && Untrusted.Holds(static (t, r) => t.AppliesTo(r), t.Trait, record) && Present(t, record))
-            .SelectMany(t => Added(t, record))
+            .Where(t => !replaced.Contains(t.QualifiedName) && Untrusted.Holds(static (t, r) => t.AppliesTo(r), t.Trait, record) && TraitKeywords.Present(t, record))
+            .SelectMany(t => TraitKeywords.Added(t, record))
             .ToHashSet();
         return [.. adds.Where(k => !shared.Contains(k))];
     }
-
-    private static IEnumerable<KeywordRef> Added(SessionTrait trait, IRecordContext record) => Expanded(trait, record).Select(e => e.Change).OfType<AddKeyword>().Select(a => a.Keyword);
-
-    private static bool Present(SessionTrait trait, IRecordContext record) => Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, record);
-
-    private static List<Edit> Expanded(SessionTrait trait, IRecordContext record) => Untrusted.Try(() => trait.Trait.Expand(record).ToList()) ?? [];
 
     private sealed record Stripped(EffectiveContext Context, IReadOnlyList<string> Applied, IReadOnlyList<Given> Given);
 

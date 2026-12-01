@@ -106,6 +106,24 @@ public sealed class OutfitFactsTests
         wrong.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void AnAnswerTakesOffAKeywordThePluginGaveThatItContradicts()
+    {
+        var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts).For("female");
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+        // given by the plugin: present, never applied
+        var states = States(traits, installed, []);
+        var record = states["NoModesty"].Records;
+        states["NoModesty"] = states["NoModesty"] with { PresentOn = record.ToHashSet() };
+
+        var actions = map.Write(new Dictionary<string, string> { ["modesty"] = "noModestyTop" }, states);
+
+        actions.ShouldContain(new RemoveTrait("NoModesty", record), "the plugin's NoModesty");
+        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe(["NoModestyTop"]);
+    }
+
     private static Dictionary<string, TraitState> States(Dictionary<string, Contract.ITrait> traits, HashSet<string> installed, HashSet<string> present)
     {
         var record = new FormKey(ModKey.FromFileName("Armory.esp"), 1);

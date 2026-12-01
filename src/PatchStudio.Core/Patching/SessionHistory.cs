@@ -16,6 +16,7 @@ internal sealed class SessionHistory
     private readonly ActionHistory _history;
     private readonly SessionRecords _records;
     private readonly ReplayEngine _replay;
+    private readonly ModlistContext _modlist;
 
     /// <param name="actions">The project's actions as saved.</param>
     /// <param name="records">The session's records.</param>
@@ -24,7 +25,7 @@ internal sealed class SessionHistory
     public SessionHistory(
         IEnumerable<ProjectAction> actions, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks)
     {
-        (_history, _records, _replay) = (new ActionHistory(actions), records, new ReplayEngine(records.Known, modlist, records.Of));
+        (_history, _records, _replay, _modlist) = (new ActionHistory(actions), records, new ReplayEngine(records.Known, modlist, records.Of), modlist);
         State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), [], CanUndo: false, CanRedo: false);
     }
 
@@ -52,7 +53,7 @@ internal sealed class SessionHistory
         {
             log.Doing(ActionText.Of(step));
         }
-        return Change(() => _history.Do(TraitGestures.Resolve(step, _history.Actions, State.Replay.Rules, Trial, ChangeStages.Of(progress, ChangeStage.Resolving))), progress);
+        return Change(() => _history.Do(TraitGestures.Resolve(step, _history.Actions, State.Replay.Rules, Trial, ChangeStages.Of(progress, ChangeStage.Resolving), Given)), progress);
     }
 
     public ReplayResult Undo(IProgress<ChangeProgress>? progress = null)
@@ -123,6 +124,26 @@ internal sealed class SessionHistory
     }
 
     // replays actions not yet recorded, for some records only
+    // the Trait's keywords the records carry once the actions apply, runtime frameworks' included
+    private IReadOnlyList<(Contract.Edits.KeywordRef Keyword, FormKey Record)> Given(string trait, IReadOnlyList<FormKey> records, IReadOnlyList<ProjectAction> actions)
+    {
+        var state = State;
+        if (state.Frameworks.Patchers.FindTrait(trait) is not { } found)
+        {
+            return [];
+        }
+        var replay = Trial(actions, records.ToHashSet());
+        var runtime = state.Frameworks.Runtime;
+        return
+        [
+            .. records.Select(_records.Known).OfType<Contract.IRecordContext>().SelectMany(record =>
+            {
+                var edits = runtime.Effects(record, runtime.Layers.Count, replay.EditsOn).Concat(replay.EditsOn[record.FormKey]);
+                return TraitKeywords.Given(found, Contract.Edits.EffectiveContext.Of(record, edits.Select(e => e.Edit), _modlist)).Select(k => (k, record.FormKey));
+            }),
+        ];
+    }
+
     private ReplayResult Trial(IReadOnlyList<ProjectAction> actions, IReadOnlySet<FormKey> records)
     {
         _records.Resolve(records);

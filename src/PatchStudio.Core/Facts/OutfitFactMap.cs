@@ -147,7 +147,7 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
 
     /// <returns>
     /// What saying the changed facts does to the records, over what their Traits say now: every entry saying a changed fact, or one whose asking turns
-    /// on it, applies its Traits where it holds and takes them off where the project applied them and it no longer holds. A fact no longer asked goes
+    /// on it, applies its Traits where it holds and takes them off where it no longer holds, their plugin's keywords too. A fact no longer asked goes
     /// with what says it, and one newly asked that nothing says takes its default. Writing for no sex said writes for <see cref="DefaultSex"/>.
     /// </returns>
     /// <param name="changes">The facts said, by fact ID; <see cref="OutfitFacts.None"/> for none of a fact.</param>
@@ -183,7 +183,7 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
         return
         [
             .. weighed.SelectMany(e => e.Traits).Distinct(StringComparer.Ordinal).Where(t => !kept.Contains(t)).Select(states.GetValueOrDefault).OfType<TraitState>()
-                .Where(s => s.Applied > 0).Select(s => new RemoveTrait(s.Trait.QualifiedName, s.Records)),
+                .Where(s => !s.PresentOnNone).Select(s => new RemoveTrait(s.Trait.QualifiedName, s.Records)),
             .. wanted.Select(states.GetValueOrDefault).OfType<TraitState>().Where(s => !s.PresentOnAll).Select(s => new ApplyTrait(s.Trait.QualifiedName, s.Records)),
         ];
     }

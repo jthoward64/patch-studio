@@ -532,6 +532,30 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void TakingOffATraitThePluginGivesTakesOffItsKeywordAndUndoPutsItBack()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hooded = master.Keywords.AddNew("Hooded");
+        var robe = master.Armors.AddNew("Robe");
+        robe.Keywords = [hooded.ToLink()];
+        var keyword = new KeywordForm(hooded.FormKey);
+        var hood = new FakeTrait("hood", r => [new Edit(r.FormKey, new AddKeyword(keyword))], present: r => r.Keywords.Contains(hooded.FormKey));
+        var session = Open(tree, master, new FakePatcher("t", [hood]));
+        var armor = session.Records.Kind("Armor");
+        bool Hooded() => session.Contexts(armor, session.Records.Catalog(armor).Records)
+            .Any(c => TraitStates.For(session.Patchers, session.Replay, [c], session.Modlist, session.Baseline, TestContext.Current.CancellationToken).Single().Present > 0);
+        Hooded().ShouldBeTrue();
+
+        session.Do([new RemoveTrait("t:hood", [robe.FormKey])]);
+
+        session.Project.Actions.ShouldBe([new AddRule(new Rule(new FormIs(robe.FormKey), [new RemoveKeyword(keyword)]))]);
+        Hooded().ShouldBeFalse();
+        session.Undo();
+        Hooded().ShouldBeTrue();
+    }
+
+    [Fact]
     public void AChangeTellsItsGesturesResolvedThenItsRecordsReplayedAndUndoTellsOnlyTheReplay()
     {
         using var tree = new TempTree();

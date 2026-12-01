@@ -1168,7 +1168,7 @@
     <value>裙子</value>
   </data>
   <data name="PresetGroupPanties" xml:space="preserve">
-    <value>内裤</value>
+    <value>内衣</value>
   </data>
   <data name="PresetGroupShoes" xml:space="preserve">
     <value>鞋</value>
@@ -3665,5 +3665,14 @@
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
     <value>穿着时完全不播放害羞动画</value>
+  </data>
+  <data name="OutfitUnderwearBeneath" xml:space="preserve">
+    <value>里面的内衣</value>
+  </data>
+  <data name="OutfitUnderwearTip" xml:space="preserve">
+    <value>穿在下装或裙子里面；没有就留空</value>
+  </data>
+  <data name="OutfitMergedTip" xml:space="preserve">
+    <value>已安装模组的关键字无法区分这些</value>
   </data>
 </root>

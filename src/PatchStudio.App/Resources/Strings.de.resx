@@ -1138,7 +1138,7 @@
     <value>Rock</value>
   </data>
   <data name="PresetGroupPanties" xml:space="preserve">
-    <value>Slip</value>
+    <value>Unterwäsche</value>
   </data>
   <data name="PresetGroupShoes" xml:space="preserve">
     <value>Schuhe</value>
@@ -3665,5 +3665,14 @@
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
     <value>Getragen überhaupt keine Schamanimationen</value>
+  </data>
+  <data name="OutfitUnderwearBeneath" xml:space="preserve">
+    <value>Unterwäsche darunter</value>
+  </data>
+  <data name="OutfitUnderwearTip" xml:space="preserve">
+    <value>Unter Unterteil oder Rock getragen; leer lassen, wenn es keine gibt</value>
+  </data>
+  <data name="OutfitMergedTip" xml:space="preserve">
+    <value>Die Schlüsselwörter deiner installierten Mods unterscheiden diese nicht</value>
   </data>
 </root>

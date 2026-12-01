@@ -1174,7 +1174,7 @@
     <value>Falda</value>
   </data>
   <data name="PresetGroupPanties" xml:space="preserve">
-    <value>Bragas</value>
+    <value>Ropa interior</value>
   </data>
   <data name="PresetGroupShoes" xml:space="preserve">
     <value>Calzado</value>
@@ -3665,5 +3665,14 @@
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
     <value>Mientras se lleva, ninguna animación de pudor</value>
+  </data>
+  <data name="OutfitUnderwearBeneath" xml:space="preserve">
+    <value>Ropa interior debajo</value>
+  </data>
+  <data name="OutfitUnderwearTip" xml:space="preserve">
+    <value>Se lleva bajo la parte inferior o la falda; déjalo vacío si no hay</value>
+  </data>
+  <data name="OutfitMergedTip" xml:space="preserve">
+    <value>Las palabras clave de tus mods instalados no las distinguen</value>
   </data>
 </root>

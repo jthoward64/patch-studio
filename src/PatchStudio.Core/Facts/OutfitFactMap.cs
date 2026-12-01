@@ -82,7 +82,7 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
 
     // the facts an entry whose Traits are installed can say
     private HashSet<string> Sayable(IReadOnlyDictionary<string, TraitState> states) =>
-        [.. entries.Where(e => e.Traits.Any(states.ContainsKey)).SelectMany(e => e.When).Select(w => w.Fact).Where(f => f != Sex)];
+        [.. entries.Where(e => !e.WriteOnly && e.Traits.Any(states.ContainsKey)).SelectMany(e => e.When).Select(w => w.Fact).Where(f => f != Sex)];
 
     /// <returns>
     /// What the records' Traits say: each fact an entry says whose installed Traits every record has, the entry saying more facts first and a fact said
@@ -108,10 +108,18 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
     /// <param name="installed">Whether a Trait, by qualified name, applies to the records.</param>
     /// <param name="answers">The answers so far, by fact ID.</param>
     public bool Readable(string fact, string state, Func<string, bool> installed, IReadOnlyDictionary<string, string> answers) =>
+        ReadsAs(fact, state, installed, answers) == state;
+
+    /// <returns>What saying a state of a fact reads back as, as <see cref="Readable"/> works it out; null when nothing installed says it.</returns>
+    /// <param name="fact">The fact's ID.</param>
+    /// <param name="state">The state.</param>
+    /// <param name="installed">Whether a Trait, by qualified name, applies to the records.</param>
+    /// <param name="answers">The answers so far, by fact ID.</param>
+    public string? ReadsAs(string fact, string state, Func<string, bool> installed, IReadOnlyDictionary<string, string> answers) =>
         First(
             fact,
-            entries.Where(e => e.Traits.Any(installed) && e.When.All(w => w.Fact == fact || w.Fact == Sex || !answers.ContainsKey(w.Fact) || w.Holds(answers)))
-                .SelectMany(e => e.When).Where(w => w.Fact == fact && w.States.Contains(state)).Select(w => w.States)) == state;
+            entries.Where(e => !e.WriteOnly && e.Traits.Any(installed) && e.When.All(w => w.Fact == fact || w.Fact == Sex || !answers.ContainsKey(w.Fact) || w.Holds(answers)))
+                .SelectMany(e => e.When).Where(w => w.Fact == fact && w.States.Contains(state)).Select(w => w.States));
 
     // the first state, in the fact's order, that every list allows; null for none
     private static string? First(string fact, IEnumerable<IReadOnlyList<string>> allowed)
@@ -125,7 +133,7 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
     {
         Dictionary<string, string> answers = [with(StringComparer.Ordinal)];
         HashSet<string> mixed = [with(StringComparer.Ordinal)];
-        var installed = entries
+        var installed = entries.Where(e => !e.WriteOnly)
             .Select(e => (Entry: e, States: e.Traits.Select(holding).OfType<Holding>().ToList()))
             .Where(e => e.States.Count > 0)
             .ToList();

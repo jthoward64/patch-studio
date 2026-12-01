@@ -1198,7 +1198,7 @@
     <value>Skirt</value>
   </data>
   <data name="PresetGroupPanties" xml:space="preserve">
-    <value>Panties</value>
+    <value>Underwear</value>
   </data>
   <data name="PresetGroupShoes" xml:space="preserve">
     <value>Shoes</value>
@@ -3716,5 +3716,14 @@
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
     <value>While worn, no modesty animations at all</value>
+  </data>
+  <data name="OutfitUnderwearBeneath" xml:space="preserve">
+    <value>Underwear beneath</value>
+  </data>
+  <data name="OutfitUnderwearTip" xml:space="preserve">
+    <value>Worn under the bottom or skirt; leave it empty if there is none</value>
+  </data>
+  <data name="OutfitMergedTip" xml:space="preserve">
+    <value>Your installed mods' keywords cannot tell these apart</value>
   </data>
 </root>

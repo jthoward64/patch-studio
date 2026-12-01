@@ -19,7 +19,7 @@ public static class OutfitFacts
     private static readonly FactIs NotBody = new("piece", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet");
     private static readonly FactIs NotWorn = new("piece", "helmet", "hat", "armorHands", "clothingHands", "shield", "circlet");
 
-    // an outfit covering all leaves what is under it unasked
+    // an outfit covering all leaves what is under it unasked, and has nothing to flash
     private static readonly FactIs CoversAll = new("whole", "coversAll");
 
     private static readonly FactIs[] Body = [NotBody];
@@ -45,12 +45,12 @@ public static class OutfitFacts
         new("skirtSheer", Grades, [new("skirt", "long", "short", "mini", "micro", "showgirl")], "opaque", HiddenWhen: Body),
         new("panties", ["panties", "thong", "gString", "cString", "pasties", "bananaHammock", "noCover"], HiddenWhen: Under, RuledOut: [new(NearlyNaked, ["panties", "thong", "bananaHammock"])]),
         new("pantiesSheer", Grades, [new("panties", "panties", "thong", "cString", "bananaHammock")], "opaque", HiddenWhen: Under),
-        new("chestCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Body),
-        new("chestFlashRisk", Risks, [new("chestCurtain", "curtain", "sheerCurtain")], "medium", HiddenWhen: Body),
-        new("pelvicCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Body),
-        new("pelvicFlashRisk", Risks, [new("pelvicCurtain", "curtain", "sheerCurtain"), new("skirt", "mini", "micro")], "medium", HiddenWhen: Body),
-        new("assCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Body),
-        new("assFlashRisk", Risks, [new("assCurtain", "curtain", "sheerCurtain"), new("skirt", "mini", "micro")], "medium", HiddenWhen: Body),
+        new("chestCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Under),
+        new("chestFlashRisk", Risks, [new("chestCurtain", "curtain", "sheerCurtain")], "medium", HiddenWhen: Under),
+        new("pelvicCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Under),
+        new("pelvicFlashRisk", Risks, [new("pelvicCurtain", "curtain", "sheerCurtain"), new("skirt", "mini", "micro")], "medium", HiddenWhen: Under),
+        new("assCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Under),
+        new("assFlashRisk", Risks, [new("assCurtain", "curtain", "sheerCurtain"), new("skirt", "mini", "micro")], "medium", HiddenWhen: Under),
         new("shoes", ["heels", "killerHeels"], HiddenWhen: [NotWorn]),
         new("legs", ["stockings", "leggings"], HiddenWhen: [NotWorn]),
         new("cape", ["full", "mini"], HiddenWhen: Body),

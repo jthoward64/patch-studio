@@ -21,6 +21,9 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 {
     private const string Piece = "piece";
 
+    // what underwear is worn beneath
+    private static readonly string[] Outer = ["bottom", "skirt"];
+
     private static readonly FactReading Nothing = new(new Dictionary<string, string>(), new HashSet<string>());
 
     private readonly PlanOnStates _plan;
@@ -201,13 +204,17 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private void Render()
     {
         var sayable = _facts.Entries.Where(e => e.Traits.Any(_states.ContainsKey)).ToList();
-        HashSet<string> States(OutfitFact fact) =>
-        [
-            .. sayable.SelectMany(e => e.When).Where(w => w.Fact == fact.Id).SelectMany(w => w.States)
-                .Where(state => _facts.Readable(fact.Id, state, _states.ContainsKey, _reading.Answers) && OutfitFacts.Allowed(fact, state, _reading.Answers)),
-        ];
+        // each state offered with the states the installed keywords cannot tell from it, which read back as it
+        Dictionary<string, List<string>> States(OutfitFact fact) =>
+            sayable.SelectMany(e => e.When).Where(w => w.Fact == fact.Id).SelectMany(w => w.States).Distinct(StringComparer.Ordinal)
+                .Where(state => OutfitFacts.Allowed(fact, state, _reading.Answers))
+                .Select(state => (State: state, As: _facts.ReadsAs(fact.Id, state, _states.ContainsKey, _reading.Answers)))
+                .Where(s => s.As is not null && OutfitFacts.Allowed(fact, s.As, _reading.Answers))
+                .GroupBy(s => s.As!, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.Select(s => s.State).OrderBy(s => fact.States.TakeWhile(x => x != s).Count()).ToList(), StringComparer.Ordinal);
         // until the piece is answered only it is asked, and what the records' Traits already say
         var waiting = OutfitFacts.Of(Piece) is { } piece && !_reading.Answers.ContainsKey(Piece) && States(piece).Count > 0;
+        var beneath = Outer.Any(f => _reading.Answers.GetValueOrDefault(f) is { } a && a != OutfitFacts.None);
         foreach (var question in Questions)
         {
             var said = _reading.Answers.GetValueOrDefault(question.Id);
@@ -215,7 +222,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             question.Show(
                 States(question.Fact), said, _reading.Partly.GetValueOrDefault(question.Id) ?? new HashSet<string>(),
                 OutfitFacts.Asked(question.Fact, _reading.Answers) && (!waiting || question.Id == Piece || said is not null || mixed),
-                Suggested?.Answers.GetValueOrDefault(question.Id));
+                Suggested?.Answers.GetValueOrDefault(question.Id), beneath);
         }
         foreach (var card in Cards)
         {
@@ -283,7 +290,15 @@ internal sealed class OutfitQuestion : ReactiveObject
 
     public string Id => Fact.Id;
 
-    public string Label { get; }
+    /// <summary>What it asks; underwear says it is beneath once there is a bottom or skirt.</summary>
+    public string Label
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>What it asks about, where its name does not say; null for no text.</summary>
+    public string? LabelTip => Id == Underwear ? Strings.OutfitUnderwearTip : null;
 
     /// <summary>What it is called after the answer it details, such as see-through after a bra.</summary>
     public string DetailLabel => Id.EndsWith("Sheer", StringComparison.Ordinal) ? Strings.OutfitDetailSheer : Strings.OutfitDetailFlashRisk;
@@ -316,20 +331,27 @@ internal sealed class OutfitQuestion : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <param name="sayable">The states an installed vocabulary can say and the answers so far allow.</param>
+    /// <param name="sayable">
+    /// The states an installed vocabulary can say and the answers so far allow, each with the states that read back as it, named together as one answer.
+    /// </param>
     /// <param name="said">What the records' Traits say; null for nothing.</param>
     /// <param name="partly">The states some of the records' Traits say and others' do not.</param>
     /// <param name="asked">Whether the answers so far call for it.</param>
     /// <param name="suggested">What coverage suggests; null for nothing.</param>
-    public void Show(IReadOnlySet<string> sayable, string? said, IReadOnlySet<string> partly, bool asked, string? suggested)
+    /// <param name="beneath">Whether a bottom or skirt is said, which underwear goes beneath.</param>
+    public void Show(IReadOnlyDictionary<string, List<string>> sayable, string? said, IReadOnlySet<string> partly, bool asked, string? suggested, bool beneath)
     {
         Answers =
         [
-            .. Fact.States.Where(sayable.Contains).Select(s => new OutfitAnswer(
-                PresetText.State(s), s, PresetText.StateTip(Id, s), said == s, partly.Contains(s), suggested == s, () => _answer(Id, s), () => _answer(Id, OutfitFacts.None))),
+            .. Fact.States.Where(sayable.ContainsKey).Select(s => new OutfitAnswer(
+                string.Join(" / ", sayable[s].Select(PresetText.State)), s, sayable[s].Count > 1 ? Strings.OutfitMergedTip : PresetText.StateTip(Id, s),
+                said == s, partly.Contains(s), suggested == s, () => _answer(Id, s), () => _answer(Id, OutfitFacts.None))),
         ];
         IsShown = asked && sayable.Count > 0;
+        Label = Id == Underwear && beneath ? Strings.OutfitUnderwearBeneath : PresetText.Fact(Id);
     }
+
+    private const string Underwear = "panties";
 }
 
 /// <summary>One answer to a question, chosen when the records' Traits say it; choosing it says it of them, and unchoosing it says none.</summary>

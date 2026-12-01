@@ -34,7 +34,11 @@ public sealed record FactIs(string Fact, IReadOnlyList<string> States)
 /// <summary>Traits of a patcher saying, together, that each of some facts is one of its states.</summary>
 /// <param name="When">The facts it says, all of them at once.</param>
 /// <param name="Traits">The patcher's Traits, named as in <see cref="TraitInfo.Name"/>.</param>
-public sealed record FactKeywords(IReadOnlyList<FactIs> When, IReadOnlyList<string> Traits)
+/// <param name="WriteOnly">
+/// Whether the Traits are only written for the facts, never read as saying them, as one keyword several facts each put on cannot say which of them
+/// holds.
+/// </param>
+public sealed record FactKeywords(IReadOnlyList<FactIs> When, IReadOnlyList<string> Traits, bool WriteOnly = false)
 {
     /// <summary>Whether the answers given hold every fact it says.</summary>
     public bool Holds(IReadOnlyDictionary<string, string> answers) => When.All(w => w.Holds(answers));

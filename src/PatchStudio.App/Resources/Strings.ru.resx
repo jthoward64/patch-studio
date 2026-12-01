@@ -1168,7 +1168,7 @@
     <value>Юбка</value>
   </data>
   <data name="PresetGroupPanties" xml:space="preserve">
-    <value>Трусики</value>
+    <value>Нижнее бельё</value>
   </data>
   <data name="PresetGroupShoes" xml:space="preserve">
     <value>Обувь</value>
@@ -3665,5 +3665,14 @@
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
     <value>Пока надето, никаких анимаций стыдливости</value>
+  </data>
+  <data name="OutfitUnderwearBeneath" xml:space="preserve">
+    <value>Бельё под низом</value>
+  </data>
+  <data name="OutfitUnderwearTip" xml:space="preserve">
+    <value>Носится под низом или юбкой; оставьте пустым, если его нет</value>
+  </data>
+  <data name="OutfitMergedTip" xml:space="preserve">
+    <value>Ключевые слова установленных модов их не различают</value>
   </data>
 </root>

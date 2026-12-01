@@ -1156,7 +1156,7 @@
     <value>Jupe</value>
   </data>
   <data name="PresetGroupPanties" xml:space="preserve">
-    <value>Culotte</value>
+    <value>Sous-vêtement</value>
   </data>
   <data name="PresetGroupShoes" xml:space="preserve">
     <value>Chaussures</value>
@@ -3665,5 +3665,14 @@
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
     <value>Porté, aucune animation de pudeur</value>
+  </data>
+  <data name="OutfitUnderwearBeneath" xml:space="preserve">
+    <value>Sous-vêtement dessous</value>
+  </data>
+  <data name="OutfitUnderwearTip" xml:space="preserve">
+    <value>Porté sous le bas ou la jupe ; laissez vide s'il n'y en a pas</value>
+  </data>
+  <data name="OutfitMergedTip" xml:space="preserve">
+    <value>Les mots-clés de vos mods installés ne les distinguent pas</value>
   </data>
 </root>

@@ -37,7 +37,7 @@ public sealed class OutfitTests
         Question(outfit, "skirtSheer").IsShown.ShouldBeFalse();
         Question(outfit, "chestFlashRisk").IsShown.ShouldBeFalse();
         Question(outfit, "bra").Answers.Select(a => a.Label).ShouldBe(
-            [PresetText.State("bra"), PresetText.State("pasties"), PresetText.State("noCover")]);
+            [$"{PresetText.State("bra")} / {PresetText.State("bikini")} / {PresetText.State("microBikini")}", PresetText.State("pasties"), PresetText.State("noCover")]);
         outfit.Unsayable.ShouldBeFalse();
     });
 
@@ -373,6 +373,15 @@ public sealed class OutfitTests
         Question(outfit, "bra").IsShown.ShouldBeTrue();
         Question(outfit, "top").IsShown.ShouldBeFalse();
     }
+
+    [Fact]
+    public Task UnderwearSaysItIsBeneathOnceThereIsASkirt() => Headless.Run(async () =>
+    {
+        using var panel = await Shown(["outfit:SLA_MiniSkirt"]).ConfigureAwait(true);
+
+        Question(panel.Traits.Outfit, "panties").Label.ShouldBe(Strings.OutfitUnderwearBeneath);
+        Question(panel.Traits.Outfit, "panties").LabelTip.ShouldBe(Strings.OutfitUnderwearTip);
+    });
 
     private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>>? coverage = null, bool sexesDiffer = false) =>
         new(coverage ?? ((_, _) => Task.FromResult<IReadOnlySet<string>?>(null)), _ => Task.FromResult(sexesDiffer));

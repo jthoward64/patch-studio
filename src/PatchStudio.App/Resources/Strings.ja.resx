@@ -1174,7 +1174,7 @@
     <value>スカート</value>
   </data>
   <data name="PresetGroupPanties" xml:space="preserve">
-    <value>ショーツ</value>
+    <value>下着</value>
   </data>
   <data name="PresetGroupShoes" xml:space="preserve">
     <value>靴</value>
@@ -3665,5 +3665,14 @@
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
     <value>着ている間、恥じらいアニメーションは一切なし</value>
+  </data>
+  <data name="OutfitUnderwearBeneath" xml:space="preserve">
+    <value>下に着る下着</value>
+  </data>
+  <data name="OutfitUnderwearTip" xml:space="preserve">
+    <value>ボトムやスカートの下に着るもの。なければ空のまま</value>
+  </data>
+  <data name="OutfitMergedTip" xml:space="preserve">
+    <value>インストール済みモッドのキーワードでは区別できません</value>
   </data>
 </root>

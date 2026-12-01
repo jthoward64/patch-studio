@@ -145,6 +145,23 @@ public sealed class OutfitFactsTests
         OutfitFacts.Allowed(bra, "pasties", new Dictionary<string, string> { ["whole"] = "nearlyNaked" }).ShouldBeTrue();
     }
 
+    [Fact]
+    public void ACoveredAreaReadsAsThatAreaAloneAndCoveringAllTakesOffTheCurtains()
+    {
+        var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts).For("female");
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+
+        var read = map.Read(States(traits, installed, ["CoveredNipples"])).Answers;
+        read.GetValueOrDefault("nipples").ShouldBe("covered");
+        read.ShouldNotContainKey("whole");
+
+        var actions = map.Write(new Dictionary<string, string> { ["whole"] = "coversAll" }, States(traits, installed, ["AND_ChestCurtain", "SLA_ArmorCurtain"]));
+        actions.OfType<RemoveTrait>().Select(r => r.Trait).ShouldBe(["AND_ChestCurtain", "SLA_ArmorCurtain"], ignoreOrder: true);
+        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldContain("CoveredNipples");
+    }
+
     private static Dictionary<string, TraitState> States(Dictionary<string, Contract.ITrait> traits, HashSet<string> installed, HashSet<string> present)
     {
         var record = new FormKey(ModKey.FromFileName("Armory.esp"), 1);

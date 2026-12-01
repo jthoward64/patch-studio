@@ -24,4 +24,7 @@ public static class FactSay
 
     /// <returns>The keyword saying every fact given.</returns>
     public static FactKeywords Says(string trait, params FactIs[] when) => new(when, [trait]);
+
+    /// <returns>The keyword written for every fact given, never read as saying them, as one several facts each put on.</returns>
+    public static FactKeywords Writes(string trait, params FactIs[] when) => new(when, [trait], WriteOnly: true);
 }

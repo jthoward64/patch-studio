@@ -63,6 +63,9 @@ internal sealed class Mesh3DPanel : ModelsPanel
 {
     /// <summary>The kind of mesh the layout kept for it, handed to its view model as it is laid out.</summary>
     public MeshChoice? Choice { get; set; }
+
+    /// <summary>Whether the layout kept its camera linked, handed to its view model as it is laid out; null when the layout says nothing.</summary>
+    public bool? LinkCamera { get; set; }
 }
 
 /// <summary>One of the focused record's textures at full size.</summary>

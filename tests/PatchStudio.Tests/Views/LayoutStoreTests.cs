@@ -32,6 +32,28 @@ public sealed class LayoutStoreTests
     });
 
     [Fact]
+    public Task ApplyingASavedLayoutGivesEach3DViewTheSexAndCameraLinkItWasSavedWith() => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var layout = factory.Preset(LayoutLibrary.StandardPreset);
+        factory.InitLayout(layout);
+        var mesh = (ViewModels.Models.Mesh3DViewModel)project.Panels!.For("Mesh3D")!;
+        mesh.Choice = new ViewModels.Models.MeshChoice(Core.Assets.ModelPart.Addon, Mutagen.Bethesda.Plugins.Records.MaleFemaleGender.Female, null);
+        mesh.LinkCamera = false;
+        LayoutStore.Save(layout, game.Tree.Path("saved.xml")).ShouldBeTrue();
+
+        mesh.Choice = new ViewModels.Models.MeshChoice(Core.Assets.ModelPart.Addon, Mutagen.Bethesda.Plugins.Records.MaleFemaleGender.Male, null);
+        mesh.LinkCamera = true;
+        factory.InitLayout(LayoutStore.Load(factory, game.Tree.Path("saved.xml")).ShouldNotBeNull());
+
+        mesh.Choice!.Sex.ShouldBe(Mutagen.Bethesda.Plugins.Records.MaleFemaleGender.Female);
+        mesh.LinkCamera.ShouldBeFalse();
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task ALayoutFromBeforeTraitsWasTheDocumentIsDropped() => Headless.Run(() =>
     {
         using var game = new SkyrimMo2();

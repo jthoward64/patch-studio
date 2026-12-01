@@ -82,12 +82,13 @@ internal static class LayoutStore
         IDocumentDock dock => Dock("documents", dock),
         RecordsPanel records =>
             new XElement("panel", new XAttribute("id", dockable.Id), new XAttribute("hidden", string.Join(' ', records.HiddenColumns.Order(StringComparer.Ordinal)))),
-        Mesh3DPanel { Context: Mesh3DViewModel { Choice: { } choice } } => new XElement(
+        Mesh3DPanel { Context: Mesh3DViewModel mesh } => new XElement(
             "panel",
             new XAttribute("id", dockable.Id),
-            new XAttribute("part", choice.Part),
-            choice.Sex is { } sex ? new XAttribute("sex", sex) : null,
-            choice.Race is { } race ? new XAttribute("race", race) : null),
+            mesh.Kept is { } choice ? new XAttribute("part", choice.Part) : null,
+            mesh.Kept?.Sex is { } sex ? new XAttribute("sex", sex) : null,
+            mesh.Kept?.Race is { } race ? new XAttribute("race", race) : null,
+            new XAttribute("link", mesh.LinkCamera)),
         TexturePanel { Context: TextureViewerViewModel { Kind: { } kind } } => new XElement("panel", new XAttribute("id", dockable.Id), new XAttribute("kind", kind)),
         _ => new XElement("panel", new XAttribute("id", dockable.Id)),
     };
@@ -111,9 +112,13 @@ internal static class LayoutStore
                 case RecordsPanel records when (string?)e.Attribute("hidden") is { } hidden:
                     records.HiddenColumns = hidden.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
                     break;
-                case Mesh3DPanel mesh when Enum.TryParse<ModelPart>((string?)e.Attribute("part"), out var part):
-                    mesh.Choice = new MeshChoice(
-                        part, Enum.TryParse<Mutagen.Bethesda.Plugins.Records.MaleFemaleGender>((string?)e.Attribute("sex"), out var sex) ? sex : null, (string?)e.Attribute("race"));
+                case Mesh3DPanel mesh:
+                    mesh.LinkCamera = (bool?)e.Attribute("link");
+                    if (Enum.TryParse<ModelPart>((string?)e.Attribute("part"), out var part))
+                    {
+                        mesh.Choice = new MeshChoice(
+                            part, Enum.TryParse<Mutagen.Bethesda.Plugins.Records.MaleFemaleGender>((string?)e.Attribute("sex"), out var sex) ? sex : null, (string?)e.Attribute("race"));
+                    }
                     break;
                 case TexturePanel texture:
                     texture.Kind = (string?)e.Attribute("kind");

@@ -127,13 +127,21 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         }
     }
 
-    // a panel restored with the choice its layout kept hands it to its view model, unless that has one of its own
+    // a panel restored with what its layout kept hands it to its view model once; a 3D view's over its own, a texture's only where it has none
     private static void Kept(IDockable dockable)
     {
         switch (dockable)
         {
-            case Mesh3DPanel { Choice: { } choice, Context: Mesh3DViewModel { Choice: null } mesh }:
-                mesh.Choice = choice;
+            case Mesh3DPanel { Context: Mesh3DViewModel mesh } panel:
+                if (panel.Choice is { } choice)
+                {
+                    mesh.Keep(choice);
+                }
+                if (panel.LinkCamera is { } link)
+                {
+                    mesh.LinkCamera = link;
+                }
+                (panel.Choice, panel.LinkCamera) = (null, null);
                 break;
             case TexturePanel { Kind: { } kind, Context: TextureViewerViewModel { Kind: null } texture }:
                 texture.Kind = kind;

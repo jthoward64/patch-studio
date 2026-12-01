@@ -122,6 +122,21 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
     /// <summary>The kind of mesh the user last picked, drawn for each record that has one like it; null until one is picked.</summary>
     public MeshChoice? Choice { get; set; }
 
+    /// <summary>What a layout keeps of it: the kind of mesh the user picked, else the kind drawn; null with neither.</summary>
+    public MeshChoice? Kept => Choice ?? (Selected is { } drawn ? MeshChoice.Of(drawn) : null);
+
+    /// <summary>Takes a layout's kept kind of mesh, drawing one like it at once where the record shown has one.</summary>
+    public void Keep(MeshChoice choice)
+    {
+        Choice = choice;
+        if (Files.Where(choice.Fits).OrderBy(m => !m.Worn).FirstOrDefault() is { } like && !Equals(like, Selected))
+        {
+            _picking = true;
+            Selected = like;
+            _picking = false;
+        }
+    }
+
     /// <summary>Whether the mesh drawn is worn, an armor addon's model for one sex, so a body and coverage go with it.</summary>
     public bool IsWorn => Selected?.Sex is not null;
 

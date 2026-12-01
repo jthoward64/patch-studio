@@ -1147,7 +1147,7 @@
     <value>內衣露出</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>阻止所有動畫</value>
+    <value>全部遮蓋</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>幾乎全裸</value>
@@ -1303,16 +1303,16 @@
     <value>比基尼鎧甲</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>算作遮蓋</value>
+    <value>算作暴露</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>算作未遮蓋</value>
+    <value>算作遮蓋</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>阻止胸部動畫</value>
+    <value>遮蓋上身</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>阻止下身動畫</value>
+    <value>遮蓋下身</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>高跟鞋</value>
@@ -1364,9 +1364,6 @@
   </data>
   <data name="PresetTopless" xml:space="preserve">
     <value>上身赤裸</value>
-  </data>
-  <data name="PresetNoModestyTop" xml:space="preserve">
-    <value>上身不害羞</value>
   </data>
   <data name="PresetsPlaceholder" xml:space="preserve">
     <value>套用預設…</value>
@@ -3649,19 +3646,19 @@
     <value>只穿這件內衣時裸露</value>
   </data>
   <data name="PresetStateTipModesty" xml:space="preserve">
-    <value>在害羞動畫中算作遮蓋</value>
+    <value>算作暴露：32 號槽位上下都暴露，49/52 號下身暴露</value>
   </data>
   <data name="PresetStateTipNoModesty" xml:space="preserve">
-    <value>算作未遮蓋，可能播放害羞動畫</value>
+    <value>依槽位算作遮蓋：32 上下，44/45/49/52/53/54 下身，46/48/56/59 上身</value>
   </data>
   <data name="PresetStateTipNoModestyTop" xml:space="preserve">
-    <value>穿著時不播放遮胸動畫</value>
+    <value>無論槽位，算作遮蓋上身</value>
   </data>
   <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
-    <value>穿著時不播放下身害羞動畫</value>
+    <value>無論槽位，算作遮蓋下身</value>
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
-    <value>穿著時完全不播放害羞動畫</value>
+    <value>無論槽位，算作上下都遮蓋</value>
   </data>
   <data name="OutfitUnderwearBeneath" xml:space="preserve">
     <value>裡面的內衣</value>

@@ -391,12 +391,12 @@
 					"editorID": "Modesty",
 					"formID": "0xD59",
 					"note": "몸을 가리는 옷으로 취급(바닐라 몸통 옷에 기본 부여)",
-					"note_en": "Counts as covering clothes (given to vanilla body pieces by default)",
+					"note_en": "Counts as revealing: bares slot 32 top and bottom, slot 49/52 the bottom",
 					"if_loaded": [
 						{
 							"plugin": "Advanced Nudity Detection.esp",
 							"note": "(고급 누드 감지 사용 중: 동작 여부는 고급 누드 감지 판정이 먼저)",
-							"note_en": "(With ANDD: ANDD decides first whether anything plays)"
+							"note_en": "(With ANDD's DFFMA config: ANDD must also judge the character exposed)"
 						}
 					]
 				},
@@ -404,12 +404,12 @@
 					"editorID": "NoModesty",
 					"formID": "0xD99",
 					"note": "32/49/52번 슬롯 옷이지만 가리지 않는 것으로 취급 -> 부끄러움 동작이 나올 수 있음",
-					"note_en": "A slot 32/49/52 piece that counts as not covering -> modesty animations can play",
+					"note_en": "Counts as covering in its slots: 32 top and bottom (bottom only with Modesty), 44/45/49/52/53/54 bottom, 46/48/56/59 chest. DFFMA gives it to vanilla body pieces",
 					"if_loaded": [
 						{
 							"plugin": "Advanced Nudity Detection.esp",
 							"note": "(고급 누드 감지 사용 중: 동작은 고급 누드 감지가 노출로 판정할 때만)",
-							"note_en": "(With ANDD: animations still need ANDD to judge exposure)"
+							"note_en": "(With ANDD's DFFMA config: ANDD must also judge the character exposed)"
 						}
 					]
 				},
@@ -417,12 +417,12 @@
 					"editorID": "NoModestyAll",
 					"formID": "0xD87",
 					"note": "입고 있으면 모든 부끄러움 동작을 막음",
-					"note_en": "While worn, blocks all modesty animations",
+					"note_en": "Counts as covering top and bottom, whatever its slots",
 					"if_loaded": [
 						{
 							"plugin": "Advanced Nudity Detection.esp",
 							"note": "(고급 누드 감지 사용 중: 작동 안 함)",
-							"note_en": "(With ANDD: has no effect)"
+							"note_en": "(With ANDD's DFFMA config: ANDD must also judge the character exposed)"
 						}
 					]
 				},
@@ -430,12 +430,12 @@
 					"editorID": "NoModestyBottom",
 					"formID": "0xD86",
 					"note": "입고 있으면 하의 쪽 부끄러움 동작을 막음",
-					"note_en": "While worn, blocks bottom modesty animations",
+					"note_en": "Counts as covering the bottom, whatever its slots",
 					"if_loaded": [
 						{
 							"plugin": "Advanced Nudity Detection.esp",
 							"note": "(고급 누드 감지 사용 중: 작동 안 함)",
-							"note_en": "(With ANDD: has no effect)"
+							"note_en": "(With ANDD's DFFMA config: ANDD must also judge the character exposed)"
 						}
 					]
 				},
@@ -443,12 +443,12 @@
 					"editorID": "NoModestyTop",
 					"formID": "0xD85",
 					"note": "입고 있으면 상의 쪽 부끄러움(가슴 가리기) 동작을 막음",
-					"note_en": "While worn, blocks top modesty animations (covering the chest)",
+					"note_en": "Counts as covering the top, whatever its slots",
 					"if_loaded": [
 						{
 							"plugin": "Advanced Nudity Detection.esp",
 							"note": "(고급 누드 감지 사용 중: 작동 안 함)",
-							"note_en": "(With ANDD: has no effect)"
+							"note_en": "(With ANDD's DFFMA config: ANDD must also judge the character exposed)"
 						}
 					]
 				}
@@ -459,7 +459,7 @@
 				{
 					"plugin": "Advanced Nudity Detection.esp",
 					"help": "고급 누드 감지가 켜져 있을 때 (눌러서 보기)\n- 고급 누드 감지가 DFFMA 동작 조건을 덮어씀: 고급 누드 감지가 노출(속옷 노출/하의 탈의/음부 노출 등)로 판정해야 부끄러움 동작이 나옴\n- NoModestyTop / NoModestyBottom / NoModestyAll 막기 키워드는 작동하지 않음(고급 누드 감지가 이 조건을 꺼 둠)\n- 동작이 나오게 하려면 ANDD 탭 키워드(AND_Bra, AND_Thong 등)를 붙일 것. ANDD 키워드가 없는 32번 슬롯 옷은 다 가린 것으로 판정됨",
-					"help_en": "When Advanced Nudity Detection is installed (click to open)\n- ANDD overrides the DFFMA animation conditions: a modesty animation plays only when ANDD judges the character exposed (underwear, bottomless, genitals...)\n- The block keywords NoModestyTop / NoModestyBottom / NoModestyAll do nothing (ANDD turns those conditions off)\n- To get animations, add ANDD tab keywords (AND_Bra, AND_Thong...). A slot 32 item with no ANDD keyword counts as fully covering"
+					"help_en": "When Advanced Nudity Detection is installed (click to open)\n- With Modesty Toggle's ANDD config, a modesty animation plays only when DFFMA's keywords and ANDD both judge the character exposed\n- So DFFMA's keywords can still stop an animation ANDD allows, never start one\n- Without that config, ANDD changes nothing here"
 				}
 			]
 		},

@@ -1129,7 +1129,7 @@
     <value>Exposé par les sous-vêtements</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>Empêche toutes les animations</value>
+    <value>Couvre tout</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Presque nu</value>
@@ -1285,16 +1285,16 @@
     <value>Armure bikini</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>Compte comme couvrant</value>
+    <value>Révélateur</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>Compte comme non couvrant</value>
+    <value>Couvrant</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>Empêche les animations de poitrine</value>
+    <value>Couvre le haut</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>Empêche les animations du bas</value>
+    <value>Couvre le bas</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>Talons</value>
@@ -1346,9 +1346,6 @@
   </data>
   <data name="PresetTopless" xml:space="preserve">
     <value>Seins nus</value>
-  </data>
-  <data name="PresetNoModestyTop" xml:space="preserve">
-    <value>Sans pudeur en haut</value>
   </data>
   <data name="PresetsPlaceholder" xml:space="preserve">
     <value>Appliquer un préréglage…</value>
@@ -3649,19 +3646,19 @@
     <value>Nu quand seul ce sous-vêtement est porté</value>
   </data>
   <data name="PresetStateTipModesty" xml:space="preserve">
-    <value>Compte comme couvrant pour les animations de pudeur</value>
+    <value>Compte comme révélateur : découvre le haut et le bas en emplacement 32, le bas en 49/52</value>
   </data>
   <data name="PresetStateTipNoModesty" xml:space="preserve">
-    <value>Compte comme non couvrant, les animations de pudeur peuvent jouer</value>
+    <value>Compte comme couvrant dans ses emplacements : 32 haut et bas, 44/45/49/52/53/54 bas, 46/48/56/59 haut</value>
   </data>
   <data name="PresetStateTipNoModestyTop" xml:space="preserve">
-    <value>Porté, pas d'animation pour couvrir la poitrine</value>
+    <value>Compte comme couvrant le haut, quels que soient ses emplacements</value>
   </data>
   <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
-    <value>Porté, pas d'animations de pudeur du bas</value>
+    <value>Compte comme couvrant le bas, quels que soient ses emplacements</value>
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
-    <value>Porté, aucune animation de pudeur</value>
+    <value>Compte comme couvrant le haut et le bas, quels que soient ses emplacements</value>
   </data>
   <data name="OutfitUnderwearBeneath" xml:space="preserve">
     <value>Sous-vêtement dessous</value>

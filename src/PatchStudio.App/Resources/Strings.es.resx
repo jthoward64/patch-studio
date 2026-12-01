@@ -1147,7 +1147,7 @@
     <value>Expuesto por la ropa interior</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>Evita todas las animaciones</value>
+    <value>Cubre todo</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Casi desnudo</value>
@@ -1303,16 +1303,16 @@
     <value>Armadura bikini</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>Cuenta como cubierto</value>
+    <value>Revelador</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>Cuenta como no cubierto</value>
+    <value>Cubre</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>Evita las animaciones del pecho</value>
+    <value>Cubre arriba</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>Evita las animaciones de abajo</value>
+    <value>Cubre abajo</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>Tacones</value>
@@ -1364,9 +1364,6 @@
   </data>
   <data name="PresetTopless" xml:space="preserve">
     <value>Topless</value>
-  </data>
-  <data name="PresetNoModestyTop" xml:space="preserve">
-    <value>Sin pudor arriba</value>
   </data>
   <data name="PresetsPlaceholder" xml:space="preserve">
     <value>Aplicar ajuste…</value>
@@ -3649,19 +3646,19 @@
     <value>Al aire cuando solo se lleva esta ropa interior</value>
   </data>
   <data name="PresetStateTipModesty" xml:space="preserve">
-    <value>Cuenta como cubierto para las animaciones de pudor</value>
+    <value>Cuenta como revelador: deja al descubierto arriba y abajo en la ranura 32, abajo en la 49/52</value>
   </data>
   <data name="PresetStateTipNoModesty" xml:space="preserve">
-    <value>Cuenta como no cubierto, así que pueden darse animaciones de pudor</value>
+    <value>Cuenta como cubriendo en sus ranuras: 32 arriba y abajo, 44/45/49/52/53/54 abajo, 46/48/56/59 arriba</value>
   </data>
   <data name="PresetStateTipNoModestyTop" xml:space="preserve">
-    <value>Mientras se lleva, sin animación de cubrirse el pecho</value>
+    <value>Cuenta como cubriendo arriba, sean cuales sean sus ranuras</value>
   </data>
   <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
-    <value>Mientras se lleva, sin animaciones de pudor abajo</value>
+    <value>Cuenta como cubriendo abajo, sean cuales sean sus ranuras</value>
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
-    <value>Mientras se lleva, ninguna animación de pudor</value>
+    <value>Cuenta como cubriendo arriba y abajo, sean cuales sean sus ranuras</value>
   </data>
   <data name="OutfitUnderwearBeneath" xml:space="preserve">
     <value>Ropa interior debajo</value>

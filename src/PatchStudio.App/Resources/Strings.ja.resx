@@ -1147,7 +1147,7 @@
     <value>下着で露出</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>すべてのアニメーションを止める</value>
+    <value>全身を覆う</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>ほぼ裸</value>
@@ -1303,16 +1303,16 @@
     <value>ビキニアーマー</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>覆っている扱い</value>
+    <value>露出扱い</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>覆っていない扱い</value>
+    <value>覆う扱い</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>胸のアニメーションを止める</value>
+    <value>上半身を覆う</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>下半身のアニメーションを止める</value>
+    <value>下半身を覆う</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>ヒール</value>
@@ -1364,9 +1364,6 @@
   </data>
   <data name="PresetTopless" xml:space="preserve">
     <value>トップレス</value>
-  </data>
-  <data name="PresetNoModestyTop" xml:space="preserve">
-    <value>上半身は恥じらいなし</value>
   </data>
   <data name="PresetsPlaceholder" xml:space="preserve">
     <value>プリセットを適用…</value>
@@ -3649,19 +3646,19 @@
     <value>この下着だけのとき露出する</value>
   </data>
   <data name="PresetStateTipModesty" xml:space="preserve">
-    <value>恥じらいアニメーションでは覆っている扱い</value>
+    <value>露出扱い: スロット32では上下とも、49/52では下半身が露出</value>
   </data>
   <data name="PresetStateTipNoModesty" xml:space="preserve">
-    <value>覆っていない扱いで、恥じらいアニメーションが出る</value>
+    <value>スロットに応じて覆う扱い: 32は上下、44/45/49/52/53/54は下半身、46/48/56/59は上半身</value>
   </data>
   <data name="PresetStateTipNoModestyTop" xml:space="preserve">
-    <value>着ている間、胸を隠すアニメーションなし</value>
+    <value>スロットに関係なく上半身を覆う扱い</value>
   </data>
   <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
-    <value>着ている間、下半身の恥じらいアニメーションなし</value>
+    <value>スロットに関係なく下半身を覆う扱い</value>
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
-    <value>着ている間、恥じらいアニメーションは一切なし</value>
+    <value>スロットに関係なく上下とも覆う扱い</value>
   </data>
   <data name="OutfitUnderwearBeneath" xml:space="preserve">
     <value>下に着る下着</value>

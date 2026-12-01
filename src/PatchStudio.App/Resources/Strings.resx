@@ -1171,7 +1171,7 @@
     <value>Exposed by underwear</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>Stops all animations</value>
+    <value>Covers all</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Nearly naked</value>
@@ -1327,16 +1327,16 @@
     <value>Bikini armor</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>Counts as covering</value>
+    <value>Revealing</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>Counts as not covering</value>
+    <value>Covering</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>Stops chest animations</value>
+    <value>Covers top</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>Stops lower animations</value>
+    <value>Covers bottom</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>Heels</value>
@@ -1388,9 +1388,6 @@
   </data>
   <data name="PresetTopless" xml:space="preserve">
     <value>Topless</value>
-  </data>
-  <data name="PresetNoModestyTop" xml:space="preserve">
-    <value>No Modesty Top</value>
   </data>
   <data name="PresetsPlaceholder" xml:space="preserve">
     <value>Apply preset…</value>
@@ -3700,19 +3697,19 @@
     <value>Bare when only this underwear is worn</value>
   </data>
   <data name="PresetStateTipModesty" xml:space="preserve">
-    <value>Counts as covering, for modesty animations</value>
+    <value>Counts as revealing: bares slot 32 top and bottom, slot 49/52 the bottom</value>
   </data>
   <data name="PresetStateTipNoModesty" xml:space="preserve">
-    <value>Counts as not covering, so modesty animations can play</value>
+    <value>Counts as covering in its slots: 32 top and bottom, 44/45/49/52/53/54 bottom, 46/48/56/59 top</value>
   </data>
   <data name="PresetStateTipNoModestyTop" xml:space="preserve">
-    <value>While worn, no chest-covering animation</value>
+    <value>Counts as covering the top, whatever its slots</value>
   </data>
   <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
-    <value>While worn, no lower modesty animations</value>
+    <value>Counts as covering the bottom, whatever its slots</value>
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
-    <value>While worn, no modesty animations at all</value>
+    <value>Counts as covering top and bottom, whatever its slots</value>
   </data>
   <data name="OutfitUnderwearBeneath" xml:space="preserve">
     <value>Underwear beneath</value>

@@ -1141,7 +1141,7 @@
     <value>Открыто бельём</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>Отключает все анимации</value>
+    <value>Закрывает всё</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Почти обнажённый</value>
@@ -1297,16 +1297,16 @@
     <value>Бронебикини</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>Считается закрывающим</value>
+    <value>Открывает</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>Считается незакрывающим</value>
+    <value>Закрывает</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>Отключает анимации груди</value>
+    <value>Закрывает верх</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>Отключает анимации снизу</value>
+    <value>Закрывает низ</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>Каблуки</value>
@@ -1358,9 +1358,6 @@
   </data>
   <data name="PresetTopless" xml:space="preserve">
     <value>Топлес</value>
-  </data>
-  <data name="PresetNoModestyTop" xml:space="preserve">
-    <value>Без скромности сверху</value>
   </data>
   <data name="PresetsPlaceholder" xml:space="preserve">
     <value>Применить набор…</value>
@@ -3649,19 +3646,19 @@
     <value>Открыто, когда надето только это бельё</value>
   </data>
   <data name="PresetStateTipModesty" xml:space="preserve">
-    <value>Для анимаций стыдливости считается закрывающим</value>
+    <value>Считается открывающим: в слоте 32 открывает верх и низ, в 49/52 низ</value>
   </data>
   <data name="PresetStateTipNoModesty" xml:space="preserve">
-    <value>Считается незакрывающим, анимации стыдливости возможны</value>
+    <value>Считается закрывающим в своих слотах: 32 верх и низ, 44/45/49/52/53/54 низ, 46/48/56/59 верх</value>
   </data>
   <data name="PresetStateTipNoModestyTop" xml:space="preserve">
-    <value>Пока надето, нет анимации прикрывания груди</value>
+    <value>Считается закрывающим верх, в каких бы слотах ни был</value>
   </data>
   <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
-    <value>Пока надето, нет анимаций стыдливости снизу</value>
+    <value>Считается закрывающим низ, в каких бы слотах ни был</value>
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
-    <value>Пока надето, никаких анимаций стыдливости</value>
+    <value>Считается закрывающим верх и низ, в каких бы слотах ни был</value>
   </data>
   <data name="OutfitUnderwearBeneath" xml:space="preserve">
     <value>Бельё под низом</value>

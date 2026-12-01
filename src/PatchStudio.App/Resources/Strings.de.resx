@@ -1111,7 +1111,7 @@
     <value>Durch Unterwäsche entblößt</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>Verhindert alle Animationen</value>
+    <value>Bedeckt alles</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Fast nackt</value>
@@ -1267,16 +1267,16 @@
     <value>Bikinirüstung</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>Gilt als bedeckend</value>
+    <value>Freizügig</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>Gilt als nicht bedeckend</value>
+    <value>Bedeckend</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>Verhindert Brustanimationen</value>
+    <value>Bedeckt oben</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>Verhindert Animationen unten</value>
+    <value>Bedeckt unten</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>Absatzschuhe</value>
@@ -1328,9 +1328,6 @@
   </data>
   <data name="PresetTopless" xml:space="preserve">
     <value>Oben ohne</value>
-  </data>
-  <data name="PresetNoModestyTop" xml:space="preserve">
-    <value>Oben ohne Scham</value>
   </data>
   <data name="PresetsPlaceholder" xml:space="preserve">
     <value>Vorlage anwenden…</value>
@@ -3649,19 +3646,19 @@
     <value>Frei, wenn nur diese Unterwäsche getragen wird</value>
   </data>
   <data name="PresetStateTipModesty" xml:space="preserve">
-    <value>Gilt für Schamanimationen als bedeckend</value>
+    <value>Gilt als freizügig: legt bei Slot 32 oben und unten frei, bei 49/52 unten</value>
   </data>
   <data name="PresetStateTipNoModesty" xml:space="preserve">
-    <value>Gilt als nicht bedeckend, Schamanimationen können laufen</value>
+    <value>Gilt in seinen Slots als bedeckend: 32 oben und unten, 44/45/49/52/53/54 unten, 46/48/56/59 oben</value>
   </data>
   <data name="PresetStateTipNoModestyTop" xml:space="preserve">
-    <value>Getragen keine Animation, die Brust zu bedecken</value>
+    <value>Gilt als oben bedeckend, egal in welchen Slots</value>
   </data>
   <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
-    <value>Getragen keine Schamanimationen unten</value>
+    <value>Gilt als unten bedeckend, egal in welchen Slots</value>
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
-    <value>Getragen überhaupt keine Schamanimationen</value>
+    <value>Gilt als oben und unten bedeckend, egal in welchen Slots</value>
   </data>
   <data name="OutfitUnderwearBeneath" xml:space="preserve">
     <value>Unterwäsche darunter</value>

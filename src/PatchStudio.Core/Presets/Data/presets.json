@@ -134,14 +134,7 @@
       "settings": {
         "top": "none",
         "bra": "none",
-        "nipples": "exposed",
-        "modesty": "noModestyTop"
-      }
-    },
-    {
-      "id": "noModestyTop",
-      "settings": {
-        "modesty": "noModestyTop"
+        "nipples": "exposed"
       }
     }
   ]

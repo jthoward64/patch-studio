@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="using:PatchStudio.Resources"
              xmlns:vm="using:PatchStudio.ViewModels.Projects"
+             xmlns:c="using:PatchStudio.Views.Controls"
              x:Class="PatchStudio.Views.Projects.RulesView"
              x:DataType="vm:RulesViewModel">
   <DockPanel>
@@ -19,7 +20,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <TextBox Text="{Binding Filter}" PlaceholderText="{x:Static res:Strings.RulesFilter}" AutomationProperties.Name="{x:Static res:Strings.RulesFilter}" />
     </DockPanel>
     <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
-    <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsReadOnly="True" CanUserResizeColumns="True" CanUserSortColumns="True">
+    <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsReadOnly="True" CanUserResizeColumns="True" CanUserSortColumns="True" c:KeptSort.IsKept="True">
       <DataGrid.Columns>
         <DataGridTextColumn Header="{x:Static res:Strings.RulesColumnFramework}" Binding="{Binding Framework}" x:DataType="vm:RuleRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.RulesColumnMod}" Binding="{Binding Mod}" x:DataType="vm:RuleRowViewModel" />

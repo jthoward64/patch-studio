@@ -388,6 +388,28 @@ public sealed class OutfitTests
         await Ui.Until(() => !outfit.Sync, "unsynced where the sexes' keywords differ").ConfigureAwait(true);
     });
 
+    [Theory]
+    [InlineData(false, "+p:BraM")]
+    [InlineData(true, "-p:Bra")]
+    public Task SyncingByHandGivesTheOtherSexTheAnswersOfTheSexAsked(bool men, string written) => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("sex", "female"), new FactIs("bra", "bra")], ["p:Bra"]),
+            new FactKeywords([new FactIs("sex", "male"), new FactIs("bra", "bra")], ["p:BraM"]),
+        ]);
+        var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1), ["p:BraM"] = State("BraM") };
+        List<IReadOnlyList<ProjectAction>> planned = [];
+        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups());
+        outfit.Show(map, states);
+        await Ui.Until(() => !outfit.Sync, "unsynced where the sexes differ").ConfigureAwait(true);
+        outfit.ForMen = men;
+
+        outfit.Sync = true;
+
+        planned.ShouldHaveSingleItem().Select(a => a switch { ApplyTrait t => "+" + t.Trait, RemoveTrait t => "-" + t.Trait, _ => "?" }).ShouldBe([written]);
+    });
+
     [Fact]
     public Task SyncIsSetForNewRecordsAloneSoTheUsersChoiceStandsAsTheirAnswersComeBack() => Headless.Run(async () =>
     {

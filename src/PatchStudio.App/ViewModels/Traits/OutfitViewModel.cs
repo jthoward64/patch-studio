@@ -79,7 +79,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     /// <summary>
     /// Whether each answer is written to women's and men's keywords alike. As other records are shown it turns on where their women's and men's
     /// keywords say the same, off where they differ, and with nothing said, off where their meshes differ by sex. It turns itself on only where
-    /// <see cref="OutfitLookups.SyncsOn"/> lets it.
+    /// <see cref="OutfitLookups.SyncsOn"/> lets it. Turned on by hand, it first gives the other sex the answers of the sex asked.
     /// </summary>
     public bool Sync
     {
@@ -87,6 +87,10 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         set
         {
             CancelSyncing();
+            if (value && !_sync)
+            {
+                CopyToOtherSex();
+            }
             SetSync(value);
         }
     }
@@ -192,6 +196,23 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 
     // sync as the records call for, turning it on only where the user lets it
     private void Settle(bool synced) => SetSync(synced && (Sync || (_lookups.SyncsOn?.Invoke() ?? true)));
+
+    // syncing by hand makes the other sex's answers the sex asked's, as one step; a fact the records disagree on is left to each
+    private void CopyToOtherSex()
+    {
+        var (from, to) = ForMen ? ("male", "female") : ("female", "male");
+        var said = _all.For(from).Read(_states);
+        Dictionary<string, string> changes = [with(StringComparer.Ordinal)];
+        foreach (var fact in OutfitFacts.All.Where(f => f.Id != "sex" && !said.Mixed.Contains(f.Id)))
+        {
+            changes[fact.Id] = said.Answers.GetValueOrDefault(fact.Id) ?? OutfitFacts.None;
+        }
+        var other = _all.For(to);
+        if (other.Write(changes, _states).Count > 0)
+        {
+            _plan(now => other.Write(changes, now));
+        }
+    }
 
     private void SetSync(bool value)
     {

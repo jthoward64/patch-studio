@@ -129,4 +129,22 @@
   <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
     <value>性器を覆う。Exposed より優先されるので、組み合わせ衣装の覆う部分や下に着る下着に使います。</value>
   </data>
+  <data name="ModestyName" xml:space="preserve">
+    <value>Advanced Nudity Detection から Dynamic Female Modesty の特性を推定</value>
+  </data>
+  <data name="ModestyDescription" xml:space="preserve">
+    <value>各防具に、Advanced Nudity Detection のキーワードが覆う範囲を覆う Dynamic Feminine Female Modesty Animations のキーワードを付ける（ANDD のないプレイヤー向け）</value>
+  </data>
+  <data name="ModestyCoversAll" xml:space="preserve">
+    <value>ANDD のキーワードは上下とも覆う</value>
+  </data>
+  <data name="ModestyCoversTop" xml:space="preserve">
+    <value>ANDD のキーワードは上半身のみ覆う</value>
+  </data>
+  <data name="ModestyCoversBottom" xml:space="preserve">
+    <value>ANDD のキーワードは下半身のみ覆う</value>
+  </data>
+  <data name="ModestyCoversNothing" xml:space="preserve">
+    <value>ANDD のキーワードは上下とも覆わない</value>
+  </data>
 </root>

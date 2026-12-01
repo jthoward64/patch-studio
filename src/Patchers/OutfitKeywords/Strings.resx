@@ -183,4 +183,22 @@
   <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
     <value>Covers the genitals. Beats Exposed, so use it on covering parts of modular outfits and underwear worn underneath.</value>
   </data>
+  <data name="ModestyName" xml:space="preserve">
+    <value>Infer Dynamic Female Modesty Traits from Advanced Nudity Detection</value>
+  </data>
+  <data name="ModestyDescription" xml:space="preserve">
+    <value>Gives each armor the Dynamic Feminine Female Modesty Animations keywords covering what its Advanced Nudity Detection keywords cover, for players without ANDD</value>
+  </data>
+  <data name="ModestyCoversAll" xml:space="preserve">
+    <value>ANDD keywords cover top and bottom</value>
+  </data>
+  <data name="ModestyCoversTop" xml:space="preserve">
+    <value>ANDD keywords cover the top only</value>
+  </data>
+  <data name="ModestyCoversBottom" xml:space="preserve">
+    <value>ANDD keywords cover the bottom only</value>
+  </data>
+  <data name="ModestyCoversNothing" xml:space="preserve">
+    <value>ANDD keywords cover neither top nor bottom</value>
+  </data>
 </root>

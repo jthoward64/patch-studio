@@ -129,4 +129,22 @@
   <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
     <value>Закрывает половые органы. Важнее Exposed: для закрывающих частей составных нарядов и белья под одеждой.</value>
   </data>
+  <data name="ModestyName" xml:space="preserve">
+    <value>Вывести черты Dynamic Female Modesty из Advanced Nudity Detection</value>
+  </data>
+  <data name="ModestyDescription" xml:space="preserve">
+    <value>Даёт каждой броне ключевые слова Dynamic Feminine Female Modesty Animations, закрывающие то же, что её ключевые слова Advanced Nudity Detection, для игроков без ANDD</value>
+  </data>
+  <data name="ModestyCoversAll" xml:space="preserve">
+    <value>Ключевые слова ANDD закрывают верх и низ</value>
+  </data>
+  <data name="ModestyCoversTop" xml:space="preserve">
+    <value>Ключевые слова ANDD закрывают только верх</value>
+  </data>
+  <data name="ModestyCoversBottom" xml:space="preserve">
+    <value>Ключевые слова ANDD закрывают только низ</value>
+  </data>
+  <data name="ModestyCoversNothing" xml:space="preserve">
+    <value>Ключевые слова ANDD не закрывают ни верх, ни низ</value>
+  </data>
 </root>

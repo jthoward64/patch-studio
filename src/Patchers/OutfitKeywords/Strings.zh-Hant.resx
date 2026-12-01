@@ -129,4 +129,22 @@
   <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
     <value>遮蓋生殖器。優先於 Exposed，適用於組合服裝的遮蓋部件和穿在裡面的內衣。</value>
   </data>
+  <data name="ModestyName" xml:space="preserve">
+    <value>從 Advanced Nudity Detection 推斷 Dynamic Female Modesty 特性</value>
+  </data>
+  <data name="ModestyDescription" xml:space="preserve">
+    <value>為每件護甲加上 Dynamic Feminine Female Modesty Animations 關鍵字，遮蓋其 Advanced Nudity Detection 關鍵字所遮蓋的部位，供沒有 ANDD 的玩家使用</value>
+  </data>
+  <data name="ModestyCoversAll" xml:space="preserve">
+    <value>ANDD 關鍵字遮蓋上下身</value>
+  </data>
+  <data name="ModestyCoversTop" xml:space="preserve">
+    <value>ANDD 關鍵字只遮蓋上身</value>
+  </data>
+  <data name="ModestyCoversBottom" xml:space="preserve">
+    <value>ANDD 關鍵字只遮蓋下身</value>
+  </data>
+  <data name="ModestyCoversNothing" xml:space="preserve">
+    <value>ANDD 關鍵字上下身都不遮蓋</value>
+  </data>
 </root>

@@ -129,4 +129,22 @@
   <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
     <value>Couvre les parties génitales. L'emporte sur Exposed : à utiliser sur les pièces couvrantes des tenues modulaires et les sous-vêtements portés dessous.</value>
   </data>
+  <data name="ModestyName" xml:space="preserve">
+    <value>Déduire les traits Dynamic Female Modesty d'Advanced Nudity Detection</value>
+  </data>
+  <data name="ModestyDescription" xml:space="preserve">
+    <value>Donne à chaque armure les mots-clés de Dynamic Feminine Female Modesty Animations couvrant ce que couvrent ses mots-clés d'Advanced Nudity Detection, pour les joueurs sans ANDD</value>
+  </data>
+  <data name="ModestyCoversAll" xml:space="preserve">
+    <value>Les mots-clés ANDD couvrent le haut et le bas</value>
+  </data>
+  <data name="ModestyCoversTop" xml:space="preserve">
+    <value>Les mots-clés ANDD couvrent le haut seulement</value>
+  </data>
+  <data name="ModestyCoversBottom" xml:space="preserve">
+    <value>Les mots-clés ANDD couvrent le bas seulement</value>
+  </data>
+  <data name="ModestyCoversNothing" xml:space="preserve">
+    <value>Les mots-clés ANDD ne couvrent ni le haut ni le bas</value>
+  </data>
 </root>

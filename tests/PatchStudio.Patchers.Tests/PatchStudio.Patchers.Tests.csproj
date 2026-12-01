@@ -10,6 +10,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Kit/Data/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="OutfitKeywords/Data/*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
 </Project>

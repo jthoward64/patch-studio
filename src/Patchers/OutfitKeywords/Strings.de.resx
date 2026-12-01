@@ -129,4 +129,22 @@
   <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
     <value>Bedeckt die Genitalien. Schlägt Exposed, also für bedeckende Teile modularer Outfits und darunter getragene Unterwäsche.</value>
   </data>
+  <data name="ModestyName" xml:space="preserve">
+    <value>Dynamic-Female-Modesty-Traits aus Advanced Nudity Detection ableiten</value>
+  </data>
+  <data name="ModestyDescription" xml:space="preserve">
+    <value>Gibt jeder Rüstung die Schlüsselwörter von Dynamic Feminine Female Modesty Animations, die bedecken, was ihre Schlüsselwörter von Advanced Nudity Detection bedecken, für Spieler ohne ANDD</value>
+  </data>
+  <data name="ModestyCoversAll" xml:space="preserve">
+    <value>ANDD-Schlüsselwörter bedecken oben und unten</value>
+  </data>
+  <data name="ModestyCoversTop" xml:space="preserve">
+    <value>ANDD-Schlüsselwörter bedecken nur oben</value>
+  </data>
+  <data name="ModestyCoversBottom" xml:space="preserve">
+    <value>ANDD-Schlüsselwörter bedecken nur unten</value>
+  </data>
+  <data name="ModestyCoversNothing" xml:space="preserve">
+    <value>ANDD-Schlüsselwörter bedecken weder oben noch unten</value>
+  </data>
 </root>

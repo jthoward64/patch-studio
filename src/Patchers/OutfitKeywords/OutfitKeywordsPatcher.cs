@@ -32,6 +32,7 @@ public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.Patc
                         LearnedHeads.Of(CoverageModel.Shipped) with { Group = id => exclusive.GetValueOrDefault(id) },
                         modlist)]
                     : Array.Empty<IRecipe>(),
+                .. ModestyRecipe.For(keywords) is { } modesty ? [modesty] : Array.Empty<IRecipe>(),
             ],
             layout: KeywordLayout.Build(OutfitTraits.Listed(traits), help: OutfitHelp.For(catalog, modlist)),
             facts: OutfitFactKeywords.All));

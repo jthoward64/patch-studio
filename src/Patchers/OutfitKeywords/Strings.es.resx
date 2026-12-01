@@ -129,4 +129,22 @@
   <data name="NoteCaekdCoveredGenitals" xml:space="preserve">
     <value>Cubre los genitales. Gana a Exposed: úsalo en partes que cubren de atuendos modulares y en ropa interior llevada debajo.</value>
   </data>
+  <data name="ModestyName" xml:space="preserve">
+    <value>Deducir rasgos de Dynamic Female Modesty a partir de Advanced Nudity Detection</value>
+  </data>
+  <data name="ModestyDescription" xml:space="preserve">
+    <value>Da a cada armadura las palabras clave de Dynamic Feminine Female Modesty Animations que cubren lo que cubren sus palabras clave de Advanced Nudity Detection, para jugadores sin ANDD</value>
+  </data>
+  <data name="ModestyCoversAll" xml:space="preserve">
+    <value>Las palabras clave de ANDD cubren arriba y abajo</value>
+  </data>
+  <data name="ModestyCoversTop" xml:space="preserve">
+    <value>Las palabras clave de ANDD cubren solo arriba</value>
+  </data>
+  <data name="ModestyCoversBottom" xml:space="preserve">
+    <value>Las palabras clave de ANDD cubren solo abajo</value>
+  </data>
+  <data name="ModestyCoversNothing" xml:space="preserve">
+    <value>Las palabras clave de ANDD no cubren ni arriba ni abajo</value>
+  </data>
 </root>

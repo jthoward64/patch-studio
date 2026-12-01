@@ -1144,7 +1144,7 @@
     <value>Открыто бельём</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>Совсем без скромности</value>
+    <value>Отключает все анимации</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Почти обнажённый</value>
@@ -1180,7 +1180,7 @@
     <value>Ноги</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
-    <value>Скромность</value>
+    <value>Анимации стыдливости</value>
   </data>
   <data name="PresetGroupNipples" xml:space="preserve">
     <value>Соски</value>
@@ -1300,16 +1300,16 @@
     <value>Бронебикини</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>Скромно</value>
+    <value>Считается закрывающим</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>Без скромности</value>
+    <value>Считается незакрывающим</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>Без скромности сверху</value>
+    <value>Отключает анимации груди</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>Без скромности снизу</value>
+    <value>Отключает анимации снизу</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>Каблуки</value>

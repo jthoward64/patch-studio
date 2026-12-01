@@ -1150,7 +1150,7 @@
     <value>內衣露出</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>完全不害羞</value>
+    <value>阻止所有動畫</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>幾乎全裸</value>
@@ -1186,7 +1186,7 @@
     <value>腿</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
-    <value>羞恥</value>
+    <value>害羞動畫</value>
   </data>
   <data name="PresetGroupNipples" xml:space="preserve">
     <value>乳頭</value>
@@ -1306,16 +1306,16 @@
     <value>比基尼鎧甲</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>害羞</value>
+    <value>算作遮蓋</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>不害羞</value>
+    <value>算作未遮蓋</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>上身不害羞</value>
+    <value>阻止胸部動畫</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>下身不害羞</value>
+    <value>阻止下身動畫</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>高跟鞋</value>

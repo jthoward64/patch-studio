@@ -1114,7 +1114,7 @@
     <value>Durch Unterwäsche entblößt</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>Gar keine Scham</value>
+    <value>Verhindert alle Animationen</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Fast nackt</value>
@@ -1150,7 +1150,7 @@
     <value>Beine</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
-    <value>Scham</value>
+    <value>Schamanimationen</value>
   </data>
   <data name="PresetGroupNipples" xml:space="preserve">
     <value>Brustwarzen</value>
@@ -1270,16 +1270,16 @@
     <value>Bikinirüstung</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>Schamhaft</value>
+    <value>Gilt als bedeckend</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>Ohne Scham</value>
+    <value>Gilt als nicht bedeckend</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>Oben ohne Scham</value>
+    <value>Verhindert Brustanimationen</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>Unten ohne Scham</value>
+    <value>Verhindert Animationen unten</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>Absatzschuhe</value>

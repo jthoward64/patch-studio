@@ -1150,7 +1150,7 @@
     <value>Expuesto por la ropa interior</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>Ningún pudor</value>
+    <value>Evita todas las animaciones</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Casi desnudo</value>
@@ -1186,7 +1186,7 @@
     <value>Piernas</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
-    <value>Pudor</value>
+    <value>Animaciones de pudor</value>
   </data>
   <data name="PresetGroupNipples" xml:space="preserve">
     <value>Pezones</value>
@@ -1306,16 +1306,16 @@
     <value>Armadura bikini</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>Con pudor</value>
+    <value>Cuenta como cubierto</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>Sin pudor</value>
+    <value>Cuenta como no cubierto</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>Sin pudor arriba</value>
+    <value>Evita las animaciones del pecho</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>Sin pudor abajo</value>
+    <value>Evita las animaciones de abajo</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>Tacones</value>

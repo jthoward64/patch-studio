@@ -1174,7 +1174,7 @@
     <value>Exposed by underwear</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>No modesty at all</value>
+    <value>Stops all animations</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Nearly naked</value>
@@ -1210,7 +1210,7 @@
     <value>Legs</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
-    <value>Modesty</value>
+    <value>Modesty animations</value>
   </data>
   <data name="PresetGroupNipples" xml:space="preserve">
     <value>Nipples</value>
@@ -1330,16 +1330,16 @@
     <value>Bikini armor</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>Modest</value>
+    <value>Counts as covering</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>No modesty</value>
+    <value>Counts as not covering</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>No modesty on top</value>
+    <value>Stops chest animations</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>No modesty below</value>
+    <value>Stops lower animations</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>Heels</value>

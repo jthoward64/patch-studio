@@ -1132,7 +1132,7 @@
     <value>Exposé par les sous-vêtements</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>Aucune pudeur</value>
+    <value>Empêche toutes les animations</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Presque nu</value>
@@ -1168,7 +1168,7 @@
     <value>Jambes</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
-    <value>Pudeur</value>
+    <value>Animations de pudeur</value>
   </data>
   <data name="PresetGroupNipples" xml:space="preserve">
     <value>Tétons</value>
@@ -1288,16 +1288,16 @@
     <value>Armure bikini</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>Pudique</value>
+    <value>Compte comme couvrant</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>Sans pudeur</value>
+    <value>Compte comme non couvrant</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>Sans pudeur en haut</value>
+    <value>Empêche les animations de poitrine</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>Sans pudeur en bas</value>
+    <value>Empêche les animations du bas</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>Talons</value>

@@ -1150,7 +1150,7 @@
     <value>下着で露出</value>
   </data>
   <data name="PresetStateNoModestyAll" xml:space="preserve">
-    <value>まったく恥じらいなし</value>
+    <value>すべてのアニメーションを止める</value>
   </data>
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>ほぼ裸</value>
@@ -1186,7 +1186,7 @@
     <value>脚</value>
   </data>
   <data name="PresetGroupModesty" xml:space="preserve">
-    <value>恥じらい</value>
+    <value>恥じらいアニメーション</value>
   </data>
   <data name="PresetGroupNipples" xml:space="preserve">
     <value>乳首</value>
@@ -1306,16 +1306,16 @@
     <value>ビキニアーマー</value>
   </data>
   <data name="PresetStateModesty" xml:space="preserve">
-    <value>恥じらう</value>
+    <value>覆っている扱い</value>
   </data>
   <data name="PresetStateNoModesty" xml:space="preserve">
-    <value>恥じらいなし</value>
+    <value>覆っていない扱い</value>
   </data>
   <data name="PresetStateNoModestyTop" xml:space="preserve">
-    <value>上半身は恥じらいなし</value>
+    <value>胸のアニメーションを止める</value>
   </data>
   <data name="PresetStateNoModestyBottom" xml:space="preserve">
-    <value>下半身は恥じらいなし</value>
+    <value>下半身のアニメーションを止める</value>
   </data>
   <data name="PresetHeels" xml:space="preserve">
     <value>ヒール</value>

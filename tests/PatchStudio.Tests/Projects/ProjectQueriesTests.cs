@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using NiflySharp.Blocks;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
@@ -26,5 +27,27 @@ public sealed class ProjectQueriesTests
 
         first.ShouldBeEmpty();
         again.ShouldBeSameAs(first);
+    }
+
+    [Fact]
+    public async Task AShapeTheGameDoesNotDrawIsNotDrawnAndEveryOtherIs()
+    {
+        using var game = new SkyrimMo2();
+        var nif = NifFiles.Load(new MemoryStream(await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "assets", "skyrimse", "outfits", "guard", "cuirassf_1.nif"), TestContext.Current.CancellationToken)));
+        var shapes = nif.GetShapes().ToList();
+        var hidden = shapes.First(s => nif.GetShader(s) is BSLightingShaderProperty);
+        ((BSLightingShaderProperty)nif.GetShader(hidden)!).Alpha = 0;
+        using (var saved = new MemoryStream())
+        {
+            nif.Save(saved);
+            game.Tree.File("game/Data/meshes/armor/helper.nif", saved.ToArray());
+        }
+        var modlist = game.Write();
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), []), TestContext.Current.CancellationToken);
+        var queries = new ProjectQueries(Task.FromResult(session));
+
+        var drawn = await queries.DrawAsync(new ModelFile(ModelPart.Model, "meshes/armor/helper.nif"));
+
+        drawn.Select(p => p.Part.Name).ShouldBe(shapes.Where(s => s != hidden).Select(s => s.Name!.String), ignoreOrder: true);
     }
 }

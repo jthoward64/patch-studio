@@ -99,7 +99,8 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
         {
             var session = await opening.ConfigureAwait(false);
             var parts = await Task.Run(() => ModelAssets.Geometry(session, key)).ConfigureAwait(false);
-            return await Task.WhenAll(parts.Select(async part =>
+            // shapes the game leaves undrawn, such as an author's hidden helper shell or ground plane, are not drawn either
+            return await Task.WhenAll(parts.Where(p => p.Shape.Drawn).Select(async part =>
             {
                 // skin is never shown: a pattern the size of its texture stands in, whichever mesh carries it
                 if (part.Shape.Skin)

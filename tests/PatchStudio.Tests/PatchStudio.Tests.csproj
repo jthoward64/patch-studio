@@ -11,6 +11,7 @@
     <None Include="..\..\build\flatpak\*.yml;..\..\build\flatpak\*.desktop;..\..\build\flatpak\*.metainfo.xml;..\..\build\flatpak\*.svg"
           LinkBase="flatpak" CopyToOutputDirectory="PreserveNewest" />
     <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\assets\skyrimse\outfits\guard\cuirassf_1.nif" LinkBase="assets\skyrimse\outfits\guard" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
 </Project>

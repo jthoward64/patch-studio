@@ -38,6 +38,8 @@ internal sealed partial class RecordListView : UserControl
     private RecordRowViewModel? _menuRow;
     private RecordListViewModel? _list;
     private IDisposable? _stepping;
+    private IDisposable? _relisted;
+    private bool _reselecting;
 
     public RecordListView()
         : this(new RecordsPanel())
@@ -89,6 +91,7 @@ internal sealed partial class RecordListView : UserControl
             _list?.PropertyChanged -= ListChanged;
             _stepping?.Dispose();
             _scrolling?.Dispose();
+            _relisted?.Dispose();
         };
     }
 
@@ -104,12 +107,17 @@ internal sealed partial class RecordListView : UserControl
         _list?.PropertyChanged -= ListChanged;
         _stepping?.Dispose();
         _scrolling?.Dispose();
+        _relisted?.Dispose();
         _list = DataContext as RecordListViewModel;
         if (this.IsAttachedToVisualTree() && _list is not null)
         {
             _list.PropertyChanged += ListChanged;
             _stepping = Observable.Merge(_list.SelectNext, _list.SelectPrevious, _list.DoneAndNext, _list.DoneAndPrevious).Subscribe(Step);
             _scrolling = _list.WhenAnyValue(l => l.ScrollPending).Subscribe(row => Dispatcher.UIThread.Post(() => ScrollPending(row), DispatcherPriority.Background));
+            // a selection given while its rows were not listed, as while a restored filter is still read, shows once they are
+            var rows = (INotifyCollectionChanged)_list.Rows;
+            rows.CollectionChanged += Relisted;
+            _relisted = System.Reactive.Disposables.Disposable.Create(() => rows.CollectionChanged -= Relisted);
             ShowSelected(_list.Selected);
             ShowSelectedRows();
             ShowSort();
@@ -154,6 +162,21 @@ internal sealed partial class RecordListView : UserControl
         }
     }
 
+    // once for a run of changes
+    private void Relisted(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (!_reselecting)
+        {
+            _reselecting = true;
+            Dispatcher.UIThread.Post(() =>
+            {
+                _reselecting = false;
+                ShowSelectedRows();
+            }, DispatcherPriority.Background);
+        }
+    }
+
+
     private void ShowSelected(RecordRowViewModel? selected)
     {
         if (ReferenceEquals(Records.SelectedItem, selected))
@@ -188,6 +211,13 @@ internal sealed partial class RecordListView : UserControl
         _replacingSelection = true;
         try
         {
+            // the grid can keep a focused row it did not list, as one focused while filtered out, which rows added to it then lose
+            if (shown.Count == 0 && rows.Count > 0)
+            {
+                Records.SelectedItem = null;
+                Records.SelectedItem = _list.Selected is { } focused && rows.Contains(focused) ? focused : rows[0];
+                shown = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
+            }
             foreach (var gone in shown.Except(rows))
             {
                 Records.SelectedItems.Remove(gone);

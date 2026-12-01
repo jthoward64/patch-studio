@@ -78,6 +78,9 @@ public sealed class RecordListLeftOffTests
 
         // as reopening a project puts its filter back, then asks for the row left at the top
         list.Filters.Apply(new SavedFilter("", [new SavedChip("plugin", false, [new SavedValue("Armory.esp", "Armory.esp")])]));
+        var picked = list.Rows.Where(r => r.Name is "Armor 244" or "Armor 246").ToList();
+        list.Selected = picked[0];
+        list.SelectedRows = picked;
         list.ScrollTo(wanted);
         if (!shownFirst)
         {
@@ -89,6 +92,39 @@ public sealed class RecordListLeftOffTests
         var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
         await Ui.Until(() => list.Rows.Count == 150 && TopRow(grid) == "Armor 240", "Armor 240 at the top of the filtered list", () => $"{list.Rows.Count} rows, top {TopRow(grid)}").ConfigureAwait(true);
         list.Top.ShouldBe(wanted);
+        await Ui.Until(() => grid.SelectedItems.Count == 2, "the two still selected in the grid", () => $"{grid.SelectedItems.Count} selected").ConfigureAwait(true);
+        list.Selected.ShouldBe(picked[0]);
+        list.SelectedRows.ShouldBe(picked, ignoreOrder: true);
+        window.Close();
+    });
+
+    [Fact]
+    public Task ASelectionGivenWhileItsRowsAreNotListedShowsInTheGridOnceTheyAre() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        for (var i = 0; i < 20; i++)
+        {
+            armory.Armors.AddNew("Armor" + i.ToString("00", CultureInfo.InvariantCulture)).Name = "Armor " + i.ToString("00", CultureInfo.InvariantCulture);
+        }
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 20, "the armors listed").ConfigureAwait(true);
+        var list = project.Records!;
+        var picked = list.Rows.Where(r => r.Name is "Armor 03" or "Armor 05").ToList();
+        var window = new Window { Width = 1000, Height = 400, Content = new RecordListView { DataContext = list } };
+        window.Show();
+        var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
+        // as a restored chip whose values are still being read lists nothing
+        list.Search = "nothing matches this";
+        await Ui.Until(() => list.Rows.Count == 0, "nothing listed").ConfigureAwait(true);
+
+        list.Selected = picked[0];
+        list.SelectedRows = picked;
+        list.Search = "";
+
+        await Ui.Until(() => list.Rows.Count == 20 && grid.SelectedItems.Count == 2, "the two shown selected once listed", () => $"{list.Rows.Count} rows, {grid.SelectedItems.Count} selected: {string.Join(",", grid.SelectedItems.OfType<RecordRowViewModel>().Select(r => r.Name))}; grid focus {(grid.SelectedItem as RecordRowViewModel)?.Name}, list focus {list.Selected?.Name}, list rows {string.Join(",", list.SelectedRows.Select(r => r.Name))}").ConfigureAwait(true);
+        grid.SelectedItem.ShouldBe(picked[0]);
+        list.SelectedRows.ShouldBe(picked, ignoreOrder: true);
         window.Close();
     });
 

@@ -11,12 +11,28 @@ SPDX-License-Identifier: GPL-3.0-only
              x:Class="PatchStudio.Views.Projects.TraitsDocumentView"
              x:DataType="vm:TraitsDocumentViewModel">
   <DockPanel Margin="{StaticResource EditorPadding}">
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="{StaticResource EditorBarMargin}" Spacing="{StaticResource ToolbarSpacing}">
-      <ToggleButton Content="{x:Static res:Strings.TraitsTitle}" IsChecked="{Binding ShowsTraits}" ToolTip.Tip="{x:Static res:Strings.TraitsViewTip}" />
-      <ToggleButton Content="{x:Static res:Strings.EditsView}" IsChecked="{Binding ShowsEdits}" ToolTip.Tip="{x:Static res:Strings.EditsViewTip}" />
-      <ToggleButton Content="{x:Static res:Strings.RulesView}" IsChecked="{Binding ShowsRules}" ToolTip.Tip="{x:Static res:Strings.RulesViewTip}" />
-      <ToggleButton Content="{x:Static res:Strings.OutfitView}" IsChecked="{Binding ShowsOutfit}" ToolTip.Tip="{x:Static res:Strings.OutfitViewTip}" IsVisible="{Binding OffersOutfit}" />
-    </StackPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="{StaticResource EditorBarMargin}">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
+        <ToggleButton Content="{x:Static res:Strings.TraitsTitle}" IsChecked="{Binding ShowsTraits}" ToolTip.Tip="{x:Static res:Strings.TraitsViewTip}" />
+        <ToggleButton Content="{x:Static res:Strings.EditsView}" IsChecked="{Binding ShowsEdits}" ToolTip.Tip="{x:Static res:Strings.EditsViewTip}" />
+        <ToggleButton Content="{x:Static res:Strings.RulesView}" IsChecked="{Binding ShowsRules}" ToolTip.Tip="{x:Static res:Strings.RulesViewTip}" />
+        <ToggleButton Content="{x:Static res:Strings.OutfitView}" IsChecked="{Binding ShowsOutfit}" ToolTip.Tip="{x:Static res:Strings.OutfitViewTip}" IsVisible="{Binding OffersOutfit}" />
+      </StackPanel>
+      <ItemsControl Classes="segments" ItemsSource="{Binding Flags.Choices}" IsVisible="{Binding Flags.HasRecords}" HorizontalAlignment="Left" VerticalAlignment="Center">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FlagChoice">
+            <ToggleButton IsChecked="{Binding IsChosen}" Classes.partial="{Binding IsPartial}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+              <Viewbox Width="14" Height="14">
+                <Path Classes="glyph" Data="{Binding Flag, Converter={x:Static p:FlagIcons.Glyph}}" Fill="{Binding Flag, Converter={x:Static p:FlagIcons.Brush}}" />
+              </Viewbox>
+            </ToggleButton>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DockPanel>
     <Grid>
       <t:TraitsView DataContext="{Binding Traits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsTraits}" />
       <p:EditsView DataContext="{Binding Edits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsEdits}" />

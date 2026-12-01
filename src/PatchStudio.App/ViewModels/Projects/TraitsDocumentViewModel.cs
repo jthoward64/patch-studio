@@ -29,9 +29,10 @@ internal sealed class TraitsDocumentViewModel : ReactiveObject
     /// <param name="traits">The Traits view.</param>
     /// <param name="edits">Makes the Edits view, told whether it is in sight.</param>
     /// <param name="rules">Makes the Rules view, told whether it is in sight.</param>
-    public TraitsDocumentViewModel(TraitsViewModel traits, Func<IObservable<bool>, EditsViewModel> edits, Func<IObservable<bool>, RulesViewModel> rules)
+    /// <param name="flags">The records' flags.</param>
+    public TraitsDocumentViewModel(TraitsViewModel traits, Func<IObservable<bool>, EditsViewModel> edits, Func<IObservable<bool>, RulesViewModel> rules, FlagStripViewModel flags)
     {
-        Traits = traits;
+        (Traits, Flags) = (traits, flags);
         Edits = edits(this.WhenAnyValue(d => d.View).Select(v => v == TraitsDocumentView.Edits));
         Rules = rules(this.WhenAnyValue(d => d.View).Select(v => v == TraitsDocumentView.Rules));
         this.WhenAnyValue(d => d.View).Subscribe(v => traits.Outfit.IsShown = v == TraitsDocumentView.Outfit);
@@ -48,6 +49,8 @@ internal sealed class TraitsDocumentViewModel : ReactiveObject
     public EditsViewModel Edits { get; }
 
     public RulesViewModel Rules { get; }
+
+    public FlagStripViewModel Flags { get; }
 
     public TraitsDocumentView View
     {

@@ -42,5 +42,6 @@ SPDX-License-Identifier: GPL-3.0-only
     <StyleInclude Source="/Styles/Surfaces.axaml" />
     <StyleInclude Source="/Styles/Text.axaml" />
     <StyleInclude Source="/Styles/Headings.axaml" />
+    <StyleInclude Source="/Styles/Segments.axaml" />
   </Application.Styles>
 </Application>

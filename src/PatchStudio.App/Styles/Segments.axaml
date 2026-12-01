@@ -1,0 +1,29 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- one choice of several as one strip, rounded only at its ends -->
+  <Style Selector="ItemsControl.segments ToggleButton">
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Margin" Value="0,0,-1,2" />
+  </Style>
+  <Style Selector="ItemsControl.segments > ContentPresenter:nth-child(1) ToggleButton">
+    <Setter Property="CornerRadius" Value="3,0,0,3" />
+  </Style>
+  <!-- the last keeps inside the strip, or its rounded end is clipped -->
+  <Style Selector="ItemsControl.segments > ContentPresenter:nth-last-child(1) ToggleButton">
+    <Setter Property="CornerRadius" Value="0,3,3,0" />
+    <Setter Property="Margin" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="ItemsControl.segments > ContentPresenter:nth-child(1):nth-last-child(1) ToggleButton">
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Margin" Value="0,0,0,2" />
+  </Style>
+  <!-- a choice some of the selected records have and others do not: outlined, not pressed -->
+  <Style Selector="ToggleButton.partial">
+    <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+</Styles>

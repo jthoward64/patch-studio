@@ -54,7 +54,8 @@ internal sealed class TraitsTab : IDisposable
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
         Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(CoverageFactsAsync, SexesDifferAsync));
         Document = new TraitsDocumentViewModel(
-            Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems));
+            Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
+            new FlagStripViewModel(actions => act.Run(actions)));
         var shared = _requests.Requests.Select((target, index) => (Target: target, Number: index + 1)).Publish();
         _subscriptions.Add(shared.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(t =>
         {
@@ -76,7 +77,8 @@ internal sealed class TraitsTab : IDisposable
                     _shown = a.Request.Target;
                     _shownTargets.OnNext(a.Request.Target);
                     Document.OffersOutfit = a.Request.Target.Kind?.Signature == "ARMO";
-                    Traits.Show(a.Result!, a.Request.Target.Rows.Count);
+                    Traits.Show(a.Result.Traits, a.Request.Target.Rows.Count);
+                    Document.Flags.Show(a.Result.Flags);
                 }
                 ShowWorking();
             }));
@@ -138,11 +140,12 @@ internal sealed class TraitsTab : IDisposable
 
     private void ShowWorking() => Traits.Working = _traitsFor != _asked || _suggestionsFor != _asked;
 
-    private async Task<TraitSelection> SelectionAsync(TraitsTarget target, CancellationToken cancel)
+    // the records' Traits and the flag each carries
+    private async Task<(TraitSelection Traits, IReadOnlyList<(FormKey Record, FlagKind Flag)> Flags)> SelectionAsync(TraitsTarget target, CancellationToken cancel)
     {
         if (target is not { Kind: { } kind, Rows.Count: > 0 })
         {
-            return TraitSelection.None;
+            return (TraitSelection.None, []);
         }
         var session = await _session.ConfigureAwait(false);
         return await Task.Run(() =>
@@ -150,7 +153,8 @@ internal sealed class TraitsTab : IDisposable
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
             var replay = session.Replay;
             var manual = ManualEdits.State(records, replay, session.Modlist, session.Writers);
-            return new TraitSelection(
+            IReadOnlyList<(FormKey, FlagKind)> flags = [.. records.Select(r => (r.FormKey, replay.Flags.GetValueOrDefault(r.FormKey)))];
+            return (new TraitSelection(
                 TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records, manual,
                 manual.Links.Keys.ToDictionary(l => l, l => LinkChoices.Of(LinkTargets.Of(session, l, records))),
                 manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kind("Keyword")).Records.Where(k => k.Type == "AttachPoint")],
@@ -158,7 +162,7 @@ internal sealed class TraitsTab : IDisposable
                 manual.ObjectModRecords == 0 ? [] : session.Records.Kinds,
                 EntriesSelections.Of(session, records),
                 DistributeStates.Of(session, kind, records),
-                session.Patchers.Facts);
+                session.Patchers.Facts), flags);
         }, cancel).ConfigureAwait(false);
     }
 

@@ -126,6 +126,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxSelectorFocusBorderBrush}" />
   </Style>
   <Style Selector="Border.tokens c|SearchComboBox.inline">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="MinWidth" Value="{StaticResource ListAddWidth}" />
     <Setter Property="Margin" Value="0,0,0,4" />
   </Style>

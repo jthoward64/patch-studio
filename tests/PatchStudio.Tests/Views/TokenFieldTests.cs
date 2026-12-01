@@ -64,6 +64,9 @@ public sealed class TokenFieldTests
         adder.Classes.ShouldContain("inline");
         adder.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "AddGlyph").IsEffectivelyVisible.ShouldBeTrue();
         adder.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "DropDownGlyph").IsEffectivelyVisible.ShouldBeFalse();
+        // the adder fills the rest of its line
+        adder.Bounds.Right.ShouldBe(field.Bounds.Width, 0.5);
+        adder.Bounds.Width.ShouldBeGreaterThan(adder.MinWidth);
         errors.Logged.ShouldBeEmpty();
     });
 

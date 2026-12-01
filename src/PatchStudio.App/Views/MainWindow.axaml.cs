@@ -29,6 +29,7 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         InitializeComponent();
         _defaultSize = new Size(Width, Height);
         CloseGuard.Attach(this, () => ViewModel?.Project is { IsDirty: true }, () => ViewModel!.ResolveUnsavedAsync());
+        MouseSteps.Attach(this, () => ViewModel?.Project?.Records);
         Closed += (_, _) => ViewModel?.KeepWindowSize(SizeLeft());
         this.WhenActivated(disposables =>
         {

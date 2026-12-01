@@ -378,18 +378,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" Margin="4,0,0,0" />
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.TraitsFilter}" AutomationProperties.Name="{x:Static res:Strings.TraitsFilter}" />
       </DockPanel>
-      <DockPanel Margin="0,4,0,0">
-        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.PresetsEdit}" Command="{Binding Presets.Edit}" Margin="4,0,0,0" />
-        <c:SearchComboBox Name="Presets" ItemsSource="{Binding Presets.Choices}" SelectedItem="{Binding Presets.Picked}" IsDropDownOpen="{Binding Presets.IsOpen}"
-                          HorizontalAlignment="Stretch" MaxDropDownHeight="400" PlaceholderText="{x:Static res:Strings.PresetsPlaceholder}" ToolTip.Tip="{x:Static res:Strings.PresetsTip}"
-                          TextSearch.TextBinding="{Binding Label, DataType=vm:PresetChoice}" AutomationProperties.Name="{x:Static res:Strings.PresetsPlaceholder}">
-          <c:SearchComboBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:PresetChoice">
-              <TextBlock Text="{Binding Label}" />
-            </DataTemplate>
-          </c:SearchComboBox.ItemTemplate>
-        </c:SearchComboBox>
-      </DockPanel>
+      <t:PresetsBar DataContext="{Binding Presets}" Margin="0,4,0,0" />
       <c:WorkingBar Margin="0,4,0,0" IsVisible="{Binding Working}" />
       <Button Content="{x:Static res:Strings.SuggestionAcceptAll}" Command="{Binding AcceptAll}" ToolTip.Tip="{x:Static res:Strings.SuggestionAcceptAllTip}"
               HorizontalAlignment="Right" Margin="0,4,0,0" IsVisible="{Binding !!Suggested.Count}" />

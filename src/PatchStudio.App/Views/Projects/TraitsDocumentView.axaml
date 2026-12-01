@@ -21,7 +21,10 @@ SPDX-License-Identifier: GPL-3.0-only
       <t:TraitsView DataContext="{Binding Traits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsTraits}" />
       <p:EditsView DataContext="{Binding Edits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsEdits}" />
       <p:RulesView DataContext="{Binding Rules}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsRules}" />
-      <t:OutfitView DataContext="{Binding Traits.Outfit}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsOutfit}" />
+      <DockPanel IsVisible="{Binding ShowsOutfit}">
+        <t:PresetsBar DockPanel.Dock="Top" DataContext="{Binding Traits.Presets}" Margin="{StaticResource SectionMargin}" />
+        <t:OutfitView DataContext="{Binding Traits.Outfit}" />
+      </DockPanel>
     </Grid>
   </DockPanel>
 </UserControl>

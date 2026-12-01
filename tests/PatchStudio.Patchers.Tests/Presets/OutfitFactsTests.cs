@@ -146,15 +146,17 @@ public sealed class OutfitFactsTests
     }
 
     [Fact]
-    public void RevealingIsItsOwnAnswerWritingEroticArmorAloneBesideWhateverTheWholeOutfitIs()
+    public void RevealingIsItsOwnAnswerWritingEroticArmorAndOrfRevealingBesideWhateverTheWholeOutfitIs()
     {
         var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
         var map = new OutfitFactMap(session.Facts).For("female");
         var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
         var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
 
-        map.Write(new Dictionary<string, string> { ["erotic"] = "erotic" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe(["EroticArmor"]);
-        map.Write(new Dictionary<string, string> { ["whole"] = "halfNaked" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ShouldNotContain("EroticArmor");
+        map.Write(new Dictionary<string, string> { ["erotic"] = "erotic" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe(["EroticArmor", "ORF_Revealing"], ignoreOrder: true);
+        var halfNaked = map.Write(new Dictionary<string, string> { ["whole"] = "halfNaked" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ToList();
+        halfNaked.ShouldNotContain("EroticArmor");
+        halfNaked.ShouldNotContain("ORF_Revealing");
 
         var read = map.Read(States(traits, installed, ["EroticArmor", "SLA_ArmorHalfNakedBikini"])).Answers;
         (read["erotic"], read["whole"]).ShouldBe(("erotic", "bikiniArmor"));

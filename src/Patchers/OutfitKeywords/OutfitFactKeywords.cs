@@ -125,7 +125,7 @@ internal static class OutfitFactKeywords
         Says("ORF_Cleavage", Is("top", "cleavage", "lowCut")),
         Says("ORF_ShortSkirt", Is("skirt", "short", "mini", "micro")),
         Says("ORF_NearlyNaked", Is("whole", "nearlyNaked")),
-        Says("ORF_Revealing", Is("whole", "halfNaked", "bikiniArmor")),
+        Says("ORF_Revealing", Is("erotic", "erotic")),
     ];
 
     // an area exposed by underwear counts only on an item marked as underwear

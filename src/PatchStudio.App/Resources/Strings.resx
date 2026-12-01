@@ -3639,8 +3639,17 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>A top cut low enough to show much of the breasts</value>
   </data>
-  <data name="PresetStateTipNoCover" xml:space="preserve">
-    <value>Worn there but covers nothing, such as straps</value>
+  <data name="PresetStateTipTopNoCover" xml:space="preserve">
+    <value>An outer piece over the chest that hides nothing, such as a harness: chest showing, not topless</value>
+  </data>
+  <data name="PresetStateTipBraNoCover" xml:space="preserve">
+    <value>A bra that hides nothing, such as open cups: shows as a bra, chest showing, not topless</value>
+  </data>
+  <data name="PresetStateTipBottomNoCover" xml:space="preserve">
+    <value>An outer piece over the hips that hides nothing, such as a bare waistband: showing, not bottomless</value>
+  </data>
+  <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
+    <value>Panties that hide nothing, such as crotchless: shows as underwear, not bottomless</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>A tiny bikini top that barely covers the nipples</value>

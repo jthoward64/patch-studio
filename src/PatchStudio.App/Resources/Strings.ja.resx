@@ -3588,8 +3588,17 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>胸の大部分が見えるほど深く開いたトップス</value>
   </data>
-  <data name="PresetStateTipNoCover" xml:space="preserve">
-    <value>身に着けているが何も覆わない (ストラップなど)</value>
+  <data name="PresetStateTipTopNoCover" xml:space="preserve">
+    <value>胸の上の何も隠さない外側の装備 (ハーネスなど): 胸は見えるがトップレスではない</value>
+  </data>
+  <data name="PresetStateTipBraNoCover" xml:space="preserve">
+    <value>何も隠さないブラ (オープンカップなど): ブラとして見え、胸も見えるがトップレスではない</value>
+  </data>
+  <data name="PresetStateTipBottomNoCover" xml:space="preserve">
+    <value>腰の上の何も隠さない外側の装備 (ウエストバンドだけなど): 見えるがボトムレスではない</value>
+  </data>
+  <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
+    <value>何も隠さないショーツ (オープンクロッチなど): 下着として見えるがボトムレスではない</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>乳首をかろうじて隠すだけの小さなビキニトップ</value>

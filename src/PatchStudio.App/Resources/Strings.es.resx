@@ -3588,8 +3588,17 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>Una prenda superior tan escotada que muestra gran parte de los pechos</value>
   </data>
-  <data name="PresetStateTipNoCover" xml:space="preserve">
-    <value>Se lleva ahí pero no cubre nada, como unas correas</value>
+  <data name="PresetStateTipTopNoCover" xml:space="preserve">
+    <value>Una pieza exterior sobre el pecho que no oculta nada, como un arnés: pecho a la vista, no en topless</value>
+  </data>
+  <data name="PresetStateTipBraNoCover" xml:space="preserve">
+    <value>Un sujetador que no oculta nada, como copas abiertas: se ve como sujetador, pecho a la vista, no en topless</value>
+  </data>
+  <data name="PresetStateTipBottomNoCover" xml:space="preserve">
+    <value>Una pieza exterior sobre las caderas que no oculta nada, como una cinturilla sola: a la vista, no sin parte de abajo</value>
+  </data>
+  <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
+    <value>Bragas que no ocultan nada, como abiertas: se ven como ropa interior, no sin parte de abajo</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>Un bikini diminuto que apenas cubre los pezones</value>

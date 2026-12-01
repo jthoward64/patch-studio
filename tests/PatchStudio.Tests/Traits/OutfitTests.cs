@@ -22,6 +22,8 @@ public sealed class OutfitTests
 {
     private static readonly SessionOptions Offering = SessionOptions.Default with { OffersMissing = true };
 
+    private static readonly string[] Covering = ["top", "bra", "bottom", "panties"];
+
     [Fact]
     public Task AsksWhatTheAnswersSoFarCallForReadingWhatTheKeywordsSay() => Headless.Run(async () =>
     {
@@ -119,6 +121,16 @@ public sealed class OutfitTests
         offered.Background.ShouldBe(Brush("SemiColorPrimaryLight"));
         window.Close();
     });
+
+    [Fact]
+    public void CoveringNothingSaysForEachPieceWhetherItShowsAsUnderwear()
+    {
+        string?[] tips = [.. Covering.Select(f => PresetText.StateTip(f, OutfitFacts.Of(f)!.States.Single(s => s == "noCover")))];
+
+        tips.ShouldAllBe(t => !string.IsNullOrEmpty(t));
+        tips.Distinct().Count().ShouldBe(4);
+        (tips[0], tips[1], tips[2], tips[3]).ShouldBe((Strings.PresetStateTipTopNoCover, Strings.PresetStateTipBraNoCover, Strings.PresetStateTipBottomNoCover, Strings.PresetStateTipPantiesNoCover));
+    }
 
     [Fact]
     public void AFactTheRecordsDisagreeOnIsMarkedMixedAndOneNoVocabularySaysIsNotAsked()

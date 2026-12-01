@@ -3588,8 +3588,17 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>Ein Oberteil, so tief ausgeschnitten, dass viel von den Brüsten zu sehen ist</value>
   </data>
-  <data name="PresetStateTipNoCover" xml:space="preserve">
-    <value>Dort getragen, bedeckt aber nichts, etwa Riemen</value>
+  <data name="PresetStateTipTopNoCover" xml:space="preserve">
+    <value>Ein äußeres Teil über der Brust, das nichts verdeckt, etwa ein Harness: Brust sichtbar, nicht oben ohne</value>
+  </data>
+  <data name="PresetStateTipBraNoCover" xml:space="preserve">
+    <value>Ein BH, der nichts verdeckt, etwa mit offenen Körbchen: als BH sichtbar, Brust sichtbar, nicht oben ohne</value>
+  </data>
+  <data name="PresetStateTipBottomNoCover" xml:space="preserve">
+    <value>Ein äußeres Teil über den Hüften, das nichts verdeckt, etwa ein bloßer Bund: sichtbar, nicht unten ohne</value>
+  </data>
+  <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
+    <value>Ein Slip, der nichts verdeckt, etwa ouvert: als Unterwäsche sichtbar, nicht unten ohne</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>Ein winziges Bikinioberteil, das kaum die Brustwarzen bedeckt</value>

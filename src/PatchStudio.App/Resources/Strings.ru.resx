@@ -3588,8 +3588,17 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>Верх с таким вырезом, что видна большая часть груди</value>
   </data>
-  <data name="PresetStateTipNoCover" xml:space="preserve">
-    <value>Надето, но ничего не закрывает, например ремешки</value>
+  <data name="PresetStateTipTopNoCover" xml:space="preserve">
+    <value>Верхняя вещь на груди, которая ничего не скрывает, например портупея: грудь видна, но не топлес</value>
+  </data>
+  <data name="PresetStateTipBraNoCover" xml:space="preserve">
+    <value>Бюстгальтер, который ничего не скрывает, например с открытыми чашками: виден как бюстгальтер, грудь видна, но не топлес</value>
+  </data>
+  <data name="PresetStateTipBottomNoCover" xml:space="preserve">
+    <value>Верхняя вещь на бёдрах, которая ничего не скрывает, например один пояс: всё видно, но не без низа</value>
+  </data>
+  <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
+    <value>Трусики, которые ничего не скрывают, например с разрезом: видны как бельё, но не без низа</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>Крошечный лиф, едва закрывающий соски</value>

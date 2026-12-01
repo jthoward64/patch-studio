@@ -3588,8 +3588,17 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>領口低到露出大半胸部的上衣</value>
   </data>
-  <data name="PresetStateTipNoCover" xml:space="preserve">
-    <value>穿著但不遮蓋任何部位，例如綁帶</value>
+  <data name="PresetStateTipTopNoCover" xml:space="preserve">
+    <value>胸部外層不遮擋任何部位的裝備，例如束帶：胸部外露，但不算上空</value>
+  </data>
+  <data name="PresetStateTipBraNoCover" xml:space="preserve">
+    <value>不遮擋任何部位的胸罩，例如開杯：顯示為胸罩，胸部外露，但不算上空</value>
+  </data>
+  <data name="PresetStateTipBottomNoCover" xml:space="preserve">
+    <value>臀部外層不遮擋任何部位的裝備，例如只有腰帶：外露，但不算下空</value>
+  </data>
+  <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
+    <value>不遮擋任何部位的內褲，例如開襠：顯示為內衣，但不算下空</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>幾乎只遮住乳頭的迷你比基尼上裝</value>

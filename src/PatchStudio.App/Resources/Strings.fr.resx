@@ -3588,8 +3588,17 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>Un haut si décolleté qu'il montre une grande partie des seins</value>
   </data>
-  <data name="PresetStateTipNoCover" xml:space="preserve">
-    <value>Porté là mais ne couvre rien, comme des sangles</value>
+  <data name="PresetStateTipTopNoCover" xml:space="preserve">
+    <value>Une pièce extérieure sur la poitrine qui ne cache rien, comme un harnais : poitrine visible, pas seins nus</value>
+  </data>
+  <data name="PresetStateTipBraNoCover" xml:space="preserve">
+    <value>Un soutien-gorge qui ne cache rien, comme des bonnets ouverts : vu comme soutien-gorge, poitrine visible, pas seins nus</value>
+  </data>
+  <data name="PresetStateTipBottomNoCover" xml:space="preserve">
+    <value>Une pièce extérieure sur les hanches qui ne cache rien, comme une simple ceinture : visible, pas sans bas</value>
+  </data>
+  <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
+    <value>Une culotte qui ne cache rien, comme ouverte : vue comme sous-vêtement, pas sans bas</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>Un bikini minuscule qui couvre à peine les tétons</value>

@@ -26,13 +26,13 @@ SPDX-License-Identifier: GPL-3.0-only
         </DropDownButton>
       </StackPanel>
       <c:WorkingBar IsVisible="{Binding Working}" />
-      <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch" IsVisible="{Binding HasChoice}"
+      <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch" IsVisible="{Binding HasChoice}"
                 AutomationProperties.Name="{x:Static res:Strings.Mesh3DChoice}">
         <ComboBox.ItemTemplate>
-          <DataTemplate x:DataType="core:ModelFile"><TextBlock Text="{Binding ., Converter={x:Static res:ModelText.LabelConverter}}" ToolTip.Tip="{Binding Path}" /></DataTemplate>
+          <DataTemplate x:DataType="vm:MeshGroup"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Paths}" /></DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
-      <TextBlock Text="{Binding Only, Converter={x:Static res:ModelText.LabelConverter}}" ToolTip.Tip="{Binding Only.Path, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis"
+      <TextBlock Text="{Binding Only.Label, FallbackValue={x:Null}}" ToolTip.Tip="{Binding Only.Paths, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis"
                  IsVisible="{Binding Only, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <StackPanel Spacing="2" IsVisible="{Binding CanShowRays}">
         <WrapPanel Name="RayLegend" ItemSpacing="12" IsVisible="{Binding ShowRays}">

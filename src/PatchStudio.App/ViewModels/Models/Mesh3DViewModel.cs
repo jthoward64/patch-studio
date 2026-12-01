@@ -12,12 +12,12 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Models;
 
-/// <summary>The focused record's chosen mesh, with its textures, and the body it is worn over, to draw in 3D.</summary>
+/// <summary>The focused record's chosen meshes, with their textures, and the body they are worn over, to draw in 3D.</summary>
 internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
 {
     private readonly CompositeDisposable _subscriptions = [];
     private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
-    private readonly Subject<ModelFile?> _draws = new();
+    private readonly Subject<MeshGroup?> _draws = new();
     private string? _listError;
     private IReadOnlyList<ModelFile> _body = [];
     private (RecordKind Kind, RecordSummary Record)? _shown;
@@ -48,10 +48,11 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
             _listError = ProblemText.Optional(a.Error);
             _body = a.Result.Body ?? [];
             Files = a.Result.Files ?? [];
+            Choices = MeshGroup.Of(Files);
             var sex = Choice?.Sex ?? previewSex();
-            // the user's choice where this record has one like it; else what is worn, of the chosen sex if it has one; another race's mesh only when nothing is worn
-            var selected = Files.Where(m => Choice?.Fits(m) == true).OrderBy(m => !m.Worn).FirstOrDefault()
-                ?? Files.FirstOrDefault(m => m.Worn && m.Sex == sex) ?? Files.FirstOrDefault(m => m.Worn) ?? Files.FirstOrDefault(m => m.Sex == sex) ?? (Files.Count > 0 ? Files[0] : null);
+            // the user's choice where this record has one like it; else what is worn, of the chosen sex if it has one; another race's meshes only when nothing is worn
+            var selected = Choices.FirstOrDefault(g => g.Kind == Choice)
+                ?? Choices.FirstOrDefault(g => g.Worn && g.Sex == sex) ?? Choices.FirstOrDefault(g => g.Worn) ?? Choices.FirstOrDefault(g => g.Sex == sex) ?? (Choices.Count > 0 ? Choices[0] : null);
             // another record built from the same mesh is drawn again, its rays being its own
             if (Equals(selected, Selected))
             {
@@ -67,15 +68,15 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
         _subscriptions.Add(this.WhenAnyValue(m => m.Selected).Skip(1).Subscribe(_draws.OnNext));
         _subscriptions.Add(this.WhenAnyValue(m => m.ShowBody, m => m.ShowRays).Skip(1).Subscribe(_ => _draws.OnNext(Selected)));
         // no mesh is a drawing too, so it replaces a draw still running for the record before
-        var drawings = _draws.Do(_ => Working = true).Latest(async (f, _) =>
+        var drawings = _draws.Do(_ => Working = true).Latest(async (g, _) =>
         {
-            if (f is null)
+            if (g is null)
             {
                 return [];
             }
-            var wearer = ShowBody && f.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
-            var cast = ShowRays && rays is not null && f.Sex is { } raySex && _shown is { } shown ? rays(shown.Kind, shown.Record, raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
-            var parts = await Task.WhenAll([draw(f), cast, .. wearer.Select(draw)]).ConfigureAwait(false);
+            var wearer = ShowBody && g.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
+            var cast = ShowRays && rays is not null && g.Sex is { } raySex && _shown is { } shown ? rays(shown.Kind, shown.Record, raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
+            var parts = await Task.WhenAll([.. g.Files.Select(draw), cast, .. wearer.Select(draw)]).ConfigureAwait(false);
             return (IReadOnlyList<RenderPart>)[.. parts.SelectMany(p => p)];
         });
         _subscriptions.Add(drawings.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
@@ -97,14 +98,26 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
         }
     } = [];
 
-    /// <summary>Whether there is more than one mesh to choose from.</summary>
-    public bool HasChoice => Files.Count > 1;
+    /// <summary>The focused record's meshes by kind, each kind drawn together.</summary>
+    public IReadOnlyList<MeshGroup> Choices
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasChoice));
+            this.RaisePropertyChanged(nameof(Only));
+        }
+    } = [];
 
-    /// <summary>The focused record's mesh when it has exactly one.</summary>
-    public ModelFile? Only => Files.Count == 1 ? Files[0] : null;
+    /// <summary>Whether there is more than one kind of mesh to choose from.</summary>
+    public bool HasChoice => Choices.Count > 1;
 
-    /// <summary>The mesh drawn; one the user picks becomes the <see cref="Choice"/>.</summary>
-    public ModelFile? Selected
+    /// <summary>The focused record's meshes when they are all of one kind.</summary>
+    public MeshGroup? Only => Choices.Count == 1 ? Choices[0] : null;
+
+    /// <summary>The meshes drawn; those the user picks become the <see cref="Choice"/>.</summary>
+    public MeshGroup? Selected
     {
         get;
         set
@@ -112,7 +125,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
             this.RaiseAndSetIfChanged(ref field, value);
             if (!_picking && value is not null)
             {
-                Choice = MeshChoice.Of(value);
+                Choice = value.Kind;
             }
             this.RaisePropertyChanged(nameof(IsWorn));
             this.RaisePropertyChanged(nameof(CanShowRays));
@@ -123,13 +136,13 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
     public MeshChoice? Choice { get; set; }
 
     /// <summary>What a layout keeps of it: the kind of mesh the user picked, else the kind drawn; null with neither.</summary>
-    public MeshChoice? Kept => Choice ?? (Selected is { } drawn ? MeshChoice.Of(drawn) : null);
+    public MeshChoice? Kept => Choice ?? Selected?.Kind;
 
     /// <summary>Takes a layout's kept kind of mesh, drawing one like it at once where the record shown has one.</summary>
     public void Keep(MeshChoice choice)
     {
         Choice = choice;
-        if (Files.Where(choice.Fits).OrderBy(m => !m.Worn).FirstOrDefault() is { } like && !Equals(like, Selected))
+        if (Choices.FirstOrDefault(g => g.Kind == choice) is { } like && !Equals(like, Selected))
         {
             _picking = true;
             Selected = like;
@@ -137,7 +150,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
         }
     }
 
-    /// <summary>Whether the mesh drawn is worn, an armor addon's model for one sex, so a body and coverage go with it.</summary>
+    /// <summary>Whether the meshes drawn are worn, an armor addon's models for one sex, so a body and coverage go with them.</summary>
     public bool IsWorn => Selected?.Sex is not null;
 
     /// <summary>Whether the body the chosen mesh is worn over is drawn with it.</summary>

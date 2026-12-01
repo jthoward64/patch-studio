@@ -32,16 +32,16 @@ public sealed class Mesh3DViewModelTests
         mesh.IsShown = true;
 
         mesh.Show(Armor, Record("Both", 1));
-        await Ui.Until(() => mesh.Selected == Female, "the female mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+        await Ui.Until(() => Shows(mesh, Female), "the female mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
         sex = MaleFemaleGender.Male;
         mesh.Show(Armor, Record("Both", 2));
-        await Ui.Until(() => mesh.Selected == Male, "the male mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+        await Ui.Until(() => Shows(mesh, Male), "the male mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
         mesh.HasChoice.ShouldBeTrue();
         mesh.Only.ShouldBeNull();
         mesh.Show(Armor, Record("Ground", 3));
-        await Ui.Until(() => mesh.Selected == Ground, "the only mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+        await Ui.Until(() => Shows(mesh, Ground), "the only mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
         mesh.HasChoice.ShouldBeFalse();
-        mesh.Only.ShouldBe(Ground);
+        mesh.Only.ShouldNotBeNull().Files.ShouldBe([Ground]);
     });
 
     [Fact]
@@ -60,10 +60,10 @@ public sealed class Mesh3DViewModelTests
         mesh.IsShown = true;
 
         mesh.Show(Armor, Record("Wig", 1));
-        await Ui.Until(() => mesh.Selected == wig, "the worn wig though no man's is worn", () => $"{mesh.Selected}").ConfigureAwait(true);
+        await Ui.Until(() => Shows(mesh, wig), "the worn wig though no man's is worn", () => $"{mesh.Selected}").ConfigureAwait(true);
         sex = MaleFemaleGender.Female;
         mesh.Show(Armor, Record("Wig", 2));
-        await Ui.Until(() => mesh.Selected == wig, "the worn wig", () => $"{mesh.Selected}").ConfigureAwait(true);
+        await Ui.Until(() => Shows(mesh, wig), "the worn wig", () => $"{mesh.Selected}").ConfigureAwait(true);
     });
 
     [Fact]
@@ -123,10 +123,10 @@ public sealed class Mesh3DViewModelTests
         mesh.IsShown = true;
 
         mesh.Show(Armor, Record("Both", 1));
-        await Ui.Until(() => mesh.Selected == Female, "the female mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
+        await Ui.Until(() => Shows(mesh, Female), "the female mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
         mesh.IsWorn.ShouldBeTrue();
         mesh.CanShowRays.ShouldBeTrue();
-        mesh.Selected = Ground;
+        mesh.Selected = Of(mesh, Ground);
         mesh.IsWorn.ShouldBeFalse();
         mesh.CanShowRays.ShouldBeFalse();
         mesh.Show(Armor, Record("Ground", 2));
@@ -154,21 +154,21 @@ public sealed class Mesh3DViewModelTests
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
         mesh.Show(Armor, Record("Both", 1));
-        await Ui.Until(() => mesh.Selected == Female, "the preview sex's mesh").ConfigureAwait(true);
+        await Ui.Until(() => Shows(mesh, Female), "the preview sex's mesh").ConfigureAwait(true);
         mesh.Choice.ShouldBeNull();
 
-        mesh.Selected = Male;
+        mesh.Selected = Of(mesh, Male);
         mesh.Show(Armor, Record("Ground", 2));
-        await Ui.Until(() => mesh.Selected == Ground, "the ground mesh, all there is").ConfigureAwait(true);
+        await Ui.Until(() => Shows(mesh, Ground), "the ground mesh, all there is").ConfigureAwait(true);
         mesh.Choice.ShouldBe(MeshChoice.Of(Male));
         mesh.Show(Armor, Record("Both", 3));
-        await Ui.Until(() => mesh.Selected == Male, "the male mesh again", () => $"{mesh.Selected}").ConfigureAwait(true);
+        await Ui.Until(() => Shows(mesh, Male), "the male mesh again", () => $"{mesh.Selected}").ConfigureAwait(true);
 
         mesh.Show(Armor, Record("Races", 4));
-        await Ui.Until(() => mesh.Files.Count == 2 && mesh.Selected?.Path == "female.nif", "a woman's mesh, there being no man's").ConfigureAwait(true);
-        mesh.Selected = khajiitFemale;
+        await Ui.Until(() => mesh.Files.Count == 2 && mesh.Selected?.Files[0].Path == "female.nif", "a woman's mesh, there being no man's").ConfigureAwait(true);
+        mesh.Selected = Of(mesh, khajiitFemale);
         mesh.Show(Armor, Record("MoreRaces", 5));
-        await Ui.Until(() => mesh.Selected?.Path == "other.nif", "the Khajiit mesh again", () => $"{mesh.Selected}").ConfigureAwait(true);
+        await Ui.Until(() => mesh.Selected?.Files[0].Path == "other.nif", "the Khajiit mesh again", () => $"{mesh.Selected}").ConfigureAwait(true);
     });
 
     [Fact]
@@ -198,6 +198,40 @@ public sealed class Mesh3DViewModelTests
         first.Orbit.Yaw = 10;
         second.Orbit.Yaw.ShouldBe(90);
     }
+
+    [Fact]
+    public Task MeshesTheRecordPutsOnOneWearerAreOneChoiceDrawnTogetherAndAnotherRacesAreNamedForIt() => Headless.Run(async () =>
+    {
+        var armor = new ModelFile(ModelPart.Addon, "armors/ursine_1.nif", Sex: MaleFemaleGender.Female) { Addon = "UrsineAA", Worn = true };
+        var bra = new ModelFile(ModelPart.Addon, "bra/ursine_1.nif", Sex: MaleFemaleGender.Female) { Addon = "UrsineBraAA", Worn = true };
+        var khajiit = new ModelFile(ModelPart.Addon, "ursine_khajiit_0.nif", Sex: MaleFemaleGender.Male) { Addon = "UrsineAA", Race = "KhajiitRace" };
+        var drawn = new List<string>();
+        using var mesh = new Mesh3DViewModel(
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([armor, bra, khajiit, Ground]),
+            f =>
+            {
+                lock (drawn)
+                {
+                    drawn.Add(f.Path);
+                }
+                return Task.FromResult<IReadOnlyList<RenderPart>>([]);
+            },
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
+            null,
+            () => MaleFemaleGender.Female, new Orbit());
+        mesh.IsShown = true;
+
+        mesh.Show(Armor, Record("UrsineBra", 1));
+
+        await Ui.Until(() => mesh.Selected is not null && !mesh.Working, "the worn meshes drawn").ConfigureAwait(true);
+        mesh.Choices.Select(g => g.Label).ShouldBe([Resources.Strings.SexFemale, Resources.Punctuation.Qualified(Resources.Strings.SexMale, "Khajiit"), Resources.Strings.ModelGround]);
+        mesh.Selected!.Files.ShouldBe([armor, bra]);
+        drawn.ShouldBe(["armors/ursine_1.nif", "bra/ursine_1.nif"], ignoreOrder: true);
+    });
+
+    private static bool Shows(Mesh3DViewModel mesh, ModelFile file) => mesh.Selected?.Files is [var only] && only == file;
+
+    private static MeshGroup Of(Mesh3DViewModel mesh, ModelFile file) => mesh.Choices.Single(g => g.Files.Contains(file));
 
     private static RecordSummary Record(string editorId, uint id) => new(new FormKey(ModKey.FromFileName("Armory.esp"), id), editorId, null, []);
 }

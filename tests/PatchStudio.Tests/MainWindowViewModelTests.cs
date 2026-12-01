@@ -408,7 +408,7 @@ public sealed class MainWindowViewModelTests
         await Ui.Until(() => project.Mesh3D.Selected is not null, "a mesh to be chosen").ConfigureAwait(true);
 
         project.Mesh3D.Files.Select(f => f.Sex).ShouldBe([MaleFemaleGender.Male, MaleFemaleGender.Female]);
-        project.Mesh3D.Selected!.Path.ShouldBe("Meshes/armory/plate_f.nif");
+        project.Mesh3D.Selected!.Files.Select(f => f.Path).ShouldBe(["Meshes/armory/plate_f.nif"]);
         project.Dispose();
     });
 

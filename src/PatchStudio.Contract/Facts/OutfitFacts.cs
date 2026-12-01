@@ -57,7 +57,7 @@ public static class OutfitFacts
         new("skirtSheer", Grades, [new("skirt", "long", "short", "mini", "micro", "showgirl")], "opaque", HiddenWhen: Body),
         new("skirtTight", ["tight"], [new("skirt", "long", "short", "mini", "micro", "showgirl")], HiddenWhen: Body),
         new("panties", ["panties", "thong", "gString", "cString", "pasties", "bananaHammock", "noCover"], HiddenWhen: Under, RuledOut: [new(NearlyNaked, ["panties", "thong", "bananaHammock"])]),
-        new("pantiesSheer", Grades, [new("panties", "panties", "thong", "cString", "bananaHammock")], "opaque", HiddenWhen: Under),
+        new("pantiesSheer", Grades, [new("panties", "panties", "thong", "gString", "cString", "bananaHammock")], "opaque", HiddenWhen: Under),
         new("chestCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Under),
         new("chestFlashRisk", Risks, [new("chestCurtain", "curtain", "sheerCurtain")], "medium", HiddenWhen: Under),
         new("pelvicCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Curtained),

@@ -146,6 +146,22 @@ public sealed class OutfitFactsTests
     }
 
     [Theory]
+    [InlineData("opaque", "AND_Thong")]
+    [InlineData("high", "AND_ThongT_High")]
+    public void AGStringIsAdvancedNudityDetectionsThongGradedBySeeThrough(string sheer, string thong)
+    {
+        var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts).For("female");
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+
+        var actions = map.Write(new Dictionary<string, string> { ["panties"] = "gString", ["pantiesSheer"] = sheer }, States(traits, installed, []));
+
+        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe([thong, "SLA_ThongGstring"], ignoreOrder: true);
+        map.Read(States(traits, installed, ["SLA_ThongGstring"])).Answers["panties"].ShouldBe("gString");
+    }
+
+    [Theory]
     [InlineData("skirt", "long", "bottom", "noCover", "AND_ArmorBottom_NoCover")]
     [InlineData("whole", "nearlyNaked", "skirt", "long", "SLA_FullSkirt")]
     [InlineData("whole", "coversAll", "top", "noCover", "AND_ArmorTop_NoCover")]

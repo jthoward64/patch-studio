@@ -32,7 +32,7 @@ internal static class OutfitFactKeywords
             .Concat(Graded("ArmorBottom", Is("bottom", "pants", "shorts", "thongPants"), "bottomSheer"))
             .Concat(Graded("Hotpants", Is("bottom", "hotpants"), "bottomSheer"))
             .Concat(Graded("Underwear", Is("panties", "panties"), "pantiesSheer"))
-            .Concat(Graded("Thong", Is("panties", "thong"), "pantiesSheer")))
+            .Concat(Graded("Thong", Is("panties", "thong", "gString"), "pantiesSheer")))
         {
             yield return entry;
         }

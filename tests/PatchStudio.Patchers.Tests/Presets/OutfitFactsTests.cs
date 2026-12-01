@@ -145,6 +145,23 @@ public sealed class OutfitFactsTests
         OutfitFacts.Allowed(bra, "pasties", new Dictionary<string, string> { ["whole"] = "nearlyNaked" }).ShouldBeTrue();
     }
 
+    [Theory]
+    [InlineData("hat", true)]
+    [InlineData("helmet", false)]
+    [InlineData("armorHands", false)]
+    [InlineData("clothingBody", true)]
+    public void AHatCanBeAHoodedCloakWithACapeAndARearCurtainButNotTheBodysOtherQuestions(string piece, bool cloak)
+    {
+        var said = new Dictionary<string, string> { ["piece"] = piece };
+        var curtained = new Dictionary<string, string> { ["piece"] = piece, ["assCurtain"] = "curtain" };
+
+        OutfitFacts.Asked(OutfitFacts.Of("cape")!, said).ShouldBe(cloak);
+        OutfitFacts.Asked(OutfitFacts.Of("assCurtain")!, said).ShouldBe(cloak);
+        OutfitFacts.Asked(OutfitFacts.Of("assFlashRisk")!, curtained).ShouldBe(cloak);
+        OutfitFacts.Asked(OutfitFacts.Of("chestCurtain")!, said).ShouldBe(piece == "clothingBody");
+        OutfitFacts.Asked(OutfitFacts.Of("top")!, said).ShouldBe(piece == "clothingBody");
+    }
+
     [Fact]
     public void RevealingIsItsOwnAnswerWritingEroticArmorAndOrfRevealingBesideWhateverTheWholeOutfitIs()
     {

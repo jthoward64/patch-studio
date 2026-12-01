@@ -19,6 +19,9 @@ public static class OutfitFacts
     private static readonly FactIs NotBody = new("piece", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet");
     private static readonly FactIs NotWorn = new("piece", "helmet", "hat", "armorHands", "clothingHands", "shield", "circlet");
 
+    // a hat can be a hooded cloak, hanging as a cape and over the rear
+    private static readonly FactIs NotCloak = new("piece", "helmet", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet");
+
     // an outfit covering all leaves what is under it unasked, and has nothing to flash
     private static readonly FactIs CoversAll = new("whole", "coversAll");
 
@@ -63,11 +66,11 @@ public static class OutfitFacts
         new("chestFlashRisk", Risks, [new("chestCurtain", "curtain", "sheerCurtain")], "medium", HiddenWhen: Under),
         new("pelvicCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Curtained),
         new("pelvicFlashRisk", Risks, [new("pelvicCurtain", "curtain", "sheerCurtain"), new("skirt", "short", "mini", "micro")], "medium", HiddenWhen: Under, Defaults: ShortRisk),
-        new("assCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Curtained),
-        new("assFlashRisk", Risks, [new("assCurtain", "curtain", "sheerCurtain"), new("skirt", "short", "mini", "micro")], "medium", HiddenWhen: Under, Defaults: ShortRisk),
+        new("assCurtain", ["curtain", "sheerCurtain"], HiddenWhen: [NotCloak, CoversAll, new("skirt", "short", "mini")]),
+        new("assFlashRisk", Risks, [new("assCurtain", "curtain", "sheerCurtain"), new("skirt", "short", "mini", "micro")], "medium", HiddenWhen: [NotCloak, CoversAll], Defaults: ShortRisk),
         new("shoes", ["heels", "killerHeels"], HiddenWhen: [NotWorn]),
         new("legs", ["stockings", "tights", "leggings"], HiddenWhen: [NotWorn]),
-        new("cape", ["full", "mini"], HiddenWhen: Body),
+        new("cape", ["full", "mini"], HiddenWhen: [NotCloak]),
         new("nipples", Areas, HiddenWhen: Under),
         new("navel", Areas, HiddenWhen: Under),
         new("waist", Areas, HiddenWhen: Under),

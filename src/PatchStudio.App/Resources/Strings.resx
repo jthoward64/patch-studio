@@ -3619,7 +3619,7 @@
     <value>A circlet or other head jewellery</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
-    <value>Made to be sexy, without being bikini armor or half naked</value>
+    <value>Made to be sexy, whatever else the outfit is</value>
   </data>
   <data name="PresetStateTipHalfNaked" xml:space="preserve">
     <value>Shows a lot of skin, but covers more than a bikini</value>
@@ -3764,6 +3764,9 @@
   </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Harness</value>
+  </data>
+  <data name="PresetGroupErotic" xml:space="preserve">
+    <value>Revealing</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>Bondage</value>

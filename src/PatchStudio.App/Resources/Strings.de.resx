@@ -3568,7 +3568,7 @@
     <value>Ein Reif oder anderer Kopfschmuck</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
-    <value>Sexy gemacht, aber weder Bikinirüstung noch halbnackt</value>
+    <value>Sexy gemacht, was auch immer das Outfit sonst ist</value>
   </data>
   <data name="PresetStateTipHalfNaked" xml:space="preserve">
     <value>Zeigt viel Haut, bedeckt aber mehr als ein Bikini</value>
@@ -3713,6 +3713,9 @@
   </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Geschirr</value>
+  </data>
+  <data name="PresetGroupErotic" xml:space="preserve">
+    <value>Freizügig</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>Bondage</value>

@@ -538,7 +538,7 @@ internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> row
 {
     private static readonly (Func<string> Title, (string Fact, string[] Details)[] Rows, bool SharesRowWithNext)[] Layout =
     [
-        (() => Strings.OutfitCardOutfit, [("piece", []), ("whole", []), ("material", ["+harness", "+bondage"]), ("cape", []), ("modesty", [])], false),
+        (() => Strings.OutfitCardOutfit, [("piece", []), ("whole", []), ("material", ["+harness", "+bondage", "+erotic"]), ("cape", []), ("modesty", [])], false),
         (() => Strings.OutfitCardChest, [("top", ["topSheer", "topTight", "sleeves"]), ("bra", ["braSheer"]), ("chestCurtain", ["chestFlashRisk"])], true),
         (() => Strings.OutfitCardHips,
             [

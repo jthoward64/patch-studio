@@ -3568,7 +3568,7 @@
     <value>Венец или другое украшение для головы</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
-    <value>Сделано сексуальным, но не бикини-броня и не полуголое</value>
+    <value>Сделано сексуальным, каким бы ни был остальной наряд</value>
   </data>
   <data name="PresetStateTipHalfNaked" xml:space="preserve">
     <value>Открывает много кожи, но закрывает больше бикини</value>
@@ -3713,6 +3713,9 @@
   </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Портупея</value>
+  </data>
+  <data name="PresetGroupErotic" xml:space="preserve">
+    <value>Откровенный</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>Бондаж</value>

@@ -106,7 +106,7 @@ internal static class OutfitFactKeywords
         Says("SLA_HasLeggings", Women, Is("legs", "leggings")),
         Says("SLA_ArmorCapeFull", Women, Is("cape", "full")),
         Says("SLA_ArmorCapeMini", Women, Is("cape", "mini")),
-        Says("EroticArmor", Women, Is("whole", "erotic", "halfNaked", "bikiniArmor")),
+        Says("EroticArmor", Women, Is("erotic", "erotic")),
         Says("SLA_ArmorHalfNaked", Women, Is("whole", "halfNaked")),
         Says("SLA_ArmorHalfNakedBikini", Women, Is("whole", "bikiniArmor")),
     ];
@@ -125,7 +125,7 @@ internal static class OutfitFactKeywords
         Says("ORF_Cleavage", Is("top", "cleavage", "lowCut")),
         Says("ORF_ShortSkirt", Is("skirt", "short", "mini", "micro")),
         Says("ORF_NearlyNaked", Is("whole", "nearlyNaked")),
-        Says("ORF_Revealing", Is("whole", "erotic", "halfNaked", "bikiniArmor")),
+        Says("ORF_Revealing", Is("whole", "halfNaked", "bikiniArmor")),
     ];
 
     // an area exposed by underwear counts only on an item marked as underwear

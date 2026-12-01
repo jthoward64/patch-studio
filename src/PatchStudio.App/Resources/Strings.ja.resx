@@ -3568,7 +3568,7 @@
     <value>サークレットなどの頭の装飾品</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
-    <value>セクシーだがビキニアーマーでも半裸でもない</value>
+    <value>セクシーに作られている (装備の他の答えとは別に)</value>
   </data>
   <data name="PresetStateTipHalfNaked" xml:space="preserve">
     <value>肌の露出が多いが、ビキニよりは覆う</value>
@@ -3713,6 +3713,9 @@
   </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>ハーネス</value>
+  </data>
+  <data name="PresetGroupErotic" xml:space="preserve">
+    <value>露出の多い</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>ボンデージ</value>

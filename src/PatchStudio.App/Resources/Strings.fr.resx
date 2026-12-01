@@ -3568,7 +3568,7 @@
     <value>Un diadème ou autre bijou de tête</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
-    <value>Fait pour être sexy, sans être une armure bikini ni à moitié nu</value>
+    <value>Fait pour être sexy, quel que soit le reste de la tenue</value>
   </data>
   <data name="PresetStateTipHalfNaked" xml:space="preserve">
     <value>Montre beaucoup de peau, mais couvre plus qu'un bikini</value>
@@ -3713,6 +3713,9 @@
   </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Harnais</value>
+  </data>
+  <data name="PresetGroupErotic" xml:space="preserve">
+    <value>Suggestif</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>Bondage</value>

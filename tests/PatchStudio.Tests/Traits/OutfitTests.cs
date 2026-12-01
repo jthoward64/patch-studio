@@ -123,6 +123,15 @@ public sealed class OutfitTests
     });
 
     [Fact]
+    public void RevealingSitsInTheStyleRowBesideHarnessAndBondage()
+    {
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
+
+        outfit.Cards.SelectMany(c => c.Rows).Single(r => r.Id == "material").Joined.Select(j => j.Id).ShouldBe(["harness", "bondage", "erotic"]);
+        outfit.Cards.SelectMany(c => c.Rows).Single(r => r.Id == "whole").Joined.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void CoveringNothingSaysForEachPieceWhetherItShowsAsUnderwear()
     {
         string?[] tips = [.. Covering.Select(f => PresetText.StateTip(f, OutfitFacts.Of(f)!.States.Single(s => s == "noCover")))];

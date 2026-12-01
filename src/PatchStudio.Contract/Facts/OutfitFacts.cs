@@ -40,10 +40,11 @@ public static class OutfitFacts
     [
         new("sex", ["female", "male", "both"]),
         new("piece", ["armorBody", "clothingBody", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet"]),
-        new("whole", ["erotic", "halfNaked", "bikiniArmor", "nearlyNaked", "effectivelyNaked", "spandex", "coversAll"], HiddenWhen: Body),
+        new("whole", ["halfNaked", "bikiniArmor", "nearlyNaked", "effectivelyNaked", "spandex", "coversAll"], HiddenWhen: Body),
         new("material", ["rubber", "leather"]),
         new("harness", ["harness"], HiddenWhen: Body),
         new("bondage", ["bondage"], HiddenWhen: Body),
+        new("erotic", ["erotic"], HiddenWhen: Body),
         new("top", ["covered", "cleavage", "lowCut", "noCover"], HiddenWhen: Body, RuledOut: [new(Bikini, ["covered", "cleavage", "lowCut"]), new(NearlyNaked, ["covered", "cleavage", "lowCut"]), new(CoversAll, ["noCover"])]),
         new("topSheer", Grades, [new("top", "covered", "cleavage", "lowCut")], "opaque", HiddenWhen: Body),
         new("topTight", ["tight"], [new("top", "covered", "cleavage", "lowCut")], HiddenWhen: Body),

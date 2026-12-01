@@ -3568,7 +3568,7 @@
     <value>头环或其他头饰</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
-    <value>性感但不算比基尼盔甲或半裸</value>
+    <value>为性感而设计，与其他整体回答无关</value>
   </data>
   <data name="PresetStateTipHalfNaked" xml:space="preserve">
     <value>暴露较多，但比比基尼遮得多</value>
@@ -3713,6 +3713,9 @@
   </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>束带</value>
+  </data>
+  <data name="PresetGroupErotic" xml:space="preserve">
+    <value>暴露</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>束缚</value>

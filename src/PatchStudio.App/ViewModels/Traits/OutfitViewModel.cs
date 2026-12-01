@@ -25,6 +25,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private readonly OutfitLookups _lookups;
     private IReadOnlyList<FormKey> _records = [];
     private CancellationTokenSource? _syncing;
+    // the Traits coverage suggests for the records shown, on the side shown; null while it says nothing
+    private IReadOnlySet<string>? _said;
     private bool _sync;
     private OutfitFactMap _all = new([]);
     private IReadOnlyDictionary<string, TraitState> _states = new Dictionary<string, TraitState>();
@@ -132,13 +134,17 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     {
         (_all, _states) = (facts, states);
         var records = states.Values.FirstOrDefault()?.Records ?? [];
-        if (!records.SequenceEqual(_records))
+        var fresh = !records.SequenceEqual(_records);
+        if (fresh)
         {
-            _records = records;
+            (_records, _said) = (records, null);
             DefaultSync();
         }
         Read();
-        Suggest();
+        if (fresh)
+        {
+            Suggest();
+        }
     }
 
     // sync as the records' keywords say, or their meshes where they say nothing
@@ -186,6 +192,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     {
         _facts = Sync ? _all.For("female", "male") : _all.For(ForMen ? "male" : "female");
         _reading = Sync ? _all.ReadBoth(_states).Reading : _facts.Read(_states);
+        Suggested = _said is null ? null : _facts.Read(_states.Keys.ToHashSet(StringComparer.Ordinal), _said);
         Render();
     }
 
@@ -213,8 +220,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         _suggesting?.Cancel();
         _suggesting?.Dispose();
         _suggesting = null;
-        Suggested = null;
-        Render();
+        _said = null;
+        Read();
         if (!IsShown || Unsayable)
         {
             Suggesting = false;
@@ -227,8 +234,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             var said = await _lookups.Coverage(ForMen ? MaleFemaleGender.Male : MaleFemaleGender.Female, cancel.Token).ConfigureAwait(true);
             if (!cancel.IsCancellationRequested)
             {
-                Suggested = said is null ? null : _facts.Read(_states.Keys.ToHashSet(StringComparer.Ordinal), said);
-                Render();
+                _said = said;
+                Read();
             }
         }
         catch (OperationCanceledException)

@@ -98,6 +98,12 @@ public sealed class OutfitTests
         await outfit.TakeSuggested.Execute().ToTask().ConfigureAwait(true);
         planned.ShouldHaveSingleItem().Select(a => ((ApplyTrait)a).Trait).ShouldBe(["p:Bra"]);
 
+        // answering leaves the records shown as they were, so coverage is not asked again and its answers stay
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1), ["p:Mini"] = State("Mini") });
+        outfit.Sync = !outfit.Sync;
+        asked.Count.ShouldBe(1);
+        Question(outfit, "bra").Answers.Single(a => a.IsSuggested).State.ShouldBe("bra");
+
         outfit.ForMen = true;
         await Ui.Until(() => asked.Count == 2, "coverage asked of men's meshes").ConfigureAwait(true);
         asked[1].ShouldBe(MaleFemaleGender.Male);

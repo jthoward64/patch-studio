@@ -111,6 +111,32 @@ public sealed class InjectorPreviewTests
     }
 
     [Fact]
+    public void EachKeywordOfAnAnyOfIsATraitAndOneWithOtherTestsAppliesOnlyWhereThoseHold()
+    {
+        _first.Keywords.AddNew("ArmorMaterialIron");
+        _first.Keywords.AddNew("ArmorMaterialSteel");
+        _first.Keywords.AddNew("ArmorMaterialLeather");
+        var modlist = Modlist();
+        modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = /*lang=json*/ """
+            { "rules": [
+              { "match": { "formType": "Armor", "keywords": { "anyOf": ["ArmorMaterialIron", "ArmorMaterialSteel"] } }, "assign": { "materialDisplay": "Iron or Steel" } },
+              { "match": { "formType": "Armor", "keywords": ["ArmorMaterialLeather"], "weightClass": "Light" }, "assign": { "materialDisplay": "Leather" } }
+            ] }
+            """;
+        var heavy = _first.Armors.AddNew("Plate");
+        heavy.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.HeavyArmor };
+        var light = _first.Armors.AddNew("Jerkin");
+        light.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.LightArmor };
+
+        var traits = BuiltPatchers.Open("inventoryinjector", modlist).Traits.ToDictionary(t => t.Info.Name);
+
+        traits.Keys.ShouldBe(["ArmorMaterialIron", "ArmorMaterialSteel", "ArmorMaterialLeather"], ignoreOrder: true);
+        traits["ArmorMaterialSteel"].AppliesTo(modlist.Context(heavy)).ShouldBeTrue();
+        traits["ArmorMaterialLeather"].AppliesTo(modlist.Context(light)).ShouldBeTrue();
+        traits["ArmorMaterialLeather"].AppliesTo(modlist.Context(heavy)).ShouldBeFalse();
+    }
+
+    [Fact]
     public void ATraitForArmorAndWeaponsKnowsWhichTheLoadOrderUsesItsKeywordOn()
     {
         var iron = _first.Keywords.AddNew("WeapMaterialIron");

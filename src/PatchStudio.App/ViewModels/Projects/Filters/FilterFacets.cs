@@ -43,8 +43,12 @@ internal static class FilterFacets
     }
 
     // a value worth offering whatever the records hold, read off the rows as they are marked
+    // read again only once a row's values change, not each time the rows are made again
     private static KindFacet FromRows(Func<RecordRowViewModel, IEnumerable<object>> keys, Func<IFacet, IReadOnlyList<FilterOffer>> offers) =>
-        new((f, s) => Task.Run(() => new Facet(s.Rows.ToDictionary(r => r.Record.FormKey, r => (IReadOnlySet<object>)keys(r).ToHashSet()), offers(f))), s => s.Rows);
+        new((f, s) => Task.FromResult(new Facet(Held(s.Rows, keys).Held, offers(f))), s => Held(s.Rows, keys));
+
+    private static RowValues Held(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, IEnumerable<object>> keys) =>
+        new(rows.ToDictionary(r => r.Record.FormKey, r => (IReadOnlySet<object>)keys(r).ToHashSet()));
 
     private static KindFacet FromFacts(
         SharedRead<RecordFacts> facts, FilterKind kind, Func<RecordFacts, IReadOnlyDictionary<FormKey, IReadOnlySet<string>>> held, Func<RecordFacts, IEnumerable<string>> offered) =>

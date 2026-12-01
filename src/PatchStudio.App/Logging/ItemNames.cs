@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Reflection;
 
 namespace PatchStudio.Logging;
@@ -13,7 +14,8 @@ internal static class ItemNames
 
     private static readonly string[] Names = ["Title", "Name", "Label", "Header", "Text", "EditorId", "Id"];
 
-    private static readonly Dictionary<Type, (PropertyInfo? Name, PropertyInfo? Key)> Properties = [];
+    // read from whichever thread logs, as a request failing in the background does
+    private static readonly ConcurrentDictionary<Type, (PropertyInfo? Name, PropertyInfo? Key)> Properties = new();
 
     /// <returns>The first few items' names, then how many more there are.</returns>
     public static string Of(IList items)
@@ -38,13 +40,9 @@ internal static class ItemNames
                 break;
         }
         var type = item.GetType();
-        if (!Properties.TryGetValue(type, out var found))
-        {
-            found = (Names.Select(n => type.GetProperty(n, typeof(string))).FirstOrDefault(p => p is not null), type.GetProperty("FormKey", typeof(string)));
-            Properties[type] = found;
-        }
-        var name = found.Name?.GetValue(item) as string;
-        var key = found.Key?.GetValue(item) as string;
+        var (nameProperty, keyProperty) = Properties.GetOrAdd(type, t => (Names.Select(n => t.GetProperty(n, typeof(string))).FirstOrDefault(p => p is not null), t.GetProperty("FormKey", typeof(string))));
+        var name = nameProperty?.GetValue(item) as string;
+        var key = keyProperty?.GetValue(item) as string;
         return (name, key) switch
         {
             ({ Length: > 0 }, { Length: > 0 }) => $"'{name}' [{key}]",

@@ -145,6 +145,38 @@ public sealed class OutfitFactsTests
         OutfitFacts.Allowed(bra, "pasties", new Dictionary<string, string> { ["whole"] = "nearlyNaked" }).ShouldBeTrue();
     }
 
+    [Theory]
+    [InlineData("skirt", "long", "bottom", "noCover", "AND_ArmorBottom_NoCover")]
+    [InlineData("whole", "nearlyNaked", "skirt", "long", "SLA_FullSkirt")]
+    [InlineData("whole", "coversAll", "top", "noCover", "AND_ArmorTop_NoCover")]
+    public void AnAnswerAddingAKeywordContradictingAnotherIsRuledOutAndTakenOff(string fact, string state, string other, string ruledOut, string held)
+    {
+        var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts).For("female");
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+        var said = new Dictionary<string, string> { [fact] = state };
+
+        var actions = map.Write(said, States(traits, installed, [held]));
+
+        OutfitFacts.Allowed(OutfitFacts.Of(other)!, ruledOut, said).ShouldBeFalse();
+        actions.OfType<RemoveTrait>().Select(r => r.Trait).ShouldContain(held);
+    }
+
+    [Fact]
+    public void ALongSkirtCoversAsABottomForAdvancedNudityDetection()
+    {
+        var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts).For("female");
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+
+        var actions = map.Write(new Dictionary<string, string> { ["skirt"] = "long" }, States(traits, installed, ["AND_ArmorBottom_NoCover"]));
+
+        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldContain("AND_ArmorBottom");
+        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldNotContain("AND_ArmorBottom_NoCover");
+    }
+
     [Fact]
     public void ACoveredAreaReadsAsThatAreaAloneAndCoveringAllTakesOffTheCurtains()
     {

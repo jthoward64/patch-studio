@@ -282,6 +282,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks the view to lay its panels out as chosen.</summary>
     public ReactiveCommand<LayoutChoice, LayoutChoice> ApplyLayout { get; } = ReactiveCommand.Create<LayoutChoice, LayoutChoice>(c => c);
 
+    /// <summary>The layouts the View menu offers to load, as last read.</summary>
+    public IReadOnlyList<LayoutEntry> LayoutMenu
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>Reads the layouts again, as the menu offering them opens.</summary>
+    public void ReadLayoutMenu() => LayoutMenu = Layouts.Entries();
+
     /// <summary>Asks the view to bring a panel to the front by id, reopening it if closed.</summary>
     public ReactiveCommand<string, string> ShowPanel { get; } = ReactiveCommand.Create<string, string>(id => id);
 

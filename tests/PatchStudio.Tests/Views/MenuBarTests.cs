@@ -28,6 +28,8 @@ public sealed class MenuBarTests
         var configure = menus[3].Items.OfType<MenuItem>().ShouldHaveSingleItem();
         configure.Header.ShouldBe(Strings.MenuConfigure);
         configure.Command.ShouldBeSameAs(main.OpenSettings);
+        var load = menus[2].Items.OfType<MenuItem>().Single(m => (string?)m.Header == Strings.MenuLoadLayout);
+        load.IsEnabled.ShouldBeFalse();
         window.Close();
         return Task.CompletedTask;
     });

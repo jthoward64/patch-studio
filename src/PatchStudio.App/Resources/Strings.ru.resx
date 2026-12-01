@@ -1464,6 +1464,9 @@
   <data name="MenuResetLayout" xml:space="preserve">
     <value>_Сбросить раскладку панелей</value>
   </data>
+  <data name="MenuLoadLayout" xml:space="preserve">
+    <value>_Загрузить раскладку панелей</value>
+  </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>_Панели</value>
   </data>

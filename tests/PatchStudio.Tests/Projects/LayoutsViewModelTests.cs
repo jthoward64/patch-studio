@@ -118,6 +118,27 @@ public sealed class LayoutsViewModelTests
     });
 
     [Fact]
+    public Task TheViewMenuOffersThePresetsThenTheSavedLayoutsAsReadWhenOpenedAndLoadsOne() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Tree.File("layouts/layouts/Wide.xml", "<layout/>");
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        LayoutChoice? applied = null;
+        using var watch = project.ApplyLayout.Subscribe(c => applied = c);
+
+        project.ReadLayoutMenu();
+        project.LayoutMenu.Select(e => e.Choice).ShouldBe([.. LayoutLibrary.Presets.Select(p => new LayoutChoice(true, p)), new LayoutChoice(false, "Wide")]);
+        game.Tree.File("layouts/layouts/Tall.xml", "<layout/>");
+        project.LayoutMenu.Select(e => e.Name).ShouldNotContain("Tall");
+        project.ReadLayoutMenu();
+        project.LayoutMenu.Select(e => e.Name).ShouldContain("Tall");
+
+        await project.ApplyLayout.Execute(project.LayoutMenu.Single(e => e.Name == "Wide").Choice).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => applied is not null, "the project to be handed the layout").ConfigureAwait(true);
+        applied.ShouldBe(new LayoutChoice(false, "Wide"));
+    });
+
+    [Fact]
     public Task ApplyingHandsTheChosenLayoutToTheProject() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

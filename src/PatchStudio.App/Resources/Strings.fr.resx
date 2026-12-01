@@ -1452,6 +1452,9 @@
   <data name="MenuResetLayout" xml:space="preserve">
     <value>_Réinitialiser la disposition des panneaux</value>
   </data>
+  <data name="MenuLoadLayout" xml:space="preserve">
+    <value>_Charger une disposition des panneaux</value>
+  </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>_Panneaux</value>
   </data>

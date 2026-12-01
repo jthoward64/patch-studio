@@ -1470,6 +1470,9 @@
   <data name="MenuResetLayout" xml:space="preserve">
     <value>パネルレイアウトをリセット(_R)</value>
   </data>
+  <data name="MenuLoadLayout" xml:space="preserve">
+    <value>パネルレイアウトを読み込む(_L)</value>
+  </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>パネル(_P)</value>
   </data>

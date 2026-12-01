@@ -1497,6 +1497,9 @@
   <data name="MenuResetLayout" xml:space="preserve">
     <value>_Reset Panel Layout</value>
   </data>
+  <data name="MenuLoadLayout" xml:space="preserve">
+    <value>_Load Panel Layout</value>
+  </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>_Panels</value>
   </data>

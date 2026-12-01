@@ -1470,6 +1470,9 @@
   <data name="MenuResetLayout" xml:space="preserve">
     <value>_Restablecer el diseño de paneles</value>
   </data>
+  <data name="MenuLoadLayout" xml:space="preserve">
+    <value>_Cargar diseño de paneles</value>
+  </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>_Paneles</value>
   </data>

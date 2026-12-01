@@ -52,6 +52,16 @@ SPDX-License-Identifier: GPL-3.0-only
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuView}">
         <MenuItem Header="{x:Static res:Strings.MenuResetLayout}" Command="{Binding Project.ResetLayout, FallbackValue={x:Null}}" />
+        <MenuItem Name="LoadLayoutMenu" Header="{x:Static res:Strings.MenuLoadLayout}" ItemsSource="{Binding Project.LayoutMenu, FallbackValue={x:Null}}"
+                  IsEnabled="{Binding Project, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <MenuItem.ItemContainerTheme>
+            <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="pvm:LayoutEntry">
+              <Setter Property="Header" Value="{Binding Name}" />
+              <Setter Property="Command" Value="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Project.ApplyLayout, FallbackValue={x:Null}}" />
+              <Setter Property="CommandParameter" Value="{Binding Choice}" />
+            </ControlTheme>
+          </MenuItem.ItemContainerTheme>
+        </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuPanels}">
           <MenuItem Header="{x:Static res:Strings.MenuPanelRecords}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Records" />
           <MenuItem Header="{x:Static res:Strings.MenuPanelInspector}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Inspector" />

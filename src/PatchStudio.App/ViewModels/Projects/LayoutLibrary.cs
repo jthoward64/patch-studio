@@ -33,6 +33,17 @@ internal sealed class LayoutLibrary(string folder)
 
     private string DefaultFile => Path.Combine(Named, "default.txt");
 
+    /// <summary>The layouts that ship, then the saved ones, the default marked.</summary>
+    public IReadOnlyList<LayoutEntry> Entries()
+    {
+        var chosen = Default;
+        return
+        [
+            .. Presets.Select(id => new LayoutEntry(new LayoutChoice(true, id), PresetName(id), chosen == new LayoutChoice(true, id))),
+            .. Saved().Select(name => new LayoutEntry(new LayoutChoice(false, name), name, chosen == new LayoutChoice(false, name))),
+        ];
+    }
+
     /// <summary>The names of the saved layouts, in order.</summary>
     public IReadOnlyList<string> Saved() =>
         Directory.Exists(Named) ? [.. Directory.EnumerateFiles(Named, "*.xml").Select(Path.GetFileNameWithoutExtension).OfType<string>().Order(StringComparer.CurrentCultureIgnoreCase)] : [];

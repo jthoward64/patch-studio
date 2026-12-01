@@ -97,15 +97,7 @@ internal sealed class LayoutsViewModel : ReactiveObject, ISettingsPage
 
     public string? Apply() => null;
 
-    private List<LayoutEntry> Read()
-    {
-        var chosen = _layouts.Default;
-        return
-        [
-            .. LayoutLibrary.Presets.Select(id => new LayoutEntry(new LayoutChoice(true, id), LayoutLibrary.PresetName(id), chosen == new LayoutChoice(true, id))),
-            .. _layouts.Saved().Select(name => new LayoutEntry(new LayoutChoice(false, name), name, chosen == new LayoutChoice(false, name))),
-        ];
-    }
+    private IReadOnlyList<LayoutEntry> Read() => _layouts.Entries();
 
     private void Refresh(string? select = null)
     {

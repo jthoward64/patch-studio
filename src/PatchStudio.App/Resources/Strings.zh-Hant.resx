@@ -1470,6 +1470,9 @@
   <data name="MenuResetLayout" xml:space="preserve">
     <value>重設面板版面配置(_R)</value>
   </data>
+  <data name="MenuLoadLayout" xml:space="preserve">
+    <value>載入面板版面配置(_L)</value>
+  </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>面板(_P)</value>
   </data>

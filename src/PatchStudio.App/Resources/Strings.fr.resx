@@ -3669,6 +3669,9 @@
   <data name="OutfitMergedTip" xml:space="preserve">
     <value>Les mots-clés de vos mods installés ne les distinguent pas</value>
   </data>
+  <data name="OutfitAppliesTip" xml:space="preserve">
+    <value>Applique : {0}</value>
+  </data>
   <data name="PresetGroupMaterial" xml:space="preserve">
     <value>Matière</value>
   </data>

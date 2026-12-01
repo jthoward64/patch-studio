@@ -196,7 +196,33 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
     /// <param name="states">The records' Trait states, by qualified name.</param>
     public IReadOnlyList<ProjectAction> Write(IReadOnlyDictionary<string, string> changes, IReadOnlyDictionary<string, TraitState> states)
     {
-        Dictionary<string, string> answers = new(Read(states).Answers, StringComparer.Ordinal);
+        var (answers, touched) = Said(changes, Read(states).Answers);
+        var weighed = entries.Where(e => e.When.Any(w => touched.Contains(w.Fact))).ToList();
+        var wanted = weighed.Where(e => e.Holds(answers)).SelectMany(e => e.Traits).ToHashSet(StringComparer.Ordinal);
+        // a Trait another holding entry says too stays, as Clothing Underwear does for each area exposed by underwear
+        var kept = entries.Where(e => e.Holds(answers)).SelectMany(e => e.Traits).ToHashSet(StringComparer.Ordinal);
+        return
+        [
+            .. weighed.SelectMany(e => e.Traits).Distinct(StringComparer.Ordinal).Where(t => !kept.Contains(t)).Select(states.GetValueOrDefault).OfType<TraitState>()
+                .Where(s => !s.PresentOnNone).Select(s => new RemoveTrait(s.Trait.QualifiedName, s.Records)),
+            .. wanted.Select(states.GetValueOrDefault).OfType<TraitState>().Where(s => !s.PresentOnAll).Select(s => new ApplyTrait(s.Trait.QualifiedName, s.Records)),
+        ];
+    }
+
+    /// <returns>The Traits saying a state of a fact gives, with the other answers as they stand: those of the entries saying that fact which then hold.</returns>
+    /// <param name="fact">The fact's ID.</param>
+    /// <param name="state">The state.</param>
+    /// <param name="answers">The answers so far, by fact ID.</param>
+    public IReadOnlyList<string> Gives(string fact, string state, IReadOnlyDictionary<string, string> answers)
+    {
+        var (said, _) = Said(new Dictionary<string, string>(StringComparer.Ordinal) { [fact] = state }, answers);
+        return [.. entries.Where(e => e.When.Any(w => w.Fact == fact) && e.Holds(said)).SelectMany(e => e.Traits).Distinct(StringComparer.Ordinal)];
+    }
+
+    // the answers once the changes are said over those given, and the facts the changes touch
+    private static (Dictionary<string, string> Answers, HashSet<string> Touched) Said(IReadOnlyDictionary<string, string> changes, IReadOnlyDictionary<string, string> given)
+    {
+        Dictionary<string, string> answers = new(given, StringComparer.Ordinal);
         foreach (var (fact, state) in changes)
         {
             answers[fact] = state;
@@ -224,16 +250,7 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
                 answers.TryAdd(fact.Id, state);
             }
         }
-        var weighed = entries.Where(e => e.When.Any(w => touched.Contains(w.Fact))).ToList();
-        var wanted = weighed.Where(e => e.Holds(answers)).SelectMany(e => e.Traits).ToHashSet(StringComparer.Ordinal);
-        // a Trait another holding entry says too stays, as Clothing Underwear does for each area exposed by underwear
-        var kept = entries.Where(e => e.Holds(answers)).SelectMany(e => e.Traits).ToHashSet(StringComparer.Ordinal);
-        return
-        [
-            .. weighed.SelectMany(e => e.Traits).Distinct(StringComparer.Ordinal).Where(t => !kept.Contains(t)).Select(states.GetValueOrDefault).OfType<TraitState>()
-                .Where(s => !s.PresentOnNone).Select(s => new RemoveTrait(s.Trait.QualifiedName, s.Records)),
-            .. wanted.Select(states.GetValueOrDefault).OfType<TraitState>().Where(s => !s.PresentOnAll).Select(s => new ApplyTrait(s.Trait.QualifiedName, s.Records)),
-        ];
+        return (answers, touched);
     }
 }
 

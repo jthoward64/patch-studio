@@ -59,6 +59,25 @@ public sealed class OutfitTests
     });
 
     [Fact]
+    public Task EachAnswerSaysTheKeywordsItAppliesChosenOrNotWithTheOtherAnswersAsTheyStand() => Headless.Run(async () =>
+    {
+        using var panel = await Shown(["outfit:AND_ArmorBottom_NoCover"]).ConfigureAwait(true);
+        var outfit = panel.Traits.Outfit;
+
+        var longSkirt = Applied(Question(outfit, "skirt").Answers.Single(a => a.State == "long"));
+        var noCover = Question(outfit, "bottom").Answers.Single(a => a.State == "noCover");
+
+        // a long skirt is an opaque bottom to ANDD while nothing says it sheer
+        longSkirt.ShouldContain("AND_ArmorBottom");
+        longSkirt.ShouldContain("SLA_FullSkirt");
+        longSkirt.ShouldNotContain("AND_ArmorBottom_NoCover");
+        longSkirt.ShouldNotContain("AND_ArmorBottomT");
+        noCover.IsChosen.ShouldBeTrue();
+        Applied(noCover).ShouldBe(["AND_ArmorBottom_NoCover"]);
+        Question(outfit, "skirt").Answers.Single(a => a.State == "long").Tip!.ShouldStartWith(PresetText.StateTip("skirt", "long")!);
+    });
+
+    [Fact]
     public void AFactTheRecordsDisagreeOnIsMarkedMixedAndOneNoVocabularySaysIsNotAsked()
     {
         using var outfit = new OutfitViewModel(_ => { }, Lookups());
@@ -558,6 +577,14 @@ public sealed class OutfitTests
     }
 
     private static OutfitQuestion Question(OutfitViewModel outfit, string fact) => outfit.Questions.Single(q => q.Id == fact);
+
+    // the keywords an answer's tip says it applies
+    private static string[] Applied(OutfitAnswer answer)
+    {
+        var prefix = Formats.Format(Formats.OutfitAppliesTip, string.Empty);
+        var line = answer.Tip!.Split('\n').Single(l => l.StartsWith(prefix, StringComparison.Ordinal));
+        return line[prefix.Length..].Split(Strings.ListSeparator);
+    }
 
     private static string? Chosen(OutfitViewModel outfit, string fact) => Question(outfit, fact).Answers.SingleOrDefault(a => a.IsChosen)?.State;
 

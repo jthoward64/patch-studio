@@ -228,7 +228,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             question.Show(
                 States(question.Fact), said, _reading.Partly.GetValueOrDefault(question.Id) ?? new HashSet<string>(),
                 OutfitFacts.Asked(question.Fact, _reading.Answers) && (!waiting || question.Id == Piece || said is not null || mixed),
-                Suggested?.Answers.GetValueOrDefault(question.Id), beneath, question.Fact.DefaultFor(_reading.Answers));
+                Suggested?.Answers.GetValueOrDefault(question.Id), beneath, question.Fact.DefaultFor(_reading.Answers), Applies);
         }
         // flash risk goes beside a short skirt, which is its curtains, and else beside its curtain
         var skirted = _reading.Answers.GetValueOrDefault("skirt") is "short" or "mini" or "micro";
@@ -242,6 +242,12 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         }
         Unsayable = sayable.Count == 0;
     }
+
+    // the keywords saying a state of a fact gives the records, by editor ID; null for none
+    private string? Applies(string fact, string state) =>
+        _facts.Gives(fact, state, _reading.Answers).Select(_states.GetValueOrDefault).OfType<TraitState>().Select(s => s.Trait.Trait.Info.Name).ToList() is { Count: > 0 } names
+            ? Formats.Format(Formats.OutfitAppliesTip, Punctuation.List(names))
+            : null;
 
     // what coverage reads of the records shown, the last asking cancelling those before
     private async void Suggest()
@@ -411,7 +417,10 @@ internal sealed class OutfitQuestion : ReactiveObject
     /// <param name="suggested">What coverage suggests; null for nothing.</param>
     /// <param name="beneath">Whether a bottom or skirt is said, which underwear goes beneath.</param>
     /// <param name="fallback">The state saying it would take while nothing says it; null for none.</param>
-    public void Show(IReadOnlyDictionary<string, List<string>> sayable, string? said, IReadOnlySet<string> partly, bool asked, string? suggested, bool beneath, string? fallback)
+    /// <param name="applies">What saying a state of a fact gives the records, as a line; null for nothing.</param>
+    public void Show(
+        IReadOnlyDictionary<string, List<string>> sayable, string? said, IReadOnlySet<string> partly, bool asked, string? suggested, bool beneath, string? fallback,
+        Func<string, string, string?> applies)
     {
         _fallback = said is null ? fallback : null;
         List<string> offered = [.. Fact.States.Where(sayable.ContainsKey)];
@@ -424,7 +433,7 @@ internal sealed class OutfitQuestion : ReactiveObject
         {
             var s = answer.State;
             answer.Show(
-                string.Join(" / ", sayable[s].Select(PresetText.State)), sayable[s].Count > 1 ? Strings.OutfitMergedTip : PresetText.StateTip(Id, s),
+                string.Join(" / ", sayable[s].Select(PresetText.State)), Lines(sayable[s].Count > 1 ? Strings.OutfitMergedTip : PresetText.StateTip(Id, s), applies(Id, s)),
                 said == s, partly.Contains(s), suggested == s);
         }
         this.RaisePropertyChanged(nameof(Chosen));
@@ -433,6 +442,8 @@ internal sealed class OutfitQuestion : ReactiveObject
     }
 
     private const string Underwear = "panties";
+
+    private static string? Lines(string? first, string? second) => first is null ? second : second is null ? first : $"{first}\n{second}";
 }
 
 /// <summary>One answer to a question, chosen when the records' Traits say it; choosing it says it of them, and unchoosing it says none.</summary>

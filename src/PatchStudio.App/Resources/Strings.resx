@@ -3720,6 +3720,9 @@
   <data name="OutfitMergedTip" xml:space="preserve">
     <value>Your installed mods' keywords cannot tell these apart</value>
   </data>
+  <data name="OutfitAppliesTip" xml:space="preserve">
+    <value>Applies: {0}</value>
+  </data>
   <data name="PresetGroupMaterial" xml:space="preserve">
     <value>Material</value>
   </data>

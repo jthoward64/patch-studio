@@ -3669,6 +3669,9 @@
   <data name="OutfitMergedTip" xml:space="preserve">
     <value>インストール済みモッドのキーワードでは区別できません</value>
   </data>
+  <data name="OutfitAppliesTip" xml:space="preserve">
+    <value>適用: {0}</value>
+  </data>
   <data name="PresetGroupMaterial" xml:space="preserve">
     <value>素材</value>
   </data>

@@ -3669,6 +3669,9 @@
   <data name="OutfitMergedTip" xml:space="preserve">
     <value>已安裝模組的關鍵字無法區分這些</value>
   </data>
+  <data name="OutfitAppliesTip" xml:space="preserve">
+    <value>套用：{0}</value>
+  </data>
   <data name="PresetGroupMaterial" xml:space="preserve">
     <value>材質</value>
   </data>

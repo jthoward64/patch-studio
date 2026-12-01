@@ -11,10 +11,14 @@ namespace PatchStudio.Core.Patching;
 /// <summary>Records the Traits panel's gestures as the project's own rules.</summary>
 /// <remarks>
 /// Taking a Trait off a record a rule names takes the record out of that rule, and applying one takes it out of a rule taking
-/// the Trait off; a rule is added only for records still not as asked, such as those a filtered rule covers.
+/// the Trait off, where the rule names few records; a rule is added for records still not as asked, such as those a filtered rule or one naming
+/// many records covers.
 /// </remarks>
 public static class TraitGestures
 {
+    // the most records a rule names for a gesture to take records out of it rather than override it for them
+    private const int Few = 16;
+
     /// <param name="step">The actions one command records, gestures among them.</param>
     /// <param name="done">The project's actions before the step.</param>
     /// <param name="rules">The rules <paramref name="done"/> leaves, in order, as its replay has them.</param>
@@ -66,7 +70,8 @@ public static class TraitGestures
             {
                 return;
             }
-            foreach (var taken in TakeBack(Live(), records, c => on ? c is NotTrait not && not.Trait == trait : c is HasTrait has && has.Trait == trait).ToList())
+            // a rule naming many records keeps them, an override for these following it, so one record's change does not copy the whole rule
+            foreach (var taken in TakeBack([.. Live().Where(r => FormSets.Of(r.Filter) is not { Count: > Few })], records, c => on ? c is NotTrait not && not.Trait == trait : c is HasTrait has && has.Trait == trait).ToList())
             {
                 Resolved(taken);
             }

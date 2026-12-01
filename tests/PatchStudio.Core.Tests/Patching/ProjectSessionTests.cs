@@ -532,6 +532,23 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void TakingATraitOffOneRecordOfARuleNamingManyOverridesItForThatRecordInPlaceOfCopyingTheRule()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        List<FormKey> armors = [.. Enumerable.Range(0, 40).Select(i => master.Armors.AddNew($"Armor{i}").FormKey)];
+        var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
+        var session = Open(tree, master, new FakePatcher("t", [tag]));
+        var many = new Rule(FormSets.Filter(armors), [new HasTrait("t:tag")]);
+        session.Do([new AddRule(many)]);
+
+        session.Do([new RemoveTrait("t:tag", [armors[3]])]).Traits.Keys.ShouldNotContain(armors[3]);
+
+        session.Project.Actions.ShouldBe([new AddRule(many), new AddRule(new Rule(new FormIs(armors[3]), [new NotTrait("t:tag")]))]);
+        session.Replay.Traits.Count.ShouldBe(39);
+    }
+
+    [Fact]
     public void TakingOffATraitThePluginGivesTakesOffItsKeywordAndUndoPutsItBack()
     {
         using var tree = new TempTree();

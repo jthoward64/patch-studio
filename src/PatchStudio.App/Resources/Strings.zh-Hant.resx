@@ -3738,4 +3738,7 @@
   <data name="PresetStateTipBondage" xml:space="preserve">
     <value>束縛裝（SLA 的風格，非 Devious Devices）</value>
   </data>
+  <data name="OutfitStyle" xml:space="preserve">
+    <value>風格</value>
+  </data>
 </root>

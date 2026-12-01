@@ -410,6 +410,28 @@ public sealed class OutfitTests
         return Task.CompletedTask;
     });
 
+    [Fact]
+    public void MaterialHarnessAndBondageAreOneStyleRowOfButtonsEachSayingItsOwn()
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("material", "rubber")], ["p:Rubber"]),
+            new FactKeywords([new FactIs("harness", "harness")], ["p:Harness"]),
+            new FactKeywords([new FactIs("bondage", "bondage")], ["p:Bondage"]),
+        ]);
+        var states = new Dictionary<string, TraitState> { ["p:Rubber"] = State("Rubber", presentOn: 1), ["p:Harness"] = State("Harness"), ["p:Bondage"] = State("Bondage") };
+        List<IReadOnlyList<ProjectAction>> planned = [];
+        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups());
+        outfit.Show(map, states);
+        var row = outfit.Cards[0].Rows.Single(r => r.Id == "material");
+
+        (row.Label, row.IsRowShown).ShouldBe((Strings.OutfitStyle, true));
+        row.Strip.Select(a => (a.State, a.IsChosen)).ShouldBe([("rubber", true), ("harness", false), ("bondage", false)]);
+        outfit.Cards[0].Rows.ShouldNotContain(r => r.Id == "harness" || r.Id == "bondage");
+        row.Strip.Single(a => a.State == "harness").IsChosen = true;
+        planned.ShouldHaveSingleItem().ShouldBe([new ApplyTrait("p:Harness", states["p:Harness"].Records)]);
+    }
+
     private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>>? coverage = null, bool sexesDiffer = false) =>
         new(coverage ?? ((_, _) => Task.FromResult<IReadOnlySet<string>?>(null)), _ => Task.FromResult(sexesDiffer));
 

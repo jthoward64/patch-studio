@@ -3789,4 +3789,7 @@
   <data name="PresetStateTipBondage" xml:space="preserve">
     <value>A bondage outfit (SLA's style, not Devious Devices)</value>
   </data>
+  <data name="OutfitStyle" xml:space="preserve">
+    <value>Style</value>
+  </data>
 </root>

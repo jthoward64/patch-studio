@@ -315,6 +315,30 @@ internal sealed class OutfitQuestion : ReactiveObject
     /// <summary>The questions detailing its answer, asked beside it as lists, such as how see-through a bra is.</summary>
     public IReadOnlyList<OutfitQuestion> Details { get; set; } = [];
 
+    /// <summary>The questions whose answers join its own in one row, each answer said of its own question.</summary>
+    public IReadOnlyList<OutfitQuestion> Joined { get; set; } = [];
+
+    /// <summary>Its answers and those of the questions joined to it that are asked, in one strip.</summary>
+    public IReadOnlyList<OutfitAnswer> Strip
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>Whether its row is shown: it or a question joined to it is.</summary>
+    public bool IsRowShown
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Gathers the row's answers once it and the questions joined to it are shown.</summary>
+    public void Refresh()
+    {
+        Strip = [.. IsShown ? Answers : [], .. Joined.Where(j => j.IsShown).SelectMany(j => j.Answers)];
+        IsRowShown = IsShown || Joined.Any(j => j.IsShown);
+    }
+
     /// <summary>Each state an installed vocabulary can say and the answers so far allow; pressing the chosen one again clears it.</summary>
     public IReadOnlyList<OutfitAnswer> Answers
     {
@@ -359,7 +383,7 @@ internal sealed class OutfitQuestion : ReactiveObject
                 said == s, partly.Contains(s), suggested == s, () => _answer(Id, s), () => _answer(Id, OutfitFacts.None))),
         ];
         IsShown = asked && sayable.Count > 0;
-        Label = Id == Underwear && beneath ? Strings.OutfitUnderwearBeneath : PresetText.Fact(Id);
+        Label = Joined.Count > 0 ? Strings.OutfitStyle : Id == Underwear && beneath ? Strings.OutfitUnderwearBeneath : PresetText.Fact(Id);
     }
 
     private const string Underwear = "panties";
@@ -404,7 +428,7 @@ internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> row
 {
     private static readonly (Func<string> Title, (string Fact, string[] Details)[] Rows, bool SharesRowWithNext)[] Layout =
     [
-        (() => Strings.OutfitCardOutfit, [("piece", []), ("whole", []), ("material", []), ("harness", []), ("bondage", []), ("cape", []), ("modesty", [])], false),
+        (() => Strings.OutfitCardOutfit, [("piece", []), ("whole", []), ("material", ["+harness", "+bondage"]), ("cape", []), ("modesty", [])], false),
         (() => Strings.OutfitCardChest, [("top", ["topSheer", "topTight", "sleeves"]), ("bra", ["braSheer"]), ("chestCurtain", ["chestFlashRisk"])], true),
         (() => Strings.OutfitCardHips,
             [("bottom", ["bottomSheer", "bottomTight"]), ("skirt", ["skirtSheer", "skirtTight"]), ("panties", ["pantiesSheer"]), ("pelvicCurtain", ["pelvicFlashRisk"])], true),
@@ -418,8 +442,8 @@ internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> row
     /// <summary>The questions asked as rows.</summary>
     public IReadOnlyList<OutfitQuestion> Rows => rows;
 
-    /// <summary>Every question it asks, rows and their details.</summary>
-    public IReadOnlyList<OutfitQuestion> Questions => [.. rows.SelectMany(r => (IEnumerable<OutfitQuestion>)[r, .. r.Details])];
+    /// <summary>Every question it asks, rows, their details and those joined to them.</summary>
+    public IReadOnlyList<OutfitQuestion> Questions => [.. rows.SelectMany(r => (IEnumerable<OutfitQuestion>)[r, .. r.Details, .. r.Joined])];
 
     public bool SharesRowWithNext => sharesRowWithNext;
 
@@ -433,14 +457,23 @@ internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> row
     public static IReadOnlyList<OutfitCard> Of(IReadOnlyList<OutfitQuestion> questions)
     {
         OutfitQuestion Question(string fact) => questions.Single(q => q.Id == fact);
+        // a detail named with + joins its answers to the row's own, as buttons of their own
         OutfitQuestion Row((string Fact, string[] Details) layout)
         {
             var row = Question(layout.Fact);
-            row.Details = [.. layout.Details.Select(Question)];
+            row.Details = [.. layout.Details.Where(d => d[0] != '+').Select(Question)];
+            row.Joined = [.. layout.Details.Where(d => d[0] == '+').Select(d => Question(d[1..]))];
             return row;
         }
         return [.. Layout.Select(c => new OutfitCard(c.Title(), [.. c.Rows.Select(Row)], c.SharesRowWithNext))];
     }
 
-    public void Refresh() => IsShown = rows.Any(q => q.IsShown);
+    public void Refresh()
+    {
+        foreach (var row in rows)
+        {
+            row.Refresh();
+        }
+        IsShown = rows.Any(q => q.IsRowShown);
+    }
 }

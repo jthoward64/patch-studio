@@ -3735,6 +3735,9 @@
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>ハーネス</value>
   </data>
+  <data name="PresetGroupWealth" xml:space="preserve">
+    <value>裕福さ</value>
+  </data>
   <data name="PresetGroupErotic" xml:space="preserve">
     <value>露出の多い</value>
   </data>
@@ -3777,6 +3780,12 @@
   <data name="PresetStateHarness" xml:space="preserve">
     <value>ハーネス</value>
   </data>
+  <data name="PresetStateRich" xml:space="preserve">
+    <value>裕福</value>
+  </data>
+  <data name="PresetStatePoor" xml:space="preserve">
+    <value>貧しい</value>
+  </data>
   <data name="PresetStateBondage" xml:space="preserve">
     <value>ボンデージ</value>
   </data>
@@ -3791,6 +3800,12 @@
   </data>
   <data name="PresetStateTipHarness" xml:space="preserve">
     <value>ストラップのハーネス</value>
+  </data>
+  <data name="PresetStateTipRich" xml:space="preserve">
+    <value>裕福に見える上等な服</value>
+  </data>
+  <data name="PresetStateTipPoor" xml:space="preserve">
+    <value>貧しく見えるみすぼらしい服</value>
   </data>
   <data name="PresetStateTipBondage" xml:space="preserve">
     <value>ボンデージ衣装 (SLA の分類、Devious Devices ではない)</value>

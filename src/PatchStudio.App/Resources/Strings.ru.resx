@@ -3735,6 +3735,9 @@
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Портупея</value>
   </data>
+  <data name="PresetGroupWealth" xml:space="preserve">
+    <value>Достаток</value>
+  </data>
   <data name="PresetGroupErotic" xml:space="preserve">
     <value>Откровенный</value>
   </data>
@@ -3777,6 +3780,12 @@
   <data name="PresetStateHarness" xml:space="preserve">
     <value>Портупея</value>
   </data>
+  <data name="PresetStateRich" xml:space="preserve">
+    <value>Богатая</value>
+  </data>
+  <data name="PresetStatePoor" xml:space="preserve">
+    <value>Бедная</value>
+  </data>
   <data name="PresetStateBondage" xml:space="preserve">
     <value>Бондаж</value>
   </data>
@@ -3791,6 +3800,12 @@
   </data>
   <data name="PresetStateTipHarness" xml:space="preserve">
     <value>Ременная портупея</value>
+  </data>
+  <data name="PresetStateTipRich" xml:space="preserve">
+    <value>Изысканная одежда, которую принимают за богатство</value>
+  </data>
+  <data name="PresetStateTipPoor" xml:space="preserve">
+    <value>Поношенная одежда, которую принимают за бедность</value>
   </data>
   <data name="PresetStateTipBondage" xml:space="preserve">
     <value>Бондажный наряд (стиль SLA, не Devious Devices)</value>

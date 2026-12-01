@@ -129,7 +129,7 @@ public sealed class OutfitTests
     {
         using var outfit = new OutfitViewModel(_ => { }, Lookups());
 
-        outfit.Cards.SelectMany(c => c.Rows).Single(r => r.Id == "material").Joined.Select(j => j.Id).ShouldBe(["harness", "bondage", "erotic"]);
+        outfit.Cards.SelectMany(c => c.Rows).Single(r => r.Id == "material").Joined.Select(j => j.Id).ShouldBe(["harness", "bondage", "erotic", "wealth"]);
         outfit.Cards.SelectMany(c => c.Rows).Single(r => r.Id == "whole").Joined.ShouldBeEmpty();
     }
 

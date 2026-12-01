@@ -48,6 +48,7 @@ public static class OutfitFacts
         new("harness", ["harness"], HiddenWhen: Body),
         new("bondage", ["bondage"], HiddenWhen: Body),
         new("erotic", ["erotic"], HiddenWhen: Body),
+        new("wealth", ["rich", "poor"]),
         new("top", ["covered", "cleavage", "lowCut", "noCover"], HiddenWhen: Body, RuledOut: [new(Bikini, ["covered", "cleavage", "lowCut"]), new(NearlyNaked, ["covered", "cleavage", "lowCut"]), new(CoversAll, ["noCover"])]),
         new("topSheer", Grades, [new("top", "covered", "cleavage", "lowCut")], "opaque", HiddenWhen: Body),
         new("topTight", ["tight"], [new("top", "covered", "cleavage", "lowCut")], HiddenWhen: Body),

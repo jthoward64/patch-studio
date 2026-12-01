@@ -3735,6 +3735,9 @@
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>束带</value>
   </data>
+  <data name="PresetGroupWealth" xml:space="preserve">
+    <value>贫富</value>
+  </data>
   <data name="PresetGroupErotic" xml:space="preserve">
     <value>暴露</value>
   </data>
@@ -3777,6 +3780,12 @@
   <data name="PresetStateHarness" xml:space="preserve">
     <value>束带</value>
   </data>
+  <data name="PresetStateRich" xml:space="preserve">
+    <value>富有</value>
+  </data>
+  <data name="PresetStatePoor" xml:space="preserve">
+    <value>贫穷</value>
+  </data>
   <data name="PresetStateBondage" xml:space="preserve">
     <value>束缚</value>
   </data>
@@ -3791,6 +3800,12 @@
   </data>
   <data name="PresetStateTipHarness" xml:space="preserve">
     <value>绑带束身</value>
+  </data>
+  <data name="PresetStateTipRich" xml:space="preserve">
+    <value>别人会视为富有的华服</value>
+  </data>
+  <data name="PresetStateTipPoor" xml:space="preserve">
+    <value>别人会视为贫穷的破旧衣物</value>
   </data>
   <data name="PresetStateTipBondage" xml:space="preserve">
     <value>束缚装（SLA 的风格，非 Devious Devices）</value>

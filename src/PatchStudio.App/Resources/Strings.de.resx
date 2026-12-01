@@ -3735,6 +3735,9 @@
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Geschirr</value>
   </data>
+  <data name="PresetGroupWealth" xml:space="preserve">
+    <value>Wohlstand</value>
+  </data>
   <data name="PresetGroupErotic" xml:space="preserve">
     <value>Freizügig</value>
   </data>
@@ -3777,6 +3780,12 @@
   <data name="PresetStateHarness" xml:space="preserve">
     <value>Geschirr</value>
   </data>
+  <data name="PresetStateRich" xml:space="preserve">
+    <value>Reich</value>
+  </data>
+  <data name="PresetStatePoor" xml:space="preserve">
+    <value>Arm</value>
+  </data>
   <data name="PresetStateBondage" xml:space="preserve">
     <value>Bondage</value>
   </data>
@@ -3791,6 +3800,12 @@
   </data>
   <data name="PresetStateTipHarness" xml:space="preserve">
     <value>Ein Riemengeschirr</value>
+  </data>
+  <data name="PresetStateTipRich" xml:space="preserve">
+    <value>Feine Kleidung, die andere für Reichtum halten</value>
+  </data>
+  <data name="PresetStateTipPoor" xml:space="preserve">
+    <value>Schäbige Kleidung, die andere für Armut halten</value>
   </data>
   <data name="PresetStateTipBondage" xml:space="preserve">
     <value>Ein Bondage-Outfit (SLA-Stil, nicht Devious Devices)</value>

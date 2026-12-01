@@ -3735,6 +3735,9 @@
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Arnés</value>
   </data>
+  <data name="PresetGroupWealth" xml:space="preserve">
+    <value>Riqueza</value>
+  </data>
   <data name="PresetGroupErotic" xml:space="preserve">
     <value>Atrevido</value>
   </data>
@@ -3777,6 +3780,12 @@
   <data name="PresetStateHarness" xml:space="preserve">
     <value>Arnés</value>
   </data>
+  <data name="PresetStateRich" xml:space="preserve">
+    <value>Rico</value>
+  </data>
+  <data name="PresetStatePoor" xml:space="preserve">
+    <value>Pobre</value>
+  </data>
   <data name="PresetStateBondage" xml:space="preserve">
     <value>Bondage</value>
   </data>
@@ -3791,6 +3800,12 @@
   </data>
   <data name="PresetStateTipHarness" xml:space="preserve">
     <value>Un arnés de correas</value>
+  </data>
+  <data name="PresetStateTipRich" xml:space="preserve">
+    <value>Ropa fina que otros toman por riqueza</value>
+  </data>
+  <data name="PresetStateTipPoor" xml:space="preserve">
+    <value>Ropa raída que otros toman por pobreza</value>
   </data>
   <data name="PresetStateTipBondage" xml:space="preserve">
     <value>Un atuendo bondage (estilo de SLA, no Devious Devices)</value>

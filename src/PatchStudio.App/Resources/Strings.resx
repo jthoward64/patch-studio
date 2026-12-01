@@ -3786,6 +3786,9 @@
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Harness</value>
   </data>
+  <data name="PresetGroupWealth" xml:space="preserve">
+    <value>Wealth</value>
+  </data>
   <data name="PresetGroupErotic" xml:space="preserve">
     <value>Revealing</value>
   </data>
@@ -3828,6 +3831,12 @@
   <data name="PresetStateHarness" xml:space="preserve">
     <value>Harness</value>
   </data>
+  <data name="PresetStateRich" xml:space="preserve">
+    <value>Rich</value>
+  </data>
+  <data name="PresetStatePoor" xml:space="preserve">
+    <value>Poor</value>
+  </data>
   <data name="PresetStateBondage" xml:space="preserve">
     <value>Bondage</value>
   </data>
@@ -3842,6 +3851,12 @@
   </data>
   <data name="PresetStateTipHarness" xml:space="preserve">
     <value>A strap harness</value>
+  </data>
+  <data name="PresetStateTipRich" xml:space="preserve">
+    <value>Fine clothes others take for wealth</value>
+  </data>
+  <data name="PresetStateTipPoor" xml:space="preserve">
+    <value>Shabby clothes others take for poverty</value>
   </data>
   <data name="PresetStateTipBondage" xml:space="preserve">
     <value>A bondage outfit (SLA's style, not Devious Devices)</value>

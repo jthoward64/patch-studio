@@ -13,6 +13,9 @@ SPDX-License-Identifier: GPL-3.0-only
     <!-- coverage's answer, tinted as suggested Traits are -->
     <Style Selector="ToggleButton.suggested">
       <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+    </Style>
+    <!-- tinted only while not chosen, so a chosen one shows as chosen -->
+    <Style Selector="ToggleButton.suggested:not(:checked)">
       <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
     </Style>
     <!-- the card container, so CardColumns sees what is hidden and what shares a row -->

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -91,6 +92,32 @@ public sealed class OutfitTests
         using var cString = await Shown(["outfit:AND_CString"]).ConfigureAwait(true);
         Tip(cString.Traits.Outfit, "pantiesSheer", "opaque").ShouldContain(Odds(Formats.OutfitOddsNothingWorn, 0.6));
         Tip(cString.Traits.Outfit, "pantiesSheer", "high").ShouldContain(Odds(Formats.OutfitOddsNothingWorn, 0.9));
+    });
+
+    [Fact]
+    public Task ASuggestedAnswerShowsChosenWhenChosenAndTintedOnlyWhenNot() => Headless.Run(async () =>
+    {
+        var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1), ["p:Mini"] = State("Mini") };
+        var map = new OutfitFactMap([new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"]), new FactKeywords([new FactIs("skirt", "mini")], ["p:Mini"])]);
+        using var outfit = new OutfitViewModel(_ => { }, Lookups((_, _) => Task.FromResult<IReadOnlySet<string>?>(new HashSet<string> { "p:Bra", "p:Mini" })));
+        outfit.Show(map, states);
+        outfit.IsShown = true;
+        await Ui.Until(() => outfit.Suggested is not null, "coverage's answers").ConfigureAwait(true);
+        var window = new Avalonia.Controls.Window { Width = 900, Height = 700, Content = new PatchStudio.Views.Traits.OutfitView { DataContext = outfit } };
+        window.Show();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Avalonia.Controls.Primitives.ToggleButton Button(string label) =>
+            window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Single(b => Equals(b.Content, label));
+        object? Brush(string key) => window.TryFindResource(key, window.ActualThemeVariant, out var found) ? found : null;
+
+        var chosen = Button(PresetText.State("bra"));
+        var offered = Button(PresetText.State("mini"));
+
+        (chosen.IsChecked, chosen.Classes.Contains("suggested")).ShouldBe((true, true));
+        chosen.Background.ShouldBe(Brush("ButtonSolidPrimaryBackground"));
+        (offered.IsChecked, offered.Classes.Contains("suggested")).ShouldBe((false, true));
+        offered.Background.ShouldBe(Brush("SemiColorPrimaryLight"));
+        window.Close();
     });
 
     [Fact]

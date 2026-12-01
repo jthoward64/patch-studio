@@ -19,6 +19,8 @@ namespace PatchStudio.ViewModels.Traits;
 /// </summary>
 internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 {
+    private const string Piece = "piece";
+
     private static readonly FactReading Nothing = new(new Dictionary<string, string>(), new HashSet<string>());
 
     private readonly PlanOnStates _plan;
@@ -199,12 +201,17 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private void Render()
     {
         var sayable = _facts.Entries.Where(e => e.Traits.Any(_states.ContainsKey)).ToList();
+        HashSet<string> States(string fact) =>
+            [.. sayable.SelectMany(e => e.When).Where(w => w.Fact == fact).SelectMany(w => w.States).Where(state => _facts.Readable(fact, state, _states.ContainsKey, _reading.Answers))];
+        // until the piece is answered only it is asked, and what the records' Traits already say
+        var waiting = !_reading.Answers.ContainsKey(Piece) && States(Piece).Count > 0;
         foreach (var question in Questions)
         {
-            var states = sayable.SelectMany(e => e.When).Where(w => w.Fact == question.Id).SelectMany(w => w.States)
-                .Where(state => _facts.Readable(question.Id, state, _states.ContainsKey, _reading.Answers)).ToHashSet(StringComparer.Ordinal);
+            var said = _reading.Answers.GetValueOrDefault(question.Id);
+            var mixed = _reading.Mixed.Contains(question.Id);
             question.Show(
-                states, _reading.Answers.GetValueOrDefault(question.Id), _reading.Mixed.Contains(question.Id), OutfitFacts.Asked(question.Fact, _reading.Answers),
+                States(question.Id), said, mixed,
+                OutfitFacts.Asked(question.Fact, _reading.Answers) && (!waiting || question.Id == Piece || said is not null || mixed),
                 Suggested?.Answers.GetValueOrDefault(question.Id));
         }
         foreach (var card in Cards)
@@ -305,15 +312,17 @@ internal sealed class OutfitQuestion : ReactiveObject
     {
         Answers =
         [
-            new OutfitAnswer(Strings.PresetNone, OutfitFacts.None, said == OutfitFacts.None, false, () => _answer(Id, OutfitFacts.None)),
-            .. Fact.States.Where(sayable.Contains).Select(s => new OutfitAnswer(PresetText.State(s), s, said == s, suggested == s, () => _answer(Id, s))),
+            new OutfitAnswer(Strings.PresetNone, OutfitFacts.None, said == OutfitFacts.None, false, () => _answer(Id, OutfitFacts.None), Clear),
+            .. Fact.States.Where(sayable.Contains).Select(s => new OutfitAnswer(PresetText.State(s), s, said == s, suggested == s, () => _answer(Id, s), Clear)),
         ];
         (IsMixed, IsShown) = (mixed, asked && sayable.Count > 0);
     }
+
+    private void Clear() => _answer(Id, OutfitFacts.None);
 }
 
-/// <summary>One answer to a question, chosen when the records' Traits say it; choosing it says it of them.</summary>
-internal sealed class OutfitAnswer(string label, string state, bool chosen, bool suggested, Action choose)
+/// <summary>One answer to a question, chosen when the records' Traits say it; choosing it says it of them, and unchoosing it says none.</summary>
+internal sealed class OutfitAnswer(string label, string state, bool chosen, bool suggested, Action choose, Action clear)
 {
     public string Label => label;
 
@@ -330,9 +339,9 @@ internal sealed class OutfitAnswer(string label, string state, bool chosen, bool
         get => chosen;
         set
         {
-            if (value && !chosen)
+            if (value != chosen)
             {
-                choose();
+                (value ? choose : clear)();
             }
         }
     }

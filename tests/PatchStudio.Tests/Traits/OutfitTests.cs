@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
@@ -28,6 +29,8 @@ public sealed class OutfitTests
 
         Chosen(outfit, "bra").ShouldBe("bra");
         Chosen(outfit, "braSheer").ShouldBe("opaque");
+        // the outfit patcher alone cannot say a piece, so nothing waits for one
+        Question(outfit, "piece").IsShown.ShouldBeFalse();
         Question(outfit, "top").IsShown.ShouldBeTrue();
         Chosen(outfit, "top").ShouldBeNull();
         Question(outfit, "skirt").IsShown.ShouldBeTrue();
@@ -121,9 +124,13 @@ public sealed class OutfitTests
         string[] clothes = ["whole", "top", "bra", "bottom", "skirt", "panties", "chestCurtain", "cape", "nipples", "modesty"];
 
         outfit.Show(map, states);
-        clothes.Concat(["shoes", "legs"]).ShouldAllBe(f => Question(outfit, f).IsShown);
+        clothes.Concat(["shoes", "legs"]).ShouldAllBe(f => !Question(outfit, f).IsShown);
+        Question(outfit, "piece").IsShown.ShouldBeTrue();
 
         states["p:piece"] = State("piece", presentOn: 1, of: 1);
+        outfit.Show(new OutfitFactMap([.. map.Entries.Select(e => e.When[0].Fact == "piece" ? e with { When = [new FactIs("piece", "armorBody")] } : e)]), states);
+        clothes.Concat(["shoes", "legs"]).ShouldAllBe(f => Question(outfit, f).IsShown);
+
         var feet = new OutfitFactMap([.. map.Entries.Select(e => e.When[0].Fact == "piece" ? e with { When = [new FactIs("piece", "clothingFeet")] } : e)]);
         outfit.Show(feet, states);
         clothes.ShouldAllBe(f => !Question(outfit, f).IsShown);
@@ -301,6 +308,60 @@ public sealed class OutfitTests
         await Ui.Until(() => panel.Acted.Count > 0, "cleavage said").ConfigureAwait(true);
         Said(panel).ShouldContain("+outfit:ORF_Cleavage");
     });
+
+    [Fact]
+    public Task EachAnswerButtonFillsItsSlotAndTheLineSpansItsCard() => Headless.Run(() =>
+    {
+        using var errors = PatchStudio.Tests.Views.BindingErrors.Capture();
+        var map = new OutfitFactMap([new FactKeywords([new FactIs("shoes", "heels")], ["p:Heels"]), new FactKeywords([new FactIs("shoes", "killerHeels")], ["p:Killer"])]);
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Heels"] = State("Heels"), ["p:Killer"] = State("Killer") });
+        var window = new Avalonia.Controls.Window { Width = 900, Height = 600, Content = new PatchStudio.Views.Traits.OutfitView { DataContext = outfit } };
+        window.Show();
+        window.UpdateLayout();
+
+        var buttons = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Where(b => b.DataContext is OutfitAnswer).ToList();
+        var panel = buttons[0].FindAncestorOfType<PatchStudio.Views.Controls.FillWrapPanel>()!;
+
+        // one line: each button fills the slot the panel gives its container, the last reaching the panel's edge, give or take layout rounding
+        buttons.ShouldAllBe(b => Math.Abs(b.Bounds.Width - ((Avalonia.Controls.Control)b.Parent!).Bounds.Width) < 1);
+        ((Avalonia.Controls.Control)buttons[^1].Parent!).Bounds.Right.ShouldBe(panel.Bounds.Width, 2);
+        errors.Logged.ShouldBeEmpty();
+        window.Close();
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public void UnpressingTheChosenAnswerSaysNoneAndTakesItsKeywordOff()
+    {
+        var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1) };
+        var map = new OutfitFactMap([new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"])]);
+        List<IReadOnlyList<ProjectAction>> planned = [];
+        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups());
+        outfit.Show(map, states);
+
+        Question(outfit, "bra").Answers.Single(a => a.State == "bra").IsChosen = false;
+
+        planned.ShouldHaveSingleItem().ShouldBe([new RemoveTrait("p:Bra", states["p:Bra"].Records)]);
+    }
+
+    [Fact]
+    public void BeforeThePieceIsSaidWhatTheKeywordsAlreadySayIsStillShown()
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("piece", "armorBody")], ["p:Cuirass"]),
+            new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"]),
+            new FactKeywords([new FactIs("top", "covered")], ["p:Top"]),
+        ]);
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
+
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Cuirass"] = State("Cuirass"), ["p:Bra"] = State("Bra", presentOn: 1), ["p:Top"] = State("Top") });
+
+        Question(outfit, "piece").IsShown.ShouldBeTrue();
+        Question(outfit, "bra").IsShown.ShouldBeTrue();
+        Question(outfit, "top").IsShown.ShouldBeFalse();
+    }
 
     private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>>? coverage = null, bool sexesDiffer = false) =>
         new(coverage ?? ((_, _) => Task.FromResult<IReadOnlySet<string>?>(null)), _ => Task.FromResult(sexesDiffer));

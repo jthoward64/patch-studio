@@ -1444,7 +1444,7 @@
     <value>新しいモデルビュー(_L)</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>固定</value>
+    <value>ロック</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>別のレコードを選択しても、このレコードを表示し続けます</value>
@@ -3737,5 +3737,8 @@
   </data>
   <data name="OutfitStyle" xml:space="preserve">
     <value>スタイル</value>
+  </data>
+  <data name="Mesh3DViewOptions" xml:space="preserve">
+    <value>表示オプション</value>
   </data>
 </root>

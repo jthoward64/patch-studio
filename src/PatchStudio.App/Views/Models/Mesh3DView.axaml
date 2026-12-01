@@ -16,6 +16,14 @@ SPDX-License-Identifier: GPL-3.0-only
       <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
         <ToggleButton Content="{x:Static res:Strings.Mesh3DLinkCamera}" IsChecked="{Binding LinkCamera}" ToolTip.Tip="{x:Static res:Strings.Mesh3DLinkCameraTip}" />
         <ToggleButton Content="{x:Static res:Strings.PanelPin}" IsChecked="{Binding IsPinned}" ToolTip.Tip="{x:Static res:Strings.PanelPinTip}" />
+        <DropDownButton Name="ViewOptions" Content="⋯" ToolTip.Tip="{x:Static res:Strings.Mesh3DViewOptions}" AutomationProperties.Name="{x:Static res:Strings.Mesh3DViewOptions}">
+          <DropDownButton.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="{x:Static res:Strings.Mesh3DShowBody}" ToggleType="CheckBox" IsChecked="{Binding ShowBody, Mode=TwoWay}" IsEnabled="{Binding IsWorn}" />
+              <MenuItem Header="{x:Static res:Strings.Mesh3DShowRays}" ToggleType="CheckBox" IsChecked="{Binding ShowRays, Mode=TwoWay}" IsEnabled="{Binding CanShowRays}" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
       </StackPanel>
       <c:WorkingBar IsVisible="{Binding Working}" />
       <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch" IsVisible="{Binding HasChoice}"
@@ -26,10 +34,8 @@ SPDX-License-Identifier: GPL-3.0-only
       </ComboBox>
       <TextBlock Text="{Binding Only, Converter={x:Static res:ModelText.LabelConverter}}" ToolTip.Tip="{Binding Only.Path, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis"
                  IsVisible="{Binding Only, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <CheckBox Content="{x:Static res:Strings.Mesh3DShowBody}" IsChecked="{Binding ShowBody}" IsVisible="{Binding IsWorn}" />
       <StackPanel Spacing="2" IsVisible="{Binding CanShowRays}">
-        <CheckBox Content="{x:Static res:Strings.Mesh3DShowRays}" IsChecked="{Binding ShowRays}" />
-        <WrapPanel Name="RayLegend" Margin="24,0,0,0" ItemSpacing="12" IsVisible="{Binding ShowRays}">
+        <WrapPanel Name="RayLegend" ItemSpacing="12" IsVisible="{Binding ShowRays}">
           <StackPanel Orientation="Horizontal" Spacing="4">
             <Border Classes="swatch" Background="{x:Static vm:RayColours.Covered}" />
             <TextBlock Classes="secondary" Text="{x:Static res:Strings.Mesh3DRaysCovered}" />

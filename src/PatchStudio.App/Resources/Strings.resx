@@ -997,10 +997,10 @@
     <value>Mesh to draw</value>
   </data>
   <data name="Mesh3DShowBody" xml:space="preserve">
-    <value>Show body</value>
+    <value>Show Body</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>Show coverage rays</value>
+    <value>Show Coverage Rays</value>
   </data>
   <data name="PanelMesh3D" xml:space="preserve">
     <value>3D</value>
@@ -1468,7 +1468,7 @@
     <value>New Mode_l View</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>Pin</value>
+    <value>Lock</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>Keep showing this record when another is selected</value>
@@ -3788,5 +3788,8 @@
   </data>
   <data name="OutfitStyle" xml:space="preserve">
     <value>Style</value>
+  </data>
+  <data name="Mesh3DViewOptions" xml:space="preserve">
+    <value>View Options</value>
   </data>
 </root>

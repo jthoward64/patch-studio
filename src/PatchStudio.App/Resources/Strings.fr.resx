@@ -1426,7 +1426,7 @@
     <value>Nouvelle vue de modè_le</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>Épingler</value>
+    <value>Verrouiller</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>Continuer d'afficher cet enregistrement quand un autre est sélectionné</value>
@@ -3737,5 +3737,8 @@
   </data>
   <data name="OutfitStyle" xml:space="preserve">
     <value>Style</value>
+  </data>
+  <data name="Mesh3DViewOptions" xml:space="preserve">
+    <value>Options d'affichage</value>
   </data>
 </root>

@@ -1444,7 +1444,7 @@
     <value>Nueva vista de mode_lo</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>Fijar</value>
+    <value>Bloquear</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>Seguir mostrando este registro al seleccionar otro</value>
@@ -3737,5 +3737,8 @@
   </data>
   <data name="OutfitStyle" xml:space="preserve">
     <value>Estilo</value>
+  </data>
+  <data name="Mesh3DViewOptions" xml:space="preserve">
+    <value>Opciones de vista</value>
   </data>
 </root>

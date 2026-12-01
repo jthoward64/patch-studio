@@ -1438,7 +1438,7 @@
     <value>新建模型视图(_L)</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>固定</value>
+    <value>锁定</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>选择其他记录时仍显示此记录</value>
@@ -3737,5 +3737,8 @@
   </data>
   <data name="OutfitStyle" xml:space="preserve">
     <value>风格</value>
+  </data>
+  <data name="Mesh3DViewOptions" xml:space="preserve">
+    <value>视图选项</value>
   </data>
 </root>

@@ -1444,7 +1444,7 @@
     <value>新增模型檢視(_L)</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>釘選</value>
+    <value>鎖定</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>選取其他記錄時仍顯示此記錄</value>
@@ -3737,5 +3737,8 @@
   </data>
   <data name="OutfitStyle" xml:space="preserve">
     <value>風格</value>
+  </data>
+  <data name="Mesh3DViewOptions" xml:space="preserve">
+    <value>檢視選項</value>
   </data>
 </root>

@@ -1408,7 +1408,7 @@
     <value>Neue Mode_llansicht</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>Anheften</value>
+    <value>Sperren</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>Diesen Datensatz weiter zeigen, wenn ein anderer ausgewählt wird</value>
@@ -3737,5 +3737,8 @@
   </data>
   <data name="OutfitStyle" xml:space="preserve">
     <value>Stil</value>
+  </data>
+  <data name="Mesh3DViewOptions" xml:space="preserve">
+    <value>Ansichtsoptionen</value>
   </data>
 </root>

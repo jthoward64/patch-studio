@@ -1438,7 +1438,7 @@
     <value>Новый вид мо_дели</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>Закрепить</value>
+    <value>Заблокировать</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>Показывать эту запись, даже когда выбрана другая</value>
@@ -3737,5 +3737,8 @@
   </data>
   <data name="OutfitStyle" xml:space="preserve">
     <value>Стиль</value>
+  </data>
+  <data name="Mesh3DViewOptions" xml:space="preserve">
+    <value>Параметры вида</value>
   </data>
 </root>

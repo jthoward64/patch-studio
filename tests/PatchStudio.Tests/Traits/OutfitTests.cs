@@ -34,7 +34,7 @@ public sealed class OutfitTests
         Question(outfit, "skirtSheer").IsShown.ShouldBeFalse();
         Question(outfit, "chestFlashRisk").IsShown.ShouldBeFalse();
         Question(outfit, "bra").Answers.Select(a => a.Label).ShouldBe(
-            [Strings.PresetNone, PresetText.State("bra"), PresetText.State("bikini"), PresetText.State("microBikini"), PresetText.State("pasties"), PresetText.State("noCover")]);
+            [Strings.PresetNone, PresetText.State("bra"), PresetText.State("pasties"), PresetText.State("noCover")]);
         outfit.Unsayable.ShouldBeFalse();
     });
 
@@ -58,7 +58,7 @@ public sealed class OutfitTests
     [Fact]
     public void AFactTheRecordsDisagreeOnIsMarkedMixedAndOneNoVocabularySaysIsNotAsked()
     {
-        using var outfit = new OutfitViewModel(_ => { }, (_, _) => Task.FromResult<IReadOnlySet<string>?>(null));
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
         var map = new OutfitFactMap([new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"])]);
 
         outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1, of: 2) });
@@ -81,11 +81,11 @@ public sealed class OutfitTests
         List<IReadOnlyList<ProjectAction>> planned = [];
         using var outfit = new OutfitViewModel(
             change => planned.Add(change(states)),
-            (sex, _) =>
+            Lookups((sex, _) =>
             {
                 asked.Add(sex);
                 return Task.FromResult<IReadOnlySet<string>?>(new HashSet<string> { "p:Bra" });
-            });
+            }));
 
         outfit.Show(map, states);
         asked.ShouldBeEmpty();
@@ -111,7 +111,7 @@ public sealed class OutfitTests
     {
         var map = new OutfitFactMap([.. OutfitFacts.All.Select(f => new FactKeywords([new FactIs(f.Id, [.. f.States])], [$"p:{f.Id}"]))]);
         var states = OutfitFacts.All.ToDictionary(f => $"p:{f.Id}", f => State(f.Id));
-        using var outfit = new OutfitViewModel(_ => { }, (_, _) => Task.FromResult<IReadOnlySet<string>?>(null));
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
         string[] clothes = ["whole", "top", "bra", "bottom", "skirt", "panties", "chestCurtain", "cape", "nipples", "modesty"];
 
         outfit.Show(map, states);
@@ -204,13 +204,100 @@ public sealed class OutfitTests
     public void EveryQuestionHasOneCardAndACardShowsWhileAnyOfItsQuestionsDoes()
     {
         var map = new OutfitFactMap([new FactKeywords([new FactIs("shoes", "heels")], ["p:Heels"])]);
-        using var outfit = new OutfitViewModel(_ => { }, (_, _) => Task.FromResult<IReadOnlySet<string>?>(null));
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
 
         outfit.Cards.SelectMany(c => c.Questions).ShouldBe(outfit.Questions, ignoreOrder: true);
         outfit.Show(map, new Dictionary<string, TraitState> { ["p:Heels"] = State("Heels") });
 
         outfit.Cards.Where(c => c.IsShown).Select(c => c.Title).ShouldBe([Strings.OutfitCardLegs]);
     }
+
+    [Theory]
+    [InlineData(new[] { "outfit:AND_Bra", "outfit:AND_Bra_Male" }, true)]
+    [InlineData(new[] { "outfit:AND_Bra" }, false)]
+    [InlineData(new[] { "outfit:ORF_ShortSkirt" }, true)]
+    public Task SyncStartsOnWhereWomensAndMensKeywordsAgreeAndOffWhereTheyDiffer(string[] applied, bool synced) => Headless.Run(async () =>
+    {
+        using var panel = await Shown(applied).ConfigureAwait(true);
+
+        await Ui.Until(() => panel.Traits.Outfit.Sync == synced, $"sync {synced}").ConfigureAwait(true);
+    });
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public Task WithNothingSaidOfEitherSexSyncFollowsWhetherTheMeshesDiffer(bool meshesDiffer, bool synced) => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("sex", "female", "both"), new FactIs("bra", "bra")], ["p:Bra"]),
+            new FactKeywords([new FactIs("piece", "armorBody")], ["p:Cuirass"]),
+        ]);
+        using var outfit = new OutfitViewModel(_ => { }, Lookups(sexesDiffer: meshesDiffer));
+
+        // a keyword of no sex says nothing of whether the sexes differ
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra"), ["p:Cuirass"] = State("Cuirass", presentOn: 1) });
+
+        await Ui.Until(() => outfit.Sync == synced, $"sync {synced}").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task SyncIsSetForNewRecordsAloneSoTheUsersChoiceStandsAsTheirAnswersComeBack() => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap([new FactKeywords([new FactIs("sex", "female", "both"), new FactIs("bra", "bra")], ["p:Bra"])]);
+        using var outfit = new OutfitViewModel(_ => { }, Lookups(sexesDiffer: false));
+        var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra") };
+        outfit.Show(map, states);
+        await Ui.Until(() => outfit.Sync, "synced").ConfigureAwait(true);
+
+        outfit.Sync = false;
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1) });
+        outfit.Sync.ShouldBeFalse();
+
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", of: 2) });
+        await Ui.Until(() => outfit.Sync, "synced for the new records").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task SyncedAnAnswerGoesOnForWomenAndMenAlikeAndWhereTheyDifferTheFactIsMixed() => Headless.Run(async () =>
+    {
+        using var panel = await Shown(["outfit:AND_Bra"]).ConfigureAwait(true);
+        var outfit = panel.Traits.Outfit;
+
+        outfit.Sync = true;
+        Question(outfit, "bra").IsMixed.ShouldBeTrue();
+        Question(outfit, "skirt").Answers.Single(a => a.State == "mini").IsChosen = true;
+        await Ui.Until(() => panel.Acted.Count > 0, "the skirt said").ConfigureAwait(true);
+
+        Said(panel).ShouldContain("+outfit:AND_Miniskirt");
+        Said(panel).ShouldContain("+outfit:AND_Miniskirt_Male");
+        Said(panel).ShouldContain("+outfit:SLA_MiniSkirt");
+        Said(panel).ShouldContain("+outfit:ORF_ShortSkirt");
+    });
+
+    [Fact]
+    public Task EveryModestyKeywordIsOffered() => Headless.Run(async () =>
+    {
+        using var panel = await Shown(["outfit:AND_Bra"]).ConfigureAwait(true);
+
+        Question(panel.Traits.Outfit, "modesty").Answers.Select(a => a.State).ShouldBe([OutfitFacts.None, "modesty", "noModesty", "noModestyTop", "noModestyBottom", "noModestyAll"]);
+    });
+
+    [Fact]
+    public Task AStateNoInstalledKeywordTellsApartIsNotOffered() => Headless.Run(async () =>
+    {
+        using var panel = await Shown(["outfit:AND_Bra"]).ConfigureAwait(true);
+        var outfit = panel.Traits.Outfit;
+
+        // only SAKR says low-cut apart from cleavage
+        Question(outfit, "top").Answers.Select(a => a.State).ShouldBe([OutfitFacts.None, "covered", "cleavage", "noCover"]);
+        Question(outfit, "top").Answers.Single(a => a.State == "cleavage").IsChosen = true;
+        await Ui.Until(() => panel.Acted.Count > 0, "cleavage said").ConfigureAwait(true);
+        Said(panel).ShouldContain("+outfit:ORF_Cleavage");
+    });
+
+    private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>>? coverage = null, bool sexesDiffer = false) =>
+        new(coverage ?? ((_, _) => Task.FromResult<IReadOnlySet<string>?>(null)), _ => Task.FromResult(sexesDiffer));
 
     private static TraitState State(string name, int presentOn = 0, int of = 1)
     {

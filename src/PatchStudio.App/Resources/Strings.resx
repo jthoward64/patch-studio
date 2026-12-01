@@ -1047,6 +1047,12 @@
   <data name="OutfitCardAreas" xml:space="preserve">
     <value>Exposed Areas</value>
   </data>
+  <data name="OutfitSync" xml:space="preserve">
+    <value>Sync</value>
+  </data>
+  <data name="OutfitSyncTip" xml:space="preserve">
+    <value>Write each answer for women and men alike; where they differ now, the answer shows as mixed, and Women or Men picks whose meshes coverage reads</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Take Coverage's Answers</value>
   </data>

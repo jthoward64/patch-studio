@@ -5,7 +5,6 @@ using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Settings;
 using PatchStudio.Core.Facts;
 using PatchStudio.Core.Presets;
@@ -56,7 +55,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="distribute">Where the records are given, shown below their fields.</param>
     /// <param name="folds">What is folded away, shared with the project's other Traits panels.</param>
     /// <param name="presets">The user's presets.</param>
-    /// <param name="coverage">The qualified names of the Traits coverage suggests for the records shown, measured on one sex's meshes; null where it reads nothing.</param>
+    /// <param name="outfit">What coverage and the meshes say of the records shown, for the Outfit view.</param>
     public TraitsViewModel(
         Action<IReadOnlyList<ProjectAction>> act,
         PlanOnStates plan,
@@ -66,10 +65,10 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         DistributeViewModel distribute,
         Folds folds,
         UserPresets presets,
-        Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>> coverage)
+        OutfitLookups outfit)
     {
         Presets = new PresetsViewModel(PresetCatalog.Shipped, presets, plan, () => _states, () => _facts);
-        Outfit = new OutfitViewModel(plan, coverage);
+        Outfit = new OutfitViewModel(plan, outfit);
         (_act, _plan, _files, Record, Entries, Distribute, _folds) = (act, plan, files, record, entries, distribute, folds);
         (RecordFold, DistributeFold, EntriesFold) = (folds.Of("#record"), folds.Of("#distribute"), folds.Of("#entries"));
         _shownLayouts = new(Layouts);

@@ -1023,6 +1023,12 @@
   <data name="OutfitCardAreas" xml:space="preserve">
     <value>暴露部位</value>
   </data>
+  <data name="OutfitSync" xml:space="preserve">
+    <value>同步</value>
+  </data>
+  <data name="OutfitSyncTip" xml:space="preserve">
+    <value>將每個回答同樣寫入女性和男性；目前不同之處顯示為混合，女性或男性選擇覆蓋範圍讀取誰的網格</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>採用覆蓋範圍的回答</value>
   </data>

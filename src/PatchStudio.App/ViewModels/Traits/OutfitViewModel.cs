@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Facts;
 using PatchStudio.Core.Facts;
@@ -14,14 +15,17 @@ namespace PatchStudio.ViewModels.Traits;
 /// <summary>
 /// The selected records as outfits: a question for each fact an installed vocabulary can say, asked while the answers so far call for it, each answer
 /// written at once to every vocabulary as one undo step. Women's and men's answers are asked apart, each written to its own sex's keywords
-/// and to those of no sex.
+/// and to those of no sex, or synced, written to both.
 /// </summary>
 internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 {
     private static readonly FactReading Nothing = new(new Dictionary<string, string>(), new HashSet<string>());
 
     private readonly PlanOnStates _plan;
-    private readonly Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>> _coverage;
+    private readonly OutfitLookups _lookups;
+    private IReadOnlyList<FormKey> _records = [];
+    private CancellationTokenSource? _syncing;
+    private bool _sync;
     private OutfitFactMap _all = new([]);
     private IReadOnlyDictionary<string, TraitState> _states = new Dictionary<string, TraitState>();
     private OutfitFactMap _facts = new([]);
@@ -29,13 +33,10 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private CancellationTokenSource? _suggesting;
 
     /// <param name="plan">Records as one undo step the actions worked out from the records' Trait states as the change finds them.</param>
-    /// <param name="coverage">
-    /// The qualified names of the Traits coverage suggests for the records, measured on one sex's meshes; null where it reads nothing, as with coverage off
-    /// or records of different meshes.
-    /// </param>
-    public OutfitViewModel(PlanOnStates plan, Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>> coverage)
+    /// <param name="lookups">What coverage and the meshes say of the records shown.</param>
+    public OutfitViewModel(PlanOnStates plan, OutfitLookups lookups)
     {
-        (_plan, _coverage) = (plan, coverage);
+        (_plan, _lookups) = (plan, lookups);
         Questions = [.. OutfitFacts.All.Where(f => f.Id != "sex").Select(f => new OutfitQuestion(f, Answer))];
         Cards = OutfitCard.Of(Questions);
         TakeSuggested = ReactiveCommand.Create(
@@ -56,6 +57,20 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
                 Read();
                 Suggest();
             }
+        }
+    }
+
+    /// <summary>
+    /// Whether each answer is written to women's and men's keywords alike. As other records are shown it turns on where their women's and men's
+    /// keywords say the same, off where they differ, and with nothing said, off where their meshes differ by sex.
+    /// </summary>
+    public bool Sync
+    {
+        get => _sync;
+        set
+        {
+            CancelSyncing();
+            SetSync(value);
         }
     }
 
@@ -116,14 +131,61 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     public void Show(OutfitFactMap facts, IReadOnlyDictionary<string, TraitState> states)
     {
         (_all, _states) = (facts, states);
+        var records = states.Values.FirstOrDefault()?.Records ?? [];
+        if (!records.SequenceEqual(_records))
+        {
+            _records = records;
+            DefaultSync();
+        }
         Read();
         Suggest();
     }
 
+    // sync as the records' keywords say, or their meshes where they say nothing
+    private async void DefaultSync()
+    {
+        CancelSyncing();
+        var (_, alike, said) = _all.ReadBoth(_states);
+        SetSync(!said || alike);
+        if (said)
+        {
+            return;
+        }
+        var cancel = _syncing = new CancellationTokenSource();
+        try
+        {
+            var differ = await _lookups.SexesDiffer(cancel.Token).ConfigureAwait(true);
+            if (!cancel.IsCancellationRequested)
+            {
+                SetSync(!differ);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+    }
+
+    private void SetSync(bool value)
+    {
+        if (value != Sync)
+        {
+            this.RaiseAndSetIfChanged(ref _sync, value, nameof(Sync));
+            Read();
+        }
+    }
+
+    private void CancelSyncing()
+    {
+        _syncing?.Cancel();
+        _syncing?.Dispose();
+        _syncing = null;
+    }
+
     private void Read()
     {
-        _facts = _all.For(ForMen ? "male" : "female");
-        _reading = _facts.Read(_states);
+        _facts = Sync ? _all.For("female", "male") : _all.For(ForMen ? "male" : "female");
+        _reading = Sync ? _all.ReadBoth(_states).Reading : _facts.Read(_states);
         Render();
     }
 
@@ -132,7 +194,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         var sayable = _facts.Entries.Where(e => e.Traits.Any(_states.ContainsKey)).ToList();
         foreach (var question in Questions)
         {
-            var states = sayable.SelectMany(e => e.When).Where(w => w.Fact == question.Id).SelectMany(w => w.States).ToHashSet(StringComparer.Ordinal);
+            var states = sayable.SelectMany(e => e.When).Where(w => w.Fact == question.Id).SelectMany(w => w.States)
+                .Where(state => _facts.Readable(question.Id, state, _states.ContainsKey, _reading.Answers)).ToHashSet(StringComparer.Ordinal);
             question.Show(
                 states, _reading.Answers.GetValueOrDefault(question.Id), _reading.Mixed.Contains(question.Id), OutfitFacts.Asked(question.Fact, _reading.Answers),
                 Suggested?.Answers.GetValueOrDefault(question.Id));
@@ -161,7 +224,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         Suggesting = true;
         try
         {
-            var said = await _coverage(ForMen ? MaleFemaleGender.Male : MaleFemaleGender.Female, cancel.Token).ConfigureAwait(true);
+            var said = await _lookups.Coverage(ForMen ? MaleFemaleGender.Male : MaleFemaleGender.Female, cancel.Token).ConfigureAwait(true);
             if (!cancel.IsCancellationRequested)
             {
                 Suggested = said is null ? null : _facts.Read(_states.Keys.ToHashSet(StringComparer.Ordinal), said);
@@ -183,6 +246,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 
     public void Dispose()
     {
+        CancelSyncing();
         _suggesting?.Cancel();
         _suggesting?.Dispose();
         TakeSuggested.Dispose();

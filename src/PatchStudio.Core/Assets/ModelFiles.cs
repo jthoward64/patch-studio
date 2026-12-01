@@ -53,6 +53,18 @@ public static class ModelFiles
         return [.. all.Select(f => worn.Contains((f.Addon, f.Sex, f.Path)) ? f with { Worn = true } : f).OrderBy(f => !f.Worn)];
     }
 
+    /// <returns>Whether an addon gives men and women different models; one with a model for one sex alone draws it for both.</returns>
+    /// <param name="files">An item's meshes.</param>
+    public static bool SexesDiffer(IEnumerable<ModelFile> files) =>
+        files.Where(f => f is { Part: ModelPart.Addon, Sex: not null }).GroupBy(f => f.Addon, StringComparer.Ordinal).Any(addon =>
+        {
+            var (male, female) = (Paths(addon, MaleFemaleGender.Male), Paths(addon, MaleFemaleGender.Female));
+            return male.Count > 0 && female.Count > 0 && !male.SetEquals(female);
+        });
+
+    private static HashSet<string> Paths(IEnumerable<ModelFile> files, MaleFemaleGender sex) =>
+        files.Where(f => f.Sex == sex).Select(f => f.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>A race's male and female skeletons, relative to the data folder.</summary>
     /// <param name="race">The race.</param>
     public static IEnumerable<string> SkeletonsOf(IMajorRecordGetter race) =>

@@ -1,0 +1,16 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins.Records;
+
+namespace PatchStudio.ViewModels.Traits;
+
+/// <summary>What the Outfit view asks of the records shown.</summary>
+/// <param name="Coverage">
+/// The qualified names of the Traits coverage suggests for them, measured on one sex's meshes; null where it reads nothing, as with coverage off or
+/// records of different meshes.
+/// </param>
+/// <param name="SexesDiffer">Whether any gives men and women different meshes.</param>
+internal sealed record OutfitLookups(
+    Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>> Coverage,
+    Func<CancellationToken, Task<bool>> SexesDiffer);

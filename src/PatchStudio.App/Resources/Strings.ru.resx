@@ -1017,6 +1017,12 @@
   <data name="OutfitCardAreas" xml:space="preserve">
     <value>Открытые места</value>
   </data>
+  <data name="OutfitSync" xml:space="preserve">
+    <value>Синхронно</value>
+  </data>
+  <data name="OutfitSyncTip" xml:space="preserve">
+    <value>Записывать каждый ответ одинаково для женщин и мужчин; где они сейчас различаются, ответ показан как смешанный, а Женщины или Мужчины выбирает, чьи сетки читает покрытие</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Принять ответы покрытия</value>
   </data>

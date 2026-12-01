@@ -4,7 +4,10 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Facts;
+using PatchStudio.Core.Facts;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Presets;
+using PatchStudio.Core.Projects;
 using Shouldly;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Skyrim = Mutagen.Bethesda.Skyrim;
@@ -69,6 +72,47 @@ public sealed class OutfitFactsTests
             .Select(t => t.Info.Name).ToHashSet(StringComparer.Ordinal);
         named.ShouldNotBeEmpty();
         named.Where(t => !offered.Contains(t)).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("outfit", GameRelease.SkyrimSE, "female")]
+    [InlineData("outfit", GameRelease.SkyrimSE, "male")]
+    [InlineData("sakr", GameRelease.Fallout4, "female")]
+    [InlineData("sakr", GameRelease.Fallout4, "male")]
+    public void EveryStateOfferedReadsBackAsItselfOnceWritten(string patcher, GameRelease game, string sex)
+    {
+        var session = BuiltPatchers.Open(patcher, new TestModlist(game) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts).For(sex);
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+        List<string> wrong = [];
+        foreach (var fact in OutfitFacts.All.Where(f => f.Id != "sex"))
+        {
+            // asked as the first state that asks it, and as each other such state
+            Dictionary<string, string>[] asking = fact.AskedWhen is { } when
+                ? [.. when.SelectMany(w => w.States.Select(s => new Dictionary<string, string>(StringComparer.Ordinal) { [w.Fact] = s }))]
+                : [new Dictionary<string, string>(StringComparer.Ordinal)];
+            foreach (var (before, state) in asking.SelectMany(b => fact.States.Where(s => map.Readable(fact.Id, s, installed.Contains, b)).Select(s => (b, s))))
+            {
+                Dictionary<string, string> said = new(before, StringComparer.Ordinal) { [fact.Id] = state };
+                var present = map.Write(said, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ToHashSet(StringComparer.Ordinal);
+                var read = map.Read(States(traits, installed, present)).Answers.GetValueOrDefault(fact.Id);
+                if (read != state)
+                {
+                    wrong.Add($"{string.Join(",", before.Select(b => $"{b.Key}={b.Value}"))} {fact.Id}={state} read {read ?? "nothing"}");
+                }
+            }
+        }
+        wrong.ShouldBeEmpty();
+    }
+
+    private static Dictionary<string, TraitState> States(Dictionary<string, Contract.ITrait> traits, HashSet<string> installed, HashSet<string> present)
+    {
+        var record = new FormKey(ModKey.FromFileName("Armory.esp"), 1);
+        var manifest = new Contract.PatcherManifest("p", "p", new Version(1, 0), Contract.HostContract.Version);
+        HashSet<FormKey> on = [record];
+        HashSet<FormKey> off = [];
+        return installed.ToDictionary(t => t, t => new TraitState(new SessionTrait(t, manifest, traits[t]), [record], present.Contains(t) ? on : off, present.Contains(t) ? on : off, off), StringComparer.Ordinal);
     }
 
     private static bool Known(FactIs said) => OutfitFacts.Of(said.Fact) is { } fact && said.States.All(fact.States.Contains);

@@ -1023,6 +1023,12 @@
   <data name="OutfitCardAreas" xml:space="preserve">
     <value>露出部位</value>
   </data>
+  <data name="OutfitSync" xml:space="preserve">
+    <value>同期</value>
+  </data>
+  <data name="OutfitSyncTip" xml:space="preserve">
+    <value>各回答を女性と男性に同じく書き込みます。現在異なる箇所は混在と表示され、女性・男性でカバー範囲が読むメッシュを選びます</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>カバー範囲の回答を採用</value>
   </data>

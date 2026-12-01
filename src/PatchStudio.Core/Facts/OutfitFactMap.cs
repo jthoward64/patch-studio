@@ -26,13 +26,60 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
             : []),
     ]);
 
-    /// <returns>The entries saying facts of one sex's outfit, and those saying no sex, the sex left out of what they say.</returns>
-    /// <param name="sex">The sex, <c>female</c> or <c>male</c>.</param>
-    public OutfitFactMap For(string sex) => new(
+    /// <returns>The entries saying facts of the sexes' outfits, and those saying no sex, the sex left out of what they say.</returns>
+    /// <param name="sexes">The sexes, <c>female</c> or <c>male</c>.</param>
+    public OutfitFactMap For(params IReadOnlyCollection<string> sexes) => new(
     [
-        .. entries.Where(e => e.When.All(w => w.Fact != Sex || w.States.Contains(sex)))
+        .. entries.Where(e => e.When.All(w => w.Fact != Sex || w.States.Any(sexes.Contains)))
             .Select(e => e with { When = [.. e.When.Where(w => w.Fact != Sex)] }),
     ]);
+
+    /// <returns>
+    /// What the records' Traits say of women's and men's outfits together: a fact either sex's says alone, or both say alike; a fact they say
+    /// differently, or either says differently of different records, as mixed. Then, of the Traits that name a sex alone: whether women's and men's
+    /// say nothing unlike, and whether either says anything.
+    /// </returns>
+    /// <param name="states">The records' Trait states, by qualified name.</param>
+    public (FactReading Reading, bool Alike, bool Said) ReadBoth(IReadOnlyDictionary<string, TraitState> states)
+    {
+        var (reading, _, _) = Together(For("female"), For("male"), states);
+        var (_, alike, said) = Together(Sexed("female"), Sexed("male"), states);
+        return (reading, alike, said);
+    }
+
+    private static (FactReading Reading, bool Alike, bool Said) Together(OutfitFactMap women, OutfitFactMap men, IReadOnlyDictionary<string, TraitState> states)
+    {
+        var (her, his) = (women.Read(states), men.Read(states));
+        var (herFacts, hisFacts) = (women.Sayable(states), men.Sayable(states));
+        Dictionary<string, string> answers = [with(StringComparer.Ordinal)];
+        HashSet<string> mixed = [.. her.Mixed, .. his.Mixed];
+        var alike = her.Mixed.SetEquals(his.Mixed);
+        foreach (var fact in herFacts.Union(hisFacts))
+        {
+            var (a, b) = (her.Answers.GetValueOrDefault(fact), his.Answers.GetValueOrDefault(fact));
+            if (herFacts.Contains(fact) && hisFacts.Contains(fact) && a != b)
+            {
+                alike = false;
+                mixed.Add(fact);
+            }
+            else if ((a ?? b) is { } answer)
+            {
+                answers[fact] = answer;
+            }
+        }
+        return (new(answers, mixed), alike, her.Answers.Count + his.Answers.Count > 0);
+    }
+
+    // the entries naming the sex, the sex left out of what they say
+    private OutfitFactMap Sexed(string sex) => new(
+    [
+        .. entries.Where(e => e.When.Any(w => w.Fact == Sex && w.States.Contains(sex)))
+            .Select(e => e with { When = [.. e.When.Where(w => w.Fact != Sex)] }),
+    ]);
+
+    // the facts an entry whose Traits are installed can say
+    private HashSet<string> Sayable(IReadOnlyDictionary<string, TraitState> states) =>
+        [.. entries.Where(e => e.Traits.Any(states.ContainsKey)).SelectMany(e => e.When).Select(w => w.Fact).Where(f => f != Sex)];
 
     /// <returns>
     /// What the records' Traits say: each fact an entry says whose installed Traits every record has, the entry saying more facts first and a fact said
@@ -49,6 +96,27 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
     public FactReading Read(IReadOnlySet<string> installed, IReadOnlySet<string> said) =>
         Read(t => installed.Contains(t) ? new Holding(said.Contains(t), said.Contains(t)) : null);
 
+    /// <returns>
+    /// Whether saying a state of a fact reads back as it: the first state allowed by every entry saying it whose Traits are installed and whose other
+    /// facts the answers so far leave open or say.
+    /// </returns>
+    /// <param name="fact">The fact's ID.</param>
+    /// <param name="state">The state.</param>
+    /// <param name="installed">Whether a Trait, by qualified name, applies to the records.</param>
+    /// <param name="answers">The answers so far, by fact ID.</param>
+    public bool Readable(string fact, string state, Func<string, bool> installed, IReadOnlyDictionary<string, string> answers) =>
+        First(
+            fact,
+            entries.Where(e => e.Traits.Any(installed) && e.When.All(w => w.Fact == fact || w.Fact == Sex || !answers.ContainsKey(w.Fact) || w.Holds(answers)))
+                .SelectMany(e => e.When).Where(w => w.Fact == fact && w.States.Contains(state)).Select(w => w.States)) == state;
+
+    // the first state, in the fact's order, that every list allows; null for none
+    private static string? First(string fact, IEnumerable<IReadOnlyList<string>> allowed)
+    {
+        var both = allowed.Aggregate((IEnumerable<string>?)null, (a, s) => a is null ? s : a.Intersect(s, StringComparer.Ordinal))?.ToHashSet(StringComparer.Ordinal);
+        return both is null ? null : (OutfitFacts.Of(fact)?.States ?? [.. both]).FirstOrDefault(both.Contains);
+    }
+
     // a Trait installed holds on all the records, some, or none; null for one not installed
     private FactReading Read(Func<string, Holding?> holding)
     {
@@ -59,10 +127,10 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
             .Where(e => e.States.Count > 0)
             .ToList();
         var held = installed.Where(e => e.States.All(s => s.All)).Select(e => e.Entry).OrderByDescending(e => e.When.Count).ToList();
-        // what an entry says outright first, then the first of what one says loosely, as AND's top for any top
-        foreach (var said in held.SelectMany(e => e.When).Where(w => w.Fact != Sex).OrderBy(w => w.States.Count > 1))
+        // the first state every entry allows, as ORF's cleavage narrowing AND's top for any top; where they disagree, what one says outright first
+        foreach (var fact in held.SelectMany(e => e.When).Where(w => w.Fact != Sex).GroupBy(w => w.Fact, StringComparer.Ordinal))
         {
-            answers.TryAdd(said.Fact, said.States[0]);
+            answers[fact.Key] = First(fact.Key, fact.Select(w => w.States)) ?? fact.OrderBy(w => w.States.Count > 1).First().States[0];
         }
         var sexes = held.SelectMany(e => e.When.Where(w => w.Fact == Sex)).ToList();
         if (sexes.Count > 0)

@@ -52,7 +52,7 @@ internal sealed class TraitsTab : IDisposable
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, CoverageFactsAsync);
+        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(CoverageFactsAsync, SexesDifferAsync));
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems));
         var shared = _requests.Requests.Select((target, index) => (Target: target, Number: index + 1)).Publish();
@@ -153,6 +153,19 @@ internal sealed class TraitsTab : IDisposable
                 DistributeStates.Of(session, kind, records),
                 session.Patchers.Facts);
         }, cancel).ConfigureAwait(false);
+    }
+
+    // whether any record shown gives men and women different meshes
+    private async Task<bool> SexesDifferAsync(CancellationToken cancel)
+    {
+        var session = await _session.ConfigureAwait(false);
+        if (_shown is not { Kind: { } kind } shown)
+        {
+            return false;
+        }
+        return await Task.Run(
+            () => session.Contexts(kind, [.. shown.Rows.Select(r => r.Record)]).Any(r => Core.Assets.ModelFiles.SexesDiffer(Core.Assets.ModelAssets.Worn(session, r))), cancel)
+            .ConfigureAwait(false);
     }
 
     // the Traits coverage suggests for the first record shown, when every record shown is built from the same meshes; nothing with coverage off

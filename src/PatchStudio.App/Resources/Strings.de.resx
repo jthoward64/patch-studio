@@ -987,6 +987,12 @@
   <data name="OutfitCardAreas" xml:space="preserve">
     <value>Freie Stellen</value>
   </data>
+  <data name="OutfitSync" xml:space="preserve">
+    <value>Synchron</value>
+  </data>
+  <data name="OutfitSyncTip" xml:space="preserve">
+    <value>Jede Antwort für Frauen und Männer gleich schreiben; wo sie jetzt abweichen, gilt die Antwort als gemischt, und Frauen oder Männer wählt, welche Meshes die Abdeckung liest</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Antworten der Abdeckung übernehmen</value>
   </data>

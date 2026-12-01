@@ -1005,6 +1005,12 @@
   <data name="OutfitCardAreas" xml:space="preserve">
     <value>Zones exposées</value>
   </data>
+  <data name="OutfitSync" xml:space="preserve">
+    <value>Synchroniser</value>
+  </data>
+  <data name="OutfitSyncTip" xml:space="preserve">
+    <value>Écrire chaque réponse à l'identique pour les femmes et les hommes ; là où elles diffèrent, la réponse s'affiche comme mixte, et Femmes ou Hommes choisit les maillages que lit la couverture</value>
+  </data>
   <data name="OutfitTakeCoverage" xml:space="preserve">
     <value>Prendre les réponses de la couverture</value>
   </data>

@@ -37,7 +37,7 @@ public sealed class OutfitTests
         Question(outfit, "skirtSheer").IsShown.ShouldBeFalse();
         Question(outfit, "chestFlashRisk").IsShown.ShouldBeFalse();
         Question(outfit, "bra").Answers.Select(a => a.Label).ShouldBe(
-            [Strings.PresetNone, PresetText.State("bra"), PresetText.State("pasties"), PresetText.State("noCover")]);
+            [PresetText.State("bra"), PresetText.State("pasties"), PresetText.State("noCover")]);
         outfit.Unsayable.ShouldBeFalse();
     });
 
@@ -53,7 +53,7 @@ public sealed class OutfitTests
         Said(panel).ShouldBe(["+outfit:AND_Miniskirt", "+outfit:AND_PelvicFlashRisk", "+outfit:AND_AssFlashRisk", "+outfit:SLA_MiniSkirt", "+outfit:ORF_ShortSkirt"], ignoreOrder: true);
 
         panel.Acted.Clear();
-        Question(outfit, "bra").Answers.Single(a => a.State == OutfitFacts.None).IsChosen = true;
+        Question(outfit, "bra").Answers.Single(a => a.State == "bra").IsChosen = false;
         await Ui.Until(() => panel.Acted.Count > 0, "the bra taken off").ConfigureAwait(true);
         Said(panel).ShouldBe(["-outfit:AND_Bra", "-outfit:SLA_Brabikini"], ignoreOrder: true);
     });
@@ -66,7 +66,7 @@ public sealed class OutfitTests
 
         outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1, of: 2) });
 
-        Question(outfit, "bra").IsMixed.ShouldBeTrue();
+        Question(outfit, "bra").Answers.Single(a => a.State == "bra").IsPartial.ShouldBeTrue();
         Question(outfit, "bra").IsShown.ShouldBeTrue();
         outfit.Questions.Where(q => q.Id != "bra").ShouldAllBe(q => !q.IsShown);
 
@@ -278,7 +278,7 @@ public sealed class OutfitTests
         var outfit = panel.Traits.Outfit;
 
         outfit.Sync = true;
-        Question(outfit, "bra").IsMixed.ShouldBeTrue();
+        Question(outfit, "bra").Answers.Single(a => a.State == "bra").IsPartial.ShouldBeTrue();
         Question(outfit, "skirt").Answers.Single(a => a.State == "mini").IsChosen = true;
         await Ui.Until(() => panel.Acted.Count > 0, "the skirt said").ConfigureAwait(true);
 
@@ -293,7 +293,7 @@ public sealed class OutfitTests
     {
         using var panel = await Shown(["outfit:AND_Bra"]).ConfigureAwait(true);
 
-        Question(panel.Traits.Outfit, "modesty").Answers.Select(a => a.State).ShouldBe([OutfitFacts.None, "modesty", "noModesty", "noModestyTop", "noModestyBottom", "noModestyAll"]);
+        Question(panel.Traits.Outfit, "modesty").Answers.Select(a => a.State).ShouldBe(["modesty", "noModesty", "noModestyTop", "noModestyBottom", "noModestyAll"]);
     });
 
     [Fact]
@@ -303,29 +303,36 @@ public sealed class OutfitTests
         var outfit = panel.Traits.Outfit;
 
         // only SAKR says low-cut apart from cleavage
-        Question(outfit, "top").Answers.Select(a => a.State).ShouldBe([OutfitFacts.None, "covered", "cleavage", "noCover"]);
+        Question(outfit, "top").Answers.Select(a => a.State).ShouldBe(["covered", "cleavage", "noCover"]);
         Question(outfit, "top").Answers.Single(a => a.State == "cleavage").IsChosen = true;
         await Ui.Until(() => panel.Acted.Count > 0, "cleavage said").ConfigureAwait(true);
         Said(panel).ShouldContain("+outfit:ORF_Cleavage");
     });
 
     [Fact]
-    public Task EachAnswerButtonFillsItsSlotAndTheLineSpansItsCard() => Headless.Run(() =>
+    public Task EachQuestionIsARowOfItsAnswersWithNoNoneAndItsSeeThroughAsAList() => Headless.Run(() =>
     {
         using var errors = PatchStudio.Tests.Views.BindingErrors.Capture();
-        var map = new OutfitFactMap([new FactKeywords([new FactIs("shoes", "heels")], ["p:Heels"]), new FactKeywords([new FactIs("shoes", "killerHeels")], ["p:Killer"])]);
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("bra", "bra"), new FactIs("braSheer", "opaque")], ["p:Bra"]),
+            new FactKeywords([new FactIs("bra", "bra"), new FactIs("braSheer", "high")], ["p:BraT"]),
+            new FactKeywords([new FactIs("bra", "pasties")], ["p:Pasties"]),
+        ]);
         using var outfit = new OutfitViewModel(_ => { }, Lookups());
-        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Heels"] = State("Heels"), ["p:Killer"] = State("Killer") });
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1), ["p:BraT"] = State("BraT"), ["p:Pasties"] = State("Pasties") });
         var window = new Avalonia.Controls.Window { Width = 900, Height = 600, Content = new PatchStudio.Views.Traits.OutfitView { DataContext = outfit } };
         window.Show();
         window.UpdateLayout();
+        var toggles = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Where(b => b.DataContext is OutfitAnswer).ToList();
+        var label = window.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>()
+            .Single(t => t.Text == PresetText.Fact("bra") && t.FindAncestorOfType<Avalonia.Controls.Primitives.ToggleButton>() is null);
 
-        var buttons = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Where(b => b.DataContext is OutfitAnswer).ToList();
-        var panel = buttons[0].FindAncestorOfType<PatchStudio.Views.Controls.FillWrapPanel>()!;
-
-        // one line: each button fills the slot the panel gives its container, the last reaching the panel's edge, give or take layout rounding
-        buttons.ShouldAllBe(b => Math.Abs(b.Bounds.Width - ((Avalonia.Controls.Control)b.Parent!).Bounds.Width) < 1);
-        ((Avalonia.Controls.Control)buttons[^1].Parent!).Bounds.Right.ShouldBe(panel.Bounds.Width, 2);
+        toggles.Select(t => ((OutfitAnswer)t.DataContext!).State).ShouldBe(["bra", "pasties"]);
+        var see = window.GetVisualDescendants().OfType<Avalonia.Controls.ComboBox>().ShouldHaveSingleItem();
+        see.IsEffectivelyVisible.ShouldBeTrue();
+        ((OutfitAnswer)see.SelectedItem!).State.ShouldBe("opaque");
+        Avalonia.VisualExtensions.TranslatePoint(toggles[0], default, window)!.Value.Y.ShouldBe(Avalonia.VisualExtensions.TranslatePoint(label, default, window)!.Value.Y, 6);
         errors.Logged.ShouldBeEmpty();
         window.Close();
         return Task.CompletedTask;

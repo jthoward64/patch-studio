@@ -1041,9 +1041,6 @@
   <data name="OutfitViewTip" xml:space="preserve">
     <value>Указать, что представляют собой выбранные наряды, сразу во всех установленных словарях нарядов</value>
   </data>
-  <data name="OutfitHelp" xml:space="preserve">
-    <value>Каждый ответ сразу применяется к выбранным записям во всех установленных словарях нарядов как отменяемое изменение; вопросы появляются и исчезают в зависимости от ответов.</value>
-  </data>
   <data name="OutfitNothing" xml:space="preserve">
     <value>Ни один установленный словарь нарядов не относится к выбранным записям.</value>
   </data>
@@ -3548,5 +3545,125 @@
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>Убрать всё, что проект делает с этими записями; правила для многих записей остаются</value>
+  </data>
+  <data name="OutfitDetailSheer" xml:space="preserve">
+    <value>Прозрачность</value>
+  </data>
+  <data name="OutfitDetailFlashRisk" xml:space="preserve">
+    <value>Риск засвета</value>
+  </data>
+  <data name="PresetStateTipArmorBody" xml:space="preserve">
+    <value>Броня на тело (слот 32)</value>
+  </data>
+  <data name="PresetStateTipClothingBody" xml:space="preserve">
+    <value>Одежда на тело (слот 32)</value>
+  </data>
+  <data name="PresetStateTipCirclet" xml:space="preserve">
+    <value>Венец или другое украшение для головы</value>
+  </data>
+  <data name="PresetStateTipErotic" xml:space="preserve">
+    <value>Сделано сексуальным, но не бикини-броня и не полуголое</value>
+  </data>
+  <data name="PresetStateTipHalfNaked" xml:space="preserve">
+    <value>Открывает много кожи, но закрывает больше бикини</value>
+  </data>
+  <data name="PresetStateTipBikiniArmor" xml:space="preserve">
+    <value>Лиф и низ с голой кожей между ними, поверх ничего</value>
+  </data>
+  <data name="PresetStateTipNearlyNaked" xml:space="preserve">
+    <value>Почти ничего не закрывает; лишь не даёт считаться полностью голым</value>
+  </data>
+  <data name="PresetStateTipCoversAll" xml:space="preserve">
+    <value>Закрывает всё тело, под ним ничего не видно</value>
+  </data>
+  <data name="PresetStateTipTopCovered" xml:space="preserve">
+    <value>Верх, закрывающий грудь</value>
+  </data>
+  <data name="PresetStateTipCleavage" xml:space="preserve">
+    <value>Верх закрывает грудь, но показывает ложбинку</value>
+  </data>
+  <data name="PresetStateTipLowCut" xml:space="preserve">
+    <value>Верх с таким вырезом, что видна большая часть груди</value>
+  </data>
+  <data name="PresetStateTipNoCover" xml:space="preserve">
+    <value>Надето, но ничего не закрывает, например ремешки</value>
+  </data>
+  <data name="PresetStateTipMicroBikini" xml:space="preserve">
+    <value>Крошечный лиф, едва закрывающий соски</value>
+  </data>
+  <data name="PresetStateTipBraPasties" xml:space="preserve">
+    <value>Наклейки на соски, и больше ничего</value>
+  </data>
+  <data name="PresetStateTipPantiesPasties" xml:space="preserve">
+    <value>Наклейка на половые органы, и больше ничего</value>
+  </data>
+  <data name="PresetStateTipHotpants" xml:space="preserve">
+    <value>Очень короткие шорты</value>
+  </data>
+  <data name="PresetStateTipThongPants" xml:space="preserve">
+    <value>Низ, сзади скроенный как стринги</value>
+  </data>
+  <data name="PresetStateTipLong" xml:space="preserve">
+    <value>До колен или ниже</value>
+  </data>
+  <data name="PresetStateTipShort" xml:space="preserve">
+    <value>Выше колен</value>
+  </data>
+  <data name="PresetStateTipSkirtMini" xml:space="preserve">
+    <value>Едва прикрывает и может засветить при движении</value>
+  </data>
+  <data name="PresetStateTipMicro" xml:space="preserve">
+    <value>Настолько коротка, что ничего не закрывает</value>
+  </data>
+  <data name="PresetStateTipShowgirl" xml:space="preserve">
+    <value>Открыта спереди, как у танцовщицы шоу</value>
+  </data>
+  <data name="PresetStateTipGString" xml:space="preserve">
+    <value>Шнурок с крошечным треугольником спереди</value>
+  </data>
+  <data name="PresetStateTipCString" xml:space="preserve">
+    <value>Низ без завязок; может казаться, что ничего не надето</value>
+  </data>
+  <data name="PresetStateTipBananaHammock" xml:space="preserve">
+    <value>Мужские стринги с мешочком</value>
+  </data>
+  <data name="PresetStateTipCurtain" xml:space="preserve">
+    <value>Свисающая ткань, которая может засветить при движении</value>
+  </data>
+  <data name="PresetStateTipSheerCurtain" xml:space="preserve">
+    <value>Как занавеска, но прозрачная</value>
+  </data>
+  <data name="PresetStateTipKillerHeels" xml:space="preserve">
+    <value>Очень высокие каблуки, в них трудно ходить</value>
+  </data>
+  <data name="PresetStateTipFull" xml:space="preserve">
+    <value>Плащ до ног</value>
+  </data>
+  <data name="PresetStateTipCapeMini" xml:space="preserve">
+    <value>Короткий плащ на плечах</value>
+  </data>
+  <data name="PresetStateTipCovered" xml:space="preserve">
+    <value>Этот предмет закрывает это место</value>
+  </data>
+  <data name="PresetStateTipExposed" xml:space="preserve">
+    <value>Этот предмет оставляет это место открытым</value>
+  </data>
+  <data name="PresetStateTipExposedUnderwear" xml:space="preserve">
+    <value>Открыто, когда надето только это бельё</value>
+  </data>
+  <data name="PresetStateTipModesty" xml:space="preserve">
+    <value>Для анимаций стыдливости считается закрывающим</value>
+  </data>
+  <data name="PresetStateTipNoModesty" xml:space="preserve">
+    <value>Считается незакрывающим, анимации стыдливости возможны</value>
+  </data>
+  <data name="PresetStateTipNoModestyTop" xml:space="preserve">
+    <value>Пока надето, нет анимации прикрывания груди</value>
+  </data>
+  <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
+    <value>Пока надето, нет анимаций стыдливости снизу</value>
+  </data>
+  <data name="PresetStateTipNoModestyAll" xml:space="preserve">
+    <value>Пока надето, никаких анимаций стыдливости</value>
   </data>
 </root>

@@ -9,7 +9,15 @@ namespace PatchStudio.Contract.Facts;
 /// <param name="AskedWhen">It is asked only while one of these holds; null to ask it always.</param>
 /// <param name="Default">The state it takes once asked while nothing says it, such as opaque for how see-through a garment is; null for none.</param>
 /// <param name="HiddenWhen">It is not asked while any of these holds, such as a bra's question for a helmet; null to hide it never.</param>
-public sealed record OutfitFact(string Id, IReadOnlyList<string> States, IReadOnlyList<FactIs>? AskedWhen = null, string? Default = null, IReadOnlyList<FactIs>? HiddenWhen = null);
+/// <param name="RuledOut">States it cannot be while another fact is as said, such as a covered top on bikini armor; null for none.</param>
+public sealed record OutfitFact(
+    string Id, IReadOnlyList<string> States, IReadOnlyList<FactIs>? AskedWhen = null, string? Default = null, IReadOnlyList<FactIs>? HiddenWhen = null,
+    IReadOnlyList<FactExcludes>? RuledOut = null);
+
+/// <summary>States a fact cannot be while another fact is one of some states.</summary>
+/// <param name="When">The other fact as it rules them out.</param>
+/// <param name="States">The states ruled out.</param>
+public sealed record FactExcludes(FactIs When, IReadOnlyList<string> States);
 
 /// <summary>A fact being one of some of its states.</summary>
 public sealed record FactIs(string Fact, IReadOnlyList<string> States)

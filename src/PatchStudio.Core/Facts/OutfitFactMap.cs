@@ -54,6 +54,8 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
         Dictionary<string, string> answers = [with(StringComparer.Ordinal)];
         HashSet<string> mixed = [.. her.Mixed, .. his.Mixed];
         var alike = her.Mixed.SetEquals(his.Mixed);
+        var partly = her.Partly.Concat(his.Partly).GroupBy(p => p.Key, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, IReadOnlySet<string> (g) => g.SelectMany(p => p.Value).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
         foreach (var fact in herFacts.Union(hisFacts))
         {
             var (a, b) = (her.Answers.GetValueOrDefault(fact), his.Answers.GetValueOrDefault(fact));
@@ -61,13 +63,14 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
             {
                 alike = false;
                 mixed.Add(fact);
+                partly[fact] = new HashSet<string>([.. partly.GetValueOrDefault(fact) ?? new HashSet<string>(), .. new[] { a, b }.OfType<string>()], StringComparer.Ordinal);
             }
             else if ((a ?? b) is { } answer)
             {
                 answers[fact] = answer;
             }
         }
-        return (new(answers, mixed), alike, her.Answers.Count + his.Answers.Count > 0);
+        return (new(answers, mixed, partly), alike, her.Answers.Count + his.Answers.Count > 0);
     }
 
     // the entries naming the sex, the sex left out of what they say
@@ -138,11 +141,19 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
             var (female, male) = (sexes.Any(s => !s.States.Contains("male")), sexes.Any(s => !s.States.Contains("female")));
             answers[Sex] = female && male ? "both" : male ? "male" : DefaultSex;
         }
+        Dictionary<string, HashSet<string>> partly = [with(StringComparer.Ordinal)];
         foreach (var (entry, _) in installed.Where(e => e.States.Any(s => s.Some) && !e.States.All(s => s.All)))
         {
             mixed.UnionWith(entry.When.Select(w => w.Fact).Where(f => !answers.ContainsKey(f)));
+            foreach (var said in entry.When.Where(w => w.Fact != Sex))
+            {
+                if (First(said.Fact, [said.States]) is { } state)
+                {
+                    (partly.TryGetValue(said.Fact, out var states) ? states : partly[said.Fact] = [with(StringComparer.Ordinal)]).Add(state);
+                }
+            }
         }
-        return new(answers, mixed);
+        return new(answers, mixed, partly.ToDictionary(p => p.Key, IReadOnlySet<string> (p) => p.Value, StringComparer.Ordinal));
     }
 
     /// <returns>
@@ -163,11 +174,11 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
         HashSet<string> touched = [.. changes.Keys];
         foreach (var fact in OutfitFacts.All)
         {
-            if ((fact.AskedWhen ?? []).Concat(fact.HiddenWhen ?? []).Any(w => touched.Contains(w.Fact)))
+            if ((fact.AskedWhen ?? []).Concat(fact.HiddenWhen ?? []).Concat((fact.RuledOut ?? []).Select(r => r.When)).Any(w => touched.Contains(w.Fact)))
             {
                 touched.Add(fact.Id);
             }
-            if (!OutfitFacts.Asked(fact, answers))
+            if (!OutfitFacts.Asked(fact, answers) || (answers.TryGetValue(fact.Id, out var said) && !OutfitFacts.Allowed(fact, said, answers)))
             {
                 answers.Remove(fact.Id);
             }
@@ -196,4 +207,9 @@ internal readonly record struct Holding(bool All, bool Some);
 /// <summary>What records' Traits say about them as outfits.</summary>
 /// <param name="Answers">The state of each fact every record's Traits say, by fact ID.</param>
 /// <param name="Mixed">The facts some of the records' Traits say and others' do not.</param>
-public sealed record FactReading(IReadOnlyDictionary<string, string> Answers, IReadOnlySet<string> Mixed);
+/// <param name="Partly">The states of each fact some of the records' Traits say and others' do not, by fact ID; null for none.</param>
+public sealed record FactReading(IReadOnlyDictionary<string, string> Answers, IReadOnlySet<string> Mixed, IReadOnlyDictionary<string, IReadOnlySet<string>>? Partly = null)
+{
+    /// <summary>The states of each fact some of the records' Traits say and others' do not, by fact ID.</summary>
+    public IReadOnlyDictionary<string, IReadOnlySet<string>> Partly { get; } = Partly ?? new Dictionary<string, IReadOnlySet<string>>();
+}

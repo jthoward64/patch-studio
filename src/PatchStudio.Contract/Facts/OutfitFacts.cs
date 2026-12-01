@@ -25,21 +25,25 @@ public static class OutfitFacts
     private static readonly FactIs[] Body = [NotBody];
     private static readonly FactIs[] Under = [NotBody, CoversAll];
 
+    // bikini armor is a bra and a bottom with skin between, nothing over them; nearly naked effectively covers nothing, as ANDD's guide has it
+    private static readonly FactIs Bikini = new("whole", "bikiniArmor");
+    private static readonly FactIs NearlyNaked = new("whole", "nearlyNaked");
+
     /// <summary>Every fact, in the order asked.</summary>
     public static IReadOnlyList<OutfitFact> All { get; } =
     [
         new("sex", ["female", "male", "both"]),
         new("piece", ["armorBody", "clothingBody", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet"]),
         new("whole", ["erotic", "halfNaked", "bikiniArmor", "nearlyNaked", "coversAll"], HiddenWhen: Body),
-        new("top", ["covered", "cleavage", "lowCut", "noCover"], HiddenWhen: Body),
+        new("top", ["covered", "cleavage", "lowCut", "noCover"], HiddenWhen: Body, RuledOut: [new(Bikini, ["covered", "cleavage", "lowCut"]), new(NearlyNaked, ["covered", "cleavage", "lowCut"])]),
         new("topSheer", Grades, [new("top", "covered", "cleavage", "lowCut")], "opaque", HiddenWhen: Body),
-        new("bra", ["bra", "bikini", "microBikini", "pasties", "noCover"], HiddenWhen: Under),
+        new("bra", ["bra", "bikini", "microBikini", "pasties", "noCover"], HiddenWhen: Under, RuledOut: [new(NearlyNaked, ["bra", "bikini", "microBikini"])]),
         new("braSheer", Grades, [new("bra", "bra", "bikini", "microBikini")], "opaque", HiddenWhen: Under),
-        new("bottom", ["pants", "shorts", "hotpants", "thongPants", "noCover"], HiddenWhen: Under),
+        new("bottom", ["pants", "shorts", "hotpants", "thongPants", "noCover"], HiddenWhen: Under, RuledOut: [new(Bikini, ["pants", "shorts"]), new(NearlyNaked, ["pants", "shorts", "hotpants"])]),
         new("bottomSheer", Grades, [new("bottom", "pants", "shorts", "hotpants", "thongPants")], "opaque", HiddenWhen: Under),
         new("skirt", ["long", "short", "mini", "micro", "showgirl"], HiddenWhen: Body),
         new("skirtSheer", Grades, [new("skirt", "long", "short", "mini", "micro", "showgirl")], "opaque", HiddenWhen: Body),
-        new("panties", ["panties", "thong", "gString", "cString", "pasties", "bananaHammock", "noCover"], HiddenWhen: Under),
+        new("panties", ["panties", "thong", "gString", "cString", "pasties", "bananaHammock", "noCover"], HiddenWhen: Under, RuledOut: [new(NearlyNaked, ["panties", "thong", "bananaHammock"])]),
         new("pantiesSheer", Grades, [new("panties", "panties", "thong", "cString", "bananaHammock")], "opaque", HiddenWhen: Under),
         new("chestCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Body),
         new("chestFlashRisk", Risks, [new("chestCurtain", "curtain", "sheerCurtain")], "medium", HiddenWhen: Body),
@@ -59,6 +63,10 @@ public static class OutfitFacts
 
     /// <returns>The fact with that ID; null for none.</returns>
     public static OutfitFact? Of(string id) => All.FirstOrDefault(f => f.Id == id);
+
+    /// <returns>Whether a state of a fact can be said given the answers so far: not ruled out by another.</returns>
+    public static bool Allowed(OutfitFact fact, string state, IReadOnlyDictionary<string, string> answers) =>
+        !(fact.RuledOut?.Any(r => r.States.Contains(state) && r.When.Holds(answers)) ?? false);
 
     /// <returns>Whether a fact is asked given the answers so far.</returns>
     public static bool Asked(OutfitFact fact, IReadOnlyDictionary<string, string> answers) =>

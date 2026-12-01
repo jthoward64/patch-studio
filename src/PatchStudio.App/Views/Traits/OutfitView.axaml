@@ -10,10 +10,29 @@ SPDX-License-Identifier: GPL-3.0-only
              x:Class="PatchStudio.Views.Traits.OutfitView"
              x:DataType="vm:OutfitViewModel">
   <UserControl.Styles>
+    <!-- a question's answers as one strip, rounded only at its ends -->
+    <Style Selector="ItemsControl.segments ToggleButton">
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Margin" Value="0,0,-1,2" />
+    </Style>
+    <Style Selector="ItemsControl.segments > ContentPresenter:nth-child(1) ToggleButton">
+      <Setter Property="CornerRadius" Value="3,0,0,3" />
+    </Style>
+    <Style Selector="ItemsControl.segments > ContentPresenter:nth-last-child(1) ToggleButton">
+      <Setter Property="CornerRadius" Value="0,3,3,0" />
+    </Style>
+    <Style Selector="ItemsControl.segments > ContentPresenter:nth-child(1):nth-last-child(1) ToggleButton">
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
     <!-- coverage's answer, tinted as suggested Traits are -->
     <Style Selector="ToggleButton.suggested">
       <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
       <Setter Property="Background" Value="{DynamicResource SemiColorPrimaryLight}" />
+    </Style>
+    <!-- an answer some of the selected records have and others do not: outlined, not pressed -->
+    <Style Selector="ToggleButton.partial">
+      <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+      <Setter Property="BorderThickness" Value="2" />
     </Style>
     <!-- the card container, so CardColumns sees what is hidden and what shares a row -->
     <Style Selector="ItemsControl.outfitcards > ContentPresenter" x:DataType="vm:OutfitCard">
@@ -23,7 +42,6 @@ SPDX-License-Identifier: GPL-3.0-only
   </UserControl.Styles>
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="{StaticResource ScrollGutter}" Spacing="{StaticResource CardSpacing}">
-      <TextBlock Classes="hint" TextWrapping="Wrap" Text="{x:Static res:Strings.OutfitHelp}" />
       <StackPanel Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
         <ToggleButton Content="{x:Static res:Strings.OutfitWomen}" IsChecked="{Binding ForWomen}" ToolTip.Tip="{x:Static res:Strings.OutfitWomenTip}" />
         <ToggleButton Content="{x:Static res:Strings.OutfitMen}" IsChecked="{Binding ForMen}" ToolTip.Tip="{x:Static res:Strings.OutfitMenTip}" />
@@ -40,31 +58,53 @@ SPDX-License-Identifier: GPL-3.0-only
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:OutfitCard">
             <Border Classes="card">
-              <StackPanel Spacing="{StaticResource FormRowSpacing}">
+              <StackPanel Spacing="{StaticResource FormRowSpacing}" Grid.IsSharedSizeScope="True">
                 <TextBlock Classes="cardtitle" Text="{Binding Title}" />
-                <ItemsControl ItemsSource="{Binding Questions}">
+                <ItemsControl ItemsSource="{Binding Rows}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:OutfitQuestion">
-                      <StackPanel Spacing="2" IsVisible="{Binding IsShown}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <TextBlock Text="{Binding Label}" />
-                          <TextBlock Classes="hint" Text="{x:Static res:Strings.TraitsMixed}" IsVisible="{Binding IsMixed}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <ItemsControl ItemsSource="{Binding Answers}">
-                          <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><c:FillWrapPanel Spacing="4" /></ItemsPanelTemplate>
-                          </ItemsControl.ItemsPanel>
-                          <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:OutfitAnswer">
-                              <ToggleButton Content="{Binding Label}" IsChecked="{Binding IsChosen}" Classes.suggested="{Binding IsSuggested}" ToolTip.Tip="{Binding Tip}"
-                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" AutomationProperties.Name="{Binding Label}" />
-                            </DataTemplate>
-                          </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                      </StackPanel>
+                      <Grid IsVisible="{Binding IsShown}">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Question" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Top" Margin="0,5,12,0" />
+                        <WrapPanel Grid.Column="1">
+                          <ItemsControl Classes="segments" ItemsSource="{Binding Answers}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:OutfitAnswer">
+                                <ToggleButton Content="{Binding Label}" IsChecked="{Binding IsChosen}" Classes.suggested="{Binding IsSuggested}" Classes.partial="{Binding IsPartial}"
+                                              ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Label}" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <ItemsControl ItemsSource="{Binding Details}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:OutfitQuestion">
+                                <StackPanel Orientation="Horizontal" Spacing="6" Margin="12,0,0,2" IsVisible="{Binding IsShown}">
+                                  <TextBlock Classes="secondary" Text="{Binding DetailLabel}" VerticalAlignment="Center" />
+                                  <ComboBox ItemsSource="{Binding Answers}" SelectedItem="{Binding Chosen}" MinWidth="100" AutomationProperties.Name="{Binding Label}">
+                                    <ComboBox.ItemTemplate>
+                                      <DataTemplate x:DataType="vm:OutfitAnswer">
+                                        <TextBlock Text="{Binding Label}" Classes.partial="{Binding IsPartial}" />
+                                      </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                  </ComboBox>
+                                </StackPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </WrapPanel>
+                      </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>

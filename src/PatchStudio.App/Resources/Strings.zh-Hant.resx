@@ -1047,9 +1047,6 @@
   <data name="OutfitViewTip" xml:space="preserve">
     <value>一次在所有已安裝的服裝詞彙中說明所選服裝是什麼</value>
   </data>
-  <data name="OutfitHelp" xml:space="preserve">
-    <value>每個回答都會立即在所有已安裝的服裝詞彙中套用到所選記錄，作為可復原的修改；問題會隨回答出現或消失。</value>
-  </data>
   <data name="OutfitNothing" xml:space="preserve">
     <value>沒有已安裝的服裝詞彙適用於所選記錄。</value>
   </data>
@@ -3548,5 +3545,125 @@
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>移除專案對這些記錄所做的一切；作用於許多記錄的規則保留</value>
+  </data>
+  <data name="OutfitDetailSheer" xml:space="preserve">
+    <value>透明度</value>
+  </data>
+  <data name="OutfitDetailFlashRisk" xml:space="preserve">
+    <value>走光風險</value>
+  </data>
+  <data name="PresetStateTipArmorBody" xml:space="preserve">
+    <value>身體護甲（32 號欄位）</value>
+  </data>
+  <data name="PresetStateTipClothingBody" xml:space="preserve">
+    <value>身體服裝（32 號欄位）</value>
+  </data>
+  <data name="PresetStateTipCirclet" xml:space="preserve">
+    <value>頭環或其他頭飾</value>
+  </data>
+  <data name="PresetStateTipErotic" xml:space="preserve">
+    <value>性感但不算比基尼盔甲或半裸</value>
+  </data>
+  <data name="PresetStateTipHalfNaked" xml:space="preserve">
+    <value>暴露較多，但比比基尼遮得多</value>
+  </data>
+  <data name="PresetStateTipBikiniArmor" xml:space="preserve">
+    <value>胸衣和下裝，中間裸露，外面沒有別的</value>
+  </data>
+  <data name="PresetStateTipNearlyNaked" xml:space="preserve">
+    <value>幾乎不遮蓋，只防止被判定為全裸</value>
+  </data>
+  <data name="PresetStateTipCoversAll" xml:space="preserve">
+    <value>遮蓋全身，裡面的都看不到</value>
+  </data>
+  <data name="PresetStateTipTopCovered" xml:space="preserve">
+    <value>遮住胸部的上衣</value>
+  </data>
+  <data name="PresetStateTipCleavage" xml:space="preserve">
+    <value>遮住胸部但露出乳溝的上衣</value>
+  </data>
+  <data name="PresetStateTipLowCut" xml:space="preserve">
+    <value>領口低到露出大半胸部的上衣</value>
+  </data>
+  <data name="PresetStateTipNoCover" xml:space="preserve">
+    <value>穿著但不遮蓋任何部位，例如綁帶</value>
+  </data>
+  <data name="PresetStateTipMicroBikini" xml:space="preserve">
+    <value>幾乎只遮住乳頭的迷你比基尼上裝</value>
+  </data>
+  <data name="PresetStateTipBraPasties" xml:space="preserve">
+    <value>只貼乳貼</value>
+  </data>
+  <data name="PresetStateTipPantiesPasties" xml:space="preserve">
+    <value>只貼下體貼</value>
+  </data>
+  <data name="PresetStateTipHotpants" xml:space="preserve">
+    <value>超短褲</value>
+  </data>
+  <data name="PresetStateTipThongPants" xml:space="preserve">
+    <value>後面剪裁像丁字褲的下裝</value>
+  </data>
+  <data name="PresetStateTipLong" xml:space="preserve">
+    <value>長及膝蓋或更長</value>
+  </data>
+  <data name="PresetStateTipShort" xml:space="preserve">
+    <value>在膝蓋以上</value>
+  </data>
+  <data name="PresetStateTipSkirtMini" xml:space="preserve">
+    <value>勉強遮住，走動時可能走光</value>
+  </data>
+  <data name="PresetStateTipMicro" xml:space="preserve">
+    <value>短到什麼都遮不住</value>
+  </data>
+  <data name="PresetStateTipShowgirl" xml:space="preserve">
+    <value>前開式，像歌舞女郎那樣</value>
+  </data>
+  <data name="PresetStateTipGString" xml:space="preserve">
+    <value>只有前面一小塊布的細帶內褲</value>
+  </data>
+  <data name="PresetStateTipCString" xml:space="preserve">
+    <value>無綁帶的下裝，看起來可能像沒穿</value>
+  </data>
+  <data name="PresetStateTipBananaHammock" xml:space="preserve">
+    <value>男士囊袋丁字褲</value>
+  </data>
+  <data name="PresetStateTipCurtain" xml:space="preserve">
+    <value>垂掛的布料，走動時可能走光</value>
+  </data>
+  <data name="PresetStateTipSheerCurtain" xml:space="preserve">
+    <value>同垂布，但是透明</value>
+  </data>
+  <data name="PresetStateTipKillerHeels" xml:space="preserve">
+    <value>很難走路的超高跟</value>
+  </data>
+  <data name="PresetStateTipFull" xml:space="preserve">
+    <value>長及腿部的披風</value>
+  </data>
+  <data name="PresetStateTipCapeMini" xml:space="preserve">
+    <value>搭在肩上的短披風</value>
+  </data>
+  <data name="PresetStateTipCovered" xml:space="preserve">
+    <value>該物品遮住此處</value>
+  </data>
+  <data name="PresetStateTipExposed" xml:space="preserve">
+    <value>該物品使此處裸露</value>
+  </data>
+  <data name="PresetStateTipExposedUnderwear" xml:space="preserve">
+    <value>只穿這件內衣時裸露</value>
+  </data>
+  <data name="PresetStateTipModesty" xml:space="preserve">
+    <value>在害羞動畫中算作遮蓋</value>
+  </data>
+  <data name="PresetStateTipNoModesty" xml:space="preserve">
+    <value>算作未遮蓋，可能播放害羞動畫</value>
+  </data>
+  <data name="PresetStateTipNoModestyTop" xml:space="preserve">
+    <value>穿著時不播放遮胸動畫</value>
+  </data>
+  <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
+    <value>穿著時不播放下身害羞動畫</value>
+  </data>
+  <data name="PresetStateTipNoModestyAll" xml:space="preserve">
+    <value>穿著時完全不播放害羞動畫</value>
   </data>
 </root>

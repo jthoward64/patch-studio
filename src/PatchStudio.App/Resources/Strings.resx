@@ -1071,9 +1071,6 @@
   <data name="OutfitViewTip" xml:space="preserve">
     <value>Say what the selected outfits are, in every outfit vocabulary installed at once</value>
   </data>
-  <data name="OutfitHelp" xml:space="preserve">
-    <value>Each answer goes at once on the selected records in every outfit vocabulary installed, as a change you can undo; questions come and go with the answers.</value>
-  </data>
   <data name="OutfitNothing" xml:space="preserve">
     <value>No outfit vocabulary installed applies to the selected records.</value>
   </data>
@@ -3599,5 +3596,125 @@
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>Remove everything the project does to these records; rules over many records stay</value>
+  </data>
+  <data name="OutfitDetailSheer" xml:space="preserve">
+    <value>See-through</value>
+  </data>
+  <data name="OutfitDetailFlashRisk" xml:space="preserve">
+    <value>Flash risk</value>
+  </data>
+  <data name="PresetStateTipArmorBody" xml:space="preserve">
+    <value>Armor worn on the body (slot 32)</value>
+  </data>
+  <data name="PresetStateTipClothingBody" xml:space="preserve">
+    <value>Clothes worn on the body (slot 32)</value>
+  </data>
+  <data name="PresetStateTipCirclet" xml:space="preserve">
+    <value>A circlet or other head jewellery</value>
+  </data>
+  <data name="PresetStateTipErotic" xml:space="preserve">
+    <value>Made to be sexy, without being bikini armor or half naked</value>
+  </data>
+  <data name="PresetStateTipHalfNaked" xml:space="preserve">
+    <value>Shows a lot of skin, but covers more than a bikini</value>
+  </data>
+  <data name="PresetStateTipBikiniArmor" xml:space="preserve">
+    <value>A bra and a bottom with bare skin between, nothing over them</value>
+  </data>
+  <data name="PresetStateTipNearlyNaked" xml:space="preserve">
+    <value>Covers almost nothing; it only stops the wearer counting as fully nude</value>
+  </data>
+  <data name="PresetStateTipCoversAll" xml:space="preserve">
+    <value>Covers the whole body, so nothing under it can show</value>
+  </data>
+  <data name="PresetStateTipTopCovered" xml:space="preserve">
+    <value>A top that covers the chest</value>
+  </data>
+  <data name="PresetStateTipCleavage" xml:space="preserve">
+    <value>A top that covers the chest but shows cleavage</value>
+  </data>
+  <data name="PresetStateTipLowCut" xml:space="preserve">
+    <value>A top cut low enough to show much of the breasts</value>
+  </data>
+  <data name="PresetStateTipNoCover" xml:space="preserve">
+    <value>Worn there but covers nothing, such as straps</value>
+  </data>
+  <data name="PresetStateTipMicroBikini" xml:space="preserve">
+    <value>A tiny bikini top that barely covers the nipples</value>
+  </data>
+  <data name="PresetStateTipBraPasties" xml:space="preserve">
+    <value>Pasties over the nipples, and nothing else</value>
+  </data>
+  <data name="PresetStateTipPantiesPasties" xml:space="preserve">
+    <value>A pasty over the genitals, and nothing else</value>
+  </data>
+  <data name="PresetStateTipHotpants" xml:space="preserve">
+    <value>Very short shorts</value>
+  </data>
+  <data name="PresetStateTipThongPants" xml:space="preserve">
+    <value>A bottom cut like a thong at the back</value>
+  </data>
+  <data name="PresetStateTipLong" xml:space="preserve">
+    <value>Reaches the knees or below</value>
+  </data>
+  <data name="PresetStateTipShort" xml:space="preserve">
+    <value>Ends above the knees</value>
+  </data>
+  <data name="PresetStateTipSkirtMini" xml:space="preserve">
+    <value>Barely covers, and can flash while moving</value>
+  </data>
+  <data name="PresetStateTipMicro" xml:space="preserve">
+    <value>So short it covers nothing</value>
+  </data>
+  <data name="PresetStateTipShowgirl" xml:space="preserve">
+    <value>Open at the front, like a showgirl's</value>
+  </data>
+  <data name="PresetStateTipGString" xml:space="preserve">
+    <value>A string with only a tiny front patch</value>
+  </data>
+  <data name="PresetStateTipCString" xml:space="preserve">
+    <value>A strapless bottom that clips on; can look like nothing is worn</value>
+  </data>
+  <data name="PresetStateTipBananaHammock" xml:space="preserve">
+    <value>A pouch thong for men</value>
+  </data>
+  <data name="PresetStateTipCurtain" xml:space="preserve">
+    <value>Loose hanging cloth that can flash while moving</value>
+  </data>
+  <data name="PresetStateTipSheerCurtain" xml:space="preserve">
+    <value>Like a curtain, but see-through</value>
+  </data>
+  <data name="PresetStateTipKillerHeels" xml:space="preserve">
+    <value>Very high heels, hard to walk in</value>
+  </data>
+  <data name="PresetStateTipFull" xml:space="preserve">
+    <value>A cape reaching the legs</value>
+  </data>
+  <data name="PresetStateTipCapeMini" xml:space="preserve">
+    <value>A short cape over the shoulders</value>
+  </data>
+  <data name="PresetStateTipCovered" xml:space="preserve">
+    <value>This item covers it</value>
+  </data>
+  <data name="PresetStateTipExposed" xml:space="preserve">
+    <value>This item leaves it bare</value>
+  </data>
+  <data name="PresetStateTipExposedUnderwear" xml:space="preserve">
+    <value>Bare when only this underwear is worn</value>
+  </data>
+  <data name="PresetStateTipModesty" xml:space="preserve">
+    <value>Counts as covering, for modesty animations</value>
+  </data>
+  <data name="PresetStateTipNoModesty" xml:space="preserve">
+    <value>Counts as not covering, so modesty animations can play</value>
+  </data>
+  <data name="PresetStateTipNoModestyTop" xml:space="preserve">
+    <value>While worn, no chest-covering animation</value>
+  </data>
+  <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
+    <value>While worn, no lower modesty animations</value>
+  </data>
+  <data name="PresetStateTipNoModestyAll" xml:space="preserve">
+    <value>While worn, no modesty animations at all</value>
   </data>
 </root>

@@ -1029,9 +1029,6 @@
   <data name="OutfitViewTip" xml:space="preserve">
     <value>Dire ce que sont les tenues sélectionnées, dans tous les vocabulaires de tenues installés à la fois</value>
   </data>
-  <data name="OutfitHelp" xml:space="preserve">
-    <value>Chaque réponse s'applique aussitôt aux enregistrements sélectionnés dans tous les vocabulaires de tenues installés, en une modification annulable ; les questions vont et viennent selon les réponses.</value>
-  </data>
   <data name="OutfitNothing" xml:space="preserve">
     <value>Aucun vocabulaire de tenues installé ne s'applique aux enregistrements sélectionnés.</value>
   </data>
@@ -3548,5 +3545,125 @@
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>Retirer tout ce que le projet fait à ces enregistrements ; les règles sur de nombreux enregistrements restent</value>
+  </data>
+  <data name="OutfitDetailSheer" xml:space="preserve">
+    <value>Transparence</value>
+  </data>
+  <data name="OutfitDetailFlashRisk" xml:space="preserve">
+    <value>Risque de dévoiler</value>
+  </data>
+  <data name="PresetStateTipArmorBody" xml:space="preserve">
+    <value>Armure portée sur le corps (emplacement 32)</value>
+  </data>
+  <data name="PresetStateTipClothingBody" xml:space="preserve">
+    <value>Vêtements portés sur le corps (emplacement 32)</value>
+  </data>
+  <data name="PresetStateTipCirclet" xml:space="preserve">
+    <value>Un diadème ou autre bijou de tête</value>
+  </data>
+  <data name="PresetStateTipErotic" xml:space="preserve">
+    <value>Fait pour être sexy, sans être une armure bikini ni à moitié nu</value>
+  </data>
+  <data name="PresetStateTipHalfNaked" xml:space="preserve">
+    <value>Montre beaucoup de peau, mais couvre plus qu'un bikini</value>
+  </data>
+  <data name="PresetStateTipBikiniArmor" xml:space="preserve">
+    <value>Un haut et un bas avec la peau nue entre les deux, rien par-dessus</value>
+  </data>
+  <data name="PresetStateTipNearlyNaked" xml:space="preserve">
+    <value>Ne couvre presque rien ; empêche seulement de compter comme entièrement nu</value>
+  </data>
+  <data name="PresetStateTipCoversAll" xml:space="preserve">
+    <value>Couvre tout le corps, rien en dessous ne peut se voir</value>
+  </data>
+  <data name="PresetStateTipTopCovered" xml:space="preserve">
+    <value>Un haut qui couvre la poitrine</value>
+  </data>
+  <data name="PresetStateTipCleavage" xml:space="preserve">
+    <value>Un haut qui couvre la poitrine mais montre le décolleté</value>
+  </data>
+  <data name="PresetStateTipLowCut" xml:space="preserve">
+    <value>Un haut si décolleté qu'il montre une grande partie des seins</value>
+  </data>
+  <data name="PresetStateTipNoCover" xml:space="preserve">
+    <value>Porté là mais ne couvre rien, comme des sangles</value>
+  </data>
+  <data name="PresetStateTipMicroBikini" xml:space="preserve">
+    <value>Un bikini minuscule qui couvre à peine les tétons</value>
+  </data>
+  <data name="PresetStateTipBraPasties" xml:space="preserve">
+    <value>Cache-tétons, et rien d'autre</value>
+  </data>
+  <data name="PresetStateTipPantiesPasties" xml:space="preserve">
+    <value>Un cache-sexe adhésif, et rien d'autre</value>
+  </data>
+  <data name="PresetStateTipHotpants" xml:space="preserve">
+    <value>Short très court</value>
+  </data>
+  <data name="PresetStateTipThongPants" xml:space="preserve">
+    <value>Un bas coupé comme un string à l'arrière</value>
+  </data>
+  <data name="PresetStateTipLong" xml:space="preserve">
+    <value>Descend aux genoux ou plus bas</value>
+  </data>
+  <data name="PresetStateTipShort" xml:space="preserve">
+    <value>S'arrête au-dessus des genoux</value>
+  </data>
+  <data name="PresetStateTipSkirtMini" xml:space="preserve">
+    <value>Couvre à peine et peut dévoiler en bougeant</value>
+  </data>
+  <data name="PresetStateTipMicro" xml:space="preserve">
+    <value>Si courte qu'elle ne couvre rien</value>
+  </data>
+  <data name="PresetStateTipShowgirl" xml:space="preserve">
+    <value>Ouverte devant, comme une meneuse de revue</value>
+  </data>
+  <data name="PresetStateTipGString" xml:space="preserve">
+    <value>Une ficelle avec un minuscule triangle devant</value>
+  </data>
+  <data name="PresetStateTipCString" xml:space="preserve">
+    <value>Un bas sans ficelles qui tient seul ; peut sembler ne rien porter</value>
+  </data>
+  <data name="PresetStateTipBananaHammock" xml:space="preserve">
+    <value>Un string à poche pour homme</value>
+  </data>
+  <data name="PresetStateTipCurtain" xml:space="preserve">
+    <value>Tissu flottant qui peut dévoiler en bougeant</value>
+  </data>
+  <data name="PresetStateTipSheerCurtain" xml:space="preserve">
+    <value>Comme un rideau, mais transparent</value>
+  </data>
+  <data name="PresetStateTipKillerHeels" xml:space="preserve">
+    <value>Talons très hauts, difficiles pour marcher</value>
+  </data>
+  <data name="PresetStateTipFull" xml:space="preserve">
+    <value>Une cape qui descend aux jambes</value>
+  </data>
+  <data name="PresetStateTipCapeMini" xml:space="preserve">
+    <value>Une courte cape sur les épaules</value>
+  </data>
+  <data name="PresetStateTipCovered" xml:space="preserve">
+    <value>Cet objet le couvre</value>
+  </data>
+  <data name="PresetStateTipExposed" xml:space="preserve">
+    <value>Cet objet le laisse nu</value>
+  </data>
+  <data name="PresetStateTipExposedUnderwear" xml:space="preserve">
+    <value>Nu quand seul ce sous-vêtement est porté</value>
+  </data>
+  <data name="PresetStateTipModesty" xml:space="preserve">
+    <value>Compte comme couvrant pour les animations de pudeur</value>
+  </data>
+  <data name="PresetStateTipNoModesty" xml:space="preserve">
+    <value>Compte comme non couvrant, les animations de pudeur peuvent jouer</value>
+  </data>
+  <data name="PresetStateTipNoModestyTop" xml:space="preserve">
+    <value>Porté, pas d'animation pour couvrir la poitrine</value>
+  </data>
+  <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
+    <value>Porté, pas d'animations de pudeur du bas</value>
+  </data>
+  <data name="PresetStateTipNoModestyAll" xml:space="preserve">
+    <value>Porté, aucune animation de pudeur</value>
   </data>
 </root>

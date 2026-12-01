@@ -1047,9 +1047,6 @@
   <data name="OutfitViewTip" xml:space="preserve">
     <value>選んだ衣装が何かを、インストール済みのすべての衣装語彙にまとめて設定します</value>
   </data>
-  <data name="OutfitHelp" xml:space="preserve">
-    <value>回答はそのまま、インストール済みのすべての衣装語彙で選んだレコードに反映され、元に戻せる変更になります。質問は回答に応じて増減します。</value>
-  </data>
   <data name="OutfitNothing" xml:space="preserve">
     <value>選んだレコードに当てはまる衣装語彙がインストールされていません。</value>
   </data>
@@ -3548,5 +3545,125 @@
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>このレコードへのプロジェクトの変更をすべて削除。多数のレコードに及ぶルールは残ります</value>
+  </data>
+  <data name="OutfitDetailSheer" xml:space="preserve">
+    <value>透け</value>
+  </data>
+  <data name="OutfitDetailFlashRisk" xml:space="preserve">
+    <value>ちら見えリスク</value>
+  </data>
+  <data name="PresetStateTipArmorBody" xml:space="preserve">
+    <value>胴に着る鎧 (スロット 32)</value>
+  </data>
+  <data name="PresetStateTipClothingBody" xml:space="preserve">
+    <value>胴に着る服 (スロット 32)</value>
+  </data>
+  <data name="PresetStateTipCirclet" xml:space="preserve">
+    <value>サークレットなどの頭の装飾品</value>
+  </data>
+  <data name="PresetStateTipErotic" xml:space="preserve">
+    <value>セクシーだがビキニアーマーでも半裸でもない</value>
+  </data>
+  <data name="PresetStateTipHalfNaked" xml:space="preserve">
+    <value>肌の露出が多いが、ビキニよりは覆う</value>
+  </data>
+  <data name="PresetStateTipBikiniArmor" xml:space="preserve">
+    <value>ブラとボトムだけで間は素肌、上に何も着ない</value>
+  </data>
+  <data name="PresetStateTipNearlyNaked" xml:space="preserve">
+    <value>ほぼ何も覆わない。完全な裸の判定を防ぐだけ</value>
+  </data>
+  <data name="PresetStateTipCoversAll" xml:space="preserve">
+    <value>全身を覆うので、下は何も見えない</value>
+  </data>
+  <data name="PresetStateTipTopCovered" xml:space="preserve">
+    <value>胸を覆うトップス</value>
+  </data>
+  <data name="PresetStateTipCleavage" xml:space="preserve">
+    <value>胸を覆うが谷間が見えるトップス</value>
+  </data>
+  <data name="PresetStateTipLowCut" xml:space="preserve">
+    <value>胸の大部分が見えるほど深く開いたトップス</value>
+  </data>
+  <data name="PresetStateTipNoCover" xml:space="preserve">
+    <value>身に着けているが何も覆わない (ストラップなど)</value>
+  </data>
+  <data name="PresetStateTipMicroBikini" xml:space="preserve">
+    <value>乳首をかろうじて隠すだけの小さなビキニトップ</value>
+  </data>
+  <data name="PresetStateTipBraPasties" xml:space="preserve">
+    <value>乳首のニップレスだけ</value>
+  </data>
+  <data name="PresetStateTipPantiesPasties" xml:space="preserve">
+    <value>性器を覆うシールだけ</value>
+  </data>
+  <data name="PresetStateTipHotpants" xml:space="preserve">
+    <value>ごく短いショートパンツ</value>
+  </data>
+  <data name="PresetStateTipThongPants" xml:space="preserve">
+    <value>後ろがTバックのようなボトム</value>
+  </data>
+  <data name="PresetStateTipLong" xml:space="preserve">
+    <value>膝丈かそれより長い</value>
+  </data>
+  <data name="PresetStateTipShort" xml:space="preserve">
+    <value>膝より上の丈</value>
+  </data>
+  <data name="PresetStateTipSkirtMini" xml:space="preserve">
+    <value>かろうじて隠れ、動くとちら見えする</value>
+  </data>
+  <data name="PresetStateTipMicro" xml:space="preserve">
+    <value>短すぎて何も隠れない</value>
+  </data>
+  <data name="PresetStateTipShowgirl" xml:space="preserve">
+    <value>前が開いたショーガール風</value>
+  </data>
+  <data name="PresetStateTipGString" xml:space="preserve">
+    <value>前に小さな布だけのGストリング</value>
+  </data>
+  <data name="PresetStateTipCString" xml:space="preserve">
+    <value>紐のないボトム。何も着ていないように見えることも</value>
+  </data>
+  <data name="PresetStateTipBananaHammock" xml:space="preserve">
+    <value>男性用のポーチ付きTバック</value>
+  </data>
+  <data name="PresetStateTipCurtain" xml:space="preserve">
+    <value>動くとめくれるかもしれない垂れ布</value>
+  </data>
+  <data name="PresetStateTipSheerCurtain" xml:space="preserve">
+    <value>垂れ布と同じだが透ける</value>
+  </data>
+  <data name="PresetStateTipKillerHeels" xml:space="preserve">
+    <value>歩きにくいほど高いヒール</value>
+  </data>
+  <data name="PresetStateTipFull" xml:space="preserve">
+    <value>脚まで届くケープ</value>
+  </data>
+  <data name="PresetStateTipCapeMini" xml:space="preserve">
+    <value>肩にかかる短いケープ</value>
+  </data>
+  <data name="PresetStateTipCovered" xml:space="preserve">
+    <value>この装備が覆う</value>
+  </data>
+  <data name="PresetStateTipExposed" xml:space="preserve">
+    <value>この装備では露出する</value>
+  </data>
+  <data name="PresetStateTipExposedUnderwear" xml:space="preserve">
+    <value>この下着だけのとき露出する</value>
+  </data>
+  <data name="PresetStateTipModesty" xml:space="preserve">
+    <value>恥じらいアニメーションでは覆っている扱い</value>
+  </data>
+  <data name="PresetStateTipNoModesty" xml:space="preserve">
+    <value>覆っていない扱いで、恥じらいアニメーションが出る</value>
+  </data>
+  <data name="PresetStateTipNoModestyTop" xml:space="preserve">
+    <value>着ている間、胸を隠すアニメーションなし</value>
+  </data>
+  <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
+    <value>着ている間、下半身の恥じらいアニメーションなし</value>
+  </data>
+  <data name="PresetStateTipNoModestyAll" xml:space="preserve">
+    <value>着ている間、恥じらいアニメーションは一切なし</value>
   </data>
 </root>

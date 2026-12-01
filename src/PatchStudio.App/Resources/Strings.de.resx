@@ -1011,9 +1011,6 @@
   <data name="OutfitViewTip" xml:space="preserve">
     <value>Angeben, was die gewählten Outfits sind, in allen installierten Outfit-Vokabularen zugleich</value>
   </data>
-  <data name="OutfitHelp" xml:space="preserve">
-    <value>Jede Antwort wirkt sofort auf die gewählten Datensätze in allen installierten Outfit-Vokabularen, als rückgängig machbare Änderung; Fragen kommen und gehen mit den Antworten.</value>
-  </data>
   <data name="OutfitNothing" xml:space="preserve">
     <value>Kein installiertes Outfit-Vokabular gilt für die gewählten Datensätze.</value>
   </data>
@@ -3548,5 +3545,125 @@
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>Alles entfernen, was das Projekt an diesen Datensätzen ändert; Regeln für viele Datensätze bleiben</value>
+  </data>
+  <data name="OutfitDetailSheer" xml:space="preserve">
+    <value>Durchsichtig</value>
+  </data>
+  <data name="OutfitDetailFlashRisk" xml:space="preserve">
+    <value>Blitzrisiko</value>
+  </data>
+  <data name="PresetStateTipArmorBody" xml:space="preserve">
+    <value>Rüstung am Körper (Slot 32)</value>
+  </data>
+  <data name="PresetStateTipClothingBody" xml:space="preserve">
+    <value>Kleidung am Körper (Slot 32)</value>
+  </data>
+  <data name="PresetStateTipCirclet" xml:space="preserve">
+    <value>Ein Reif oder anderer Kopfschmuck</value>
+  </data>
+  <data name="PresetStateTipErotic" xml:space="preserve">
+    <value>Sexy gemacht, aber weder Bikinirüstung noch halbnackt</value>
+  </data>
+  <data name="PresetStateTipHalfNaked" xml:space="preserve">
+    <value>Zeigt viel Haut, bedeckt aber mehr als ein Bikini</value>
+  </data>
+  <data name="PresetStateTipBikiniArmor" xml:space="preserve">
+    <value>BH und Unterteil mit nackter Haut dazwischen, nichts darüber</value>
+  </data>
+  <data name="PresetStateTipNearlyNaked" xml:space="preserve">
+    <value>Bedeckt fast nichts; verhindert nur, als völlig nackt zu gelten</value>
+  </data>
+  <data name="PresetStateTipCoversAll" xml:space="preserve">
+    <value>Bedeckt den ganzen Körper, darunter ist nichts zu sehen</value>
+  </data>
+  <data name="PresetStateTipTopCovered" xml:space="preserve">
+    <value>Ein Oberteil, das die Brust bedeckt</value>
+  </data>
+  <data name="PresetStateTipCleavage" xml:space="preserve">
+    <value>Ein Oberteil, das die Brust bedeckt, aber Dekolleté zeigt</value>
+  </data>
+  <data name="PresetStateTipLowCut" xml:space="preserve">
+    <value>Ein Oberteil, so tief ausgeschnitten, dass viel von den Brüsten zu sehen ist</value>
+  </data>
+  <data name="PresetStateTipNoCover" xml:space="preserve">
+    <value>Dort getragen, bedeckt aber nichts, etwa Riemen</value>
+  </data>
+  <data name="PresetStateTipMicroBikini" xml:space="preserve">
+    <value>Ein winziges Bikinioberteil, das kaum die Brustwarzen bedeckt</value>
+  </data>
+  <data name="PresetStateTipBraPasties" xml:space="preserve">
+    <value>Nippelpads und sonst nichts</value>
+  </data>
+  <data name="PresetStateTipPantiesPasties" xml:space="preserve">
+    <value>Ein Pad über den Genitalien und sonst nichts</value>
+  </data>
+  <data name="PresetStateTipHotpants" xml:space="preserve">
+    <value>Sehr kurze Shorts</value>
+  </data>
+  <data name="PresetStateTipThongPants" xml:space="preserve">
+    <value>Ein Unterteil, hinten wie ein Tanga geschnitten</value>
+  </data>
+  <data name="PresetStateTipLong" xml:space="preserve">
+    <value>Reicht bis zu den Knien oder tiefer</value>
+  </data>
+  <data name="PresetStateTipShort" xml:space="preserve">
+    <value>Endet über den Knien</value>
+  </data>
+  <data name="PresetStateTipSkirtMini" xml:space="preserve">
+    <value>Bedeckt kaum und kann beim Bewegen aufblitzen</value>
+  </data>
+  <data name="PresetStateTipMicro" xml:space="preserve">
+    <value>So kurz, dass er nichts bedeckt</value>
+  </data>
+  <data name="PresetStateTipShowgirl" xml:space="preserve">
+    <value>Vorne offen, wie bei einem Showgirl</value>
+  </data>
+  <data name="PresetStateTipGString" xml:space="preserve">
+    <value>Ein String mit winzigem Dreieck vorne</value>
+  </data>
+  <data name="PresetStateTipCString" xml:space="preserve">
+    <value>Ein trägerloses Unterteil, das von allein hält; kann wie nichts wirken</value>
+  </data>
+  <data name="PresetStateTipBananaHammock" xml:space="preserve">
+    <value>Ein Beutel-Tanga für Männer</value>
+  </data>
+  <data name="PresetStateTipCurtain" xml:space="preserve">
+    <value>Lose hängender Stoff, der beim Bewegen aufblitzen kann</value>
+  </data>
+  <data name="PresetStateTipSheerCurtain" xml:space="preserve">
+    <value>Wie ein Vorhang, aber durchsichtig</value>
+  </data>
+  <data name="PresetStateTipKillerHeels" xml:space="preserve">
+    <value>Sehr hohe Absätze, schwer zu gehen</value>
+  </data>
+  <data name="PresetStateTipFull" xml:space="preserve">
+    <value>Ein Umhang bis zu den Beinen</value>
+  </data>
+  <data name="PresetStateTipCapeMini" xml:space="preserve">
+    <value>Ein kurzer Umhang über den Schultern</value>
+  </data>
+  <data name="PresetStateTipCovered" xml:space="preserve">
+    <value>Dieser Gegenstand bedeckt es</value>
+  </data>
+  <data name="PresetStateTipExposed" xml:space="preserve">
+    <value>Dieser Gegenstand lässt es frei</value>
+  </data>
+  <data name="PresetStateTipExposedUnderwear" xml:space="preserve">
+    <value>Frei, wenn nur diese Unterwäsche getragen wird</value>
+  </data>
+  <data name="PresetStateTipModesty" xml:space="preserve">
+    <value>Gilt für Schamanimationen als bedeckend</value>
+  </data>
+  <data name="PresetStateTipNoModesty" xml:space="preserve">
+    <value>Gilt als nicht bedeckend, Schamanimationen können laufen</value>
+  </data>
+  <data name="PresetStateTipNoModestyTop" xml:space="preserve">
+    <value>Getragen keine Animation, die Brust zu bedecken</value>
+  </data>
+  <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
+    <value>Getragen keine Schamanimationen unten</value>
+  </data>
+  <data name="PresetStateTipNoModestyAll" xml:space="preserve">
+    <value>Getragen überhaupt keine Schamanimationen</value>
   </data>
 </root>

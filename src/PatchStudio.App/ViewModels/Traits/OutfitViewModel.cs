@@ -201,16 +201,19 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private void Render()
     {
         var sayable = _facts.Entries.Where(e => e.Traits.Any(_states.ContainsKey)).ToList();
-        HashSet<string> States(string fact) =>
-            [.. sayable.SelectMany(e => e.When).Where(w => w.Fact == fact).SelectMany(w => w.States).Where(state => _facts.Readable(fact, state, _states.ContainsKey, _reading.Answers))];
+        HashSet<string> States(OutfitFact fact) =>
+        [
+            .. sayable.SelectMany(e => e.When).Where(w => w.Fact == fact.Id).SelectMany(w => w.States)
+                .Where(state => _facts.Readable(fact.Id, state, _states.ContainsKey, _reading.Answers) && OutfitFacts.Allowed(fact, state, _reading.Answers)),
+        ];
         // until the piece is answered only it is asked, and what the records' Traits already say
-        var waiting = !_reading.Answers.ContainsKey(Piece) && States(Piece).Count > 0;
+        var waiting = OutfitFacts.Of(Piece) is { } piece && !_reading.Answers.ContainsKey(Piece) && States(piece).Count > 0;
         foreach (var question in Questions)
         {
             var said = _reading.Answers.GetValueOrDefault(question.Id);
             var mixed = _reading.Mixed.Contains(question.Id);
             question.Show(
-                States(question.Id), said, mixed,
+                States(question.Fact), said, _reading.Partly.GetValueOrDefault(question.Id) ?? new HashSet<string>(),
                 OutfitFacts.Asked(question.Fact, _reading.Answers) && (!waiting || question.Id == Piece || said is not null || mixed),
                 Suggested?.Answers.GetValueOrDefault(question.Id));
         }
@@ -282,12 +285,29 @@ internal sealed class OutfitQuestion : ReactiveObject
 
     public string Label { get; }
 
-    /// <summary>None, then each state an installed vocabulary can say.</summary>
+    /// <summary>What it is called after the answer it details, such as see-through after a bra.</summary>
+    public string DetailLabel => Id.EndsWith("Sheer", StringComparison.Ordinal) ? Strings.OutfitDetailSheer : Strings.OutfitDetailFlashRisk;
+
+    /// <summary>The questions detailing its answer, asked beside it as lists, such as how see-through a bra is.</summary>
+    public IReadOnlyList<OutfitQuestion> Details { get; set; } = [];
+
+    /// <summary>Each state an installed vocabulary can say and the answers so far allow; pressing the chosen one again clears it.</summary>
     public IReadOnlyList<OutfitAnswer> Answers
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Chosen));
+        }
     } = [];
+
+    /// <summary>The answer the records' Traits say, as a list picks it; picking one says it.</summary>
+    public OutfitAnswer? Chosen
+    {
+        get => Answers.FirstOrDefault(a => a.IsChosen);
+        set => value?.IsChosen = true;
+    }
 
     /// <summary>Whether it is shown: asked given the answers so far, with a state some vocabulary can say.</summary>
     public bool IsShown
@@ -296,43 +316,37 @@ internal sealed class OutfitQuestion : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether the records' Traits say different answers.</summary>
-    public bool IsMixed
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <param name="sayable">The states an installed vocabulary can say.</param>
+    /// <param name="sayable">The states an installed vocabulary can say and the answers so far allow.</param>
     /// <param name="said">What the records' Traits say; null for nothing.</param>
-    /// <param name="mixed">Whether the records' Traits say different answers.</param>
+    /// <param name="partly">The states some of the records' Traits say and others' do not.</param>
     /// <param name="asked">Whether the answers so far call for it.</param>
     /// <param name="suggested">What coverage suggests; null for nothing.</param>
-    public void Show(IReadOnlySet<string> sayable, string? said, bool mixed, bool asked, string? suggested)
+    public void Show(IReadOnlySet<string> sayable, string? said, IReadOnlySet<string> partly, bool asked, string? suggested)
     {
         Answers =
         [
-            new OutfitAnswer(Strings.PresetNone, OutfitFacts.None, said == OutfitFacts.None, false, () => _answer(Id, OutfitFacts.None), Clear),
-            .. Fact.States.Where(sayable.Contains).Select(s => new OutfitAnswer(PresetText.State(s), s, said == s, suggested == s, () => _answer(Id, s), Clear)),
+            .. Fact.States.Where(sayable.Contains).Select(s => new OutfitAnswer(
+                PresetText.State(s), s, PresetText.StateTip(Id, s), said == s, partly.Contains(s), suggested == s, () => _answer(Id, s), () => _answer(Id, OutfitFacts.None))),
         ];
-        (IsMixed, IsShown) = (mixed, asked && sayable.Count > 0);
+        IsShown = asked && sayable.Count > 0;
     }
-
-    private void Clear() => _answer(Id, OutfitFacts.None);
 }
 
 /// <summary>One answer to a question, chosen when the records' Traits say it; choosing it says it of them, and unchoosing it says none.</summary>
-internal sealed class OutfitAnswer(string label, string state, bool chosen, bool suggested, Action choose, Action clear)
+internal sealed class OutfitAnswer(string label, string state, string? meaning, bool chosen, bool partial, bool suggested, Action choose, Action clear)
 {
     public string Label => label;
 
     public string State => state;
 
+    /// <summary>Whether some of the records' Traits say it and others' do not.</summary>
+    public bool IsPartial => partial && !chosen;
+
     /// <summary>Whether coverage suggests it.</summary>
     public bool IsSuggested => suggested;
 
-    /// <summary>Says coverage suggests it, where it does.</summary>
-    public string? Tip => suggested ? Strings.OutfitSuggestedTip : null;
+    /// <summary>What it means, and that coverage suggests it where it does.</summary>
+    public string? Tip => suggested ? (meaning is null ? Strings.OutfitSuggestedTip : $"{meaning}\n{Strings.OutfitSuggestedTip}") : meaning;
 
     public bool IsChosen
     {
@@ -345,27 +359,33 @@ internal sealed class OutfitAnswer(string label, string state, bool chosen, bool
             }
         }
     }
+
+    public override string ToString() => label;
 }
 
 /// <summary>The questions about one area of the body, shown while any of them is.</summary>
 /// <param name="title">The area's name.</param>
-/// <param name="questions">Its questions, in the order asked.</param>
+/// <param name="rows">Its questions asked as rows, each with the questions detailing it, in the order asked.</param>
 /// <param name="sharesRowWithNext">Whether the card after it stands in the same row.</param>
-internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> questions, bool sharesRowWithNext) : ReactiveObject
+internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> rows, bool sharesRowWithNext) : ReactiveObject
 {
-    private static readonly (Func<string> Title, string[] Facts, bool SharesRowWithNext)[] Layout =
+    private static readonly (Func<string> Title, (string Fact, string[] Details)[] Rows, bool SharesRowWithNext)[] Layout =
     [
-        (() => Strings.OutfitCardOutfit, ["piece", "whole", "cape", "modesty"], false),
-        (() => Strings.OutfitCardChest, ["top", "topSheer", "bra", "braSheer", "chestCurtain", "chestFlashRisk"], true),
-        (() => Strings.OutfitCardHips, ["bottom", "bottomSheer", "skirt", "skirtSheer", "panties", "pantiesSheer", "pelvicCurtain", "pelvicFlashRisk"], true),
-        (() => Strings.OutfitCardRear, ["assCurtain", "assFlashRisk"], false),
-        (() => Strings.OutfitCardLegs, ["shoes", "legs"], true),
-        (() => Strings.OutfitCardAreas, ["nipples", "navel", "waist", "genitals"], false),
+        (() => Strings.OutfitCardOutfit, [("piece", []), ("whole", []), ("cape", []), ("modesty", [])], false),
+        (() => Strings.OutfitCardChest, [("top", ["topSheer"]), ("bra", ["braSheer"]), ("chestCurtain", ["chestFlashRisk"])], true),
+        (() => Strings.OutfitCardHips, [("bottom", ["bottomSheer"]), ("skirt", ["skirtSheer"]), ("panties", ["pantiesSheer"]), ("pelvicCurtain", ["pelvicFlashRisk"])], true),
+        (() => Strings.OutfitCardRear, [("assCurtain", ["assFlashRisk"])], false),
+        (() => Strings.OutfitCardLegs, [("shoes", []), ("legs", [])], true),
+        (() => Strings.OutfitCardAreas, [("nipples", []), ("navel", []), ("waist", []), ("genitals", [])], false),
     ];
 
     public string Title => title;
 
-    public IReadOnlyList<OutfitQuestion> Questions => questions;
+    /// <summary>The questions asked as rows.</summary>
+    public IReadOnlyList<OutfitQuestion> Rows => rows;
+
+    /// <summary>Every question it asks, rows and their details.</summary>
+    public IReadOnlyList<OutfitQuestion> Questions => [.. rows.SelectMany(r => (IEnumerable<OutfitQuestion>)[r, .. r.Details])];
 
     public bool SharesRowWithNext => sharesRowWithNext;
 
@@ -375,9 +395,18 @@ internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> que
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <returns>Every question in its area's card.</returns>
-    public static IReadOnlyList<OutfitCard> Of(IReadOnlyList<OutfitQuestion> questions) =>
-        [.. Layout.Select(c => new OutfitCard(c.Title(), [.. c.Facts.Select(f => questions.Single(q => q.Id == f))], c.SharesRowWithNext))];
+    /// <returns>Every question in its area's card, the details beside the question they detail.</returns>
+    public static IReadOnlyList<OutfitCard> Of(IReadOnlyList<OutfitQuestion> questions)
+    {
+        OutfitQuestion Question(string fact) => questions.Single(q => q.Id == fact);
+        OutfitQuestion Row((string Fact, string[] Details) layout)
+        {
+            var row = Question(layout.Fact);
+            row.Details = [.. layout.Details.Select(Question)];
+            return row;
+        }
+        return [.. Layout.Select(c => new OutfitCard(c.Title(), [.. c.Rows.Select(Row)], c.SharesRowWithNext))];
+    }
 
-    public void Refresh() => IsShown = questions.Any(q => q.IsShown);
+    public void Refresh() => IsShown = rows.Any(q => q.IsShown);
 }

@@ -26,14 +26,14 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
     private readonly Orbit _linked;
 
     /// <param name="files">The meshes a record is drawn from.</param>
-    /// <param name="draw">A mesh's shapes with their textures.</param>
+    /// <param name="draw">A mesh's shapes with their textures, skin with its own when asked.</param>
     /// <param name="body">The body a record is worn over.</param>
     /// <param name="rays">The coverage rays patchers cast for a record on a wearer of that sex; null where there is no coverage.</param>
     /// <param name="previewSex">Whose mesh to draw first when a record has one for each.</param>
     /// <param name="linked">The camera of every 3D view linked to the others.</param>
     public Mesh3DViewModel(
         Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> files,
-        Func<ModelFile, Task<IReadOnlyList<RenderPart>>> draw,
+        Func<ModelFile, bool, Task<IReadOnlyList<RenderPart>>> draw,
         Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> body,
         Func<RecordKind, RecordSummary, MaleFemaleGender, Task<IReadOnlyList<RenderPart>>>? rays,
         Func<MaleFemaleGender> previewSex,
@@ -66,7 +66,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
             }
         }));
         _subscriptions.Add(this.WhenAnyValue(m => m.Selected).Skip(1).Subscribe(_draws.OnNext));
-        _subscriptions.Add(this.WhenAnyValue(m => m.ShowBody, m => m.ShowRays).Skip(1).Subscribe(_ => _draws.OnNext(Selected)));
+        _subscriptions.Add(this.WhenAnyValue(m => m.ShowBody, m => m.ShowRays, m => m.ShowSkin).Skip(1).Subscribe(_ => _draws.OnNext(Selected)));
         // no mesh is a drawing too, so it replaces a draw still running for the record before
         var drawings = _draws.Do(_ => Working = true).Latest(async (g, _) =>
         {
@@ -76,7 +76,8 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
             }
             var wearer = ShowBody && g.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
             var cast = ShowRays && rays is not null && g.Sex is { } raySex && _shown is { } shown ? rays(shown.Kind, shown.Record, raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
-            var parts = await Task.WhenAll([.. g.Files.Select(draw), cast, .. wearer.Select(draw)]).ConfigureAwait(false);
+            var skin = ShowSkin;
+            var parts = await Task.WhenAll([.. g.Files.Select(f => draw(f, skin)), cast, .. wearer.Select(f => draw(f, skin))]).ConfigureAwait(false);
             return (IReadOnlyList<RenderPart>)[.. parts.SelectMany(p => p)];
         });
         _subscriptions.Add(drawings.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
@@ -159,6 +160,13 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
+
+    /// <summary>Whether skin is drawn with its own textures rather than the pattern standing in for it.</summary>
+    public bool ShowSkin
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Whether there are coverage rays to draw for the mesh drawn.</summary>
     public bool CanShowRays => HasRays && IsWorn;

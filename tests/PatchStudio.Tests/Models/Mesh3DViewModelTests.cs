@@ -25,7 +25,7 @@ public sealed class Mesh3DViewModelTests
         var files = new Dictionary<string, IReadOnlyList<ModelFile>> { ["Both"] = [Male, Female], ["Ground"] = [Ground] };
         using var mesh = new Mesh3DViewModel(
             (_, record) => Task.FromResult(files[record.EditorId!]),
-            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             () => sex, new Orbit());
@@ -53,7 +53,7 @@ public sealed class Mesh3DViewModelTests
         var sex = MaleFemaleGender.Male;
         using var mesh = new Mesh3DViewModel(
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([wig, helmetMale, helmetFemale]),
-            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             () => sex, new Orbit());
@@ -72,7 +72,7 @@ public sealed class Mesh3DViewModelTests
         var cast = new List<string>();
         using var mesh = new Mesh3DViewModel(
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([Female]),
-            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             (_, record, _) =>
             {
@@ -97,7 +97,7 @@ public sealed class Mesh3DViewModelTests
         var part = new RenderPart(null!, null!, null);
         using var mesh = new Mesh3DViewModel(
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([Female]),
-            _ => Task.FromResult<IReadOnlyList<RenderPart>>([part]),
+            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([part]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             null,
             () => MaleFemaleGender.Female, new Orbit());
@@ -116,7 +116,7 @@ public sealed class Mesh3DViewModelTests
         var files = new Dictionary<string, IReadOnlyList<ModelFile>> { ["Both"] = [Male, Female, Ground], ["Ground"] = [Ground] };
         using var mesh = new Mesh3DViewModel(
             (_, record) => Task.FromResult(files[record.EditorId!]),
-            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             () => MaleFemaleGender.Female, new Orbit());
@@ -148,7 +148,7 @@ public sealed class Mesh3DViewModelTests
         };
         using var mesh = new Mesh3DViewModel(
             (_, record) => Task.FromResult(files[record.EditorId!]),
-            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             null,
             () => MaleFemaleGender.Female, new Orbit());
@@ -177,7 +177,7 @@ public sealed class Mesh3DViewModelTests
         var linked = new Orbit();
         Mesh3DViewModel View() => new(
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
-            _ => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             null,
             () => MaleFemaleGender.Female,
@@ -208,7 +208,7 @@ public sealed class Mesh3DViewModelTests
         var drawn = new List<string>();
         using var mesh = new Mesh3DViewModel(
             (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([armor, bra, khajiit, Ground]),
-            f =>
+            (f, _) =>
             {
                 lock (drawn)
                 {
@@ -227,6 +227,33 @@ public sealed class Mesh3DViewModelTests
         mesh.Choices.Select(g => g.Label).ShouldBe([Resources.Strings.SexFemale, Resources.Punctuation.Qualified(Resources.Strings.SexMale, "Khajiit"), Resources.Strings.ModelGround]);
         mesh.Selected!.Files.ShouldBe([armor, bra]);
         drawn.ShouldBe(["armors/ursine_1.nif", "bra/ursine_1.nif"], ignoreOrder: true);
+    });
+
+    [Fact]
+    public Task RenderingSkinDrawsAgainAskingForSkinsOwnTextures() => Headless.Run(async () =>
+    {
+        var asked = new List<bool>();
+        using var mesh = new Mesh3DViewModel(
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([Female]),
+            (_, skin) =>
+            {
+                lock (asked)
+                {
+                    asked.Add(skin);
+                }
+                return Task.FromResult<IReadOnlyList<RenderPart>>([]);
+            },
+            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
+            null,
+            () => MaleFemaleGender.Female, new Orbit());
+        mesh.IsShown = true;
+        mesh.Show(Armor, Record("Plate", 1));
+        await Ui.Until(() => asked.Count == 1 && !mesh.Working, "drawn with the pattern").ConfigureAwait(true);
+
+        mesh.ShowSkin = true;
+
+        await Ui.Until(() => asked.Count == 2 && !mesh.Working, "drawn again").ConfigureAwait(true);
+        asked.ShouldBe([false, true]);
     });
 
     private static bool Shows(Mesh3DViewModel mesh, ModelFile file) => mesh.Selected?.Files is [var only] && only == file;

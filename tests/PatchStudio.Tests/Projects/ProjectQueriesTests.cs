@@ -50,4 +50,24 @@ public sealed class ProjectQueriesTests
 
         drawn.Select(p => p.Part.Name).ShouldBe(shapes.Where(s => s != hidden).Select(s => s.Name!.String), ignoreOrder: true);
     }
+
+    [Fact]
+    public async Task SkinIsDrawnWithAPatternUnlessItsOwnTexturesAreAskedFor()
+    {
+        using var game = new SkyrimMo2();
+        game.Tree.File("game/Data/meshes/armor/guard.nif", await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "assets", "skyrimse", "outfits", "guard", "cuirassf_1.nif"), TestContext.Current.CancellationToken));
+        var modlist = game.Write();
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), []), TestContext.Current.CancellationToken);
+        var queries = new ProjectQueries(Task.FromResult(session));
+        var file = new ModelFile(ModelPart.Model, "meshes/armor/guard.nif");
+
+        var pattern = await queries.DrawAsync(file);
+        var own = await queries.DrawAsync(file, skin: true);
+
+        pattern.Single(p => p.Part.Shape.Skin).Diffuse.ShouldNotBeNull();
+        // the test game has no body texture, so asked for its own the skin is drawn untextured
+        own.Single(p => p.Part.Shape.Skin).Diffuse.ShouldBeNull();
+        own.Where(p => !p.Part.Shape.Skin).Select(p => p.Part.Name).ShouldBe(pattern.Where(p => !p.Part.Shape.Skin).Select(p => p.Part.Name));
+        (await queries.DrawAsync(file, skin: true)).ShouldBeSameAs(own);
+    }
 }

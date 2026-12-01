@@ -978,6 +978,12 @@
   <data name="Mesh3DShowBody" xml:space="preserve">
     <value>顯示身體</value>
   </data>
+  <data name="Mesh3DShowSkin" xml:space="preserve">
+    <value>渲染皮膚</value>
+  </data>
+  <data name="Mesh3DShowSkinTip" xml:space="preserve">
+    <value>用皮膚本身的紋理代替棋盤格圖案繪製</value>
+  </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
     <value>顯示覆蓋射線</value>
   </data>

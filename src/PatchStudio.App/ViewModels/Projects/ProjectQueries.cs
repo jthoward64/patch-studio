@@ -28,7 +28,7 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
     private readonly TaskGenerations<(string Path, int Size), DdsImage?> _thumbnails = new(32L << 20, image => image?.Bgra.Length ?? 0);
     private readonly TaskGenerations<string, RgbaImage?> _drawnTextures = new(32L << 20, image => image?.Rgba.Length ?? 0, StringComparer.OrdinalIgnoreCase);
     private readonly TaskGenerations<(int Width, int Height), RgbaImage> _checkers = new(16L << 20, image => image.Rgba.Length);
-    private readonly TaskGenerations<ModelFile, IReadOnlyList<RenderPart>> _drawings = new(32L << 20, parts => parts.Sum(p => p.Bytes));
+    private readonly TaskGenerations<(ModelFile File, bool Skin), IReadOnlyList<RenderPart>> _drawings = new(32L << 20, parts => parts.Sum(p => p.Bytes));
     private readonly TaskGenerations<string, SwfMovie?> _movies = new(16L << 20, m => m?.Bytes ?? 0, StringComparer.OrdinalIgnoreCase);
 
     public async Task<InspectedRecord> InspectAsync(RecordKind kind, RecordSummary record)
@@ -94,18 +94,20 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
     }
 
     // meshes and textures come from the load order alone, so a mesh drawn once is drawn the same again, its parts the same objects
-    public Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file) =>
-        _drawings.Get(file, async key =>
+    /// <param name="file">The mesh.</param>
+    /// <param name="skin">Whether skin is drawn with its own textures rather than a pattern standing in for it.</param>
+    public Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file, bool skin = false) =>
+        _drawings.Get((file, skin), async key =>
         {
             var session = await opening.ConfigureAwait(false);
-            var parts = await Task.Run(() => ModelAssets.Geometry(session, key)).ConfigureAwait(false);
+            var parts = await Task.Run(() => ModelAssets.Geometry(session, key.File)).ConfigureAwait(false);
             // shapes the game leaves undrawn, such as an author's hidden helper shell or ground plane, are not drawn either
             return await Task.WhenAll(parts.Where(p => p.Shape.Drawn).Select(async part =>
             {
-                // skin is never shown: a pattern the size of its texture stands in, whichever mesh carries it
-                if (part.Shape.Skin)
+                // skin unasked for: a pattern the size of its texture stands in, whichever mesh carries it
+                if (part.Shape.Skin && !key.Skin)
                 {
-                    var size = part.Shape.Textures is [{ Length: > 0 } skin, ..] ? await Task.Run(() => Untrusted(() => ModelAssets.TextureSize(session, skin))).ConfigureAwait(false) : null;
+                    var size = part.Shape.Textures is [{ Length: > 0 } texture, ..] ? await Task.Run(() => Untrusted(() => ModelAssets.TextureSize(session, texture))).ConfigureAwait(false) : null;
                     return new RenderPart(part, await CheckerAsync(size ?? (1024, 1024)).ConfigureAwait(false), null);
                 }
                 var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(d) : Task.FromResult<RgbaImage?>(null);

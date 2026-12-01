@@ -1002,6 +1002,12 @@
   <data name="Mesh3DShowBody" xml:space="preserve">
     <value>Show Body</value>
   </data>
+  <data name="Mesh3DShowSkin" xml:space="preserve">
+    <value>Render Skin</value>
+  </data>
+  <data name="Mesh3DShowSkinTip" xml:space="preserve">
+    <value>Draw skin with its own textures instead of the checkered pattern</value>
+  </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
     <value>Show Coverage Rays</value>
   </data>

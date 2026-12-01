@@ -954,6 +954,9 @@
   <data name="LayoutRecords" xml:space="preserve">
     <value>Enregistrements d'abord</value>
   </data>
+  <data name="LayoutPreviews" xml:space="preserve">
+    <value>Aperçus 3D côte à côte</value>
+  </data>
   <data name="Mesh3DChoice" xml:space="preserve">
     <value>Maillage à dessiner</value>
   </data>

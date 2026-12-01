@@ -993,6 +993,9 @@
   <data name="LayoutRecords" xml:space="preserve">
     <value>Records first</value>
   </data>
+  <data name="LayoutPreviews" xml:space="preserve">
+    <value>3D previews side by side</value>
+  </data>
   <data name="Mesh3DChoice" xml:space="preserve">
     <value>Mesh to draw</value>
   </data>

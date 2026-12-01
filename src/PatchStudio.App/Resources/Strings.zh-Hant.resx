@@ -969,6 +969,9 @@
   <data name="LayoutRecords" xml:space="preserve">
     <value>記錄優先</value>
   </data>
+  <data name="LayoutPreviews" xml:space="preserve">
+    <value>3D 預覽並排</value>
+  </data>
   <data name="Mesh3DChoice" xml:space="preserve">
     <value>要繪製的網格</value>
   </data>

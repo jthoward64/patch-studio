@@ -966,6 +966,9 @@
   <data name="LayoutRecords" xml:space="preserve">
     <value>Сначала записи</value>
   </data>
+  <data name="LayoutPreviews" xml:space="preserve">
+    <value>3D-превью рядом</value>
+  </data>
   <data name="Mesh3DChoice" xml:space="preserve">
     <value>Меш для отрисовки</value>
   </data>

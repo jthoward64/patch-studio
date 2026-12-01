@@ -5,6 +5,8 @@ using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Model.Inpc;
 using Dock.Model.Inpc.Controls;
+using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Assets;
 using PatchStudio.Core.Logging;
 using PatchStudio.Logging;
 using PatchStudio.Resources;
@@ -68,8 +70,20 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         LayoutLibrary.RecordsPreset => Root(Split("Main", Orientation.Horizontal, double.NaN,
             Tools("RecordList", 0.6, "Records"),
             Split("Work", Orientation.Vertical, 0.4, Documents(0.6), Tools("Details", 0.4, DetailIds)))),
+        LayoutLibrary.PreviewsPreset => Root(Split("Main", Orientation.Horizontal, double.NaN,
+            Tools("RecordList", 0.25, ["Records", .. DetailIds.Where(id => id != "Mesh3D")]),
+            Documents(0.4),
+            Split("Meshes", Orientation.Horizontal, 0.35, Worn("Mesh3D", MaleFemaleGender.Female), Worn("Mesh3D:2", MaleFemaleGender.Male)))),
         _ => CreateLayout(),
     };
+
+    // a 3D view of what one sex wears, its camera linked with the other views'
+    private ToolDock Worn(string id, MaleFemaleGender sex)
+    {
+        var mesh = (Mesh3DPanel)Panel(id)!;
+        (mesh.Choice, mesh.LinkCamera) = (new MeshChoice(ModelPart.Addon, sex, null), true);
+        return new ToolDock { Proportion = 0.5, VisibleDockables = CreateList<IDockable>(mesh), ActiveDockable = mesh };
+    }
 
     public override IRootDock CreateLayout() =>
         Root(Split("Main", Orientation.Horizontal, double.NaN, Tools("RecordList", 0.3, "Records"), Documents(0.45), Tools("Details", 0.25, DetailIds)));

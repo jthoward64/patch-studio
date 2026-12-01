@@ -13,14 +13,16 @@ internal sealed class LayoutLibrary(string folder)
     public const string StandardPreset = "standard";
     public const string StackedPreset = "stacked";
     public const string RecordsPreset = "records";
+    public const string PreviewsPreset = "previews";
 
     /// <summary>The layouts that ship, by ID, standard first.</summary>
-    public static IReadOnlyList<string> Presets { get; } = [StandardPreset, StackedPreset, RecordsPreset];
+    public static IReadOnlyList<string> Presets { get; } = [StandardPreset, StackedPreset, RecordsPreset, PreviewsPreset];
 
     public static string PresetName(string id) => id switch
     {
         StackedPreset => Strings.LayoutStacked,
         RecordsPreset => Strings.LayoutRecords,
+        PreviewsPreset => Strings.LayoutPreviews,
         _ => Strings.LayoutStandard,
     };
 

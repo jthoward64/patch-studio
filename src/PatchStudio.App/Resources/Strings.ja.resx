@@ -969,6 +969,9 @@
   <data name="LayoutRecords" xml:space="preserve">
     <value>レコード優先</value>
   </data>
+  <data name="LayoutPreviews" xml:space="preserve">
+    <value>3D プレビューを並べて表示</value>
+  </data>
   <data name="Mesh3DChoice" xml:space="preserve">
     <value>描画するメッシュ</value>
   </data>

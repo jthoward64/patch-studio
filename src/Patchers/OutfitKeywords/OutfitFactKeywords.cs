@@ -137,12 +137,13 @@ internal static class OutfitFactKeywords
             Says([$"UWExposed{area.Name}{male}", "ClothingUnderwear"], sex, Is(area.Fact, "exposedUnderwear")),
         });
 
+    // Dynamic Feminine Female Modesty Animations animates women alone
     private static IEnumerable<FactKeywords> Modesty() =>
     [
-        Says("Modesty", Is("modesty", "modesty")),
-        Says("NoModesty", Is("modesty", "noModesty")),
-        Says("NoModestyTop", Is("modesty", "noModestyTop")),
-        Says("NoModestyBottom", Is("modesty", "noModestyBottom")),
-        Says("NoModestyAll", Is("modesty", "noModestyAll")),
+        Says("Modesty", Women, Is("modesty", "modesty")),
+        Says("NoModesty", Women, Is("modesty", "noModesty")),
+        Says("NoModestyTop", Women, Is("modesty", "noModestyTop")),
+        Says("NoModestyBottom", Women, Is("modesty", "noModestyBottom")),
+        Says("NoModestyAll", Women, Is("modesty", "noModestyAll")),
     ];
 }

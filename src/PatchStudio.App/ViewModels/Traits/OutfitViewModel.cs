@@ -24,6 +24,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     // what underwear is worn beneath
     private static readonly string[] Outer = ["bottom", "skirt"];
 
+    private static readonly (string Risk, string Curtain)[] Curtains = [("pelvicFlashRisk", "pelvicCurtain"), ("assFlashRisk", "assCurtain")];
+
     private static readonly FactReading Nothing = new(new Dictionary<string, string>(), new HashSet<string>());
 
     private readonly PlanOnStates _plan;
@@ -228,6 +230,12 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
                 OutfitFacts.Asked(question.Fact, _reading.Answers) && (!waiting || question.Id == Piece || said is not null || mixed),
                 Suggested?.Answers.GetValueOrDefault(question.Id), beneath);
         }
+        // flash risk goes beside a short skirt, which is its curtains, and else beside its curtain
+        var skirted = _reading.Answers.GetValueOrDefault("skirt") is "short" or "mini" or "micro";
+        foreach (var (risk, curtain) in Curtains)
+        {
+            Questions.Single(q => q.Id == risk).Host = skirted ? "skirt" : curtain;
+        }
         foreach (var card in Cards)
         {
             card.Refresh();
@@ -319,6 +327,16 @@ internal sealed class OutfitQuestion : ReactiveObject
     /// <summary>The questions detailing its answer, asked beside it as lists, such as how see-through a bra is.</summary>
     public IReadOnlyList<OutfitQuestion> Details { get; set; } = [];
 
+    /// <summary>The row it is asked beside now, of those it details; null for each of them.</summary>
+    public string? Host { get; set; }
+
+    /// <summary>Its details asked now and asked beside it.</summary>
+    public IReadOnlyList<OutfitQuestion> ShownDetails
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
     /// <summary>The questions whose answers join its own in one row, each answer said of its own question.</summary>
     public IReadOnlyList<OutfitQuestion> Joined { get; set; } = [];
 
@@ -345,6 +363,11 @@ internal sealed class OutfitQuestion : ReactiveObject
             Strip = strip;
         }
         IsRowShown = IsShown || Joined.Any(j => j.IsShown);
+        List<OutfitQuestion> details = [.. Details.Where(d => d.IsShown && (d.Host is null || d.Host == Id))];
+        if (!details.SequenceEqual(ShownDetails))
+        {
+            ShownDetails = details;
+        }
     }
 
     /// <summary>Each state an installed vocabulary can say and the answers so far allow; pressing the chosen one again clears it.</summary>
@@ -481,7 +504,10 @@ internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> row
         (() => Strings.OutfitCardOutfit, [("piece", []), ("whole", []), ("material", ["+harness", "+bondage"]), ("cape", []), ("modesty", [])], false),
         (() => Strings.OutfitCardChest, [("top", ["topSheer", "topTight", "sleeves"]), ("bra", ["braSheer"]), ("chestCurtain", ["chestFlashRisk"])], true),
         (() => Strings.OutfitCardHips,
-            [("bottom", ["bottomSheer", "bottomTight"]), ("skirt", ["skirtSheer", "skirtTight"]), ("panties", ["pantiesSheer"]), ("pelvicCurtain", ["pelvicFlashRisk"])], true),
+            [
+                ("bottom", ["bottomSheer", "bottomTight"]), ("skirt", ["skirtSheer", "skirtTight", "pelvicFlashRisk", "assFlashRisk"]), ("panties", ["pantiesSheer"]),
+                ("pelvicCurtain", ["pelvicFlashRisk"]),
+            ], true),
         (() => Strings.OutfitCardRear, [("assCurtain", ["assFlashRisk"])], false),
         (() => Strings.OutfitCardLegs, [("shoes", []), ("legs", [])], true),
         (() => Strings.OutfitCardAreas, [("nipples", []), ("navel", []), ("waist", []), ("genitals", [])], false),
@@ -493,7 +519,7 @@ internal sealed class OutfitCard(string title, IReadOnlyList<OutfitQuestion> row
     public IReadOnlyList<OutfitQuestion> Rows => rows;
 
     /// <summary>Every question it asks, rows, their details and those joined to them.</summary>
-    public IReadOnlyList<OutfitQuestion> Questions => [.. rows.SelectMany(r => (IEnumerable<OutfitQuestion>)[r, .. r.Details, .. r.Joined])];
+    public IReadOnlyList<OutfitQuestion> Questions => [.. rows.SelectMany(r => (IEnumerable<OutfitQuestion>)[r, .. r.Details, .. r.Joined]).Distinct()];
 
     public bool SharesRowWithNext => sharesRowWithNext;
 

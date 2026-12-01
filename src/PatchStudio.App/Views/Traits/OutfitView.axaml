@@ -50,8 +50,8 @@ SPDX-License-Identifier: GPL-3.0-only
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="{StaticResource ScrollGutter}" Spacing="{StaticResource CardSpacing}">
       <StackPanel Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
-        <ToggleButton Content="{x:Static res:Strings.OutfitWomen}" IsChecked="{Binding ForWomen}" ToolTip.Tip="{x:Static res:Strings.OutfitWomenTip}" />
-        <ToggleButton Content="{x:Static res:Strings.OutfitMen}" IsChecked="{Binding ForMen}" ToolTip.Tip="{x:Static res:Strings.OutfitMenTip}" />
+        <ToggleButton Content="{x:Static res:Strings.OutfitWomen}" IsChecked="{Binding ForWomen}" ToolTip.Tip="{x:Static res:Strings.OutfitWomenTip}" IsEnabled="{Binding !Sync}" />
+        <ToggleButton Content="{x:Static res:Strings.OutfitMen}" IsChecked="{Binding ForMen}" ToolTip.Tip="{x:Static res:Strings.OutfitMenTip}" IsEnabled="{Binding !Sync}" />
         <CheckBox Content="{x:Static res:Strings.OutfitSync}" IsChecked="{Binding Sync}" ToolTip.Tip="{x:Static res:Strings.OutfitSyncTip}" Margin="8,0,0,0" />
       </StackPanel>
       <TextBlock Classes="hint" TextWrapping="Wrap" Text="{x:Static res:Strings.OutfitNothing}" IsVisible="{Binding Unsayable}" />
@@ -87,7 +87,7 @@ SPDX-License-Identifier: GPL-3.0-only
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
-                          <ItemsControl ItemsSource="{Binding Details}">
+                          <ItemsControl ItemsSource="{Binding ShownDetails}">
                             <ItemsControl.ItemsPanel>
                               <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>

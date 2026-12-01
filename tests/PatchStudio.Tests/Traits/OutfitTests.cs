@@ -219,7 +219,8 @@ public sealed class OutfitTests
         var map = new OutfitFactMap([new FactKeywords([new FactIs("shoes", "heels")], ["p:Heels"])]);
         using var outfit = new OutfitViewModel(_ => { }, Lookups());
 
-        outfit.Cards.SelectMany(c => c.Questions).ShouldBe(outfit.Questions, ignoreOrder: true);
+        // a detail asked beside two rows, as flash risk beside a short skirt or its curtain, is in either's card
+        outfit.Cards.SelectMany(c => c.Questions).Distinct().ShouldBe(outfit.Questions, ignoreOrder: true);
         outfit.Show(map, new Dictionary<string, TraitState> { ["p:Heels"] = State("Heels") });
 
         outfit.Cards.Where(c => c.IsShown).Select(c => c.Title).ShouldBe([Strings.OutfitCardLegs]);
@@ -329,6 +330,15 @@ public sealed class OutfitTests
             .Single(t => t.Text == PresetText.Fact("bra") && t.FindAncestorOfType<Avalonia.Controls.Primitives.ToggleButton>() is null);
 
         toggles.Select(t => ((OutfitAnswer)t.DataContext!).State).ShouldBe(["bra", "pasties"]);
+        // synced, whose answers are asked is not a choice
+        outfit.Sync = true;
+        window.UpdateLayout();
+        var sides = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>()
+            .Where(b => b.Content is string text && (text == Strings.OutfitWomen || text == Strings.OutfitMen)).ToList();
+        sides.Count.ShouldBe(2);
+        sides.ShouldAllBe(b => !b.IsEffectivelyEnabled);
+        outfit.Sync = false;
+        window.UpdateLayout();
         var rows = outfit.Cards.SelectMany(c => c.Rows).ToHashSet();
         window.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Where(p => p.DataContext is OutfitQuestion { IsRowShown: false } q && rows.Contains(q))
             .ShouldAllBe(p => !p.IsVisible);
@@ -490,6 +500,36 @@ public sealed class OutfitTests
         Question(outfit, "top").Answers.Any(a => a.State == "covered").ShouldBe(covered);
         Question(outfit, "top").Answers.ShouldContain(a => a.State == "cleavage");
     });
+
+    [Fact]
+    public void FlashRiskIsAskedBesideAShortSkirtInPlaceOfItsCurtainsAndElseBesideItsCurtain()
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("skirt", "short", "mini")], ["p:Mini"]),
+            new FactKeywords([new FactIs("pelvicCurtain", "curtain")], ["p:Front"]),
+            new FactKeywords([new FactIs("assCurtain", "curtain")], ["p:Rear"]),
+            new FactKeywords([new FactIs("pelvicFlashRisk", "low")], ["p:FrontLow"]),
+            new FactKeywords([new FactIs("assFlashRisk", "low")], ["p:RearLow"]),
+        ]);
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
+        var hips = outfit.Cards.Single(c => c.Rows.Any(r => r.Id == "skirt"));
+        OutfitQuestion Row(string id) => outfit.Cards.SelectMany(c => c.Rows).Single(r => r.Id == id);
+        Dictionary<string, TraitState> States(params string[] present) =>
+            CurtainTraits.ToDictionary(n => $"p:{n}", n => State(n, presentOn: present.Contains(n) ? 1 : 0));
+
+        outfit.Show(map, States("Mini"));
+        Row("pelvicCurtain").IsRowShown.ShouldBeFalse();
+        Row("assCurtain").IsRowShown.ShouldBeFalse();
+        Row("skirt").ShownDetails.Select(d => d.Id).ShouldBe(["pelvicFlashRisk", "assFlashRisk"]);
+
+        outfit.Show(map, States("Front"));
+        Row("skirt").ShownDetails.ShouldBeEmpty();
+        Row("pelvicCurtain").ShownDetails.Select(d => d.Id).ShouldBe(["pelvicFlashRisk"]);
+        hips.Questions.Count(q => q.Id == "pelvicFlashRisk").ShouldBe(1);
+    }
+
+    private static readonly string[] CurtainTraits = ["Mini", "Front", "Rear", "FrontLow", "RearLow"];
 
     private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>>? coverage = null, bool sexesDiffer = false) =>
         new(coverage ?? ((_, _) => Task.FromResult<IReadOnlySet<string>?>(null)), _ => Task.FromResult(sexesDiffer));

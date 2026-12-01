@@ -25,6 +25,9 @@ public static class OutfitFacts
     private static readonly FactIs[] Body = [NotBody];
     private static readonly FactIs[] Under = [NotBody, CoversAll];
 
+    // a short skirt is a front and a rear curtain already
+    private static readonly FactIs[] Curtained = [NotBody, CoversAll, new("skirt", "short", "mini")];
+
     // bikini armor is a bra and a bottom with skin between, nothing over them; nearly naked effectively covers nothing, as ANDD's guide has it
     private static readonly FactIs Bikini = new("whole", "bikiniArmor");
     private static readonly FactIs NearlyNaked = new("whole", "nearlyNaked");
@@ -57,9 +60,9 @@ public static class OutfitFacts
         new("pantiesSheer", Grades, [new("panties", "panties", "thong", "cString", "bananaHammock")], "opaque", HiddenWhen: Under),
         new("chestCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Under),
         new("chestFlashRisk", Risks, [new("chestCurtain", "curtain", "sheerCurtain")], "medium", HiddenWhen: Under),
-        new("pelvicCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Under),
+        new("pelvicCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Curtained),
         new("pelvicFlashRisk", Risks, [new("pelvicCurtain", "curtain", "sheerCurtain"), new("skirt", "short", "mini", "micro")], "medium", HiddenWhen: Under, Defaults: ShortRisk),
-        new("assCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Under),
+        new("assCurtain", ["curtain", "sheerCurtain"], HiddenWhen: Curtained),
         new("assFlashRisk", Risks, [new("assCurtain", "curtain", "sheerCurtain"), new("skirt", "short", "mini", "micro")], "medium", HiddenWhen: Under, Defaults: ShortRisk),
         new("shoes", ["heels", "killerHeels"], HiddenWhen: [NotWorn]),
         new("legs", ["stockings", "tights", "leggings"], HiddenWhen: [NotWorn]),

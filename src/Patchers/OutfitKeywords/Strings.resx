@@ -157,7 +157,7 @@
     <value>Which areas an item leaves exposed or covers, for mods such as Piercings Auto Show and Hide that show or hide piercings by them; CAEKD does nothing alone. A body piece with no CAEKD keyword counts as covering everything. Covered beats Exposed, and Exposed counts on any worn item, so Exposed on a bra or panties worn under clothes shows piercings through them. The UW keywords count only on an item with Clothing Underwear worn without a body piece.</value>
   </data>
   <data name="NoteAndIgnore" xml:space="preserve">
-    <value>Does nothing: Advanced Nudity Detection dropped it in 4.0.0. Use Effectively Naked to have it ignore an item.</value>
+    <value>*Removed in AND 4* Don't trigger an AND scan on (un)equip</value>
   </data>
   <data name="NoteAndMicroskirt" xml:space="preserve">
     <value>So short it covers nothing: it only stops the wearer counting as bottomless, and needs no flash risk keyword.</value>

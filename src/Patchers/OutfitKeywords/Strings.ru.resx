@@ -105,4 +105,7 @@
   <data name="SectionStyle" xml:space="preserve">
     <value>Стиль</value>
   </data>
+  <data name="NoteAndIgnore" xml:space="preserve">
+    <value>*Удалено в AND 4* Не запускает проверку AND при надевании или снятии</value>
+  </data>
 </root>

@@ -105,4 +105,7 @@
   <data name="SectionStyle" xml:space="preserve">
     <value>Style</value>
   </data>
+  <data name="NoteAndIgnore" xml:space="preserve">
+    <value>*Supprimé dans AND 4* Ne déclenche pas d'analyse AND à l'équipement ou au retrait</value>
+  </data>
 </root>

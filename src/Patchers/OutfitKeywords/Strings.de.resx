@@ -105,4 +105,7 @@
   <data name="GroupCaekdMale" xml:space="preserve">
     <value>Clothing &amp; Armor Exposure Keyword Distribution, männlich</value>
   </data>
+  <data name="NoteAndIgnore" xml:space="preserve">
+    <value>*In AND 4 entfernt* Löst beim An- oder Ablegen keine AND-Prüfung aus</value>
+  </data>
 </root>

@@ -105,4 +105,7 @@
   <data name="SectionColor" xml:space="preserve">
     <value>Color</value>
   </data>
+  <data name="NoteAndIgnore" xml:space="preserve">
+    <value>*Eliminado en AND 4* No lanza un análisis de AND al poner o quitar</value>
+  </data>
 </root>

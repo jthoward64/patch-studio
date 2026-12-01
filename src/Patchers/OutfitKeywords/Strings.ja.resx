@@ -105,4 +105,7 @@
   <data name="SectionStyle" xml:space="preserve">
     <value>スタイル</value>
   </data>
+  <data name="NoteAndIgnore" xml:space="preserve">
+    <value>*AND 4 で削除* 装備・解除時に AND のスキャンを起こさない</value>
+  </data>
 </root>

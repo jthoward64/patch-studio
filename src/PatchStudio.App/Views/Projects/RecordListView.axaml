@@ -56,8 +56,10 @@ SPDX-License-Identifier: GPL-3.0-only
   </UserControl.Resources>
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
-      <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}">
-        <c:SearchComboBox DockPanel.Dock="Left" Width="200" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"
+      <!-- the search and what follows it go to a line of their own when narrow -->
+      <c:SpillRow Spacing="{StaticResource ToolbarSpacing}">
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
+        <c:SearchComboBox Width="200" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"
                           PlaceholderText="{x:Static res:Strings.RecordKind}" AutomationProperties.Name="{x:Static res:Strings.RecordKind}">
           <TextSearch.TextBinding>
             <MultiBinding StringFormat="{}{0} {1} {2}">
@@ -97,10 +99,10 @@ SPDX-License-Identifier: GPL-3.0-only
             </DataTemplate>
           </c:SearchComboBox.ItemTemplate>
         </c:SearchComboBox>
-        <Button Name="NewRecord" DockPanel.Dock="Left" Content="+" Command="{Binding NewRecord}" MinWidth="32"
+        <Button Name="NewRecord" Content="+" Command="{Binding NewRecord}" MinWidth="32"
                 ToolTip.Tip="{Binding NewRecordName}" AutomationProperties.Name="{Binding NewRecordName}" />
         <!-- one section a kind, each value counted with the other kinds' filters applied -->
-        <Button Name="FiltersButton" DockPanel.Dock="Left" Content="{Binding Filters.ButtonText}" ToolTip.Tip="{x:Static res:Strings.RecordsFiltersTip}"
+        <Button Name="FiltersButton" Content="{Binding Filters.ButtonText}" ToolTip.Tip="{x:Static res:Strings.RecordsFiltersTip}"
                 AutomationProperties.Name="{Binding Filters.ButtonText}">
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft" Opened="FiltersOpened" Closed="FiltersClosed">
@@ -139,7 +141,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </Button.Flyout>
         </Button>
         <!-- the chips saved by name, for every project -->
-        <Button Name="SavedFiltersButton" DockPanel.Dock="Left" Content="{x:Static res:Strings.SavedFilters}" ToolTip.Tip="{x:Static res:Strings.SavedFiltersTip}">
+        <Button Name="SavedFiltersButton" Content="{x:Static res:Strings.SavedFilters}" ToolTip.Tip="{x:Static res:Strings.SavedFiltersTip}">
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft">
               <StackPanel Width="300" Spacing="6">
@@ -168,6 +170,8 @@ SPDX-License-Identifier: GPL-3.0-only
             </Flyout>
           </Button.Flyout>
         </Button>
+        </StackPanel>
+        <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}" MinWidth="320">
         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" />
         <!-- what changes how rows show rather than which -->
         <DropDownButton Name="ViewOptions" DockPanel.Dock="Right" Content="⋯" ToolTip.Tip="{x:Static res:Strings.RecordsViewOptions}" AutomationProperties.Name="{x:Static res:Strings.RecordsViewOptions}">
@@ -187,7 +191,8 @@ SPDX-License-Identifier: GPL-3.0-only
             <ProgressBar Name="Resolving" IsIndeterminate="True" MinWidth="0" Width="48" Margin="4,0" VerticalAlignment="Center" IsVisible="{Binding Resolving}" />
           </TextBox.InnerRightContent>
         </TextBox>
-      </DockPanel>
+        </DockPanel>
+      </c:SpillRow>
       <TextBlock Name="TypedProblem" Classes="warning" Text="{Binding TypedProblem}" IsVisible="{Binding TypedProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <!-- every row shown passes every chip -->
       <DockPanel IsVisible="{Binding Filters.HasChips}">

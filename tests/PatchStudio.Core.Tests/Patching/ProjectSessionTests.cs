@@ -293,7 +293,7 @@ public sealed class ProjectSessionTests
             new AddRule(new Edit(fur.FormKey, new RemoveKeyword(new KeywordForm(rich.FormKey)))),
         ]);
 
-        var facts = session.FactsOn(armor, session.Catalog(armor).Records);
+        var facts = session.FactsOn(armor, session.Catalog(armor).Records, TestContext.Current.CancellationToken);
 
         facts.Keywords[fur.FormKey].ShouldBe(["Warm"], ignoreOrder: true);
         facts.Keywords[hide.FormKey].ShouldBe(["sakr_kwd_Distributed", "PS_Made"], ignoreOrder: true);
@@ -301,7 +301,7 @@ public sealed class ProjectSessionTests
         facts.Frameworks[hide.FormKey].ShouldBe(["Fake.dll"]);
         facts.Frameworks[fur.FormKey].ShouldBeEmpty();
         session.Undo();
-        session.FactsOn(armor, session.Catalog(armor).Records).Keywords[fur.FormKey].ShouldBe(["Warm", "Rich"], ignoreOrder: true);
+        session.FactsOn(armor, session.Catalog(armor).Records, TestContext.Current.CancellationToken).Keywords[fur.FormKey].ShouldBe(["Warm", "Rich"], ignoreOrder: true);
     }
 
     [Fact]
@@ -326,7 +326,7 @@ public sealed class ProjectSessionTests
         var armors = session.Catalog(armor).Records;
         session.Do([new ApplyTrait("t:tag", [robe.FormKey])]);
 
-        var facts = session.FactsOn(armor, armors);
+        var facts = session.FactsOn(armor, armors, TestContext.Current.CancellationToken);
 
         facts.Applying.ShouldBe([new FactTrait("t:sheer", "sheer", "Cloth", "Cloth"), new FactTrait("t:tag", "tag", "Cloth", "Cloth")]);
         facts.Traits[veil.FormKey].ShouldBe(["t:sheer"]);
@@ -334,7 +334,7 @@ public sealed class ProjectSessionTests
         facts.Traits[robe.FormKey].ShouldBe(["t:tag"]);
         facts.Traits[plain.FormKey].ShouldBeEmpty();
         session.Do([new AddRule(new Edit(veil.FormKey, new RemoveKeyword(new KeywordForm(sheer.FormKey))))]);
-        session.FactsOn(armor, armors).Traits[veil.FormKey].ShouldBeEmpty();
+        session.FactsOn(armor, armors, TestContext.Current.CancellationToken).Traits[veil.FormKey].ShouldBeEmpty();
     }
 
     [Fact]

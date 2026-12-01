@@ -12,7 +12,7 @@ internal sealed class KindFacet : IFacet
     /// <param name="turnsOn">The part of a scope the answer turns on.</param>
     /// <param name="costly">Whether reading it takes long enough to be left until its values are wanted.</param>
     public KindFacet(Func<IFacet, FilterScope, Task<Facet>> read, Func<FilterScope, object> turnsOn, bool costly = false) =>
-        (_read, Costly) = (new(s => read(this, s), turnsOn), costly);
+        (_read, Costly) = (new((s, _) => read(this, s), turnsOn), costly);
 
     public bool Costly { get; }
 

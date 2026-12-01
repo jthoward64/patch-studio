@@ -147,10 +147,13 @@ public sealed class ProjectSession
     public IReadOnlyList<string> Frameworks => _history.State.Frameworks.Names;
 
     /// <summary>What each of the records carries once runtime frameworks and then the project's Edits apply: keywords, Traits and the frameworks changing it.</summary>
-    public RecordFacts FactsOn(RecordKind kind, IReadOnlyList<RecordSummary> records)
+    /// <param name="kind">The records' type.</param>
+    /// <param name="records">The records.</param>
+    /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
+    public RecordFacts FactsOn(RecordKind kind, IReadOnlyList<RecordSummary> records, CancellationToken cancel = default)
     {
         var state = _history.State;
-        return RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, records), Modlist, r => RuntimeEffects(state, r));
+        return RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, records), Modlist, r => RuntimeEffects(state, r), cancel);
     }
 
     /// <summary>What runtime frameworks do to the record; nothing with <see cref="PluginsOnly"/>.</summary>

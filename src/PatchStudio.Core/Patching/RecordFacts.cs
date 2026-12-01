@@ -29,12 +29,14 @@ public sealed record RecordFacts(
     /// <param name="records">The records as the load order leaves them.</param>
     /// <param name="modlist">Names keywords.</param>
     /// <param name="runtime">What runtime frameworks do to a record.</param>
+    /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     /// <remarks>A Trait that throws counts as neither applying nor present.</remarks>
     public static RecordFacts Of(
-        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IReadOnlyList<AppliedEdit>> runtime)
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IReadOnlyList<AppliedEdit>> runtime,
+        CancellationToken cancel = default)
     {
         List<SessionTrait> traits = [.. sessions.Traits];
-        var found = records.AsParallel().AsOrdered().Select(record =>
+        var found = records.AsParallel().AsOrdered().WithCancellation(cancel).Select(record =>
         {
             var effects = runtime(record);
             var effective = EffectiveContext.Of(record, effects.Concat(replay.EditsOn[record.FormKey]).Select(e => e.Edit), modlist);

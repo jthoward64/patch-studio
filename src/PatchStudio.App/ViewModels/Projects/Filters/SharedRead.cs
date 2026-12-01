@@ -3,13 +3,16 @@
 
 namespace PatchStudio.ViewModels.Projects.Filters;
 
-/// <summary>A read made again only once what it turns on changes; one read serves every ask about the same scope, and a failed one is tried again.</summary>
-/// <param name="read">Reads it.</param>
+/// <summary>
+/// A read made again only once what it turns on changes; one read serves every ask about the same scope, a failed one is tried again, and one for a
+/// scope since passed is stopped.
+/// </summary>
+/// <param name="read">Reads it, stopping once told.</param>
 /// <param name="turnsOn">The part of a scope the answer turns on.</param>
-internal sealed class SharedRead<T>(Func<FilterScope, Task<T>> read, Func<FilterScope, object> turnsOn)
+internal sealed class SharedRead<T>(Func<FilterScope, CancellationToken, Task<T>> read, Func<FilterScope, object> turnsOn)
 {
     private readonly Lock _lock = new();
-    private (object TurnsOn, Task<T> Read)? _last;
+    private (object TurnsOn, Task<T> Read, CancellationTokenSource Stop)? _last;
 
     public bool Ready(FilterScope scope)
     {
@@ -22,13 +25,21 @@ internal sealed class SharedRead<T>(Func<FilterScope, Task<T>> read, Func<Filter
     public Task<T> Read(FilterScope scope)
     {
         var key = turnsOn(scope);
+        CancellationTokenSource? passed = null;
+        Task<T> read;
         lock (_lock)
         {
             if (_last is not { } last || !Equals(last.TurnsOn, key) || last.Read.IsFaulted || last.Read.IsCanceled)
             {
-                _last = last = (key, read(scope));
+                passed = _last?.Stop;
+                var stop = new CancellationTokenSource();
+                _last = last = (key, Read(scope, stop.Token), stop);
             }
-            return last.Read;
+            read = last.Read;
         }
+        _ = passed?.CancelAsync();
+        return read;
     }
+
+    private Task<T> Read(FilterScope scope, CancellationToken stop) => read(scope, stop);
 }

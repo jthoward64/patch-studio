@@ -436,7 +436,7 @@ public sealed class RecordListViewModelTests
     {
         var read = new TaskCompletionSource();
         using var game = Gated(out var data);
-        using var records = GatedList(data, StubLookups.With(facts: async (_, listed) =>
+        using var records = GatedList(data, StubLookups.With(facts: async (_, listed, _) =>
         {
             await read.Task.ConfigureAwait(false);
             return Tagged(listed);
@@ -475,7 +475,7 @@ public sealed class RecordListViewModelTests
                 await outfits.Task.ConfigureAwait(false);
                 return [];
             },
-            facts: async (_, listed) =>
+            facts: async (_, listed, _) =>
             {
                 await keywords.Task.ConfigureAwait(false);
                 return Tagged(listed);
@@ -510,7 +510,7 @@ public sealed class RecordListViewModelTests
         using var game = Gated(out var data);
         using var records = GatedList(
             data,
-            StubLookups.With(facts: async (_, _) =>
+            StubLookups.With(facts: async (_, _, _) =>
             {
                 await read.Task.ConfigureAwait(false);
                 throw new InvalidOperationException("no keywords here");
@@ -705,7 +705,7 @@ public sealed class RecordListViewModelTests
         var sword = session.Catalog(weapon).Records.Single().FormKey;
         static IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>> None(IReadOnlyList<RecordSummary> listed) =>
             listed.ToDictionary(r => r.FormKey, _ => (IReadOnlySet<string>)new HashSet<string>());
-        using var records = HeldList(session, weapon, weapons.Task, queries.ListedAsync, (_, listed) => Task.FromResult(new RecordFacts(
+        using var records = HeldList(session, weapon, weapons.Task, queries.ListedAsync, (_, listed, _) => Task.FromResult(new RecordFacts(
             None(listed), None(listed), listed.ToDictionary(r => r.FormKey, r => (IReadOnlySet<string>)(r.FormKey == plate || r.FormKey == sword ? new HashSet<string> { "Gated" } : [])), [])));
         records.Kind = session.Records.Kind("Armor");
         await Ui.Until(() => records.Rows.Count == 3, "the armors to be listed").ConfigureAwait(true);
@@ -724,7 +724,7 @@ public sealed class RecordListViewModelTests
     // a list over the session's records whose read of one type waits for the gate
     private static RecordListViewModel HeldList(
         ProjectSession session, RecordKind held, Task gate, Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed,
-        Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RecordFacts>> facts)
+        Func<RecordKind, IReadOnlyList<RecordSummary>, CancellationToken, Task<RecordFacts>> facts)
     {
         var queries = new ProjectQueries(Task.FromResult(session));
         return new RecordListViewModel(

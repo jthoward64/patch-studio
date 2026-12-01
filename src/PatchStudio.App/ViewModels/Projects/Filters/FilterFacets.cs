@@ -19,7 +19,7 @@ internal static class FilterFacets
     public static IReadOnlyDictionary<FilterKind, IFacet> For(FilterLookups lookups, IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups)
     {
         // keywords, Traits and frameworks come from one read of the records as the project leaves them, which is costly over many records
-        var facts = new SharedRead<RecordFacts>(s => lookups.Facts(s.Listed.Kind, s.Listed.Records), s => (s.Listed, s.Changes));
+        var facts = new SharedRead<RecordFacts>((s, stop) => lookups.Facts(s.Listed.Kind, s.Listed.Records, stop), s => (s.Listed, s.Changes));
         var slots = SlotValues(slotNames, slotGroups);
         return new Dictionary<FilterKind, IFacet>
         {

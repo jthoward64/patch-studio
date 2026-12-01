@@ -442,7 +442,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         {
             return (await _facets[kind].Read(scope).ConfigureAwait(false), null);
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not OperationCanceledException)
         {
             return (null, Formats.Format(Formats.ChipOffersFailed, kind.Name, ProblemText.Of(e)));
         }

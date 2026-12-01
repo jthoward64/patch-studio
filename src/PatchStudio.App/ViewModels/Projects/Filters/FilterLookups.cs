@@ -16,4 +16,4 @@ internal sealed record FilterLookups(
     Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlySet<FormKey>>> SameMeshes,
     Func<Task<IReadOnlyList<OutfitGroup>>> Outfits,
     Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RaceSupport>> Races,
-    Func<RecordKind, IReadOnlyList<RecordSummary>, Task<RecordFacts>> Facts);
+    Func<RecordKind, IReadOnlyList<RecordSummary>, CancellationToken, Task<RecordFacts>> Facts);

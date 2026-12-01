@@ -64,6 +64,47 @@ public sealed class SavedFilterTests
         store.All.Single().Chips.Single().Values.ShouldBe([new SavedValue("Armory.esp", "Armory.esp")]);
     });
 
+    [Fact]
+    public Task AFilterKeepsShowingRecordsSharingTheseMeshesAndHowTheyAreGrouped() => Headless.Run(async () =>
+    {
+        var path = Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml");
+        var store = SavedFilters.Load(path);
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var addon = armory.ArmorAddons.AddNew("PlateAA");
+        addon.WorldModel = new Mutagen.Bethesda.Plugins.Records.GenderedItem<Mutagen.Bethesda.Skyrim.Model?>(new Mutagen.Bethesda.Skyrim.Model { File = "armor/plate.nif" }, null);
+        var cuirass = armory.Armors.AddNew("PlateCuirass");
+        cuirass.Name = "Plate Cuirass";
+        cuirass.Armature.Add(addon);
+        armory.Armors.AddNew("IronHelmet").Name = "Iron Helmet";
+        var tough = game.Mod("Stats").Armors.AddNew("ToughCuirass");
+        tough.Name = "A Tough Cuirass";
+        tough.Armature.Add(addon);
+        using var project = await Listed(game, 3, store).ConfigureAwait(true);
+        var records = project.Records!;
+        ProjectSetup.Select(project, records.Rows.Single(r => r.Name == "Plate Cuirass"));
+        records.NarrowToSameMeshes();
+        await Ui.Until(() => records.Rows.Count == 2, "the two cuirasses").ConfigureAwait(true);
+        (records.StackSameMeshes, records.MatchTextures) = (true, true);
+        await Ui.Until(() => records.Rows.Count == 1, "the cuirasses as one row").ConfigureAwait(true);
+
+        records.Saved.Name = "Plate set";
+        await records.Saved.Save.Execute().ToTask().ConfigureAwait(true);
+        records.Filters.ClearAll.Execute().Subscribe();
+        (records.StackSameMeshes, records.MatchTextures) = (false, false);
+        await Ui.Until(() => records.Rows.Count == 3, "every armor again").ConfigureAwait(true);
+        await records.Saved.Rows.Single().Apply.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => records.Rows.Count == 1, "the cuirasses as one row again").ConfigureAwait(true);
+        (records.StackSameMeshes, records.MatchTextures).ShouldBe((true, true));
+        var chip = records.Filters.Chips.ShouldHaveSingleItem();
+        chip.Kind.ShouldBe(FilterKinds.SameMeshes);
+        (chip.Missing, chip.Values.Single().Saved).ShouldBe((null, null));
+        var reloaded = SavedFilters.Load(path).All.Single();
+        (reloaded.Name, reloaded.Group, reloaded.Textures).ShouldBe(("Plate set", true, true));
+        reloaded.Chips.Select(c => (c.Kind, c.Negated, Values: string.Join(";", c.Values))).ShouldBe(store.All.Single().Chips.Select(c => (c.Kind, c.Negated, Values: string.Join(";", c.Values))));
+    });
+
     private static async Task<ProjectViewModel> Listed(SkyrimMo2 game, int armors, SavedFilters store)
     {
         var project = ProjectSetup.Open(game.Write(), filters: store);

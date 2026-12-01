@@ -9,21 +9,27 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects.Filters;
 
-/// <summary>The record list's saved filters: the current chips saved by name, and each saved one applied in their place or deleted.</summary>
+/// <summary>
+/// The record list's saved filters: the current chips and how records sharing meshes show saved by name, and each saved one applied in their place
+/// or deleted.
+/// </summary>
 internal sealed class SavedFiltersViewModel : ReactiveObject, IDisposable
 {
     private readonly IDisposable _rows;
 
-    public SavedFiltersViewModel(SavedFilters store, RecordFilters filters)
+    /// <param name="store">Where the filters are kept.</param>
+    /// <param name="filters">The chips.</param>
+    /// <param name="list">The list whose grouping by meshes is saved with them.</param>
+    public SavedFiltersViewModel(SavedFilters store, RecordFilters filters, RecordListViewModel list)
     {
-        _rows = store.WhenAnyValue(s => s.All).Subscribe(all => Rows = [.. all.Select(f => new SavedFilterRow(f, () => filters.Apply(f), () => store.Delete(f.Name)))]);
+        _rows = store.WhenAnyValue(s => s.All).Subscribe(all => Rows = [.. all.Select(f => new SavedFilterRow(f, () => Apply(f, filters, list), () => store.Delete(f.Name)))]);
         Save = ReactiveCommand.Create(
             () =>
             {
-                store.Save(filters.Snapshot(Name.Trim()));
+                store.Save(filters.Snapshot(Name.Trim(), list.StackSameMeshes, list.MatchTextures));
                 Name = "";
             },
-            this.WhenAnyValue(s => s.Name).CombineLatest(filters.WhenAnyValue(f => f.HasChips), (name, chips) => chips && !string.IsNullOrWhiteSpace(name)));
+            this.WhenAnyValue(s => s.Name).CombineLatest(filters.WhenAnyValue(f => f.HasChips), list.WhenAnyValue(l => l.StackSameMeshes), (name, chips, group) => (chips || group) && !string.IsNullOrWhiteSpace(name)));
     }
 
     public IReadOnlyList<SavedFilterRow> Rows
@@ -50,6 +56,12 @@ internal sealed class SavedFiltersViewModel : ReactiveObject, IDisposable
     public ReactiveCommand<Unit, Unit> Save { get; }
 
     public void Dispose() => _rows.Dispose();
+
+    private static void Apply(SavedFilter filter, RecordFilters filters, RecordListViewModel list)
+    {
+        (list.StackSameMeshes, list.MatchTextures) = (filter.Group, filter.Textures);
+        filters.Apply(filter);
+    }
 }
 
 /// <summary>A saved filter, to apply or delete.</summary>

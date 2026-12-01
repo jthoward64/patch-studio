@@ -32,7 +32,9 @@ internal sealed class SavedFilters : ReactiveObject
                         (string)c.Attribute("kind")!,
                         (bool)c.Attribute("negated")!,
                         [.. c.Elements(Namespace + "value").Select(v => new SavedValue((string)v.Attribute("key")!, (string)v.Attribute("name")!))])),
-                ])),
+                ],
+                (bool?)f.Attribute("group") ?? false,
+                (bool?)f.Attribute("textures") ?? false)),
         ];
     }
 
@@ -64,6 +66,8 @@ internal sealed class SavedFilters : ReactiveObject
             All.Select(f => new XElement(
                 Namespace + "filter",
                 new XAttribute("name", f.Name),
+                f.Group ? new XAttribute("group", true) : null,
+                f.Textures ? new XAttribute("textures", true) : null,
                 f.Chips.Select(c => new XElement(
                     Namespace + "chip",
                     new XAttribute("kind", c.Kind),

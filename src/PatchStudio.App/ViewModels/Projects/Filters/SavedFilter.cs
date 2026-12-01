@@ -4,7 +4,11 @@
 namespace PatchStudio.ViewModels.Projects.Filters;
 
 /// <summary>The record list's chips kept under a name, to apply in any project.</summary>
-internal sealed record SavedFilter(string Name, IReadOnlyList<SavedChip> Chips);
+/// <param name="Name">What it is saved as.</param>
+/// <param name="Chips">The chips, in the order added.</param>
+/// <param name="Group">Whether records sharing meshes show as one row.</param>
+/// <param name="Textures">Whether sharing meshes asks their texture overrides to match too.</param>
+internal sealed record SavedFilter(string Name, IReadOnlyList<SavedChip> Chips, bool Group = false, bool Textures = false);
 
 /// <param name="Kind">The kind's <see cref="FilterKind.Id"/>.</param>
 /// <param name="Negated">Whether it takes the records with none of its values.</param>

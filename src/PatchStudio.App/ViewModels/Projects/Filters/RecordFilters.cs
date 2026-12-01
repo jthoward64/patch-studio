@@ -105,8 +105,11 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     }
 
     /// <returns>The chips as a saved filter of that name; a chip for the same meshes is left out, as it names records of this project alone.</returns>
-    public SavedFilter Snapshot(string name) =>
-        new(name, [.. _chips.Where(c => c.Kind != FilterKinds.SameMeshes).Select(c => new SavedChip(c.Kind.Id, c.IsNegated, [.. c.Values.Select(v => v.ToSaved())]))]);
+    /// <param name="name">What it is saved as.</param>
+    /// <param name="group">Whether records sharing meshes show as one row.</param>
+    /// <param name="textures">Whether sharing meshes asks their texture overrides to match too.</param>
+    public SavedFilter Snapshot(string name, bool group, bool textures) =>
+        new(name, [.. _chips.Select(c => new SavedChip(c.Kind.Id, c.IsNegated, [.. c.Values.Select(v => v.ToSaved())]))], group, textures);
 
     /// <summary>
     /// Puts the saved filter's chips in place of these. A value not on offer stands in until its kind's values are read, then is the value read or is
@@ -124,7 +127,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
             {
                 continue;
             }
-            var values = saved.Values.Select(v => Found(kind, v) ?? FilterOffer.Placeholder(kind, v, Reads.Kinds.ContainsKey(kind))).ToList();
+            var values = saved.Values.Select(v => Found(kind, v) ?? Made(kind, v) ?? FilterOffer.Placeholder(kind, v, Reads.Kinds.ContainsKey(kind) || kind == FilterKinds.SameMeshes)).ToList();
             var chip = Add(values[0], saved.Negated);
             foreach (var value in values.Skip(1))
             {
@@ -132,6 +135,10 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
             }
         }
     }
+
+    // a saved value of a kind made from the records shown rather than offered
+    private FilterOffer? Made(FilterKind kind, SavedValue saved) =>
+        kind == FilterKinds.SameMeshes && Reads.Listed is { } listed ? FilterOffers.SameMeshes(saved, listed, _lookups) : null;
 
     // a saved value as the values on offer have it
     private FilterOffer? Found(FilterKind kind, SavedValue saved) => Offers.FirstOrDefault(o => o.Kind == kind && o.Saved is null && FilterOffer.KeyText(o.Key) == saved.Key);

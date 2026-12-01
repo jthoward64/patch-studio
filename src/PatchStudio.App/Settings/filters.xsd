@@ -11,7 +11,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="filter" minOccurs="0" maxOccurs="unbounded">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="chip" maxOccurs="unbounded">
+              <xs:element name="chip" minOccurs="0" maxOccurs="unbounded">
                 <xs:complexType>
                   <xs:sequence>
                     <xs:element name="value" maxOccurs="unbounded">
@@ -27,6 +27,8 @@ SPDX-License-Identifier: GPL-3.0-only
               </xs:element>
             </xs:sequence>
             <xs:attribute name="name" type="xs:string" use="required"/>
+            <xs:attribute name="group" type="xs:boolean"/>
+            <xs:attribute name="textures" type="xs:boolean"/>
           </xs:complexType>
         </xs:element>
       </xs:sequence>

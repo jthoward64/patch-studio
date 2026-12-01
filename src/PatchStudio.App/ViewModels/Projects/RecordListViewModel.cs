@@ -75,7 +75,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         ClearEdits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
         _subscriptions.Add(Filters);
-        Saved = new SavedFiltersViewModel(saved, Filters);
+        Saved = new SavedFiltersViewModel(saved, Filters, this);
         _subscriptions.Add(Saved);
         _subscriptions.Add(this.WhenAnyValue(l => l.FiltersOpen, l => l.Search, (open, search) => open || FilterQuery.Prefixed(search)).Subscribe(w => Filters.Wanted = w));
         _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ => this.RaisePropertyChanged(nameof(Status))));

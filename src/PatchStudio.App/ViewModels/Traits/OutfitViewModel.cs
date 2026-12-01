@@ -243,8 +243,10 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         Unsayable = sayable.Count == 0;
     }
 
-    // the keywords saying a state of a fact gives the records, by editor ID; null for none
-    private string? Applies(string fact, string state) =>
+    // Advanced Nudity Detection's odds for a state of a fact, then the keywords saying it gives the records, by editor ID; null for neither
+    private string? Applies(string fact, string state) => OutfitQuestion.Lines(AnddOdds.Of(fact, state, _reading.Answers), Keywords(fact, state));
+
+    private string? Keywords(string fact, string state) =>
         _facts.Gives(fact, state, _reading.Answers).Select(_states.GetValueOrDefault).OfType<TraitState>().Select(s => s.Trait.Trait.Info.Name).ToList() is { Count: > 0 } names
             ? Formats.Format(Formats.OutfitAppliesTip, Punctuation.List(names))
             : null;
@@ -443,7 +445,10 @@ internal sealed class OutfitQuestion : ReactiveObject
 
     private const string Underwear = "panties";
 
-    private static string? Lines(string? first, string? second) => first is null ? second : second is null ? first : $"{first}\n{second}";
+    /// <returns>The lines one after the other, leaving out a missing one; null for neither.</returns>
+    /// <param name="first">The first.</param>
+    /// <param name="second">The second.</param>
+    public static string? Lines(string? first, string? second) => first is null ? second : second is null ? first : $"{first}\n{second}";
 }
 
 /// <summary>One answer to a question, chosen when the records' Traits say it; choosing it says it of them, and unchoosing it says none.</summary>

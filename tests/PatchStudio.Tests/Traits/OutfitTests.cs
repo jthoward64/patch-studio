@@ -78,6 +78,22 @@ public sealed class OutfitTests
     });
 
     [Fact]
+    public Task FlashRiskAndSeeThroughAnswersSayAdvancedNudityDetectionsDefaultOdds() => Headless.Run(async () =>
+    {
+        using var curtained = await Shown(["outfit:AND_PelvicCurtain", "outfit:AND_PelvicFlashRiskLow", "outfit:AND_Bra"]).ConfigureAwait(true);
+        var outfit = curtained.Traits.Outfit;
+
+        Tip(outfit, "pelvicFlashRisk", "low").ShouldContain($"{Odds(Formats.OutfitOddsNormal, 0.2)}\n{Odds(Formats.OutfitOddsTransparent, 0.55)}");
+        Tip(outfit, "pelvicFlashRisk", "ultra").ShouldContain($"{Odds(Formats.OutfitOddsNormal, 0.8)}\n{Odds(Formats.OutfitOddsTransparent, 0.95)}");
+        Tip(outfit, "braSheer", "high").ShouldContain(Odds(Formats.OutfitOddsShows, 0.7));
+        Tip(outfit, "braSheer", "opaque").ShouldNotContain(Formats.Format(Formats.OutfitOddsShows, string.Empty));
+
+        using var cString = await Shown(["outfit:AND_CString"]).ConfigureAwait(true);
+        Tip(cString.Traits.Outfit, "pantiesSheer", "opaque").ShouldContain(Odds(Formats.OutfitOddsNothingWorn, 0.6));
+        Tip(cString.Traits.Outfit, "pantiesSheer", "high").ShouldContain(Odds(Formats.OutfitOddsNothingWorn, 0.9));
+    });
+
+    [Fact]
     public void AFactTheRecordsDisagreeOnIsMarkedMixedAndOneNoVocabularySaysIsNotAsked()
     {
         using var outfit = new OutfitViewModel(_ => { }, Lookups());
@@ -577,6 +593,10 @@ public sealed class OutfitTests
     }
 
     private static OutfitQuestion Question(OutfitViewModel outfit, string fact) => outfit.Questions.Single(q => q.Id == fact);
+
+    private static string Tip(OutfitViewModel outfit, string fact, string state) => Question(outfit, fact).Answers.Single(a => a.State == state).Tip!;
+
+    private static string Odds(System.Text.CompositeFormat format, double odds) => Formats.Format(format, odds.ToString("P0", System.Globalization.CultureInfo.CurrentCulture));
 
     // the keywords an answer's tip says it applies
     private static string[] Applied(OutfitAnswer answer)

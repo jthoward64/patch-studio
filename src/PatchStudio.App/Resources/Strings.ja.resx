@@ -3672,6 +3672,18 @@
   <data name="OutfitAppliesTip" xml:space="preserve">
     <value>適用: {0}</value>
   </data>
+  <data name="OutfitOddsNormal" xml:space="preserve">
+    <value>通常: {0}</value>
+  </data>
+  <data name="OutfitOddsTransparent" xml:space="preserve">
+    <value>透け: {0}</value>
+  </data>
+  <data name="OutfitOddsShows" xml:space="preserve">
+    <value>下が見える確率: {0}</value>
+  </data>
+  <data name="OutfitOddsNothingWorn" xml:space="preserve">
+    <value>何も着ていない扱い: {0}</value>
+  </data>
   <data name="PresetGroupMaterial" xml:space="preserve">
     <value>素材</value>
   </data>

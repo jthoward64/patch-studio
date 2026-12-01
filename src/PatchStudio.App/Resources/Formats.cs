@@ -136,6 +136,10 @@ internal static class Formats
     public static readonly CompositeFormat TraitsUsedOn = CompositeFormat.Parse(Strings.TraitsUsedOn);
     public static readonly CompositeFormat TraitsSelection = CompositeFormat.Parse(Strings.TraitsSelection);
     public static readonly CompositeFormat OutfitAppliesTip = CompositeFormat.Parse(Strings.OutfitAppliesTip);
+    public static readonly CompositeFormat OutfitOddsNormal = CompositeFormat.Parse(Strings.OutfitOddsNormal);
+    public static readonly CompositeFormat OutfitOddsTransparent = CompositeFormat.Parse(Strings.OutfitOddsTransparent);
+    public static readonly CompositeFormat OutfitOddsShows = CompositeFormat.Parse(Strings.OutfitOddsShows);
+    public static readonly CompositeFormat OutfitOddsNothingWorn = CompositeFormat.Parse(Strings.OutfitOddsNothingWorn);
     public static readonly CompositeFormat ProjectProblems = CompositeFormat.Parse(Strings.ProjectProblems);
     public static readonly CompositeFormat ExportPlanWriter = CompositeFormat.Parse(Strings.ExportPlanWriter);
     public static readonly CompositeFormat ExportPlanRules = CompositeFormat.Parse(Strings.ExportPlanRules);

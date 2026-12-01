@@ -329,6 +329,9 @@ public sealed class OutfitTests
             .Single(t => t.Text == PresetText.Fact("bra") && t.FindAncestorOfType<Avalonia.Controls.Primitives.ToggleButton>() is null);
 
         toggles.Select(t => ((OutfitAnswer)t.DataContext!).State).ShouldBe(["bra", "pasties"]);
+        var rows = outfit.Cards.SelectMany(c => c.Rows).ToHashSet();
+        window.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Where(p => p.DataContext is OutfitQuestion { IsRowShown: false } q && rows.Contains(q))
+            .ShouldAllBe(p => !p.IsVisible);
         var see = window.GetVisualDescendants().OfType<Avalonia.Controls.ComboBox>().ShouldHaveSingleItem();
         see.IsEffectivelyVisible.ShouldBeTrue();
         ((OutfitAnswer)see.SelectedItem!).State.ShouldBe("opaque");
@@ -470,6 +473,22 @@ public sealed class OutfitTests
         planned.ShouldBeEmpty();
         window.Close();
         return Task.CompletedTask;
+    });
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public Task CoveringAllLeavesOutAnswersOnlyVocabulariesReadingItAsCoveringCouldGive(bool men, bool covered) => Headless.Run(async () =>
+    {
+        using var panel = await TraitsWindow.Show([BuiltPatchers.Get("outfit")], Offering, applied: [men ? "outfit:AND_CoversAll_Male" : "outfit:AND_CoversAll"]).ConfigureAwait(true);
+        var outfit = panel.Traits.Outfit;
+        await Ui.Until(() => Question(outfit, "whole").IsShown, "the outfit questions").ConfigureAwait(true);
+        outfit.Sync = false;
+        outfit.ForMen = men;
+
+        await Ui.Until(() => Chosen(outfit, "whole") == "coversAll", "covering all read").ConfigureAwait(true);
+        Question(outfit, "top").Answers.Any(a => a.State == "covered").ShouldBe(covered);
+        Question(outfit, "top").Answers.ShouldContain(a => a.State == "cleavage");
     });
 
     private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>>? coverage = null, bool sexesDiffer = false) =>

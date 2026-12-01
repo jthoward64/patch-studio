@@ -42,6 +42,10 @@ SPDX-License-Identifier: GPL-3.0-only
       <Setter Property="IsVisible" Value="{Binding IsShown}" />
       <Setter Property="c:CardColumns.SharesRowWithNext" Value="{Binding SharesRowWithNext}" />
     </Style>
+    <!-- a row's container hidden with it, or a hidden row still takes the spacing between rows -->
+    <Style Selector="ItemsControl.rows > ContentPresenter" x:DataType="vm:OutfitQuestion">
+      <Setter Property="IsVisible" Value="{Binding IsRowShown}" />
+    </Style>
   </UserControl.Styles>
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="{StaticResource ScrollGutter}" Spacing="{StaticResource CardSpacing}">
@@ -63,7 +67,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <Border Classes="card">
               <StackPanel Spacing="{StaticResource FormRowSpacing}">
                 <TextBlock Classes="cardtitle" Text="{Binding Title}" />
-                <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl Classes="rows" ItemsSource="{Binding Rows}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>

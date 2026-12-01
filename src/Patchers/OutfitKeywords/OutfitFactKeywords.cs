@@ -15,7 +15,11 @@ internal static class OutfitFactKeywords
     private static readonly (string Risk, string Suffix)[] Risks = [("low", "Low"), ("medium", ""), ("high", "High"), ("extreme", "Extreme"), ("ultra", "Ultra")];
     private static readonly (string Fact, string Name)[] Areas = [("nipples", "Nipples"), ("navel", "Navel"), ("waist", "Waist"), ("genitals", "Genitals")];
 
-    public static IReadOnlyList<FactKeywords> All { get; } = [.. And(Women, ""), .. And(Men, "_Male"), .. Sla(), .. Orf(), .. Caekd(Women, ""), .. Caekd(Men, "M"), .. Modesty()];
+    // ANDD reads covering all as covering every layer
+    public static IReadOnlyList<FactKeywords> All { get; } =
+        [.. And(Women, "").Select(Covered), .. And(Men, "_Male").Select(Covered), .. Sla(), .. Orf(), .. Caekd(Women, ""), .. Caekd(Men, "M"), .. Modesty()];
+
+    private static FactKeywords Covered(FactKeywords said) => said with { CoveredByAll = true };
 
     // the female set unsuffixed, the male set with _Male after its grade
     private static IEnumerable<FactKeywords> And(FactIs sex, string male)

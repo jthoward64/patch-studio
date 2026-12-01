@@ -205,9 +205,13 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     {
         var sayable = _facts.Entries.Where(e => e.Traits.Any(_states.ContainsKey)).ToList();
         // each state offered with the states the installed keywords cannot tell from it, which read back as it
+        // covering all, a state only vocabularies reading that as covering it could say is not asked
+        var coversAll = _reading.Answers.GetValueOrDefault("whole") == "coversAll";
+        bool Moot(OutfitFact fact, string state) =>
+            coversAll && fact.Id != "whole" && sayable.Where(e => e.When.Any(w => w.Fact == fact.Id && w.States.Contains(state))).All(e => e.CoveredByAll);
         Dictionary<string, List<string>> States(OutfitFact fact) =>
             sayable.SelectMany(e => e.When).Where(w => w.Fact == fact.Id).SelectMany(w => w.States).Distinct(StringComparer.Ordinal)
-                .Where(state => OutfitFacts.Allowed(fact, state, _reading.Answers))
+                .Where(state => OutfitFacts.Allowed(fact, state, _reading.Answers) && !Moot(fact, state))
                 .Select(state => (State: state, As: _facts.ReadsAs(fact.Id, state, _states.ContainsKey, _reading.Answers)))
                 .Where(s => s.As is not null && OutfitFacts.Allowed(fact, s.As, _reading.Answers))
                 .GroupBy(s => s.As!, StringComparer.Ordinal)

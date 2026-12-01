@@ -201,4 +201,7 @@
   <data name="ModestyCoversNothing" xml:space="preserve">
     <value>ANDD keywords cover neither top nor bottom</value>
   </data>
+  <data name="ChangesModesty" xml:space="preserve">
+    <value>changing what Dynamic Female Modesty counts it as covering</value>
+  </data>
 </root>

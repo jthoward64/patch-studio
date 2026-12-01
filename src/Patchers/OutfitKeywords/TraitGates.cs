@@ -17,6 +17,30 @@ internal static class TraitGates
         ["AND_NearlyNaked_Male"] = Rules.InBodySlot,
     };
 
-    /// <summary>What a record needs for the keyword to apply; null when any record of its types will do.</summary>
+    /// <summary>What a record needs for a keyword coverage measures to apply; null when any record of its types will do.</summary>
     public static RecordTest? Of(string editorId) => Gates.GetValueOrDefault(editorId);
+
+    /// <summary>What a record needs for the keyword to apply; null when any record of its types will do.</summary>
+    /// <param name="editorId">The keyword.</param>
+    /// <param name="keywords">The catalogue's keywords by editor ID.</param>
+    public static RecordTest? Of(string editorId, IReadOnlyDictionary<string, OutfitKeyword> keywords) =>
+        ModestyCoverage.Keywords.Contains(editorId) ? Modesty(editorId, keywords) : Of(editorId);
+
+    // a Dynamic Female Modesty keyword only where it changes what the piece counts as covering, and no keyword before it would do the same;
+    // and where the record has it, so it can be taken off
+    private static RecordTest Modesty(string editorId, IReadOnlyDictionary<string, OutfitKeyword> keywords) => new(Strings.ChangesModesty, record =>
+    {
+        if (keywords.GetValueOrDefault(editorId)?.Form is { } form && record.Keywords.Contains(form))
+        {
+            return true;
+        }
+        if (record.BipedSlots is not { } slots)
+        {
+            return false;
+        }
+        var body = ModestyCoverage.Body.Any(record.Keywords.Contains);
+        var reads = ModestyCoverage.Of(slots, body, new HashSet<string>(StringComparer.Ordinal) { editorId });
+        return reads != ModestyCoverage.Of(slots, body, new HashSet<string>(StringComparer.Ordinal))
+            && ModestyCoverage.Keywords.TakeWhile(k => k != editorId).All(k => ModestyCoverage.Of(slots, body, new HashSet<string>(StringComparer.Ordinal) { k }) != reads);
+    });
 }

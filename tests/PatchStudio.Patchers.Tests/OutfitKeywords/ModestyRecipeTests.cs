@@ -13,6 +13,8 @@ namespace PatchStudio.Patchers.Tests.OutfitKeywords;
 /// <summary>The Recipe giving DFFMA's keywords for what ANDD's say an armor covers, judged by DFFMA's own animation conditions.</summary>
 public sealed class ModestyRecipeTests
 {
+    private static readonly string[] Dffma = ["Modesty", "NoModesty", "NoModestyTop", "NoModestyBottom", "NoModestyAll"];
+
     private static readonly bool[] Bodies = [false, true];
 
     private static readonly int[][] SlotSets = [[32], [32, 52], [32, 49], [52], [49], [46], [56], [48], [59], [45], [44], [53], [54], [30]];
@@ -70,6 +72,31 @@ public sealed class ModestyRecipeTests
             var given = Given(recipe, modlist, armor);
             dffma[Key(slots, body, given)].ShouldBe((top, bottom), $"{string.Join('+', slots)} body {body}: {string.Join('+', given)}");
         }
+    }
+
+    [Theory]
+    [InlineData(new[] { 32 }, true, new[] { "Modesty", "NoModesty" })]
+    [InlineData(new[] { 32, 52 }, true, new[] { "Modesty" })]
+    [InlineData(new[] { 46 }, false, new[] { "NoModesty", "NoModestyBottom", "NoModestyAll" })]
+    [InlineData(new[] { 52 }, false, new[] { "NoModesty", "NoModestyTop", "NoModestyAll" })]
+    [InlineData(new[] { 36 }, false, new[] { "NoModestyTop", "NoModestyBottom", "NoModestyAll" })]
+    public void OffersOnlyTheKeywordsChangingWhatAPieceCountsAsCoveringOnItsSlots(int[] slots, bool body, string[] offered)
+    {
+        var piece = Piece("Piece", slots, body);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _skyrim, _andd, _dffma, _armors);
+        var traits = BuiltPatchers.Open("outfit", modlist).Traits.Where(t => Dffma.Contains(t.Info.Name)).ToList();
+
+        traits.Where(t => t.AppliesTo(modlist.Context(piece))).Select(t => t.Info.Name).ShouldBe(offered, ignoreOrder: true);
+    }
+
+    [Fact]
+    public void StillOffersAKeywordDoingNothingWhereThePieceHasIt()
+    {
+        var piece = Piece("Piece", [32], body: true);
+        piece.Keywords!.Add(_dffma.Keywords.Single(k => k.EditorID == "NoModestyAll").ToLinkGetter());
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _skyrim, _andd, _dffma, _armors);
+
+        BuiltPatchers.Open("outfit", modlist).Traits.Single(t => t.Info.Name == "NoModestyAll").AppliesTo(modlist.Context(piece)).ShouldBeTrue();
     }
 
     private static string Key(IEnumerable<int> slots, bool body, IEnumerable<string> keywords) =>

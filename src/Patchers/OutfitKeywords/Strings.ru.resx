@@ -147,4 +147,7 @@
   <data name="ModestyCoversNothing" xml:space="preserve">
     <value>Ключевые слова ANDD не закрывают ни верх, ни низ</value>
   </data>
+  <data name="ChangesModesty" xml:space="preserve">
+    <value>меняет то, что Dynamic Female Modesty считает закрытым</value>
+  </data>
 </root>

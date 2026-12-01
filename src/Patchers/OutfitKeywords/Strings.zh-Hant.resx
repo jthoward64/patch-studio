@@ -147,4 +147,7 @@
   <data name="ModestyCoversNothing" xml:space="preserve">
     <value>ANDD 關鍵字上下身都不遮蓋</value>
   </data>
+  <data name="ChangesModesty" xml:space="preserve">
+    <value>改變 Dynamic Female Modesty 認為其遮蓋的部位</value>
+  </data>
 </root>

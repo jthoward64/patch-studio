@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
+
 namespace PatchStudio.Patchers.OutfitKeywords;
 
 /// <summary>
@@ -17,6 +19,9 @@ internal static class ModestyCoverage
 
     /// <summary>Its keywords, its own for slots before those for any slot.</summary>
     public static IReadOnlyList<string> Keywords { get; } = [Revealing, Covering, Top, Bottom, All];
+
+    /// <summary>The vanilla body keywords it reads, ArmorCuirass and ClothingBody.</summary>
+    public static IReadOnlyList<FormKey> Body { get; } = [FormKey.Factory("06C0EC:Skyrim.esm"), FormKey.Factory("0A8657:Skyrim.esm")];
 
     private static readonly int[] Chest = [46, 48, 56, 59];
     private static readonly int[] Bottoms = [49, 52];

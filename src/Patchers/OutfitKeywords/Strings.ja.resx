@@ -147,4 +147,7 @@
   <data name="ModestyCoversNothing" xml:space="preserve">
     <value>ANDD のキーワードは上下とも覆わない</value>
   </data>
+  <data name="ChangesModesty" xml:space="preserve">
+    <value>Dynamic Female Modesty が覆っているとみなす範囲を変える</value>
+  </data>
 </root>

@@ -147,4 +147,7 @@
   <data name="ModestyCoversNothing" xml:space="preserve">
     <value>Las palabras clave de ANDD no cubren ni arriba ni abajo</value>
   </data>
+  <data name="ChangesModesty" xml:space="preserve">
+    <value>cambiando lo que Dynamic Female Modesty considera que cubre</value>
+  </data>
 </root>

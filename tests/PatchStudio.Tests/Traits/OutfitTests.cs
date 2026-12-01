@@ -290,11 +290,12 @@ public sealed class OutfitTests
     });
 
     [Fact]
-    public Task EveryModestyKeywordIsOffered() => Headless.Run(async () =>
+    public Task OnlyModestyAnswersChangingWhatThePieceCountsAsCoveringAreOffered() => Headless.Run(async () =>
     {
         using var panel = await Shown(["outfit:AND_Bra"]).ConfigureAwait(true);
 
-        Question(panel.Traits.Outfit, "modesty").Answers.Select(a => a.State).ShouldBe(["modesty", "noModesty", "noModestyTop", "noModestyBottom", "noModestyAll"]);
+        // a piece in none of the slots DFFMA reads takes only the keywords for any slot
+        Question(panel.Traits.Outfit, "modesty").Answers.Select(a => a.State).ShouldBe(["noModestyTop", "noModestyBottom", "noModestyAll"]);
     });
 
     [Fact]

@@ -9,9 +9,6 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <summary>Dynamic Feminine Female Modesty Animations' keywords for what an armor's Advanced Nudity Detection keywords say it covers.</summary>
 internal sealed class ModestyRecipe : IRecipe
 {
-    // ArmorCuirass and ClothingBody, which DFFMA reads in the body slots
-    private static readonly FormKey[] Body = [FormKey.Factory("06C0EC:Skyrim.esm"), FormKey.Factory("0A8657:Skyrim.esm")];
-
     private readonly Dictionary<FormKey, string> _named;
     private readonly Dictionary<string, string> _traits;
     private readonly List<string> _offered;
@@ -36,7 +33,7 @@ internal sealed class ModestyRecipe : IRecipe
     {
         if (!ask.Running || record.RecordType != "Armor" || record.BipedSlots is not { } slots
             || AnddCoverage.Of(record.Keywords.Select(k => _named.GetValueOrDefault(k)).OfType<string>()) is not { } wanted
-            || ModestyCoverage.For(slots, Body.Any(record.Keywords.Contains), wanted, _offered) is not { } given)
+            || ModestyCoverage.For(slots, ModestyCoverage.Body.Any(record.Keywords.Contains), wanted, _offered) is not { } given)
         {
             return [];
         }

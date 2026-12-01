@@ -47,7 +47,7 @@ internal static class OutfitTraits
                         o.Offered!,
                         ItemTypes.Armor,
                         others,
-                        only: TraitGates.Of(k.EditorId));
+                        only: TraitGates.Of(k.EditorId, keywords));
                 }),
         ];
     }

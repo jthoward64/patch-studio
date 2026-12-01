@@ -20,7 +20,9 @@ SPDX-License-Identifier: GPL-3.0-only
     <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding Project.Redo, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding Project.Redo, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveProject}" />
-    <KeyBinding Gesture="Ctrl+E" Command="{Binding Export}" />
+    <KeyBinding Gesture="Ctrl+Alt+S" Command="{Binding Export}" />
+    <KeyBinding Gesture="Ctrl+E" Command="{Binding Project.Records.SelectNext, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Q" Command="{Binding Project.Records.SelectPrevious, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+K" Command="{Binding Project.OpenPresets, FallbackValue={x:Null}}" />
   </Window.KeyBindings>
   <DockPanel>
@@ -40,7 +42,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </ControlTheme>
           </MenuItem.ItemContainerTheme>
         </MenuItem>
-        <MenuItem Header="{x:Static res:Strings.MenuExport}" Command="{Binding Export}" InputGesture="Ctrl+E" />
+        <MenuItem Header="{x:Static res:Strings.MenuExport}" Command="{Binding Export}" InputGesture="Ctrl+Alt+S" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuEdit}">
         <MenuItem Header="{x:Static res:Strings.MenuUndo}" Command="{Binding Project.Undo, FallbackValue={x:Null}}" InputGesture="Ctrl+Z" />

@@ -93,7 +93,7 @@ public static class TraitGestures
     }
 
     // takes the records out of every rule naming them that makes the change, keeping the rule's other changes on them
-    private static IEnumerable<ProjectAction> TakeBack(IReadOnlyList<Rule> rules, IReadOnlyList<FormKey> records, Func<Change, bool> change)
+    internal static IEnumerable<ProjectAction> TakeBack(IReadOnlyList<Rule> rules, IReadOnlyList<FormKey> records, Func<Change, bool> change)
     {
         var taking = records.ToHashSet();
         foreach (var rule in rules)

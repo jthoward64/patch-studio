@@ -3543,4 +3543,10 @@
   <data name="ExportOneFullPlugin" xml:space="preserve">
     <value>Les garder dans un plugin c_omplet</value>
   </data>
+  <data name="RecordsClearEdits" xml:space="preserve">
+    <value>Effacer les modifications</value>
+  </data>
+  <data name="RecordsClearEditsTip" xml:space="preserve">
+    <value>Retirer tout ce que le projet fait à ces enregistrements ; les règles sur de nombreux enregistrements restent</value>
+  </data>
 </root>

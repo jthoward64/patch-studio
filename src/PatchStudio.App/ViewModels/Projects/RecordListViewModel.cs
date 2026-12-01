@@ -72,6 +72,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         NewRecord = ReactiveCommand.Create(() => Kind!, this.WhenAnyValue(l => l.Kind, l => l.Changeable, (k, c) => c && k is not null && CreatableKinds.Names.Contains(k.Name)));
         AcceptSuggestions = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         RunRecipes = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
+        ClearEdits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
         _subscriptions.Add(Filters);
         Saved = new SavedFiltersViewModel(saved, Filters);
@@ -303,6 +304,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Asks for a new record of the type shown, for a type a project can create.</summary>
     public ReactiveCommand<Unit, RecordKind> NewRecord { get; }
 
+    /// <summary>Selects the record after the one selected, in the order the list shows; the view moves the selection by what it gives.</summary>
+    public ReactiveCommand<Unit, int> SelectNext { get; } = ReactiveCommand.Create(() => 1);
+
+    /// <summary>Selects the record before the one selected, in the order the list shows.</summary>
+    public ReactiveCommand<Unit, int> SelectPrevious { get; } = ReactiveCommand.Create(() => -1);
+
     /// <summary>What <see cref="NewRecord"/> does, such as "New Outfit…", or why it cannot in a project that cannot be changed; null for no type shown or one a project does not create.</summary>
     public string? NewRecordName => Kind is { } kind && NewRecordText.Of(kind) is { } making
         ? Changeable ? Formats.Format(Formats.RecordsNewRecord, making) : Strings.RecordsNewRecordReadOnly
@@ -334,6 +341,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>Asks for Recipes to be run on the rows acted on.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> RunRecipes { get; }
+
+    /// <summary>Takes everything the project does to the row's records off them, or the selection's; gives the rows.</summary>
+    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> ClearEdits { get; }
 
     /// <returns>A field of each row, a line each in list order; rows without it are left out.</returns>
     public string Lines(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, string?> field)
@@ -405,6 +415,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _listRequests.Dispose();
         _stackRequests.Dispose();
         _reloads.Dispose();
+        SelectNext.Dispose();
+        SelectPrevious.Dispose();
     }
 
     // stacking off folds nothing

@@ -3543,4 +3543,10 @@
   <data name="ExportOneFullPlugin" xml:space="preserve">
     <value>保留在一个完整 plugin 中(_F)</value>
   </data>
+  <data name="RecordsClearEdits" xml:space="preserve">
+    <value>清除编辑</value>
+  </data>
+  <data name="RecordsClearEditsTip" xml:space="preserve">
+    <value>移除项目对这些记录所做的一切；作用于许多记录的规则保留</value>
+  </data>
 </root>

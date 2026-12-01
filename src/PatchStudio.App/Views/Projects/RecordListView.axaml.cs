@@ -3,6 +3,7 @@
 
 using System.ComponentModel;
 using Avalonia.Collections;
+using System.Reactive.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -27,6 +28,7 @@ internal sealed partial class RecordListView : UserControl
     private bool _replacingSelection;
     private RecordRowViewModel? _menuRow;
     private RecordListViewModel? _list;
+    private IDisposable? _stepping;
 
     public RecordListView()
         : this(new RecordsPanel())
@@ -68,6 +70,7 @@ internal sealed partial class RecordListView : UserControl
         {
             _panel.PropertyChanged -= PanelChanged;
             _list?.PropertyChanged -= ListChanged;
+            _stepping?.Dispose();
         };
     }
 
@@ -81,13 +84,28 @@ internal sealed partial class RecordListView : UserControl
     private void Follow()
     {
         _list?.PropertyChanged -= ListChanged;
+        _stepping?.Dispose();
         _list = DataContext as RecordListViewModel;
         if (this.IsAttachedToVisualTree() && _list is not null)
         {
             _list.PropertyChanged += ListChanged;
+            _stepping = _list.SelectNext.Merge(_list.SelectPrevious).Subscribe(Step);
             ShowSelected(_list.Selected);
         }
         ShowColumns();
+    }
+
+    // through the rows as the grid's view sorts them; with nothing selected, forward starts at the top and back at the bottom
+    private void Step(int by)
+    {
+        List<object> rows = [.. Records.CollectionView?.Cast<object>() ?? []];
+        if (rows.Count == 0)
+        {
+            return;
+        }
+        var at = Records.SelectedItem is { } selected ? rows.IndexOf(selected) : -1;
+        Records.SelectedItem = rows[at < 0 ? (by > 0 ? 0 : rows.Count - 1) : Math.Clamp(at + by, 0, rows.Count - 1)];
+        Records.ScrollIntoView(Records.SelectedItem, null);
     }
 
     private void ListChanged(object? sender, PropertyChangedEventArgs e)
@@ -245,6 +263,8 @@ internal sealed partial class RecordListView : UserControl
     private void RunRecipes(object? sender, RoutedEventArgs e) => _list?.RunRecipes.Run(_menuRow);
 
     private void Keep(RecordRowViewModel? row) => _list?.KeepTraits.Run(row);
+
+    private void ClearEdits(object? sender, RoutedEventArgs e) => _list?.ClearEdits.Run(_menuRow);
 
     private void FillFlagMenu(MenuItem menu)
     {

@@ -3543,4 +3543,10 @@
   <data name="ExportOneFullPlugin" xml:space="preserve">
     <value>In einem vollen Plugin _behalten</value>
   </data>
+  <data name="RecordsClearEdits" xml:space="preserve">
+    <value>Bearbeitungen löschen</value>
+  </data>
+  <data name="RecordsClearEditsTip" xml:space="preserve">
+    <value>Alles entfernen, was das Projekt an diesen Datensätzen ändert; Regeln für viele Datensätze bleiben</value>
+  </data>
 </root>

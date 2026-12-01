@@ -3543,4 +3543,10 @@
   <data name="ExportOneFullPlugin" xml:space="preserve">
     <value>1つの通常のpluginにまとめる(_F)</value>
   </data>
+  <data name="RecordsClearEdits" xml:space="preserve">
+    <value>編集を消去</value>
+  </data>
+  <data name="RecordsClearEditsTip" xml:space="preserve">
+    <value>このレコードへのプロジェクトの変更をすべて削除。多数のレコードに及ぶルールは残ります</value>
+  </data>
 </root>

@@ -3543,4 +3543,10 @@
   <data name="ExportOneFullPlugin" xml:space="preserve">
     <value>Остави_ть их в одном полном plugin</value>
   </data>
+  <data name="RecordsClearEdits" xml:space="preserve">
+    <value>Очистить правки</value>
+  </data>
+  <data name="RecordsClearEditsTip" xml:space="preserve">
+    <value>Убрать всё, что проект делает с этими записями; правила для многих записей остаются</value>
+  </data>
 </root>

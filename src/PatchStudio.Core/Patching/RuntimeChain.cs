@@ -15,8 +15,6 @@ public sealed class RuntimeChain
     private readonly Func<string, string?> _modOf;
     private readonly Func<ILookup<FormKey, AppliedEdit>> _edits;
     private readonly int _firstReader;
-    private readonly Lock _versionLock = new();
-    private ILookup<FormKey, AppliedEdit>? _versioned;
     private readonly ConcurrentDictionary<FormKey, Run> _runs = [];
 
     // the Edits the call in progress on this flow was handed, which a layer reading across records reads the other records with
@@ -81,24 +79,6 @@ public sealed class RuntimeChain
 
     // the Edits a layer reading across records reads the others with: those of the call in progress, else the latest
     private ILookup<FormKey, AppliedEdit> Current => _calling.Value ?? _edits();
-
-    // a new Edits lookup is a new version
-    private long Version
-    {
-        get
-        {
-            var all = Current;
-            lock (_versionLock)
-            {
-                if (!ReferenceEquals(all, _versioned))
-                {
-                    _versioned = all;
-                    field++;
-                }
-                return field;
-            }
-        }
-    }
 
     // the record as its Edits and the first count layers leave it; the same object while none of that changes
     private EffectiveContext Handed(IRecordContext record, int count, ILookup<FormKey, AppliedEdit> all)
@@ -225,9 +205,36 @@ public sealed class RuntimeChain
     private sealed class Earlier(
         RuntimeChain chain, int layer, IReadOnlySet<string> reads, Func<string, IReadOnlyList<IRecordContext>> recordsOf, IProgress<RuntimeWork?> progress) : IRuntimeRecords
     {
+        private readonly Lock _gate = new();
+        private ILookup<FormKey, AppliedEdit>? _seen;
+
         public IProgress<RuntimeWork?> Progress => progress;
 
-        public long Version => chain.Version;
+        // a new version only once the Edits of a record of a type the layer reads differ, so a change to other records leaves what it read be
+        public long Version
+        {
+            get
+            {
+                var all = chain.Current;
+                lock (_gate)
+                {
+                    if (_seen is null)
+                    {
+                        (_seen, field) = (all, 1);
+                    }
+                    else if (!ReferenceEquals(all, _seen))
+                    {
+                        var seen = _seen;
+                        if (reads.Any(t => recordsOf(t).Any(r => !seen[r.FormKey].Select(e => e.Edit).SequenceEqual(all[r.FormKey].Select(e => e.Edit)))))
+                        {
+                            field++;
+                        }
+                        _seen = all;
+                    }
+                    return field;
+                }
+            }
+        }
 
         public IReadOnlyList<IRecordContext> All(string recordType) =>
             reads.Contains(recordType)

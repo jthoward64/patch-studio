@@ -68,7 +68,23 @@ public sealed class RuntimeChainTests
     }
 
     [Fact]
-    public void ARecordsRunIsKeptWhileItsEditsAreTheSameAndALayerReadingOtherRecordsRunsAgainWhenAnyEditChanges()
+    public void WhatALayerReadsAcrossRecordsKeepsItsVersionThroughChangesToRecordsOfOtherTypes()
+    {
+        IRuntimeRecords? records = null;
+        var reader = new Layer(_ => [], typeof(SetName)) { Reads = new HashSet<string> { "Weapon" }, Connected = r => records = r };
+        _ = Chain(reader);
+        var version = records!.Version;
+
+        _edits = new[] { AppliedEdit.Manual(new Edit(_cuirass.FormKey, new SetName("Plate"))) }.ToLookup(e => e.Edit.Target);
+        records.Version.ShouldBe(version);
+
+        _edits = new[] { AppliedEdit.Manual(new Edit(_cuirass.FormKey, new SetName("Plate"))), AppliedEdit.Manual(new Edit(_sword.FormKey, new SetName("Blade"))) }
+            .ToLookup(e => e.Edit.Target);
+        records.Version.ShouldBeGreaterThan(version);
+    }
+
+    [Fact]
+    public void ARecordsRunIsKeptWhileItsEditsAreTheSameAndALayerReadingOtherRecordsRunsAgainWhenTheirEditsChange()
     {
         var (plain, reading) = (0, 0);
         IRuntimeRecords? records = null;

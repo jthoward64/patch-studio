@@ -25,7 +25,7 @@ public interface IRuntimeRecords
     /// <summary>Where the layer tells work it is doing over the records, then null once done.</summary>
     IProgress<RuntimeWork?> Progress { get; }
 
-    /// <summary>Changes whenever any record's Edits before the layers change, so what was read from <see cref="All"/> may differ.</summary>
+    /// <summary>Changes whenever the Edits before the layers of a record of a type the layer reads change, so what was read from <see cref="All"/> may differ.</summary>
     long Version { get; }
 
     /// <param name="recordType">A type the layer names in <see cref="RuntimeLayerInfo.Reads"/>.</param>

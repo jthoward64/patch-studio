@@ -1056,10 +1056,10 @@
   <data name="OutfitSyncTip" xml:space="preserve">
     <value>Write each answer for women and men alike</value>
   </data>
-  <data name="OutfitTakeCoverage" xml:space="preserve">
-    <value>Take Coverage's Answers</value>
+  <data name="OutfitAuto" xml:space="preserve">
+    <value>_Auto</value>
   </data>
-  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+  <data name="OutfitAutoTip" xml:space="preserve">
     <value>Take every answer coverage suggests, as one undo step</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">

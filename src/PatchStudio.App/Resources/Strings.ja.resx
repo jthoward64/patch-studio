@@ -1032,10 +1032,10 @@
   <data name="OutfitSyncTip" xml:space="preserve">
     <value>各回答を女性と男性に同じく書き込む</value>
   </data>
-  <data name="OutfitTakeCoverage" xml:space="preserve">
-    <value>カバー範囲の回答を採用</value>
+  <data name="OutfitAuto" xml:space="preserve">
+    <value>自動(_A)</value>
   </data>
-  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+  <data name="OutfitAutoTip" xml:space="preserve">
     <value>カバー範囲の提案をすべて採用 (1 回で元に戻せる)</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">

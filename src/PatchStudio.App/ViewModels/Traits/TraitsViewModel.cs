@@ -67,8 +67,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         UserPresets presets,
         OutfitLookups outfit)
     {
-        Presets = new PresetsViewModel(PresetCatalog.Shipped, presets, plan, () => _states, () => _facts);
         Outfit = new OutfitViewModel(plan, outfit);
+        Presets = new PresetsViewModel(PresetCatalog.Shipped, presets, plan, () => _states, () => _facts, () => Outfit.Writing);
         (_act, _plan, _files, Record, Entries, Distribute, _folds) = (act, plan, files, record, entries, distribute, folds);
         (RecordFold, DistributeFold, EntriesFold) = (folds.Of("#record"), folds.Of("#distribute"), folds.Of("#entries"));
         _shownLayouts = new(Layouts);

@@ -15,7 +15,7 @@ namespace PatchStudio.ViewModels.Traits;
 /// <summary>The presets offered for the selected records: those that ship, then the user's; picking one applies it as one undo step.</summary>
 internal sealed class PresetsViewModel : ReactiveObject, IDisposable
 {
-    private readonly Func<OutfitFactMap> _facts;
+    private readonly Func<OutfitFactMap> _writing;
     private readonly PlanOnStates _plan;
     private readonly IDisposable _choices;
 
@@ -24,9 +24,11 @@ internal sealed class PresetsViewModel : ReactiveObject, IDisposable
     /// <param name="plan">Records as one undo step the actions worked out from the records' Trait states as the change finds them.</param>
     /// <param name="states">The selected records' Trait states, by qualified name, as last shown.</param>
     /// <param name="facts">The installed patchers' Traits saying facts about outfits, as last shown.</param>
-    public PresetsViewModel(PresetCatalog catalog, UserPresets user, PlanOnStates plan, Func<IReadOnlyDictionary<string, TraitState>> states, Func<OutfitFactMap> facts)
+    /// <param name="writing">Those of them a preset is written through: the sexes the Outfit view asks.</param>
+    public PresetsViewModel(
+        PresetCatalog catalog, UserPresets user, PlanOnStates plan, Func<IReadOnlyDictionary<string, TraitState>> states, Func<OutfitFactMap> facts, Func<OutfitFactMap> writing)
     {
-        (_facts, _plan) = (facts, plan);
+        (_writing, _plan) = (writing, plan);
         _choices = user.WhenAnyValue(u => u.All).Subscribe(mine => Choices =
         [
             .. catalog.Presets.Select(p => new PresetChoice(PresetText.Preset(p.Id), p.Settings)),
@@ -68,7 +70,7 @@ internal sealed class PresetsViewModel : ReactiveObject, IDisposable
     public Interaction<PresetEditorViewModel, Unit> ShowEditor { get; } = new();
 
     /// <summary>Says the facts the settings name of the records, as one undo step.</summary>
-    public void Apply(IReadOnlyDictionary<string, string> settings) => _plan(now => _facts().Write(settings, now));
+    public void Apply(IReadOnlyDictionary<string, string> settings) => _plan(now => _writing().Write(settings, now));
 
     public void Dispose() => _choices.Dispose();
 }

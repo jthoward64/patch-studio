@@ -35,6 +35,27 @@ public sealed class PresetTests
     });
 
     [Fact]
+    public Task APresetIsWrittenForTheSexTheOutfitViewAsksOrBothWhileSynced() => Headless.Run(async () =>
+    {
+        using var panel = await TraitsWindow.Show([BuiltPatchers.Get("outfit")], Offering).ConfigureAwait(true);
+        await Ui.Until(() => TraitTree.SelectNamed(panel.Traits, "Bra") is not null, "the outfit Traits").ConfigureAwait(true);
+        var outfit = panel.Traits.Outfit;
+        (outfit.Sync, outfit.ForMen) = (false, true);
+
+        panel.Traits.Presets.Apply(new Dictionary<string, string> { ["top"] = "covered" });
+        await Ui.Until(() => panel.Acted.Count > 0, "men's top").ConfigureAwait(true);
+        Said(panel).ShouldContain("+outfit:AND_ArmorTop_Male");
+        Said(panel).ShouldNotContain("+outfit:AND_ArmorTop");
+
+        panel.Acted.Clear();
+        outfit.Sync = true;
+        panel.Traits.Presets.Apply(new Dictionary<string, string> { ["bra"] = "bra" });
+        await Ui.Until(() => panel.Acted.Count > 0, "both sexes' bra").ConfigureAwait(true);
+        Said(panel).ShouldContain("+outfit:AND_Bra");
+        Said(panel).ShouldContain("+outfit:AND_Bra_Male");
+    });
+
+    [Fact]
     public Task SayingNoBraTakesOffASeeThroughOneAsItsGradeIsNoLongerAsked() => Headless.Run(async () =>
     {
         using var panel = await TraitsWindow.Show([BuiltPatchers.Get("outfit")], Offering, applied: ["outfit:AND_BraT_High"]).ConfigureAwait(true);

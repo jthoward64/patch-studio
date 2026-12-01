@@ -290,6 +290,30 @@ public sealed class OutfitTests
         await Ui.Until(() => outfit.Sync == synced, $"sync {synced}").ConfigureAwait(true);
     });
 
+    [Theory]
+    [InlineData(true, false, new[] { "p:Bra" })]
+    [InlineData(false, true, new[] { "p:Bra", "p:BraM" })]
+    public Task AutoTakesCoveragesAnswersForBothSexesOnlyWhereTheirMeshesAreAlikeUnsyncingOtherwise(bool meshesDiffer, bool synced, string[] applied) => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("sex", "female"), new FactIs("bra", "bra")], ["p:Bra"]),
+            new FactKeywords([new FactIs("sex", "male"), new FactIs("bra", "bra")], ["p:BraM"]),
+        ]);
+        var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra"), ["p:BraM"] = State("BraM") };
+        List<IReadOnlyList<ProjectAction>> planned = [];
+        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups((_, _) => Task.FromResult<IReadOnlySet<string>?>(new HashSet<string> { "p:Bra" }), meshesDiffer));
+        outfit.Show(map, states);
+        outfit.Sync = true;
+        outfit.IsShown = true;
+        await Ui.Until(() => outfit.Suggested is not null, "coverage's answers").ConfigureAwait(true);
+
+        await outfit.TakeSuggested.Execute().ToTask().ConfigureAwait(true);
+
+        outfit.Sync.ShouldBe(synced);
+        planned.ShouldHaveSingleItem().Select(a => ((ApplyTrait)a).Trait).ShouldBe(applied, ignoreOrder: true);
+    });
+
     [Fact]
     public Task SyncIsSetForNewRecordsAloneSoTheUsersChoiceStandsAsTheirAnswersComeBack() => Headless.Run(async () =>
     {

@@ -37,7 +37,6 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private bool _sync;
     private OutfitFactMap _all = new([]);
     private IReadOnlyDictionary<string, TraitState> _states = new Dictionary<string, TraitState>();
-    private OutfitFactMap _facts = new([]);
     private FactReading _reading = Nothing;
     private CancellationTokenSource? _suggesting;
 
@@ -48,8 +47,16 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         (_plan, _lookups) = (plan, lookups);
         Questions = [.. OutfitFacts.All.Where(f => f.Id != "sex").Select(f => new OutfitQuestion(f, Answer))];
         Cards = OutfitCard.Of(Questions);
-        TakeSuggested = ReactiveCommand.Create(
-            () => _plan(now => _facts.Write(Suggested!.Answers, now)),
+        TakeSuggested = ReactiveCommand.CreateFromTask(
+            async cancel =>
+            {
+                // coverage reads the sex asked, which is not the other's where their meshes differ
+                if (Sync && await _lookups.SexesDiffer(cancel).ConfigureAwait(true))
+                {
+                    Sync = false;
+                }
+                _plan(now => Writing.Write(Suggested!.Answers, now));
+            },
             this.WhenAnyValue(o => o.Suggested, s => s is { Answers.Count: > 0 }));
     }
 
@@ -117,7 +124,10 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Says every answer coverage suggests, as one undo step.</summary>
+    /// <summary>The facts answers are written through: the sex asked, or both while synced.</summary>
+    public OutfitFactMap Writing { get; private set; } = new([]);
+
+    /// <summary>Says every answer coverage suggests, as one undo step, first unsyncing where women's and men's meshes differ.</summary>
     public ReactiveCommand<Unit, Unit> TakeSuggested { get; }
 
     /// <summary>Whether the Outfit view is in sight; coverage reads the records only while it is.</summary>
@@ -197,15 +207,15 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 
     private void Read()
     {
-        _facts = Sync ? _all.For("female", "male") : _all.For(ForMen ? "male" : "female");
-        _reading = Sync ? _all.ReadBoth(_states).Reading : _facts.Read(_states);
-        Suggested = _said is null ? null : _facts.Read(_states.Keys.ToHashSet(StringComparer.Ordinal), _said);
+        Writing = Sync ? _all.For("female", "male") : _all.For(ForMen ? "male" : "female");
+        _reading = Sync ? _all.ReadBoth(_states).Reading : Writing.Read(_states);
+        Suggested = _said is null ? null : Writing.Read(_states.Keys.ToHashSet(StringComparer.Ordinal), _said);
         Render();
     }
 
     private void Render()
     {
-        var sayable = _facts.Entries.Where(e => e.Traits.Any(_states.ContainsKey)).ToList();
+        var sayable = Writing.Entries.Where(e => e.Traits.Any(_states.ContainsKey)).ToList();
         // each state offered with the states the installed keywords cannot tell from it, which read back as it
         // covering all, a state only vocabularies reading that as covering it could say is not asked
         var coversAll = _reading.Answers.GetValueOrDefault("whole") == "coversAll";
@@ -214,7 +224,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         Dictionary<string, List<string>> States(OutfitFact fact) =>
             sayable.SelectMany(e => e.When).Where(w => w.Fact == fact.Id).SelectMany(w => w.States).Distinct(StringComparer.Ordinal)
                 .Where(state => OutfitFacts.Allowed(fact, state, _reading.Answers) && !Moot(fact, state))
-                .Select(state => (State: state, As: _facts.ReadsAs(fact.Id, state, _states.ContainsKey, _reading.Answers)))
+                .Select(state => (State: state, As: Writing.ReadsAs(fact.Id, state, _states.ContainsKey, _reading.Answers)))
                 .Where(s => s.As is not null && OutfitFacts.Allowed(fact, s.As, _reading.Answers))
                 .GroupBy(s => s.As!, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.Select(s => s.State).OrderBy(s => fact.States.TakeWhile(x => x != s).Count()).ToList(), StringComparer.Ordinal);
@@ -247,7 +257,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private string? Applies(string fact, string state) => OutfitQuestion.Lines(AnddOdds.Of(fact, state, _reading.Answers), Keywords(fact, state));
 
     private string? Keywords(string fact, string state) =>
-        _facts.Gives(fact, state, _reading.Answers).Select(_states.GetValueOrDefault).OfType<TraitState>().Select(s => s.Trait.Trait.Info.Name).ToList() is { Count: > 0 } names
+        Writing.Gives(fact, state, _reading.Answers).Select(_states.GetValueOrDefault).OfType<TraitState>().Select(s => s.Trait.Trait.Info.Name).ToList() is { Count: > 0 } names
             ? Formats.Format(Formats.OutfitAppliesTip, Punctuation.List(names))
             : null;
 
@@ -296,7 +306,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         TakeSuggested.Dispose();
     }
 
-    private void Answer(string fact, string state) => _plan(now => _facts.Write(new Dictionary<string, string> { [fact] = state }, now));
+    private void Answer(string fact, string state) => _plan(now => Writing.Write(new Dictionary<string, string> { [fact] = state }, now));
 }
 
 /// <summary>One fact asked of the records: its states that can be said, and which the records' Traits say.</summary>

@@ -1014,10 +1014,10 @@
   <data name="OutfitSyncTip" xml:space="preserve">
     <value>Écrire chaque réponse à l'identique pour les femmes et les hommes</value>
   </data>
-  <data name="OutfitTakeCoverage" xml:space="preserve">
-    <value>Prendre les réponses de la couverture</value>
+  <data name="OutfitAuto" xml:space="preserve">
+    <value>_Auto</value>
   </data>
-  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+  <data name="OutfitAutoTip" xml:space="preserve">
     <value>Prendre toutes les réponses que suggère la couverture, en une seule étape annulable</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">

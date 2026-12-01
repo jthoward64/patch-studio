@@ -996,10 +996,10 @@
   <data name="OutfitSyncTip" xml:space="preserve">
     <value>Jede Antwort für Frauen und Männer gleich schreiben</value>
   </data>
-  <data name="OutfitTakeCoverage" xml:space="preserve">
-    <value>Antworten der Abdeckung übernehmen</value>
+  <data name="OutfitAuto" xml:space="preserve">
+    <value>_Auto</value>
   </data>
-  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+  <data name="OutfitAutoTip" xml:space="preserve">
     <value>Alle von der Abdeckung vorgeschlagenen Antworten übernehmen, als ein Rückgängig-Schritt</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">

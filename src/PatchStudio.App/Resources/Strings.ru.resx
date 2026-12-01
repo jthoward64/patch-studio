@@ -1026,10 +1026,10 @@
   <data name="OutfitSyncTip" xml:space="preserve">
     <value>Записывать каждый ответ одинаково для женщин и мужчин</value>
   </data>
-  <data name="OutfitTakeCoverage" xml:space="preserve">
-    <value>Принять ответы покрытия</value>
+  <data name="OutfitAuto" xml:space="preserve">
+    <value>_Авто</value>
   </data>
-  <data name="OutfitTakeCoverageTip" xml:space="preserve">
+  <data name="OutfitAutoTip" xml:space="preserve">
     <value>Принять все ответы, предложенные покрытием, одним отменяемым шагом</value>
   </data>
   <data name="OutfitSuggestedTip" xml:space="preserve">

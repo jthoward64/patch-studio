@@ -24,18 +24,29 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="ItemsControl.rows > ContentPresenter" x:DataType="vm:OutfitQuestion">
       <Setter Property="IsVisible" Value="{Binding IsRowShown}" />
     </Style>
+    <!-- the sex asked, boxed; red while answers are written to both -->
+    <Style Selector="Border.sexes">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.sexes.synced">
+      <Setter Property="BorderBrush" Value="{DynamicResource TextDanger}" />
+      <Setter Property="Background" Value="{DynamicResource SemiColorDangerLight}" />
+    </Style>
   </UserControl.Styles>
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="{StaticResource ScrollGutter}" Spacing="{StaticResource CardSpacing}">
-      <StackPanel Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
-        <ToggleButton Content="{x:Static res:Strings.OutfitWomen}" IsChecked="{Binding ForWomen}" ToolTip.Tip="{x:Static res:Strings.OutfitWomenTip}" IsEnabled="{Binding !Sync}" />
-        <ToggleButton Content="{x:Static res:Strings.OutfitMen}" IsChecked="{Binding ForMen}" ToolTip.Tip="{x:Static res:Strings.OutfitMenTip}" IsEnabled="{Binding !Sync}" />
-        <CheckBox Content="{x:Static res:Strings.OutfitSync}" IsChecked="{Binding Sync}" ToolTip.Tip="{x:Static res:Strings.OutfitSyncTip}" Margin="8,0,0,0" />
-      </StackPanel>
+      <Border Classes="sexes" Classes.synced="{Binding Sync}" HorizontalAlignment="Left">
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
+          <ToggleButton Content="{x:Static res:Strings.OutfitWomen}" IsChecked="{Binding ForWomen}" ToolTip.Tip="{x:Static res:Strings.OutfitWomenTip}" IsEnabled="{Binding !Sync}" />
+          <ToggleButton Content="{x:Static res:Strings.OutfitMen}" IsChecked="{Binding ForMen}" ToolTip.Tip="{x:Static res:Strings.OutfitMenTip}" IsEnabled="{Binding !Sync}" />
+          <CheckBox Content="{x:Static res:Strings.OutfitSync}" IsChecked="{Binding Sync}" ToolTip.Tip="{x:Static res:Strings.OutfitSyncTip}" Margin="8,0,0,0" />
+        </StackPanel>
+      </Border>
       <TextBlock Classes="hint" TextWrapping="Wrap" Text="{x:Static res:Strings.OutfitNothing}" IsVisible="{Binding Unsayable}" />
       <c:WorkingBar Text="{x:Static res:Strings.OutfitReading}" IsVisible="{Binding Suggesting}" />
-      <Button Content="{x:Static res:Strings.OutfitTakeCoverage}" Command="{Binding TakeSuggested}" ToolTip.Tip="{x:Static res:Strings.OutfitTakeCoverageTip}"
-              HorizontalAlignment="Left" IsVisible="{Binding Suggested, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ItemsControl Classes="outfitcards" ItemsSource="{Binding Cards}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><c:CardColumns Spacing="{StaticResource CardSpacing}" MinColumnWidth="{StaticResource CardMinWidth}" /></ItemsPanelTemplate>

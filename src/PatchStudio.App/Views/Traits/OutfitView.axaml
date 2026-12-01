@@ -61,7 +61,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:OutfitCard">
             <Border Classes="card">
-              <StackPanel Spacing="{StaticResource FormRowSpacing}" Grid.IsSharedSizeScope="True">
+              <StackPanel Spacing="{StaticResource FormRowSpacing}">
                 <TextBlock Classes="cardtitle" Text="{Binding Title}" />
                 <ItemsControl ItemsSource="{Binding Rows}">
                   <ItemsControl.ItemsPanel>
@@ -69,13 +69,9 @@ SPDX-License-Identifier: GPL-3.0-only
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:OutfitQuestion">
-                      <Grid IsVisible="{Binding IsRowShown}">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="Auto" SharedSizeGroup="Question" />
-                          <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding LabelTip}" VerticalAlignment="Top" Margin="0,5,12,0" />
-                        <WrapPanel Grid.Column="1">
+                      <StackPanel IsVisible="{Binding IsRowShown}" Spacing="2">
+                        <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding LabelTip}" />
+                        <WrapPanel>
                           <ItemsControl Classes="segments" ItemsSource="{Binding Strip}">
                             <ItemsControl.ItemsPanel>
                               <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -114,7 +110,7 @@ SPDX-License-Identifier: GPL-3.0-only
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
                         </WrapPanel>
-                      </Grid>
+                      </StackPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>

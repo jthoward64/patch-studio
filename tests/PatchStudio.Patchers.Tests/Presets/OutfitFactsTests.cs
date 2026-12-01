@@ -187,6 +187,22 @@ public sealed class OutfitFactsTests
         Applied(fo, foTraits, foInstalled, new() { ["bottom"] = "pants", ["bottomTight"] = "tight" }).ShouldContain("sakr_kwd_pantsTagTight");
     }
 
+    [Theory]
+    [InlineData("SLA_FullSkirt", "long")]
+    [InlineData("SLA_MiniSkirt", "short")]
+    public void AWomensAnswerMenCannotGiveReadsBackSyncedRatherThanMixed(string keyword, string skirt)
+    {
+        var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts);
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+
+        var (reading, _, _) = map.ReadBoth(States(traits, installed, [keyword]));
+
+        reading.Answers.GetValueOrDefault("skirt").ShouldBe(skirt);
+        reading.Mixed.ShouldNotContain("skirt");
+    }
+
     private static Dictionary<string, TraitState> States(Dictionary<string, Contract.ITrait> traits, HashSet<string> installed, HashSet<string> present)
     {
         var record = new FormKey(ModKey.FromFileName("Armory.esp"), 1);

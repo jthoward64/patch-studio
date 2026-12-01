@@ -335,7 +335,11 @@ internal sealed class OutfitQuestion : ReactiveObject
     /// <summary>Gathers the row's answers once it and the questions joined to it are shown.</summary>
     public void Refresh()
     {
-        Strip = [.. IsShown ? Answers : [], .. Joined.Where(j => j.IsShown).SelectMany(j => j.Answers)];
+        List<OutfitAnswer> strip = [.. IsShown ? Answers : [], .. Joined.Where(j => j.IsShown).SelectMany(j => j.Answers)];
+        if (!strip.SequenceEqual(Strip))
+        {
+            Strip = strip;
+        }
         IsRowShown = IsShown || Joined.Any(j => j.IsShown);
     }
 
@@ -376,12 +380,20 @@ internal sealed class OutfitQuestion : ReactiveObject
     /// <param name="beneath">Whether a bottom or skirt is said, which underwear goes beneath.</param>
     public void Show(IReadOnlyDictionary<string, List<string>> sayable, string? said, IReadOnlySet<string> partly, bool asked, string? suggested, bool beneath)
     {
-        Answers =
-        [
-            .. Fact.States.Where(sayable.ContainsKey).Select(s => new OutfitAnswer(
-                string.Join(" / ", sayable[s].Select(PresetText.State)), s, sayable[s].Count > 1 ? Strings.OutfitMergedTip : PresetText.StateTip(Id, s),
-                said == s, partly.Contains(s), suggested == s, () => _answer(Id, s), () => _answer(Id, OutfitFacts.None))),
-        ];
+        List<string> offered = [.. Fact.States.Where(sayable.ContainsKey)];
+        // the same answers kept while the same are offered, so a list showing them keeps its pick
+        if (!offered.SequenceEqual(Answers.Select(a => a.State)))
+        {
+            Answers = [.. offered.Select(s => new OutfitAnswer(s, () => _answer(Id, s), () => _answer(Id, OutfitFacts.None)))];
+        }
+        foreach (var answer in Answers)
+        {
+            var s = answer.State;
+            answer.Show(
+                string.Join(" / ", sayable[s].Select(PresetText.State)), sayable[s].Count > 1 ? Strings.OutfitMergedTip : PresetText.StateTip(Id, s),
+                said == s, partly.Contains(s), suggested == s);
+        }
+        this.RaisePropertyChanged(nameof(Chosen));
         IsShown = asked && sayable.Count > 0;
         Label = Joined.Count > 0 ? Strings.OutfitStyle : Id == Underwear && beneath ? Strings.OutfitUnderwearBeneath : PresetText.Fact(Id);
     }
@@ -390,34 +402,68 @@ internal sealed class OutfitQuestion : ReactiveObject
 }
 
 /// <summary>One answer to a question, chosen when the records' Traits say it; choosing it says it of them, and unchoosing it says none.</summary>
-internal sealed class OutfitAnswer(string label, string state, string? meaning, bool chosen, bool partial, bool suggested, Action choose, Action clear)
+/// <param name="state">The state it says.</param>
+/// <param name="choose">Says it.</param>
+/// <param name="clear">Says none of its question.</param>
+internal sealed class OutfitAnswer(string state, Action choose, Action clear) : ReactiveObject
 {
-    public string Label => label;
+    private bool _chosen;
 
-    public string State => state;
+    public string State { get; } = state;
+
+    public string Label
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = state;
 
     /// <summary>Whether some of the records' Traits say it and others' do not.</summary>
-    public bool IsPartial => partial && !chosen;
+    public bool IsPartial
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Whether coverage suggests it.</summary>
-    public bool IsSuggested => suggested;
+    public bool IsSuggested
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>What it means, and that coverage suggests it where it does.</summary>
-    public string? Tip => suggested ? (meaning is null ? Strings.OutfitSuggestedTip : $"{meaning}\n{Strings.OutfitSuggestedTip}") : meaning;
+    public string? Tip
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     public bool IsChosen
     {
-        get => chosen;
+        get => _chosen;
         set
         {
-            if (value != chosen)
+            if (value != _chosen)
             {
                 (value ? choose : clear)();
             }
         }
     }
 
-    public override string ToString() => label;
+    /// <summary>Shows what the records' Traits say of it, a button pressed or not pressed by hand going back to that.</summary>
+    /// <param name="label">What it is called.</param>
+    /// <param name="meaning">What it means; null for no text.</param>
+    /// <param name="chosen">Whether the records' Traits say it.</param>
+    /// <param name="partly">Whether some of the records' Traits say it and others' do not.</param>
+    /// <param name="suggested">Whether coverage suggests it.</param>
+    public void Show(string label, string? meaning, bool chosen, bool partly, bool suggested)
+    {
+        (Label, _chosen, IsPartial, IsSuggested) = (label, chosen, partly && !chosen, suggested);
+        Tip = suggested ? (meaning is null ? Strings.OutfitSuggestedTip : $"{meaning}\n{Strings.OutfitSuggestedTip}") : meaning;
+        this.RaisePropertyChanged(nameof(IsChosen));
+    }
+
+    public override string ToString() => Label;
 }
 
 /// <summary>The questions about one area of the body, shown while any of them is.</summary>

@@ -42,24 +42,28 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
     /// <param name="states">The records' Trait states, by qualified name.</param>
     public (FactReading Reading, bool Alike, bool Said) ReadBoth(IReadOnlyDictionary<string, TraitState> states)
     {
-        var (reading, _, _) = Together(For("female"), For("male"), states);
-        var (_, alike, said) = Together(Sexed("female"), Sexed("male"), states);
+        var (women, men) = (Sexed("female"), Sexed("male"));
+        var (reading, _, _) = Together(For("female"), For("male"), states, women, men);
+        var (_, alike, said) = Together(women, men, states, women, men);
         return (reading, alike, said);
     }
 
-    private static (FactReading Reading, bool Alike, bool Said) Together(OutfitFactMap women, OutfitFactMap men, IReadOnlyDictionary<string, TraitState> states)
+    // whether a sex could have said an answer goes by the keywords of its own sex, as those of none are the same for both
+    private static (FactReading Reading, bool Alike, bool Said) Together(
+        OutfitFactMap women, OutfitFactMap men, IReadOnlyDictionary<string, TraitState> states, OutfitFactMap womens, OutfitFactMap mens)
     {
         var (her, his) = (women.Read(states), men.Read(states));
-        var (herFacts, hisFacts) = (women.Sayable(states), men.Sayable(states));
+        var (herStates, hisStates) = (womens.Sayable(states), mens.Sayable(states));
         Dictionary<string, string> answers = [with(StringComparer.Ordinal)];
         HashSet<string> mixed = [.. her.Mixed, .. his.Mixed];
         var alike = her.Mixed.SetEquals(his.Mixed);
         var partly = her.Partly.Concat(his.Partly).GroupBy(p => p.Key, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, IReadOnlySet<string> (g) => g.SelectMany(p => p.Value).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
-        foreach (var fact in herFacts.Union(hisFacts))
+        foreach (var fact in her.Answers.Keys.Union(his.Answers.Keys))
         {
             var (a, b) = (her.Answers.GetValueOrDefault(fact), his.Answers.GetValueOrDefault(fact));
-            if (herFacts.Contains(fact) && hisFacts.Contains(fact) && a != b)
+            // a sex that says nothing differs only where it could have said the other's answer, not where it has no such answer, as men no long skirt
+            if (a is not null && b is not null ? a != b : a is not null ? hisStates.Contains((fact, a)) : b is not null && herStates.Contains((fact, b)))
             {
                 alike = false;
                 mixed.Add(fact);
@@ -80,9 +84,9 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
             .Select(e => e with { When = [.. e.When.Where(w => w.Fact != Sex)] }),
     ]);
 
-    // the facts an entry whose Traits are installed can say
-    private HashSet<string> Sayable(IReadOnlyDictionary<string, TraitState> states) =>
-        [.. entries.Where(e => !e.WriteOnly && e.Traits.Any(states.ContainsKey)).SelectMany(e => e.When).Select(w => w.Fact).Where(f => f != Sex)];
+    // the states of facts an entry whose Traits are installed can say
+    private HashSet<(string Fact, string State)> Sayable(IReadOnlyDictionary<string, TraitState> states) =>
+        [.. entries.Where(e => !e.WriteOnly && e.Traits.Any(states.ContainsKey)).SelectMany(e => e.When).Where(w => w.Fact != Sex).SelectMany(w => w.States.Select(s => (w.Fact, s)))];
 
     /// <returns>
     /// What the records' Traits say: each fact an entry says whose installed Traits every record has, the entry saying more facts first and a fact said

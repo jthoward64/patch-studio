@@ -332,7 +332,10 @@ public sealed class OutfitTests
         var see = window.GetVisualDescendants().OfType<Avalonia.Controls.ComboBox>().ShouldHaveSingleItem();
         see.IsEffectivelyVisible.ShouldBeTrue();
         ((OutfitAnswer)see.SelectedItem!).State.ShouldBe("opaque");
-        Avalonia.VisualExtensions.TranslatePoint(toggles[0], default, window)!.Value.Y.ShouldBe(Avalonia.VisualExtensions.TranslatePoint(label, default, window)!.Value.Y, 6);
+        // the label above its answers, both from the card's left edge
+        var (labelAt, answersAt) = (Avalonia.VisualExtensions.TranslatePoint(label, default, window)!.Value, Avalonia.VisualExtensions.TranslatePoint(toggles[0], default, window)!.Value);
+        answersAt.Y.ShouldBeGreaterThan(labelAt.Y + label.Bounds.Height - 1);
+        answersAt.X.ShouldBe(labelAt.X, 1);
         // the strip's ends are rounded and the last button ends inside it, so its rounded end is not clipped
         var strip = toggles[^1].FindAncestorOfType<Avalonia.Controls.ItemsControl>()!;
         (toggles[0].CornerRadius.TopLeft, toggles[^1].CornerRadius.TopRight).ShouldBe((3, 3));
@@ -431,6 +434,43 @@ public sealed class OutfitTests
         row.Strip.Single(a => a.State == "harness").IsChosen = true;
         planned.ShouldHaveSingleItem().ShouldBe([new ApplyTrait("p:Harness", states["p:Harness"].Records)]);
     }
+
+    [Fact]
+    public Task ShowingTheRecordsAgainLeavesEveryListAsItWasAndWritesNothing() => Headless.Run(() =>
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("bra", "bra"), new FactIs("braSheer", "opaque")], ["p:Bra"]),
+            new FactKeywords([new FactIs("bra", "bra"), new FactIs("braSheer", "high")], ["p:BraT"]),
+            new FactKeywords([new FactIs("skirt", "mini"), new FactIs("skirtSheer", "opaque")], ["p:Mini"]),
+            new FactKeywords([new FactIs("skirt", "mini"), new FactIs("skirtSheer", "medium")], ["p:MiniT"]),
+        ]);
+        var states = new Dictionary<string, TraitState>
+        {
+            ["p:Bra"] = State("Bra", presentOn: 1),
+            ["p:BraT"] = State("BraT"),
+            ["p:Mini"] = State("Mini"),
+            ["p:MiniT"] = State("MiniT", presentOn: 1),
+        };
+        List<IReadOnlyList<ProjectAction>> planned = [];
+        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups());
+        outfit.Show(map, states);
+        var window = new Avalonia.Controls.Window { Width = 1200, Height = 800, Content = new PatchStudio.Views.Traits.OutfitView { DataContext = outfit } };
+        window.Show();
+        window.UpdateLayout();
+        string?[] Picked() => [.. window.GetVisualDescendants().OfType<Avalonia.Controls.ComboBox>().Where(c => c.IsEffectivelyVisible).Select(c => (c.SelectedItem as OutfitAnswer)?.State)];
+        Picked().ShouldBe(["opaque", "medium"]);
+
+        for (var i = 0; i < 4; i++)
+        {
+            outfit.Show(map, states);
+            window.UpdateLayout();
+            Picked().ShouldBe(["opaque", "medium"], $"render {i}");
+        }
+        planned.ShouldBeEmpty();
+        window.Close();
+        return Task.CompletedTask;
+    });
 
     private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>>? coverage = null, bool sexesDiffer = false) =>
         new(coverage ?? ((_, _) => Task.FromResult<IReadOnlySet<string>?>(null)), _ => Task.FromResult(sexesDiffer));

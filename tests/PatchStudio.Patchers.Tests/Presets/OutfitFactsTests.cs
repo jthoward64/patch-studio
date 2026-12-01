@@ -146,6 +146,22 @@ public sealed class OutfitFactsTests
     }
 
     [Theory]
+    [InlineData("female", "AND_EffectivelyNaked")]
+    [InlineData("male", "AND_EffectivelyNaked_Male")]
+    public void EffectivelyNakedIsAdvancedNudityDetectionsKeywordForAPieceItIgnores(string sex, string keyword)
+    {
+        var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts).For(sex);
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
+
+        var actions = map.Write(new Dictionary<string, string> { ["whole"] = "effectivelyNaked" }, States(traits, installed, []));
+
+        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe([keyword]);
+        map.Read(States(traits, installed, [keyword])).Answers["whole"].ShouldBe("effectivelyNaked");
+    }
+
+    [Theory]
     [InlineData("opaque", "AND_Thong")]
     [InlineData("high", "AND_ThongT_High")]
     public void AGStringIsAdvancedNudityDetectionsThongGradedBySeeThrough(string sheer, string thong)

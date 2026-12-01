@@ -1179,6 +1179,9 @@
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Nearly naked</value>
   </data>
+  <data name="PresetStateEffectivelyNaked" xml:space="preserve">
+    <value>Effectively naked</value>
+  </data>
   <data name="PresetStateCoversAll" xml:space="preserve">
     <value>Covers all</value>
   </data>
@@ -3626,6 +3629,9 @@
   </data>
   <data name="PresetStateTipNearlyNaked" xml:space="preserve">
     <value>Covers almost nothing; it only stops the wearer counting as fully nude</value>
+  </data>
+  <data name="PresetStateTipEffectivelyNaked" xml:space="preserve">
+    <value>Counts as nothing worn: Advanced Nudity Detection ignores the piece, so the wearer can count as nude</value>
   </data>
   <data name="PresetStateTipCoversAll" xml:space="preserve">
     <value>Covers the whole body, so nothing under it can show</value>

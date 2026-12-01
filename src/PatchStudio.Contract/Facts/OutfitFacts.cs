@@ -40,7 +40,7 @@ public static class OutfitFacts
     [
         new("sex", ["female", "male", "both"]),
         new("piece", ["armorBody", "clothingBody", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet"]),
-        new("whole", ["erotic", "halfNaked", "bikiniArmor", "nearlyNaked", "spandex", "coversAll"], HiddenWhen: Body),
+        new("whole", ["erotic", "halfNaked", "bikiniArmor", "nearlyNaked", "effectivelyNaked", "spandex", "coversAll"], HiddenWhen: Body),
         new("material", ["rubber", "leather"]),
         new("harness", ["harness"], HiddenWhen: Body),
         new("bondage", ["bondage"], HiddenWhen: Body),

@@ -71,6 +71,7 @@ internal static class OutfitFactKeywords
             }
         }
         yield return Says($"AND_NearlyNaked{male}", sex, Is("whole", "nearlyNaked"));
+        yield return Says($"AND_EffectivelyNaked{male}", sex, Is("whole", "effectivelyNaked"));
         yield return Says($"AND_CoversAll{male}", sex, Is("whole", "coversAll"));
     }
 

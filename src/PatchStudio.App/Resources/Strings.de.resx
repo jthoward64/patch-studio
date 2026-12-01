@@ -1119,6 +1119,9 @@
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Fast nackt</value>
   </data>
+  <data name="PresetStateEffectivelyNaked" xml:space="preserve">
+    <value>Praktisch nackt</value>
+  </data>
   <data name="PresetStateCoversAll" xml:space="preserve">
     <value>Bedeckt alles</value>
   </data>
@@ -3575,6 +3578,9 @@
   </data>
   <data name="PresetStateTipNearlyNaked" xml:space="preserve">
     <value>Bedeckt fast nichts; verhindert nur, als völlig nackt zu gelten</value>
+  </data>
+  <data name="PresetStateTipEffectivelyNaked" xml:space="preserve">
+    <value>Zählt als nichts getragen: Advanced Nudity Detection übergeht das Teil, wer es trägt, kann also als nackt gelten</value>
   </data>
   <data name="PresetStateTipCoversAll" xml:space="preserve">
     <value>Bedeckt den ganzen Körper, darunter ist nichts zu sehen</value>

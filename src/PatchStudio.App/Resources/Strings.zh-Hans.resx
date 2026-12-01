@@ -1149,6 +1149,9 @@
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>几乎全裸</value>
   </data>
+  <data name="PresetStateEffectivelyNaked" xml:space="preserve">
+    <value>实质全裸</value>
+  </data>
   <data name="PresetStateCoversAll" xml:space="preserve">
     <value>完全遮盖</value>
   </data>
@@ -3575,6 +3578,9 @@
   </data>
   <data name="PresetStateTipNearlyNaked" xml:space="preserve">
     <value>几乎不遮盖，只防止被判定为全裸</value>
+  </data>
+  <data name="PresetStateTipEffectivelyNaked" xml:space="preserve">
+    <value>视为未穿：Advanced Nudity Detection 忽略此装备，穿戴者可被判定为全裸</value>
   </data>
   <data name="PresetStateTipCoversAll" xml:space="preserve">
     <value>遮盖全身，里面的都看不到</value>

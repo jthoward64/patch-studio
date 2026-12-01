@@ -1137,6 +1137,9 @@
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Presque nu</value>
   </data>
+  <data name="PresetStateEffectivelyNaked" xml:space="preserve">
+    <value>Pratiquement nu</value>
+  </data>
   <data name="PresetStateCoversAll" xml:space="preserve">
     <value>Couvre tout</value>
   </data>
@@ -3575,6 +3578,9 @@
   </data>
   <data name="PresetStateTipNearlyNaked" xml:space="preserve">
     <value>Ne couvre presque rien ; empêche seulement de compter comme entièrement nu</value>
+  </data>
+  <data name="PresetStateTipEffectivelyNaked" xml:space="preserve">
+    <value>Compte comme rien porté : Advanced Nudity Detection ignore la pièce, la personne peut donc compter comme nue</value>
   </data>
   <data name="PresetStateTipCoversAll" xml:space="preserve">
     <value>Couvre tout le corps, rien en dessous ne peut se voir</value>

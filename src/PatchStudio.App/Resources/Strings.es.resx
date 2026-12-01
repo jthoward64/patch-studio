@@ -1155,6 +1155,9 @@
   <data name="PresetStateNearlyNaked" xml:space="preserve">
     <value>Casi desnudo</value>
   </data>
+  <data name="PresetStateEffectivelyNaked" xml:space="preserve">
+    <value>Prácticamente desnudo</value>
+  </data>
   <data name="PresetStateCoversAll" xml:space="preserve">
     <value>Lo cubre todo</value>
   </data>
@@ -3575,6 +3578,9 @@
   </data>
   <data name="PresetStateTipNearlyNaked" xml:space="preserve">
     <value>Casi no cubre nada; solo evita contar como totalmente desnudo</value>
+  </data>
+  <data name="PresetStateTipEffectivelyNaked" xml:space="preserve">
+    <value>Cuenta como nada puesto: Advanced Nudity Detection ignora la pieza, así que quien la lleva puede contar como desnudo</value>
   </data>
   <data name="PresetStateTipCoversAll" xml:space="preserve">
     <value>Cubre todo el cuerpo, así que nada debajo se ve</value>

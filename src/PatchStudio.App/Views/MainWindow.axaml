@@ -23,6 +23,8 @@ SPDX-License-Identifier: GPL-3.0-only
     <KeyBinding Gesture="Ctrl+Alt+S" Command="{Binding Export}" />
     <KeyBinding Gesture="Ctrl+E" Command="{Binding Project.Records.SelectNext, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Q" Command="{Binding Project.Records.SelectPrevious, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Alt+E" Command="{Binding Project.Records.DoneAndNext, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Alt+Q" Command="{Binding Project.Records.DoneAndPrevious, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+K" Command="{Binding Project.OpenPresets, FallbackValue={x:Null}}" />
   </Window.KeyBindings>
   <DockPanel>

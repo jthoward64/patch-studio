@@ -332,6 +332,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Selects the record before the one selected, in the order the list shows.</summary>
     public ReactiveCommand<Unit, int> SelectPrevious { get; } = ReactiveCommand.Create(() => -1);
 
+    /// <summary>Flags the selected records done, then selects the record after them.</summary>
+    public ReactiveCommand<Unit, int> DoneAndNext => field ??= ReactiveCommand.Create(() => Done(1));
+
+    /// <summary>Flags the selected records done, then selects the record before them.</summary>
+    public ReactiveCommand<Unit, int> DoneAndPrevious => field ??= ReactiveCommand.Create(() => Done(-1));
+
     /// <summary>What <see cref="NewRecord"/> does, such as "New Outfit…", or why it cannot in a project that cannot be changed; null for no type shown or one a project does not create.</summary>
     public string? NewRecordName => Kind is { } kind && NewRecordText.Of(kind) is { } making
         ? Changeable ? Formats.Format(Formats.RecordsNewRecord, making) : Strings.RecordsNewRecordReadOnly
@@ -419,6 +425,15 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         }
     }
 
+    private int Done(int by)
+    {
+        if (SelectedRows.Count > 0)
+        {
+            Flag(FlagKind.Done, SelectedRows);
+        }
+        return by;
+    }
+
     /// <summary>Flags the rows as one undo step; <see cref="FlagKind.None"/> clears their flags.</summary>
     public void Flag(FlagKind flag, IReadOnlyList<RecordRowViewModel> rows)
     {
@@ -439,6 +454,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _reloads.Dispose();
         SelectNext.Dispose();
         SelectPrevious.Dispose();
+        DoneAndNext.Dispose();
+        DoneAndPrevious.Dispose();
     }
 
     // stacking off folds nothing

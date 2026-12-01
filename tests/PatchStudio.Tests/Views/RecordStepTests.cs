@@ -50,4 +50,26 @@ public sealed class RecordStepTests
         list.SelectedRows.Select(r => r.Name).ShouldBe(["Bracers"]);
         window.Close();
     });
+
+    [Fact]
+    public Task DoneAndNextFlagsTheSelectionDoneThenSelectsTheNextRecord() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Bracers").Name = "Bracers";
+        armory.Armors.AddNew("Cuirass").Name = "Cuirass";
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors listed").ConfigureAwait(true);
+        var list = project.Records!;
+        var window = new Window { Width = 1000, Height = 600, Content = new RecordListView { DataContext = list } };
+        window.Show();
+        var first = list.Rows[0];
+        ProjectSetup.Select(project, first);
+
+        await list.DoneAndNext.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => first.Flag == Core.Projects.FlagKind.Done, "the first flagged done").ConfigureAwait(true);
+        await Ui.Until(() => list.Selected == list.Rows[1], "the next selected").ConfigureAwait(true);
+        window.Close();
+    });
 }

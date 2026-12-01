@@ -89,7 +89,7 @@ internal sealed partial class RecordListView : UserControl
         if (this.IsAttachedToVisualTree() && _list is not null)
         {
             _list.PropertyChanged += ListChanged;
-            _stepping = _list.SelectNext.Merge(_list.SelectPrevious).Subscribe(Step);
+            _stepping = Observable.Merge(_list.SelectNext, _list.SelectPrevious, _list.DoneAndNext, _list.DoneAndPrevious).Subscribe(Step);
             ShowSelected(_list.Selected);
         }
         ShowColumns();

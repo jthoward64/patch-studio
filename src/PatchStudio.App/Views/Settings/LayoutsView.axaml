@@ -20,7 +20,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </StackPanel>
       <DockPanel>
         <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.LayoutsSave}" Command="{Binding Save}" Margin="8,0,0,0" />
-        <TextBox Text="{Binding NewName}" PlaceholderText="{x:Static res:Strings.LayoutsNewName}" AutomationProperties.Name="{x:Static res:Strings.LayoutsNewName}" />
+        <TextBox Text="{Binding NewName}" PlaceholderText="{Binding NamePlaceholder}" AutomationProperties.Name="{x:Static res:Strings.LayoutsNewName}" />
       </DockPanel>
     </StackPanel>
     <Border Classes="card" Padding="6">

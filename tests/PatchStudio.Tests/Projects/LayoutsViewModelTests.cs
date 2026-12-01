@@ -82,6 +82,42 @@ public sealed class LayoutsViewModelTests
     });
 
     [Fact]
+    public Task WithNoNameTypedSavingOverwritesTheSavedLayoutSelectedWhichTheNameBoxShows() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Tree.File("layouts/layouts/Wide.xml", "<old/>");
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        List<string> asked = [];
+        project.SaveLayout.RegisterHandler(context =>
+        {
+            asked.Add(context.Input);
+            game.Tree.File(Path.GetRelativePath(game.Tree.Root, project.Layouts.PathOf(context.Input)!), "<layout/>");
+            context.SetOutput(Unit.Default);
+        });
+        var dialog = new LayoutsViewModel(project);
+        bool? canSave = null;
+        using var watch = dialog.Save.CanExecute.Subscribe(c => canSave = c);
+        canSave.ShouldBe(false);
+
+        dialog.Selected = dialog.Layouts.Single(l => l.Choice == Standard);
+        canSave.ShouldBe(false);
+        dialog.NamePlaceholder.ShouldBe(Resources.Strings.LayoutsNewName);
+        dialog.Selected = dialog.Layouts.Single(l => l.Name == "Wide");
+        canSave.ShouldBe(true);
+        dialog.NamePlaceholder.ShouldBe("Wide");
+        await dialog.Save.Execute().ToTask().ConfigureAwait(true);
+
+        asked.ShouldBe(["Wide"]);
+        (await File.ReadAllTextAsync(game.Tree.Path("layouts/layouts/Wide.xml"), TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("<layout/>");
+        dialog.Selected!.Name.ShouldBe("Wide");
+
+        // a name typed still saves under it
+        dialog.NewName = "Tall";
+        await dialog.Save.Execute().ToTask().ConfigureAwait(true);
+        asked.ShouldBe(["Wide", "Tall"]);
+    });
+
+    [Fact]
     public Task ApplyingHandsTheChosenLayoutToTheProject() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

@@ -38,12 +38,13 @@ internal sealed class LayoutsViewModel : ReactiveObject, ISettingsPage
         Save = ReactiveCommand.CreateFromTask(
             async () =>
             {
-                var name = NewName.Trim();
+                var name = SaveName.Trim();
                 await project.SaveLayout.Handle(name).ConfigureAwait(true);
                 Refresh(name);
                 NewName = "";
             },
-            this.WhenAnyValue(l => l.NewName, n => _layouts.PathOf(n) is not null));
+            this.WhenAnyValue(l => l.NewName, l => l.Selected, (_, _) => _layouts.PathOf(SaveName) is not null));
+        this.WhenAnyValue(l => l.Selected).Subscribe(_ => this.RaisePropertyChanged(nameof(NamePlaceholder)));
         Observable.Merge(ApplyLayout.ThrownExceptions, MakeDefault.ThrownExceptions, Delete.ThrownExceptions, Save.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
     }
@@ -78,6 +79,12 @@ internal sealed class LayoutsViewModel : ReactiveObject, ISettingsPage
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
+
+    /// <summary>What the name box says while empty: the saved layout selected, which saving then overwrites.</summary>
+    public string NamePlaceholder => Selected is { Choice.Preset: false } saved ? saved.Name : Strings.LayoutsNewName;
+
+    // the name typed, or with none the saved layout selected
+    private string SaveName => NewName.Trim().Length > 0 ? NewName : Selected is { Choice.Preset: false } saved ? saved.Choice.Name : "";
 
     /// <summary>Lays the project's panels out as the layout selected.</summary>
     public ReactiveCommand<Unit, LayoutChoice> ApplyLayout { get; }

@@ -143,7 +143,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <!-- the chips saved by name, for every project -->
         <Button Name="SavedFiltersButton" Content="{x:Static res:Strings.SavedFilters}" ToolTip.Tip="{x:Static res:Strings.SavedFiltersTip}">
           <Button.Flyout>
-            <Flyout Placement="BottomEdgeAlignedLeft">
+            <Flyout Placement="BottomEdgeAlignedLeft" Opened="SavedFiltersOpened" Closed="SavedFiltersClosed">
               <StackPanel Width="300" Spacing="6">
                 <DockPanel>
                   <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SavedFilterSave}" Command="{Binding Saved.Save}" Margin="4,0,0,0" />

@@ -77,7 +77,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(Filters);
         Saved = new SavedFiltersViewModel(saved, Filters, this);
         _subscriptions.Add(Saved);
-        _subscriptions.Add(this.WhenAnyValue(l => l.FiltersOpen, l => l.Search, (open, search) => open || FilterQuery.Prefixed(search)).Subscribe(w => Filters.Wanted = w));
+        _subscriptions.Add(this.WhenAnyValue(l => l.FiltersOpen, l => l.SavedFiltersOpen, l => l.Search, (open, saved, search) => open || saved || FilterQuery.Prefixed(search))
+            .Subscribe(w => Filters.Wanted = w));
         _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ =>
         {
             this.RaisePropertyChanged(nameof(Refiltering));
@@ -251,6 +252,13 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>Whether the Filters flyout is open.</summary>
     public bool FiltersOpen
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Whether the Saved Filters flyout is open, the values its filters name read as for the Filters flyout.</summary>
+    public bool SavedFiltersOpen
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);

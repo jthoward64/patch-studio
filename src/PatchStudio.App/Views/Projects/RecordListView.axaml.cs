@@ -147,6 +147,10 @@ internal sealed partial class RecordListView : UserControl
 
     private void FiltersClosed(object? sender, EventArgs e) => _list?.FiltersOpen = false;
 
+    private void SavedFiltersOpened(object? sender, EventArgs e) => _list?.SavedFiltersOpen = true;
+
+    private void SavedFiltersClosed(object? sender, EventArgs e) => _list?.SavedFiltersOpen = false;
+
     private void SearchKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)

@@ -105,6 +105,21 @@ public sealed class SavedFilterTests
         reloaded.Chips.Select(c => (c.Kind, c.Negated, Values: string.Join(";", c.Values))).ShouldBe(store.All.Single().Chips.Select(c => (c.Kind, c.Negated, Values: string.Join(";", c.Values))));
     });
 
+    [Fact]
+    public Task OpeningTheSavedFiltersReadsTheFilterValuesAsOpeningTheFiltersDoes() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Plate").Name = "Plate";
+        using var project = await Listed(game, 1, TestFilters.New()).ConfigureAwait(true);
+        var records = project.Records!;
+        records.Filters.Wanted.ShouldBeFalse();
+
+        records.SavedFiltersOpen = true;
+        await Ui.Until(() => records.Filters.Wanted, "the values wanted").ConfigureAwait(true);
+        records.SavedFiltersOpen = false;
+        await Ui.Until(() => !records.Filters.Wanted, "no longer wanted").ConfigureAwait(true);
+    });
+
     private static async Task<ProjectViewModel> Listed(SkyrimMo2 game, int armors, SavedFilters store)
     {
         var project = ProjectSetup.Open(game.Write(), filters: store);

@@ -18,11 +18,14 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="ItemsControl.segments > ContentPresenter:nth-child(1) ToggleButton">
       <Setter Property="CornerRadius" Value="3,0,0,3" />
     </Style>
+    <!-- the last keeps inside the strip, or its rounded end is clipped -->
     <Style Selector="ItemsControl.segments > ContentPresenter:nth-last-child(1) ToggleButton">
       <Setter Property="CornerRadius" Value="0,3,3,0" />
+      <Setter Property="Margin" Value="0,0,0,2" />
     </Style>
     <Style Selector="ItemsControl.segments > ContentPresenter:nth-child(1):nth-last-child(1) ToggleButton">
       <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Margin" Value="0,0,0,2" />
     </Style>
     <!-- coverage's answer, tinted as suggested Traits are -->
     <Style Selector="ToggleButton.suggested">

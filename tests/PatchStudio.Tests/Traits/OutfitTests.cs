@@ -333,6 +333,10 @@ public sealed class OutfitTests
         see.IsEffectivelyVisible.ShouldBeTrue();
         ((OutfitAnswer)see.SelectedItem!).State.ShouldBe("opaque");
         Avalonia.VisualExtensions.TranslatePoint(toggles[0], default, window)!.Value.Y.ShouldBe(Avalonia.VisualExtensions.TranslatePoint(label, default, window)!.Value.Y, 6);
+        // the strip's ends are rounded and the last button ends inside it, so its rounded end is not clipped
+        var strip = toggles[^1].FindAncestorOfType<Avalonia.Controls.ItemsControl>()!;
+        (toggles[0].CornerRadius.TopLeft, toggles[^1].CornerRadius.TopRight).ShouldBe((3, 3));
+        (Avalonia.VisualExtensions.TranslatePoint(toggles[^1], default, strip)!.Value.X + toggles[^1].Bounds.Width).ShouldBeLessThanOrEqualTo(strip.Bounds.Width);
         errors.Logged.ShouldBeEmpty();
         window.Close();
         return Task.CompletedTask;

@@ -29,7 +29,7 @@ internal static partial class LearnedHeads
 
     /// <summary>
     /// The group a keyword is suggested one of: its own exclusive group, with a top and a bra joined, and a bottom and what is
-    /// worn beneath it, one piece seldom being both.
+    /// worn beneath it, one piece seldom being both. SexLab Aroused's part keywords say a piece is of one half, beside its garment.
     /// </summary>
     /// <param name="keyword">The keyword's editor ID.</param>
     /// <param name="exclusive">Its own exclusive group; null when it has none.</param>
@@ -39,8 +39,7 @@ internal static partial class LearnedHeads
         "AND/ArmorTop/Male" or "AND/Bra/Male" => "AND/Top/Male",
         "AND/ArmorBottom" or "AND/Hotpants" or "AND/Thong" or "AND/Underwear" or "AND/CString" => "AND/Bottom",
         "AND/ArmorBottom/Male" or "AND/Hotpants/Male" or "AND/Thong/Male" or "AND/Underwear/Male" or "AND/BananaHammock" => "AND/Bottom/Male",
-        "SLA_ArmorPartTop" or "SLA_Brabikini" => "SLA/Top",
-        "SLA_ArmorPartBottom" or "SLA/Pants" or "SLA/Panties" => "SLA/Bottom",
+        "SLA/Pants" or "SLA/Panties" => "SLA/Bottom",
         _ => exclusive,
     };
 

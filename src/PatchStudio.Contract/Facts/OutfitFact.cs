@@ -40,8 +40,8 @@ public sealed record FactIs(string Fact, IReadOnlyList<string> States)
     {
     }
 
-    /// <summary>Whether the answers given hold it.</summary>
-    public bool Holds(IReadOnlyDictionary<string, string> answers) => answers.TryGetValue(Fact, out var answer) && States.Contains(answer);
+    /// <summary>Whether the answers given hold it; a fact not answered is <see cref="OutfitFacts.None"/>.</summary>
+    public bool Holds(IReadOnlyDictionary<string, string> answers) => States.Contains(answers.GetValueOrDefault(Fact) ?? OutfitFacts.None);
 }
 
 /// <summary>Traits of a patcher saying, together, that each of some facts is one of its states.</summary>

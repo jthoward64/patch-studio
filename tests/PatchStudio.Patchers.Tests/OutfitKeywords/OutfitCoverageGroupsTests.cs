@@ -19,9 +19,8 @@ public sealed class OutfitCoverageGroupsTests
     [InlineData("AND_ArmorBottom", "AND_CString")]
     [InlineData("AND_Thong", "AND_Thong_NoCover")]
     [InlineData("AND_ArmorBottom_Male", "AND_BananaHammock")]
-    [InlineData("SLA_ArmorPartTop", "SLA_Brabikini")]
     [InlineData("SLA_PantsNormal", "SLA_ThongT")]
-    [InlineData("SLA_ArmorPartBottom", "SLA_PantiesNormal")]
+    [InlineData("SLA_MicroHotpants", "SLA_PantiesNormal")]
     public void CoverageSuggestsOneOfATopAndABraAndOneOfABottomAndWhatIsWornBeneathIt(string one, string other)
     {
         var recipe = Coverage();
@@ -37,11 +36,14 @@ public sealed class OutfitCoverageGroupsTests
     [InlineData("AND_Miniskirt", "AND_Thong")]
     [InlineData("SLA_MiniSkirt", "SLA_PantiesNormal")]
     [InlineData("SLA_Brabikini", "SLA_PantiesNormal")]
+    [InlineData("SLA_ArmorPartTop", "SLA_Brabikini")]
+    [InlineData("SLA_ArmorPartBottom", "SLA_ThongT")]
     public void WhatOnePieceIsOftenBothIsSuggestedApart(string one, string other)
     {
         var recipe = Coverage();
+        var group = (string?)recipe.Group(one);
 
-        ((string?)recipe.Group(one)).ShouldNotBe((string?)recipe.Group(other));
+        (group is null || group != (string?)recipe.Group(other)).ShouldBeTrue();
     }
 
     // the outfit patcher's Coverage recipe with every catalogued keyword offered; the patcher's own copy of the kit, so dynamic

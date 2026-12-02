@@ -75,13 +75,31 @@ internal static class OutfitFactKeywords
         yield return Says($"AND_CoversAll{male}", sex, Is("whole", "coversAll"));
     }
 
+    // a piece of one half alone is SexLab Aroused's top or bottom part; a piece of both halves, or a whole outfit, is neither. A
+    // rear curtain alone hangs off a cape as often as a bottom, so it makes no half
+    private static IEnumerable<FactKeywords> Parts()
+    {
+        FactIs[] top = [Is("top", Tops), Is("bra", [.. Bras, "pasties"]), Is("chestCurtain", Curtains)];
+        FactIs[] bottom =
+        [
+            Is("bottom", "pants", "shorts", "hotpants", "thongPants"), Is("skirt", "long", "short", "mini", "micro", "showgirl"),
+            Is("panties", "panties", "thong", "gString", "cString", "pasties"), Is("pelvicCurtain", Curtains),
+        ];
+        // none of a half's garments, a no-cover answer being none
+        static FactIs[] Bare(FactIs[] half) => [.. half.Select(g => Is(g.Fact, [OutfitFacts.None, .. OutfitFacts.Of(g.Fact)!.States.Except(g.States)]))];
+        return
+        [
+            .. top.Select(g => Writes("SLA_ArmorPartTop", [Women, g, Is("whole", OutfitFacts.None), .. Bare(bottom)])),
+            .. bottom.Select(g => Writes("SLA_ArmorPartBottom", [Women, g, Is("whole", OutfitFacts.None), .. Bare(top)])),
+        ];
+    }
+
     // SexLab Aroused reads women's outfits
     private static IEnumerable<FactKeywords> Sla() =>
     [
-        Says("SLA_ArmorPartTop", Women, Is("top", Tops)),
+        .. Parts(),
         Says("SLA_Brabikini", Women, Is("bra", Bras)),
         Says("SLA_PastiesNipple", Women, Is("bra", "pasties")),
-        Says("SLA_ArmorPartBottom", Women, Is("bottom", "pants", "shorts", "hotpants", "thongPants")),
         Says("SLA_PantsNormal", Women, Is("bottom", "pants", "shorts")),
         Says("SLA_MicroHotpants", Women, Is("bottom", "hotpants")),
         Says("SLA_FullSkirt", Women, Is("skirt", "long")),

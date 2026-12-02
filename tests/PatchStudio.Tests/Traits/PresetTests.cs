@@ -30,7 +30,7 @@ public sealed class PresetTests
         presets.Picked = presets.Choices.Single(c => c.Label == Strings.PresetBra);
         await Ui.Until(() => panel.Acted.Count > 0, "the preset applied").ConfigureAwait(true);
 
-        Said(panel).ShouldBe(["-outfit:AND_ArmorTop", "+outfit:AND_Bra", "+outfit:SLA_Brabikini", "+outfit:ORF_Bra", "+outfit:CoveredNipples"], ignoreOrder: true);
+        Said(panel).ShouldBe(["-outfit:AND_ArmorTop", "+outfit:AND_Bra", "+outfit:SLA_Brabikini", "+outfit:SLA_ArmorPartTop", "+outfit:ORF_Bra", "+outfit:CoveredNipples"], ignoreOrder: true);
         presets.Picked.ShouldBeNull();
     });
 

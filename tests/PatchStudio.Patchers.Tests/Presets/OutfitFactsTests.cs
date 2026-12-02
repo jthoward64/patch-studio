@@ -264,7 +264,7 @@ public sealed class OutfitFactsTests
 
         var actions = map.Write(new Dictionary<string, string> { ["panties"] = "gString", ["pantiesSheer"] = sheer }, States(traits, installed, []));
 
-        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe([thong, "SLA_ThongGstring"], ignoreOrder: true);
+        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe([thong, "SLA_ThongGstring", "SLA_ArmorPartBottom"], ignoreOrder: true);
         map.Read(States(traits, installed, ["SLA_ThongGstring"])).Answers["panties"].ShouldBe("gString");
     }
 
@@ -284,6 +284,60 @@ public sealed class OutfitFactsTests
 
         OutfitFacts.Allowed(OutfitFacts.Of(other)!, ruledOut, said).ShouldBeFalse();
         actions.OfType<RemoveTrait>().Select(r => r.Trait).ShouldContain(held);
+    }
+
+    [Theory]
+    [InlineData("bra", "bikini", null, null, "SLA_ArmorPartTop")]
+    [InlineData("panties", "thong", null, null, "SLA_ArmorPartBottom")]
+    [InlineData("bottom", "shorts", "top", "noCover", "SLA_ArmorPartBottom")]
+    [InlineData("bra", "bikini", "panties", "thong", null)]
+    [InlineData("top", "covered", "bottom", "pants", null)]
+    [InlineData("whole", "bikiniArmor", "panties", "thong", null)]
+    [InlineData("assCurtain", "curtain", "cape", "full", null)]
+    [InlineData("bra", "bra", "assCurtain", "curtain", "SLA_ArmorPartTop")]
+    public void APieceOfOneHalfAloneIsSexLabArousedsPartOfThatHalf(string fact, string state, string? other, string? otherState, string? part)
+    {
+        var (map, traits, installed) = Female();
+        var said = new Dictionary<string, string> { [fact] = state };
+        if (other is not null)
+        {
+            said[other] = otherState!;
+        }
+
+        var applied = map.Write(said, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).Where(t => t.StartsWith("SLA_ArmorPart", StringComparison.Ordinal));
+
+        applied.ShouldBe(part is null ? [] : [part]);
+    }
+
+    [Fact]
+    public void UnderwearAnsweredOnABraTakesOffItsTopPartAndAddsNoBottomPart()
+    {
+        var (map, traits, installed) = Female();
+
+        var actions = map.Write(new Dictionary<string, string> { ["panties"] = "thong" }, States(traits, installed, ["SLA_Brabikini", "AND_Bra", "SLA_ArmorPartTop"]));
+
+        actions.OfType<RemoveTrait>().Select(r => r.Trait).ShouldContain("SLA_ArmorPartTop");
+        actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldNotContain("SLA_ArmorPartBottom");
+    }
+
+    [Fact]
+    public void APartKeywordAloneSaysNoGarment()
+    {
+        var (map, traits, installed) = Female();
+
+        var answers = map.Read(States(traits, installed, ["SLA_ArmorPartBottom"])).Answers;
+
+        answers.ShouldNotContainKey("bottom");
+        answers.ShouldNotContainKey("panties");
+    }
+
+    // the outfit patcher's women's map with every catalogued keyword offered
+    private static (OutfitFactMap Map, Dictionary<string, Contract.ITrait> Traits, HashSet<string> Installed) Female()
+    {
+        var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
+        var map = new OutfitFactMap(session.Facts).For("female");
+        var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
+        return (map, traits, map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -367,14 +421,14 @@ public sealed class OutfitFactsTests
         var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
 
         var shortSkirt = map.Write(new Dictionary<string, string> { ["skirt"] = "short" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ToList();
-        shortSkirt.ShouldBe(["AND_Miniskirt", "SLA_MiniSkirt", "ORF_ShortSkirt", "AND_PelvicFlashRiskLow", "AND_AssFlashRiskLow"], ignoreOrder: true);
+        shortSkirt.ShouldBe(["AND_Miniskirt", "SLA_MiniSkirt", "SLA_ArmorPartBottom", "ORF_ShortSkirt", "AND_PelvicFlashRiskLow", "AND_AssFlashRiskLow"], ignoreOrder: true);
 
         var toMini = map.Write(new Dictionary<string, string> { ["skirt"] = "mini" }, States(traits, installed, [.. shortSkirt]));
         toMini.OfType<RemoveTrait>().Select(r => r.Trait).ShouldBe(["AND_PelvicFlashRiskLow", "AND_AssFlashRiskLow"], ignoreOrder: true);
         toMini.OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe(["AND_PelvicFlashRisk", "AND_AssFlashRisk"], ignoreOrder: true);
 
         var longSkirt = map.Write(new Dictionary<string, string> { ["skirt"] = "long" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ToList();
-        longSkirt.ShouldBe(["SLA_FullSkirt", "AND_ArmorBottom"], ignoreOrder: true);
+        longSkirt.ShouldBe(["SLA_FullSkirt", "SLA_ArmorPartBottom", "AND_ArmorBottom"], ignoreOrder: true);
         var read = map.Read(States(traits, installed, [.. longSkirt])).Answers;
         read.GetValueOrDefault("skirt").ShouldBe("long");
         read.ShouldNotContainKey("bottom");
@@ -413,5 +467,5 @@ public sealed class OutfitFactsTests
         return installed.ToDictionary(t => t, t => new TraitState(new SessionTrait(t, manifest, traits[t]), [record], present.Contains(t) ? on : off, present.Contains(t) ? on : off, off), StringComparer.Ordinal);
     }
 
-    private static bool Known(FactIs said) => OutfitFacts.Of(said.Fact) is { } fact && said.States.All(fact.States.Contains);
+    private static bool Known(FactIs said) => OutfitFacts.Of(said.Fact) is { } fact && said.States.All(s => s == OutfitFacts.None || fact.States.Contains(s));
 }

@@ -1113,6 +1113,36 @@
   <data name="PresetGroupWhole" xml:space="preserve">
     <value>Conjunto</value>
   </data>
+  <data name="PresetGroupLook" xml:space="preserve">
+    <value>Aspecto</value>
+  </data>
+  <data name="PresetGroupLeather" xml:space="preserve">
+    <value>Cuero</value>
+  </data>
+  <data name="PresetStatePretty" xml:space="preserve">
+    <value>Bonito</value>
+  </data>
+  <data name="PresetStateLewdLeotard" xml:space="preserve">
+    <value>Leotardo atrevido</value>
+  </data>
+  <data name="PresetStateSeeThrough" xml:space="preserve">
+    <value>Transparente</value>
+  </data>
+  <data name="PresetStateTipPretty" xml:space="preserve">
+    <value>Lindo y femenino, sin ser atrevido</value>
+  </data>
+  <data name="PresetStateTipLewdLeotard" xml:space="preserve">
+    <value>Un leotardo muy ceñido</value>
+  </data>
+  <data name="PresetStateTipSeeThrough" xml:space="preserve">
+    <value>Ropa transparente, casi como ir desnuda</value>
+  </data>
+  <data name="PresetStateTipLookCurtain" xml:space="preserve">
+    <value>Una cortina sobre un cuerpo por lo demás desnudo; destapa sin ropa interior</value>
+  </data>
+  <data name="PresetStateTipRubber" xml:space="preserve">
+    <value>Goma o látex ceñido</value>
+  </data>
   <data name="PresetStateFemale" xml:space="preserve">
     <value>Mujeres</value>
   </data>
@@ -3735,17 +3765,11 @@
   <data name="OutfitOddsNothingWorn" xml:space="preserve">
     <value>Cuenta como nada puesto: {0}</value>
   </data>
-  <data name="PresetGroupMaterial" xml:space="preserve">
-    <value>Material</value>
-  </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Arnés</value>
   </data>
   <data name="PresetGroupWealth" xml:space="preserve">
     <value>Riqueza</value>
-  </data>
-  <data name="PresetGroupErotic" xml:space="preserve">
-    <value>Atrevido</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>Bondage</value>

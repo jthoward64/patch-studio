@@ -1077,6 +1077,36 @@
   <data name="PresetGroupWhole" xml:space="preserve">
     <value>Ganzes Outfit</value>
   </data>
+  <data name="PresetGroupLook" xml:space="preserve">
+    <value>Aufmachung</value>
+  </data>
+  <data name="PresetGroupLeather" xml:space="preserve">
+    <value>Leder</value>
+  </data>
+  <data name="PresetStatePretty" xml:space="preserve">
+    <value>Hübsch</value>
+  </data>
+  <data name="PresetStateLewdLeotard" xml:space="preserve">
+    <value>Freizügiges Trikot</value>
+  </data>
+  <data name="PresetStateSeeThrough" xml:space="preserve">
+    <value>Durchsichtig</value>
+  </data>
+  <data name="PresetStateTipPretty" xml:space="preserve">
+    <value>Süß und mädchenhaft, nicht knapp</value>
+  </data>
+  <data name="PresetStateTipLewdLeotard" xml:space="preserve">
+    <value>Ein sehr enges Trikot</value>
+  </data>
+  <data name="PresetStateTipSeeThrough" xml:space="preserve">
+    <value>Durchsichtige Kleidung, kaum anders als nackt</value>
+  </data>
+  <data name="PresetStateTipLookCurtain" xml:space="preserve">
+    <value>Ein Vorhang über einem sonst nackten Körper; blitzt ohne Unterwäsche auf</value>
+  </data>
+  <data name="PresetStateTipRubber" xml:space="preserve">
+    <value>Hautenges Gummi oder Latex</value>
+  </data>
   <data name="PresetStateFemale" xml:space="preserve">
     <value>Frauen</value>
   </data>
@@ -3735,17 +3765,11 @@
   <data name="OutfitOddsNothingWorn" xml:space="preserve">
     <value>Zählt als nichts getragen: {0}</value>
   </data>
-  <data name="PresetGroupMaterial" xml:space="preserve">
-    <value>Material</value>
-  </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Geschirr</value>
   </data>
   <data name="PresetGroupWealth" xml:space="preserve">
     <value>Wohlstand</value>
-  </data>
-  <data name="PresetGroupErotic" xml:space="preserve">
-    <value>Freizügig</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>Bondage</value>

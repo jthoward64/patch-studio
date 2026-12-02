@@ -75,7 +75,7 @@ internal static class OutfitFactKeywords
         yield return Says($"AND_CoversAll{male}", sex, Is("whole", "coversAll"));
     }
 
-    // a piece of one half alone is SexLab Aroused's top or bottom part; a piece of both halves, or a whole outfit, is neither. A
+    // a piece of one half alone is SexLab Aroused's top or bottom part; a piece of both halves, or a whole outfit or look, is neither. A
     // rear curtain alone hangs off a cape as often as a bottom, so it makes no half
     private static IEnumerable<FactKeywords> Parts()
     {
@@ -89,8 +89,8 @@ internal static class OutfitFactKeywords
         static FactIs[] Bare(FactIs[] half) => [.. half.Select(g => Is(g.Fact, [OutfitFacts.None, .. OutfitFacts.Of(g.Fact)!.States.Except(g.States)]))];
         return
         [
-            .. top.Select(g => Writes("SLA_ArmorPartTop", [Women, g, Is("whole", OutfitFacts.None), .. Bare(bottom)])),
-            .. bottom.Select(g => Writes("SLA_ArmorPartBottom", [Women, g, Is("whole", OutfitFacts.None), .. Bare(top)])),
+            .. top.Select(g => Writes("SLA_ArmorPartTop", [Women, g, Is("whole", OutfitFacts.None), Is("look", OutfitFacts.None), .. Bare(bottom)])),
+            .. bottom.Select(g => Writes("SLA_ArmorPartBottom", [Women, g, Is("whole", OutfitFacts.None), Is("look", OutfitFacts.None), .. Bare(top)])),
         ];
     }
 
@@ -111,39 +111,43 @@ internal static class OutfitFactKeywords
         Says("SLA_ThongGstring", Women, Is("panties", "gString")),
         Says("SLA_ThongCString", Women, Is("panties", "cString")),
         Says("SLA_PastiesCrotch", Women, Is("panties", "pasties")),
-        Says("SLA_ArmorCurtain", Women, Is("chestCurtain", Curtains)),
         Says("SLA_PelvicCurtain", Women, Is("pelvicCurtain", Curtains)),
         Says("SLA_BootsHeels", Women, Is("shoes", "heels")),
         Says("SLA_KillerHeels", Women, Is("shoes", "killerHeels")),
         Says("SLA_HasStockings", Women, Is("legs", "stockings", "tights")),
         Says("SLA_HasSleeves", Women, Is("sleeves", "sleeves")),
-        Says("SLA_ArmorSpendex", Women, Is("whole", "spandex")),
-        Says("SLA_ArmorRubber", Women, Is("material", "rubber")),
         Says("SLA_ArmorHarness", Women, Is("harness", "harness")),
         Says("SLA_ArmorBondage", Women, Is("bondage", "bondage")),
         Says("SLA_HasLeggings", Women, Is("legs", "leggings")),
         Says("SLA_ArmorCapeFull", Women, Is("cape", "full")),
         Says("SLA_ArmorCapeMini", Women, Is("cape", "mini")),
-        Says("EroticArmor", Women, Is("erotic", "erotic")),
-        Says("SLA_ArmorHalfNaked", Women, Is("whole", "halfNaked")),
-        Says("SLA_ArmorHalfNakedBikini", Women, Is("whole", "bikiniArmor")),
+        // the main cuirass keywords, one to a piece in the body slot
+        Says("SLA_ArmorPretty", Women, Is("look", "pretty")),
+        Says("EroticArmor", Women, Is("look", "erotic")),
+        Says("SLA_ArmorSpendex", Women, Is("look", "spandex")),
+        Says("SLA_ArmorLewdLeotard", Women, Is("look", "lewdLeotard")),
+        Says("SLA_ArmorCurtain", Women, Is("look", "curtain")),
+        Says("SLA_ArmorHalfNakedBikini", Women, Is("look", "bikiniArmor")),
+        Says("SLA_ArmorTransparent", Women, Is("look", "seeThrough")),
+        Says("SLA_ArmorHalfNaked", Women, Is("look", "halfNaked")),
+        Says("SLA_ArmorRubber", Women, Is("look", "rubber")),
     ];
 
     // Outfit Recognition Framework reads anyone's outfit
     private static IEnumerable<FactKeywords> Orf() =>
     [
-        Says("ORF_Leather", Is("material", "leather")),
+        Says("ORF_Leather", Is("leather", "leather")),
         // tight says no one garment, so it is written for each and read for none
         Writes("ORF_Tight", Is("topTight", "tight")),
         Writes("ORF_Tight", Is("bottomTight", "tight")),
         Writes("ORF_Tight", Is("skirtTight", "tight")),
-        Writes("ORF_Tight", Is("whole", "spandex")),
+        Writes("ORF_Tight", Is("look", "spandex")),
         Says("ORF_Bra", Is("bra", Bras)),
         Says("ORF_Underwear", Is("panties", "panties")),
         Says("ORF_Cleavage", Is("top", "cleavage", "lowCut")),
         Says("ORF_ShortSkirt", Is("skirt", "short", "mini", "micro")),
         Says("ORF_NearlyNaked", Is("whole", "nearlyNaked")),
-        Says("ORF_Revealing", Is("erotic", "erotic")),
+        Says("ORF_Revealing", Is("look", "erotic")),
     ];
 
     // an area exposed by underwear counts only on an item marked as underwear

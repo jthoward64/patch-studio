@@ -32,7 +32,7 @@ public static class OutfitFacts
     private static readonly FactIs[] Curtained = [NotBody, CoversAll, new("skirt", "short", "mini")];
 
     // bikini armor is a bra and a bottom with skin between, nothing over them; nearly naked effectively covers nothing, as ANDD's guide has it
-    private static readonly FactIs Bikini = new("whole", "bikiniArmor");
+    private static readonly FactIs Bikini = new("look", "bikiniArmor");
     private static readonly FactIs NearlyNaked = new("whole", "nearlyNaked");
 
     // a short skirt rides up less than a mini
@@ -43,11 +43,12 @@ public static class OutfitFacts
     [
         new("sex", ["female", "male", "both"]),
         new("piece", ["armorBody", "clothingBody", "helmet", "hat", "armorHands", "clothingHands", "armorFeet", "clothingFeet", "shield", "circlet", "necklace", "ring"]),
-        new("whole", ["halfNaked", "bikiniArmor", "nearlyNaked", "effectivelyNaked", "spandex", "coversAll"], HiddenWhen: Body),
-        new("material", ["rubber", "leather"]),
-        new("harness", ["harness"], HiddenWhen: Body),
+        new("whole", ["nearlyNaked", "effectivelyNaked", "coversAll"], HiddenWhen: Body),
+        // what kind of body outfit it is, one to a piece
+        new("look", ["pretty", "erotic", "spandex", "lewdLeotard", "curtain", "bikiniArmor", "seeThrough", "halfNaked", "rubber"], HiddenWhen: Body),
         new("bondage", ["bondage"], HiddenWhen: Body),
-        new("erotic", ["erotic"], HiddenWhen: Body),
+        new("harness", ["harness"], HiddenWhen: Body),
+        new("leather", ["leather"]),
         new("wealth", ["rich", "poor"]),
         new("top", ["covered", "cleavage", "lowCut", "noCover"], HiddenWhen: Body, RuledOut: [new(Bikini, ["covered", "cleavage", "lowCut"]), new(NearlyNaked, ["covered", "cleavage", "lowCut"]), new(CoversAll, ["noCover"])]),
         new("topSheer", Grades, [new("top", "covered", "cleavage", "lowCut")], "opaque", HiddenWhen: Body),

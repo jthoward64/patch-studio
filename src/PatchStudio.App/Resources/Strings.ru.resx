@@ -1107,6 +1107,36 @@
   <data name="PresetGroupWhole" xml:space="preserve">
     <value>Весь наряд</value>
   </data>
+  <data name="PresetGroupLook" xml:space="preserve">
+    <value>Образ</value>
+  </data>
+  <data name="PresetGroupLeather" xml:space="preserve">
+    <value>Кожа</value>
+  </data>
+  <data name="PresetStatePretty" xml:space="preserve">
+    <value>Милый</value>
+  </data>
+  <data name="PresetStateLewdLeotard" xml:space="preserve">
+    <value>Откровенное трико</value>
+  </data>
+  <data name="PresetStateSeeThrough" xml:space="preserve">
+    <value>Прозрачный</value>
+  </data>
+  <data name="PresetStateTipPretty" xml:space="preserve">
+    <value>Милый и девичий, не откровенный</value>
+  </data>
+  <data name="PresetStateTipLewdLeotard" xml:space="preserve">
+    <value>Очень облегающее трико</value>
+  </data>
+  <data name="PresetStateTipSeeThrough" xml:space="preserve">
+    <value>Прозрачная одежда, почти как без неё</value>
+  </data>
+  <data name="PresetStateTipLookCurtain" xml:space="preserve">
+    <value>Занавес на почти голом теле; без белья засвечивает</value>
+  </data>
+  <data name="PresetStateTipRubber" xml:space="preserve">
+    <value>Облегающая резина или латекс</value>
+  </data>
   <data name="PresetStateFemale" xml:space="preserve">
     <value>Женщины</value>
   </data>
@@ -3735,17 +3765,11 @@
   <data name="OutfitOddsNothingWorn" xml:space="preserve">
     <value>Считается, что ничего не надето: {0}</value>
   </data>
-  <data name="PresetGroupMaterial" xml:space="preserve">
-    <value>Материал</value>
-  </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Портупея</value>
   </data>
   <data name="PresetGroupWealth" xml:space="preserve">
     <value>Достаток</value>
-  </data>
-  <data name="PresetGroupErotic" xml:space="preserve">
-    <value>Откровенный</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>Бондаж</value>

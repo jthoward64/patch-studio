@@ -1113,6 +1113,36 @@
   <data name="PresetGroupWhole" xml:space="preserve">
     <value>衣装全体</value>
   </data>
+  <data name="PresetGroupLook" xml:space="preserve">
+    <value>見た目</value>
+  </data>
+  <data name="PresetGroupLeather" xml:space="preserve">
+    <value>革</value>
+  </data>
+  <data name="PresetStatePretty" xml:space="preserve">
+    <value>可愛い</value>
+  </data>
+  <data name="PresetStateLewdLeotard" xml:space="preserve">
+    <value>きわどいレオタード</value>
+  </data>
+  <data name="PresetStateSeeThrough" xml:space="preserve">
+    <value>シースルー</value>
+  </data>
+  <data name="PresetStateTipPretty" xml:space="preserve">
+    <value>可愛らしく女の子らしい、露出は少ない</value>
+  </data>
+  <data name="PresetStateTipLewdLeotard" xml:space="preserve">
+    <value>とてもぴったりしたレオタード</value>
+  </data>
+  <data name="PresetStateTipSeeThrough" xml:space="preserve">
+    <value>透けた服で、裸とほとんど変わらない</value>
+  </data>
+  <data name="PresetStateTipLookCurtain" xml:space="preserve">
+    <value>ほぼ裸の体を覆う垂れ布で、下着がなければ見える</value>
+  </data>
+  <data name="PresetStateTipRubber" xml:space="preserve">
+    <value>肌に密着するラバーやラテックス</value>
+  </data>
   <data name="PresetStateFemale" xml:space="preserve">
     <value>女性</value>
   </data>
@@ -3735,17 +3765,11 @@
   <data name="OutfitOddsNothingWorn" xml:space="preserve">
     <value>何も着ていない扱い: {0}</value>
   </data>
-  <data name="PresetGroupMaterial" xml:space="preserve">
-    <value>素材</value>
-  </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>ハーネス</value>
   </data>
   <data name="PresetGroupWealth" xml:space="preserve">
     <value>裕福さ</value>
-  </data>
-  <data name="PresetGroupErotic" xml:space="preserve">
-    <value>露出の多い</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>ボンデージ</value>

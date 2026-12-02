@@ -57,7 +57,7 @@
         "nipples": "covered",
         "navel": "exposed",
         "genitals": "covered",
-        "whole": "bikiniArmor"
+        "look": "bikiniArmor"
       }
     },
     {
@@ -70,7 +70,8 @@
         "nipples": "covered",
         "navel": "covered",
         "genitals": "covered",
-        "whole": "none"
+        "whole": "none",
+        "look": "none"
       }
     },
     {

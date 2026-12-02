@@ -1113,6 +1113,36 @@
   <data name="PresetGroupWhole" xml:space="preserve">
     <value>整套服裝</value>
   </data>
+  <data name="PresetGroupLook" xml:space="preserve">
+    <value>外觀</value>
+  </data>
+  <data name="PresetGroupLeather" xml:space="preserve">
+    <value>皮革</value>
+  </data>
+  <data name="PresetStatePretty" xml:space="preserve">
+    <value>可愛</value>
+  </data>
+  <data name="PresetStateLewdLeotard" xml:space="preserve">
+    <value>暴露體操服</value>
+  </data>
+  <data name="PresetStateSeeThrough" xml:space="preserve">
+    <value>透視</value>
+  </data>
+  <data name="PresetStateTipPretty" xml:space="preserve">
+    <value>可愛少女風，並不暴露</value>
+  </data>
+  <data name="PresetStateTipLewdLeotard" xml:space="preserve">
+    <value>非常緊身的體操服</value>
+  </data>
+  <data name="PresetStateTipSeeThrough" xml:space="preserve">
+    <value>透明衣物，與裸體相差無幾</value>
+  </data>
+  <data name="PresetStateTipLookCurtain" xml:space="preserve">
+    <value>幾乎裸露的身體上只有垂布，不穿內衣會走光</value>
+  </data>
+  <data name="PresetStateTipRubber" xml:space="preserve">
+    <value>緊貼皮膚的橡膠或乳膠</value>
+  </data>
   <data name="PresetStateFemale" xml:space="preserve">
     <value>女性</value>
   </data>
@@ -3735,17 +3765,11 @@
   <data name="OutfitOddsNothingWorn" xml:space="preserve">
     <value>視為未穿：{0}</value>
   </data>
-  <data name="PresetGroupMaterial" xml:space="preserve">
-    <value>材質</value>
-  </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>束帶</value>
   </data>
   <data name="PresetGroupWealth" xml:space="preserve">
     <value>貧富</value>
-  </data>
-  <data name="PresetGroupErotic" xml:space="preserve">
-    <value>暴露</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>束縛</value>

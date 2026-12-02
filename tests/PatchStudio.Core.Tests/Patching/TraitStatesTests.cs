@@ -45,6 +45,22 @@ public sealed class TraitStatesTests
         (states["p:rifle"].OriginalOn.Count, states["p:rifle"].Present, states["p:rifle"].Replaced).ShouldBe((0, 1, false));
     }
 
+    [Fact]
+    public void ARecordAlreadyHavingATraitItsGateLeavesOutStillShowsItSoItCanBeTakenOff()
+    {
+        var erotic = FakeRecords.Keyword("StatesErotic");
+        var body = FakeRecords.Armor("StatesBody", "Body");
+        var bra = FakeRecords.Armor("StatesBra", "Bra", erotic);
+        var gloves = FakeRecords.Armor("StatesGloves", "Gloves");
+        var sessions = PatcherSessions.Open([new FakePatcher("p", [new GatedFake("erotic", erotic, body.FormKey)])], null!);
+        var replay = GestureReplay.Replay([], sessions, r => r == body.FormKey ? body : r == bra.FormKey ? bra : gloves);
+
+        var state = TraitStates.For(sessions, replay, [body, bra, gloves], null!, _ => [], TestContext.Current.CancellationToken).ShouldHaveSingleItem();
+
+        state.Records.ShouldBe([body.FormKey, bra.FormKey]);
+        state.PresentOn.ShouldBe([bra.FormKey]);
+    }
+
     [Theory]
     [InlineData(2, 0, 1, "apply")]
     [InlineData(2, 1, 1, "apply")]
@@ -85,6 +101,18 @@ public sealed class TraitStatesTests
         public bool IsPresent(IRecordContext record) => record.Keywords.Contains(keyword);
 
         public IEnumerable<Edit> Expand(IRecordContext record) => [new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(other))), new Edit(record.FormKey, new AddKeyword(new KeywordForm(keyword)))];
+    }
+
+    // applies to one record only, as a keyword gated to the body slot does
+    private sealed class GatedFake(string name, FormKey keyword, FormKey only) : ITrait
+    {
+        public TraitInfo Info { get; } = new(name, name);
+
+        public bool AppliesTo(IRecordContext record) => record.FormKey == only;
+
+        public bool IsPresent(IRecordContext record) => record.Keywords.Contains(keyword);
+
+        public IEnumerable<Edit> Expand(IRecordContext record) => [new Edit(record.FormKey, new AddKeyword(new KeywordForm(keyword)))];
     }
 
     private sealed class ThrowingTrait : ITrait

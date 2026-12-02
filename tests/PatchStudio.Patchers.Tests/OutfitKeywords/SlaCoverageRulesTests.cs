@@ -135,13 +135,14 @@ public sealed class SlaCoverageRulesTests
         Suggested(new() { [Body] = 0.9, Gaps = { [Body] = gap } }).Contains("outfit:SLA_ArmorSpendex").ShouldBe(spandex);
 
     [Fact]
-    public void LeggingsLyingOnTheSkinAreSpandexAndLeggings()
+    public void LeggingsLyingOnTheSkinAreLeggingsAndSpandexOnlyAsTheBodySlotsOutfit()
     {
         var suggested = Suggested(Legs(gap: 0.1f, betweenThighs: 1));
 
-        suggested.ShouldContain("outfit:SLA_ArmorSpendex");
+        suggested.ShouldNotContain("outfit:SLA_ArmorSpendex");
         suggested.ShouldContain("outfit:SLA_HasLeggings");
         suggested.ShouldNotContain("outfit:SLA_HasStockings");
+        Suggested(Legs(gap: 0.1f, betweenThighs: 1), body: true).ShouldContain("outfit:SLA_ArmorSpendex");
     }
 
     [Fact]

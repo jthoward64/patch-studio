@@ -125,12 +125,13 @@ public sealed class OutfitTests
     });
 
     [Fact]
-    public void RevealingSitsInTheStyleRowBesideHarnessAndBondage()
+    public void StyleJoinsHarnessAndLeatherToBondageWhileWholeLookAndWealthStandApart()
     {
         using var outfit = new OutfitViewModel(_ => { }, Lookups());
+        var rows = outfit.Cards.SelectMany(c => c.Rows).ToList();
 
-        outfit.Cards.SelectMany(c => c.Rows).Single(r => r.Id == "material").Joined.Select(j => j.Id).ShouldBe(["harness", "bondage", "erotic", "wealth"]);
-        outfit.Cards.SelectMany(c => c.Rows).Single(r => r.Id == "whole").Joined.ShouldBeEmpty();
+        rows.Single(r => r.Id == "bondage").Joined.Select(j => j.Id).ShouldBe(["harness", "leather"]);
+        rows.Where(r => r.Id is "whole" or "look" or "wealth").Select(r => (r.Id, r.Joined.Count)).ShouldBe([("whole", 0), ("look", 0), ("wealth", 0)]);
     }
 
     [Fact]
@@ -656,23 +657,23 @@ public sealed class OutfitTests
     });
 
     [Fact]
-    public void MaterialHarnessAndBondageAreOneStyleRowOfButtonsEachSayingItsOwn()
+    public void BondageHarnessAndLeatherAreOneStyleRowOfTogglesEachSayingItsOwn()
     {
         var map = new OutfitFactMap(
         [
-            new FactKeywords([new FactIs("material", "rubber")], ["p:Rubber"]),
-            new FactKeywords([new FactIs("harness", "harness")], ["p:Harness"]),
             new FactKeywords([new FactIs("bondage", "bondage")], ["p:Bondage"]),
+            new FactKeywords([new FactIs("harness", "harness")], ["p:Harness"]),
+            new FactKeywords([new FactIs("leather", "leather")], ["p:Leather"]),
         ]);
-        var states = new Dictionary<string, TraitState> { ["p:Rubber"] = State("Rubber", presentOn: 1), ["p:Harness"] = State("Harness"), ["p:Bondage"] = State("Bondage") };
+        var states = new Dictionary<string, TraitState> { ["p:Bondage"] = State("Bondage", presentOn: 1), ["p:Harness"] = State("Harness"), ["p:Leather"] = State("Leather") };
         List<IReadOnlyList<ProjectAction>> planned = [];
         using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups());
         outfit.Show(map, states);
-        var row = outfit.Cards[0].Rows.Single(r => r.Id == "material");
+        var row = outfit.Cards[0].Rows.Single(r => r.Id == "bondage");
 
         (row.Label, row.IsRowShown).ShouldBe((Strings.OutfitStyle, true));
-        row.Strip.Select(a => (a.State, a.IsChosen)).ShouldBe([("rubber", true), ("harness", false), ("bondage", false)]);
-        outfit.Cards[0].Rows.ShouldNotContain(r => r.Id == "harness" || r.Id == "bondage");
+        row.Strip.Select(a => (a.State, a.IsChosen)).ShouldBe([("bondage", true), ("harness", false), ("leather", false)]);
+        outfit.Cards[0].Rows.ShouldNotContain(r => r.Id == "harness" || r.Id == "leather");
         row.Strip.Single(a => a.State == "harness").IsChosen = true;
         planned.ShouldHaveSingleItem().ShouldBe([new ApplyTrait("p:Harness", states["p:Harness"].Records)]);
     }

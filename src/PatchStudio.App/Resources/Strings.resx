@@ -1137,6 +1137,36 @@
   <data name="PresetGroupWhole" xml:space="preserve">
     <value>Whole outfit</value>
   </data>
+  <data name="PresetGroupLook" xml:space="preserve">
+    <value>Look</value>
+  </data>
+  <data name="PresetGroupLeather" xml:space="preserve">
+    <value>Leather</value>
+  </data>
+  <data name="PresetStatePretty" xml:space="preserve">
+    <value>Pretty</value>
+  </data>
+  <data name="PresetStateLewdLeotard" xml:space="preserve">
+    <value>Lewd leotard</value>
+  </data>
+  <data name="PresetStateSeeThrough" xml:space="preserve">
+    <value>See-through</value>
+  </data>
+  <data name="PresetStateTipPretty" xml:space="preserve">
+    <value>Cute and girly, not skimpy</value>
+  </data>
+  <data name="PresetStateTipLewdLeotard" xml:space="preserve">
+    <value>A very tight leotard</value>
+  </data>
+  <data name="PresetStateTipSeeThrough" xml:space="preserve">
+    <value>See-through clothes, little different from naked</value>
+  </data>
+  <data name="PresetStateTipLookCurtain" xml:space="preserve">
+    <value>A curtain over an otherwise bare body; flashes without underwear</value>
+  </data>
+  <data name="PresetStateTipRubber" xml:space="preserve">
+    <value>Skin-tight rubber or latex</value>
+  </data>
   <data name="PresetStateFemale" xml:space="preserve">
     <value>Women</value>
   </data>
@@ -3786,17 +3816,11 @@
   <data name="OutfitOddsNothingWorn" xml:space="preserve">
     <value>Counts as nothing worn: {0}</value>
   </data>
-  <data name="PresetGroupMaterial" xml:space="preserve">
-    <value>Material</value>
-  </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Harness</value>
   </data>
   <data name="PresetGroupWealth" xml:space="preserve">
     <value>Wealth</value>
-  </data>
-  <data name="PresetGroupErotic" xml:space="preserve">
-    <value>Revealing</value>
   </data>
   <data name="PresetGroupBondage" xml:space="preserve">
     <value>Bondage</value>

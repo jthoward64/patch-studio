@@ -74,7 +74,8 @@ public sealed class OutfitFactsTests
         {
             OutfitFacts.Asked(OutfitFacts.Of(fact)!, said).ShouldBeFalse(fact);
         }
-        OutfitFacts.Asked(OutfitFacts.Of("material")!, said).ShouldBeTrue();
+        OutfitFacts.Asked(OutfitFacts.Of("leather")!, said).ShouldBeTrue();
+        OutfitFacts.Asked(OutfitFacts.Of("look")!, said).ShouldBeFalse();
     }
 
     [Theory]
@@ -173,13 +174,13 @@ public sealed class OutfitFactsTests
         var top = OutfitFacts.Of("top")!;
         var bra = OutfitFacts.Of("bra")!;
 
-        var actions = map.Write(new Dictionary<string, string> { ["whole"] = "bikiniArmor" }, States(traits, installed, ["AND_ArmorTop", "AND_Bra"]));
+        var actions = map.Write(new Dictionary<string, string> { ["look"] = "bikiniArmor" }, States(traits, installed, ["AND_ArmorTop", "AND_Bra"]));
 
         actions.OfType<RemoveTrait>().Select(r => r.Trait).ShouldContain("AND_ArmorTop");
         actions.OfType<RemoveTrait>().Select(r => r.Trait).ShouldNotContain("AND_Bra");
         actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldContain("SLA_ArmorHalfNakedBikini");
-        OutfitFacts.Allowed(top, "covered", new Dictionary<string, string> { ["whole"] = "bikiniArmor" }).ShouldBeFalse();
-        OutfitFacts.Allowed(top, "noCover", new Dictionary<string, string> { ["whole"] = "bikiniArmor" }).ShouldBeTrue();
+        OutfitFacts.Allowed(top, "covered", new Dictionary<string, string> { ["look"] = "bikiniArmor" }).ShouldBeFalse();
+        OutfitFacts.Allowed(top, "noCover", new Dictionary<string, string> { ["look"] = "bikiniArmor" }).ShouldBeTrue();
         OutfitFacts.Allowed(bra, "bra", new Dictionary<string, string> { ["whole"] = "nearlyNaked" }).ShouldBeFalse();
         OutfitFacts.Allowed(bra, "pasties", new Dictionary<string, string> { ["whole"] = "nearlyNaked" }).ShouldBeTrue();
     }
@@ -220,20 +221,18 @@ public sealed class OutfitFactsTests
     }
 
     [Fact]
-    public void RevealingIsItsOwnAnswerWritingEroticArmorAndOrfRevealingBesideWhateverTheWholeOutfitIs()
+    public void RevealingIsALookWritingEroticArmorAndOrfRevealing()
     {
         var session = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
         var map = new OutfitFactMap(session.Facts).For("female");
         var traits = session.Traits.ToDictionary(t => t.Info.Name, StringComparer.Ordinal);
         var installed = map.Entries.SelectMany(e => e.Traits).Where(traits.ContainsKey).ToHashSet(StringComparer.Ordinal);
 
-        map.Write(new Dictionary<string, string> { ["erotic"] = "erotic" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe(["EroticArmor", "ORF_Revealing"], ignoreOrder: true);
-        var halfNaked = map.Write(new Dictionary<string, string> { ["whole"] = "halfNaked" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ToList();
-        halfNaked.ShouldNotContain("EroticArmor");
-        halfNaked.ShouldNotContain("ORF_Revealing");
+        map.Write(new Dictionary<string, string> { ["look"] = "erotic" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe(["EroticArmor", "ORF_Revealing"], ignoreOrder: true);
+        var halfNaked = map.Write(new Dictionary<string, string> { ["look"] = "halfNaked" }, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait).ToList();
+        halfNaked.ShouldBe(["SLA_ArmorHalfNaked"]);
 
-        var read = map.Read(States(traits, installed, ["EroticArmor", "SLA_ArmorHalfNakedBikini"])).Answers;
-        (read["erotic"], read["whole"]).ShouldBe(("erotic", "bikiniArmor"));
+        map.Read(States(traits, installed, ["SLA_ArmorHalfNakedBikini"])).Answers["look"].ShouldBe("bikiniArmor");
     }
 
     [Theory]
@@ -292,7 +291,8 @@ public sealed class OutfitFactsTests
     [InlineData("bottom", "shorts", "top", "noCover", "SLA_ArmorPartBottom")]
     [InlineData("bra", "bikini", "panties", "thong", null)]
     [InlineData("top", "covered", "bottom", "pants", null)]
-    [InlineData("whole", "bikiniArmor", "panties", "thong", null)]
+    [InlineData("look", "bikiniArmor", "panties", "thong", null)]
+    [InlineData("whole", "coversAll", "skirt", "long", null)]
     [InlineData("assCurtain", "curtain", "cape", "full", null)]
     [InlineData("bra", "bra", "assCurtain", "curtain", "SLA_ArmorPartTop")]
     public void APieceOfOneHalfAloneIsSexLabArousedsPartOfThatHalf(string fact, string state, string? other, string? otherState, string? part)
@@ -366,13 +366,13 @@ public sealed class OutfitFactsTests
         read.GetValueOrDefault("nipples").ShouldBe("covered");
         read.ShouldNotContainKey("whole");
 
-        var actions = map.Write(new Dictionary<string, string> { ["whole"] = "coversAll" }, States(traits, installed, ["AND_ChestCurtain", "SLA_ArmorCurtain"]));
-        actions.OfType<RemoveTrait>().Select(r => r.Trait).ShouldBe(["AND_ChestCurtain", "SLA_ArmorCurtain"], ignoreOrder: true);
+        var actions = map.Write(new Dictionary<string, string> { ["whole"] = "coversAll" }, States(traits, installed, ["AND_ChestCurtain"]));
+        actions.OfType<RemoveTrait>().Select(r => r.Trait).ShouldBe(["AND_ChestCurtain"]);
         actions.OfType<ApplyTrait>().Select(a => a.Trait).ShouldContain("CoveredNipples");
     }
 
     [Fact]
-    public void FitSleevesSpandexTightsAndMaterialWriteEachVocabularysKeywords()
+    public void FitSleevesLookTightsAndLeatherWriteEachVocabularysKeywords()
     {
         var skyrim = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE) { OffersMissing = true });
         var sky = new OutfitFactMap(skyrim.Facts).For("female");
@@ -381,9 +381,9 @@ public sealed class OutfitFactsTests
         static IEnumerable<string> Applied(OutfitFactMap map, Dictionary<string, Contract.ITrait> traits, HashSet<string> installed, Dictionary<string, string> said) =>
             map.Write(said, States(traits, installed, [])).OfType<ApplyTrait>().Select(a => a.Trait);
 
-        Applied(sky, skyTraits, skyInstalled, new() { ["whole"] = "spandex" }).ShouldBe(["SLA_ArmorSpendex", "ORF_Tight"], ignoreOrder: true);
-        Applied(sky, skyTraits, skyInstalled, new() { ["material"] = "rubber" }).ShouldBe(["SLA_ArmorRubber"]);
-        Applied(sky, skyTraits, skyInstalled, new() { ["material"] = "leather" }).ShouldBe(["ORF_Leather"]);
+        Applied(sky, skyTraits, skyInstalled, new() { ["look"] = "spandex" }).ShouldBe(["SLA_ArmorSpendex", "ORF_Tight"], ignoreOrder: true);
+        Applied(sky, skyTraits, skyInstalled, new() { ["look"] = "rubber" }).ShouldBe(["SLA_ArmorRubber"]);
+        Applied(sky, skyTraits, skyInstalled, new() { ["leather"] = "leather" }).ShouldBe(["ORF_Leather"]);
         sky.ReadsAs("legs", "tights", skyInstalled.Contains, new Dictionary<string, string>()).ShouldBe("stockings");
 
         var fallout = BuiltPatchers.Open("sakr", new TestModlist(GameRelease.Fallout4) { OffersMissing = true });

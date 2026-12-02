@@ -15,6 +15,17 @@ internal static class TraitGates
         ["AND_EffectivelyNaked_Male"] = Rules.InBodySlot,
         ["AND_NearlyNaked"] = Rules.InBodySlot,
         ["AND_NearlyNaked_Male"] = Rules.InBodySlot,
+
+        // SexLab Aroused's main cuirass keywords, one to a piece in the body slot
+        ["SLA_ArmorPretty"] = Rules.InBodySlot,
+        ["EroticArmor"] = Rules.InBodySlot,
+        ["SLA_ArmorSpendex"] = Rules.InBodySlot,
+        ["SLA_ArmorLewdLeotard"] = Rules.InBodySlot,
+        ["SLA_ArmorCurtain"] = Rules.InBodySlot,
+        ["SLA_ArmorHalfNakedBikini"] = Rules.InBodySlot,
+        ["SLA_ArmorTransparent"] = Rules.InBodySlot,
+        ["SLA_ArmorHalfNaked"] = Rules.InBodySlot,
+        ["SLA_ArmorRubber"] = Rules.InBodySlot,
     };
 
     /// <summary>What a record needs for a keyword coverage measures to apply; null when any record of its types will do.</summary>

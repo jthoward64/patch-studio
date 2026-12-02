@@ -72,6 +72,27 @@ public sealed class OutfitKeywordsPatcherTests
     }
 
     [Fact]
+    public void OffersSexLabArousedsMainCuirassKeywordsOnlyOnWhatIsWornInTheBodySlotAndItsSupportiveOnesAnywhere()
+    {
+        var cuirass = Worn("Cuirass", BipedObjectFlag.Body);
+        var choker = Worn("Choker", BipedObjectFlag.Amulet);
+        var unslotted = _armors.Armors.AddNew("Unslotted");
+        var modlist = Modlist();
+        modlist.OffersMissing = true;
+        var traits = BuiltPatchers.Open("outfit", modlist).Traits;
+
+        foreach (var name in new[] { "SLA_ArmorPretty", "EroticArmor", "SLA_ArmorSpendex", "SLA_ArmorLewdLeotard", "SLA_ArmorCurtain", "SLA_ArmorHalfNakedBikini", "SLA_ArmorTransparent", "SLA_ArmorHalfNaked", "SLA_ArmorRubber" })
+        {
+            var trait = traits.Single(t => t.Info.Name == name);
+            new[] { cuirass, choker, unslotted }.Select(a => trait.AppliesTo(modlist.Context(a))).ShouldBe([true, false, false], name);
+        }
+        foreach (var name in new[] { "SLA_ArmorBondage", "SLA_ArmorHarness" })
+        {
+            traits.Single(t => t.Info.Name == name).AppliesTo(modlist.Context(choker)).ShouldBeTrue(name);
+        }
+    }
+
+    [Fact]
     public void OppositesReplaceEachOther()
     {
         var covered = _caekd.Keywords.Single(k => k.EditorID == "CoveredNipples");

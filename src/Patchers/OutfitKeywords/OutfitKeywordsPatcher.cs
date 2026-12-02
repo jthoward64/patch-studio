@@ -29,7 +29,7 @@ public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.Patc
                         coverage,
                         CoverageRules.All,
                         id => keywords.TryGetValue(id, out var k) && k.Form is not null ? k.Trait : null,
-                        LearnedHeads.Of(CoverageModel.Shipped) with { Group = id => exclusive.GetValueOrDefault(id) },
+                        LearnedHeads.Of(CoverageModel.Shipped) with { Group = id => LearnedHeads.SuggestedIn(id, exclusive.GetValueOrDefault(id)) },
                         modlist)]
                     : Array.Empty<IRecipe>(),
                 .. ModestyRecipe.For(keywords) is { } modesty ? [modesty] : Array.Empty<IRecipe>(),

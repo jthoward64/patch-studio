@@ -27,6 +27,23 @@ internal static partial class LearnedHeads
         return Graded(keyword) && Grade().Replace(womens, "") is var garment && CoverageRules.Keywords.Contains(garment) ? garment : womens;
     }
 
+    /// <summary>
+    /// The group a keyword is suggested one of: its own exclusive group, with a top and a bra joined, and a bottom and what is
+    /// worn beneath it, one piece seldom being both.
+    /// </summary>
+    /// <param name="keyword">The keyword's editor ID.</param>
+    /// <param name="exclusive">Its own exclusive group; null when it has none.</param>
+    public static string? SuggestedIn(string keyword, string? exclusive) => (exclusive ?? keyword) switch
+    {
+        "AND/ArmorTop" or "AND/Bra" => "AND/Top",
+        "AND/ArmorTop/Male" or "AND/Bra/Male" => "AND/Top/Male",
+        "AND/ArmorBottom" or "AND/Hotpants" or "AND/Thong" or "AND/Underwear" or "AND/CString" => "AND/Bottom",
+        "AND/ArmorBottom/Male" or "AND/Hotpants/Male" or "AND/Thong/Male" or "AND/Underwear/Male" or "AND/BananaHammock" => "AND/Bottom/Male",
+        "SLA_ArmorPartTop" or "SLA_Brabikini" => "SLA/Top",
+        "SLA_ArmorPartBottom" or "SLA/Pants" or "SLA/Panties" => "SLA/Bottom",
+        _ => exclusive,
+    };
+
     // Advanced Nudity Detection's garments in their see-through grades, a no-cover form apart, as it is a garment of its own
     private static bool Graded(string keyword) => keyword.StartsWith("AND_", StringComparison.Ordinal) && !keyword.Contains("_NoCover", StringComparison.Ordinal);
 

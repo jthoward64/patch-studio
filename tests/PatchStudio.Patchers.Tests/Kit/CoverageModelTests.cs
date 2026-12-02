@@ -147,15 +147,17 @@ public sealed class CoverageModelTests
     }
 
     [Fact]
-    public void OfKeywordsThatExcludeEachOtherOnlyTheOneFurthestOverItsThresholdHolds()
+    public void OfKeywordsInOneGroupOnlyTheLikeliestHolds()
     {
-        // both read the same head, the second with a threshold it clears by less
-        var mini = Curtain with { Keyword = "Mini" };
-        var learned = new LearnedKeywords(Tiny(), _ => "Curtain") { Group = _ => "skirts" };
-        var outcomes = Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain, mini, Top], learned).Outcomes(Armor()).ToList();
+        // the curtain is the likelier, the top the further over its lower threshold
+        var recipe = Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain, Top], new LearnedKeywords(Pair(), k => k) { Group = _ => "piece" });
+        var outcomes = recipe.Outcomes(Armor()).ToList();
 
-        outcomes.Count(o => o.Holds).ShouldBe(1);
-        outcomes.Where(o => !o.Holds && !o.Gated).ShouldAllBe(o => o.OutrankedBy != null);
+        recipe.Group("Top").ShouldBe("piece");
+        outcomes.Single(o => o.Rule.Keyword == "Curtain").Holds.ShouldBeTrue();
+        var top = outcomes.Single(o => o.Rule.Keyword == "Top");
+        top.Holds.ShouldBeFalse();
+        top.OutrankedBy.ShouldBe("Curtain");
     }
 
     [Fact]
@@ -166,17 +168,30 @@ public sealed class CoverageModelTests
     private static double Blend(double margin) => (0.5 + (1 / (1 + Math.Exp(-margin)))) / 2;
 
     // one keyword, one network of zeros, and one tree splitting an input below a half: -2 to the left, 2 to the right
-    private static CoverageModel Tiny(int split = 0, double clip = 6)
-    {
-        (string Name, string Type, int[] Shape, byte[] Bytes)[] arrays =
+    private static CoverageModel Tiny(int split = 0, double clip = 6) =>
+        Model("\"Curtain\"", "0.5", "0.9", clip,
         [
             Floats("fill", [0.9f, 0]), Floats("mean", [0, 0]), Floats("scale", [1, 1]),
             Halves("n0.w1", [1, 2]), Floats("n0.b1", [0]), Halves("n0.w2", [1, 1]), Floats("n0.b2", [0]), Halves("n0.w3", [1, 1]), Floats("n0.b3", [0]),
             Floats("tree.base", [0]), ("tree.feature", "int16", [3], Bytes<short>([(short)split, -1, -1])), Floats("tree.cut", [0.5f, -2, 2]),
             Ints("tree.left", [1, -1, -1]), Ints("tree.right", [2, -1, -1]), Ints("tree.start", [0, 3]), Ints("tree.count", [1]),
-        ];
+        ]);
+
+    // Tiny's curtain beside a top whose one tree is a leaf of 0.4, under thresholds of 0.6 and 0.3
+    private static CoverageModel Pair() =>
+        Model("\"Curtain\",\"Top\"", "0.6,0.3", "0.9,0.9", 6,
+        [
+            Floats("fill", [0.9f, 0]), Floats("mean", [0, 0]), Floats("scale", [1, 1]),
+            Halves("n0.w1", [1, 2]), Floats("n0.b1", [0]), Halves("n0.w2", [1, 1]), Floats("n0.b2", [0]), Halves("n0.w3", [2, 1]), Floats("n0.b3", [0, 0]),
+            Floats("tree.base", [0, 0]), ("tree.feature", "int16", [4], Bytes<short>([0, -1, -1, -1])), Floats("tree.cut", [0.5f, -2, 2, 0.4f]),
+            Ints("tree.left", [1, -1, -1, -1]), Ints("tree.right", [2, -1, -1, -1]), Ints("tree.start", [0, 3, 4]), Ints("tree.count", [1, 1]),
+        ]);
+
+    // the trainer's file: a header naming the keywords and thresholds, then the arrays it lists
+    private static CoverageModel Model(string keywords, string women, string men, double clip, (string Name, string Type, int[] Shape, byte[] Bytes)[] arrays)
+    {
         var listed = string.Join(",", arrays.Select(a => $$"""{"name":"{{a.Name}}","type":"{{a.Type}}","shape":[{{string.Join(",", a.Shape)}}]}"""));
-        var header = Encoding.UTF8.GetBytes($$"""{"inputs":["{{Opaque}}","sex:male"],"keywords":["Curtain"],"women":[0.5],"men":[0.9],"networks":1,"clip":{{clip.ToString(System.Globalization.CultureInfo.InvariantCulture)}},"arrays":[{{listed}}]}""");
+        var header = Encoding.UTF8.GetBytes($$"""{"inputs":["{{Opaque}}","sex:male"],"keywords":[{{keywords}}],"women":[{{women}}],"men":[{{men}}],"networks":1,"clip":{{clip.ToString(System.Globalization.CultureInfo.InvariantCulture)}},"arrays":[{{listed}}]}""");
         using var model = new MemoryStream();
         model.Write(Encoding.ASCII.GetBytes("PSCM"));
         model.Write(BitConverter.GetBytes(header.Length));

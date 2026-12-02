@@ -46,6 +46,10 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
         }
     }
 
+    /// <summary>The group of keywords a keyword is suggested one of, the likeliest holding; null when it is suggested on its own.</summary>
+    /// <param name="keyword">The keyword's editor ID.</param>
+    public string? Group(string keyword) => learned?.Group?.Invoke(keyword);
+
     /// <summary>This Recipe going by its rules alone, without the model.</summary>
     public CoverageRecipe Rules() => new(info, coverage, written, trait, modlist: modlist);
 
@@ -109,21 +113,17 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
         return (OnePerGroup(Outranked(outcomes)), read);
     }
 
-    // of the keywords holding for a wearer that exclude each other, only the one furthest over its threshold holds; one
-    // the model does not decide gives way to one it does
+    // of the keywords holding for a wearer in one group, only the likeliest holds; one the model does not decide gives way
+    // to one it does
     private List<RuleOutcome> OnePerGroup(List<RuleOutcome> outcomes)
     {
-        if (learned?.Group is not { } group)
-        {
-            return outcomes;
-        }
-        var likeliest = outcomes.Where(o => o.Holds && group(o.Rule.Keyword) is not null).GroupBy(o => group(o.Rule.Keyword)!, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.MaxBy(Margin)!.Rule.Keyword, StringComparer.Ordinal);
-        return [.. outcomes.Select(o => o.Holds && group(o.Rule.Keyword) is { } g && likeliest[g] != o.Rule.Keyword ? o with { OutrankedBy = likeliest[g] } : o)];
+        var likeliest = outcomes.Where(o => o.Holds && Group(o.Rule.Keyword) is not null).GroupBy(o => Group(o.Rule.Keyword)!, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.MaxBy(Likelihood)!.Rule.Keyword, StringComparer.Ordinal);
+        return [.. outcomes.Select(o => o.Holds && Group(o.Rule.Keyword) is { } g && likeliest[g] != o.Rule.Keyword ? o with { OutrankedBy = likeliest[g] } : o)];
     }
 
-    private static double Margin(RuleOutcome outcome) =>
-        outcome.Terms.FirstOrDefault(t => t.Term.Measure is LearnedLikelihood) is { Value: { } likelihood, Term: var term } ? likelihood / term.AtLeast : 0;
+    private static double Likelihood(RuleOutcome outcome) =>
+        outcome.Terms.FirstOrDefault(t => t.Term.Measure is LearnedLikelihood) is { Value: { } likelihood } ? likelihood : 0;
 
     // each outcome marked with the first keyword holding for the same wearer that outranks it
     private static List<RuleOutcome> Outranked(List<RuleOutcome> outcomes)

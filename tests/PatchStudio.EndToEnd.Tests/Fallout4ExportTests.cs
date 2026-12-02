@@ -40,7 +40,7 @@ public sealed class Fallout4ExportTests
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();
-        result.Files.ShouldBe(["Out.esp"]);
+        result.Files.ShouldBe(["Out.esp", "meta.ini"]);
         using var written = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);
         var exported = written.Armors.ShouldHaveSingleItem();
         exported.FormKey.ShouldBe(coat.FormKey);

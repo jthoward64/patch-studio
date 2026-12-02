@@ -94,7 +94,7 @@ public sealed class ExportViewModelTests
         await export.Export.Execute().ToTask().ConfigureAwait(true);
 
         export.Problems.ShouldBeEmpty();
-        export.Result.ShouldBe(Formats.Format(Formats.ExportDone, 1, game.Tree.Path("out")));
+        export.Result.ShouldBe(Formats.Format(Formats.ExportDone, 2, game.Tree.Path("out")));
         using var written = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
         written.Armors.ShouldHaveSingleItem().Keywords!.Select(k => k.FormKey).ShouldBe([game.Keyword("ArmorHeavy")]);
     });
@@ -151,7 +151,7 @@ public sealed class ExportViewModelTests
     });
 
     private static Task Previewed(ExportViewModel export, string[] paths) =>
-        Ui.Until(() => export.Output.Select(o => o.Path).Order(StringComparer.Ordinal).SequenceEqual(paths.Order(StringComparer.Ordinal)), "the preview",
+        Ui.Until(() => export.Output.Select(o => o.Path).Order(StringComparer.Ordinal).SequenceEqual(paths.Append("meta.ini").Order(StringComparer.Ordinal)), "the preview",
             () => string.Join(" | ", export.Output.Select(o => o.Path)));
 
     [Fact]

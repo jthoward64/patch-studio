@@ -64,7 +64,7 @@ public sealed class DistributionEndToEndTests
         game.Files("Out", "Manual_DISTR.ini", File.ReadAllText(game.Tree.Path("out/Manual_DISTR.ini")));
         var recruit = game.Mod("Later").Npcs.AddNew("Recruit");
         recruit.Keywords = [new FormLink<IKeywordGetter>(npcKeyword)];
-        result.Files.ShouldBe(["Manual_DISTR.ini"]);
+        result.Files.ShouldBe(["Manual_DISTR.ini", "meta.ini"]);
         var given = Given(SkyrimMo2.Open(game.Write(), new Project(modlist.Id, [])));
         given[guard.FormKey].ShouldBe([new DistributeItem(sword.FormKey, Count: 2)]);
         given[recruit.FormKey].ShouldBe([new DistributeItem(sword.FormKey, Count: 2)]);
@@ -90,7 +90,7 @@ public sealed class DistributionEndToEndTests
 
         result.Problems.ShouldHaveSingleItem().ShouldBeOfType<RuleRecordByRecord>().Reason.ShouldBe(RuleSplitReason.WriterCannotWrite);
         const string Path = "Manual - Goods.esp_DISTR.ini";
-        result.Files.ShouldBe([Path]);
+        result.Files.ShouldBe([Path, "meta.ini"]);
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
         var given = Given(SkyrimMo2.Open(game.Write(), new Project(modlist.Id, [])));
         given[bandit.FormKey].ShouldBe([new AddEntry(RecordList.Perks, perk.FormKey, 1)]);

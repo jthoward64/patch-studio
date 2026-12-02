@@ -109,7 +109,7 @@ public sealed class ViewBindingTests
         choice.Selected = choice.Options.Single(o => o.Writer == "kid");
         await Ui.Until(() => canExport && !export.Working, "export to be ready").ConfigureAwait(true);
         await export.Export.Execute().ToTask().ConfigureAwait(true);
-        var message = Formats.Format(Formats.ExportDone, Plugins, folder);
+        var message = Formats.Format(Formats.ExportDone, Plugins + 1, folder); // and its meta.ini
         await Ui.Until(() => Shows(window, message), "the outcome on screen", () => export.Result ?? "none").ConfigureAwait(true);
 
         var outcome = window.FindControl<ScrollViewer>("Outcome")!;

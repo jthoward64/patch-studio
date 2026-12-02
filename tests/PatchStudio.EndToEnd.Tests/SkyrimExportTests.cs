@@ -34,7 +34,7 @@ public sealed class SkyrimExportTests
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();
-        result.Files.ShouldBe(["Out.esp"]);
+        result.Files.ShouldBe(["Out.esp", "meta.ini"]);
         using var written = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
         written.ModHeader.MasterReferences.Select(m => m.Master.FileName.String).ShouldBe(["Skyrim.esm", "Armory.esp"], ignoreOrder: true);
         var armor = written.Armors.ShouldHaveSingleItem();
@@ -80,7 +80,7 @@ public sealed class SkyrimExportTests
         var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
-        result.Files.ShouldBe(["Vanilla - Armory.esp_KID.ini", "SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini"]);
+        result.Files.ShouldBe(["Vanilla - Armory.esp_KID.ini", "SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini", "meta.ini"]);
         game.Tree.Lines("out/Vanilla - Armory.esp_KID.ini").ShouldContain($"Keyword = ArmorHeavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp|NONE|100");
         game.Tree.Lines("out/SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini").ShouldContain(
             $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToRemove=Skyrim.esm|{game.Keyword("ArmorLight").ID:X}");
@@ -109,11 +109,11 @@ public sealed class SkyrimExportTests
         unchosen.Files.ShouldBeEmpty();
         unchosen.Problems.ShouldBeEmpty();
         kid.Problems.ShouldBeEmpty();
-        kid.Files.ShouldBe(["Manual - Armory.esp_KID.ini", "Vanilla - Armory.esp_KID.ini", "SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini"]);
+        kid.Files.ShouldBe(["Manual - Armory.esp_KID.ini", "Vanilla - Armory.esp_KID.ini", "SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini", "meta.ini"]);
         game.Tree.Lines("kid/Manual - Armory.esp_KID.ini").ShouldContain($"Keyword = VendorItemArmor|Armor|0x{plate.FormKey.ID:X}~Armory.esp|NONE|100");
         game.Tree.Lines("kid/Vanilla - Armory.esp_KID.ini").ShouldContain($"Keyword = ArmorHeavy|Armor|0x{plate.FormKey.ID:X}~Armory.esp|NONE|100");
         okt.Problems.ShouldBeEmpty();
-        okt.Files.ShouldBe(["SKSE/Plugins/OutfitKeywordTagger/Edits.json"]);
+        okt.Files.ShouldBe(["SKSE/Plugins/OutfitKeywordTagger/Edits.json", "meta.ini"]);
         var entry = JsonNode.Parse(File.ReadAllText(game.Tree.Path("okt/SKSE/Plugins/OutfitKeywordTagger/Edits.json")))!["armors"]![Key(plate.FormKey)]!;
         entry["add"]!.AsArray().Select(n => n!.GetValue<string>()).ShouldBe([Key(game.Keyword("ArmorHeavy")), Key(vendor)], ignoreOrder: true);
         entry["remove"]!.AsArray().Select(n => n!.GetValue<string>()).ShouldBe([Key(game.Keyword("ArmorLight"))]);
@@ -167,7 +167,7 @@ public sealed class SkyrimExportTests
         plan.Notes.ShouldBeEmpty();
         plan.Rules.ShouldHaveSingleItem();
         result.Problems.ShouldBeEmpty();
-        result.Files.ShouldBe([Path]);
+        result.Files.ShouldBe([Path, "meta.ini"]);
         game.Tree.Lines($"out/{Path}").ShouldContain(
             $"filterByKeywordsOr=Skyrim.esm|{light.ID:X},Skyrim.esm|{cuirass.ID:X}:filterByKeywordsExcluded=Skyrim.esm|{heavy.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}");
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
@@ -215,7 +215,7 @@ public sealed class SkyrimExportTests
         note.OnlyInRule.ShouldBeEmpty();
         plan.Rules.ShouldHaveSingleItem();
         result.Problems.ShouldBe(plan.Notes);
-        result.Files.ShouldBe([Path]);
+        result.Files.ShouldBe([Path, "meta.ini"]);
         game.Tree.Lines($"out/{Path}").ShouldContain(
             $"Keyword = VendorItemArmor|Armor|0x{light.ID:X}~Skyrim.esm,0x{cuirass.ID:X}~Skyrim.esm,-0x{heavy.ID:X}~Skyrim.esm|NONE|100");
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
@@ -267,7 +267,7 @@ public sealed class SkyrimExportTests
         note.OnlyInRule.ShouldBeEmpty();
         plan.Rules.ShouldHaveSingleItem();
         result.Problems.ShouldBe(plan.Notes);
-        result.Files.ShouldBe([Path]);
+        result.Files.ShouldBe([Path, "meta.ini"]);
         game.Tree.Lines($"out/{Path}").ShouldContain("Keyword = Marked|GuardKw,-ActorTypeUndead|NONE|NONE");
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
         var later = game.Mod("Later");
@@ -491,7 +491,7 @@ public sealed class SkyrimExportTests
         var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("plugin"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
-        result.Files.ShouldBe(["Out.esp"]);
+        result.Files.ShouldBe(["Out.esp", "meta.ini"]);
         using var esp = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("plugin/Out.esp"), SkyrimRelease.SkyrimSE);
         esp.EnumerateMajorRecords().Select(r => r.EditorID).Where(e => e?.StartsWith("PS_Empty", StringComparison.Ordinal) ?? false).Order()
             .ShouldBe(CreatableKinds.Names.Select(t => "PS_Empty" + t).Order());
@@ -513,7 +513,7 @@ public sealed class SkyrimExportTests
         var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
-        result.Files.ShouldBe(["Manual - Foo.esm_KID.ini", "Manual - Foo.esp_KID.ini"]);
+        result.Files.ShouldBe(["Manual - Foo.esm_KID.ini", "Manual - Foo.esp_KID.ini", "meta.ini"]);
         game.Tree.Lines("out/Manual - Foo.esm_KID.ini").ShouldContain($"Keyword = VendorItemArmor|Armor|0x{master.FormKey.ID:X}~Foo.esm|NONE|100");
         game.Tree.Lines("out/Manual - Foo.esp_KID.ini").ShouldContain($"Keyword = VendorItemArmor|Armor|0x{plugin.FormKey.ID:X}~Foo.esp|NONE|100");
     }

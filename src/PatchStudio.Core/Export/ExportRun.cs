@@ -7,7 +7,7 @@ using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
 
-/// <summary>Exports a project to a folder or a <c>.zip</c>.</summary>
+/// <summary>Exports a project to a folder or a <c>.zip</c>, with a Mod Organizer 2 <c>meta.ini</c> unless the folder already has one.</summary>
 public static class ExportRun
 {
     /// <param name="session">The project.</param>
@@ -40,6 +40,11 @@ public static class ExportRun
             {
                 result = result with { Files = [.. result.Files, .. Blank(session.TakenIn, staging, result.Files)] };
             }
+            if (result.Files.Count > 0 && (zip || !File.Exists(Path.Combine(folder, ModMeta.FileName))))
+            {
+                ModMeta.Write(staging, session.Modlist.Release, DateOnly.FromDateTime(DateTime.Now));
+                result = result with { Files = [.. result.Files, ModMeta.FileName] };
+            }
             return zip ? Zipped(result, staging, folder, name) : Placed(result, staging, folder);
         }
         finally
@@ -70,7 +75,7 @@ public static class ExportRun
         }
         catch
         {
-            ExportedMods.Record(folder, placed, complete: false);
+            ExportedMods.Record(folder, Listed(placed), complete: false);
             throw;
         }
         var outcome = result with
@@ -79,9 +84,12 @@ public static class ExportRun
             Problems = [.. result.Problems, .. refused.Order(StringComparer.OrdinalIgnoreCase).Select(f => new NotOurs(f))],
             Complete = result.Complete && refused.Count == 0,
         };
-        ExportedMods.Record(folder, outcome.Files, outcome.Complete);
+        ExportedMods.Record(folder, Listed(outcome.Files), outcome.Complete);
         return outcome;
     }
+
+    // a mod manager edits the meta.ini once it is there, so no export lists it to replace or remove
+    private static IEnumerable<string> Listed(IEnumerable<string> placed) => placed.Where(f => !ModMeta.Is(f));
 
     // what the writers say they wrote, never what a failed one left in staging
     private static IEnumerable<string> Written(ExportResult result) => result.Files.Select(Slashed).Distinct(StringComparer.OrdinalIgnoreCase);

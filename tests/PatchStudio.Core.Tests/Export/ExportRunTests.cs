@@ -10,6 +10,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.ModManagers;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -32,7 +33,7 @@ public sealed class ExportRunTests
         var result = ExportRun.Write(session, ExportFormat.Plugin, output, "New", zip: false);
 
         result.Files.ShouldBe(["New.esp"]);
-        Directory.GetFiles(output).Select(Path.GetFileName).Order(StringComparer.Ordinal).ShouldBe([ExportRun.Manifest, "New.esp", "keep.txt"]);
+        Directory.GetFiles(output).Select(Path.GetFileName).Order(StringComparer.Ordinal).ShouldBe([ExportRun.Manifest, "New.esp", "keep.txt", "meta.ini"]);
         File.Exists(tree.Path("escape.txt")).ShouldBeTrue();
         File.ReadAllLines(Path.Combine(output, ExportRun.Manifest)).ShouldBe(["New.esp"]);
     }
@@ -46,10 +47,11 @@ public sealed class ExportRunTests
         var (files, result) = ExportPreview.Of(session, ExportFormat.Plugin, "Mine");
 
         result.Problems.ShouldBeEmpty();
-        var plugin = files.ShouldHaveSingleItem();
-        plugin.Path.ShouldBe("Mine.esp");
+        files.Select(f => f.Path).ShouldBe(["meta.ini", "Mine.esp"]);
+        var plugin = files[1];
         plugin.Size.ShouldBeGreaterThan(0);
         plugin.Text.ShouldBeNull();
+        files[0].Text.ShouldBe(MetaText());
     }
 
     [Fact]
@@ -64,7 +66,28 @@ public sealed class ExportRunTests
         Directory.GetFiles(tree.Path("out")).Select(Path.GetFileName).ShouldBe(["Mine.zip", ExportRun.Manifest], ignoreOrder: true);
         File.ReadAllLines(tree.Path($"out/{ExportRun.Manifest}")).ShouldBe(["Mine.zip"]);
         using var archive = ZipFile.OpenRead(tree.Path("out/Mine.zip"));
-        archive.Entries.Select(e => e.FullName).ShouldBe(["Mine.esp"]);
+        archive.Entries.Select(e => e.FullName).ShouldBe(["Mine.esp", "meta.ini"]);
+        using var meta = new StreamReader(archive.GetEntry("meta.ini")!.Open());
+        meta.ReadToEnd().ShouldBe(MetaText());
+    }
+
+    [Fact]
+    public void AFolderExportWritesAModOrganizerMetaIniOnceAndNeverReplacesOrRemovesIt()
+    {
+        using var tree = new TempTree();
+        var session = Session(tree);
+        var output = tree.Path("out");
+
+        ExportRun.Write(session, ExportFormat.Plugin, output, "Mine", zip: false).Files.ShouldBe(["Mine.esp", "meta.ini"]);
+
+        File.ReadAllText(Path.Combine(output, "meta.ini")).ShouldBe(MetaText());
+        ExportedMods.Listed(output).ShouldBe(["Mine.esp"]);
+        var read = MetaIni.Read("Mine", output);
+        read.Version.ShouldBe(Today());
+        read.NexusId.ShouldBeNull();
+        File.WriteAllText(Path.Combine(output, "meta.ini"), "[General]\nversion=edited\n");
+        ExportRun.Write(session, ExportFormat.Plugin, output, "Other", zip: false).Files.ShouldBe(["Other.esp"]);
+        File.ReadAllText(Path.Combine(output, "meta.ini")).ShouldBe("[General]\nversion=edited\n");
     }
 
     [Fact]
@@ -78,7 +101,7 @@ public sealed class ExportRunTests
 
         var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Mine", zip: false, switchOff: true);
 
-        result.Files.ShouldBe(["Mine.esp", "Heavy_KID.ini", "SKSE/Plugins/a.ini"]);
+        result.Files.ShouldBe(["Mine.esp", "Heavy_KID.ini", "SKSE/Plugins/a.ini", "meta.ini"]);
         new FileInfo(tree.Path("out/SKSE/Plugins/a.ini")).Length.ShouldBe(0);
         File.ReadAllText(tree.Path("escape.ini")).ShouldBe("outside");
         File.ReadAllText(tree.Path("rooted.ini")).ShouldBe("outside");
@@ -152,8 +175,8 @@ public sealed class ExportRunTests
 
         using (var archive = ZipFile.OpenRead(Path.Combine(folder, "Out.zip")))
         {
-            var entry = archive.Entries.ShouldHaveSingleItem();
-            entry.FullName.ShouldBe("a.ini");
+            archive.Entries.Select(e => e.FullName).ShouldBe(["a.ini", "meta.ini"]);
+            var entry = archive.GetEntry("a.ini")!;
             using var text = new StreamReader(entry.Open());
             text.ReadToEnd().ShouldBe("good");
         }
@@ -170,8 +193,10 @@ public sealed class ExportRunTests
         tree.File("made/.mm_overwrite_log.txt", "");
 
         ExportedMods.Foreign(made).ShouldBeFalse();
-        ExportRun.Write(session, ExportFormat.Plugin, made, "Out", zip: false).Problems.ShouldBeEmpty();
+        var result = ExportRun.Write(session, ExportFormat.Plugin, made, "Out", zip: false);
 
+        result.Problems.ShouldBeEmpty();
+        result.Files.ShouldBe(["Out.esp"]);
         File.ReadAllText(Path.Combine(made, "meta.ini")).ShouldBe("[General]\n");
         File.Exists(Path.Combine(made, "Out.esp")).ShouldBeTrue();
         tree.File("deeper/textures/meta.ini", "theirs");
@@ -204,6 +229,11 @@ public sealed class ExportRunTests
         tree.File("theirs/.notes.partial", "theirs");
         ExportedMods.Foreign(tree.Path("theirs")).ShouldBeTrue();
     }
+
+    private static string Today() => DateTime.Now.ToString("yyyy.MM.dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string MetaText() =>
+        $"[General]{Environment.NewLine}gameName=SkyrimSE{Environment.NewLine}modid=0{Environment.NewLine}version={Today()}{Environment.NewLine}comments=Made with PatchStudio{Environment.NewLine}";
 
     // a config writer writing the named files with the given text, then failing when asked to
     private sealed class Scripted(string id, string[] names, string contents) : IWriter

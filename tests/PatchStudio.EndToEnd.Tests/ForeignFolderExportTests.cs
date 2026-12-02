@@ -72,7 +72,8 @@ public sealed class ForeignFolderExportTests
 
         first.Problems.ShouldBeEmpty();
         second.Problems.ShouldBeEmpty();
-        second.Files.ShouldBe(first.Files);
+        first.Files.ShouldBe(["Out.esp", "meta.ini"]);
+        second.Files.ShouldBe(["Out.esp"]);
         File.Exists(Path.Combine(folder, "Out.esp")).ShouldBeTrue();
     }
 

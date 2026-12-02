@@ -74,8 +74,8 @@ public sealed class RuleImportTests
         var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false, switchOff: true);
 
         session.TakenIn.ShouldBe([Armor], ignoreOrder: true);
-        kept.Files.ShouldBe(["Out.esp"]);
-        result.Files.ShouldBe(["Out.esp", Armor]);
+        kept.Files.ShouldBe(["Out.esp", "meta.ini"]);
+        result.Files.ShouldBe(["Out.esp", Armor, "meta.ini"]);
         preview.Select(f => (f.Path, f.Text)).ShouldContain((Armor, ""));
         new FileInfo(game.Tree.Path($"out/{Armor}")).Length.ShouldBe(0);
         File.ReadAllText(game.Tree.Path($"out/{ExportRun.Manifest}")).ShouldContain(Armor, Case.Sensitive);

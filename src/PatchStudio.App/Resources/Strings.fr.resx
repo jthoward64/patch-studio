@@ -3186,14 +3186,14 @@
   <data name="RunRecipesGroupsIntro" xml:space="preserve">
     <value>Sur les enregistrements qui ont déjà des Traits d'un groupe :</value>
   </data>
-  <data name="RunRecipesAdd" xml:space="preserve">
-    <value>Ajouter à côté</value>
+  <data name="RunRecipesMerge" xml:space="preserve">
+    <value>Fusionner</value>
   </data>
   <data name="RunRecipesSkip" xml:space="preserve">
-    <value>Ignorer ces enregistrements</value>
+    <value>Ignorer</value>
   </data>
   <data name="RunRecipesReplace" xml:space="preserve">
-    <value>Les remplacer</value>
+    <value>Remplacer</value>
   </data>
   <data name="RunRecipesOptions" xml:space="preserve">
     <value>Options</value>

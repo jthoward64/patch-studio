@@ -3216,14 +3216,14 @@
   <data name="RunRecipesGroupsIntro" xml:space="preserve">
     <value>對已有某群組特性的記錄：</value>
   </data>
-  <data name="RunRecipesAdd" xml:space="preserve">
-    <value>一併新增</value>
+  <data name="RunRecipesMerge" xml:space="preserve">
+    <value>合併</value>
   </data>
   <data name="RunRecipesSkip" xml:space="preserve">
-    <value>略過這些記錄</value>
+    <value>略過</value>
   </data>
   <data name="RunRecipesReplace" xml:space="preserve">
-    <value>取代它們</value>
+    <value>取代</value>
   </data>
   <data name="RunRecipesOptions" xml:space="preserve">
     <value>選項</value>

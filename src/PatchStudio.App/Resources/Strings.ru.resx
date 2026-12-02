@@ -3195,14 +3195,14 @@
   <data name="RunRecipesGroupsIntro" xml:space="preserve">
     <value>Для записей, у которых уже есть особенности группы:</value>
   </data>
-  <data name="RunRecipesAdd" xml:space="preserve">
-    <value>Добавить к ним</value>
+  <data name="RunRecipesMerge" xml:space="preserve">
+    <value>Объединить</value>
   </data>
   <data name="RunRecipesSkip" xml:space="preserve">
-    <value>Пропустить эти записи</value>
+    <value>Пропустить</value>
   </data>
   <data name="RunRecipesReplace" xml:space="preserve">
-    <value>Заменить их</value>
+    <value>Заменить</value>
   </data>
   <data name="RunRecipesOptions" xml:space="preserve">
     <value>Параметры</value>

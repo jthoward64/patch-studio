@@ -3156,11 +3156,11 @@
   <data name="RunRecipesGroupsIntro" xml:space="preserve">
     <value>Bei Records, die schon Traits einer Gruppe haben:</value>
   </data>
-  <data name="RunRecipesAdd" xml:space="preserve">
-    <value>Daneben hinzufügen</value>
+  <data name="RunRecipesMerge" xml:space="preserve">
+    <value>Zusammenführen</value>
   </data>
   <data name="RunRecipesSkip" xml:space="preserve">
-    <value>Diese Records überspringen</value>
+    <value>Überspringen</value>
   </data>
   <data name="RunRecipesReplace" xml:space="preserve">
     <value>Ersetzen</value>

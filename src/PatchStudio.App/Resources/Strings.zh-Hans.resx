@@ -3201,14 +3201,14 @@
   <data name="RunRecipesGroupsIntro" xml:space="preserve">
     <value>对已有某组特性的记录：</value>
   </data>
-  <data name="RunRecipesAdd" xml:space="preserve">
-    <value>在其旁添加</value>
+  <data name="RunRecipesMerge" xml:space="preserve">
+    <value>合并</value>
   </data>
   <data name="RunRecipesSkip" xml:space="preserve">
-    <value>跳过这些记录</value>
+    <value>跳过</value>
   </data>
   <data name="RunRecipesReplace" xml:space="preserve">
-    <value>替换它们</value>
+    <value>替换</value>
   </data>
   <data name="RunRecipesOptions" xml:space="preserve">
     <value>选项</value>

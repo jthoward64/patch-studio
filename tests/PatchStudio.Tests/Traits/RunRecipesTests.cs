@@ -65,10 +65,10 @@ public sealed class RunRecipesTests
         fixture.Asked.ShouldBe(0);
         var second = new RunRecipesViewModel(project.Session!.Patchers, 1);
         second.Recipes.ShouldAllBe(r => r.IsChecked);
-        second.Groups.Select(g => (g.Group, g.Selected.Choice)).ShouldBe([("G", GroupChoice.Add), ("H", GroupChoice.Add)]);
+        second.Groups.Select(g => (g.Group, g.Selected.Choice)).ShouldBe([("G", GroupChoice.Skip), ("H", GroupChoice.Skip)]);
         (second.Sex.Sex, second.FollowOns).ShouldBe((null, true));
         var ask = second.Ask(project.Session.Patchers);
-        (ask.Running, ask.Passes, ask.Skipped.Count, ask.Replaced.Count).ShouldBe((true, SuggestionStates.Passes, 0, 0));
+        (ask.Running, ask.Passes, ask.Skipped.Count, ask.Replaced.Count).ShouldBe((true, SuggestionStates.Passes, 2, 0));
     });
 
     [Fact]

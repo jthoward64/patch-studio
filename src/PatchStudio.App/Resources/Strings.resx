@@ -3360,14 +3360,14 @@
   <data name="RunRecipesGroupsIntro" xml:space="preserve">
     <value>On records that already have some of a group's Traits:</value>
   </data>
-  <data name="RunRecipesAdd" xml:space="preserve">
-    <value>Add alongside them</value>
+  <data name="RunRecipesMerge" xml:space="preserve">
+    <value>Merge</value>
   </data>
   <data name="RunRecipesSkip" xml:space="preserve">
-    <value>Skip those records</value>
+    <value>Skip</value>
   </data>
   <data name="RunRecipesReplace" xml:space="preserve">
-    <value>Replace them</value>
+    <value>Replace</value>
   </data>
   <data name="RunRecipesOptions" xml:space="preserve">
     <value>Options</value>

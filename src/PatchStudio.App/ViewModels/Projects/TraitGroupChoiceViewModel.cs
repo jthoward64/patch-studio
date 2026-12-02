@@ -14,8 +14,8 @@ internal sealed class TraitGroupChoiceViewModel(string group, string name) : Rea
 {
     public static IReadOnlyList<GroupChoiceOption> Options { get; } =
     [
-        new(GroupChoice.Add, Strings.RunRecipesAdd),
         new(GroupChoice.Skip, Strings.RunRecipesSkip),
+        new(GroupChoice.Merge, Strings.RunRecipesMerge),
         new(GroupChoice.Replace, Strings.RunRecipesReplace),
     ];
 

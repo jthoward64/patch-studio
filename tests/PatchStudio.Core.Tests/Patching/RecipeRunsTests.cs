@@ -47,7 +47,7 @@ public sealed class RecipeRunsTests
         SuggestionAsk Ask(GroupChoice choice) =>
             RecipeGroups.Run(setup.Sessions, [.. setup.Sessions.Recipes], new Dictionary<string, GroupChoice> { ["G"] = choice }, null, followOns: true);
 
-        var alongside = RecipeRuns.Run(setup.Sessions, replay, [setup.Record], Modlist, setup.Baseline, Ask(GroupChoice.Add), TestContext.Current.CancellationToken);
+        var alongside = RecipeRuns.Run(setup.Sessions, replay, [setup.Record], Modlist, setup.Baseline, Ask(GroupChoice.Merge), TestContext.Current.CancellationToken);
         var skipped = RecipeRuns.Run(setup.Sessions, replay, [setup.Record], Modlist, setup.Baseline, Ask(GroupChoice.Skip), TestContext.Current.CancellationToken);
 
         RecipeRuns.Actions([alongside]).Select(a => a.ShouldBeOfType<ApplyTrait>()).Select(a => (a.Trait, a.Records.Single(), a.Recipe))

@@ -3219,14 +3219,14 @@
   <data name="RunRecipesGroupsIntro" xml:space="preserve">
     <value>グループの特性をすでに持つレコードでは:</value>
   </data>
-  <data name="RunRecipesAdd" xml:space="preserve">
-    <value>併せて追加</value>
+  <data name="RunRecipesMerge" xml:space="preserve">
+    <value>統合</value>
   </data>
   <data name="RunRecipesSkip" xml:space="preserve">
-    <value>それらのレコードをスキップ</value>
+    <value>スキップ</value>
   </data>
   <data name="RunRecipesReplace" xml:space="preserve">
-    <value>置き換える</value>
+    <value>置き換え</value>
   </data>
   <data name="RunRecipesOptions" xml:space="preserve">
     <value>オプション</value>

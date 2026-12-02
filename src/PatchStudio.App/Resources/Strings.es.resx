@@ -3213,14 +3213,14 @@
   <data name="RunRecipesGroupsIntro" xml:space="preserve">
     <value>En registros que ya tienen rasgos de un grupo:</value>
   </data>
-  <data name="RunRecipesAdd" xml:space="preserve">
-    <value>Añadir junto a ellos</value>
+  <data name="RunRecipesMerge" xml:space="preserve">
+    <value>Combinar</value>
   </data>
   <data name="RunRecipesSkip" xml:space="preserve">
-    <value>Omitir esos registros</value>
+    <value>Omitir</value>
   </data>
   <data name="RunRecipesReplace" xml:space="preserve">
-    <value>Reemplazarlos</value>
+    <value>Reemplazar</value>
   </data>
   <data name="RunRecipesOptions" xml:space="preserve">
     <value>Opciones</value>

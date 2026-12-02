@@ -7,7 +7,7 @@ namespace PatchStudio.Core.Patching;
 public enum GroupChoice
 {
     /// <summary>Suggests more alongside them.</summary>
-    Add,
+    Merge,
 
     /// <summary>Suggests none of the group for a record having any.</summary>
     Skip,

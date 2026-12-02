@@ -18,7 +18,7 @@ public sealed class SlaCoverageRulesTests
     public SlaCoverageRulesTests()
     {
         _skyrim.Keywords.Add(new Keyword(new FormKey(_skyrim.ModKey, 0x6C0EC), SkyrimRelease.SkyrimSE) { EditorID = "ArmorCuirass" });
-        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini"), (0x8F40Du, "SLA_FullSkirt"), (0x8F40Eu, "SLA_MiniSkirt"), (0x8F326u, "SLA_KillerHeels"), (0x8E856u, "SLA_Brabikini"), (0x8F40Au, "SLA_PastiesNipple"), (0x8EDC1u, "SLA_PantiesNormal"), (0x8EDC2u, "SLA_ThongLowleg"), (0x8E858u, "SLA_ArmorSpendex"), (0x8FE9Fu, "SLA_HasLeggings"), (0x8FEA3u, "SLA_HasStockings") })
+        foreach (var (id, editorId) in new[] { (0x8F3FDu, "SLA_ArmorTransparent"), (0x8F40Fu, "SLA_MicroSkirt"), (0x8F3FFu, "SLA_ArmorCapeMini"), (0x8F40Du, "SLA_FullSkirt"), (0x8F40Eu, "SLA_MiniSkirt"), (0x8F326u, "SLA_KillerHeels"), (0x8E856u, "SLA_Brabikini"), (0x8F40Au, "SLA_PastiesNipple"), (0x8EDC1u, "SLA_PantiesNormal"), (0x8EDC2u, "SLA_ThongLowleg"), (0x8E858u, "SLA_ArmorSpendex"), (0x8FE9Fu, "SLA_HasLeggings"), (0x8FEA3u, "SLA_HasStockings"), (0x8C7F6u, "EroticArmor") })
         {
             _sla.Keywords.Add(new Keyword(new FormKey(_sla.ModKey, id), SkyrimRelease.SkyrimSE) { EditorID = editorId });
         }
@@ -163,6 +163,12 @@ public sealed class SlaCoverageRulesTests
         Suggested(boots).ShouldNotContain("outfit:SLA_HasStockings");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ABodyPieceBaringTheBreastsAndCrotchIsLeftForTheUserToCallErotic(bool shipped) =>
+        Suggested(new() { [Body] = 0.3 }, body: true, shipped: shipped).ShouldNotContain("outfit:EroticArmor");
+
     // both legs covered from the thigh to the calf this far off the skin
     private static FakeCoverage Legs(float gap, double betweenThighs)
     {
@@ -178,12 +184,18 @@ public sealed class SlaCoverageRulesTests
         return legs;
     }
 
-    private List<string> Suggested(FakeCoverage coverage)
+    // the rules alone unless shipped, which runs the recipe as the app does, the learned model with them
+    private List<string> Suggested(FakeCoverage coverage, bool body = false, bool shipped = false)
     {
         var item = _sla.Armors.AddNew("Item");
         item.Keywords = [_skyrim.Keywords.Single().ToLink()];
+        if (body)
+        {
+            item.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body };
+        }
         var modlist = new TestModlist(GameRelease.SkyrimSE, _skyrim, _sla) { Coverage = coverage };
-        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage").RulesAlone();
+        var coverageRecipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "coverage");
+        var recipe = shipped ? coverageRecipe : coverageRecipe.RulesAlone();
         return [.. recipe.Suggest(modlist.Context(item), RecipeAsks.Run()).Select(s => s.Trait)];
     }
 }

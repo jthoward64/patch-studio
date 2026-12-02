@@ -68,8 +68,6 @@ internal static class SlaRules
         // body outfits, one to a piece: how much of the body, how tight, how see-through
         // as SexLab Aroused names them: Sexy, form-fitting but not revealing; Naked, showing too much to be clothed; Slooty,
         // revealing without a bikini's cut
-        .. Both("EroticArmor", sex => [BreastsBare(sex, 0.2)], BodySlot),
-        .. Both("EroticArmor", sex => [Open(Regions.Genitals, Genitals(sex), 0.2)], BodySlot),
         .. Both("SLA_ArmorHalfNaked", _ => [Within(Torso(), 0.15, 0.45), Covered(Regions.Belly, Belly, 0.15)], BodySlot),
         .. Both("SLA_ArmorHalfNakedBikini", sex => [.. Front(sex, Any), Covered(Regions.Genitals, Genitals(sex), 0.6, Any), Open(Regions.Belly, BellyFront, 0.25, Any), Open(Regions.Body, Body, 0.25, Any)], BodyPieces),
         // one piece over the torso and crotch, the legs bare

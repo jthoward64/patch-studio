@@ -106,10 +106,10 @@
     },
     {
         "type": "file",
-        "path": "vendor/avalonia.wayland.12.1.6-session.2.nupkg",
-        "sha512": "6811a5ca501c8f484656a0042f839ab0f92c8c58a3fdb26311ae2b50c1663b04278fd7c12545edea752bf79d76a316acac13cbe297d6c8a375e3e087ce531b53",
+        "path": "vendor/avalonia.wayland.12.1.6-session.3.nupkg",
+        "sha512": "d5279ec97019fb0a2aea6261d358e51c3ef30051f139b996eeb0357219a1dc2f655c5e2d4d62c6be882ae425be2803123be1579f37efd79fc7f784fbd55432c7",
         "dest": "nuget-sources",
-        "dest-filename": "avalonia.wayland.12.1.6-session.2.nupkg"
+        "dest-filename": "avalonia.wayland.12.1.6-session.3.nupkg"
     },
     {
         "type": "file",

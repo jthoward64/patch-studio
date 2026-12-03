@@ -37,6 +37,20 @@ public sealed class GuiSettingsTests
     }
 
     [Fact]
+    public void KeepsWhetherTheFolderHelpWasSeen()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("PatchStudio/gui.xml");
+        var settings = GuiSettings.Load(path);
+        settings.RuleFolderHelpSeen.ShouldBeFalse();
+
+        settings.RuleFolderHelpSeen = true;
+        settings.Save();
+
+        GuiSettings.Load(path).RuleFolderHelpSeen.ShouldBeTrue();
+    }
+
+    [Fact]
     public void KeepsTheLanguageAndFollowsTheSystemWhenNoneIsChosen()
     {
         using var tree = new TempTree();

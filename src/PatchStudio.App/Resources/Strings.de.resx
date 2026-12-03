@@ -786,6 +786,15 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>{0} Regeln aus {1} Dateien in {2} importiert; {3} Dateien wurden nicht vollständig importiert.</value>
   </data>
+  <data name="RuleFolderHelpTitle" xml:space="preserve">
+    <value>Regeln aus einem Ordner importieren</value>
+  </data>
+  <data name="RuleFolderHelpText" xml:space="preserve">
+    <value>Wähle den obersten Ordner des Mods, so aufgebaut wie in Data, mit Ordnern wie SKSE oder meshes und Dateien wie *_KID.ini. Jedes Framework liest seine Regeln dort, wo es sie im Spiel sucht, daher findet ein tiefer liegender Ordner wie SKSE/Plugins/SkyPatcher/armor keine.</value>
+  </data>
+  <data name="RuleFolderHelpChoose" xml:space="preserve">
+    <value>Ordner _wählen…</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
     <value>{0} Regeln aus {1} Dateien importiert; {3} Dateien wurden nicht vollständig importiert. Die Regeln wirken im Spiel weiter, bis ein Export sie abschaltet oder diese Mods deaktiviert sind: {2}.</value>
   </data>

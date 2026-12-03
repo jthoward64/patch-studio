@@ -42,6 +42,7 @@ internal sealed class GuiSettings
         MainWindow = file.Root?.Element(Namespace + "window") is { } window
             ? new WindowSize((double)window.Attribute("width")!, (double)window.Attribute("height")!, (bool)window.Attribute("maximized")!)
             : null;
+        RuleFolderHelpSeen = (bool?)file.Root?.Element(Namespace + "import")?.Attribute("folderHelpSeen") ?? false;
     }
 
     public static string DefaultPath { get; } =
@@ -65,6 +66,9 @@ internal sealed class GuiSettings
     /// <summary>The main window's size as the user last left it, for when the compositor does not restore it.</summary>
     public WindowSize? MainWindow { get; set; }
 
+    /// <summary>Whether the user has gone past the help on what folder to pick for Rules From a Folder.</summary>
+    public bool RuleFolderHelpSeen { get; set; }
+
     public static GuiSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>
@@ -83,5 +87,6 @@ internal sealed class GuiSettings
                     Namespace + "window",
                     new XAttribute("width", MainWindow.Width),
                     new XAttribute("height", MainWindow.Height),
-                    new XAttribute("maximized", MainWindow.Maximized))));
+                    new XAttribute("maximized", MainWindow.Maximized)),
+            RuleFolderHelpSeen ? new XElement(Namespace + "import", new XAttribute("folderHelpSeen", true)) : null));
 }

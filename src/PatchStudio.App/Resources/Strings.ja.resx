@@ -813,6 +813,15 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>{2}内の{1}個のファイルから{0}件のルールをインポートしました。{3}個のファイルは一部のみインポートされました。</value>
   </data>
+  <data name="RuleFolderHelpTitle" xml:space="preserve">
+    <value>フォルダーからルールをインポート</value>
+  </data>
+  <data name="RuleFolderHelpText" xml:space="preserve">
+    <value>mod の最上位フォルダーを選んでください。Data に置いたときと同じ構成で、SKSE や meshes などのフォルダーや *_KID.ini などのファイルを含むものです。各フレームワークはゲーム内で探す場所からルールを読むため、SKSE/Plugins/SkyPatcher/armor のような内側のフォルダーでは何も見つかりません。</value>
+  </data>
+  <data name="RuleFolderHelpChoose" xml:space="preserve">
+    <value>フォルダーを選択(_F)…</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
     <value>{1}個のファイルから{0}件のルールをインポートしました。{3}個のファイルは一部のみインポートされました。エクスポートで無効にするか、次のmodを無効にするまで、ルールはゲーム内で適用され続けます：{2}。</value>
   </data>

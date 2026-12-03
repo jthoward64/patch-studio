@@ -810,6 +810,15 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>已从 {2} 中的 {1} 个文件导入 {0} 条规则；{3} 个文件未完整导入。</value>
   </data>
+  <data name="RuleFolderHelpTitle" xml:space="preserve">
+    <value>从文件夹导入规则</value>
+  </data>
+  <data name="RuleFolderHelpText" xml:space="preserve">
+    <value>请选择 mod 的顶层文件夹，即按 Data 中的布局组织、包含 SKSE 或 meshes 等文件夹以及 *_KID.ini 等文件的那个文件夹。每个框架都从它在游戏中查找的位置读取规则，因此更深一层的文件夹（如 SKSE/Plugins/SkyPatcher/armor）找不到任何规则。</value>
+  </data>
+  <data name="RuleFolderHelpChoose" xml:space="preserve">
+    <value>选择文件夹(_F)…</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
     <value>已从 {1} 个文件导入 {0} 条规则；{3} 个文件未完整导入。在导出将其停用或停用以下模组之前，这些规则仍会在游戏中生效：{2}。</value>
   </data>

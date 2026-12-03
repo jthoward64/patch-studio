@@ -828,6 +828,15 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>Imported {0} rules from {1} files in {2}; {3} files were not imported in full.</value>
   </data>
+  <data name="RuleFolderHelpTitle" xml:space="preserve">
+    <value>Import Rules From a Folder</value>
+  </data>
+  <data name="RuleFolderHelpText" xml:space="preserve">
+    <value>Choose the mod's top folder, laid out as it would be in Data, with folders such as SKSE or meshes and files such as *_KID.ini. Each framework reads its rules from where it looks for them in game, so a folder deeper inside, such as SKSE/Plugins/SkyPatcher/armor, finds none.</value>
+  </data>
+  <data name="RuleFolderHelpChoose" xml:space="preserve">
+    <value>Choose _Folder…</value>
+  </data>
   <data name="TakingInRules" xml:space="preserve">
     <value>Importing installed rules…</value>
   </data>

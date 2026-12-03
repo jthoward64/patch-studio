@@ -798,6 +798,15 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>{0} règles importées depuis {1} fichiers dans {2} ; {3} fichiers n'ont pas été importés en entier.</value>
   </data>
+  <data name="RuleFolderHelpTitle" xml:space="preserve">
+    <value>Importer des règles depuis un dossier</value>
+  </data>
+  <data name="RuleFolderHelpText" xml:space="preserve">
+    <value>Choisissez le dossier racine du mod, organisé comme il le serait dans Data, avec des dossiers comme SKSE ou meshes et des fichiers comme *_KID.ini. Chaque framework lit ses règles là où il les cherche en jeu, donc un dossier plus profond, comme SKSE/Plugins/SkyPatcher/armor, n'en trouve aucune.</value>
+  </data>
+  <data name="RuleFolderHelpChoose" xml:space="preserve">
+    <value>_Choisir un dossier…</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
     <value>{0} règles importées depuis {1} fichiers ; {3} fichiers n'ont pas été importés en entier. Les règles s'appliquent toujours en jeu jusqu'à ce qu'une exportation les désactive ou que ces mods soient désactivés : {2}.</value>
   </data>

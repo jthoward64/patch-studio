@@ -813,6 +813,15 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>已從 {2} 中的 {1} 個檔案匯入 {0} 條規則；{3} 個檔案未完整匯入。</value>
   </data>
+  <data name="RuleFolderHelpTitle" xml:space="preserve">
+    <value>從資料夾匯入規則</value>
+  </data>
+  <data name="RuleFolderHelpText" xml:space="preserve">
+    <value>請選擇 mod 的最上層資料夾，也就是依照 Data 中的配置、包含 SKSE 或 meshes 等資料夾以及 *_KID.ini 等檔案的那個資料夾。每個框架都從它在遊戲中尋找的位置讀取規則，因此更內層的資料夾（如 SKSE/Plugins/SkyPatcher/armor）找不到任何規則。</value>
+  </data>
+  <data name="RuleFolderHelpChoose" xml:space="preserve">
+    <value>選擇資料夾(_F)…</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
     <value>已從 {1} 個檔案匯入 {0} 條規則；{3} 個檔案未完整匯入。在匯出將其停用或停用以下 mod 之前，這些規則仍會在遊戲中生效：{2}。</value>
   </data>

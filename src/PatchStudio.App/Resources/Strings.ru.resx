@@ -810,6 +810,15 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>Импортировано правил: {0} из файлов ({1}) в {2}; не полностью импортировано файлов: {3}.</value>
   </data>
+  <data name="RuleFolderHelpTitle" xml:space="preserve">
+    <value>Импорт правил из папки</value>
+  </data>
+  <data name="RuleFolderHelpText" xml:space="preserve">
+    <value>Выберите верхнюю папку mod, устроенную так, как она лежала бы в Data, с папками вроде SKSE или meshes и файлами вроде *_KID.ini. Каждый framework читает свои правила там, где ищет их в игре, поэтому во вложенной папке, например SKSE/Plugins/SkyPatcher/armor, их не найти.</value>
+  </data>
+  <data name="RuleFolderHelpChoose" xml:space="preserve">
+    <value>_Выбрать папку…</value>
+  </data>
   <data name="NewProjectTookIn" xml:space="preserve">
     <value>Импортировано правил: {0} из файлов ({1}); не полностью импортировано файлов: {3}. Правила продолжают действовать в игре, пока экспорт их не отключит или не будут отключены эти моды: {2}.</value>
   </data>

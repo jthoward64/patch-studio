@@ -259,6 +259,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
     /// <summary>Asks for a folder to take rules in from; null when none is picked.</summary>
     public Interaction<Unit, string?> PickRuleFolder { get; } = new();
 
+    /// <summary>Says what folder to pick for Rules From a Folder; true to go on to pick one.</summary>
+    public Interaction<Unit, bool> ExplainRuleFolder { get; } = new();
+
     /// <summary>Asks the view to show the settings dialog until it closes.</summary>
     public Interaction<SettingsViewModel, Unit> ShowSettings { get; } = new();
 
@@ -395,6 +398,15 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         var project = Project!;
         var session = project.Session!;
+        if (!_gui.RuleFolderHelpSeen)
+        {
+            if (!await ExplainRuleFolder.Handle(Unit.Default).ConfigureAwait(true))
+            {
+                return;
+            }
+            _gui.RuleFolderHelpSeen = true;
+            _gui.Save();
+        }
         if (await PickRuleFolder.Handle(Unit.Default).ConfigureAwait(true) is not { } folder)
         {
             return;

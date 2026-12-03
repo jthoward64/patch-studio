@@ -541,6 +541,7 @@ public sealed class MainWindowViewModelTests
             $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("VendorItemArmor").ID:X}\n");
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.ExplainRuleFolder.RegisterHandler(context => context.SetOutput(true));
         main.PickRuleFolder.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armor Patch")));
         main.ChooseRuleGroups.RegisterHandler(context => context.SetOutput(context.Input.Choose.Execute().Wait()));
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
@@ -554,6 +555,41 @@ public sealed class MainWindowViewModelTests
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
         main.Project.Project.Actions.ShouldBeEmpty();
         await Ui.Until(() => main.Status == done with { Tone = StatusTone.Plain }, "the finished import to read as plain", limit: MainWindowViewModel.DoneShown * 3).ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task WhatFolderToPickIsSaidUntilTheUserGoesOnToPickOneAndNeverAfter() => Headless.Run(async () =>
+    {
+        using var game = Import.RuleImportViewModelTests.Game();
+        var data = Data(game, game.Write());
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        var answers = new Queue<bool>([false, true]);
+        var (explained, picked) = (0, 0);
+        main.ExplainRuleFolder.RegisterHandler(context =>
+        {
+            explained++;
+            context.SetOutput(answers.Dequeue());
+        });
+        main.PickRuleFolder.RegisterHandler(context =>
+        {
+            picked++;
+            context.SetOutput(null);
+        });
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.ImportSources.Any(s => s.Label == Strings.ImportRuleFolder), "the folder import to be offered").ConfigureAwait(true);
+        var import = main.ImportSources.Single(s => s.Label == Strings.ImportRuleFolder).Open;
+
+        await import.Execute().ToTask().ConfigureAwait(true);
+        (explained, picked).ShouldBe((1, 0));
+        GuiSettings.Load(data.Gui).RuleFolderHelpSeen.ShouldBeFalse();
+
+        await import.Execute().ToTask().ConfigureAwait(true);
+        (explained, picked).ShouldBe((2, 1));
+        GuiSettings.Load(data.Gui).RuleFolderHelpSeen.ShouldBeTrue();
+
+        await import.Execute().ToTask().ConfigureAwait(true);
+        (explained, picked).ShouldBe((2, 2));
     });
 
     [Fact]

@@ -20,6 +20,9 @@ internal sealed class SkyPatcherRules
         new Book(), Listed.MovementType, new LeveledList(), new Container(), new FormList(), new Reference(), new Cell(), new Location(), new EncounterZone(),
     ];
 
+    /// <summary>Its files go under its root, in the folder of the records they patch.</summary>
+    public static RuleFilePlaces Places { get; } = new([SkyPatcherFormat.Root], [.. Folders.Select(f => $"{SkyPatcherFormat.Root}/{f.Name}")]);
+
     private readonly ProblemLog _problems = new();
 
     private SkyPatcherRules(IReadOnlyList<(SkyPatcherFolder Folder, IReadOnlyList<Rule> Rules)> folders) => ByFolder = folders;

@@ -15,7 +15,7 @@ public sealed class SkyPatcherPatcher() : GamePatcher(SkyPatcherFramework.Identi
     private static readonly WriterInfo Writer = SkyPatcherFramework.Identity.Writer(Strings.WriterDescription);
 
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
-        PatcherOpening.Opened(new PatcherSession([], writers: [new RuleLineWriter(Writer, SkyPatcherFormat.Format, modlist)], runtimeLayers: () => [Layer(SkyPatcherRules.Read(modlist), modlist)]));
+        PatcherOpening.Opened(new PatcherSession([], writers: [new RuleLineWriter(Writer, SkyPatcherFormat.Format, modlist)], runtimeLayers: () => [Layer(SkyPatcherRules.Read(modlist), modlist)], ruleFilePlaces: SkyPatcherRules.Places));
 
     private static FolderRuleLayer Layer(SkyPatcherRules rules, IModlistContext modlist) => new(
         SkyPatcherFramework.Identity, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "SkyPatcher.dll"), Strings.LayerDescription,

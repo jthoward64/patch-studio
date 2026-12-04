@@ -84,6 +84,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual bool IsLoose(string path) => modlist.IsLoose(path);
 
     /// <inheritdoc/>
+    public virtual bool IsPicked(string path) => modlist.IsPicked(path);
+
+    /// <inheritdoc/>
     public virtual Stream? OpenFile(string path) => modlist.OpenFile(path);
 
     /// <inheritdoc/>

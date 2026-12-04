@@ -828,6 +828,30 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>Imported {0} rules from {1} files in {2}; {3} files were not imported in full.</value>
   </data>
+  <data name="RuleImportAddFiles" xml:space="preserve">
+    <value>Add _Files…</value>
+  </data>
+  <data name="RuleImportAddTitle" xml:space="preserve">
+    <value>Add {0} Rule Files</value>
+  </data>
+  <data name="RuleImportUnplaced" xml:space="preserve">
+    <value>{0} reads no file of this name</value>
+  </data>
+  <data name="RuleImportReadsNothing" xml:space="preserve">
+    <value>{0} reads no rules from it in this load order</value>
+  </data>
+  <data name="RuleFoldersTitle" xml:space="preserve">
+    <value>Choose {0} Folders</value>
+  </data>
+  <data name="RuleFoldersHint" xml:space="preserve">
+    <value>{0} reads rules from a folder per record type. Choose the folder each file goes in.</value>
+  </data>
+  <data name="RuleFoldersAll" xml:space="preserve">
+    <value>Set all to:</value>
+  </data>
+  <data name="RuleFoldersChoose" xml:space="preserve">
+    <value>_Add Files</value>
+  </data>
   <data name="ImportUnmatched" xml:space="preserve">
     <value>{0} {1} rules match nothing in this load order and were left out.</value>
   </data>

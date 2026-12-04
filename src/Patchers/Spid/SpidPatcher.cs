@@ -14,6 +14,6 @@ public sealed class SpidPatcher() : GamePatcher(SpidFramework.Identity, GameCate
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log)
     {
         var game = SpidGame.For(modlist.Release.ToCategory());
-        return PatcherOpening.Opened(new PatcherSession([], writers: [new SpidWriter(modlist, game)], runtimeLayers: () => [new SpidRuntimeLayer(SpidConfig.Read(modlist, game), modlist)]));
+        return PatcherOpening.Opened(new PatcherSession([], writers: [new SpidWriter(modlist, game)], runtimeLayers: () => [new SpidRuntimeLayer(SpidConfig.Read(modlist, game), modlist)], ruleFilePlaces: RootConfigs.Places(SpidFiles.Tag)));
     }
 }

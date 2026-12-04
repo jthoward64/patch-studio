@@ -14,6 +14,7 @@ public sealed partial class StringStyleTests
     [
         "EditorTitle", "ModlistsTitle", "PatchersTitle", "SettingsGeneral", "SettingsProject",
         "ImportPlugin", "ImportRules", "ImportRuleFolder", "RuleEditorNew", "RuleEditorEdit", "RuleImportTitle", "PatcherImportTitle", "ReferencesSwapTitle",
+        "RuleImportAddTitle", "RuleFoldersTitle",
     ];
 
     // words of three letters or fewer that stay lower case inside a title: articles, conjunctions and short prepositions

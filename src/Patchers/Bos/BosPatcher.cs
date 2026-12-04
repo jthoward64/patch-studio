@@ -12,5 +12,5 @@ namespace PatchStudio.Patchers.Bos;
 public sealed class BosPatcher() : GamePatcher(BosFramework.Identity, GameCategory.Skyrim, GameCategory.Fallout4)
 {
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
-        PatcherOpening.Opened(new PatcherSession([], writers: [new BosWriter()], runtimeLayers: () => [new BosRuntimeLayer(BosConfig.Read(modlist), modlist)]));
+        PatcherOpening.Opened(new PatcherSession([], writers: [new BosWriter()], runtimeLayers: () => [new BosRuntimeLayer(BosConfig.Read(modlist), modlist)], ruleFilePlaces: RootConfigs.Places(BosFiles.Tag)));
 }

@@ -380,7 +380,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var project = Project!;
         var session = project.Session!;
         var files = await Task.Run(() => session.RuleFiles(patcher.Id)).ConfigureAwait(true);
-        using var import = new RuleImportViewModel(session, patcher.Name, files, async step => await project.Act.Execute(step));
+        using var import = new RuleImportViewModel(session, patcher, files, async step => await project.Act.Execute(step));
         await ShowRuleImport.Handle(import).ConfigureAwait(true);
     }
 

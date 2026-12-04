@@ -15,7 +15,7 @@ public sealed class RobCoPatcher() : GamePatcher(RobCoFramework.Identity, GameCa
     private static readonly WriterInfo Writer = RobCoFramework.Identity.Writer(Strings.WriterDescription);
 
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
-        PatcherOpening.Opened(new PatcherSession([], writers: [new RuleLineWriter(Writer, RobCoFormat.Format, modlist)], runtimeLayers: () => [Layer(RobCoRules.Read(modlist), modlist)]));
+        PatcherOpening.Opened(new PatcherSession([], writers: [new RuleLineWriter(Writer, RobCoFormat.Format, modlist)], runtimeLayers: () => [Layer(RobCoRules.Read(modlist), modlist)], ruleFilePlaces: RobCoRules.Places));
 
     private static FolderRuleLayer Layer(RobCoRules rules, IModlistContext modlist) => new(
         RobCoFramework.Identity, new RuntimeStage(ExtenderMessage.F4seGameDataReady, "RobCo_Patcher.dll"), Strings.LayerDescription,

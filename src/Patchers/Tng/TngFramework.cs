@@ -32,5 +32,10 @@ internal static class TngFramework
     /// <summary>The ini files TNG reads, in the order a listing gives them.</summary>
     public static IEnumerable<string> Inis(IModlistContext modlist) =>
         FolderWalk.BreadthFirst(modlist, Folder)
-            .Where(p => p.Count(c => c == '/') == 3 && Path.GetFileName(p).EndsWith(IniEnding, StringComparison.Ordinal) && modlist.IsLoose(p));
+            .Where(p => p.Count(c => c == '/') == 3 && Named(Path.GetFileName(p)) && modlist.IsLoose(p));
+
+    /// <summary>A file named as one of its inis goes directly in its folder.</summary>
+    public static RuleFilePlaces Places { get; } = new([Folder], [], name => Named(name) ? $"{Folder}/{name}" : null);
+
+    private static bool Named(string name) => name.EndsWith(IniEnding, StringComparison.Ordinal);
 }

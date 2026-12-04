@@ -24,5 +24,8 @@ internal static class FlmFiles
         return root.Concat(folder);
     }
 
+    /// <summary>A file named for the tag goes directly in the data folder, any other <c>.ini</c> in <c>FLM</c>.</summary>
+    public static RuleFilePlaces Places { get; } = new([Folder], [], name => RootConfigs.Named(name, Tag) ? name : Ini(name) ? $"{Folder}/{name}" : null);
+
     private static bool Ini(string path) => path.EndsWith(".ini", StringComparison.Ordinal);
 }

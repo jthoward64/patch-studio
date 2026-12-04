@@ -61,6 +61,11 @@ internal static class Formats
     public static readonly CompositeFormat ReadingRuleFolder = CompositeFormat.Parse(Strings.ReadingRuleFolder);
     public static readonly CompositeFormat FolderTookIn = CompositeFormat.Parse(Strings.FolderTookIn);
     public static readonly CompositeFormat ImportUnmatched = CompositeFormat.Parse(Strings.ImportUnmatched);
+    public static readonly CompositeFormat RuleImportAddTitle = CompositeFormat.Parse(Strings.RuleImportAddTitle);
+    public static readonly CompositeFormat RuleImportUnplaced = CompositeFormat.Parse(Strings.RuleImportUnplaced);
+    public static readonly CompositeFormat RuleImportReadsNothing = CompositeFormat.Parse(Strings.RuleImportReadsNothing);
+    public static readonly CompositeFormat RuleFoldersTitle = CompositeFormat.Parse(Strings.RuleFoldersTitle);
+    public static readonly CompositeFormat RuleFoldersHint = CompositeFormat.Parse(Strings.RuleFoldersHint);
     public static readonly CompositeFormat DistributeAtLevel = CompositeFormat.Parse(Strings.DistributeAtLevel);
     public static readonly CompositeFormat DistributeTimes = CompositeFormat.Parse(Strings.DistributeTimes);
     public static readonly CompositeFormat DistributeCommon = CompositeFormat.Parse(Strings.DistributeCommon);

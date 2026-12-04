@@ -14,10 +14,10 @@ internal static class RobCoFiles
     /// <summary>Files ending in <c>.ini</c>, in <see cref="FolderWalk.BreadthFirst"/> order.</summary>
     /// <param name="modlist">The data folder.</param>
     /// <param name="folder">The folder, relative to the data folder.</param>
-    /// <param name="gated">Whether a file whose name holds a plugin extension needs a loaded plugin named as the whole name before <c>.ini</c>.</param>
+    /// <param name="gated">Whether a file whose name holds a plugin extension needs a loaded plugin named as the whole name before <c>.ini</c>, unless picked.</param>
     public static IEnumerable<string> List(IModlistContext modlist, string folder, bool gated) =>
         FolderWalk.BreadthFirst(modlist, folder)
-            .Where(p => p.EndsWith(".ini", StringComparison.OrdinalIgnoreCase) && (!gated || ForLoadedPlugin(modlist, Path.GetFileName(p)[..^4])));
+            .Where(p => p.EndsWith(".ini", StringComparison.OrdinalIgnoreCase) && (!gated || modlist.IsPicked(p) || ForLoadedPlugin(modlist, Path.GetFileName(p)[..^4])));
 
     // strstr on the stem is case-sensitive; the plugin lookup is not
     private static bool ForLoadedPlugin(IModlistContext modlist, string stem) =>

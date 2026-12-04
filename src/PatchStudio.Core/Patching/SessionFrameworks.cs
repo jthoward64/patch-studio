@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Logging;
+using PatchStudio.Core.Modlists;
 
 namespace PatchStudio.Core.Patching;
 
@@ -116,9 +117,28 @@ internal sealed class SessionFrameworks
     public IReadOnlyList<Import.RuleFile> RuleFilesIn(string folder)
     {
         var mod = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
-        var layers = PatcherSessions.Open(_sources.Patchers, new FolderFiles(_sources.Modlist, folder), _sources.Quiet).WithLayersRead().RuntimeLayers;
+        var layers = PatcherSessions.Open(_sources.Patchers, OverlaidFiles.Folder(_sources.Modlist, folder), _sources.Quiet).WithLayersRead().RuntimeLayers;
         return Import.RuleImport.Files(layers, _ => mod, new HashSet<string>());
     }
+
+    /// <summary>The rule files of the ones picked that one patcher reads, each at its data path, its folder on disk standing for its mod.</summary>
+    /// <param name="patcher">The patcher's ID.</param>
+    /// <param name="placed">The file on disk at each data path.</param>
+    public IReadOnlyList<Import.RuleFile> RuleFilesPicked(string patcher, IReadOnlyDictionary<string, string> placed)
+    {
+        var onDisk = placed.ToDictionary(p => DataPath.Normalize(p.Key), p => p.Value, StringComparer.OrdinalIgnoreCase);
+        var layers = PatcherSessions.Open(_sources.Patchers.Where(p => p.Manifest.Id == patcher), OverlaidFiles.Picked(_sources.Modlist, onDisk), _sources.Quiet)
+            .WithLayersRead().RuntimeLayers;
+        return
+        [
+            .. Import.RuleImport.Files(layers, p => onDisk.TryGetValue(DataPath.Normalize(p), out var file) ? Path.GetFileName(Path.GetDirectoryName(file)) : null, new HashSet<string>())
+                .Where(f => onDisk.ContainsKey(DataPath.Normalize(f.Path))),
+        ];
+    }
+
+    /// <summary>Where a patcher's frameworks read rule files; null when it reads none a user could pick or is not open.</summary>
+    public RuleFilePlaces? RuleFilePlaces(string patcher) =>
+        Patchers.Sessions.FirstOrDefault(s => s.Patcher.Id == patcher).Session?.RuleFilePlaces;
 
     /// <summary>How many runtime layers to run for what a record list shows: up to the last that can change a name, or slots where the type has them.</summary>
     // slots need the layers up to the last that can change them, since a slot change can depend on what earlier layers did

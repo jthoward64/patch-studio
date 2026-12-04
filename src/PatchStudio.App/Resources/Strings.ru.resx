@@ -810,6 +810,30 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>Импортировано правил: {0} из файлов ({1}) в {2}; не полностью импортировано файлов: {3}.</value>
   </data>
+  <data name="RuleImportAddFiles" xml:space="preserve">
+    <value>Добавить _файлы…</value>
+  </data>
+  <data name="RuleImportAddTitle" xml:space="preserve">
+    <value>Добавить файлы правил {0}</value>
+  </data>
+  <data name="RuleImportUnplaced" xml:space="preserve">
+    <value>{0} не читает файл с таким именем</value>
+  </data>
+  <data name="RuleImportReadsNothing" xml:space="preserve">
+    <value>{0} не читает из него правил в этом порядке загрузки</value>
+  </data>
+  <data name="RuleFoldersTitle" xml:space="preserve">
+    <value>Выбор папок {0}</value>
+  </data>
+  <data name="RuleFoldersHint" xml:space="preserve">
+    <value>{0} читает правила из отдельной папки для каждого типа записей. Выберите папку для каждого файла.</value>
+  </data>
+  <data name="RuleFoldersAll" xml:space="preserve">
+    <value>Задать всем:</value>
+  </data>
+  <data name="RuleFoldersChoose" xml:space="preserve">
+    <value>_Добавить файлы</value>
+  </data>
   <data name="ImportUnmatched" xml:space="preserve">
     <value>{0} Пропущено правил, которые ни на что не действуют в этом порядке загрузки: {1}.</value>
   </data>

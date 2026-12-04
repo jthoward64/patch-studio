@@ -190,6 +190,16 @@ public sealed class ProjectSession
     /// <param name="folder">The folder on disk; its name stands for the files' mod.</param>
     public IReadOnlyList<Import.RuleFile> RuleFilesIn(string folder) => _history.State.Frameworks.RuleFilesIn(folder);
 
+    /// <summary>The rule files of the ones picked that one patcher reads, as if installed at their data paths; a file it reads nothing from is left out.</summary>
+    /// <param name="patcher">The patcher's ID.</param>
+    /// <param name="placed">The file on disk at each data path, as <see cref="Import.RuleFilePlacing"/> or the user placed it.</param>
+    public IReadOnlyList<Import.RuleFile> RuleFilesPicked(string patcher, IReadOnlyDictionary<string, string> placed) =>
+        _history.State.Frameworks.RuleFilesPicked(patcher, placed);
+
+    /// <summary>Where a patcher's frameworks read rule files; null when it reads none a user could pick or is not open.</summary>
+    /// <param name="patcher">The patcher's ID.</param>
+    public Contract.RuleFilePlaces? RuleFilePlaces(string patcher) => _history.State.Frameworks.RuleFilePlaces(patcher);
+
     /// <summary>The files with an added keyword that a Trait adds alone on every record its rule matches become that Trait.</summary>
     /// <param name="files">Files <see cref="RuleFiles"/> listed, in its order.</param>
     /// <param name="progress">The share of the rules worked out so far.</param>

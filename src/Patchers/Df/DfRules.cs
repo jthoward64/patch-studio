@@ -30,13 +30,16 @@ internal sealed class DfRules
     /// <summary>The description that stands for each form.</summary>
     public IReadOnlyDictionary<FormKey, DfEntry> Standing => _standing;
 
+    /// <summary>Files go directly in the data folder, placed by name.</summary>
+    public static RuleFilePlaces Places { get; } = new([], [], name => Named(name) ? name : null);
+
     /// <summary>Loose files directly in the data folder whose name ends <c>_DESC.ini</c>, by path lower-cased.</summary>
     public static DfRules Read(IModlistContext modlist)
     {
         var rules = new DfRules();
         var editorIds = GameEditorIds.For(modlist);
         var files = modlist.FilesUnder("")
-            .Where(p => !p.Contains('/', StringComparison.Ordinal) && p.EndsWith(Tag + ".ini", StringComparison.Ordinal) && modlist.IsLoose(p))
+            .Where(p => !p.Contains('/', StringComparison.Ordinal) && Named(p) && modlist.IsLoose(p))
             .Order(Comparer<string>.Create((a, b) => string.CompareOrdinal(AsciiText.Lower(a), AsciiText.Lower(b))));
         foreach (var file in files)
         {
@@ -88,4 +91,6 @@ internal sealed class DfRules
 
     /// <summary>The line's rule: its form gets the description.</summary>
     public static Rule AsRule(DfEntry entry) => new(new FormIs(entry.Form), [new Contract.Edits.SetDescription(entry.Text)], entry.Source);
+
+    private static bool Named(string name) => name.EndsWith(Tag + ".ini", StringComparison.Ordinal);
 }

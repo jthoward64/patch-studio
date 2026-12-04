@@ -813,6 +813,30 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>已從 {2} 中的 {1} 個檔案匯入 {0} 條規則；{3} 個檔案未完整匯入。</value>
   </data>
+  <data name="RuleImportAddFiles" xml:space="preserve">
+    <value>新增檔案(_F)…</value>
+  </data>
+  <data name="RuleImportAddTitle" xml:space="preserve">
+    <value>新增 {0} 規則檔案</value>
+  </data>
+  <data name="RuleImportUnplaced" xml:space="preserve">
+    <value>{0} 不讀取此名稱的檔案</value>
+  </data>
+  <data name="RuleImportReadsNothing" xml:space="preserve">
+    <value>在此載入順序中，{0} 不會從中讀取任何規則</value>
+  </data>
+  <data name="RuleFoldersTitle" xml:space="preserve">
+    <value>選擇 {0} 資料夾</value>
+  </data>
+  <data name="RuleFoldersHint" xml:space="preserve">
+    <value>{0} 依紀錄類型從各自的資料夾讀取規則。請為每個檔案選擇資料夾。</value>
+  </data>
+  <data name="RuleFoldersAll" xml:space="preserve">
+    <value>全部設為：</value>
+  </data>
+  <data name="RuleFoldersChoose" xml:space="preserve">
+    <value>新增檔案(_A)</value>
+  </data>
   <data name="ImportUnmatched" xml:space="preserve">
     <value>{0}{1} 條規則在此載入順序中不符合任何紀錄，已略過。</value>
   </data>

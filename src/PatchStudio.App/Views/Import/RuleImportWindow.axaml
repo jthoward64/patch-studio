@@ -18,10 +18,13 @@ SPDX-License-Identifier: GPL-3.0-only
     <StackPanel DockPanel.Dock="Bottom" Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource DialogFooterMargin}">
       <c:WorkingBar IsVisible="{Binding Working}" />
       <TextBlock Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportRun}" Command="{Binding Import}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
-        <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
-      </StackPanel>
+      <DockPanel>
+        <Button DockPanel.Dock="Left" Content="{x:Static res:Strings.RuleImportAddFiles}" Command="{Binding AddFiles}" IsVisible="{Binding CanAddFiles}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
+          <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportRun}" Command="{Binding Import}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+          <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+        </StackPanel>
+      </DockPanel>
     </StackPanel>
     <TextBlock Classes="hint" DockPanel.Dock="Top" Text="{x:Static res:Strings.RuleImportHint}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
     <TextBlock DockPanel.Dock="Top" Text="{Binding Empty}" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />

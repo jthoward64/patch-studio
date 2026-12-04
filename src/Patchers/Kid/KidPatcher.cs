@@ -12,5 +12,5 @@ namespace PatchStudio.Patchers.Kid;
 public sealed class KidPatcher() : GamePatcher(KidFramework.Identity, GameCategory.Skyrim)
 {
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
-        PatcherOpening.Opened(new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: () => [new KidRuntimeLayer(modlist, KidRules.Read(modlist))]));
+        PatcherOpening.Opened(new PatcherSession([], writers: [new KidWriter(modlist)], runtimeLayers: () => [new KidRuntimeLayer(modlist, KidRules.Read(modlist))], ruleFilePlaces: RootConfigs.Places(KidRules.Tag)));
 }

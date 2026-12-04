@@ -176,6 +176,25 @@ public sealed class RuleImportTests
     }
 
     [Fact]
+    public void AFolderFileNamedForAPluginNotLoadedIsSkippedAsSkyPatcherSkipsItWhileTheSameFilePickedIsRead()
+    {
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");
+        var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
+        game.Mod("Armory").Armors.AddNew("Leather").Keywords = [new FormLink<IKeywordGetter>(light)];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        var file = game.Tree.File("Armor Patch/SKSE/Plugins/SkyPatcher/armor/Patch/Missing.esp.ini", $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        const string Placed = "SKSE/Plugins/SkyPatcher/armor/Patch/Missing.esp.ini";
+
+        session.RuleFilesIn(game.Tree.Path("Armor Patch")).ShouldBeEmpty();
+        var picked = session.RuleFilesPicked("skypatcher", new Dictionary<string, string> { [Placed] = file }).ShouldHaveSingleItem();
+
+        (picked.Path, picked.Mod, picked.Rules.Count).ShouldBe((Placed, "Patch", 1));
+        session.RuleFiles().ShouldBeEmpty();
+    }
+
+    [Fact]
     public void PromotingReportsTheShareOfRulesDoneAfterEachRule()
     {
         using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");

@@ -786,6 +786,30 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>{0} Regeln aus {1} Dateien in {2} importiert; {3} Dateien wurden nicht vollständig importiert.</value>
   </data>
+  <data name="RuleImportAddFiles" xml:space="preserve">
+    <value>_Dateien hinzufügen…</value>
+  </data>
+  <data name="RuleImportAddTitle" xml:space="preserve">
+    <value>{0}-Regeldateien hinzufügen</value>
+  </data>
+  <data name="RuleImportUnplaced" xml:space="preserve">
+    <value>{0} liest keine Datei dieses Namens</value>
+  </data>
+  <data name="RuleImportReadsNothing" xml:space="preserve">
+    <value>{0} liest in dieser Ladereihenfolge keine Regeln daraus</value>
+  </data>
+  <data name="RuleFoldersTitle" xml:space="preserve">
+    <value>{0}-Ordner wählen</value>
+  </data>
+  <data name="RuleFoldersHint" xml:space="preserve">
+    <value>{0} liest Regeln aus einem Ordner je Datensatztyp. Wähle den Ordner für jede Datei.</value>
+  </data>
+  <data name="RuleFoldersAll" xml:space="preserve">
+    <value>Alle setzen auf:</value>
+  </data>
+  <data name="RuleFoldersChoose" xml:space="preserve">
+    <value>Dateien _hinzufügen</value>
+  </data>
   <data name="ImportUnmatched" xml:space="preserve">
     <value>{0} {1} Regeln treffen in dieser Ladereihenfolge auf nichts zu und wurden ausgelassen.</value>
   </data>

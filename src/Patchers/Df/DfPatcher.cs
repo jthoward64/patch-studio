@@ -13,6 +13,6 @@ public sealed class DfPatcher() : GamePatcher(DfFramework.Identity, GameCategory
 {
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
         modlist.FileExists($"SKSE/Plugins/{DfFramework.Dll}")
-            ? PatcherOpening.Opened(new PatcherSession([], writers: [new DfWriter(modlist)], runtimeLayers: () => [new DfRuntimeLayer(modlist, DfRules.Read(modlist))]))
+            ? PatcherOpening.Opened(new PatcherSession([], writers: [new DfWriter(modlist)], runtimeLayers: () => [new DfRuntimeLayer(modlist, DfRules.Read(modlist))], ruleFilePlaces: DfRules.Places))
             : Openings.Needs(Manifest.Name);
 }

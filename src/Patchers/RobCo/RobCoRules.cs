@@ -19,6 +19,9 @@ internal sealed class RobCoRules
         NamedOrAll.Projectile, NamedOrAll.Explosion, new Ingestible(), new FormList(), NamedOrAll.AimModel, new LeveledList(),
     ];
 
+    /// <summary>Its files go under its root, in the folder of the records they patch.</summary>
+    public static RuleFilePlaces Places { get; } = new([RobCoFormat.Root], [.. Folders.Select(f => $"{RobCoFormat.Root}/{f.Name}")]);
+
     /// <summary>One line's filter as its folder reads it; null for a line that is not one rule, or that stops RobCo Patcher.</summary>
     public static RuleFilter? ReadFilter(string folderName, string line, IModlistContext modlist) =>
         Folders.FirstOrDefault(f => f.Name == folderName) is { } folder && new RobCoText(line) is var text && !folder.Aborts(text)

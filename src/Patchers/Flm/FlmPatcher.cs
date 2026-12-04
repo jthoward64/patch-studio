@@ -12,5 +12,5 @@ namespace PatchStudio.Patchers.Flm;
 public sealed class FlmPatcher() : GamePatcher(FlmFramework.Identity, GameCategory.Skyrim)
 {
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
-        PatcherOpening.Opened(new PatcherSession([], writers: [new FlmWriter()], runtimeLayers: () => [new FlmRuntimeLayer(FlmConfig.Read(modlist), modlist)]));
+        PatcherOpening.Opened(new PatcherSession([], writers: [new FlmWriter()], runtimeLayers: () => [new FlmRuntimeLayer(FlmConfig.Read(modlist), modlist)], ruleFilePlaces: FlmFiles.Places));
 }

@@ -11,9 +11,10 @@ internal static class SkyPatcherFiles
 {
     private static readonly string[] PluginExtensions = [".esp", ".esl", ".esm"];
 
-    /// <summary>Files whose name holds <c>.ini</c>, case-sensitive, in <see cref="FolderWalk.BreadthFirst"/> order; one named for a plugin only while a plugin of that whole name is loaded.</summary>
+    /// <summary>Files whose name holds <c>.ini</c>, case-sensitive, in <see cref="FolderWalk.BreadthFirst"/> order; one named for a plugin only while a plugin of that whole name is loaded, unless picked.</summary>
     public static IEnumerable<string> List(IModlistContext modlist, string folder) =>
-        FolderWalk.BreadthFirst(modlist, folder).Where(p => Path.GetFileName(p) is var name && name.Contains(".ini", StringComparison.Ordinal) && ForLoadedPlugin(modlist, name[..name.IndexOf(".ini", StringComparison.Ordinal)]));
+        FolderWalk.BreadthFirst(modlist, folder).Where(p => Path.GetFileName(p) is var name && name.Contains(".ini", StringComparison.Ordinal)
+            && (modlist.IsPicked(p) || ForLoadedPlugin(modlist, name[..name.IndexOf(".ini", StringComparison.Ordinal)])));
 
     private static bool ForLoadedPlugin(IModlistContext modlist, string stem) =>
         !PluginExtensions.Any(e => stem.Contains(e, StringComparison.OrdinalIgnoreCase))

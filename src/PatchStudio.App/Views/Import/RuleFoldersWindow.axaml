@@ -1,0 +1,55 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<rxui:ReactiveWindow xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
+                     xmlns:vm="using:PatchStudio.ViewModels.Import"
+                     xmlns:res="using:PatchStudio.Resources"
+                     x:Class="PatchStudio.Views.Import.RuleFoldersWindow"
+                     x:TypeArguments="vm:RuleFoldersViewModel"
+                     x:DataType="vm:RuleFoldersViewModel"
+                     Title="{Binding Title}"
+                     Width="560" Height="480"
+                     WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="{StaticResource DialogButtonSpacing}" VerticalAlignment="Center">
+        <TextBlock Text="{x:Static res:Strings.RuleFoldersAll}" VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{Binding Folders}" SelectedItem="{Binding All}" MinWidth="160" AutomationProperties.Name="{x:Static res:Strings.RuleFoldersAll}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:RuleFolderChoice">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.RuleFoldersChoose}" Command="{Binding Choose}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Command="{Binding Cancel}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+    </DockPanel>
+    <TextBlock Classes="hint" DockPanel.Dock="Top" Text="{Binding Hint}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
+    <Border Classes="card" Padding="6">
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Files}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RuleFolderRowViewModel">
+              <DockPanel Margin="0,2">
+                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Folders}" SelectedItem="{Binding Folder}" MinWidth="160" AutomationProperties.Name="{Binding Name}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RuleFolderChoice">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding File}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+  </DockPanel>
+</rxui:ReactiveWindow>

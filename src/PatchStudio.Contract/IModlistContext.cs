@@ -41,6 +41,11 @@ public interface IModlistContext
     /// <param name="path">Relative to the data folder, either separator, any case.</param>
     bool IsLoose(string path);
 
+    /// <summary>Whether the user picked the file to be read, so a framework reads it even where its name would have it skipped, such as a file
+    /// named for a plugin not loaded.</summary>
+    /// <param name="path">Relative to the data folder, either separator, any case.</param>
+    bool IsPicked(string path) => false;
+
     /// <param name="path">Relative to the data folder, either separator, any case.</param>
     /// <returns>The winning loose or archived file; null when there is none.</returns>
     Stream? OpenFile(string path);

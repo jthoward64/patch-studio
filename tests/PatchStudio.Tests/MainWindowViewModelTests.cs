@@ -538,7 +538,7 @@ public sealed class MainWindowViewModelTests
         game.Mod("Armory").Armors.AddNew("Leather").Keywords = [new FormLink<IKeywordGetter>(light)];
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         game.Tree.File("Armor Patch/SKSE/Plugins/SkyPatcher/armor/Patch/vendor.ini",
-            $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("VendorItemArmor").ID:X}\n");
+            $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("VendorItemArmor").ID:X}\nfilterByArmors=Missing.esp|800:keywordsToAdd=Skyrim.esm|{light.ID:X}\n");
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         main.ExplainRuleFolder.RegisterHandler(context => context.SetOutput(true));
@@ -550,7 +550,7 @@ public sealed class MainWindowViewModelTests
         await main.ImportSources.Single(s => s.Label == Strings.ImportRuleFolder).Open.Execute().ToTask().ConfigureAwait(true);
 
         main.Project!.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<AddRule>().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
-        var done = new StatusMessage(Formats.Format(Formats.FolderTookIn, 1, 1, "Armor Patch", 0), StatusTone.Done);
+        var done = new StatusMessage(Formats.Format(Formats.ImportUnmatched, Formats.Format(Formats.FolderTookIn, 1, 1, "Armor Patch", 0), 1), StatusTone.Done);
         main.Status.ShouldBe(done);
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
         main.Project.Project.Actions.ShouldBeEmpty();

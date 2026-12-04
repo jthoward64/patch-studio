@@ -31,7 +31,7 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
         {
             var files = Files.Where(f => f.Picked).Select(f => f.File).ToList();
             await act(await Task.Run(() => session.ImportActions(files)).ConfigureAwait(true)).ConfigureAwait(true);
-            Result = Formats.Format(Formats.RuleImportDone, files.Sum(f => f.Rules.Count), files.Count);
+            Result = ImportText.WithUnmatched(Formats.Format(Formats.RuleImportDone, files.Sum(f => f.Rules.Count), files.Count), files.Sum(f => f.Unmatched));
             foreach (var row in Files.Where(f => f.Picked).ToList())
             {
                 row.Picked = false;

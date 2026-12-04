@@ -810,6 +810,9 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>Импортировано правил: {0} из файлов ({1}) в {2}; не полностью импортировано файлов: {3}.</value>
   </data>
+  <data name="ImportUnmatched" xml:space="preserve">
+    <value>{0} Пропущено правил, которые ни на что не действуют в этом порядке загрузки: {1}.</value>
+  </data>
   <data name="RuleFolderHelpTitle" xml:space="preserve">
     <value>Импорт правил из папки</value>
   </data>

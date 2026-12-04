@@ -440,8 +440,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
         bool Keep(Contract.Edits.Change change) => chosen.Contains(ImportGroups.Of(change, session.Patchers));
         await project.Act.Execute(RuleImport.Actions(promoted, Keep, running));
         var whole = promoted.Where(f => f.Rules.All(r => r.Changes.All(Keep))).ToList();
-        Status = new(said(new TakenIn(
-            promoted.Sum(f => f.Rules.Count(r => r.Changes.Any(Keep))), promoted.Count(f => f.Rules.Any(r => r.Changes.Any(Keep))), whole, files.Count - whole.Count)), StatusTone.Done);
+        Status = new(ImportText.WithUnmatched(said(new TakenIn(
+            promoted.Sum(f => f.Rules.Count(r => r.Changes.Any(Keep))), promoted.Count(f => f.Rules.Any(r => r.Changes.Any(Keep))), whole, files.Count - whole.Count)),
+            promoted.Sum(f => f.Unmatched)), StatusTone.Done);
     }
 
     private async Task ImportFromAsync(IImporter importer)

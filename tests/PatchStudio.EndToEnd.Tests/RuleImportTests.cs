@@ -155,6 +155,27 @@ public sealed class RuleImportTests
     }
 
     [Fact]
+    public void AFolderLineNamingOnlyRecordsOfAPluginNotLoadedIsLeftOutAndCounted()
+    {
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");
+        var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
+        var leather = game.Mod("Armory").Armors.AddNew("Leather");
+        leather.Keywords = [new FormLink<IKeywordGetter>(light)];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Tree.File("Armor Patch/SKSE/Plugins/SkyPatcher/armor/Patch/vendor.ini",
+            $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\nfilterByArmors=Missing.esp|800:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n");
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+
+        var file = session.RuleFilesIn(game.Tree.Path("Armor Patch")).ShouldHaveSingleItem();
+        var replay = session.Do(RuleImport.Actions(session.Promote([file]), running: false));
+
+        (file.Rules.Count, file.Unmatched).ShouldBe((1, 1));
+        file.Rules.ShouldHaveSingleItem().Source!.Line.ShouldBe(1);
+        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, new AddKeyword(new KeywordForm(vendor)))]);
+    }
+
+    [Fact]
     public void PromotingReportsTheShareOfRulesDoneAfterEachRule()
     {
         using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");

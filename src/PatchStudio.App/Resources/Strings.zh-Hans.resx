@@ -810,6 +810,9 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>已从 {2} 中的 {1} 个文件导入 {0} 条规则；{3} 个文件未完整导入。</value>
   </data>
+  <data name="ImportUnmatched" xml:space="preserve">
+    <value>{0}{1} 条规则在此加载顺序中不匹配任何记录，已略去。</value>
+  </data>
   <data name="RuleFolderHelpTitle" xml:space="preserve">
     <value>从文件夹导入规则</value>
   </data>

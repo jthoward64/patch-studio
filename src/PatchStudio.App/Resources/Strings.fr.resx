@@ -798,6 +798,9 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>{0} règles importées depuis {1} fichiers dans {2} ; {3} fichiers n'ont pas été importés en entier.</value>
   </data>
+  <data name="ImportUnmatched" xml:space="preserve">
+    <value>{0} {1} règles ne correspondent à rien dans cet ordre de chargement et ont été laissées de côté.</value>
+  </data>
   <data name="RuleFolderHelpTitle" xml:space="preserve">
     <value>Importer des règles depuis un dossier</value>
   </data>

@@ -813,6 +813,9 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>已從 {2} 中的 {1} 個檔案匯入 {0} 條規則；{3} 個檔案未完整匯入。</value>
   </data>
+  <data name="ImportUnmatched" xml:space="preserve">
+    <value>{0}{1} 條規則在此載入順序中不符合任何紀錄，已略過。</value>
+  </data>
   <data name="RuleFolderHelpTitle" xml:space="preserve">
     <value>從資料夾匯入規則</value>
   </data>

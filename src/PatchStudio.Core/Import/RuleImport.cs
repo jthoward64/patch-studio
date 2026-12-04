@@ -14,7 +14,8 @@ namespace PatchStudio.Core.Import;
 /// <param name="Mod">The mod that installs it; null when none does.</param>
 /// <param name="Rules">Its rules in the order the framework applies them.</param>
 /// <param name="Unimportable">Why the project cannot take it in as it is; null when it can.</param>
-public sealed record RuleFile(string Framework, string Path, string? Mod, IReadOnlyList<Rule> Rules, string? Unimportable);
+/// <param name="Unmatched">How many of its rules match no record in this load order, left out of <paramref name="Rules"/>.</param>
+public sealed record RuleFile(string Framework, string Path, string? Mod, IReadOnlyList<Rule> Rules, string? Unimportable, int Unmatched = 0);
 
 /// <summary>Takes installed frameworks' rule files into the project, whole files at a time.</summary>
 public static class RuleImport
@@ -30,11 +31,16 @@ public static class RuleImport
             return (Untrusted.Try(() => layer.Rules) ?? [])
                 .Where(r => r.Source is not null && !ignored.Contains(r.Source.Path))
                 .GroupBy(r => r.Source!.Path, StringComparer.OrdinalIgnoreCase)
-                .Select(file => new RuleFile(
-                    layer.Info.Name, file.Key, modOf(file.Key), [.. file],
-                    !file.All(Modelled) ? "some of its lines do things only the framework can tell, such as a chance or a filter kept as written"
-                    : problems.Contains(file.Key) ? "some of its lines cannot be reproduced"
-                    : null));
+                .Select(file =>
+                {
+                    List<Rule> matching = [.. file.Where(r => !Never(r.Filter))];
+                    return new RuleFile(
+                        layer.Info.Name, file.Key, modOf(file.Key), matching,
+                        !matching.All(Modelled) ? "some of its lines do things only the framework can tell, such as a chance or a filter kept as written"
+                        : problems.Contains(file.Key) ? "some of its lines cannot be reproduced"
+                        : null,
+                        file.Count() - matching.Count);
+                });
         }),
     ];
 
@@ -55,6 +61,23 @@ public static class RuleImport
 
     // the project can match it and do what it does the same way
     private static bool Modelled(Rule rule) => Decided(rule.Filter) && !rule.Changes.Any(c => c is FrameworkAction);
+
+    // holds for no record, such as a filter naming only forms of plugins not loaded
+    private static bool Never(RuleFilter filter) => filter switch
+    {
+        AnyOf any => any.Filters.All(Never),
+        AllOf all => all.Filters.Any(Never),
+        Negated negated => Always(negated.Filter),
+        _ => false,
+    };
+
+    private static bool Always(RuleFilter filter) => filter switch
+    {
+        AllOf all => all.Filters.All(Always),
+        AnyOf any => any.Filters.Any(Always),
+        Negated negated => Never(negated.Filter),
+        _ => false,
+    };
 
     private static bool Decided(RuleFilter filter) => filter switch
     {

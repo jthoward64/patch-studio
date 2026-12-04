@@ -813,6 +813,9 @@
   <data name="FolderTookIn" xml:space="preserve">
     <value>{2}内の{1}個のファイルから{0}件のルールをインポートしました。{3}個のファイルは一部のみインポートされました。</value>
   </data>
+  <data name="ImportUnmatched" xml:space="preserve">
+    <value>{0}{1}件のルールはこのロード順で何にも一致しないため、除外しました。</value>
+  </data>
   <data name="RuleFolderHelpTitle" xml:space="preserve">
     <value>フォルダーからルールをインポート</value>
   </data>

@@ -209,6 +209,12 @@ public sealed class OutfitFactMap(IReadOnlyList<FactKeywords> entries)
         ];
     }
 
+    /// <returns>The Traits read as saying a state of a fact, by qualified name.</returns>
+    /// <param name="fact">The fact's ID.</param>
+    /// <param name="state">The state.</param>
+    public IReadOnlyList<string> Saying(string fact, string state) =>
+        [.. entries.Where(e => !e.WriteOnly && e.When.Any(w => w.Fact == fact && w.States.Contains(state))).SelectMany(e => e.Traits).Distinct(StringComparer.Ordinal)];
+
     /// <returns>The Traits saying a state of a fact gives, with the other answers as they stand: those of the entries saying that fact which then hold.</returns>
     /// <param name="fact">The fact's ID.</param>
     /// <param name="state">The state.</param>

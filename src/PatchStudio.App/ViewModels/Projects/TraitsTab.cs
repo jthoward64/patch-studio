@@ -54,7 +54,7 @@ internal sealed class TraitsTab : IDisposable
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(CoverageFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit, MenWearNothingAsync));
+        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(SuggestedFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit, MenWearNothingAsync));
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
             new FlagStripViewModel(actions => act.Run(actions)));
@@ -195,15 +195,16 @@ internal sealed class TraitsTab : IDisposable
     }
 
     // the Traits coverage suggests for the first record shown, when every record shown is built from the same meshes; nothing with coverage off
-    private async Task<IReadOnlySet<string>?> CoverageFactsAsync(MaleFemaleGender sex, CancellationToken cancel)
+    private async Task<IReadOnlyDictionary<string, string>?> SuggestedFactsAsync(MaleFemaleGender sex, CancellationToken cancel)
     {
         var session = await _session.ConfigureAwait(false);
         if (_shown is not { Kind: { } kind, Rows: [var first, ..] } shown)
         {
             return null;
         }
-        List<SessionRecipe> coverage = [.. session.Patchers.Recipes.Where(r => r.Recipe.Info.Name == "coverage")];
-        if (coverage.Count == 0)
+        var saying = session.Patchers.Facts.Entries.SelectMany(e => e.Traits).ToHashSet(StringComparer.Ordinal);
+        List<SessionRecipe> outfitting = [.. session.Patchers.Recipes.Where(r => r.Recipe.Traits.Overlaps(saying))];
+        if (outfitting.Count == 0)
         {
             return null;
         }
@@ -216,8 +217,9 @@ internal sealed class TraitsTab : IDisposable
                 return null;
             }
             var records = session.Contexts(kind, [first.Record]);
-            var run = session.RunRecipes(records, new SuggestionAsk(coverage, Running: true, Sex: sex), cancel);
-            return (IReadOnlySet<string>)run.Suggestions.Select(s => s.Trait.QualifiedName).ToHashSet(StringComparer.Ordinal);
+            var run = session.RunRecipes(records, new SuggestionAsk(outfitting, Running: true, Sex: sex), cancel);
+            return (IReadOnlyDictionary<string, string>)run.Suggestions.GroupBy(s => s.Trait.QualifiedName, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => string.Join('\n', g.Select(s => s.Reason).Distinct(StringComparer.Ordinal)), StringComparer.Ordinal);
         }, cancel).ConfigureAwait(false);
     }
 

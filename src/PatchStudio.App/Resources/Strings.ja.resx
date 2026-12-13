@@ -1089,11 +1089,8 @@
   <data name="OutfitResetTip" xml:space="preserve">
     <value>選択したレコードの装備キーワードをロード順の状態に戻す (1 回で元に戻せる)</value>
   </data>
-  <data name="OutfitSuggestedTip" xml:space="preserve">
-    <value>衣装のメッシュからカバー範囲がこれを提案しています</value>
-  </data>
   <data name="OutfitReading" xml:space="preserve">
-    <value>カバー範囲が衣装を読み取っています…</value>
+    <value>衣装を読み取っています…</value>
   </data>
   <data name="OutfitView" xml:space="preserve">
     <value>衣装</value>

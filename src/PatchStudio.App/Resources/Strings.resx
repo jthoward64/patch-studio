@@ -1113,11 +1113,8 @@
   <data name="OutfitResetTip" xml:space="preserve">
     <value>Take the selected records' outfit keywords back to what the load order gives, as one undo step</value>
   </data>
-  <data name="OutfitSuggestedTip" xml:space="preserve">
-    <value>Coverage suggests this, from the outfit's meshes</value>
-  </data>
   <data name="OutfitReading" xml:space="preserve">
-    <value>Coverage is reading the outfit…</value>
+    <value>Reading the outfit…</value>
   </data>
   <data name="OutfitView" xml:space="preserve">
     <value>Outfit</value>

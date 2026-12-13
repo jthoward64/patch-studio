@@ -1083,11 +1083,8 @@
   <data name="OutfitResetTip" xml:space="preserve">
     <value>将所选记录的服装关键字恢复为加载顺序给出的状态，可一步撤销</value>
   </data>
-  <data name="OutfitSuggestedTip" xml:space="preserve">
-    <value>覆盖范围根据服装的网格建议此项</value>
-  </data>
   <data name="OutfitReading" xml:space="preserve">
-    <value>覆盖范围正在读取服装…</value>
+    <value>正在读取服装…</value>
   </data>
   <data name="OutfitView" xml:space="preserve">
     <value>服装</value>

@@ -1089,11 +1089,8 @@
   <data name="OutfitResetTip" xml:space="preserve">
     <value>Devolver las palabras clave de atuendo de los registros seleccionados a lo que da el orden de carga, en un solo paso de deshacer</value>
   </data>
-  <data name="OutfitSuggestedTip" xml:space="preserve">
-    <value>La cobertura sugiere esto, a partir de las mallas del atuendo</value>
-  </data>
   <data name="OutfitReading" xml:space="preserve">
-    <value>La cobertura está leyendo el atuendo…</value>
+    <value>Leyendo el atuendo…</value>
   </data>
   <data name="OutfitView" xml:space="preserve">
     <value>Atuendo</value>

@@ -1053,11 +1053,8 @@
   <data name="OutfitResetTip" xml:space="preserve">
     <value>Die Outfit-Schlüsselwörter der ausgewählten Records auf den Stand der Ladereihenfolge zurücksetzen, als ein Rückgängig-Schritt</value>
   </data>
-  <data name="OutfitSuggestedTip" xml:space="preserve">
-    <value>Die Abdeckung schlägt das vor, nach den Meshes des Outfits</value>
-  </data>
   <data name="OutfitReading" xml:space="preserve">
-    <value>Die Abdeckung liest das Outfit…</value>
+    <value>Das Outfit wird gelesen…</value>
   </data>
   <data name="OutfitView" xml:space="preserve">
     <value>Outfit</value>

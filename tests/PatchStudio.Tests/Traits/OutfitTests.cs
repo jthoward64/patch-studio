@@ -103,7 +103,7 @@ public sealed class OutfitTests
     {
         var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1), ["p:Mini"] = State("Mini") };
         var map = new OutfitFactMap([new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"]), new FactKeywords([new FactIs("skirt", "mini")], ["p:Mini"])]);
-        using var outfit = new OutfitViewModel(_ => { }, Lookups((_, _) => Task.FromResult<IReadOnlySet<string>?>(new HashSet<string> { "p:Bra", "p:Mini" })));
+        using var outfit = new OutfitViewModel(_ => { }, Lookups((_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(new Dictionary<string, string> { ["p:Bra"] = "Bra seen", ["p:Mini"] = "Mini seen" })));
         outfit.Show(map, states);
         outfit.IsShown = true;
         await Ui.Until(() => outfit.Suggested is not null, "coverage's answers").ConfigureAwait(true);
@@ -143,7 +143,7 @@ public sealed class OutfitTests
             new FactKeywords([new FactIs("sex", "male"), new FactIs("bra", "bra")], ["p:BraM"]),
         ]);
         List<IReadOnlySet<string>> reset = [];
-        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlySet<string>?>(null), _ => Task.FromResult(false), Reset: reset.Add));
+        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(null), _ => Task.FromResult(false), Reset: reset.Add));
         bool? can = null;
         using var watch = outfit.Reset.CanExecute.Subscribe(c => can = c);
 
@@ -165,7 +165,7 @@ public sealed class OutfitTests
             new FactKeywords([new FactIs("sex", "male"), new FactIs("bra", "bra")], ["p:BraM"]),
         ]);
         var menNothing = true;
-        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlySet<string>?>(null), _ => Task.FromResult(false), MenWearNothing: _ => Task.FromResult(menNothing)));
+        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(null), _ => Task.FromResult(false), MenWearNothing: _ => Task.FromResult(menNothing)));
         outfit.ForMen = true;
 
         outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = Held("Bra", new FormKey(ModKey.FromFileName("Armory.esp"), 1)), ["p:BraM"] = Held("BraM", new FormKey(ModKey.FromFileName("Armory.esp"), 1)) });
@@ -244,7 +244,7 @@ public sealed class OutfitTests
             Lookups((sex, _) =>
             {
                 asked.Add(sex);
-                return Task.FromResult<IReadOnlySet<string>?>(new HashSet<string> { "p:Bra" });
+                return Task.FromResult<IReadOnlyDictionary<string, string>?>(new Dictionary<string, string> { ["p:Bra"] = "Bra seen" });
             }));
 
         outfit.Show(map, states);
@@ -254,6 +254,7 @@ public sealed class OutfitTests
 
         asked.ShouldBe([MaleFemaleGender.Female]);
         Question(outfit, "bra").Answers.Single(a => a.IsSuggested).State.ShouldBe("bra");
+        Tip(outfit, "bra", "bra").Split('\n')[^1].ShouldBe("Bra seen");
         Question(outfit, "skirt").Answers.ShouldAllBe(a => !a.IsSuggested);
         await outfit.TakeSuggested.Execute().ToTask().ConfigureAwait(true);
         planned.ShouldHaveSingleItem().Select(a => ((ApplyTrait)a).Trait).ShouldBe(["p:Bra"]);
@@ -299,17 +300,23 @@ public sealed class OutfitTests
     }
 
     [Fact]
-    public Task WithCoverageOffTheFormIsFilledFromTheKeywordsAloneAndNothingIsSuggested() => Headless.Run(async () =>
+    public Task WithCoverageOffTheSlotStillSuggestsThePieceSayingWhyAndTakingItWritesItsKeyword() => Headless.Run(async () =>
     {
-        using var panel = await Shown(["outfit:AND_Bra"]).ConfigureAwait(true);
+        using var panel = await TraitsWindow.Show(
+            [BuiltPatchers.Get("outfit"), BuiltPatchers.Get("vanilla")], Offering,
+            shape: a => a.BodyTemplate = new BodyTemplate { FirstPersonFlags = (BipedObjectFlag)Contract.BipedSlotFlags.Of([32]), ArmorType = ArmorType.LightArmor },
+            keywords: ["ArmorCuirass", "ClothingBody"]).ConfigureAwait(true);
         var outfit = panel.Traits.Outfit;
+        await Ui.Until(() => Question(outfit, "piece").IsShown, "the piece question").ConfigureAwait(true);
 
         outfit.IsShown = true;
-        await Ui.Until(() => !outfit.Suggesting, "the reading to end").ConfigureAwait(true);
+        await Ui.Until(() => outfit.Suggested is not null, "the suggestions").ConfigureAwait(true);
 
-        outfit.Suggested.ShouldBeNull();
-        outfit.Questions.SelectMany(q => q.Answers).ShouldAllBe(a => !a.IsSuggested);
-        Chosen(outfit, "bra").ShouldBe("bra");
+        Chosen(outfit, "piece").ShouldBeNull();
+        Question(outfit, "piece").Answers.Single(a => a.IsSuggested).State.ShouldBe("armorBody");
+        Tip(outfit, "piece", "armorBody").Split('\n')[^1].ShouldBe("Covers the Body slot");
+        await outfit.TakeSuggested.Execute().ToTask().ConfigureAwait(true);
+        Said(panel).ShouldContain("+vanilla:ArmorCuirass");
     });
 
     [Fact]
@@ -424,7 +431,7 @@ public sealed class OutfitTests
         ]);
         var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra"), ["p:BraM"] = State("BraM") };
         List<IReadOnlyList<ProjectAction>> planned = [];
-        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups((_, _) => Task.FromResult<IReadOnlySet<string>?>(new HashSet<string> { "p:Bra" }), meshesDiffer));
+        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups((_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(new Dictionary<string, string> { ["p:Bra"] = "Bra seen" }), meshesDiffer));
         outfit.Show(map, states);
         outfit.Sync = true;
         outfit.IsShown = true;
@@ -444,7 +451,7 @@ public sealed class OutfitTests
             new FactKeywords([new FactIs("sex", "female"), new FactIs("bra", "bra")], ["p:Bra"]),
             new FactKeywords([new FactIs("sex", "male"), new FactIs("bra", "bra")], ["p:BraM"]),
         ]);
-        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlySet<string>?>(null), _ => Task.FromResult(false), () => false));
+        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(null), _ => Task.FromResult(false), () => false));
         var record = new FormKey(ModKey.FromFileName("Armory.esp"), 1);
         var other = new FormKey(ModKey.FromFileName("Armory.esp"), 2);
         static Dictionary<string, TraitState> Alike(FormKey on) => new() { ["p:Bra"] = Held("Bra", on), ["p:BraM"] = Held("BraM", on) };
@@ -768,8 +775,8 @@ public sealed class OutfitTests
 
     private static readonly string[] CurtainTraits = ["Mini", "Front", "Rear", "FrontLow", "RearLow"];
 
-    private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlySet<string>?>>? coverage = null, bool sexesDiffer = false) =>
-        new(coverage ?? ((_, _) => Task.FromResult<IReadOnlySet<string>?>(null)), _ => Task.FromResult(sexesDiffer));
+    private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlyDictionary<string, string>?>>? suggestions = null, bool sexesDiffer = false) =>
+        new(suggestions ?? ((_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(null)), _ => Task.FromResult(sexesDiffer));
 
     // a Trait of one record, on it or not
     private static TraitState Held(string name, FormKey record, bool on = true)

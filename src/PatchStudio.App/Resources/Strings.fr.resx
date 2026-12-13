@@ -1071,11 +1071,8 @@
   <data name="OutfitResetTip" xml:space="preserve">
     <value>Ramener les mots-clés de tenue des enregistrements sélectionnés à ce que donne l'ordre de chargement, en une seule étape d'annulation</value>
   </data>
-  <data name="OutfitSuggestedTip" xml:space="preserve">
-    <value>La couverture suggère ceci, d'après les maillages de la tenue</value>
-  </data>
   <data name="OutfitReading" xml:space="preserve">
-    <value>La couverture lit la tenue…</value>
+    <value>Lecture de la tenue…</value>
   </data>
   <data name="OutfitView" xml:space="preserve">
     <value>Tenue</value>

@@ -1083,11 +1083,8 @@
   <data name="OutfitResetTip" xml:space="preserve">
     <value>Вернуть ключевые слова наряда выбранных записей к тому, что даёт порядок загрузки, одним шагом отмены</value>
   </data>
-  <data name="OutfitSuggestedTip" xml:space="preserve">
-    <value>Покрытие предлагает это по сеткам наряда</value>
-  </data>
   <data name="OutfitReading" xml:space="preserve">
-    <value>Покрытие читает наряд…</value>
+    <value>Чтение наряда…</value>
   </data>
   <data name="OutfitView" xml:space="preserve">
     <value>Наряд</value>

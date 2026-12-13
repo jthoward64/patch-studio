@@ -32,8 +32,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private readonly OutfitLookups _lookups;
     private IReadOnlyList<FormKey> _records = [];
     private CancellationTokenSource? _syncing;
-    // the Traits coverage suggests for the records shown, on the side shown; null while it says nothing
-    private IReadOnlySet<string>? _said;
+    // why the outfit Recipes suggest each Trait they suggest for the records shown, on the side shown; null while they say nothing
+    private IReadOnlyDictionary<string, string>? _said;
     private bool _sync;
     private OutfitFactMap _all = new([]);
     private IReadOnlyDictionary<string, TraitState> _states = new Dictionary<string, TraitState>();
@@ -42,7 +42,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private CancellationTokenSource? _asking;
 
     /// <param name="plan">Records as one undo step the actions worked out from the records' Trait states as the change finds them.</param>
-    /// <param name="lookups">What coverage and the meshes say of the records shown.</param>
+    /// <param name="lookups">What the outfit Recipes and the meshes say of the records shown.</param>
     public OutfitViewModel(PlanOnStates plan, OutfitLookups lookups)
     {
         (_plan, _lookups) = (plan, lookups);
@@ -134,14 +134,14 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
 
-    /// <summary>What coverage reads of the records, its answers marked on the questions; null while it reads nothing.</summary>
+    /// <summary>What the outfit Recipes suggest of the records, their answers marked on the questions; null while they say nothing.</summary>
     public FactReading? Suggested
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether coverage is reading the records.</summary>
+    /// <summary>Whether the outfit Recipes are reading the records.</summary>
     public bool Suggesting
     {
         get;
@@ -161,10 +161,10 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Says every answer coverage suggests, as one undo step, first unsyncing where women's and men's meshes differ.</summary>
+    /// <summary>Says every answer suggested, as one undo step, first unsyncing where women's and men's meshes differ.</summary>
     public ReactiveCommand<Unit, Unit> TakeSuggested { get; }
 
-    /// <summary>Whether the Outfit view is in sight; coverage reads the records only while it is.</summary>
+    /// <summary>Whether the Outfit view is in sight; the outfit Recipes read the records only while it is.</summary>
     public bool IsShown
     {
         get;
@@ -292,7 +292,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     {
         Writing = Sync ? _all.For("female", "male") : _all.For(ForMen ? "male" : "female");
         _reading = Sync ? _all.ReadBoth(_states).Reading : Writing.Read(_states);
-        Suggested = _said is null ? null : Writing.Read(_states.Keys.ToHashSet(StringComparer.Ordinal), _said);
+        Suggested = _said is null ? null : Writing.Read(_states.Keys.ToHashSet(StringComparer.Ordinal), _said.Keys.ToHashSet(StringComparer.Ordinal));
         Render();
     }
 
@@ -321,7 +321,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             question.Show(
                 States(question.Fact), said, _reading.Partly.GetValueOrDefault(question.Id) ?? new HashSet<string>(),
                 OutfitFacts.Asked(question.Fact, _reading.Answers) && (!waiting || question.Id == Piece || said is not null || mixed),
-                Suggested?.Answers.GetValueOrDefault(question.Id), beneath, question.Fact.DefaultFor(_reading.Answers), Applies);
+                Suggested?.Answers.GetValueOrDefault(question.Id), Why, beneath, question.Fact.DefaultFor(_reading.Answers), Applies);
         }
         // flash risk goes beside a short skirt, which is its curtains, and else beside its curtain
         var skirted = _reading.Answers.GetValueOrDefault("skirt") is "short" or "mini";
@@ -339,12 +339,18 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     // Advanced Nudity Detection's odds for a state of a fact, then the keywords saying it gives the records, by editor ID; null for neither
     private string? Applies(string fact, string state) => OutfitQuestion.Lines(AnddOdds.Of(fact, state, _reading.Answers), Keywords(fact, state));
 
+    // why the Traits suggested saying a state of a fact are suggested; null for no reason given
+    private string? Why(string fact, string state) =>
+        _said is { } said && Writing.Saying(fact, state).Select(said.GetValueOrDefault).OfType<string>().Distinct(StringComparer.Ordinal).ToList() is { Count: > 0 } reasons
+            ? string.Join('\n', reasons)
+            : null;
+
     private string? Keywords(string fact, string state) =>
         Writing.Gives(fact, state, _reading.Answers).Select(_states.GetValueOrDefault).OfType<TraitState>().Select(s => s.Trait.Trait.Info.Name).ToList() is { Count: > 0 } names
             ? Formats.Format(Formats.OutfitAppliesTip, Punctuation.List(names))
             : null;
 
-    // what coverage reads of the records shown, the last asking cancelling those before
+    // what the outfit Recipes suggest of the records shown, the last asking cancelling those before
     private async void Suggest()
     {
         _suggesting?.Cancel();
@@ -361,7 +367,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         Suggesting = true;
         try
         {
-            var said = await _lookups.Coverage(ForMen ? MaleFemaleGender.Male : MaleFemaleGender.Female, cancel.Token).ConfigureAwait(true);
+            var said = await _lookups.Suggestions(ForMen ? MaleFemaleGender.Male : MaleFemaleGender.Female, cancel.Token).ConfigureAwait(true);
             if (!cancel.IsCancellationRequested)
             {
                 _said = said;
@@ -512,13 +518,14 @@ internal sealed class OutfitQuestion : ReactiveObject
     /// <param name="said">What the records' Traits say; null for nothing.</param>
     /// <param name="partly">The states some of the records' Traits say and others' do not.</param>
     /// <param name="asked">Whether the answers so far call for it.</param>
-    /// <param name="suggested">What coverage suggests; null for nothing.</param>
+    /// <param name="suggested">What the outfit Recipes suggest; null for nothing.</param>
+    /// <param name="why">Why the Recipes suggest a state of a fact; null for no reason given.</param>
     /// <param name="beneath">Whether a bottom or skirt is said, which underwear goes beneath.</param>
     /// <param name="fallback">The state saying it would take while nothing says it; null for none.</param>
     /// <param name="applies">What saying a state of a fact gives the records, as a line; null for nothing.</param>
     public void Show(
-        IReadOnlyDictionary<string, List<string>> sayable, string? said, IReadOnlySet<string> partly, bool asked, string? suggested, bool beneath, string? fallback,
-        Func<string, string, string?> applies)
+        IReadOnlyDictionary<string, List<string>> sayable, string? said, IReadOnlySet<string> partly, bool asked, string? suggested, Func<string, string, string?> why,
+        bool beneath, string? fallback, Func<string, string, string?> applies)
     {
         _fallback = said is null ? fallback : null;
         List<string> offered = [.. Fact.States.Where(sayable.ContainsKey)];
@@ -532,7 +539,7 @@ internal sealed class OutfitQuestion : ReactiveObject
             var s = answer.State;
             answer.Show(
                 string.Join(" / ", sayable[s].Select(PresetText.State)), Lines(sayable[s].Count > 1 ? Strings.OutfitMergedTip : PresetText.StateTip(Id, s), applies(Id, s)),
-                said == s, partly.Contains(s), suggested == s);
+                said == s, partly.Contains(s), suggested == s, suggested == s ? why(Id, s) : null);
         }
         this.RaisePropertyChanged(nameof(Chosen));
         IsShown = asked && sayable.Count > 0;
@@ -570,14 +577,14 @@ internal sealed class OutfitAnswer(string state, Action choose, Action clear) : 
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether coverage suggests it.</summary>
+    /// <summary>Whether the outfit Recipes suggest it.</summary>
     public bool IsSuggested
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>What it means, and that coverage suggests it where it does.</summary>
+    /// <summary>What it means, and why it is suggested where it is.</summary>
     public string? Tip
     {
         get;
@@ -601,11 +608,12 @@ internal sealed class OutfitAnswer(string state, Action choose, Action clear) : 
     /// <param name="meaning">What it means; null for no text.</param>
     /// <param name="chosen">Whether the records' Traits say it.</param>
     /// <param name="partly">Whether some of the records' Traits say it and others' do not.</param>
-    /// <param name="suggested">Whether coverage suggests it.</param>
-    public void Show(string label, string? meaning, bool chosen, bool partly, bool suggested)
+    /// <param name="suggested">Whether the outfit Recipes suggest it.</param>
+    /// <param name="why">Why; null for no reason given.</param>
+    public void Show(string label, string? meaning, bool chosen, bool partly, bool suggested, string? why)
     {
         (Label, _chosen, IsPartial, IsSuggested) = (label, chosen, partly && !chosen, suggested);
-        Tip = suggested ? (meaning is null ? Strings.OutfitSuggestedTip : $"{meaning}\n{Strings.OutfitSuggestedTip}") : meaning;
+        Tip = OutfitQuestion.Lines(meaning, why);
         this.RaisePropertyChanged(nameof(IsChosen));
     }
 

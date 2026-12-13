@@ -53,10 +53,13 @@ internal sealed class TraitsWindow : IDisposable
     public static Task<TraitsWindow> Show(FakePatcher patcher, double width = 800) => Show([patcher], width: width);
 
     public static async Task<TraitsWindow> Show(
-        IReadOnlyList<IPatcher> patchers, SessionOptions? options = null, double width = 800, double height = 900, ThemeVariant? theme = null, IReadOnlyList<string>? applied = null)
+        IReadOnlyList<IPatcher> patchers, SessionOptions? options = null, double width = 800, double height = 900, ThemeVariant? theme = null, IReadOnlyList<string>? applied = null,
+        Action<Mutagen.Bethesda.Skyrim.Armor>? shape = null, IReadOnlyList<string>? keywords = null)
     {
-        var game = new SkyrimMo2();
-        var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass").FormKey;
+        var game = new SkyrimMo2([.. keywords ?? []]);
+        var made = game.Mod("Armory").Armors.AddNew("Cuirass");
+        shape?.Invoke(made);
+        var cuirass = made.FormKey;
         var modlist = game.Write();
         var session = await Task.Run(() =>
         {

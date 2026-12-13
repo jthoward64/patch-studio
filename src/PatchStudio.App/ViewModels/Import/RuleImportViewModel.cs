@@ -4,6 +4,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using DynamicData;
 using PatchStudio.Contract;
@@ -28,6 +29,8 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
     private readonly PatcherManifest _patcher;
     private readonly RuleFilePlaces? _places;
     private readonly ObservableAsPropertyHelper<string?> _empty;
+    private readonly CompositeDisposable _ticks;
+    private bool _following;
 
     /// <param name="session">The project.</param>
     /// <param name="patcher">The patcher whose files these are.</param>
@@ -47,6 +50,9 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
         var added = files.Select(f => new RuleFileRowViewModel(f)).ToList();
         _rows.AddRange(added);
         Counted = CountAsync(added);
+        _ticks = new CompositeDisposable(
+            rows.AutoRefresh(r => r.Picked).ToCollection().Subscribe(_ => this.RaisePropertyChanged(nameof(AllPicked))),
+            rows.WhenPropertyChanged(r => r.Picked, notifyOnInitialValue: false).Subscribe(c => Follow(c.Sender)));
         var picked = rows.AutoRefresh(r => r.Picked).ToCollection().Select(c => c.Any(r => r.Picked)).StartWith(false);
         Imports(async () =>
         {
@@ -60,7 +66,41 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
         }, picked);
         AddFiles = ReactiveCommand.CreateFromTask(AddFilesAsync, Observable.Return(CanAddFiles));
         AddFiles.ThrownExceptions.Subscribe(Failed);
+        ToggleSelected = ReactiveCommand.Create(() =>
+        {
+            if (Selection.FirstOrDefault(r => r.CanPick) is { } first)
+            {
+                first.Picked = !first.Picked;
+            }
+        });
     }
+
+    /// <summary>
+    /// Whether every file that can be taken in is ticked, none is, or some are (null); setting it ticks or unticks every one.
+    /// </summary>
+    public bool? AllPicked
+    {
+        get => Files.Where(f => f.CanPick).ToList() switch
+        {
+            { Count: 0 } => false,
+            var pickable when pickable.All(f => f.Picked) => true,
+            var pickable when pickable.All(f => !f.Picked) => false,
+            _ => null,
+        };
+        set
+        {
+            if (value is { } picked)
+            {
+                Tick(Files, picked);
+            }
+        }
+    }
+
+    /// <summary>The rows selected; ticking or unticking one of them does the same to the rest.</summary>
+    public IReadOnlyList<RuleFileRowViewModel> Selection { get; set; } = [];
+
+    /// <summary>Flips the first selected file that can be taken in, the rest of the selection following it.</summary>
+    public ReactiveCommand<Unit, Unit> ToggleSelected { get; }
 
     /// <summary>Says the framework has no files to take in; null when it has some.</summary>
     public string? Empty => _empty.Value;
@@ -90,6 +130,7 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
     {
         _closed.Cancel();
         _closed.Dispose();
+        _ticks.Dispose();
         _binding.Dispose();
         _empty.Dispose();
         _rows.Dispose();
@@ -135,13 +176,38 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
         var read = await Task.Run(() => _session.RuleFilesPicked(_patcher.Id, placed)).ConfigureAwait(true);
         notes.AddRange(placed.Where(p => !read.Any(f => string.Equals(f.Path, p.Key, StringComparison.OrdinalIgnoreCase)))
             .Select(p => Noted(p.Key, p.Value, Formats.Format(Formats.RuleImportReadsNothing, _patcher.Name))));
-        var added = read.Concat(notes).Select(f => new RuleFileRowViewModel(f)).ToList();
+        var added = read.Concat(notes).Select(f => new RuleFileRowViewModel(f) { Picked = true }).ToList();
         _rows.Edit(list =>
         {
             list.RemoveMany([.. list.Where(r => added.Any(a => string.Equals(a.Path, r.Path, StringComparison.OrdinalIgnoreCase)))]);
             list.AddRange(added);
         });
         await CountAsync(added).ConfigureAwait(true);
+    }
+
+    // a selected row ticked or unticked by hand sets the rest of the selection the same
+    private void Follow(RuleFileRowViewModel row)
+    {
+        if (!_following && Selection.Contains(row))
+        {
+            Tick(Selection, row.Picked);
+        }
+    }
+
+    private void Tick(IEnumerable<RuleFileRowViewModel> rows, bool picked)
+    {
+        _following = true;
+        try
+        {
+            foreach (var row in rows.ToList())
+            {
+                row.Picked = picked;
+            }
+        }
+        finally
+        {
+            _following = false;
+        }
     }
 
     private RuleFile Noted(string path, string file, string note) => new(_patcher.Name, path, Path.GetFileName(Path.GetDirectoryName(file)), [], note);

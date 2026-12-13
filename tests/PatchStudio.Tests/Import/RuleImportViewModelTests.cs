@@ -11,6 +11,8 @@ using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Import;
+using Avalonia.Headless;
+using Avalonia.VisualTree;
 using Shouldly;
 
 namespace PatchStudio.Tests.Import;
@@ -149,7 +151,9 @@ public sealed class RuleImportViewModelTests
         import.Files[2].Note.ShouldBe(Formats.Format(Formats.RuleImportReadsNothing, "SkyPatcher"));
         await Ui.Until(() => import.Files.Take(2).All(f => f.Edits == "1"), "the picked files' Edits to be counted").ConfigureAwait(true);
 
-        import.Files[0].Picked = import.Files[1].Picked = true;
+        // added files come ticked, those that cannot be taken in and the installed ones not
+        import.Files.Select(f => f.Picked).ShouldBe([true, true, false, false]);
+        import.AllPicked.ShouldBeNull();
         await import.Import.Execute().ToTask().ConfigureAwait(true);
 
         import.Result.ShouldBe(Formats.Format(Formats.ImportUnmatched, Formats.Format(Formats.RuleImportDone, 2, 2), 1));
@@ -176,6 +180,51 @@ public sealed class RuleImportViewModelTests
             ("Bar_KID.ini", 1, true, ""),
             ("foo.ini", 0, false, Formats.Format(Formats.RuleImportUnplaced, "Keyword Item Distributor (KID)")),
         ]);
+    });
+
+    [Fact]
+    public Task TheHeaderBoxTicksEveryFileAndTickingOneSelectedFileTicksTheRestOfTheSelection() => Headless.Run(async () =>
+    {
+        using var game = Game();
+        var rule = $"filterByKeywords=Skyrim.esm|{game.Keyword("ArmorLight").ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("VendorItemArmor").ID:X}\n";
+        game.Files("MoreA", "SKSE/Plugins/SkyPatcher/armor/MoreA/a.ini", rule);
+        game.Files("MoreB", "SKSE/Plugins/SkyPatcher/armor/MoreB/b.ini", rule);
+        var notes = game.Tree.File("Downloads/loose/SKSE/Plugins/SkyPatcher/armor/notes.txt", "not rules\n");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
+        using var import = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "skypatcher"), project.Session!.RuleFiles("skypatcher"), step => project.Act.Execute(step).ToTask());
+        import.PickFiles.RegisterHandler(context => context.SetOutput([notes]));
+        await import.AddFiles.Execute().ToTask().ConfigureAwait(true);
+        var window = new PatchStudio.Views.Import.RuleImportWindow { ViewModel = import };
+        window.Show();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var header = window.GetVisualDescendants().OfType<Avalonia.Controls.CheckBox>().Single(c => c.DataContext is not RuleFileRowViewModel);
+        var grid = window.GetVisualDescendants().OfType<Avalonia.Controls.DataGrid>().Single();
+        bool[] Ticks() => [.. import.Files.Select(f => f.Picked)];
+
+        import.Files.Select(f => (f.Mod, f.CanPick)).ShouldBe([("armor", false), ("MoreA", true), ("MoreB", true), ("Tweaks", true)]);
+        (import.AllPicked, header.IsChecked).ShouldBe((false, false));
+        import.Files[1].Picked = true;
+        (import.AllPicked, header.IsChecked).ShouldBe((null, null));
+
+        header.IsChecked = true;
+        Ticks().ShouldBe([false, true, true, true]);
+        import.AllPicked.ShouldBe(true);
+        header.IsChecked = false;
+        Ticks().ShouldBe([false, false, false, false]);
+
+        grid.SelectedItems.Add(import.Files[1]);
+        grid.SelectedItems.Add(import.Files[3]);
+        import.Selection.ShouldBe([import.Files[1], import.Files[3]], ignoreOrder: true);
+        import.Files[3].Picked = true;
+        Ticks().ShouldBe([false, true, false, true]);
+        import.Files[1].Picked = false;
+        Ticks().ShouldBe([false, false, false, false]);
+
+        grid.Focus();
+        window.KeyPress(Avalonia.Input.Key.Space, Avalonia.Input.RawInputModifiers.None, Avalonia.Input.PhysicalKey.Space, " ");
+        Ticks().ShouldBe([false, true, false, true]);
+        window.Close();
     });
 
     private static Contract.PatcherManifest Patcher(ProjectSession session, string id) => session.Patchers.Sessions.Single(s => s.Patcher.Id == id).Patcher;

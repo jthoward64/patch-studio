@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using PatchStudio.ViewModels.Import;
 using ReactiveUI.Avalonia.Reactive;
@@ -13,6 +15,16 @@ internal sealed partial class RuleImportWindow : ReactiveWindow<RuleImportViewMo
     public RuleImportWindow()
     {
         InitializeComponent();
+        Rows.SelectionChanged += (_, _) => ViewModel?.Selection = [.. Rows.SelectedItems.OfType<RuleFileRowViewModel>()];
+        // the grid takes Space for itself on the bubbling route
+        Rows.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.Space && e.KeyModifiers == KeyModifiers.None && ViewModel is { } vm)
+            {
+                vm.ToggleSelected.Execute().Subscribe();
+                e.Handled = true;
+            }
+        }, RoutingStrategies.Tunnel);
         this.WhenActivated(disposables =>
         {
             disposables(ViewModel!.Close.Subscribe(_ => Close()));

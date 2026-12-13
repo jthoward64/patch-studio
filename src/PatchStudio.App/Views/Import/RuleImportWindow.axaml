@@ -29,9 +29,15 @@ SPDX-License-Identifier: GPL-3.0-only
     <TextBlock Classes="hint" DockPanel.Dock="Top" Text="{x:Static res:Strings.RuleImportHint}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
     <TextBlock DockPanel.Dock="Top" Text="{Binding Empty}" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" />
     <Border Classes="card" Padding="6">
-      <DataGrid ItemsSource="{Binding Files}" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True" IsReadOnly="False">
+      <DataGrid Name="Rows" ItemsSource="{Binding Files}" SelectionMode="Extended" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True" IsReadOnly="False">
         <DataGrid.Columns>
           <DataGridTemplateColumn Width="Auto">
+            <DataGridTemplateColumn.HeaderTemplate>
+              <DataTemplate>
+                <CheckBox IsChecked="{Binding $parent[DataGrid].((vm:RuleImportViewModel)DataContext).AllPicked}" HorizontalAlignment="Center"
+                          ToolTip.Tip="{x:Static res:Strings.RuleImportPickAll}" AutomationProperties.Name="{x:Static res:Strings.RuleImportPickAll}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.HeaderTemplate>
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:RuleFileRowViewModel">
                 <CheckBox IsChecked="{Binding Picked}" IsEnabled="{Binding CanPick}" HorizontalAlignment="Center"

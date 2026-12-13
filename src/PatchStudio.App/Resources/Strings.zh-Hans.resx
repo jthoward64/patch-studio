@@ -930,6 +930,9 @@
   <data name="RuleImportHint" xml:space="preserve">
     <value>选择要导入的文件。其规则会移入项目，导出时以所选格式写入。在导出将其停用或停用这些文件之前，它们仍会在游戏中生效。</value>
   </data>
+  <data name="RuleImportPickAll" xml:space="preserve">
+    <value>导入所有文件</value>
+  </data>
   <data name="RuleImportDone" xml:space="preserve">
     <value>已从 {1} 个文件导入 {0} 条规则。在导出将其停用或停用这些文件之前，它们仍会在游戏中生效。</value>
   </data>

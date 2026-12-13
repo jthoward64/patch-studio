@@ -957,6 +957,9 @@
   <data name="RuleImportHint" xml:space="preserve">
     <value>Select the files to import. Their rules move into the project, and an export writes them in the format chosen. The files keep applying in game until an export switches them off or they are disabled.</value>
   </data>
+  <data name="RuleImportPickAll" xml:space="preserve">
+    <value>Import every file</value>
+  </data>
   <data name="RuleImportDone" xml:space="preserve">
     <value>Imported {0} rules from {1} files. The files keep applying in game until an export switches them off or they are disabled.</value>
   </data>

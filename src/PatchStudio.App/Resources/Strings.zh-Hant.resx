@@ -933,6 +933,9 @@
   <data name="RuleImportHint" xml:space="preserve">
     <value>選擇要匯入的檔案。其規則會移入專案，匯出時以所選格式寫出。在匯出將其停用或停用這些檔案之前，它們仍會在遊戲中生效。</value>
   </data>
+  <data name="RuleImportPickAll" xml:space="preserve">
+    <value>匯入所有檔案</value>
+  </data>
   <data name="RuleImportDone" xml:space="preserve">
     <value>已從 {1} 個檔案匯入 {0} 條規則。在匯出將其停用或停用這些檔案之前，它們仍會在遊戲中生效。</value>
   </data>

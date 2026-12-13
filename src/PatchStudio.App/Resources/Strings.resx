@@ -4035,4 +4035,7 @@
   <data name="PresetStateTipShiny" xml:space="preserve">
     <value>Shiny material such as latex or leather</value>
   </data>
+  <data name="OutfitPieceFromSlots" xml:space="preserve">
+    <value>From the slots it takes; nothing is written unless you choose it</value>
+  </data>
 </root>

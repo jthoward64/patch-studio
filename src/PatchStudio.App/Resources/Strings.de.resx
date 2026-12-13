@@ -3984,4 +3984,7 @@
   <data name="PresetStateTipShiny" xml:space="preserve">
     <value>Glänzendes Material wie Latex oder Leder</value>
   </data>
+  <data name="OutfitPieceFromSlots" xml:space="preserve">
+    <value>Aus den belegten Slots; nichts wird geschrieben, solange du es nicht wählst</value>
+  </data>
 </root>

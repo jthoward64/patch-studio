@@ -787,6 +787,36 @@ public sealed class OutfitTests
         sheer.Switch.Tip!.ShouldStartWith($"{PresetText.State("low")} / {PresetText.State("medium")} / {PresetText.State("high")}\n{Strings.OutfitMergedTip}");
     }
 
+    [Fact]
+    public Task APieceTheSlotsSayIsTakenAsSaidSoTheBodyIsAskedWithoutWritingIt() => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap(
+        [
+            new FactKeywords([new FactIs("piece", "armorBody", "clothingBody")], ["p:Chest"]),
+            new FactKeywords([new FactIs("piece", "helmet", "hat")], ["p:Head"]),
+            new FactKeywords([new FactIs("top", "covered")], ["p:Top"]),
+        ]);
+        var states = new Dictionary<string, TraitState> { ["p:Chest"] = State("Chest"), ["p:Head"] = State("Head"), ["p:Top"] = State("Top") };
+        List<IReadOnlyList<ProjectAction>> planned = [];
+        var slots = "armorBody";
+        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups() with { Piece = _ => Task.FromResult<string?>(slots) });
+
+        outfit.Show(map, states);
+        await Ui.Until(() => Question(outfit, "top").IsShown, "the body asked").ConfigureAwait(true);
+
+        var piece = Question(outfit, "piece");
+        Chosen(outfit, "piece").ShouldBeNull();
+        var body = piece.Answers.Single(a => a.IsSuggested);
+        body.State.ShouldBe("armorBody");
+        body.Tip!.Split('\n')[^1].ShouldBe(Strings.OutfitPieceFromSlots);
+        planned.ShouldBeEmpty();
+
+        // a piece a keyword says wins over the slots
+        var said = new Dictionary<string, TraitState>(states) { ["p:Head"] = State("Head", presentOn: 1) };
+        outfit.Show(map, said);
+        Question(outfit, "top").IsShown.ShouldBeFalse();
+    });
+
     private static readonly string[] CurtainTraits = ["Mini", "Front", "Rear", "FrontLow", "RearLow"];
 
     private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlyDictionary<string, string>?>>? suggestions = null, bool sexesDiffer = false) =>

@@ -40,6 +40,9 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private FactReading _reading = Nothing;
     private CancellationTokenSource? _suggesting;
     private CancellationTokenSource? _asking;
+    // the piece the records' slots make them, which counts as said while no keyword says one
+    private string? _slotPiece;
+    private CancellationTokenSource? _piecing;
 
     /// <param name="plan">Records as one undo step the actions worked out from the records' Trait states as the change finds them.</param>
     /// <param name="lookups">What the outfit Recipes and the meshes say of the records shown.</param>
@@ -189,10 +192,11 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         var fresh = !records.SequenceEqual(_records);
         if (fresh)
         {
-            (_records, _said) = (records, null);
+            (_records, _said, _slotPiece) = (records, null, null);
             CanMen = true;
             DefaultSync();
             AskMen();
+            ReadPiece();
         }
         Read();
         if (fresh)
@@ -228,6 +232,25 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 
     // sync as the records call for, turning it on only where the user lets it and men wear something
     private void Settle(bool synced) => SetSync(synced && CanMen && (Sync || (_lookups.SyncsOn?.Invoke() ?? true)));
+
+    private async void ReadPiece()
+    {
+        _piecing?.Cancel();
+        _piecing?.Dispose();
+        var cancel = _piecing = new CancellationTokenSource();
+        try
+        {
+            if (_lookups.Piece is { } piece && await piece(cancel.Token).ConfigureAwait(true) is { } read && !cancel.IsCancellationRequested)
+            {
+                _slotPiece = read;
+                Render();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+    }
 
     // where nothing shows on a man, women alone are asked
     private async void AskMen()
@@ -299,32 +322,35 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private void Render()
     {
         var sayable = Writing.Entries.Where(e => e.Traits.Any(_states.ContainsKey)).ToList();
+        var slotted = _slotPiece is { } slot && !_reading.Answers.ContainsKey(Piece) && !_reading.Mixed.Contains(Piece) ? slot : null;
+        var answers = slotted is null ? _reading.Answers : new Dictionary<string, string>(_reading.Answers, StringComparer.Ordinal) { [Piece] = slotted };
         // each state offered with the states the installed keywords cannot tell from it, which read back as it
         // covering all, a state only vocabularies reading that as covering it could say is not asked
-        var coversAll = _reading.Answers.GetValueOrDefault("whole") == "coversAll";
+        var coversAll = answers.GetValueOrDefault("whole") == "coversAll";
         bool Moot(OutfitFact fact, string state) =>
             coversAll && fact.Id != "whole" && sayable.Where(e => e.When.Any(w => w.Fact == fact.Id && w.States.Contains(state))).All(e => e.CoveredByAll);
         Dictionary<string, List<string>> States(OutfitFact fact) =>
             sayable.SelectMany(e => e.When).Where(w => w.Fact == fact.Id).SelectMany(w => w.States).Distinct(StringComparer.Ordinal)
-                .Where(state => OutfitFacts.Allowed(fact, state, _reading.Answers) && !Moot(fact, state))
-                .Select(state => (State: state, As: Writing.ReadsAs(fact.Id, state, _states.ContainsKey, _reading.Answers)))
-                .Where(s => s.As is not null && OutfitFacts.Allowed(fact, s.As, _reading.Answers))
+                .Where(state => OutfitFacts.Allowed(fact, state, answers) && !Moot(fact, state))
+                .Select(state => (State: state, As: Writing.ReadsAs(fact.Id, state, _states.ContainsKey, answers)))
+                .Where(s => s.As is not null && OutfitFacts.Allowed(fact, s.As, answers))
                 .GroupBy(s => s.As!, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.Select(s => s.State).OrderBy(s => fact.States.TakeWhile(x => x != s).Count()).ToList(), StringComparer.Ordinal);
         // until the piece is answered only it is asked, and what the records' Traits already say
-        var waiting = OutfitFacts.Of(Piece) is { } piece && !_reading.Answers.ContainsKey(Piece) && States(piece).Count > 0;
-        var beneath = Outer.Any(f => _reading.Answers.GetValueOrDefault(f) is { } a && a != OutfitFacts.None);
+        var waiting = OutfitFacts.Of(Piece) is { } piece && !answers.ContainsKey(Piece) && States(piece).Count > 0;
+        var beneath = Outer.Any(f => answers.GetValueOrDefault(f) is { } a && a != OutfitFacts.None);
         foreach (var question in Questions)
         {
             var said = _reading.Answers.GetValueOrDefault(question.Id);
             var mixed = _reading.Mixed.Contains(question.Id);
             question.Show(
                 States(question.Fact), said, _reading.Partly.GetValueOrDefault(question.Id) ?? new HashSet<string>(),
-                OutfitFacts.Asked(question.Fact, _reading.Answers) && (!waiting || question.Id == Piece || said is not null || mixed),
-                Suggested?.Answers.GetValueOrDefault(question.Id), Why, beneath, question.Fact.DefaultFor(_reading.Answers), Applies);
+                OutfitFacts.Asked(question.Fact, answers) && (!waiting || question.Id == Piece || said is not null || mixed),
+                Suggested?.Answers.GetValueOrDefault(question.Id) ?? (question.Id == Piece ? slotted : null),
+                (fact, state) => Why(fact, state) ?? (fact == Piece && state == slotted ? Strings.OutfitPieceFromSlots : null), beneath, question.Fact.DefaultFor(answers), Applies);
         }
         // flash risk goes beside a short skirt, which is its curtains, and else beside its curtain
-        var skirted = _reading.Answers.GetValueOrDefault("skirt") is "short" or "mini";
+        var skirted = answers.GetValueOrDefault("skirt") is "short" or "mini";
         foreach (var (risk, curtain) in Curtains)
         {
             Questions.Single(q => q.Id == risk).Host = skirted ? "skirt" : curtain;
@@ -394,6 +420,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         _suggesting?.Dispose();
         _asking?.Cancel();
         _asking?.Dispose();
+        _piecing?.Cancel();
+        _piecing?.Dispose();
         TakeSuggested.Dispose();
         Reset.Dispose();
     }

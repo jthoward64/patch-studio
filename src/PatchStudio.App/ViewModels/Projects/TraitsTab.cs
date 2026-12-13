@@ -5,9 +5,11 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Settings;
+using PatchStudio.Core.Facts;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -54,7 +56,7 @@ internal sealed class TraitsTab : IDisposable
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(SuggestedFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit, MenWearNothingAsync));
+        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(SuggestedFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit, MenWearNothingAsync, SlotPieceAsync));
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
             new FlagStripViewModel(actions => act.Run(actions)));
@@ -195,6 +197,19 @@ internal sealed class TraitsTab : IDisposable
     }
 
     // the Traits coverage suggests for the first record shown, when every record shown is built from the same meshes; nothing with coverage off
+    private async Task<string?> SlotPieceAsync(CancellationToken cancel)
+    {
+        var session = await _session.ConfigureAwait(false);
+        if (_shown is not { Kind: { } kind, Rows.Count: > 0 } shown)
+        {
+            return null;
+        }
+        var game = session.Modlist.Release.ToCategory();
+        return await Task.Run(
+            () => session.Contexts(kind, [.. shown.Rows.Select(r => r.Record)]).Select(r => SlotPieces.Of(game, r.BipedSlots)).Distinct().ToList() is [var one] ? one : null,
+            cancel).ConfigureAwait(false);
+    }
+
     private async Task<IReadOnlyDictionary<string, string>?> SuggestedFactsAsync(MaleFemaleGender sex, CancellationToken cancel)
     {
         var session = await _session.ConfigureAwait(false);

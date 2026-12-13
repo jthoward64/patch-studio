@@ -3984,4 +3984,7 @@
   <data name="PresetStateTipShiny" xml:space="preserve">
     <value>乳胶或皮革等有光泽的材料</value>
   </data>
+  <data name="OutfitPieceFromSlots" xml:space="preserve">
+    <value>根据所占槽位得出；除非你选择，否则不会写入</value>
+  </data>
 </root>

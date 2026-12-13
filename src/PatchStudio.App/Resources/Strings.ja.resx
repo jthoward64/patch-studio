@@ -3984,4 +3984,7 @@
   <data name="PresetStateTipShiny" xml:space="preserve">
     <value>ラテックスや革のような光沢のある素材</value>
   </data>
+  <data name="OutfitPieceFromSlots" xml:space="preserve">
+    <value>使用するスロットから判断。選ぶまで何も書き込まれません</value>
+  </data>
 </root>

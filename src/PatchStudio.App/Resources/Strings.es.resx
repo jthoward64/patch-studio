@@ -3984,4 +3984,7 @@
   <data name="PresetStateTipShiny" xml:space="preserve">
     <value>Material brillante, como látex o cuero</value>
   </data>
+  <data name="OutfitPieceFromSlots" xml:space="preserve">
+    <value>Según las ranuras que ocupa; no se escribe nada salvo que lo elijas</value>
+  </data>
 </root>

@@ -35,6 +35,11 @@ public static class OutfitFacts
     private static readonly FactIs Bikini = new("look", "bikiniArmor");
     private static readonly FactIs NearlyNaked = new("whole", "nearlyNaked");
 
+    // a top that covers anything, which its details describe
+    private static readonly FactIs Topped = new("top", "covered", "cleavage", "lowCut", "chestOnly", "small");
+
+    private static readonly FactIs Legwear = new("legs", "stockings", "tights", "leggings");
+
     // a short skirt rides up less than a mini
     private static readonly FactDefault[] ShortRisk = [new(new("skirt", "short"), "low")];
 
@@ -50,12 +55,19 @@ public static class OutfitFacts
         new("harness", ["harness"], HiddenWhen: Body),
         new("leather", ["leather"]),
         new("wealth", ["rich", "poor"]),
-        new("top", ["covered", "cleavage", "lowCut", "noCover"], HiddenWhen: Body, RuledOut: [new(Bikini, ["covered", "cleavage", "lowCut"]), new(NearlyNaked, ["covered", "cleavage", "lowCut"]), new(CoversAll, ["noCover"])]),
-        new("topSheer", Grades, [new("top", "covered", "cleavage", "lowCut")], "opaque", HiddenWhen: Body),
-        new("topTight", ["tight"], [new("top", "covered", "cleavage", "lowCut")], HiddenWhen: Body),
-        new("sleeves", ["sleeves", "sleeveless"], [new("top", "covered", "cleavage", "lowCut")], HiddenWhen: Body),
+        new("armorTop", ["full", "breast", "lewd"], HiddenWhen: Body),
+        new("top", ["covered", "cleavage", "lowCut", "chestOnly", "small", "noCover"], HiddenWhen: Body,
+            RuledOut: [new(Bikini, ["covered", "cleavage", "lowCut", "chestOnly", "small"]), new(NearlyNaked, ["covered", "cleavage", "lowCut", "chestOnly", "small"]), new(CoversAll, ["noCover"])]),
+        new("topSheer", Grades, [Topped], "opaque", HiddenWhen: Body),
+        new("topTight", ["tight"], [Topped], HiddenWhen: Body),
+        new("sleeves", ["sleeves", "sleeveless"], [Topped], HiddenWhen: Body),
+        new("cropTop", ["cropTop"], [Topped], HiddenWhen: Body),
+        new("halter", ["halter"], [Topped], HiddenWhen: Body),
+        new("sideBoob", ["sideBoob"], [Topped], HiddenWhen: Body),
+        new("frontOnly", ["frontOnly"], [Topped], HiddenWhen: Body),
         new("bra", ["bra", "bikini", "microBikini", "pasties", "noCover"], HiddenWhen: Under, RuledOut: [new(NearlyNaked, ["bra", "bikini", "microBikini"])]),
         new("braSheer", Grades, [new("bra", "bra", "bikini", "microBikini")], "opaque", HiddenWhen: Under),
+        new("armorBottom", ["full", "butt", "lewd"], HiddenWhen: Body),
         new("bottom", ["pants", "shorts", "hotpants", "thongPants", "noCover"], HiddenWhen: Under, RuledOut: [new(Bikini, ["pants", "shorts"]), new(NearlyNaked, ["pants", "shorts", "hotpants"]), new(new("skirt", "long"), ["noCover"])]),
         new("bottomSheer", Grades, [new("bottom", "pants", "shorts", "hotpants", "thongPants")], "opaque", HiddenWhen: Under),
         new("bottomTight", ["tight"], [new("bottom", "pants", "shorts", "hotpants", "thongPants")], HiddenWhen: Under),
@@ -72,6 +84,8 @@ public static class OutfitFacts
         new("assFlashRisk", Risks, [new("assCurtain", "curtain", "sheerCurtain"), new("skirt", "short", "mini")], "medium", HiddenWhen: [NotCloak, CoversAll], Defaults: ShortRisk),
         new("shoes", ["heels", "killerHeels"], HiddenWhen: [NotWorn]),
         new("legs", ["stockings", "tights", "leggings"], HiddenWhen: [NotWorn]),
+        new("legsSheer", Grades, [Legwear], "opaque", HiddenWhen: [NotWorn]),
+        new("legsShiny", ["shiny"], [Legwear], HiddenWhen: [NotWorn]),
         new("cape", ["full", "mini"], HiddenWhen: [NotCloak]),
         new("nipples", Areas, HiddenWhen: Under),
         new("navel", Areas, HiddenWhen: Under),

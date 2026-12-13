@@ -3687,6 +3687,18 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>Un haut si décolleté qu'il montre une grande partie des seins</value>
   </data>
+  <data name="PresetStateTipSheerOpaque" xml:space="preserve">
+    <value>Non transparent</value>
+  </data>
+  <data name="PresetStateTipSheerLow" xml:space="preserve">
+    <value>Difficile à voir à travers ; ne se remarque que de près</value>
+  </data>
+  <data name="PresetStateTipSheerMedium" xml:space="preserve">
+    <value>Transparent pour qui fait attention</value>
+  </data>
+  <data name="PresetStateTipSheerHigh" xml:space="preserve">
+    <value>Transparent au premier coup d’œil</value>
+  </data>
   <data name="PresetStateTipTopNoCover" xml:space="preserve">
     <value>Une pièce extérieure sur la poitrine qui ne cache rien, comme un harnais : poitrine visible, pas seins nus</value>
   </data>
@@ -3881,5 +3893,95 @@
   </data>
   <data name="Mesh3DViewOptions" xml:space="preserve">
     <value>Options d'affichage</value>
+  </data>
+  <data name="PresetGroupArmorTop" xml:space="preserve">
+    <value>Armure du haut</value>
+  </data>
+  <data name="PresetGroupArmorBottom" xml:space="preserve">
+    <value>Armure du bas</value>
+  </data>
+  <data name="PresetGroupCropTop" xml:space="preserve">
+    <value>Haut court</value>
+  </data>
+  <data name="PresetGroupHalter" xml:space="preserve">
+    <value>Dos nu</value>
+  </data>
+  <data name="PresetGroupSideBoob" xml:space="preserve">
+    <value>Seins de côté</value>
+  </data>
+  <data name="PresetGroupFrontOnly" xml:space="preserve">
+    <value>Torse avant</value>
+  </data>
+  <data name="PresetGroupLegsSheer" xml:space="preserve">
+    <value>Transparence des bas</value>
+  </data>
+  <data name="PresetGroupLegsShiny" xml:space="preserve">
+    <value>Brillance des bas</value>
+  </data>
+  <data name="PresetStateChestOnly" xml:space="preserve">
+    <value>Poitrine seule</value>
+  </data>
+  <data name="PresetStateSmall" xml:space="preserve">
+    <value>Petit</value>
+  </data>
+  <data name="PresetStateCropTop" xml:space="preserve">
+    <value>Haut court</value>
+  </data>
+  <data name="PresetStateHalter" xml:space="preserve">
+    <value>Dos nu</value>
+  </data>
+  <data name="PresetStateSideBoob" xml:space="preserve">
+    <value>Seins de côté</value>
+  </data>
+  <data name="PresetStateFrontOnly" xml:space="preserve">
+    <value>Torse avant</value>
+  </data>
+  <data name="PresetStateBreast" xml:space="preserve">
+    <value>Poitrine</value>
+  </data>
+  <data name="PresetStateLewd" xml:space="preserve">
+    <value>Indécente</value>
+  </data>
+  <data name="PresetStateButt" xml:space="preserve">
+    <value>Fesses</value>
+  </data>
+  <data name="PresetStateShiny" xml:space="preserve">
+    <value>Brillant</value>
+  </data>
+  <data name="PresetStateTipChestOnly" xml:space="preserve">
+    <value>Ne couvre que la poitrine, le reste du haut du corps nu</value>
+  </data>
+  <data name="PresetStateTipSmall" xml:space="preserve">
+    <value>Couvre peu la poitrine</value>
+  </data>
+  <data name="PresetStateTipCropTop" xml:space="preserve">
+    <value>Dénude le ventre</value>
+  </data>
+  <data name="PresetStateTipHalter" xml:space="preserve">
+    <value>Dénude une grande partie du dos</value>
+  </data>
+  <data name="PresetStateTipSideBoob" xml:space="preserve">
+    <value>Montre beaucoup les seins de côté</value>
+  </data>
+  <data name="PresetStateTipArmorTopFull" xml:space="preserve">
+    <value>Armure portée sur les vêtements, couvrant presque tout le haut du corps</value>
+  </data>
+  <data name="PresetStateTipArmorTopBreast" xml:space="preserve">
+    <value>Armure qui ne couvre que la poitrine</value>
+  </data>
+  <data name="PresetStateTipArmorTopLewd" xml:space="preserve">
+    <value>Armure façon bikini couvrant à peine les tétons</value>
+  </data>
+  <data name="PresetStateTipArmorBottomFull" xml:space="preserve">
+    <value>Armure portée sur les vêtements, couvrant presque toutes les jambes</value>
+  </data>
+  <data name="PresetStateTipArmorBottomButt" xml:space="preserve">
+    <value>Armure qui ne couvre que les fesses et l’entrejambe</value>
+  </data>
+  <data name="PresetStateTipArmorBottomLewd" xml:space="preserve">
+    <value>Armure façon bikini couvrant à peine l’entrejambe</value>
+  </data>
+  <data name="PresetStateTipShiny" xml:space="preserve">
+    <value>Matière brillante comme le latex ou le cuir</value>
   </data>
 </root>

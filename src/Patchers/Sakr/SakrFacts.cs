@@ -33,6 +33,16 @@ internal static class SakrFacts
         yield return Kw("shoesHighHeels", Is("shoes", "heels"));
         yield return Kw("shoesKillerHeels", Is("shoes", "killerHeels"));
         yield return Kw("stockingsLong", Is("legs", "stockings"));
+        yield return Kw("stockingsTagSheer", Is("legsSheer", Sheer));
+        yield return Kw("stockingsTagShiny", Is("legsShiny", "shiny"));
+        yield return Kw("topTagCropTop", Is("cropTop", "cropTop"));
+        yield return Kw("topTagHalterTop", Is("halter", "halter"));
+        yield return Kw("armorTopFull", Is("armorTop", "full"));
+        yield return Kw("armorTopBreast", Is("armorTop", "breast"));
+        yield return Kw("armorTopLewd", Is("armorTop", "lewd"));
+        yield return Kw("armorBottomFull", Is("armorBottom", "full"));
+        yield return Kw("armorBottomButt", Is("armorBottom", "butt"));
+        yield return Kw("armorBottomLewd", Is("armorBottom", "lewd"));
         if (male.Length == 0)
         {
             yield return Kw("topCleavage", Is("top", "cleavage"));
@@ -47,6 +57,13 @@ internal static class SakrFacts
             yield return Kw("skirtMicro", Is("skirt", "micro"));
             yield return Kw("skirtTagSheer", Is("skirtSheer", Sheer));
             yield return Kw("skirtTagTight", Is("skirtTight", "tight"));
+            yield return Kw("topTagSideBoob", Is("sideBoob", "sideBoob"));
+        }
+        else
+        {
+            yield return Kw("topBreast", Is("top", "chestOnly"));
+            yield return Kw("topSmallCoverage", Is("top", "small"));
+            yield return Kw("topTagFrontTorso", Is("frontOnly", "frontOnly"));
         }
     }
 }

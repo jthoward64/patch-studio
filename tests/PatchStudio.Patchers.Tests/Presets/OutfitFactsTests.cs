@@ -55,6 +55,15 @@ public sealed class OutfitFactsTests
         }
     }
 
+    [Fact]
+    public void EverySakrKeywordSaysAFactSoTheOutfitViewAsksIt()
+    {
+        var sakr = BuiltPatchers.Open("sakr", new TestModlist(GameRelease.Fallout4) { OffersMissing = true });
+        var saying = sakr.Facts.Where(f => !f.WriteOnly).SelectMany(f => f.Traits).ToHashSet(StringComparer.Ordinal);
+
+        sakr.Traits.Select(t => t.Info.Name).Where(t => !saying.Contains(t)).ShouldBeEmpty();
+    }
+
     [Theory]
     [InlineData("necklace", "ClothingNecklace")]
     [InlineData("ring", "ClothingRing")]

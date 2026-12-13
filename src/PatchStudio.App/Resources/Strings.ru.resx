@@ -3687,6 +3687,18 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>Верх с таким вырезом, что видна большая часть груди</value>
   </data>
+  <data name="PresetStateTipSheerOpaque" xml:space="preserve">
+    <value>Не просвечивает</value>
+  </data>
+  <data name="PresetStateTipSheerLow" xml:space="preserve">
+    <value>Почти не просвечивает; заметно только вблизи</value>
+  </data>
+  <data name="PresetStateTipSheerMedium" xml:space="preserve">
+    <value>Просвечивает, если присмотреться</value>
+  </data>
+  <data name="PresetStateTipSheerHigh" xml:space="preserve">
+    <value>Просвечивает с первого взгляда</value>
+  </data>
   <data name="PresetStateTipTopNoCover" xml:space="preserve">
     <value>Верхняя вещь на груди, которая ничего не скрывает, например портупея: грудь видна, но не топлес</value>
   </data>
@@ -3881,5 +3893,95 @@
   </data>
   <data name="Mesh3DViewOptions" xml:space="preserve">
     <value>Параметры вида</value>
+  </data>
+  <data name="PresetGroupArmorTop" xml:space="preserve">
+    <value>Броня сверху</value>
+  </data>
+  <data name="PresetGroupArmorBottom" xml:space="preserve">
+    <value>Броня снизу</value>
+  </data>
+  <data name="PresetGroupCropTop" xml:space="preserve">
+    <value>Укороченный топ</value>
+  </data>
+  <data name="PresetGroupHalter" xml:space="preserve">
+    <value>Топ с открытой спиной</value>
+  </data>
+  <data name="PresetGroupSideBoob" xml:space="preserve">
+    <value>Грудь сбоку</value>
+  </data>
+  <data name="PresetGroupFrontOnly" xml:space="preserve">
+    <value>Перед торса</value>
+  </data>
+  <data name="PresetGroupLegsSheer" xml:space="preserve">
+    <value>Прозрачность чулок</value>
+  </data>
+  <data name="PresetGroupLegsShiny" xml:space="preserve">
+    <value>Блеск чулок</value>
+  </data>
+  <data name="PresetStateChestOnly" xml:space="preserve">
+    <value>Только грудь</value>
+  </data>
+  <data name="PresetStateSmall" xml:space="preserve">
+    <value>Маленький</value>
+  </data>
+  <data name="PresetStateCropTop" xml:space="preserve">
+    <value>Укороченный топ</value>
+  </data>
+  <data name="PresetStateHalter" xml:space="preserve">
+    <value>Открытая спина</value>
+  </data>
+  <data name="PresetStateSideBoob" xml:space="preserve">
+    <value>Грудь сбоку</value>
+  </data>
+  <data name="PresetStateFrontOnly" xml:space="preserve">
+    <value>Перед торса</value>
+  </data>
+  <data name="PresetStateBreast" xml:space="preserve">
+    <value>Грудь</value>
+  </data>
+  <data name="PresetStateLewd" xml:space="preserve">
+    <value>Непристойная</value>
+  </data>
+  <data name="PresetStateButt" xml:space="preserve">
+    <value>Ягодицы</value>
+  </data>
+  <data name="PresetStateShiny" xml:space="preserve">
+    <value>Блестящие</value>
+  </data>
+  <data name="PresetStateTipChestOnly" xml:space="preserve">
+    <value>Закрывает только грудь, остальное тело сверху открыто</value>
+  </data>
+  <data name="PresetStateTipSmall" xml:space="preserve">
+    <value>Почти не закрывает грудь</value>
+  </data>
+  <data name="PresetStateTipCropTop" xml:space="preserve">
+    <value>Открывает живот</value>
+  </data>
+  <data name="PresetStateTipHalter" xml:space="preserve">
+    <value>Открывает большую часть спины</value>
+  </data>
+  <data name="PresetStateTipSideBoob" xml:space="preserve">
+    <value>Сильно открывает грудь сбоку</value>
+  </data>
+  <data name="PresetStateTipArmorTopFull" xml:space="preserve">
+    <value>Броня поверх одежды, закрывающая почти всё тело сверху</value>
+  </data>
+  <data name="PresetStateTipArmorTopBreast" xml:space="preserve">
+    <value>Броня, закрывающая только грудь</value>
+  </data>
+  <data name="PresetStateTipArmorTopLewd" xml:space="preserve">
+    <value>Броня-бикини, едва прикрывающая соски</value>
+  </data>
+  <data name="PresetStateTipArmorBottomFull" xml:space="preserve">
+    <value>Броня поверх одежды, закрывающая почти все ноги</value>
+  </data>
+  <data name="PresetStateTipArmorBottomButt" xml:space="preserve">
+    <value>Броня, закрывающая только ягодицы и пах</value>
+  </data>
+  <data name="PresetStateTipArmorBottomLewd" xml:space="preserve">
+    <value>Броня-бикини, едва прикрывающая пах</value>
+  </data>
+  <data name="PresetStateTipShiny" xml:space="preserve">
+    <value>Блестящий материал, например латекс или кожа</value>
   </data>
 </root>

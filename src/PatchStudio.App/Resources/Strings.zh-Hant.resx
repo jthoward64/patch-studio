@@ -3687,6 +3687,18 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>領口低到露出大半胸部的上衣</value>
   </data>
+  <data name="PresetStateTipSheerOpaque" xml:space="preserve">
+    <value>不透</value>
+  </data>
+  <data name="PresetStateTipSheerLow" xml:space="preserve">
+    <value>難以看透，只有近看才能察覺</value>
+  </data>
+  <data name="PresetStateTipSheerMedium" xml:space="preserve">
+    <value>留意就能看透</value>
+  </data>
+  <data name="PresetStateTipSheerHigh" xml:space="preserve">
+    <value>一眼就能看透</value>
+  </data>
   <data name="PresetStateTipTopNoCover" xml:space="preserve">
     <value>胸部外層不遮擋任何部位的裝備，例如束帶：胸部外露，但不算上空</value>
   </data>
@@ -3881,5 +3893,95 @@
   </data>
   <data name="Mesh3DViewOptions" xml:space="preserve">
     <value>檢視選項</value>
+  </data>
+  <data name="PresetGroupArmorTop" xml:space="preserve">
+    <value>上身護甲</value>
+  </data>
+  <data name="PresetGroupArmorBottom" xml:space="preserve">
+    <value>下身護甲</value>
+  </data>
+  <data name="PresetGroupCropTop" xml:space="preserve">
+    <value>露臍上衣</value>
+  </data>
+  <data name="PresetGroupHalter" xml:space="preserve">
+    <value>露背上衣</value>
+  </data>
+  <data name="PresetGroupSideBoob" xml:space="preserve">
+    <value>側乳</value>
+  </data>
+  <data name="PresetGroupFrontOnly" xml:space="preserve">
+    <value>軀幹正面</value>
+  </data>
+  <data name="PresetGroupLegsSheer" xml:space="preserve">
+    <value>腿部透視</value>
+  </data>
+  <data name="PresetGroupLegsShiny" xml:space="preserve">
+    <value>腿部光澤</value>
+  </data>
+  <data name="PresetStateChestOnly" xml:space="preserve">
+    <value>僅胸部</value>
+  </data>
+  <data name="PresetStateSmall" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="PresetStateCropTop" xml:space="preserve">
+    <value>露臍上衣</value>
+  </data>
+  <data name="PresetStateHalter" xml:space="preserve">
+    <value>露背上衣</value>
+  </data>
+  <data name="PresetStateSideBoob" xml:space="preserve">
+    <value>側乳</value>
+  </data>
+  <data name="PresetStateFrontOnly" xml:space="preserve">
+    <value>軀幹正面</value>
+  </data>
+  <data name="PresetStateBreast" xml:space="preserve">
+    <value>胸部</value>
+  </data>
+  <data name="PresetStateLewd" xml:space="preserve">
+    <value>淫蕩</value>
+  </data>
+  <data name="PresetStateButt" xml:space="preserve">
+    <value>臀部</value>
+  </data>
+  <data name="PresetStateShiny" xml:space="preserve">
+    <value>有光澤</value>
+  </data>
+  <data name="PresetStateTipChestOnly" xml:space="preserve">
+    <value>只遮住胸部，上身其餘部分裸露</value>
+  </data>
+  <data name="PresetStateTipSmall" xml:space="preserve">
+    <value>只遮住少許胸部</value>
+  </data>
+  <data name="PresetStateTipCropTop" xml:space="preserve">
+    <value>露出腹部</value>
+  </data>
+  <data name="PresetStateTipHalter" xml:space="preserve">
+    <value>露出大部分背部</value>
+  </data>
+  <data name="PresetStateTipSideBoob" xml:space="preserve">
+    <value>從側面露出大量胸部</value>
+  </data>
+  <data name="PresetStateTipArmorTopFull" xml:space="preserve">
+    <value>穿在衣服外的護甲，遮住上身大部分</value>
+  </data>
+  <data name="PresetStateTipArmorTopBreast" xml:space="preserve">
+    <value>只遮住胸部的護甲</value>
+  </data>
+  <data name="PresetStateTipArmorTopLewd" xml:space="preserve">
+    <value>幾乎只遮住乳頭的比基尼式護甲</value>
+  </data>
+  <data name="PresetStateTipArmorBottomFull" xml:space="preserve">
+    <value>穿在衣服外的護甲，遮住腿部大部分</value>
+  </data>
+  <data name="PresetStateTipArmorBottomButt" xml:space="preserve">
+    <value>只遮住臀部和襠部的護甲</value>
+  </data>
+  <data name="PresetStateTipArmorBottomLewd" xml:space="preserve">
+    <value>幾乎只遮住襠部的比基尼式護甲</value>
+  </data>
+  <data name="PresetStateTipShiny" xml:space="preserve">
+    <value>乳膠或皮革等有光澤的材料</value>
   </data>
 </root>

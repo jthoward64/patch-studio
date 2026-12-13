@@ -3687,6 +3687,18 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>胸の大部分が見えるほど深く開いたトップス</value>
   </data>
+  <data name="PresetStateTipSheerOpaque" xml:space="preserve">
+    <value>透けない</value>
+  </data>
+  <data name="PresetStateTipSheerLow" xml:space="preserve">
+    <value>透けにくく、近くでしか分からない</value>
+  </data>
+  <data name="PresetStateTipSheerMedium" xml:space="preserve">
+    <value>よく見ると透けている</value>
+  </data>
+  <data name="PresetStateTipSheerHigh" xml:space="preserve">
+    <value>一目で透けている</value>
+  </data>
   <data name="PresetStateTipTopNoCover" xml:space="preserve">
     <value>胸の上の何も隠さない外側の装備 (ハーネスなど): 胸は見えるがトップレスではない</value>
   </data>
@@ -3881,5 +3893,95 @@
   </data>
   <data name="Mesh3DViewOptions" xml:space="preserve">
     <value>表示オプション</value>
+  </data>
+  <data name="PresetGroupArmorTop" xml:space="preserve">
+    <value>上半身の鎧</value>
+  </data>
+  <data name="PresetGroupArmorBottom" xml:space="preserve">
+    <value>下半身の鎧</value>
+  </data>
+  <data name="PresetGroupCropTop" xml:space="preserve">
+    <value>クロップトップ</value>
+  </data>
+  <data name="PresetGroupHalter" xml:space="preserve">
+    <value>ホルターネック</value>
+  </data>
+  <data name="PresetGroupSideBoob" xml:space="preserve">
+    <value>横乳</value>
+  </data>
+  <data name="PresetGroupFrontOnly" xml:space="preserve">
+    <value>胴体前面</value>
+  </data>
+  <data name="PresetGroupLegsSheer" xml:space="preserve">
+    <value>レッグウェアの透け</value>
+  </data>
+  <data name="PresetGroupLegsShiny" xml:space="preserve">
+    <value>レッグウェアの光沢</value>
+  </data>
+  <data name="PresetStateChestOnly" xml:space="preserve">
+    <value>胸のみ</value>
+  </data>
+  <data name="PresetStateSmall" xml:space="preserve">
+    <value>小さい</value>
+  </data>
+  <data name="PresetStateCropTop" xml:space="preserve">
+    <value>クロップトップ</value>
+  </data>
+  <data name="PresetStateHalter" xml:space="preserve">
+    <value>ホルターネック</value>
+  </data>
+  <data name="PresetStateSideBoob" xml:space="preserve">
+    <value>横乳</value>
+  </data>
+  <data name="PresetStateFrontOnly" xml:space="preserve">
+    <value>胴体前面</value>
+  </data>
+  <data name="PresetStateBreast" xml:space="preserve">
+    <value>胸</value>
+  </data>
+  <data name="PresetStateLewd" xml:space="preserve">
+    <value>卑猥</value>
+  </data>
+  <data name="PresetStateButt" xml:space="preserve">
+    <value>お尻</value>
+  </data>
+  <data name="PresetStateShiny" xml:space="preserve">
+    <value>光沢あり</value>
+  </data>
+  <data name="PresetStateTipChestOnly" xml:space="preserve">
+    <value>胸だけを覆い、上半身の残りは露出</value>
+  </data>
+  <data name="PresetStateTipSmall" xml:space="preserve">
+    <value>胸をわずかに覆う</value>
+  </data>
+  <data name="PresetStateTipCropTop" xml:space="preserve">
+    <value>お腹が出る</value>
+  </data>
+  <data name="PresetStateTipHalter" xml:space="preserve">
+    <value>背中を大きく露出</value>
+  </data>
+  <data name="PresetStateTipSideBoob" xml:space="preserve">
+    <value>横から胸が大きく見える</value>
+  </data>
+  <data name="PresetStateTipArmorTopFull" xml:space="preserve">
+    <value>服の上に着る鎧で、上半身のほとんどを覆う</value>
+  </data>
+  <data name="PresetStateTipArmorTopBreast" xml:space="preserve">
+    <value>胸だけを覆う鎧</value>
+  </data>
+  <data name="PresetStateTipArmorTopLewd" xml:space="preserve">
+    <value>乳首をかろうじて隠すビキニ風の鎧</value>
+  </data>
+  <data name="PresetStateTipArmorBottomFull" xml:space="preserve">
+    <value>服の上に着る鎧で、脚のほとんどを覆う</value>
+  </data>
+  <data name="PresetStateTipArmorBottomButt" xml:space="preserve">
+    <value>お尻と股間だけを覆う鎧</value>
+  </data>
+  <data name="PresetStateTipArmorBottomLewd" xml:space="preserve">
+    <value>股間をかろうじて隠すビキニ風の鎧</value>
+  </data>
+  <data name="PresetStateTipShiny" xml:space="preserve">
+    <value>ラテックスや革のような光沢のある素材</value>
   </data>
 </root>

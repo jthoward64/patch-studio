@@ -773,6 +773,20 @@ public sealed class OutfitTests
         hips.Questions.Count(q => q.Id == "pelvicFlashRisk").ShouldBe(1);
     }
 
+    [Fact]
+    public void ASheerKeywordWithoutGradesIsOneSeeThroughToggleNamingTheGradesItStandsFor()
+    {
+        var map = new OutfitFactMap([new FactKeywords([new FactIs("top", "covered")], ["p:Top"]), new FactKeywords([new FactIs("topSheer", "low", "medium", "high")], ["p:Sheer"])]);
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
+
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Top"] = State("Top", presentOn: 1), ["p:Sheer"] = State("Sheer") });
+
+        var sheer = Question(outfit, "topSheer");
+        sheer.IsShown.ShouldBeTrue();
+        sheer.Switch.ShouldNotBeNull().Label.ShouldBe(Strings.OutfitDetailSheer);
+        sheer.Switch.Tip!.ShouldStartWith($"{PresetText.State("low")} / {PresetText.State("medium")} / {PresetText.State("high")}\n{Strings.OutfitMergedTip}");
+    }
+
     private static readonly string[] CurtainTraits = ["Mini", "Front", "Rear", "FrontLow", "RearLow"];
 
     private static OutfitLookups Lookups(Func<MaleFemaleGender, CancellationToken, Task<IReadOnlyDictionary<string, string>?>>? suggestions = null, bool sexesDiffer = false) =>

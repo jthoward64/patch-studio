@@ -26,7 +26,13 @@ internal static class PresetText
     ];
 
     // a state's meaning for one fact first, then for any
-    private static string[] TipKeys(string fact, string state) => [Key("PresetStateTip", fact + char.ToUpperInvariant(state[0]) + state[1..]), Key("PresetStateTip", state)];
+    // every see-through fact shares its grades' text
+    private static string[] TipKeys(string fact, string state) =>
+    [
+        Key("PresetStateTip", fact + Key("", state)),
+        .. fact.EndsWith("Sheer", StringComparison.Ordinal) ? [Key("PresetStateTipSheer", state)] : Array.Empty<string>(),
+        Key("PresetStateTip", state),
+    ];
 
     // an ID without text of its own reads as itself
     private static string Lookup(string prefix, string id) => Strings.ResourceManager.GetString(Key(prefix, id), Strings.Culture) ?? id;

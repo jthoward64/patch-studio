@@ -3738,6 +3738,18 @@
   <data name="PresetStateTipLowCut" xml:space="preserve">
     <value>A top cut low enough to show much of the breasts</value>
   </data>
+  <data name="PresetStateTipSheerOpaque" xml:space="preserve">
+    <value>Not see-through</value>
+  </data>
+  <data name="PresetStateTipSheerLow" xml:space="preserve">
+    <value>Hard to see through; shows only up close</value>
+  </data>
+  <data name="PresetStateTipSheerMedium" xml:space="preserve">
+    <value>See-through to anyone paying attention</value>
+  </data>
+  <data name="PresetStateTipSheerHigh" xml:space="preserve">
+    <value>Easy to see through at a glance</value>
+  </data>
   <data name="PresetStateTipTopNoCover" xml:space="preserve">
     <value>An outer piece over the chest that hides nothing, such as a harness: chest showing, not topless</value>
   </data>
@@ -3932,5 +3944,95 @@
   </data>
   <data name="Mesh3DViewOptions" xml:space="preserve">
     <value>View Options</value>
+  </data>
+  <data name="PresetGroupArmorTop" xml:space="preserve">
+    <value>Armor top</value>
+  </data>
+  <data name="PresetGroupArmorBottom" xml:space="preserve">
+    <value>Armor bottom</value>
+  </data>
+  <data name="PresetGroupCropTop" xml:space="preserve">
+    <value>Crop top</value>
+  </data>
+  <data name="PresetGroupHalter" xml:space="preserve">
+    <value>Halter top</value>
+  </data>
+  <data name="PresetGroupSideBoob" xml:space="preserve">
+    <value>Side boob</value>
+  </data>
+  <data name="PresetGroupFrontOnly" xml:space="preserve">
+    <value>Front torso</value>
+  </data>
+  <data name="PresetGroupLegsSheer" xml:space="preserve">
+    <value>Legwear see-through</value>
+  </data>
+  <data name="PresetGroupLegsShiny" xml:space="preserve">
+    <value>Legwear shine</value>
+  </data>
+  <data name="PresetStateChestOnly" xml:space="preserve">
+    <value>Chest only</value>
+  </data>
+  <data name="PresetStateSmall" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="PresetStateCropTop" xml:space="preserve">
+    <value>Crop top</value>
+  </data>
+  <data name="PresetStateHalter" xml:space="preserve">
+    <value>Halter top</value>
+  </data>
+  <data name="PresetStateSideBoob" xml:space="preserve">
+    <value>Side boob</value>
+  </data>
+  <data name="PresetStateFrontOnly" xml:space="preserve">
+    <value>Front torso</value>
+  </data>
+  <data name="PresetStateBreast" xml:space="preserve">
+    <value>Breast</value>
+  </data>
+  <data name="PresetStateLewd" xml:space="preserve">
+    <value>Lewd</value>
+  </data>
+  <data name="PresetStateButt" xml:space="preserve">
+    <value>Butt</value>
+  </data>
+  <data name="PresetStateShiny" xml:space="preserve">
+    <value>Shiny</value>
+  </data>
+  <data name="PresetStateTipChestOnly" xml:space="preserve">
+    <value>Covers the chest alone, the rest of the upper body bare</value>
+  </data>
+  <data name="PresetStateTipSmall" xml:space="preserve">
+    <value>Covers little of the chest</value>
+  </data>
+  <data name="PresetStateTipCropTop" xml:space="preserve">
+    <value>Bares the belly</value>
+  </data>
+  <data name="PresetStateTipHalter" xml:space="preserve">
+    <value>Bares much of the back</value>
+  </data>
+  <data name="PresetStateTipSideBoob" xml:space="preserve">
+    <value>Shows plenty of the breasts from the side</value>
+  </data>
+  <data name="PresetStateTipArmorTopFull" xml:space="preserve">
+    <value>Armor worn over the clothes, covering most of the upper body</value>
+  </data>
+  <data name="PresetStateTipArmorTopBreast" xml:space="preserve">
+    <value>Armor covering only the breasts</value>
+  </data>
+  <data name="PresetStateTipArmorTopLewd" xml:space="preserve">
+    <value>Bikini-like armor barely covering the nipples</value>
+  </data>
+  <data name="PresetStateTipArmorBottomFull" xml:space="preserve">
+    <value>Armor worn over the clothes, covering most of the legs</value>
+  </data>
+  <data name="PresetStateTipArmorBottomButt" xml:space="preserve">
+    <value>Armor covering only the butt and groin</value>
+  </data>
+  <data name="PresetStateTipArmorBottomLewd" xml:space="preserve">
+    <value>Bikini-like armor barely covering the groin</value>
+  </data>
+  <data name="PresetStateTipShiny" xml:space="preserve">
+    <value>Shiny material such as latex or leather</value>
   </data>
 </root>

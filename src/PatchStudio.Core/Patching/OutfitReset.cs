@@ -30,7 +30,7 @@ public static class OutfitReset
             RemoveKeyword remove => keywords.Contains(remove.Keyword),
             _ => false,
         };
-        IReadOnlyList<Rule> few = [.. session.Replay.Rules.Where(r => FormSets.Of(r.Filter) is { Count: <= TraitGestures.Few })];
+        IReadOnlyList<Rule> few = [.. session.Replay.Rules.Where(r => FormSets.Named(r.Filter)?.Forms is { Count: <= TraitGestures.Few })];
         return [.. TraitGestures.TakeBack(few, [.. records.Select(r => r.FormKey)], Outfit)];
     }
 }

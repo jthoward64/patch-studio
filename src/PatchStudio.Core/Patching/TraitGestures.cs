@@ -71,7 +71,7 @@ public static class TraitGestures
                 return;
             }
             // a rule naming many records keeps them, an override for these following it, so one record's change does not copy the whole rule
-            foreach (var taken in TakeBack([.. Live().Where(r => FormSets.Of(r.Filter) is not { Count: > Few })], records, c => on ? c is NotTrait not && not.Trait == trait : c is HasTrait has && has.Trait == trait).ToList())
+            foreach (var taken in TakeBack([.. Live().Where(r => FormSets.Named(r.Filter)?.Forms is not { Count: > Few })], records, c => on ? c is NotTrait not && not.Trait == trait : c is HasTrait has && has.Trait == trait).ToList())
             {
                 Resolved(taken);
             }
@@ -103,7 +103,7 @@ public static class TraitGestures
         var taking = records.ToHashSet();
         foreach (var rule in rules)
         {
-            if (!rule.Changes.Any(change) || FormSets.Of(rule.Filter) is not { } forms || !forms.Any(taking.Contains))
+            if (!rule.Changes.Any(change) || FormSets.Named(rule.Filter) is not var (forms, naming) || !forms.Any(taking.Contains))
             {
                 continue;
             }
@@ -112,8 +112,8 @@ public static class TraitGestures
             var others = rule.Changes.Where(c => !change(c)).ToList();
             List<Rule> instead =
             [
-                .. kept.Count > 0 ? [rule with { Filter = FormSets.Filter(kept) }] : Array.Empty<Rule>(),
-                .. others.Count > 0 ? [rule with { Filter = FormSets.Filter(taken), Changes = others }] : Array.Empty<Rule>(),
+                .. kept.Count > 0 ? [rule with { Filter = naming(kept) }] : Array.Empty<Rule>(),
+                .. others.Count > 0 ? [rule with { Filter = naming(taken), Changes = others }] : Array.Empty<Rule>(),
             ];
             yield return instead.Count == 0 ? new RemoveRule(rule) : new ReplaceRule(rule, instead);
         }

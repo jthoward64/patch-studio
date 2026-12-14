@@ -41,8 +41,27 @@ public static class RecipeRuns
             [.. suggestions.Select(s => s with { Records = [.. s.Records.Where(r => !had.Contains((s.Trait.QualifiedName, r)))] }).Where(s => s.Records.Count > 0)],
             [.. stripped.SelectMany(s => s.Applied.Where(t => !again.Contains((t, s.Context.FormKey))).Select(t => (t, s.Context.FormKey)))],
             [.. stripped.SelectMany(s => s.Given.Where(g => !again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.On).Distinct().Select(k => (k, s.Context.FormKey)))],
-            [.. stripped.SelectMany(s => s.Given.Where(g => again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.Off ?? []).Distinct().Select(k => (k, s.Context.FormKey)))]);
+            [.. stripped.SelectMany(s => s.Given.Where(g => again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.Off ?? []).Distinct().Select(k => (k, s.Context.FormKey)))],
+            ask.Running ? Made(replay, [.. stripped.Select(s => s.Context)], ask, cancel) : []);
     }
+
+    private static List<ProjectAction> Made(ReplayResult replay, IReadOnlyList<IRecordContext> records, SuggestionAsk ask, CancellationToken cancel) =>
+    [
+        .. RecordsInParallel.Of(records, cancel).SelectMany(record =>
+        {
+            var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), true, ask.Sex) { Settings = ask.Picked, Replacing = ask.Replaced };
+            List<Edit> made =
+            [
+                .. ask.Recipes.Where(r => Untrusted.Holds(static (r, t) => r.RecordTypes.Contains(t), r.Recipe, record.RecordType))
+                    .SelectMany(r => Untrusted.Try(() => r.Recipe.Edits(record, recipeAsk).Where(e => e.Target == record.FormKey).ToList()) ?? []),
+            ];
+            var parts = made.Select(e => ChangeParts.Of(e.Change)).OfType<ChangePart>().ToHashSet();
+            return made.Count == 0
+                ? []
+                : (IEnumerable<ProjectAction>)[.. ManualEdits.TakeBack(replay.EditsOn[record.FormKey].Where(e => ChangeParts.Of(e.Edit.Change) is { } part && parts.Contains(part))),
+                    .. made.Select(e => new AddRule(e))];
+        }),
+    ];
 
     /// <summary>
     /// The actions applying runs: replaced Traits and plugin keywords taken off, plugin keywords the project took off put back for Traits picked again,
@@ -56,6 +75,7 @@ public static class RecipeRuns
             .Select(g => new AddRule(new Rule(FormSets.Filter([.. g.Select(r => r.Record)]), [new RemoveKeyword(g.Key)]))),
         .. runs.SelectMany(r => r.Restored).GroupBy(r => r.Keyword).Select(g => new RestoreKeyword(g.Key, [.. g.Select(r => r.Record)])),
         .. SuggestionStates.Accepting(runs.SelectMany(r => r.Suggestions)),
+        .. runs.SelectMany(r => r.Made),
     ];
 
     // the record as runtime frameworks and the project's Edits leave it, less the replaced Traits the project applies and the keywords its plugin and frameworks give for them

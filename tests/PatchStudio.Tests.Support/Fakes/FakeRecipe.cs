@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Tests.Support.Fakes;
 
@@ -14,9 +15,11 @@ namespace PatchStudio.Tests.Support.Fakes;
 /// <param name="recordTypes">Its <see cref="IRecipe.RecordTypes"/>; <see cref="AnyItem"/> when null.</param>
 /// <param name="settings">Its <see cref="IRecipe.Settings"/>; none when null.</param>
 /// <param name="when">Whether it suggests anything when asked so; always when null.</param>
+/// <param name="edits">The Edits it makes on a record in a run; none when null.</param>
 public sealed class FakeRecipe(
     string name, Func<IRecordContext, IEnumerable<string>> traits, IReadOnlySet<string>? declares = null, bool runOnly = false, IReadOnlySet<string>? fallbacks = null,
-    RecipeType? type = null, IReadOnlySet<string>? recordTypes = null, IReadOnlyList<RecipeSetting>? settings = null, Func<RecipeAsk, bool>? when = null) : IRecipe
+    RecipeType? type = null, IReadOnlySet<string>? recordTypes = null, IReadOnlyList<RecipeSetting>? settings = null, Func<RecipeAsk, bool>? when = null,
+    Func<IRecordContext, RecipeAsk, IEnumerable<Edit>>? edits = null) : IRecipe
 {
     /// <summary>The record types a fake Recipe suggests for unless told otherwise.</summary>
     public static IReadOnlySet<string> AnyItem { get; } = new HashSet<string>
@@ -38,4 +41,6 @@ public sealed class FakeRecipe(
         (runOnly && !ask.Running) || when?.Invoke(ask) == false
             ? []
             : traits(record).Where(t => !ask.Dismissed.Contains(t)).Select(t => new Suggestion(t, Info.DisplayName, Fallback: fallbacks?.Contains(t) == true));
+
+    public IEnumerable<Edit> Edits(IRecordContext record, RecipeAsk ask) => edits?.Invoke(record, ask) ?? [];
 }

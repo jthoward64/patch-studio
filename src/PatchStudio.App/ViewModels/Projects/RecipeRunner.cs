@@ -7,6 +7,7 @@ using PatchStudio.Contract;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.Settings;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -19,6 +20,7 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="askRunRecipes">Asks which Recipes to run and how.</param>
 /// <param name="askFlagClashes">Shows what was left out for clashing; true to flag those records.</param>
 /// <param name="showNotice">Shows what a run left to know about.</param>
+/// <param name="remembered">What each type was last run with, kept as each runs.</param>
 internal sealed class RecipeRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
@@ -26,7 +28,8 @@ internal sealed class RecipeRunner(
     Func<bool> disposed,
     Interaction<RunRecipesViewModel, bool> askRunRecipes,
     Interaction<IReadOnlyList<string>, bool> askFlagClashes,
-    Interaction<NoticeList, Unit> showNotice)
+    Interaction<NoticeList, Unit> showNotice,
+    RunSettings remembered)
 {
     /// <summary>Asks which Recipes to run on the records and how, then runs them.</summary>
     public async Task AskAndRunAsync(IReadOnlyList<RecordRowViewModel> rows)
@@ -35,9 +38,13 @@ internal sealed class RecipeRunner(
         {
             return;
         }
-        var asked = new RunRecipesViewModel(open.Patchers, kind.Name, rows.Count);
+        var asked = new RunRecipesViewModel(open.Patchers, kind.Name, rows.Count, remembered.Of);
         if (await askRunRecipes.Handle(asked).ConfigureAwait(true))
         {
+            if (asked.Selected.Settings.Count > 0)
+            {
+                remembered.Keep(asked.Selected.Id, asked.Selected.Values);
+            }
             await RunAsync(rows, asked.Ask).ConfigureAwait(true);
         }
     }

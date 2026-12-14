@@ -4122,4 +4122,22 @@
   <data name="ReplaceLinksUnread" xml:space="preserve">
     <value>{0}: could not be read: {1}</value>
   </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>Add Row</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>Remove Row</value>
+  </data>
+  <data name="TableMoveUp" xml:space="preserve">
+    <value>Move Up</value>
+  </data>
+  <data name="TableMoveDown" xml:space="preserve">
+    <value>Move Down</value>
+  </data>
+  <data name="TableReset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="TableResetTip" xml:space="preserve">
+    <value>Put back the rows the Recipe comes with</value>
+  </data>
 </root>

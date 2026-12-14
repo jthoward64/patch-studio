@@ -61,7 +61,7 @@ public sealed class RecipeRunsTests
     {
         var (first, second) = (FakeRecords.Armor("BatchFirst", "First"), FakeRecords.Armor("BatchSecond", "Second"));
         var keyword = new KeywordForm(FakeRecords.Keyword("BatchKeyword"));
-        RecipeRun Batch(IRecordContext record) => new([], [("p:t", record.FormKey)], [(keyword, record.FormKey)], []);
+        RecipeRun Batch(IRecordContext record) => new([], [("p:t", record.FormKey)], [(keyword, record.FormKey)], [], []);
 
         var actions = RecipeRuns.Actions([Batch(first), Batch(second)]);
 

@@ -72,6 +72,58 @@ SPDX-License-Identifier: GPL-3.0-only
                   </ComboBox>
                 </c:FieldRow>
               </DataTemplate>
+              <DataTemplate DataType="vm:TableSettingViewModel">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Description}" />
+                  <TextBlock Classes="secondary" Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button Content="{x:Static res:Strings.TableAddRow}" Command="{Binding Add}" />
+                    <Button Content="{x:Static res:Strings.TableRemoveRow}" Command="{Binding Remove}" />
+                    <Button Content="{x:Static res:Strings.TableMoveUp}" Command="{Binding MoveUp}" />
+                    <Button Content="{x:Static res:Strings.TableMoveDown}" Command="{Binding MoveDown}" />
+                    <Button Content="{x:Static res:Strings.TableReset}" Command="{Binding Reset}" ToolTip.Tip="{x:Static res:Strings.TableResetTip}" />
+                  </StackPanel>
+                  <ItemsControl ItemsSource="{Binding Columns}" Margin="12,0,0,0">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.DataTemplates>
+                      <DataTemplate DataType="contract:ToggleColumn">
+                        <TextBlock Classes="secondary" Width="60" Text="{Binding Label}" ToolTip.Tip="{Binding Description}" />
+                      </DataTemplate>
+                      <DataTemplate DataType="contract:TableColumn">
+                        <TextBlock Classes="secondary" Width="160" Text="{Binding Label}" ToolTip.Tip="{Binding Description}" />
+                      </DataTemplate>
+                    </ItemsControl.DataTemplates>
+                  </ItemsControl>
+                  <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" MaxHeight="320" AutomationProperties.Name="{Binding Label}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:TableRowViewModel">
+                        <ItemsControl ItemsSource="{Binding Cells}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.DataTemplates>
+                            <DataTemplate DataType="vm:TextCellViewModel">
+                              <TextBox Width="160" Text="{Binding Value}" AutomationProperties.Name="{Binding Label}" />
+                            </DataTemplate>
+                            <DataTemplate DataType="vm:ChoiceCellViewModel">
+                              <ComboBox Width="160" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding Label}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="contract:SettingChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                            </DataTemplate>
+                            <DataTemplate DataType="vm:ToggleCellViewModel">
+                              <CheckBox Width="60" IsChecked="{Binding IsOn}" AutomationProperties.Name="{Binding Label}" />
+                            </DataTemplate>
+                          </ItemsControl.DataTemplates>
+                        </ItemsControl>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </DataTemplate>
               <DataTemplate DataType="vm:NumberSettingViewModel">
                 <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
                   <NumericUpDown Value="{Binding Number}" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" HorizontalAlignment="Stretch"

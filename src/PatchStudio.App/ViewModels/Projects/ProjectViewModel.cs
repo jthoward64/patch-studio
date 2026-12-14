@@ -55,11 +55,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="layouts">The panel layouts the view lays the project out with.</param>
     /// <param name="filters">The record list's filters saved by name, for every project.</param>
     /// <param name="presets">The user's presets, for every project.</param>
+    /// <param name="runs">What each type of Recipe run was last run with, for every project.</param>
     /// <param name="leftOff">Where the user left off in each project, restored as this one opens and kept as it changes.</param>
     /// <param name="previewSex">Whose mesh the 3D preview draws first, read as each record is shown.</param>
     /// <param name="syncsOn">Whether the Outfit view's Sync may turn itself on where women's and men's keywords match, read as each selection is shown; on when null.</param>
     public ProjectViewModel(
-        string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets,
+        string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets, RunSettings runs,
         LeftOffFiles leftOff, Func<MaleFemaleGender> previewSex, Func<bool>? syncsOn = null)
     {
         _syncsOn = syncsOn;
@@ -80,7 +81,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
-        _recipes = new RecipeRunner(() => Session, ChangeAsync, _working, () => _disposed, AskRunRecipes, AskFlagClashes, ShowNotice);
+        _recipes = new RecipeRunner(() => Session, ChangeAsync, _working, () => _disposed, AskRunRecipes, AskFlagClashes, ShowNotice, runs);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         SetPluginsOnly = ReactiveCommand.CreateFromTask<bool>(SetPluginsOnlyAsync, this.WhenAnyValue(p => p.Session).Select(s => s is not null));
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);

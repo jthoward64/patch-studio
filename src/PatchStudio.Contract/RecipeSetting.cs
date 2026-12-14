@@ -47,3 +47,44 @@ public sealed record SettingChoice(string Id, string Label);
 /// <param name="Description">What it changes; null for none.</param>
 public sealed record NumberSetting(string Id, string Label, double Default, double Minimum, double Maximum, string? Description = null)
     : RecipeSetting<double>(Id, Label, Default, Description);
+
+/// <summary>An ordered table of rows the user edits, adds to and removes from, such as rules applied in order.</summary>
+/// <param name="Id">Unique within the type.</param>
+/// <param name="Label">What the user sees.</param>
+/// <param name="Columns">What each row's cells take, in the order shown.</param>
+/// <param name="Default">The rows until the user changes them.</param>
+/// <param name="Description">What it changes; null for none.</param>
+public sealed record TableSetting(string Id, string Label, IReadOnlyList<TableColumn> Columns, IReadOnlyList<TableRow> Default, string? Description = null)
+    : RecipeSetting<IReadOnlyList<TableRow>>(Id, Label, Default, Description);
+
+/// <summary>A row of a <see cref="TableSetting"/>: a cell per column, as text.</summary>
+/// <param name="Cells">A <see cref="TextColumn"/>'s text, a <see cref="ChoiceColumn"/>'s choice id, a <see cref="ToggleColumn"/>'s <c>true</c> or <c>false</c>.</param>
+public sealed record TableRow(IReadOnlyList<string> Cells)
+{
+    /// <inheritdoc/>
+    public bool Equals(TableRow? other) => other is not null && Cells.SequenceEqual(other.Cells, StringComparer.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Cells.Aggregate(0, (hash, cell) => HashCode.Combine(hash, StringComparer.Ordinal.GetHashCode(cell)));
+}
+
+/// <summary>What a <see cref="TableSetting"/>'s column takes.</summary>
+/// <param name="Label">The column's header.</param>
+/// <param name="Description">What it means; null for none.</param>
+public abstract record TableColumn(string Label, string? Description);
+
+/// <summary>Any text, such as a name or a number the Recipe reads.</summary>
+/// <param name="Label">The column's header.</param>
+/// <param name="Description">What it means; null for none.</param>
+public sealed record TextColumn(string Label, string? Description = null) : TableColumn(Label, Description);
+
+/// <summary>One of several choices, by <see cref="SettingChoice.Id"/>.</summary>
+/// <param name="Label">The column's header.</param>
+/// <param name="Choices">The choices, in the order shown.</param>
+/// <param name="Description">What it means; null for none.</param>
+public sealed record ChoiceColumn(string Label, IReadOnlyList<SettingChoice> Choices, string? Description = null) : TableColumn(Label, Description);
+
+/// <summary>On or off.</summary>
+/// <param name="Label">The column's header.</param>
+/// <param name="Description">What it means; null for none.</param>
+public sealed record ToggleColumn(string Label, string? Description = null) : TableColumn(Label, Description);

@@ -22,6 +22,9 @@ internal sealed record UserData(string Modlists, string Settings, string Gui, Fu
     /// <summary>The record list's saved filters, kept beside the stored modlists.</summary>
     public string Filters => Path.Combine(Path.GetDirectoryName(Modlists)!, "filters.xml");
 
+    /// <summary>What each type of Recipe run was last run with, kept beside the stored modlists.</summary>
+    public string Runs => Path.Combine(Path.GetDirectoryName(Modlists)!, "runs.xml");
+
     /// <summary>The user's presets, kept beside the stored modlists.</summary>
     public string Presets => Path.Combine(Path.GetDirectoryName(Modlists)!, "presets.xml");
 

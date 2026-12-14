@@ -4068,4 +4068,22 @@
   <data name="ReplaceLinksUnread" xml:space="preserve">
     <value>{0} : lecture impossible : {1}</value>
   </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>Ajouter une ligne</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>Supprimer la ligne</value>
+  </data>
+  <data name="TableMoveUp" xml:space="preserve">
+    <value>Monter</value>
+  </data>
+  <data name="TableMoveDown" xml:space="preserve">
+    <value>Descendre</value>
+  </data>
+  <data name="TableReset" xml:space="preserve">
+    <value>Réinitialiser</value>
+  </data>
+  <data name="TableResetTip" xml:space="preserve">
+    <value>Rétablir les lignes fournies avec la recette</value>
+  </data>
 </root>

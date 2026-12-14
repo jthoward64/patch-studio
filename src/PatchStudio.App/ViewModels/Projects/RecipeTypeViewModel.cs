@@ -24,7 +24,8 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
     /// <param name="type">The run type.</param>
     /// <param name="recordType">The type of the records it would run on.</param>
     /// <param name="records">How many records it would run on.</param>
-    public RecipeTypeViewModel(PatcherSessions sessions, RecipeRunType type, string recordType, int records)
+    /// <param name="remembered">What its settings were last run with, by id.</param>
+    public RecipeTypeViewModel(PatcherSessions sessions, RecipeRunType type, string recordType, int records, IReadOnlyDictionary<string, object> remembered)
     {
         (_sessions, _type) = (sessions, type);
         Name = type.Declared?.DisplayName ?? Strings.ApplySuggestionsName;
@@ -33,7 +34,7 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
         Applies = Formats.Format(Formats.RunRecipesApplies, Records, records);
         PicksTitle = type.Running ? Strings.RunRecipesRecipes : Strings.RunRecipesPatchers;
         Picks = [.. type.Picks.Select(p => new RecipePickViewModel(p, Regroup))];
-        Settings = [.. type.Settings.Select(RecipeSettingViewModel.For)];
+        Settings = [.. type.Settings.Select(s => RecipeSettingViewModel.For(s, remembered.GetValueOrDefault(s.Id)))];
         Regroup();
     }
 
@@ -90,6 +91,9 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
     /// <summary>Whether it suggests for the records and anything is ticked.</summary>
     public bool CanRun => IsEnabled && Picks.Any(p => p.IsChecked);
 
+    /// <summary>The values picked for its settings, by id.</summary>
+    public IReadOnlyDictionary<string, object> Values => Settings.ToDictionary(s => s.Id, s => s.Value, StringComparer.Ordinal);
+
     /// <summary>The run as chosen.</summary>
     /// <param name="sessions">The installed patchers as the run starts.</param>
     public SuggestionAsk Ask(PatcherSessions sessions)
@@ -98,7 +102,7 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
             [.. Picks.Where(p => p.IsChecked).SelectMany(p => p.Pick.Recipes).Select(r => sessions.FindRecipe(r.QualifiedName)).OfType<SessionRecipe>()];
         return _type.Ask(
             sessions, recipes, Groups.ToDictionary(g => g.Group, g => g.Selected.Choice, StringComparer.Ordinal), Sex.Sex, ShowsFollowOns && FollowOns,
-            Settings.ToDictionary(s => s.Id, s => s.Value, StringComparer.Ordinal));
+            Values);
     }
 
     private void Regroup()

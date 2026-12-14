@@ -4068,4 +4068,22 @@
   <data name="ReplaceLinksUnread" xml:space="preserve">
     <value>{0}: не удалось прочитать: {1}</value>
   </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>Добавить строку</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>Удалить строку</value>
+  </data>
+  <data name="TableMoveUp" xml:space="preserve">
+    <value>Вверх</value>
+  </data>
+  <data name="TableMoveDown" xml:space="preserve">
+    <value>Вниз</value>
+  </data>
+  <data name="TableReset" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="TableResetTip" xml:space="preserve">
+    <value>Вернуть строки, поставляемые с рецептом</value>
+  </data>
 </root>

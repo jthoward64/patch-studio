@@ -79,8 +79,8 @@ change.
 
 `docs/` is local only (excluded in `.git/info/exclude`), so it is not in history and git cannot restore it.
 
-- `work.md`: open work by module and unit; `work-archive.md` holds finished units. `review-checks.md`: on-screen checks
-  waiting for the user. `TODO.md`: untriaged ideas.
+- `work/`: work by module and unit, one file per module in `open/`, `wip/` or `done/` by its state (`work/README.md`).
+  `review-checks.md`: on-screen checks waiting for the user. `TODO.md`: untriaged ideas.
 - `spec.md`: what the app is and does.
 - `coverage/`: how armor coverage is measured (`design.md`), the compare tools and workflow (`tools.md`), keyword
   vocabularies (`keywords.md`), and where readings differ from curated lists (`divergences.md`).

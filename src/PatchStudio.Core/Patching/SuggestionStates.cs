@@ -151,7 +151,7 @@ public static class SuggestionStates
                         && !(trait.Trait.Info.ExclusiveGroup is { } group && appliedGroups.Contains(group))
                         && !found.Any(f => f.Suggestion.Trait == suggestion.Trait && (f.Pass < pass || (f.Recipe == i && f.Suggestion.Sex == suggestion.Sex)))
                         && !(suggestion.Fallback && found.Any(f => f.Suggestion.Fallback && f.Pass < pass && f.Trait.Trait.Info.ExclusiveGroup is { } earlier && earlier == trait.Trait.Info.ExclusiveGroup))
-                        && ((trait.Trait.Info.ExclusiveGroup is { } held && guessed.Contains(held)) || Replacing(ask, trait, found, pass) || !Held(trait, groups, context)))
+                        && ((trait.Trait.Info.ExclusiveGroup is { } held && guessed.Contains(held)) || Replacing(ask, trait, context, found, pass) || !Held(trait, groups, context)))
                     {
                         found.Add(new Found(i, suggestion, trait, pass));
                     }
@@ -183,9 +183,10 @@ public static class SuggestionStates
         return [.. found.Where(f => !Yields(f, found))];
     }
 
-    // replaced, and no earlier pass picked another of its exclusive group; what the record shows of the group is what the run replaces
-    private static bool Replacing(SuggestionAsk ask, SessionTrait trait, List<Found> found, int pass) =>
+    // replaced but not by keywords, as a name tag, so the record still shows what the run replaces; and no earlier pass picked another of its group
+    private static bool Replacing(SuggestionAsk ask, SessionTrait trait, IRecordContext context, List<Found> found, int pass) =>
         ask.Replaced.Contains(trait.QualifiedName)
+        && !TraitKeywords.Added(trait, context).Any()
         && !found.Any(f => f.Pass < pass && f.Trait.Trait.Info.ExclusiveGroup is { } group && group == trait.Trait.Info.ExclusiveGroup);
 
     // fallbacks that stand and do not clash, less those that gave way once assumed

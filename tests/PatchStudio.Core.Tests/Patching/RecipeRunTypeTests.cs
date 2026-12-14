@@ -131,21 +131,20 @@ public sealed class RecipeRunTypeTests
     [Fact]
     public void ATraitTheRecordShowsButCannotBeStrippedOfIsReplacedOnlyWhenTheRunReplacesItsGroupAndOnlyOnce()
     {
-        // the record shows "a:shown", as a name tag would; one Recipe picks "a:new", which adds a keyword, and another picks "a:later" once that is
+        // the record shows "a:shown", as a name tag would; one Recipe picks "a:new", which renames it, and another picks "a:later" once that is
         // assumed, all of one exclusive group
-        var added = FakeRecords.Keyword("ShownNew");
         var sessions = PatcherSessions.Open(
             [
                 new FakePatcher(
                     "a",
                     [
                         new FakeTrait("shown", _ => [], "tag", group: "T", present: _ => true),
-                        new FakeTrait("new", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(added)))], "tag", group: "T"),
+                        new FakeTrait("new", r => [new Edit(r.FormKey, new SetName("New"))], "tag", group: "T"),
                         new FakeTrait("later", _ => [], "tag", group: "T"),
                     ],
                     [
                         new FakeRecipe("first", _ => ["a:new"], new HashSet<string> { "a:shown", "a:new", "a:later" }, type: Covers),
-                        new FakeRecipe("second", _ => ["a:later"], type: Covers, when: a => a.Assumed.Count > 0),
+                        new FakeRecipe("second", r => r.Name == "New" ? ["a:later"] : [], type: Covers),
                     ]),
             ],
             Modlist);

@@ -66,7 +66,6 @@ change.
 - Nothing persisted is real user data yet: no migrations or old-format handling.
 - The contract may change freely; don't bump its version.
 - Resolve bare runtime FormIDs only within the game's own masters (`FormRefs.Runtime`), never past them.
-- Devious Devices and its frameworks are out of scope.
 - Talk about keyword vocabularies directly; OKT code is only for OKT's own `Edits.json`.
 - A record's name disagreeing with its coverage is a flag, not proof: check the meshes before changing a rule.
 - BodySlide replacers ship sources and their built meshes sit in an output mod, so no loose NIF does not mean no mesh.

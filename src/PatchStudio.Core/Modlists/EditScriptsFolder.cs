@@ -9,10 +9,9 @@ namespace PatchStudio.Core.Modlists;
 /// <param name="root">The folder.</param>
 public sealed class EditScriptsFolder(string root)
 {
-    private readonly Lazy<Dictionary<string, string>> _files = new(() => Directory.Exists(root)
-        ? Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
-            .ToDictionary(f => Path.GetRelativePath(root, f).Replace('\\', '/'), f => f, StringComparer.OrdinalIgnoreCase)
-        : [with(StringComparer.OrdinalIgnoreCase)]);
+    private static readonly EnumerationOptions Everywhere = new() { RecurseSubdirectories = true, IgnoreInaccessible = true };
+
+    private readonly Lazy<Dictionary<string, string>> _files = new(() => Listed(root));
 
     /// <summary>The <c>Edit Scripts</c> folder of an xEdit in Amethyst's applications for a game; null when there is none.</summary>
     /// <param name="staging">Amethyst's staging folder for the game.</param>
@@ -39,7 +38,35 @@ public sealed class EditScriptsFolder(string root)
     }
 
     /// <returns>The file; null when there is none.</returns>
-    public Stream? Open(string path) => _files.Value.TryGetValue(path.Replace('\\', '/'), out var file) ? File.OpenRead(file) : null;
+    public Stream? Open(string path)
+    {
+        if (!_files.Value.TryGetValue(path.Replace('\\', '/'), out var file))
+        {
+            return null;
+        }
+        try
+        {
+            return File.OpenRead(file);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    // a folder it cannot read is passed over, and of names differing only in case the first found is kept
+    private static Dictionary<string, string> Listed(string root)
+    {
+        Dictionary<string, string> files = [with(StringComparer.OrdinalIgnoreCase)];
+        if (Directory.Exists(root))
+        {
+            foreach (var file in Directory.EnumerateFiles(root, "*", Everywhere))
+            {
+                files.TryAdd(Path.GetRelativePath(root, file).Replace('\\', '/'), file);
+            }
+        }
+        return files;
+    }
 
     // the game's own xEdit first, then the generic one, then any other
     private static int Rank(string folder, GameRelease release) =>

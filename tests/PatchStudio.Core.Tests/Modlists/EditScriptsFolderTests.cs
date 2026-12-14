@@ -37,4 +37,14 @@ public sealed class EditScriptsFolderTests
         EditScriptsFolder.InAmethyst(tree.Path("Staging"), GameRelease.Fallout4).ShouldBe(tree.Path("Staging/Applications/xEdit/Edit Scripts"));
         EditScriptsFolder.InAmethyst(tree.Path("None"), GameRelease.Fallout4).ShouldBeNull();
     }
+
+    [Fact]
+    public void NamesDifferingOnlyInCaseAreReadAsOneFile()
+    {
+        using var tree = new TempTree();
+        tree.File("Edit Scripts/Rules (User)/Foo.ini", "a");
+        tree.File("Edit Scripts/Rules (User)/foo.ini", "b");
+
+        new EditScriptsFolder(tree.Path("Edit Scripts")).Under("rules (user)").ShouldHaveSingleItem();
+    }
 }

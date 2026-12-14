@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Text;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Modlists;
 
@@ -18,7 +17,7 @@ public static class ReferenceIndexCache
     /// <param name="path">The cache file; null to build without one.</param>
     public static ReferenceIndex Get(GameData data, string? path)
     {
-        if (path is null || Stamp(data) is not { } stamp)
+        if (path is null || LoadOrderStamp.Of(data, Format) is not { } stamp)
         {
             return ReferenceIndex.Build(data);
         }
@@ -32,20 +31,5 @@ public static class ReferenceIndexCache
             CacheFile.Write(path, stamp, built.WriteTo);
         }
         return built;
-    }
-
-    // the game and each active plugin in load order with its size and time; null when a plugin's file cannot be found
-    private static string? Stamp(GameData data)
-    {
-        var stamp = new StringBuilder().Append(Format).Append('|').Append(data.Source.Release).Append('\n');
-        foreach (var plugin in data.LoadOrder.Active)
-        {
-            if (!data.TryGet(plugin.ModKey.FileName, out var file) || file.Source is not DataFile loose || FileStamp.Of(loose.FullPath) is not { } at)
-            {
-                return null;
-            }
-            stamp.Append(plugin.ModKey.FileName).Append('|').Append(at.Length).Append('|').Append(at.Ticks).Append('\n');
-        }
-        return stamp.ToString();
     }
 }

@@ -61,7 +61,8 @@ public sealed class ProjectSession
         _modlistId = project.ModlistId;
         // kept for the modlist the project patches, which a project without one has not
         var caches = options.Caches is { } root && project.ModlistId != Guid.Empty ? Path.Combine(root, project.ModlistId.ToString("N")) : null;
-        Records = new RecordResolver(data, RecordKinds.For(data.Source.Release), caches is null ? null : Path.Combine(caches, "references.bin"));
+        Records = new RecordResolver(data, RecordKinds.For(data.Source.Release), caches is null ? null : Path.Combine(caches, "references.bin"),
+            caches is null ? null : Path.Combine(caches, "links.bin"));
         var usage = new KeywordUsage(Records);
         RecordKind[] carriers = [.. Records.Kinds.Where(k => k.Name is "ObjectEffect" or "Spell" or "MagicEffect")];
         var effects = new EffectKeywords(key => Records.ResolveAmong([key], carriers).GetValueOrDefault(key)?.Record);

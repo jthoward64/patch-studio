@@ -126,10 +126,10 @@ public sealed class ReferenceIndexTests
         (chair.Placement!.Position.X, chair.Placement.Position.Y, chair.Placement.Rotation.Z, chair.Scale).ShouldBe((100f, 0f, 1.5f, 2f));
     }
 
-    private sealed record Ids(FormKey Chair, FormKey Bench, FormKey Guard, FormKey Inn, FormKey Field, FormKey InsideChair, FormKey MovedChair, FormKey OutsideBench, FormKey Sentry, FormKey World);
+    internal sealed record Ids(FormKey Chair, FormKey Bench, FormKey Guard, FormKey Inn, FormKey Field, FormKey InsideChair, FormKey MovedChair, FormKey OutsideBench, FormKey Sentry, FormKey World);
 
     // Base.esm: an inn with two chairs and a guard, a field with a bench; Patch.esp turns one of the chairs into a bench
-    private static Ids Modlist(TempTree tree, out GameData data)
+    internal static Ids Modlist(TempTree tree, out GameData data)
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var master = new SkyrimMod(Base, SkyrimRelease.SkyrimSE);

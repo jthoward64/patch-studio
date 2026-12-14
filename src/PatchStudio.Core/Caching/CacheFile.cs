@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.IO.MemoryMappedFiles;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -16,28 +17,32 @@ public static class CacheFile
     /// <returns>Null when the file is absent, written for another header, cut short, damaged, or its payload does not read.</returns>
     public static T? Read<T>(string path, string header, Func<BinaryReader, T> read) where T : class => Untrusted.Try(() =>
     {
-        if (!File.Exists(path))
+        using var stream = Verified(path, header, out var start, out _);
+        if (stream is null)
         {
             return null;
         }
-        using var reader = new BinaryReader(File.OpenRead(path), Encoding.UTF8);
-        if (reader.ReadString() != header)
-        {
-            return null;
-        }
-        var hash = reader.ReadBytes(SHA256.HashSizeInBytes);
-        var length = reader.ReadInt64();
-        if (length < 0 || length > reader.BaseStream.Length - reader.BaseStream.Position)
-        {
-            return null;
-        }
-        var payload = reader.ReadBytes((int)length);
-        if (!SHA256.HashData(payload).AsSpan().SequenceEqual(hash))
-        {
-            return null;
-        }
-        using var body = new BinaryReader(new MemoryStream(payload), Encoding.UTF8);
+        stream.Position = start;
+        using var body = new BinaryReader(stream, Encoding.UTF8);
         return read(body);
+    });
+
+    /// <summary>The payload mapped into memory, read only, when the file is there, was written for this header and is whole.</summary>
+    /// <param name="path">The file.</param>
+    /// <param name="header">What it must have been written for.</param>
+    /// <returns>Null when the file is absent, written for another header, cut short or damaged.</returns>
+    public static MappedPayload? Map(string path, string header) => Untrusted.Try(() =>
+    {
+        long start, length;
+        using (var stream = Verified(path, header, out start, out length))
+        {
+            if (stream is null)
+            {
+                return null;
+            }
+        }
+        var file = MemoryMappedFile.CreateFromFile(path, FileMode.Open, null, 0, MemoryMappedFileAccess.Read);
+        return new MappedPayload(file, file.CreateViewAccessor(start, length, MemoryMappedFileAccess.Read), length);
     });
 
     /// <summary>Writes the file beside its path and moves it over, so one cut short never stands; a failure leaves the old file or none.</summary>
@@ -46,21 +51,26 @@ public static class CacheFile
     /// <param name="write">Writes the payload.</param>
     public static void Write(string path, string header, Action<BinaryWriter> write) => Untrusted.Try(() =>
     {
-        var payload = new MemoryStream();
-        using (var body = new BinaryWriter(payload, Encoding.UTF8, leaveOpen: true))
-        {
-            write(body);
-        }
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temporary = $"{path}.{Environment.ProcessId}.tmp";
         try
         {
-            using (var writer = new BinaryWriter(File.Create(temporary), Encoding.UTF8))
+            using (var stream = File.Create(temporary))
+            using (var writer = new BinaryWriter(stream, Encoding.UTF8))
             {
                 writer.Write(header);
-                writer.Write(SHA256.HashData(payload.GetBuffer().AsSpan(0, (int)payload.Length)));
-                writer.Write(payload.Length);
-                writer.Write(payload.GetBuffer(), 0, (int)payload.Length);
+                var sizes = stream.Position;
+                writer.Write(new byte[SHA256.HashSizeInBytes]);
+                writer.Write(0L);
+                var start = stream.Position;
+                write(writer);
+                writer.Flush();
+                var length = stream.Position - start;
+                stream.Position = start;
+                var hash = SHA256.HashData(stream);
+                stream.Position = sizes;
+                writer.Write(hash);
+                writer.Write(length);
             }
             File.Move(temporary, path, overwrite: true);
         }
@@ -70,4 +80,57 @@ public static class CacheFile
         }
         return path;
     });
+
+    // the file open after its header, with where its payload starts and how long it is, once the payload's hash matches; null otherwise
+    private static FileStream? Verified(string path, string header, out long start, out long length)
+    {
+        (start, length) = (0, 0);
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+        var stream = File.OpenRead(path);
+        try
+        {
+            using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
+            if (reader.ReadString() != header)
+            {
+                stream.Dispose();
+                return null;
+            }
+            var hash = reader.ReadBytes(SHA256.HashSizeInBytes);
+            length = reader.ReadInt64();
+            start = stream.Position;
+            if (length < 0 || length != stream.Length - start || !SHA256.HashData(stream).AsSpan().SequenceEqual(hash))
+            {
+                stream.Dispose();
+                return null;
+            }
+            return stream;
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
+    }
+}
+
+/// <summary>A cache file's payload mapped into memory, read only; the file stays mapped until disposed.</summary>
+/// <param name="file">The mapping, owned.</param>
+/// <param name="view">The payload's bytes, owned.</param>
+/// <param name="length">How many bytes the payload has.</param>
+public sealed class MappedPayload(MemoryMappedFile file, MemoryMappedViewAccessor view, long length) : IDisposable
+{
+    /// <summary>The payload's bytes from its start.</summary>
+    public MemoryMappedViewAccessor View { get; } = view;
+
+    /// <summary>How many bytes the payload has.</summary>
+    public long Length { get; } = length;
+
+    public void Dispose()
+    {
+        View.Dispose();
+        file.Dispose();
+    }
 }

@@ -29,6 +29,29 @@ public sealed class CacheFileTests : IDisposable
     }
 
     [Fact]
+    public void APayloadIsMappedForTheHeaderItWasWrittenForAndADamagedOneIsNot()
+    {
+        var path = File("a.bin");
+        CacheFile.Write(path, "v1", w =>
+        {
+            w.Write(7L);
+            w.Write(42);
+        });
+
+        using (var mapped = CacheFile.Map(path, "v1").ShouldNotBeNull())
+        {
+            mapped.Length.ShouldBe(12);
+            mapped.View.ReadInt64(0).ShouldBe(7);
+            mapped.View.ReadInt32(8).ShouldBe(42);
+        }
+        CacheFile.Map(path, "v2").ShouldBeNull();
+        var damaged = System.IO.File.ReadAllBytes(path);
+        damaged[^1] ^= 1;
+        System.IO.File.WriteAllBytes(path, damaged);
+        CacheFile.Map(path, "v1").ShouldBeNull();
+    }
+
+    [Fact]
     public void AFileWithAnyPayloadByteChangedOrCutShortIsNotRead()
     {
         var path = File("a.bin");

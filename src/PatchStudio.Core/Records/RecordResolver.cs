@@ -12,7 +12,7 @@ namespace PatchStudio.Core.Records;
 
 /// <summary>Finds any record's winner by FormKey, cataloguing record types only as far as needed.</summary>
 /// <remarks>Placed references are found through a <see cref="ReferenceIndex"/>, never catalogued.</remarks>
-public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kinds, string? referencesCache = null)
+public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kinds, string? referencesCache = null, string? linksCache = null)
 {
     private readonly ConcurrentDictionary<RecordKind, Lazy<RecordCatalog>> _catalogs = [];
     private readonly Dictionary<string, RecordKind> _byName = kinds.ToDictionary(k => k.Name, StringComparer.Ordinal);
@@ -20,6 +20,10 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     private readonly ConcurrentDictionary<(string, RecordLink), Lazy<IReadOnlySet<FormKey>>> _linkValues = [];
     private readonly ConcurrentDictionary<(string, string), Lazy<ObjectModPropertyUse>> _propertyUses = [];
     private readonly Lazy<Task<ReferenceIndex>> _references = new(() => Task.Run(() => ReferenceIndexCache.Get(data, referencesCache)));
+
+    // released with the resolver, through the mapping's own handles
+    private readonly Lazy<Task<LinkIndex>> _links = new(() => Task.Run(() => LinkIndexCache.Get(
+        data, [.. kinds.Select(k => (k, false)), .. PatchStudio.Core.Records.PlacedKinds.For(data.Source.Release).Select(k => (k, true))], linksCache)));
 
     // a record exists only while the plugin that creates it is active
     private readonly Lazy<HashSet<ModKey>> _active = new(() => [.. data.LoadOrder.Active.Select(p => p.ModKey)]);
@@ -42,6 +46,9 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
 
     /// <summary>The placed references by base object, read in the background the first time they are asked for.</summary>
     public Task<ReferenceIndex> ReferencesAsync() => _references.Value;
+
+    /// <summary>The winning records by each form they link to, read in the background the first time they are asked for.</summary>
+    public Task<LinkIndex> LinksAsync() => _links.Value;
 
     /// <summary>The catalog for a record type, read once.</summary>
     public RecordCatalog Catalog(RecordKind kind) =>

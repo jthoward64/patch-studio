@@ -51,6 +51,11 @@ change.
 
 - SPDX header on every new file:
   `// SPDX-FileCopyrightText: 2026 NAME <EMAIL>` then `// SPDX-License-Identifier: GPL-3.0-only`.
+- A file ported from someone else's script instead carries a `SPDX-FileCopyrightText` line for each original author
+  (the year of their source) and then ours, the source's `SPDX-License-Identifier` (`LicenseRef-...` with its text in
+  `LICENSES/`, which the build adds to the shipped notices), and `// Ported from <repository> <commit>: <path>` for
+  each source file. The source gets an entry in the About credits; a credit it asks for also goes in the patcher's
+  description.
 - File-scoped namespaces, usings outside the namespace (`.editorconfig`).
 - Small single-concern files, one code path rather than parallel ones.
 - Every user-visible string goes through `Strings.resx`, with a `Strings.<culture>.resx` beside it for es, fr, de, ru,

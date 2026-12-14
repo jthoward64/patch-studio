@@ -36,6 +36,17 @@ public sealed partial class ThirdPartyNoticesTests
     }
 
     [Fact]
+    public void EveryLicenceOfCodePortedIntoTheSourceIsInTheNoticesUnderItsIdentifier()
+    {
+        var notices = Notices();
+
+        Directory.GetFiles(Path.Combine(Repo.Root(), "LICENSES"), "*.txt")
+            .Where(f => !notices.Contains($"{Path.GetFileNameWithoutExtension(f)}\n{new string('=', 80)}\n\n{File.ReadAllText(f).Trim()}", StringComparison.Ordinal))
+            .Select(Path.GetFileName)
+            .ShouldBeEmpty();
+    }
+
+    [Fact]
     public void EveryPackagesTextHoldsALicenceNotJustNotices()
     {
         // the blocks between the rules alternate: the packages, then their text

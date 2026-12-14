@@ -4,13 +4,14 @@
   <!--
     writes THIRD-PARTY-NOTICES.txt beside the app: the licence and notice files of every package whose files run with it or its patchers,
     its licence taken from the package itself, else from notices/<package or its leading name>.txt, followed by any notice files the package carries;
-    a package with no licence either way fails the build
+    a package with no licence either way fails the build; then each text in LICENSES/, for code ported into PatchStudio's own source
   -->
   <UsingTask TaskName="WriteThirdPartyNotices" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <Folder ParameterType="System.String" Required="true" />
       <PackageRoot ParameterType="System.String" Required="true" />
       <Notices ParameterType="System.String" Required="true" />
+      <Licences ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
       <Using Namespace="System.IO" />
@@ -96,14 +97,19 @@
         {
             notices.Append("\n").Append(new string('=', 80)).Append("\n").Append(string.Join("\n", text.Value)).Append("\n").Append(new string('=', 80)).Append("\n\n").Append(text.Key).Append("\n");
         }
+        foreach (var licence in Directory.GetFiles(Licences, "*.txt").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+        {
+            notices.Append("\n").Append(new string('=', 80)).Append("\n").Append(Path.GetFileNameWithoutExtension(licence)).Append("\n").Append(new string('=', 80)).Append("\n\n")
+                .Append(File.ReadAllText(licence, Encoding.UTF8).Trim()).Append("\n");
+        }
         File.WriteAllText(Path.Combine(Folder, "THIRD-PARTY-NOTICES.txt"), notices.ToString());
       ]]></Code>
     </Task>
   </UsingTask>
   <Target Name="WriteBuildNotices" AfterTargets="CopyPatchers">
-    <WriteThirdPartyNotices Folder="$(OutDir)" PackageRoot="$(NuGetPackageRoot)" Notices="$(MSBuildThisFileDirectory)notices" />
+    <WriteThirdPartyNotices Folder="$(OutDir)" PackageRoot="$(NuGetPackageRoot)" Notices="$(MSBuildThisFileDirectory)notices" Licences="$(MSBuildThisFileDirectory)../LICENSES" />
   </Target>
   <Target Name="WritePublishNotices" AfterTargets="PublishPatchers">
-    <WriteThirdPartyNotices Folder="$(PublishDir)" PackageRoot="$(NuGetPackageRoot)" Notices="$(MSBuildThisFileDirectory)notices" />
+    <WriteThirdPartyNotices Folder="$(PublishDir)" PackageRoot="$(NuGetPackageRoot)" Notices="$(MSBuildThisFileDirectory)notices" Licences="$(MSBuildThisFileDirectory)../LICENSES" />
   </Target>
 </Project>

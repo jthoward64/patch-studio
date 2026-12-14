@@ -23,9 +23,14 @@ internal sealed class FisSession : IPatcherSession
         var book = new Lazy<CsRuleBook?>(() => books.Chosen);
         var configuration = new FisConfigurationTrait(book, modlist, new FisWeaponAnimations(modlist));
         var packs = modlist.FilesUnder("Complex Sorter/").Any();
-        var actions = packs && books.Chosen is { } chosen ? CsTraits.For(chosen, modlist) : [];
+        var chosen = packs ? books.Chosen : null;
+        var actions = chosen is null ? [] : CsTraits.For(chosen.Edits, chosen.Targets);
         _layout = new(() => FisLayout.Build(config, packs, actions));
-        Recipes = [new FisRecipe(config, modlist, _names, books, packs ? configuration : null)];
+        Recipes =
+        [
+            new FisRecipe(config, modlist, _names, books, packs ? configuration : null),
+            .. chosen?.Plugins.Where(p => !Claimed.Contains(p.Id) && CsRuleBook.Edited(p).Any()).Select(p => new FisPluginRecipe(p, chosen)) ?? [],
+        ];
         var paired = FisOverlay.Pairs.Values.SelectMany(p => p.Tags).ToHashSet(StringComparer.Ordinal);
         var tags = config.Tags.All.Select(t => t.Keyword).ToList();
         Traits =
@@ -36,6 +41,9 @@ internal sealed class FisSession : IPatcherSession
             .. actions,
         ];
     }
+
+    // the IDs of Complex Sorter plugins a hand-written Recipe type covers, which get no type of their own
+    private static readonly HashSet<string> Claimed = [with(StringComparer.OrdinalIgnoreCase)];
 
     public IReadOnlyList<ITrait> Traits { get; }
 

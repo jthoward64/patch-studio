@@ -2,7 +2,4 @@
   <ItemGroup>
     <PackageReference Include="Mutagen.Bethesda.Fallout4" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
-  <ItemGroup>
-    <InternalsVisibleTo Include="PatchStudio.Patchers.Tests" />
-  </ItemGroup>
 </Project>

@@ -24,6 +24,7 @@ internal sealed class CsRuleBook
     private readonly IModlistContext _modlist;
     private readonly CsLinks _links;
     private readonly List<CsPlugin> _active;
+    private readonly List<CsPlugin> _runnable;
     private readonly ConcurrentDictionary<string, CsIni?> _modFiles = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<(string Mod, string Task, bool Prefilter, string Type), IReadOnlyList<CsRuleSet>> _modRules = new();
     private const int UsedSections = 10;
@@ -31,11 +32,10 @@ internal sealed class CsRuleBook
     private readonly CsTagSet _tags;
     private readonly Lazy<(Dictionary<string, List<(string Key, string Value)>> Rules, int Skipped)> _namingRules;
 
-    private readonly CsTargets _targets;
 
-    private CsRuleBook(IModlistContext modlist, CsTargets targets, List<CsPlugin> active, CsTagSet tags, string tagSet, IReadOnlyList<string> tagSets)
+    private CsRuleBook(IModlistContext modlist, CsTargets targets, List<CsPlugin> active, List<CsPlugin> runnable, CsTagSet tags, string tagSet, IReadOnlyList<string> tagSets)
     {
-        (_modlist, _targets, _active, _tags, TagSet, TagSets) = (modlist, targets, active, tags, tagSet, tagSets);
+        (_modlist, Targets, _active, _runnable, _tags, TagSet, TagSets) = (modlist, targets, active, runnable, tags, tagSet, tagSets);
         _links = new CsLinks(modlist);
         _namingRules = new(NamingRegistry);
     }
@@ -49,14 +49,20 @@ internal sealed class CsRuleBook
     /// <summary>Every tag its tag set can give, without brackets.</summary>
     public IEnumerable<string> Tags => _tags.Tags;
 
-    /// <summary>The changes the active plugins' rules make, each with the plugin whose rule makes it, in registry order.</summary>
-    public IEnumerable<(CsEdit Edit, CsPlugin Plugin)> Edits => _active.SelectMany(p => p.Sets.SelectMany(s => s.Edits).Select(e => (e, p)));
+    /// <summary>The changes the runnable plugins' rules make, each with the plugin whose rule makes it, in registry order.</summary>
+    public IEnumerable<(CsEdit Edit, CsPlugin Plugin)> Edits => _runnable.SelectMany(Edited);
 
-    /// <summary>The settings the active plugins declare, in registry order.</summary>
-    public IEnumerable<CsSetting> Settings => _active.SelectMany(p => p.Settings);
+    /// <summary>The plugins whose requirements are met, which a run may switch on whether or not they are on by default, in registry order.</summary>
+    public IReadOnlyList<CsPlugin> Plugins => _runnable;
 
-    /// <summary>Rules left out of active plugins, of every task, and naming rule lines, because PatchStudio cannot apply them.</summary>
-    public int Skipped => _active.Sum(p => p.Skipped) + _namingRules.Value.Skipped;
+    /// <summary>Where the forms actions name are found.</summary>
+    public CsTargets Targets { get; }
+
+    /// <summary>The changes a plugin's rules make.</summary>
+    public static IEnumerable<(CsEdit Edit, CsPlugin Plugin)> Edited(CsPlugin plugin) => plugin.Sets.SelectMany(s => s.Edits).Select(e => (e, plugin));
+
+    /// <summary>Rules left out of the plugins a run may switch on, of every task, and naming rule lines, because PatchStudio cannot apply them.</summary>
+    public int Skipped => _runnable.Sum(p => p.Skipped) + _namingRules.Value.Skipped;
 
     /// <summary>The entries Complex Sorter adds to a naming rule, by its editor ID or a section such as <c>_custom_INNR_guns</c>; null when none covers it.</summary>
     public IReadOnlyList<CsNamingEntry>? NamingRule(string rule)
@@ -136,9 +142,9 @@ internal sealed class CsRuleBook
         {
             return null;
         }
-        var targets = new CsTargets(modlist);
-        var plugins = Registry(files.Where(f => Directly(f, Folder + "Plugins/")).Select(f => Read(modlist, f) is { } ini ? CsPlugin.Read(f, ini, targets) : null).OfType<CsPlugin>());
-        var active = new Activation(modlist, plugins).Active;
+        var plugins = Registry(files.Where(f => Directly(f, Folder + "Plugins/")).Select(f => Read(modlist, f) is { } ini ? CsPlugin.Read(f, ini) : null).OfType<CsPlugin>());
+        var activation = new Activation(modlist, plugins);
+        var active = activation.Active;
         var name = tagSet ?? active.LastOrDefault(p => p.UseTagSet is not null)?.UseTagSet ?? "FIS1";
         var data = Read(modlist, Folder + "Rules (Tag Configuration)/tags.ini");
         List<string> sets =
@@ -146,7 +152,7 @@ internal sealed class CsRuleBook
             .. active.SelectMany(p => p.TagSets).Concat((data?.Sections ?? []).Select(s => CsNames.TagSet(s.Name))).Append("FIS1")
                 .Where(s => s != CsTagSet.FallbackSet).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase),
         ];
-        return new CsRuleBook(modlist, targets, active, CsTagSet.Build(name, active, data), name, sets);
+        return new CsRuleBook(modlist, new CsTargets(modlist), active, activation.Runnable, CsTagSet.Build(name, active, data), name, sets);
     }
 
     /// <summary>The tag item sorting gives a record of any type, and the file of the rule that decided it; null for none.</summary>
@@ -154,7 +160,7 @@ internal sealed class CsRuleBook
     /// <param name="settings">The run's setting values by id; a plugin setting not among them takes its default.</param>
     public (string Tag, string File)? Tag(IRecordContext record, IReadOnlyDictionary<string, object> settings)
     {
-        if (_links.For(record) is not { } item || Run(item, CsNames.ItemSorterTags, settings, null, null) is not var (ident, file) || ident is "" or "IGNORE")
+        if (_links.For(record) is not { } item || Run(item, CsNames.ItemSorterTags, settings, _active, null) is not var (ident, file) || ident is "" or "IGNORE")
         {
             return null;
         }
@@ -165,33 +171,40 @@ internal sealed class CsRuleBook
         return _tags.Resolve(ident) is { } tag ? (tag, file) : null;
     }
 
-    /// <summary>The changes a task's rules make to a record, in the order they apply, each by the name of its Trait with the file of its rule.</summary>
+    /// <summary>
+    /// The changes a plugin's rules make to a record, in the order they apply, each by the name of its Trait with the file of its rule: for
+    /// each task the plugin serves, the plugin's rules run with the active plugins' and the mods' own, as switching it on would run them. A
+    /// change naming a form the load order lacks is left undone.
+    /// </summary>
     /// <param name="record">The record.</param>
-    /// <param name="task">The task, such as <see cref="CsNames.ItemSorterTags"/> or ECO's <c>EcoPatcher</c>.</param>
+    /// <param name="plugin">The plugin, one of <see cref="Plugins"/>.</param>
     /// <param name="settings">The run's setting values by id; a plugin setting not among them takes its default.</param>
-    /// <param name="plugin">The ID of the one plugin whose rules apply; null for every active plugin's and the mods' own rule files.</param>
-    public IReadOnlyList<(string Trait, string File)> Actions(IRecordContext record, string task, IReadOnlyDictionary<string, object> settings, string? plugin = null)
+    public IReadOnlyList<(string Trait, string File)> Actions(IRecordContext record, CsPlugin plugin, IReadOnlyDictionary<string, object> settings)
     {
         var applied = new List<(CsEdit Edit, CsRuleSet Set)>();
         if (_links.For(record) is { } item)
         {
-            _ = Run(item, task, settings, plugin, applied);
+            List<CsPlugin> running = [.. _runnable.Where(p => p == plugin || _active.Contains(p))];
+            foreach (var task in plugin.Tasks)
+            {
+                _ = Run(item, task, settings, running, applied);
+            }
         }
-        return [.. applied.Select(a => (a.Edit.Trait, a.Set.File))];
+        return [.. applied.Where(a => a.Set.Plugin == plugin.Id && Targets.Of(a.Edit) is not null).Select(a => (a.Edit.Trait, a.Set.File))];
     }
 
     // the task's prefilters keep the record, the first set giving an ident decides, and after-match sets may change it; item sorting keeps
     // a record no prefilter decides, as Complex Sorter's own plugin would
-    private (string Ident, string File)? Run(CsRecord item, string task, IReadOnlyDictionary<string, object> settings, string? plugin, List<(CsEdit, CsRuleSet)>? applied)
+    private (string Ident, string File)? Run(CsRecord item, string task, IReadOnlyDictionary<string, object> settings, List<CsPlugin> running, List<(CsEdit, CsRuleSet)>? applied)
     {
         var state = new CsState("", settings);
-        var decided = Sets(item, task, plugin, prefilter: true).Select(s => s.Decide(item, state)).FirstOrDefault(d => d is "IGNORE" or "KEEP");
+        var decided = Sets(item, task, running, prefilter: true).Select(s => s.Decide(item, state)).FirstOrDefault(d => d is "IGNORE" or "KEEP");
         if (task == CsNames.ItemSorterTags ? decided == "IGNORE" : decided != "KEEP")
         {
             return null;
         }
         var (ident, file) = ("", "");
-        foreach (var set in Sets(item, task, plugin, prefilter: false))
+        foreach (var set in Sets(item, task, running, prefilter: false))
         {
             if (set.Decide(item, state, applied) is { } found)
             {
@@ -199,7 +212,7 @@ internal sealed class CsRuleBook
                 break;
             }
         }
-        foreach (var set in Plugins(new CsSectionKey(task, CsPriority.AfterMatch, false, item.Signature), plugin))
+        foreach (var set in Of(running, new CsSectionKey(task, CsPriority.AfterMatch, false, item.Signature)))
         {
             if (set.Decide(item, state with { Ident = ident is "IGNORE" ? "" : ident }, applied) is { } found)
             {
@@ -210,22 +223,21 @@ internal sealed class CsRuleBook
     }
 
     // before-all plugins, plugins' rules for the item's mods, the mods' own rule files, before-main plugins, then main plugins
-    private IEnumerable<CsRuleSet> Sets(CsRecord item, string task, string? plugin, bool prefilter)
+    private IEnumerable<CsRuleSet> Sets(CsRecord item, string task, List<CsPlugin> running, bool prefilter)
     {
         var type = item.Signature;
         return
         [
-            .. Plugins(new CsSectionKey(task, CsPriority.BeforeAll, prefilter, type), plugin),
-            .. item.Sources.SelectMany(m => Plugins(new CsSectionKey(task, CsPriority.Mod, prefilter, type, m), plugin)),
-            .. plugin is null ? item.Sources.SelectMany(m => ModRules(m, task, prefilter, type)) : [],
-            .. Plugins(new CsSectionKey(task, CsPriority.BeforeMain, prefilter, type), plugin),
-            .. Plugins(new CsSectionKey(task, CsPriority.Main, prefilter, type), plugin),
+            .. Of(running, new CsSectionKey(task, CsPriority.BeforeAll, prefilter, type)),
+            .. item.Sources.SelectMany(m => Of(running, new CsSectionKey(task, CsPriority.Mod, prefilter, type, m))),
+            .. item.Sources.SelectMany(m => ModRules(m, task, prefilter, type)),
+            .. Of(running, new CsSectionKey(task, CsPriority.BeforeMain, prefilter, type)),
+            .. Of(running, new CsSectionKey(task, CsPriority.Main, prefilter, type)),
         ];
     }
 
     // later plugins first, so they override earlier ones of the same priority
-    private IEnumerable<CsRuleSet> Plugins(CsSectionKey key, string? plugin) =>
-        Enumerable.Reverse(_active).Where(p => plugin is null || p.Id == plugin).Select(p => p.Set(key)).OfType<CsRuleSet>();
+    private static IEnumerable<CsRuleSet> Of(List<CsPlugin> running, CsSectionKey key) => Enumerable.Reverse(running).Select(p => p.Set(key)).OfType<CsRuleSet>();
 
     private CsIni? ModFile(string mod) => _modFiles.GetOrAdd(mod, m => Read(_modlist, $"{Folder}Rules (Mods)/{m}.ini"));
 
@@ -243,7 +255,7 @@ internal sealed class CsRuleBook
                         && (named ?? CsNames.ItemSorterTags).Equals(key.Task, StringComparison.OrdinalIgnoreCase) && isPrefilter == key.Prefilter && sectionType == wanted)
                     {
                         var skipped = 0;
-                        sets.Add(CsRuleSet.Read(path, "", lines, new CsReading(wanted, null, _targets), ref skipped));
+                        sets.Add(CsRuleSet.Read(path, "", lines, new CsReading(wanted, null), ref skipped));
                     }
                 }
             }
@@ -279,6 +291,9 @@ internal sealed class CsRuleBook
 
         public List<CsPlugin> Active => [.. plugins.Where(p => IsActive(p.Id))];
 
+        /// <summary>The plugins whose requirements are met, on by default or not.</summary>
+        public List<CsPlugin> Runnable => [.. plugins.Where(Met)];
+
         private bool IsActive(string id)
         {
             if (_decided.TryGetValue(id, out var known))
@@ -287,11 +302,13 @@ internal sealed class CsRuleBook
             }
             _decided[id] = false;
             var plugin = plugins.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
-            return _decided[id] = plugin is { ActiveDefault: true }
-                && Met(plugin.RequiredFiles, f => modlist.ActivePlugin(f) is not null)
-                && Met(plugin.RequiredDataFiles, f => modlist.FileExists(f.Replace('\\', '/')))
-                && Met(plugin.RequiredPlugins, IsActive);
+            return _decided[id] = plugin is { ActiveDefault: true } && Met(plugin);
         }
+
+        private bool Met(CsPlugin plugin) =>
+            Met(plugin.RequiredFiles, f => modlist.ActivePlugin(f) is not null)
+            && Met(plugin.RequiredDataFiles, f => modlist.FileExists(f.Replace('\\', '/')))
+            && Met(plugin.RequiredPlugins, IsActive);
 
         // groups split by commas, any group whose "+"-joined requirements all hold will do; NOT: negates one
         private static bool Met(string requirement, Func<string, bool> holds) =>

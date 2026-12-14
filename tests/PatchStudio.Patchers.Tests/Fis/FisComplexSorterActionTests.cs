@@ -8,7 +8,6 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Layout;
-using PatchStudio.Patchers.Fis.ComplexSorter;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Fis;
@@ -16,13 +15,15 @@ namespace PatchStudio.Patchers.Tests.Fis;
 public sealed class FisComplexSorterActionTests
 {
     private const string EcoFile = "Complex Sorter/Plugins/ECO_Patcher.ini";
-    private const string Eco = "EcoPatcher";
+    private const string EcoType = "fis:cs:cpp_ecoPatcher";
+    private const string EcoReason = "Complex Sorter rule in Complex Sorter/Plugins/ECO_Patcher.ini";
 
     // ECO_Patcher.ini as ECO ships it, its settings and its armor, weapon and recipe sections
     private const string EcoPatcher = """
         [Plugin]
         id = cpp_ecoPatcher
         name = ECO Patcher
+        desc = Equipment and Crafting Overhaul (ECO) Patcher
         type = pluginRecordModifier
         activeDefault = true
         requiredFiles = Dank_ECO.esp
@@ -111,21 +112,47 @@ public sealed class FisComplexSorterActionTests
     }
 
     [Fact]
-    public void EcosRulesGiveAPlainArmorItsEntryPointKeywordSlotAndNamingRuleUnlessASettingTurnsThemOff()
+    public void EcosRunGivesAPlainArmorItsEntryPointKeywordSlotAndNamingRuleUnlessASettingTurnsThemOff()
     {
         var suit = Suit("Gear_Suit");
         var modlist = Modlist();
-        var book = Book(modlist);
+        var eco = Eco(modlist);
 
-        book.Actions(modlist.Context(suit), Eco, Settings()).ShouldBe(
+        Suggested(eco, modlist, suit).ShouldBe(
         [
-            ("ComplexSorter.Keyword.ECO_HasEntryPoint", EcoFile),
-            ("ComplexSorter.AttachParentSlot.ap_any_ECO_EE", EcoFile),
-            ("ComplexSorter.InstanceNamingRule.dn_CommonArmor", EcoFile),
+            new Suggestion("fis:ComplexSorter.Keyword.ECO_HasEntryPoint", EcoReason),
+            new Suggestion("fis:ComplexSorter.AttachParentSlot.ap_any_ECO_EE", EcoReason),
+            new Suggestion("fis:ComplexSorter.InstanceNamingRule.dn_CommonArmor", EcoReason),
         ]);
-        book.Actions(modlist.Context(suit), Eco, Settings(("bArmourEntry", false))).Select(a => a.Trait).ShouldBe(["ComplexSorter.InstanceNamingRule.dn_CommonArmor"]);
-        book.Actions(modlist.Context(suit), Eco, Settings(("bArmourEntry", false), ("bArmourINNR", false))).ShouldBeEmpty();
-        book.Actions(modlist.Context(suit), CsNames.ItemSorterTags, Settings()).ShouldBeEmpty();
+        Suggested(eco, modlist, suit, ("bArmourEntry", false)).Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.InstanceNamingRule.dn_CommonArmor"]);
+        Suggested(eco, modlist, suit, ("bArmourEntry", false), ("bArmourINNR", false)).ShouldBeEmpty();
+        eco.Suggest(modlist.Context(suit), RecipeAsk.Shown).ShouldBeEmpty();
+        eco.Suggest(modlist.Context(suit), RecipeAsks.Run("fis:ComplexSorter.Keyword.ECO_HasEntryPoint")).Select(s => s.Trait).ShouldNotContain("fis:ComplexSorter.Keyword.ECO_HasEntryPoint");
+    }
+
+    [Fact]
+    public void EcosTypeIsThePluginsOwnWithItsSettingsRecordTypesAndChanges()
+    {
+        var recipes = BuiltPatchers.Open("fis", Modlist()).Recipes;
+        var eco = recipes.Single(r => r.Type?.Id == EcoType);
+
+        (eco.Type, eco.Info.DisplayName).ShouldBe((new RecipeType(EcoType, "ECO Patcher", "Equipment and Crafting Overhaul (ECO) Patcher"), "ECO Patcher"));
+        eco.RecordTypes.ShouldBe(["Armor", "ConstructibleObject", "Weapon"], ignoreOrder: true);
+        eco.Traits.ShouldBe(
+        [
+            "fis:ComplexSorter.Keyword.ECO_HasEntryPoint", "fis:ComplexSorter.AttachParentSlot.ap_any_ECO_EE", "fis:ComplexSorter.InstanceNamingRule.dn_CommonArmor",
+            "fis:ComplexSorter.InstanceNamingRule.dn_PowerArmor", "fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo", "fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Utility",
+            "fis:ComplexSorter.InstanceNamingRule.dn_CommonGun",
+        ], ignoreOrder: true);
+        eco.Settings.Take(3).ShouldBe(
+        [
+            new ToggleSetting("cpp_ecoPatcher:bArmourEntry", "Add Entry Point Keyword", true,
+                "Apply the keyword to all items globally instead of having to apply it to each instance of an item individually in game."),
+            new ToggleSetting("cpp_ecoPatcher:bArmourINNR", "Add missing INNR", true),
+            new ToggleSetting("cpp_ecoPatcher:bWeaponEntry", "Add Entry Point Keyword", true),
+        ]);
+        recipes.Count(r => r.Type?.Id.StartsWith("fis:cs:", StringComparison.Ordinal) == true).ShouldBe(1);
+        recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting).Traits.ShouldNotContain(t => t.Contains("ComplexSorter", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -140,15 +167,15 @@ public sealed class FisComplexSorterActionTests
         var mutant = Suit("Gear_Mutant");
         mutant.Race.SetTo(_mod.Races.AddNew("SuperMutantRace"));
         var modlist = Modlist();
-        var book = Book(modlist);
+        var eco = Eco(modlist);
 
-        book.Actions(modlist.Context(served), Eco, Settings()).ShouldBeEmpty();
-        book.Actions(modlist.Context(hidden), Eco, Settings()).ShouldBeEmpty();
-        book.Actions(modlist.Context(mutant), Eco, Settings()).ShouldBeEmpty();
+        Suggested(eco, modlist, served).ShouldBeEmpty();
+        Suggested(eco, modlist, hidden).ShouldBeEmpty();
+        Suggested(eco, modlist, mutant).ShouldBeEmpty();
     }
 
     [Fact]
-    public void EcosRulesGiveAGunItsEntryPointAndTheCommonGunNamingRule()
+    public void EcosRunGivesAGunItsEntryPointAndTheCommonGunNamingRule()
     {
         var gun = _mod.Weapons.AddNew("Gear_Gun");
         gun.Name = "Gun";
@@ -157,12 +184,12 @@ public sealed class FisComplexSorterActionTests
         gun.Keywords = [_mod.Keywords.AddNew("WeaponTypeRifle").ToLink()];
         var modlist = Modlist();
 
-        Book(modlist).Actions(modlist.Context(gun), Eco, Settings()).Select(a => a.Trait).ShouldBe(
-            ["ComplexSorter.Keyword.ECO_HasEntryPoint", "ComplexSorter.AttachParentSlot.ap_any_ECO_EE", "ComplexSorter.InstanceNamingRule.dn_CommonGun"]);
+        Suggested(Eco(modlist), modlist, gun).Select(s => s.Trait).ShouldBe(
+            ["fis:ComplexSorter.Keyword.ECO_HasEntryPoint", "fis:ComplexSorter.AttachParentSlot.ap_any_ECO_EE", "fis:ComplexSorter.InstanceNamingRule.dn_CommonGun"]);
     }
 
     [Fact]
-    public void EcoMovesAModsAmmoRecipeFromTheChemStationAndAnAidRecipeOnlyWhenItsSettingIsOn()
+    public void EcosRunMovesAModsAmmoRecipeFromTheChemStationAndAnAidRecipeOnlyWhenItsSettingIsOn()
     {
         var ammo = _mod.Ammunitions.AddNew("Gear_Ammo");
         var stim = _mod.Ingestibles.AddNew("Gear_Stim");
@@ -172,18 +199,20 @@ public sealed class FisComplexSorterActionTests
         vanilla.CreatedObject.SetTo(ammo);
         vanilla.WorkbenchKeyword.SetTo(_chemlab);
         var modlist = Modlist();
-        var book = Book(modlist);
+        var eco = Eco(modlist);
 
-        book.Actions(modlist.Context(ammoRecipe), Eco, Settings()).ShouldBe([("ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo", EcoFile)]);
-        book.Actions(modlist.Context(stimRecipe), Eco, Settings()).ShouldBeEmpty();
-        book.Actions(modlist.Context(stimRecipe), Eco, Settings(("bAlch", true))).Select(a => a.Trait).ShouldBe(["ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Utility"]);
-        book.Actions(modlist.Context(vanilla), Eco, Settings()).ShouldBeEmpty();
+        Suggested(eco, modlist, ammoRecipe).ShouldBe([new Suggestion("fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo", EcoReason)]);
+        Suggested(eco, modlist, stimRecipe).ShouldBeEmpty();
+        Suggested(eco, modlist, stimRecipe, ("bAlch", true)).Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Utility"]);
+        Suggested(eco, modlist, vanilla).ShouldBeEmpty();
     }
 
     [Fact]
-    public void EachChangeIsATraitOfItsPluginWhoseEditsMakeItAndOneWhoseTargetTheLoadOrderLacksIsLeftOut()
+    public void EachChangeIsATraitOfItsPluginWhoseEditsMakeItAndOneWhoseTargetTheLoadOrderLacksAppliesToNothing()
     {
         var suit = Suit("Gear_Suit");
+        var power = Suit("Gear_Power");
+        power.Keywords = [_game.Keywords.Single(k => k.EditorID == "ArmorTypePower").ToLink()];
         var ammo = _mod.Ammunitions.AddNew("Gear_Ammo");
         var recipe = Recipe("co_Ammo", ammo);
         var modlist = Modlist();
@@ -194,6 +223,7 @@ public sealed class FisComplexSorterActionTests
         var slot = Trait("ComplexSorter.AttachParentSlot.ap_any_ECO_EE");
         var naming = Trait("ComplexSorter.InstanceNamingRule.dn_CommonArmor");
         var bench = Trait("ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo");
+        var missing = Trait("ComplexSorter.InstanceNamingRule.dn_PowerArmor");
 
         (keyword.Info.Category, keyword.Info.DisplayName, keyword.Info.Description).ShouldBe(("ECO Patcher", "ECO Has Entry Point", "Complex Sorter's ECO Patcher gives the record this keyword"));
         keyword.Expand(modlist.Context(suit)).ShouldBe([new Edit(suit.FormKey, new AddKeyword(new KeywordForm(_eco.Keywords.Single(k => k.EditorID == "ECO_HasEntryPoint").FormKey)))]);
@@ -201,81 +231,72 @@ public sealed class FisComplexSorterActionTests
         naming.Expand(modlist.Context(suit)).ShouldBe([new Edit(suit.FormKey, new SetLink(RecordLink.InstanceNamingRule, _game.InstanceNamingRules.Single(r => r.EditorID == "dn_CommonArmor").FormKey))]);
         bench.Expand(modlist.Context(recipe)).ShouldBe([new Edit(recipe.FormKey, new SetLink(RecordLink.WorkbenchKeyword, _eco.Keywords.Single(k => k.EditorID == "ECO_BenchModes_Ammo").FormKey))]);
         (bench.AppliesTo(modlist.Context(recipe)), bench.AppliesTo(modlist.Context(suit)), slot.AppliesTo(modlist.Context(suit))).ShouldBe((true, false, true));
-        session.Traits.ShouldNotContain(t => t.Info.Name.Contains("dn_PowerArmor", StringComparison.Ordinal));
+        (missing.AppliesTo(modlist.Context(power)), missing.Expand(modlist.Context(power)).Any()).ShouldBe((false, false));
+        Suggested(session.Recipes.Single(r => r.Type?.Id == EcoType), modlist, power).Select(s => s.Trait).ShouldBe(
+            ["fis:ComplexSorter.Keyword.ECO_HasEntryPoint", "fis:ComplexSorter.AttachParentSlot.ap_any_ECO_EE"]);
         session.Layout.ShouldBeOfType<TraitSection>().Children.OfType<TraitCheckboxes>().Single(c => c.Name == "ECO Patcher").Traits.ShouldBe(
         [
             "ComplexSorter.Keyword.ECO_HasEntryPoint", "ComplexSorter.AttachParentSlot.ap_any_ECO_EE", "ComplexSorter.InstanceNamingRule.dn_CommonArmor",
-            "ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo", "ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Utility", "ComplexSorter.InstanceNamingRule.dn_CommonGun",
+            "ComplexSorter.InstanceNamingRule.dn_PowerArmor", "ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo", "ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Utility",
+            "ComplexSorter.InstanceNamingRule.dn_CommonGun",
         ]);
-        // the two dn_PowerArmor rules lack their target and the RecordScript rule is not applied
-        log.Lines.ShouldHaveSingleItem().ShouldContain("Left out 3 Complex Sorter rules", Case.Sensitive);
+        // the RecordScript rule is not applied
+        log.Lines.ShouldHaveSingleItem().ShouldContain("Left out 1 Complex Sorter rules", Case.Sensitive);
     }
 
     [Fact]
-    public void APluginsSettingsAreDeclaredWithItsOwnLabelsAndHints()
-    {
-        var book = Book(Modlist());
-
-        book.Settings.Select(s => s.Declared).Take(3).ShouldBe(
-        [
-            new ToggleSetting("cpp_ecoPatcher:bArmourEntry", "Add Entry Point Keyword", true,
-                "Apply the keyword to all items globally instead of having to apply it to each instance of an item individually in game."),
-            new ToggleSetting("cpp_ecoPatcher:bArmourINNR", "Add missing INNR", true),
-            new ToggleSetting("cpp_ecoPatcher:bWeaponEntry", "Add Entry Point Keyword", true),
-        ]);
-    }
-
-    [Fact]
-    public void AngelsAnimationRulesAddTheirKeywordsAfterTheTagIsFoundAndEndTheirSetLeavingTheTagAsItWas()
+    public void AngelsPluginOffByDefaultRunsAsItsOwnTypeAddingAnimationKeywordsAfterTheTagIsFoundAndEndingItsSet()
     {
         var iaf = new Fallout4Mod(ModKey.FromFileName("ImmersiveAnimationFramework.esp"), Fallout4Release.Fallout4);
-        foreach (var keyword in new[] { "IAF_EatSoupBowl_Keyword", "IAF_EatGeneric_Keyword", "IAF_EatCakeBowlPlate_Keyword", "HC_SustenanceType_QuenchesThirst" })
+        foreach (var keyword in new[] { "IAF_EatSoupBowl_Keyword", "IAF_EatRandomBowl_Keyword", "IAF_EatGeneric_Keyword", "HC_SustenanceType_QuenchesThirst" })
         {
             iaf.Keywords.AddNew(keyword);
         }
-        var soup = Food("Gear_SoupBowl");
+        var stew = Food("Gear_Stew");
+        var bowl = Food("Gear_SoupBowl");
         var bread = Food("Gear_Bread");
-        var animated = Food("Gear_AnimatedSoup");
+        var animated = Food("Gear_AnimatedStew");
         animated.Keywords = [iaf.Keywords.Single(k => k.EditorID == "IAF_EatSoupBowl_Keyword").ToLink()];
         var modlist = new TestModlist(GameRelease.Fallout4, _game, iaf, _mod);
         modlist.Files["Interface/ItemSorter/FIS (FallUI Item Sorter).xml"] =
             """<TagConfiguration><tags iconLibraryFile="Lib.swf"><tag keyword="Soup" icon="I.Soup" /><tag keyword="Food" icon="I.Food" /></tags></TagConfiguration>""";
-        // Angel's ALCH Enhancements and IAF, on by default here, with its own lines after a stand-in for the tagging that comes first
+        // a stand-in for the tagging that comes first, on by default
+        modlist.Files["Complex Sorter/Plugins/Tagger.ini"] = "[Plugin]\nid = tagger\nactiveDefault = true\nuseTagSet = FIS\n[Rules.ALCH]\nEDID contains Stew = food_soup\n* = food\n[TagSet.FIS]\nfood_soup=[Soup]\nfood=[Food]\n";
+        // Angel's ALCH Enhancements and IAF as it ships, off by default, with some of its after-match lines
         modlist.Files["Complex Sorter/Plugins/Angel_ALCHEnhancements+IAF.ini"] = """
             [Plugin]
             id = AngelALCHEnhandIAF
             name = Angel's ALCH Enhancements and IAF
+            desc = Enhancements for ALCH Tagging, including adding keywords for survival players and also IAF animations
             type = pluginRecordModifier
-            activeDefault = true
+            activeDefault = false
+            requiredRecordTypes = ALCH
             task = ItemSorterTags:Item sorter tags
             defaultRulesPriority = main
             useTagSet = FIS
             [Settings]
             bFood = setting:bool:true:"Add animations to eatables"
-            [Rules.ALCH]
-            EDID contains Soup = food_soup
-            * = food
             [Rules.ALCH.afterMatch]
             TagIdent equals "Device|Settings"=SPECIAL:AddKeyword:HC_IgnoreAsFood, SPECIAL: EndRuleset
             KEYWORDS contains IAF_EatSoupBowl_Keyword|IAF_EatGeneric_Keyword = SPECIAL:EndRuleset
             $bFood,SPECIAL:TagIdent equals food_soup = SPECIAL:AddKeyword:IAF_EatSoupBowl_Keyword, SPECIAL:AddKeyword:HC_SustenanceType_QuenchesThirst, SPECIAL:EndRuleset
-            $bFood,SPECIAL:TagIdent equals food|radfood, EDID contains CakeBowlPlate = SPECIAL:AddKeyword:IAF_EatCakeBowlPlate_Keyword, SPECIAL:EndRuleset
+            $bFood,SPECIAL:TagIdent equals food|radfood, EDID contains SoupBowl = SPECIAL:AddKeyword:IAF_EatSoupBowl_Keyword, SPECIAL:EndRuleset
+            $bFood,SPECIAL:TagIdent equals food|radfood, EDID contains Bowl|Soup, not EDID contains NoodleBowl|SoupBowl|StewBowl = SPECIAL:AddKeyword:IAF_EatRandomBowl_Keyword, SPECIAL:EndRuleset
             $bFood,SPECIAL:TagIdent equals food|radfood = SPECIAL:AddKeyword:IAF_EatGeneric_Keyword, SPECIAL:EndRuleset
-            * = food_cake
-            [TagSet.FIS]
-            food_soup=[Soup]
-            food=[Food]
             """;
-        var book = Book(modlist);
-        var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
+        var recipes = BuiltPatchers.Open("fis", modlist).Recipes;
+        var angel = recipes.Single(r => r.Type?.Id == "fis:cs:AngelALCHEnhandIAF");
+        List<string> Run(Ingestible food, params (string, object)[] settings) =>
+            [.. angel.Suggest(modlist.Context(food), RecipeAsks.Run() with { Settings = settings.ToDictionary(s => s.Item1, s => s.Item2) }).Select(s => s.Trait)];
 
-        book.Actions(modlist.Context(soup), CsNames.ItemSorterTags, Settings()).Select(a => a.Trait).ShouldBe(
-            ["ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword", "ComplexSorter.Keyword.HC_SustenanceType_QuenchesThirst"]);
-        book.Actions(modlist.Context(bread), CsNames.ItemSorterTags, Settings()).Select(a => a.Trait).ShouldBe(["ComplexSorter.Keyword.IAF_EatGeneric_Keyword"]);
-        book.Actions(modlist.Context(bread), CsNames.ItemSorterTags, new Dictionary<string, object> { ["AngelALCHEnhandIAF:bFood"] = false }).ShouldBeEmpty();
-        book.Actions(modlist.Context(animated), CsNames.ItemSorterTags, Settings()).ShouldBeEmpty();
-        recipe.Suggest(modlist.Context(soup), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Soup");
-        recipe.Suggest(modlist.Context(bread), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Food");
+        Run(stew).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword", "fis:ComplexSorter.Keyword.HC_SustenanceType_QuenchesThirst"]);
+        Run(bowl).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword"]);
+        Run(bread).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatGeneric_Keyword"]);
+        Run(bread, ("AngelALCHEnhandIAF:bFood", false)).ShouldBeEmpty();
+        Run(animated).ShouldBeEmpty();
+        angel.Settings.ShouldBe([new ToggleSetting("AngelALCHEnhandIAF:bFood", "Add animations to eatables", true)]);
+        recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting).Suggest(modlist.Context(stew), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Soup");
+        recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:tagger");
     }
 
     [Theory]
@@ -288,13 +309,13 @@ public sealed class FisComplexSorterActionTests
         var modlist = Modlist();
         modlist.Files[EcoFile] = $"[Plugin]\nid = test\nactiveDefault = true\ntask = Test\n[Rules.ARMO.prefilter]\n* = KEEP\n[Rules.ARMO]\n{condition} = SPECIAL:AddKeyword:ArmorTypePower\n";
 
-        Book(modlist).Actions(modlist.Context(suit), "Test", Settings()).Count.ShouldBe(holds ? 1 : 0);
+        BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == "fis:cs:test").Suggest(modlist.Context(suit), RecipeAsks.Run()).Count().ShouldBe(holds ? 1 : 0);
     }
 
-    private static CsRuleBook Book(TestModlist modlist) => CsRuleBook.Load(modlist).ShouldNotBeNull();
+    private static IRecipe Eco(TestModlist modlist) => BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == EcoType);
 
-    private static Dictionary<string, object> Settings(params (string Name, object Value)[] picked) =>
-        picked.ToDictionary(p => $"cpp_ecoPatcher:{p.Name}", p => p.Value);
+    private static List<Suggestion> Suggested(IRecipe recipe, TestModlist modlist, IMajorRecordGetter record, params (string Name, object Value)[] picked) =>
+        [.. recipe.Suggest(modlist.Context(record), RecipeAsks.Run() with { Settings = picked.ToDictionary(p => $"cpp_ecoPatcher:{p.Name}", p => p.Value) })];
 
     private Armor Suit(string editorId)
     {

@@ -16,6 +16,7 @@ internal sealed class CsPlugin
         string Header(string key) => ini.Get("Plugin", key) ?? "";
         Id = Header("id");
         Name = Header("name") is { Length: > 0 } name ? name : Id;
+        Description = Header("desc") is { Length: > 0 } desc ? desc : null;
         Type = Header("type");
         Task = (ini.Get("Plugin", "task") ?? CsNames.ItemSorterTags).Split(':')[0].Trim();
         Settings = CsSetting.Read(Id, ini.Section("PluginSettings") is { Count: > 0 } own ? own : ini.Section("Settings"));
@@ -32,6 +33,9 @@ internal sealed class CsPlugin
 
     /// <summary>Its own name for itself; its ID when it gives none.</summary>
     public string Name { get; }
+
+    /// <summary>Its own description of itself; null when it gives none.</summary>
+    public string? Description { get; }
 
     /// <summary>The task its sections serve when they name none.</summary>
     public string Task { get; }
@@ -63,6 +67,12 @@ internal sealed class CsPlugin
     /// <summary>Every rule set it has, of every task.</summary>
     public IEnumerable<CsRuleSet> Sets => _sets.Values;
 
+    /// <summary>The tasks its rule sections serve.</summary>
+    public IEnumerable<string> Tasks => _sets.Keys.Select(k => k.Task).Distinct(StringComparer.Ordinal);
+
+    /// <summary>The signatures of the records its rule sections sort.</summary>
+    public IEnumerable<string> RecordTypes => _sets.Keys.Select(k => k.RecordType).Distinct(StringComparer.Ordinal);
+
     /// <summary>Its sections for a tag set, by canonical name, in file order.</summary>
     /// <summary>The tag sets it writes to, by canonical name.</summary>
     public IEnumerable<string> TagSets => _tagSets.Select(t => t.Set).Distinct(StringComparer.Ordinal);
@@ -71,9 +81,8 @@ internal sealed class CsPlugin
 
     /// <param name="file">The file, relative to the data folder.</param>
     /// <param name="ini">Its contents.</param>
-    /// <param name="targets">Where the records its actions name are found.</param>
     /// <returns>Null for a file without a plugin ID.</returns>
-    public static CsPlugin? Read(string file, CsIni ini, CsTargets targets)
+    public static CsPlugin? Read(string file, CsIni ini)
     {
         var plugin = new CsPlugin(file, ini);
         if (plugin.Id.Length == 0)
@@ -105,7 +114,7 @@ internal sealed class CsPlugin
             }
             else if (CsSectionKey.Of(name, plugin.Task, priority) is { } key)
             {
-                plugin._sets.TryAdd(key, CsRuleSet.Read(file, plugin.Id, lines, new CsReading(key.RecordType, settings, targets), ref skipped));
+                plugin._sets.TryAdd(key, CsRuleSet.Read(file, plugin.Id, lines, new CsReading(key.RecordType, settings), ref skipped));
             }
         }
         plugin.Skipped = skipped;

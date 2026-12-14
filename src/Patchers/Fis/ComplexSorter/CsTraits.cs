@@ -7,24 +7,16 @@ using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Fis.ComplexSorter;
 
-/// <summary>A Trait for each change the active Complex Sorter plugins' rules make, in the category of the first plugin making it.</summary>
+/// <summary>A Trait for each change some Complex Sorter plugins' rules make, in the category of the first plugin making it.</summary>
 internal static class CsTraits
 {
-    public static IReadOnlyList<ITrait> For(CsRuleBook book, IModlistContext modlist) =>
+    public static IReadOnlyList<ITrait> For(IEnumerable<(CsEdit Edit, CsPlugin Plugin)> edits, CsTargets targets) =>
     [
-        .. book.Edits.GroupBy(e => e.Edit.Trait, StringComparer.Ordinal).Select(g => Trait(g.First().Edit, g.First().Plugin.Name, Types(g.Select(e => e.Edit.RecordType)), modlist)),
+        .. edits.GroupBy(e => e.Edit.Trait, StringComparer.Ordinal).Select(g =>
+            new CsActionTrait(
+                new TraitInfo(g.Key, DisplayNames.FromEditorId(g.First().Edit.EditorId), Description(g.First().Edit, g.First().Plugin.Name), g.First().Plugin.Name),
+                g.First().Edit, targets, Types(g.Select(e => e.Edit.RecordType)))),
     ];
-
-    private static ITrait Trait(CsEdit edit, string plugin, IReadOnlySet<string> types, IModlistContext modlist)
-    {
-        var info = new TraitInfo(edit.Trait, DisplayNames.FromEditorId(edit.EditorId), Description(edit, plugin), plugin);
-        return edit.Kind switch
-        {
-            CsEditKind.Keyword => new KeywordTrait(info, new KeywordForm(edit.Target), types, [], modlist),
-            CsEditKind.AttachParentSlot => new CsSlotTrait(info, edit.Target, types),
-            _ => new LinkTrait(info, edit.Link!.Value, edit.Target, types),
-        };
-    }
 
     private static string Description(CsEdit edit, string plugin) => edit switch
     {

@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Fis.ComplexSorter;
@@ -18,7 +17,7 @@ internal abstract record CsAction
         "FindCustomTagLVLIOverride", "RemoveKeyword", "RecordScript", "SetVar",
     ];
 
-    /// <returns>Null for an action PatchStudio does not apply, and for one naming what the load order or the record type lacks.</returns>
+    /// <returns>Null for an action PatchStudio does not apply, and for one on a field the record type lacks.</returns>
     public static CsAction? Parse(string text, CsReading reading) => CsNames.Split(text.Trim(), ':') switch
     {
         [Prefix, "EndRuleset"] => new CsEndRuleset(),
@@ -35,14 +34,13 @@ internal abstract record CsAction
     {
         var kind = path is "KEYWORDS" ? CsEditKind.Keyword
             : reading.Signatures.Select(s => CsPath.Of(path).Field(s)).OfType<CsListField>().FirstOrDefault()?.Adds;
-        return kind is { } adds && reading.Targets.Keyword(editorId) is { } target ? new CsEdit(adds, target, editorId, null, reading.RecordType) : null;
+        return kind is { } adds ? new CsEdit(adds, editorId, CsEdit.Keyword, null, reading.RecordType) : null;
     }
 
     private static CsEdit? Link(string path, string signature, string editorId, CsReading reading) =>
         reading.Signatures.Select(s => CsPath.Of(path).Field(s)).OfType<CsLinkField>().FirstOrDefault(f => f.Sets is not null) is { Sets: { } link } field
         && CsRecordTypes.SignaturesOf(field.TargetType).Contains(signature, StringComparer.Ordinal)
-        && reading.Targets.Record(signature, editorId) is { } target
-            ? new CsEdit(CsEditKind.Link, target, editorId, link, reading.RecordType)
+            ? new CsEdit(CsEditKind.Link, editorId, signature, link, reading.RecordType)
             : null;
 }
 
@@ -54,12 +52,14 @@ internal sealed record CsUnknownAction : CsAction;
 
 /// <summary>A change to the record, which a Trait of its own applies.</summary>
 /// <param name="Kind">What it changes.</param>
-/// <param name="Target">The keyword it adds, or the form it sets the link to.</param>
-/// <param name="EditorId">The target's editor ID.</param>
+/// <param name="EditorId">The editor ID of the keyword it adds, or of the record it sets the link to.</param>
+/// <param name="Signature">The signature of the record <paramref name="EditorId"/> names.</param>
 /// <param name="Link">The link it sets, for <see cref="CsEditKind.Link"/>.</param>
 /// <param name="RecordType">The signature of the records its section sorts, or <see cref="CsPath.AnyType"/>.</param>
-internal sealed record CsEdit(CsEditKind Kind, FormKey Target, string EditorId, RecordLink? Link, string RecordType) : CsAction
+internal sealed record CsEdit(CsEditKind Kind, string EditorId, string Signature, RecordLink? Link, string RecordType) : CsAction
 {
+    public const string Keyword = "KYWD";
+
     /// <summary>The name of the Trait that applies it, the same for every rule making the same change.</summary>
     public string Trait => Kind switch
     {

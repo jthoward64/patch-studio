@@ -1,6 +1,6 @@
 # PatchStudio
 
-An interactive studio for hand-authoring patches to armor and weapon records in Skyrim Special Edition and Fallout 4.
+An interactive studio for hand-authoring patches to records of any type in Skyrim Special Edition and Fallout 4.
 .NET 11, Avalonia 12, ReactiveUI with DynamicData (strict MVVM), Mutagen. GPL-3.0-only.
 
 ## Layout

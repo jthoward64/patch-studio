@@ -9,17 +9,18 @@ namespace PatchStudio.Patchers.Fis.ComplexSorter;
 internal sealed record CsRuleSet(string File, IReadOnlyList<CsRule> Rules)
 {
     /// <summary>The ident of the first rule that matches; null when none does.</summary>
-    public string? Decide(CsItem item, string ident) => Rules.FirstOrDefault(r => r.Matches(item, ident))?.Ident;
+    public string? Decide(CsRecord record, string ident) => Rules.FirstOrDefault(r => r.Matches(record, ident))?.Ident;
 
     /// <param name="file">The file.</param>
     /// <param name="lines">The section's lines.</param>
+    /// <param name="recordType">The signature of the records it sorts, or <see cref="CsPath.AnyType"/>.</param>
     /// <param name="skipped">Counts the rules left out.</param>
-    public static CsRuleSet Read(string file, IReadOnlyList<(string Key, string Value)> lines, ref int skipped)
+    public static CsRuleSet Read(string file, IReadOnlyList<(string Key, string Value)> lines, string recordType, ref int skipped)
     {
         var rules = new List<CsRule>();
         foreach (var (key, value) in lines)
         {
-            if (CsRule.Parse(key, value) is { } rule)
+            if (CsRule.Parse(key, value, recordType) is { } rule)
             {
                 rules.Add(rule);
             }

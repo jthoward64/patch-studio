@@ -115,13 +115,21 @@ public sealed class FisComplexSorterTests
     {
         var item = Armor("Gear_Item", [36]);
         var modlist = Modlist();
-        modlist.Files[PackFile] = Header + "[Rules.ARMO]\nRNAM contains SuperMutantRace = ring\n$bSetting, EDID equals Gear_Item = ring\nEDID equals Gear_Item = SPECIAL:FindCustomTag:x\n* = hit\n" + TagSet;
+        modlist.Files[PackFile] = Header + "[Rules.ARMO]\n"
+            + "\"DNAM - Data\\Animation Type\" equals Grenade = ring\n"
+            + "\"ACBS\\Flags\" hasFlag Essential = ring\n"
+            + "EDID hasFlag Gear_Item = ring\n"
+            + "SPECIAL:GetVar:x equals 1 = ring\n"
+            + "TagIdent equals Device = ring\n"
+            + "$bSetting, EDID equals Gear_Item = ring\n"
+            + "EDID equals Gear_Item = SPECIAL:FindCustomTag:x\n"
+            + "* = hit\n" + TagSet;
         var log = new FakeLogger();
 
         var recipe = BuiltPatchers.Get("fis").Open(modlist, log).Session.ShouldNotBeNull().Recipes.Single();
 
         recipe.Suggest(modlist.Context(item), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Hit");
-        log.Lines.ShouldHaveSingleItem().ShouldContain("Left out 3 Complex Sorter rules", Case.Sensitive);
+        log.Lines.ShouldHaveSingleItem().ShouldContain("Left out 7 Complex Sorter rules", Case.Sensitive);
     }
 
     [Fact]

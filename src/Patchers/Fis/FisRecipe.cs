@@ -63,7 +63,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
     }
 
     private (string Tag, string Reason)? Packed(IRecordContext record, Rules rules) =>
-        rules.Book is { } book && CsItems.For(record, modlist) is { } item && book.Tag(item) is var (tag, file) && config.Tags.Get(tag) is not null
+        rules.Book is { } book && book.Tag(record) is var (tag, file) && config.Tags.Get(tag) is not null
             ? (tag, Strings.FormatReasonComplexSorter(file))
             : null;
 

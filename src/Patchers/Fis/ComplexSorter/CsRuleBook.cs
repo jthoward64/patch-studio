@@ -19,6 +19,7 @@ internal sealed class CsRuleBook
     private const string Core = "cpp_itemSorterTags";
 
     private readonly IModlistContext _modlist;
+    private readonly CsLinks _links;
     private readonly List<CsPlugin> _active;
     private readonly Dictionary<string, CsIni?> _modRules = [with(StringComparer.OrdinalIgnoreCase)];
     private const int UsedSections = 10;
@@ -29,6 +30,7 @@ internal sealed class CsRuleBook
     private CsRuleBook(IModlistContext modlist, List<CsPlugin> active, CsTagSet tags, string tagSet, IReadOnlyList<string> tagSets)
     {
         (_modlist, _active, _tags, TagSet, TagSets) = (modlist, active, tags, tagSet, tagSets);
+        _links = new CsLinks(modlist);
         _namingRules = new(NamingRegistry);
     }
 
@@ -134,9 +136,13 @@ internal sealed class CsRuleBook
         return new CsRuleBook(modlist, active, CsTagSet.Build(name, active, data), name, sets);
     }
 
-    /// <summary>The tag Complex Sorter gives the item, and the file of the rule that decided it; null for none.</summary>
-    public (string Tag, string File)? Tag(CsItem item)
+    /// <summary>The tag Complex Sorter gives a record of any type, and the file of the rule that decided it; null for none.</summary>
+    public (string Tag, string File)? Tag(IRecordContext record)
     {
+        if (_links.For(record) is not { } item)
+        {
+            return null;
+        }
         if (Sets(item, prefilter: true).Select(s => s.Decide(item, "")).FirstOrDefault(d => d is "IGNORE" or "KEEP") == "IGNORE")
         {
             return null;
@@ -150,7 +156,7 @@ internal sealed class CsRuleBook
                 break;
             }
         }
-        foreach (var set in Plugins(new CsSectionKey(CsPriority.AfterMatch, false, item.RecordType)))
+        foreach (var set in Plugins(new CsSectionKey(CsPriority.AfterMatch, false, item.Signature)))
         {
             if (set.Decide(item, ident is "IGNORE" ? "" : ident) is { } decided)
             {
@@ -161,7 +167,7 @@ internal sealed class CsRuleBook
         {
             return null;
         }
-        if (item.RecordType == "ARMO" && (item.IsArmor ? "-armor" : "-clothes") is var variant && _tags.Has(ident + variant))
+        if (item.Signature == "ARMO" && (item.IsArmor ? "-armor" : "-clothes") is var variant && _tags.Has(ident + variant))
         {
             ident += variant;
         }
@@ -169,9 +175,9 @@ internal sealed class CsRuleBook
     }
 
     // before-all plugins, plugins' rules for the item's mods, the mods' own rule files, before-main plugins, then main plugins
-    private IEnumerable<CsRuleSet> Sets(CsItem item, bool prefilter)
+    private IEnumerable<CsRuleSet> Sets(CsRecord item, bool prefilter)
     {
-        var type = item.RecordType;
+        var type = item.Signature;
         return
         [
             .. Plugins(new CsSectionKey(CsPriority.BeforeAll, prefilter, type)),
@@ -201,7 +207,7 @@ internal sealed class CsRuleBook
         {
             yield break;
         }
-        foreach (var wanted in new[] { type, "ALL" })
+        foreach (var wanted in new[] { type, CsPath.AnyType })
         {
             foreach (var (name, lines) in ini.Sections)
             {
@@ -209,7 +215,7 @@ internal sealed class CsRuleBook
                 if (CsNames.Typed(parts) is var (isPrefilter, sectionType) && isPrefilter == prefilter && sectionType == wanted)
                 {
                     var skipped = 0;
-                    yield return CsRuleSet.Read(path, lines, ref skipped);
+                    yield return CsRuleSet.Read(path, lines, wanted, ref skipped);
                 }
             }
         }

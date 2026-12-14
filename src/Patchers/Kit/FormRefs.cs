@@ -84,5 +84,14 @@ public static class FormRefs
         return index < modlist.LoadOrder.TakeWhile(masters.Contains).Count() ? new FormKey(modlist.LoadOrder[index], formId & 0xFFFFFFu) : null;
     }
 
+    /// <summary>A form's runtime form ID when its plugin is one of the game's own masters, which load first in a fixed order.</summary>
+    /// <returns>Null for a form of a plugin past them, whose index depends on the load order.</returns>
+    public static uint? RuntimeId(FormKey form, IModlistContext modlist)
+    {
+        var masters = Implicits.Get(modlist.Release).Listings.ToHashSet();
+        var index = modlist.LoadOrder.TakeWhile(masters.Contains).ToList().IndexOf(form.ModKey);
+        return index >= 0 ? ((uint)index << 24) | (form.ID & 0xFFFFFFu) : null;
+    }
+
     private static string Hex(FormKey form) => form.ID.ToString("X", CultureInfo.InvariantCulture);
 }

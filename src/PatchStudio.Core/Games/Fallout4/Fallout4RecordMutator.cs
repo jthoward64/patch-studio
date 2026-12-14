@@ -35,6 +35,14 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
 
     public void SetEffects(IMajorRecord record, IReadOnlyList<Contract.RecordEffect> effects) => Fallout4EffectLists.Set(record, effects);
 
+    public bool IsRecipe(IMajorRecordGetter record) => record is IConstructibleObjectGetter;
+
+    public bool CanWrite(Contract.RecordCondition condition) => Fallout4Recipes.CanWrite(condition);
+
+    public void SetIngredients(IMajorRecord record, IReadOnlyList<Contract.RecordIngredient> ingredients) => Fallout4Recipes.SetIngredients(record, ingredients);
+
+    public void SetConditions(IMajorRecord record, IReadOnlyList<Contract.RecordCondition> conditions) => Fallout4Recipes.SetConditions(record, conditions);
+
     public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) =>
         (record is INpcGetter && list is not (Contract.RecordList.Regions or Contract.RecordList.Categories or Contract.RecordList.Effects or Contract.RecordList.ArmorAddons)) || (record is IRaceGetter && list == Contract.RecordList.Spells);
 

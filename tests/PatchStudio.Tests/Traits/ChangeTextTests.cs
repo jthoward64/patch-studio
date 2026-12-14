@@ -48,6 +48,8 @@ public sealed class ChangeTextTests
                 new RemoveItem(Sword, 5, null, 2, 2), new RemoveItem(Sword, First: true), new ClearItems(), new SetDescription("Sharp"),
                 new DropObjectModProperties("Ammo"), new DropObjectModProperties(null, Sword), new AddNamingRuleEntry(0, "[Pistol]", [new RuntimeKeyword("FIS_Tag_Pistol")]),
                 new RenameObjectTemplates("Unique", "[Pistol] Unique"), new ReplaceLinks(Sword, Guild), new RemoveFromFormList(Sword),
+                new SetIngredient(Sword, 3), new RemoveIngredient(Sword), new AddCondition(new RecordCondition("GetGlobalValue", Sword, "GreaterThanOrEqualTo", null, Guild, Or: true), First: true),
+                new RemoveCondition(new RecordCondition("GetCurrentTime", null, "LessThan", 6)),
             ];
             typeof(Change).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Change)) && !t.IsAbstract).ShouldBe(every.Select(c => c.GetType()).Distinct(), ignoreOrder: true);
             var words = every.ToDictionary(c => c, c => ChangeText.Of(c, form => form == Sword ? "Iron Sword" : "Guild"));
@@ -68,6 +70,11 @@ public sealed class ChangeTextTests
             words[new SwapObjectModPropertyForm(Sword, Guild)].ShouldBe("Swap property form Iron Sword → Guild");
             words[new ReplaceLinks(Sword, Guild)].ShouldBe("Replace links Iron Sword → Guild");
             words[new RemoveFromFormList(Sword)].ShouldBe("Take out Iron Sword");
+            words[new SetIngredient(Sword, 3)].ShouldBe("Recipe takes 3 × Iron Sword");
+            words[new RemoveIngredient(Sword)].ShouldBe("Remove recipe item Iron Sword");
+            words[new AddCondition(new RecordCondition("GetGlobalValue", Sword, "GreaterThanOrEqualTo", null, Guild, Or: true), First: true)]
+                .ShouldBe("Add condition first GetGlobalValue(Iron Sword) >= Guild OR");
+            words[new RemoveCondition(new RecordCondition("GetCurrentTime", null, "LessThan", 6))].ShouldBe("Remove condition GetCurrentTime() < 6");
             words[new AddEffect(Sword, 2.5f, 0, 60, First: true)].ShouldBe("Add effect Iron Sword first: magnitude 2.5, area 0, duration 60");
             words[new RemoveEffect(Sword)].ShouldBe("Remove effect Iron Sword");
             words[new SetDescription("Sharp")].ShouldBe("Description: Sharp");

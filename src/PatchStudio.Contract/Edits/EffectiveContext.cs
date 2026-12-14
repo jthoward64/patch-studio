@@ -79,6 +79,8 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
             case RecordPart.Entries:
             case RecordPart.ObjectModProperties:
             case RecordPart.Effects:
+            case RecordPart.Ingredients:
+            case RecordPart.Conditions:
                 break;
             default:
                 throw new System.Diagnostics.UnreachableException();
@@ -138,7 +140,10 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     public IReadOnlyList<RecordEffect>? Effects => _edits.Effects;
 
     /// <inheritdoc/>
-    public IReadOnlyList<RecordCondition>? Conditions => record.Conditions;
+    public IReadOnlyList<RecordCondition>? Conditions => _edits.Conditions;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<RecordIngredient>? Ingredients => _edits.Ingredients;
 
     /// <inheritdoc/>
     public double? Field(RecordField field) => _edits.Field(field);

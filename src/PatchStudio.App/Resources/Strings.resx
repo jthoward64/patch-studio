@@ -4143,4 +4143,34 @@
   <data name="ExportKindRemoveFromFormList" xml:space="preserve">
     <value>Forms taken out of form lists</value>
   </data>
+  <data name="ChangeSetIngredient" xml:space="preserve">
+    <value>Recipe takes</value>
+  </data>
+  <data name="ChangeRemoveIngredient" xml:space="preserve">
+    <value>Remove recipe item</value>
+  </data>
+  <data name="ChangeAddCondition" xml:space="preserve">
+    <value>Add condition</value>
+  </data>
+  <data name="ChangeAddConditionFirst" xml:space="preserve">
+    <value>Add condition first</value>
+  </data>
+  <data name="ChangeRemoveCondition" xml:space="preserve">
+    <value>Remove condition</value>
+  </data>
+  <data name="ChangeConditionOr" xml:space="preserve">
+    <value>{0} OR</value>
+  </data>
+  <data name="ExportKindSetIngredient" xml:space="preserve">
+    <value>Recipe items set</value>
+  </data>
+  <data name="ExportKindRemoveIngredient" xml:space="preserve">
+    <value>Recipe items removed</value>
+  </data>
+  <data name="ExportKindAddCondition" xml:space="preserve">
+    <value>Conditions added</value>
+  </data>
+  <data name="ExportKindRemoveCondition" xml:space="preserve">
+    <value>Conditions removed</value>
+  </data>
 </root>

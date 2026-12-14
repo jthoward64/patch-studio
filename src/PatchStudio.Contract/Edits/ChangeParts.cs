@@ -38,8 +38,10 @@ public static class ChangeParts
         SuppressSuggestion suppress => new(ChangePartKind.Suggestion, suppress.Trait),
         RenameObjectTemplates rename => new(ChangePartKind.ObjectTemplateName, rename.From),
         ReplaceLinks replace => new(ChangePartKind.LinksTo, replace.From),
+        SetIngredient set => new(ChangePartKind.Ingredient, set.Item),
+        RemoveIngredient remove => new(ChangePartKind.Ingredient, remove.Item),
         DistributeItem or RemoveItem or ClearItems or AddToFormList or RemoveFromFormList or FrameworkAction or AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues
-            or AddNamingRuleEntry => null,
+            or AddNamingRuleEntry or AddCondition or RemoveCondition => null,
     };
 
     /// <summary>Whether the change decides the part.</summary>

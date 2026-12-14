@@ -68,17 +68,9 @@ internal sealed class Fallout4RecordReader : IRecordReader
 
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties(IMajorRecordGetter record) => ObjectModPropertyLists.Of(record);
 
-    public IReadOnlyList<Contract.RecordCondition>? Conditions(IMajorRecordGetter record) => record switch
-    {
-        IConstructibleObjectGetter recipe => [.. recipe.Conditions.Select(Condition)],
-        _ => null,
-    };
+    public IReadOnlyList<Contract.RecordCondition>? Conditions(IMajorRecordGetter record) => Fallout4Recipes.Conditions(record);
 
-    private static Contract.RecordCondition Condition(IConditionGetter condition) => new(
-        condition.Data is IFunctionConditionDataGetter function ? function.Function.ToString() : condition.Data.GetType().Name,
-        condition.Data is IFunctionConditionDataGetter { ParameterOneRecord.IsNull: false } named ? named.ParameterOneRecord.FormKey : null,
-        condition.CompareOperator.ToString(),
-        condition is IConditionFloatGetter compared ? compared.ComparisonValue : null);
+    public IReadOnlyList<Contract.RecordIngredient>? Ingredients(IMajorRecordGetter record) => Fallout4Recipes.Ingredients(record);
 
     public IReadOnlySet<FormKey>? AttachParentSlots(IMajorRecordGetter record) => record switch
     {

@@ -47,4 +47,7 @@ public enum ChangePartKind
 
     /// <summary>What it links to in place of a form.</summary>
     LinksTo,
+
+    /// <summary>How many of an item a recipe takes.</summary>
+    Ingredient,
 }

@@ -36,6 +36,8 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         RenameObjectTemplates => mutator.HasObjectTemplates(target.Record),
         ReplaceLinks => true,
         AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => mutator.HasEffects(target.Record),
+        SetIngredient or RemoveIngredient or RemoveCondition => mutator.IsRecipe(target.Record),
+        AddCondition add => mutator.IsRecipe(target.Record) && mutator.CanWrite(add.Condition),
         FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => false,
     };
 
@@ -133,6 +135,14 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
             {
                 mutator.ChangeObjectModProperties(record, removedProperties, addedProperties);
             }
+        }
+        if (effective.Ingredients is { } ingredients && target.Ingredients is { } ingredientsBefore && !ingredients.SequenceEqual(ingredientsBefore))
+        {
+            mutator.SetIngredients(record, ingredients);
+        }
+        if (effective.Conditions is { } conditions && target.Conditions is { } conditionsBefore && !conditions.SequenceEqual(conditionsBefore))
+        {
+            mutator.SetConditions(record, conditions);
         }
         if (effective.Effects is { } effects && target.Effects is { } effectsBefore && !effects.SequenceEqual(effectsBefore))
         {

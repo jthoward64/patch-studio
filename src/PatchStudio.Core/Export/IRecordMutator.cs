@@ -41,6 +41,18 @@ internal interface IRecordMutator
     /// <summary>Gives the record these effects, each of its own kept with its conditions.</summary>
     void SetEffects(IMajorRecord record, IReadOnlyList<Contract.RecordEffect> effects);
 
+    /// <summary>Whether the record is a recipe, taking ingredients and conditions.</summary>
+    bool IsRecipe(IMajorRecordGetter record);
+
+    /// <summary>Whether a condition can be written on the game's records.</summary>
+    bool CanWrite(Contract.RecordCondition condition);
+
+    /// <summary>Makes a recipe take these, in order.</summary>
+    void SetIngredients(IMajorRecord record, IReadOnlyList<Contract.RecordIngredient> ingredients);
+
+    /// <summary>Gives a recipe these conditions, in order; one with a <see cref="Contract.RecordCondition.Source"/> keeps what the view leaves out of the record's own.</summary>
+    void SetConditions(IMajorRecord record, IReadOnlyList<Contract.RecordCondition> conditions);
+
     /// <summary>Whether the record has the list, such as an NPC's factions.</summary>
     bool HasEntries(IMajorRecordGetter record, Contract.RecordList list);
 

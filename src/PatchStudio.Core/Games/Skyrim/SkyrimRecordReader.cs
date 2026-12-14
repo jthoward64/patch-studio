@@ -53,7 +53,9 @@ internal sealed class SkyrimRecordReader : IRecordReader
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties(IMajorRecordGetter record) => null;
 
     // Skyrim's condition data has a class per function
-    public IReadOnlyList<Contract.RecordCondition>? Conditions(IMajorRecordGetter record) => null;
+    public IReadOnlyList<Contract.RecordCondition>? Conditions(IMajorRecordGetter record) => SkyrimRecipes.Conditions(record);
+
+    public IReadOnlyList<Contract.RecordIngredient>? Ingredients(IMajorRecordGetter record) => SkyrimRecipes.Ingredients(record);
 
     public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => (record, trait) switch
     {

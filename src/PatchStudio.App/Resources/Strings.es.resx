@@ -4089,4 +4089,34 @@
   <data name="ExportKindRemoveFromFormList" xml:space="preserve">
     <value>Formularios quitados de listas de formularios</value>
   </data>
+  <data name="ChangeSetIngredient" xml:space="preserve">
+    <value>La receta requiere</value>
+  </data>
+  <data name="ChangeRemoveIngredient" xml:space="preserve">
+    <value>Quitar ingrediente de la receta</value>
+  </data>
+  <data name="ChangeAddCondition" xml:space="preserve">
+    <value>Añadir condición</value>
+  </data>
+  <data name="ChangeAddConditionFirst" xml:space="preserve">
+    <value>Añadir condición al principio</value>
+  </data>
+  <data name="ChangeRemoveCondition" xml:space="preserve">
+    <value>Quitar condición</value>
+  </data>
+  <data name="ChangeConditionOr" xml:space="preserve">
+    <value>{0} O</value>
+  </data>
+  <data name="ExportKindSetIngredient" xml:space="preserve">
+    <value>Ingredientes de receta fijados</value>
+  </data>
+  <data name="ExportKindRemoveIngredient" xml:space="preserve">
+    <value>Ingredientes de receta quitados</value>
+  </data>
+  <data name="ExportKindAddCondition" xml:space="preserve">
+    <value>Condiciones añadidas</value>
+  </data>
+  <data name="ExportKindRemoveCondition" xml:space="preserve">
+    <value>Condiciones quitadas</value>
+  </data>
 </root>

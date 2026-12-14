@@ -107,6 +107,7 @@ internal static class Formats
     public static readonly CompositeFormat ChangeEntryRank = CompositeFormat.Parse(Strings.ChangeEntryRank);
     public static readonly CompositeFormat ChangeNotSimulated = CompositeFormat.Parse(Strings.ChangeNotSimulated);
     public static readonly CompositeFormat ChangeItemCount = CompositeFormat.Parse(Strings.ChangeItemCount);
+    public static readonly CompositeFormat ChangeConditionOr = CompositeFormat.Parse(Strings.ChangeConditionOr);
     public static readonly CompositeFormat ChangeItemCountLevel = CompositeFormat.Parse(Strings.ChangeItemCountLevel);
     public static readonly CompositeFormat ChangeItemChanceNone = CompositeFormat.Parse(Strings.ChangeItemChanceNone);
     public static readonly CompositeFormat ChangeFormListPair = CompositeFormat.Parse(Strings.ChangeFormListPair);

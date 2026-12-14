@@ -41,6 +41,9 @@ internal interface IRecordReader
     /// <summary>The record's conditions as <see cref="Contract.IRecordContext.Conditions"/> gives them; null where they are not read.</summary>
     IReadOnlyList<Contract.RecordCondition>? Conditions(IMajorRecordGetter record);
 
+    /// <summary>What a recipe takes as <see cref="Contract.IRecordContext.Ingredients"/> gives it; null for other records.</summary>
+    IReadOnlyList<Contract.RecordIngredient>? Ingredients(IMajorRecordGetter record);
+
     /// <summary>The placed objects and NPCs in a plugin's cells, interior and exterior.</summary>
     IEnumerable<PlacedReference> PlacedReferences(IModGetter mod);
 

@@ -418,6 +418,28 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:element name="clearEffects">
         <xs:complexType/>
       </xs:element>
+      <xs:element name="setIngredient">
+        <xs:complexType>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+          <xs:attribute name="count" type="xs:int" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeIngredient">
+        <xs:complexType>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addCondition">
+        <xs:complexType>
+          <xs:attributeGroup ref="p:Condition"/>
+          <xs:attribute name="first" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeCondition">
+        <xs:complexType>
+          <xs:attributeGroup ref="p:Condition"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="setEffectValues">
         <xs:complexType>
           <xs:attribute name="effect" type="p:Form"/>
@@ -496,6 +518,14 @@ SPDX-License-Identifier: GPL-3.0-only
   </xs:simpleType>
 
   <!-- a FormKey: local hex ID and plugin, 000801:Skyrim.esm -->
+  <xs:attributeGroup name="Condition">
+    <xs:attribute name="function" type="xs:string" use="required"/>
+    <xs:attribute name="parameter" type="p:Form"/>
+    <xs:attribute name="operator" type="xs:string" use="required"/>
+    <xs:attribute name="value" type="xs:double"/>
+    <xs:attribute name="global" type="p:Form"/>
+    <xs:attribute name="or" type="xs:boolean"/>
+  </xs:attributeGroup>
   <xs:simpleType name="Form">
     <xs:restriction base="xs:string">
       <xs:pattern value="[0-9A-Fa-f]{1,8}:.+\.(esm|esp|esl|ESM|ESP|ESL)"/>

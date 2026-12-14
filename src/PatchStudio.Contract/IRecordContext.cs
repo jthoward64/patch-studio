@@ -49,6 +49,9 @@ public interface IRecordContext
     /// <summary>The record's conditions, such as a Fallout 4 recipe's; null where the host does not read them.</summary>
     IReadOnlyList<RecordCondition>? Conditions { get; }
 
+    /// <summary>What a recipe takes to make, in order; null for other records.</summary>
+    IReadOnlyList<RecordIngredient>? Ingredients { get; }
+
     /// <summary>A spell's, scroll's, enchantment's, ingestible's or ingredient's effects, in order; null for other records.</summary>
     IReadOnlyList<RecordEffect>? Effects { get; }
 

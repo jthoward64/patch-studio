@@ -4089,4 +4089,34 @@
   <data name="ExportKindRemoveFromFormList" xml:space="preserve">
     <value>Формы, убранные из списков форм</value>
   </data>
+  <data name="ChangeSetIngredient" xml:space="preserve">
+    <value>Рецепт требует</value>
+  </data>
+  <data name="ChangeRemoveIngredient" xml:space="preserve">
+    <value>Убрать компонент рецепта</value>
+  </data>
+  <data name="ChangeAddCondition" xml:space="preserve">
+    <value>Добавить условие</value>
+  </data>
+  <data name="ChangeAddConditionFirst" xml:space="preserve">
+    <value>Добавить условие первым</value>
+  </data>
+  <data name="ChangeRemoveCondition" xml:space="preserve">
+    <value>Убрать условие</value>
+  </data>
+  <data name="ChangeConditionOr" xml:space="preserve">
+    <value>{0} ИЛИ</value>
+  </data>
+  <data name="ExportKindSetIngredient" xml:space="preserve">
+    <value>Заданные компоненты рецептов</value>
+  </data>
+  <data name="ExportKindRemoveIngredient" xml:space="preserve">
+    <value>Удалённые компоненты рецептов</value>
+  </data>
+  <data name="ExportKindAddCondition" xml:space="preserve">
+    <value>Добавленные условия</value>
+  </data>
+  <data name="ExportKindRemoveCondition" xml:space="preserve">
+    <value>Удалённые условия</value>
+  </data>
 </root>

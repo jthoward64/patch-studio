@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Export;
@@ -138,6 +139,55 @@ public sealed class SkyrimEditExportTests
         using (var exported = Export(game, session, edits))
         {
             exported.FormLists.Single().Items.Select(i => i.FormKey).ShouldBe([sword.FormKey, chest.FormKey]);
+        }
+        File.Copy(game.Tree.Path("out/Out.esp"), game.Tree.Path("game/Data/Out.esp"));
+        File.AppendAllText(game.Tree.Path("MO2/profiles/P/plugins.txt"), "*Out.esp\n");
+
+        var imported = EspImporter.Import(SkyrimMo2.Open(modlist, new Project(modlist.Id, [])).Records, ModKey.FromFileName("Out.esp"));
+
+        imported.Carried.ShouldBeEmpty();
+        imported.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(edits.Select(Rule.For), ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ARecipesItemsAndConditionsAreWrittenAndImportBackAsTheSameEdits()
+    {
+        using var game = new SkyrimMo2();
+        var goods = game.Mod("Goods");
+        var (iron, leather, steel) = (goods.MiscItems.AddNew("Iron"), goods.MiscItems.AddNew("Leather"), goods.MiscItems.AddNew("Steel"));
+        var (option, threshold) = (new GlobalShort(goods) { EditorID = "Option", Data = 1 }, new GlobalShort(goods) { EditorID = "Threshold", Data = 2 });
+        goods.Globals.Add(option);
+        goods.Globals.Add(threshold);
+        var recipe = goods.ConstructibleObjects.AddNew("Recipe");
+        recipe.Items =
+        [
+            new ContainerEntry { Item = new ContainerItem { Item = iron.ToLink<IItemGetter>(), Count = 2 } },
+            new ContainerEntry { Item = new ContainerItem { Item = leather.ToLink<IItemGetter>(), Count = 1 } },
+        ];
+        var optionData = new GetGlobalValueConditionData();
+        optionData.Global.Link.SetTo(option.FormKey);
+        recipe.Conditions.Add(new ConditionFloat { CompareOperator = CompareOperator.EqualTo, ComparisonValue = 1, Data = optionData });
+        var modlist = game.Write();
+        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        ListedRecord.Of(session, recipe.FormKey, "ConstructibleObject");
+        var had = new RecordCondition("GetGlobalValue", option.FormKey, "EqualTo", 1);
+        var added = new RecordCondition("GetGlobalValue", threshold.FormKey, "GreaterThanOrEqualTo", null, option.FormKey, Or: true);
+        Edit[] edits =
+        [
+            new Edit(recipe.FormKey, new SetIngredient(iron.FormKey, 3)),
+            new Edit(recipe.FormKey, new RemoveIngredient(leather.FormKey)),
+            new Edit(recipe.FormKey, new SetIngredient(steel.FormKey, 1)),
+            new Edit(recipe.FormKey, new RemoveCondition(had)),
+            new Edit(recipe.FormKey, new AddCondition(added)),
+        ];
+
+        using (var written = Export(game, session, edits))
+        {
+            var made = written.ConstructibleObjects.Single();
+            made.Items!.Select(e => (e.Item.Item.FormKey, e.Item.Count)).ShouldBe([(iron.FormKey, 3), (steel.FormKey, 1)]);
+            var condition = made.Conditions.ShouldHaveSingleItem().ShouldBeAssignableTo<IConditionGlobalGetter>()!;
+            (condition.ComparisonValue.FormKey, condition.CompareOperator, condition.Flags.HasFlag(Condition.Flag.OR)).ShouldBe((option.FormKey, CompareOperator.GreaterThanOrEqualTo, true));
+            condition.Data.ShouldBeAssignableTo<IGetGlobalValueConditionDataGetter>()!.Global.Link.FormKey.ShouldBe(threshold.FormKey);
         }
         File.Copy(game.Tree.Path("out/Out.esp"), game.Tree.Path("game/Data/Out.esp"));
         File.AppendAllText(game.Tree.Path("MO2/profiles/P/plugins.txt"), "*Out.esp\n");

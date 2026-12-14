@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
@@ -77,6 +78,16 @@ internal static class RecordDiff
                 mutator.SetFlag(edited, flag, on);
             }
         }
+        // fields the Edits above leave as the plugin has them, though they compare unequal
+        var settled = new HashSet<string>(StringComparer.Ordinal);
+        if (mutator.IsRecipe(after))
+        {
+            Ingredients(target, reader.Ingredients(before) ?? [], reader.Ingredients(after) ?? [], edited, mutator, edits);
+            if (Conditions(target, reader.Conditions(before) ?? [], reader.Conditions(after) ?? [], after, edited, mutator, edits))
+            {
+                settled.Add("Conditions");
+            }
+        }
         var removed = new List<CarriedKind>();
         var entries = reader.Contents(before).ToList();
         var added = new List<(FormKey Item, short Level, short Count)>();
@@ -129,10 +140,69 @@ internal static class RecordDiff
         carried =
         [
             .. RecordInspection.Compare([RecordFields.Read(before), read])
-                .Where(f => f.Changed && left.Contains(f.Name) && !Listed.Contains(f.Name) && !Housekeeping.Matches(f))
+                .Where(f => f.Changed && left.Contains(f.Name) && !settled.Contains(f.Name) && !Listed.Contains(f.Name) && !Housekeeping.Matches(f))
                 .Select(f => new CarriedChange(CarriedKind.Field, f.Name)),
             .. removed.Distinct().Select(k => new CarriedChange(k)),
         ];
         return edits;
+    }
+
+    // the paths of the changed values under a field, such as /[0]/Data/ParameterOneNumber
+    private static IEnumerable<string> Leaves(InspectedField field, string at) =>
+        field.Children.Count == 0 ? [at] : field.Children.Where(c => c.Changed).SelectMany(c => Leaves(c, $"{at}/{c.Name}"));
+
+    // Mutagen reads a form parameter's raw FormID into the number beside it, which a condition made in memory leaves at 0
+    private static bool NamesForm(string path, List<RecordCondition> conditions) =>
+        path.Split('/') is [_, var at, "Data", "ParameterOneNumber"] && int.TryParse(at.Trim('[', ']'), CultureInfo.InvariantCulture, out var index)
+        && index < conditions.Count && conditions[index].Parameter is not null;
+
+    // each item's count, as one entry where the plugin has several
+    private static void Ingredients(FormKey target, IReadOnlyList<RecordIngredient> had, IReadOnlyList<RecordIngredient> takes, IMajorRecord edited, IRecordMutator mutator, List<Edit> edits)
+    {
+        if (had.SequenceEqual(takes))
+        {
+            return;
+        }
+        var counts = takes.GroupBy(i => i.Item).Select(g => new RecordIngredient(g.Key, g.Sum(i => i.Count))).ToList();
+        var were = had.GroupBy(i => i.Item).ToDictionary(g => g.Key, g => (Count: g.Sum(i => i.Count), Entries: g.Count()));
+        edits.AddRange(were.Keys.Where(k => counts.All(c => c.Item != k)).Select(k => new Edit(target, new RemoveIngredient(k))));
+        edits.AddRange(counts.Where(c => !were.TryGetValue(c.Item, out var was) || was.Count != c.Count || was.Entries > 1).Select(c => new Edit(target, new SetIngredient(c.Item, c.Count))));
+        mutator.SetIngredients(edited, takes);
+    }
+
+    // removed where the plugin has fewer of one, added after the rest; left carried where that does not give the plugin's conditions exactly
+    private static bool Conditions(
+        FormKey target, IReadOnlyList<RecordCondition> had, IReadOnlyList<RecordCondition> has, IMajorRecordGetter after, IMajorRecord edited, IRecordMutator mutator, List<Edit> edits)
+    {
+        var wanted = has.Select(c => c.Unplaced).ToList();
+        if (had.Select(c => c.Unplaced).SequenceEqual(wanted))
+        {
+            return false;
+        }
+        var gone = had.Select(c => c.Unplaced).Distinct().Where(c => had.Count(h => h.Unplaced == c) > wanted.Count(w => w == c)).ToList();
+        var kept = had.Where(h => !gone.Contains(h.Unplaced)).ToList();
+        var left = kept.Select(k => k.Unplaced).ToList();
+        var added = new List<RecordCondition>();
+        foreach (var condition in wanted)
+        {
+            if (!left.Remove(condition))
+            {
+                added.Add(condition);
+            }
+        }
+        if (!kept.Select(k => k.Unplaced).Concat(added).SequenceEqual(wanted) || !added.All(mutator.CanWrite))
+        {
+            return false;
+        }
+        mutator.SetConditions(edited, [.. kept, .. added]);
+        if (RecordInspection.Compare([RecordFields.Read(edited), RecordFields.Read(after)]).FirstOrDefault(f => f.Name == "Conditions") is { Changed: true } differs
+            && Leaves(differs, "").Any(path => !NamesForm(path, wanted)))
+        {
+            mutator.SetConditions(edited, had);
+            return false;
+        }
+        edits.AddRange(gone.Select(c => new Edit(target, new RemoveCondition(c))));
+        edits.AddRange(added.Select(c => new Edit(target, new AddCondition(c))));
+        return true;
     }
 }

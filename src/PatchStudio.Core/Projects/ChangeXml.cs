@@ -63,6 +63,10 @@ internal static class ChangeXml
         AddEffect c => Element("addEffect", [("effect", c.Effect.ToString()), ("magnitude", Real(c.Magnitude)), ("area", Whole(c.Area)), ("duration", Whole(c.Duration)), .. c.First ? [("first", "true")] : Array.Empty<(string, string)>()]),
         RemoveEffect c => Element("removeEffect", ("effect", c.Effect.ToString())),
         ClearEffects => Element("clearEffects"),
+        SetIngredient c => Element("setIngredient", ("item", c.Item.ToString()), ("count", Whole(c.Count))),
+        RemoveIngredient c => Element("removeIngredient", ("item", c.Item.ToString())),
+        AddCondition c => Element("addCondition", [.. Condition(c.Condition), .. c.First ? [("first", "true")] : Array.Empty<(string, string)>()]),
+        RemoveCondition c => Element("removeCondition", [.. Condition(c.Condition)]),
         SetEffectValues c => Element("setEffectValues", [.. Optional(("effect", c.Effect?.ToString())), .. EffectValues(c.Magnitude, c.Area, c.Duration), .. Optional(("magnitudeFactor", c.MagnitudeFactor is { } f ? Real(f) : null))]),
         AddToEffectValues c => Element("addToEffectValues", [("effect", c.Effect.ToString()), .. EffectValues(c.Magnitude, c.Area, c.Duration)]),
         FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
@@ -122,6 +126,10 @@ internal static class ChangeXml
             new AddEffect(effect, magnitude, area, duration, Text(e, "first") == "true"),
         "removeEffect" when Form(e, "effect") is { } effect => new RemoveEffect(effect),
         "clearEffects" => new ClearEffects(),
+        "setIngredient" when Form(e, "item") is { } item && WholeOf(e, "count") is { } count => new SetIngredient(item, count),
+        "removeIngredient" when Form(e, "item") is { } item => new RemoveIngredient(item),
+        "addCondition" when ConditionOf(e) is { } condition => new AddCondition(condition, Text(e, "first") == "true"),
+        "removeCondition" when ConditionOf(e) is { } condition => new RemoveCondition(condition),
         "setEffectValues" => new SetEffectValues(Form(e, "effect"), RealOf(e, "magnitude"), WholeOf(e, "area"), WholeOf(e, "duration"), RealOf(e, "magnitudeFactor")),
         "addToEffectValues" when Form(e, "effect") is { } effect => new AddToEffectValues(effect, RealOf(e, "magnitude"), WholeOf(e, "area"), WholeOf(e, "duration")),
         "frameworkAction" when Text(e, "framework") is { } framework && Text(e, "key") is { } key && Text(e, "value") is { } value =>
@@ -173,6 +181,23 @@ internal static class ChangeXml
     private static string Number(short value) => value.ToString(CultureInfo.InvariantCulture);
 
     private static string Real(float value) => value.ToString("R", CultureInfo.InvariantCulture);
+
+    private static IEnumerable<(string Name, string Value)> Condition(RecordCondition condition) =>
+    [
+        ("function", condition.Function),
+        .. Optional(("parameter", condition.Parameter?.ToString())),
+        ("operator", condition.Operator),
+        .. Optional(("value", condition.Value?.ToString("R", CultureInfo.InvariantCulture))),
+        .. Optional(("global", condition.Global?.ToString())),
+        .. condition.Or ? [("or", "true")] : Array.Empty<(string, string)>(),
+    ];
+
+    private static RecordCondition? ConditionOf(XElement e) => Text(e, "function") is { } function && Text(e, "operator") is { } comparison
+        ? new RecordCondition(
+            function, Form(e, "parameter"), comparison,
+            double.TryParse(Text(e, "value"), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null,
+            Form(e, "global"), Text(e, "or") == "true")
+        : null;
 
     private static string Whole(int value) => value.ToString(CultureInfo.InvariantCulture);
 

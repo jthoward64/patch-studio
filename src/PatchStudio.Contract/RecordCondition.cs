@@ -10,4 +10,11 @@ namespace PatchStudio.Contract;
 /// <param name="Parameter">The form its first parameter names; null for none.</param>
 /// <param name="Operator">The comparison, such as <c>EqualTo</c>.</param>
 /// <param name="Value">The number compared with; null where it compares with a global.</param>
-public sealed record RecordCondition(string Function, FormKey? Parameter, string Operator, double? Value);
+/// <param name="Global">The global compared with; null where it compares with a number.</param>
+/// <param name="Or">Whether it is ORed with the condition after it rather than ANDed.</param>
+/// <param name="Source">Which of the record's own conditions it is, by position, what this view leaves out kept; null for one a change added.</param>
+public sealed record RecordCondition(string Function, FormKey? Parameter, string Operator, double? Value, FormKey? Global = null, bool Or = false, int? Source = null)
+{
+    /// <summary>The condition as a change names it, without the place it has on a record.</summary>
+    public RecordCondition Unplaced => Source is null ? this : this with { Source = null };
+}

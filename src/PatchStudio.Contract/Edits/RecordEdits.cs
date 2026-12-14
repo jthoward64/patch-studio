@@ -20,6 +20,8 @@ internal enum RecordPart
     ObjectModProperties,
     Entries,
     Effects,
+    Ingredients,
+    Conditions,
 }
 
 /// <summary>A record's keywords, name, fields and slots as changes leave them, changed in place one change at a time.</summary>
@@ -55,6 +57,16 @@ internal sealed partial class RecordEdits(IRecordContext record)
 
     // the magic effects of the touched effects, null until read
     private HashSet<FormKey>? _effectForms;
+
+    /// <summary>What a recipe takes as changes leave it, copied from the record when first touched; null for a record without it.</summary>
+    public IReadOnlyList<RecordIngredient>? Ingredients => _ingredients ?? record.Ingredients;
+
+    private List<RecordIngredient>? _ingredients;
+
+    /// <summary>The conditions as changes leave them, copied from the record when first touched; null where the record's are not read.</summary>
+    public IReadOnlyList<RecordCondition>? Conditions => _conditions ?? record.Conditions;
+
+    private List<RecordCondition>? _conditions;
 
     /// <summary>The lists changes touched, as they leave them.</summary>
     public Dictionary<RecordList, HashSet<FormKey>> Entries { get; } = [];
@@ -141,6 +153,14 @@ internal sealed partial class RecordEdits(IRecordContext record)
         SetEffectValues set => ChangeEffects(e => ReplaceAll(e, x => x.Effect == set.Effect, set.Apply)),
         AddToEffectValues add => ChangeEffects(e => ReplaceAll(e, x => x.Effect == add.Effect, add.Apply)),
         ReplaceLinks replace => Replace(replace.From, replace.To),
+        SetIngredient set => ChangeIngredients(i => SetCount(i, set.Item, set.Count)),
+        RemoveIngredient remove => ChangeIngredients(i => i.RemoveAll(x => x.Item == remove.Item) > 0),
+        AddCondition add => ChangeConditions(c =>
+        {
+            c.Insert(add.First ? 0 : c.Count, add.Condition.Unplaced);
+            return true;
+        }),
+        RemoveCondition remove => ChangeConditions(c => c.RemoveAll(x => x.Unplaced == remove.Condition.Unplaced) > 0),
         DistributeItem or RemoveItem or ClearItems or AddToFormList or RemoveFromFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or AddNamingRuleEntry or RenameObjectTemplates => RecordPart.None,
     };
 
@@ -162,6 +182,28 @@ internal sealed partial class RecordEdits(IRecordContext record)
         (false, _, { } mult) => Level(RecordField.Level, NpcLevelNumber.AsLevel((float)mult)),
         _ => RecordPart.None,
     };
+
+    private RecordPart ChangeIngredients(Func<List<RecordIngredient>, bool> change) =>
+        (_ingredients ??= record.Ingredients?.ToList()) is { } ingredients && change(ingredients) ? RecordPart.Ingredients : RecordPart.None;
+
+    private RecordPart ChangeConditions(Func<List<RecordCondition>, bool> change) =>
+        (_conditions ??= record.Conditions?.ToList()) is { } conditions && change(conditions) ? RecordPart.Conditions : RecordPart.None;
+
+    // the item's entries become one, where the first was, or last where there was none
+    private static bool SetCount(List<RecordIngredient> ingredients, FormKey item, int count)
+    {
+        var wanted = new RecordIngredient(item, count);
+        var at = ingredients.FindIndex(i => i.Item == item);
+        if (at < 0)
+        {
+            ingredients.Add(wanted);
+            return true;
+        }
+        var changed = ingredients[at] != wanted || ingredients.FindLastIndex(i => i.Item == item) != at;
+        ingredients.RemoveAll(i => i.Item == item);
+        ingredients.Insert(at, wanted);
+        return changed;
+    }
 
     // changes the effects in place, copying them from the record first; nothing for a record without them
     private RecordPart ChangeEffects(Action<List<RecordEffect>> change) => ChangeEffects(e =>

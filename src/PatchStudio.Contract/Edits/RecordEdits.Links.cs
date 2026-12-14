@@ -31,6 +31,10 @@ internal sealed partial class RecordEdits
         AddObjectModProperty add => add with { Property = add.Property with { Form = Mapped(add.Property.Form) } },
         SwapObjectModPropertyForm swap => swap with { From = Mapped(swap.From), To = Mapped(swap.To) },
         AddEffect add => add with { Effect = Mapped(add.Effect) },
+        SetIngredient set => set with { Item = Mapped(set.Item) },
+        RemoveIngredient remove => remove with { Item = Mapped(remove.Item) },
+        AddCondition add => add with { Condition = add.Condition with { Parameter = Mapped(add.Condition.Parameter), Global = Mapped(add.Condition.Global) } },
+        RemoveCondition remove => remove with { Condition = remove.Condition with { Parameter = Mapped(remove.Condition.Parameter), Global = Mapped(remove.Condition.Global) } },
         _ => change,
     };
 
@@ -80,6 +84,28 @@ internal sealed partial class RecordEdits
                     other = true;
                 }
             }
+        }
+        if (Ingredients?.Any(i => i.Item == from) == true)
+        {
+            other |= ChangeIngredients(i =>
+            {
+                for (var at = 0; at < i.Count; at++)
+                {
+                    i[at] = i[at].Item == from ? i[at] with { Item = to } : i[at];
+                }
+                return true;
+            }) != RecordPart.None;
+        }
+        if (Conditions?.Any(c => c.Parameter == from || c.Global == from) == true)
+        {
+            other |= ChangeConditions(c =>
+            {
+                for (var i = 0; i < c.Count; i++)
+                {
+                    c[i] = c[i] with { Parameter = c[i].Parameter == from ? to : c[i].Parameter, Global = c[i].Global == from ? to : c[i].Global };
+                }
+                return true;
+            }) != RecordPart.None;
         }
         if (Effects?.Any(e => e.Effect == from) == true)
         {

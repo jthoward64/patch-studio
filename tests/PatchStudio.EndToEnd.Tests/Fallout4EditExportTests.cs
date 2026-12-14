@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Export;
@@ -128,6 +129,50 @@ public sealed class Fallout4EditExportTests
             new Edit(crate.FormKey, new DistributeItem(rifle.FormKey, 1, 2)),
         ];
         Export(tree, session, edits).Dispose();
+        File.Copy(tree.Path("out/Out.esp"), tree.Path("game/Data/Out.esp"));
+
+        var imported = EspImporter.Import(Session(tree, "Goods.esp", "Out.esp").Records, ModKey.FromFileName("Out.esp"));
+
+        imported.Carried.ShouldBeEmpty();
+        imported.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(edits.Select(Rule.For), ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ARecipesComponentsAndConditionsAreWrittenAndImportBackAsTheSameEdits()
+    {
+        using var tree = new TempTree();
+        var goods = new Fallout4Mod(ModKey.FromFileName("Goods.esp"), Fallout4Release.Fallout4);
+        var (steel, screw, gear) = (goods.MiscItems.AddNew("Steel"), goods.MiscItems.AddNew("Screw"), goods.MiscItems.AddNew("Gear"));
+        var (armorer, gunNut) = (goods.Perks.AddNew("Armorer"), goods.Perks.AddNew("GunNut"));
+        var recipe = goods.ConstructibleObjects.AddNew("Recipe");
+        recipe.Components =
+        [
+            new ConstructibleObjectComponent { Component = steel.ToLink<IItemGetter>(), Count = 4 },
+            new ConstructibleObjectComponent { Component = screw.ToLink<IItemGetter>(), Count = 1 },
+        ];
+        var perkData = new FunctionConditionData { Function = Condition.Function.HasPerk };
+        perkData.ParameterOneRecord.SetTo(armorer.FormKey);
+        recipe.Conditions.Add(new ConditionFloat { CompareOperator = CompareOperator.EqualTo, ComparisonValue = 1, Data = perkData });
+        var session = Open(tree, goods);
+        ListedRecord.Of(session, recipe.FormKey, "ConstructibleObject");
+        var had = new RecordCondition("HasPerk", armorer.FormKey, "EqualTo", 1);
+        var added = new RecordCondition("HasPerk", gunNut.FormKey, "EqualTo", 1);
+        Edit[] edits =
+        [
+            new Edit(recipe.FormKey, new SetIngredient(steel.FormKey, 6)),
+            new Edit(recipe.FormKey, new RemoveIngredient(screw.FormKey)),
+            new Edit(recipe.FormKey, new SetIngredient(gear.FormKey, 2)),
+            new Edit(recipe.FormKey, new RemoveCondition(had)),
+            new Edit(recipe.FormKey, new AddCondition(added)),
+        ];
+
+        using (var written = Export(tree, session, edits))
+        {
+            var made = written.ConstructibleObjects.Single();
+            made.Components!.Select(c => (c.Component.FormKey, c.Count)).ShouldBe([(steel.FormKey, 6u), (gear.FormKey, 2u)]);
+            var condition = made.Conditions.ShouldHaveSingleItem().ShouldBeAssignableTo<IConditionFloatGetter>()!;
+            condition.Data.ShouldBeAssignableTo<IFunctionConditionDataGetter>()!.ParameterOneRecord.FormKey.ShouldBe(gunNut.FormKey);
+        }
         File.Copy(tree.Path("out/Out.esp"), tree.Path("game/Data/Out.esp"));
 
         var imported = EspImporter.Import(Session(tree, "Goods.esp", "Out.esp").Records, ModKey.FromFileName("Out.esp"));

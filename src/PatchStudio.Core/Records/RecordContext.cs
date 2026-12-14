@@ -47,6 +47,8 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public IReadOnlyList<RecordCondition>? Conditions => RecordReaders.Of(record).Conditions(record);
 
+    public IReadOnlyList<RecordIngredient>? Ingredients => RecordReaders.Of(record).Ingredients(record);
+
     public IReadOnlySet<FormKey>? Entries(RecordList list) => RecordReaders.Of(record).Entries(record, list);
 
     public string? Trait(RecordTrait trait) => RecordReaders.Of(record).Trait(record, trait);

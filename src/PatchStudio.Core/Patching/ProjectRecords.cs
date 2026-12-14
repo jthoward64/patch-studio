@@ -53,9 +53,15 @@ public static class ProjectRecords
         SetEffectValues { Effect: { } effect } => [effect],
         AddToEffectValues effect => [effect.Effect],
         ReplaceLinks replace => [replace.From, replace.To],
+        SetIngredient set => [set.Item],
+        RemoveIngredient remove => [remove.Item],
+        AddCondition add => ConditionForms(add.Condition),
+        RemoveCondition remove => ConditionForms(remove.Condition),
         AddKeyword or RemoveKeyword or SetLink or SetRecordFlag or AddObjectModProperty or RemoveObjectModProperty or DropObjectModProperties or SetName or AddNameTag or SetDescription or SetField or AddToField or MultiplyField or AddBipedSlot or RemoveBipedSlot
             or ClearItems or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or ClearEffects or SetEffectValues or AddNamingRuleEntry or RenameObjectTemplates => [],
     };
+
+    private static IEnumerable<FormKey> ConditionForms(RecordCondition condition) => new[] { condition.Parameter, condition.Global }.OfType<FormKey>();
 
     /// <summary>The created records as records of the game, with the types they name.</summary>
     /// <param name="release">The game.</param>

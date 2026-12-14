@@ -97,6 +97,10 @@ internal static class ChangeText
             AddEffect add => Set(Formats.Format(add.First ? Formats.ChangeAddEffectFirst : Formats.ChangeAddEffectOf, formName(add.Effect)), EffectValues(add.Magnitude, add.Area, add.Duration)),
             RemoveEffect remove => Act(Strings.ChangeRemoveEffect, formName(remove.Effect)),
             ClearEffects => Act(Strings.ChangeClearEffects, Strings.ChangeAllEffects),
+            SetIngredient set => Act(Strings.ChangeSetIngredient, Formats.Format(Formats.ChangeItemCount, set.Count, formName(set.Item))),
+            RemoveIngredient remove => Act(Strings.ChangeRemoveIngredient, formName(remove.Item)),
+            AddCondition add => Act(add.First ? Strings.ChangeAddConditionFirst : Strings.ChangeAddCondition, Condition(add.Condition, formName)),
+            RemoveCondition remove => Act(Strings.ChangeRemoveCondition, Condition(remove.Condition, formName)),
             SetEffectValues set => Set(
                 set.Effect is { } effect ? Formats.Format(Formats.ChangeEffectOf, formName(effect)) : Strings.ChangeFirstEffect,
                 EffectValues(set.Magnitude, set.Area, set.Duration, set.MagnitudeFactor)),
@@ -104,6 +108,25 @@ internal static class ChangeText
             _ => throw new System.Diagnostics.UnreachableException(),
         };
     }
+
+    // as the game's condition functions read, such as GetGlobalValue(CCO_Option) == 1
+    private static string Condition(RecordCondition condition, Func<FormKey, string> formName)
+    {
+        var compared = condition.Global is { } global ? formName(global) : RecordLabels.Number(condition.Value ?? 0);
+        var text = $"{condition.Function}({(condition.Parameter is { } parameter ? formName(parameter) : "")}) {Comparison(condition.Operator)} {compared}";
+        return condition.Or ? Formats.Format(Formats.ChangeConditionOr, text) : text;
+    }
+
+    private static string Comparison(string comparison) => comparison switch
+    {
+        "EqualTo" => "==",
+        "NotEqualTo" => "!=",
+        "GreaterThan" => ">",
+        "GreaterThanOrEqualTo" => ">=",
+        "LessThan" => "<",
+        "LessThanOrEqualTo" => "<=",
+        _ => comparison,
+    };
 
     // the values given, such as magnitude 5, duration 60
     private static string EffectValues(float? magnitude, int? area, int? duration, float? factor = null) => Punctuation.List(new[]

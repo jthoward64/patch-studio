@@ -4089,4 +4089,34 @@
   <data name="ExportKindRemoveFromFormList" xml:space="preserve">
     <value>フォームリストから取り除いたフォーム</value>
   </data>
+  <data name="ChangeSetIngredient" xml:space="preserve">
+    <value>レシピの材料</value>
+  </data>
+  <data name="ChangeRemoveIngredient" xml:space="preserve">
+    <value>レシピの材料を削除</value>
+  </data>
+  <data name="ChangeAddCondition" xml:space="preserve">
+    <value>条件を追加</value>
+  </data>
+  <data name="ChangeAddConditionFirst" xml:space="preserve">
+    <value>条件を先頭に追加</value>
+  </data>
+  <data name="ChangeRemoveCondition" xml:space="preserve">
+    <value>条件を削除</value>
+  </data>
+  <data name="ChangeConditionOr" xml:space="preserve">
+    <value>{0} または</value>
+  </data>
+  <data name="ExportKindSetIngredient" xml:space="preserve">
+    <value>設定されたレシピの材料</value>
+  </data>
+  <data name="ExportKindRemoveIngredient" xml:space="preserve">
+    <value>削除されたレシピの材料</value>
+  </data>
+  <data name="ExportKindAddCondition" xml:space="preserve">
+    <value>追加された条件</value>
+  </data>
+  <data name="ExportKindRemoveCondition" xml:space="preserve">
+    <value>削除された条件</value>
+  </data>
 </root>

@@ -8,11 +8,13 @@ namespace PatchStudio.Core.Games.Fallout4;
 
 internal static class Fallout4RecordCopy
 {
-    /// <summary>A record's own fields, without the records nested in it: a cell's placed references, navmeshes and landscape, a worldspace's cells.</summary>
+    /// <summary>A record's own fields, without the records nested in it: a cell's placed references, navmeshes and landscape, a worldspace's cells, a quest's dialog, scenes and branches, a topic's responses.</summary>
     public static IMajorRecordGetter WithoutChildren(IMajorRecordGetter record) => record switch
     {
         ICellGetter cell => cell.DeepCopy(CellMask),
         IWorldspaceGetter world => world.DeepCopy(WorldspaceMask),
+        IQuestGetter quest => quest.DeepCopy(QuestMask),
+        IDialogTopicGetter topic => topic.DeepCopy(TopicMask),
         _ => record.DeepCopy(),
     };
 
@@ -29,5 +31,17 @@ internal static class Fallout4RecordCopy
     {
         TopCell = new(false, false),
         SubCells = new(false, false),
+    };
+
+    private static readonly Quest.TranslationMask QuestMask = new(defaultOn: true)
+    {
+        DialogTopics = new(false, false),
+        Scenes = new(false, false),
+        DialogBranches = new(false, false),
+    };
+
+    private static readonly DialogTopic.TranslationMask TopicMask = new(defaultOn: true)
+    {
+        Responses = new(false, false),
     };
 }

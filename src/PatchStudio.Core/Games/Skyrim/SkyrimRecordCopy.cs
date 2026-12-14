@@ -8,11 +8,12 @@ namespace PatchStudio.Core.Games.Skyrim;
 
 internal static class SkyrimRecordCopy
 {
-    /// <summary>A record's own fields, without the records nested in it: a cell's placed references, navmeshes and landscape, a worldspace's cells.</summary>
+    /// <summary>A record's own fields, without the records nested in it: a cell's placed references, navmeshes and landscape, a worldspace's cells, a topic's responses.</summary>
     public static IMajorRecordGetter WithoutChildren(IMajorRecordGetter record) => record switch
     {
         ICellGetter cell => cell.DeepCopy(CellMask),
         IWorldspaceGetter world => world.DeepCopy(WorldspaceMask),
+        IDialogTopicGetter topic => topic.DeepCopy(TopicMask),
         _ => record.DeepCopy(),
     };
 
@@ -29,5 +30,10 @@ internal static class SkyrimRecordCopy
     {
         TopCell = new(false, false),
         SubCells = new(false, false),
+    };
+
+    private static readonly DialogTopic.TranslationMask TopicMask = new(defaultOn: true)
+    {
+        Responses = new(false, false),
     };
 }

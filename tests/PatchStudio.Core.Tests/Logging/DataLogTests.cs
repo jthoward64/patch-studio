@@ -32,17 +32,20 @@ public sealed class DataLogTests
     public void EachDocumentReadOrWrittenIsLoggedAndOneThatCannotBeReadSaysWhy()
     {
         using var tree = new TempTree();
-        var path = tree.Path("Armory" + ProjectFile.Extension);
-        var broken = tree.File("Broken" + ProjectFile.Extension, "<project");
+        var path = tree.Path("Armory");
+        var broken = tree.Path("Broken");
+        var manifest = tree.File("Broken/project.xml", "<project");
 
         var (_, logged) = GlobalLog.Capture(() =>
         {
-            ProjectFile.Save(path, Project.Of([]));
-            return (ProjectFile.Load(path), ProjectFile.Load(broken));
+            ProjectFolder.Save(path, Project.Of([]));
+            return (ProjectFolder.Load(path), ProjectFolder.Load(broken));
         });
 
-        logged.ShouldContain($"dbug Files: Wrote {path}");
-        logged.ShouldContain($"dbug Files: Read {path}");
-        logged.ShouldContain($"warn Files: Could not read {broken}: NotWellFormed");
+        logged.ShouldContain($"dbug Files: Wrote {path}/project.xml");
+        logged.ShouldContain($"dbug Files: Wrote {path}/layers/1.xml");
+        logged.ShouldContain($"dbug Files: Read {path}/project.xml");
+        logged.ShouldContain($"warn Files: Could not read {manifest}: NotWellFormed");
+        ProjectFolder.Load(tree.Path("Nothing")).Problem.ShouldBe(new PatchStudio.Core.Documents.NotAProject(tree.Path("Nothing")));
     }
 }

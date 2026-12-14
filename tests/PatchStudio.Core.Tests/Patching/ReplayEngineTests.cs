@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -61,7 +62,9 @@ public sealed class ReplayEngineTests
     {
         var random = new Lcg(seed);
         var sessions = Sessions();
-        var history = new ActionHistory([]);
+        // two layers, so edits land in either and the stack is reordered and a layer switched off and on between them
+        var history = new ProjectHistory(new Project(
+            "P", null, [new RulesLayer("1", "One", EspWriter.Id), new RulesLayer("2", "Two", EspWriter.Id)], [new LayerItem("1"), new LayerItem("2")], "1"));
         var engine = new ReplayEngine(Find, null, OfType);
         var previous = engine.Apply([], sessions, []);
         var (undos, redos, recreations, partial, failures, recoveries) = (0, 0, 0, 0, 0, 0);
@@ -85,20 +88,32 @@ public sealed class ReplayEngineTests
                 case 5 when !_lateFound && n > 100:
                     _lateFound = true;
                     break;
+                case 6:
+                    history.Do(history.Current with { Stack = [.. history.Current.Stack.Reverse()] });
+                    break;
+                case 7 when random.Next(2) == 0:
+                    history.Do(history.Current with { Stack = [.. history.Current.Stack.Cast<LayerItem>().Select(l => l.Layer == "2" ? l with { Enabled = !l.Enabled } : l)] });
+                    break;
                 case 4:
                     _madeExists = !_madeExists;
                     recreated = [_made.FormKey, _madeWeapon.FormKey];
                     recreations++;
                     break;
                 default:
-                    history.Do("1", [.. Enumerable.Range(0, 1 + random.Next(2)).Select(_ => Action(random, history.Of("1")))]);
+                    var layer = random.Next(2) == 0 ? "1" : "2";
+                    var edited = history.Current;
+                    foreach (var _ in Enumerable.Range(0, 1 + random.Next(2)))
+                    {
+                        edited = LayerEdits.Apply(edited, layer, [Action(random, edited.Layers.Single(l => l.Id == layer).Rules)]);
+                    }
+                    history.Do(edited);
                     break;
             }
 
             ReplayResult result;
             try
             {
-                result = engine.Apply(history.Of("1"), sessions, recreated);
+                result = engine.Apply(history.Current.Actions, sessions, recreated);
             }
             catch (InvalidOperationException e) when (e.Message == "unreadable keywords")
             {
@@ -109,10 +124,10 @@ public sealed class ReplayEngineTests
                 continue;
             }
             _failing = false;
-            var fresh = new ReplayEngine(Find, null, OfType).Apply(history.Of("1"), sessions, []);
+            var fresh = new ReplayEngine(Find, null, OfType).Apply(history.Current.Actions, sessions, []);
 
             Same(result, fresh, $"seed {seed} step {n}");
-            result.Rules.ShouldBe(ProjectReplay.Rules(history.Of("1")), $"seed {seed} step {n}");
+            result.Rules.ShouldBe(ProjectReplay.Rules(history.Current.Actions), $"seed {seed} step {n}");
             // after a failure the engine replays from nothing
             (result.Changed is null).ShouldBe(afterFailure, $"seed {seed} step {n}");
             recoveries += afterFailure ? 1 : 0;
@@ -123,7 +138,7 @@ public sealed class ReplayEngineTests
             }
             afterFailure = false;
             var some = _armors.Concat(_weapons).Where(_ => random.Next(3) == 0).Select(a => a.FormKey).ToHashSet();
-            var trial = engine.Trial(history.Of("1"), sessions, some);
+            var trial = engine.Trial(history.Current.Actions, sessions, some);
             foreach (var record in some)
             {
                 Pairs(trial.Traits.GetValueOrDefault(record)).ShouldBe(Pairs(fresh.Traits.GetValueOrDefault(record)), $"seed {seed} step {n} trial {record}");
@@ -185,9 +200,8 @@ public sealed class ReplayEngineTests
         Failures.Of(failed).ShouldBe(problem ? ((ProblemException)thrown).Problem : new Failed("the name cannot be read"));
     }
 
-    private ProjectAction Action(Lcg random, IReadOnlyList<ProjectAction> done)
+    private ProjectAction Action(Lcg random, IReadOnlyList<Rule> live)
     {
-        var live = ProjectReplay.Rules(done);
         return random.Next(8) switch
         {
             0 when live.Count > 0 => new RemoveRule(random.Next(2) == 0 ? live[random.Next(live.Count)] : live[random.Next(live.Count)] with { }),

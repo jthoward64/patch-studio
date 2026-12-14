@@ -150,9 +150,6 @@
   <data name="NoProject" xml:space="preserve">
     <value>開始するには、プロジェクトを作成するか開いてください。</value>
   </data>
-  <data name="ProjectFileType" xml:space="preserve">
-    <value>PatchStudioプロジェクト</value>
-  </data>
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>このプロジェクトは新しいバージョンのPatchStudioで書き込まれたため、変更は保存できません。</value>
   </data>
@@ -725,9 +722,6 @@
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
     <value>ルールを削除(_R)</value>
-  </data>
-  <data name="UntitledProject" xml:space="preserve">
-    <value>無題</value>
   </data>
   <data name="SuggestionAccept" xml:space="preserve">
     <value>承認</value>
@@ -2593,7 +2587,7 @@
     <value>{0}：新しいPatchStudioで作成されたため、上書きしません。PatchStudioを更新するか、別の場所に保存してください</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
-    <value>{0}：プロジェクトがモッドリストを指定していません。ファイルが破損している可能性があります</value>
+    <value>{0}：プロジェクトのモッドリストを読み取れません。ファイルが破損している可能性があります</value>
   </data>
   <data name="ProblemUnreadableAction" xml:space="preserve">
     <value>{0}：プロジェクトの一部を読み取れません。ファイルが破損している可能性があります</value>
@@ -4103,5 +4097,23 @@
   </data>
   <data name="ExportKindRemoveCondition" xml:space="preserve">
     <value>削除された条件</value>
+  </data>
+  <data name="MenuExportProjectZip" xml:space="preserve">
+    <value>プロジェクトをZIPでエクスポート(_Z)…</value>
+  </data>
+  <data name="MenuImportProjectZip" xml:space="preserve">
+    <value>ZIPからプロジェクトをインポート(_P)…</value>
+  </data>
+  <data name="ProjectZipType" xml:space="preserve">
+    <value>PatchStudioプロジェクトZIP</value>
+  </data>
+  <data name="ProblemLayerMissing" xml:space="preserve">
+    <value>{0}：プロジェクトのレイヤーのファイルがないため、プロジェクトを開けません</value>
+  </data>
+  <data name="ProblemNotEmpty" xml:space="preserve">
+    <value>{0}：このフォルダーには他のファイルがあります。空のフォルダーか新しいフォルダーにプロジェクトを保存してください</value>
+  </data>
+  <data name="ProblemNotAProject" xml:space="preserve">
+    <value>{0}：ここにはPatchStudioプロジェクトがありません。project.xmlがあるフォルダーを開いてください</value>
   </data>
 </root>

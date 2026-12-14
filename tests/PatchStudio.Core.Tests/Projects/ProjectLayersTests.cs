@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
@@ -19,7 +20,7 @@ public sealed class ProjectLayersTests
     [Fact]
     public void TheEnabledLayersAreTheStacksInGameOrderThroughFoldersLeavingOutDisabledOnesAndOnesItDoesNotHold()
     {
-        static RulesLayer Layer(string id) => new(id, id, EspWriter.Id, [new AddRule(new Edit(Hood, new SetName(id)))]);
+        static RulesLayer Layer(string id) => new(id, id, EspWriter.Id, [Rule.For(new Edit(Hood, new SetName(id)))], []);
         var project = new Project(
             "P", null, [Layer("d"), Layer("c"), Layer("b"), Layer("a"), Layer("unstacked")],
             [new LayerItem("a"), new FolderItem("F", [new LayerItem("b"), new LayerItem("c", Enabled: false), new FolderItem("G", [new LayerItem("d")])]), new LayerItem("gone")],
@@ -37,7 +38,7 @@ public sealed class ProjectLayersTests
         var project = Project.New("Armory", null);
 
         var layer = project.Layers.ShouldHaveSingleItem();
-        (layer.Name, layer.Target, layer.Actions.Count).ShouldBe(("Armory", EspWriter.Id, 0));
+        (layer.Name, layer.Target, layer.Rules.Count, layer.Created.Count).ShouldBe(("Armory", EspWriter.Id, 0, 0));
         project.Stack.ShouldBe([new LayerItem(layer.Id)]);
         project.ActiveLayer.ShouldBe(layer.Id);
     }

@@ -150,9 +150,6 @@
   <data name="NoProject" xml:space="preserve">
     <value>請建立或開啟專案以開始。</value>
   </data>
-  <data name="ProjectFileType" xml:space="preserve">
-    <value>PatchStudio 專案</value>
-  </data>
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>此專案由較新版的 PatchStudio 寫入，無法儲存變更。</value>
   </data>
@@ -725,9 +722,6 @@
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
     <value>移除規則(_R)</value>
-  </data>
-  <data name="UntitledProject" xml:space="preserve">
-    <value>未命名</value>
   </data>
   <data name="SuggestionAccept" xml:space="preserve">
     <value>接受</value>
@@ -2587,7 +2581,7 @@
     <value>{0}：由較新版的 PatchStudio 建立，因此不會覆寫；請更新 PatchStudio 或另存到其他位置</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
-    <value>{0}：專案未指定 modlist；檔案可能已損毀</value>
+    <value>{0}：無法讀取專案的 modlist；檔案可能已損毀</value>
   </data>
   <data name="ProblemUnreadableAction" xml:space="preserve">
     <value>{0}：專案的一部分無法讀取；檔案可能已損毀</value>
@@ -4103,5 +4097,23 @@
   </data>
   <data name="ExportKindRemoveCondition" xml:space="preserve">
     <value>移除的條件</value>
+  </data>
+  <data name="MenuExportProjectZip" xml:space="preserve">
+    <value>將專案匯出為 ZIP(_Z)…</value>
+  </data>
+  <data name="MenuImportProjectZip" xml:space="preserve">
+    <value>從 ZIP 匯入專案(_P)…</value>
+  </data>
+  <data name="ProjectZipType" xml:space="preserve">
+    <value>PatchStudio 專案 ZIP</value>
+  </data>
+  <data name="ProblemLayerMissing" xml:space="preserve">
+    <value>{0}：缺少專案某個圖層的檔案，因此無法開啟專案</value>
+  </data>
+  <data name="ProblemNotEmpty" xml:space="preserve">
+    <value>{0}：此資料夾包含其他檔案；請將專案儲存到空資料夾或新資料夾</value>
+  </data>
+  <data name="ProblemNotAProject" xml:space="preserve">
+    <value>{0}：此處沒有 PatchStudio 專案；請開啟包含 project.xml 的資料夾</value>
   </data>
 </root>

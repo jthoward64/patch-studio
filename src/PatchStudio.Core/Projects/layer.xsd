@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:patchstudio:types" xmlns:p="urn:patchstudio:project"
+           targetNamespace="urn:patchstudio:project" elementFormDefault="qualified">
+  <xs:import namespace="urn:patchstudio:types"/>
+
+  <!-- a layer made by hand: the user's actions, written by its target -->
+  <xs:element name="layer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="created" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="createRecord" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="type" type="xs:NCName" use="required"/>
+                  <xs:attribute name="record" type="p:Form" use="required"/>
+                  <xs:attribute name="editorId" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <!-- in order: a later rule's change to a part wins over an earlier one's -->
+        <xs:element name="rules">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="rule" type="p:Rule" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
+      <xs:attribute name="id" type="p:LayerId" use="required"/>
+      <xs:attribute name="name" type="xs:string" use="required"/>
+      <xs:attribute name="target" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:simpleType name="LayerId">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9-]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- a rule of the project's own: which records, then what it does to each, in order -->
+  <xs:complexType name="Rule">
+    <xs:sequence>
+      <xs:group ref="p:Filter"/>
+      <xs:element name="changes">
+        <xs:complexType>
+          <xs:group ref="p:Change" maxOccurs="unbounded"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <!-- the installed file and line an imported rule was read from -->
+    <xs:attribute name="source" type="xs:string"/>
+    <xs:attribute name="line" type="xs:positiveInteger"/>
+  </xs:complexType>
+
+  <xs:group name="Filter">
+    <xs:choice>
+      <xs:element name="allOf" type="p:Filters"/>
+      <xs:element name="anyOf" type="p:Filters"/>
+      <xs:element name="not">
+        <xs:complexType>
+          <xs:group ref="p:Filter"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="recordType">
+        <xs:complexType>
+          <xs:attribute name="type" type="xs:NCName" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="form">
+        <xs:complexType>
+          <xs:attribute name="form" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="definedIn">
+        <xs:complexType>
+          <xs:attribute name="plugin" type="xs:string" use="required"/>
+          <xs:attribute name="case" type="p:TextCase" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="deleted">
+        <xs:complexType/>
+      </xs:element>
+      <xs:element name="hasKeyword" type="p:Keyword"/>
+      <xs:element name="effectHasKeyword" type="p:Keyword"/>
+      <xs:element name="text">
+        <xs:complexType>
+          <xs:attribute name="source" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="EditorId"/>
+                <xs:enumeration value="Name"/>
+                <xs:enumeration value="KeywordEditorIds"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="match" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="Equals"/>
+                <xs:enumeration value="Contains"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="text" type="xs:string" use="required"/>
+          <xs:attribute name="case" type="p:TextCase" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="inRange">
+        <xs:complexType>
+          <xs:attribute name="field" type="xs:NCName" use="required"/>
+          <xs:attribute name="min" type="xs:double"/>
+          <xs:attribute name="max" type="xs:double"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="linksTo">
+        <xs:complexType>
+          <xs:attribute name="link" type="xs:string" use="required"/>
+          <xs:attribute name="form" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="inList">
+        <xs:complexType>
+          <xs:attribute name="list" type="xs:string" use="required"/>
+          <xs:attribute name="form" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="bipedSlot">
+        <xs:complexType>
+          <xs:attribute name="slot" type="p:BipedSlot" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="trait">
+        <xs:complexType>
+          <xs:attribute name="trait" type="xs:NCName" use="required"/>
+          <xs:attribute name="value" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="chance">
+        <xs:complexType>
+          <xs:attribute name="percent" type="xs:double" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="frameworkFilter" type="p:FrameworkEntry"/>
+      <!-- the record a link names, of a type, matches the filter inside -->
+      <xs:element name="linked">
+        <xs:complexType>
+          <xs:group ref="p:Filter"/>
+          <xs:attribute name="link" type="xs:NCName" use="required"/>
+          <xs:attribute name="type" type="xs:NCName" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
+  </xs:group>
+
+  <xs:complexType name="Filters">
+    <xs:group ref="p:Filter" minOccurs="0" maxOccurs="unbounded"/>
+  </xs:complexType>
+
+  <xs:group name="Change">
+    <xs:choice>
+      <xs:element name="addKeyword" type="p:Keyword"/>
+      <xs:element name="removeKeyword" type="p:Keyword"/>
+      <xs:element name="renameObjectTemplates">
+        <xs:complexType>
+          <xs:attribute name="from" type="xs:string" use="required"/>
+          <xs:attribute name="to" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addNamingRuleEntry">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="keyword" type="p:Keyword" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+          <xs:attribute name="set" type="xs:nonNegativeInteger" use="required"/>
+          <xs:attribute name="text" type="xs:string" use="required"/>
+          <xs:attribute name="order" type="xs:integer" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addBipedSlot" type="p:BipedSlotChange"/>
+      <xs:element name="removeBipedSlot" type="p:BipedSlotChange"/>
+      <xs:element name="setName">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="setDescription">
+        <xs:complexType>
+          <xs:attribute name="text" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addNameTag">
+        <xs:complexType>
+          <xs:attribute name="position" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="Prefix"/>
+                <xs:enumeration value="Suffix"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="text" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="setField">
+        <xs:complexType>
+          <xs:attribute name="field" type="xs:NCName" use="required"/>
+          <xs:attribute name="value" type="xs:double" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="setLink">
+        <xs:complexType>
+          <xs:attribute name="link" type="xs:NCName" use="required"/>
+          <xs:attribute name="form" type="p:Form"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addAttachParentSlot">
+        <xs:complexType>
+          <xs:attribute name="slot" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeAttachParentSlot">
+        <xs:complexType>
+          <xs:attribute name="slot" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="setFlag">
+        <xs:complexType>
+          <xs:attribute name="flag" type="xs:NCName" use="required"/>
+          <xs:attribute name="on" type="xs:boolean" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addToField">
+        <xs:complexType>
+          <xs:attribute name="field" type="xs:NCName" use="required"/>
+          <xs:attribute name="amount" type="xs:double" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="multiplyField">
+        <xs:complexType>
+          <xs:attribute name="field" type="xs:NCName" use="required"/>
+          <xs:attribute name="factor" type="xs:double" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="distributeItem">
+        <xs:complexType>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+          <xs:attribute name="level" type="xs:short" use="required"/>
+          <xs:attribute name="count" type="xs:short" use="required"/>
+          <xs:attribute name="once" type="xs:boolean"/>
+          <xs:attribute name="chanceNone" type="xs:unsignedByte"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeItem">
+        <xs:complexType>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+          <xs:attribute name="minLevel" type="xs:int"/>
+          <xs:attribute name="maxLevel" type="xs:int"/>
+          <xs:attribute name="minCount" type="xs:int"/>
+          <xs:attribute name="maxCount" type="xs:int"/>
+          <xs:attribute name="first" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="clearItems">
+        <xs:complexType/>
+      </xs:element>
+      <xs:element name="addToFormList">
+        <xs:complexType>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+          <xs:attribute name="pairList" type="p:Form"/>
+          <xs:attribute name="pairItem" type="p:Form"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeFromFormList">
+        <xs:complexType>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addObjectModProperty">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:NCName" use="required"/>
+          <xs:attribute name="type" type="xs:NCName" use="required"/>
+          <xs:attribute name="function" type="xs:NCName" use="required"/>
+          <xs:attribute name="value" type="xs:double" use="required"/>
+          <xs:attribute name="value2" type="xs:double" use="required"/>
+          <xs:attribute name="form" type="p:Form"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeObjectModProperty">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:NCName" use="required"/>
+          <xs:attribute name="type" type="xs:NCName" use="required"/>
+          <xs:attribute name="function" type="xs:NCName" use="required"/>
+          <xs:attribute name="value" type="xs:double" use="required"/>
+          <xs:attribute name="value2" type="xs:double" use="required"/>
+          <xs:attribute name="form" type="p:Form"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="swapObjectModPropertyForm">
+        <xs:complexType>
+          <xs:attribute name="from" type="p:Form" use="required"/>
+          <xs:attribute name="to" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="replaceLinks">
+        <xs:complexType>
+          <xs:attribute name="from" type="p:Form" use="required"/>
+          <xs:attribute name="to" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="dropObjectModProperties">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:NCName"/>
+          <xs:attribute name="form" type="p:Form"/>
+          <xs:attribute name="pair" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addEffect">
+        <xs:complexType>
+          <xs:attribute name="effect" type="p:Form" use="required"/>
+          <xs:attribute name="magnitude" type="xs:float" use="required"/>
+          <xs:attribute name="area" type="xs:int" use="required"/>
+          <xs:attribute name="duration" type="xs:int" use="required"/>
+          <xs:attribute name="first" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeEffect">
+        <xs:complexType>
+          <xs:attribute name="effect" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="clearEffects">
+        <xs:complexType/>
+      </xs:element>
+      <xs:element name="setIngredient">
+        <xs:complexType>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+          <xs:attribute name="count" type="xs:int" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeIngredient">
+        <xs:complexType>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addCondition">
+        <xs:complexType>
+          <xs:attributeGroup ref="p:Condition"/>
+          <xs:attribute name="first" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeCondition">
+        <xs:complexType>
+          <xs:attributeGroup ref="p:Condition"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="setEffectValues">
+        <xs:complexType>
+          <xs:attribute name="effect" type="p:Form"/>
+          <xs:attribute name="magnitude" type="xs:float"/>
+          <xs:attribute name="area" type="xs:int"/>
+          <xs:attribute name="duration" type="xs:int"/>
+          <xs:attribute name="magnitudeFactor" type="xs:float"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addToEffectValues">
+        <xs:complexType>
+          <xs:attribute name="effect" type="p:Form" use="required"/>
+          <xs:attribute name="magnitude" type="xs:float"/>
+          <xs:attribute name="area" type="xs:int"/>
+          <xs:attribute name="duration" type="xs:int"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="addEntry">
+        <xs:complexType>
+          <xs:attribute name="list" type="xs:string" use="required"/>
+          <xs:attribute name="form" type="p:Form" use="required"/>
+          <xs:attribute name="rank" type="xs:short" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="removeEntry">
+        <xs:complexType>
+          <xs:attribute name="list" type="xs:string" use="required"/>
+          <xs:attribute name="form" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="frameworkAction" type="p:FrameworkEntry"/>
+      <xs:element name="hasTrait">
+        <xs:complexType>
+          <xs:attribute name="trait" type="p:QualifiedName" use="required"/>
+          <xs:attribute name="recipe" type="p:QualifiedName"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="notTrait" type="p:TraitChange"/>
+      <xs:element name="suppressSuggestion" type="p:TraitChange"/>
+    </xs:choice>
+  </xs:group>
+
+  <xs:complexType name="TraitChange">
+    <xs:attribute name="trait" type="p:QualifiedName" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="BipedSlotChange">
+    <xs:attribute name="slot" type="p:BipedSlot" use="required"/>
+  </xs:complexType>
+
+  <!-- a keyword by form, or by an editor ID the load order may lack -->
+  <xs:complexType name="Keyword">
+    <xs:attribute name="keyword" type="p:Form"/>
+    <xs:attribute name="runtimeKeyword" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- a framework's own key and value, kept as written -->
+  <xs:complexType name="FrameworkEntry">
+    <xs:attribute name="framework" type="xs:string" use="required"/>
+    <xs:attribute name="key" type="xs:string" use="required"/>
+    <xs:attribute name="value" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:simpleType name="BipedSlot">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="30"/>
+      <xs:maxInclusive value="61"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TextCase">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Exact"/>
+      <xs:enumeration value="AsciiInsensitive"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- a FormKey: local hex ID and plugin, 000801:Skyrim.esm -->
+  <xs:attributeGroup name="Condition">
+    <xs:attribute name="function" type="xs:string" use="required"/>
+    <xs:attribute name="parameter" type="p:Form"/>
+    <xs:attribute name="operator" type="xs:string" use="required"/>
+    <xs:attribute name="value" type="xs:double"/>
+    <xs:attribute name="global" type="p:Form"/>
+    <xs:attribute name="or" type="xs:boolean"/>
+  </xs:attributeGroup>
+  <xs:simpleType name="Form">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9A-Fa-f]{1,8}:.+\.(esm|esp|esl|ESM|ESP|ESL)"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- patcherId:name -->
+  <xs:simpleType name="QualifiedName">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[^:]+:.+"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

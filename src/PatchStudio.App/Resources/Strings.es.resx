@@ -150,9 +150,6 @@
   <data name="NoProject" xml:space="preserve">
     <value>Crear o abrir un proyecto para empezar.</value>
   </data>
-  <data name="ProjectFileType" xml:space="preserve">
-    <value>Proyecto de PatchStudio</value>
-  </data>
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>Este proyecto lo escribió una versión más reciente de PatchStudio. No se pueden guardar los cambios.</value>
   </data>
@@ -725,9 +722,6 @@
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
     <value>_Quitar regla</value>
-  </data>
-  <data name="UntitledProject" xml:space="preserve">
-    <value>Sin título</value>
   </data>
   <data name="SuggestionAccept" xml:space="preserve">
     <value>Aceptar</value>
@@ -2587,7 +2581,7 @@
     <value>{0}: lo creó una versión más reciente de PatchStudio, así que no se sobrescribe; actualizar PatchStudio o guardar en otro lugar</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
-    <value>{0}: el proyecto no nombra ninguna modlist; puede que el archivo esté dañado</value>
+    <value>{0}: no se puede leer la modlist del proyecto; puede que el archivo esté dañado</value>
   </data>
   <data name="ProblemUnreadableAction" xml:space="preserve">
     <value>{0}: una parte del proyecto no se puede leer; puede que el archivo esté dañado</value>
@@ -4103,5 +4097,23 @@
   </data>
   <data name="ExportKindRemoveCondition" xml:space="preserve">
     <value>Condiciones quitadas</value>
+  </data>
+  <data name="MenuExportProjectZip" xml:space="preserve">
+    <value>Exportar proyecto como _ZIP…</value>
+  </data>
+  <data name="MenuImportProjectZip" xml:space="preserve">
+    <value>Importar proyecto desde ZI_P…</value>
+  </data>
+  <data name="ProjectZipType" xml:space="preserve">
+    <value>ZIP de proyecto de PatchStudio</value>
+  </data>
+  <data name="ProblemLayerMissing" xml:space="preserve">
+    <value>{0}: falta el archivo de una capa del proyecto, así que el proyecto no se puede abrir</value>
+  </data>
+  <data name="ProblemNotEmpty" xml:space="preserve">
+    <value>{0}: esta carpeta contiene otros archivos; guarda el proyecto en una carpeta vacía o nueva</value>
+  </data>
+  <data name="ProblemNotAProject" xml:space="preserve">
+    <value>{0}: aquí no hay ningún proyecto de PatchStudio; abre la carpeta que contiene project.xml</value>
   </data>
 </root>

@@ -187,14 +187,14 @@ public sealed class RulesViewTests
         };
         await rules.EditRule.Execute().ToTask().ConfigureAwait(true);
         var edited = written with { Changes = [new AddKeyword(vendor), new AddKeyword(cuirass)] };
-        project.Project.Actions[^1].ShouldBe(new Core.Projects.ReplaceRule(written, [edited]));
+        project.Project.Actions.ShouldBe([new Core.Projects.AddRule(edited)]);
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(plate.FormKey, new AddKeyword(vendor)), new Edit(plate.FormKey, new AddKeyword(cuirass))]);
 
         await Ui.Until(() => rules.Rows.Any(r => r.Own == edited), "the edited rule's row").ConfigureAwait(true);
         rules.Selected = rules.Rows.Single(r => r.Own == edited);
         await rules.DeleteRule.Execute().ToTask().ConfigureAwait(true);
         project.Session.Replay.Edits.ShouldBeEmpty();
-        project.Project.Actions[^1].ShouldBe(new Core.Projects.RemoveRule(edited));
+        project.Project.Actions.ShouldBeEmpty();
     });
 
     [Fact]
@@ -262,7 +262,7 @@ public sealed class RulesViewTests
             return Task.CompletedTask;
         };
         await rules.EditRule.Execute().ToTask().ConfigureAwait(true);
-        project.Project.Actions[^1].ShouldBe(new Core.Projects.ReplaceRule(written, [written]));
+        project.Project.Actions.ShouldBe([new Core.Projects.AddRule(written)]);
     });
 
     // as the window does: picked from the search over what is left

@@ -90,7 +90,7 @@ public sealed class TraitGesturesTests
             new RemoveTrait("vanilla:heavy", [_cuirass.FormKey, _robe.FormKey]),
         ];
 
-        var together = TraitGestures.Resolve(gestures, [plated], ProjectReplay.Rules([plated]), (trial, only) => ProjectReplay.Replay(trial, Sessions, Find, null, OfType, only));
+        var together = TraitGestures.Resolve(gestures, ProjectReplay.Rules([plated]), (resolved, only) => ProjectReplay.Replay([plated, .. resolved], Sessions, Find, null, OfType, only));
 
         together.ShouldBe(Record([plated, .. gestures]).Skip(1));
         Replay([plated, .. together]).Traits.ShouldBeEmpty();

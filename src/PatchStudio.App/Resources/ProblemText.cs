@@ -52,6 +52,8 @@ internal static class ProblemText
             NoVersion p => Formats.Format(Formats.ProblemNoVersion, p.Path),
             FailsSchema p => Punctuation.Labeled(Punctuation.Located(p.Path, p.Line, p.Column), p.Message),
             WrittenByNewer p => Formats.Format(Formats.ProblemWrittenByNewer, p.Path),
+            NotEmpty p => Formats.Format(Formats.ProblemNotEmpty, p.Path),
+            NotAProject p => Formats.Format(Formats.ProblemNotAProject, p.Path),
             UnreadablePart p => Part(p),
             UnknownKeywords p => Formats.Format(Formats.ProblemUnknownKeywords, Punctuation.List(p.EditorIds)),
             RuleChangesNothing => Strings.ProblemRuleChangesNothing,
@@ -136,6 +138,7 @@ internal static class ProblemText
     {
         DocumentPart.ProjectModlist => Formats.Format(Formats.ProblemNoModlistInProject, part.Path),
         DocumentPart.ProjectAction => Formats.Format(Formats.ProblemUnreadableAction, part.Path),
+        DocumentPart.ProjectLayer => Formats.Format(Formats.ProblemLayerMissing, part.Path),
         DocumentPart.Modlist => Formats.Format(Formats.ProblemUnreadableModlist, part.Path),
         _ => part.ToString(),
     };

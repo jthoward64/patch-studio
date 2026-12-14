@@ -150,9 +150,6 @@
   <data name="NoProject" xml:space="preserve">
     <value>Создайте или откройте проект, чтобы начать.</value>
   </data>
-  <data name="ProjectFileType" xml:space="preserve">
-    <value>Проект PatchStudio</value>
-  </data>
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>Этот проект записан более новой версией PatchStudio. Изменения сохранить нельзя.</value>
   </data>
@@ -722,9 +719,6 @@
   </data>
   <data name="ProblemsRemoveRule" xml:space="preserve">
     <value>_Удалить правило</value>
-  </data>
-  <data name="UntitledProject" xml:space="preserve">
-    <value>Без названия</value>
   </data>
   <data name="SuggestionAccept" xml:space="preserve">
     <value>Принять</value>
@@ -2572,7 +2566,7 @@
     <value>{0}: создан более новой версией PatchStudio, поэтому не перезаписывается; обновите PatchStudio или сохраните в другое место</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
-    <value>{0}: проект не называет модлист; возможно, файл повреждён</value>
+    <value>{0}: не удаётся прочитать модлист проекта; возможно, файл повреждён</value>
   </data>
   <data name="ProblemUnreadableAction" xml:space="preserve">
     <value>{0}: часть проекта не читается; возможно, файл повреждён</value>
@@ -4103,5 +4097,23 @@
   </data>
   <data name="ExportKindRemoveCondition" xml:space="preserve">
     <value>Удалённые условия</value>
+  </data>
+  <data name="MenuExportProjectZip" xml:space="preserve">
+    <value>Экспорт проекта в _ZIP…</value>
+  </data>
+  <data name="MenuImportProjectZip" xml:space="preserve">
+    <value>Импорт проекта из Z_IP…</value>
+  </data>
+  <data name="ProjectZipType" xml:space="preserve">
+    <value>ZIP-архив проекта PatchStudio</value>
+  </data>
+  <data name="ProblemLayerMissing" xml:space="preserve">
+    <value>{0}: нет файла одного из слоёв проекта, поэтому проект не открывается</value>
+  </data>
+  <data name="ProblemNotEmpty" xml:space="preserve">
+    <value>{0}: в этой папке есть другие файлы; сохраните проект в пустую или новую папку</value>
+  </data>
+  <data name="ProblemNotAProject" xml:space="preserve">
+    <value>{0}: здесь нет проекта PatchStudio; откройте папку, в которой лежит project.xml</value>
   </data>
 </root>

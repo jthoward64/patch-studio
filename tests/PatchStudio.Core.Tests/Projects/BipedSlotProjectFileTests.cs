@@ -14,12 +14,12 @@ public sealed class BipedSlotProjectFileTests
     public void RoundTripsSlotsAddedAndRemoved()
     {
         using var tree = new TempTree();
-        var path = tree.Path("Slots" + ProjectFile.Extension);
+        var path = tree.Path("Slots");
         var cuirass = FormKey.Factory("000801:Base.esm");
         ProjectAction[] actions = [new AddRule(new Edit(cuirass, new AddBipedSlot(52))), new AddRule(new Edit(cuirass, new RemoveBipedSlot(32)))];
 
-        ProjectFile.Save(path, Project.Of(actions));
+        ProjectFolder.Save(path, Project.Of(actions));
 
-        ProjectFile.Load(path).Unwrap().Project.Actions.ShouldBe(actions);
+        ProjectFolder.Load(path).Unwrap().Project.Actions.ShouldBe(actions);
     }
 }

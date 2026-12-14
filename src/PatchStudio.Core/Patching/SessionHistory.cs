@@ -13,9 +13,7 @@ namespace PatchStudio.Core.Patching;
 internal sealed class SessionHistory
 {
     private readonly Lock _lock = new();
-    // the project's layers, stack and settings; each layer's actions are the history's
-    private readonly Project _layout;
-    private readonly ActionHistory _history;
+    private readonly ProjectHistory _history;
     private readonly SessionRecords _records;
     private readonly ReplayEngine _replay;
     private readonly ModlistContext _modlist;
@@ -26,9 +24,7 @@ internal sealed class SessionHistory
     /// <param name="frameworks">Opens the frameworks on the project's Edits by record.</param>
     public SessionHistory(Project project, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks)
     {
-        _layout = project;
-        _history = new ActionHistory(StackOrder.Layers(project.Stack).Select(i => project.Layers.FirstOrDefault(l => l.Id == i.Layer)).OfType<RulesLayer>()
-            .Select(l => new LayerStep(l.Id, l.Actions)));
+        _history = new ProjectHistory(project);
         (_records, _replay, _modlist) = (records, new ReplayEngine(records.Known, modlist, records.Of), modlist);
         State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), project, [], CanUndo: false, CanRedo: false);
     }
@@ -42,8 +38,9 @@ internal sealed class SessionHistory
     /// <summary>Replays the actions as loaded.</summary>
     public ReplayResult Start() => Change(() => { });
 
-    /// <summary>Records actions as one undo step in the active layer, the Traits panel's gestures as the rules they come to.</summary>
-    /// <exception cref="InvalidOperationException">The project has no active layer.</exception>
+    /// <summary>Applies actions to the active layer as one undo step, the Traits panel's gestures as the rules they come to, taking records back out
+    /// of that layer's own rules only.</summary>
+    /// <exception cref="InvalidOperationException">The project has no active layer, or an action takes out or replaces a rule it does not hold.</exception>
     public ReplayResult Do(IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null)
     {
         var log = Log.For("Project");
@@ -51,9 +48,21 @@ internal sealed class SessionHistory
         {
             log.Doing(ActionText.Of(step));
         }
-        var layer = _layout.ActiveLayer ?? throw new InvalidOperationException("The project has no layer to record into");
-        return Change(() => _history.Do(layer, TraitGestures.Resolve(step, State.Actions, State.Replay.Rules, Trial, ChangeStages.Of(progress, ChangeStage.Resolving), Given)), progress);
+        return Change(
+            () =>
+            {
+                var project = _history.Current;
+                var layer = project.Active ?? throw new InvalidOperationException("The project has no layer to record into");
+                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, layer.Id, resolved).Actions;
+                var resolved = TraitGestures.Resolve(
+                    step, layer.Rules, (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
+                _history.Do(LayerEdits.Apply(project, layer.Id, resolved));
+            },
+            progress);
     }
+
+    /// <summary>Renames the project; not a step undo takes back.</summary>
+    public ReplayResult Rename(string name) => Change(() => _history.Rename(name));
 
     public ReplayResult Undo(IProgress<ChangeProgress>? progress = null)
     {
@@ -83,7 +92,7 @@ internal sealed class SessionHistory
             catch
             {
                 _history.Restore(mark);
-                _records.Create(Project().Actions);
+                _records.Create(_history.Current.Actions);
                 _replay.Forget();
                 throw;
             }
@@ -92,14 +101,11 @@ internal sealed class SessionHistory
         }
     }
 
-    // the project with each layer's actions as the history has them now
-    private Project Project() => _layout with { Layers = [.. _layout.Layers.Select(l => l with { Actions = _history.Of(l.Id) })] };
-
     // creates the records the actions create, resolves the records the actions since the last replay and the Edits name, then replays
     private SessionState Refresh(SessionState before, IProgress<double>? progress)
     {
         var started = Since.Now();
-        var project = Project();
+        var project = _history.Current;
         var actions = project.Actions;
         var frameworks = before.Frameworks;
         var (createProblems, recreated) = _records.Create(actions);
@@ -114,12 +120,16 @@ internal sealed class SessionHistory
     private static int Shared(IReadOnlyList<ProjectAction> first, IReadOnlyList<ProjectAction> second)
     {
         var shared = 0;
-        while (shared < first.Count && shared < second.Count && ReferenceEquals(first[shared], second[shared]))
+        while (shared < first.Count && shared < second.Count && Same(first[shared], second[shared]))
         {
             shared++;
         }
         return shared;
     }
+
+    // the same action, or the same rule added again
+    private static bool Same(ProjectAction first, ProjectAction second) =>
+        ReferenceEquals(first, second) || (first is AddRule a && second is AddRule b && ReferenceEquals(a.Rule, b.Rule));
 
     // replays actions not yet recorded, for some records only
     // the Trait's keywords the records carry once the actions apply, runtime frameworks' included

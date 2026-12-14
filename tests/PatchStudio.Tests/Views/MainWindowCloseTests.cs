@@ -23,10 +23,11 @@ public sealed class MainWindowCloseTests
         var window = new MainWindow { ViewModel = main, Width = 1200, Height = 800 };
         window.Show();
         await Ui.Until(() => window.IsLoaded, "the main window to load").ConfigureAwait(true);
-        var file = game.Tree.Path("Armory" + ProjectFile.Extension);
+        var folder = game.Tree.Path("Armory");
+        var file = Path.Combine(folder, ProjectFolder.ManifestFile);
         // registered after the window's own, so these answer instead of its dialogs
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
+        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(folder));
         var asked = 0;
         main.AskToSave.RegisterHandler(context =>
         {

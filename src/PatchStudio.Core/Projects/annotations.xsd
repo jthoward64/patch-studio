@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:patchstudio:types" xmlns:p="urn:patchstudio:project"
+           targetNamespace="urn:patchstudio:project" elementFormDefault="qualified">
+  <xs:import namespace="urn:patchstudio:types"/>
+
+  <!-- review flags on records, the project's own and never exported -->
+  <xs:element name="annotations">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="flag" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="record" type="xs:string" use="required"/>
+            <xs:attribute name="kind" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="Suspect"/>
+                  <xs:enumeration value="Important"/>
+                  <xs:enumeration value="Done"/>
+                  <xs:enumeration value="Flagged"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
+    </xs:complexType>
+    <xs:unique name="OneFlagPerRecord">
+      <xs:selector xpath="p:flag"/>
+      <xs:field xpath="@record"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

@@ -78,9 +78,9 @@ public sealed class NpcEntriesTests
         await inventory.Change.Execute(inventory.Rows[0].Fill).ToTask().ConfigureAwait(true);
         await Ui.Until(() => !inventory.Rows[0].IsRemoved, "the gold put back").ConfigureAwait(true);
         Edits(project.Session!).ShouldNotContain(new RemoveItem(npc.Gold));
-        var file = game.Tree.Path("Guards" + ProjectFile.Extension);
-        ProjectFile.Save(file, project.Session!.Project);
-        var reopened = SkyrimMo2.Open(modlist, ProjectFile.Load(file).Unwrap().Project);
+        var file = game.Tree.Path("Guards");
+        ProjectFolder.Save(file, project.Session!.Project);
+        var reopened = SkyrimMo2.Open(modlist, ProjectFolder.Load(file).Unwrap().Project);
         var guard = reopened.Contexts(reopened.Records.Kind("Npc"), reopened.Catalog(reopened.Records.Kind("Npc")).Records).Single();
         var saved = reopened.Entries(guard).ShouldNotBeNull();
         saved.Entries.Where(e => e.Held).Select(e => (e.Form, e.By is ProjectOrigin)).ShouldBe(

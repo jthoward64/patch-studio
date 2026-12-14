@@ -27,6 +27,12 @@ public sealed record FailsSchema(string Path, int Line, int Column, string Messa
 /// <param name="Path">The file.</param>
 public sealed record WrittenByNewer(string Path) : Problem;
 
+/// <summary>A folder holding no project.</summary>
+public sealed record NotAProject(string Path) : Problem;
+
+/// <summary>A folder a project was to be written into holds other files.</summary>
+public sealed record NotEmpty(string Path) : Problem;
+
 /// <summary>A file that is the right format but missing or garbling part of its content.</summary>
 /// <param name="Path">The file.</param>
 /// <param name="Part">What could not be read.</param>
@@ -36,5 +42,6 @@ public enum DocumentPart
 {
     ProjectModlist,
     ProjectAction,
+    ProjectLayer,
     Modlist,
 }

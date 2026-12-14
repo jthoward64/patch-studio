@@ -20,7 +20,7 @@ namespace PatchStudio.Views;
 
 internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 {
-    private static readonly FilePickerFileType ProjectFiles = new(Strings.ProjectFileType) { Patterns = ["*" + ProjectFile.Extension] };
+    private static readonly FilePickerFileType ProjectZips = new(Strings.ProjectZipType) { Patterns = ["*" + ProjectArchive.Extension] };
 
     private readonly Size _defaultSize;
 
@@ -77,8 +77,18 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 context.SetOutput(await new ModlistPickerWindow { ViewModel = context.Input }.ShowDialog<Core.Modlists.Modlist?>(this).ConfigureAwait(true))));
             disposables(ViewModel.PickProjectToOpen.RegisterHandler(async context =>
             {
-                var picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { FileTypeFilter = [ProjectFiles] }).ConfigureAwait(true);
+                var picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()).ConfigureAwait(true);
+                context.SetOutput(picked is [var folder, ..] ? folder.TryGetLocalPath() : null);
+            }));
+            disposables(ViewModel.PickProjectZipToOpen.RegisterHandler(async context =>
+            {
+                var picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { FileTypeFilter = [ProjectZips] }).ConfigureAwait(true);
                 context.SetOutput(picked is [var file, ..] ? file.TryGetLocalPath() : null);
+            }));
+            disposables(ViewModel.PickProjectZipToSave.RegisterHandler(async context =>
+            {
+                var picked = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = context.Input, FileTypeChoices = [ProjectZips] }).ConfigureAwait(true);
+                context.SetOutput(picked?.TryGetLocalPath());
             }));
             disposables(ViewModel.ExplainRuleFolder.RegisterHandler(async context =>
                 context.SetOutput(await new RuleFolderHelpWindow().ShowDialog<bool?>(this).ConfigureAwait(true) == true)));
@@ -89,12 +99,7 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             }));
             disposables(ViewModel.PickProjectToSave.RegisterHandler(async context =>
             {
-                var picked = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-                {
-                    SuggestedFileName = context.Input,
-                    DefaultExtension = ProjectFile.Extension,
-                    FileTypeChoices = [ProjectFiles],
-                }).ConfigureAwait(true);
+                var picked = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = context.Input }).ConfigureAwait(true);
                 context.SetOutput(picked?.TryGetLocalPath());
             }));
         });

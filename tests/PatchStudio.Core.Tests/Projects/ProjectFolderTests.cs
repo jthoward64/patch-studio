@@ -12,7 +12,7 @@ using Shouldly;
 
 namespace PatchStudio.Core.Tests.Projects;
 
-public sealed class ProjectFileTests
+public sealed class ProjectFolderTests
 {
     private static readonly FormKey Cuirass = FormKey.Factory("000801:Base.esm");
     private static readonly FormKey Boots = FormKey.Factory("000802:Base.esm");
@@ -23,7 +23,7 @@ public sealed class ProjectFileTests
     public void RoundTripsEveryLayerWithItsActionsTheStackAndTheSettings()
     {
         using var tree = new TempTree();
-        var path = tree.Path("Armor" + ProjectFile.Extension);
+        var path = tree.Path("Armor");
         ProjectAction[] actions =
         [
             new AddRule(new Rule(new AnyOf([new FormIs(Cuirass), new FormIs(Boots)]), [new HasTrait("vanilla:heavy")])),
@@ -51,11 +51,12 @@ public sealed class ProjectFileTests
             new SetFlag(FlagKind.None, [Boots]),
             new AddRule(new Rule(new RecordTypeIs("Armor"), [new AddKeyword(new KeywordForm(Heavy))], new RuleSource("Data/SKSE/Plugins/SkyPatcher/armor/Mod/a.ini", 3))),
         ];
+        var built = Project.Of(actions[..^1]);
         RulesLayer[] layers =
         [
-            new("a1", "Hand <edits> & \"more\"", EspWriter.Id, actions[..^1]),
-            new("k2", "Keywords", "kid", [actions[^1]]),
-            new("off", "Off", EspWriter.Id, []),
+            built.Layers[0] with { Id = "a1", Name = "Hand <edits> & \"more\"" },
+            new("k2", "Keywords", "kid", [((AddRule)actions[^1]).Rule], []),
+            new("off", "Off", EspWriter.Id),
         ];
         var project = new Project(
             "Armor & <Co>", new ModlistIdentity(Mutagen.Bethesda.GameRelease.SkyrimSE, ModlistManager.Mo2, "Default", "Skyrim Main", "Skyrim: Main"),
@@ -65,16 +66,18 @@ public sealed class ProjectFileTests
             PluginAnchor = ModKey.FromFileName("Lists.esp"),
             LowerRange = false,
             KeywordIds = new Dictionary<string, uint> { ["PS_Tag"] = 0x801 },
+            Flags = built.Flags,
         };
 
-        ProjectFile.Save(path, project);
-        var loaded = ProjectFile.Load(path).Unwrap();
+        ProjectFolder.Save(path, project);
+        var loaded = ProjectFolder.Load(path).Unwrap();
 
         loaded.ReadOnly.ShouldBeFalse();
         loaded.Project.SameAs(project with { Layers = loaded.Project.Layers }).ShouldBeTrue();
-        loaded.Project.Layers.Select(l => (l.Id, l.Name, l.Target, string.Join('|', l.Actions.Select(Describe))))
-            .ShouldBe(layers.Select(l => (l.Id, l.Name, l.Target, string.Join('|', l.Actions.Select(Describe)))), ignoreOrder: true);
-        loaded.Project.Actions.Select(Describe).ShouldBe(actions.Select(Describe));
+        loaded.Project.Layers.Select(l => (l.Id, l.Name, l.Target, string.Join('|', l.Rules.Select(Describe)), string.Join('|', l.Created)))
+            .ShouldBe(layers.Select(l => (l.Id, l.Name, l.Target, string.Join('|', l.Rules.Select(Describe)), string.Join('|', l.Created))), ignoreOrder: true);
+        loaded.Project.Actions.Select(Describe).ShouldBe(project.Actions.Select(Describe));
+        loaded.Project.Flags.ShouldBe(new Dictionary<FormKey, FlagKind> { [Cuirass] = FlagKind.Suspect });
         loaded.Project.Enabled.Select(l => l.Id).ShouldBe(["a1", "k2"]);
         loaded.Project.Active.ShouldNotBeNull().Target.ShouldBe("kid");
         Project[] different =
@@ -88,78 +91,138 @@ public sealed class ProjectFileTests
             project with { KeywordIds = new Dictionary<string, uint>() },
             project with { Stack = [new LayerItem("a1"), new LayerItem("k2"), new LayerItem("off", Enabled: false)] },
             project with { Layers = [layers[0], layers[1] with { Target = "spid" }, layers[2]] },
-            project with { Layers = [layers[0] with { Actions = actions[..^2] }, layers[1], layers[2]] },
+            project with { Layers = [layers[0] with { Rules = [.. layers[0].Rules.Skip(1)] }, layers[1], layers[2]] },
+            project with { Layers = [layers[0] with { Created = [] }, layers[1], layers[2]] },
+            project with { Flags = new Dictionary<FormKey, FlagKind>() },
         ];
         different.ShouldAllBe(d => !project.SameAs(d));
     }
 
     [Fact]
-    public void NewerFilesAreReadOnlyAndSkipWhatTheyCannotRead()
+    public void ANewerFolderIsReadOnlySkipsWhatItCannotReadAndIsNotWrittenOver()
     {
         using var tree = new TempTree();
-        var path = tree.File("new.patchstudio", """
+        var path = tree.Path("New");
+        tree.File("New/project.xml", """
             <project xmlns="urn:patchstudio:project" version="9" name="New"><modlist release="FutureGame" manager="Mo2" name="Next"/>
               <stack><layer id="1"/><future/></stack>
-              <layers><layer id="1" name="L" target="esp"><actions><setFlag flag="Done"><record>000801:Base.esm</record></setFlag><future/></actions></layer><layer/></layers>
             </project>
             """);
+        tree.File("New/layers/1.xml", """
+            <layer xmlns="urn:patchstudio:project" version="9" id="1" name="L" target="esp"><rules><future/></rules><future/></layer>
+            """);
+        tree.File("New/annotations.xml", """
+            <annotations xmlns="urn:patchstudio:project" version="9"><flag record="000801:Base.esm" kind="Done"/><flag record="000802:Base.esm" kind="Future"/><future/></annotations>
+            """);
 
-        var loaded = ProjectFile.Load(path).Unwrap();
+        var loaded = ProjectFolder.Load(path).Unwrap();
 
         loaded.ReadOnly.ShouldBeTrue();
         loaded.Project.Modlist.ShouldBeNull();
         loaded.Project.Stack.ShouldBe([new LayerItem("1")]);
-        loaded.Project.Actions.Select(Describe).ShouldBe([Describe(new SetFlag(FlagKind.Done, [Cuirass]))]);
-        Should.Throw<ProblemException>(() => ProjectFile.Save(path, loaded.Project)).Problem.ShouldBeOfType<WrittenByNewer>();
+        loaded.Project.Layers.ShouldHaveSingleItem().Rules.ShouldBeEmpty();
+        loaded.Project.Flags.ShouldBe(new Dictionary<FormKey, FlagKind> { [Cuirass] = FlagKind.Done });
+        Should.Throw<ProblemException>(() => ProjectFolder.Save(path, loaded.Project)).Problem.ShouldBeOfType<WrittenByNewer>();
     }
 
     [Fact]
-    public void OutputsKeywordIdsAndLayersThatDoNotReadAreSkippedAndTheFirstOfARepeatKept()
+    public void ANewerLayerOrIdsFileMakesTheProjectReadOnlyAndRefusesTheWholeSave()
     {
         using var tree = new TempTree();
-        var newer = tree.File("new.patchstudio", """
+        var path = tree.Path("P");
+        ProjectFolder.Save(path, Project.Of([]));
+        var manifest = File.ReadAllText(tree.Path("P/project.xml"));
+        tree.File("P/ids.xml", """<ids xmlns="urn:patchstudio:project" version="9"><keywords><keyword editorId="PS_Tag" id="FFFFFF"/><keyword editorId="ps_tag" id="FFFFFE"/><keyword editorId="PS_Bad" id="xyz"/></keywords><future/></ids>""");
+
+        var loaded = ProjectFolder.Load(path).Unwrap();
+
+        loaded.ReadOnly.ShouldBeTrue();
+        loaded.Project.KeywordIds.ShouldBe(new Dictionary<string, uint> { ["PS_Tag"] = 0xFFFFFF });
+        Should.Throw<ProblemException>(() => ProjectFolder.Save(path, loaded.Project with { Name = "Changed" })).Problem.ShouldBeOfType<WrittenByNewer>();
+        File.ReadAllText(tree.Path("P/project.xml")).ShouldBe(manifest);
+    }
+
+    [Fact]
+    public void SavingRemovesTheFilesOfLayersTheProjectNoLongerHoldsAndAStackedLayerWithoutAFileIsAProblem()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("P");
+        var two = new Project("P", null, [new RulesLayer("a", "A", EspWriter.Id), new RulesLayer("b", "B", "kid")], [new LayerItem("a"), new LayerItem("b")], "a");
+
+        ProjectFolder.Save(path, two);
+        Directory.GetFiles(tree.Path("P/layers")).Select(Path.GetFileName).ShouldBe(["a.xml", "b.xml"], ignoreOrder: true);
+        ProjectFolder.Save(path, two with { Layers = [two.Layers[0]], Stack = [new LayerItem("a")] });
+
+        Directory.GetFiles(tree.Path("P/layers")).Select(Path.GetFileName).ShouldBe(["a.xml"]);
+        File.Delete(tree.Path("P/layers/a.xml"));
+        ProjectFolder.Load(path).Problem.ShouldBe(new UnreadablePart(tree.Path("P/layers/a.xml"), DocumentPart.ProjectLayer));
+    }
+
+    [Fact]
+    public void OutputsThatDoNotReadInANewerManifestAreSkippedAndTheFirstOfARepeatKept()
+    {
+        using var tree = new TempTree();
+        tree.File("New/project.xml", """
             <project xmlns="urn:patchstudio:project" version="9" name="New">
               <outputs><output target="kid" name="First"/><output target="kid" name="Second"/><output name="NoTarget"/></outputs>
               <stack/>
-              <layers><layer id="1" name="A" target="esp"><actions/></layer><layer id="1" name="B" target="esp"><actions/></layer></layers>
-              <keywordIds><keyword editorId="PS_Tag" id="FFFFFF"/><keyword editorId="ps_tag" id="FFFFFE"/><keyword editorId="PS_Bad" id="xyz"/><keyword id="000001"/></keywordIds>
-            </project>
-            """);
-        var current = tree.File("now.patchstudio", """
-            <project xmlns="urn:patchstudio:project" version="0" name="Now"><stack/><layers/>
-              <keywordIds><keyword editorId="PS_Tag" id="FFFFFF"/><keyword editorId="ps_tag" id="FFFFFE"/></keywordIds>
             </project>
             """);
 
-        var loaded = ProjectFile.Load(newer).Unwrap().Project;
-
-        loaded.OutputNames.ShouldBe(new Dictionary<string, string> { ["kid"] = "First" });
-        loaded.Layers.ShouldHaveSingleItem().Name.ShouldBe("A");
-        loaded.KeywordIds.ShouldBe(new Dictionary<string, uint> { ["PS_Tag"] = 0xFFFFFF });
-        ProjectFile.Load(current).Unwrap().Project.KeywordIds.ShouldBe(new Dictionary<string, uint> { ["PS_Tag"] = 0xFFFFFF });
+        ProjectFolder.Load(tree.Path("New")).Unwrap().Project.OutputNames.ShouldBe(new Dictionary<string, string> { ["kid"] = "First" });
     }
 
     [Theory]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><modlist release="NotAGame" manager="Mo2" name="M"/><stack/><layers/></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"/>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><stack/><layers/></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack/><layers><layer id="1" name="L" target="esp"><actions><addRule><form form="000801:Base.esm"/><changes><hasTrait trait="noqualifier"/></changes></addRule></actions></layer></layers></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack/><layers><layer id="1" name="L" target="esp"><actions><addEdit><addKeyword target="000801:Base.esm"/></addEdit></actions></layer></layers></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack/><layers><layer id="1" name="A" target="esp"><actions/></layer><layer id="1" name="B" target="esp"><actions/></layer></layers></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><outputs><output target="kid" name="A"/><output target="kid" name="B"/></outputs><stack/><layers/></project>""")]
-    [InlineData("""<modlists xmlns="urn:patchstudio:modlists" version="0"/>""")]
-    public void RejectsWhatIsNotAProject(string xml)
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><modlist release="NotAGame" manager="Mo2" name="M"/><stack/></project>""", null)]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"/>""", null)]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><stack/></project>""", null)]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><outputs><output target="kid" name="A"/><output target="kid" name="B"/></outputs><stack/></project>""", null)]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack><layer id="1"/></stack></project>""", null)]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack><layer id="1"/></stack></project>""",
+        """<layer xmlns="urn:patchstudio:project" version="0" id="1" name="L" target="esp"><rules><rule><form form="000801:Base.esm"/><changes><hasTrait trait="noqualifier"/></changes></rule></rules></layer>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack><layer id="1"/></stack></project>""",
+        """<layer xmlns="urn:patchstudio:project" version="0" id="1" name="L" target="esp"><rules><addRule><form form="000801:Base.esm"/><changes><addKeyword keyword="000800:Base.esm"/></changes></addRule></rules></layer>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack><layer id="1"/></stack></project>""",
+        """<layer xmlns="urn:patchstudio:project" version="0" id="2" name="L" target="esp"><rules/></layer>""")]
+    [InlineData("""<modlists xmlns="urn:patchstudio:modlists" version="0"/>""", null)]
+    public void RejectsWhatIsNotAProject(string manifest, string? layer)
     {
         using var tree = new TempTree();
+        tree.File("bad/project.xml", manifest);
+        if (layer is not null)
+        {
+            tree.File("bad/layers/1.xml", layer);
+        }
 
-        ProjectFile.Load(tree.File("bad.patchstudio", xml)).Problem.ShouldNotBeNull();
+        ProjectFolder.Load(tree.Path("bad")).Problem.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void AProjectsZipUnpacksIntoANewFolderAsTheSameProjectButNotIntoOneHoldingOtherFiles()
+    {
+        using var tree = new TempTree();
+        var project = new Project("Zipped", null, [new RulesLayer("a", "A", "kid", [Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(Heavy))))], [new CreateRecord("Location", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Den")])], [new LayerItem("a")], "a")
+        {
+            KeywordIds = new Dictionary<string, uint> { ["PS_Tag"] = 0x801 },
+        };
+        var zip = tree.Path("Zipped" + ProjectArchive.Extension);
+        tree.File("busy/other.txt", "mine");
+
+        ProjectArchive.Export(project, zip);
+        var unpacked = ProjectArchive.Import(zip, tree.Path("unpacked")).Unwrap();
+
+        unpacked.ReadOnly.ShouldBeFalse();
+        unpacked.Project.SameAs(project).ShouldBeTrue();
+        ProjectFolder.IsProject(tree.Path("unpacked")).ShouldBeTrue();
+        ProjectArchive.Import(zip, tree.Path("busy")).Problem.ShouldBe(new NotEmpty(tree.Path("busy")));
+        ProjectArchive.Import(tree.File("notazip" + ProjectArchive.Extension, "plain text"), tree.Path("fresh")).Problem.ShouldBeOfType<NotWellFormed>();
     }
 
     [Fact]
     public void RoundTripsARuleWithEveryFilterAndChange()
     {
         using var tree = new TempTree();
-        var path = tree.Path("Rules" + ProjectFile.Extension);
+        var path = tree.Path("Rules");
         var rule = new Rule(
             new AllOf(
             [
@@ -239,11 +302,9 @@ public sealed class ProjectFileTests
                 new NotTrait("sakr:Heavy"),
                 new SuppressSuggestion("sakr:Heavy"),
             ]);
-        ProjectAction[] actions = [new AddRule(rule), new RemoveRule(rule)];
+        ProjectFolder.Save(path, Project.Of([new AddRule(rule)]));
 
-        ProjectFile.Save(path, Project.Of(actions));
-
-        ProjectFile.Load(path).Unwrap().Project.Actions.ShouldBe(actions);
+        ProjectFolder.Load(path).Unwrap().Project.Layers.ShouldHaveSingleItem().Rules.ShouldBe([rule]);
     }
 
     // actions hold lists, so compare their contents rather than the records

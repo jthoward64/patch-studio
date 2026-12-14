@@ -159,7 +159,7 @@ public sealed class MainWindowViewModelTests
         var modlist = game.Write();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armory" + ProjectFile.Extension)));
+        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armory")));
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
@@ -174,13 +174,68 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task AProjectExportedAsAZipImportsIntoANewFolderAndOpensThereAsTheSameProject() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var modlist = game.Write();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        var zip = game.Tree.Path("Shared" + ProjectArchive.Extension);
+        string? suggested = null;
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickProjectZipToSave.RegisterHandler(context =>
+        {
+            suggested = context.Input;
+            context.SetOutput(zip);
+        });
+        main.PickProjectZipToOpen.RegisterHandler(context => context.SetOutput(zip));
+        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path(context.Input)));
+        main.AskToSave.RegisterHandler(context => context.SetOutput(false));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        await main.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        var exported = main.Project.Project;
+
+        await main.ExportProjectZip.Execute().ToTask().ConfigureAwait(true);
+        await main.ImportProjectZip.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null && main.Project.Path == game.Tree.Path("Shared"), "the imported project to open").ConfigureAwait(true);
+
+        suggested.ShouldBe(exported.Name + ProjectArchive.Extension);
+        main.Project.Project.SameAs(exported).ShouldBeTrue();
+        main.Project.Session!.Replay.Traits[plate.FormKey].Keys.ShouldBe(["vanilla:ArmorHeavy"]);
+        ProjectFolder.IsProject(game.Tree.Path("Shared")).ShouldBeTrue();
+        main.Project.Dispose();
+    });
+
+    [Fact]
+    public Task SavingIntoAFolderHoldingOtherFilesIsRefusedAndSaysWhy() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        game.Tree.File("Busy/notes.txt", "mine");
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path("Busy")));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+
+        ((System.Windows.Input.ICommand)main.SaveProject).Execute(null);
+        await Ui.Until(() => main.Status is not null, "the refusal to show").ConfigureAwait(true);
+
+        main.Status!.Tone.ShouldBe(StatusTone.Error);
+        main.Status.Text.ShouldBe(Formats.Format(Formats.ProblemNotEmpty, game.Tree.Path("Busy")));
+        Directory.GetFileSystemEntries(game.Tree.Path("Busy")).ShouldBe([game.Tree.Path("Busy/notes.txt")]);
+        main.Project!.Path.ShouldBeNull();
+        main.Project.Dispose();
+    });
+
+    [Fact]
     public Task ANewProjectSavedAndOpenedAgainKeepsItsChanges() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var modlist = game.Write();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
-        var file = game.Tree.Path("Armory" + ProjectFile.Extension);
+        var file = game.Tree.Path("Armory");
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         main.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
         main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
@@ -210,12 +265,14 @@ public sealed class MainWindowViewModelTests
         var modlist = game.Write();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
         var identity = ModlistIdentity.Of(modlist, Mutagen.Bethesda.GameRelease.SkyrimSE, "Skyrim");
-        var file = game.Tree.File("Newer" + ProjectFile.Extension, $"""
+        game.Tree.File("Newer/project.xml", $"""
             <project xmlns="urn:patchstudio:project" version="9" name="Newer" activeLayer="1">
               <modlist release="{identity.Release}" manager="{identity.Manager}" profile="{identity.Profile}" instance="{identity.Instance}" name="Skyrim"/>
-              <stack><layer id="1"/></stack><layers><layer id="1" name="L" target="esp"><actions/></layer></layers>
+              <stack><layer id="1"/></stack>
             </project>
             """);
+        game.Tree.File("Newer/layers/1.xml", """<layer xmlns="urn:patchstudio:project" version="9" id="1" name="L" target="esp"><rules/></layer>""");
+        var file = game.Tree.Path("Newer");
         main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
         bool? canSave = null;
         using var watch = main.SaveProject.CanExecute.Subscribe(c => canSave = c);
@@ -239,7 +296,8 @@ public sealed class MainWindowViewModelTests
     {
         using var game = new SkyrimMo2();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
-        var file = game.Tree.File("Broken" + ProjectFile.Extension, "<not a project");
+        game.Tree.File("Broken/project.xml", "<not a project");
+        var file = game.Tree.Path("Broken");
         main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
 
         // as the menu runs it, so a failure goes where the window shows it
@@ -259,7 +317,7 @@ public sealed class MainWindowViewModelTests
         var data = Data(game, game.Write());
         var patchers = PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers"));
         var first = new MainWindowViewModel(patchers, data);
-        var file = game.Tree.Path("Armory" + ProjectFile.Extension);
+        var file = game.Tree.Path("Armory");
         first.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         first.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
         await first.NewProject.Execute().ToTask().ConfigureAwait(true);
@@ -292,7 +350,7 @@ public sealed class MainWindowViewModelTests
         var data = Data(game, game.Write());
         var patchers = PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers"));
         var main = new MainWindowViewModel(patchers, data);
-        var file = game.Tree.Path("Armory" + ProjectFile.Extension);
+        var file = game.Tree.Path("Armory");
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         main.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
         bool? answer = null;
@@ -358,7 +416,7 @@ public sealed class MainWindowViewModelTests
         using var game = new SkyrimMo2();
         var data = Data(game, game.Write());
         var gui = GuiSettings.Load(data.Gui);
-        gui.LastProject = game.Tree.Path("Gone" + ProjectFile.Extension);
+        gui.LastProject = game.Tree.Path("Gone");
         gui.Save();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
 
@@ -374,7 +432,8 @@ public sealed class MainWindowViewModelTests
         using var game = new SkyrimMo2();
         var data = Data(game, game.Write());
         var gui = GuiSettings.Load(data.Gui);
-        gui.LastProject = game.Tree.File("Broken" + ProjectFile.Extension, "<not a project");
+        game.Tree.File("Broken/project.xml", "<not a project");
+        gui.LastProject = game.Tree.Path("Broken");
         gui.Save();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
 

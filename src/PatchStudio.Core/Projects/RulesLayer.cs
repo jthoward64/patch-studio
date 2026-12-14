@@ -1,19 +1,28 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Rules;
+
 namespace PatchStudio.Core.Projects;
 
-/// <summary>A layer of the project made by hand: the user's actions, written by one target.</summary>
+/// <summary>A layer of the project made by hand: its rules and the records it creates as they stand, written by one target.</summary>
 /// <param name="Id">Stable for the layer's life; names its file.</param>
 /// <param name="Name">What the user calls it.</param>
 /// <param name="Target">The ID of the writer that writes it, such as <see cref="Export.EspWriter.Id"/>.</param>
-/// <param name="Actions">The actions, oldest first.</param>
-public sealed record RulesLayer(string Id, string Name, string Target, IReadOnlyList<ProjectAction> Actions)
+/// <param name="Rules">Its rules in order; a later rule's change to a part wins over an earlier one's.</param>
+/// <param name="Created">The records it creates.</param>
+public sealed record RulesLayer(string Id, string Name, string Target, IReadOnlyList<Rule> Rules, IReadOnlyList<CreateRecord> Created)
 {
-    /// <inheritdoc/>
-    public bool Equals(RulesLayer? other) =>
-        other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Actions.SequenceEqual(other.Actions);
+    /// <summary>An empty layer.</summary>
+    public RulesLayer(string id, string name, string target)
+        : this(id, name, target, [], [])
+    {
+    }
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(Id, Name, Target, Actions.Count);
+    public bool Equals(RulesLayer? other) =>
+        other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Id, Name, Target, Rules.Count, Created.Count);
 }

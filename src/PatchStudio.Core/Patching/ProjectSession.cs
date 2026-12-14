@@ -270,6 +270,9 @@ public sealed class ProjectSession
         set => _history.Publishing = value;
     }
 
+    /// <summary>Renames the project; not a step undo takes back.</summary>
+    public ReplayResult Rename(string name) => _history.Rename(name);
+
     public ReplayResult Undo(IProgress<ChangeProgress>? progress = null) => _history.Undo(progress);
 
     public ReplayResult Redo(IProgress<ChangeProgress>? progress = null) => _history.Redo(progress);

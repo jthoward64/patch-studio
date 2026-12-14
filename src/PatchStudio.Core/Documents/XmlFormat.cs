@@ -73,10 +73,13 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema)
         return invalid is null ? Result.Ok(new LoadedXml(element, FromNewerVersion: false)) : invalid;
     }
 
+    /// <summary>Whether the file on disk was written by a newer version, so saving over it is refused.</summary>
+    public static bool FromNewer(string path) => File.Exists(path) && VersionOnDisk(path) > CurrentVersion;
+
     /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: the file on disk was written by a newer version.</exception>
     public static void Save(string path, XElement content)
     {
-        if (File.Exists(path) && VersionOnDisk(path) > CurrentVersion)
+        if (FromNewer(path))
         {
             throw new ProblemException(new WrittenByNewer(path));
         }

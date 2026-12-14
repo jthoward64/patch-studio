@@ -20,9 +20,8 @@ public static class TraitGestures
     internal const int Few = 16;
 
     /// <param name="step">The actions one command records, gestures among them.</param>
-    /// <param name="done">The project's actions before the step.</param>
-    /// <param name="rules">The rules <paramref name="done"/> leaves, in order, as its replay has them.</param>
-    /// <param name="replay">Replays actions for the given records only.</param>
+    /// <param name="rules">The rules of the layer the step goes into, in order; records are taken back out of these only.</param>
+    /// <param name="replay">Replays the project with the actions resolved so far applied, for the given records only.</param>
     /// <param name="progress">Told the share of the step's actions resolved.</param>
     /// <param name="given">
     /// The keywords of a Trait that records still carry once the actions apply, such as those their plugin gives; each is taken off them as the Trait is.
@@ -30,13 +29,11 @@ public static class TraitGestures
     /// </param>
     /// <returns>The step with each gesture replaced by rule actions.</returns>
     public static IReadOnlyList<ProjectAction> Resolve(
-        IReadOnlyList<ProjectAction> step, IReadOnlyList<ProjectAction> done, IReadOnlyList<Rule> rules,
+        IReadOnlyList<ProjectAction> step, IReadOnlyList<Rule> rules,
         Func<IReadOnlyList<ProjectAction>, IReadOnlySet<FormKey>, ReplayResult> replay, IProgress<double>? progress = null,
         Func<string, IReadOnlyList<FormKey>, IReadOnlyList<ProjectAction>, IReadOnlyList<(KeywordRef Keyword, FormKey Record)>>? given = null)
     {
         var resolved = new List<ProjectAction>();
-        // the project's actions and those resolved so far, handed to each replay without a copy
-        var actions = new List<ProjectAction>(done);
         for (var i = 0; i < step.Count; i++)
         {
             progress?.Report((double)i / step.Count);
@@ -75,26 +72,22 @@ public static class TraitGestures
             {
                 Resolved(taken);
             }
-            var after = replay(actions, records.ToHashSet());
+            var after = replay(resolved, records.ToHashSet());
             var left = records.Where(r => (after.Traits.GetValueOrDefault(r)?.ContainsKey(trait) ?? false) != on).ToList();
             if (left.Count > 0)
             {
                 Resolved(new AddRule(new Rule(FormSets.Filter(left), [on ? new HasTrait(trait, recipe) : new NotTrait(trait)])));
             }
-            foreach (var kept in on ? [] : (given?.Invoke(trait, records, actions) ?? []).GroupBy(k => k.Keyword))
+            foreach (var kept in on ? [] : (given?.Invoke(trait, records, resolved) ?? []).GroupBy(k => k.Keyword))
             {
                 Resolved(new AddRule(new Rule(FormSets.Filter([.. kept.Select(k => k.Record)]), [new RemoveKeyword(kept.Key)])));
             }
         }
 
-        // those rules with the actions resolved so far, which leave them in the same order as after the project's own
+        // the layer's rules with the actions resolved so far
         IReadOnlyList<Rule> Live() => resolved.Count == 0 ? rules : ProjectReplay.Rules([.. rules.Select(r => new AddRule(r)), .. resolved]);
 
-        void Resolved(ProjectAction action)
-        {
-            resolved.Add(action);
-            actions.Add(action);
-        }
+        void Resolved(ProjectAction action) => resolved.Add(action);
     }
 
     // takes the records out of every rule naming them that makes the change, keeping the rule's other changes on them

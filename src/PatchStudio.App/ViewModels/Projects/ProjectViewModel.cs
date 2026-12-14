@@ -249,7 +249,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     }
 
     /// <summary>What the window and prompts call the project.</summary>
-    public string DisplayName => Path is { } saved ? System.IO.Path.GetFileNameWithoutExtension(saved) : ModlistName ?? Strings.UntitledProject;
+    public string DisplayName => Project.Name;
 
     /// <param name="type">The kind of Edit.</param>
     /// <param name="writer">The writer ID to write it with in patcher config exports; null to leave it out.</param>

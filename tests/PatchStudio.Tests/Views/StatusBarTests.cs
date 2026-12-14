@@ -4,7 +4,6 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Patchers;
-using PatchStudio.Core.Projects;
 using PatchStudio.ViewModels;
 using PatchStudio.Views;
 using Shouldly;
@@ -20,7 +19,7 @@ public sealed class StatusBarTests
         var data = new UserData(game.Tree.Path("modlists.xml"), game.Tree.Path("settings.xml"), game.Tree.Path("gui.xml"), () => []);
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
         var window = new MainWindow { ViewModel = main };
-        var file = game.Tree.File("Broken" + ProjectFile.Extension, "<not a project");
+        var file = game.Tree.File("Broken", "<not a project");
         main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
         window.Show();
         var text = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "StatusText");

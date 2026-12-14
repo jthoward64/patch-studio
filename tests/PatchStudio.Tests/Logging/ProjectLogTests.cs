@@ -24,7 +24,7 @@ public sealed class ProjectLogTests
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var modlist = game.Write();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), MainWindowViewModelTests.Data(game, modlist));
-        var file = game.Tree.Path("Armory" + ProjectFile.Extension);
+        var file = game.Tree.Path("Armory");
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         main.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
         main.AskToSave.RegisterHandler(context => context.SetOutput(false));

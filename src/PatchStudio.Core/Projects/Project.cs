@@ -26,15 +26,18 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>Whether created records may take IDs from 0x001; null for Mutagen's rule for the game and header.</summary>
     public bool? LowerRange { get; init; }
 
+    /// <summary>Each flagged record's review flag.</summary>
+    public IReadOnlyDictionary<FormKey, FlagKind> Flags { get; init; } = new Dictionary<FormKey, FlagKind>();
+
     /// <summary>The ID each keyword no plugin defines takes in a plugin export, by editor ID, given on the first export that needs it and kept.</summary>
     public IReadOnlyDictionary<string, uint> KeywordIds { get; init; } = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>A project with one empty Plugin layer, active.</summary>
     public static Project New(string name, ModlistIdentity? modlist) => Of([], name, modlist);
 
-    /// <summary>A project whose one Plugin layer, active, holds the actions.</summary>
+    /// <summary>A project whose one Plugin layer, active, holds what the actions leave.</summary>
     public static Project Of(IReadOnlyList<ProjectAction> actions, string name = "Project", ModlistIdentity? modlist = null) =>
-        new(name, modlist, [new RulesLayer(FirstLayer, name, EspWriter.Id, actions)], [new LayerItem(FirstLayer)], FirstLayer);
+        LayerEdits.Apply(new(name, modlist, [new RulesLayer(FirstLayer, name, EspWriter.Id)], [new LayerItem(FirstLayer)], FirstLayer), FirstLayer, actions);
 
     /// <summary>The enabled layers in game order, lowest first.</summary>
     public IReadOnlyList<RulesLayer> Enabled
@@ -46,8 +49,12 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         }
     }
 
-    /// <summary>The enabled layers' actions in game order, as one list.</summary>
-    public IReadOnlyList<ProjectAction> Actions => [.. Enabled.SelectMany(l => l.Actions)];
+    /// <summary>The project as actions replaying to it: each enabled layer's created records and rules in game order, then the flags.</summary>
+    public IReadOnlyList<ProjectAction> Actions =>
+    [
+        .. Enabled.SelectMany(l => l.Created.Concat<ProjectAction>(l.Rules.Select(r => new AddRule(r)))),
+        .. Flags.GroupBy(f => f.Value).OrderBy(g => g.Key).Select(g => new SetFlag(g.Key, [.. g.Select(f => f.Key).OrderBy(k => k.ToString(), StringComparer.Ordinal)])),
+    ];
 
     /// <summary>The layer edits go into.</summary>
     public RulesLayer? Active => Layers.FirstOrDefault(l => l.Id == ActiveLayer);
@@ -62,7 +69,8 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         && Stack.SequenceEqual(other.Stack)
         && Layers.OrderBy(l => l.Id, StringComparer.Ordinal).SequenceEqual(other.Layers.OrderBy(l => l.Id, StringComparer.Ordinal))
         && Same(OutputNames, other.OutputNames, StringComparer.Ordinal)
-        && Same(KeywordIds, other.KeywordIds, EqualityComparer<uint>.Default);
+        && Same(KeywordIds, other.KeywordIds, EqualityComparer<uint>.Default)
+        && Flags.Count == other.Flags.Count && Flags.All(f => other.Flags.GetValueOrDefault(f.Key) == f.Value);
 
     private static bool Same<T>(IReadOnlyDictionary<string, T> first, IReadOnlyDictionary<string, T> second, IEqualityComparer<T> values) =>
         first.Count == second.Count && first.All(f => second.TryGetValue(f.Key, out var value) && values.Equals(f.Value, value));

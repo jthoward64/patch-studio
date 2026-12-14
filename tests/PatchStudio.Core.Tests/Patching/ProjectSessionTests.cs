@@ -685,8 +685,8 @@ public sealed class ProjectSessionTests
         session.Do([new AddRule(new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Able"))))]);
         var second = Exported(session, "second");
         var path = tree.Path("p.patchstudio");
-        ProjectFile.Save(path, session.Project);
-        var reopened = new ProjectSession(session.Records.Data, ProjectFile.Load(path).Unwrap().Project, [new FakePatcher("t", [])]);
+        ProjectFolder.Save(path, session.Project);
+        var reopened = new ProjectSession(session.Records.Data, ProjectFolder.Load(path).Unwrap().Project, [new FakePatcher("t", [])]);
         reopened.Do([new RemoveRule(Rule.For(zed))]);
         var third = Exported(reopened, "third");
 
@@ -965,7 +965,8 @@ public sealed class ProjectSessionTests
         master.Armors.AddNew("Hood");
         var tagged = new AddRule(new Rule(new RecordTypeIs("Armor"), [new AddNameTag(NameTagPosition.Suffix, "[T]")]));
         var created = new CreateRecord("Armor", ProjectRecords.Next([tagged]), "MadeHood");
-        var session = Open(tree, master, Project.Of([tagged, created]), new FakePatcher("p", []));
+        var session = Open(tree, master, Project.Of([tagged]), new FakePatcher("p", []));
+        session.Do([created]);
         var failing = true;
         session.Publishing = () =>
         {
@@ -980,7 +981,7 @@ public sealed class ProjectSessionTests
         var named = new AddRule(new Rule(new RecordTypeIs("Armor"), [new SetName("Named")]));
         session.Do([named]);
 
-        session.Actions.ShouldBe([tagged, created, named]);
+        session.Actions.ShouldBe([created, tagged, named]);
         var reopened = Open(tree, master, Project.Of([tagged, created, named]), new FakePatcher("p", []));
         session.Replay.Edits.Select(e => e.Edit).ShouldBe(reopened.Replay.Edits.Select(e => e.Edit), ignoreOrder: true);
         session.Replay.EditsOn[created.Record].Select(e => e.Edit.Change).ShouldBe([new AddNameTag(NameTagPosition.Suffix, "[T]"), new SetName("Named")]);
@@ -993,13 +994,13 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var hood = master.Armors.AddNew("Hood");
         var boots = master.Armors.AddNew("Boots");
-        AddRule Named(string name) => new(new Edit(hood.FormKey, new SetName(name)));
+        Rule Named(string name) => Rule.For(new Edit(hood.FormKey, new SetName(name)));
         var project = new Project(
             "P", null,
             [
-                new RulesLayer("low", "Low", EspWriter.Id, [Named("Low")]),
-                new RulesLayer("high", "High", EspWriter.Id, [Named("High")]),
-                new RulesLayer("off", "Off", EspWriter.Id, [Named("Off")]),
+                new RulesLayer("low", "Low", EspWriter.Id, [Named("Low")], []),
+                new RulesLayer("high", "High", EspWriter.Id, [Named("High")], []),
+                new RulesLayer("off", "Off", EspWriter.Id, [Named("Off")], []),
             ],
             [new LayerItem("low"), new FolderItem("F", [new LayerItem("high"), new LayerItem("off", Enabled: false)])],
             "low");
@@ -1011,13 +1012,57 @@ public sealed class ProjectSessionTests
         session.Do([step]);
 
         var saved = session.Project;
-        saved.Layers.Single(l => l.Id == "low").Actions.ShouldBe([Named("Low"), step]);
-        saved.Layers.Single(l => l.Id == "high").Actions.ShouldBe([Named("High")]);
-        saved.Layers.Single(l => l.Id == "off").Actions.ShouldBe([Named("Off")]);
-        session.Actions.ShouldBe([Named("Low"), step, Named("High")]);
+        saved.Layers.Single(l => l.Id == "low").Rules.ShouldBe([Named("Low"), step.Rule]);
+        saved.Layers.Single(l => l.Id == "high").Rules.ShouldBe([Named("High")]);
+        saved.Layers.Single(l => l.Id == "off").Rules.ShouldBe([Named("Off")]);
+        session.Actions.ShouldBe([new AddRule(Named("Low")), step, new AddRule(Named("High"))]);
         session.Undo();
         session.SameAs(project).ShouldBeTrue();
         Should.Throw<InvalidOperationException>(() => Open(tree, master, project with { ActiveLayer = null }, new FakePatcher("p", [])).Do([step]));
+    }
+
+    [Fact]
+    public void AGestureTakesRecordsBackOutOfTheActiveLayersRulesOnlyAndOverridesWhatALowerLayerGives()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var boots = master.Armors.AddNew("Boots");
+        var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
+        var lower = new Rule(new AnyOf([new FormIs(hood.FormKey), new FormIs(boots.FormKey)]), [new HasTrait("p:tag")]);
+        var own = new Rule(new FormIs(boots.FormKey), [new HasTrait("p:tag")]);
+        var project = new Project(
+            "P", null, [new RulesLayer("low", "Low", EspWriter.Id, [lower], []), new RulesLayer("top", "Top", EspWriter.Id, [own], [])],
+            [new LayerItem("low"), new LayerItem("top")], "top");
+        var session = Open(tree, master, project, new FakePatcher("p", [tag]));
+
+        session.Do([new RemoveTrait("p:tag", [hood.FormKey, boots.FormKey])]);
+
+        var saved = session.Project;
+        saved.Layers.Single(l => l.Id == "low").ShouldBe(project.Layers[0]);
+        saved.Layers.Single(l => l.Id == "top").Rules.ShouldBe([new Rule(new AnyOf([new FormIs(hood.FormKey), new FormIs(boots.FormKey)]), [new NotTrait("p:tag")])]);
+        session.Replay.Traits.GetValueOrDefault(hood.FormKey)?.ContainsKey("p:tag").ShouldNotBe(true);
+        session.Replay.Traits.GetValueOrDefault(boots.FormKey)?.ContainsKey("p:tag").ShouldNotBe(true);
+    }
+
+    [Fact]
+    public void TakingOutOrReplacingARuleTheActiveLayerDoesNotHoldIsRefusedAndChangesNothing()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var lower = Rule.For(new Edit(hood.FormKey, new SetName("Cowl")));
+        var project = new Project(
+            "P", null, [new RulesLayer("low", "Low", EspWriter.Id, [lower], []), new RulesLayer("top", "Top", EspWriter.Id)],
+            [new LayerItem("low"), new LayerItem("top")], "top");
+        var session = Open(tree, master, project, new FakePatcher("p", []));
+
+        Should.Throw<InvalidOperationException>(() => session.Do([new RemoveRule(lower)]));
+        Should.Throw<InvalidOperationException>(() => session.Do([new ReplaceRule(lower, [lower with { Changes = [new SetName("Hat")] }])]));
+
+        session.SameAs(project).ShouldBeTrue();
+        session.CanUndo.ShouldBeFalse();
+        session.Replay.Edits.Select(e => e.Edit.Change).ShouldBe([new SetName("Cowl")]);
     }
 
     [Fact]

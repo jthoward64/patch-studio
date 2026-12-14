@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using Shouldly;
 
@@ -123,6 +124,43 @@ public sealed class RecipeRunTypeTests
             .. SuggestionStates.For(
                 sessions, replay, [armor], Modlist,
                 coverage.Ask(sessions, coverage.Recipes, new Dictionary<string, GroupChoice>(), null, true, settings),
+                TestContext.Current.CancellationToken).Select(s => s.Trait.QualifiedName),
+        ];
+    }
+
+    [Fact]
+    public void ATraitTheRecordShowsButCannotBeStrippedOfIsReplacedOnlyWhenTheRunReplacesItsGroupAndOnlyOnce()
+    {
+        // the record shows "a:shown", as a name tag would; one Recipe picks "a:new", which adds a keyword, and another picks "a:later" once that is
+        // assumed, all of one exclusive group
+        var added = FakeRecords.Keyword("ShownNew");
+        var sessions = PatcherSessions.Open(
+            [
+                new FakePatcher(
+                    "a",
+                    [
+                        new FakeTrait("shown", _ => [], "tag", group: "T", present: _ => true),
+                        new FakeTrait("new", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(added)))], "tag", group: "T"),
+                        new FakeTrait("later", _ => [], "tag", group: "T"),
+                    ],
+                    [
+                        new FakeRecipe("first", _ => ["a:new"], new HashSet<string> { "a:shown", "a:new", "a:later" }, type: Covers),
+                        new FakeRecipe("second", _ => ["a:later"], type: Covers, when: a => a.Assumed.Count > 0),
+                    ]),
+            ],
+            Modlist);
+        var armor = FakeRecords.Armor("ShownArmor", "Shown Armor");
+        var replay = GestureReplay.Replay([], sessions, _ => armor);
+        var coverage = RecipeRunType.Of(sessions)[1];
+
+        Suggested(GroupChoice.Merge).ShouldBeEmpty();
+        Suggested(GroupChoice.Replace).ShouldBe(["a:new"]);
+
+        List<string> Suggested(GroupChoice choice) =>
+        [
+            .. SuggestionStates.For(
+                sessions, replay, [armor], Modlist,
+                coverage.Ask(sessions, coverage.Recipes, new Dictionary<string, GroupChoice> { ["T"] = choice }, null, true, new Dictionary<string, object>()),
                 TestContext.Current.CancellationToken).Select(s => s.Trait.QualifiedName),
         ];
     }

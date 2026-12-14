@@ -123,7 +123,7 @@ public static class SuggestionStates
         var appliedGroups = applied.Select(a => sessions.FindTrait(a)?.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
         // judged on the record as it stands, so one Recipe's suggestions do not skip another's
         var had = skipped.Where(g => g.Any(t => applied.Contains(t.QualifiedName) || Present(t, record))).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
-        var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), ask.Running, ask.Sex) { Settings = ask.Picked };
+        var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), ask.Running, ask.Sex) { Settings = ask.Picked, Replacing = ask.Replaced };
         var asks = recipes.Select(r => Untrusted.Holds(static (r, t) => r.RecordTypes.Contains(t), r.Recipe, record.RecordType)).ToList();
         List<Found> found = [];
         var context = record;
@@ -151,7 +151,7 @@ public static class SuggestionStates
                         && !(trait.Trait.Info.ExclusiveGroup is { } group && appliedGroups.Contains(group))
                         && !found.Any(f => f.Suggestion.Trait == suggestion.Trait && (f.Pass < pass || (f.Recipe == i && f.Suggestion.Sex == suggestion.Sex)))
                         && !(suggestion.Fallback && found.Any(f => f.Suggestion.Fallback && f.Pass < pass && f.Trait.Trait.Info.ExclusiveGroup is { } earlier && earlier == trait.Trait.Info.ExclusiveGroup))
-                        && ((trait.Trait.Info.ExclusiveGroup is { } held && guessed.Contains(held)) || !Held(trait, groups, context)))
+                        && ((trait.Trait.Info.ExclusiveGroup is { } held && guessed.Contains(held)) || Replacing(ask, trait, found, pass) || !Held(trait, groups, context)))
                     {
                         found.Add(new Found(i, suggestion, trait, pass));
                     }
@@ -182,6 +182,11 @@ public static class SuggestionStates
         }
         return [.. found.Where(f => !Yields(f, found))];
     }
+
+    // replaced, and no earlier pass picked another of its exclusive group; what the record shows of the group is what the run replaces
+    private static bool Replacing(SuggestionAsk ask, SessionTrait trait, List<Found> found, int pass) =>
+        ask.Replaced.Contains(trait.QualifiedName)
+        && !found.Any(f => f.Pass < pass && f.Trait.Trait.Info.ExclusiveGroup is { } group && group == trait.Trait.Info.ExclusiveGroup);
 
     // fallbacks that stand and do not clash, less those that gave way once assumed
     private static HashSet<string> Standing(List<Found> found, HashSet<string> spent) =>

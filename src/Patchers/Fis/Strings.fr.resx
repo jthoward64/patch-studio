@@ -99,4 +99,19 @@
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>Règles Complex Sorter pour {0}</value>
   </data>
+  <data name="SettingTagSet" xml:space="preserve">
+    <value>Jeu d'étiquettes</value>
+  </data>
+  <data name="SettingTagSetDescription" xml:space="preserve">
+    <value>Le jeu d'étiquettes de Complex Sorter qui nomme les étiquettes que donnent ses règles</value>
+  </data>
+  <data name="SettingTagSetChosen" xml:space="preserve">
+    <value>Selon le choix des plugins ({0})</value>
+  </data>
+  <data name="SettingOwnRules" xml:space="preserve">
+    <value>Utiliser les règles propres à PatchStudio</value>
+  </data>
+  <data name="SettingOwnRulesDescription" xml:space="preserve">
+    <value>Là où aucune règle de Complex Sorter n'étiquette un objet, l'étiqueter d'après ses emplacements, ses mots-clés et sa valeur d'armure</value>
+  </data>
 </root>

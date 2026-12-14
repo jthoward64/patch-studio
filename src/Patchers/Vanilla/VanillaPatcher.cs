@@ -22,7 +22,7 @@ public sealed class VanillaPatcher() : GamePatcher("vanilla", Strings.PatcherNam
         IReadOnlyList<ITrait> all = [.. traits, .. CraftedAt(modlist)];
         return PatcherOpening.Opened(new PatcherSession(
             all,
-            [skyrim ? new SkyrimSuggestions(Manifest.Id, traits) : new Fallout4Suggestions(Manifest.Id, traits)],
+            skyrim ? [new SkyrimSuggestions(Manifest.Id, traits), new SkyrimMaterials(Manifest.Id, traits)] : [new Fallout4Suggestions(Manifest.Id, traits)],
             layout: KeywordLayout.Build(all, WarnOn, advanced, (category, section) => section is not null ? null : category == Strings.CategoryCraftedAt ? Strings.HelpCraftedAt : help.GetValueOrDefault(category)),
             facts: VanillaFacts.All));
     }

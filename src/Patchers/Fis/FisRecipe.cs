@@ -10,11 +10,13 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Fis;
 
 /// <summary>
-/// Suggests a first-slot FIS tag for armor and weapons that have none: the Complex Sorter rules mods ship first, else the first
-/// candidate of PatchStudio's own rules that FIS defines.
+/// Suggests a first-slot FIS tag for armor and weapons that have none, or another for those a run retags: the Complex Sorter rules mods
+/// ship first, in the tag set picked, else the first candidate of PatchStudio's own rules that FIS defines, unless they are turned off.
 /// </summary>
-internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisInstanceNames names, Lazy<CsRuleBook?> book, FisConfigurationTrait? configuration) : IRecipe
+internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisInstanceNames names, CsRuleBooks books, FisConfigurationTrait? configuration) : IRecipe
 {
+    private static readonly ToggleSetting OwnRules = new("own-rules", Strings.SettingOwnRules, true, Strings.SettingOwnRulesDescription);
+
     private const string Patcher = "fis";
 
     // how deep leveled lists inside leveled lists are followed
@@ -26,7 +28,16 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
 
     public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string>([.. ItemTypes.Inventory, "LeveledItem", .. configuration is null ? Array.Empty<string>() : ["InstanceNamingRules"]], StringComparer.Ordinal);
 
-    public IReadOnlySet<string> Traits => field ??= FisArmorRules.Tags.Concat(FisWeaponRules.Tags).Concat(book.Value?.Tags ?? [])
+    public IReadOnlyList<RecipeSetting> Settings => field ??= [.. TagSet is { } tagSet ? [tagSet] : Array.Empty<RecipeSetting>(), OwnRules];
+
+    // the tag set the plugins choose, or another one they name; null without a choice to make
+    private ChoiceSetting? TagSet => field ??= books.Chosen is { TagSets.Count: > 1 } chosen
+        ? new ChoiceSetting(
+            "tag-set", Strings.SettingTagSet,
+            [new SettingChoice("", Strings.FormatSettingTagSetChosen(chosen.TagSet)), .. chosen.TagSets.Select(s => new SettingChoice(s, s))], "", Strings.SettingTagSetDescription)
+        : null;
+
+    public IReadOnlySet<string> Traits => field ??= FisArmorRules.Tags.Concat(FisWeaponRules.Tags).Concat(books.Chosen?.Tags ?? [])
         .Where(t => config.Tags.Get(t) is not null)
         .Concat(configuration is null ? [] : [FisConfigurationTrait.TraitName])
         .Select(Qualified)
@@ -40,23 +51,27 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
                 ? [new Suggestion(Qualified(FisConfigurationTrait.TraitName), Strings.FormatReasonNamingRule(record.EditorId))]
                 : [];
         }
-        if (record.Name is not { } name || config.Parse(name).First is not null)
+        if (record.Name is not { } name || (config.Parse(name).First is { } shown && !ask.Replacing.Contains(Qualified(shown))))
         {
             return [];
         }
-        return (Packed(record) ?? Guessed(record) ?? Listed(record, 0)) is var (keyword, reason) && !ask.Dismissed.Contains(Qualified(keyword)) ? [new Suggestion(Qualified(keyword), reason)] : [];
+        var rules = new Rules(books.For(TagSet is { } tagSet && ask.Value(tagSet) is { Length: > 0 } picked ? picked : null), ask.Value(OwnRules));
+        return (Packed(record, rules) ?? Guessed(record, rules) ?? Listed(record, 0, rules)) is var (keyword, reason)
+            && keyword != config.Parse(name).First && !ask.Dismissed.Contains(Qualified(keyword))
+            ? [new Suggestion(Qualified(keyword), reason)]
+            : [];
     }
 
-    private (string Tag, string Reason)? Packed(IRecordContext record) =>
-        book.Value is { } rules && CsItems.For(record, modlist) is { } item && rules.Tag(item) is var (tag, file) && config.Tags.Get(tag) is not null
+    private (string Tag, string Reason)? Packed(IRecordContext record, Rules rules) =>
+        rules.Book is { } book && CsItems.For(record, modlist) is { } item && book.Tag(item) is var (tag, file) && config.Tags.Get(tag) is not null
             ? (tag, Strings.FormatReasonComplexSorter(file))
             : null;
 
-    private (string Tag, string Reason)? Guessed(IRecordContext record) =>
-        Guess(record) is { } hit && hit.Tags.FirstOrDefault(t => config.Tags.Get(t) is not null) is { } tag ? (tag, hit.Reason) : null;
+    private (string Tag, string Reason)? Guessed(IRecordContext record, Rules rules) =>
+        rules.Own && Guess(record) is { } hit && hit.Tags.FirstOrDefault(t => config.Tags.Get(t) is not null) is { } tag ? (tag, hit.Reason) : null;
 
     // a named leveled list names what it hands out: the tag of the first entry that shows one or would be suggested one
-    private (string Tag, string Reason)? Listed(IRecordContext record, int depth)
+    private (string Tag, string Reason)? Listed(IRecordContext record, int depth, Rules rules)
     {
         if (record.Record is not ILeveledItemGetter list || depth > ListDepth)
         {
@@ -71,13 +86,13 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
             }
             if (item.RecordType == "LeveledItem")
             {
-                if (Listed(item, depth + 1) is { } nested)
+                if (Listed(item, depth + 1, rules) is { } nested)
                 {
                     return nested;
                 }
                 continue;
             }
-            var tag = names.Visible(item) is { } shown && config.Parse(shown).First is { } own ? own : (Packed(item) ?? Guessed(item))?.Tag;
+            var tag = names.Visible(item) is { } shown && config.Parse(shown).First is { } own ? own : (Packed(item, rules) ?? Guessed(item, rules))?.Tag;
             if (tag is not null)
             {
                 return (tag, Strings.FormatReasonHandsOut(item.Name ?? item.EditorId ?? form.ToString()));
@@ -99,4 +114,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
         [.. record.Keywords.Select(modlist.KeywordEditorId).OfType<string>()];
 
     private static string Qualified(string tag) => $"{Patcher}:{tag}";
+
+    // the Complex Sorter rules a run reads, and whether PatchStudio's own rules follow them
+    private sealed record Rules(CsRuleBook? Book, bool Own);
 }

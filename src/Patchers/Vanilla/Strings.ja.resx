@@ -166,6 +166,12 @@
     <value>バニラkeywordの提案</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>アイテムのデータと名前から得られる、重量クラス、スロット、素材、武器タイプ、ベンダーのkeyword</value>
+    <value>アイテムのデータと名前から得られる、重量クラス、スロット、武器タイプ、ベンダーのキーワード</value>
+  </data>
+  <data name="MaterialName" xml:space="preserve">
+    <value>名前から素材</value>
+  </data>
+  <data name="MaterialDescription" xml:space="preserve">
+    <value>アーマーや武器の名前が示す素材の素材キーワード</value>
   </data>
 </root>

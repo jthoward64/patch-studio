@@ -169,7 +169,7 @@
     <value>Suggested vanilla keywords</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>Weight class, slot, material, weapon type and vendor keywords from the item's data and name</value>
+    <value>Weight class, slot, weapon type and vendor keywords from the item's data and name</value>
   </data>
   <data name="HelpCraftedAt" xml:space="preserve">
     <value>The workbench whose menu lists the recipe; it shows at every workbench carrying that keyword and nowhere else.</value>
@@ -281,5 +281,11 @@
   </data>
   <data name="NoteAnimHelmetCoversMouth" xml:space="preserve">
     <value>Actors wearing it skip eating animations that need the mouth.</value>
+  </data>
+  <data name="MaterialName" xml:space="preserve">
+    <value>Material From Name</value>
+  </data>
+  <data name="MaterialDescription" xml:space="preserve">
+    <value>Material keywords for the material an armor's or weapon's name names</value>
   </data>
 </root>

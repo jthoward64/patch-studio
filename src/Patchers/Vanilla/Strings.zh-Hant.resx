@@ -166,6 +166,12 @@
     <value>建議的原版關鍵字</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>依據物品資料與名稱產生的重量等級、欄位、材質、武器類型與商人關鍵字</value>
+    <value>依據物品資料與名稱產生的重量等級、欄位、武器類型與商人關鍵字</value>
+  </data>
+  <data name="MaterialName" xml:space="preserve">
+    <value>依名稱定材質</value>
+  </data>
+  <data name="MaterialDescription" xml:space="preserve">
+    <value>護甲或武器名稱中所指材質的材質關鍵字</value>
   </data>
 </root>

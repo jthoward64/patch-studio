@@ -102,4 +102,19 @@
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>Complex Sorter rules for {0}</value>
   </data>
+  <data name="SettingTagSet" xml:space="preserve">
+    <value>Tag set</value>
+  </data>
+  <data name="SettingTagSetDescription" xml:space="preserve">
+    <value>Which of Complex Sorter's tag sets names the tags its rules give</value>
+  </data>
+  <data name="SettingTagSetChosen" xml:space="preserve">
+    <value>As the plugins choose ({0})</value>
+  </data>
+  <data name="SettingOwnRules" xml:space="preserve">
+    <value>Use PatchStudio's own rules</value>
+  </data>
+  <data name="SettingOwnRulesDescription" xml:space="preserve">
+    <value>Where no Complex Sorter rule tags an item, tag it by its slots, keywords and armor rating</value>
+  </data>
 </root>

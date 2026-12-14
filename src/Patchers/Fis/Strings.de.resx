@@ -99,4 +99,19 @@
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>Complex-Sorter-Regeln für {0}</value>
   </data>
+  <data name="SettingTagSet" xml:space="preserve">
+    <value>Tag-Satz</value>
+  </data>
+  <data name="SettingTagSetDescription" xml:space="preserve">
+    <value>Welcher Tag-Satz von Complex Sorter die Tags benennt, die seine Regeln vergeben</value>
+  </data>
+  <data name="SettingTagSetChosen" xml:space="preserve">
+    <value>Wie die Plugins wählen ({0})</value>
+  </data>
+  <data name="SettingOwnRules" xml:space="preserve">
+    <value>Die eigenen Regeln von PatchStudio verwenden</value>
+  </data>
+  <data name="SettingOwnRulesDescription" xml:space="preserve">
+    <value>Wo keine Complex-Sorter-Regel einen Gegenstand taggt, ihn nach Slots, Schlüsselwörtern und Rüstungswert taggen</value>
+  </data>
 </root>

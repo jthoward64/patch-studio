@@ -50,6 +50,9 @@ internal sealed class CsPlugin
     public CsRuleSet? Set(CsSectionKey key) => _sets.GetValueOrDefault(key);
 
     /// <summary>Its sections for a tag set, by canonical name, in file order.</summary>
+    /// <summary>The tag sets it writes to, by canonical name.</summary>
+    public IEnumerable<string> TagSets => _tagSets.Select(t => t.Set).Distinct(StringComparer.Ordinal);
+
     public IEnumerable<IReadOnlyList<(string Key, string Value)>> TagSet(string set) => _tagSets.Where(t => t.Set == set).Select(t => t.Lines);
 
     /// <returns>Null for a file without a plugin ID.</returns>

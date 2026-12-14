@@ -166,6 +166,12 @@
     <value>Vorgeschlagene Vanilla-Schlüsselwörter</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>Gewichtsklassen-, Slot-, Material-, Waffentyp- und Händler-Schlüsselwörter aus den Daten und dem Namen des Gegenstands</value>
+    <value>Gewichtsklassen-, Slot-, Waffentyp- und Händler-Schlüsselwörter aus den Daten und dem Namen des Gegenstands</value>
+  </data>
+  <data name="MaterialName" xml:space="preserve">
+    <value>Material aus dem Namen</value>
+  </data>
+  <data name="MaterialDescription" xml:space="preserve">
+    <value>Material-Schlüsselwörter für das Material, das der Name einer Rüstung oder Waffe nennt</value>
   </data>
 </root>

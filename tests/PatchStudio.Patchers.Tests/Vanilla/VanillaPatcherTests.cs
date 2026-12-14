@@ -422,7 +422,7 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
-    public void SuggestsFromTheItemsDataAlwaysAndFromItsNameOnlyWhenRun()
+    public void SuggestsFromTheItemsDataAlwaysAndItsMaterialFromItsNameOnlyWhenTheMaterialTypeRuns()
     {
         var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
         string[] ids = ["ArmorHeavy", "ArmorClothing", "ArmorCuirass", "ClothingBody", "ArmorMaterialIron", "ArmorMaterialIronBanded", "VendorItemArmor",
@@ -438,7 +438,9 @@ public sealed class VanillaPatcherTests
         hammer.Name = "Steel Warhammer";
         hammer.Data = new Skyrim.WeaponData { AnimationType = Skyrim.WeaponAnimationType.TwoHandAxe };
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
-        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
+        var recipes = BuiltPatchers.Open("vanilla", modlist).Recipes;
+        var recipe = recipes.Single(r => r.Info.Name == "suggest");
+        var material = recipes.Single(r => r.Info.Name == "material");
 
         recipe.Type.ShouldBeNull();
         recipe.RecordTypes.ShouldBe(["Armor", "Weapon"], ignoreOrder: true);
@@ -448,11 +450,14 @@ public sealed class VanillaPatcherTests
             ("vanilla:ArmorCuirass", "Covers the Body slot"),
             ("vanilla:VendorItemArmor", "Armor"),
         ]);
-        recipe.Suggest(modlist.Context(cuirass), RecipeAsks.Run()).Select(s => s.Trait).ShouldContain("vanilla:ArmorMaterialIronBanded");
-        recipe.Suggest(modlist.Context(hammer), RecipeAsks.Shown("vanilla:VendorItemWeapon")).Select(s => s.Trait).ShouldBe(["vanilla:WeapTypeWarhammer"]);
-        recipe.Suggest(modlist.Context(hammer), RecipeAsks.Run("vanilla:VendorItemWeapon")).Select(s => s.Trait).ShouldBe(
-            ["vanilla:WeapTypeWarhammer", "vanilla:WeapMaterialSteel"]);
-        recipe.Traits.ShouldBe(ids.Select(id => $"vanilla:{id}"), ignoreOrder: true);
+        recipe.Suggest(modlist.Context(cuirass), RecipeAsks.Run()).Select(s => s.Trait).ShouldNotContain("vanilla:ArmorMaterialIronBanded");
+        recipe.Suggest(modlist.Context(hammer), RecipeAsks.Run("vanilla:VendorItemWeapon")).Select(s => s.Trait).ShouldBe(["vanilla:WeapTypeWarhammer"]);
+        recipe.Traits.ShouldBe(ids.Where(id => !id.Contains("Material", StringComparison.Ordinal)).Select(id => $"vanilla:{id}"), ignoreOrder: true);
+        (material.Type.ShouldNotBeNull().Id, material.Type.DisplayName).ShouldBe(("vanilla:material", "Material From Name"));
+        material.Suggest(modlist.Context(cuirass), RecipeAsks.Shown()).ShouldBeEmpty();
+        material.Suggest(modlist.Context(cuirass), RecipeAsks.Run()).Select(s => (s.Trait, s.Reason)).ShouldBe([("vanilla:ArmorMaterialIronBanded", "Name contains \"Iron Banded\"")]);
+        material.Suggest(modlist.Context(hammer), RecipeAsks.Run()).Select(s => s.Trait).ShouldBe(["vanilla:WeapMaterialSteel"]);
+        material.Traits.ShouldBe(["vanilla:ArmorMaterialIron", "vanilla:ArmorMaterialIronBanded", "vanilla:WeapMaterialSteel"], ignoreOrder: true);
     }
 
     [Fact]
@@ -475,7 +480,7 @@ public sealed class VanillaPatcherTests
         var robes = Armor("Robes", Skyrim.ArmorType.Clothing, Skyrim.BipedObjectFlag.Body | Skyrim.BipedObjectFlag.Amulet);
         var circlet = Armor("Circlet", Skyrim.ArmorType.Clothing, Skyrim.BipedObjectFlag.Circlet);
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
-        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
+        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.Single(r => r.Info.Name == "suggest");
         IEnumerable<string> Suggested(Skyrim.Armor armor) => recipe.Suggest(modlist.Context(armor), RecipeAsks.Shown()).Select(s => s.Trait);
 
         Suggested(helmet).ShouldBe(["vanilla:ArmorHeavy", "vanilla:ArmorHelmet", "vanilla:VendorItemArmor"]);
@@ -495,7 +500,7 @@ public sealed class VanillaPatcherTests
         var ring = master.Armors.AddNew("Band");
         ring.BodyTemplate = new Skyrim.BodyTemplate { ArmorType = Skyrim.ArmorType.Clothing, FirstPersonFlags = Skyrim.BipedObjectFlag.Ring };
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
-        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
+        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.Single(r => r.Info.Name == "suggest");
         var context = modlist.Context(ring);
         var moved = Contract.Edits.EffectiveContext.Of(context, [new Edit(ring.FormKey, new AddBipedSlot(32)), new Edit(ring.FormKey, new RemoveBipedSlot(36))], modlist);
 

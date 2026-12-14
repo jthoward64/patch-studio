@@ -6,6 +6,9 @@ namespace PatchStudio.Patchers.Fis.ComplexSorter;
 /// <summary>A tag set's idents to final tags, with fallbacks between idents, as <c>ScriptConfiguration.readTags</c> builds them.</summary>
 internal sealed class CsTagSet
 {
+    /// <summary>The section of fallbacks between idents, which is not a tag set of its own.</summary>
+    public const string FallbackSet = "Fallbacks";
+
     private const int MaxFallbacks = 100;
 
     private readonly Dictionary<string, string> _tags;
@@ -20,7 +23,7 @@ internal sealed class CsTagSet
     /// <param name="plugins">The active plugins, in registry order.</param>
     /// <param name="data">The data folder's <c>Rules (Tag Configuration)/tags.ini</c>; null when there is none.</param>
     public static CsTagSet Build(string name, IReadOnlyList<CsPlugin> plugins, CsIni? data) =>
-        new(Read(name, plugins, data), Read("Fallbacks", plugins, data));
+        new(Read(name, plugins, data), Read(FallbackSet, plugins, data));
 
     public bool Has(string ident) => _tags.TryGetValue(ident, out var tag) && tag.Length > 0;
 

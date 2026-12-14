@@ -163,9 +163,15 @@
     <value>建议的原版关键字</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>根据物品数据和名称得出的重量等级、部位、材质、武器类型和商人关键字</value>
+    <value>根据物品数据和名称得出的重量等级、部位、武器类型和商人关键字</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
     <value>原版</value>
+  </data>
+  <data name="MaterialName" xml:space="preserve">
+    <value>按名称定材质</value>
+  </data>
+  <data name="MaterialDescription" xml:space="preserve">
+    <value>护甲或武器名称中所指材质的材质关键字</value>
   </data>
 </root>

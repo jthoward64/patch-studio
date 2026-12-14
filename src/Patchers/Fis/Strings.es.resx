@@ -99,4 +99,19 @@
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>Reglas de Complex Sorter para {0}</value>
   </data>
+  <data name="SettingTagSet" xml:space="preserve">
+    <value>Conjunto de etiquetas</value>
+  </data>
+  <data name="SettingTagSetDescription" xml:space="preserve">
+    <value>Qué conjunto de etiquetas de Complex Sorter nombra las etiquetas que dan sus reglas</value>
+  </data>
+  <data name="SettingTagSetChosen" xml:space="preserve">
+    <value>Según elijan los plugins ({0})</value>
+  </data>
+  <data name="SettingOwnRules" xml:space="preserve">
+    <value>Usar las reglas propias de PatchStudio</value>
+  </data>
+  <data name="SettingOwnRulesDescription" xml:space="preserve">
+    <value>Donde ninguna regla de Complex Sorter etiqueta un objeto, etiquetarlo por sus ranuras, palabras clave y valor de armadura</value>
+  </data>
 </root>

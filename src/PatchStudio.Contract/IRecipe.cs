@@ -48,6 +48,9 @@ public sealed record RecipeAsk(IReadOnlySet<string> Dismissed, bool Running = fa
     /// <summary>The keywords the record carries only because other suggestions are assumed taken, to see what follows from them.</summary>
     public IReadOnlySet<FormKey> Assumed { get; init; } = new HashSet<FormKey>();
 
+    /// <summary>Qualified names of the Traits the run replaces: suggest them even where the record shows one already, unless it shows that one.</summary>
+    public IReadOnlySet<string> Replacing { get; init; } = new HashSet<string>();
+
     /// <summary>The values the user picked for the run's settings, by <see cref="RecipeSetting.Id"/>; empty outside a run.</summary>
     public IReadOnlyDictionary<string, object> Settings { get; init; } = new Dictionary<string, object>();
 

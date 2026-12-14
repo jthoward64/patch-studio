@@ -26,11 +26,17 @@ internal sealed class CsRuleBook
     private readonly CsTagSet _tags;
     private readonly Lazy<(Dictionary<string, List<(string Key, string Value)>> Rules, int Skipped)> _namingRules;
 
-    private CsRuleBook(IModlistContext modlist, List<CsPlugin> active, CsTagSet tags)
+    private CsRuleBook(IModlistContext modlist, List<CsPlugin> active, CsTagSet tags, string tagSet, IReadOnlyList<string> tagSets)
     {
-        (_modlist, _active, _tags) = (modlist, active, tags);
+        (_modlist, _active, _tags, TagSet, TagSets) = (modlist, active, tags, tagSet, tagSets);
         _namingRules = new(NamingRegistry);
     }
+
+    /// <summary>The tag set it tags with, by canonical name.</summary>
+    public string TagSet { get; }
+
+    /// <summary>Every tag set the active plugins and the data folder's tag configuration name, in order of name.</summary>
+    public IReadOnlyList<string> TagSets { get; }
 
     /// <summary>Every tag its tag set can give, without brackets.</summary>
     public IEnumerable<string> Tags => _tags.Tags;
@@ -106,8 +112,10 @@ internal sealed class CsRuleBook
         return (rules, rules.Values.Sum(l => l.Count(x => x.Key is "MOVE_ASTERIX_TO_TOP" or "MODIFICATION_INSTRUCTIONS")));
     }
 
+    /// <param name="modlist">The modlist.</param>
+    /// <param name="tagSet">The tag set to tag with, by canonical name; null for the one the active plugins choose.</param>
     /// <returns>Null when the data folder has no Complex Sorter plugins or mod rules.</returns>
-    public static CsRuleBook? Load(IModlistContext modlist)
+    public static CsRuleBook? Load(IModlistContext modlist, string? tagSet = null)
     {
         var files = modlist.FilesUnder(Folder).Select(f => f.Replace('\\', '/')).ToList();
         if (files.Count == 0)
@@ -116,8 +124,14 @@ internal sealed class CsRuleBook
         }
         var plugins = Registry(files.Where(f => Directly(f, Folder + "Plugins/")).Select(f => Read(modlist, f) is { } ini ? CsPlugin.Read(f, ini) : null).OfType<CsPlugin>());
         var active = new Activation(modlist, plugins).Active;
-        var name = active.LastOrDefault(p => p.UseTagSet is not null)?.UseTagSet ?? "FIS1";
-        return new CsRuleBook(modlist, active, CsTagSet.Build(name, active, Read(modlist, Folder + "Rules (Tag Configuration)/tags.ini")));
+        var name = tagSet ?? active.LastOrDefault(p => p.UseTagSet is not null)?.UseTagSet ?? "FIS1";
+        var data = Read(modlist, Folder + "Rules (Tag Configuration)/tags.ini");
+        List<string> sets =
+        [
+            .. active.SelectMany(p => p.TagSets).Concat((data?.Sections ?? []).Select(s => CsNames.TagSet(s.Name))).Append("FIS1")
+                .Where(s => s != CsTagSet.FallbackSet).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase),
+        ];
+        return new CsRuleBook(modlist, active, CsTagSet.Build(name, active, data), name, sets);
     }
 
     /// <summary>The tag Complex Sorter gives the item, and the file of the rule that decided it; null for none.</summary>

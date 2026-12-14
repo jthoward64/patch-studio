@@ -6,6 +6,8 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Fis;
@@ -249,6 +251,66 @@ public sealed class FisComplexSorterTests
         trait.Expand(modlist.Context(gunRule)).Select(e => e.Change).ShouldBe([new AddNamingRuleEntry(0, "[Hit]", [], Order: 1)]);
         trait.Expand(modlist.Context(bladeRule)).Select(e => e.Change).ShouldBe([new AddNamingRuleEntry(0, "[Ring]", [], Order: 1)]);
         trait.AppliesTo(modlist.Context(unused)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ARunTagsWithTheTagSetPickedAndLeavesPatchStudiosOwnRulesOutWhenTurnedOff()
+    {
+        var bra = Armor("Gear_Bra", [36]);
+        var ring = Armor("Gear_Ring", [51]);
+        var modlist = Modlist();
+        modlist.Files[PackFile] = Header + "[Rules.ARMO]\nEDID equals Gear_Bra = bra\n" + TagSet + "[TagSet.Other]\nbra=[Ring]\n";
+        var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
+        var tagSet = recipe.Settings.OfType<ChoiceSetting>().ShouldHaveSingleItem();
+        var own = recipe.Settings.OfType<ToggleSetting>().ShouldHaveSingleItem();
+
+        tagSet.Choices.Select(c => (c.Id, c.Label)).ShouldBe([("", "As the plugins choose (FIS2)"), ("FIS1", "FIS1"), ("FIS2", "FIS2"), ("Other", "Other")]);
+        (tagSet.Default, own.Default).ShouldBe(("", true));
+        Suggested(bra, new() { ["tag-set"] = "Other" }).ShouldBe(["fis:Ring"]);
+        Suggested(bra, []).ShouldBe(["fis:Bra"]);
+        Suggested(ring, []).ShouldBe(["fis:Ring"]);
+        Suggested(ring, new() { ["own-rules"] = false }).ShouldBeEmpty();
+        Suggested(bra, new() { ["own-rules"] = false }).ShouldBe(["fis:Bra"]);
+
+        List<string> Suggested(Armor armor, Dictionary<string, object> settings) =>
+            [.. recipe.Suggest(modlist.Context(armor), RecipeAsks.Run() with { Settings = settings }).Select(s => s.Trait)];
+    }
+
+    [Fact]
+    public void ATaggedItemIsRetaggedOnlyWhenTheRunReplacesItsTagAndNotWithTheTagItShows()
+    {
+        var bra = Armor("Gear_Bra", [36]);
+        bra.Name = "[Hat] Gear";
+        var hat = Armor("Gear_Hat", [36]);
+        hat.Name = "[Bra] Gear";
+        var modlist = Modlist();
+        modlist.Files[PackFile] = Header + "[Rules.ARMO]\n* = bra\n" + TagSet;
+        var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
+        var replacing = RecipeAsks.Run() with { Replacing = new HashSet<string> { "fis:Hat", "fis:Bra" } };
+
+        recipe.Suggest(modlist.Context(bra), RecipeAsks.Run()).ShouldBeEmpty();
+        recipe.Suggest(modlist.Context(bra), replacing).Select(s => s.Trait).ShouldBe(["fis:Bra"]);
+        recipe.Suggest(modlist.Context(hat), replacing).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(GroupChoice.Replace, "Bra")]
+    [InlineData(GroupChoice.Skip, null)]
+    [InlineData(GroupChoice.Merge, null)]
+    public void AnItemSortingRunRetagsATaggedItemOnlyWhenItsFisGroupIsReplaced(GroupChoice choice, string? tag)
+    {
+        var item = Armor("Gear_Item", [36]);
+        item.Name = "[Hat] Gear";
+        var modlist = Modlist();
+        modlist.Files[PackFile] = Header + "[Rules.ARMO]\n* = bra\n" + TagSet;
+        var sessions = PatcherSessions.Open([BuiltPatchers.Get("fis")], modlist);
+        var context = modlist.Context(item);
+        var sorting = RecipeRunType.Of(sessions).Single(t => t.Id == RecipeType.ItemSorting);
+        var ask = sorting.Ask(sessions, sorting.Recipes, new Dictionary<string, GroupChoice> { ["FIS"] = choice }, null, true, new Dictionary<string, object>());
+
+        var run = RecipeRuns.Run(sessions, GestureReplay.Replay([], sessions, _ => context), [context], modlist, _ => [], ask, TestContext.Current.CancellationToken);
+
+        RecipeRuns.Actions([run]).OfType<ApplyTrait>().Select(a => a.Trait).ShouldBe(tag is null ? [] : [$"fis:{tag}"]);
     }
 
     private static string? Tag(TestModlist modlist, Armor item) =>

@@ -99,4 +99,19 @@
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>{0} 的 Complex Sorter 规则</value>
   </data>
+  <data name="SettingTagSet" xml:space="preserve">
+    <value>标签集</value>
+  </data>
+  <data name="SettingTagSetDescription" xml:space="preserve">
+    <value>由 Complex Sorter 的哪个标签集命名其规则给出的标签</value>
+  </data>
+  <data name="SettingTagSetChosen" xml:space="preserve">
+    <value>按 plugin 的选择 ({0})</value>
+  </data>
+  <data name="SettingOwnRules" xml:space="preserve">
+    <value>使用 PatchStudio 自己的规则</value>
+  </data>
+  <data name="SettingOwnRulesDescription" xml:space="preserve">
+    <value>没有 Complex Sorter 规则为物品加标签时，按其部位、关键字和护甲值加标签</value>
+  </data>
 </root>

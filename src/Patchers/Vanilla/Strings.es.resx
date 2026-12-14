@@ -163,9 +163,15 @@
     <value>Palabras clave vanilla sugeridas</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>Palabras clave de clase de peso, ranura, material, tipo de arma y vendedor a partir de los datos y el nombre del objeto</value>
+    <value>Palabras clave de clase de peso, ranura, tipo de arma y vendedor a partir de los datos y el nombre del objeto</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
     <value>Vanilla</value>
+  </data>
+  <data name="MaterialName" xml:space="preserve">
+    <value>Material por el nombre</value>
+  </data>
+  <data name="MaterialDescription" xml:space="preserve">
+    <value>Palabras clave de material para el material que nombra el nombre de una armadura o un arma</value>
   </data>
 </root>

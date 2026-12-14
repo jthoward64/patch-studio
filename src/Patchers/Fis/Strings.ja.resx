@@ -99,4 +99,19 @@
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>{0}のComplex Sorterルール</value>
   </data>
+  <data name="SettingTagSet" xml:space="preserve">
+    <value>タグセット</value>
+  </data>
+  <data name="SettingTagSetDescription" xml:space="preserve">
+    <value>Complex Sorter のどのタグセットがルールの付けるタグを名付けるか</value>
+  </data>
+  <data name="SettingTagSetChosen" xml:space="preserve">
+    <value>plugin の選択どおり ({0})</value>
+  </data>
+  <data name="SettingOwnRules" xml:space="preserve">
+    <value>PatchStudio 独自のルールを使う</value>
+  </data>
+  <data name="SettingOwnRulesDescription" xml:space="preserve">
+    <value>Complex Sorter のルールがタグを付けないアイテムに、スロット、キーワード、防御値からタグを付ける</value>
+  </data>
 </root>

@@ -18,6 +18,9 @@ public abstract class KeywordSuggestions(string patcher, RecipeInfo info, IReadO
     public RecipeInfo Info => info;
 
     /// <inheritdoc/>
+    public virtual RecipeType? Type => null;
+
+    /// <inheritdoc/>
     public abstract IReadOnlySet<string> RecordTypes { get; }
 
     /// <inheritdoc/>

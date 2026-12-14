@@ -99,4 +99,19 @@
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>{0} 的 Complex Sorter 規則</value>
   </data>
+  <data name="SettingTagSet" xml:space="preserve">
+    <value>標籤集</value>
+  </data>
+  <data name="SettingTagSetDescription" xml:space="preserve">
+    <value>由 Complex Sorter 的哪個標籤集命名其規則給出的標籤</value>
+  </data>
+  <data name="SettingTagSetChosen" xml:space="preserve">
+    <value>依 plugin 的選擇 ({0})</value>
+  </data>
+  <data name="SettingOwnRules" xml:space="preserve">
+    <value>使用 PatchStudio 自己的規則</value>
+  </data>
+  <data name="SettingOwnRulesDescription" xml:space="preserve">
+    <value>沒有 Complex Sorter 規則為物品加標籤時，依其欄位、關鍵字與護甲值加標籤</value>
+  </data>
 </root>

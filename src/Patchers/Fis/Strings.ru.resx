@@ -99,4 +99,19 @@
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>Правила Complex Sorter для {0}</value>
   </data>
+  <data name="SettingTagSet" xml:space="preserve">
+    <value>Набор тегов</value>
+  </data>
+  <data name="SettingTagSetDescription" xml:space="preserve">
+    <value>Какой набор тегов Complex Sorter называет теги, которые дают его правила</value>
+  </data>
+  <data name="SettingTagSetChosen" xml:space="preserve">
+    <value>Как выбирают plugin ({0})</value>
+  </data>
+  <data name="SettingOwnRules" xml:space="preserve">
+    <value>Использовать собственные правила PatchStudio</value>
+  </data>
+  <data name="SettingOwnRulesDescription" xml:space="preserve">
+    <value>Где ни одно правило Complex Sorter не ставит тег предмету, ставить его по слотам, ключевым словам и рейтингу брони</value>
+  </data>
 </root>

@@ -19,11 +19,12 @@ internal sealed class FisSession : IPatcherSession
     {
         _config = config;
         _names = new FisInstanceNames(modlist);
-        var book = new Lazy<CsRuleBook?>(() => Loaded(CsRuleBook.Load(modlist), log));
+        var books = new CsRuleBooks(modlist, b => Loaded(b, log));
+        var book = new Lazy<CsRuleBook?>(() => books.Chosen);
         var configuration = new FisConfigurationTrait(book, modlist, new FisWeaponAnimations(modlist));
         var packs = modlist.FilesUnder("Complex Sorter/").Any();
         _layout = new(() => FisLayout.Build(config, packs));
-        Recipes = [new FisRecipe(config, modlist, _names, book, packs ? configuration : null)];
+        Recipes = [new FisRecipe(config, modlist, _names, books, packs ? configuration : null)];
         var paired = FisOverlay.Pairs.Values.SelectMany(p => p.Tags).ToHashSet(StringComparer.Ordinal);
         var tags = config.Tags.All.Select(t => t.Keyword).ToList();
         Traits =
@@ -46,13 +47,12 @@ internal sealed class FisSession : IPatcherSession
         return FisNaming.Write(record, _config, _names, slots.LastOrDefault(t => !t.Second), slots.LastOrDefault(t => t.Second));
     }
 
-    private static CsRuleBook? Loaded(CsRuleBook? book, ILogger log)
+    private static void Loaded(CsRuleBook? book, ILogger log)
     {
         if (book is { Skipped: > 0 and var skipped })
         {
             log.SkippedRules(skipped);
         }
-        return book;
     }
 
     private string? Category(string tag) =>

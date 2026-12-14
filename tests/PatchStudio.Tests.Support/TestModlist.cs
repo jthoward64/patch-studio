@@ -72,6 +72,15 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
         : Files.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text))
         : null;
 
+    /// <summary>Files of xEdit's Edit Scripts folder, by path relative to it.</summary>
+    public Dictionary<string, string> EditScripts { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
+    public IEnumerable<string> EditScriptFiles(string folder) =>
+        EditScripts.Keys.Where(p => p.StartsWith(Normalize(folder).Trim('/') is { Length: > 0 } f ? f + "/" : "", StringComparison.OrdinalIgnoreCase));
+
+    public Stream? OpenEditScript(string path) =>
+        EditScripts.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)) : null;
+
     public IEnumerable<string> FilesUnder(string folder) =>
         Files.Keys.Concat(Binary.Keys).Where(p => p.StartsWith(Normalize(folder).Trim('/') is { Length: > 0 } f ? f + "/" : "", StringComparison.OrdinalIgnoreCase));
 

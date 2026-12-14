@@ -31,6 +31,8 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<string, IReadOnlyList<FormKey>?>? _formsOf;
     private readonly Func<FormKey, ReferencePlacement?>? _placement;
 
+    private readonly Lazy<EditScriptsFolder?> _editScripts;
+
     /// <param name="data">The modlist's data.</param>
     /// <param name="keywords">Every keyword record in the load order.</param>
     /// <param name="coverage">What of the body armor covers, made once a patcher first asks.</param>
@@ -58,6 +60,7 @@ public sealed class ModlistContext : IModlistContext
         _linkValues = linkValues;
         _placement = placement;
         Data = data;
+        _editScripts = new(() => data.Source.EditScripts is { } root ? new EditScriptsFolder(root) : null);
         _keywordsUsedOn = keywordsUsedOn;
         _coverage = new Lazy<ICoverage?>(coverage ?? (() => null));
         LoadOrder = [.. data.LoadOrder.Active.Select(p => p.ModKey)];
@@ -146,6 +149,10 @@ public sealed class ModlistContext : IModlistContext
     public bool IsLoose(string path) => Data.LoosePath(path) is not null;
 
     public IEnumerable<string> FilesUnder(string folder) => Data.FilesUnder(folder);
+
+    public IEnumerable<string> EditScriptFiles(string folder) => _editScripts.Value?.Under(folder) ?? [];
+
+    public Stream? OpenEditScript(string path) => _editScripts.Value?.Open(path);
 
     /// <summary>A context for a record, resolving keywords against this load order.</summary>
     /// <param name="record">The winning version.</param>

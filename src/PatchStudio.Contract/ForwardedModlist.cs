@@ -91,4 +91,10 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
 
     /// <inheritdoc/>
     public virtual IEnumerable<string> FilesUnder(string folder) => modlist.FilesUnder(folder);
+
+    /// <inheritdoc/>
+    public IEnumerable<string> EditScriptFiles(string folder) => modlist.EditScriptFiles(folder);
+
+    /// <inheritdoc/>
+    public Stream? OpenEditScript(string path) => modlist.OpenEditScript(path);
 }

@@ -54,6 +54,17 @@ public interface IModlistContext
     IEnumerable<string> FilesUnder(string folder);
 
     /// <summary>
+    /// Paths of the files under a folder of the <c>Edit Scripts</c> folder of the xEdit the mod manager runs for the game, at any depth, such as
+    /// tools' own rule files; none where the host knows of no xEdit.
+    /// </summary>
+    /// <param name="folder">Relative to <c>Edit Scripts</c>, either separator, any case; empty for all of it.</param>
+    IEnumerable<string> EditScriptFiles(string folder) => [];
+
+    /// <param name="path">Relative to <c>Edit Scripts</c>, as <see cref="EditScriptFiles"/> gives it.</param>
+    /// <returns>The file; null when there is none.</returns>
+    Stream? OpenEditScript(string path) => null;
+
+    /// <summary>
     /// Whether to offer Traits for mods the load order lacks, where a patcher knows their records without them and its editor stays useful;
     /// such Traits name the mod in <see cref="TraitInfo.Missing"/>.
     /// </summary>

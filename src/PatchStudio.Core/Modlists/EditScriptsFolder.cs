@@ -1,0 +1,57 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+
+namespace PatchStudio.Core.Modlists;
+
+/// <summary>The <c>Edit Scripts</c> folder of the xEdit a mod manager runs for a game, read in any case.</summary>
+/// <param name="root">The folder.</param>
+public sealed class EditScriptsFolder(string root)
+{
+    private readonly Lazy<Dictionary<string, string>> _files = new(() => Directory.Exists(root)
+        ? Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+            .ToDictionary(f => Path.GetRelativePath(root, f).Replace('\\', '/'), f => f, StringComparer.OrdinalIgnoreCase)
+        : [with(StringComparer.OrdinalIgnoreCase)]);
+
+    /// <summary>The <c>Edit Scripts</c> folder of an xEdit in Amethyst's applications for a game; null when there is none.</summary>
+    /// <param name="staging">Amethyst's staging folder for the game.</param>
+    /// <param name="release">The game.</param>
+    public static string? InAmethyst(string staging, GameRelease release)
+    {
+        var applications = Path.Combine(staging, "Applications");
+        return Directory.Exists(applications)
+            ? Directory.EnumerateDirectories(applications)
+                .Where(d => Directory.Exists(Path.Combine(d, "Edit Scripts")))
+                .OrderBy(d => Rank(Path.GetFileName(d), release))
+                .ThenBy(d => d, StringComparer.Ordinal)
+                .Select(d => Path.Combine(d, "Edit Scripts"))
+                .FirstOrDefault()
+            : null;
+    }
+
+    /// <summary>Paths of its files under a folder, relative to it, at any depth.</summary>
+    /// <param name="folder">Relative to it, either separator, any case; empty for all of it.</param>
+    public IEnumerable<string> Under(string folder)
+    {
+        var prefix = folder.Replace('\\', '/').Trim('/') is { Length: > 0 } f ? f + "/" : "";
+        return _files.Value.Keys.Where(p => p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <returns>The file; null when there is none.</returns>
+    public Stream? Open(string path) => _files.Value.TryGetValue(path.Replace('\\', '/'), out var file) ? File.OpenRead(file) : null;
+
+    // the game's own xEdit first, then the generic one, then any other
+    private static int Rank(string folder, GameRelease release) =>
+        folder.Equals(XEdit(release), StringComparison.OrdinalIgnoreCase) ? 0 : folder.Equals("xEdit", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+
+    private static string XEdit(GameRelease release) => release switch
+    {
+        GameRelease.Fallout4 => "FO4Edit",
+        GameRelease.Fallout4VR => "FO4VREdit",
+        GameRelease.SkyrimSE or GameRelease.SkyrimSEGog => "SSEEdit",
+        GameRelease.SkyrimVR => "TES5VREdit",
+        GameRelease.SkyrimLE => "TES5Edit",
+        _ => "xEdit",
+    };
+}

@@ -35,7 +35,10 @@ public static class AmethystSource
                 Path.Combine(profile, "plugins.txt"),
                 iniDirectory,
                 DeploymentFolders(stagingDirectory)),
-            new AmethystRules(state, AmethystRouting.Load(gameName, config.Directory)));
+            new AmethystRules(state, AmethystRouting.Load(gameName, config.Directory))) with
+        {
+            EditScripts = EditScriptsFolder.InAmethyst(stagingDirectory, game.Release),
+        };
     }
 
     // any profile may be the one deployed, from the shared folders or its own

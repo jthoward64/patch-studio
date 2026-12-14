@@ -4086,4 +4086,7 @@
   <data name="TableResetTip" xml:space="preserve">
     <value>Rétablir les lignes fournies avec la recette</value>
   </data>
+  <data name="ExportKindRemoveFromFormList" xml:space="preserve">
+    <value>Formes retirées des listes de formes</value>
+  </data>
 </root>

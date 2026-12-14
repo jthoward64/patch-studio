@@ -4086,4 +4086,7 @@
   <data name="TableResetTip" xml:space="preserve">
     <value>恢復配方附帶的列</value>
   </data>
+  <data name="ExportKindRemoveFromFormList" xml:space="preserve">
+    <value>從表單清單移除的表單</value>
+  </data>
 </root>

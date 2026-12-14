@@ -357,6 +357,11 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="pairItem" type="p:Form"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="removeFromFormList">
+        <xs:complexType>
+          <xs:attribute name="item" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="addObjectModProperty">
         <xs:complexType>
           <xs:attribute name="name" type="xs:NCName" use="required"/>

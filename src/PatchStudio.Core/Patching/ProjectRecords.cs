@@ -38,6 +38,7 @@ public static class ProjectRecords
         DistributeItem item => [item.Item],
         RemoveItem item => [item.Item],
         AddToFormList item => [item.Item],
+        RemoveFromFormList item => [item.Item],
         SetLink { Value: { } value } => [value],
         AddAttachParentSlot slot => [slot.Slot],
         AddObjectModProperty { Property.Form: { } form } => [form],

@@ -33,6 +33,7 @@ public sealed class EspImporterTests
         var chest = master.Containers.AddNew("Chest");
         chest.Items = [new ContainerEntry { Item = new ContainerItem { Item = cuirass.ToLink<IItemGetter>(), Count = 1 } }];
         var forms = master.FormLists.AddNew("ArmorList");
+        forms.Items.AddRange([heavy.ToLink<ISkyrimMajorRecordGetter>(), heavy.ToLink<ISkyrimMajorRecordGetter>(), light.ToLink<ISkyrimMajorRecordGetter>()]);
         Write(tree, master, $"{mods}/Base/Base.esm");
 
         var earlier = new SkyrimMod(ModKey.FromFileName("Earlier.esp"), SkyrimRelease.SkyrimSE);
@@ -46,7 +47,9 @@ public sealed class EspImporterTests
         over.EnchantmentAmount = 5;
         mine.LeveledItems.GetOrAddAsOverride(list).Entries =
             [new LeveledItemEntry { Data = new LeveledItemEntryData { Level = 4, Count = 1, Reference = cuirass.ToLink<IItemGetter>() } }];
-        mine.FormLists.GetOrAddAsOverride(forms).Items.Add(cuirass.ToLink<ISkyrimMajorRecordGetter>());
+        var listed = mine.FormLists.GetOrAddAsOverride(forms).Items;
+        listed.RemoveAll(i => i.FormKey == heavy.FormKey);
+        listed.Add(cuirass.ToLink<ISkyrimMajorRecordGetter>());
         mine.Containers.GetOrAddAsOverride(chest).Items![0].Item.Count = 5;
         mine.Keywords.AddNew("NewKeyword");
         Write(tree, mine, $"{mods}/Mine/Mine.esp");
@@ -63,6 +66,7 @@ public sealed class EspImporterTests
             new(cuirass.FormKey, new AddKeyword(new KeywordForm(light.FormKey))),
             new(cuirass.FormKey, new RemoveKeyword(new KeywordForm(heavy.FormKey))),
             new(cuirass.FormKey, new SetField(RecordField.Weight, 12)),
+            new(forms.FormKey, new RemoveFromFormList(heavy.FormKey)),
             new(forms.FormKey, new AddToFormList(cuirass.FormKey)),
             new(list.FormKey, new DistributeItem(cuirass.FormKey, 4, 1)),
         }.Select(Rule.For), ignoreOrder: true);

@@ -4086,4 +4086,7 @@
   <data name="TableResetTip" xml:space="preserve">
     <value>Restaurar las filas que trae la receta</value>
   </data>
+  <data name="ExportKindRemoveFromFormList" xml:space="preserve">
+    <value>Formularios quitados de listas de formularios</value>
+  </data>
 </root>

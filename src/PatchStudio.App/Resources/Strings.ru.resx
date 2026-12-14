@@ -4086,4 +4086,7 @@
   <data name="TableResetTip" xml:space="preserve">
     <value>Вернуть строки, поставляемые с рецептом</value>
   </data>
+  <data name="ExportKindRemoveFromFormList" xml:space="preserve">
+    <value>Формы, убранные из списков форм</value>
+  </data>
 </root>

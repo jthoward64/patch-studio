@@ -41,6 +41,7 @@ internal static class ChangeXml
         AddToFormList c => Element(
             "addToFormList",
             [("item", c.Item.ToString()), .. c.Pair is { } pair ? [("pairList", pair.List.ToString()), ("pairItem", pair.Item.ToString())] : Array.Empty<(string, string)>()]),
+        RemoveFromFormList c => Element("removeFromFormList", ("item", c.Item.ToString())),
         AddBipedSlot c => Element("addBipedSlot", ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
         RemoveBipedSlot c => Element("removeBipedSlot", ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
         AddToField c => Element("addToField", ("field", c.Field.ToString()), ("amount", c.Amount.ToString("R", CultureInfo.InvariantCulture))),
@@ -95,6 +96,7 @@ internal static class ChangeXml
         "clearItems" => new ClearItems(),
         "addToFormList" when Form(e, "item") is { } item =>
             new AddToFormList(item, Form(e, "pairList") is { } list && Form(e, "pairItem") is { } paired ? new FormListEntry(list, paired) : null),
+        "removeFromFormList" when Form(e, "item") is { } item => new RemoveFromFormList(item),
         "addBipedSlot" when Slot(e) is { } slot => new AddBipedSlot(slot),
         "removeBipedSlot" when Slot(e) is { } slot => new RemoveBipedSlot(slot),
         "addToField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field)

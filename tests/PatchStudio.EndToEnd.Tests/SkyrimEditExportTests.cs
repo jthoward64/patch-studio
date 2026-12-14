@@ -117,9 +117,11 @@ public sealed class SkyrimEditExportTests
         var sword = goods.Weapons.AddNew("Sword");
         sword.BasicStats = new WeaponBasicStats { Weight = 10, Value = 50, Damage = 5 };
         var chest = goods.Containers.AddNew("Chest");
+        var gear = goods.FormLists.AddNew("Gear");
+        gear.Items.AddRange([cuirass.ToLink<ISkyrimMajorRecordGetter>(), sword.ToLink<ISkyrimMajorRecordGetter>(), cuirass.ToLink<ISkyrimMajorRecordGetter>()]);
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
-        foreach (var (key, kind) in new[] { (cuirass.FormKey, "Armor"), (sword.FormKey, "Weapon"), (chest.FormKey, "Container") })
+        foreach (var (key, kind) in new[] { (cuirass.FormKey, "Armor"), (sword.FormKey, "Weapon"), (chest.FormKey, "Container"), (gear.FormKey, "FormList") })
         {
             ListedRecord.Of(session, key, kind);
         }
@@ -130,8 +132,13 @@ public sealed class SkyrimEditExportTests
             new Edit(sword.FormKey, new SetField(RecordField.Value, 120)),
             new Edit(cuirass.FormKey, new AddKeyword(new KeywordForm(tag.FormKey))),
             new Edit(chest.FormKey, new DistributeItem(sword.FormKey, 1, 2)),
+            new Edit(gear.FormKey, new RemoveFromFormList(cuirass.FormKey)),
+            new Edit(gear.FormKey, new AddToFormList(chest.FormKey)),
         ];
-        Export(game, session, edits).Dispose();
+        using (var exported = Export(game, session, edits))
+        {
+            exported.FormLists.Single().Items.Select(i => i.FormKey).ShouldBe([sword.FormKey, chest.FormKey]);
+        }
         File.Copy(game.Tree.Path("out/Out.esp"), game.Tree.Path("game/Data/Out.esp"));
         File.AppendAllText(game.Tree.Path("MO2/profiles/P/plugins.txt"), "*Out.esp\n");
 

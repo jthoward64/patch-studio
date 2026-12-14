@@ -208,6 +208,9 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
     public void AddToFormList(IMajorRecord record, FormKey item) =>
         ((IFormList)record).Items.Add(new FormLink<ISkyrimMajorRecordGetter>(item));
 
+    public void RemoveFromFormList(IMajorRecord record, FormKey item) =>
+        ((IFormList)record).Items.RemoveAll(l => l.FormKey == item);
+
     public FormKey DefineKeyword(IMod patch, string editorId, uint? id)
     {
         var keywords = ((ISkyrimMod)patch).Keywords;

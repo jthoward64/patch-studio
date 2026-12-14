@@ -4140,4 +4140,7 @@
   <data name="TableResetTip" xml:space="preserve">
     <value>Put back the rows the Recipe comes with</value>
   </data>
+  <data name="ExportKindRemoveFromFormList" xml:space="preserve">
+    <value>Forms taken out of form lists</value>
+  </data>
 </root>

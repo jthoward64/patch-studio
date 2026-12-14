@@ -199,7 +199,7 @@ public sealed class SkyPatcherRulesTests
         var loot = _master.LeveledItems.AddNew("Loot");
         _modlist.Files[$"{Root}/container/a.ini"] = $"filterByContainers={Pipe(chest)}:addToContainers={Pipe(ring)}~3";
         _modlist.Files[$"{Root}/outfit/a.ini"] = $"filterByOutfits={Pipe(outfit)}:formsToAdd={Pipe(ring)}";
-        _modlist.Files[$"{Root}/formList/a.ini"] = $"filterByFormLists={Pipe(list)}:formsToAdd={Pipe(ring)}";
+        _modlist.Files[$"{Root}/formList/a.ini"] = $"filterByFormLists={Pipe(list)}:formsToRemove={Pipe(chest)}:formsToAdd={Pipe(ring)}";
         _modlist.Files[$"{Root}/leveledList/a.ini"] = $"""
             filterByLLs={Pipe(loot)}:addToLLs={Pipe(ring)}~5
             noFilterLL=yes:addToLLs={Pipe(ring)}~9~2
@@ -209,7 +209,7 @@ public sealed class SkyPatcherRulesTests
 
         layer.ExpandDeclared(_modlist.Context(chest)).Select(e => e.Change).ShouldBe([new DistributeItem(ring.FormKey, Count: 3)]);
         layer.ExpandDeclared(_modlist.Context(outfit)).Select(e => e.Change).ShouldBe([new DistributeItem(ring.FormKey)]);
-        layer.ExpandDeclared(_modlist.Context(list)).Select(e => e.Change).ShouldBe([new AddToFormList(ring.FormKey)]);
+        layer.ExpandDeclared(_modlist.Context(list)).Select(e => e.Change).ShouldBe([new RemoveFromFormList(chest.FormKey), new AddToFormList(ring.FormKey)]);
         layer.ExpandDeclared(_modlist.Context(loot)).Select(e => e.Change).ShouldBe([new DistributeItem(ring.FormKey, 5, 1)]);
         layer.Problems.ShouldContain(p => p.Contains("leveledList/a.ini:2", StringComparison.Ordinal) && p.Contains("entries", StringComparison.Ordinal));
     }

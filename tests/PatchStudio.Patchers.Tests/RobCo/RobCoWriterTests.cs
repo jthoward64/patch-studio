@@ -39,6 +39,7 @@ public sealed class RobCoWriterTests
             new Edit(chest.FormKey, new DistributeItem(gun.FormKey, Count: 3)),
             new Edit(raider.FormKey, new DistributeItem(gun.FormKey)),
             new Edit(forms.FormKey, new AddToFormList(gun.FormKey)),
+            new Edit(forms.FormKey, new RemoveFromFormList(vest.FormKey)),
         ];
         var records = new[] { vest, gun, list, chest, raider, (Fallout4MajorRecord)forms }.Select(modlist.Context).ToDictionary(r => r.FormKey);
         using var output = new TempTree();
@@ -65,7 +66,7 @@ public sealed class RobCoWriterTests
             $"filterByContainers={Pipe(chest.FormKey)}:addToContainers={Pipe(gun.FormKey)}~3",
         ]);
         output.Lines($"{Root}/npc/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe([$"filterByNpcs={Pipe(raider.FormKey)}:objectsToAdd={Pipe(gun.FormKey)}=1"]);
-        output.Lines($"{Root}/formList/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe([$"filterByFormLists={Pipe(forms.FormKey)}:formsToAdd={Pipe(gun.FormKey)}"]);
+        output.Lines($"{Root}/formList/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe([$"filterByFormLists={Pipe(forms.FormKey)}:formsToRemove={Pipe(vest.FormKey)}:formsToAdd={Pipe(gun.FormKey)}"]);
     }
 
     [Fact]

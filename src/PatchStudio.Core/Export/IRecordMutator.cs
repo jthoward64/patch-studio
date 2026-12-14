@@ -96,6 +96,9 @@ internal interface IRecordMutator
 
     void AddToFormList(IMajorRecord record, FormKey item);
 
+    /// <summary>Takes every occurrence of the form out of a form list.</summary>
+    void RemoveFromFormList(IMajorRecord record, FormKey item);
+
     /// <summary>The armor addons an armor is built from; none for other records.</summary>
     IEnumerable<FormKey> Addons(IMajorRecordGetter record);
 

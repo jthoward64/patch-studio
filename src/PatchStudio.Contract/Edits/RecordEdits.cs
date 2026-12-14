@@ -141,7 +141,7 @@ internal sealed partial class RecordEdits(IRecordContext record)
         SetEffectValues set => ChangeEffects(e => ReplaceAll(e, x => x.Effect == set.Effect, set.Apply)),
         AddToEffectValues add => ChangeEffects(e => ReplaceAll(e, x => x.Effect == add.Effect, add.Apply)),
         ReplaceLinks replace => Replace(replace.From, replace.To),
-        DistributeItem or RemoveItem or ClearItems or AddToFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or AddNamingRuleEntry or RenameObjectTemplates => RecordPart.None,
+        DistributeItem or RemoveItem or ClearItems or AddToFormList or RemoveFromFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or AddNamingRuleEntry or RenameObjectTemplates => RecordPart.None,
     };
 
     // an NPC keeps one number for a fixed level and thousandths of the player's; which of the two is set tells the flag

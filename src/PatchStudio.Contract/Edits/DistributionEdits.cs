@@ -40,6 +40,10 @@ public sealed record ClearItems : Change;
 /// <param name="Pair">The other half of a pair added together, such as a seed and the plant it grows: neither is added when either is already in its list.</param>
 public sealed record AddToFormList(FormKey Item, FormListEntry? Pair = null) : Change;
 
+/// <summary>Takes every occurrence of a form out of a form list.</summary>
+/// <param name="Item">The form taken out.</param>
+public sealed record RemoveFromFormList(FormKey Item) : Change;
+
 /// <param name="List">The form list.</param>
 /// <param name="Item">The form in it.</param>
 public sealed record FormListEntry(FormKey List, FormKey Item);

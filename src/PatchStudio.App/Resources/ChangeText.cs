@@ -87,6 +87,7 @@ internal static class ChangeText
             ClearItems => Set(Strings.EditEntries, Strings.EditLinkNone),
             AddToFormList { Pair: { } pair } add => Act(Strings.ChangeAddToFormList, Formats.Format(Formats.ChangeFormListPair, formName(add.Item), formName(pair.Item), formName(pair.List))),
             AddToFormList add => Act(Strings.ChangeAddToFormList, formName(add.Item)),
+            RemoveFromFormList remove => Act(Strings.ChangeTakeOut, formName(remove.Item)),
             RenameObjectTemplates rename => Set(Formats.Format(Formats.ChangeObjectTemplates, rename.From), rename.To),
             AddNamingRuleEntry { Keywords.Count: 0 } entry => Act(Strings.ChangeAddNamingEntry, Formats.Format(Formats.ChangeNamingEntryAll, entry.Text, entry.Set + 1)),
             AddNamingRuleEntry entry => Act(Strings.ChangeAddNamingEntry, Formats.Format(Formats.ChangeNamingEntry, entry.Text, Punctuation.List(entry.Keywords.Select(Keyword)), entry.Set + 1)),

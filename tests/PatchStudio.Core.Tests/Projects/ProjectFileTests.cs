@@ -203,6 +203,7 @@ public sealed class ProjectFileTests
                 new ClearItems(),
                 new AddToFormList(Boots),
                 new AddToFormList(Boots, new FormListEntry(List, Heavy)),
+                new RemoveFromFormList(Boots),
                 new AddEntry(RecordList.Factions, Boots, 2),
                 new RemoveEntry(RecordList.Spells, Boots),
                 new FrameworkAction("robco", "fullName", "~Plate~"),

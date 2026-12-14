@@ -229,6 +229,9 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     public void AddToFormList(IMajorRecord record, FormKey item) =>
         ((IFormList)record).Items.Add(new FormLink<IFallout4MajorRecordGetter>(item));
 
+    public void RemoveFromFormList(IMajorRecord record, FormKey item) =>
+        ((IFormList)record).Items.RemoveAll(l => l.FormKey == item);
+
     public FormKey DefineKeyword(IMod patch, string editorId, uint? id)
     {
         var keywords = ((IFallout4Mod)patch).Keywords;

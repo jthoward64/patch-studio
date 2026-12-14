@@ -30,7 +30,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         RemoveEntry remove => mutator.HasEntries(target.Record, remove.List),
         DistributeItem item => mutator.CanDistributeTo(target.Record) && (item.ChanceNone == 0 || mutator.HasEntryChances(target.Record)),
         RemoveItem or ClearItems => mutator.CanDistributeTo(target.Record),
-        AddToFormList => mutator.IsFormList(target.Record),
+        AddToFormList or RemoveFromFormList => mutator.IsFormList(target.Record),
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
         AddNamingRuleEntry => mutator.HasNamingRules(target.Record),
         RenameObjectTemplates => mutator.HasObjectTemplates(target.Record),
@@ -172,6 +172,9 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
                     break;
                 case AddToFormList add:
                     mutator.AddToFormList(record, add.Item);
+                    break;
+                case RemoveFromFormList remove:
+                    mutator.RemoveFromFormList(record, remove.Item);
                     break;
                 default:
                     break;

@@ -27,7 +27,7 @@ internal sealed class FormList : SkyPatcherFolder
                 line.Listed(Filter) ? line.Named(Filter) : null),
             [
                 .. line.ValueActions("clear"),
-                .. line.ListActions("formsToRemove"),
+                .. line.Forms("formsToRemove").Select(f => (Change)new RemoveFromFormList(f)),
                 .. line.Forms("formsToAdd").Select(f => (Change)new AddToFormList(f)),
                 .. line.ListActions("formsToReplace"),
             ]);

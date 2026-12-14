@@ -23,7 +23,7 @@ internal sealed class FormList : RobCoFolder
             RuleFilters.All(
                 RuleFilters.Types(RecordTypes), line.ModNames(), line.Listed(Filter) ? line.Named(Filter) : new Negated(new IsDeleted())),
             [
-                .. line.UnmodelledActions("formsToRemove"),
+                .. line.Forms("formsToRemove").Select(f => (Change)new RemoveFromFormList(f)),
                 .. line.Forms("formsToAdd").Select(f => (Change)new AddToFormList(f)),
                 .. line.UnmodelledActions("formsToReplace"),
             ]);

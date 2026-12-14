@@ -531,12 +531,12 @@ public sealed class RobCoRulesTests
         var gun = _master.Weapons.AddNew("Gun");
         _modlist.Files[$"{Root}/race/a.ini"] = $"filterByRaces={Pipe(human)}:keywordsToAdd={Pipe(_b)}";
         _modlist.Files[$"{Root}/npc/a.ini"] = $"filterByKeywords={Pipe(_a)}:keywordsToAdd={Pipe(_b)}:objectsToAdd={Pipe(gun)}=2";
-        _modlist.Files[$"{Root}/formList/a.ini"] = $"filterByFormLists={Pipe(list)}:formsToAdd={Pipe(gun)}";
+        _modlist.Files[$"{Root}/formList/a.ini"] = $"filterByFormLists={Pipe(list)}:formsToRemove={Pipe(loot)}:formsToAdd={Pipe(gun)}";
         _modlist.Files[$"{Root}/leveledList/a.ini"] = $"filterByLLs={Pipe(loot)}:addToLLs={Pipe(gun)}~5~1~0";
 
         Changes(human).ShouldBe([Adds(_b)]);
         Changes(settler).ShouldBe([Adds(_b), new DistributeItem(gun.FormKey, Count: 2)]);
-        Changes(list).ShouldBe([new AddToFormList(gun.FormKey)]);
+        Changes(list).ShouldBe([new RemoveFromFormList(loot.FormKey), new AddToFormList(gun.FormKey)]);
         Changes(loot).ShouldBe([new DistributeItem(gun.FormKey, 5, 1)]);
     }
 

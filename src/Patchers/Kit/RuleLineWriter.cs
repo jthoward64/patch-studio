@@ -22,7 +22,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         AddNameTag tag => type.Names && format.Nameable(tag.Text) && (target.Name is null || format.Nameable(target.Name)),
         SetField field => type.Fields?.ContainsKey(field.Field) ?? false,
         DistributeItem item => Distribution(type, item) is not null,
-        AddToFormList => type.FormList,
+        AddToFormList or RemoveFromFormList => type.FormList,
         AddBipedSlot or RemoveBipedSlot => type.BipedSlots,
         SetLink link => type.Links?.GetValueOrDefault(link.Link) is { } key && (link.Value is { } form
             ? modlist.IsActive(form.ModKey) && (key.Accepts is null || key.Accepts.Any(t => modlist.IsRecordType(form, t) == true))
@@ -192,6 +192,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         {
             AddList(parts, key.Key, key.Select(d => d.Entry));
         }
+        AddList(parts, "formsToRemove", edits.Select(e => e.Change).OfType<RemoveFromFormList>().Select(r => FormRefs.Pipe(r.Item)));
         AddList(parts, "formsToAdd", edits.Select(e => e.Change).OfType<AddToFormList>().Select(a => FormRefs.Pipe(a.Item)));
         if (type.Properties is { } properties && target.ObjectModProperties is { } propertiesBefore && effective.ObjectModProperties is { } propertiesAfter)
         {

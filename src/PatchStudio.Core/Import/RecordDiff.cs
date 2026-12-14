@@ -105,14 +105,22 @@ internal static class RecordDiff
             removed.Add(CarriedKind.RemovedEntries);
         }
         var forms = reader.FormListItems(before).ToList();
-        foreach (var form in reader.FormListItems(after))
+        var listed = reader.FormListItems(after).ToList();
+        var gone = listed.Aggregate(forms.ToList(), (left, form) =>
+        {
+            left.Remove(form);
+            return left;
+        });
+        // a removal takes every occurrence, so one leaving a repeated form in the list is carried
+        edits.AddRange(gone.Distinct().Where(f => !listed.Contains(f)).Select(f => new Edit(target, new RemoveFromFormList(f))));
+        foreach (var form in listed)
         {
             if (!forms.Remove(form))
             {
                 edits.Add(new Edit(target, new AddToFormList(form)));
             }
         }
-        if (forms.Count > 0)
+        if (gone.Any(listed.Contains))
         {
             removed.Add(CarriedKind.RemovedFormListEntries);
         }

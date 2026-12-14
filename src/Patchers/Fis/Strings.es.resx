@@ -106,7 +106,7 @@
     <value>Qué conjunto de etiquetas de Complex Sorter nombra las etiquetas que dan sus reglas</value>
   </data>
   <data name="SettingTagSetChosen" xml:space="preserve">
-    <value>Según elijan los plugins ({0})</value>
+    <value>Según se ajustó en Complex Sorter ({0})</value>
   </data>
   <data name="SettingOwnRules" xml:space="preserve">
     <value>Usar las reglas propias de PatchStudio</value>

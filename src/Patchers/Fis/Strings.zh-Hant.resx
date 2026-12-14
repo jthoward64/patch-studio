@@ -106,7 +106,7 @@
     <value>由 Complex Sorter 的哪個標籤集命名其規則給出的標籤</value>
   </data>
   <data name="SettingTagSetChosen" xml:space="preserve">
-    <value>依 plugin 的選擇 ({0})</value>
+    <value>依 Complex Sorter 的設定 ({0})</value>
   </data>
   <data name="SettingOwnRules" xml:space="preserve">
     <value>使用 PatchStudio 自己的規則</value>

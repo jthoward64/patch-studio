@@ -272,7 +272,7 @@ public sealed class FisComplexSorterTests
         var tagSet = recipe.Settings.OfType<ChoiceSetting>().ShouldHaveSingleItem();
         var own = recipe.Settings.OfType<ToggleSetting>().ShouldHaveSingleItem();
 
-        tagSet.Choices.Select(c => (c.Id, c.Label)).ShouldBe([("", "As the plugins choose (FIS2)"), ("FIS1", "FIS1"), ("FIS2", "FIS2"), ("Other", "Other")]);
+        tagSet.Choices.Select(c => (c.Id, c.Label)).ShouldBe([("", "As set in Complex Sorter (FIS2)"), ("FIS1", "FIS1"), ("FIS2", "FIS2"), ("Other", "Other")]);
         (tagSet.Default, own.Default).ShouldBe(("", true));
         Suggested(bra, new() { ["tag-set"] = "Other" }).ShouldBe(["fis:Ring"]);
         Suggested(bra, []).ShouldBe(["fis:Bra"]);

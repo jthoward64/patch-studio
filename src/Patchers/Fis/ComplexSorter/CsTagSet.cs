@@ -21,9 +21,10 @@ internal sealed class CsTagSet
 
     /// <param name="name">The active set's canonical name.</param>
     /// <param name="plugins">The active plugins, in registry order.</param>
-    /// <param name="data">The data folder's <c>Rules (Tag Configuration)/tags.ini</c>; null when there is none.</param>
-    public static CsTagSet Build(string name, IReadOnlyList<CsPlugin> plugins, CsIni? data) =>
-        new(Read(name, plugins, data), Read(FallbackSet, plugins, data));
+    /// <param name="files">The tag files, each null when there is none: Complex Sorter's own <c>Rules (Default)/tags.ini</c>, read before the
+    /// plugins, then the data folder's <c>Rules (Tag Configuration)/tags.ini</c> and Complex Sorter's <c>Rules (User)/tags.ini</c>, read after them.</param>
+    public static CsTagSet Build(string name, IReadOnlyList<CsPlugin> plugins, (CsIni? Default, CsIni? Data, CsIni? User) files) =>
+        new(Read(name, plugins, files), Read(FallbackSet, plugins, files));
 
     public bool Has(string ident) => _tags.TryGetValue(ident, out var tag) && tag.Length > 0;
 
@@ -50,19 +51,21 @@ internal sealed class CsTagSet
     }
 
     // FIS2 is built on FIS1
-    private static Dictionary<string, string> Read(string name, IReadOnlyList<CsPlugin> plugins, CsIni? data)
+    private static Dictionary<string, string> Read(string name, IReadOnlyList<CsPlugin> plugins, (CsIni? Default, CsIni? Data, CsIni? User) files)
     {
-        var tags = name == "FIS2" ? Read("FIS1", plugins, data) : [with(StringComparer.OrdinalIgnoreCase)];
+        var tags = name == "FIS2" ? Read("FIS1", plugins, files) : [with(StringComparer.OrdinalIgnoreCase)];
+        Overlay(tags, Section(files.Default, name));
         foreach (var lines in plugins.SelectMany(p => p.TagSet(name)))
         {
             Overlay(tags, lines);
         }
-        if (data?.Sections.FirstOrDefault(s => CsNames.TagSet(s.Name).Equals(name, StringComparison.OrdinalIgnoreCase)) is { Lines: { } own })
-        {
-            Overlay(tags, own);
-        }
+        Overlay(tags, Section(files.Data, name));
+        Overlay(tags, Section(files.User, name));
         return tags;
     }
+
+    private static IReadOnlyList<(string Key, string Value)> Section(CsIni? file, string name) =>
+        file?.Sections.FirstOrDefault(s => CsNames.TagSet(s.Name).Equals(name, StringComparison.OrdinalIgnoreCase)).Lines ?? [];
 
     private static void Overlay(Dictionary<string, string> tags, IReadOnlyList<(string Key, string Value)> lines)
     {

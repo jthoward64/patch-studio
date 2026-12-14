@@ -106,7 +106,7 @@
     <value>Le jeu d'étiquettes de Complex Sorter qui nomme les étiquettes que donnent ses règles</value>
   </data>
   <data name="SettingTagSetChosen" xml:space="preserve">
-    <value>Selon le choix des plugins ({0})</value>
+    <value>Comme réglé dans Complex Sorter ({0})</value>
   </data>
   <data name="SettingOwnRules" xml:space="preserve">
     <value>Utiliser les règles propres à PatchStudio</value>

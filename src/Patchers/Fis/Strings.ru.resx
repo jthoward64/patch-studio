@@ -106,7 +106,7 @@
     <value>Какой набор тегов Complex Sorter называет теги, которые дают его правила</value>
   </data>
   <data name="SettingTagSetChosen" xml:space="preserve">
-    <value>Как выбирают plugin ({0})</value>
+    <value>Как задано в Complex Sorter ({0})</value>
   </data>
   <data name="SettingOwnRules" xml:space="preserve">
     <value>Использовать собственные правила PatchStudio</value>

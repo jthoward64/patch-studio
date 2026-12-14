@@ -10,7 +10,7 @@ internal sealed class CsPlugin
     private readonly List<(string Set, IReadOnlyList<(string Key, string Value)> Lines)> _tagSets = [];
     private readonly List<(string Rule, bool Replace, IReadOnlyList<(string Key, string Value)> Lines)> _namingRules = [];
 
-    private CsPlugin(string file, CsIni ini)
+    private CsPlugin(string file, CsIni ini, CsChoices choices)
     {
         File = file;
         string Header(string key) => ini.Get("Plugin", key) ?? "";
@@ -19,7 +19,7 @@ internal sealed class CsPlugin
         Description = Header("desc") is { Length: > 0 } desc ? desc : null;
         Type = Header("type");
         Task = (ini.Get("Plugin", "task") ?? CsNames.ItemSorterTags).Split(':')[0].Trim();
-        Settings = CsSetting.Read(Id, ini.Section("PluginSettings") is { Count: > 0 } own ? own : ini.Section("Settings"));
+        Settings = CsSetting.Read(Id, ini.Section("PluginSettings") is { Count: > 0 } own ? own : ini.Section("Settings"), choices);
         ActiveDefault = Header("activeDefault").Equals("true", StringComparison.OrdinalIgnoreCase);
         RequiredPlugins = Header("requiredPlugins");
         RequiredFiles = Header("requiredFiles");
@@ -79,12 +79,13 @@ internal sealed class CsPlugin
 
     public IEnumerable<IReadOnlyList<(string Key, string Value)>> TagSet(string set) => _tagSets.Where(t => t.Set == set).Select(t => t.Lines);
 
-    /// <param name="file">The file, relative to the data folder.</param>
+    /// <param name="file">The file, relative to the data folder, or to xEdit's <c>Edit Scripts</c> for one of Complex Sorter's own.</param>
     /// <param name="ini">Its contents.</param>
+    /// <param name="choices">What the user chose in Complex Sorter.</param>
     /// <returns>Null for a file without a plugin ID.</returns>
-    public static CsPlugin? Read(string file, CsIni ini)
+    public static CsPlugin? Read(string file, CsIni ini, CsChoices choices)
     {
-        var plugin = new CsPlugin(file, ini);
+        var plugin = new CsPlugin(file, ini, choices);
         if (plugin.Id.Length == 0)
         {
             return null;

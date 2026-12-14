@@ -106,7 +106,7 @@
     <value>Welcher Tag-Satz von Complex Sorter die Tags benennt, die seine Regeln vergeben</value>
   </data>
   <data name="SettingTagSetChosen" xml:space="preserve">
-    <value>Wie die Plugins wählen ({0})</value>
+    <value>Wie in Complex Sorter eingestellt ({0})</value>
   </data>
   <data name="SettingOwnRules" xml:space="preserve">
     <value>Die eigenen Regeln von PatchStudio verwenden</value>

@@ -22,8 +22,8 @@ internal sealed class FisSession : IPatcherSession
         var books = new CsRuleBooks(modlist, b => Loaded(b, log));
         var book = new Lazy<CsRuleBook?>(() => books.Chosen);
         var configuration = new FisConfigurationTrait(book, modlist, new FisWeaponAnimations(modlist));
-        var packs = modlist.FilesUnder("Complex Sorter/").Any();
-        var chosen = packs ? books.Chosen : null;
+        var chosen = books.Chosen;
+        var packs = chosen is not null;
         var actions = chosen is null ? [] : CsTraits.For(chosen.Edits, chosen.Targets);
         _layout = new(() => FisLayout.Build(config, packs, actions));
         Recipes =

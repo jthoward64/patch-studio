@@ -106,7 +106,7 @@
     <value>Complex Sorter のどのタグセットがルールの付けるタグを名付けるか</value>
   </data>
   <data name="SettingTagSetChosen" xml:space="preserve">
-    <value>plugin の選択どおり ({0})</value>
+    <value>Complex Sorter の設定どおり ({0})</value>
   </data>
   <data name="SettingOwnRules" xml:space="preserve">
     <value>PatchStudio 独自のルールを使う</value>

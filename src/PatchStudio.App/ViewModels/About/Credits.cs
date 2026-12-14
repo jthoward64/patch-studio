@@ -45,6 +45,7 @@ internal static class Credits
         new("Svg.Custom", "MS-PL", ["Svg.Custom"]),
         new("ExCSS", "MIT", ["ExCSS"]),
         new("UVtools.AvaloniaControls", "MIT", ["UVtools.AvaloniaControls"]),
+        new("TES5EditScripts by matortheeternal (Re-Balancer)", "LicenseRef-GPL-2.0-only-with-mator-exemption", []),
         new("Mutagen", "GPL-3.0-only", ["Mutagen.Bethesda.Core", "Mutagen.Bethesda.Kernel", "Mutagen.Bethesda.Skyrim", "Mutagen.Bethesda.Fallout4"]),
         new("Loqui", "GPL-3.0", ["Loqui"]),
         new("Noggog.CSharpExt", "GPL-3.0", ["Noggog.CSharpExt"]),

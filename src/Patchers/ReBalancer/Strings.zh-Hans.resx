@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>重新平衡护甲和武器</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>根据关键字和名称规则设置武器伤害和护甲等级。移植自 matortheeternal 的 xEdit 脚本 Re-Balancer。</value>
+  </data>
+  <data name="SettingRules" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="SettingRulesDescription" xml:space="preserve">
+    <value>按顺序读取：范围设定最低值和最高值，数字缩放其跨度。物品至少需要匹配两条规则。</value>
+  </data>
+  <data name="ColumnCondition" xml:space="preserve">
+    <value>条件</value>
+  </data>
+  <data name="ConditionHasKeyword" xml:space="preserve">
+    <value>具有关键字</value>
+  </data>
+  <data name="ConditionNameContains" xml:space="preserve">
+    <value>名称包含</value>
+  </data>
+  <data name="ConditionEditorIdContains" xml:space="preserve">
+    <value>编辑器 ID 包含</value>
+  </data>
+  <data name="ColumnText" xml:space="preserve">
+    <value>文本</value>
+  </data>
+  <data name="ColumnTextDescription" xml:space="preserve">
+    <value>关键字的编辑器 ID，或要查找的文本，区分大小写</value>
+  </data>
+  <data name="ColumnValue" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="ColumnValueDescription" xml:space="preserve">
+    <value>如 7-14 的范围，或如 0.57 的缩放跨度的数字</value>
+  </data>
+  <data name="ColumnElse" xml:space="preserve">
+    <value>否则</value>
+  </data>
+  <data name="ColumnElseDescription" xml:space="preserve">
+    <value>此规则匹配时，跳过其后的规则，直到并包括下一条未勾选“否则”的规则</value>
+  </data>
+  <data name="SettingIgnoreOnePoint" xml:space="preserve">
+    <value>忽略 1 点的变化</value>
+  </data>
+  <data name="SettingIgnoreOnePointDescription" xml:space="preserve">
+    <value>除非数值变化超过 1，否则保持物品不变</value>
+  </data>
+  <data name="SettingIgnoreGameItems" xml:space="preserve">
+    <value>忽略游戏自带的护甲和武器</value>
+  </data>
+  <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
+    <value>保持游戏自带插件中的物品不变</value>
+  </data>
+</root>

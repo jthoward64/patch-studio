@@ -36,7 +36,8 @@ public sealed class AboutTests
     [Fact]
     public void EveryPackageTheAppShipsIsUnderAnOpenSourceLicence()
     {
-        string[] openSource = ["MIT", "MIT OR Unlicense", "Apache-2.0", "MS-PL", "NCSA", "BSD-3-Clause", "GPL-3.0", "GPL-3.0-only", "GPL-3.0 AND MIT", "Public Domain"];
+        string[] openSource = ["MIT", "MIT OR Unlicense", "Apache-2.0", "MS-PL", "NCSA", "BSD-3-Clause", "GPL-3.0", "GPL-3.0-only", "GPL-3.0 AND MIT", "Public Domain",
+            "LicenseRef-GPL-2.0-only-with-mator-exemption"];
         // their nuspecs give no licence expression; each one's licence file, or its upstream repository's at the shipped version, was read
         string[] readByHand =
         [

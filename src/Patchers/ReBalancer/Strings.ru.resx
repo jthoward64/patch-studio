@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Перебалансировка брони и оружия</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Задаёт урон оружия и класс брони по правилам для их ключевых слов и названий. Перенесено из скрипта xEdit Re-Balancer от matortheeternal.</value>
+  </data>
+  <data name="SettingRules" xml:space="preserve">
+    <value>Правила</value>
+  </data>
+  <data name="SettingRulesDescription" xml:space="preserve">
+    <value>Читаются по порядку: диапазон задаёт нижнее и верхнее значение, число масштабирует разброс. Предмету нужно не меньше двух подходящих правил.</value>
+  </data>
+  <data name="ColumnCondition" xml:space="preserve">
+    <value>Условие</value>
+  </data>
+  <data name="ConditionHasKeyword" xml:space="preserve">
+    <value>Есть ключевое слово</value>
+  </data>
+  <data name="ConditionNameContains" xml:space="preserve">
+    <value>Название содержит</value>
+  </data>
+  <data name="ConditionEditorIdContains" xml:space="preserve">
+    <value>ID редактора содержит</value>
+  </data>
+  <data name="ColumnText" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="ColumnTextDescription" xml:space="preserve">
+    <value>ID редактора ключевого слова или искомый текст, с учётом регистра</value>
+  </data>
+  <data name="ColumnValue" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="ColumnValueDescription" xml:space="preserve">
+    <value>Диапазон, например 7-14, или число, например 0.57, масштабирующее разброс</value>
+  </data>
+  <data name="ColumnElse" xml:space="preserve">
+    <value>Иначе</value>
+  </data>
+  <data name="ColumnElseDescription" xml:space="preserve">
+    <value>Если правило подошло, следующие правила пропускаются до ближайшего без «Иначе» включительно</value>
+  </data>
+  <data name="SettingIgnoreOnePoint" xml:space="preserve">
+    <value>Пропускать изменения на 1 единицу</value>
+  </data>
+  <data name="SettingIgnoreOnePointDescription" xml:space="preserve">
+    <value>Оставлять предмет как есть, если значение меняется не больше чем на 1</value>
+  </data>
+  <data name="SettingIgnoreGameItems" xml:space="preserve">
+    <value>Пропускать броню и оружие самой игры</value>
+  </data>
+  <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
+    <value>Не менять предметы из плагинов самой игры</value>
+  </data>
+</root>

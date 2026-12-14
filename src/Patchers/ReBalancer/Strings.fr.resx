@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Rééquilibrer armures et armes</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Fixe les dégâts des armes et l'indice d'armure des armures selon des règles sur leurs mots-clés et leurs noms. Porté du script xEdit Re-Balancer de matortheeternal.</value>
+  </data>
+  <data name="SettingRules" xml:space="preserve">
+    <value>Règles</value>
+  </data>
+  <data name="SettingRulesDescription" xml:space="preserve">
+    <value>Lues dans l'ordre : une plage fixe les valeurs basse et haute, un nombre met l'écart à l'échelle. Un objet doit correspondre à au moins deux règles.</value>
+  </data>
+  <data name="ColumnCondition" xml:space="preserve">
+    <value>Condition</value>
+  </data>
+  <data name="ConditionHasKeyword" xml:space="preserve">
+    <value>A le mot-clé</value>
+  </data>
+  <data name="ConditionNameContains" xml:space="preserve">
+    <value>Le nom contient</value>
+  </data>
+  <data name="ConditionEditorIdContains" xml:space="preserve">
+    <value>L'ID d'éditeur contient</value>
+  </data>
+  <data name="ColumnText" xml:space="preserve">
+    <value>Texte</value>
+  </data>
+  <data name="ColumnTextDescription" xml:space="preserve">
+    <value>L'ID d'éditeur du mot-clé, ou le texte à trouver, en respectant la casse</value>
+  </data>
+  <data name="ColumnValue" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="ColumnValueDescription" xml:space="preserve">
+    <value>Une plage comme 7-14, ou un nombre comme 0.57 qui met l'écart à l'échelle</value>
+  </data>
+  <data name="ColumnElse" xml:space="preserve">
+    <value>Sinon</value>
+  </data>
+  <data name="ColumnElseDescription" xml:space="preserve">
+    <value>Si cette règle correspond, les règles suivantes sont ignorées jusqu'à la prochaine sans Sinon, incluse</value>
+  </data>
+  <data name="SettingIgnoreOnePoint" xml:space="preserve">
+    <value>Ignorer les changements d'un point</value>
+  </data>
+  <data name="SettingIgnoreOnePointDescription" xml:space="preserve">
+    <value>Laisser un objet tel quel sauf si sa valeur change de plus de 1</value>
+  </data>
+  <data name="SettingIgnoreGameItems" xml:space="preserve">
+    <value>Ignorer les armures et armes du jeu</value>
+  </data>
+  <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
+    <value>Laisser tels quels les objets des plugins du jeu</value>
+  </data>
+</root>

@@ -93,7 +93,6 @@ internal static class ChangeText
             AddNamingRuleEntry entry => Act(Strings.ChangeAddNamingEntry, Formats.Format(Formats.ChangeNamingEntry, entry.Text, Punctuation.List(entry.Keywords.Select(Keyword)), entry.Set + 1)),
             HasTrait has => Act(Strings.ChangeApplyTrait, Trait(has.Trait)),
             NotTrait not => Act(Strings.ChangeRemoveTrait, Trait(not.Trait)),
-            SuppressSuggestion suppress => Act(Strings.ChangeSuppressSuggestion, Trait(suppress.Trait)),
             AddEffect add => Set(Formats.Format(add.First ? Formats.ChangeAddEffectFirst : Formats.ChangeAddEffectOf, formName(add.Effect)), EffectValues(add.Magnitude, add.Area, add.Duration)),
             RemoveEffect remove => Act(Strings.ChangeRemoveEffect, formName(remove.Effect)),
             ClearEffects => Act(Strings.ChangeClearEffects, Strings.ChangeAllEffects),

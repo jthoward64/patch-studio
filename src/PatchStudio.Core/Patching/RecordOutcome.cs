@@ -10,9 +10,8 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Order">Where it sits among the others.</param>
 /// <param name="Edits">Its Edits in the order they apply, with those its Traits make on other records.</param>
 /// <param name="Traits">The Traits in force on it, each with the Recipe that applied it.</param>
-/// <param name="Suppressed">The Traits Recipes no longer suggest for it.</param>
 /// <param name="Applied">The steps that applied to it, in order: those naming it with no other test, and those whose filter matched it.</param>
 /// <param name="Problems">The Traits the steps applied that no installed patcher has.</param>
 internal sealed record RecordOutcome(
-    IRecordContext Record, RecordOrder Order, IReadOnlyList<AppliedEdit> Edits, IReadOnlyDictionary<string, string?> Traits, IReadOnlySet<string> Suppressed,
+    IRecordContext Record, RecordOrder Order, IReadOnlyList<AppliedEdit> Edits, IReadOnlyDictionary<string, string?> Traits,
     IReadOnlyList<ReplayStep> Applied, IReadOnlyList<Problem> Problems);

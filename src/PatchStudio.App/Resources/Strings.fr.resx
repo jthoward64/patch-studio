@@ -2232,9 +2232,6 @@
   <data name="ChangeRemoveTrait" xml:space="preserve">
     <value>Retirer le Trait</value>
   </data>
-  <data name="ChangeSuppressSuggestion" xml:space="preserve">
-    <value>Ne plus suggérer</value>
-  </data>
   <data name="RulesView" xml:space="preserve">
     <value>Règles</value>
   </data>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:patchstudio:types" xmlns:p="urn:patchstudio:project"
+           targetNamespace="urn:patchstudio:project" elementFormDefault="qualified">
+  <xs:import namespace="urn:patchstudio:types"/>
+
+  <!-- suggested Traits the user dismissed, per record; Recipes no longer suggest them there -->
+  <xs:element name="dismissals">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="dismissed" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="record" type="xs:string" use="required"/>
+            <xs:attribute name="trait" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -28,6 +28,5 @@ public sealed class ChangePartsTests
     {
         ChangeParts.Of(new HasTrait("sakr:Heavy", "sakr:Armor")).ShouldBe(ChangeParts.Of(new NotTrait("sakr:Heavy")));
         ChangeParts.Of(new HasTrait("sakr:Heavy")).ShouldNotBe(ChangeParts.Of(new HasTrait("sakr:Light")));
-        ChangeParts.Of(new SuppressSuggestion("sakr:Heavy")).ShouldNotBe(ChangeParts.Of(new NotTrait("sakr:Heavy")));
     }
 }

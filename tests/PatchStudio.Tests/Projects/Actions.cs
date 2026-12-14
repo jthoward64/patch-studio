@@ -18,9 +18,6 @@ internal static class Actions
     /// <summary>The rule applying a Trait to one record records.</summary>
     public static AddRule Applied(string trait, FormKey record, string? recipe = null) => new(new Rule(new FormIs(record), [new HasTrait(trait, recipe)]));
 
-    /// <summary>The rule dismissing a suggestion for one record records.</summary>
-    public static AddRule Dismissed(string trait, FormKey record) => new(new Rule(new FormIs(record), [new SuppressSuggestion(trait)]));
-
     private static string Text(ProjectAction action) => action switch
     {
         ApplyTrait a => $"apply {a.Trait} {a.Recipe} {string.Join(",", a.Records)}",

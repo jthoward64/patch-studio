@@ -51,9 +51,6 @@ public static class TraitGestures
                         Resolved(taken);
                     }
                     break;
-                case DismissSuggestion dismiss:
-                    Resolved(new AddRule(new Rule(FormSets.Filter(dismiss.Records), [new SuppressSuggestion(dismiss.Trait)])));
-                    break;
                 default:
                     Resolved(step[i]);
                     break;

@@ -2262,9 +2262,6 @@
   <data name="ChangeRemoveTrait" xml:space="preserve">
     <value>特性を削除</value>
   </data>
-  <data name="ChangeSuppressSuggestion" xml:space="preserve">
-    <value>提案を停止</value>
-  </data>
   <data name="RulesView" xml:space="preserve">
     <value>ルール</value>
   </data>

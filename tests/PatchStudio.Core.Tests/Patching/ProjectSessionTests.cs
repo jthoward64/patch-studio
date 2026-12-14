@@ -1066,6 +1066,27 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void DismissingASuggestionIsTheProjectsOwnStateNoLayersAndUndoTakesItBack()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var armor = default(RecordKind);
+        var session = Open(tree, master, Project.Of([]), new FakePatcher("p", [new FakeTrait("tag", _ => [])]));
+        armor = session.Records.Kind("Armor");
+        session.Relisted(armor, session.Replay);
+
+        var replay = session.Do([new DismissSuggestion("p:suggest", "p:tag", [hood.FormKey])]);
+
+        session.Project.Layers.ShouldHaveSingleItem().Rules.ShouldBeEmpty();
+        session.Project.Dismissals[hood.FormKey].ShouldBe(["p:tag"]);
+        replay.DismissedFor(hood.FormKey).ShouldBe(["p:tag"]);
+        session.Relisted(armor, replay).ShouldBe([hood.FormKey]);
+        session.Undo().DismissedFor(hood.FormKey).ShouldBeEmpty();
+        session.Project.Dismissals.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void TheSessionIsTheProjectItOpenedUntilAChangeAndAgainOnceItIsUndone()
     {
         using var tree = new TempTree();

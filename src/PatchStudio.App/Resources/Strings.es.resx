@@ -2259,9 +2259,6 @@
   <data name="ChangeRemoveTrait" xml:space="preserve">
     <value>Quitar rasgo</value>
   </data>
-  <data name="ChangeSuppressSuggestion" xml:space="preserve">
-    <value>Dejar de sugerir</value>
-  </data>
   <data name="RulesView" xml:space="preserve">
     <value>Reglas</value>
   </data>

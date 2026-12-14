@@ -39,9 +39,9 @@ public sealed class SuggestionTests
         project.Project.Actions.ShouldBe(
         [
             Actions.Applied("vanilla:ArmorCuirass", cuirass.FormKey, "vanilla:suggest"),
-            Actions.Dismissed("vanilla:VendorItemArmor", cuirass.FormKey),
             Actions.Applied("vanilla:ArmorHeavy", cuirass.FormKey, "vanilla:suggest"),
         ], Actions.Comparer);
+        project.Project.Dismissals[cuirass.FormKey].ShouldBe(["vanilla:VendorItemArmor"]);
         project.Session!.Replay.Traits[cuirass.FormKey].Keys.Order().ShouldBe(["vanilla:ArmorCuirass", "vanilla:ArmorHeavy"]);
     });
 

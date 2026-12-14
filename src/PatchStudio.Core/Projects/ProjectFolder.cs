@@ -6,7 +6,7 @@ using static PatchStudio.Core.Projects.ProjectXmlNames;
 
 namespace PatchStudio.Core.Projects;
 
-/// <summary>Reads and writes a project as a folder: <c>project.xml</c>, a file per layer in <c>layers/</c>, <c>ids.xml</c> and <c>annotations.xml</c>.</summary>
+/// <summary>Reads and writes a project as a folder: <c>project.xml</c>, a file per layer in <c>layers/</c>, <c>ids.xml</c>, <c>annotations.xml</c> and <c>dismissals.xml</c>.</summary>
 public static class ProjectFolder
 {
     public const string ManifestFile = "project.xml";
@@ -17,6 +17,8 @@ public static class ProjectFolder
 
     private const string AnnotationsFile = "annotations.xml";
 
+    private const string DismissalsFile = "dismissals.xml";
+
     private static readonly XmlFormat Manifest = Format("project", "project.xsd");
 
     private static readonly XmlFormat Layer = Format("layer", "layer.xsd");
@@ -24,6 +26,8 @@ public static class ProjectFolder
     private static readonly XmlFormat Ids = Format("ids", "ids.xsd");
 
     private static readonly XmlFormat Annotations = Format("annotations", "annotations.xsd");
+
+    private static readonly XmlFormat Dismissals = Format("dismissals", "dismissals.xsd");
 
     /// <summary>Whether the folder holds a project.</summary>
     public static bool IsProject(string folder) => File.Exists(Path.Combine(folder, ManifestFile));
@@ -82,7 +86,18 @@ public static class ProjectFolder
             newer |= loaded.FromNewerVersion;
             flags = AnnotationsXml.FromXml(loaded.Root);
         }
-        return Result.Ok(new LoadedProject(project with { Layers = layers, KeywordIds = keywordIds, Flags = flags }, newer));
+        IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>> dismissals = new Dictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>>();
+        var dismissed = Path.Combine(folder, DismissalsFile);
+        if (File.Exists(dismissed))
+        {
+            if (!Dismissals.Load(dismissed).TryGet(out var loaded, out var problem))
+            {
+                return problem;
+            }
+            newer |= loaded.FromNewerVersion;
+            dismissals = DismissalsXml.FromXml(loaded.Root);
+        }
+        return Result.Ok(new LoadedProject(project with { Layers = layers, KeywordIds = keywordIds, Flags = flags, Dismissals = dismissals }, newer));
     }
 
     /// <summary>Writes the project into the folder, creating it, and removes the files of layers it no longer holds.</summary>
@@ -93,7 +108,7 @@ public static class ProjectFolder
         var stale = Directory.Exists(layers)
             ? Directory.EnumerateFiles(layers, "*.xml").Where(f => project.Layers.All(l => !string.Equals(LayerPath(folder, l.Id), f, StringComparison.Ordinal))).ToList()
             : [];
-        string[] written = [Path.Combine(folder, ManifestFile), Path.Combine(folder, IdsFile), Path.Combine(folder, AnnotationsFile), .. project.Layers.Select(l => LayerPath(folder, l.Id)), .. stale];
+        string[] written = [Path.Combine(folder, ManifestFile), Path.Combine(folder, IdsFile), Path.Combine(folder, AnnotationsFile), Path.Combine(folder, DismissalsFile), .. project.Layers.Select(l => LayerPath(folder, l.Id)), .. stale];
         if (written.FirstOrDefault(XmlFormat.FromNewer) is { } newer)
         {
             throw new ProblemException(new WrittenByNewer(newer));
@@ -104,6 +119,7 @@ public static class ProjectFolder
         }
         XmlFormat.Save(Path.Combine(folder, IdsFile), IdsXml.ToXml(project.KeywordIds));
         XmlFormat.Save(Path.Combine(folder, AnnotationsFile), AnnotationsXml.ToXml(project.Flags));
+        XmlFormat.Save(Path.Combine(folder, DismissalsFile), DismissalsXml.ToXml(project.Dismissals));
         XmlFormat.Save(Path.Combine(folder, ManifestFile), ManifestXml.ToXml(project));
         foreach (var file in stale)
         {

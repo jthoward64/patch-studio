@@ -28,7 +28,7 @@ public sealed class ProjectFolderTests
         [
             new AddRule(new Rule(new AnyOf([new FormIs(Cuirass), new FormIs(Boots)]), [new HasTrait("vanilla:heavy")])),
             new AddRule(new Rule(new FormIs(Cuirass), [new HasTrait("outfit:AND_Bra", "outfit:suggest")])),
-            new AddRule(new Rule(new AnyOf([new FormIs(Cuirass), new FormIs(Boots)]), [new SuppressSuggestion("outfit:AND_Thong")])),
+            new DismissSuggestion("outfit:suggest", "outfit:AND_Thong", [Cuirass, Boots]),
             new ReplaceRule(
                 new Rule(new AnyOf([new FormIs(Cuirass), new FormIs(Boots)]), [new HasTrait("vanilla:heavy")]),
                 [new Rule(new FormIs(Cuirass), [new HasTrait("vanilla:heavy")]), new Rule(new FormIs(Boots), [new NotTrait("vanilla:heavy")])]),
@@ -67,6 +67,7 @@ public sealed class ProjectFolderTests
             LowerRange = false,
             KeywordIds = new Dictionary<string, uint> { ["PS_Tag"] = 0x801 },
             Flags = built.Flags,
+            Dismissals = built.Dismissals,
         };
 
         ProjectFolder.Save(path, project);
@@ -78,6 +79,8 @@ public sealed class ProjectFolderTests
             .ShouldBe(layers.Select(l => (l.Id, l.Name, l.Target, string.Join('|', l.Rules.Select(Describe)), string.Join('|', l.Created))), ignoreOrder: true);
         loaded.Project.Actions.Select(Describe).ShouldBe(project.Actions.Select(Describe));
         loaded.Project.Flags.ShouldBe(new Dictionary<FormKey, FlagKind> { [Cuirass] = FlagKind.Suspect });
+        loaded.Project.Dismissals.Keys.ShouldBe([Cuirass, Boots], ignoreOrder: true);
+        loaded.Project.Dismissals[Boots].ShouldBe(["outfit:AND_Thong"]);
         loaded.Project.Enabled.Select(l => l.Id).ShouldBe(["a1", "k2"]);
         loaded.Project.Active.ShouldNotBeNull().Target.ShouldBe("kid");
         Project[] different =
@@ -94,6 +97,7 @@ public sealed class ProjectFolderTests
             project with { Layers = [layers[0] with { Rules = [.. layers[0].Rules.Skip(1)] }, layers[1], layers[2]] },
             project with { Layers = [layers[0] with { Created = [] }, layers[1], layers[2]] },
             project with { Flags = new Dictionary<FormKey, FlagKind>() },
+            project with { Dismissals = new Dictionary<FormKey, IReadOnlySet<string>>() },
         ];
         different.ShouldAllBe(d => !project.SameAs(d));
     }
@@ -300,7 +304,6 @@ public sealed class ProjectFolderTests
                 new HasTrait("sakr:Heavy"),
                 new HasTrait("sakr:Heavy", "sakr:Armor"),
                 new NotTrait("sakr:Heavy"),
-                new SuppressSuggestion("sakr:Heavy"),
             ]);
         ProjectFolder.Save(path, Project.Of([new AddRule(rule)]));
 

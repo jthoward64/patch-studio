@@ -10,14 +10,13 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Outcomes">Each record's outcome, by record.</param>
 /// <param name="EditsOn">The Edits on each record: those of the outcomes targeting it, in the outcomes' order.</param>
 /// <param name="Traits">The Traits in force on each record with any.</param>
-/// <param name="Dismissed">The suppressed suggestions of each record with any.</param>
 /// <param name="Troubled">The records whose outcomes have problems.</param>
 /// <param name="Sources">The records whose Edits target another record, by that record.</param>
 internal sealed record ReplayState(
     ImmutableDictionary<FormKey, RecordOutcome> Outcomes, EditsByRecord EditsOn, ImmutableDictionary<FormKey, IReadOnlyDictionary<string, string?>> Traits,
-    ImmutableDictionary<FormKey, IReadOnlySet<string>> Dismissed, ImmutableHashSet<FormKey> Troubled, ImmutableDictionary<FormKey, ImmutableHashSet<FormKey>> Sources)
+    ImmutableHashSet<FormKey> Troubled, ImmutableDictionary<FormKey, ImmutableHashSet<FormKey>> Sources)
 {
-    public static readonly ReplayState None = new([], EditsByRecord.None, [], [], [], []);
+    public static readonly ReplayState None = new([], EditsByRecord.None, [], [], []);
 
     /// <summary>The outcomes in their order.</summary>
     public IEnumerable<RecordOutcome> Ordered => Outcomes.Values.OrderBy(o => o.Order);
@@ -27,7 +26,7 @@ internal sealed record ReplayState(
     /// <returns>The new state, and the records whose outcome or Edits changed.</returns>
     public (ReplayState State, IReadOnlySet<FormKey> Changed) With(IReadOnlyDictionary<FormKey, RecordOutcome?> changes)
     {
-        var (outcomes, traits, dismissed, troubled, sources) = (Outcomes.ToBuilder(), Traits.ToBuilder(), Dismissed.ToBuilder(), Troubled.ToBuilder(), Sources.ToBuilder());
+        var (outcomes, traits, troubled, sources) = (Outcomes.ToBuilder(), Traits.ToBuilder(), Troubled.ToBuilder(), Sources.ToBuilder());
         var targets = new HashSet<FormKey>();
         foreach (var (key, outcome) in changes)
         {
@@ -45,7 +44,6 @@ internal sealed record ReplayState(
                 Target(outcome, (target, source) => sources[target] = sources.GetValueOrDefault(target, []).Add(source));
             }
             Set(traits, key, outcome is { Traits.Count: > 0 } ? outcome.Traits : null);
-            Set(dismissed, key, outcome is { Suppressed.Count: > 0 } ? outcome.Suppressed : null);
             if (outcome is { Problems.Count: > 0 })
             {
                 troubled.Add(key);
@@ -70,7 +68,7 @@ internal sealed record ReplayState(
             Set(lists, target, list is { Count: > 0 } ? list : null);
         }
         targets.UnionWith(changes.Keys);
-        return (new ReplayState(outcomes.ToImmutable(), new EditsByRecord(lists.ToImmutable()), traits.ToImmutable(), dismissed.ToImmutable(), troubled.ToImmutable(), sources.ToImmutable()), targets);
+        return (new ReplayState(outcomes.ToImmutable(), new EditsByRecord(lists.ToImmutable()), traits.ToImmutable(), troubled.ToImmutable(), sources.ToImmutable()), targets);
 
         void Target(RecordOutcome outcome, Action<FormKey, FormKey> other)
         {

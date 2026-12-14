@@ -38,7 +38,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => mutator.HasEffects(target.Record),
         SetIngredient or RemoveIngredient or RemoveCondition => mutator.IsRecipe(target.Record),
         AddCondition add => mutator.IsRecipe(target.Record) && mutator.CanWrite(add.Condition),
-        FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => false,
+        FrameworkAction or HasTrait or NotTrait => false,
     };
 
     /// <summary>The biped slots the Edits give a record and take off it, which its addons follow.</summary>

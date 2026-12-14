@@ -13,7 +13,7 @@ namespace PatchStudio.Core.Patching;
 public static class ProjectReplay
 {
     /// <summary>Replays the actions from nothing, as a session opening does.</summary>
-    /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
+    /// <param name="actions">The project's actions, oldest first, with no gestures but dismissals.</param>
     /// <param name="sessions">The installed patchers, opened for the modlist.</param>
     /// <param name="records">Looks up a record as the load order leaves it; null when it no longer exists.</param>
     /// <param name="modlist">Resolves the keywords the project's rules name; null when no rule filters on more than forms and record types.</param>
@@ -24,7 +24,9 @@ public static class ProjectReplay
         Func<string, IEnumerable<IRecordContext>>? ofType = null, IReadOnlySet<FormKey>? only = null)
     {
         var engine = new ReplayEngine(records, modlist, ofType);
-        return only is null ? engine.Apply([.. actions], sessions, []) : engine.Trial([.. actions], sessions, only);
+        List<ProjectAction> all = [.. actions];
+        var replay = only is null ? engine.Apply(all, sessions, []) : engine.Trial(all, sessions, only);
+        return replay.With(Project.Of([.. all.OfType<DismissSuggestion>()]).Dismissals, ReplayResult.None);
     }
 
     /// <summary>The project's own rules in order, as its actions leave them.</summary>
@@ -65,7 +67,9 @@ public static class ProjectReplay
                         }
                     }
                     break;
-                case ApplyTrait or RemoveTrait or DismissSuggestion:
+                case DismissSuggestion:
+                    break;
+                case ApplyTrait or RemoveTrait:
                     throw new ArgumentException($"{action} is a gesture ProjectSession.Do records as rules", nameof(actions));
                 default:
                     throw new UnreachableException();

@@ -110,7 +110,7 @@ internal sealed class SessionHistory
         var frameworks = before.Frameworks;
         var (createProblems, recreated) = _records.Create(actions);
         _records.Resolve(actions.Skip(Shared(before.Actions, actions)).SelectMany(ActionTargets.Of));
-        var replay = _replay.Apply(actions, frameworks.Patchers, recreated, progress).With(createProblems);
+        var replay = _replay.Apply(actions, frameworks.Patchers, recreated, progress).With(createProblems).With(project.Dismissals, before.Replay);
         _records.Resolve(replay.Changed ?? replay.EditsOn.Select(e => e.Key));
         Log.For("Replay").Replayed(actions.Count, replay.EditsOn.Count, replay.Changed?.Count ?? replay.EditsOn.Count, replay.Problems.Count, started);
         return new SessionState(replay, before.EditVersion + 1, frameworks, project, actions, _history.CanUndo, _history.CanRedo);

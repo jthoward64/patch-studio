@@ -64,7 +64,7 @@ public sealed record ReplaceRule(Rule Old, IReadOnlyList<Rule> New) : ProjectAct
 /// <param name="EditorId">Its editor ID.</param>
 public sealed record CreateRecord(string RecordType, FormKey Record, string EditorId) : ProjectAction;
 
-/// <summary>A gesture dismissing a suggestion, which <see cref="Patching.ProjectSession.Do"/> records as a rule; never stored.</summary>
+/// <summary>Dismisses a suggestion: the project-wide state <see cref="Project.Dismissals"/> records, never a layer.</summary>
 /// <param name="Recipe">The Recipe that suggested it.</param>
 /// <param name="Trait">The suggested Trait's qualified name, no longer offered for these records.</param>
 /// <param name="Records">The records it was dismissed for.</param>

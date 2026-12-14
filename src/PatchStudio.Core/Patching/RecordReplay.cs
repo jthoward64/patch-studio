@@ -13,7 +13,6 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
     private readonly List<(int Position, AppliedEdit Edit)> _changes = [];
     // a Trait whose patcher is not installed stays in force by name, expanding to nothing
     private readonly List<(string Name, SessionTrait? Trait, string? Recipe, Rule Rule, int Position)> _traits = [];
-    private readonly HashSet<string> _suppressed = [with(StringComparer.Ordinal)];
     private readonly List<ReplayStep> _applied = [];
     private readonly List<Problem> _problems = [];
 
@@ -44,7 +43,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
     public RecordOutcome? Outcome(Func<ReplayStep, RecordOrder> order) => _applied.Count == 0
         ? null
         : new RecordOutcome(
-            record, order(_applied[0]), Edits(), _traits.ToDictionary(t => t.Name, t => t.Recipe, StringComparer.Ordinal), _suppressed, _applied, _problems);
+            record, order(_applied[0]), Edits(), _traits.ToDictionary(t => t.Name, t => t.Recipe, StringComparer.Ordinal), _applied, _problems);
 
     private void Apply(Change change, Rule rule, int position)
     {
@@ -63,9 +62,6 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
                 {
                     _view = null;
                 }
-                break;
-            case SuppressSuggestion suppress:
-                _suppressed.Add(suppress.Trait);
                 break;
             default:
                 _changes.Add((position, new AppliedEdit(new Edit(record.FormKey, change), new ProjectOrigin(rule))));

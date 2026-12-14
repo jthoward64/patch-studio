@@ -17,8 +17,8 @@ internal sealed class ProjectDiff
     private readonly IReadOnlyList<string> _orderAfter;
     // layers changed, added or removed: before and after, null where one side has none
     private readonly List<LayerChange> _layers = [];
-    // flags changed: before and after, None where a record has none
-    private readonly List<(FormKey Record, FlagKind Before, FlagKind After)> _flags = [];
+    private readonly EntryChanges<FlagKind> _flags;
+    private readonly EntryChanges<IReadOnlySet<string>> _dismissals;
 
     private ProjectDiff(Project before, Project after)
     {
@@ -35,17 +35,8 @@ internal sealed class ProjectDiff
             }
         }
         _layers.AddRange(old.Values.Select(l => LayerChange.Between(l, null)));
-        if (!ReferenceEquals(before.Flags, after.Flags))
-        {
-            foreach (var record in before.Flags.Keys.Union(after.Flags.Keys))
-            {
-                var (was, now) = (before.Flags.GetValueOrDefault(record), after.Flags.GetValueOrDefault(record));
-                if (was != now)
-                {
-                    _flags.Add((record, was, now));
-                }
-            }
-        }
+        _flags = EntryChanges<FlagKind>.Between(before.Flags, after.Flags);
+        _dismissals = EntryChanges<IReadOnlySet<string>>.Between(before.Dismissals, after.Dismissals);
     }
 
     public static ProjectDiff Between(Project before, Project after) => new(before, after);
@@ -62,7 +53,7 @@ internal sealed class ProjectDiff
     private ProjectDiff(ProjectDiff diff, string name)
     {
         (_shellBefore, _shellAfter) = (diff._shellBefore with { Name = name }, diff._shellAfter with { Name = name });
-        (_orderBefore, _orderAfter, _layers, _flags) = (diff._orderBefore, diff._orderAfter, diff._layers, diff._flags);
+        (_orderBefore, _orderAfter, _layers, _flags, _dismissals) = (diff._orderBefore, diff._orderAfter, diff._layers, diff._flags, diff._dismissals);
     }
 
     private Project Apply(Project from, Project shell, IReadOnlyList<string> order, bool forward)
@@ -80,27 +71,56 @@ internal sealed class ProjectDiff
                 layers.Remove(id);
             }
         }
-        var flags = from.Flags;
-        if (_flags.Count > 0)
+        return shell with { Layers = [.. order.Select(id => layers[id])], Flags = _flags.Apply(from.Flags, forward), Dismissals = _dismissals.Apply(from.Dismissals, forward) };
+    }
+
+    private static Project Shell(Project project) =>
+        project with { Layers = [], Flags = new Dictionary<FormKey, FlagKind>(), Dismissals = new Dictionary<FormKey, IReadOnlySet<string>>() };
+
+    // a record's entries changed: before and after, absent where a side has none
+    private sealed class EntryChanges<TValue>
+        where TValue : notnull
+    {
+        private readonly List<(FormKey Record, TValue? Before, TValue? After, bool Had, bool Has)> _changes = [];
+
+        public static EntryChanges<TValue> Between(IReadOnlyDictionary<FormKey, TValue> before, IReadOnlyDictionary<FormKey, TValue> after)
         {
-            var changed = new Dictionary<FormKey, FlagKind>(from.Flags);
-            foreach (var (record, before, after) in _flags)
+            var changes = new EntryChanges<TValue>();
+            if (!ReferenceEquals(before, after))
             {
-                if ((forward ? after : before) is var kind && kind != FlagKind.None)
+                foreach (var record in before.Keys.Union(after.Keys))
                 {
-                    changed[record] = kind;
+                    var (had, has) = (before.TryGetValue(record, out var was), after.TryGetValue(record, out var now));
+                    if (had != has || !Equals(was, now))
+                    {
+                        changes._changes.Add((record, was, now, had, has));
+                    }
+                }
+            }
+            return changes;
+        }
+
+        public IReadOnlyDictionary<FormKey, TValue> Apply(IReadOnlyDictionary<FormKey, TValue> from, bool forward)
+        {
+            if (_changes.Count == 0)
+            {
+                return from;
+            }
+            var changed = new Dictionary<FormKey, TValue>(from);
+            foreach (var (record, before, after, had, has) in _changes)
+            {
+                if (forward ? has : had)
+                {
+                    changed[record] = (forward ? after : before)!;
                 }
                 else
                 {
                     changed.Remove(record);
                 }
             }
-            flags = changed;
+            return changed;
         }
-        return shell with { Layers = [.. order.Select(id => layers[id])], Flags = flags };
     }
-
-    private static Project Shell(Project project) => project with { Layers = [], Flags = new Dictionary<FormKey, FlagKind>() };
 
     // a layer's change: its parts other than rules as before and after, and the rules as a slice replaced between the unchanged start and end
     private sealed record LayerChange(RulesLayer? Before, RulesLayer? After, int At, IReadOnlyList<Rule> Removed, IReadOnlyList<Rule> Inserted)

@@ -161,7 +161,7 @@ internal sealed partial class RecordEdits(IRecordContext record)
             return true;
         }),
         RemoveCondition remove => ChangeConditions(c => c.RemoveAll(x => x.Unplaced == remove.Condition.Unplaced) > 0),
-        DistributeItem or RemoveItem or ClearItems or AddToFormList or RemoveFromFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or AddNamingRuleEntry or RenameObjectTemplates => RecordPart.None,
+        DistributeItem or RemoveItem or ClearItems or AddToFormList or RemoveFromFormList or FrameworkAction or HasTrait or NotTrait or AddNamingRuleEntry or RenameObjectTemplates => RecordPart.None,
     };
 
     // an NPC keeps one number for a fixed level and thousandths of the player's; which of the two is set tells the flag

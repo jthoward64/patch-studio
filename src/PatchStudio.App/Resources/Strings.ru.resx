@@ -2247,9 +2247,6 @@
   <data name="ChangeRemoveTrait" xml:space="preserve">
     <value>Убрать особенность</value>
   </data>
-  <data name="ChangeSuppressSuggestion" xml:space="preserve">
-    <value>Больше не предлагать</value>
-  </data>
   <data name="RulesView" xml:space="preserve">
     <value>Правила</value>
   </data>

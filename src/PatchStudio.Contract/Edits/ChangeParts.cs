@@ -35,7 +35,6 @@ public static class ChangeParts
         RemoveBipedSlot remove => new(ChangePartKind.BipedSlot, remove.Slot),
         HasTrait has => new(ChangePartKind.Trait, has.Trait),
         NotTrait not => new(ChangePartKind.Trait, not.Trait),
-        SuppressSuggestion suppress => new(ChangePartKind.Suggestion, suppress.Trait),
         RenameObjectTemplates rename => new(ChangePartKind.ObjectTemplateName, rename.From),
         ReplaceLinks replace => new(ChangePartKind.LinksTo, replace.From),
         SetIngredient set => new(ChangePartKind.Ingredient, set.Item),

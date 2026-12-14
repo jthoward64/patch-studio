@@ -11,7 +11,3 @@ public sealed record HasTrait(string Trait, string? Recipe = null) : Change;
 /// <summary>Takes a Trait an earlier rule applied off the record.</summary>
 /// <param name="Trait">The Trait's qualified name.</param>
 public sealed record NotTrait(string Trait) : Change;
-
-/// <summary>Stops Recipes suggesting a Trait for the record, leaving the record itself as it is.</summary>
-/// <param name="Trait">The Trait's qualified name.</param>
-public sealed record SuppressSuggestion(string Trait) : Change;

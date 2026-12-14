@@ -7,7 +7,7 @@ namespace PatchStudio.Core.Projects;
 
 public static class LayerEdits
 {
-    /// <summary>The project with the actions applied: rules and created records to the layer, flags to the project.</summary>
+    /// <summary>The project with the actions applied: rules and created records to the layer, flags and dismissals to the project.</summary>
     /// <param name="project">The project.</param>
     /// <param name="layer">The ID of the layer the actions edit.</param>
     /// <param name="actions">Actions with no gestures, in order.</param>
@@ -19,6 +19,7 @@ public static class LayerEdits
         List<Rule>? rules = null;
         List<CreateRecord>? created = null;
         Dictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind>? flags = null;
+        Dictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>>? dismissals = null;
         foreach (var action in actions)
         {
             switch (action)
@@ -53,6 +54,13 @@ public static class LayerEdits
                         }
                     }
                     break;
+                case DismissSuggestion dismiss:
+                    dismissals ??= [with(project.Dismissals)];
+                    foreach (var record in dismiss.Records)
+                    {
+                        dismissals[record] = new HashSet<string>(dismissals.GetValueOrDefault(record) ?? new HashSet<string>(), StringComparer.Ordinal) { dismiss.Trait };
+                    }
+                    break;
                 default:
                     throw new ArgumentException($"{action} is a gesture, resolved to rules before it is applied", nameof(actions));
             }
@@ -63,6 +71,7 @@ public static class LayerEdits
                 ? project.Layers
                 : [.. project.Layers.Select(l => ReferenceEquals(l, edited) ? l with { Rules = rules ?? l.Rules, Created = created ?? l.Created } : l)],
             Flags = flags ?? project.Flags,
+            Dismissals = dismissals ?? project.Dismissals,
         };
     }
 

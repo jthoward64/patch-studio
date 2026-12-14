@@ -14,8 +14,12 @@ internal static class CsFields<T>
 {
     public static CsField Text(string name, string? signature, Func<T, string?> read) => new CsTextField(name, signature, v => Of(v) is { } t ? read(t) : null);
 
-    public static CsField Number(string name, string? signature, Func<T, double?> read) =>
+    public static CsField Number(string name, string? signature, Func<T, long?> read) =>
         Text(name, signature, t => read(t)?.ToString(CultureInfo.InvariantCulture));
+
+    /// <summary>A single precision float, with the six decimals xEdit's edit value gives it.</summary>
+    public static CsField Float(string name, string? signature, Func<T, float?> read) =>
+        Text(name, signature, t => read(t)?.ToString("F6", CultureInfo.InvariantCulture));
 
     /// <param name="name">Its name as xEdit gives it.</param>
     /// <param name="signature">The signature a path may name it by; null for one without.</param>

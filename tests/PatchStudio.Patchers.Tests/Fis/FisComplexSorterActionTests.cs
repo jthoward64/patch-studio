@@ -312,6 +312,33 @@ public sealed class FisComplexSorterActionTests
         BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == "fis:cs:test").Suggest(modlist.Context(suit), RecipeAsks.Run()).Count().ShouldBe(holds ? 1 : 0);
     }
 
+    [Fact]
+    public void ARepeatedConditionInASectionReadsTheValueOfItsFirstLineAsTIniFileDoes()
+    {
+        var suit = Suit("Gear_Suit");
+        var modlist = Modlist();
+        modlist.Files[EcoFile] = "[Plugin]\nid = test\nactiveDefault = true\ntask = Test\n[Rules.ARMO.prefilter]\n* = KEEP\n[Rules.ARMO]\n"
+            + "FULL exists = SPECIAL:AddKeyword:ArmorTypePower\nfull exists = SPECIAL:AddKeyword:ECO_HasEntryPoint\n";
+
+        BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == "fis:cs:test").Suggest(modlist.Context(suit), RecipeAsks.Run())
+            .Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.Keyword.ArmorTypePower"]);
+    }
+
+    [Fact]
+    public void APluginOrRuleFileThatFailsToReadIsLeftOutAndTheRestStillRun()
+    {
+        var suit = Suit("Gear_Suit");
+        var modlist = Modlist();
+        modlist.Files["Complex Sorter/Plugins/Damaged.ini"] = "[Plugin]\nid = damaged\n";
+        modlist.Files["Complex Sorter/Rules (Mods)/Gear.esp.ini"] = "[Rules.ARMO]\n* = clothes\n";
+        modlist.Broken.UnionWith(["Complex Sorter/Plugins/Damaged.ini", "Complex Sorter/Rules (Mods)/Gear.esp.ini"]);
+
+        var recipes = BuiltPatchers.Open("fis", modlist).Recipes;
+
+        recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:damaged");
+        Suggested(recipes.Single(r => r.Type?.Id == EcoType), modlist, suit).Count.ShouldBe(3);
+    }
+
     private static IRecipe Eco(TestModlist modlist) => BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == EcoType);
 
     private static List<Suggestion> Suggested(IRecipe recipe, TestModlist modlist, IMajorRecordGetter record, params (string Name, object Value)[] picked) =>

@@ -19,7 +19,7 @@ internal sealed class FisSession : IPatcherSession
     {
         _config = config;
         _names = new FisInstanceNames(modlist);
-        var books = new CsRuleBooks(modlist, b => Loaded(b, log));
+        var books = new CsRuleBooks(modlist, b => Loaded(b, log), log.UnreadFile);
         var book = new Lazy<CsRuleBook?>(() => books.Chosen);
         var configuration = new FisConfigurationTrait(book, modlist, new FisWeaponAnimations(modlist));
         var chosen = books.Chosen;

@@ -3,7 +3,10 @@
 
 namespace PatchStudio.Patchers.Fis.ComplexSorter;
 
-/// <summary>An INI file's sections in file order, each line split at its first <c>=</c>, as Windows' profile functions read them.</summary>
+/// <summary>
+/// An INI file's sections in file order, each line split at its first <c>=</c>, as <c>TIniFile.ReadSectionValues</c> reads them through
+/// Windows' profile functions: a key repeated in a section, ignoring case, is listed again with the value of its first line.
+/// </summary>
 internal sealed class CsIni
 {
     private readonly List<(string Name, List<(string Key, string Value)> Lines)> _sections = [];
@@ -22,6 +25,7 @@ internal sealed class CsIni
     {
         var ini = new CsIni();
         List<(string, string)>? lines = null;
+        Dictionary<string, string> firsts = [with(StringComparer.OrdinalIgnoreCase)];
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         while (reader.ReadLine() is { } raw)
         {
@@ -34,6 +38,7 @@ internal sealed class CsIni
             {
                 var name = line[1..close].Trim();
                 lines = seen.Add(name) ? [] : null;
+                firsts = [with(StringComparer.OrdinalIgnoreCase)];
                 if (lines is not null)
                 {
                     ini._sections.Add((name, lines));
@@ -42,7 +47,9 @@ internal sealed class CsIni
             }
             if (lines is not null && line.IndexOf('=', StringComparison.Ordinal) is > 0 and var equals)
             {
-                lines.Add((line[..equals].Trim(), Unquoted(line[(equals + 1)..].Trim())));
+                var key = line[..equals].Trim();
+                var value = Unquoted(line[(equals + 1)..].Trim());
+                lines.Add((key, firsts.TryAdd(key, value) ? value : firsts[key]));
             }
         }
         return ini;

@@ -50,6 +50,9 @@ public sealed class FisComplexSorterFieldTests
     [InlineData("MISC", "\"CVPA - Components\\[0]\\Count\" numEquals 2", true)]
     [InlineData("MISC", "not \"CVPA - Components\" exists", false)]
     [InlineData("MISC", "FIMD exists", false)]
+    [InlineData("MISC", "\"DATA - Data\\Weight\" numEquals 0.1", true)]
+    [InlineData("MISC", "\"DATA - Data\\Weight\" greaterThan 0.1", false)]
+    [InlineData("MISC", "\"DATA - Data\\Weight\" equals 0.100000", true)]
     [InlineData("NOTE", "DNAM equals Voice|Sound", true)]
     [InlineData("NOTE", "\"DNAM - Type\" equals Terminal", false)]
     [InlineData("BOOK", "INAM contains \"HighPoly_SurgicalJournal01 [STAT:001D1CB4]\"", true)]
@@ -157,6 +160,7 @@ public sealed class FisComplexSorterFieldTests
 
         var scrap = _mod.MiscItems.AddNew("Gear_Scrap");
         scrap.Name = "Scrap";
+        scrap.Weight = 0.1f;
         scrap.Components = [new MiscItemComponent { Component = _mod.Components.AddNew("c_Steel").ToLink(), Count = 2 }];
         scrap.PreviewTransform.SetTo(_mod.Transforms.AddNew("ComponentPreview"));
 

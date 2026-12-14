@@ -25,6 +25,7 @@ internal sealed class CsRuleBook
     private const string Core = "cpp_itemSorterTags";
 
     private readonly IModlistContext _modlist;
+    private readonly Action<string, Exception> _unread;
     private readonly CsLinks _links;
     private readonly List<CsPlugin> _active;
     private readonly List<CsPlugin> _runnable;
@@ -36,9 +37,10 @@ internal sealed class CsRuleBook
     private readonly Lazy<(Dictionary<string, List<(string Key, string Value)>> Rules, int Skipped)> _namingRules;
 
 
-    private CsRuleBook(IModlistContext modlist, CsTargets targets, List<CsPlugin> active, List<CsPlugin> runnable, CsTagSet tags, string tagSet, IReadOnlyList<string> tagSets)
+    private CsRuleBook(
+        IModlistContext modlist, Action<string, Exception> unread, CsTargets targets, List<CsPlugin> active, List<CsPlugin> runnable, CsTagSet tags, string tagSet, IReadOnlyList<string> tagSets)
     {
-        (_modlist, Targets, _active, _runnable, _tags, TagSet, TagSets) = (modlist, targets, active, runnable, tags, tagSet, tagSets);
+        (_modlist, _unread, Targets, _active, _runnable, _tags, TagSet, TagSets) = (modlist, unread, targets, active, runnable, tags, tagSet, tagSets);
         _links = new CsLinks(modlist);
         _namingRules = new(NamingRegistry);
     }
@@ -136,34 +138,36 @@ internal sealed class CsRuleBook
     }
 
     /// <param name="modlist">The modlist.</param>
+    /// <param name="unread">Told of a file that fails to read, now or as rules are run, which is left out.</param>
     /// <param name="tagSet">The tag set to tag with, by canonical name; null for the one the user picked in Complex Sorter, else the active plugins choose.</param>
     /// <returns>Null when neither the data folder nor xEdit's Edit Scripts has Complex Sorter's files.</returns>
-    public static CsRuleBook? Load(IModlistContext modlist, string? tagSet = null)
+    public static CsRuleBook? Load(IModlistContext modlist, Action<string, Exception> unread, string? tagSet = null)
     {
+        CsIni? Data(string path) => Read(path, modlist.OpenFile, unread);
+        CsIni? Own(string path) => Read(path, modlist.OpenEditScript, unread);
         var files = modlist.FilesUnder(Folder).Select(f => f.Replace('\\', '/')).ToList();
         var own = modlist.EditScriptFiles(Tool + "Plugins").Select(f => f.Replace('\\', '/')).Where(f => Directly(f, Tool + "Plugins/")).ToList();
         if (files.Count == 0 && own.Count == 0)
         {
             return null;
         }
-        var choices = new CsChoices(Read(modlist.OpenEditScript(Tool + "Rules (User)/settings.ini")));
+        var choices = new CsChoices(Own(Tool + "Rules (User)/settings.ini"));
         // a data folder plugin replaces Complex Sorter's own of the same file name
         var data = files.Where(f => Directly(f, Folder + "Plugins/")).ToList();
         var named = data.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var read = data.Select(f => (File: f, Ini: Read(modlist.OpenFile(f))))
-            .Concat(own.Where(f => !named.Contains(Path.GetFileName(f))).Select(f => (File: f, Ini: Read(modlist.OpenEditScript(f)))));
+        var read = data.Select(f => (File: f, Ini: Data(f))).Concat(own.Where(f => !named.Contains(Path.GetFileName(f))).Select(f => (File: f, Ini: Own(f))));
         var plugins = Registry(read.Select(f => f.Ini is { } ini ? CsPlugin.Read(f.File, ini, choices) : null).OfType<CsPlugin>());
         var activation = new Activation(modlist, plugins, choices);
         var active = activation.Active;
         var name = tagSet ?? choices.TagSet ?? active.LastOrDefault(p => p.UseTagSet is not null)?.UseTagSet ?? "FIS1";
         (CsIni? Default, CsIni? Data, CsIni? User) tags =
-            (Read(modlist.OpenEditScript(Tool + "Rules (Default)/tags.ini")), Read(modlist.OpenFile(Folder + "Rules (Tag Configuration)/tags.ini")), Read(modlist.OpenEditScript(Tool + "Rules (User)/tags.ini")));
+            (Own(Tool + "Rules (Default)/tags.ini"), Data(Folder + "Rules (Tag Configuration)/tags.ini"), Own(Tool + "Rules (User)/tags.ini"));
         List<string> sets =
         [
             .. active.SelectMany(p => p.TagSets).Concat(new[] { tags.Default, tags.Data, tags.User }.SelectMany(t => t?.Sections ?? []).Select(s => CsNames.TagSet(s.Name)))
                 .Append("FIS1").Where(s => s != CsTagSet.FallbackSet).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase),
         ];
-        return new CsRuleBook(modlist, new CsTargets(modlist), active, activation.Runnable, CsTagSet.Build(name, active, tags), name, sets);
+        return new CsRuleBook(modlist, unread, new CsTargets(modlist), active, activation.Runnable, CsTagSet.Build(name, active, tags), name, sets);
     }
 
     /// <summary>The tag item sorting gives a record of any type, and the file of the rule that decided it; null for none.</summary>
@@ -259,7 +263,7 @@ internal sealed class CsRuleBook
     private string ModFile(string mod) => _modlist.FileExists($"{Folder}Rules (Mods)/{mod}.ini") ? $"{Folder}Rules (Mods)/{mod}.ini" : $"{Tool}Rules (Mods)/{mod}.ini";
 
     private CsIni? RuleFile(string path) =>
-        _ruleFiles.GetOrAdd(path, p => Read(p.StartsWith(Tool, StringComparison.Ordinal) ? _modlist.OpenEditScript(p) : _modlist.OpenFile(p)));
+        _ruleFiles.GetOrAdd(path, p => Read(p, p.StartsWith(Tool, StringComparison.Ordinal) ? _modlist.OpenEditScript : _modlist.OpenFile, _unread));
 
     // a rule file's sections for a task, item sorting when a section names none, the record type's then those for every type
     private IReadOnlyList<CsRuleSet> FileRules(string path, string task, bool prefilter, string type) =>
@@ -292,14 +296,24 @@ internal sealed class CsRuleBook
         file.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && !file[folder.Length..].Contains('/', StringComparison.Ordinal)
         && file.EndsWith(".ini", StringComparison.OrdinalIgnoreCase);
 
-    private static CsIni? Read(Stream? file)
+    // a file that fails to read, such as an archive entry that does not extract, is left out
+    private static CsIni? Read(string path, Func<string, Stream?> open, Action<string, Exception> unread)
     {
-        if (file is null)
+        try
         {
+            using var file = open(path);
+            if (file is null)
+            {
+                return null;
+            }
+            using var reader = new StreamReader(file);
+            return CsIni.Read(reader);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            unread(path, e);
             return null;
         }
-        using var reader = new StreamReader(file);
-        return CsIni.Read(reader);
     }
 
     // a plugin runs when the user switched it on in Complex Sorter, else when it is on by default, and its requirements are met; Complex

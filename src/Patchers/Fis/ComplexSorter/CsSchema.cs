@@ -59,11 +59,11 @@ internal static class CsSchema
     private static CsField[] Ingestible =>
     [
         CsFields<IIngestibleGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
-        CsFields<IIngestibleGetter>.Number("DATA - Weight", "DATA", r => r.Weight),
+        CsFields<IIngestibleGetter>.Float("DATA - Weight", "DATA", r => r.Weight),
         CsFields<IIngestibleGetter>.Flat("ENIT - Effect Data", "ENIT",
             CsFields<IIngestibleGetter>.Number("Value", null, r => r.Value),
             CsFields<IIngestibleGetter>.Link("Addiction", null, r => r.Addiction),
-            CsFields<IIngestibleGetter>.Number("Addiction Chance", null, r => r.AddictionChance),
+            CsFields<IIngestibleGetter>.Float("Addiction Chance", null, r => r.AddictionChance),
             CsFields<IIngestibleGetter>.Link("Sound - Consume", null, r => r.ConsumeSound)),
         CsFields<IIngestibleGetter>.List("Effects", null, r => r.Effects,
             CsFields<IEffectGetter>.Struct("Effect", null, e => e,
@@ -75,11 +75,11 @@ internal static class CsSchema
         CsFields<IAmmunitionGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
         CsFields<IAmmunitionGetter>.Flat("DATA - Data", "DATA",
             CsFields<IAmmunitionGetter>.Number("Value", null, r => r.Value),
-            CsFields<IAmmunitionGetter>.Number("Weight", null, r => r.Weight)),
+            CsFields<IAmmunitionGetter>.Float("Weight", null, r => r.Weight)),
         CsFields<IAmmunitionGetter>.Flat("DNAM - DNAM", "DNAM",
             CsFields<IAmmunitionGetter>.Link("Projectile", null, r => r.Projectile),
             CsFields<IAmmunitionGetter>.Flags("Flags", null, r => (ulong)r.Flags, CsFlagNames.Ammunition),
-            CsFields<IAmmunitionGetter>.Number("Damage", null, r => r.Damage),
+            CsFields<IAmmunitionGetter>.Float("Damage", null, r => r.Damage),
             CsFields<IAmmunitionGetter>.Number("Health", null, r => r.Health)),
         CsFields<IAmmunitionGetter>.Text("ONAM - Short Name", "ONAM", r => r.ShortName?.String),
     ];
@@ -118,7 +118,7 @@ internal static class CsSchema
         CsFields<IBookGetter>.Link("FIMD - Featured Item Message", "FIMD", r => r.FeaturedItemMessage),
         CsFields<IBookGetter>.Flat("DATA - Data", "DATA",
             CsFields<IBookGetter>.Number("Value", null, r => r.Value),
-            CsFields<IBookGetter>.Number("Weight", null, r => r.Weight)),
+            CsFields<IBookGetter>.Float("Weight", null, r => r.Weight)),
         CsFields<IBookGetter>.Link("INAM - Inventory Art", "INAM", r => r.InventoryArt),
     ];
 
@@ -134,7 +134,7 @@ internal static class CsSchema
         CsFields<IKeyGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
         CsFields<IKeyGetter>.Flat("DATA - DATA", "DATA",
             CsFields<IKeyGetter>.Number("Value", null, r => r.Value),
-            CsFields<IKeyGetter>.Number("Weight", null, r => r.Weight)),
+            CsFields<IKeyGetter>.Float("Weight", null, r => r.Weight)),
     ];
 
     private static CsField[] LeveledItem =>
@@ -154,7 +154,7 @@ internal static class CsSchema
         CsFields<IMiscItemGetter>.Link("FIMD - Featured Item Message", "FIMD", r => r.FeaturedItemMessage),
         CsFields<IMiscItemGetter>.Flat("DATA - Data", "DATA",
             CsFields<IMiscItemGetter>.Number("Value", null, r => r.Value),
-            CsFields<IMiscItemGetter>.Number("Weight", null, r => r.Weight)),
+            CsFields<IMiscItemGetter>.Float("Weight", null, r => r.Weight)),
         CsFields<IMiscItemGetter>.List("CVPA - Components", "CVPA", r => r.Components,
             CsFields<IMiscItemComponentGetter>.Struct("Component", null, c => c,
                 CsFields<IMiscItemComponentGetter>.Link("Component", null, c => c.Component),
@@ -174,7 +174,7 @@ internal static class CsSchema
         }, ["Sound", "Voice", "Program", "Terminal"]),
         CsFields<IHolotapeGetter>.Flat("DATA - DATA", "DATA",
             CsFields<IHolotapeGetter>.Number("Value", null, r => r.Value),
-            CsFields<IHolotapeGetter>.Number("Weight", null, r => r.Weight)),
+            CsFields<IHolotapeGetter>.Float("Weight", null, r => r.Weight)),
     ];
 
     private static CsField[] ObjectMod =>
@@ -204,7 +204,7 @@ internal static class CsSchema
             CsFields<IWeaponGetter>.Link("Ammo", null, r => r.Ammo),
             CsFields<IWeaponGetter>.Flags("Flags", null, r => (ulong)r.Flags, CsFlagNames.Weapon),
             CsFields<IWeaponGetter>.Enum("Animation Type", null, r => (int)r.AnimationType, CsFlagNames.AnimationTypes),
-            CsFields<IWeaponGetter>.Number("Weight", null, r => r.Weight),
+            CsFields<IWeaponGetter>.Float("Weight", null, r => r.Weight),
             CsFields<IWeaponGetter>.Number("Value", null, r => r.Value)),
     ];
 

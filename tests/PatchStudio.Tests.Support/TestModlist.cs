@@ -67,8 +67,12 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public bool IsLoose(string path) => FileExists(path) && !Archived.Contains(Normalize(path));
 
+    /// <summary>Paths, of the data folder or Edit Scripts, whose reading fails as a damaged archive entry does.</summary>
+    public HashSet<string> Broken { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
     public Stream? OpenFile(string path) =>
-        Binary.TryGetValue(Normalize(path), out var bytes) ? new MemoryStream(bytes)
+        Broken.Contains(Normalize(path)) ? throw new IOException($"Cannot read {path}")
+        : Binary.TryGetValue(Normalize(path), out var bytes) ? new MemoryStream(bytes)
         : Files.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text))
         : null;
 
@@ -79,7 +83,8 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
         EditScripts.Keys.Where(p => p.StartsWith(Normalize(folder).Trim('/') is { Length: > 0 } f ? f + "/" : "", StringComparison.OrdinalIgnoreCase));
 
     public Stream? OpenEditScript(string path) =>
-        EditScripts.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)) : null;
+        Broken.Contains(Normalize(path)) ? throw new IOException($"Cannot read {path}")
+        : EditScripts.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)) : null;
 
     public IEnumerable<string> FilesUnder(string folder) =>
         Files.Keys.Concat(Binary.Keys).Where(p => p.StartsWith(Normalize(folder).Trim('/') is { Length: > 0 } f ? f + "/" : "", StringComparison.OrdinalIgnoreCase));

@@ -74,7 +74,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         NewLocation = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         _subscriptions.Add(changeable.Subscribe(c => Changeable = c));
         NewRecord = ReactiveCommand.Create(() => Kind!, this.WhenAnyValue(l => l.Kind, l => l.Changeable, (k, c) => c && k is not null && CreatableKinds.Names.Contains(k.Name)));
-        AcceptSuggestions = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         RunRecipes = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         ClearEdits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
@@ -435,9 +434,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>Asks for a new location for the cells acted on.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> NewLocation { get; }
-
-    /// <summary>Asks for the always-on suggestions to be accepted for the rows acted on.</summary>
-    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> AcceptSuggestions { get; }
 
     /// <summary>Asks for Recipes to be run on the rows acted on.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> RunRecipes { get; }

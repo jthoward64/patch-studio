@@ -96,7 +96,8 @@ public sealed class ProjectHoldingTests
         Button? cancel = null;
 
         armed.Set();
-        var accepting = project.AcceptSuggestionsFor.Execute([.. project.Records!.Rows]).ToTask();
+        using var answering = ProjectSetup.AcceptingSuggestions(project);
+        var accepting = project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask();
         await Ui.Until(() => (cancel = shown.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible)) is not null, "the work to offer Cancel").ConfigureAwait(true);
         Type(window, box);
         (box.Text ?? "").ShouldBe(typed);

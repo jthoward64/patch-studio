@@ -3255,9 +3255,6 @@
   <data name="DistributeFormList" xml:space="preserve">
     <value>lista de formularios</value>
   </data>
-  <data name="RecordsAcceptSuggestions" xml:space="preserve">
-    <value>Aceptar sugerencias</value>
-  </data>
   <data name="RecordsRunRecipes" xml:space="preserve">
     <value>Ejecutar recetas…</value>
   </data>
@@ -3983,5 +3980,23 @@
   </data>
   <data name="OutfitPieceFromSlots" xml:space="preserve">
     <value>Según las ranuras que ocupa; no se escribe nada salvo que lo elijas</value>
+  </data>
+  <data name="ApplySuggestionsName" xml:space="preserve">
+    <value>Aplicar sugerencias</value>
+  </data>
+  <data name="ApplySuggestionsDescription" xml:space="preserve">
+    <value>Las sugerencias que se muestran para los registros y lo que se deriva de ellas</value>
+  </data>
+  <data name="RunRecipesApplies" xml:space="preserve">
+    <value>Se aplica a {0} de {1}</value>
+  </data>
+  <data name="RunRecipesPatchers" xml:space="preserve">
+    <value>Patchers</value>
+  </data>
+  <data name="RunRecipesSettings" xml:space="preserve">
+    <value>Configuración</value>
+  </data>
+  <data name="RunRecipesTypes" xml:space="preserve">
+    <value>Tipos de receta</value>
   </data>
 </root>

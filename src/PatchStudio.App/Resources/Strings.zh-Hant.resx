@@ -3258,9 +3258,6 @@
   <data name="DistributeFormList" xml:space="preserve">
     <value>表單清單</value>
   </data>
-  <data name="RecordsAcceptSuggestions" xml:space="preserve">
-    <value>接受建議</value>
-  </data>
   <data name="RecordsRunRecipes" xml:space="preserve">
     <value>執行配方…</value>
   </data>
@@ -3983,5 +3980,23 @@
   </data>
   <data name="OutfitPieceFromSlots" xml:space="preserve">
     <value>根據所佔欄位得出；除非你選擇，否則不會寫入</value>
+  </data>
+  <data name="ApplySuggestionsName" xml:space="preserve">
+    <value>套用建議</value>
+  </data>
+  <data name="ApplySuggestionsDescription" xml:space="preserve">
+    <value>為記錄顯示的建議，以及由此推得的內容</value>
+  </data>
+  <data name="RunRecipesApplies" xml:space="preserve">
+    <value>適用於 {1} 筆中的 {0} 筆</value>
+  </data>
+  <data name="RunRecipesPatchers" xml:space="preserve">
+    <value>Patcher</value>
+  </data>
+  <data name="RunRecipesSettings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="RunRecipesTypes" xml:space="preserve">
+    <value>配方類型</value>
   </data>
 </root>

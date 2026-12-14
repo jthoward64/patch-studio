@@ -81,11 +81,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
         _recipes = new RecipeRunner(() => Session, ChangeAsync, _working, () => _disposed, AskRunRecipes, AskFlagClashes, ShowNotice);
-        AcceptSuggestionsFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(rows => _recipes.RunAsync(rows, SuggestionAsk.Shown), canAct);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         SetPluginsOnly = ReactiveCommand.CreateFromTask<bool>(SetPluginsOnlyAsync, this.WhenAnyValue(p => p.Session).Select(s => s is not null));
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
-                AcceptSuggestionsFor.ThrownExceptions, RunRecipesFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions)
+                RunRecipesFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         if (modlist?.Source.ReadGame() is { } game)
@@ -146,7 +145,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(_changed.Subscribe(Relist));
             _subscriptions.Add(Records.NewRecord.Subscribe(kind => CreateRecord.Run(new NewRecordRequest(kind, []))));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => CreateRecord.Run(new NewRecordRequest(Session!.Records.Kind(RecordLinks.Takes(RecordLink.Location)!), rows))));
-            _subscriptions.Add(Records.AcceptSuggestions.Subscribe(rows => AcceptSuggestionsFor.Run(rows)));
             _subscriptions.Add(Records.RunRecipes.Subscribe(rows => RunRecipesFor.Run(rows)));
             _subscriptions.Add(Records.ClearEdits.Subscribe(rows =>
             {
@@ -309,10 +307,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks for a record of the project's own and creates it, with any cells given in it, then selects it where its type is listed.</summary>
     public ReactiveCommand<NewRecordRequest, Unit> CreateRecord { get; }
 
-    /// <summary>Accepts the always-on suggestions for the records, and what follows from them, as one undo step; clashing ones are left, with an offer to flag their records.</summary>
-    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> AcceptSuggestionsFor { get; }
-
-    /// <summary>Asks which Recipes to run on the records and how, then applies what they pick as <see cref="AcceptSuggestionsFor"/> does.</summary>
+    /// <summary>
+    /// Asks which run type to run on the records and how, then applies what it picks as one undo step; clashing picks are left, with an offer
+    /// to flag their records.
+    /// </summary>
     public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> RunRecipesFor { get; }
 
     /// <summary>Asks which Recipes to run and how: true to run them.</summary>

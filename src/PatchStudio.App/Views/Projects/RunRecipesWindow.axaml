@@ -7,63 +7,110 @@ SPDX-License-Identifier: GPL-3.0-only
         xmlns:res="using:PatchStudio.Resources"
         xmlns:vm="using:PatchStudio.ViewModels.Projects"
         xmlns:c="using:PatchStudio.Views.Controls"
+        xmlns:contract="using:PatchStudio.Contract"
         x:Class="PatchStudio.Views.Projects.RunRecipesWindow"
         x:DataType="vm:RunRecipesViewModel"
         Title="{x:Static res:Strings.RunRecipesTitle}"
-        Width="560" SizeToContent="Height" MaxHeight="720"
+        Width="780" Height="560" MinWidth="560" MinHeight="360"
         WindowStartupLocation="CenterOwner">
   <DockPanel Margin="{StaticResource DialogPadding}">
+    <TextBlock DockPanel.Dock="Top" Classes="secondary" Text="{Binding Records}" Margin="0,0,0,8" />
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
       <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.RunRecipesRun}" Click="Run" IsDefault="True"
-              IsEnabled="{Binding CanRun}" MinWidth="{StaticResource DialogButtonWidth}" />
+              IsEnabled="{Binding Selected.CanRun}" MinWidth="{StaticResource DialogButtonWidth}" />
       <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     </StackPanel>
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Spacing="{StaticResource FormRowSpacing}" Grid.IsSharedSizeScope="True">
-        <TextBlock Classes="secondary" Text="{Binding Records}" />
-        <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesRecipes}" />
-        <ItemsControl ItemsSource="{Binding Recipes}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:RecipeChoiceViewModel">
-              <CheckBox IsChecked="{Binding IsChecked}" ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Name}" Margin="0,0,0,2">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding Name}" />
-                  <TextBlock Classes="secondary" Text="{Binding Patcher}" />
-                </StackPanel>
-              </CheckBox>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesGroups}" IsVisible="{Binding !!Groups.Count}" />
-        <TextBlock Classes="secondary" Text="{x:Static res:Strings.RunRecipesGroupsIntro}" TextWrapping="Wrap" IsVisible="{Binding !!Groups.Count}" />
-        <ItemsControl ItemsSource="{Binding Groups}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:TraitGroupChoiceViewModel">
-              <c:FieldRow Label="{Binding Name}">
-                <ComboBox ItemsSource="{x:Static vm:TraitGroupChoiceViewModel.Options}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
-                          AutomationProperties.Name="{Binding Name}">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:GroupChoiceOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
-              </c:FieldRow>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesOptions}" />
-        <c:FieldRow Label="{x:Static res:Strings.RunRecipesMeshes}">
-          <ComboBox ItemsSource="{x:Static vm:RunRecipesViewModel.Sexes}" SelectedItem="{Binding Sex}" HorizontalAlignment="Stretch"
-                    AutomationProperties.Name="{x:Static res:Strings.RunRecipesMeshes}">
-            <ComboBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:SexOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-        </c:FieldRow>
-        <CheckBox IsChecked="{Binding FollowOns}" Content="{x:Static res:Strings.RunRecipesFollowOns}" />
-      </StackPanel>
-    </ScrollViewer>
+    <Grid ColumnDefinitions="220,12,*">
+      <ListBox Grid.Column="0" ItemsSource="{Binding Types}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{x:Static res:Strings.RunRecipesTypes}">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem" x:DataType="vm:RecipeTypeViewModel">
+            <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+          </Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:RecipeTypeViewModel">
+            <StackPanel ToolTip.Tip="{Binding Description}">
+              <TextBlock Text="{Binding Name}" />
+              <TextBlock Classes="secondary" Text="{Binding Applies}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="{StaticResource FormRowSpacing}" Grid.IsSharedSizeScope="True" DataContext="{Binding Selected}" x:DataType="vm:RecipeTypeViewModel">
+          <TextBlock Classes="heading" Text="{Binding Name}" />
+          <TextBlock Classes="secondary" Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Classes="heading" Text="{Binding PicksTitle}" IsVisible="{Binding ShowsPicks}" />
+          <ItemsControl ItemsSource="{Binding Picks}" IsVisible="{Binding ShowsPicks}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RecipePickViewModel">
+                <CheckBox IsChecked="{Binding IsChecked}" ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Name}" Margin="0,0,0,2">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Classes="secondary" Text="{Binding Detail}" />
+                  </StackPanel>
+                </CheckBox>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesSettings}" IsVisible="{Binding !!Settings.Count}" />
+          <ItemsControl ItemsSource="{Binding Settings}" IsVisible="{Binding !!Settings.Count}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.DataTemplates>
+              <DataTemplate DataType="vm:ToggleSettingViewModel">
+                <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Label}" ToolTip.Tip="{Binding Description}" />
+              </DataTemplate>
+              <DataTemplate DataType="vm:ChoiceSettingViewModel">
+                <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
+                  <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Label}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="contract:SettingChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </c:FieldRow>
+              </DataTemplate>
+              <DataTemplate DataType="vm:NumberSettingViewModel">
+                <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
+                  <NumericUpDown Value="{Binding Number}" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" HorizontalAlignment="Stretch"
+                                 AutomationProperties.Name="{Binding Label}" />
+                </c:FieldRow>
+              </DataTemplate>
+            </ItemsControl.DataTemplates>
+          </ItemsControl>
+          <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesGroups}" IsVisible="{Binding !!Groups.Count}" />
+          <TextBlock Classes="secondary" Text="{x:Static res:Strings.RunRecipesGroupsIntro}" TextWrapping="Wrap" IsVisible="{Binding !!Groups.Count}" />
+          <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TraitGroupChoiceViewModel">
+                <c:FieldRow Label="{Binding Name}">
+                  <ComboBox ItemsSource="{x:Static vm:TraitGroupChoiceViewModel.Options}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{Binding Name}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:GroupChoiceOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </c:FieldRow>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesOptions}" IsVisible="{Binding ShowsOptions}" />
+          <c:FieldRow Label="{x:Static res:Strings.RunRecipesMeshes}" IsVisible="{Binding ShowsSex}">
+            <ComboBox ItemsSource="{x:Static vm:RecipeTypeViewModel.Sexes}" SelectedItem="{Binding Sex}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="{x:Static res:Strings.RunRecipesMeshes}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SexOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </c:FieldRow>
+          <CheckBox IsChecked="{Binding FollowOns}" Content="{x:Static res:Strings.RunRecipesFollowOns}" IsVisible="{Binding ShowsFollowOns}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
   </DockPanel>
 </Window>

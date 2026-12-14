@@ -28,7 +28,8 @@ public sealed class AcceptSuggestionsTests
         using var project = await Opened(game, 2).ConfigureAwait(true);
         ProjectSetup.Select(project, [.. project.Records!.Rows]);
 
-        await project.Records.AcceptSuggestions.Execute(null).ToTask().ConfigureAwait(true);
+        using var accepting = ProjectSetup.AcceptingSuggestions(project);
+        await project.Records.RunRecipes.Execute(null).ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => cuirasses.All(c => project.Session!.Replay.Traits.GetValueOrDefault(c)?.Count == SturdyCuirasses.Accepted.Count), "both cuirasses' Traits")
             .ConfigureAwait(true);
@@ -54,7 +55,7 @@ public sealed class AcceptSuggestionsTests
         var top = project.Records!.Rows.Single(r => r.Name == "Top");
         var plain = project.Records.Rows.Single(r => r.Name == "Plain");
 
-        await project.AcceptSuggestionsFor.Execute([top, plain]).ToTask().ConfigureAwait(true);
+        await ProjectSetup.ApplySuggestions(project, [top, plain]).ConfigureAwait(true);
 
         shown.ShouldBe([Formats.Format(Formats.SuggestionsLeftClashing, "Top", "covered", "exposed")]);
         project.Session!.Replay.Traits[top.Record.FormKey].Keys.ShouldBe(["p:tag"]);
@@ -76,7 +77,7 @@ public sealed class AcceptSuggestionsTests
         project.Records.Flag(FlagKind.Done, [top]);
         await Ui.Until(() => top.Flag == FlagKind.Done, "Top flagged Done").ConfigureAwait(true);
 
-        await project.AcceptSuggestionsFor.Execute([top]).ToTask().ConfigureAwait(true);
+        await ProjectSetup.ApplySuggestions(project, [top]).ConfigureAwait(true);
 
         await Ui.Until(() => top.Flag == FlagKind.Suspect, "Top flagged Suspect over Done").ConfigureAwait(true);
     });
@@ -89,7 +90,7 @@ public sealed class AcceptSuggestionsTests
         using var project = await Opened(game, 1, Clashing()).ConfigureAwait(true);
         using var asked = project.AskFlagClashes.RegisterHandler(context => context.SetOutput(false));
 
-        await project.AcceptSuggestionsFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+        await ProjectSetup.ApplySuggestions(project, [.. project.Records!.Rows]).ConfigureAwait(true);
 
         project.Project.Actions.ShouldNotContain(a => a is SetFlag);
         project.Records.Rows.Single().Flag.ShouldBe(FlagKind.None);
@@ -111,7 +112,8 @@ public sealed class AcceptSuggestionsTests
         })]);
         using var project = await Opened(game, 1, patcher).ConfigureAwait(true);
 
-        var applying = project.AcceptSuggestionsFor.Execute([.. project.Records!.Rows]).ToTask();
+        using var accepting = ProjectSetup.AcceptingSuggestions(project);
+        var applying = project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask();
         (await held.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBeTrue("the Recipe to be asked");
         await Ui.Until(() => project.Busy!.Shown?.Cancel is not null, "the work shown with a way to cancel it").ConfigureAwait(true);
         project.Busy!.Shown!.Cancel!.Execute(null);
@@ -142,7 +144,8 @@ public sealed class AcceptSuggestionsTests
         using var project = await Opened(game, 3, patcher).ConfigureAwait(true);
         var slow = project.Records!.Rows.Single(r => r.Name == "Slow");
 
-        var applying = project.AcceptSuggestionsFor.Execute([slow, .. project.Records.Rows.Where(r => r != slow)]).ToTask();
+        using var accepting = ProjectSetup.AcceptingSuggestions(project);
+        var applying = project.RunRecipesFor.Execute([slow, .. project.Records.Rows.Where(r => r != slow)]).ToTask();
         await Ui.Until(() => project.Busy!.Shown?.Text == Formats.Format(Formats.ApplyingSuggestions, 2, 3), "the two quick records counted").ConfigureAwait(true);
         release.Set();
         await applying.ConfigureAwait(true);
@@ -170,7 +173,8 @@ public sealed class AcceptSuggestionsTests
         List<string?> shown = [];
         using var watching = project.Busy!.WhenAnyValue(b => b.Shown).Subscribe(w => shown.Add(w?.Text));
 
-        var applying = project.AcceptSuggestionsFor.Execute([.. project.Records!.Rows]).ToTask();
+        using var accepting = ProjectSetup.AcceptingSuggestions(project);
+        var applying = project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask();
         await Ui.Until(() => project.Busy!.Shown?.Text == Formats.Format(Formats.ApplyingSuggestions, 0, 250), "the work shown as started").ConfigureAwait(true);
         project.Busy!.Shown!.Timed.ShouldBeTrue();
         release.Set();
@@ -196,7 +200,8 @@ public sealed class AcceptSuggestionsTests
         })]);
         var project = await Opened(game, 1, patcher).ConfigureAwait(true);
 
-        var applying = project.AcceptSuggestionsFor.Execute([.. project.Records!.Rows]).ToTask();
+        using var accepting = ProjectSetup.AcceptingSuggestions(project);
+        var applying = project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask();
         (await held.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBeTrue("the Recipe to be asked");
         project.Dispose();
         release.Set();
@@ -255,7 +260,7 @@ public sealed class AcceptSuggestionsTests
             context.SetOutput(Unit.Default);
         });
 
-        await project.AcceptSuggestionsFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+        await ProjectSetup.ApplySuggestions(project, [.. project.Records!.Rows]).ConfigureAwait(true);
 
         shown.ShouldBe([Punctuation.Labeled("Broken", ProblemText.Of(new UnreadableFile("Meshes/test/broken.nif", FileKind.Nif, FileFault.DoesNotParse)))]);
         project.Project.Actions.ShouldBeEmpty();

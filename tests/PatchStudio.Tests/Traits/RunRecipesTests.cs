@@ -4,20 +4,22 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
 using Shouldly;
 
 namespace PatchStudio.Tests.Traits;
 
-/// <summary>Running Recipes on the records acted on from the record list, through the Run Recipes dialog.</summary>
+/// <summary>Running a Recipe type on the records acted on from the record list, through the Run Recipes dialog.</summary>
 public sealed class RunRecipesTests
 {
     [Fact]
-    public Task RunsOnlyTheTickedRecipesAndReplacesWhatTheRecordsHadInAGroupSetToReplaceAsOneStep() => Headless.Run(async () =>
+    public Task RunsOnlyThePickedTypesRecipesAndReplacesWhatTheRecordsHadInAGroupSetToReplaceAsOneStep() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var fixture = Fixture.Add(game);
@@ -25,9 +27,9 @@ public sealed class RunRecipesTests
         using var asked = project.AskRunRecipes.RegisterHandler(context =>
         {
             var run = context.Input;
-            run.Recipes.Single(r => r.Recipe.QualifiedName == "q:extra").IsChecked = false;
-            run.Groups.Select(g => g.Group).ShouldBe(["G"]);
-            run.Groups.Single().Selected = TraitGroupChoiceViewModel.Options.Single(o => o.Choice == GroupChoice.Replace);
+            run.Selected = run.Types.Single(t => t.Id == "p:guess");
+            run.Selected.Groups.Select(g => g.Group).ShouldBe(["G"]);
+            run.Selected.Groups.Single().Selected = TraitGroupChoiceViewModel.Options.Single(o => o.Choice == GroupChoice.Replace);
             context.SetOutput(true);
         });
 
@@ -43,7 +45,7 @@ public sealed class RunRecipesTests
     });
 
     [Fact]
-    public Task OpensOnDefaultsEachTimeAndCancellingRunsNothing() => Headless.Run(async () =>
+    public Task OpensOnApplySuggestionsAndEachTypesDefaultsEachTimeAndCancellingRunsNothing() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var fixture = Fixture.Add(game);
@@ -52,8 +54,8 @@ public sealed class RunRecipesTests
         using var asked = project.AskRunRecipes.RegisterHandler(context =>
         {
             shown.Add(context.Input);
-            context.Input.Recipes[0].IsChecked = false;
-            context.Input.FollowOns = false;
+            context.Input.Selected = context.Input.Types.Single(t => t.Id == "p:guess");
+            context.Input.Selected.FollowOns = false;
             context.SetOutput(false);
         });
 
@@ -63,22 +65,69 @@ public sealed class RunRecipesTests
         shown.Count.ShouldBe(2);
         project.Project.Actions.ShouldBeEmpty();
         fixture.Asked.ShouldBe(0);
-        var second = new RunRecipesViewModel(project.Session!.Patchers, 1);
-        second.Recipes.ShouldAllBe(r => r.IsChecked);
-        second.Groups.Select(g => (g.Group, g.Selected.Choice)).ShouldBe([("G", GroupChoice.Skip), ("H", GroupChoice.Skip)]);
-        (second.Sex.Sex, second.FollowOns).ShouldBe((null, true));
+        var second = new RunRecipesViewModel(project.Session!.Patchers, "Armor", 1);
+        second.Types.Select(t => (t.Id, t.Name)).ShouldBe(
+            [(RecipeRunType.SuggestionsId, Strings.ApplySuggestionsName), ("p:guess", "Guesses"), ("r:marks", "Marks"), ("q:weapons", "Weapons")]);
+        second.Selected.ShouldBe(second.Types[0]);
+        var suggestions = second.Types[0];
+        suggestions.Picks.Select(p => (p.Name, p.IsChecked)).ShouldBe([("p", true), ("q", true), ("r", true)]);
+        suggestions.Settings.ShouldBeEmpty();
+        suggestions.Groups.Select(g => (g.Group, g.Selected.Choice)).ShouldBe([("G", GroupChoice.Merge), ("H", GroupChoice.Merge), ("M", GroupChoice.Merge)]);
+        (suggestions.ShowsSex, suggestions.ShowsFollowOns, suggestions.FollowOns).ShouldBe((false, true, true));
         var ask = second.Ask(project.Session.Patchers);
-        (ask.Running, ask.Passes, ask.Skipped.Count, ask.Replaced.Count).ShouldBe((true, SuggestionStates.Passes, 2, 0));
+        (ask.Running, ask.Passes, ask.Skipped.Count, ask.Replaced.Count, ask.Recipes.Count).ShouldBe((false, SuggestionStates.Passes, 0, 0, 4));
+        var guess = second.Types.Single(t => t.Id == "p:guess");
+        guess.ShowsPicks.ShouldBeFalse();
+        guess.Groups.Select(g => (g.Group, g.Selected.Choice)).ShouldBe([("G", GroupChoice.Skip)]);
+        second.Selected = guess;
+        ask = second.Ask(project.Session.Patchers);
+        (ask.Running, ask.Passes, ask.Skipped.Count, ask.Replaced.Count).ShouldBe((true, SuggestionStates.Passes, 1, 0));
+        ask.Recipes.Select(r => r.QualifiedName).ShouldBe(["p:guess"]);
     });
 
     [Fact]
-    public Task AcceptingSuggestionsLeavesARunOnlyRecipeOut() => Headless.Run(async () =>
+    public Task ATypeForOtherRecordTypesIsShownForNoneOfThemAndCannotBePicked() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var fixture = Fixture.Add(game);
         using var project = await Opened(game, fixture).ConfigureAwait(true);
+        var run = new RunRecipesViewModel(project.Session!.Patchers, "Armor", 3);
+        var weapons = run.Types.Single(t => t.Id == "q:weapons");
 
-        await project.Records!.AcceptSuggestions.Execute(null).ToTask().ConfigureAwait(true);
+        (weapons.IsEnabled, weapons.CanRun, weapons.Applies).ShouldBe((false, false, Formats.Format(Formats.RunRecipesApplies, 0, 3)));
+        run.Types.Single(t => t.Id == "p:guess").Applies.ShouldBe(Formats.Format(Formats.RunRecipesApplies, 3, 3));
+        run.Selected = weapons;
+        run.Selected.ShouldBe(run.Types[0]);
+    });
+
+    [Fact]
+    public Task WhatIsPickedForATypesSettingReachesItsRecipes() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var fixture = Fixture.Add(game);
+        using var project = await Opened(game, fixture).ConfigureAwait(true);
+        using var asked = project.AskRunRecipes.RegisterHandler(context =>
+        {
+            context.Input.Selected = context.Input.Types.Single(t => t.Id == "r:marks");
+            context.Input.Selected.Settings.OfType<ToggleSettingViewModel>().Single().IsOn = true;
+            context.SetOutput(true);
+        });
+
+        await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => project.Session!.Replay.Traits.ContainsKey(fixture.Armor), "the marked armor").ConfigureAwait(true);
+        project.Session!.Replay.Traits[fixture.Armor].Keys.ShouldBe(["r:marked"]);
+    });
+
+    [Fact]
+    public Task ApplyingSuggestionsLeavesARunOnlyRecipeOut() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var fixture = Fixture.Add(game);
+        using var project = await Opened(game, fixture).ConfigureAwait(true);
+        using var accepting = ProjectSetup.AcceptingSuggestions(project);
+
+        await project.Records!.RunRecipes.Execute(null).ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => project.Session!.Replay.Traits.ContainsKey(fixture.Armor), "the accepted suggestion").ConfigureAwait(true);
         project.Session!.Replay.Traits[fixture.Armor].Keys.ShouldBe(["q:extra"]);
@@ -87,26 +136,35 @@ public sealed class RunRecipesTests
 
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, Fixture fixture)
     {
-        var project = ProjectSetup.Open(game.Write(), patchers: [fixture.Run, fixture.Other]);
+        var project = ProjectSetup.Open(game.Write(), patchers: [fixture.Run, fixture.Other, fixture.Marks]);
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, project.Records!.Rows.Single());
         return project;
     }
 
-    // an armor whose plugin gives it Old; p's run-only Recipe sets Old or Fresh (group G) and picks Fresh; q's always-on one picks Extra (group H)
+    // an armor whose plugin gives it Old; p's run-only Recipe (type Guesses) sets Old or Fresh (group G) and picks Fresh; q's always-on one picks
+    // Extra (group H), and its Weapons type is for weapons only; r's Marks type picks Marked (group M) only with its setting on
     private sealed class Fixture
     {
+        private static readonly ToggleSetting Mark = new("mark", "Mark", false);
+
         private int _asked;
 
-        private Fixture(FormKey armor, FormKey old, FormKey fresh, FormKey extra)
+        private Fixture(FormKey armor, FormKey old, FormKey fresh, FormKey extra, FormKey marked)
         {
             (Armor, Old) = (armor, old);
             Run = new FakePatcher("p", [new FakeKeywordTrait("old", old, group: "G"), new FakeKeywordTrait("fresh", fresh, group: "G")], [new FakeRecipe("guess", _ =>
             {
                 Interlocked.Increment(ref _asked);
                 return ["p:fresh"];
-            }, new HashSet<string> { "p:old", "p:fresh" }, runOnly: true)]);
-            Other = new FakePatcher("q", [new FakeKeywordTrait("extra", extra, group: "H")], [new FakeRecipe("extra", _ => ["q:extra"], new HashSet<string> { "q:extra" })]);
+            }, new HashSet<string> { "p:old", "p:fresh" }, runOnly: true, type: new RecipeType("p:guess", "Guesses"))]);
+            Other = new FakePatcher("q", [new FakeKeywordTrait("extra", extra, group: "H")],
+            [
+                new FakeRecipe("extra", _ => ["q:extra"], new HashSet<string> { "q:extra" }),
+                new FakeRecipe("weapons", _ => [], type: new RecipeType("q:weapons", "Weapons"), recordTypes: new HashSet<string> { "Weapon" }),
+            ]);
+            Marks = new FakePatcher("r", [new FakeKeywordTrait("marked", marked, group: "M")],
+                [new FakeRecipe("marks", _ => ["r:marked"], new HashSet<string> { "r:marked" }, runOnly: true, type: new RecipeType("r:marks", "Marks"), settings: [Mark], when: a => a.Value(Mark))]);
         }
 
         public FormKey Armor { get; }
@@ -117,17 +175,19 @@ public sealed class RunRecipesTests
 
         public FakePatcher Other { get; }
 
+        public FakePatcher Marks { get; }
+
         /// <summary>How many times the run-only Recipe was asked while being run.</summary>
         public int Asked => _asked;
 
         public static Fixture Add(SkyrimMo2 game)
         {
             var armory = game.Mod("Armory");
-            var (old, fresh, extra) = (armory.Keywords.AddNew("Old"), armory.Keywords.AddNew("Fresh"), armory.Keywords.AddNew("Extra"));
+            var (old, fresh, extra, marked) = (armory.Keywords.AddNew("Old"), armory.Keywords.AddNew("Fresh"), armory.Keywords.AddNew("Extra"), armory.Keywords.AddNew("Marked"));
             var armor = armory.Armors.AddNew("Tagged");
             armor.Name = "Tagged";
             armor.Keywords = [old.ToLink()];
-            return new Fixture(armor.FormKey, old.FormKey, fresh.FormKey, extra.FormKey);
+            return new Fixture(armor.FormKey, old.FormKey, fresh.FormKey, extra.FormKey, marked.FormKey);
         }
     }
 }

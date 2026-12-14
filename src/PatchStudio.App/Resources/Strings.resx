@@ -3402,9 +3402,6 @@
   <data name="DistributeFormList" xml:space="preserve">
     <value>form list</value>
   </data>
-  <data name="RecordsAcceptSuggestions" xml:space="preserve">
-    <value>Accept Suggestions</value>
-  </data>
   <data name="RecordsRunRecipes" xml:space="preserve">
     <value>Run Recipes…</value>
   </data>
@@ -4034,5 +4031,23 @@
   </data>
   <data name="OutfitPieceFromSlots" xml:space="preserve">
     <value>From the slots it takes; nothing is written unless you choose it</value>
+  </data>
+  <data name="ApplySuggestionsName" xml:space="preserve">
+    <value>Apply Suggestions</value>
+  </data>
+  <data name="ApplySuggestionsDescription" xml:space="preserve">
+    <value>The suggestions shown for the records, and what follows from them</value>
+  </data>
+  <data name="RunRecipesApplies" xml:space="preserve">
+    <value>Applies to {0} of {1}</value>
+  </data>
+  <data name="RunRecipesPatchers" xml:space="preserve">
+    <value>Patchers</value>
+  </data>
+  <data name="RunRecipesSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="RunRecipesTypes" xml:space="preserve">
+    <value>Recipe Types</value>
   </data>
 </root>

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
@@ -11,6 +12,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Settings;
 using PatchStudio.ViewModels.Projects;
+using Shouldly;
 
 namespace PatchStudio.Tests.Projects;
 
@@ -62,6 +64,21 @@ internal static class ProjectSetup
     {
         project.Records!.SelectedRows = rows;
         project.Records.Selected = rows[0];
+    }
+
+    /// <summary>Answers the Run Recipes dialog with Apply Suggestions on its defaults until disposed.</summary>
+    public static IDisposable AcceptingSuggestions(ProjectViewModel project) =>
+        project.AskRunRecipes.RegisterHandler(context =>
+        {
+            context.Input.Selected.Id.ShouldBe(RecipeRunType.SuggestionsId);
+            context.SetOutput(true);
+        });
+
+    /// <summary>Runs Apply Suggestions on its defaults on the rows, through the Run Recipes dialog.</summary>
+    public static async Task ApplySuggestions(ProjectViewModel project, IReadOnlyList<RecordRowViewModel> rows)
+    {
+        using var asked = AcceptingSuggestions(project);
+        await project.RunRecipesFor.Execute(rows).ToTask().ConfigureAwait(true);
     }
 
     /// <returns>The names of the rows the list shows, in order.</returns>

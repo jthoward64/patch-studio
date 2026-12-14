@@ -31,11 +31,11 @@ internal sealed class RecipeRunner(
     /// <summary>Asks which Recipes to run on the records and how, then runs them.</summary>
     public async Task AskAndRunAsync(IReadOnlyList<RecordRowViewModel> rows)
     {
-        if (rows.Count == 0 || session() is not { } open)
+        if (rows is not [{ Kind: var kind }, ..] || session() is not { } open)
         {
             return;
         }
-        var asked = new RunRecipesViewModel(open.Patchers, rows.Count);
+        var asked = new RunRecipesViewModel(open.Patchers, kind.Name, rows.Count);
         if (await askRunRecipes.Handle(asked).ConfigureAwait(true))
         {
             await RunAsync(rows, asked.Ask).ConfigureAwait(true);

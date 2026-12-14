@@ -3261,9 +3261,6 @@
   <data name="DistributeFormList" xml:space="preserve">
     <value>フォームリスト</value>
   </data>
-  <data name="RecordsAcceptSuggestions" xml:space="preserve">
-    <value>提案を承認</value>
-  </data>
   <data name="RecordsRunRecipes" xml:space="preserve">
     <value>レシピを実行…</value>
   </data>
@@ -3983,5 +3980,23 @@
   </data>
   <data name="OutfitPieceFromSlots" xml:space="preserve">
     <value>使用するスロットから判断。選ぶまで何も書き込まれません</value>
+  </data>
+  <data name="ApplySuggestionsName" xml:space="preserve">
+    <value>提案を適用</value>
+  </data>
+  <data name="ApplySuggestionsDescription" xml:space="preserve">
+    <value>レコードに表示される提案と、そこから導かれるもの</value>
+  </data>
+  <data name="RunRecipesApplies" xml:space="preserve">
+    <value>{1}件中{0}件に適用</value>
+  </data>
+  <data name="RunRecipesPatchers" xml:space="preserve">
+    <value>パッチャー</value>
+  </data>
+  <data name="RunRecipesSettings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="RunRecipesTypes" xml:space="preserve">
+    <value>レシピの種類</value>
   </data>
 </root>

@@ -10,6 +10,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests;
@@ -199,27 +200,26 @@ public sealed class RealModlistResponsivenessTests
         }
     }
 
-    // Accept Suggestions, then every Recipe run with the dialog's defaults, on armors spread over the list, each undone after
+    // Apply Suggestions, then each run type with its defaults, on armors spread over the list, each undone after
     private static async Task Recipes(ProjectViewModel project, RecordListViewModel records, Steps steps)
     {
+        var type = RecipeRunType.SuggestionsId;
         using var asking = project.AskRunRecipes.RegisterHandler(context =>
         {
-            foreach (var recipe in context.Input.Recipes)
-            {
-                recipe.IsChecked = true;
-            }
+            context.Input.Selected = context.Input.Types.Single(t => t.Id == type);
             context.SetOutput(true);
         });
         using var clashes = project.AskFlagClashes.RegisterHandler(context => context.SetOutput(false));
         using var notices = project.ShowNotice.RegisterHandler(context => context.SetOutput(Unit.Default));
         var count = Math.Min(RecipeRows, records.Rows.Count);
         List<RecordRowViewModel> spread = [.. Enumerable.Range(0, count).Select(i => records.Rows[i * records.Rows.Count / count])];
-        foreach (var (name, command) in new[] { ($"accept suggestions on {count}", project.AcceptSuggestionsFor), ($"run every Recipe on {count}", project.RunRecipesFor) })
+        foreach (var id in RecipeRunType.Of(project.Session!.Patchers).Where(t => t.AppliesTo("Armor")).Select(t => t.Id))
         {
+            type = id;
             var before = project.Session!.Actions.Count;
             Task? running = null;
             await steps.Run(
-                name, () => running = command.Execute(spread).ToTask(),
+                $"run {id} on {count}", () => running = project.RunRecipesFor.Execute(spread).ToTask(),
                 () => running is { IsCompleted: true } && !project.Busy!.Working, () => project.Busy!.Shown?.Text ?? "not done").ConfigureAwait(true);
             await running!.ConfigureAwait(true);
             while (project.Session!.Actions.Count > before)

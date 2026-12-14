@@ -5,12 +5,12 @@ using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>A session's project as it stands with undo and redo, each step the project before and after one user command; kept in memory only.</summary>
+/// <summary>A session's project as it stands with undo and redo, each step kept as what it changed; in memory only.</summary>
 /// <param name="opened">The project as opened, which nothing undoes past.</param>
-public sealed class ProjectHistory(Project opened)
+internal sealed class ProjectHistory(Project opened)
 {
-    private readonly Stack<Project> _done = [];
-    private readonly Stack<Project> _undone = [];
+    private readonly Stack<ProjectDiff> _done = [];
+    private readonly Stack<ProjectDiff> _undone = [];
 
     public Project Current { get; private set; } = opened;
 
@@ -25,46 +25,51 @@ public sealed class ProjectHistory(Project opened)
         {
             return;
         }
-        _done.Push(Current);
+        _done.Push(ProjectDiff.Between(Current, next));
         _undone.Clear();
         Current = next;
     }
 
     public void Undo()
     {
-        _undone.Push(Current);
-        Current = _done.Pop();
+        var step = _done.Pop();
+        Current = step.Undo(Current);
+        _undone.Push(step);
     }
 
     public void Redo()
     {
-        _done.Push(Current);
-        Current = _undone.Pop();
+        var step = _undone.Pop();
+        Current = step.Redo(Current);
+        _done.Push(step);
     }
 
     /// <summary>Renames the project throughout, so no undo or redo names it otherwise.</summary>
     public void Rename(string name)
     {
-        var (current, done, undone) = Marked();
-        Restore((current with { Name = name }, [.. done.Select(p => p with { Name = name })], [.. undone.Select(p => p with { Name = name })]));
+        var (_, done, undone) = Marked();
+        Restore(new(Current with { Name = name }, [.. done.Select(s => s.Renamed(name))], [.. undone.Select(s => s.Renamed(name))]));
     }
 
     /// <summary>The history as it stands, to go back to with <see cref="Restore"/>.</summary>
-    public (Project Current, Project[] Done, Project[] Undone) Marked() => (Current, [.. _done], [.. _undone]);
+    public HistoryMark Marked() => new(Current, [.. _done], [.. _undone]);
 
     /// <summary>Puts the history back as it stood when marked.</summary>
-    public void Restore((Project Current, Project[] Done, Project[] Undone) mark)
+    public void Restore(HistoryMark mark)
     {
         Current = mark.Current;
         _done.Clear();
         _undone.Clear();
-        foreach (var project in mark.Done.Reverse())
+        foreach (var step in mark.Done.Reverse())
         {
-            _done.Push(project);
+            _done.Push(step);
         }
-        foreach (var project in mark.Undone.Reverse())
+        foreach (var step in mark.Undone.Reverse())
         {
-            _undone.Push(project);
+            _undone.Push(step);
         }
     }
+
+    /// <summary>A history as it stood: the project then, and its steps, the latest first.</summary>
+    public sealed record HistoryMark(Project Current, IReadOnlyList<ProjectDiff> Done, IReadOnlyList<ProjectDiff> Undone);
 }

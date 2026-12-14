@@ -338,16 +338,6 @@ public sealed class ReplayEngineTests
 
     private static List<string> Pairs(IReadOnlyDictionary<string, string?>? traits) => [.. (traits ?? new Dictionary<string, string?>()).Select(t => $"{t.Key}={t.Value}")];
 
-    // the same sequence every run
-    private sealed class Lcg(uint seed)
-    {
-        public int Next(int below)
-        {
-            seed = (seed * 1664525) + 1013904223;
-            return (int)((seed >> 8) % (uint)below);
-        }
-    }
-
     // a record whose one member throws, the rest answered by the record it wraps
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Made by DispatchProxy.Create")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1852", Justification = "DispatchProxy.Create derives from it")]

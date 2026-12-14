@@ -15,28 +15,32 @@ public static class LayerEdits
     public static Project Apply(Project project, string layer, IEnumerable<ProjectAction> actions)
     {
         var edited = project.Layers.FirstOrDefault(l => l.Id == layer) ?? throw new InvalidOperationException($"The project has no layer {layer}");
-        var rules = edited.Rules.ToList();
-        var created = edited.Created.ToList();
-        var flags = new Dictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind>(project.Flags);
+        // made only once a rule or created record changes, so a step that only flags leaves the layer as it was
+        List<Rule>? rules = null;
+        List<CreateRecord>? created = null;
+        Dictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind>? flags = null;
         foreach (var action in actions)
         {
             switch (action)
             {
                 case AddRule add:
-                    rules.Add(add.Rule);
+                    (rules ??= [.. edited.Rules]).Add(add.Rule);
                     break;
                 case RemoveRule remove:
+                    rules ??= [.. edited.Rules];
                     rules.RemoveAt(IndexOf(rules, remove.Rule, layer));
                     break;
                 case ReplaceRule replace:
+                    rules ??= [.. edited.Rules];
                     var at = IndexOf(rules, replace.Old, layer);
                     rules.RemoveAt(at);
                     rules.InsertRange(at, replace.New);
                     break;
                 case CreateRecord create:
-                    created.Add(create);
+                    (created ??= [.. edited.Created]).Add(create);
                     break;
                 case SetFlag flag:
+                    flags ??= [with(project.Flags)];
                     foreach (var record in flag.Records)
                     {
                         if (flag.Flag == FlagKind.None)
@@ -55,8 +59,10 @@ public static class LayerEdits
         }
         return project with
         {
-            Layers = [.. project.Layers.Select(l => ReferenceEquals(l, edited) ? l with { Rules = rules, Created = created } : l)],
-            Flags = flags,
+            Layers = rules is null && created is null
+                ? project.Layers
+                : [.. project.Layers.Select(l => ReferenceEquals(l, edited) ? l with { Rules = rules ?? l.Rules, Created = created ?? l.Created } : l)],
+            Flags = flags ?? project.Flags,
         };
     }
 

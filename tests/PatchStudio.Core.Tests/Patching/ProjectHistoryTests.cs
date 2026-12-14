@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -21,18 +25,18 @@ public sealed class ProjectHistoryTests
         history.Do(a);
         history.Do(b);
         history.Undo();
-        history.Current.ShouldBeSameAs(a);
+        history.Current.SameAs(a).ShouldBeTrue();
         history.CanRedo.ShouldBeTrue();
         history.Redo();
-        history.Current.ShouldBeSameAs(b);
+        history.Current.SameAs(b).ShouldBeTrue();
         history.Undo();
         history.Do(c);
 
-        history.Current.ShouldBeSameAs(c);
+        history.Current.SameAs(c).ShouldBeTrue();
         history.CanRedo.ShouldBeFalse();
         history.Undo();
         history.Undo();
-        history.Current.ShouldBeSameAs(Opened);
+        history.Current.SameAs(Opened).ShouldBeTrue();
         history.CanUndo.ShouldBeFalse();
     }
 
@@ -52,7 +56,7 @@ public sealed class ProjectHistoryTests
         history.Current.Name.ShouldBe("a");
         history.CanRedo.ShouldBeFalse();
         history.Undo();
-        history.Current.ShouldBeSameAs(Opened);
+        history.Current.SameAs(Opened).ShouldBeTrue();
     }
 
     [Fact]
@@ -71,5 +75,64 @@ public sealed class ProjectHistoryTests
         history.Redo();
         history.Redo();
         (history.Current.Name, history.Current.ActiveLayer).ShouldBe(("Armory", "x"));
+    }
+
+    [Theory]
+    [InlineData(1u)]
+    [InlineData(2u)]
+    [InlineData(3u)]
+    public void UndoAndRedoGiveBackExactlyTheProjectsEachStepLeftWhateverTheStepsChanged(uint seed)
+    {
+        var random = new Lcg(seed);
+        var mod = ModKey.FromFileName("Armory.esp");
+        Rule Rule() => Contract.Rules.Rule.For(new Edit(new FormKey(mod, (uint)(0x800 + random.Next(40))), new SetName("n" + random.Next(1000))));
+        var history = new ProjectHistory(Opened);
+        // the project after each step done, the opened one first
+        List<Project> done = [Opened];
+        var at = 0;
+        for (var n = 0; n < 300; n++)
+        {
+            var current = history.Current;
+            switch (random.Next(10))
+            {
+                case 0 when history.CanUndo:
+                    history.Undo();
+                    at--;
+                    break;
+                case 1 when history.CanRedo:
+                    history.Redo();
+                    at++;
+                    break;
+                default:
+                    var next = Step(current);
+                    history.Do(next);
+                    done.RemoveRange(at + 1, done.Count - at - 1);
+                    done.Add(next);
+                    at++;
+                    break;
+            }
+            history.Current.SameAs(done[at]).ShouldBeTrue($"seed {seed} step {n}");
+            history.Current.Layers.Select(l => l.Id).ShouldBe(done[at].Layers.Select(l => l.Id), $"seed {seed} step {n}");
+        }
+
+        Project Step(Project project)
+        {
+            var layer = project.Layers[random.Next(project.Layers.Count)];
+            var rules = layer.Rules;
+            return random.Next(8) switch
+            {
+                0 when rules.Count > 0 => LayerEdits.Apply(project, layer.Id, [new RemoveRule(rules[random.Next(rules.Count)])]),
+                1 when rules.Count > 0 => LayerEdits.Apply(project, layer.Id, [new ReplaceRule(rules[random.Next(rules.Count)], [Rule(), Rule()])]),
+                2 => LayerEdits.Apply(project, layer.Id, [new SetFlag((FlagKind)random.Next(3), [new FormKey(mod, (uint)(0x800 + random.Next(40)))])]),
+                3 => project with
+                {
+                    Layers = [.. project.Layers, new RulesLayer("l" + project.Layers.Count + "x" + random.Next(1000), "New", EspWriter.Id, [Rule()], [])],
+                },
+                4 when project.Layers.Count > 1 => project with { Layers = [.. project.Layers.Where(l => l != layer)] },
+                5 => project with { Layers = [.. project.Layers.Select(l => l == layer ? l with { Name = "r" + random.Next(1000) } : l)] },
+                6 => project with { Layers = [.. project.Layers.Reverse()], ActiveLayer = layer.Id },
+                _ => LayerEdits.Apply(project, layer.Id, [new AddRule(Rule()), new CreateRecord("Location", new FormKey(mod, (uint)(0x900 + random.Next(40))), "PS_" + random.Next(1000))]),
+            };
+        }
     }
 }

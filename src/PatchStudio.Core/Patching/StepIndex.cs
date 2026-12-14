@@ -10,8 +10,9 @@ namespace PatchStudio.Core.Patching;
 
 /// <summary>A project's steps as its actions leave them, found by the records and record types they are limited to.</summary>
 /// <remarks>
-/// Kept between changes, an update indexing again only the steps from the first that differs. A record found for a step stays as found
-/// until the records the project creates are made again; one not found is looked for again at each update.
+/// Kept between changes: an update keeps as the same steps the longest run of rules still in the same order, by instance, and tells the steps
+/// taken out and added. A record found for a step stays as found until the records the project creates are made again; one not found is
+/// looked for again at each update.
 /// </remarks>
 /// <param name="compile">Compiles a rule.</param>
 /// <param name="records">Looks up a record as the load order leaves it; null when it no longer exists.</param>
@@ -20,27 +21,26 @@ namespace PatchStudio.Core.Patching;
 internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, IRecordContext?> records, bool typed, IReadOnlySet<FormKey>? only = null)
 {
     private readonly List<ReplayStep> _steps = [];
-    private readonly Dictionary<ReplayStep, int> _positions = [];
     private readonly Dictionary<FormKey, Naming> _byForm = [];
+    // each form looked up so far, null for one not found
+    private readonly Dictionary<FormKey, IRecordContext?> _found = [];
     // the forms steps name that were not found, with the positions naming each
     private readonly Dictionary<FormKey, List<int>> _gone = [];
     private readonly Dictionary<string, List<int>> _byType = [with(StringComparer.Ordinal)];
     private readonly List<int> _untargeted = [];
 
-    /// <summary>Brings the index to the actions, keeping the steps it shares with them from the first.</summary>
+    /// <summary>Brings the index to the actions, keeping as the same steps the longest run of rules still in the same order.</summary>
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
     /// <param name="recreated">The records the project creates that were made again or are gone, looked for again.</param>
     public StepChanges Update(IEnumerable<ProjectAction> actions, IReadOnlyCollection<FormKey> recreated)
     {
         var flags = new Dictionary<FormKey, FlagKind>();
-        var listed = ProjectReplay.Steps(actions, flags).ToList();
-        var kept = 0;
-        while (kept < listed.Count && kept < _steps.Count && ReferenceEquals(listed[kept].Rule, _steps[kept].Rule) && listed[kept].Place.SequenceEqual(_steps[kept].Place))
-        {
-            kept++;
-        }
-        var removed = _steps[kept..];
-        List<ReplayStep> added = [.. listed[kept..].Select(s => new ReplayStep(s.Rule, s.Place, compile(s.Rule)))];
+        List<Rule> listed = [.. ProjectReplay.Steps(actions, flags).Select(s => s.Rule)];
+        var kept = StepMatch.Kept(_steps, listed);
+        var keeping = kept.OfType<ReplayStep>().ToHashSet();
+        List<ReplayStep> removed = [.. _steps.Where(s => !keeping.Contains(s))];
+        List<ReplayStep> steps = [.. listed.Select((rule, i) => kept[i] ?? new ReplayStep(rule, compile(rule)))];
+        List<ReplayStep> added = [.. steps.Where(s => !keeping.Contains(s))];
 
         // only these can be found otherwise than before
         var found = new Dictionary<FormKey, IRecordContext?>();
@@ -48,13 +48,18 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
         {
             found.TryAdd(form, NamedRecord(form));
         }
-
-        Truncate(kept);
         foreach (var form in (IEnumerable<FormKey>)[.. recreated, .. _gone.Keys])
         {
-            LookAgain(form);
+            _found.Remove(form);
         }
-        foreach (var step in added)
+
+        _steps.Clear();
+        _byForm.Clear();
+        _gone.Clear();
+        _byType.Clear();
+        _untargeted.Clear();
+        Positions = new Dictionary<ReplayStep, int>(steps.Count);
+        foreach (var step in steps)
         {
             Index(step);
         }
@@ -63,6 +68,9 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
         Flags = flags;
         return new StepChanges(removed, added, [.. found.Where(f => !ReferenceEquals(f.Value, NamedRecord(f.Key))).Select(f => f.Key)], flagsBefore);
     }
+
+    /// <summary>Each step's position, a new dictionary at each update.</summary>
+    public IReadOnlyDictionary<ReplayStep, int> Positions { get; private set; } = new Dictionary<ReplayStep, int>();
 
     public IReadOnlyList<ReplayStep> Steps => _steps;
 
@@ -86,7 +94,7 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
     public IReadOnlyList<string> Types { get; private set; } = [];
 
     /// <summary>The step's position; -1 when it is not among the steps.</summary>
-    public int PositionOf(ReplayStep step) => _positions.GetValueOrDefault(step, -1);
+    public int PositionOf(ReplayStep step) => Positions.GetValueOrDefault(step, -1);
 
     /// <summary>A record steps name, as found when the steps were indexed; null when none names it or it was not found.</summary>
     public IRecordContext? NamedRecord(FormKey record) => _byForm.GetValueOrDefault(record)?.Record;
@@ -131,7 +139,7 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
     {
         var position = _steps.Count;
         _steps.Add(step);
-        _positions[step] = position;
+        ((Dictionary<ReplayStep, int>)Positions)[step] = position;
         if (step.Forms is { } forms)
         {
             if (only is not null && !RuleForms.Of(step.Rule.Filter)!.Overlaps(only))
@@ -148,7 +156,7 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
                 {
                     missing.Add(position);
                 }
-                else if (records(form) is { } record)
+                else if (Lookup(form) is { } record)
                 {
                     _byForm[form] = new Naming(record, [position]);
                 }
@@ -175,66 +183,17 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
         }
     }
 
-    // takes out the steps from the position on, and the forms and types only they named
-    private void Truncate(int from)
+    private IRecordContext? Lookup(FormKey form)
     {
-        foreach (var step in _steps[from..])
+        if (!_found.TryGetValue(form, out var record))
         {
-            _positions.Remove(step);
-            foreach (var form in step.Forms ?? [])
-            {
-                if (_byForm.TryGetValue(form, out var named) && Before(named.Positions, from))
-                {
-                    _byForm.Remove(form);
-                }
-                else if (_gone.TryGetValue(form, out var missing) && Before(missing, from))
-                {
-                    _gone.Remove(form);
-                }
-            }
-            foreach (var type in step.Types ?? [])
-            {
-                if (_byType.TryGetValue(type, out var positions) && Before(positions, from))
-                {
-                    _byType.Remove(type);
-                }
-            }
+            _found[form] = record = records(form);
         }
-        Before(_untargeted, from);
-        _steps.RemoveRange(from, _steps.Count - from);
-    }
-
-    // a named form looked for again, moving between found and not found
-    private void LookAgain(FormKey form)
-    {
-        var positions = _byForm.Remove(form, out var named) ? named.Positions : _gone.Remove(form, out var missing) ? missing : null;
-        if (positions is not null)
-        {
-            if (records(form) is { } record)
-            {
-                _byForm[form] = new Naming(record, positions);
-            }
-            else
-            {
-                _gone[form] = positions;
-            }
-        }
+        return record;
     }
 
     // the form's place among those its step names, ordering a step's problems as the step names them
     private int Order(int position, FormKey form) => _steps[position].Forms!.Index().First(f => f.Item == form).Index;
-
-    // takes the positions from one on off ascending positions; true when none is left
-    private static bool Before(List<int> positions, int from)
-    {
-        var keep = positions.Count;
-        while (keep > 0 && positions[keep - 1] >= from)
-        {
-            keep--;
-        }
-        positions.RemoveRange(keep, positions.Count - keep);
-        return keep == 0;
-    }
 
     private sealed record Naming(IRecordContext Record, List<int> Positions);
 }

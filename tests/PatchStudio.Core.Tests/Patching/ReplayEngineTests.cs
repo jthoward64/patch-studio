@@ -182,6 +182,49 @@ public sealed class ReplayEngineTests
         result.Changed.ShouldBe([_armors[0].FormKey, _armors[4].FormKey], ignoreOrder: true);
     }
 
+    [Fact]
+    public void ASplitInALayerAReorderedLayerAndADisabledOneReplayOnlyTheRecordsTheirOwnRulesReach()
+    {
+        var replayed = new HashSet<FormKey>();
+        var sessions = PatcherSessions.Open([new FakePatcher("c", [new FakeTrait("counted", r =>
+        {
+            lock (replayed)
+            {
+                replayed.Add(r.FormKey);
+            }
+            return [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[C]"))];
+        })])], null!);
+        Rule On(int armor) => new(new FormIs(_armors[armor].FormKey), [new HasTrait("c:counted")]);
+        var project = new Project(
+            "P", null,
+            [
+                new RulesLayer("one", "One", EspWriter.Id, [On(0), On(1), On(2)], []),
+                new RulesLayer("two", "Two", EspWriter.Id, [On(3), On(4)], []),
+                new RulesLayer("three", "Three", EspWriter.Id, [On(5)], []),
+            ],
+            [new LayerItem("one"), new LayerItem("two"), new LayerItem("three")], "one");
+        var engine = new ReplayEngine(Find, null, OfType);
+        engine.Apply(project.Actions, sessions, []);
+        HashSet<FormKey> Replayed(Project changed)
+        {
+            replayed.Clear();
+            var result = engine.Apply(changed.Actions, sessions, []);
+            HashSet<FormKey> counted = [.. replayed];
+            Same(result, new ReplayEngine(Find, null, OfType).Apply(changed.Actions, sessions, []), "the change");
+            return counted;
+        }
+
+        var split = project.Layers[0].Rules[1];
+        project = LayerEdits.Apply(project, "one", [new ReplaceRule(split, [split, split with { Changes = [new HasTrait("c:counted"), new SetName("Split")] }])]);
+        Replayed(project).ShouldBe([_armors[1].FormKey]);
+        project = project with { Stack = [new LayerItem("one"), new LayerItem("three"), new LayerItem("two")] };
+        Replayed(project).ShouldBe([_armors[5].FormKey]);
+        project = project with { Stack = [new LayerItem("one"), new LayerItem("three"), new LayerItem("two", Enabled: false)] };
+        Replayed(project).ShouldBeEmpty();
+        project = project with { Stack = [new LayerItem("one"), new LayerItem("three"), new LayerItem("two")] };
+        Replayed(project).ShouldBe([_armors[3].FormKey, _armors[4].FormKey], ignoreOrder: true);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

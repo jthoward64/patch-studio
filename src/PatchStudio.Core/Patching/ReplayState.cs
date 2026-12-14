@@ -19,12 +19,14 @@ internal sealed record ReplayState(
     public static readonly ReplayState None = new([], EditsByRecord.None, [], [], []);
 
     /// <summary>The outcomes in their order.</summary>
-    public IEnumerable<RecordOutcome> Ordered => Outcomes.Values.OrderBy(o => o.Order);
+    /// <param name="positions">Each step's position now.</param>
+    public IEnumerable<RecordOutcome> Ordered(IReadOnlyDictionary<ReplayStep, int> positions) => Outcomes.Values.OrderBy(o => o.Order, RecordOrder.By(positions));
 
     /// <summary>This state with records' outcomes replaced.</summary>
     /// <param name="changes">The records' new outcomes; null for one no step applies to any more.</param>
+    /// <param name="positions">Each step's position now.</param>
     /// <returns>The new state, and the records whose outcome or Edits changed.</returns>
-    public (ReplayState State, IReadOnlySet<FormKey> Changed) With(IReadOnlyDictionary<FormKey, RecordOutcome?> changes)
+    public (ReplayState State, IReadOnlySet<FormKey> Changed) With(IReadOnlyDictionary<FormKey, RecordOutcome?> changes, IReadOnlyDictionary<ReplayStep, int> positions)
     {
         var (outcomes, traits, troubled, sources) = (Outcomes.ToBuilder(), Traits.ToBuilder(), Troubled.ToBuilder(), Sources.ToBuilder());
         var targets = new HashSet<FormKey>();
@@ -64,7 +66,7 @@ internal sealed record ReplayState(
             }
             var list = from is null
                 ? outcomes.GetValueOrDefault(target) is { } own ? Own(own) : null
-                : [.. from.Add(target).Select(outcomes.GetValueOrDefault).OfType<RecordOutcome>().OrderBy(o => o.Order).SelectMany(o => o.Edits.Where(e => e.Edit.Target == target))];
+                : [.. from.Add(target).Select(outcomes.GetValueOrDefault).OfType<RecordOutcome>().OrderBy(o => o.Order, RecordOrder.By(positions)).SelectMany(o => o.Edits.Where(e => e.Edit.Target == target))];
             Set(lists, target, list is { Count: > 0 } ? list : null);
         }
         targets.UnionWith(changes.Keys);

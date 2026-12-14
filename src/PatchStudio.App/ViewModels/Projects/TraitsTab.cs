@@ -275,9 +275,9 @@ internal sealed class TraitsTab : IDisposable
         var session = await _session.ConfigureAwait(false);
         return await Task.Run(() =>
         {
-            var replay = session.Replay;
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
-            var effective = TraitStates.Effective(replay, records, session.Modlist, session.Baseline, cancel);
+            var (replay, baseline) = session.ThroughActive(records);
+            var effective = TraitStates.Effective(replay, records, session.Modlist, baseline, cancel);
             return ((IReadOnlyList<FormKey>)[.. records.Select(r => r.FormKey)],
                 SuggestionStates.Shared(SuggestionStates.For(session.Patchers, replay, effective, session.Modlist, cancel), replay, effective));
         }, cancel).ConfigureAwait(false);

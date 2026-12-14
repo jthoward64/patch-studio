@@ -3,20 +3,13 @@
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>Where a record's outcome sits among the others: by the place of the first step applying to it, then where that step finds it.</summary>
-/// <param name="Place">The first applying step's place; no two steps share one.</param>
+/// <summary>Where a record's outcome sits among the others: by the first step applying to it, then where that step finds it.</summary>
+/// <param name="First">The first step applying to it.</param>
 /// <param name="Ordinal">The record's index among the records the step names, or among the records of its types, in their order.</param>
-internal readonly record struct RecordOrder(IReadOnlyList<int> Place, int Ordinal) : IComparable<RecordOrder>
+internal readonly record struct RecordOrder(ReplayStep First, int Ordinal)
 {
-    public int CompareTo(RecordOrder other)
-    {
-        for (var i = 0; i < Math.Min(Place.Count, other.Place.Count); i++)
-        {
-            if (Place[i] != other.Place[i])
-            {
-                return Place[i].CompareTo(other.Place[i]);
-            }
-        }
-        return Place.Count != other.Place.Count ? Place.Count.CompareTo(other.Place.Count) : Ordinal.CompareTo(other.Ordinal);
-    }
+    /// <summary>Orders by the steps' positions now.</summary>
+    /// <param name="positions">Each step's position.</param>
+    public static IComparer<RecordOrder> By(IReadOnlyDictionary<ReplayStep, int> positions) =>
+        Comparer<RecordOrder>.Create((a, b) => positions[a.First].CompareTo(positions[b.First]) is var byStep and not 0 ? byStep : a.Ordinal.CompareTo(b.Ordinal));
 }

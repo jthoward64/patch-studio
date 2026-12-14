@@ -276,6 +276,25 @@ public sealed class ProjectSession
         set => _history.Publishing = value;
     }
 
+    /// <summary>Makes the project what the change leaves, as one undo step: a layer operation of <see cref="LayerOperations"/>, say.</summary>
+    public ReplayResult Edit(Func<Project, Project> change, IProgress<ChangeProgress>? progress = null) => _history.Edit(change, progress);
+
+    /// <summary>The project through its active layer for some records, the layers above it left out, as suggestions for that layer see it: the replay,
+    /// and what runtime frameworks then do to each record.</summary>
+    public (ReplayResult Replay, Func<IRecordContext, IReadOnlyList<AppliedEdit>> Baseline) ThroughActive(IReadOnlyList<IRecordContext> records)
+    {
+        var state = _history.State;
+        var project = state.Project;
+        if (project.ActiveLayer is not { } active || (project.Enabled is [.., var top] && top.Id == active))
+        {
+            return (state.Replay, Baseline);
+        }
+        _records.Resolve(records.Select(r => r.FormKey));
+        var replay = _history.Trial((project with { Stack = LayerOperations.Through(project.Stack, active) }).Actions, records.Select(r => r.FormKey).ToHashSet());
+        var runtime = state.Frameworks.Runtime;
+        return (replay, record => runtime.Effects(record, runtime.Layers.Count, replay.EditsOn));
+    }
+
     /// <summary>Renames the project; not a step undo takes back.</summary>
     public ReplayResult Rename(string name) => _history.Rename(name);
 

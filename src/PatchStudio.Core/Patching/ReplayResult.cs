@@ -13,19 +13,21 @@ public sealed class ReplayResult
 {
     private readonly Lazy<IReadOnlyList<AppliedEdit>> _edits;
     private readonly Lazy<IReadOnlyDictionary<Rule, IReadOnlyList<FormKey>>> _matched;
+    // each step's position when the result was made
+    private readonly IReadOnlyDictionary<ReplayStep, int> _positions;
 
     internal ReplayResult(
         ReplayState state, IReadOnlyList<Rule> rules, IReadOnlyList<Problem> problems, IReadOnlyDictionary<FormKey, FlagKind> flags, IReadOnlySet<FormKey>? changed,
-        IReadOnlyDictionary<FormKey, IReadOnlySet<string>>? dismissed = null)
+        IReadOnlyDictionary<ReplayStep, int> positions, IReadOnlyDictionary<FormKey, IReadOnlySet<string>>? dismissed = null)
     {
-        (State, Rules, Problems, Flags, Changed) = (state, rules, problems, flags, changed);
+        (State, Rules, Problems, Flags, Changed, _positions) = (state, rules, problems, flags, changed, positions);
         Dismissed = dismissed ?? new Dictionary<FormKey, IReadOnlySet<string>>();
-        _edits = new(() => [.. state.Ordered.SelectMany(o => o.Edits)]);
-        _matched = new(() => Matches(state));
+        _edits = new(() => [.. state.Ordered(positions).SelectMany(o => o.Edits)]);
+        _matched = new(() => Matches(state, positions));
     }
 
     /// <summary>No Edits, Traits or problems.</summary>
-    public static ReplayResult None { get; } = new(ReplayState.None, [], [], new Dictionary<FormKey, FlagKind>(), null);
+    public static ReplayResult None { get; } = new(ReplayState.None, [], [], new Dictionary<FormKey, FlagKind>(), null, new Dictionary<ReplayStep, int>());
 
     /// <summary>The project's rules the actions leave, in the order they apply.</summary>
     public IReadOnlyList<Rule> Rules { get; }
@@ -61,21 +63,21 @@ public sealed class ReplayResult
     public IReadOnlySet<string> DismissedFor(FormKey record) => Dismissed.GetValueOrDefault(record) ?? new HashSet<string>();
 
     /// <summary>This result with any record possibly changed.</summary>
-    internal ReplayResult Everywhere() => Changed is null ? this : new(State, Rules, Problems, Flags, null, Dismissed);
+    internal ReplayResult Everywhere() => Changed is null ? this : new(State, Rules, Problems, Flags, null, _positions, Dismissed);
 
     /// <summary>This result with more problems after its own.</summary>
-    internal ReplayResult With(IReadOnlyList<Problem> problems) => problems.Count == 0 ? this : new(State, Rules, [.. Problems, .. problems], Flags, Changed, Dismissed);
+    internal ReplayResult With(IReadOnlyList<Problem> problems) => problems.Count == 0 ? this : new(State, Rules, [.. Problems, .. problems], Flags, Changed, _positions, Dismissed);
 
     /// <summary>This result with the project's dismissals, the records whose dismissals differ from the result before among those changed.</summary>
     internal ReplayResult With(IReadOnlyDictionary<FormKey, IReadOnlySet<string>> dismissed, ReplayResult before) => new(
         State, Rules, Problems, Flags,
         Changed?.Union(dismissed.Keys.Union(before.Dismissed.Keys).Where(k => !before.DismissedFor(k).SetEquals(dismissed.GetValueOrDefault(k) ?? new HashSet<string>()))).ToHashSet(),
-        dismissed);
+        _positions, dismissed);
 
-    private static Dictionary<Rule, IReadOnlyList<FormKey>> Matches(ReplayState state)
+    private static Dictionary<Rule, IReadOnlyList<FormKey>> Matches(ReplayState state, IReadOnlyDictionary<ReplayStep, int> positions)
     {
         var matched = new Dictionary<Rule, List<FormKey>>();
-        foreach (var outcome in state.Ordered)
+        foreach (var outcome in state.Ordered(positions))
         {
             foreach (var step in outcome.Applied.Where(s => s.Match is not null))
             {

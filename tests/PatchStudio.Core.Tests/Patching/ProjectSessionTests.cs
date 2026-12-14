@@ -1137,6 +1137,42 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void LayerOperationsAreUndoStepsTheReplayFollowsAndSuggestionsSeeOnlyThroughTheActiveLayer()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
+        var session = Open(tree, master, Project.Of([new AddRule(new Edit(hood.FormKey, new SetName("Low")))]), new FakePatcher("p", [tag]));
+        var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
+        string? Name() => EffectiveContext.Of(context, [.. session.Replay.EditsOn[hood.FormKey].Select(e => e.Edit)], session.Modlist).Name;
+
+        session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
+        session.Do([new AddRule(new Edit(hood.FormKey, new SetName("High"))), new ApplyTrait("p:tag", [hood.FormKey])]);
+        Name().ShouldBe("High [X]");
+        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+
+        var (through, _) = session.ThroughActive([context]);
+        through.Traits.GetValueOrDefault(hood.FormKey).ShouldBeNull();
+        session.ThroughActive([context]).Replay.EditsOn[hood.FormKey].Select(e => e.Edit.Change).ShouldBe([new SetName("Low")]);
+        session.Edit(p => LayerOperations.MoveToBottom(p, "top"));
+        Name().ShouldBe("Low [X]");
+        session.Edit(p => LayerOperations.SetEnabled(p, Project.FirstLayer, false));
+        Name().ShouldBe("High [X]");
+        session.Undo();
+        session.Undo();
+        Name().ShouldBe("High [X]");
+        session.Project.Stack.Select(i => ((LayerItem)i).Layer).ShouldBe([Project.FirstLayer, "top"]);
+        session.Undo();
+        session.Undo();
+        session.Undo();
+        session.SameAs(Project.Of([new AddRule(new Edit(hood.FormKey, new SetName("Low")))])).ShouldBeTrue();
+        Name().ShouldBe("Low");
+        session.Redo();
+        session.Project.Layers.Select(l => l.Id).ShouldBe([Project.FirstLayer, "top"]);
+    }
+
+    [Fact]
     public void TheSessionIsTheProjectItOpenedUntilAChangeAndAgainOnceItIsUndone()
     {
         using var tree = new TempTree();

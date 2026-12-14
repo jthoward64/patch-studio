@@ -114,9 +114,9 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
                 reached.Add(key);
             }
         }
-        (_state, var touched) = _state.With(changes);
+        (_state, var touched) = _state.With(changes, index.Positions);
         var flagged = flagsBefore.Keys.Union(index.Flags.Keys).Where(k => flagsBefore.GetValueOrDefault(k) != index.Flags.GetValueOrDefault(k));
-        return new ReplayResult(_state, index.Rules, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet());
+        return new ReplayResult(_state, index.Rules, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet(), index.Positions);
 
         (bool Changed, RecordOutcome? Outcome) Probed(FormKey key)
         {
@@ -144,8 +144,8 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
     {
         var index = new StepIndex(_compile, records, _types.Typed, only);
         index.Update(actions, []);
-        var (state, _) = ReplayState.None.With(only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions) : null));
-        return new ReplayResult(state, index.Rules, Problems(index, state), index.Flags, null);
+        var (state, _) = ReplayState.None.With(only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions) : null), index.Positions);
+        return new ReplayResult(state, index.Rules, Problems(index, state), index.Flags, null, index.Positions);
     }
 
     // a record that fails fails the change as it would replayed alone, not wrapped with the others' failures
@@ -197,7 +197,7 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
     {
         foreach (var (key, kept) in _state.Outcomes)
         {
-            if (kept.Applied[0].Types is not null && !changes.ContainsKey(key) && Order(kept.Applied[0], key) is var order && order.CompareTo(kept.Order) != 0)
+            if (kept.Applied[0].Types is not null && !changes.ContainsKey(key) && Order(kept.Applied[0], key) is var order && order != kept.Order)
             {
                 changes[key] = kept with { Order = order };
             }
@@ -224,7 +224,7 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
     {
         if (step.Forms is { } forms)
         {
-            return new RecordOrder(step.Place, forms.Index().First(f => f.Item == key).Index);
+            return new RecordOrder(step, forms.Index().First(f => f.Item == key).Index);
         }
         var offset = 0;
         foreach (var type in step.Types!)
@@ -232,7 +232,7 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
             var listed = _types.Of(type);
             if (listed.TryGetValue(key, out var found))
             {
-                return new RecordOrder(step.Place, offset + found.Index);
+                return new RecordOrder(step, offset + found.Index);
             }
             offset += listed.Count;
         }
@@ -241,5 +241,5 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
 
     // the steps' own problems, then the Traits missing on records in the records' order
     private static List<Problem> Problems(StepIndex index, ReplayState state) =>
-        [.. index.Problems.Concat(state.Troubled.Select(k => state.Outcomes[k]).OrderBy(o => o.Order).SelectMany(o => o.Problems)).Distinct()];
+        [.. index.Problems.Concat(state.Troubled.Select(k => state.Outcomes[k]).OrderBy(o => o.Order, RecordOrder.By(index.Positions)).SelectMany(o => o.Problems)).Distinct()];
 }

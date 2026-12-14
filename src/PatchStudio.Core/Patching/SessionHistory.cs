@@ -63,6 +63,9 @@ internal sealed class SessionHistory
             progress);
     }
 
+    /// <summary>Makes the project what the change leaves, as one undo step: a layer operation of <see cref="LayerOperations"/>, say.</summary>
+    public ReplayResult Edit(Func<Project, Project> change, IProgress<ChangeProgress>? progress = null) => Change(() => _history.Do(change(_history.Current)), progress);
+
     /// <summary>Renames the project; not a step undo takes back.</summary>
     public ReplayResult Rename(string name) => Change(() => _history.Rename(name));
 
@@ -154,7 +157,7 @@ internal sealed class SessionHistory
         ];
     }
 
-    private ReplayResult Trial(IReadOnlyList<ProjectAction> actions, IReadOnlySet<FormKey> records)
+    internal ReplayResult Trial(IReadOnlyList<ProjectAction> actions, IReadOnlySet<FormKey> records)
     {
         _records.Resolve(records);
         return _replay.Trial(actions, State.Frameworks.Patchers, records);

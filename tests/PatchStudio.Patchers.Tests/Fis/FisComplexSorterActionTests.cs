@@ -241,7 +241,7 @@ public sealed class FisComplexSorterActionTests
     }
 
     [Fact]
-    public void AngelsPluginOffByDefaultRunsAsItsOwnTypeAddingAnimationKeywordsAfterTheTagIsFoundAndEndingItsSet()
+    public void AnimationsRunAngelsRulesOffByDefaultAddingAnimationKeywordsAfterTheTagIsFoundAndEndingItsSet()
     {
         var iaf = new Fallout4Mod(ModKey.FromFileName("ImmersiveAnimationFramework.esp"), Fallout4Release.Fallout4);
         foreach (var keyword in new[] { "IAF_EatSoupBowl_Keyword", "IAF_EatRandomBowl_Keyword", "IAF_EatGeneric_Keyword", "HC_SustenanceType_QuenchesThirst" })
@@ -281,16 +281,20 @@ public sealed class FisComplexSorterActionTests
             $bFood,SPECIAL:TagIdent equals food|radfood = SPECIAL:AddKeyword:IAF_EatGeneric_Keyword, SPECIAL:EndRuleset
             """;
         var recipes = BuiltPatchers.Open("fis", modlist).Recipes;
-        var angel = recipes.Single(r => r.Type?.Id == "fis:cs:AngelALCHEnhandIAF");
+        var angel = recipes.Single(r => r.Type?.Id == "fis:animations");
         List<string> Run(Ingestible food, params (string, object)[] settings) =>
             [.. angel.Suggest(modlist.Context(food), RecipeAsks.Run() with { Settings = settings.ToDictionary(s => s.Item1, s => s.Item2) }).Select(s => s.Trait)];
 
         Run(stew).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword", "fis:ComplexSorter.Keyword.HC_SustenanceType_QuenchesThirst"]);
         Run(bowl).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword"]);
         Run(bread).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatGeneric_Keyword"]);
-        Run(bread, ("AngelALCHEnhandIAF:bFood", false)).ShouldBeEmpty();
+        Run(bread, ("animate-food", false)).ShouldBeEmpty();
         Run(animated).ShouldBeEmpty();
-        angel.Settings.ShouldBe([new ToggleSetting("AngelALCHEnhandIAF:bFood", "Add animations to eatables", true)]);
+        Choice(angel).ShouldBe(("animation-rules", "Rules", "AngelALCHEnhandIAF", "Which Complex Sorter plugin's rules choose the animations",
+            "AngelALCHEnhandIAF=Angel's ALCH Enhancements and IAF"));
+        angel.Settings.OfType<ToggleSetting>().Select(t => (t.Id, t.Default)).ShouldBe(
+            [("animate-food", true), ("animate-drink", false), ("animate-aid", false), ("animate-chems", false), ("animate-vanilla", false)]);
+        recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:AngelALCHEnhandIAF");
         recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting).Suggest(modlist.Context(stew), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Soup");
         recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:tagger");
     }
@@ -364,6 +368,73 @@ public sealed class FisComplexSorterActionTests
         Choice(BuiltPatchers.Open("fis", both).Recipes.Single(r => r.Type?.Id == RecipeType.MoveRecipes)).Item3.ShouldBe("awkcr");
         BuiltPatchers.Open("fis", Modlist()).Recipes.Count(r => r.Type?.Id == RecipeType.MoveRecipes).ShouldBe(1);
         BuiltPatchers.Open("fis", Loaded()).Recipes.ShouldNotContain(r => r.Type!.Id == RecipeType.MoveRecipes);
+    }
+
+    [Fact]
+    public void AnimationsDefaultToComplexSortersOwnIafRulesByTheFoundTagLeavingTheGamesOwnAloneUnlessToldAndCanUseAngelsInstead()
+    {
+        var iaf = new Fallout4Mod(ModKey.FromFileName("ImmersiveAnimationFramework.esp"), Fallout4Release.Fallout4);
+        foreach (var keyword in new[] { "IAF_EatGeneric_Keyword", "IAF_EatSoupBowl_Keyword", "IAF_EatStewBowl_Keyword" })
+        {
+            iaf.Keywords.AddNew(keyword);
+        }
+        var stew = Food("Gear_Stew");
+        var bread = Food("Gear_Bread");
+        var apple = _game.Ingestibles.AddNew("Apple");
+        apple.Name = "Apple";
+        var modlist = new TestModlist(GameRelease.Fallout4, _game, iaf, _mod);
+        modlist.Files["Interface/ItemSorter/FIS (FallUI Item Sorter).xml"] =
+            """<TagConfiguration><tags iconLibraryFile="Lib.swf"><tag keyword="Soup" icon="I.Soup" /><tag keyword="Food" icon="I.Food" /></tags></TagConfiguration>""";
+        modlist.Files["Complex Sorter/Plugins/Tagger.ini"] = "[Plugin]\nid = tagger\nactiveDefault = true\nuseTagSet = FIS\n[Rules.ALCH]\nEDID contains Stew = food_stew\n* = food\n[TagSet.FIS]\nfood_stew=[Soup]\nfood=[Food]\n";
+        // Complex Sorter's own plugin for the framework, with some of its lines
+        modlist.EditScripts["M8r Complex Item Sorter/Plugins/Immersive Animation Framework Patcher.ini"] = """
+            [Plugin]
+            id = cpp_immAniFwPatcher
+            name = Immersive Animation Fr. Patcher
+            type = pluginRecordModifier
+            activeDefault = false
+            requiredFiles = ImmersiveAnimationFramework.esp
+            requiredRecordTypes = ALCH
+            requiredPlugins = cpp_itemSorterTags
+            [Settings]
+            bFood = setting:bool:true:"Add animations to eatables"
+            bDrink = setting:bool:true:"Add animations to drinkables"
+            bAids = setting:bool:true:"Add animations to aids"
+            bChems = setting:bool:true:"Add animations to chems"
+            bVanilla = setting:bool:false:"Process vanilla mod files"
+            [Rules.ALCH.afterMatch]
+            not $bVanilla, SPECIAL:MasterESP equals Fallout4|DLCRobot|DLCworkshop01|DLCCoast|DLCworkshop02|DLCworkshop03|DLCNukaWorld = SPECIAL:EndRuleset
+            SPECIAL:MasterESP equals ImmersiveAnimationFramework = SPECIAL:EndRuleset
+            $bFood,SPECIAL:TagIdent equals food_stew                                            = SPECIAL:AddKeyword:IAF_EatStewBowl_Keyword, SPECIAL:EndRuleset
+            $bFood,SPECIAL:TagIdent equals food|radfood                                         = SPECIAL:AddKeyword:IAF_EatGeneric_Keyword,       SPECIAL:EndRuleset
+            """;
+        modlist.Files["Complex Sorter/Plugins/Angel_ALCHEnhancements+IAF.ini"] = """
+            [Plugin]
+            id = AngelALCHEnhandIAF
+            name = Angel's ALCH Enhancements and IAF
+            activeDefault = false
+            task = ItemSorterTags:Item sorter tags
+            [Settings]
+            bFood = setting:bool:true:"Add animations to eatables"
+            [Rules.ALCH.afterMatch]
+            $bFood,SPECIAL:TagIdent equals food_stew = SPECIAL:AddKeyword:IAF_EatSoupBowl_Keyword, SPECIAL:EndRuleset
+            """;
+        var animations = BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == "fis:animations");
+        List<string> Run(Ingestible food, params (string, object)[] settings) =>
+            [.. animations.Suggest(modlist.Context(food), RecipeAsks.Run() with { Settings = settings.ToDictionary(s => s.Item1, s => s.Item2) }).Select(s => s.Trait)];
+
+        (animations.Type!.DisplayName, animations.RecordTypes.Single()).ShouldBe(("Animations", "Ingestible"));
+        Choice(animations).ShouldBe(("animation-rules", "Rules", "cpp_immAniFwPatcher", "Which Complex Sorter plugin's rules choose the animations",
+            "cpp_immAniFwPatcher=Immersive Animation Fr. Patcher|AngelALCHEnhandIAF=Angel's ALCH Enhancements and IAF"));
+        animations.Settings.OfType<ToggleSetting>().Select(t => (t.Id, t.Default)).ShouldBe(
+            [("animate-food", true), ("animate-drink", true), ("animate-aid", true), ("animate-chems", true), ("animate-vanilla", false)]);
+        Run(stew).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatStewBowl_Keyword"]);
+        Run(bread).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatGeneric_Keyword"]);
+        Run(bread, ("animate-food", false)).ShouldBeEmpty();
+        Run(apple).ShouldBeEmpty();
+        Run(apple, ("animate-vanilla", true)).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatGeneric_Keyword"]);
+        Run(stew, ("animation-rules", "AngelALCHEnhandIAF")).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword"]);
+        Run(bread, ("animation-rules", "AngelALCHEnhandIAF")).ShouldBeEmpty();
     }
 
     [Theory]

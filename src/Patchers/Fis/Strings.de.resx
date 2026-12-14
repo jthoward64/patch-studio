@@ -213,4 +213,37 @@
   <data name="SettingChemOnlyDescription" xml:space="preserve">
     <value>Rezepte anderer Werkbänke bleiben, wo sie sind</value>
   </data>
+  <data name="TypeAnimations" xml:space="preserve">
+    <value>Animationen</value>
+  </data>
+  <data name="TypeAnimationsDescription" xml:space="preserve">
+    <value>Schlüsselwörter von Immersive Animation Framework an Essen, Getränken und Chems, nach dem Sortier-Tag, den Complex Sorter für sie findet</value>
+  </data>
+  <data name="AnimationsName" xml:space="preserve">
+    <value>Animations-Schlüsselwörter</value>
+  </data>
+  <data name="SettingAnimateFood" xml:space="preserve">
+    <value>Essen</value>
+  </data>
+  <data name="SettingAnimateDrink" xml:space="preserve">
+    <value>Getränke</value>
+  </data>
+  <data name="SettingAnimateAid" xml:space="preserve">
+    <value>Hilfsmittel</value>
+  </data>
+  <data name="SettingAnimateChems" xml:space="preserve">
+    <value>Chems</value>
+  </data>
+  <data name="SettingAnimateVanilla" xml:space="preserve">
+    <value>Auch Gegenstände des Grundspiels</value>
+  </data>
+  <data name="SettingAnimateVanillaDescription" xml:space="preserve">
+    <value>Auch Essen, Getränke und Chems aus den Plugins des Spiels selbst animieren</value>
+  </data>
+  <data name="SettingAnimationRules" xml:space="preserve">
+    <value>Regeln</value>
+  </data>
+  <data name="SettingAnimationRulesDescription" xml:space="preserve">
+    <value>Welches Complex-Sorter-Plugin mit seinen Regeln die Animationen wählt</value>
+  </data>
 </root>

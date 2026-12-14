@@ -213,4 +213,37 @@
   <data name="SettingChemOnlyDescription" xml:space="preserve">
     <value>Рецепты с других верстаков остаются на месте</value>
   </data>
+  <data name="TypeAnimations" xml:space="preserve">
+    <value>Анимации</value>
+  </data>
+  <data name="TypeAnimationsDescription" xml:space="preserve">
+    <value>Ключевые слова Immersive Animation Framework на еде, напитках и химии по метке сортировки, которую для них находит Complex Sorter</value>
+  </data>
+  <data name="AnimationsName" xml:space="preserve">
+    <value>Ключевые слова анимации</value>
+  </data>
+  <data name="SettingAnimateFood" xml:space="preserve">
+    <value>Еда</value>
+  </data>
+  <data name="SettingAnimateDrink" xml:space="preserve">
+    <value>Напитки</value>
+  </data>
+  <data name="SettingAnimateAid" xml:space="preserve">
+    <value>Средства помощи</value>
+  </data>
+  <data name="SettingAnimateChems" xml:space="preserve">
+    <value>Химия</value>
+  </data>
+  <data name="SettingAnimateVanilla" xml:space="preserve">
+    <value>И предметы базовой игры</value>
+  </data>
+  <data name="SettingAnimateVanillaDescription" xml:space="preserve">
+    <value>Анимировать и еду, напитки и химию из plugin самой игры</value>
+  </data>
+  <data name="SettingAnimationRules" xml:space="preserve">
+    <value>Правила</value>
+  </data>
+  <data name="SettingAnimationRulesDescription" xml:space="preserve">
+    <value>Правила какого plugin для Complex Sorter выбирают анимации</value>
+  </data>
 </root>

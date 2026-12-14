@@ -213,4 +213,37 @@
   <data name="SettingChemOnlyDescription" xml:space="preserve">
     <value>Deja donde están las recetas de otros bancos de trabajo</value>
   </data>
+  <data name="TypeAnimations" xml:space="preserve">
+    <value>Animaciones</value>
+  </data>
+  <data name="TypeAnimationsDescription" xml:space="preserve">
+    <value>Palabras clave de Immersive Animation Framework en comida, bebida y químicos, según la etiqueta de ordenación que Complex Sorter les encuentra</value>
+  </data>
+  <data name="AnimationsName" xml:space="preserve">
+    <value>Palabras clave de animación</value>
+  </data>
+  <data name="SettingAnimateFood" xml:space="preserve">
+    <value>Comida</value>
+  </data>
+  <data name="SettingAnimateDrink" xml:space="preserve">
+    <value>Bebidas</value>
+  </data>
+  <data name="SettingAnimateAid" xml:space="preserve">
+    <value>Ayuda</value>
+  </data>
+  <data name="SettingAnimateChems" xml:space="preserve">
+    <value>Químicos</value>
+  </data>
+  <data name="SettingAnimateVanilla" xml:space="preserve">
+    <value>También objetos del juego base</value>
+  </data>
+  <data name="SettingAnimateVanillaDescription" xml:space="preserve">
+    <value>Anima también la comida, bebida y químicos de los plugins del propio juego</value>
+  </data>
+  <data name="SettingAnimationRules" xml:space="preserve">
+    <value>Reglas</value>
+  </data>
+  <data name="SettingAnimationRulesDescription" xml:space="preserve">
+    <value>Qué plugin de Complex Sorter elige las animaciones con sus reglas</value>
+  </data>
 </root>

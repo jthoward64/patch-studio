@@ -213,4 +213,37 @@
   <data name="SettingChemOnlyDescription" xml:space="preserve">
     <value>ほかの作業台で作るレシピはそのままにします</value>
   </data>
+  <data name="TypeAnimations" xml:space="preserve">
+    <value>アニメーション</value>
+  </data>
+  <data name="TypeAnimationsDescription" xml:space="preserve">
+    <value>Complex Sorter が見つけるソート用タグに応じて、食料、飲料、ケミカルに Immersive Animation Framework のキーワードを付けます</value>
+  </data>
+  <data name="AnimationsName" xml:space="preserve">
+    <value>アニメーションのキーワード</value>
+  </data>
+  <data name="SettingAnimateFood" xml:space="preserve">
+    <value>食料</value>
+  </data>
+  <data name="SettingAnimateDrink" xml:space="preserve">
+    <value>飲料</value>
+  </data>
+  <data name="SettingAnimateAid" xml:space="preserve">
+    <value>補給品</value>
+  </data>
+  <data name="SettingAnimateChems" xml:space="preserve">
+    <value>ケミカル</value>
+  </data>
+  <data name="SettingAnimateVanilla" xml:space="preserve">
+    <value>ベースゲームのアイテムも</value>
+  </data>
+  <data name="SettingAnimateVanillaDescription" xml:space="preserve">
+    <value>ゲーム自体の plugin の食料、飲料、ケミカルもアニメーションさせます</value>
+  </data>
+  <data name="SettingAnimationRules" xml:space="preserve">
+    <value>ルール</value>
+  </data>
+  <data name="SettingAnimationRulesDescription" xml:space="preserve">
+    <value>どの Complex Sorter plugin のルールでアニメーションを選ぶか</value>
+  </data>
 </root>

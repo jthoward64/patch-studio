@@ -213,4 +213,37 @@
   <data name="SettingChemOnlyDescription" xml:space="preserve">
     <value>其他工作台的配方保持不动</value>
   </data>
+  <data name="TypeAnimations" xml:space="preserve">
+    <value>动画</value>
+  </data>
+  <data name="TypeAnimationsDescription" xml:space="preserve">
+    <value>按 Complex Sorter 为其找到的物品排序标签，为食物、饮料和药物加上 Immersive Animation Framework 关键字</value>
+  </data>
+  <data name="AnimationsName" xml:space="preserve">
+    <value>动画关键字</value>
+  </data>
+  <data name="SettingAnimateFood" xml:space="preserve">
+    <value>食物</value>
+  </data>
+  <data name="SettingAnimateDrink" xml:space="preserve">
+    <value>饮料</value>
+  </data>
+  <data name="SettingAnimateAid" xml:space="preserve">
+    <value>辅助品</value>
+  </data>
+  <data name="SettingAnimateChems" xml:space="preserve">
+    <value>药物</value>
+  </data>
+  <data name="SettingAnimateVanilla" xml:space="preserve">
+    <value>也包括基础游戏物品</value>
+  </data>
+  <data name="SettingAnimateVanillaDescription" xml:space="preserve">
+    <value>也为游戏自身 plugin 的食物、饮料和药物加动画</value>
+  </data>
+  <data name="SettingAnimationRules" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="SettingAnimationRulesDescription" xml:space="preserve">
+    <value>由哪个 Complex Sorter plugin 的规则选择动画</value>
+  </data>
 </root>

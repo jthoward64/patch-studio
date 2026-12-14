@@ -19,7 +19,7 @@ internal sealed record FisClaim(CsPlugin Plugin, CsRuleBook Book)
 
     /// <summary>The plugins of the data folder, by ID, that hand-written types run; the generic plugin types leave them out.</summary>
     public static IReadOnlySet<string> Claimed { get; } = new HashSet<string>(
-        [FisEcoRecipe.Eco, FisMoveRecipesRecipe.Awkcr], StringComparer.OrdinalIgnoreCase);
+        [FisEcoRecipe.Eco, FisMoveRecipesRecipe.Awkcr, FisAnimationsRecipe.Iaf, FisAnimationsRecipe.Angel], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The value of one of the plugin's toggles as the user left it in Complex Sorter, else the plugin's default.</summary>
     public bool Toggle(string name) => Plugin.Settings.FirstOrDefault(s => s.Id == Id(name)) is { Default: "true" };

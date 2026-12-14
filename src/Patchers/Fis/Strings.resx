@@ -216,10 +216,43 @@
   <data name="SettingChemOnlyDescription" xml:space="preserve">
     <value>Leave recipes crafted at other workbenches where they are</value>
   </data>
+  <data name="TypeAnimations" xml:space="preserve">
+    <value>Animations</value>
+  </data>
+  <data name="TypeAnimationsDescription" xml:space="preserve">
+    <value>Immersive Animation Framework keywords on food, drink and chems, by the item sorting tag Complex Sorter finds for them</value>
+  </data>
+  <data name="AnimationsName" xml:space="preserve">
+    <value>Animation keywords</value>
+  </data>
+  <data name="SettingAnimateFood" xml:space="preserve">
+    <value>Food</value>
+  </data>
+  <data name="SettingAnimateDrink" xml:space="preserve">
+    <value>Drinks</value>
+  </data>
+  <data name="SettingAnimateAid" xml:space="preserve">
+    <value>Aid</value>
+  </data>
+  <data name="SettingAnimateChems" xml:space="preserve">
+    <value>Chems</value>
+  </data>
+  <data name="SettingAnimateVanilla" xml:space="preserve">
+    <value>Base game items too</value>
+  </data>
+  <data name="SettingAnimateVanillaDescription" xml:space="preserve">
+    <value>Also animate the food, drink and chems of the game's own plugins</value>
+  </data>
   <data name="ChoiceEcoWorkbenches" xml:space="preserve">
     <value>Equipment and Crafting Overhaul</value>
   </data>
   <data name="ChoiceAwkcrWorkbenches" xml:space="preserve">
     <value>Armor and Weapon Keywords Community Resource</value>
+  </data>
+  <data name="SettingAnimationRules" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="SettingAnimationRulesDescription" xml:space="preserve">
+    <value>Which Complex Sorter plugin's rules choose the animations</value>
   </data>
 </root>

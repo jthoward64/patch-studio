@@ -375,4 +375,16 @@
   <data name="CoverageLearned" xml:space="preserve">
     <value>learned from tagged outfits: {0} likely</value>
   </data>
+  <data name="TypeCoverage" xml:space="preserve">
+    <value>Coverage</value>
+  </data>
+  <data name="TypeCoverageDescription" xml:space="preserve">
+    <value>Keywords for what an armor's meshes cover, measured on the body</value>
+  </data>
+  <data name="TypeItemSorting" xml:space="preserve">
+    <value>Item Sorting</value>
+  </data>
+  <data name="TypeItemSortingDescription" xml:space="preserve">
+    <value>Tags that sort items in the inventory</value>
+  </data>
 </root>

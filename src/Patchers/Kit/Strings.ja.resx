@@ -369,4 +369,16 @@
   <data name="CoverageLearned" xml:space="preserve">
     <value>タグ付きの衣装から学習：可能性 {0}</value>
   </data>
+  <data name="TypeCoverage" xml:space="preserve">
+    <value>カバー範囲</value>
+  </data>
+  <data name="TypeCoverageDescription" xml:space="preserve">
+    <value>アーマーのメッシュがカバーする範囲のキーワード、ボディ上で測定</value>
+  </data>
+  <data name="TypeItemSorting" xml:space="preserve">
+    <value>アイテムの並べ替え</value>
+  </data>
+  <data name="TypeItemSortingDescription" xml:space="preserve">
+    <value>インベントリでアイテムを並べ替えるタグ</value>
+  </data>
 </root>

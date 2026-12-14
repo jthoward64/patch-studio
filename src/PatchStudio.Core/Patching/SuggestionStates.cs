@@ -123,7 +123,8 @@ public static class SuggestionStates
         var appliedGroups = applied.Select(a => sessions.FindTrait(a)?.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
         // judged on the record as it stands, so one Recipe's suggestions do not skip another's
         var had = skipped.Where(g => g.Any(t => applied.Contains(t.QualifiedName) || Present(t, record))).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
-        var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), ask.Running, ask.Sex);
+        var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), ask.Running, ask.Sex) { Settings = ask.Picked };
+        var asks = recipes.Select(r => Untrusted.Holds(static (r, t) => r.RecordTypes.Contains(t), r.Recipe, record.RecordType)).ToList();
         List<Found> found = [];
         var context = record;
         // once nothing else follows: what was found then, the fallbacks then assumed, and those that gave way after being assumed
@@ -136,6 +137,10 @@ public static class SuggestionStates
             for (var i = 0; i < recipes.Count; i++)
             {
                 cancel.ThrowIfCancellationRequested();
+                if (!asks[i])
+                {
+                    continue;
+                }
                 var asked = recipeAsk with { Assumed = context.Keywords.Except(record.Keywords).ToHashSet() };
                 var suggested = Untrusted.Try(() => recipes[i].Recipe.Suggest(context, asked).ToList()) ?? [];
                 foreach (var suggestion in suggested)

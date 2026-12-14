@@ -301,6 +301,8 @@ public sealed class SuggestionStatesTests
     {
         public RecipeInfo Info { get; } = new("bySex", "By sex");
 
+        public IReadOnlySet<string> RecordTypes => FakeRecipe.AnyItem;
+
         public IReadOnlySet<string> Traits { get; } = new HashSet<string> { "p:women", "p:men", "p:any" };
 
         public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) =>
@@ -311,6 +313,8 @@ public sealed class SuggestionStatesTests
     private sealed class ByEditorId : IRecipe
     {
         public RecipeInfo Info { get; } = new("byEditorId", "By editor ID");
+
+        public IReadOnlySet<string> RecordTypes => FakeRecipe.AnyItem;
 
         public IReadOnlySet<string> Traits { get; } = new HashSet<string> { "p:iron", "p:any" };
 

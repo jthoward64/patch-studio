@@ -12,9 +12,10 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Passes">How many times Recipes are asked, each later time with what they suggested assumed applied; 1 for no follow-ons.</param>
 /// <param name="Skip">Trait groups (<see cref="SessionTrait.Group"/>) none of whose Traits is suggested for a record already having one.</param>
 /// <param name="Replace">Qualified names of Traits a record is asked about as if it lacked them, to be taken off unless suggested again.</param>
+/// <param name="Settings">The values picked for the Recipes' settings, by id; their defaults when null.</param>
 public sealed record SuggestionAsk(
     IReadOnlyList<SessionRecipe> Recipes, bool Running = false, MaleFemaleGender? Sex = null, int Passes = SuggestionStates.Passes,
-    IReadOnlySet<string>? Skip = null, IReadOnlySet<string>? Replace = null)
+    IReadOnlySet<string>? Skip = null, IReadOnlySet<string>? Replace = null, IReadOnlyDictionary<string, object>? Settings = null)
 {
     /// <summary>The always-on suggestions of every patcher the user has not quietened.</summary>
     public static SuggestionAsk Shown(PatcherSessions sessions) => new([.. sessions.SuggestingRecipes]);
@@ -25,5 +26,10 @@ public sealed record SuggestionAsk(
     /// <summary>Traits replaced.</summary>
     public IReadOnlySet<string> Replaced => Replace ?? Empty;
 
+    /// <summary>The values picked for settings.</summary>
+    public IReadOnlyDictionary<string, object> Picked => Settings ?? NoValues;
+
     private static readonly IReadOnlySet<string> Empty = new HashSet<string>();
+
+    private static readonly IReadOnlyDictionary<string, object> NoValues = new Dictionary<string, object>();
 }

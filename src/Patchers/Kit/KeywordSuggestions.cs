@@ -18,6 +18,9 @@ public abstract class KeywordSuggestions(string patcher, RecipeInfo info, IReadO
     public RecipeInfo Info => info;
 
     /// <inheritdoc/>
+    public abstract IReadOnlySet<string> RecordTypes { get; }
+
+    /// <inheritdoc/>
     public IReadOnlySet<string> Traits => field ??= Offered(EditorIds).Select(Qualified).ToHashSet(StringComparer.Ordinal);
 
     /// <inheritdoc/>

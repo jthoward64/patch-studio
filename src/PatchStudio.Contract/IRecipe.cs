@@ -17,6 +17,15 @@ public interface IRecipe
     /// <summary>Identity and description.</summary>
     RecipeInfo Info { get; }
 
+    /// <summary>The type of run it belongs to; null when it only makes always-on suggestions, which the host's Apply Suggestions takes.</summary>
+    RecipeType? Type => null;
+
+    /// <summary>The record types it suggests for, as <see cref="IRecordContext.RecordType"/> names them.</summary>
+    IReadOnlySet<string> RecordTypes { get; }
+
+    /// <summary>What a run of its type asks the user, read through <see cref="RecipeAsk.Value{T}(RecipeSetting{T})"/>.</summary>
+    IReadOnlyList<RecipeSetting> Settings => [];
+
     /// <summary>Qualified names (<c>patcherId:name</c>) of every Trait it can suggest; any patcher's.</summary>
     /// <remarks>A run replacing what records have takes these off first.</remarks>
     IReadOnlySet<string> Traits { get; }
@@ -38,6 +47,16 @@ public sealed record RecipeAsk(IReadOnlySet<string> Dismissed, bool Running = fa
 {
     /// <summary>The keywords the record carries only because other suggestions are assumed taken, to see what follows from them.</summary>
     public IReadOnlySet<FormKey> Assumed { get; init; } = new HashSet<FormKey>();
+
+    /// <summary>The values the user picked for the run's settings, by <see cref="RecipeSetting.Id"/>; empty outside a run.</summary>
+    public IReadOnlyDictionary<string, object> Settings { get; init; } = new Dictionary<string, object>();
+
+    /// <summary>The value picked for a setting, or its default where none was.</summary>
+    /// <typeparam name="T">The setting's value type.</typeparam>
+    /// <param name="setting">The setting.</param>
+    public T Value<T>(RecipeSetting<T> setting)
+        where T : notnull =>
+        Settings.TryGetValue((setting ?? throw new ArgumentNullException(nameof(setting))).Id, out var value) && value is T picked ? picked : setting.Default;
 
     /// <summary>Always-on suggestions with nothing dismissed.</summary>
     public static RecipeAsk Shown { get; } = new(new HashSet<string>());

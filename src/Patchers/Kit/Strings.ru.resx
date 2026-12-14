@@ -369,4 +369,16 @@
   <data name="CoverageLearned" xml:space="preserve">
     <value>по размеченным нарядам: вероятность {0}</value>
   </data>
+  <data name="TypeCoverage" xml:space="preserve">
+    <value>Покрытие</value>
+  </data>
+  <data name="TypeCoverageDescription" xml:space="preserve">
+    <value>Ключевые слова того, что закрывают меши брони, измеренные на теле</value>
+  </data>
+  <data name="TypeItemSorting" xml:space="preserve">
+    <value>Сортировка предметов</value>
+  </data>
+  <data name="TypeItemSortingDescription" xml:space="preserve">
+    <value>Теги, сортирующие предметы в инвентаре</value>
+  </data>
 </root>

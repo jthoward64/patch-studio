@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
@@ -26,6 +27,10 @@ internal sealed class ModestyRecipe : IRecipe
         new[] { ModestyCoverage.Revealing, ModestyCoverage.Covering, "AND_ArmorTop" }.All(k => keywords.GetValueOrDefault(k)?.Form is not null) ? new(keywords) : null;
 
     public RecipeInfo Info { get; } = new("modesty", Strings.ModestyName, Strings.ModestyDescription);
+
+    public RecipeType Type { get; } = new("outfit:modesty", Strings.ModestyName, Strings.ModestyDescription);
+
+    public IReadOnlySet<string> RecordTypes => ItemTypes.Armor;
 
     public IReadOnlySet<string> Traits => _traits.Values.ToHashSet(StringComparer.Ordinal);
 

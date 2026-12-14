@@ -369,4 +369,16 @@
   <data name="CoverageLearned" xml:space="preserve">
     <value>从已标记的服装学习：可能性 {0}</value>
   </data>
+  <data name="TypeCoverage" xml:space="preserve">
+    <value>覆盖范围</value>
+  </data>
+  <data name="TypeCoverageDescription" xml:space="preserve">
+    <value>护甲网格覆盖范围的关键字，在身体上测量</value>
+  </data>
+  <data name="TypeItemSorting" xml:space="preserve">
+    <value>物品排序</value>
+  </data>
+  <data name="TypeItemSortingDescription" xml:space="preserve">
+    <value>在物品栏中为物品排序的标签</value>
+  </data>
 </root>

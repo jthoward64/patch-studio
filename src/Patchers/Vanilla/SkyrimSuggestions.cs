@@ -45,6 +45,8 @@ internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<Ke
         (WeaponAnimationType.Staff, "WeapTypeStaff"),
     ];
 
+    public override IReadOnlySet<string> RecordTypes => ItemTypes.ArmorAndWeapon;
+
     protected override IEnumerable<string> EditorIds =>
     [
         .. Weights, .. BySlot.SelectMany(s => new[] { s.Armor, s.Clothing }), .. Jewelry.Select(j => j.Keyword), .. Vendors,

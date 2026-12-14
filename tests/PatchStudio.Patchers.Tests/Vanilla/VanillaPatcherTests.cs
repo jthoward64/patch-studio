@@ -440,6 +440,8 @@ public sealed class VanillaPatcherTests
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
         var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.ShouldHaveSingleItem();
 
+        recipe.Type.ShouldBeNull();
+        recipe.RecordTypes.ShouldBe(["Armor", "Weapon"], ignoreOrder: true);
         recipe.Suggest(modlist.Context(cuirass), RecipeAsks.Shown()).Select(s => (s.Trait, s.Reason)).ShouldBe(
         [
             ("vanilla:ArmorHeavy", "Armor type is HeavyArmor"),

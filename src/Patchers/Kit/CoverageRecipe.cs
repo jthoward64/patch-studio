@@ -19,6 +19,10 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
 
     public RecipeInfo Info => info;
 
+    public RecipeType Type => RecipeTypes.Coverage;
+
+    public IReadOnlySet<string> RecordTypes => ItemTypes.Armor;
+
     public IReadOnlySet<string> Traits { get; } = written.Select(r => trait(r.Keyword)).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
     public IReadOnlyDictionary<string, IReadOnlySet<Mutagen.Bethesda.Plugins.Records.MaleFemaleGender>> Measured { get; } =

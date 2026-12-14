@@ -65,6 +65,8 @@ public sealed class FisRecipeTests
         var modlist = Modlist();
         var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
 
+        recipe.Type.ShouldNotBeNull().Id.ShouldBe(RecipeType.ItemSorting);
+        recipe.RecordTypes.ShouldContain("LeveledItem");
         recipe.Suggest(modlist.Context(torso), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:PowerTorso", "Has the ArmorTypePower keyword")]);
         recipe.Suggest(modlist.Context(combat), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:SetCombat", "Has the dn_armor_Combat keyword")]);
     }

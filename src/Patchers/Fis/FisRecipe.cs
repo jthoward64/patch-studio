@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Fallout4;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Fis.ComplexSorter;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Fis;
 
@@ -20,6 +21,10 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
     private const int ListDepth = 6;
 
     public RecipeInfo Info { get; } = new("suggest", Strings.RecipeName, Strings.RecipeDescription);
+
+    public RecipeType Type => RecipeTypes.ItemSorting;
+
+    public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string>([.. ItemTypes.Inventory, "LeveledItem", .. configuration is null ? Array.Empty<string>() : ["InstanceNamingRules"]], StringComparer.Ordinal);
 
     public IReadOnlySet<string> Traits => field ??= FisArmorRules.Tags.Concat(FisWeaponRules.Tags).Concat(book.Value?.Tags ?? [])
         .Where(t => config.Tags.Get(t) is not null)

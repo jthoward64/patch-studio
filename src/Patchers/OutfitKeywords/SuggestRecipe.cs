@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
@@ -11,6 +12,8 @@ internal sealed class SuggestRecipe(Suggestions suggestions) : IRecipe
         "suggest",
         Strings.SuggestName,
         Strings.SuggestDescription);
+
+    public IReadOnlySet<string> RecordTypes => ItemTypes.Armor;
 
     public IReadOnlySet<string> Traits => suggestions.Traits;
 

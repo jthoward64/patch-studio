@@ -369,4 +369,16 @@
   <data name="CoverageLearned" xml:space="preserve">
     <value>aprendido de atuendos etiquetados: {0} probable</value>
   </data>
+  <data name="TypeCoverage" xml:space="preserve">
+    <value>Cobertura</value>
+  </data>
+  <data name="TypeCoverageDescription" xml:space="preserve">
+    <value>Palabras clave de lo que cubren las mallas de una armadura, medido sobre el cuerpo</value>
+  </data>
+  <data name="TypeItemSorting" xml:space="preserve">
+    <value>Ordenación de objetos</value>
+  </data>
+  <data name="TypeItemSortingDescription" xml:space="preserve">
+    <value>Etiquetas que ordenan los objetos en el inventario</value>
+  </data>
 </root>

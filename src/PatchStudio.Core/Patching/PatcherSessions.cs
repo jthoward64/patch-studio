@@ -62,6 +62,10 @@ public sealed class PatcherSessions
     /// <summary>The Recipes of the patchers the user has not quieted.</summary>
     public IEnumerable<SessionRecipe> SuggestingRecipes => Recipes.Where(r => !_quiet.Contains(r.Patcher.Id));
 
+    /// <summary>Whether the user quietened a patcher's Recipes.</summary>
+    /// <param name="patcher">The patcher's ID.</param>
+    public bool IsQuiet(string patcher) => _quiet.Contains(patcher);
+
     public IEnumerable<IWriter> Writers => Sessions.SelectMany(s => s.Session.Writers);
 
     /// <summary>The runtime layers in the order their frameworks patch in game.</summary>

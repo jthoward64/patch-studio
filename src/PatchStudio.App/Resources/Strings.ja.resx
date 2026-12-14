@@ -4113,4 +4113,10 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0}：ここにはPatchStudioプロジェクトがありません。project.xmlがあるフォルダーを開いてください</value>
   </data>
+  <data name="SettingsUndoLimit" xml:space="preserve">
+    <value>保持する元に戻す手順</value>
+  </data>
+  <data name="SettingsUndoLimitTip" xml:space="preserve">
+    <value>*次に開くプロジェクトから適用。* これを超えると、最も古い手順は元に戻せなくなります</value>
+  </data>
 </root>

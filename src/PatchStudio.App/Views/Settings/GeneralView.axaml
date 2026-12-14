@@ -12,6 +12,11 @@ SPDX-License-Identifier: GPL-3.0-only
     <CheckBox IsChecked="{Binding ReopenLastProject}" Content="{x:Static res:Strings.SettingsReopenLastProject}" />
     <CheckBox IsChecked="{Binding AutoSync}" Content="{x:Static res:Strings.SettingsAutoSync}" />
     <StackPanel Orientation="Horizontal">
+      <TextBlock Text="{x:Static res:Strings.SettingsUndoLimit}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" />
+      <NumericUpDown x:Name="UndoLimit" Value="{Binding UndoLimit}" Minimum="1" Maximum="{x:Static vm:GeneralViewModel.MaxUndoLimit}" Increment="10" FormatString="0"
+                     MinWidth="120" AutomationProperties.Name="{x:Static res:Strings.SettingsUndoLimit}" ToolTip.Tip="{x:Static res:Strings.SettingsUndoLimitTip}" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal">
       <TextBlock Text="{x:Static res:Strings.SettingsPreviewSex}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" />
       <ComboBox x:Name="PreviewSex" ItemsSource="{Binding PreviewSexes}" SelectedItem="{Binding PreviewSex}" MinWidth="120"
                 AutomationProperties.Name="{x:Static res:Strings.SettingsPreviewSex}">

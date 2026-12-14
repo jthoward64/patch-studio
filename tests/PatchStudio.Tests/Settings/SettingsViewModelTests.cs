@@ -46,6 +46,27 @@ public sealed class SettingsViewModelTests
     });
 
     [Fact]
+    public Task TheUndoLimitIsKeptOnceAppliedAClearedFieldKeepsTheDefaultAndOnlyAnotherLimitIsWritten() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("gui.xml");
+        var general = new GeneralViewModel(GuiSettings.Load(path), new CachesViewModel(tree.Path("cache"), () => { }));
+
+        general.UndoLimit.ShouldBe(GuiSettings.DefaultUndoLimit);
+        general.IsDefault.ShouldBeTrue();
+        general.UndoLimit = 50;
+        general.IsDirty.ShouldBeTrue();
+        general.Apply().ShouldBeNull();
+
+        GuiSettings.Load(path).UndoLimit.ShouldBe(50);
+        general.UndoLimit = null;
+        general.IsDefault.ShouldBeTrue();
+        general.Apply();
+        GuiSettings.Load(path).UndoLimit.ShouldBe(GuiSettings.DefaultUndoLimit);
+        (await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldNotContain("undoLimit");
+    });
+
+    [Fact]
     public Task APageThatCannotApplyIsShownWithWhyAndKeepsTheDialogOpen() => Headless.Run(async () =>
     {
         using var tree = new TempTree();

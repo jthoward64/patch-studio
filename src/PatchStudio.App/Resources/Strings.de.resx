@@ -4113,4 +4113,10 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0}: hier ist kein PatchStudio-Projekt; öffnen Sie den Ordner, der project.xml enthält</value>
   </data>
+  <data name="SettingsUndoLimit" xml:space="preserve">
+    <value>Gespeicherte Rückgängig-Schritte</value>
+  </data>
+  <data name="SettingsUndoLimitTip" xml:space="preserve">
+    <value>*Ab dem nächsten geöffneten Projekt.* Darüber hinaus lässt sich der älteste Schritt nicht mehr rückgängig machen</value>
+  </data>
 </root>

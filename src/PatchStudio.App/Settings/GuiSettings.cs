@@ -23,6 +23,8 @@ internal sealed class GuiSettings
 
     public const bool DefaultAutoSync = true;
 
+    public const int DefaultUndoLimit = 100;
+
     private readonly SettingsFile _file;
 
     private GuiSettings(SettingsFile file)
@@ -31,6 +33,7 @@ internal sealed class GuiSettings
         var projects = file.Root?.Element(Namespace + "projects");
         ReopenLastProject = (bool?)projects?.Attribute("reopenLast") ?? DefaultReopenLastProject;
         LastProject = (string?)projects?.Attribute("last");
+        UndoLimit = (int?)projects?.Attribute("undoLimit") ?? DefaultUndoLimit;
         Language = (string?)file.Root?.Attribute("language");
         PreviewSex = (string?)file.Root?.Element(Namespace + "preview")?.Attribute("sex") switch
         {
@@ -51,8 +54,11 @@ internal sealed class GuiSettings
     /// <summary>Whether the app opens <see cref="LastProject"/> as it starts.</summary>
     public bool ReopenLastProject { get; set; }
 
-    /// <summary>The project file last opened or saved.</summary>
+    /// <summary>The project folder last opened or saved.</summary>
     public string? LastProject { get; set; }
+
+    /// <summary>The most steps a project keeps for undo, for projects opened from then on.</summary>
+    public int UndoLimit { get; set; }
 
     /// <summary>The culture the app words its text in, or <see langword="null"/> to follow the system's.</summary>
     public string? Language { get; set; }
@@ -78,7 +84,8 @@ internal sealed class GuiSettings
             new XElement(
                 Namespace + "projects",
                 new XAttribute("reopenLast", ReopenLastProject),
-                LastProject is null ? null : new XAttribute("last", LastProject)),
+                LastProject is null ? null : new XAttribute("last", LastProject),
+                UndoLimit == DefaultUndoLimit ? null : new XAttribute("undoLimit", UndoLimit)),
             new XElement(Namespace + "preview", new XAttribute("sex", PreviewSex == MaleFemaleGender.Female ? "female" : "male")),
             new XElement(Namespace + "outfit", new XAttribute("autoSync", AutoSync)),
             MainWindow is null

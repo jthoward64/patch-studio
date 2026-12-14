@@ -22,9 +22,11 @@ internal sealed class SessionHistory
     /// <param name="records">The session's records.</param>
     /// <param name="modlist">The modlist.</param>
     /// <param name="frameworks">Opens the frameworks on the project's Edits by record.</param>
-    public SessionHistory(Project project, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks)
+    /// <param name="undoLimit">The most steps kept for undo.</param>
+    public SessionHistory(
+        Project project, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks, int undoLimit = ProjectHistory.DefaultLimit)
     {
-        _history = new ProjectHistory(project);
+        _history = new ProjectHistory(project, undoLimit);
         (_records, _replay, _modlist) = (records, new ReplayEngine(records.Known, modlist, records.Of), modlist);
         State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), project, [], CanUndo: false, CanRedo: false);
     }

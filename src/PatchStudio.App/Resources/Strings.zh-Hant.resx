@@ -4113,4 +4113,10 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0}：此處沒有 PatchStudio 專案；請開啟包含 project.xml 的資料夾</value>
   </data>
+  <data name="SettingsUndoLimit" xml:space="preserve">
+    <value>保留的復原步驟</value>
+  </data>
+  <data name="SettingsUndoLimitTip" xml:space="preserve">
+    <value>*從下一個開啟的專案起生效。* 超過此數後，最早的步驟將無法復原</value>
+  </data>
 </root>

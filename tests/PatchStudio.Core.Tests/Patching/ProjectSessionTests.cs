@@ -1087,6 +1087,29 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void ASessionKeepsOnlyAsManyUndoStepsAsItsOptionsAllow()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), [], options: SessionOptions.Default with { UndoLimit = 2 });
+
+        foreach (var name in new[] { "a", "b", "c" })
+        {
+            session.Do([new AddRule(new Edit(hood.FormKey, new SetName(name)))]);
+        }
+        session.Undo();
+        session.Undo();
+
+        session.CanUndo.ShouldBeFalse();
+        session.Project.Layers.Single().Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("a")]);
+    }
+
+    [Fact]
     public void TheSessionIsTheProjectItOpenedUntilAChangeAndAgainOnceItIsUndone()
     {
         using var tree = new TempTree();

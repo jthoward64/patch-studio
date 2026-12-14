@@ -4113,4 +4113,10 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0}: здесь нет проекта PatchStudio; откройте папку, в которой лежит project.xml</value>
   </data>
+  <data name="SettingsUndoLimit" xml:space="preserve">
+    <value>Сохраняемые шаги отмены</value>
+  </data>
+  <data name="SettingsUndoLimitTip" xml:space="preserve">
+    <value>*Со следующего открытого проекта.* Сверх этого числа самый старый шаг больше нельзя отменить</value>
+  </data>
 </root>

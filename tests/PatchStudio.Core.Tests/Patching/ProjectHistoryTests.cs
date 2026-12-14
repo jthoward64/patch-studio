@@ -135,4 +135,25 @@ public sealed class ProjectHistoryTests
             };
         }
     }
+
+    [Fact]
+    public void PastTheLimitTheOldestStepIsDroppedAndUndoStopsAtTheOldestKept()
+    {
+        var history = new ProjectHistory(Opened, limit: 3);
+        foreach (var name in new[] { "a", "b", "c", "d", "e" })
+        {
+            history.Do(history.Current with { Name = name });
+        }
+
+        history.Undo();
+        history.Undo();
+        history.Undo();
+
+        history.Current.Name.ShouldBe("b");
+        history.CanUndo.ShouldBeFalse();
+        history.Redo();
+        history.Redo();
+        history.Redo();
+        history.Current.Name.ShouldBe("e");
+    }
 }

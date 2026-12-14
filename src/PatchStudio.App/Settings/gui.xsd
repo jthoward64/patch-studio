@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:complexType>
             <xs:attribute name="reopenLast" type="xs:boolean" use="required"/>
             <xs:attribute name="last" type="xs:string"/>
+            <xs:attribute name="undoLimit" type="xs:positiveInteger"/>
           </xs:complexType>
         </xs:element>
         <xs:element name="preview" minOccurs="0">

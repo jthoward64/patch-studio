@@ -10,8 +10,10 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Caches">The folder what is built from a modlist is kept in between sessions, a folder per modlist; null keeps nothing.</param>
 /// <param name="MeshSiblings">What the host's Copy From Mesh Siblings Recipe is called and says; null to offer it not.</param>
 /// <param name="Modlist">The ID of the modlist the project is bound to, whose caches the session keeps; empty for none.</param>
+/// <param name="UndoLimit">The most steps kept for undo; the oldest is dropped past it.</param>
 public sealed record SessionOptions(
-    bool Coverage, IReadOnlySet<string> QuietPatchers, bool OffersMissing = false, string? Caches = null, MeshSiblingsWords? MeshSiblings = null, Guid Modlist = default)
+    bool Coverage, IReadOnlySet<string> QuietPatchers, bool OffersMissing = false, string? Caches = null, MeshSiblingsWords? MeshSiblings = null, Guid Modlist = default,
+    int UndoLimit = ProjectHistory.DefaultLimit)
 {
     /// <summary>No coverage, every patcher suggesting and no missing mods' Traits, as the settings start out.</summary>
     public static SessionOptions Default { get; } = new(false, new HashSet<string>());

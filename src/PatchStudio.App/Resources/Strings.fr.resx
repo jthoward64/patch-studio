@@ -4113,4 +4113,10 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0} : aucun projet PatchStudio ici ; ouvrez le dossier qui contient project.xml</value>
   </data>
+  <data name="SettingsUndoLimit" xml:space="preserve">
+    <value>Étapes d'annulation conservées</value>
+  </data>
+  <data name="SettingsUndoLimitTip" xml:space="preserve">
+    <value>*À partir du prochain projet ouvert.* Au-delà, l'étape la plus ancienne ne peut plus être annulée</value>
+  </data>
 </root>

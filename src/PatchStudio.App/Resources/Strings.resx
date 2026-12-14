@@ -4167,4 +4167,10 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0}: no PatchStudio project here; open the folder that holds project.xml</value>
   </data>
+  <data name="SettingsUndoLimit" xml:space="preserve">
+    <value>Undo steps kept</value>
+  </data>
+  <data name="SettingsUndoLimitTip" xml:space="preserve">
+    <value>*From the next project opened.* Past this, the oldest step can no longer be undone</value>
+  </data>
 </root>

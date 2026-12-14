@@ -7,9 +7,13 @@ namespace PatchStudio.Core.Patching;
 
 /// <summary>A session's project as it stands with undo and redo, each step kept as what it changed; in memory only.</summary>
 /// <param name="opened">The project as opened, which nothing undoes past.</param>
-internal sealed class ProjectHistory(Project opened)
+/// <param name="limit">The most steps kept for undo; the oldest is dropped past it.</param>
+internal sealed class ProjectHistory(Project opened, int limit = ProjectHistory.DefaultLimit)
 {
-    private readonly Stack<ProjectDiff> _done = [];
+    public const int DefaultLimit = 100;
+
+    // the latest step last
+    private readonly LinkedList<ProjectDiff> _done = [];
     private readonly Stack<ProjectDiff> _undone = [];
 
     public Project Current { get; private set; } = opened;
@@ -25,14 +29,19 @@ internal sealed class ProjectHistory(Project opened)
         {
             return;
         }
-        _done.Push(ProjectDiff.Between(Current, next));
+        _done.AddLast(ProjectDiff.Between(Current, next));
+        while (_done.Count > Math.Max(limit, 1))
+        {
+            _done.RemoveFirst();
+        }
         _undone.Clear();
         Current = next;
     }
 
     public void Undo()
     {
-        var step = _done.Pop();
+        var step = _done.Last!.Value;
+        _done.RemoveLast();
         Current = step.Undo(Current);
         _undone.Push(step);
     }
@@ -41,7 +50,7 @@ internal sealed class ProjectHistory(Project opened)
     {
         var step = _undone.Pop();
         Current = step.Redo(Current);
-        _done.Push(step);
+        _done.AddLast(step);
     }
 
     /// <summary>Renames the project throughout, so no undo or redo names it otherwise.</summary>
@@ -52,7 +61,7 @@ internal sealed class ProjectHistory(Project opened)
     }
 
     /// <summary>The history as it stands, to go back to with <see cref="Restore"/>.</summary>
-    public HistoryMark Marked() => new(Current, [.. _done], [.. _undone]);
+    public HistoryMark Marked() => new(Current, [.. _done.Reverse()], [.. _undone]);
 
     /// <summary>Puts the history back as it stood when marked.</summary>
     public void Restore(HistoryMark mark)
@@ -62,7 +71,7 @@ internal sealed class ProjectHistory(Project opened)
         _undone.Clear();
         foreach (var step in mark.Done.Reverse())
         {
-            _done.Push(step);
+            _done.AddLast(step);
         }
         foreach (var step in mark.Undone.Reverse())
         {

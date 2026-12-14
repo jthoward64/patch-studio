@@ -4113,4 +4113,10 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0}: aquí no hay ningún proyecto de PatchStudio; abre la carpeta que contiene project.xml</value>
   </data>
+  <data name="SettingsUndoLimit" xml:space="preserve">
+    <value>Pasos de deshacer guardados</value>
+  </data>
+  <data name="SettingsUndoLimitTip" xml:space="preserve">
+    <value>*A partir del próximo proyecto que se abra.* Por encima de este número, el paso más antiguo ya no se puede deshacer</value>
+  </data>
 </root>

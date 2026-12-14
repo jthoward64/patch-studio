@@ -4113,4 +4113,10 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0}：此处没有 PatchStudio 项目；请打开包含 project.xml 的文件夹</value>
   </data>
+  <data name="SettingsUndoLimit" xml:space="preserve">
+    <value>保留的撤销步骤</value>
+  </data>
+  <data name="SettingsUndoLimitTip" xml:space="preserve">
+    <value>*从下一个打开的项目起生效。* 超过此数后，最早的步骤将无法撤销</value>
+  </data>
 </root>

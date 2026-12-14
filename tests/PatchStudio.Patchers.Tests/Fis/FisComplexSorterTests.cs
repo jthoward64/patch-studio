@@ -16,9 +16,9 @@ public sealed class FisComplexSorterTests
 {
     private const string PackFile = "Complex Sorter/Plugins/Pack.ini";
     private const string Header = "[Plugin]\nid = pack\nactiveDefault = true\nuseTagSet = FIS\n";
-    private const string TagSet = "[TagSet.FIS]\nbra=[Bra]\nfirst=[TagA]\nmod=[TagB]\nmodfile=[TagC]\nmain=[TagD]\nring=[Ring]\nhelm=[Hat]\nhelm-armor=[Helm]\nclothes=[Clothes]\nhit=[Hit]\n";
+    private const string TagSet = "[TagSet.FIS]\nbra=[Bra]\nfirst=[TagA]\nmod=[TagB]\nmodfile=[TagC]\nmain=[TagD]\nring=[Ring]\nhelm=[Hat]\nhelm-armor=[Helm]\nclothes=[Clothes]\nhit=[Hit]\nradio=[Radio]\nrecruit=[Recruit]\n";
 
-    private static readonly string[] Defined = ["Bra", "TagA", "TagB", "TagC", "TagD", "Ring", "Hat", "Helm", "Clothes", "Hit"];
+    private static readonly string[] Defined = ["Bra", "TagA", "TagB", "TagC", "TagD", "Ring", "Hat", "Helm", "Clothes", "Hit", "Radio", "Recruit"];
 
     private readonly Fallout4Mod _mod = new(ModKey.FromFileName("Gear.esp"), Fallout4Release.Fallout4);
 
@@ -37,6 +37,33 @@ public sealed class FisComplexSorterTests
         [
             new Edit(bra.FormKey, new SetName("Gear")),
             new Edit(bra.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Bra]")),
+        ]);
+    }
+
+    [Fact]
+    public void PackRulesTagRadioMessagesAndBeaconsAsTheyTagItems()
+    {
+        var station = _mod.Messages.AddNew("Gear_RadioStation");
+        station.Name = "Gear Radio";
+        var note = _mod.Messages.AddNew("Gear_Note");
+        note.Name = "A Note";
+        var beacon = _mod.Activators.AddNew("Gear_Beacon");
+        beacon.Name = "Recruitment Beacon";
+        var modlist = Modlist();
+        modlist.Files[PackFile] = Header + "[Rules.MESG]\nEDID contains Radio = radio\n[Rules.ACTI]\nEDID contains Beacon = recruit\n" + TagSet;
+        var session = BuiltPatchers.Open("fis", modlist);
+        var recipe = session.Recipes.Single();
+
+        recipe.RecordTypes.ShouldContain("Message");
+        recipe.RecordTypes.ShouldContain("Activator");
+        session.Traits.Single(t => t.Info.Name == "Radio").AppliesTo(modlist.Context(station)).ShouldBeTrue();
+        recipe.Suggest(modlist.Context(station), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:Radio", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
+        recipe.Suggest(modlist.Context(beacon), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:Recruit", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
+        recipe.Suggest(modlist.Context(note), RecipeAsk.Shown).ShouldBeEmpty();
+        session.Traits.Single(t => t.Info.Name == "Radio").Expand(modlist.Context(station)).ShouldBe(
+        [
+            new Edit(station.FormKey, new SetName("Gear Radio")),
+            new Edit(station.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Radio]")),
         ]);
     }
 

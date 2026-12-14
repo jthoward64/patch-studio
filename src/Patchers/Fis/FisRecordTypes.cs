@@ -5,8 +5,8 @@ using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>The record types FIS tags: the inventory's, leveled lists, and the holotapes, components and quests Complex Sorter tags too.</summary>
+/// <summary>The record types FIS tags: the inventory's, leveled lists, and the holotapes, components, quests, messages and activators Complex Sorter tags too.</summary>
 internal static class FisRecordTypes
 {
-    public static readonly IReadOnlySet<string> Tagged = new HashSet<string>([.. ItemTypes.Inventory, "LeveledItem", "Holotape", "Component", "Quest"], StringComparer.Ordinal);
+    public static readonly IReadOnlySet<string> Tagged = new HashSet<string>([.. ItemTypes.Inventory, "LeveledItem", "Holotape", "Component", "Quest", "Message", "Activator"], StringComparer.Ordinal);
 }

@@ -47,6 +47,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     /// <returns>Whether it touched the record; a change that sets a part counts even when it sets the value already there.</returns>
     public bool Apply(Change change)
     {
+        change = _edits.Remapped(change);
         var part = _edits.Apply(change);
         switch (part)
         {
@@ -129,6 +130,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <inheritdoc/>
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties => _edits.ObjectModProperties;
+
+    /// <summary>Each form changes replaced in the record's links, with the form linked to in its place.</summary>
+    public IReadOnlyDictionary<FormKey, FormKey> Replaced => _edits.Replaced;
 
     /// <inheritdoc/>
     public IReadOnlyList<RecordEffect>? Effects => _edits.Effects;

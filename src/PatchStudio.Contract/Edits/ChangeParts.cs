@@ -37,6 +37,7 @@ public static class ChangeParts
         NotTrait not => new(ChangePartKind.Trait, not.Trait),
         SuppressSuggestion suppress => new(ChangePartKind.Suggestion, suppress.Trait),
         RenameObjectTemplates rename => new(ChangePartKind.ObjectTemplateName, rename.From),
+        ReplaceLinks replace => new(ChangePartKind.LinksTo, replace.From),
         DistributeItem or RemoveItem or ClearItems or AddToFormList or FrameworkAction or AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues
             or AddNamingRuleEntry => null,
     };

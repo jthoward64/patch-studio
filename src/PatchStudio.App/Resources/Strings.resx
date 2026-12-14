@@ -2004,6 +2004,9 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>Object mod property forms swapped</value>
   </data>
+  <data name="ExportKindReplaceLinks" xml:space="preserve">
+    <value>Links replaced</value>
+  </data>
   <data name="ExportKindDropObjectModProperties" xml:space="preserve">
     <value>Object mod properties removed by name or form</value>
   </data>
@@ -2228,6 +2231,9 @@
   </data>
   <data name="ChangeSwapPropertyForm" xml:space="preserve">
     <value>Swap property form</value>
+  </data>
+  <data name="ChangeReplaceLinks" xml:space="preserve">
+    <value>Replace links</value>
   </data>
   <data name="ChangeDropProperties" xml:space="preserve">
     <value>Remove properties</value>

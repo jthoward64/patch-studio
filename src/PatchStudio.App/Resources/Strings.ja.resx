@@ -1968,6 +1968,9 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>置き換えられたオブジェクトmodプロパティのフォーム</value>
   </data>
+  <data name="ExportKindReplaceLinks" xml:space="preserve">
+    <value>置き換えられたリンク</value>
+  </data>
   <data name="ExportKindDropObjectModProperties" xml:space="preserve">
     <value>名前またはフォームで削除されたオブジェクトmodプロパティ</value>
   </data>
@@ -2192,6 +2195,9 @@
   </data>
   <data name="ChangeSwapPropertyForm" xml:space="preserve">
     <value>プロパティのフォームを置き換え</value>
+  </data>
+  <data name="ChangeReplaceLinks" xml:space="preserve">
+    <value>リンクを置き換え</value>
   </data>
   <data name="ChangeDropProperties" xml:space="preserve">
     <value>プロパティをまとめて削除</value>

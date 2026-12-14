@@ -383,6 +383,12 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="to" type="p:Form" use="required"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="replaceLinks">
+        <xs:complexType>
+          <xs:attribute name="from" type="p:Form" use="required"/>
+          <xs:attribute name="to" type="p:Form" use="required"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="dropObjectModProperties">
         <xs:complexType>
           <xs:attribute name="name" type="xs:NCName"/>

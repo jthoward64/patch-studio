@@ -1965,6 +1965,9 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>替換的 object mod 屬性 form</value>
   </data>
+  <data name="ExportKindReplaceLinks" xml:space="preserve">
+    <value>替換的連結</value>
+  </data>
   <data name="ExportKindDropObjectModProperties" xml:space="preserve">
     <value>依名稱或 form 移除的 object mod 屬性</value>
   </data>
@@ -2189,6 +2192,9 @@
   </data>
   <data name="ChangeSwapPropertyForm" xml:space="preserve">
     <value>替換屬性的 form</value>
+  </data>
+  <data name="ChangeReplaceLinks" xml:space="preserve">
+    <value>替換連結</value>
   </data>
   <data name="ChangeDropProperties" xml:space="preserve">
     <value>批次移除屬性</value>

@@ -40,6 +40,36 @@ public sealed class EffectiveContextTests
     }
 
     [Fact]
+    public void ReplacingAFormsLinksSwapsItWhereverTheRecordLinksToItThenAndInLaterChangesAndReplacementsChain()
+    {
+        var master = new Mutagen.Bethesda.Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        var old = master.Keywords.AddNew("WeaponTypeOld");
+        var tagged = master.Keywords.AddNew("WeaponTypeNew");
+        var bullets = master.Ammunitions.AddNew("Ammo308");
+        var shells = master.Ammunitions.AddNew("AmmoShells");
+        var slugs = master.Ammunitions.AddNew("AmmoSlugs");
+        var rifle = master.Weapons.AddNew("Rifle");
+        rifle.Keywords = [old.ToLink()];
+        rifle.Ammo.SetTo(bullets);
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+        EffectiveContext Of(params Change[] changes) => EffectiveContext.Of(modlist.Context(rifle), [.. changes.Select(c => new Edit(rifle.FormKey, c))], modlist);
+
+        var replaced = Of(new ReplaceLinks(old.FormKey, tagged.FormKey), new ReplaceLinks(bullets.FormKey, shells.FormKey));
+        replaced.Keywords.ShouldBe([tagged.FormKey]);
+        replaced.Link(RecordLink.Ammo).ShouldBe(shells.FormKey);
+
+        var later = Of(new ReplaceLinks(bullets.FormKey, shells.FormKey), new SetLink(RecordLink.Ammo, null), new SetLink(RecordLink.Ammo, bullets.FormKey),
+            new RemoveKeyword(new KeywordForm(old.FormKey)), new ReplaceLinks(old.FormKey, tagged.FormKey), new AddKeyword(new KeywordForm(old.FormKey)));
+        later.Link(RecordLink.Ammo).ShouldBe(shells.FormKey);
+        later.Keywords.ShouldBe([tagged.FormKey]);
+
+        var chained = Of(new ReplaceLinks(bullets.FormKey, shells.FormKey), new ReplaceLinks(shells.FormKey, slugs.FormKey));
+        chained.Link(RecordLink.Ammo).ShouldBe(slugs.FormKey);
+        chained.Replaced.ShouldBe(new Dictionary<FormKey, FormKey> { [bullets.FormKey] = slugs.FormKey, [shells.FormKey] = slugs.FormKey }, ignoreOrder: true);
+        Of(new ReplaceLinks(bullets.FormKey, shells.FormKey), new ReplaceLinks(shells.FormKey, bullets.FormKey)).Link(RecordLink.Ammo).ShouldBe(bullets.FormKey);
+    }
+
+    [Fact]
     public void AnNpcsLevelItsMultipleOfThePlayersAndTheFlagTellingWhichChangeAsTheOneNumberTheGameKeeps()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);

@@ -1965,6 +1965,9 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>Formularios de propiedades de object mod cambiados</value>
   </data>
+  <data name="ExportKindReplaceLinks" xml:space="preserve">
+    <value>Enlaces reemplazados</value>
+  </data>
   <data name="ExportKindDropObjectModProperties" xml:space="preserve">
     <value>Propiedades de object mod quitadas por nombre o formulario</value>
   </data>
@@ -2189,6 +2192,9 @@
   </data>
   <data name="ChangeSwapPropertyForm" xml:space="preserve">
     <value>Cambiar el formulario de la propiedad</value>
+  </data>
+  <data name="ChangeReplaceLinks" xml:space="preserve">
+    <value>Reemplazar enlaces</value>
   </data>
   <data name="ChangeDropProperties" xml:space="preserve">
     <value>Quitar propiedades</value>

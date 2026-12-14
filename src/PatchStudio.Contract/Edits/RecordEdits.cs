@@ -23,7 +23,7 @@ internal enum RecordPart
 }
 
 /// <summary>A record's keywords, name, fields and slots as changes leave them, changed in place one change at a time.</summary>
-internal sealed class RecordEdits(IRecordContext record)
+internal sealed partial class RecordEdits(IRecordContext record)
 {
     private readonly List<string> _prefixes = [];
     private readonly List<string> _suffixes = [];
@@ -101,7 +101,7 @@ internal sealed class RecordEdits(IRecordContext record)
         return refs;
     }
 
-    public RecordPart Apply(Change change) => change switch
+    public RecordPart Apply(Change change) => Remapped(change) switch
     {
         AddKeyword add => Keywords.Add(add.Keyword) ? RecordPart.Keywords : RecordPart.None,
         RemoveKeyword remove => Keywords.Remove(remove.Keyword) ? RecordPart.Keywords : RecordPart.None,
@@ -140,6 +140,7 @@ internal sealed class RecordEdits(IRecordContext record)
         SetEffectValues set when set.Effect is null => ChangeEffects(e => e.Count > 0 && e[0].Effect is not null && Replace(e, 0, set.Apply(e[0]))),
         SetEffectValues set => ChangeEffects(e => ReplaceAll(e, x => x.Effect == set.Effect, set.Apply)),
         AddToEffectValues add => ChangeEffects(e => ReplaceAll(e, x => x.Effect == add.Effect, add.Apply)),
+        ReplaceLinks replace => Replace(replace.From, replace.To),
         DistributeItem or RemoveItem or ClearItems or AddToFormList or FrameworkAction or HasTrait or NotTrait or SuppressSuggestion or AddNamingRuleEntry or RenameObjectTemplates => RecordPart.None,
     };
 

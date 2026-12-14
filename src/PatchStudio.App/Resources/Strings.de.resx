@@ -1926,6 +1926,9 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>Getauschte Formen von Objektmod-Eigenschaften</value>
   </data>
+  <data name="ExportKindReplaceLinks" xml:space="preserve">
+    <value>Ersetzte Verknüpfungen</value>
+  </data>
   <data name="ExportKindDropObjectModProperties" xml:space="preserve">
     <value>Nach Name oder Form entfernte Objektmod-Eigenschaften</value>
   </data>
@@ -2150,6 +2153,9 @@
   </data>
   <data name="ChangeSwapPropertyForm" xml:space="preserve">
     <value>Form der Eigenschaft tauschen</value>
+  </data>
+  <data name="ChangeReplaceLinks" xml:space="preserve">
+    <value>Verknüpfungen ersetzen</value>
   </data>
   <data name="ChangeDropProperties" xml:space="preserve">
     <value>Eigenschaften entfernen</value>

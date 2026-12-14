@@ -44,4 +44,7 @@ public enum ChangePartKind
 
     /// <summary>The name of a record's object templates of one name.</summary>
     ObjectTemplateName,
+
+    /// <summary>What it links to in place of a form.</summary>
+    LinksTo,
 }

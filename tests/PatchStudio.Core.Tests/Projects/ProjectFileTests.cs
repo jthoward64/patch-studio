@@ -177,6 +177,7 @@ public sealed class ProjectFileTests
                 new AddObjectModProperty(new ObjectModProperty("Ammo", ObjectModValueType.FormInt, ObjectModFunction.Set, Form: Boots)),
                 new RemoveObjectModProperty(new ObjectModProperty("AttackDamage", ObjectModValueType.Number, ObjectModFunction.MultAndAdd, 0.25, 0.5)),
                 new SwapObjectModPropertyForm(Boots, Heavy),
+                new ReplaceLinks(Boots, Heavy),
                 new DropObjectModProperties("Ammo"),
                 new DropObjectModProperties(null, Boots),
                 new DropObjectModProperties(null, Heavy, Pair: true),

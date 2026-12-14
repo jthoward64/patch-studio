@@ -1953,6 +1953,9 @@
   <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
     <value>Заменённые формы в свойствах модификаций объектов</value>
   </data>
+  <data name="ExportKindReplaceLinks" xml:space="preserve">
+    <value>Заменённые связи</value>
+  </data>
   <data name="ExportKindDropObjectModProperties" xml:space="preserve">
     <value>Свойства модификаций объектов, удалённые по имени или форме</value>
   </data>
@@ -2177,6 +2180,9 @@
   </data>
   <data name="ChangeSwapPropertyForm" xml:space="preserve">
     <value>Заменить форму в свойстве</value>
+  </data>
+  <data name="ChangeReplaceLinks" xml:space="preserve">
+    <value>Заменить связи</value>
   </data>
   <data name="ChangeDropProperties" xml:space="preserve">
     <value>Убрать свойства</value>

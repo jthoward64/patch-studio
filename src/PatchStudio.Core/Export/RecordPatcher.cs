@@ -34,6 +34,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         AddBipedSlot or RemoveBipedSlot => target.RecordType == "Armor" && target.BipedSlots is not null,
         AddNamingRuleEntry => mutator.HasNamingRules(target.Record),
         RenameObjectTemplates => mutator.HasObjectTemplates(target.Record),
+        ReplaceLinks => true,
         AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => mutator.HasEffects(target.Record),
         FrameworkAction or HasTrait or NotTrait or SuppressSuggestion => false,
     };
@@ -68,6 +69,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
             var wanted = effective.KeywordRefs.Select(keywords.Resolve).ToHashSet();
             var removed = target.Keywords.Where(k => !wanted.Contains(k)).ToList();
             var added = edits.Select(e => e.Change).OfType<AddKeyword>().Select(a => keywords.Resolve(a.Keyword))
+                .Concat(effective.Replaced.Values)
                 .Where(k => wanted.Contains(k) && !target.Keywords.Contains(k))
                 .Distinct()
                 .ToList();
@@ -109,7 +111,8 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         {
             mutator.SetFlag(record, flag, on);
         }
-        foreach (var list in effective.ChangedLists)
+        // a list no edit can change, as replaced links change it, is left to the remapping below
+        foreach (var list in effective.ChangedLists.Where(l => mutator.HasEntries(record, l)))
         {
             var wanted = effective.Entries(list)!;
             var before = target.Entries(list) ?? System.Collections.Frozen.FrozenSet<Mutagen.Bethesda.Plugins.FormKey>.Empty;
@@ -173,6 +176,10 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
                 default:
                     break;
             }
+        }
+        if (effective.Replaced.Count > 0)
+        {
+            record.RemapLinks(effective.Replaced);
         }
     }
 

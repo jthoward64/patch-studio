@@ -51,7 +51,8 @@ internal sealed class FisSession : IPatcherSession
     public IEnumerable<TraitEdit> Expand(IRecordContext record, IReadOnlyList<ITrait> applied)
     {
         var slots = applied.OfType<FisSlotTrait>().ToList();
-        return FisNaming.Write(record, _config, _names, slots.LastOrDefault(t => !t.Second), slots.LastOrDefault(t => t.Second));
+        return FisNaming.Write(record, _config, _names, slots.LastOrDefault(t => !t.Second), slots.LastOrDefault(t => t.Second))
+            .Concat(applied.Where(t => t is not FisSlotTrait).SelectMany(t => t.Expand(record).Select(e => new TraitEdit(t, e))));
     }
 
     // the hand-written types, then a type of its own for each other plugin whose rules change records

@@ -209,6 +209,22 @@ public sealed class FisComplexSorterActionTests
     }
 
     [Fact]
+    public void TheSessionExpandsEveryActionTraitAppliedToARecordAsItsOwnEditsAre()
+    {
+        var suit = Suit("Gear_Suit");
+        var ammo = _mod.Ammunitions.AddNew("Gear_Ammo");
+        var recipe = Recipe("co_Ammo", ammo);
+        var modlist = Modlist();
+        var session = BuiltPatchers.Get("fis").Open(modlist, new FakeLogger()).Session.ShouldNotBeNull();
+        ITrait Trait(string name) => session.Traits.Single(t => t.Info.Name == name);
+        var bench = Trait("ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo");
+        var naming = Trait("ComplexSorter.InstanceNamingRule.dn_CommonArmor");
+
+        session.Expand(modlist.Context(recipe), [bench]).Select(e => (e.Trait, e.Edit)).ShouldBe([(bench, bench.Expand(modlist.Context(recipe)).Single())]);
+        session.Expand(modlist.Context(suit), [naming]).Select(e => (e.Trait, e.Edit)).ShouldBe([(naming, naming.Expand(modlist.Context(suit)).Single())]);
+    }
+
+    [Fact]
     public void EachChangeIsATraitOfItsPluginWhoseEditsMakeItAndOneWhoseTargetTheLoadOrderLacksAppliesToNothing()
     {
         var suit = Suit("Gear_Suit");

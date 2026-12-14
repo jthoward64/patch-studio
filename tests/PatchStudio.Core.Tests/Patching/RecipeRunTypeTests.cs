@@ -39,6 +39,25 @@ public sealed class RecipeRunTypeTests
     }
 
     [Fact]
+    public void ASettingTheHostCannotAskAndATypeTakingApplySuggestionsIdAreLeftOut()
+    {
+        var sessions = PatcherSessions.Open(
+            [
+                new FakePatcher("a", [],
+                [
+                    new FakeRecipe("one", _ => [], type: Covers, settings: [new ChoiceSetting("empty", "Empty", [], ""), new OddSetting(), Strict]),
+                    new FakeRecipe("two", _ => [], type: new RecipeType(RecipeRunType.SuggestionsId, "Impostor")),
+                ]),
+            ],
+            Modlist);
+
+        var types = RecipeRunType.Of(sessions);
+
+        types.Select(t => t.Id).ShouldBe([RecipeRunType.SuggestionsId, RecipeType.Coverage]);
+        types[1].Settings.ShouldBe([Strict]);
+    }
+
+    [Fact]
     public void ApplySuggestionsTicksEachPatcherTheUserHasNotQuietened()
     {
         var sessions = PatcherSessions.Open(
@@ -173,4 +192,6 @@ public sealed class RecipeRunTypeTests
         ask.Value(new NumberSetting("depth", "Depth", 2, 0, 9)).ShouldBe(4.0);
         ask.Value(new ChoiceSetting("mode", "Mode", [new SettingChoice("a", "A"), new SettingChoice("b", "B")], "b")).ShouldBe("b");
     }
+
+    private sealed record OddSetting() : RecipeSetting("odd", "Odd", null);
 }

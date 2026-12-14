@@ -21,9 +21,11 @@ public sealed record RecipeRunType(RecipeType? Declared, IReadOnlyList<SessionRe
     /// <summary>Whether it runs its Recipes, so they suggest what they are less sure of; Apply Suggestions does not.</summary>
     public bool Running => Declared is not null;
 
-    /// <summary>Its Recipes' settings, each id once as the first Recipe declares it; none for Apply Suggestions.</summary>
+    /// <summary>Its Recipes' settings the host can ask, each id once as the first Recipe declares it; none for Apply Suggestions.</summary>
     public IReadOnlyList<RecipeSetting> Settings =>
-        field ??= Running ? [.. Recipes.SelectMany(r => Untrusted.Try(() => r.Recipe.Settings.ToList()) ?? []).DistinctBy(s => s.Id, StringComparer.Ordinal)] : [];
+        field ??= Running
+            ? [.. Recipes.SelectMany(r => Untrusted.Try(() => r.Recipe.Settings.ToList()) ?? []).Where(Askable).DistinctBy(s => s.Id, StringComparer.Ordinal)]
+            : [];
 
     /// <summary>Whether a run measures meshes, so whose meshes is worth asking.</summary>
     public bool Measures => Running && Recipes.Any(r => Untrusted.Try(() => r.Recipe.Measured) is { Count: > 0 });
@@ -45,12 +47,14 @@ public sealed record RecipeRunType(RecipeType? Declared, IReadOnlyList<SessionRe
             null,
             all,
             [.. all.GroupBy(r => r.Patcher.Id, StringComparer.Ordinal).Select(g => new RecipePick(g.First().Patcher.Name, null, [.. g], !sessions.IsQuiet(g.Key)))]);
-        var declared = all.Select(r => (Recipe: r, Type: Untrusted.Try(() => r.Recipe.Type))).Where(r => r.Type is not null)
+        var declared = all.Select(r => (Recipe: r, Type: Untrusted.Try(() => r.Recipe.Type))).Where(r => r.Type is not null && r.Type.Id != SuggestionsId)
             .GroupBy(r => r.Type!.Id, StringComparer.Ordinal)
             .Select(g => new RecipeRunType(g.First().Type, [.. g.Select(r => r.Recipe)], [.. g.Select(r => new RecipePick(r.Recipe.Recipe.Info.DisplayName, r.Recipe.Patcher.Name, [r.Recipe]))]))
             .OrderBy(t => t.Declared!.DisplayName, StringComparer.CurrentCultureIgnoreCase);
         return [suggestions, .. declared];
     }
+
+    private static bool Askable(RecipeSetting setting) => setting is ToggleSetting or NumberSetting or ChoiceSetting { Choices.Count: > 0 };
 
     /// <summary>A run of it.</summary>
     /// <param name="sessions">The installed patchers.</param>

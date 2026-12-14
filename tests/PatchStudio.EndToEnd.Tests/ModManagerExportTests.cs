@@ -75,7 +75,7 @@ public sealed class ModManagerExportTests
     private static ProjectSession Open(ModlistSource source)
     {
         var modlist = Modlist.Discovered(source);
-        return new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+        return new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
     }
 
     // listed once, made heavy, exported against the mod's plugin and read back

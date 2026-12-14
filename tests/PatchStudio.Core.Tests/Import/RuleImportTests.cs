@@ -17,7 +17,7 @@ public sealed class RuleImportTests
     private static readonly RuleFilter Everything = new AllOf([]);
 
     [Fact]
-    public void RulesNoRecordCanMatchAreLeftOutOfTheirFileAndCountedAndAFileOfOnlySuchRulesIsStillSwitchedOffWhole()
+    public void RulesNoRecordCanMatchAreLeftOutOfTheirFileAndCounted()
     {
         var layer = new Layer(
             Line("live.ini", 1, Armor),
@@ -30,7 +30,7 @@ public sealed class RuleImportTests
             Line("live.ini", 8, new Negated(Nothing)),
             Line("dead.ini", 1, Nothing));
 
-        var files = RuleImport.Files([layer], _ => "Mod", new HashSet<string>());
+        var files = RuleImport.Files([layer], _ => "Mod");
 
         var live = files.Single(f => f.Path == "live.ini");
         live.Rules.Select(r => r.Source!.Line).ShouldBe([1, 7, 8]);
@@ -38,9 +38,7 @@ public sealed class RuleImportTests
         var dead = files.Single(f => f.Path == "dead.ini");
         dead.Rules.ShouldBeEmpty();
         dead.Unmatched.ShouldBe(1);
-        var actions = RuleImport.Actions(files);
-        actions.OfType<AddRule>().Select(a => a.Rule.Source!.Line).ShouldBe([1, 7, 8]);
-        actions.OfType<IgnoreRuleFiles>().ShouldHaveSingleItem().Files.ShouldBe(["live.ini", "dead.ini"], ignoreOrder: true);
+        RuleImport.Actions(files).Cast<AddRule>().Select(a => a.Rule.Source!.Line).ShouldBe([1, 7, 8]);
     }
 
     private static Rule Line(string path, int line, RuleFilter filter) => new(filter, [new HasTrait("vanilla:ArmorLight")], new RuleSource(path, line));

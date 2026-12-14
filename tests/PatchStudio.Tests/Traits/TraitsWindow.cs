@@ -63,7 +63,7 @@ internal sealed class TraitsWindow : IDisposable
         var modlist = game.Write();
         var session = await Task.Run(() =>
         {
-            var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), patchers, options: options);
+            var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), patchers, options: options);
             session.Do([.. (applied ?? []).Select(t => new ApplyTrait(t, [cuirass]))]);
             return session;
         }).ConfigureAwait(true);

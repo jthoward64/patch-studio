@@ -43,7 +43,7 @@ public sealed class SuggestionClashTests
             }
         }
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         var suggested = SuggestionStates.For(session.Patchers, session.Replay, [.. armors.Keys.Select(a => ListedRecord.Of(session, a))], session.Modlist,
             TestContext.Current.CancellationToken);
@@ -64,7 +64,7 @@ public sealed class SuggestionClashTests
         helmet.ArmorRating = 50;
         helmet.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.HeavyArmor, FirstPersonFlags = BipedObjectFlag.Hair | BipedObjectFlag.Circlet };
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         var accepted = SuggestionStates.Accepting(SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, helmet.FormKey)], session.Modlist,
             TestContext.Current.CancellationToken)).Select(a => a.Trait).ToList();

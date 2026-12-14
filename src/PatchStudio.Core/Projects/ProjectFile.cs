@@ -5,7 +5,6 @@ using System.Globalization;
 using System.Xml.Linq;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Documents;
-using PatchStudio.Core.Export;
 using static PatchStudio.Core.Projects.ProjectXmlNames;
 
 namespace PatchStudio.Core.Projects;
@@ -22,69 +21,73 @@ public static class ProjectFile
     /// <returns>A problem when the file is not a project this version can read.</returns>
     public static Result<LoadedProject> Load(string path) => Format.Load(path).Then(loaded => Read(path, loaded));
 
+    // a newer version's file is not checked against the schema, so what does not read in it is skipped and the first of a repeat kept
     private static Result<LoadedProject> Read(string path, LoadedXml loaded)
     {
-        var id = (string?)loaded.Root.Element(Name("modlist"))?.Attribute("id");
-        if (!Guid.TryParse(id, out var modlistId))
+        var root = loaded.Root;
+        var lenient = loaded.FromNewerVersion;
+        ModlistIdentity? modlist = null;
+        if (root.Element(Name("modlist")) is { } identity && (modlist = ModlistIdentityXml.FromXml(identity)) is null && !lenient)
         {
             return new UnreadablePart(path, DocumentPart.ProjectModlist);
         }
-        var actions = loaded.Root.Element(Name("actions"))?.Elements().Select(ActionXml.FromXml).ToList() ?? [];
-        if (!loaded.FromNewerVersion && actions.Contains(null))
+        var layers = root.Element(Name("layers"))?.Elements(Name("layer")).Select(l => LayerXml.FromXml(l, lenient)).ToList() ?? [];
+        if (!lenient && layers.Contains(null))
         {
             return new UnreadablePart(path, DocumentPart.ProjectAction);
         }
-        // an entry that does not read is skipped and the first of a repeat kept, as a newer version's file is not checked against the schema
-        var formats = new Dictionary<EditType, string>();
-        foreach (var format in loaded.Root.Element(Name("formats"))?.Elements(Name("format")) ?? [])
+        var outputs = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var output in root.Element(Name("outputs"))?.Elements(Name("output")) ?? [])
         {
-            if (((string?)format.Attribute("kind"), (string?)format.Attribute("recordType"), (string?)format.Attribute("writer")) is ({ } kind, { } recordType, { } writer))
+            if (((string?)output.Attribute("target"), (string?)output.Attribute("name")) is ({ } target, { } name))
             {
-                formats.TryAdd(new EditType(kind, recordType), writer);
+                outputs.TryAdd(target, name);
             }
         }
         var keywordIds = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
-        foreach (var keyword in loaded.Root.Element(Name("keywordIds"))?.Elements(Name("keyword")) ?? [])
+        foreach (var keyword in root.Element(Name("keywordIds"))?.Elements(Name("keyword")) ?? [])
         {
             if ((string?)keyword.Attribute("editorId") is { } editorId && uint.TryParse((string?)keyword.Attribute("id"), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var keywordId))
             {
                 keywordIds.TryAdd(editorId, keywordId);
             }
         }
-        var recordTypes = new Dictionary<FormKey, string>();
-        foreach (var record in loaded.Root.Element(Name("recordTypes"))?.Elements(Name("record")) ?? [])
+        var project = new Project(
+            (string?)root.Attribute("name") ?? Path.GetFileNameWithoutExtension(path),
+            modlist,
+            [.. layers.OfType<RulesLayer>().DistinctBy(l => l.Id, StringComparer.Ordinal)],
+            root.Element(Name("stack")) is { } stack ? StackXml.FromXml(stack) : [],
+            (string?)root.Attribute("activeLayer"))
         {
-            if (FormKey.TryFactory((string?)record.Attribute("form"), out var form) && (string?)record.Attribute("type") is { Length: > 0 } type)
-            {
-                recordTypes.TryAdd(form, type);
-            }
-        }
-        return Result.Ok(new LoadedProject(new Project(modlistId, [.. actions.OfType<ProjectAction>()]) { Formats = formats, KeywordIds = keywordIds, RecordTypes = recordTypes, PluginsOnly = loaded.Root.Element(Name("pluginsOnly")) is not null }, loaded.FromNewerVersion));
+            OutputNames = outputs,
+            PluginAnchor = ModKey.TryFromFileName((string?)root.Attribute("pluginAnchor") ?? "", out var anchor) ? (ModKey?)anchor : null,
+            LowerRange = (bool?)root.Attribute("lowerRange"),
+            KeywordIds = keywordIds,
+        };
+        return Result.Ok(new LoadedProject(project, loaded.FromNewerVersion));
     }
 
     /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: the file on disk was written by a newer version.</exception>
     public static void Save(string path, Project project) =>
         XmlFormat.Save(path, new XElement(
             Name("project"),
-            new XElement(Name("modlist"), new XAttribute("id", project.ModlistId)),
-            new XElement(Name("actions"), project.Actions.Select(ActionXml.ToXml)),
-            project.Formats.Count == 0
+            new XAttribute("name", project.Name),
+            project.ActiveLayer is { } active ? new XAttribute("activeLayer", active) : null,
+            project.PluginAnchor is { } anchor ? new XAttribute("pluginAnchor", anchor.FileName.String) : null,
+            project.LowerRange is { } lower ? new XAttribute("lowerRange", lower) : null,
+            project.Modlist is { } modlist ? ModlistIdentityXml.ToXml(modlist) : null,
+            project.OutputNames.Count == 0
                 ? null
                 : new XElement(
-                    Name("formats"),
-                    project.Formats.OrderBy(f => f.Key.RecordType, StringComparer.Ordinal).ThenBy(f => f.Key.Kind, StringComparer.Ordinal).Select(f => new XElement(
-                        Name("format"), new XAttribute("kind", f.Key.Kind), new XAttribute("recordType", f.Key.RecordType), new XAttribute("writer", f.Value)))),
+                    Name("outputs"),
+                    project.OutputNames.OrderBy(o => o.Key, StringComparer.Ordinal).Select(o => new XElement(
+                        Name("output"), new XAttribute("target", o.Key), new XAttribute("name", o.Value)))),
+            StackXml.ToXml(project.Stack),
+            new XElement(Name("layers"), project.Layers.OrderBy(l => l.Id, StringComparer.Ordinal).Select(LayerXml.ToXml)),
             project.KeywordIds.Count == 0
                 ? null
                 : new XElement(
                     Name("keywordIds"),
                     project.KeywordIds.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase).Select(k => new XElement(
-                        Name("keyword"), new XAttribute("editorId", k.Key), new XAttribute("id", k.Value.ToString("X6", CultureInfo.InvariantCulture))))),
-            project.RecordTypes.Count == 0
-                ? null
-                : new XElement(
-                    Name("recordTypes"),
-                    project.RecordTypes.OrderBy(r => r.Key.ToString(), StringComparer.Ordinal).Select(r => new XElement(
-                        Name("record"), new XAttribute("form", r.Key.ToString()), new XAttribute("type", r.Value)))),
-            project.PluginsOnly ? new XElement(Name("pluginsOnly")) : null));
+                        Name("keyword"), new XAttribute("editorId", k.Key), new XAttribute("id", k.Value.ToString("X6", CultureInfo.InvariantCulture)))))));
 }

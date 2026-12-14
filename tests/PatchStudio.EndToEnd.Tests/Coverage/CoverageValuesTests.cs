@@ -191,20 +191,20 @@ public sealed class CoverageValuesTests
         public FormKey Armor { get; }
 
         public ProjectSession Open(string caches) =>
-            SkyrimMo2.Open(_modlist, new Project(_modlist.Id, []), SessionOptions.Default with { Coverage = true, Caches = caches });
+            SkyrimMo2.Open(_modlist, Project.Of([]), SessionOptions.Default with { Coverage = true, Caches = caches, Modlist = _modlist.Id });
 
         public string File { get; }
 
         public Run Run()
         {
-            var session = SkyrimMo2.Open(_modlist, new Project(_modlist.Id, []));
+            var session = SkyrimMo2.Open(_modlist, Project.Of([]));
             return new Run(session, new SessionCoverage(session, values: File), ListedRecord.Of(session, Armor));
         }
 
         // every file a cast of the armor reads, where it is read from and its stamp
         public List<(string Path, string From, Core.Caching.FileStamp? Stamp)> Inputs()
         {
-            var session = SkyrimMo2.Open(_modlist, new Project(_modlist.Id, []));
+            var session = SkyrimMo2.Open(_modlist, Project.Of([]));
             var record = ListedRecord.Of(session, Armor);
             var read = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             CoverageAssets.Check(

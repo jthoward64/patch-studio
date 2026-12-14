@@ -31,7 +31,7 @@ public sealed class Fallout4ExportTests
         coat.Name = "Field Coat";
         mod.WriteToBinary(tree.Path("game/Data/Outfitter.esp"));
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Outfitter.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
         var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
 
@@ -197,7 +197,7 @@ public sealed class Fallout4ExportTests
 
     private static ProjectSession Open(Modlist modlist)
     {
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
         var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;
@@ -248,7 +248,7 @@ public sealed class Fallout4ExportTests
         bulldog.NpcAddAmmoList.SetTo(npcHollowPoints);
         calibers.WriteToBinary(tree.Path("game/Data/Calibers.esp"));
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Dank_ECO.esp\n*Calibers.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
         var ammunition = session.Records.Kind("Ammunition");
         session.Contexts(ammunition, session.Records.Catalog(ammunition).Records);
         return new EcoGame(session, rounds.FormKey, npcRounds.FormKey, hollowPoints.FormKey, npcHollowPoints.FormKey);

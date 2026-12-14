@@ -31,7 +31,7 @@ public sealed class ProjectSessionTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var steps = new Steps();
 
-        _ = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n"), steps), new Project(Guid.Empty, []), [], steps);
+        _ = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n"), steps), Project.Of([]), [], steps);
 
         steps.Told.ShouldBe(Enum.GetValues<OpenStage>());
     }
@@ -58,7 +58,7 @@ public sealed class ProjectSessionTests
         }
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Patch.esp\n");
 
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n")), new Project(Guid.Empty, []), []);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n")), Project.Of([]), []);
 
         var armor = session.Modlist.KeywordsUsedOn("Armor").ShouldNotBeNull();
         armor.Keys.ShouldBe([heavy.FormKey]);
@@ -83,7 +83,7 @@ public sealed class ProjectSessionTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]")), new Edit(list.FormKey, new DistributeItem(r.FormKey))]);
-        var session = new ProjectSession(data, new Project(Guid.Empty, []), [new FakePatcher("t", [tag])]);
+        var session = new ProjectSession(data, Project.Of([]), [new FakePatcher("t", [tag])]);
         var armor = session.Records.Kind("Armor");
         var summary = session.Records.Catalog(armor).Records.Single();
         session.Contexts(armor, [summary]).ShouldHaveSingleItem().Name.ShouldBe("Iron Cuirass");
@@ -111,7 +111,7 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void WarnsOfRuntimeConflictsWhenTheBaselineIsHidden()
+    public void WarnsOfRuntimeConflicts()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
@@ -121,13 +121,11 @@ public sealed class ProjectSessionTests
         var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
         session.Do([new AddRule(new Edit(hood.FormKey, new RemoveKeyword(keyword)))]);
 
-        session.PluginsOnly = true;
-
         session.RuntimeConflicts(ExportFormat.Plugin, "Out").ShouldBe([new RuntimeConflict(hood.FormKey, "Hood", new KeywordAspect(keyword), new RuntimeOrigin("Fake.dll", new RuleSource("Fake.dll", 1), null))]);
     }
 
     [Fact]
-    public void PreviewsSeeRuntimeFrameworksUnlessPluginsOnlyAndTheProjectsEditsAndReportFailures()
+    public void PreviewsSeeRuntimeFrameworksAndTheProjectsEditsAndReportFailures()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
@@ -145,11 +143,9 @@ public sealed class ProjectSessionTests
         session.Do([new AddRule(new Edit(hood.FormKey, new SetName("Cowl")))]);
 
         var shown = session.Previews(hood.FormKey);
-        session.PluginsOnly = true;
 
         shown.Select(p => (p.Name, p.Error)).ShouldBe([("Names", null), ("Broken", new Failed("bad"))]);
         shown[0].Rows.ShouldBe([new PreviewRow("Name", "Cowl"), new PreviewRow("Hooded", "yes")]);
-        session.Previews(hood.FormKey)[0].Rows.ShouldBe([new PreviewRow("Name", "Cowl"), new PreviewRow("Hooded", "no")]);
     }
 
     [Fact]
@@ -267,8 +263,6 @@ public sealed class ProjectSessionTests
 
         slots[cuirass.FormKey]!.Order().ShouldBe([32, 52]);
         slots[hood.FormKey]!.Order().ShouldBe([30]);
-        session.PluginsOnly = true;
-        session.SlotsListed(armor)[hood.FormKey]!.Order().ShouldBe([30, 31]);
         armor.Slotted.ShouldBeTrue();
         session.Records.Kind("Weapon").Slotted.ShouldBeFalse();
     }
@@ -418,28 +412,6 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void AProjectSavedWithTheTypesOfTheRecordsItEditsOpensReadingOnlyThoseTypesCatalogs()
-    {
-        using var tree = new TempTree();
-        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
-        var scroll = master.Scrolls.AddNew("FireScroll");
-        master.Activators.AddNew("Lever");
-        var path = tree.Path("Scrolls" + ProjectFile.Extension);
-        var unsaved = Open(tree, master, new Project(Guid.Empty, [new AddRule(new Edit(scroll.FormKey, new SetName("Flames")))]));
-        unsaved.Records.Catalogued.Select(k => k.Name).ShouldContain("Activator");
-
-        ProjectFile.Save(path, unsaved.Project);
-        var saved = ProjectFile.Load(path).Unwrap().Project;
-        var session = Open(tree, master, saved);
-
-        saved.RecordTypes.ShouldBe(new Dictionary<FormKey, string> { [scroll.FormKey] = "Scroll" });
-        session.Replay.Edits.Select(e => e.Edit.Target).ShouldBe([scroll.FormKey]);
-        session.Layers(scroll.FormKey, "Edits").Layers.Select(l => l.Name).ShouldBe(["Edits"]);
-        // the session reads keywords and, ahead of time, armor and weapons
-        session.Records.Catalogued.Select(k => k.Name).ShouldBeSubsetOf(["Armor", "Keyword", "Scroll", "Weapon"]);
-    }
-
-    [Fact]
     public void ARecordsContextIsMadeOnceAndHandedBackOnEveryLaterAsk()
     {
         using var tree = new TempTree();
@@ -482,7 +454,7 @@ public sealed class ProjectSessionTests
         var cave = master.Locations.AddNew("Cave");
         var den = ProjectRecords.Next([]);
 
-        var session = Open(tree, master, new Project(Guid.Empty, [new CreateRecord("Location", den, "PS_Den"), new AddRule(new Rule(new RecordTypeIs("Location"), [new SetName("Somewhere")]))]));
+        var session = Open(tree, master, Project.Of([new CreateRecord("Location", den, "PS_Den"), new AddRule(new Rule(new RecordTypeIs("Location"), [new SetName("Somewhere")]))]));
 
         session.Replay.Problems.ShouldBeEmpty();
         session.Replay.Edits.Select(e => e.Edit.Target).ShouldBe([cave.FormKey, den], ignoreOrder: true);
@@ -499,7 +471,7 @@ public sealed class ProjectSessionTests
             "bad",
             [new FakeTrait("boom", _ => throw new InvalidOperationException("trait"))],
             [new FakeRecipe("boom", _ => throw new InvalidOperationException("recipe"))]);
-        var session = Open(tree, master, new Project(Guid.Empty, []), new FakePatcher("t", [tag]), broken);
+        var session = Open(tree, master, Project.Of([]), new FakePatcher("t", [tag]), broken);
         Edit tagged = new(cuirass.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"));
 
         var replay = session.Do([new ApplyTrait("bad:boom", [cuirass.FormKey]), new ApplyTrait("t:tag", [cuirass.FormKey])]);
@@ -859,35 +831,19 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void APluginsOnlyProjectReadsNoFrameworkFileUntilSwitchedWhenOneThatCannotBeReadFailsItsPatcherAsAtOpen()
+    public void AFrameworkWhoseFilesCannotBeReadFailsItsPatcherAtOpenAndTheOthersRun()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         master.Armors.AddNew("Hood");
         var (reads, broken) = (new ReadingPatcher("reads", fails: false), new ReadingPatcher("broken", fails: true));
-        var session = Open(tree, master, new Project(Guid.Empty, []) { PluginsOnly = true }, reads, broken);
-        var armor = session.Records.Kind("Armor");
-        var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single();
 
-        session.Baseline(context).ShouldBeEmpty();
-        session.Frameworks.ShouldBeEmpty();
-        session.InstalledRules().ShouldBeEmpty();
-        session.BaselineProblems.ShouldBeEmpty();
-        session.Rules(context).ShouldBeEmpty();
-        session.Listed(armor, session.Records.Catalog(armor).Records);
-        session.Plan(ExportFormat.PatcherConfig);
-        session.RuleSources.Select(p => p.Id).ShouldBe(["reads", "broken"], ignoreOrder: true);
-        session.Writers.Select(w => w.Info.Id).ShouldContain("broken");
-        (reads.Read, broken.Read).ShouldBe((0, 0));
-
-        session.PluginsOnly = false;
+        var session = Open(tree, master, Project.Of([]), reads, broken);
 
         (reads.Read, broken.Read).ShouldBe((1, 1));
         session.Frameworks.ShouldBe(["reads"]);
         session.Patchers.Failures.Select(f => f.Patcher.Id).ShouldBe(["broken"]);
         session.Writers.Select(w => w.Info.Id).ShouldNotContain("broken");
-        using var other = new TempTree();
-        Open(other, master, new Project(Guid.Empty, []), new ReadingPatcher("broken", fails: true)).Patchers.Failures.Select(f => f.Patcher.Id).ShouldBe(["broken"]);
     }
 
     [Fact]
@@ -900,7 +856,7 @@ public sealed class ProjectSessionTests
         var unreadable = new FakeLayer(_ => []) { Dll = "Unreadable.dll", Reported = () => throw new InvalidOperationException($"unreadable {++asked}") };
         var fine = new FakeLayer(_ => []) { Dll = "Fine.dll", Reported = () => ["a line it cannot reproduce"] };
 
-        var session = Open(tree, master, new Project(Guid.Empty, []), new FakePatcher("bad", [], layers: [unreadable]), new FakePatcher("good", [], layers: [fine]));
+        var session = Open(tree, master, Project.Of([]), new FakePatcher("bad", [], layers: [unreadable]), new FakePatcher("good", [], layers: [fine]));
         session.Do([new AddRule(new Edit(hood.FormKey, new SetName("Cowl")))]);
 
         var failure = session.Patchers.Failures.ShouldHaveSingleItem();
@@ -912,7 +868,7 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void AChangeListsAgainOnlyTheRecordsItChangedUnlessAListedLayerReadsOthersOrTheFrameworksChange()
+    public void AChangeListsAgainOnlyTheRecordsItChangedUnlessAListedLayerReadsOthers()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
@@ -928,25 +884,19 @@ public sealed class ProjectSessionTests
         session.Relisted(armor, session.Do([new ApplyTrait("t:tag", [cuirass.FormKey])])).ShouldBe([cuirass.FormKey]);
         session.Relisted(armor, session.Do([new SetFlag(FlagKind.Done, [cuirass.FormKey])])).ShouldBe([cuirass.FormKey]);
         read.Relisted(armor, read.Do([new ApplyTrait("t:tag", [cuirass.FormKey])])).ShouldBeNull();
-        session.Relisted(armor, session.Do([new IgnoreRuleFiles(["Data/a_KID.ini"])])).ShouldBeNull();
-        session.PluginsOnly = true;
-        session.Relisted(armor, session.Replay).ShouldBeNull();
-        session.Relisted(armor, session.Undo()).ShouldBeNull();
         session.Relisted(armor, session.Undo()).ShouldBe([cuirass.FormKey]);
     }
 
     [Fact]
-    public void SwitchingPluginsOnlyOffReplaysAtOnceWithoutTheTraitsOfAPatcherWhoseFilesCannotBeRead()
+    public void ATraitOfAPatcherWhoseFilesCannotBeReadIsMissingFromTheReplay()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var hood = master.Armors.AddNew("Hood");
         var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
         var applied = new AddRule(new Rule(new FormIs(hood.FormKey), [new HasTrait("broken:tag")]));
-        var session = Open(tree, master, new Project(Guid.Empty, [applied]) { PluginsOnly = true }, new ReadingPatcher("broken", fails: true, [tag]));
-        session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(hood.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
 
-        session.PluginsOnly = false;
+        var session = Open(tree, master, Project.Of([applied]), new ReadingPatcher("broken", fails: true, [tag]));
 
         session.Replay.Edits.ShouldBeEmpty();
         session.Replay.Traits[hood.FormKey].Keys.ShouldBe(["broken:tag"]);
@@ -959,7 +909,7 @@ public sealed class ProjectSessionTests
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var list = master.LeveledItems.AddNew("Loot");
-        var session = Open(tree, master, new Project(Guid.Empty, []), new FakePatcher("p", []));
+        var session = Open(tree, master, Project.Of([]), new FakePatcher("p", []));
         var named = new AddRule(new Rule(new FormIs(list.FormKey), [new SetName("Loot")]));
 
         session.Do([named]);
@@ -978,7 +928,7 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var hood = master.Armors.AddNew("Hood");
         var fragile = new FragileTrait();
-        var session = Open(tree, master, new Project(Guid.Empty, []), new FakePatcher("p", [fragile]));
+        var session = Open(tree, master, Project.Of([]), new FakePatcher("p", [fragile]));
         var named = new AddRule(new Rule(new FormIs(hood.FormKey), [new SetName("Hood")]));
         var tagged = new AddRule(new Rule(new FormIs(hood.FormKey), [new HasTrait("p:fragile")]));
         session.Do([named]);
@@ -998,7 +948,7 @@ public sealed class ProjectSessionTests
         session.Redo();
 
         session.Actions.ShouldBe([named, tagged]);
-        var reopened = Open(tree, master, new Project(Guid.Empty, [named, tagged]), new FakePatcher("p", [fragile]));
+        var reopened = Open(tree, master, Project.Of([named, tagged]), new FakePatcher("p", [fragile]));
         session.Replay.Edits.Select(e => e.Edit).ShouldBe(reopened.Replay.Edits.Select(e => e.Edit));
         session.Replay.Edits.Select(e => e.Edit).ShouldContain(new Edit(hood.FormKey, new AddNameTag(NameTagPosition.Suffix, "[F]")));
         session.Undo();
@@ -1015,7 +965,7 @@ public sealed class ProjectSessionTests
         master.Armors.AddNew("Hood");
         var tagged = new AddRule(new Rule(new RecordTypeIs("Armor"), [new AddNameTag(NameTagPosition.Suffix, "[T]")]));
         var created = new CreateRecord("Armor", ProjectRecords.Next([tagged]), "MadeHood");
-        var session = Open(tree, master, new Project(Guid.Empty, [tagged, created]), new FakePatcher("p", []));
+        var session = Open(tree, master, Project.Of([tagged, created]), new FakePatcher("p", []));
         var failing = true;
         session.Publishing = () =>
         {
@@ -1031,9 +981,43 @@ public sealed class ProjectSessionTests
         session.Do([named]);
 
         session.Actions.ShouldBe([tagged, created, named]);
-        var reopened = Open(tree, master, new Project(Guid.Empty, [tagged, created, named]), new FakePatcher("p", []));
+        var reopened = Open(tree, master, Project.Of([tagged, created, named]), new FakePatcher("p", []));
         session.Replay.Edits.Select(e => e.Edit).ShouldBe(reopened.Replay.Edits.Select(e => e.Edit), ignoreOrder: true);
         session.Replay.EditsOn[created.Record].Select(e => e.Edit.Change).ShouldBe([new AddNameTag(NameTagPosition.Suffix, "[T]"), new SetName("Named")]);
+    }
+
+    [Fact]
+    public void TheSessionReplaysTheEnabledLayersInGameOrderAndRecordsIntoTheActiveOne()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var boots = master.Armors.AddNew("Boots");
+        AddRule Named(string name) => new(new Edit(hood.FormKey, new SetName(name)));
+        var project = new Project(
+            "P", null,
+            [
+                new RulesLayer("low", "Low", EspWriter.Id, [Named("Low")]),
+                new RulesLayer("high", "High", EspWriter.Id, [Named("High")]),
+                new RulesLayer("off", "Off", EspWriter.Id, [Named("Off")]),
+            ],
+            [new LayerItem("low"), new FolderItem("F", [new LayerItem("high"), new LayerItem("off", Enabled: false)])],
+            "low");
+        var session = Open(tree, master, project, new FakePatcher("p", []));
+
+        session.Replay.EditsOn[hood.FormKey].Select(e => e.Edit.Change).Last().ShouldBe(new SetName("High"));
+        session.Replay.Edits.Select(e => e.Edit.Change).ShouldNotContain(new SetName("Off"));
+        var step = new AddRule(new Edit(boots.FormKey, new SetName("Boot")));
+        session.Do([step]);
+
+        var saved = session.Project;
+        saved.Layers.Single(l => l.Id == "low").Actions.ShouldBe([Named("Low"), step]);
+        saved.Layers.Single(l => l.Id == "high").Actions.ShouldBe([Named("High")]);
+        saved.Layers.Single(l => l.Id == "off").Actions.ShouldBe([Named("Off")]);
+        session.Actions.ShouldBe([Named("Low"), step, Named("High")]);
+        session.Undo();
+        session.SameAs(project).ShouldBeTrue();
+        Should.Throw<InvalidOperationException>(() => Open(tree, master, project with { ActiveLayer = null }, new FakePatcher("p", [])).Do([step]));
     }
 
     [Fact]
@@ -1043,11 +1027,10 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var hood = master.Armors.AddNew("Hood");
         var named = new AddRule(new Rule(new FormIs(hood.FormKey), [new SetName("Hood")]));
-        var opened = new Project(Guid.Empty, [named]);
+        var opened = Project.Of([named]);
         var session = Open(tree, master, opened, new FakePatcher("p", []));
 
         session.SameAs(opened).ShouldBeTrue();
-        session.Project.RecordTypes.ShouldBe(new Dictionary<FormKey, string> { [hood.FormKey] = "Armor" });
         session.Do([new SetFlag(FlagKind.Suspect, [hood.FormKey])]);
         session.SameAs(opened).ShouldBeFalse();
         session.Actions.Count.ShouldBe(2);
@@ -1055,36 +1038,6 @@ public sealed class ProjectSessionTests
         session.Undo();
         session.SameAs(opened).ShouldBeTrue();
         session.Actions.ShouldBe([named]);
-        (session.PluginsOnly = true).ShouldBeTrue();
-        session.SameAs(opened).ShouldBeFalse();
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void SwitchingPluginsOnlyEitherWayLeavesThePatchersAndReplayAsOpeningWithTheSettingWould(bool opened)
-    {
-        using var tree = new TempTree();
-        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
-        var hood = master.Armors.AddNew("Hood");
-        var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
-        var applied = new AddRule(new Rule(new FormIs(hood.FormKey), [new HasTrait("broken:tag")]));
-        ProjectSession OpenWith(bool pluginsOnly) =>
-            Open(tree, master, new Project(Guid.Empty, [applied]) { PluginsOnly = pluginsOnly }, new ReadingPatcher("broken", fails: true, [tag]));
-        var session = OpenWith(opened);
-
-        foreach (var pluginsOnly in new[] { !opened, opened, !opened })
-        {
-            session.PluginsOnly = pluginsOnly;
-
-            var fresh = OpenWith(pluginsOnly);
-            var at = $"opened {opened}, now {pluginsOnly}";
-            session.Patchers.Failures.Select(f => f.Patcher.Id).ShouldBe(fresh.Patchers.Failures.Select(f => f.Patcher.Id), at);
-            session.Patchers.Traits.Select(t => t.QualifiedName).ShouldBe(fresh.Patchers.Traits.Select(t => t.QualifiedName), at);
-            session.Replay.Edits.Select(e => e.Edit).ShouldBe(fresh.Replay.Edits.Select(e => e.Edit), at);
-            session.Replay.Problems.ShouldBe(fresh.Replay.Problems, at);
-            session.Replay.Edits.Count.ShouldBe(pluginsOnly ? 1 : 0, at);
-        }
     }
 
     // a Trait whose description cannot be read while failing, as a patcher's broken Trait would fail a replay
@@ -1099,7 +1052,7 @@ public sealed class ProjectSessionTests
         public IEnumerable<Edit> Expand(IRecordContext record) => [new Edit(record.FormKey, new AddNameTag(NameTagPosition.Suffix, "[F]"))];
     }
 
-    private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher) => Open(tree, master, new Project(Guid.Empty, []), patcher);
+    private static ProjectSession Open(TempTree tree, SkyrimMod master, FakePatcher patcher) => Open(tree, master, Project.Of([]), patcher);
 
     private static ProjectSession Open(TempTree tree, SkyrimMod master, Project project, params IPatcher[] patchers)
     {

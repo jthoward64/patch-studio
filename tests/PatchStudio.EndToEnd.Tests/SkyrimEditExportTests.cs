@@ -39,7 +39,7 @@ public sealed class SkyrimEditExportTests
         using var game = new SkyrimMo2();
         var record = Add(game.Mod("Goods"), kind);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         ListedRecord.Of(session, record.FormKey, kind);
 
         using var written = Export(game, session, [new Edit(record.FormKey, new SetField(field, value))]);
@@ -60,7 +60,7 @@ public sealed class SkyrimEditExportTests
         outfit.Items = [];
         var guard = goods.Npcs.AddNew("Guard");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         foreach (var (key, kind) in new[] { (helmet.FormKey, "Armor"), (list.FormKey, "LeveledItem"), (chest.FormKey, "Container"), (outfit.FormKey, "Outfit"), (guard.FormKey, "Npc") })
         {
             ListedRecord.Of(session, key, kind);
@@ -90,7 +90,7 @@ public sealed class SkyrimEditExportTests
         cuirass.Name = "Old Cuirass";
         cuirass.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))];
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         ListedRecord.Of(session, cuirass.FormKey);
 
         using var written = Export(game, session,
@@ -121,7 +121,7 @@ public sealed class SkyrimEditExportTests
         var gear = goods.FormLists.AddNew("Gear");
         gear.Items.AddRange([cuirass.ToLink<ISkyrimMajorRecordGetter>(), sword.ToLink<ISkyrimMajorRecordGetter>(), cuirass.ToLink<ISkyrimMajorRecordGetter>()]);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         foreach (var (key, kind) in new[] { (cuirass.FormKey, "Armor"), (sword.FormKey, "Weapon"), (chest.FormKey, "Container"), (gear.FormKey, "FormList") })
         {
             ListedRecord.Of(session, key, kind);
@@ -143,7 +143,7 @@ public sealed class SkyrimEditExportTests
         File.Copy(game.Tree.Path("out/Out.esp"), game.Tree.Path("game/Data/Out.esp"));
         File.AppendAllText(game.Tree.Path("MO2/profiles/P/plugins.txt"), "*Out.esp\n");
 
-        var imported = EspImporter.Import(SkyrimMo2.Open(modlist, new Project(modlist.Id, [])).Records, ModKey.FromFileName("Out.esp"));
+        var imported = EspImporter.Import(SkyrimMo2.Open(modlist, Project.Of([])).Records, ModKey.FromFileName("Out.esp"));
 
         imported.Carried.ShouldBeEmpty();
         imported.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(edits.Select(Rule.For), ignoreOrder: true);
@@ -168,7 +168,7 @@ public sealed class SkyrimEditExportTests
         optionData.Global.Link.SetTo(option.FormKey);
         recipe.Conditions.Add(new ConditionFloat { CompareOperator = CompareOperator.EqualTo, ComparisonValue = 1, Data = optionData });
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         ListedRecord.Of(session, recipe.FormKey, "ConstructibleObject");
         var had = new RecordCondition("GetGlobalValue", option.FormKey, "EqualTo", 1);
         var added = new RecordCondition("GetGlobalValue", threshold.FormKey, "GreaterThanOrEqualTo", null, option.FormKey, Or: true);
@@ -192,7 +192,7 @@ public sealed class SkyrimEditExportTests
         File.Copy(game.Tree.Path("out/Out.esp"), game.Tree.Path("game/Data/Out.esp"));
         File.AppendAllText(game.Tree.Path("MO2/profiles/P/plugins.txt"), "*Out.esp\n");
 
-        var imported = EspImporter.Import(SkyrimMo2.Open(modlist, new Project(modlist.Id, [])).Records, ModKey.FromFileName("Out.esp"));
+        var imported = EspImporter.Import(SkyrimMo2.Open(modlist, Project.Of([])).Records, ModKey.FromFileName("Out.esp"));
 
         imported.Carried.ShouldBeEmpty();
         imported.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(edits.Select(Rule.For), ignoreOrder: true);

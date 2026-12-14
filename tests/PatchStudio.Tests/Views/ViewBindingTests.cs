@@ -74,7 +74,7 @@ public sealed class ViewBindingTests
         using var errors = BindingErrors.Capture();
         using var game = Armory(out var plate);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate])]);
         var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
         var window = new ExportWindow { ViewModel = export };
@@ -95,7 +95,7 @@ public sealed class ViewBindingTests
         using var game = new SkyrimMo2("ArmorHeavy");
         var armors = Enumerable.Range(0, Plugins).Select(i => game.Mod($"Armory{i:000}").Armors.AddNew($"Plate{i}").FormKey).ToList();
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", armors)]);
         var folder = game.Tree.Path("out");
         var export = new ExportViewModel(session, session.ChooseFormat, folder, "Out") { ToPatcherConfig = true };

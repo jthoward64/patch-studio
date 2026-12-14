@@ -73,7 +73,7 @@ public sealed class PatchersViewModelTests
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var modlist = game.Write();
-        var open = SkyrimMo2.Open(modlist, new Project(modlist.Id, [])).Patchers;
+        var open = SkyrimMo2.Open(modlist, Project.Of([])).Patchers;
         var (loaded, settings) = (PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), CoreSettings.Load(game.Tree.Path("none.xml")));
 
         var patchers = new PatchersViewModel(loaded, settings, open);

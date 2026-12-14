@@ -31,7 +31,7 @@ public sealed class DistributionEndToEndTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableNPCPatching=1\n");
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher/npc/a.ini", $"filterByFactions=Skyrim.esm|{town.FormKey.ID:X}:objectsToAdd=Skyrim.esm|{town.FormKey.ID:X}=1\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         session.NpcGroups().ShouldBe(
         [
@@ -52,7 +52,7 @@ public sealed class DistributionEndToEndTests
         guard.Keywords = [new FormLink<IKeywordGetter>(npcKeyword)];
         var hermit = goods.Npcs.AddNew("Hermit");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var group = new DistributionTarget(new NpcGroup(NpcGroupKind.Keyword, npcKeyword), null, Count: 2);
 
         session.Do(Distributions.Give(group, [sword.FormKey], "Weapon", ProjectReplay.Rules(session.Project.Actions))).Problems.ShouldBeEmpty();
@@ -65,7 +65,7 @@ public sealed class DistributionEndToEndTests
         var recruit = game.Mod("Later").Npcs.AddNew("Recruit");
         recruit.Keywords = [new FormLink<IKeywordGetter>(npcKeyword)];
         result.Files.ShouldBe(["Manual_DISTR.ini", "meta.ini"]);
-        var given = Given(SkyrimMo2.Open(game.Write(), new Project(modlist.Id, [])));
+        var given = Given(SkyrimMo2.Open(game.Write(), Project.Of([])));
         given[guard.FormKey].ShouldBe([new DistributeItem(sword.FormKey, Count: 2)]);
         given[recruit.FormKey].ShouldBe([new DistributeItem(sword.FormKey, Count: 2)]);
         given[hermit.FormKey].ShouldBeEmpty();
@@ -82,7 +82,7 @@ public sealed class DistributionEndToEndTests
         bandit.Factions.Add(new RankPlacement { Faction = bandits.ToLink() });
         var hermit = goods.Npcs.AddNew("Hermit");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         session.Do(Distributions.Give(new(new NpcGroup(NpcGroupKind.Faction, bandits.FormKey), null), [perk.FormKey], "Perk", [])).Problems.ShouldBeEmpty();
         session.ChooseFormat(new EditType(nameof(AddEntry), "Npc"), "spid");
@@ -92,7 +92,7 @@ public sealed class DistributionEndToEndTests
         const string Path = "Manual - Goods.esp_DISTR.ini";
         result.Files.ShouldBe([Path, "meta.ini"]);
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
-        var given = Given(SkyrimMo2.Open(game.Write(), new Project(modlist.Id, [])));
+        var given = Given(SkyrimMo2.Open(game.Write(), Project.Of([])));
         given[bandit.FormKey].ShouldBe([new AddEntry(RecordList.Perks, perk.FormKey, 1)]);
         given[hermit.FormKey].ShouldBeEmpty();
     }
@@ -109,7 +109,7 @@ public sealed class DistributionEndToEndTests
         var outfit = goods.Outfits.AddNew("GuardOutfit");
         outfit.Items = [];
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         session.Do(
         [
@@ -142,7 +142,7 @@ public sealed class DistributionEndToEndTests
         captain.Items = [new FormLink<IOutfitTargetGetter>(helmets)];
         var modlist = game.Write();
 
-        var lists = Outfits.Lists(SkyrimMo2.Open(modlist, new Project(modlist.Id, [])));
+        var lists = Outfits.Lists(SkyrimMo2.Open(modlist, Project.Of([])));
 
         lists.Keys.ShouldBe([helmets.FormKey]);
         lists[helmets.FormKey].ShouldBe(["CaptainOutfit", "GuardOutfit"]);

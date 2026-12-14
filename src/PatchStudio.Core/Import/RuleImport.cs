@@ -22,14 +22,13 @@ public static class RuleImport
 {
     /// <param name="layers">The frameworks, in the order they patch in game.</param>
     /// <param name="modOf">The mod that installs a data file, null for none.</param>
-    /// <param name="ignored">Files the project has already taken in, left out.</param>
-    public static IReadOnlyList<RuleFile> Files(IEnumerable<IRuntimeLayer> layers, Func<string, string?> modOf, IReadOnlySet<string> ignored) =>
+    public static IReadOnlyList<RuleFile> Files(IEnumerable<IRuntimeLayer> layers, Func<string, string?> modOf) =>
     [
         .. layers.SelectMany(layer =>
         {
             var problems = Untrusted.Try(() => layer.ProblemFiles) ?? new HashSet<string>();
             return (Untrusted.Try(() => layer.Rules) ?? [])
-                .Where(r => r.Source is not null && !ignored.Contains(r.Source.Path))
+                .Where(r => r.Source is not null)
                 .GroupBy(r => r.Source!.Path, StringComparer.OrdinalIgnoreCase)
                 .Select(file =>
                 {
@@ -44,20 +43,14 @@ public static class RuleImport
         }),
     ];
 
-    /// <summary>The actions taking the files in: their rules in game order with the changes kept, and running files whose every change is kept no longer run in the editor.</summary>
+    /// <summary>The actions taking the files in: their rules in game order with the changes kept.</summary>
     /// <param name="files">Files to take in, in the order <see cref="Files"/> lists them.</param>
     /// <param name="keep">Whether a change is taken in; every one when null.</param>
-    /// <param name="running">Whether the files are installed, so the frameworks run them.</param>
-    public static IReadOnlyList<ProjectAction> Actions(IReadOnlyList<RuleFile> files, Func<Change, bool>? keep = null, bool running = true)
-    {
-        var kept = files.Select(f => (File: f, Rules: f.Rules.Select(r => r with { Changes = [.. r.Changes.Where(c => keep?.Invoke(c) ?? true)] }).ToList())).ToList();
-        List<string> whole = running ? [.. kept.Where(k => k.Rules.Zip(k.File.Rules).All(r => r.First.Changes.Count == r.Second.Changes.Count)).Select(k => k.File.Path)] : [];
-        return
-        [
-            .. kept.SelectMany(k => k.Rules).Where(r => r.Changes.Count > 0).Select(r => new AddRule(r)),
-            .. whole.Count == 0 ? Array.Empty<ProjectAction>() : [new IgnoreRuleFiles(whole)],
-        ];
-    }
+    public static IReadOnlyList<ProjectAction> Actions(IReadOnlyList<RuleFile> files, Func<Change, bool>? keep = null) =>
+    [
+        .. files.SelectMany(f => f.Rules).Select(r => r with { Changes = [.. r.Changes.Where(c => keep?.Invoke(c) ?? true)] }).Where(r => r.Changes.Count > 0)
+            .Select(r => new AddRule(r)),
+    ];
 
     // the project can match it and do what it does the same way
     private static bool Modelled(Rule rule) => Decided(rule.Filter) && !rule.Changes.Any(c => c is FrameworkAction);

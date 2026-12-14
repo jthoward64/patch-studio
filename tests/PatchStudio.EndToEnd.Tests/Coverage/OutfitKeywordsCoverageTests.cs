@@ -100,7 +100,7 @@ public sealed class OutfitKeywordsCoverageTests
         using var game = new SkyrimMo2();
         var outfits = Outfits(game, "3ba");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []), SessionOptions.Default);
+        var session = SkyrimMo2.Open(modlist, Project.Of([]), SessionOptions.Default);
 
         session.Modlist.Coverage.ShouldBeNull();
         session.Patchers.FindRecipe(Recipe).ShouldBeNull();
@@ -114,7 +114,7 @@ public sealed class OutfitKeywordsCoverageTests
         using var game = new SkyrimMo2();
         var outfits = Outfits(game, "3ba");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []), new SessionOptions(true, new HashSet<string> { "outfit" }));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]), new SessionOptions(true, new HashSet<string> { "outfit" }));
         var guard = ListedRecord.Of(session, outfits.Guard);
 
         SuggestionStates.For(session.Patchers, session.Replay, [guard], session.Modlist, TestContext.Current.CancellationToken)
@@ -144,7 +144,7 @@ public sealed class OutfitKeywordsCoverageTests
     private static ProjectSession Open(SkyrimMo2 game)
     {
         var modlist = game.Write();
-        return SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        return SkyrimMo2.Open(modlist, Project.Of([]));
     }
 
     // a run of the coverage Recipe alone, as the Run Recipes dialog starts one

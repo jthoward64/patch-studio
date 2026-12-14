@@ -28,7 +28,7 @@ public sealed class ProjectSessionRaceTests
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), new Project(Guid.Empty, []), [new FakePatcher("t", [tag])]);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), [new FakePatcher("t", [tag])]);
         var version = session.EditVersion;
         using var held = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();

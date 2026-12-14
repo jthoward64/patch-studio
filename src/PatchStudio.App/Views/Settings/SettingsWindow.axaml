@@ -20,7 +20,6 @@ SPDX-License-Identifier: GPL-3.0-only
                      WindowStartupLocation="CenterOwner">
   <Window.DataTemplates>
     <DataTemplate DataType="vm:GeneralViewModel"><v:GeneralView /></DataTemplate>
-    <DataTemplate DataType="vm:ProjectSettingsViewModel"><v:ProjectSettingsView /></DataTemplate>
     <DataTemplate DataType="vm:LayoutsViewModel"><v:LayoutsView /></DataTemplate>
     <DataTemplate DataType="mvm:ModlistsViewModel"><mv:ModlistsView /></DataTemplate>
     <DataTemplate DataType="pvm:PatchersViewModel"><pv:PatchersView /></DataTemplate>

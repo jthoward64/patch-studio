@@ -111,7 +111,7 @@ public sealed class NpcEntriesTests
         using var game = new SkyrimMo2();
         var npc = Guards(game);
         var modlist = game.Write();
-        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All)).ConfigureAwait(true);
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All)).ConfigureAwait(true);
         var kind = session.Records.Kind("Npc");
         var row = new RecordRowViewModel(kind, session.Records.Catalog(kind).Records.Single(), new Dictionary<int, string>());
         List<ProjectAction> acted = [];

@@ -41,8 +41,6 @@ public sealed class BosEndToEndTests
             new RecordRule(null, null, null, [new MatchedChange(new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true))]),
             new RecordRule("Base Object Swapper (BOS)", "Rules", new RuleSource("A_SWAP.ini", 2), [new MatchedChange(new SetLink(RecordLink.BaseObject, bench.FormKey))]),
         ], new RecordRuleComparer());
-        session.PluginsOnly = true;
-        session.Rules(context).ShouldHaveSingleItem().Framework.ShouldBeNull();
     }
 
     private static (ProjectSession Session, Furniture Chair, Furniture Bench) Session(TempTree tree, string swap = "[Forms]\nChair|Bench\n")
@@ -64,7 +62,7 @@ public sealed class BosEndToEndTests
         tree.File($"{mods}/Rules/A_SWAP.ini", swap);
         tree.File($"{mods}/Rules/SKSE/Plugins/po3_Tweaks.dll", "");
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Rules\n+Base\n")), new Project(Guid.Empty, []), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Rules\n+Base\n")), Project.Of([]), BuiltPatchers.All);
         return (session, chair, bench);
     }
 

@@ -143,7 +143,7 @@ public sealed class NpcRecordTests
         tree.Dir("game/Data");
         Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
         tree.File("plugins.txt", "*Base.esm\n");
-        var session = new ProjectSession(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))), new Project(Guid.Empty, []), []);
+        var session = new ProjectSession(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))), Project.Of([]), []);
         var read = Contexts(session)[npc.FormKey];
 
         read.Entries(RecordList.Factions).ShouldBe([town.FormKey]);
@@ -221,7 +221,7 @@ public sealed class NpcRecordTests
             tree.Dir("game/Data");
             Fallout4.Fallout4ModBinaryTranslationMixIn.WriteToBinary(master, tree.Path("game/Data/Base.esm"));
             tree.File("plugins.txt", "*Base.esm\n");
-            var session = new ProjectSession(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))), new Project(Guid.Empty, []), []);
+            var session = new ProjectSession(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))), Project.Of([]), []);
             var races = session.Records.Kind("Race");
             session.Contexts(races, session.Records.Catalog(races).Records).Single().Entries(RecordList.Spells).ShouldBe([old.FormKey]);
 
@@ -265,7 +265,7 @@ public sealed class NpcRecordTests
         tree.Dir($"{mods}/Base");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), new Project(Guid.Empty, []), []);
+        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), []);
     }
 
     private static Dictionary<FormKey, IRecordContext> Contexts(ProjectSession session)

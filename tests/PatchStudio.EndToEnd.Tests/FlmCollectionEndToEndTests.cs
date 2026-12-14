@@ -33,7 +33,7 @@ public sealed class FlmCollectionEndToEndTests
         tree.File($"{mods}/Rules/A_FLM.ini", "Collection = Chosen|armor|KwA,KwP\nFormList = PS_List|#Chosen");
         tree.File($"{mods}/Rules/SKSE/Plugins/po3_Tweaks.dll", "");
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Rules\n+Base\n")), new Project(Guid.Empty, []), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Rules\n+Base\n")), Project.Of([]), BuiltPatchers.All);
         var lists = session.Records.Kind("FormList");
         var context = session.Contexts(lists, session.Records.Catalog(lists).Records).Single(c => c.FormKey == list.FormKey);
         IEnumerable<FormKey> Added() => session.Baseline(context).Select(e => e.Edit.Change).OfType<AddToFormList>().Select(a => a.Item);

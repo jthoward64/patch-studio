@@ -89,40 +89,19 @@ public sealed class ProjectViewModelTests
     });
 
     [Fact]
-    public Task ReadingFrameworkFilesAgainShadesTheWindowWhileTheyAreReadThenShowsWhatTheirRulesCannotReproduce() => Headless.Run(async () =>
-    {
-        using var game = new SkyrimMo2("ArmorHeavy");
-        game.Mod("Armory").Armors.AddNew("PlateCuirass");
-        using var gated = new GatedLayersPatcher();
-        using var project = ProjectSetup.Open(game.Write(), patchers: [gated], pluginsOnly: true);
-        await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
-        project.Problems.ShouldBeEmpty();
-
-        var reading = project.SetPluginsOnly.Execute(false).ToTask();
-        await Ui.Until(() => project.Busy!.Shown?.Text == Resources.Strings.UpdatingProject, "the window to be shaded").ConfigureAwait(true);
-        project.Problems.ShouldBeEmpty();
-        gated.Release();
-        await reading.ConfigureAwait(true);
-
-        project.PluginsOnly.ShouldBeFalse();
-        await Ui.Until(() => project.Busy!.Shown is null, "the shade to lift").ConfigureAwait(true);
-        project.Problems.ShouldHaveSingleItem().Text.ShouldContain(GatedLayersPatcher.Problem);
-        project.IsDirty.ShouldBeTrue();
-    });
-
-    [Fact]
     public Task AChangeAskedWhileAnotherRunsWaitsItsTurnWithTheProjectHeldUntilTheLastIsShown() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
-        using var gated = new GatedLayersPatcher();
-        using var project = ProjectSetup.Open(game.Write(), patchers: [gated], pluginsOnly: true);
+        using var gated = new GatedTraitPatcher();
+        using var project = ProjectSetup.Open(game.Write(), patchers: [gated]);
         await Ui.Until(() => project.Session is not null && !project.Busy!.Working, "the project to open").ConfigureAwait(true);
         var busy = project.Busy!;
         var lifted = 0;
         using var watching = busy.WhenAnyValue(b => b.Working).Skip(1).Where(w => !w).Subscribe(_ => lifted++);
 
-        var reading = project.SetPluginsOnly.Execute(false).ToTask();
+        gated.Arm();
+        var reading = project.Act.Execute([new ApplyTrait(GatedTraitPatcher.Trait, [plate.FormKey])]).ToTask();
         var flagging = project.Act.Execute([new SetFlag(FlagKind.Suspect, [plate.FormKey])]).ToTask();
         await Ui.Until(() => busy.Shown is not null, "the window to be shaded").ConfigureAwait(true);
         project.Project.Actions.ShouldBeEmpty();
@@ -131,10 +110,9 @@ public sealed class ProjectViewModelTests
         await Task.WhenAll(reading, flagging).ConfigureAwait(true);
         await Ui.Until(() => !busy.Working, "the hold to lift").ConfigureAwait(true);
 
-        project.PluginsOnly.ShouldBeFalse();
-        project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<SetFlag>();
+        project.Project.Actions.Select(a => a.GetType()).ShouldBe([typeof(AddRule), typeof(SetFlag)]);
         project.Session!.Replay.Flags.Keys.ShouldBe([plate.FormKey]);
-        project.Problems.ShouldHaveSingleItem().Text.ShouldContain(GatedLayersPatcher.Problem);
+        project.Session.Replay.Traits[plate.FormKey].Keys.ShouldBe([GatedTraitPatcher.Trait]);
         lifted.ShouldBe(1);
     });
 

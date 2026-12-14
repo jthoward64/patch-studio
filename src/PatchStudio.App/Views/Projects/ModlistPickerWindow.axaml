@@ -8,7 +8,6 @@ SPDX-License-Identifier: GPL-3.0-only
                      xmlns:vm="using:PatchStudio.ViewModels.Projects"
                      xmlns:mv="using:PatchStudio.Views.Modlists"
                      xmlns:res="using:PatchStudio.Resources"
-                     xmlns:pv="using:PatchStudio.Views.Projects"
                      x:Class="PatchStudio.Views.Projects.ModlistPickerWindow"
                      x:TypeArguments="vm:ModlistPickerViewModel"
                      x:DataType="vm:ModlistPickerViewModel"
@@ -22,7 +21,6 @@ SPDX-License-Identifier: GPL-3.0-only
         <RadioButton GroupName="Start" Content="{x:Static res:Strings.NewProjectFromScratch}" IsChecked="{Binding FromScratch}" />
         <RadioButton GroupName="Start" Content="{x:Static res:Strings.NewProjectImport}" IsChecked="{Binding ImportFromGame}" />
       </StackPanel>
-      <pv:LoadChoiceView DockPanel.Dock="Top" DataContext="{Binding Load}" Margin="{StaticResource SectionMargin}" />
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{StaticResource DialogButtonSpacing}">
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.Choose}" Command="{Binding Choose}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
         <Button Content="{x:Static res:Strings.ModlistsCancel}" Command="{Binding Cancel}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />

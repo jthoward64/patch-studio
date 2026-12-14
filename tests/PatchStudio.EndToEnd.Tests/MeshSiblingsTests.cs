@@ -79,7 +79,7 @@ public sealed class MeshSiblingsTests
     private static ProjectSession Open(SkyrimMo2 game)
     {
         var modlist = game.Write();
-        return SkyrimMo2.Open(modlist, new Project(modlist.Id, []), SessionOptions.Default with { MeshSiblings = Words });
+        return SkyrimMo2.Open(modlist, Project.Of([]), SessionOptions.Default with { MeshSiblings = Words });
     }
 
     // three armors drawn from one addon, and one from another addon with a mesh of its own

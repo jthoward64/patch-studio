@@ -771,15 +771,6 @@
   <data name="NewProjectImport" xml:space="preserve">
     <value>ゲームからインポート：インストール済みのすべてのパッチャー設定を可能な限りプロジェクトに取り込み、自由に変更してエクスポートします(_I)</value>
   </data>
-  <data name="ProjectLoad" xml:space="preserve">
-    <value>エディターが読み込む内容</value>
-  </data>
-  <data name="ProjectLoadConfigs" xml:space="preserve">
-    <value>pluginとインストール済みのパッチャー設定（KID、SPID、SkyPatcher、RobCoなど）(_P)</value>
-  </data>
-  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
-    <value>pluginのみ：インストール済みのパッチャー設定は読み込まれませんが、ゲーム内では引き続き適用されます(_L)</value>
-  </data>
   <data name="TakingInRules" xml:space="preserve">
     <value>インストール済みのルールをインポート中…</value>
   </data>
@@ -1566,9 +1557,6 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>パネル(_P)</value>
   </data>
-  <data name="ExportTakenInHint" xml:space="preserve">
-    <value>このパッチには、インポートした{0}個のルールファイルのルールが含まれています。ゲーム内で再び適用されないよう、Modマネージャーでこれらのファイルを無効にしてください: {1}。</value>
-  </data>
   <data name="ExportZip" xml:space="preserve">
     <value>1つの.zipアーカイブ(_Z)</value>
   </data>
@@ -1613,9 +1601,6 @@
   </data>
   <data name="SettingsGeneral" xml:space="preserve">
     <value>一般</value>
-  </data>
-  <data name="SettingsProject" xml:space="preserve">
-    <value>プロジェクト</value>
   </data>
   <data name="SettingsReopenLastProject" xml:space="preserve">
     <value>起動時に前回のプロジェクトを開く(_R)</value>

@@ -12,7 +12,7 @@ public sealed partial class StringStyleTests
     // window titles, menu items and headers set from code rather than in a view
     private static readonly string[] TitledInCode =
     [
-        "EditorTitle", "ModlistsTitle", "PatchersTitle", "SettingsGeneral", "SettingsProject",
+        "EditorTitle", "ModlistsTitle", "PatchersTitle", "SettingsGeneral",
         "ImportPlugin", "ImportRules", "ImportRuleFolder", "RuleEditorNew", "RuleEditorEdit", "RuleImportTitle", "PatcherImportTitle", "ReferencesSwapTitle",
         "RuleImportAddTitle", "RuleFoldersTitle",
     ];

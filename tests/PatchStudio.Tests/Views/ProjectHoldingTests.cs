@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using PatchStudio.Core.Projects;
 using PatchStudio.Tests.Projects;
 using PatchStudio.Views.Projects;
 using Shouldly;
@@ -21,8 +22,8 @@ public sealed class ProjectHoldingTests
         using var errors = BindingErrors.Capture();
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
-        using var gated = new GatedLayersPatcher();
-        using var project = ProjectSetup.Open(game.Write(), patchers: [gated], pluginsOnly: true);
+        using var gated = new GatedTraitPatcher();
+        using var project = ProjectSetup.Open(game.Write(), patchers: [gated]);
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         var view = new ProjectView { DataContext = project };
         var window = new Window { Width = 1400, Height = 900, Content = view };
@@ -45,7 +46,8 @@ public sealed class ProjectHoldingTests
         var keys = 0;
         box.KeyDown += (_, _) => keys++;
 
-        var reading = project.SetPluginsOnly.Execute(false).ToTask();
+        gated.Arm();
+        var reading = project.Act.Execute([new ApplyTrait(GatedTraitPatcher.Trait, [project.Records!.Rows[0].Record.FormKey])]).ToTask();
         await Ui.Until(() => busy.Working, "the work to hold the panels").ConfigureAwait(true);
         Type(window, box);
         await Ui.Until(() => busy.Shown is not null, "the work to be shown").ConfigureAwait(true);
@@ -82,7 +84,7 @@ public sealed class ProjectHoldingTests
             }
             return ["p:tag"];
         });
-        using var project = ProjectSetup.Open(game.Write(), patchers: [new FakePatcher("p", [new FakeTrait("tag", _ => [])], [slow])], pluginsOnly: true);
+        using var project = ProjectSetup.Open(game.Write(), patchers: [new FakePatcher("p", [new FakeTrait("tag", _ => [])], [slow])]);
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         var view = new ProjectView { DataContext = project };
         var window = new Window { Width = 1400, Height = 900, Content = view };
@@ -119,7 +121,7 @@ public sealed class ProjectHoldingTests
         using var errors = BindingErrors.Capture();
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
-        using var project = ProjectSetup.Open(game.Write(), pluginsOnly: true);
+        using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         var view = new ProjectView { DataContext = project };
         var window = new Window { Width = 1400, Height = 900, Content = view };

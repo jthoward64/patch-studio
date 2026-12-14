@@ -265,7 +265,7 @@ public sealed class ExportRunTests
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
-        var session = new ProjectSession(data, new Project(Guid.Empty, []), patchers);
+        var session = new ProjectSession(data, Project.Of([]), patchers);
         session.Do([new AddRule(new Edit(cuirass.FormKey, new SetName("Plate")))]);
         return session;
     }

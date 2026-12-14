@@ -32,7 +32,7 @@ public sealed class RealModlistSmokeTests
         {
             var label = modlist.Name ?? modlist.Source.ToString();
             var clock = Stopwatch.StartNew();
-            var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All, options: SessionOptions.Default with { Coverage = true });
+            var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All, options: SessionOptions.Default with { Coverage = true });
             var opened = clock.Elapsed;
             var armor = session.Records.Kind("Armor");
             var records = session.Contexts(armor, session.Records.Catalog(armor).Records.Take(Batch));

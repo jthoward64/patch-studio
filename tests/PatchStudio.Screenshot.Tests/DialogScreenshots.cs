@@ -65,7 +65,7 @@ public sealed class DialogScreenshots
         Shots.Folder();
         using var game = Armory.Write();
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [.. session.Records.Catalog(session.Records.Kind("Armor")).Records.Take(2).Select(r => r.FormKey)])]);
         var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Armory Patch");
         var window = new ExportWindow { ViewModel = export, RequestedThemeVariant = Shots.Theme(theme) };

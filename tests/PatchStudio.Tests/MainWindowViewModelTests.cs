@@ -52,7 +52,7 @@ public sealed class MainWindowViewModelTests
         await main.OpenSettings.Execute().ToTask().ConfigureAwait(true);
 
         var layouts = pages.OfType<LayoutsViewModel>().Single();
-        pages.SkipWhile(p => p is not ProjectSettingsViewModel).Skip(1).First().ShouldBe(layouts);
+        pages.SkipWhile(p => p is not GeneralViewModel).Skip(1).First().ShouldBe(layouts);
         layouts.Title.ShouldBe(Strings.LayoutsTitle);
         layouts.Selected = layouts.Layouts.First(l => !l.IsDefault);
         await layouts.MakeDefault.Execute().ToTask().ConfigureAwait(true);
@@ -209,8 +209,12 @@ public sealed class MainWindowViewModelTests
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var modlist = game.Write();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        var identity = ModlistIdentity.Of(modlist, Mutagen.Bethesda.GameRelease.SkyrimSE, "Skyrim");
         var file = game.Tree.File("Newer" + ProjectFile.Extension, $"""
-            <project xmlns="urn:patchstudio:project" version="9"><modlist id="{modlist.Id}"/><actions/></project>
+            <project xmlns="urn:patchstudio:project" version="9" name="Newer" activeLayer="1">
+              <modlist release="{identity.Release}" manager="{identity.Manager}" profile="{identity.Profile}" instance="{identity.Instance}" name="Skyrim"/>
+              <stack><layer id="1"/></stack><layers><layer id="1" name="L" target="esp"><actions/></layer></layers>
+            </project>
             """);
         main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
         bool? canSave = null;
@@ -481,9 +485,9 @@ public sealed class MainWindowViewModelTests
         offered.ShouldBe([main.Project!.Session!.Patchers.FindTrait("vanilla:VendorItemArmor")!.Group]);
         var actions = main.Project.Project.Actions;
         actions.OfType<AddRule>().ShouldHaveSingleItem().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
-        actions.OfType<IgnoreRuleFiles>().ShouldHaveSingleItem().Files.ShouldHaveSingleItem().ShouldEndWith("vendor.ini");
+        actions.ShouldHaveSingleItem();
         main.Status.ShouldBe(new StatusMessage(Formats.Format(Formats.NewProjectTookIn, 1, 1, "Tweaks", 1), StatusTone.Done));
-        main.Project.Session!.RuleFiles().ShouldHaveSingleItem().Path.ShouldEndWith("Chance_KID.ini");
+        main.Project.Session!.RuleFiles().Select(f => Path.GetFileName(f.Path)).ShouldBe(["vendor.ini", "Chance_KID.ini"], ignoreOrder: true);
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
         main.Project.Project.Actions.ShouldBeEmpty();
     });
@@ -676,48 +680,23 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
-    public Task ANewProjectCanLoadPluginsOnlyWhichTheSettingsProjectPageChangesAndTheProjectKeeps() => Headless.Run(async () =>
+    public Task ANewProjectIsNamedForItsModlistAndBoundToItWithOneActivePluginLayerAndTheInstalledFrameworksRead() => Headless.Run(async () =>
     {
         using var game = Import.RuleImportViewModelTests.Game();
-        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
-        main.ChooseModlist.RegisterHandler(context =>
-        {
-            context.Input.FromScratch.ShouldBeTrue();
-            context.Input.Load.LoadConfigs.ShouldBeTrue();
-            context.Input.Load.PluginsOnly = true;
-            context.SetOutput(context.Input.Choices.Single().Modlist);
-        });
-        IReadOnlyList<Type> pages = [];
-        main.ShowSettings.RegisterHandler(context =>
-        {
-            pages = [.. context.Input.Pages.Select(p => p.GetType())];
-            var page = context.Input.Pages.OfType<ProjectSettingsViewModel>().Single();
-            page.Load.PluginsOnly.ShouldBeTrue();
-            page.Load.LoadConfigs = true;
-            page.IsDirty.ShouldBeTrue();
-            context.Input.Ok.Execute().Subscribe();
-            context.SetOutput(Unit.Default);
-        });
+        var modlist = game.Write();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
-        var project = main.Project!;
+        using var project = main.Project!;
 
-        project.Project.Actions.ShouldBeEmpty();
-        (project.PluginsOnly, project.Project.PluginsOnly).ShouldBe((true, true));
-        project.Session!.InstalledRules().ShouldBeEmpty();
-        var context = project.Session.Contexts(project.Session.Records.Kind("Armor"), project.Session.Records.Catalog(project.Session.Records.Kind("Armor")).Records).Single();
-        project.Session.Rules(context).ShouldBeEmpty();
-        project.MarkSaved();
-
-        await main.OpenSettings.Execute().ToTask().ConfigureAwait(true);
-
-        pages.ShouldContain(typeof(ProjectSettingsViewModel));
-        await Ui.Until(() => !project.PluginsOnly && project.IsDirty, "the project to read the frameworks' files").ConfigureAwait(true);
-        project.Project.PluginsOnly.ShouldBeFalse();
-        project.Session.InstalledRules().ShouldNotBeEmpty();
-        project.Session.Rules(context).ShouldNotBeEmpty();
-        project.Dispose();
+        var saved = project.Project;
+        saved.Name.ShouldBe(project.ModlistName);
+        saved.Modlist.ShouldNotBeNull().Names(modlist, Mutagen.Bethesda.GameRelease.SkyrimSE).ShouldBeTrue();
+        var layer = saved.Layers.ShouldHaveSingleItem();
+        (layer.Target, saved.ActiveLayer, saved.Stack.ShouldHaveSingleItem()).ShouldBe((Core.Export.EspWriter.Id, layer.Id, new LayerItem(layer.Id)));
+        project.Session!.InstalledRules().ShouldNotBeEmpty();
     });
 
     internal static UserData Data(SkyrimMo2 game, Modlist modlist)

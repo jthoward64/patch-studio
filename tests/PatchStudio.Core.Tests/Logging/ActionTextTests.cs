@@ -25,7 +25,6 @@ public sealed class ActionTextTests
         ActionText.Of(new AddRule(rule)).ShouldBe("add rule on [000800:Armory.esp] doing SetName, AddKeyword");
         ActionText.Of(new ReplaceRule(rule with { Filter = new HasKeyword(new RuntimeKeyword("ArmorLight")) }, [rule, rule])).ShouldBe("replace rule by HasKeyword doing SetName, AddKeyword with 2 rules");
         ActionText.Of(new CreateRecord("Location", Helm, "LocArmory")).ShouldBe("create Location LocArmory [000801:Armory.esp]");
-        ActionText.Of(new IgnoreRuleFiles(["a_KID.ini", "b_KID.ini"])).ShouldBe("take in the rules of 2 files");
     }
 
     [Fact]

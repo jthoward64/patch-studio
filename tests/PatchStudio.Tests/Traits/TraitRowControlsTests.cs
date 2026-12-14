@@ -35,7 +35,7 @@ public sealed class TraitRowControlsTests
             "p",
             [new FakeTrait("snug", _ => [], exclusiveGroup: "fit"), new FakeTrait("loose", _ => [], exclusiveGroup: "fit"), new FakeTrait("padded", _ => [])],
             layout: new TraitSection(null, [new TraitRadios("Fit", ["snug", "loose"]), new TraitCheckboxes("Extras", ["padded"])]));
-        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [patcher])).ConfigureAwait(true);
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), [patcher])).ConfigureAwait(true);
         var armor = session.Records.Kind("Armor");
         var row = new RecordRowViewModel(armor, session.Records.Catalog(armor).Records.Single(), new Dictionary<int, string>());
         List<ProjectAction> acted = [];

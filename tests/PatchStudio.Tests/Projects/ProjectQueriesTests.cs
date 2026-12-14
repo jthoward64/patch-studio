@@ -18,7 +18,7 @@ public sealed class ProjectQueriesTests
     {
         using var game = new SkyrimMo2();
         var modlist = game.Write();
-        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), []), TestContext.Current.CancellationToken);
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), []), TestContext.Current.CancellationToken);
         var queries = new ProjectQueries(Task.FromResult(session));
         var file = new ModelFile(ModelPart.Model, "armor/missing.nif");
 
@@ -43,7 +43,7 @@ public sealed class ProjectQueriesTests
             game.Tree.File("game/Data/meshes/armor/helper.nif", saved.ToArray());
         }
         var modlist = game.Write();
-        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), []), TestContext.Current.CancellationToken);
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), []), TestContext.Current.CancellationToken);
         var queries = new ProjectQueries(Task.FromResult(session));
 
         var drawn = await queries.DrawAsync(new ModelFile(ModelPart.Model, "meshes/armor/helper.nif"));
@@ -57,7 +57,7 @@ public sealed class ProjectQueriesTests
         using var game = new SkyrimMo2();
         game.Tree.File("game/Data/meshes/armor/guard.nif", await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "assets", "skyrimse", "outfits", "guard", "cuirassf_1.nif"), TestContext.Current.CancellationToken));
         var modlist = game.Write();
-        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), []), TestContext.Current.CancellationToken);
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), []), TestContext.Current.CancellationToken);
         var queries = new ProjectQueries(Task.FromResult(session));
         var file = new ModelFile(ModelPart.Model, "meshes/armor/guard.nif");
 

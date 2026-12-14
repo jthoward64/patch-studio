@@ -15,18 +15,18 @@ public sealed class ActionHistoryTests
         var a = new ApplyTrait("p:a", []);
         var b = new ApplyTrait("p:b", []);
         var c = new ApplyTrait("p:c", []);
-        var history = new ActionHistory([a]);
+        var history = new ActionHistory([new LayerStep("1", [a])]);
 
-        history.Do([b]);
+        history.Do("1", [b]);
         history.Undo();
         history.CanRedo.ShouldBeTrue();
-        history.Actions.ShouldBe([a]);
+        history.Of("1").ShouldBe([a]);
         history.Redo();
-        history.Actions.ShouldBe([a, b]);
+        history.Of("1").ShouldBe([a, b]);
         history.Undo();
-        history.Do([c]);
+        history.Do("1", [c]);
 
-        history.Actions.ShouldBe([a, c]);
+        history.Of("1").ShouldBe([a, c]);
         history.CanRedo.ShouldBeFalse();
         history.CanUndo.ShouldBeTrue();
     }
@@ -38,11 +38,32 @@ public sealed class ActionHistoryTests
         var b = new ApplyTrait("p:b", []);
         var history = new ActionHistory([]);
 
-        history.Do([a, b]);
+        history.Do("1", [a, b]);
         history.Undo();
 
-        history.Actions.ShouldBeEmpty();
+        history.Of("1").ShouldBeEmpty();
         history.Redo();
-        history.Actions.ShouldBe([a, b]);
+        history.Of("1").ShouldBe([a, b]);
+    }
+
+    [Fact]
+    public void StepsGoIntoTheirLayersAndUndoTakesTheLatestWhicheverLayerItWasIn()
+    {
+        var a = new ApplyTrait("p:a", []);
+        var b = new ApplyTrait("p:b", []);
+        var c = new ApplyTrait("p:c", []);
+        var history = new ActionHistory([new LayerStep("1", [a]), new LayerStep("2", [])]);
+
+        history.Do("2", [b]);
+        history.Do("1", [c]);
+
+        history.Of("1").ShouldBe([a, c]);
+        history.Of("2").ShouldBe([b]);
+        history.Undo();
+        history.Of("1").ShouldBe([a]);
+        history.Of("2").ShouldBe([b]);
+        history.Undo();
+        history.Of("2").ShouldBeEmpty();
+        history.ByLayer.Keys.ShouldBe(["1"]);
     }
 }

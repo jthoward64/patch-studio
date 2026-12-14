@@ -26,7 +26,7 @@ public sealed class OutfitResetTests
         top.Keywords = [new FormLink<IKeywordGetter>(ArmorTop)];
         var other = armory.Armors.AddNew("Other");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new ApplyTrait("outfit:AND_Bra", [top.FormKey, other.FormKey]), new RemoveTrait("outfit:AND_ArmorTop", [top.FormKey])]);
         session.Do([new AddRule(new Edit(top.FormKey, new SetName("Renamed")))]);
         var armor = session.Records.Kind("Armor");

@@ -24,7 +24,6 @@ internal static class ProjectSetup
     /// <param name="options">How the session opens; the default when null.</param>
     /// <param name="kind">The record type picked once the project offers its types, as a user picks one; null to pick none.</param>
     /// <param name="patchers">The patchers; every built one when null.</param>
-    /// <param name="pluginsOnly">Whether the project leaves framework files unread.</param>
     /// <param name="readOnly">Whether the project is open read-only.</param>
     /// <param name="filters">The saved filters; none, in a new file, when null.</param>
     /// <param name="presets">The user's presets; none, in a new file, when null.</param>
@@ -32,12 +31,12 @@ internal static class ProjectSetup
     /// <param name="leftOff">Where the user left off in each project; a new folder when null.</param>
     /// <param name="runs">What each type of Recipe run was last run with; none, in a new file, when null.</param>
     public static ProjectViewModel Open(
-        Modlist modlist, string? layouts = null, SessionOptions? options = null, string? kind = "Armor", IReadOnlyList<IPatcher>? patchers = null, bool pluginsOnly = false, bool readOnly = false,
+        Modlist modlist, string? layouts = null, SessionOptions? options = null, string? kind = "Armor", IReadOnlyList<IPatcher>? patchers = null, bool readOnly = false,
         SavedFilters? filters = null, UserPresets? presets = null, string? path = null, LeftOffFiles? leftOff = null,
         RunSettings? runs = null)
     {
         var project = new ProjectViewModel(
-            path, new Project(modlist.Id, []) { PluginsOnly = pluginsOnly }, readOnly, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), patchers ?? BuiltPatchers.All,
+            path, Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test")), readOnly, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), patchers ?? BuiltPatchers.All,
             options ?? SessionOptions.Default,
             new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
             filters ?? SavedFilters.Load(Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml")),

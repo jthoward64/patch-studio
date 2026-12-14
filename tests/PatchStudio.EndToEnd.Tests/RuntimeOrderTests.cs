@@ -23,7 +23,7 @@ public sealed class RuntimeOrderTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher/armor/a.ini", "filterByKeywords=ArmorHeavy:bipedSlotsToAdd=22\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var armor = session.Records.Kind("Armor");
         var context = session.Contexts(armor, session.Records.Catalog(armor).Records).Single(c => c.FormKey == plate.FormKey);
         IReadOnlyList<int> Slots() => [.. session.SlotsListed(armor)[plate.FormKey]!.Order()];

@@ -27,7 +27,7 @@ public sealed class SelectionAfterDockMoveTests
         var armory = game.Mod("Armory");
         armory.Armors.AddNew("Cuirass").Name = "Cuirass";
         armory.Armors.AddNew("Gauntlets").Name = "Gauntlets";
-        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"), pluginsOnly: true);
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
         var records = project.Records!;
         await Ui.Until(() => project.Session is not null && records.Rows.Count == 2, "the armors to be listed", () => $"{records.Rows.Count} rows: {string.Join(", ", records.Rows.Select(r => r.Name))}").ConfigureAwait(true);
         var view = new ProjectView { DataContext = project };

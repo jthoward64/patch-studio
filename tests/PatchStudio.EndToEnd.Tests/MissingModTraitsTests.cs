@@ -20,8 +20,8 @@ public sealed class MissingModTraitsTests
         OutfitFrameworks.Load(game, "ANDD Female");
         var modlist = game.Write();
 
-        var without = SkyrimMo2.Open(modlist, new Project(modlist.Id, []), SessionOptions.Default);
-        var with = SkyrimMo2.Open(modlist, new Project(modlist.Id, []), SessionOptions.Default with { OffersMissing = true });
+        var without = SkyrimMo2.Open(modlist, Project.Of([]), SessionOptions.Default);
+        var with = SkyrimMo2.Open(modlist, Project.Of([]), SessionOptions.Default with { OffersMissing = true });
 
         without.Patchers.FindTrait("outfit:EroticArmor").ShouldBeNull();
         with.Patchers.FindTrait("outfit:EroticArmor").ShouldNotBeNull().Trait.Info.Missing.ShouldBe("SexLabAroused.esm");
@@ -35,7 +35,7 @@ public sealed class MissingModTraitsTests
         OutfitFrameworks.Load(game, "ANDD Female");
         var top = game.Mod("Armory").Armors.AddNew("Top");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []), SessionOptions.Default with { OffersMissing = true });
+        var session = SkyrimMo2.Open(modlist, Project.Of([]), SessionOptions.Default with { OffersMissing = true });
 
         session.Do([new ApplyTrait("outfit:AND_Bra", [top.FormKey])]);
         session.Plan(ExportFormat.Plugin).MissingMasters(session.Modlist).ShouldBeEmpty();

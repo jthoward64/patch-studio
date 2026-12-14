@@ -72,7 +72,7 @@ public sealed class ReferenceIndexTests
     {
         using var tree = new TempTree();
         var ids = Modlist(tree, out var data);
-        var session = new ProjectSession(data, new Project(Guid.Empty, []), []);
+        var session = new ProjectSession(data, Project.Of([]), []);
 
         (await session.ReferencesOf([ids.Chair])).Select(r => r.Reference).ShouldBe([ids.InsideChair]);
         var replay = session.Do(
@@ -96,7 +96,7 @@ public sealed class ReferenceIndexTests
     {
         using var tree = new TempTree();
         var ids = Modlist(tree, out var data);
-        var modlist = new ProjectSession(data, new Project(Guid.Empty, []), []).Modlist;
+        var modlist = new ProjectSession(data, Project.Of([]), []).Modlist;
 
         modlist.Placement(ids.InsideChair).ShouldBe(new ReferencePlacement(ids.Inn, null));
         modlist.Placement(ids.OutsideBench).ShouldBe(new ReferencePlacement(ids.Field, ids.World));
@@ -108,7 +108,7 @@ public sealed class ReferenceIndexTests
     {
         using var tree = new TempTree();
         var ids = Modlist(tree, out var data);
-        var session = new ProjectSession(data, new Project(Guid.Empty, []), []);
+        var session = new ProjectSession(data, Project.Of([]), []);
 
         var replay = session.Do(
         [

@@ -294,7 +294,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         using var modlists = new ModlistsViewModel(_data.Modlists, library.Stored, library.Discovered);
-        using var settings = new SettingsViewModel([new GeneralViewModel(_gui, new CachesViewModel(CacheFolder.Root, () => Project?.Session?.ForgetKept())), .. Project is { Session: not null } open ? [new ProjectSettingsViewModel(open), new LayoutsViewModel(open)] : Array.Empty<ISettingsPage>(), modlists, new PatchersViewModel(_loaded, _settings, Project?.Session?.Patchers)]);
+        using var settings = new SettingsViewModel([new GeneralViewModel(_gui, new CachesViewModel(CacheFolder.Root, () => Project?.Session?.ForgetKept())), .. Project is { Session: not null } open ? [new LayoutsViewModel(open)] : Array.Empty<ISettingsPage>(), modlists, new PatchersViewModel(_loaded, _settings, Project?.Session?.Patchers)]);
         await ShowSettings.Handle(settings).ConfigureAwait(true);
     }
 
@@ -309,8 +309,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
         if (await ChooseModlist.Handle(picker).ConfigureAwait(true) is { } modlist)
         {
             var name = ModlistNames.Of(modlist);
-            Log.For(ProjectLog.Category).Created(name, picker.Load.PluginsOnly, picker.ImportFromGame);
-            var project = Project = ProjectFor(null, new Project(modlist.Id, []) { PluginsOnly = picker.Load.PluginsOnly }, readOnly: false, library);
+            Log.For(ProjectLog.Category).Created(name, picker.ImportFromGame);
+            var identity = modlist.Source.ReadGame() is { } game ? ModlistIdentity.Of(modlist, game, name) : null;
+            var project = Project = ProjectFor(null, Core.Projects.Project.New(name, identity), readOnly: false, library);
             if (picker.ImportFromGame)
             {
                 await TakeInRulesAsync(project).ConfigureAwait(true);
@@ -391,7 +392,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         if (await project.Opened.ConfigureAwait(true) is { } session)
         {
-            await TakeInAsync(project, session, Strings.TakingInRules, () => session.RuleFiles(), running: true, taken => Formats.Format(Formats.NewProjectTookIn,
+            await TakeInAsync(project, session, Strings.TakingInRules, () => session.RuleFiles(), taken => Formats.Format(Formats.NewProjectTookIn,
                 taken.Rules, taken.Files, Punctuation.List(taken.Whole.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)), taken.Left)).ConfigureAwait(true);
         }
     }
@@ -414,12 +415,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
-        await TakeInAsync(project, session, Formats.Format(Formats.ReadingRuleFolder, name), () => session.RuleFilesIn(folder), running: false,
+        await TakeInAsync(project, session, Formats.Format(Formats.ReadingRuleFolder, name), () => session.RuleFilesIn(folder),
             taken => Formats.Format(Formats.FolderTookIn, taken.Rules, taken.Files, name, taken.Left)).ConfigureAwait(true);
     }
 
     // the changes the user picks of the files' rules, as one undo step
-    private async Task TakeInAsync(ProjectViewModel project, ProjectSession session, string reading, Func<IReadOnlyList<RuleFile>> read, bool running, Func<TakenIn, string> said)
+    private async Task TakeInAsync(ProjectViewModel project, ProjectSession session, string reading, Func<IReadOnlyList<RuleFile>> read, Func<TakenIn, string> said)
     {
         IReadOnlyList<RuleFile> files = [], promoted = [];
         await project.WorkAsync(reading, async progress =>
@@ -440,7 +441,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         bool Keep(Contract.Edits.Change change) => chosen.Contains(ImportGroups.Of(change, session.Patchers));
-        await project.Act.Execute(RuleImport.Actions(promoted, Keep, running));
+        await project.Act.Execute(RuleImport.Actions(promoted, Keep));
         var whole = promoted.Where(f => f.Rules.All(r => r.Changes.All(Keep))).ToList();
         Status = new(ImportText.WithUnmatched(said(new TakenIn(
             promoted.Sum(f => f.Rules.Count(r => r.Changes.Any(Keep))), promoted.Count(f => f.Rules.Any(r => r.Changes.Any(Keep))), whole, files.Count - whole.Count)),

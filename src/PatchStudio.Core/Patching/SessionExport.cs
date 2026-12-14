@@ -39,7 +39,7 @@ internal sealed class SessionExport
         Func<SessionState> state)
     {
         (_modlist, _records, _installed, _state) = (modlist, records, installed, state);
-        _formats = [with(project.Formats)];
+        _formats = [];
         _keywordIds = new Dictionary<string, uint>(project.KeywordIds, StringComparer.OrdinalIgnoreCase);
         var addons = resolver.Kind("ArmorAddon");
         _release = data.Source.Release;

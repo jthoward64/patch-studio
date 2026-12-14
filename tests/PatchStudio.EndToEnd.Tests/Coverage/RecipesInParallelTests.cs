@@ -43,7 +43,7 @@ public sealed class RecipesInParallelTests
             using var game = new SkyrimMo2();
             var all = Outfits(game);
             var modlist = game.Write();
-            return Run(SkyrimMo2.Open(modlist, new Project(modlist.Id, [])), armors(all), sex);
+            return Run(SkyrimMo2.Open(modlist, Project.Of([])), armors(all), sex);
         }
 
         Check(Open, 4, "outfit:");

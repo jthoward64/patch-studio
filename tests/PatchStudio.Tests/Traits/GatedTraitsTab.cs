@@ -74,7 +74,7 @@ internal sealed class GatedTraitsTab : IDisposable
             return [];
         });
         var modlist = gated._game.Write();
-        var session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [new FakePatcher("p", [new FakeTrait("tag", _ => [])], [recipe, after])]));
+        var session = Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), [new FakePatcher("p", [new FakeTrait("tag", _ => [])], [recipe, after])]));
         var opened = await session.ConfigureAwait(true);
         gated._armor = opened.Records.Kinds.Single(k => k.Name == "Armor");
         gated._rows = opened.Records.Catalog(gated._armor).Records.ToDictionary(r => r.EditorId!, r => new RecordRowViewModel(gated._armor, r, new Dictionary<int, string>()));

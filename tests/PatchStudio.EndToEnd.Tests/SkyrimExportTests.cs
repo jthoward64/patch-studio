@@ -26,7 +26,7 @@ public sealed class SkyrimExportTests
         using var game = new SkyrimMo2(Keywords);
         var plate = PlateCuirass(game);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
         var replay = session.Do(Accepting(session, plate.FormKey, "vanilla:suggest"));
@@ -49,7 +49,7 @@ public sealed class SkyrimExportTests
         using var game = new SkyrimMo2(Keywords);
         var plate = PlateCuirass(game);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey]), new SetFlag(FlagKind.Done, [plate.FormKey])]);
         var path = game.Tree.Path("Armory" + ProjectFile.Extension);
 
@@ -58,7 +58,7 @@ public sealed class SkyrimExportTests
         var reopened = SkyrimMo2.Open(modlist, loaded.Project);
 
         loaded.ReadOnly.ShouldBeFalse();
-        loaded.Project.ModlistId.ShouldBe(modlist.Id);
+        loaded.Project.SameAs(session.Project with { Layers = loaded.Project.Layers }).ShouldBeTrue();
         reopened.Replay.Problems.ShouldBeEmpty();
         reopened.Replay.Edits.ShouldBe(session.Replay.Edits);
         reopened.Replay.Flags.ShouldBe(session.Replay.Flags);
@@ -73,7 +73,7 @@ public sealed class SkyrimExportTests
         var plate = PlateCuirass(game);
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
         ChooseKidAndSkyPatcher(session);
@@ -93,7 +93,7 @@ public sealed class SkyrimExportTests
         var plate = PlateCuirass(game);
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var vendor = game.Keyword("VendorItemArmor");
         static string Key(FormKey k) => $"{k.ModKey.FileName}|0x{k.ID:X}";
 
@@ -126,7 +126,7 @@ public sealed class SkyrimExportTests
         var plate = PlateCuirass(game);
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new AddRule(new Edit(plate.FormKey, new AddBipedSlot(52))), new AddRule(new Edit(plate.FormKey, new RemoveBipedSlot(32)))]);
         session.ChooseFormat(new EditType(nameof(AddBipedSlot), "Armor"), "skypatcher");
         session.ChooseFormat(new EditType(nameof(RemoveBipedSlot), "Armor"), "skypatcher");
@@ -136,7 +136,7 @@ public sealed class SkyrimExportTests
         result.Problems.ShouldBeEmpty();
         game.Tree.Lines($"out/{Path}").ShouldContain($"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:bipedSlotsToAdd=22:bipedSlotsToRemove=2");
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
-        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+        var installed = SkyrimMo2.Open(game.Write(), Project.Of([]));
         var armor = installed.Records.Kind("Armor");
 
         installed.SlotsListed(armor)[plate.FormKey]!.ShouldBe([52]);
@@ -149,7 +149,7 @@ public sealed class SkyrimExportTests
         var plate = PlateCuirass(game);
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var (light, cuirass, heavy, vendor) = (game.Keyword("ArmorLight"), game.Keyword("ArmorCuirass"), game.Keyword("ArmorHeavy"), game.Keyword("VendorItemArmor"));
         var filter = new AllOf(
         [
@@ -177,7 +177,7 @@ public sealed class SkyrimExportTests
         var robe = later.Armors.AddNew("Robe");
         var hybrid = later.Armors.AddNew("HybridCuirass");
         hybrid.Keywords = [new FormLink<IKeywordGetter>(light), new FormLink<IKeywordGetter>(heavy)];
-        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+        var installed = SkyrimMo2.Open(game.Write(), Project.Of([]));
         var armor = installed.Records.Kind("Armor");
         var given = installed.Contexts(armor, installed.Records.Catalog(armor).Records)
             .ToDictionary(c => c.FormKey, c => installed.Baseline(c).Select(e => e.Edit.Change).ToList());
@@ -194,7 +194,7 @@ public sealed class SkyrimExportTests
         using var game = new SkyrimMo2(Keywords);
         var plate = PlateCuirass(game);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var (light, cuirass, heavy, vendor) = (game.Keyword("ArmorLight"), game.Keyword("ArmorCuirass"), game.Keyword("ArmorHeavy"), game.Keyword("VendorItemArmor"));
         var filter = new AllOf(
         [
@@ -225,7 +225,7 @@ public sealed class SkyrimExportTests
         var hybrid = later.Armors.AddNew("HybridCuirass");
         hybrid.Keywords = [new FormLink<IKeywordGetter>(light), new FormLink<IKeywordGetter>(heavy)];
         var robe = later.Armors.AddNew("Robe");
-        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+        var installed = SkyrimMo2.Open(game.Write(), Project.Of([]));
         var armor = installed.Records.Kind("Armor");
         var given = installed.Contexts(armor, installed.Records.Catalog(armor).Records)
             .ToDictionary(c => c.FormKey, c => installed.Baseline(c).Select(e => e.Edit.Change).ToList());
@@ -247,7 +247,7 @@ public sealed class SkyrimExportTests
         var draugr = town.Npcs.AddNew("DraugrGuard");
         draugr.Keywords = [new FormLink<IKeywordGetter>(guardKw), new FormLink<IKeywordGetter>(undead)];
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var (hasGuard, hasUndead) = (new HasKeyword(new KeywordForm(guardKw)), new HasKeyword(new KeywordForm(undead)));
         session.Do([new AddRule(new Rule(new AllOf([new RecordTypeIs("Npc"), hasGuard, new Negated(hasUndead)]), [new AddKeyword(new KeywordForm(marked))]))]);
         session.ChooseFormat(new EditType(nameof(AddKeyword), "Npc"), "spid");
@@ -274,7 +274,7 @@ public sealed class SkyrimExportTests
         var recruit = later.Npcs.AddNew("Recruit");
         recruit.Keywords = [new FormLink<IKeywordGetter>(guardKw)];
         var hermit = later.Npcs.AddNew("Hermit");
-        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+        var installed = SkyrimMo2.Open(game.Write(), Project.Of([]));
         var npc = installed.Records.Kind("Npc");
         var given = installed.Contexts(npc, installed.Records.Catalog(npc).Records)
             .ToDictionary(c => c.FormKey, c => installed.Baseline(c).Select(e => e.Edit.Change).ToList());
@@ -305,7 +305,7 @@ public sealed class SkyrimExportTests
         var other = Made(game.Mod("Other"), "OtherCuirass", BipedObjectFlag.Body);
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var filter = new AllOf(
         [
             new RecordTypeIs("Armor"),
@@ -330,7 +330,7 @@ public sealed class SkyrimExportTests
             ? $"Keyword = VendorItemArmor|Armor|0x{light.ID:X}~Skyrim.esm+Armory.esp|32,AR(10/999999999)|100"
             : $"filterByKeywords=Skyrim.esm|{light.ID:X}:restrictToBipedSlots=2:filterByModNames=Armory.esp:keywordsToAdd=Skyrim.esm|{vendor.ID:X}");
         game.Files("Out", path, File.ReadAllText(game.Tree.Path($"out/{path}")));
-        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+        var installed = SkyrimMo2.Open(game.Write(), Project.Of([]));
         var armor = installed.Records.Kind("Armor");
         var given = installed.Contexts(armor, installed.Records.Catalog(armor).Records)
             .ToDictionary(c => c.FormKey, c => installed.Baseline(c).Select(e => e.Edit.Change).ToList());
@@ -346,7 +346,7 @@ public sealed class SkyrimExportTests
         using var game = new SkyrimMo2(Keywords);
         PlateCuirass(game);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var filter = new AllOf([new RecordTypeIs("Armor"), new AnyOf([new HasBipedSlot(32), new HasBipedSlot(30)])]);
         session.Do([new AddRule(new Rule(filter, [new AddKeyword(new KeywordForm(game.Keyword("VendorItemArmor")))]))]);
         session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "kid");
@@ -363,7 +363,7 @@ public sealed class SkyrimExportTests
         using var game = new SkyrimMo2(Keywords);
         var plate = PlateCuirass(game);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         Edit[] edits =
         [
             new(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("VendorItemArmor")))),
@@ -375,7 +375,7 @@ public sealed class SkyrimExportTests
         const string Path = "SKSE/Plugins/OutfitKeywordTagger/Edits.json";
         ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
-        var installed = SkyrimMo2.Open(game.Write(), new Project(modlist.Id, []));
+        var installed = SkyrimMo2.Open(game.Write(), Project.Of([]));
 
         var imported = PatcherImport.Run(installed.Patchers.Importers.ShouldHaveSingleItem()).Unwrap();
 
@@ -399,7 +399,7 @@ public sealed class SkyrimExportTests
         });
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableCellPatching=1\niEnableLocationPatching=1\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var cells = session.Records.Kind("Cell");
         var innContext = session.Contexts(cells, session.Records.Catalog(cells).Records.Where(r => r.FormKey == inn.FormKey));
         session.Do(NewLocations.Plan(session.Project.Actions, "PS_Hamlet", "Hamlet", new Dictionary<RecordLink, FormKey> { [RecordLink.ParentLocation] = hold.FormKey }, innContext, session.Replay, session.Writers).Actions);
@@ -439,7 +439,7 @@ public sealed class SkyrimExportTests
         using var game = new SkyrimMo2(Keywords);
         var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass").FormKey;
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         string[] types = ["Outfit", "LeveledItem", "Keyword", "FormList"];
         var created = types.ToDictionary(t => t, t =>
         {
@@ -482,7 +482,7 @@ public sealed class SkyrimExportTests
         using var game = new SkyrimMo2(Keywords);
         game.Mod("Armory").Armors.AddNew("Cuirass");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         foreach (var type in CreatableKinds.Names)
         {
             session.Do(NewRecords.Plan(session.Project.Actions, type, "PS_Empty" + type, null, new Dictionary<RecordLink, FormKey>()).Actions).Problems.ShouldBeEmpty();
@@ -505,7 +505,7 @@ public sealed class SkyrimExportTests
         var master = game.Plugin(ModKey.FromFileName("Foo.esm")).Armors.AddNew("MasterBoots");
         var plugin = game.Plugin(ModKey.FromFileName("Foo.esp")).Armors.AddNew("PluginBoots");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var vendor = game.Keyword("VendorItemArmor");
 
         session.Do([new AddRule(new Edit(master.FormKey, new AddKeyword(new KeywordForm(vendor)))), new AddRule(new Edit(plugin.FormKey, new AddKeyword(new KeywordForm(vendor))))]);

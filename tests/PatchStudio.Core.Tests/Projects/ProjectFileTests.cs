@@ -20,7 +20,7 @@ public sealed class ProjectFileTests
     private static readonly FormKey List = FormKey.Factory("000803:Lists.esp");
 
     [Fact]
-    public void RoundTripsEveryActionAndEdit()
+    public void RoundTripsEveryLayerWithItsActionsTheStackAndTheSettings()
     {
         using var tree = new TempTree();
         var path = tree.Path("Armor" + ProjectFile.Extension);
@@ -50,81 +50,103 @@ public sealed class ProjectFileTests
             new SetFlag(FlagKind.Suspect, [Cuirass, Boots]),
             new SetFlag(FlagKind.None, [Boots]),
             new AddRule(new Rule(new RecordTypeIs("Armor"), [new AddKeyword(new KeywordForm(Heavy))], new RuleSource("Data/SKSE/Plugins/SkyPatcher/armor/Mod/a.ini", 3))),
-            new IgnoreRuleFiles(["Data/SKSE/Plugins/SkyPatcher/armor/Mod/a.ini", "Heavy_KID.ini"]),
         ];
-        var id = Guid.NewGuid();
-
-        var formats = new Dictionary<EditType, string>
+        RulesLayer[] layers =
+        [
+            new("a1", "Hand <edits> & \"more\"", EspWriter.Id, actions[..^1]),
+            new("k2", "Keywords", "kid", [actions[^1]]),
+            new("off", "Off", EspWriter.Id, []),
+        ];
+        var project = new Project(
+            "Armor & <Co>", new ModlistIdentity(Mutagen.Bethesda.GameRelease.SkyrimSE, ModlistManager.Mo2, "Default", "Skyrim Main", "Skyrim: Main"),
+            layers, [new LayerItem("a1"), new FolderItem("Rules", [new LayerItem("k2"), new LayerItem("off", Enabled: false)])], "k2")
         {
-            [new EditType(nameof(AddKeyword), "Armor")] = "skypatcher",
-            [new EditType(EditType.Name, "Weapon")] = "kid",
+            OutputNames = new Dictionary<string, string> { [EspWriter.Id] = "Armor Patch", ["kid"] = "Armor" },
+            PluginAnchor = ModKey.FromFileName("Lists.esp"),
+            LowerRange = false,
+            KeywordIds = new Dictionary<string, uint> { ["PS_Tag"] = 0x801 },
         };
 
-        var recordTypes = new Dictionary<FormKey, string> { [Cuirass] = "Armor", [List] = "LeveledItem" };
-
-        ProjectFile.Save(path, new Project(id, actions) { Formats = formats, RecordTypes = recordTypes, PluginsOnly = true });
+        ProjectFile.Save(path, project);
         var loaded = ProjectFile.Load(path).Unwrap();
 
         loaded.ReadOnly.ShouldBeFalse();
-        loaded.Project.ModlistId.ShouldBe(id);
+        loaded.Project.SameAs(project with { Layers = loaded.Project.Layers }).ShouldBeTrue();
+        loaded.Project.Layers.Select(l => (l.Id, l.Name, l.Target, string.Join('|', l.Actions.Select(Describe))))
+            .ShouldBe(layers.Select(l => (l.Id, l.Name, l.Target, string.Join('|', l.Actions.Select(Describe)))), ignoreOrder: true);
         loaded.Project.Actions.Select(Describe).ShouldBe(actions.Select(Describe));
-        loaded.Project.Formats.ShouldBe(formats, ignoreOrder: true);
-        loaded.Project.SameAs(loaded.Project with { Formats = new Dictionary<EditType, string>(formats) }).ShouldBeTrue();
-        loaded.Project.SameAs(loaded.Project with { Formats = new Dictionary<EditType, string>() }).ShouldBeFalse();
-        loaded.Project.PluginsOnly.ShouldBeTrue();
-        loaded.Project.SameAs(loaded.Project with { PluginsOnly = false }).ShouldBeFalse();
-        loaded.Project.RecordTypes.ShouldBe(recordTypes, ignoreOrder: true);
-        loaded.Project.SameAs(loaded.Project with { RecordTypes = new Dictionary<FormKey, string>() }).ShouldBeTrue();
+        loaded.Project.Enabled.Select(l => l.Id).ShouldBe(["a1", "k2"]);
+        loaded.Project.Active.ShouldNotBeNull().Target.ShouldBe("kid");
+        Project[] different =
+        [
+            project with { Name = "Other" },
+            project with { Modlist = null },
+            project with { ActiveLayer = "a1" },
+            project with { PluginAnchor = null },
+            project with { LowerRange = null },
+            project with { OutputNames = new Dictionary<string, string>() },
+            project with { KeywordIds = new Dictionary<string, uint>() },
+            project with { Stack = [new LayerItem("a1"), new LayerItem("k2"), new LayerItem("off", Enabled: false)] },
+            project with { Layers = [layers[0], layers[1] with { Target = "spid" }, layers[2]] },
+            project with { Layers = [layers[0] with { Actions = actions[..^2] }, layers[1], layers[2]] },
+        ];
+        different.ShouldAllBe(d => !project.SameAs(d));
     }
 
     [Fact]
     public void NewerFilesAreReadOnlyAndSkipWhatTheyCannotRead()
     {
         using var tree = new TempTree();
-        var id = Guid.NewGuid();
-        var path = tree.File("new.patchstudio", $"""
-            <project xmlns="urn:patchstudio:project" version="9"><modlist id="{id}"/>
-              <actions><setFlag flag="Done"><record>000801:Base.esm</record></setFlag><future/></actions>
+        var path = tree.File("new.patchstudio", """
+            <project xmlns="urn:patchstudio:project" version="9" name="New"><modlist release="FutureGame" manager="Mo2" name="Next"/>
+              <stack><layer id="1"/><future/></stack>
+              <layers><layer id="1" name="L" target="esp"><actions><setFlag flag="Done"><record>000801:Base.esm</record></setFlag><future/></actions></layer><layer/></layers>
             </project>
             """);
 
         var loaded = ProjectFile.Load(path).Unwrap();
 
         loaded.ReadOnly.ShouldBeTrue();
+        loaded.Project.Modlist.ShouldBeNull();
+        loaded.Project.Stack.ShouldBe([new LayerItem("1")]);
         loaded.Project.Actions.Select(Describe).ShouldBe([Describe(new SetFlag(FlagKind.Done, [Cuirass]))]);
         Should.Throw<ProblemException>(() => ProjectFile.Save(path, loaded.Project)).Problem.ShouldBeOfType<WrittenByNewer>();
     }
 
     [Fact]
-    public void FormatsAndKeywordIdsThatDoNotReadAreSkippedAndTheFirstOfARepeatKept()
+    public void OutputsKeywordIdsAndLayersThatDoNotReadAreSkippedAndTheFirstOfARepeatKept()
     {
         using var tree = new TempTree();
-        var id = Guid.NewGuid();
-        var newer = tree.File("new.patchstudio", $"""
-            <project xmlns="urn:patchstudio:project" version="9"><modlist id="{id}"/><actions/>
-              <formats><format kind="Keywords" recordType="Armor" writer="kid"/><format kind="Keywords" recordType="Armor" writer="esp"/><format kind="Names"/></formats>
+        var newer = tree.File("new.patchstudio", """
+            <project xmlns="urn:patchstudio:project" version="9" name="New">
+              <outputs><output target="kid" name="First"/><output target="kid" name="Second"/><output name="NoTarget"/></outputs>
+              <stack/>
+              <layers><layer id="1" name="A" target="esp"><actions/></layer><layer id="1" name="B" target="esp"><actions/></layer></layers>
               <keywordIds><keyword editorId="PS_Tag" id="FFFFFF"/><keyword editorId="ps_tag" id="FFFFFE"/><keyword editorId="PS_Bad" id="xyz"/><keyword id="000001"/></keywordIds>
             </project>
             """);
-        var current = tree.File("now.patchstudio", $"""
-            <project xmlns="urn:patchstudio:project" version="0"><modlist id="{id}"/><actions/>
+        var current = tree.File("now.patchstudio", """
+            <project xmlns="urn:patchstudio:project" version="0" name="Now"><stack/><layers/>
               <keywordIds><keyword editorId="PS_Tag" id="FFFFFF"/><keyword editorId="ps_tag" id="FFFFFE"/></keywordIds>
             </project>
             """);
 
         var loaded = ProjectFile.Load(newer).Unwrap().Project;
 
-        loaded.Formats.ShouldBe(new Dictionary<EditType, string> { [new EditType("Keywords", "Armor")] = "kid" });
+        loaded.OutputNames.ShouldBe(new Dictionary<string, string> { ["kid"] = "First" });
+        loaded.Layers.ShouldHaveSingleItem().Name.ShouldBe("A");
         loaded.KeywordIds.ShouldBe(new Dictionary<string, uint> { ["PS_Tag"] = 0xFFFFFF });
         ProjectFile.Load(current).Unwrap().Project.KeywordIds.ShouldBe(new Dictionary<string, uint> { ["PS_Tag"] = 0xFFFFFF });
     }
 
     [Theory]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="not-a-guid"/><actions/></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"/>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><addRule><form form="000801:Base.esm"/><changes><hasTrait trait="noqualifier"/></changes></addRule></actions></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions><addEdit><addKeyword target="000801:Base.esm"/></addEdit></actions></project>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><modlist id="0f8fad5b-d9cb-469f-a165-70867728950e"/><actions/><formats><format kind="AddKeyword" recordType="Armor" writer="kid"/><format kind="AddKeyword" recordType="Armor" writer="okt"/></formats></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><modlist release="NotAGame" manager="Mo2" name="M"/><stack/><layers/></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"/>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><stack/><layers/></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack/><layers><layer id="1" name="L" target="esp"><actions><addRule><form form="000801:Base.esm"/><changes><hasTrait trait="noqualifier"/></changes></addRule></actions></layer></layers></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack/><layers><layer id="1" name="L" target="esp"><actions><addEdit><addKeyword target="000801:Base.esm"/></addEdit></actions></layer></layers></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack/><layers><layer id="1" name="A" target="esp"><actions/></layer><layer id="1" name="B" target="esp"><actions/></layer></layers></project>""")]
+    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><outputs><output target="kid" name="A"/><output target="kid" name="B"/></outputs><stack/><layers/></project>""")]
     [InlineData("""<modlists xmlns="urn:patchstudio:modlists" version="0"/>""")]
     public void RejectsWhatIsNotAProject(string xml)
     {
@@ -219,7 +241,7 @@ public sealed class ProjectFileTests
             ]);
         ProjectAction[] actions = [new AddRule(rule), new RemoveRule(rule)];
 
-        ProjectFile.Save(path, new Project(Guid.NewGuid(), actions));
+        ProjectFile.Save(path, Project.Of(actions));
 
         ProjectFile.Load(path).Unwrap().Project.Actions.ShouldBe(actions);
     }
@@ -233,7 +255,6 @@ public sealed class ProjectFileTests
         ReplaceRule a => $"replace {Describe(a.Old)} with {string.Join(';', a.New.Select(Describe))}",
         ApplyTrait or RemoveTrait or DismissSuggestion or RestoreKeyword => throw new System.Diagnostics.UnreachableException(),
         SetFlag a => $"flag {a.Flag} {string.Join(',', a.Records)}",
-        IgnoreRuleFiles a => $"ignore {string.Join(',', a.Files)}",
     };
 
     private static string Describe(Rule rule) =>

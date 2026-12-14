@@ -25,7 +25,6 @@ internal static class ActionText
         AddRule a => $"add {Of(a.Rule)}",
         RemoveRule a => $"remove {Of(a.Rule)}",
         ReplaceRule a => $"replace {Of(a.Old)} with {a.New.Count} rules",
-        IgnoreRuleFiles a => $"take in the rules of {a.Files.Count} files",
         CreateRecord a => $"create {a.RecordType} {a.EditorId} [{a.Record}]",
         DismissSuggestion a => $"dismiss Trait {a.Trait} suggested by {a.Recipe} for {Records(a.Records)}",
         SetFlag a => $"flag {Records(a.Records)} {a.Flag}",

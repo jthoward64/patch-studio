@@ -768,15 +768,6 @@
   <data name="NewProjectImport" xml:space="preserve">
     <value>从游戏导入：把所有能读取的已安装补丁器配置纳入项目，供你更改并按需导出(_I)</value>
   </data>
-  <data name="ProjectLoad" xml:space="preserve">
-    <value>编辑器读取的内容</value>
-  </data>
-  <data name="ProjectLoadConfigs" xml:space="preserve">
-    <value>Plugin 和已安装的补丁器配置（KID、SPID、SkyPatcher、RobCo 等）(_P)</value>
-  </data>
-  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
-    <value>仅 plugin：不读取已安装的补丁器配置，但它们在游戏中仍会生效(_L)</value>
-  </data>
   <data name="TakingInRules" xml:space="preserve">
     <value>正在导入已安装的规则…</value>
   </data>
@@ -1560,9 +1551,6 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>面板(_P)</value>
   </data>
-  <data name="ExportTakenInHint" xml:space="preserve">
-    <value>此补丁包含这 {0} 个已导入规则文件的规则。请在模组管理器中停用这些文件，以免它们在游戏中再次生效：{1}。</value>
-  </data>
   <data name="ExportZip" xml:space="preserve">
     <value>单个 .zip 压缩包(_Z)</value>
   </data>
@@ -1607,9 +1595,6 @@
   </data>
   <data name="SettingsGeneral" xml:space="preserve">
     <value>常规</value>
-  </data>
-  <data name="SettingsProject" xml:space="preserve">
-    <value>项目</value>
   </data>
   <data name="SettingsReopenLastProject" xml:space="preserve">
     <value>启动时重新打开上次的项目(_R)</value>

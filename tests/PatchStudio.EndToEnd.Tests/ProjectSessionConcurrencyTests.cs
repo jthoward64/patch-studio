@@ -44,7 +44,7 @@ public sealed class ProjectSessionConcurrencyTests
         game.Files("KID", "Rules_KID.ini", "Keyword = PS_Kid|Armor|NONE|HEAVY|100\n");
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var kind = session.Records.Kind("Armor");
         var catalog = session.Records.Catalog(kind).Records;
         var clock = Stopwatch.StartNew();

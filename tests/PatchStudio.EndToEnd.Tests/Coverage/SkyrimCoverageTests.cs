@@ -28,7 +28,7 @@ public sealed class SkyrimCoverageTests
         var guard = SkyrimWearers.Outfit(game, outfits, race, "guard/cuirassf_1.nif", BipedObjectFlag.Body);
         var barbarian = SkyrimWearers.Outfit(game, outfits, race, "barbarian/torsof_1.nif", BipedObjectFlag.Body);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var coverage = new SessionCoverage(session);
         double Share(Armor armor, BodyRegion region) => Covered.Share(coverage, ListedRecord.Of(session, armor.FormKey), region);
 
@@ -63,7 +63,7 @@ public sealed class SkyrimCoverageTests
         var armor = SkyrimWearers.Outfit(game, outfits, nord, "barbarian/torsof_1.nif", BipedObjectFlag.Body);
         armor.Armature.Add(SkyrimWearers.Outfit(game, outfits, orc, "guard/cuirassf_1.nif", BipedObjectFlag.Body).Armature.Single());
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         Covered.Share(new SessionCoverage(session), ListedRecord.Of(session, armor.FormKey), BodyRegion.Belly).ShouldBe(0);
     }

@@ -25,7 +25,7 @@ public sealed class SessionCoverageTests
             SkyrimWearers.Outfit(game, outfits, race, "barbarian/torsof_1.nif", BipedObjectFlag.Body),
         ];
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var kept = new SessionCoverage(session);
         // every cast outgrows a generation, so each is let go two casts later
         var tight = new SessionCoverage(session, generation: 1);
@@ -56,7 +56,7 @@ public sealed class SessionCoverageTests
         var race = SkyrimWearers.Race(game, "cbbe", "3ba");
         var armor = SkyrimWearers.Outfit(game, game.Mod("Outfits"), race, "guard/cuirassf_1.nif", BipedObjectFlag.Body);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var coverage = new SessionCoverage(session);
         var fresh = new SessionCoverage(session);
         var record = ListedRecord.Of(session, armor.FormKey);

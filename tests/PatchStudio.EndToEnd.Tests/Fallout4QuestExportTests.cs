@@ -33,7 +33,7 @@ public sealed class Fallout4QuestExportTests
         new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4).WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
         story.WriteToBinary(tree.Path("game/Data/Story.esp"));
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Story.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
 
         session.Do([new AddRule(new Edit(quest.FormKey, new SetName("[Quest] A Story")))]).Problems.ShouldBeEmpty();
         var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);

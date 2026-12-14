@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
-using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
@@ -140,33 +139,4 @@ public sealed class SettingsViewModelTests
 
         public string? Apply() => Why;
     }
-
-    [Fact]
-    public Task ClosingRightAfterApplyingTheProjectsSettingsDoesNotAskWhileItsFilesAreReadAgain() => Headless.Run(async () =>
-    {
-        using var game = new SkyrimMo2();
-        game.Mod("Armory").Armors.AddNew("PlateCuirass");
-        using var gated = new Projects.GatedLayersPatcher();
-        using var project = Projects.ProjectSetup.Open(game.Write(), patchers: [gated], pluginsOnly: true);
-        await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
-        var page = new ProjectSettingsViewModel(project);
-        using var settings = new SettingsViewModel([page]);
-        string? asked = null;
-        using var asking = settings.AskToApply.RegisterHandler(context =>
-        {
-            asked = context.Input;
-            context.SetOutput(null);
-        });
-        page.Load.LoadConfigs = true;
-        settings.IsDirty.ShouldBeTrue();
-
-        (await settings.Apply.Execute().ToTask().ConfigureAwait(true)).ShouldBeTrue();
-        (await settings.ResolveUnappliedAsync().ConfigureAwait(true)).ShouldBeTrue();
-
-        asked.ShouldBeNull();
-        project.PluginsOnly.ShouldBeTrue();
-        gated.Release();
-        await Ui.Until(() => !project.PluginsOnly, "the project to read the frameworks' files").ConfigureAwait(true);
-        page.IsDirty.ShouldBeFalse();
-    });
 }

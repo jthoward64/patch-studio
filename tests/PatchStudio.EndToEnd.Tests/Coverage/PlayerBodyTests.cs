@@ -20,7 +20,7 @@ public sealed class PlayerBodyTests
         var race = SkyrimWearers.Race(game, "3ba", "3ba", new Mutagen.Bethesda.Plugins.FormKey(game.Master.ModKey, 0x013746));
         var guard = SkyrimWearers.Outfit(game, game.Mod("Outfits"), race, "guard/cuirassf_1.nif", BipedObjectFlag.Body).FormKey;
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var armor = ListedRecord.Of(session, guard);
 
         var naked = ModelAssets.PlayerNaked(session);

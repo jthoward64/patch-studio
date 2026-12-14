@@ -62,9 +62,6 @@ internal static partial class CoreLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Redoing")]
     public static partial void Redoing(this ILogger logger);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Reading plugins only: {PluginsOnly}")]
-    public static partial void ReadingPluginsOnly(this ILogger logger, bool pluginsOnly);
-
     [LoggerMessage(Level = LogLevel.Debug, Message = "Read {Path}")]
     public static partial void FileRead(this ILogger logger, string path);
 

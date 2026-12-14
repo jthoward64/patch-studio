@@ -61,7 +61,7 @@ public sealed class Fallout4ConflictAspectTests
         tree.File("game/Data/F4SE/Plugins/RobCo_Patcher.ini", "[Patcher]\niEnableArmorPatching=1\niEnableObjectModificationPatching=1\n");
         tree.File($"game/Data/{Path(folder)}", line + "\n");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", $"*{plugin.ModKey.FileName}\n")));
-        return new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+        return new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
     }
 
     private static string Path(string folder) => $"F4SE/Plugins/RobCo_Patcher/{folder}/Rules.ini";

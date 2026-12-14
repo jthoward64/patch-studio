@@ -5,44 +5,53 @@ using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>A project's actions with undo and redo; an undone step is kept until a new one replaces it.</summary>
-/// <remarks>A step is the actions one user command records; the loaded actions are one step each.</remarks>
-public sealed class ActionHistory(IEnumerable<ProjectAction> actions)
+/// <summary>A project's actions by layer with undo and redo; an undone step is kept until a new one replaces it.</summary>
+/// <remarks>The loaded actions are one step each.</remarks>
+/// <param name="loaded">Each layer's actions as loaded.</param>
+public sealed class ActionHistory(IEnumerable<LayerStep> loaded)
 {
-    private readonly List<IReadOnlyList<ProjectAction>> _done = [.. actions.Select(a => (IReadOnlyList<ProjectAction>)[a])];
-    private readonly Stack<IReadOnlyList<ProjectAction>> _undone = [];
+    private readonly List<LayerStep> _done = [.. loaded.SelectMany(s => s.Actions.Select(a => new LayerStep(s.Layer, [a])))];
+    private readonly Stack<LayerStep> _undone = [];
 
-    /// <summary>The actions in effect, oldest first; one list until the steps change.</summary>
+    /// <summary>Each layer's actions in effect, oldest first; one dictionary until the steps change.</summary>
     [System.Diagnostics.CodeAnalysis.AllowNull]
-    public IReadOnlyList<ProjectAction> Actions { get => field ??= [.. _done.SelectMany(s => s)]; private set; }
+    public IReadOnlyDictionary<string, IReadOnlyList<ProjectAction>> ByLayer
+    {
+        get => field ??= _done.GroupBy(s => s.Layer, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<ProjectAction>)[.. g.SelectMany(s => s.Actions)], StringComparer.Ordinal);
+        private set;
+    }
 
     public bool CanUndo => _done.Count > 0;
 
     public bool CanRedo => _undone.Count > 0;
 
-    /// <summary>Records actions as one step.</summary>
-    public void Do(IReadOnlyList<ProjectAction> step)
+    /// <summary>A layer's actions in effect, oldest first.</summary>
+    public IReadOnlyList<ProjectAction> Of(string layer) => ByLayer.GetValueOrDefault(layer) ?? [];
+
+    /// <summary>Records actions as one step in a layer.</summary>
+    public void Do(string layer, IReadOnlyList<ProjectAction> step)
     {
         if (step.Count == 0)
         {
             return;
         }
-        _done.Add(step);
+        _done.Add(new LayerStep(layer, step));
         _undone.Clear();
-        Actions = null;
+        ByLayer = null;
     }
 
     public void Undo()
     {
         _undone.Push(_done[^1]);
         _done.RemoveAt(_done.Count - 1);
-        Actions = null;
+        ByLayer = null;
     }
 
     public void Redo()
     {
         _done.Add(_undone.Pop());
-        Actions = null;
+        ByLayer = null;
     }
 
     /// <summary>The history as it stands, to go back to with <see cref="Restore"/>.</summary>
@@ -58,6 +67,6 @@ public sealed class ActionHistory(IEnumerable<ProjectAction> actions)
         {
             _undone.Push(step);
         }
-        Actions = null;
+        ByLayer = null;
     }
 }

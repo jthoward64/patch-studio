@@ -74,6 +74,6 @@ public sealed class ModlistLookupTests
         tree.Dir($"{mods}/Patch");
         patch.WriteToBinary(tree.Path($"{mods}/Patch/Patch.esp"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Patch.esp\n");
-        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n")), new Project(Guid.Empty, []), []);
+        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n")), Project.Of([]), []);
     }
 }

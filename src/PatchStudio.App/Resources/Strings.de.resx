@@ -744,15 +744,6 @@
   <data name="NewProjectImport" xml:space="preserve">
     <value>Aus dem Spiel _importieren: Jede installierte Patcher-Konfiguration, die möglich ist, ins Projekt übernehmen, um sie zu ändern und nach Belieben zu exportieren</value>
   </data>
-  <data name="ProjectLoad" xml:space="preserve">
-    <value>Was der Editor liest</value>
-  </data>
-  <data name="ProjectLoadConfigs" xml:space="preserve">
-    <value>_Plugins und installierte Patcher-Konfigurationen (KID, SPID, SkyPatcher, RobCo und dergleichen)</value>
-  </data>
-  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
-    <value>_Nur Plugins: Installierte Patcher-Konfigurationen bleiben ungelesen, gelten im Spiel aber weiterhin</value>
-  </data>
   <data name="TakingInRules" xml:space="preserve">
     <value>Installierte Regeln werden importiert…</value>
   </data>
@@ -1530,9 +1521,6 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>_Panels</value>
   </data>
-  <data name="ExportTakenInHint" xml:space="preserve">
-    <value>Dieser Patch enthält die Regeln der {0} importierten Regeldateien. Schalten Sie diese Dateien im Mod-Manager ab, damit sie im Spiel nicht erneut wirken: {1}.</value>
-  </data>
   <data name="ExportZip" xml:space="preserve">
     <value>Als ein ._zip-Archiv</value>
   </data>
@@ -1577,9 +1565,6 @@
   </data>
   <data name="SettingsGeneral" xml:space="preserve">
     <value>Allgemein</value>
-  </data>
-  <data name="SettingsProject" xml:space="preserve">
-    <value>Projekt</value>
   </data>
   <data name="SettingsReopenLastProject" xml:space="preserve">
     <value>Beim Start das letzte Projekt _wieder öffnen</value>

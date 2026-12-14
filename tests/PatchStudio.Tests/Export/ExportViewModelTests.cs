@@ -100,27 +100,7 @@ public sealed class ExportViewModelTests
     });
 
     [Fact]
-    public void ManyModsOfTakenInFilesAreCountedInTheHintAndAllNamedInItsTip()
-    {
-        using var game = new SkyrimMo2("ArmorHeavy");
-        var plate = Plate(game);
-        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
-        string[] mods = ["A", "B", "C", "D", "E"];
-        foreach (var mod in mods)
-        {
-            game.Files(mod, $"SKSE/Plugins/SkyPatcher/armor/{mod}/vendor.ini", $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("ArmorHeavy").ID:X}\n");
-        }
-        var session = Open(game);
-        session.Do(session.ImportActions([.. session.RuleFiles()]));
-
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
-
-        export.TakenInHint.ShouldBe(Formats.Format(Formats.ExportTakenInHint, 5, Formats.Format(Formats.EditSkippedMore, Punctuation.List("A", "B", "C"), 2)));
-        export.TakenInMods.ShouldBe(Punctuation.List(mods));
-    }
-
-    [Fact]
-    public Task AProjectThatTookInRuleFilesSaysToSwitchThemOffNamingTheirModsAndExportsNothingInTheirPlace() => Headless.Run(async () =>
+    public Task AProjectThatImportedRuleFilesExportsTheirRulesAndNotTheFiles() => Headless.Run(async () =>
     {
         const string Tweaks = "SKSE/Plugins/SkyPatcher/armor/Tweaks/vendor.ini";
         using var game = new SkyrimMo2("ArmorHeavy");
@@ -128,16 +108,11 @@ public sealed class ExportViewModelTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         game.Files("Tweaks", Tweaks, $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("ArmorHeavy").ID:X}\n");
         var session = Open(game);
-        var untouched = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("none"), "Out");
         session.Do(session.ImportActions([.. session.RuleFiles()]));
         var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
         var canExport = false;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
 
-        untouched.HasTakenIn.ShouldBeFalse();
-        export.HasTakenIn.ShouldBeTrue();
-        export.TakenInHint.ShouldBe(Formats.Format(Formats.ExportTakenInHint, 1, "Tweaks"));
-        export.TakenInMods.ShouldBe("Tweaks");
         await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
         export.ShowPreview = true;
         await Previewed(export, ["Out.esp"]).ConfigureAwait(true);
@@ -317,6 +292,6 @@ public sealed class ExportViewModelTests
     private static ProjectSession Open(SkyrimMo2 game)
     {
         var modlist = game.Write();
-        return SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        return SkyrimMo2.Open(modlist, Project.Of([]));
     }
 }

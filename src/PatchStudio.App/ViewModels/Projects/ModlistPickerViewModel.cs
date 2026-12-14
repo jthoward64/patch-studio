@@ -77,9 +77,6 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
         set => ImportFromGame = !value;
     }
 
-    /// <summary>What the new project's editor reads.</summary>
-    public LoadChoiceViewModel Load { get; } = new(pluginsOnly: false);
-
     /// <summary>The chosen modlist, so the dialog can close with it.</summary>
     public ReactiveCommand<Unit, Modlist?> Choose { get; }
 

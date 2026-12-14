@@ -50,7 +50,7 @@ public sealed class RecordListViewModelTests
     });
 
     [Fact]
-    public Task AFrameworkChipNarrowsToTheRecordsItChangesOrTurnedAroundTheRestAndGoesWithPluginsOnly() => Headless.Run(async () =>
+    public Task AFrameworkChipNarrowsToTheRecordsItChangesOrTurnedAroundTheRest() => Headless.Run(async () =>
     {
         using var game = Armory(out var plate);
         game.Files("Rules", "Plate_KID.ini", $"Keyword = ArmorHeavy|Armor|0x{plate.ID:X}~Armory.esp\n");
@@ -63,11 +63,6 @@ public sealed class RecordListViewModelTests
         await Chips.Shows(project, "only what KID changes", "Plate Cuirass").ConfigureAwait(true);
         await kid.Flip.Execute().ToTask().ConfigureAwait(true);
         await Chips.Shows(project, "what KID leaves alone", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
-
-        await project.SetPluginsOnly.Execute(true).ToTask().ConfigureAwait(true);
-        await Ui.Until(() => records.Filters.OffersOf(FilterKinds.Framework).Count == 0, "no framework offered").ConfigureAwait(true);
-        records.Filters.Chips.ShouldBeEmpty();
-        await Chips.Shows(project, "every armor once the chip is gone", "Plate Cuirass", "Iron Helmet", "Fur Boots").ConfigureAwait(true);
     });
 
     [Fact]
@@ -656,7 +651,7 @@ public sealed class RecordListViewModelTests
     {
         using var game = Armory(out _);
         var modlist = game.Write();
-        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [])).ConfigureAwait(true);
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), [])).ConfigureAwait(true);
         var queries = new ProjectQueries(Task.FromResult(session));
         var armor = session.Records.Kind("Armor");
         var weapon = session.Records.Kind("Weapon");
@@ -698,7 +693,7 @@ public sealed class RecordListViewModelTests
     {
         using var game = Armory(out var plate);
         var modlist = game.Write();
-        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), [])).ConfigureAwait(true);
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), [])).ConfigureAwait(true);
         var queries = new ProjectQueries(Task.FromResult(session));
         var weapon = session.Records.Kind("Weapon");
         var weapons = new TaskCompletionSource();

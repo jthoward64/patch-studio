@@ -9,7 +9,8 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Replay">The project's Edits as the actions produce them.</param>
 /// <param name="EditVersion">Counts each change to <paramref name="Replay"/>.</param>
 /// <param name="Frameworks">The patchers and runtime frameworks.</param>
-/// <param name="Actions">The actions <paramref name="Replay"/> replays, oldest first.</param>
+/// <param name="Project">The project, each layer with its actions now.</param>
+/// <param name="Actions">The actions <paramref name="Replay"/> replays: the enabled layers' in game order.</param>
 /// <param name="CanUndo">Whether a step can be undone.</param>
 /// <param name="CanRedo">Whether an undone step can be done again.</param>
-internal sealed record SessionState(ReplayResult Replay, long EditVersion, SessionFrameworks Frameworks, IReadOnlyList<ProjectAction> Actions, bool CanUndo, bool CanRedo);
+internal sealed record SessionState(ReplayResult Replay, long EditVersion, SessionFrameworks Frameworks, Project Project, IReadOnlyList<ProjectAction> Actions, bool CanUndo, bool CanRedo);

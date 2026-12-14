@@ -16,7 +16,6 @@ internal static class ActionXml
         ReplaceRule a => new XElement(Name("replaceRule"), new XElement(Name("old"), RuleXml.ToXml(a.Old)), a.New.Select(r => new XElement(Name("new"), RuleXml.ToXml(r)))),
         CreateRecord a => new XElement(Name("createRecord"), new XAttribute("type", a.RecordType), new XAttribute("record", a.Record.ToString()), new XAttribute("editorId", a.EditorId)),
         SetFlag a => Targeted("setFlag", "flag", a.Flag.ToString(), a.Records),
-        IgnoreRuleFiles a => new XElement(Name("ignoreRuleFiles"), a.Files.Select(f => new XElement(Name("file"), f))),
         ApplyTrait or RemoveTrait or DismissSuggestion or RestoreKeyword => throw new ArgumentException($"{action} is a gesture, recorded as rules", nameof(action)),
     };
 
@@ -28,7 +27,6 @@ internal static class ActionXml
         "replaceRule" when ReplaceOf(e) is { } replace => replace,
         "createRecord" when (string?)e.Attribute("type") is { Length: > 0 } type && FormKey.TryFactory((string?)e.Attribute("record"), out var record)
             && (string?)e.Attribute("editorId") is { } editorId => new CreateRecord(type, record, editorId),
-        "ignoreRuleFiles" when e.Elements(Name("file")).Select(f => f.Value).ToList() is { Count: > 0 } files => new IgnoreRuleFiles(files),
         "setFlag" when Records(e) is { } records && Enum.TryParse<FlagKind>((string?)e.Attribute("flag"), out var flag) && Enum.IsDefined(flag)
             => new SetFlag(flag, records),
         _ => null,

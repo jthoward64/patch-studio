@@ -19,7 +19,6 @@ namespace PatchStudio.Core.Patching;
 /// <remarks>Members are safe to call from any thread.</remarks>
 public sealed class ProjectSession
 {
-    private readonly Guid _modlistId;
     private readonly SessionRecords _records;
     private readonly SessionHistory _history;
     private readonly SessionExport _export;
@@ -58,9 +57,8 @@ public sealed class ProjectSession
     {
         options ??= SessionOptions.Default;
         progress?.Report(OpenStage.ReadingRecordTypes);
-        _modlistId = project.ModlistId;
-        // kept for the modlist the project patches, which a project without one has not
-        var caches = options.Caches is { } root && project.ModlistId != Guid.Empty ? Path.Combine(root, project.ModlistId.ToString("N")) : null;
+        // kept for the modlist the project is bound to, which a project without one has not
+        var caches = options.Caches is { } root && options.Modlist != Guid.Empty ? Path.Combine(root, options.Modlist.ToString("N")) : null;
         Records = new RecordResolver(data, RecordKinds.For(data.Source.Release), caches is null ? null : Path.Combine(caches, "references.bin"),
             caches is null ? null : Path.Combine(caches, "links.bin"));
         var usage = new KeywordUsage(Records);
@@ -79,7 +77,7 @@ public sealed class ProjectSession
         });
         var races = Records.Kind("Race");
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
-        _records = new SessionRecords(Records, Modlist, project.RecordTypes, () => Replay);
+        _records = new SessionRecords(Records, Modlist, new Dictionary<FormKey, string>(), () => Replay);
         IReadOnlyList<IPatcher> installed = [.. patchers];
         List<IPatcher> offered =
         [
@@ -89,8 +87,7 @@ public sealed class ProjectSession
                 : Array.Empty<IPatcher>(),
         ];
         progress?.Report(OpenStage.OpeningPatchers);
-        _history = new SessionHistory(
-            project.Actions, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, project.PluginsOnly, options.QuietPatchers, working, _records.Of, edits));
+        _history = new SessionHistory(project, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits));
         _export = new SessionExport(data, Records, project, Modlist, _records, installed, () => _history.State);
         _intake = new RuleIntake(_records, Modlist, () => Patchers);
         progress?.Report(OpenStage.Replaying);
@@ -135,23 +132,13 @@ public sealed class ProjectSession
     /// <summary>The built-in plugin writer, then those the patchers contribute.</summary>
     public IReadOnlyList<IWriter> Writers => _export.Writers;
 
-    /// <summary>
-    /// Whether the editor reads only plugins, leaving every installed framework file unread, so runtime frameworks' rules are no part of the records; saved with the
-    /// project. Turned off, the frameworks' files are read then, failing a patcher whose files cannot be read.
-    /// </summary>
-    public bool PluginsOnly
-    {
-        get => _history.State.Frameworks.PluginsOnly;
-        set => _history.PluginsOnly(value);
-    }
-
     /// <summary>The patchers offering runtime layers, found without reading their files, to take rule files in from.</summary>
     public IReadOnlyList<PatcherManifest> RuleSources => _history.State.Frameworks.RuleSources;
 
     /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
     public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems => _history.State.Frameworks.BaselineProblems;
 
-    /// <summary>The runtime frameworks the editor runs, by name, in the order they patch; none with <see cref="PluginsOnly"/>.</summary>
+    /// <summary>The runtime frameworks the editor runs, by name, in the order they patch.</summary>
     public IReadOnlyList<string> Frameworks => _history.State.Frameworks.Names;
 
     /// <summary>What each of the records carries once runtime frameworks and then the project's Edits apply: keywords, Traits and the frameworks changing it.</summary>
@@ -164,7 +151,7 @@ public sealed class ProjectSession
         return RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, records), Modlist, r => RuntimeEffects(state, r), cancel);
     }
 
-    /// <summary>What runtime frameworks do to the record; nothing with <see cref="PluginsOnly"/>.</summary>
+    /// <summary>What runtime frameworks do to the record.</summary>
     public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => RuntimeEffects(_history.State, record);
 
     /// <summary>What Recipes suggest for records and what taking it means, as <see cref="RunRecipes(IReadOnlyList{IRecordContext}, SuggestionAsk, IProgress{int}?, CancellationToken)"/>.</summary>
@@ -187,10 +174,7 @@ public sealed class ProjectSession
     /// <summary>How many installed rules test NPCs for each group, the most tested first.</summary>
     public IReadOnlyList<(Contract.Rules.NpcGroup Group, int Rules)> NpcGroups() => _history.State.Frameworks.NpcGroups();
 
-    /// <summary>The installed rule files the project has taken in, by path in the data folder, which its frameworks no longer read in the editor.</summary>
-    public IReadOnlySet<string> TakenIn => _history.State.Frameworks.Ignored;
-
-    /// <summary>Every installed rule file the project has not taken in, in the order the frameworks patch; files a patcher cannot read are left out.</summary>
+    /// <summary>Every installed rule file, in the order the frameworks patch; files a patcher cannot read are left out.</summary>
     /// <param name="patcher">The ID of the one patcher whose files to read; every patcher's when null.</param>
     public IReadOnlyList<Import.RuleFile> RuleFiles(string? patcher = null) => _history.State.Frameworks.RuleFiles(patcher);
 
@@ -238,7 +222,7 @@ public sealed class ProjectSession
     /// <summary>How many Edits the file's rules make on the modlist as the project's own rules.</summary>
     public int EditsOf(Import.RuleFile file) => _intake.EditsOf(file);
 
-    /// <summary>The rules touching the record: the project's own, then those runtime frameworks match unless <see cref="PluginsOnly"/>.</summary>
+    /// <summary>The rules touching the record: the project's own, then those runtime frameworks match.</summary>
     /// <remarks>A change a later rule's change to the same part overrides names that rule; frameworks apply after the project's own.</remarks>
     public IReadOnlyList<RecordRule> Rules(IRecordContext record)
     {
@@ -261,21 +245,14 @@ public sealed class ProjectSession
     /// <summary>The records the project creates, as its actions last made them.</summary>
     public IReadOnlySet<FormKey> Created => _records.Created;
 
-    /// <summary>The project as it stands, with where each record its actions name was found, as a project file stores it.</summary>
-    public Project Project
-    {
-        get
-        {
-            var project = Stored();
-            return project with { RecordTypes = _records.TypesOf(project.Actions.SelectMany(ActionTargets.Of)) };
-        }
-    }
+    /// <summary>The project as it stands, as it is saved.</summary>
+    public Project Project => _history.State.Project with { KeywordIds = _export.KeywordIds };
 
-    /// <summary>The actions <see cref="Replay"/> replays, oldest first.</summary>
+    /// <summary>The actions <see cref="Replay"/> replays: the enabled layers' in game order.</summary>
     public IReadOnlyList<ProjectAction> Actions => _history.State.Actions;
 
     /// <summary>Whether the project as it stands is the project given, as <see cref="Projects.Project.SameAs"/> tells.</summary>
-    public bool SameAs(Project other) => Stored().SameAs(other);
+    public bool SameAs(Project other) => Project.SameAs(other);
 
     public bool CanUndo => _history.State.CanUndo;
 
@@ -438,11 +415,4 @@ public sealed class ProjectSession
         Records.FindKind(recordType) is { } kind && Records.ResolveAmong([form], [kind]).GetValueOrDefault(form) is { } found
             ? Modlist.ContextOf(found.Record, found.Kind, found.Plugin)
             : null;
-
-    // the project without where its records were found, which only opening it again uses
-    private Project Stored()
-    {
-        var state = _history.State;
-        return new Project(_modlistId, state.Actions) { Formats = _export.Formats, KeywordIds = _export.KeywordIds, PluginsOnly = state.Frameworks.PluginsOnly };
-    }
 }

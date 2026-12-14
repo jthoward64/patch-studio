@@ -91,14 +91,14 @@ public sealed class ReplayEngineTests
                     recreations++;
                     break;
                 default:
-                    history.Do([.. Enumerable.Range(0, 1 + random.Next(2)).Select(_ => Action(random, history.Actions))]);
+                    history.Do("1", [.. Enumerable.Range(0, 1 + random.Next(2)).Select(_ => Action(random, history.Of("1")))]);
                     break;
             }
 
             ReplayResult result;
             try
             {
-                result = engine.Apply(history.Actions, sessions, recreated);
+                result = engine.Apply(history.Of("1"), sessions, recreated);
             }
             catch (InvalidOperationException e) when (e.Message == "unreadable keywords")
             {
@@ -109,10 +109,10 @@ public sealed class ReplayEngineTests
                 continue;
             }
             _failing = false;
-            var fresh = new ReplayEngine(Find, null, OfType).Apply(history.Actions, sessions, []);
+            var fresh = new ReplayEngine(Find, null, OfType).Apply(history.Of("1"), sessions, []);
 
             Same(result, fresh, $"seed {seed} step {n}");
-            result.Rules.ShouldBe(ProjectReplay.Rules(history.Actions), $"seed {seed} step {n}");
+            result.Rules.ShouldBe(ProjectReplay.Rules(history.Of("1")), $"seed {seed} step {n}");
             // after a failure the engine replays from nothing
             (result.Changed is null).ShouldBe(afterFailure, $"seed {seed} step {n}");
             recoveries += afterFailure ? 1 : 0;
@@ -123,7 +123,7 @@ public sealed class ReplayEngineTests
             }
             afterFailure = false;
             var some = _armors.Concat(_weapons).Where(_ => random.Next(3) == 0).Select(a => a.FormKey).ToHashSet();
-            var trial = engine.Trial(history.Actions, sessions, some);
+            var trial = engine.Trial(history.Of("1"), sessions, some);
             foreach (var record in some)
             {
                 Pairs(trial.Traits.GetValueOrDefault(record)).ShouldBe(Pairs(fresh.Traits.GetValueOrDefault(record)), $"seed {seed} step {n} trial {record}");

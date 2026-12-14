@@ -55,7 +55,7 @@ public sealed class CoverageProblemsTests
         var armor = SkyrimWearers.Outfit(game, game.Mod("Outfits"), race, "guard/cuirassf_1.nif", BipedObjectFlag.Body).FormKey;
         game.Files("Meshes", "meshes/test/guard/cuirassf_1.nif", Garbage);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var record = ListedRecord.Of(session, armor);
 
         session.RunRecipes([record], new SuggestionAsk([.. session.Patchers.Recipes], Running: true), TestContext.Current.CancellationToken);

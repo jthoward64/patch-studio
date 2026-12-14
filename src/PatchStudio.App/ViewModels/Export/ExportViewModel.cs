@@ -31,13 +31,6 @@ internal sealed class ExportViewModel : ReactiveObject
         Folder = folder;
         Name = name;
         ModsDirectory = session.Records.Data.Source.ModsDirectory;
-        var takenIn = session.TakenIn;
-        HasTakenIn = takenIn.Count > 0;
-        List<string> mods = [.. takenIn.Select(f => session.Modlist.ModOf(f) ?? f).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
-        TakenInMods = Punctuation.List(mods);
-        TakenInHint = Formats.Format(
-            Formats.ExportTakenInHint, takenIn.Count,
-            mods.Count > ModsNamed ? Formats.Format(Formats.EditSkippedMore, Punctuation.List(mods.Take(ModsNamed)), mods.Count - ModsNamed) : TakenInMods);
         var format = this.WhenAnyValue(e => e.Format).DistinctUntilChanged();
         this.WhenAnyValue(e => e.ToPatcherConfig).Where(config => !config).Subscribe(_ => Zip = false);
         Choose = ReactiveCommand.Create<(EditType Type, string? Writer)>(choice => choose(choice.Type, choice.Writer));
@@ -178,18 +171,6 @@ internal sealed class ExportViewModel : ReactiveObject
 
     /// <summary>Records the format chosen for a kind of Edit.</summary>
     public ReactiveCommand<(EditType Type, string? Writer), Unit> Choose { get; }
-
-    /// <summary>Whether the project took in installed rule files, which the mod manager should switch off.</summary>
-    public bool HasTakenIn { get; }
-
-    /// <summary>Says to switch off the rule files the project took in, and which mods hold them.</summary>
-    public string TakenInHint { get; }
-
-    /// <summary>Every mod whose rule files the project took in.</summary>
-    public string TakenInMods { get; }
-
-    // more mods than this are counted in the hint rather than named
-    private const int ModsNamed = 3;
 
     /// <summary>Writes one <c>.zip</c> instead of loose files; patcher config only.</summary>
     public bool Zip

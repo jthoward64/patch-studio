@@ -36,7 +36,7 @@ public sealed class SkyrimConflictAspectTests
         var armory = game.Mod("Armory");
         var change = Case(game, armory, kind, undone);
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         ListedRecord.Of(session, change.Record, change.Kind);
         session.Do([new AddRule(new Edit(change.Record, change.Change))]).Problems.ShouldBeEmpty();
 

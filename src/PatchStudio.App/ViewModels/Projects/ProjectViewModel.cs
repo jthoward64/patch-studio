@@ -70,7 +70,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Project = project;
         _saved = project;
         ReadOnly = readOnly;
-        var modlist = library.Find(project.ModlistId);
+        var modlist = project.Modlist is { } identity ? ModlistBinding.Find(library, identity) : null;
         ModlistName = modlist is null ? null : ModlistNames.Of(modlist);
         Error = modlist is null ? Strings.ModlistNotFound : null;
 
@@ -83,12 +83,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
         _recipes = new RecipeRunner(() => Session, ChangeAsync, _working, () => _disposed, AskRunRecipes, AskFlagClashes, ShowNotice, runs);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
-        SetPluginsOnly = ReactiveCommand.CreateFromTask<bool>(SetPluginsOnlyAsync, this.WhenAnyValue(p => p.Session).Select(s => s is not null));
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
         ReplaceEverywhere = ReactiveCommand.CreateFromTask<RecordRowViewModel?>(Links.EverywhereAsync, canStart);
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
-                RunRecipesFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions)
+                RunRecipesFor.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         if (modlist?.Source.ReadGame() is { } game)
@@ -108,7 +107,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     _runtimeWork.OnNext(w is null ? null : new BusyWork(w.What, w.Done, Timed: w.Timed));
                 }
             });
-            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words }, working));
+            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id }, working));
             var queries = new ProjectQueries(_session);
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct, filters);
@@ -235,12 +234,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
-
-    /// <summary>Whether the editor reads only plugins, leaving installed framework configs unread; saved with the project.</summary>
-    public bool PluginsOnly => Session?.PluginsOnly ?? false;
-
-    /// <summary>Sets <see cref="PluginsOnly"/>, reading the frameworks' files when turned off.</summary>
-    public ReactiveCommand<bool, Unit> SetPluginsOnly { get; }
 
     public bool CanUndo
     {
@@ -484,27 +477,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             return Task.CompletedTask;
         }
         return ApplyAsync(Session!, change);
-    }
-
-    // a read-only project still chooses what it reads
-    private async Task SetPluginsOnlyAsync(bool pluginsOnly)
-    {
-        if (_disposed || Session is not { } session || session.PluginsOnly == pluginsOnly)
-        {
-            return;
-        }
-        await ApplyAsync(
-            session,
-            (s, _) =>
-            {
-                s.PluginsOnly = pluginsOnly;
-                return s.Replay;
-            },
-            () =>
-            {
-                Records?.OfferFrameworks(session.Frameworks);
-                this.RaisePropertyChanged(nameof(PluginsOnly));
-            }).ConfigureAwait(true);
     }
 
     // what a change left is shown before the panels hear of it, applied between

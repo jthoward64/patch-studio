@@ -25,7 +25,7 @@ public sealed class KeywordVocabularyTests
         spear.Name = "Iron Spear";
         game.Files("BOOBIES", "BOOBIES_GENERAL_WEAPONS_KID.ini", "Keyword = BoobiesWeapTypeSpear|Weapon|*Spear\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var weapon = session.Records.Kind("Weapon");
         var context = session.Contexts(weapon, session.Records.Catalog(weapon).Records).Single();
 
@@ -49,7 +49,7 @@ public sealed class KeywordVocabularyTests
         spear.Name = "Iron Spear";
         game.Files("KCF Rules", "kcf_KID.ini", $"Keyword = 0x{kcf.FormKey.ID:X}~kcf.esm|Weapon|*Spear\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         var replay = session.Do(session.ImportActions([.. session.RuleFiles()]));
 
@@ -66,7 +66,7 @@ public sealed class KeywordVocabularyTests
         game.Files("Tweaks", "SKSE/Plugins/po3_Tweaks.dll", "");
         game.Files("EAS Patch", "EAS_Brewery_KID.ini", "Keyword = EASKID_All|Potion|BreweryAle\nKeyword = EASKID_Group01|Potion|BreweryAle\nKeyword = EASkey_Ale|Potion|BreweryAle\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var ingestible = session.Records.Kind("Ingestible");
         var context = session.Contexts(ingestible, session.Records.Catalog(ingestible).Records).Single();
 
@@ -94,7 +94,7 @@ public sealed class KeywordVocabularyTests
         tree.File("game/Data/F4SE/Plugins/RobCo_Patcher.ini", "[Patcher]\niEnableIngestiblePatching=1\n");
         tree.File("game/Data/F4SE/Plugins/RobCo_Patcher/ingestible/IAF/Drinks.esp.ini", $"filterByAlchs=Drinks.esp|{cola.FormKey.ID:X}:keywordsToAdd=ImmersiveAnimationFramework.esp|{nuka.FormKey.ID:X}\n");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*ImmersiveAnimationFramework.esp\n*Drinks.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), new Project(modlist.Id, []), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
 
         var replay = session.Do(session.ImportActions([.. session.RuleFiles()]));
 

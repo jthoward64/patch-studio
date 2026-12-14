@@ -768,15 +768,6 @@
   <data name="NewProjectImport" xml:space="preserve">
     <value>_Импорт из игры: взять в проект все установленные конфигурации патчеров, какие возможно, чтобы изменять и экспортировать по выбору</value>
   </data>
-  <data name="ProjectLoad" xml:space="preserve">
-    <value>Что читает редактор</value>
-  </data>
-  <data name="ProjectLoadConfigs" xml:space="preserve">
-    <value>Plugin и установленные _конфигурации патчеров (KID, SPID, SkyPatcher, RobCo и подобные)</value>
-  </data>
-  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
-    <value>_Только plugin: установленные конфигурации патчеров не читаются, хотя в игре они всё равно действуют</value>
-  </data>
   <data name="TakingInRules" xml:space="preserve">
     <value>Импорт установленных правил…</value>
   </data>
@@ -1560,9 +1551,6 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>_Панели</value>
   </data>
-  <data name="ExportTakenInHint" xml:space="preserve">
-    <value>Этот патч содержит правила импортированных файлов правил ({0}). Отключите эти файлы в менеджере модов, чтобы они не применялись в игре повторно: {1}.</value>
-  </data>
   <data name="ExportZip" xml:space="preserve">
     <value>Одним _архивом .zip</value>
   </data>
@@ -1607,9 +1595,6 @@
   </data>
   <data name="SettingsGeneral" xml:space="preserve">
     <value>Общие</value>
-  </data>
-  <data name="SettingsProject" xml:space="preserve">
-    <value>Проект</value>
   </data>
   <data name="SettingsReopenLastProject" xml:space="preserve">
     <value>Открывать последний проект при _запуске</value>

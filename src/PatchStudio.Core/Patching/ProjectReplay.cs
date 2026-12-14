@@ -50,7 +50,7 @@ public static class ProjectReplay
                 case ReplaceRule replace:
                     steps.Replace(replace.Old, replace.New);
                     break;
-                case CreateRecord or IgnoreRuleFiles:
+                case CreateRecord:
                     break;
                 case SetFlag flag:
                     foreach (var record in flag.Records)

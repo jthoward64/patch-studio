@@ -110,7 +110,7 @@ public sealed class ForeignFolderExportTests
         plate.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))];
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
         session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "kid");
         session.ChooseFormat(new EditType(nameof(RemoveKeyword), "Armor"), "skypatcher");

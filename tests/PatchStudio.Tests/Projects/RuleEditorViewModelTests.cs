@@ -18,7 +18,7 @@ public sealed class RuleEditorViewModelTests
         var modlist = game.Write();
         var counts = 0;
         using var editor = await RuleEditorViewModel.OpenAsync(
-            SkyrimMo2.Open(modlist, new Project(modlist.Id, [])), "Armor", null,
+            SkyrimMo2.Open(modlist, Project.Of([])), "Armor", null,
             _ => ++counts == 1 ? throw new InvalidOperationException("the count failed") : 7).ConfigureAwait(true);
 
         editor.Add.Chips.Adding = editor.Add.Chips.Choices.Single(c => c.Label == "ArmorHeavy");

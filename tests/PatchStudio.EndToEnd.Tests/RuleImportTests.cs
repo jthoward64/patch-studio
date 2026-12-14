@@ -17,7 +17,7 @@ public sealed class RuleImportTests
     private const string Armor = "SKSE/Plugins/SkyPatcher/armor/Tweaks/vendor.ini";
 
     [Fact]
-    public void AnImportedFileBecomesTheProjectsRulesAndItsFrameworkStopsRunningItInTheEditorUntilUndone()
+    public void AnImportedFileBecomesTheProjectsRulesWhileItsFrameworkStillRunsTheInstalledFile()
     {
         using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor", "TweaksOwnKeyword");
         var (light, vendor, own) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"), game.Keyword("TweaksOwnKeyword"));
@@ -27,7 +27,7 @@ public sealed class RuleImportTests
         game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X},Skyrim.esm|{own.ID:X}\n");
         game.Files("Chances", "Chance_KID.ini", $"Keyword = VendorItemArmor|Armor|0x{light.ID:X}~Skyrim.esm|NONE|50\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
         var added = new AddKeyword(new KeywordForm(vendor));
 
@@ -48,9 +48,7 @@ public sealed class RuleImportTests
         replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, added), new Edit(leather.FormKey, ownAdded)], ignoreOrder: true);
         replay.Edits.Select(e => e.Origin).OfType<ProjectOrigin>().ShouldAllBe(o => o.Rule.Source == tweaks.Rules.Single().Source);
         replay.Traits[leather.FormKey].Keys.ShouldBe(["vanilla:VendorItemArmor"]);
-        session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).ShouldBeEmpty();
-        session.RuleFiles().ShouldNotContain(f => f.Path == tweaks.Path);
-
+        session.RuleFiles().ShouldContain(f => f.Path == tweaks.Path);
         session.Undo().Edits.ShouldBeEmpty();
         session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).Select(e => e.Edit.Change).ShouldBe([added, ownAdded], ignoreOrder: true);
     }
@@ -65,7 +63,7 @@ public sealed class RuleImportTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X},Skyrim.esm|{own.ID:X}\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
         var promoted = session.Promote([.. session.RuleFiles()]);
         var traits = new ImportGroup(ImportGroupKind.Traits, session.Patchers.FindTrait("vanilla:VendorItemArmor")!.GroupName);
@@ -79,7 +77,6 @@ public sealed class RuleImportTests
         replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, new AddKeyword(new KeywordForm(own)))]);
         session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).Select(e => e.Edit.Change)
             .ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
-        RuleImport.Actions(promoted).OfType<IgnoreRuleFiles>().ShouldHaveSingleItem().Files.ShouldBe([Armor]);
     }
 
     [Fact]
@@ -92,7 +89,7 @@ public sealed class RuleImportTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=OCF.esp|{enchanted.FormKey.ID:X}\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         ImportGroups.In(session.Promote([.. session.RuleFiles()]), session.Patchers)
             .ShouldBe([(new ImportGroup(ImportGroupKind.Traits, "Object Categorization Framework"), 1)]);
@@ -109,10 +106,10 @@ public sealed class RuleImportTests
         game.Tree.File("Armor Patch/SKSE/Plugins/SkyPatcher/armor/Patch/vendor.ini", $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n");
         game.Tree.File("Armor Patch/Patch_KID.ini", $"Keyword = TweaksOwnKeyword|Armor|0x{light.ID:X}~Skyrim.esm\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         var files = session.RuleFilesIn(game.Tree.Path("Armor Patch"));
-        var actions = RuleImport.Actions(session.Promote(files), running: false);
+        var actions = RuleImport.Actions(session.Promote(files));
         var replay = session.Do(actions);
 
         files.Select(f => (f.Framework, f.Mod, f.Unimportable)).ShouldBe([("Keyword Item Distributor (KID)", "Armor Patch", null), ("SkyPatcher", "Armor Patch", null)], ignoreOrder: true);
@@ -133,10 +130,10 @@ public sealed class RuleImportTests
         game.Tree.File("Armor Patch/SKSE/Plugins/SkyPatcher/armor/Patch/vendor.ini",
             $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\nfilterByArmors=Missing.esp|800:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
         var file = session.RuleFilesIn(game.Tree.Path("Armor Patch")).ShouldHaveSingleItem();
-        var replay = session.Do(RuleImport.Actions(session.Promote([file]), running: false));
+        var replay = session.Do(RuleImport.Actions(session.Promote([file])));
 
         (file.Rules.Count, file.Unmatched).ShouldBe((1, 1));
         file.Rules.ShouldHaveSingleItem().Source!.Line.ShouldBe(1);
@@ -152,7 +149,7 @@ public sealed class RuleImportTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var file = game.Tree.File("Armor Patch/SKSE/Plugins/SkyPatcher/armor/Patch/Missing.esp.ini", $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         const string Placed = "SKSE/Plugins/SkyPatcher/armor/Patch/Missing.esp.ini";
 
         session.RuleFilesIn(game.Tree.Path("Armor Patch")).ShouldBeEmpty();
@@ -171,7 +168,7 @@ public sealed class RuleImportTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\nfilterByKeywords=Skyrim.esm|{vendor.ID:X}:keywordsToAdd=Skyrim.esm|{light.ID:X}\n");
         var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
+        var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var told = new List<double>();
 
         session.Promote([.. session.RuleFiles()], new Told(told)).ShouldHaveSingleItem().Rules.Count.ShouldBe(2);

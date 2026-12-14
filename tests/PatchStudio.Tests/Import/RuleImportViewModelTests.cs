@@ -62,7 +62,7 @@ public sealed class RuleImportViewModelTests
 
         skyPatcher.Result.ShouldBe(Formats.Format(Formats.RuleImportDone, 1, 1));
         project.Session!.Replay.Edits.ShouldHaveSingleItem().Origin.ShouldBeOfType<ProjectOrigin>().Rule.Source!.Path.ShouldEndWith("vendor.ini");
-        project.Session.RuleFiles().ShouldNotContain(f => f.Path == vendor.Path);
+        project.Session.RuleFiles().ShouldContain(f => f.Path == vendor.Path);
         project.CanUndo.ShouldBeTrue();
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         project.Session.Replay.Edits.ShouldBeEmpty();

@@ -22,8 +22,8 @@ internal static partial class ProjectLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Saved project to {Path}")]
     public static partial void Saved(this ILogger logger, string path);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "New project on modlist {Modlist}; plugins only: {PluginsOnly}; taking in installed rules: {TakeIn}")]
-    public static partial void Created(this ILogger logger, string modlist, bool pluginsOnly, bool takeIn);
+    [LoggerMessage(Level = LogLevel.Information, Message = "New project on modlist {Modlist}; taking in installed rules: {TakeIn}")]
+    public static partial void Created(this ILogger logger, string modlist, bool takeIn);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Unsaved changes to {Name}: {Answer}")]
     public static partial void Unsaved(this ILogger logger, string name, string answer);

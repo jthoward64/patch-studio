@@ -6,29 +6,64 @@ using PatchStudio.Core.Export;
 
 namespace PatchStudio.Core.Projects;
 
-/// <summary>What the user did to a modlist's records, and how to export it: what a project file stores.</summary>
-/// <param name="ModlistId">The modlist the project patches.</param>
-/// <param name="Actions">The user's actions, oldest first.</param>
-public sealed record Project(Guid ModlistId, IReadOnlyList<ProjectAction> Actions)
+/// <summary>A stack of layers patching a modlist's records, and how its output is named: what a project stores.</summary>
+/// <param name="Name">What the user calls the project; output names default from it.</param>
+/// <param name="Modlist">The modlist it patches; null for none bound.</param>
+/// <param name="Layers">Every layer, in no order; <paramref name="Stack"/> orders them.</param>
+/// <param name="Stack">The layers in game order, lowest first, in folders.</param>
+/// <param name="ActiveLayer">The ID of the layer edits go into; null for none.</param>
+public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyList<RulesLayer> Layers, IReadOnlyList<StackItem> Stack, string? ActiveLayer)
 {
-    /// <summary>The writer ID chosen for each kind of Edit a patcher config export writes; a kind not listed is not exported.</summary>
-    public IReadOnlyDictionary<EditType, string> Formats { get; init; } = new Dictionary<EditType, string>();
+    /// <summary>The ID <see cref="Of"/> gives its one layer.</summary>
+    public const string FirstLayer = "1";
+
+    /// <summary>The file each target writes, by target ID, without extension; a target not listed takes its default.</summary>
+    public IReadOnlyDictionary<string, string> OutputNames { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>The plugin the Plugin target's block loads after; null for the end of the load order.</summary>
+    public ModKey? PluginAnchor { get; init; }
+
+    /// <summary>Whether created records may take IDs from 0x001; null for Mutagen's rule for the game and header.</summary>
+    public bool? LowerRange { get; init; }
 
     /// <summary>The ID each keyword no plugin defines takes in a plugin export, by editor ID, given on the first export that needs it and kept.</summary>
     public IReadOnlyDictionary<string, uint> KeywordIds { get; init; } = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The type each record the actions name was last found as, by FormKey, so opening the project looks for it there first.</summary>
-    public IReadOnlyDictionary<FormKey, string> RecordTypes { get; init; } = new Dictionary<FormKey, string>();
+    /// <summary>A project with one empty Plugin layer, active.</summary>
+    public static Project New(string name, ModlistIdentity? modlist) => Of([], name, modlist);
 
-    /// <summary>Whether the editor reads only plugins, leaving every installed framework config unread.</summary>
-    public bool PluginsOnly { get; init; }
+    /// <summary>A project whose one Plugin layer, active, holds the actions.</summary>
+    public static Project Of(IReadOnlyList<ProjectAction> actions, string name = "Project", ModlistIdentity? modlist = null) =>
+        new(name, modlist, [new RulesLayer(FirstLayer, name, EspWriter.Id, actions)], [new LayerItem(FirstLayer)], FirstLayer);
 
-    /// <summary>Whether the projects hold the same actions, formats, keyword IDs and setting; <see cref="RecordTypes"/> are only where to look.</summary>
+    /// <summary>The enabled layers in game order, lowest first.</summary>
+    public IReadOnlyList<RulesLayer> Enabled
+    {
+        get
+        {
+            var byId = Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
+            return [.. StackOrder.Layers(Stack).Where(l => l.Enabled).Select(l => byId.GetValueOrDefault(l.Layer)).OfType<RulesLayer>()];
+        }
+    }
+
+    /// <summary>The enabled layers' actions in game order, as one list.</summary>
+    public IReadOnlyList<ProjectAction> Actions => [.. Enabled.SelectMany(l => l.Actions)];
+
+    /// <summary>The layer edits go into.</summary>
+    public RulesLayer? Active => Layers.FirstOrDefault(l => l.Id == ActiveLayer);
+
+    /// <summary>Whether the projects hold the same layers, stack and settings.</summary>
     public bool SameAs(Project other) =>
-        Actions.SequenceEqual(other.Actions)
-        && PluginsOnly == other.PluginsOnly
-        && Formats.Count == other.Formats.Count
-        && Formats.All(f => other.Formats.GetValueOrDefault(f.Key) == f.Value)
-        && KeywordIds.Count == other.KeywordIds.Count
-        && KeywordIds.All(k => other.KeywordIds.TryGetValue(k.Key, out var id) && id == k.Value);
+        Name == other.Name
+        && Modlist == other.Modlist
+        && ActiveLayer == other.ActiveLayer
+        && PluginAnchor == other.PluginAnchor
+        && LowerRange == other.LowerRange
+        && Stack.SequenceEqual(other.Stack)
+        && Layers.OrderBy(l => l.Id, StringComparer.Ordinal).SequenceEqual(other.Layers.OrderBy(l => l.Id, StringComparer.Ordinal))
+        && Same(OutputNames, other.OutputNames, StringComparer.Ordinal)
+        && Same(KeywordIds, other.KeywordIds, EqualityComparer<uint>.Default);
+
+    private static bool Same<T>(IReadOnlyDictionary<string, T> first, IReadOnlyDictionary<string, T> second, IEqualityComparer<T> values) =>
+        first.Count == second.Count && first.All(f => second.TryGetValue(f.Key, out var value) && values.Equals(f.Value, value));
 }

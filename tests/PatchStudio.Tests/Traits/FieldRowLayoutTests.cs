@@ -83,7 +83,7 @@ public sealed class FieldRowLayoutTests
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Ring");
         var modlist = game.Write();
-        using var editor = await RuleEditorViewModel.OpenAsync(SkyrimMo2.Open(modlist, new Project(modlist.Id, [])), "Armor", null, _ => 0).ConfigureAwait(true);
+        using var editor = await RuleEditorViewModel.OpenAsync(SkyrimMo2.Open(modlist, Project.Of([])), "Armor", null, _ => 0).ConfigureAwait(true);
         var window = new RuleEditorWindow(editor);
         window.Show();
         await Ui.Until(() => window.GetVisualDescendants().OfType<FieldRow>().Any(r => r.IsEffectivelyVisible), "the chip rows on screen").ConfigureAwait(true);

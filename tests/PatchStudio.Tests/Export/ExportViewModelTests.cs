@@ -100,6 +100,26 @@ public sealed class ExportViewModelTests
     });
 
     [Fact]
+    public void ManyModsOfTakenInFilesAreCountedInTheHintAndAllNamedInItsTip()
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        string[] mods = ["A", "B", "C", "D", "E"];
+        foreach (var mod in mods)
+        {
+            game.Files(mod, $"SKSE/Plugins/SkyPatcher/armor/{mod}/vendor.ini", $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("ArmorHeavy").ID:X}\n");
+        }
+        var session = Open(game);
+        session.Do(session.ImportActions([.. session.RuleFiles()]));
+
+        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
+
+        export.SwitchOffHint.ShouldBe(Formats.Format(Formats.ExportSwitchOffHint, 5, Formats.Format(Formats.EditSkippedMore, Punctuation.List("A", "B", "C"), 2)));
+        export.SwitchOffMods.ShouldBe(Punctuation.List(mods));
+    }
+
+    [Fact]
     public Task AProjectThatTookInRuleFilesOffersToSwitchThemOffNamingTheirModsAndDoesSoByDefault() => Headless.Run(async () =>
     {
         const string Tweaks = "SKSE/Plugins/SkyPatcher/armor/Tweaks/vendor.ini";
@@ -117,6 +137,7 @@ public sealed class ExportViewModelTests
         (untouched.HasTakenIn, untouched.SwitchOff).ShouldBe((false, false));
         (export.HasTakenIn, export.SwitchOff).ShouldBe((true, true));
         export.SwitchOffHint.ShouldBe(Formats.Format(Formats.ExportSwitchOffHint, 1, "Tweaks"));
+        export.SwitchOffMods.ShouldBe("Tweaks");
         await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
         export.ShowPreview = true;
         await Previewed(export, ["Out.esp", Tweaks]).ConfigureAwait(true);

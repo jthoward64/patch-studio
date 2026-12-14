@@ -88,7 +88,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </StackPanel>
       <StackPanel IsVisible="{Binding HasTakenIn}" Margin="{StaticResource FieldIndent}">
         <CheckBox Content="{x:Static res:Strings.ExportSwitchOff}" IsChecked="{Binding SwitchOff}" />
-        <TextBlock Classes="hint" Text="{Binding SwitchOffHint}" TextWrapping="Wrap" Margin="24,0,0,0" />
+        <TextBlock Classes="hint" Text="{Binding SwitchOffHint}" ToolTip.Tip="{Binding SwitchOffMods}" TextWrapping="Wrap" Margin="24,0,0,0" />
       </StackPanel>
       <TextBlock Classes="warning" Text="{Binding Warning}"
                  IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />

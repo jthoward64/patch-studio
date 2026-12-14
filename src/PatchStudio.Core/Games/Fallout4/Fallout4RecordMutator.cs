@@ -4,10 +4,10 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Records;
 using PatchStudio.Core.Records.Access;
 using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
@@ -90,7 +90,7 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
 
     public bool HasNamingRules(IMajorRecordGetter record) => record is IInstanceNamingRulesGetter;
 
-    public bool CanName(IMajorRecordGetter record) => record is ILeveledItemGetter or INamedGetter;
+    public bool CanName(IMajorRecordGetter record) => record is ILeveledItemGetter || RecordNames.Carries(record);
 
     public void SetName(IMajorRecord record, string? name)
     {
@@ -99,7 +99,7 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
             list.OverrideName = name;
             return;
         }
-        ((INamed)record).Name = name;
+        RecordNames.Write(record, name);
     }
 
     public bool HasObjectTemplates(IMajorRecordGetter record) => record is IWeaponGetter or IArmorGetter;

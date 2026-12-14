@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Records;
@@ -13,7 +12,7 @@ namespace PatchStudio.Core.Import;
 internal interface IRecordReader
 {
     /// <summary>The name the game shows for the record; null when it has none.</summary>
-    string? Name(IMajorRecordGetter record) => (record as INamedGetter)?.Name;
+    string? Name(IMajorRecordGetter record) => RecordNames.Read(record);
 
     /// <summary>The field's value; null where the record type has no such field.</summary>
     double? Get(IMajorRecordGetter record, RecordField field);

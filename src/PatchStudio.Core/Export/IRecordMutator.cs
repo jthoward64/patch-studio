@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Export;
 
@@ -48,10 +48,10 @@ internal interface IRecordMutator
     void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed);
 
     /// <summary>Whether the record carries a name the game shows.</summary>
-    bool CanName(IMajorRecordGetter record) => record is INamedGetter;
+    bool CanName(IMajorRecordGetter record) => RecordNames.Carries(record);
 
     /// <summary>Sets the name the game shows; null clears it.</summary>
-    void SetName(IMajorRecord record, string? name) => ((INamed)record).Name = name;
+    void SetName(IMajorRecord record, string? name) => RecordNames.Write(record, name);
 
     /// <summary>Whether the record has object templates.</summary>
     bool HasObjectTemplates(IMajorRecordGetter record);

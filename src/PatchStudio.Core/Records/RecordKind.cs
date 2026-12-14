@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 
 namespace PatchStudio.Core.Records;
@@ -25,7 +24,7 @@ public sealed record RecordKind(Type Getter, string Name, string? Signature, Typ
         Group is { } group ? mod.EnumerateMajorRecords(group).Where(Getter.IsInstanceOfType) : mod.EnumerateMajorRecords(Getter);
 
     /// <summary>Its records can carry a name.</summary>
-    public bool Named => Getter.IsAssignableTo(typeof(INamedGetter));
+    public bool Named => RecordNames.Carried(Getter);
 
     /// <summary>Its records have a type, such as heavy armor or a bow.</summary>
     public bool Typed => ItemTypes.On(Getter);

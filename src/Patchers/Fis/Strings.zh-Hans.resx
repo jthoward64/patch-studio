@@ -153,4 +153,64 @@
   <data name="SettingEcoNamingDescription" xml:space="preserve">
     <value>ECO 的通用实例命名规则，使其标签显示在物品名称中</value>
   </data>
+  <data name="MoveRecipesName" xml:space="preserve">
+    <value>移至工作台的配方</value>
+  </data>
+  <data name="MoveRecipesEco" xml:space="preserve">
+    <value>从化学工作台移至 Equipment and Crafting Overhaul 工作台的制作配方</value>
+  </data>
+  <data name="MoveRecipesAwkcr" xml:space="preserve">
+    <value>从化学工作台移至 Armor and Weapon Keywords Community Resource 工作台的制作配方</value>
+  </data>
+  <data name="MoveRecipesBoth" xml:space="preserve">
+    <value>从化学工作台移至 Equipment and Crafting Overhaul 或 Armor and Weapon Keywords Community Resource 工作台的制作配方</value>
+  </data>
+  <data name="SettingTarget" xml:space="preserve">
+    <value>工作台</value>
+  </data>
+  <data name="SettingTargetDescription" xml:space="preserve">
+    <value>配方移至谁的工作台</value>
+  </data>
+  <data name="SettingMoveAmmo" xml:space="preserve">
+    <value>弹药配方</value>
+  </data>
+  <data name="SettingMoveArmor" xml:space="preserve">
+    <value>护甲配方</value>
+  </data>
+  <data name="SettingMoveWeapons" xml:space="preserve">
+    <value>武器配方</value>
+  </data>
+  <data name="SettingMoveExplosives" xml:space="preserve">
+    <value>爆炸物配方</value>
+  </data>
+  <data name="SettingMoveExplosivesDescription" xml:space="preserve">
+    <value>手榴弹、地雷、陷阱及其他装备在手榴弹栏的物品</value>
+  </data>
+  <data name="SettingMoveAid" xml:space="preserve">
+    <value>辅助品配方</value>
+  </data>
+  <data name="SettingMoveAidDescription" xml:space="preserve">
+    <value>食物、饮料和药物，不含治疗、毒品和注射器弹药类别</value>
+  </data>
+  <data name="SettingMoveMisc" xml:space="preserve">
+    <value>杂项配方</value>
+  </data>
+  <data name="SettingMoveMiscDescription" xml:space="preserve">
+    <value>mod 和垃圾：有组件的移至垃圾工作台，其余移至实用工作台</value>
+  </data>
+  <data name="SettingMoveNotes" xml:space="preserve">
+    <value>笔记和全息磁带配方</value>
+  </data>
+  <data name="SettingIgnoreVanilla" xml:space="preserve">
+    <value>忽略基础游戏物品</value>
+  </data>
+  <data name="SettingIgnoreVanillaDescription" xml:space="preserve">
+    <value>游戏自身 plugin 的物品配方保持不动</value>
+  </data>
+  <data name="SettingChemOnly" xml:space="preserve">
+    <value>仅从化学工作台</value>
+  </data>
+  <data name="SettingChemOnlyDescription" xml:space="preserve">
+    <value>其他工作台的配方保持不动</value>
+  </data>
 </root>

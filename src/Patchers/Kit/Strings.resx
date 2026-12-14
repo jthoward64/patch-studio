@@ -387,4 +387,10 @@
   <data name="TypeItemSortingDescription" xml:space="preserve">
     <value>Tags that sort items in the inventory</value>
   </data>
+  <data name="TypeMoveRecipes" xml:space="preserve">
+    <value>Move Recipes to Workbenches</value>
+  </data>
+  <data name="TypeMoveRecipesDescription" xml:space="preserve">
+    <value>Crafting recipes moved to other workbenches</value>
+  </data>
 </root>

@@ -156,4 +156,70 @@
   <data name="SettingEcoNamingDescription" xml:space="preserve">
     <value>ECO's common instance naming rule, so its tags show in the item's name</value>
   </data>
+  <data name="MoveRecipesName" xml:space="preserve">
+    <value>Recipes moved to workbenches</value>
+  </data>
+  <data name="MoveRecipesEco" xml:space="preserve">
+    <value>Crafting recipes moved from the Chem Station to Equipment and Crafting Overhaul's workbenches</value>
+  </data>
+  <data name="MoveRecipesAwkcr" xml:space="preserve">
+    <value>Crafting recipes moved from the Chem Station to the workbenches of the Armor and Weapon Keywords Community Resource</value>
+  </data>
+  <data name="MoveRecipesBoth" xml:space="preserve">
+    <value>Crafting recipes moved from the Chem Station to the workbenches of Equipment and Crafting Overhaul or of the Armor and Weapon Keywords Community Resource</value>
+  </data>
+  <data name="SettingTarget" xml:space="preserve">
+    <value>Workbenches</value>
+  </data>
+  <data name="SettingTargetDescription" xml:space="preserve">
+    <value>Whose workbenches the recipes move to</value>
+  </data>
+  <data name="SettingMoveAmmo" xml:space="preserve">
+    <value>Ammo recipes</value>
+  </data>
+  <data name="SettingMoveArmor" xml:space="preserve">
+    <value>Armor recipes</value>
+  </data>
+  <data name="SettingMoveWeapons" xml:space="preserve">
+    <value>Weapon recipes</value>
+  </data>
+  <data name="SettingMoveExplosives" xml:space="preserve">
+    <value>Explosive recipes</value>
+  </data>
+  <data name="SettingMoveExplosivesDescription" xml:space="preserve">
+    <value>Grenades, mines, traps and whatever else is equipped in the grenade slot</value>
+  </data>
+  <data name="SettingMoveAid" xml:space="preserve">
+    <value>Aid recipes</value>
+  </data>
+  <data name="SettingMoveAidDescription" xml:space="preserve">
+    <value>Food, drink and chems, except those of the healing, drug and syringer ammo categories</value>
+  </data>
+  <data name="SettingMoveMisc" xml:space="preserve">
+    <value>Misc recipes</value>
+  </data>
+  <data name="SettingMoveMiscDescription" xml:space="preserve">
+    <value>Mods and junk: those with components to the Junk workbench, the rest to the Utility workbench</value>
+  </data>
+  <data name="SettingMoveNotes" xml:space="preserve">
+    <value>Note and holotape recipes</value>
+  </data>
+  <data name="SettingIgnoreVanilla" xml:space="preserve">
+    <value>Ignore base game items</value>
+  </data>
+  <data name="SettingIgnoreVanillaDescription" xml:space="preserve">
+    <value>Leave recipes for items of the game's own plugins where they are</value>
+  </data>
+  <data name="SettingChemOnly" xml:space="preserve">
+    <value>Only from the Chem Station</value>
+  </data>
+  <data name="SettingChemOnlyDescription" xml:space="preserve">
+    <value>Leave recipes crafted at other workbenches where they are</value>
+  </data>
+  <data name="ChoiceEcoWorkbenches" xml:space="preserve">
+    <value>Equipment and Crafting Overhaul</value>
+  </data>
+  <data name="ChoiceAwkcrWorkbenches" xml:space="preserve">
+    <value>Armor and Weapon Keywords Community Resource</value>
+  </data>
 </root>

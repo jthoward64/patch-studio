@@ -153,4 +153,64 @@
   <data name="SettingEcoNamingDescription" xml:space="preserve">
     <value>La regla de nombres de instancia común de ECO, para que sus etiquetas se vean en el nombre del objeto</value>
   </data>
+  <data name="MoveRecipesName" xml:space="preserve">
+    <value>Recetas trasladadas a bancos de trabajo</value>
+  </data>
+  <data name="MoveRecipesEco" xml:space="preserve">
+    <value>Recetas de fabricación trasladadas de la estación de química a los bancos de trabajo de Equipment and Crafting Overhaul</value>
+  </data>
+  <data name="MoveRecipesAwkcr" xml:space="preserve">
+    <value>Recetas de fabricación trasladadas de la estación de química a los bancos de trabajo de Armor and Weapon Keywords Community Resource</value>
+  </data>
+  <data name="MoveRecipesBoth" xml:space="preserve">
+    <value>Recetas de fabricación trasladadas de la estación de química a los bancos de trabajo de Equipment and Crafting Overhaul o de Armor and Weapon Keywords Community Resource</value>
+  </data>
+  <data name="SettingTarget" xml:space="preserve">
+    <value>Bancos de trabajo</value>
+  </data>
+  <data name="SettingTargetDescription" xml:space="preserve">
+    <value>A qué bancos de trabajo pasan las recetas</value>
+  </data>
+  <data name="SettingMoveAmmo" xml:space="preserve">
+    <value>Recetas de munición</value>
+  </data>
+  <data name="SettingMoveArmor" xml:space="preserve">
+    <value>Recetas de armaduras</value>
+  </data>
+  <data name="SettingMoveWeapons" xml:space="preserve">
+    <value>Recetas de armas</value>
+  </data>
+  <data name="SettingMoveExplosives" xml:space="preserve">
+    <value>Recetas de explosivos</value>
+  </data>
+  <data name="SettingMoveExplosivesDescription" xml:space="preserve">
+    <value>Granadas, minas, trampas y todo lo que se equipa en la ranura de granada</value>
+  </data>
+  <data name="SettingMoveAid" xml:space="preserve">
+    <value>Recetas de ayuda</value>
+  </data>
+  <data name="SettingMoveAidDescription" xml:space="preserve">
+    <value>Comida, bebida y químicos, salvo los de las categorías de curación, drogas y munición de jeringuilla</value>
+  </data>
+  <data name="SettingMoveMisc" xml:space="preserve">
+    <value>Recetas de objetos varios</value>
+  </data>
+  <data name="SettingMoveMiscDescription" xml:space="preserve">
+    <value>Mods y chatarra: los que tienen componentes al banco de chatarra, el resto al banco de utilidades</value>
+  </data>
+  <data name="SettingMoveNotes" xml:space="preserve">
+    <value>Recetas de notas y holocintas</value>
+  </data>
+  <data name="SettingIgnoreVanilla" xml:space="preserve">
+    <value>Ignorar objetos del juego base</value>
+  </data>
+  <data name="SettingIgnoreVanillaDescription" xml:space="preserve">
+    <value>Deja donde están las recetas de objetos de los plugins del propio juego</value>
+  </data>
+  <data name="SettingChemOnly" xml:space="preserve">
+    <value>Solo desde la estación de química</value>
+  </data>
+  <data name="SettingChemOnlyDescription" xml:space="preserve">
+    <value>Deja donde están las recetas de otros bancos de trabajo</value>
+  </data>
 </root>

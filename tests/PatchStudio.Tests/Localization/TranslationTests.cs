@@ -21,6 +21,7 @@ public sealed partial class TranslationTests
         "Resources.SourceMo2", "Resources.SourceAmethyst", "Resources.SourceVortex", "Resources.FieldMo2Instance", "Resources.FieldPluginsFile",
         "Resources.WindowTitle", "Resources.WriterSpriggit", "Resources.PreviewRecordEditorId", "Resources.PreviewRecordFormId", "Resources.FilterSourceEditorId",
         "OutfitKeywords.GroupBare", "OutfitKeywords.GroupCaekd", "OutfitKeywords.GroupOrf", "OutfitKeywords.GroupSla", "Vanilla.CategoryVATS",
+        "Fis.ChoiceEcoWorkbenches", "Fis.ChoiceAwkcrWorkbenches",
     ];
 
 
@@ -68,7 +69,8 @@ public sealed partial class TranslationTests
     }
 
     private static readonly string[] ModsNamedForKeywords =
-        ["Skimpy Armor Keyword Resource", "Outfit Keyword Tagger", "Keyword Item Distributor", "Clothing & Armor Exposure Keyword Distribution"];
+        ["Skimpy Armor Keyword Resource", "Outfit Keyword Tagger", "Keyword Item Distributor", "Clothing & Armor Exposure Keyword Distribution",
+            "Armor and Weapon Keywords Community Resource"];
 
     // the English word, not a mod named with it nor an editor ID or file name containing it
     [Theory]

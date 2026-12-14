@@ -13,4 +13,7 @@ public static class RecipeTypes
 
     /// <summary>Tags or categories that sort items in the inventory.</summary>
     public static RecipeType ItemSorting { get; } = new(RecipeType.ItemSorting, Strings.TypeItemSorting, Strings.TypeItemSortingDescription);
+
+    /// <summary>Crafting recipes moved to other workbenches.</summary>
+    public static RecipeType MoveRecipes { get; } = new(RecipeType.MoveRecipes, Strings.TypeMoveRecipes, Strings.TypeMoveRecipesDescription);
 }

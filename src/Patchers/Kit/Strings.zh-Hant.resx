@@ -381,4 +381,10 @@
   <data name="TypeItemSortingDescription" xml:space="preserve">
     <value>在物品欄中為物品排序的標籤</value>
   </data>
+  <data name="TypeMoveRecipes" xml:space="preserve">
+    <value>將配方移至工作檯</value>
+  </data>
+  <data name="TypeMoveRecipesDescription" xml:space="preserve">
+    <value>移至其他工作檯的製作配方</value>
+  </data>
 </root>

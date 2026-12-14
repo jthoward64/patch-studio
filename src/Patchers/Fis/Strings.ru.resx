@@ -153,4 +153,64 @@
   <data name="SettingEcoNamingDescription" xml:space="preserve">
     <value>Общее правило именования экземпляров ECO, чтобы его метки показывались в названии предмета</value>
   </data>
+  <data name="MoveRecipesName" xml:space="preserve">
+    <value>Рецепты, перенесённые на верстаки</value>
+  </data>
+  <data name="MoveRecipesEco" xml:space="preserve">
+    <value>Рецепты изготовления, перенесённые с химической станции на верстаки Equipment and Crafting Overhaul</value>
+  </data>
+  <data name="MoveRecipesAwkcr" xml:space="preserve">
+    <value>Рецепты изготовления, перенесённые с химической станции на верстаки Armor and Weapon Keywords Community Resource</value>
+  </data>
+  <data name="MoveRecipesBoth" xml:space="preserve">
+    <value>Рецепты изготовления, перенесённые с химической станции на верстаки Equipment and Crafting Overhaul или Armor and Weapon Keywords Community Resource</value>
+  </data>
+  <data name="SettingTarget" xml:space="preserve">
+    <value>Верстаки</value>
+  </data>
+  <data name="SettingTargetDescription" xml:space="preserve">
+    <value>На чьи верстаки переходят рецепты</value>
+  </data>
+  <data name="SettingMoveAmmo" xml:space="preserve">
+    <value>Рецепты боеприпасов</value>
+  </data>
+  <data name="SettingMoveArmor" xml:space="preserve">
+    <value>Рецепты брони</value>
+  </data>
+  <data name="SettingMoveWeapons" xml:space="preserve">
+    <value>Рецепты оружия</value>
+  </data>
+  <data name="SettingMoveExplosives" xml:space="preserve">
+    <value>Рецепты взрывчатки</value>
+  </data>
+  <data name="SettingMoveExplosivesDescription" xml:space="preserve">
+    <value>Гранаты, мины, ловушки и всё остальное, что надевается в слот гранат</value>
+  </data>
+  <data name="SettingMoveAid" xml:space="preserve">
+    <value>Рецепты средств помощи</value>
+  </data>
+  <data name="SettingMoveAidDescription" xml:space="preserve">
+    <value>Еда, напитки и химия, кроме категорий лечения, наркотиков и боеприпасов шприцемёта</value>
+  </data>
+  <data name="SettingMoveMisc" xml:space="preserve">
+    <value>Рецепты разного</value>
+  </data>
+  <data name="SettingMoveMiscDescription" xml:space="preserve">
+    <value>Моды и хлам: с компонентами на верстак хлама, остальное на верстак полезных вещей</value>
+  </data>
+  <data name="SettingMoveNotes" xml:space="preserve">
+    <value>Рецепты записок и голодисков</value>
+  </data>
+  <data name="SettingIgnoreVanilla" xml:space="preserve">
+    <value>Пропускать предметы базовой игры</value>
+  </data>
+  <data name="SettingIgnoreVanillaDescription" xml:space="preserve">
+    <value>Рецепты предметов из plugin самой игры остаются на месте</value>
+  </data>
+  <data name="SettingChemOnly" xml:space="preserve">
+    <value>Только с химической станции</value>
+  </data>
+  <data name="SettingChemOnlyDescription" xml:space="preserve">
+    <value>Рецепты с других верстаков остаются на месте</value>
+  </data>
 </root>

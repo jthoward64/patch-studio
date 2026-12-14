@@ -13,9 +13,13 @@ internal sealed record FisClaim(CsPlugin Plugin, CsRuleBook Book)
 {
     private const string Patcher = "fis";
 
+    // the masters Complex Sorter's own plugins name as the game's in SPECIAL:MasterESP
+    private static readonly HashSet<string> GameMasters =
+        [with(StringComparer.OrdinalIgnoreCase), "Fallout4", "DLCRobot", "DLCworkshop01", "DLCCoast", "DLCworkshop02", "DLCworkshop03", "DLCNukaWorld"];
+
     /// <summary>The plugins of the data folder, by ID, that hand-written types run; the generic plugin types leave them out.</summary>
     public static IReadOnlySet<string> Claimed { get; } = new HashSet<string>(
-        [FisEcoRecipe.Eco], StringComparer.OrdinalIgnoreCase);
+        [FisEcoRecipe.Eco, FisMoveRecipesRecipe.Awkcr], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The value of one of the plugin's toggles as the user left it in Complex Sorter, else the plugin's default.</summary>
     public bool Toggle(string name) => Plugin.Settings.FirstOrDefault(s => s.Id == Id(name)) is { Default: "true" };
@@ -33,6 +37,9 @@ internal sealed record FisClaim(CsPlugin Plugin, CsRuleBook Book)
     /// <summary>The Traits of every change the plugin's rules for the record types make, qualified.</summary>
     public IEnumerable<string> Traits(params string[] signatures) =>
         CsRuleBook.Edited(Plugin).Where(e => signatures.Contains(e.Edit.RecordType, StringComparer.Ordinal)).Select(e => Qualified(e.Edit.Trait));
+
+    /// <summary>Whether the record is one of the game's own, as Complex Sorter's plugins tell by its master.</summary>
+    public static bool Vanilla(IRecordContext record) => GameMasters.Contains(Path.GetFileNameWithoutExtension(record.FormKey.ModKey.FileName));
 
     /// <summary>The suggestions of a run, each Trait once, less those dismissed.</summary>
     public static IEnumerable<Suggestion> Suggested(IEnumerable<(string Trait, string File)> actions, RecipeAsk ask) =>

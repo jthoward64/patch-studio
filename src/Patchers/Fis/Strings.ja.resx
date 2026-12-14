@@ -153,4 +153,64 @@
   <data name="SettingEcoNamingDescription" xml:space="preserve">
     <value>ECO の共通インスタンス命名ルール。そのタグがアイテム名に表示されます</value>
   </data>
+  <data name="MoveRecipesName" xml:space="preserve">
+    <value>作業台へ移すレシピ</value>
+  </data>
+  <data name="MoveRecipesEco" xml:space="preserve">
+    <value>ケミストリーステーションから Equipment and Crafting Overhaul の作業台へ移すクラフトレシピ</value>
+  </data>
+  <data name="MoveRecipesAwkcr" xml:space="preserve">
+    <value>ケミストリーステーションから Armor and Weapon Keywords Community Resource の作業台へ移すクラフトレシピ</value>
+  </data>
+  <data name="MoveRecipesBoth" xml:space="preserve">
+    <value>ケミストリーステーションから Equipment and Crafting Overhaul か Armor and Weapon Keywords Community Resource の作業台へ移すクラフトレシピ</value>
+  </data>
+  <data name="SettingTarget" xml:space="preserve">
+    <value>作業台</value>
+  </data>
+  <data name="SettingTargetDescription" xml:space="preserve">
+    <value>レシピを移す先の作業台</value>
+  </data>
+  <data name="SettingMoveAmmo" xml:space="preserve">
+    <value>弾薬のレシピ</value>
+  </data>
+  <data name="SettingMoveArmor" xml:space="preserve">
+    <value>防具のレシピ</value>
+  </data>
+  <data name="SettingMoveWeapons" xml:space="preserve">
+    <value>武器のレシピ</value>
+  </data>
+  <data name="SettingMoveExplosives" xml:space="preserve">
+    <value>爆発物のレシピ</value>
+  </data>
+  <data name="SettingMoveExplosivesDescription" xml:space="preserve">
+    <value>グレネード、地雷、罠など、グレネード枠に装備するもの</value>
+  </data>
+  <data name="SettingMoveAid" xml:space="preserve">
+    <value>補給品のレシピ</value>
+  </data>
+  <data name="SettingMoveAidDescription" xml:space="preserve">
+    <value>食料、飲料、ケミカル。ただし回復、薬物、シリンジャー弾のカテゴリーを除く</value>
+  </data>
+  <data name="SettingMoveMisc" xml:space="preserve">
+    <value>その他のレシピ</value>
+  </data>
+  <data name="SettingMoveMiscDescription" xml:space="preserve">
+    <value>mod とジャンク。部品を持つものはジャンク作業台、残りはユーティリティ作業台へ</value>
+  </data>
+  <data name="SettingMoveNotes" xml:space="preserve">
+    <value>メモとホロテープのレシピ</value>
+  </data>
+  <data name="SettingIgnoreVanilla" xml:space="preserve">
+    <value>ベースゲームのアイテムを除く</value>
+  </data>
+  <data name="SettingIgnoreVanillaDescription" xml:space="preserve">
+    <value>ゲーム自体の plugin のアイテムのレシピはそのままにします</value>
+  </data>
+  <data name="SettingChemOnly" xml:space="preserve">
+    <value>ケミストリーステーションからのみ</value>
+  </data>
+  <data name="SettingChemOnlyDescription" xml:space="preserve">
+    <value>ほかの作業台で作るレシピはそのままにします</value>
+  </data>
 </root>

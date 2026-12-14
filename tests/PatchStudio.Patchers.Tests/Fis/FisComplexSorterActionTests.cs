@@ -183,15 +183,29 @@ public sealed class FisComplexSorterActionTests
     }
 
     [Fact]
-    public void EcosTypeLeavesItsRecipeSectionAlone()
+    public void MovingRecipesToEcosWorkbenchesMovesAModsAmmoRecipeFromTheChemStationAndAnAidOrGameRecipeOnlyWhenItsSettingSaysSo()
     {
-        var ammoRecipe = Recipe("co_Ammo", _mod.Ammunitions.AddNew("Gear_Ammo"));
-        var stimRecipe = Recipe("co_Stim", _mod.Ingestibles.AddNew("Gear_Stim"));
+        var ammo = _mod.Ammunitions.AddNew("Gear_Ammo");
+        var stim = _mod.Ingestibles.AddNew("Gear_Stim");
+        var ammoRecipe = Recipe("co_Ammo", ammo);
+        var stimRecipe = Recipe("co_Stim", stim);
+        var vanilla = _game.ConstructibleObjects.AddNew("co_Vanilla");
+        vanilla.CreatedObject.SetTo(ammo);
+        vanilla.WorkbenchKeyword.SetTo(_chemlab);
         var modlist = Modlist();
-        var eco = Eco(modlist);
+        var move = BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == RecipeType.MoveRecipes);
 
-        Suggested(eco, modlist, ammoRecipe).ShouldBeEmpty();
-        Suggested(eco, modlist, stimRecipe).ShouldBeEmpty();
+        (move.Type!.DisplayName, move.Info.Description).ShouldBe(("Move Recipes to Workbenches", "Crafting recipes moved from the Chem Station to Equipment and Crafting Overhaul's workbenches"));
+        Choice(move).ShouldBe(("move-target", "Workbenches", "eco", "Whose workbenches the recipes move to", "eco=Equipment and Crafting Overhaul"));
+        move.Settings.Select(t => t.Id).ShouldBe(
+            ["move-target", "move-ammo", "move-armor", "move-weapons", "move-explosives", "move-aid", "move-misc", "move-notes", "move-ignore-vanilla", "move-chem-only"]);
+        move.RecordTypes.ShouldBe(["ConstructibleObject"]);
+        Suggested(move, modlist, ammoRecipe).ShouldBe([new Suggestion("fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo", EcoReason)]);
+        Suggested(move, modlist, ammoRecipe, ("move-ammo", false)).ShouldBeEmpty();
+        Suggested(move, modlist, stimRecipe).ShouldBeEmpty();
+        Suggested(move, modlist, stimRecipe, ("move-aid", true)).Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Utility"]);
+        Suggested(move, modlist, vanilla).ShouldBeEmpty();
+        Suggested(move, modlist, vanilla, ("move-ignore-vanilla", false)).Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo"]);
     }
 
     [Fact]
@@ -281,6 +295,77 @@ public sealed class FisComplexSorterActionTests
         recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:tagger");
     }
 
+    [Fact]
+    public void MovingRecipesOffersAwkcrsWorkbenchesWhereItIsLoadedLeavingTheGamesOwnAloneUnlessToldAndDefaultsToWhatTheUserMovesWith()
+    {
+        var awkcr = new Fallout4Mod(ModKey.FromFileName("ArmorKeywords.esm"), Fallout4Release.Fallout4);
+        foreach (var keyword in new[] { "AEC_ck_AmmunitionCraftingKey", "AEC_ck_ArmorsmithCraftingKey", "AEC_ck_ExplosivesCraftingKey", "AEC_ck_WeaponsmithCraftingKey" })
+        {
+            awkcr.Keywords.AddNew(keyword);
+        }
+        var ammo = _mod.Ammunitions.AddNew("Gear_Ammo");
+        var ammoRecipe = Recipe("co_Ammo", ammo);
+        var vanilla = _game.ConstructibleObjects.AddNew("co_Vanilla");
+        vanilla.CreatedObject.SetTo(ammo);
+        vanilla.WorkbenchKeyword.SetTo(_chemlab);
+        TestModlist Loaded(params Fallout4Mod[] mods)
+        {
+            var modlist = new TestModlist(GameRelease.Fallout4, [_game, .. mods, _mod]);
+            modlist.Files["Interface/ItemSorter/FIS (FallUI Item Sorter).xml"] = """<TagConfiguration><tags iconLibraryFile="Lib.swf"></tags></TagConfiguration>""";
+            // Complex Sorter's own plugin for AWKCR's workbenches as it ships
+            modlist.EditScripts["M8r Complex Item Sorter/Plugins/AWKCR Workbenches.ini"] = """
+                [Plugin]
+                id = cpp_awkcrWorkbenches
+                name = AWKCR Workbenches
+                type = pluginRecordModifier
+                activeDefault = false
+                requiredFiles = ArmorKeywords.esm
+                requiredRecordTypes = COBJ
+                task = RecipesMover:Move recipes to other stations
+                [Settings]
+                bAmmo = setting:bool:true:"Move ammo recipes to ammunition workbench"
+                bArmo = setting:bool:true:"Move armor recipes to armorsmith workbench"
+                bExpl = setting:bool:true:"Move explosive recipes to explosives workbench"
+                bWeap = setting:bool:true:"Move weapon recipes to weaponsmith workbench"
+                [Rules.COBJ.prefilter]
+                BNAM exists, CNAM exists, BNAM contains "WorkbenchChemlab",CNAM:link:"Record Header\Signature" equals AMMO|ARMO|WEAP = KEEP
+                [Rules.COBJ]
+                $bAmmo,CNAM:link:"Record Header\Signature" equals AMMO = SPECIAL:SetFieldRecRef:BNAM:KYWD:AEC_ck_AmmunitionCraftingKey
+                $bArmo,CNAM:link:"Record Header\Signature" equals ARMO = SPECIAL:SetFieldRecRef:BNAM:KYWD:AEC_ck_ArmorsmithCraftingKey
+                """;
+            if (mods.Contains(_eco))
+            {
+                modlist.Files[EcoFile] = EcoPatcher;
+            }
+            return modlist;
+        }
+        var both = Loaded(_eco, awkcr);
+        var move = BuiltPatchers.Open("fis", both).Recipes.Single(r => r.Type?.Id == RecipeType.MoveRecipes);
+        const string Reason = "Complex Sorter rule in M8r Complex Item Sorter/Plugins/AWKCR Workbenches.ini";
+
+        Choice(move).ShouldBe(("move-target", "Workbenches", "eco", "Whose workbenches the recipes move to",
+            "eco=Equipment and Crafting Overhaul|awkcr=Armor and Weapon Keywords Community Resource"));
+        move.Info.Description.ShouldBe("Crafting recipes moved from the Chem Station to the workbenches of Equipment and Crafting Overhaul or of the Armor and Weapon Keywords Community Resource");
+        move.Traits.ShouldContain("fis:ComplexSorter.WorkbenchKeyword.AEC_ck_AmmunitionCraftingKey");
+        Suggested(move, both, ammoRecipe).Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo"]);
+        Suggested(move, both, ammoRecipe, ("move-target", "awkcr")).ShouldBe([new Suggestion("fis:ComplexSorter.WorkbenchKeyword.AEC_ck_AmmunitionCraftingKey", Reason)]);
+        Suggested(move, both, ammoRecipe, ("move-target", "awkcr"), ("move-ammo", false)).ShouldBeEmpty();
+        Suggested(move, both, vanilla, ("move-target", "awkcr")).ShouldBeEmpty();
+        Suggested(move, both, vanilla, ("move-target", "awkcr"), ("move-ignore-vanilla", false)).Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.AEC_ck_AmmunitionCraftingKey"]);
+        BuiltPatchers.Open("fis", both).Recipes.ShouldNotContain(r => r.Type!.Id.StartsWith("fis:cs:", StringComparison.Ordinal));
+
+        var alone = Loaded(awkcr);
+        var awkcrOnly = BuiltPatchers.Open("fis", alone).Recipes.Single(r => r.Type?.Id == RecipeType.MoveRecipes);
+        Choice(awkcrOnly).Item5.ShouldBe("awkcr=Armor and Weapon Keywords Community Resource");
+        awkcrOnly.Info.Description.ShouldBe("Crafting recipes moved from the Chem Station to the workbenches of the Armor and Weapon Keywords Community Resource");
+        Suggested(awkcrOnly, alone, ammoRecipe).Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.AEC_ck_AmmunitionCraftingKey"]);
+
+        both.EditScripts["M8r Complex Item Sorter/Rules (User)/settings.ini"] = "[Settings]\nplugin.cpp_awkcrWorkbenches.active=1\nplugin.cpp_ecoPatcher.bMoveRecipe=0\n";
+        Choice(BuiltPatchers.Open("fis", both).Recipes.Single(r => r.Type?.Id == RecipeType.MoveRecipes)).Item3.ShouldBe("awkcr");
+        BuiltPatchers.Open("fis", Modlist()).Recipes.Count(r => r.Type?.Id == RecipeType.MoveRecipes).ShouldBe(1);
+        BuiltPatchers.Open("fis", Loaded()).Recipes.ShouldNotContain(r => r.Type!.Id == RecipeType.MoveRecipes);
+    }
+
     [Theory]
     [InlineData("INRD:link:EDID equals \"\"", false)]
     [InlineData("not INRD:link:EDID equals \"\"", true)]
@@ -320,6 +405,10 @@ public sealed class FisComplexSorterActionTests
         recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:damaged");
         Suggested(recipes.Single(r => r.Type?.Id == EcoType), modlist, suit).Count.ShouldBe(2);
     }
+
+    // the first setting, its choices as id=label joined by |
+    private static (string, string, string, string?, string) Choice(IRecipe recipe) =>
+        recipe.Settings[0] is ChoiceSetting c ? (c.Id, c.Label, c.Default, c.Description, string.Join('|', c.Choices.Select(x => $"{x.Id}={x.Label}"))) : default;
 
     private static IRecipe Eco(TestModlist modlist) => BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == EcoType);
 

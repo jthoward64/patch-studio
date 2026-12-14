@@ -153,4 +153,64 @@
   <data name="SettingEcoNamingDescription" xml:space="preserve">
     <value>Die allgemeine Instanz-Namensregel von ECO, damit ihre Tags im Namen des Gegenstands erscheinen</value>
   </data>
+  <data name="MoveRecipesName" xml:space="preserve">
+    <value>An Werkbänke verschobene Rezepte</value>
+  </data>
+  <data name="MoveRecipesEco" xml:space="preserve">
+    <value>Herstellungsrezepte, vom Chemielabor an die Werkbänke von Equipment and Crafting Overhaul verschoben</value>
+  </data>
+  <data name="MoveRecipesAwkcr" xml:space="preserve">
+    <value>Herstellungsrezepte, vom Chemielabor an die Werkbänke von Armor and Weapon Keywords Community Resource verschoben</value>
+  </data>
+  <data name="MoveRecipesBoth" xml:space="preserve">
+    <value>Herstellungsrezepte, vom Chemielabor an die Werkbänke von Equipment and Crafting Overhaul oder von Armor and Weapon Keywords Community Resource verschoben</value>
+  </data>
+  <data name="SettingTarget" xml:space="preserve">
+    <value>Werkbänke</value>
+  </data>
+  <data name="SettingTargetDescription" xml:space="preserve">
+    <value>An wessen Werkbänke die Rezepte kommen</value>
+  </data>
+  <data name="SettingMoveAmmo" xml:space="preserve">
+    <value>Munitionsrezepte</value>
+  </data>
+  <data name="SettingMoveArmor" xml:space="preserve">
+    <value>Rüstungsrezepte</value>
+  </data>
+  <data name="SettingMoveWeapons" xml:space="preserve">
+    <value>Waffenrezepte</value>
+  </data>
+  <data name="SettingMoveExplosives" xml:space="preserve">
+    <value>Sprengstoffrezepte</value>
+  </data>
+  <data name="SettingMoveExplosivesDescription" xml:space="preserve">
+    <value>Granaten, Minen, Fallen und alles andere, was im Granatenplatz ausgerüstet wird</value>
+  </data>
+  <data name="SettingMoveAid" xml:space="preserve">
+    <value>Hilfsmittelrezepte</value>
+  </data>
+  <data name="SettingMoveAidDescription" xml:space="preserve">
+    <value>Essen, Getränke und Chems, außer denen der Kategorien Heilung, Drogen und Spritzengewehrmunition</value>
+  </data>
+  <data name="SettingMoveMisc" xml:space="preserve">
+    <value>Rezepte für Verschiedenes</value>
+  </data>
+  <data name="SettingMoveMiscDescription" xml:space="preserve">
+    <value>Mods und Schrott: die mit Komponenten an die Schrott-Werkbank, der Rest an die Hilfsmittel-Werkbank</value>
+  </data>
+  <data name="SettingMoveNotes" xml:space="preserve">
+    <value>Rezepte für Notizen und Holobänder</value>
+  </data>
+  <data name="SettingIgnoreVanilla" xml:space="preserve">
+    <value>Gegenstände des Grundspiels auslassen</value>
+  </data>
+  <data name="SettingIgnoreVanillaDescription" xml:space="preserve">
+    <value>Rezepte für Gegenstände aus den Plugins des Spiels selbst bleiben, wo sie sind</value>
+  </data>
+  <data name="SettingChemOnly" xml:space="preserve">
+    <value>Nur vom Chemielabor</value>
+  </data>
+  <data name="SettingChemOnlyDescription" xml:space="preserve">
+    <value>Rezepte anderer Werkbänke bleiben, wo sie sind</value>
+  </data>
 </root>

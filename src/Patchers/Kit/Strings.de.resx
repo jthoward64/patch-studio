@@ -381,4 +381,10 @@
   <data name="TypeItemSortingDescription" xml:space="preserve">
     <value>Tags, die Gegenstände im Inventar sortieren</value>
   </data>
+  <data name="TypeMoveRecipes" xml:space="preserve">
+    <value>Rezepte an Werkbänke verschieben</value>
+  </data>
+  <data name="TypeMoveRecipesDescription" xml:space="preserve">
+    <value>Herstellungsrezepte, an andere Werkbänke verschoben</value>
+  </data>
 </root>

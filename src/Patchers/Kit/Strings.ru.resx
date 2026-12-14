@@ -381,4 +381,10 @@
   <data name="TypeItemSortingDescription" xml:space="preserve">
     <value>Теги, сортирующие предметы в инвентаре</value>
   </data>
+  <data name="TypeMoveRecipes" xml:space="preserve">
+    <value>Перенос рецептов на верстаки</value>
+  </data>
+  <data name="TypeMoveRecipesDescription" xml:space="preserve">
+    <value>Рецепты изготовления, перенесённые на другие верстаки</value>
+  </data>
 </root>

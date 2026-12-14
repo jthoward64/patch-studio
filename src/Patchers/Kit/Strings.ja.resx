@@ -381,4 +381,10 @@
   <data name="TypeItemSortingDescription" xml:space="preserve">
     <value>インベントリでアイテムを並べ替えるタグ</value>
   </data>
+  <data name="TypeMoveRecipes" xml:space="preserve">
+    <value>レシピを作業台へ移す</value>
+  </data>
+  <data name="TypeMoveRecipesDescription" xml:space="preserve">
+    <value>ほかの作業台へ移すクラフトレシピ</value>
+  </data>
 </root>

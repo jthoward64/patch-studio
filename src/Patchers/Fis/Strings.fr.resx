@@ -153,4 +153,64 @@
   <data name="SettingEcoNamingDescription" xml:space="preserve">
     <value>La règle de nommage d'instance commune d'ECO, pour que ses étiquettes apparaissent dans le nom de l'objet</value>
   </data>
+  <data name="MoveRecipesName" xml:space="preserve">
+    <value>Recettes déplacées vers des établis</value>
+  </data>
+  <data name="MoveRecipesEco" xml:space="preserve">
+    <value>Recettes de fabrication déplacées du poste de chimie vers les établis d'Equipment and Crafting Overhaul</value>
+  </data>
+  <data name="MoveRecipesAwkcr" xml:space="preserve">
+    <value>Recettes de fabrication déplacées du poste de chimie vers les établis d'Armor and Weapon Keywords Community Resource</value>
+  </data>
+  <data name="MoveRecipesBoth" xml:space="preserve">
+    <value>Recettes de fabrication déplacées du poste de chimie vers les établis d'Equipment and Crafting Overhaul ou d'Armor and Weapon Keywords Community Resource</value>
+  </data>
+  <data name="SettingTarget" xml:space="preserve">
+    <value>Établis</value>
+  </data>
+  <data name="SettingTargetDescription" xml:space="preserve">
+    <value>Vers quels établis vont les recettes</value>
+  </data>
+  <data name="SettingMoveAmmo" xml:space="preserve">
+    <value>Recettes de munitions</value>
+  </data>
+  <data name="SettingMoveArmor" xml:space="preserve">
+    <value>Recettes d'armures</value>
+  </data>
+  <data name="SettingMoveWeapons" xml:space="preserve">
+    <value>Recettes d'armes</value>
+  </data>
+  <data name="SettingMoveExplosives" xml:space="preserve">
+    <value>Recettes d'explosifs</value>
+  </data>
+  <data name="SettingMoveExplosivesDescription" xml:space="preserve">
+    <value>Grenades, mines, pièges et tout ce qui s'équipe dans l'emplacement des grenades</value>
+  </data>
+  <data name="SettingMoveAid" xml:space="preserve">
+    <value>Recettes de soins</value>
+  </data>
+  <data name="SettingMoveAidDescription" xml:space="preserve">
+    <value>Nourriture, boissons et drogues, sauf celles des catégories soins, drogues et munitions de seringueur</value>
+  </data>
+  <data name="SettingMoveMisc" xml:space="preserve">
+    <value>Recettes d'objets divers</value>
+  </data>
+  <data name="SettingMoveMiscDescription" xml:space="preserve">
+    <value>Mods et bric-à-brac : ceux à composants vers l'établi de bric-à-brac, le reste vers l'établi d'utilitaires</value>
+  </data>
+  <data name="SettingMoveNotes" xml:space="preserve">
+    <value>Recettes de notes et d'holobandes</value>
+  </data>
+  <data name="SettingIgnoreVanilla" xml:space="preserve">
+    <value>Ignorer les objets du jeu de base</value>
+  </data>
+  <data name="SettingIgnoreVanillaDescription" xml:space="preserve">
+    <value>Laisse en place les recettes des objets des plugins du jeu lui-même</value>
+  </data>
+  <data name="SettingChemOnly" xml:space="preserve">
+    <value>Seulement depuis le poste de chimie</value>
+  </data>
+  <data name="SettingChemOnlyDescription" xml:space="preserve">
+    <value>Laisse en place les recettes fabriquées sur d'autres établis</value>
+  </data>
 </root>

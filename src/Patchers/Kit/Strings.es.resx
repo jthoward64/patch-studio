@@ -381,4 +381,10 @@
   <data name="TypeItemSortingDescription" xml:space="preserve">
     <value>Etiquetas que ordenan los objetos en el inventario</value>
   </data>
+  <data name="TypeMoveRecipes" xml:space="preserve">
+    <value>Trasladar recetas a bancos de trabajo</value>
+  </data>
+  <data name="TypeMoveRecipesDescription" xml:space="preserve">
+    <value>Recetas de fabricación trasladadas a otros bancos de trabajo</value>
+  </data>
 </root>

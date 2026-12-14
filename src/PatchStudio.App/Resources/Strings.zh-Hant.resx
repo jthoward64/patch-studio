@@ -4020,4 +4020,52 @@
   <data name="MeshSiblingsDisagree" xml:space="preserve">
     <value>{0}；它們在 {1} 上不一致</value>
   </data>
+  <data name="RecordsReplaceLinks" xml:space="preserve">
+    <value>替換連結…</value>
+  </data>
+  <data name="RecordsReplaceLinksTip" xml:space="preserve">
+    <value>將這些記錄中指向所選記錄的連結全部改為指向另一記錄</value>
+  </data>
+  <data name="RecordsReplaceEverywhere" xml:space="preserve">
+    <value>全部替換為…</value>
+  </data>
+  <data name="RecordsReplaceEverywhereTip" xml:space="preserve">
+    <value>將連結到此記錄的記錄改為連結到另一記錄</value>
+  </data>
+  <data name="ReplaceLinksFrom" xml:space="preserve">
+    <value>替換指向的連結</value>
+  </data>
+  <data name="ReplaceLinksTo" xml:space="preserve">
+    <value>將 {0} 替換為</value>
+  </data>
+  <data name="ReplaceLinksNext" xml:space="preserve">
+    <value>下一步(_N)</value>
+  </data>
+  <data name="ReplaceLinksReplace" xml:space="preserve">
+    <value>替換(_R)</value>
+  </data>
+  <data name="ReplaceScopeTitle" xml:space="preserve">
+    <value>全部替換</value>
+  </data>
+  <data name="ReplaceScopeIntro" xml:space="preserve">
+    <value>哪些連結到 {0} 的記錄應改為連結到另一記錄？</value>
+  </data>
+  <data name="ReplaceScopeBased" xml:space="preserve">
+    <value>記錄及其放置的參照（{0}）</value>
+  </data>
+  <data name="ReplaceScopeEverything" xml:space="preserve">
+    <value>連結到它的全部內容，包括所有放置的參照（{0}）</value>
+  </data>
+  <data name="ReplaceLinksNoticeTitle" xml:space="preserve">
+    <value>保留的連結</value>
+  </data>
+  <data name="ReplaceLinksNoticeIntro" xml:space="preserve">
+    <value>以下內容可能仍連結到 {0}：</value>
+  </data>
+  <data name="ReplaceLinksSkipped" xml:space="preserve">
+    <value>{0}：某個連結不能指向 {1}，或沒有已安裝的格式能寫出該變更</value>
+  </data>
+  <data name="ReplaceLinksUnread" xml:space="preserve">
+    <value>{0}：無法讀取：{1}</value>
+  </data>
 </root>

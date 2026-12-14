@@ -1,0 +1,24 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Projects"
+        x:Class="PatchStudio.Views.Projects.ReplaceScopeWindow"
+        x:DataType="vm:ReplaceScopeViewModel"
+        Title="{x:Static res:Strings.ReplaceScopeTitle}"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="12" Spacing="{StaticResource FormRowSpacing}">
+    <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" />
+    <RadioButton GroupName="Scope" Content="{Binding BasedLabel}" IsChecked="{Binding Based}" />
+    <RadioButton GroupName="Scope" Content="{Binding EverythingLabel}" IsChecked="{Binding Everything}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ReplaceLinksNext}" Click="Next" IsDefault="True"
+              IsEnabled="{Binding CanReplace}" MinWidth="88" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="88" />
+    </StackPanel>
+  </StackPanel>
+</Window>

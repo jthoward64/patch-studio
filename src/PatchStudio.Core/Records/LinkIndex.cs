@@ -19,21 +19,23 @@ public sealed record UnreadLinks(ModKey Plugin, string? Kind, FormKey? Record, s
 
 /// <summary>A winning record that links to a form.</summary>
 /// <param name="Record">The record.</param>
-/// <param name="Placed">Whether it is a placed reference.</param>
-public readonly record struct LinkingRecord(FormKey Record, bool Placed);
+/// <param name="Kind">Its record type's name.</param>
+public readonly record struct LinkingRecord(FormKey Record, string Kind);
 
 /// <summary>
 /// The load order's winning records by each form they link to, read from every active plugin once and kept in a mapped file, so a lookup reads
 /// only the pages it needs.
 /// </summary>
-/// <remarks>Millions of links, so a form is kept as its plugin's place in a table and its ID, packed in eight bytes.</remarks>
+/// <remarks>Millions of links, so a form is kept as its plugin's place in a table and its ID, packed in eight bytes with a linking record's type.</remarks>
 public sealed class LinkIndex : IDisposable
 {
     private const int TargetSize = 12;
-    private const long PlacedBit = 1L << 63;
+    private const int KindShift = 48;
+    private const ulong FormBits = (1UL << KindShift) - 1;
 
     private readonly MappedPayload _payload;
     private readonly ModKey[] _mods;
+    private readonly string[] _kinds;
     private readonly Dictionary<ModKey, uint> _modIndex;
     private readonly long _targets;
     private readonly long _targetCount;
@@ -53,6 +55,11 @@ public sealed class LinkIndex : IDisposable
         for (var i = 0; i < _mods.Length; i++)
         {
             _mods[i] = ModKey.FromFileName(reader.ReadString());
+        }
+        _kinds = new string[reader.ReadInt32()];
+        for (var i = 0; i < _kinds.Length; i++)
+        {
+            _kinds[i] = reader.ReadString();
         }
         _modIndex = _mods.Index().ToDictionary(m => m.Item, m => (uint)m.Index);
         var unread = new UnreadLinks[reader.ReadInt32()];
@@ -90,8 +97,8 @@ public sealed class LinkIndex : IDisposable
                 var linking = new LinkingRecord[end - start];
                 for (var i = 0; i < linking.Length; i++)
                 {
-                    var referrer = view.ReadInt64(_referrers + ((start + i) * 8L));
-                    linking[i] = new LinkingRecord(Unpack((ulong)(referrer & ~PlacedBit)), (referrer & PlacedBit) != 0);
+                    var referrer = view.ReadUInt64(_referrers + ((start + i) * 8L));
+                    linking[i] = new LinkingRecord(Unpack(referrer & FormBits), _kinds[(int)(referrer >> KindShift)]);
                 }
                 return linking;
             }
@@ -105,21 +112,21 @@ public sealed class LinkIndex : IDisposable
 
     /// <summary>Reads every active plugin's records, the winning one of each form, and writes the index.</summary>
     /// <param name="data">The load order.</param>
-    /// <param name="kinds">The record types to read, and whether each is placed references.</param>
+    /// <param name="kinds">The record types to read.</param>
     /// <param name="writer">Where the payload goes.</param>
-    internal static void Write(GameData data, IReadOnlyList<(RecordKind Kind, bool Placed)> kinds, BinaryWriter writer)
+    internal static void Write(GameData data, IReadOnlyList<RecordKind> kinds, BinaryWriter writer)
     {
         var table = new Dictionary<ModKey, uint>();
         ulong Key(FormKey form) => Pack(table.TryGetValue(form.ModKey, out var m) ? m : table[form.ModKey] = (uint)table.Count, form.ID);
         var reader = new PluginReader(data);
         var seen = new HashSet<FormKey>();
-        var pairs = new List<(ulong Target, long Referrer)>();
+        var pairs = new List<(ulong Target, ulong Referrer)>();
         var unread = new List<UnreadLinks>();
         var targets = new HashSet<ulong>();
         foreach (var plugin in data.LoadOrder.Active.Reverse().Select(p => p.ModKey))
         {
             using var mod = reader.Open(plugin);
-            foreach (var (kind, placed) in kinds)
+            foreach (var (place, kind) in kinds.Index())
             {
                 Untrusted.Run(() =>
                 {
@@ -135,7 +142,7 @@ public sealed class LinkIndex : IDisposable
                             unread.Add(new UnreadLinks(plugin, null, record.FormKey, Text(error)));
                             continue;
                         }
-                        var referrer = (long)Key(record.FormKey) | (placed ? PlacedBit : 0);
+                        var referrer = Key(record.FormKey) | ((ulong)place << KindShift);
                         pairs.AddRange(targets.Select(t => (t, referrer)));
                     }
                     return true;
@@ -179,6 +186,11 @@ public sealed class LinkIndex : IDisposable
         foreach (var mod in mods)
         {
             writer.Write(mod.FileName.String);
+        }
+        writer.Write(kinds.Count);
+        foreach (var kind in kinds)
+        {
+            writer.Write(kind.Name);
         }
         writer.Write(unread.Count);
         foreach (var u in unread)

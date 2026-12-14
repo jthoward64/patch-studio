@@ -4020,4 +4020,52 @@
   <data name="MeshSiblingsDisagree" xml:space="preserve">
     <value>{0}; расходятся в: {1}</value>
   </data>
+  <data name="RecordsReplaceLinks" xml:space="preserve">
+    <value>Заменить связи…</value>
+  </data>
+  <data name="RecordsReplaceLinksTip" xml:space="preserve">
+    <value>Везде, где эти записи связаны с выбранной, связать их с другой записью</value>
+  </data>
+  <data name="RecordsReplaceEverywhere" xml:space="preserve">
+    <value>Заменить везде на…</value>
+  </data>
+  <data name="RecordsReplaceEverywhereTip" xml:space="preserve">
+    <value>Связать записи, связанные с этой, с другой записью вместо неё</value>
+  </data>
+  <data name="ReplaceLinksFrom" xml:space="preserve">
+    <value>Заменить связи с</value>
+  </data>
+  <data name="ReplaceLinksTo" xml:space="preserve">
+    <value>Заменить {0} на</value>
+  </data>
+  <data name="ReplaceLinksNext" xml:space="preserve">
+    <value>_Далее</value>
+  </data>
+  <data name="ReplaceLinksReplace" xml:space="preserve">
+    <value>_Заменить</value>
+  </data>
+  <data name="ReplaceScopeTitle" xml:space="preserve">
+    <value>Заменить везде</value>
+  </data>
+  <data name="ReplaceScopeIntro" xml:space="preserve">
+    <value>Какие записи, связанные с {0}, должны быть связаны с другой записью вместо неё?</value>
+  </data>
+  <data name="ReplaceScopeBased" xml:space="preserve">
+    <value>Записи и её размещённые ссылки ({0})</value>
+  </data>
+  <data name="ReplaceScopeEverything" xml:space="preserve">
+    <value>Всё, что с ней связано, включая все размещённые ссылки ({0})</value>
+  </data>
+  <data name="ReplaceLinksNoticeTitle" xml:space="preserve">
+    <value>Оставшиеся связи</value>
+  </data>
+  <data name="ReplaceLinksNoticeIntro" xml:space="preserve">
+    <value>Эти записи могут по-прежнему быть связаны с {0}:</value>
+  </data>
+  <data name="ReplaceLinksSkipped" xml:space="preserve">
+    <value>{0}: связь не может содержать {1}, или ни один установленный формат не может записать изменение</value>
+  </data>
+  <data name="ReplaceLinksUnread" xml:space="preserve">
+    <value>{0}: не удалось прочитать: {1}</value>
+  </data>
 </root>

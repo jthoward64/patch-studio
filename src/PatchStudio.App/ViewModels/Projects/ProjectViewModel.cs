@@ -83,8 +83,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _recipes = new RecipeRunner(() => Session, ChangeAsync, _working, () => _disposed, AskRunRecipes, AskFlagClashes, ShowNotice);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         SetPluginsOnly = ReactiveCommand.CreateFromTask<bool>(SetPluginsOnlyAsync, this.WhenAnyValue(p => p.Session).Select(s => s is not null));
+        Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
+        ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
+        ReplaceEverywhere = ReactiveCommand.CreateFromTask<RecordRowViewModel?>(Links.EverywhereAsync, canStart);
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
-                RunRecipesFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions)
+                RunRecipesFor.ThrownExceptions, SetPluginsOnly.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         if (modlist?.Source.ReadGame() is { } game)
@@ -146,6 +149,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Records.NewRecord.Subscribe(kind => CreateRecord.Run(new NewRecordRequest(kind, []))));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => CreateRecord.Run(new NewRecordRequest(Session!.Records.Kind(RecordLinks.Takes(RecordLink.Location)!), rows))));
             _subscriptions.Add(Records.RunRecipes.Subscribe(rows => RunRecipesFor.Run(rows)));
+            _subscriptions.Add(Records.ReplaceLinks.Subscribe(rows => ReplaceLinksIn.Run(rows)));
+            _subscriptions.Add(Records.ReplaceEverywhere.Subscribe(row => ReplaceEverywhere.Run(row)));
             _subscriptions.Add(Records.ClearEdits.Subscribe(rows =>
             {
                 if (Session is { } open && ProjectEdits.Clear(open.Replay.Rules, [.. rows.Select(r => r.Record.FormKey)]) is { Count: > 0 } step)
@@ -324,6 +329,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Shows what a run left to know about, such as the meshes it could not read or the Traits a framework gives that it left in place.</summary>
     public Interaction<NoticeList, Unit> ShowNotice { get; } = new();
+
+    /// <summary>Replaces forms in the links records hold.</summary>
+    public LinkReplacer Links { get; }
+
+    /// <summary>Asks for a form the rows link to and what replaces it.</summary>
+    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> ReplaceLinksIn { get; }
+
+    /// <summary>Asks what replaces the row's record in the records linking to it.</summary>
+    public ReactiveCommand<RecordRowViewModel?, Unit> ReplaceEverywhere { get; }
 
     public ReactiveCommand<Unit, Unit> Redo { get; }
 

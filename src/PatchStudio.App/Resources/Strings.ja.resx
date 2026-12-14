@@ -4020,4 +4020,52 @@
   <data name="MeshSiblingsDisagree" xml:space="preserve">
     <value>{0}、{1} は一致しない</value>
   </data>
+  <data name="RecordsReplaceLinks" xml:space="preserve">
+    <value>リンクを置き換え…</value>
+  </data>
+  <data name="RecordsReplaceLinksTip" xml:space="preserve">
+    <value>選んだレコードへのリンクをすべて別のレコードへのリンクにします</value>
+  </data>
+  <data name="RecordsReplaceEverywhere" xml:space="preserve">
+    <value>すべての箇所で置き換え…</value>
+  </data>
+  <data name="RecordsReplaceEverywhereTip" xml:space="preserve">
+    <value>このレコードにリンクしているレコードを、代わりに別のレコードにリンクします</value>
+  </data>
+  <data name="ReplaceLinksFrom" xml:space="preserve">
+    <value>置き換えるリンク先</value>
+  </data>
+  <data name="ReplaceLinksTo" xml:space="preserve">
+    <value>{0} の置き換え先</value>
+  </data>
+  <data name="ReplaceLinksNext" xml:space="preserve">
+    <value>次へ(_N)</value>
+  </data>
+  <data name="ReplaceLinksReplace" xml:space="preserve">
+    <value>置き換え(_R)</value>
+  </data>
+  <data name="ReplaceScopeTitle" xml:space="preserve">
+    <value>すべての箇所で置き換え</value>
+  </data>
+  <data name="ReplaceScopeIntro" xml:space="preserve">
+    <value>{0} にリンクしているレコードのうち、どれを別のレコードへのリンクにしますか？</value>
+  </data>
+  <data name="ReplaceScopeBased" xml:space="preserve">
+    <value>レコードと、その配置済みリファレンス（{0}）</value>
+  </data>
+  <data name="ReplaceScopeEverything" xml:space="preserve">
+    <value>これにリンクしているすべて、配置済みリファレンスを含む（{0}）</value>
+  </data>
+  <data name="ReplaceLinksNoticeTitle" xml:space="preserve">
+    <value>残ったリンク</value>
+  </data>
+  <data name="ReplaceLinksNoticeIntro" xml:space="preserve">
+    <value>これらはまだ {0} にリンクしている可能性があります：</value>
+  </data>
+  <data name="ReplaceLinksSkipped" xml:space="preserve">
+    <value>{0}：リンクが {1} を受け付けないか、インストール済みのどの形式でも変更を書き出せません</value>
+  </data>
+  <data name="ReplaceLinksUnread" xml:space="preserve">
+    <value>{0}：読み取れませんでした：{1}</value>
+  </data>
 </root>

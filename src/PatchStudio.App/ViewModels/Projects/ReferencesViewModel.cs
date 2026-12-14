@@ -104,7 +104,7 @@ internal sealed class ReferencesViewModel : ReactiveObject, IDisposable
     private async Task SwapAsync()
     {
         var references = ActedOn.Select(r => r.Reference).ToList();
-        var pick = new PickRecordViewModel(Strings.ReferencesSwapTitle, await _bases(references).ConfigureAwait(true));
+        var pick = new PickRecordViewModel(Strings.ReferencesSwapTitle, await _bases(references).ConfigureAwait(true), Strings.ReferencesSwap);
         if (!await AskBase.Handle(pick).ConfigureAwait(true) || pick.Picked?.Form is not { } form)
         {
             return;

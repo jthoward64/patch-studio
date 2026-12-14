@@ -432,6 +432,10 @@ internal sealed partial class RecordListView : UserControl
 
     private void ClearEdits(object? sender, RoutedEventArgs e) => _list?.ClearEdits.Run(_menuRow);
 
+    private void ReplaceLinks(object? sender, RoutedEventArgs e) => _list?.ReplaceLinks.Run(_menuRow);
+
+    private void ReplaceEverywhere(object? sender, RoutedEventArgs e) => _list?.ReplaceEverywhere.Run(_menuRow);
+
     private void FillFlagMenu(MenuItem menu)
     {
         foreach (var flag in Enum.GetValues<FlagKind>().Where(f => f != FlagKind.None))

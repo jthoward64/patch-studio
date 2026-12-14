@@ -23,7 +23,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </c:SearchComboBox.ItemTemplate>
     </c:SearchComboBox>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ReferencesSwap}" Click="Pick" IsDefault="True"
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding Action}" Click="Pick" IsDefault="True"
               IsEnabled="{Binding Picked, Converter={x:Static ObjectConverters.IsNotNull}}" MinWidth="88" />
       <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="88" />
     </StackPanel>

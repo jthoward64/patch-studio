@@ -10,13 +10,13 @@ namespace PatchStudio.Core.Records;
 public static class LinkIndexCache
 {
     // raised whenever what the file holds changes shape
-    private const int Format = 1;
+    private const int Format = 2;
 
     /// <summary>The index mapped from the file when it is current, else built from the plugins, written there and mapped.</summary>
     /// <param name="data">The modlist's data.</param>
-    /// <param name="kinds">The record types to read, and whether each is placed references.</param>
+    /// <param name="kinds">The record types to read.</param>
     /// <param name="path">The cache file; null to build into a file deleted once mapped.</param>
-    public static LinkIndex Get(GameData data, IReadOnlyList<(RecordKind Kind, bool Placed)> kinds, string? path)
+    public static LinkIndex Get(GameData data, IReadOnlyList<RecordKind> kinds, string? path)
     {
         var stamp = LoadOrderStamp.Of(data, Format);
         if (path is not null && stamp is not null && CacheFile.Map(path, stamp) is { } cached)

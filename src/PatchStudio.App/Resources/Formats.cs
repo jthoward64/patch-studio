@@ -38,6 +38,13 @@ internal static class Formats
     public static readonly CompositeFormat SuggestedTrait = CompositeFormat.Parse(Strings.SuggestedTrait);
     public static readonly CompositeFormat EditSkipped = CompositeFormat.Parse(Strings.EditSkipped);
     public static readonly CompositeFormat EditSkippedOn = CompositeFormat.Parse(Strings.EditSkippedOn);
+    public static readonly CompositeFormat ReplaceLinksTo = CompositeFormat.Parse(Strings.ReplaceLinksTo);
+    public static readonly CompositeFormat ReplaceScopeIntro = CompositeFormat.Parse(Strings.ReplaceScopeIntro);
+    public static readonly CompositeFormat ReplaceScopeBased = CompositeFormat.Parse(Strings.ReplaceScopeBased);
+    public static readonly CompositeFormat ReplaceScopeEverything = CompositeFormat.Parse(Strings.ReplaceScopeEverything);
+    public static readonly CompositeFormat ReplaceLinksNoticeIntro = CompositeFormat.Parse(Strings.ReplaceLinksNoticeIntro);
+    public static readonly CompositeFormat ReplaceLinksSkipped = CompositeFormat.Parse(Strings.ReplaceLinksSkipped);
+    public static readonly CompositeFormat ReplaceLinksUnread = CompositeFormat.Parse(Strings.ReplaceLinksUnread);
     public static readonly CompositeFormat TraitsMissing = CompositeFormat.Parse(Strings.TraitsMissing);
     public static readonly CompositeFormat PanelCopy = CompositeFormat.Parse(Strings.PanelCopy);
     public static readonly CompositeFormat PatcherInactive = CompositeFormat.Parse(Strings.PatcherInactive);

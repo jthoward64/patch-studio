@@ -4020,4 +4020,52 @@
   <data name="MeshSiblingsDisagree" xml:space="preserve">
     <value>{0} ; ils divergent sur {1}</value>
   </data>
+  <data name="RecordsReplaceLinks" xml:space="preserve">
+    <value>Remplacer les liens…</value>
+  </data>
+  <data name="RecordsReplaceLinksTip" xml:space="preserve">
+    <value>Lier ces enregistrements à un autre partout où ils sont liés à celui choisi</value>
+  </data>
+  <data name="RecordsReplaceEverywhere" xml:space="preserve">
+    <value>Remplacer partout par…</value>
+  </data>
+  <data name="RecordsReplaceEverywhereTip" xml:space="preserve">
+    <value>Lier les enregistrements liés à celui-ci à un autre à sa place</value>
+  </data>
+  <data name="ReplaceLinksFrom" xml:space="preserve">
+    <value>Remplacer les liens vers</value>
+  </data>
+  <data name="ReplaceLinksTo" xml:space="preserve">
+    <value>Remplacer {0} par</value>
+  </data>
+  <data name="ReplaceLinksNext" xml:space="preserve">
+    <value>_Suivant</value>
+  </data>
+  <data name="ReplaceLinksReplace" xml:space="preserve">
+    <value>_Remplacer</value>
+  </data>
+  <data name="ReplaceScopeTitle" xml:space="preserve">
+    <value>Remplacer partout</value>
+  </data>
+  <data name="ReplaceScopeIntro" xml:space="preserve">
+    <value>Quels enregistrements liés à {0} doivent être liés à un autre à sa place ?</value>
+  </data>
+  <data name="ReplaceScopeBased" xml:space="preserve">
+    <value>Enregistrements et ses références placées ({0})</value>
+  </data>
+  <data name="ReplaceScopeEverything" xml:space="preserve">
+    <value>Tout ce qui y est lié, références placées comprises ({0})</value>
+  </data>
+  <data name="ReplaceLinksNoticeTitle" xml:space="preserve">
+    <value>Liens laissés en place</value>
+  </data>
+  <data name="ReplaceLinksNoticeIntro" xml:space="preserve">
+    <value>Ceux-ci peuvent encore être liés à {0} :</value>
+  </data>
+  <data name="ReplaceLinksSkipped" xml:space="preserve">
+    <value>{0} : un lien ne peut pas contenir {1}, ou aucun format installé ne peut écrire la modification</value>
+  </data>
+  <data name="ReplaceLinksUnread" xml:space="preserve">
+    <value>{0} : lecture impossible : {1}</value>
+  </data>
 </root>

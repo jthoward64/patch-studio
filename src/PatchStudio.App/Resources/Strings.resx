@@ -4074,4 +4074,52 @@
   <data name="MeshSiblingsPatcher" xml:space="preserve">
     <value>PatchStudio</value>
   </data>
+  <data name="RecordsReplaceLinks" xml:space="preserve">
+    <value>Replace Links…</value>
+  </data>
+  <data name="RecordsReplaceLinksTip" xml:space="preserve">
+    <value>Link these records to another record wherever they link to one you pick</value>
+  </data>
+  <data name="RecordsReplaceEverywhere" xml:space="preserve">
+    <value>Replace Everywhere With…</value>
+  </data>
+  <data name="RecordsReplaceEverywhereTip" xml:space="preserve">
+    <value>Link the records that link to this one to another record in its place</value>
+  </data>
+  <data name="ReplaceLinksFrom" xml:space="preserve">
+    <value>Replace Links To</value>
+  </data>
+  <data name="ReplaceLinksTo" xml:space="preserve">
+    <value>Replace {0} With</value>
+  </data>
+  <data name="ReplaceLinksNext" xml:space="preserve">
+    <value>_Next</value>
+  </data>
+  <data name="ReplaceLinksReplace" xml:space="preserve">
+    <value>_Replace</value>
+  </data>
+  <data name="ReplaceScopeTitle" xml:space="preserve">
+    <value>Replace Everywhere</value>
+  </data>
+  <data name="ReplaceScopeIntro" xml:space="preserve">
+    <value>Which records that link to {0} should link to another record in its place?</value>
+  </data>
+  <data name="ReplaceScopeBased" xml:space="preserve">
+    <value>Records, and placed references of it ({0})</value>
+  </data>
+  <data name="ReplaceScopeEverything" xml:space="preserve">
+    <value>Everything linking to it, all placed references included ({0})</value>
+  </data>
+  <data name="ReplaceLinksNoticeTitle" xml:space="preserve">
+    <value>Links Left in Place</value>
+  </data>
+  <data name="ReplaceLinksNoticeIntro" xml:space="preserve">
+    <value>These may still link to {0}:</value>
+  </data>
+  <data name="ReplaceLinksSkipped" xml:space="preserve">
+    <value>{0}: a link cannot hold {1}, or no installed format can write the change</value>
+  </data>
+  <data name="ReplaceLinksUnread" xml:space="preserve">
+    <value>{0}: could not be read: {1}</value>
+  </data>
 </root>

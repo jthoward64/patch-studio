@@ -4020,4 +4020,52 @@
   <data name="MeshSiblingsDisagree" xml:space="preserve">
     <value>{0}; no coinciden en {1}</value>
   </data>
+  <data name="RecordsReplaceLinks" xml:space="preserve">
+    <value>Reemplazar enlaces…</value>
+  </data>
+  <data name="RecordsReplaceLinksTip" xml:space="preserve">
+    <value>Enlazar estos registros con otro registro dondequiera que enlacen con el que elijas</value>
+  </data>
+  <data name="RecordsReplaceEverywhere" xml:space="preserve">
+    <value>Reemplazar en todas partes por…</value>
+  </data>
+  <data name="RecordsReplaceEverywhereTip" xml:space="preserve">
+    <value>Enlazar los registros que enlazan con este con otro registro en su lugar</value>
+  </data>
+  <data name="ReplaceLinksFrom" xml:space="preserve">
+    <value>Reemplazar enlaces a</value>
+  </data>
+  <data name="ReplaceLinksTo" xml:space="preserve">
+    <value>Reemplazar {0} por</value>
+  </data>
+  <data name="ReplaceLinksNext" xml:space="preserve">
+    <value>_Siguiente</value>
+  </data>
+  <data name="ReplaceLinksReplace" xml:space="preserve">
+    <value>_Reemplazar</value>
+  </data>
+  <data name="ReplaceScopeTitle" xml:space="preserve">
+    <value>Reemplazar en todas partes</value>
+  </data>
+  <data name="ReplaceScopeIntro" xml:space="preserve">
+    <value>¿Qué registros que enlazan con {0} deben enlazar con otro registro en su lugar?</value>
+  </data>
+  <data name="ReplaceScopeBased" xml:space="preserve">
+    <value>Registros y sus referencias colocadas ({0})</value>
+  </data>
+  <data name="ReplaceScopeEverything" xml:space="preserve">
+    <value>Todo lo que enlaza con él, con todas las referencias colocadas ({0})</value>
+  </data>
+  <data name="ReplaceLinksNoticeTitle" xml:space="preserve">
+    <value>Enlaces sin cambiar</value>
+  </data>
+  <data name="ReplaceLinksNoticeIntro" xml:space="preserve">
+    <value>Estos pueden seguir enlazando con {0}:</value>
+  </data>
+  <data name="ReplaceLinksSkipped" xml:space="preserve">
+    <value>{0}: un enlace no admite {1}, o ningún formato instalado puede escribir el cambio</value>
+  </data>
+  <data name="ReplaceLinksUnread" xml:space="preserve">
+    <value>{0}: no se pudo leer: {1}</value>
+  </data>
 </root>

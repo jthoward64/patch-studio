@@ -43,6 +43,8 @@ SPDX-License-Identifier: GPL-3.0-only
       <MenuItem Header="{x:Static res:Strings.RecordsKeepTraits}" Click="KeepTraits" />
       <MenuItem Header="{x:Static res:Strings.RecordsRunRecipes}" Click="RunRecipes" />
       <MenuItem Header="{x:Static res:Strings.RecordsClearEdits}" Click="ClearEdits" ToolTip.Tip="{x:Static res:Strings.RecordsClearEditsTip}" />
+      <MenuItem Header="{x:Static res:Strings.RecordsReplaceLinks}" Click="ReplaceLinks" ToolTip.Tip="{x:Static res:Strings.RecordsReplaceLinksTip}" />
+      <MenuItem Header="{x:Static res:Strings.RecordsReplaceEverywhere}" Click="ReplaceEverywhere" ToolTip.Tip="{x:Static res:Strings.RecordsReplaceEverywhereTip}" />
       <MenuItem Name="NewLocationMenu" Header="{x:Static res:Strings.RecordsNewLocation}" Click="NewLocation" />
       <Separator />
       <MenuItem Header="{x:Static res:Strings.RecordsCopyName}" Click="CopyName" />

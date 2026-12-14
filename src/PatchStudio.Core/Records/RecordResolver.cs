@@ -23,7 +23,7 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
 
     // released with the resolver, through the mapping's own handles
     private readonly Lazy<Task<LinkIndex>> _links = new(() => Task.Run(() => LinkIndexCache.Get(
-        data, [.. kinds.Select(k => (k, false)), .. PatchStudio.Core.Records.PlacedKinds.For(data.Source.Release).Select(k => (k, true))], linksCache)));
+        data, [.. kinds, .. PatchStudio.Core.Records.PlacedKinds.For(data.Source.Release)], linksCache)));
 
     // a record exists only while the plugin that creates it is active
     private readonly Lazy<HashSet<ModKey>> _active = new(() => [.. data.LoadOrder.Active.Select(p => p.ModKey)]);

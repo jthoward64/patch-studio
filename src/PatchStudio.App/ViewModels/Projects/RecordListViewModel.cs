@@ -76,6 +76,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         NewRecord = ReactiveCommand.Create(() => Kind!, this.WhenAnyValue(l => l.Kind, l => l.Changeable, (k, c) => c && k is not null && CreatableKinds.Names.Contains(k.Name)));
         RunRecipes = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         ClearEdits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
+        ReplaceLinks = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
+        ReplaceEverywhere = ReactiveCommand.Create<RecordRowViewModel?, RecordRowViewModel?>(row => row);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
         _subscriptions.Add(Filters);
         Saved = new SavedFiltersViewModel(saved, Filters, this);
@@ -440,6 +442,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>Takes everything the project does to the row's records off them, or the selection's; gives the rows.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> ClearEdits { get; }
+
+    /// <summary>Asks for a form the rows acted on link to be replaced; gives the rows.</summary>
+    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> ReplaceLinks { get; }
+
+    /// <summary>Asks for the row's record to be replaced in every record linking to it; gives the row.</summary>
+    public ReactiveCommand<RecordRowViewModel?, RecordRowViewModel?> ReplaceEverywhere { get; }
 
     /// <returns>A field of each row, a line each in list order; rows without it are left out.</returns>
     public string Lines(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, string?> field)

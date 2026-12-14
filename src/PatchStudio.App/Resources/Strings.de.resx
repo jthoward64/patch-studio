@@ -4020,4 +4020,52 @@
   <data name="MeshSiblingsDisagree" xml:space="preserve">
     <value>{0}; uneinig bei {1}</value>
   </data>
+  <data name="RecordsReplaceLinks" xml:space="preserve">
+    <value>Verknüpfungen ersetzen…</value>
+  </data>
+  <data name="RecordsReplaceLinksTip" xml:space="preserve">
+    <value>Diese Records überall, wo sie auf einen gewählten verknüpfen, mit einem anderen verknüpfen</value>
+  </data>
+  <data name="RecordsReplaceEverywhere" xml:space="preserve">
+    <value>Überall ersetzen durch…</value>
+  </data>
+  <data name="RecordsReplaceEverywhereTip" xml:space="preserve">
+    <value>Die Records, die auf diesen verknüpfen, stattdessen mit einem anderen verknüpfen</value>
+  </data>
+  <data name="ReplaceLinksFrom" xml:space="preserve">
+    <value>Verknüpfungen ersetzen zu</value>
+  </data>
+  <data name="ReplaceLinksTo" xml:space="preserve">
+    <value>{0} ersetzen durch</value>
+  </data>
+  <data name="ReplaceLinksNext" xml:space="preserve">
+    <value>_Weiter</value>
+  </data>
+  <data name="ReplaceLinksReplace" xml:space="preserve">
+    <value>_Ersetzen</value>
+  </data>
+  <data name="ReplaceScopeTitle" xml:space="preserve">
+    <value>Überall ersetzen</value>
+  </data>
+  <data name="ReplaceScopeIntro" xml:space="preserve">
+    <value>Welche Records, die auf {0} verknüpfen, sollen stattdessen auf einen anderen verknüpfen?</value>
+  </data>
+  <data name="ReplaceScopeBased" xml:space="preserve">
+    <value>Records und platzierte Referenzen davon ({0})</value>
+  </data>
+  <data name="ReplaceScopeEverything" xml:space="preserve">
+    <value>Alles, was darauf verknüpft, mit allen platzierten Referenzen ({0})</value>
+  </data>
+  <data name="ReplaceLinksNoticeTitle" xml:space="preserve">
+    <value>Verbliebene Verknüpfungen</value>
+  </data>
+  <data name="ReplaceLinksNoticeIntro" xml:space="preserve">
+    <value>Diese können weiterhin auf {0} verknüpfen:</value>
+  </data>
+  <data name="ReplaceLinksSkipped" xml:space="preserve">
+    <value>{0}: Eine Verknüpfung kann {1} nicht aufnehmen, oder kein installiertes Format kann die Änderung schreiben</value>
+  </data>
+  <data name="ReplaceLinksUnread" xml:space="preserve">
+    <value>{0}: konnte nicht gelesen werden: {1}</value>
+  </data>
 </root>

@@ -9,19 +9,19 @@ namespace PatchStudio.Core.Tests.Records;
 public sealed class LinkIndexTests
 {
     [Fact]
-    public void FindsTheWinningRecordsLinkingToAFormMarkingPlacedReferencesAndMapsAKeptFileWhileThePluginsStand()
+    public void FindsTheWinningRecordsLinkingToAFormWithTheirTypesAndMapsAKeptFileWhileThePluginsStand()
     {
         using var tree = new TempTree();
         var ids = ReferenceIndexTests.Modlist(tree, out var data);
         var resolver = new RecordResolver(data, RecordKinds.For(data.Source.Release));
-        List<(RecordKind, bool)> kinds = [.. resolver.Kinds.Select(k => (k, false)), .. resolver.PlacedKinds.Select(k => (k, true))];
+        List<RecordKind> kinds = [.. resolver.Kinds, .. resolver.PlacedKinds];
         var cache = tree.Path("cache/links.bin");
 
         using (var built = LinkIndexCache.Get(data, kinds, cache))
         {
-            built.Of(ids.Chair).ShouldBe([new LinkingRecord(ids.InsideChair, true)]);
-            built.Of(ids.Bench).ShouldBe([new LinkingRecord(ids.MovedChair, true), new LinkingRecord(ids.OutsideBench, true)], ignoreOrder: true);
-            built.Of(ids.Guard).ShouldBe([new LinkingRecord(ids.Sentry, true)]);
+            built.Of(ids.Chair).ShouldBe([new LinkingRecord(ids.InsideChair, PlacedKinds.ObjectReference)]);
+            built.Of(ids.Bench).ShouldBe([new LinkingRecord(ids.MovedChair, PlacedKinds.ObjectReference), new LinkingRecord(ids.OutsideBench, PlacedKinds.ObjectReference)], ignoreOrder: true);
+            built.Of(ids.Guard).ShouldBe([new LinkingRecord(ids.Sentry, PlacedKinds.Npc)]);
             built.Of(ids.InsideChair).ShouldBeEmpty();
             built.Unread.ShouldBeEmpty();
         }
@@ -44,7 +44,7 @@ public sealed class LinkIndexTests
         var resolver = new RecordResolver(data, RecordKinds.For(data.Source.Release));
         var before = Directory.GetFiles(Path.GetTempPath(), "patchstudio-links-*").Length;
 
-        using var index = LinkIndexCache.Get(data, [.. resolver.PlacedKinds.Select(k => (k, true))], null);
+        using var index = LinkIndexCache.Get(data, resolver.PlacedKinds, null);
 
         index.Of(ids.Guard).Select(r => r.Record).ShouldBe([ids.Sentry]);
         Directory.GetFiles(Path.GetTempPath(), "patchstudio-links-*").Length.ShouldBe(before);

@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
@@ -114,6 +115,19 @@ public static class ManualEdits
             actions.AddRange(made.Select(e => new AddRule(e)));
         }
         return new ManualEditStep(actions, skipped);
+    }
+
+    /// <summary>
+    /// Links the records that link to one form to another in its place, in place of their manual replacement of it; those with a link to it
+    /// that cannot hold the other form are skipped.
+    /// </summary>
+    public static ManualEditStep ReplaceLinks(
+        IReadOnlyList<IRecordContext> records, ReplayResult replay, FormKey from, IMajorRecordGetter to, IReadOnlyList<IWriter> writers)
+    {
+        var linking = records.Where(r => RecordLinkTargets.Of(r.Record).Contains(from)).ToList();
+        var held = linking.Where(r => RecordLinkTargets.CanHold(r.Record, from, to)).ToList();
+        var step = Replace(held, replay, e => ChangeParts.Decides(e.Change, new(ChangePartKind.LinksTo, from)), r => new Edit(r.FormKey, new ReplaceLinks(from, to.FormKey)), writers);
+        return step with { Skipped = [.. step.Skipped, .. linking.Except(held).Select(r => r.FormKey)] };
     }
 
     /// <summary>Turns a flag on or off on the records, in place of their manual change to it; records without the flag are left out.</summary>

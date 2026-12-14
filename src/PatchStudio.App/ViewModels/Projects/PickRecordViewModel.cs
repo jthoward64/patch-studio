@@ -9,9 +9,12 @@ namespace PatchStudio.ViewModels.Projects;
 /// <summary>A record for the user to pick from a list.</summary>
 /// <param name="title">What is being picked.</param>
 /// <param name="choices">The records to pick from.</param>
-internal sealed class PickRecordViewModel(string title, IReadOnlyList<LinkChoice> choices) : ReactiveObject
+/// <param name="action">What the button that picks says.</param>
+internal sealed class PickRecordViewModel(string title, IReadOnlyList<LinkChoice> choices, string action) : ReactiveObject
 {
     public string Title => title;
+
+    public string Action => action;
 
     public IReadOnlyList<LinkChoice> Choices => choices;
 

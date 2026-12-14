@@ -7,4 +7,5 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="ByType">For each record type a form of the list may be, as <see cref="Contract.IRecordContext.RecordType"/> names it, the key
 /// adding it and the key removing it, if any.</param>
 /// <param name="Ranked">Whether an added form is written with its rank, <c>Plugin|ID=rank</c>.</param>
-public sealed record EntryKeys(IReadOnlyDictionary<string, (string Add, string? Remove)> ByType, bool Ranked = false);
+/// <param name="Rank">The one rank every form is added at, so only an Edit of that rank or of none (0) is written; null when any.</param>
+public sealed record EntryKeys(IReadOnlyDictionary<string, (string Add, string? Remove)> ByType, bool Ranked = false, short? Rank = null);

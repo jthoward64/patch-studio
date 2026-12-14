@@ -83,7 +83,7 @@ internal static class SkyPatcherFormat
             Entries = new Dictionary<RecordList, EntryKeys>
             {
                 [RecordList.Factions] = new(new Dictionary<string, (string, string?)> { ["Faction"] = ("factionsToAdd", "factionsToRemove") }, Ranked: true),
-                [RecordList.Perks] = new(new Dictionary<string, (string, string?)> { ["Perk"] = ("perksToAdd", null) }),
+                [RecordList.Perks] = new(new Dictionary<string, (string, string?)> { ["Perk"] = ("perksToAdd", null) }, Rank: 1),
                 [RecordList.Spells] = new(new Dictionary<string, (string, string?)>
                 {
                     ["Spell"] = ("spellsToAdd", "spellsToRemove"),

@@ -30,7 +30,8 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         SetRecordFlag flag => (type.Flags?.Names.ContainsKey(flag.Flag) ?? false) || (flag.On && (type.FlagSwitches?.ContainsKey(flag.Flag) ?? false)),
         AddAttachParentSlot add => type.AttachParentSlots && modlist.IsActive(add.Slot.ModKey),
         RemoveAttachParentSlot => type.AttachParentSlots,
-        AddEntry add => modlist.IsActive(add.Form.ModKey) && EntryKey(type, add.List, add.Form) is not null,
+        AddEntry add => modlist.IsActive(add.Form.ModKey) && EntryKey(type, add.List, add.Form) is not null
+            && (type.Entries![add.List].Rank is not { } rank || add.Rank == 0 || add.Rank == rank),
         RemoveEntry remove => EntryKey(type, remove.List, remove.Form)?.Remove is not null,
         AddObjectModProperty add => type.Properties?.AddEntry(modlist, target, add.Property) is not null && (add.Property.Form is not { } added || modlist.IsActive(added.ModKey)),
         RemoveObjectModProperty remove => type.Properties?.Remove(modlist, target, remove.Property) is not null,

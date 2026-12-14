@@ -13,9 +13,6 @@ namespace PatchStudio.Patchers.Kid;
 public sealed class KidWriter(IModlistContext modlist) : IWriter
 {
 
-    // KID's ranges are closed, so a bound written past any real value stands in for none
-    private const double Unbounded = 999_999_999;
-
     public WriterInfo Info { get; } = KidFramework.Identity.Writer(Strings.WriterDescription);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
@@ -43,13 +40,8 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
         {
             return null;
         }
-        return new AllOf([new RecordTypeIs(rule.RecordType), .. read.Filter is { } filter ? [filter] : Array.Empty<RuleFilter>(), .. traits.Select(Open)]);
+        return new AllOf([new RecordTypeIs(rule.RecordType), .. traits, .. read.Filter is { } filter ? [filter] : Array.Empty<RuleFilter>()]);
     }
-
-    // a bound past any value a record holds bounds nothing
-    private static RuleFilter Open(RuleFilter trait) => trait is InRange range
-        ? range with { Min = range.Min <= -Unbounded ? null : range.Min, Max = range.Max >= Unbounded ? null : range.Max }
-        : trait;
 
     private static bool Writable(KeywordRef keyword) => keyword is not RuntimeKeyword { EditorId: var id } || FormRefs.IsPlainEditorId(id);
 
@@ -86,7 +78,7 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
             {
                 return null;
             }
-            tokens.Add(FormattableString.Invariant($"{key}({range.Min ?? -Unbounded}/{range.Max ?? Unbounded})"));
+            tokens.Add(FormattableString.Invariant($"{key}({range.Min ?? -KidTraitField.Unbounded}/{range.Max ?? KidTraitField.Unbounded})"));
         }
         return tokens.Count == 0 ? "NONE" : string.Join(',', tokens);
     }

@@ -13,6 +13,9 @@ namespace PatchStudio.Patchers.Kid;
 /// <summary>A traits field as KID's <c>include/Data/Traits.h</c> reads it: tokens split on commas, untrimmed, case-sensitive; the last of each kind wins.</summary>
 internal static partial class KidTraitField
 {
+    /// <summary>A bound at or past this stands in for none, as KID's ranges are closed.</summary>
+    public const double Unbounded = 999_999_999;
+
     // KID's weapon-type trait names, against Mutagen's animation types
     private static readonly Dictionary<string, string> WeaponTypes = new(StringComparer.Ordinal)
     {
@@ -130,7 +133,7 @@ internal static partial class KidTraitField
             return null;
         }
         var max = match.Groups[2].Success && double.TryParse(match.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var upper) ? upper : min;
-        return (kind, new InRange(field, min, max));
+        return (kind, new InRange(field, min <= -Unbounded ? null : min, max >= Unbounded ? null : max));
     }
 
     [GeneratedRegex(@"^[^-+.\d]*([-+]?\d*\.?\d+)(?:[^-+.\d]+([-+]?\d*\.?\d+))?")]

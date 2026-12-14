@@ -35,6 +35,12 @@ internal static partial class CoreLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Exported {Files} files with {Problems} problems in {Elapsed} ms")]
     public static partial void Exported(this ILogger logger, int files, int problems, Since elapsed);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Export problem: {Problem}")]
+    public static partial void ExportProblem(this ILogger logger, Contract.Problem problem);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Export problems: {Count} {Kind}")]
+    public static partial void ExportProblems(this ILogger logger, int count, string kind);
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "{Caller} caught a failure in third-party input or code")]
     public static partial void Caught(this ILogger logger, string caller, Exception exception);
 

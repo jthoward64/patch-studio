@@ -63,8 +63,25 @@ public static class Exporter
         }
         var exported = new ExportResult([.. files.Distinct(StringComparer.OrdinalIgnoreCase)], [.. problems.Distinct()], complete);
         log.Exported(exported.Files.Count, exported.Problems.Count, started);
+        if (exported.Problems.Count <= ProblemsListed)
+        {
+            foreach (var problem in exported.Problems)
+            {
+                log.ExportProblem(problem);
+            }
+        }
+        else
+        {
+            foreach (var (kind, count) in exported.Problems.CountBy(p => (p is FromWriter from ? from.Problem : p).GetType().Name).OrderByDescending(k => k.Value))
+            {
+                log.ExportProblems(count, kind);
+            }
+        }
         return exported;
     }
+
+    // more problems than this are logged as a count of each kind
+    private const int ProblemsListed = 5;
 
     private sealed record Batch(string Name, string? Group, ModKey? Plugin, IReadOnlyList<Edit> Edits, IReadOnlyList<WrittenRule>? Rules = null);
 

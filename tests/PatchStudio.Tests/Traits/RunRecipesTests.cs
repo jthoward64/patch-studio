@@ -67,15 +67,18 @@ public sealed class RunRecipesTests
         fixture.Asked.ShouldBe(0);
         var second = new RunRecipesViewModel(project.Session!.Patchers, "Armor", 1);
         second.Types.Select(t => (t.Id, t.Name)).ShouldBe(
-            [(RecipeRunType.SuggestionsId, Strings.ApplySuggestionsName), ("p:guess", "Guesses"), ("r:marks", "Marks"), ("q:weapons", "Weapons")]);
+            [
+                (RecipeRunType.SuggestionsId, Strings.ApplySuggestionsName), ("host:mesh-siblings", Strings.MeshSiblingsType), ("p:guess", "Guesses"), ("r:marks", "Marks"),
+                ("q:weapons", "Weapons"),
+            ]);
         second.Selected.ShouldBe(second.Types[0]);
         var suggestions = second.Types[0];
-        suggestions.Picks.Select(p => (p.Name, p.IsChecked)).ShouldBe([("p", true), ("q", true), ("r", true)]);
+        suggestions.Picks.Select(p => (p.Name, p.IsChecked)).ShouldBe([("p", true), ("q", true), ("r", true), (Strings.MeshSiblingsPatcher, true)]);
         suggestions.Settings.ShouldBeEmpty();
         suggestions.Groups.Select(g => (g.Group, g.Selected.Choice)).ShouldBe([("G", GroupChoice.Merge), ("H", GroupChoice.Merge), ("M", GroupChoice.Merge)]);
         (suggestions.ShowsSex, suggestions.ShowsFollowOns, suggestions.FollowOns).ShouldBe((false, true, true));
         var ask = second.Ask(project.Session.Patchers);
-        (ask.Running, ask.Passes, ask.Skipped.Count, ask.Replaced.Count, ask.Recipes.Count).ShouldBe((false, SuggestionStates.Passes, 0, 0, 4));
+        (ask.Running, ask.Passes, ask.Skipped.Count, ask.Replaced.Count, ask.Recipes.Count).ShouldBe((false, SuggestionStates.Passes, 0, 0, 5));
         var guess = second.Types.Single(t => t.Id == "p:guess");
         guess.ShowsPicks.ShouldBeFalse();
         guess.Groups.Select(g => (g.Group, g.Selected.Choice)).ShouldBe([("G", GroupChoice.Skip)]);

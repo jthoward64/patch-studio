@@ -3999,4 +3999,19 @@
   <data name="RunRecipesTypes" xml:space="preserve">
     <value>Tipos de receta</value>
   </data>
+  <data name="MeshSiblingsType" xml:space="preserve">
+    <value>Copiar de hermanos de malla</value>
+  </data>
+  <data name="MeshSiblingsDescription" xml:space="preserve">
+    <value>Rasgos de atuendo que el proyecto dio a otros registros con las mismas mallas, donde coinciden</value>
+  </data>
+  <data name="MeshSiblingsRecipe" xml:space="preserve">
+    <value>Rasgos de atuendo de registros con las mismas mallas</value>
+  </data>
+  <data name="MeshSiblingsShared" xml:space="preserve">
+    <value>Registros con las mismas mallas que lo tienen: {0}</value>
+  </data>
+  <data name="MeshSiblingsDisagree" xml:space="preserve">
+    <value>{0}; no coinciden en {1}</value>
+  </data>
 </root>

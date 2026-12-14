@@ -3999,4 +3999,19 @@
   <data name="RunRecipesTypes" xml:space="preserve">
     <value>Types de recette</value>
   </data>
+  <data name="MeshSiblingsType" xml:space="preserve">
+    <value>Copier depuis les jumeaux de maillage</value>
+  </data>
+  <data name="MeshSiblingsDescription" xml:space="preserve">
+    <value>Traits de tenue que le projet a donnés à d'autres enregistrements aux mêmes maillages, là où ils concordent</value>
+  </data>
+  <data name="MeshSiblingsRecipe" xml:space="preserve">
+    <value>Traits de tenue des enregistrements aux mêmes maillages</value>
+  </data>
+  <data name="MeshSiblingsShared" xml:space="preserve">
+    <value>Enregistrements aux mêmes maillages qui l'ont : {0}</value>
+  </data>
+  <data name="MeshSiblingsDisagree" xml:space="preserve">
+    <value>{0} ; ils divergent sur {1}</value>
+  </data>
 </root>

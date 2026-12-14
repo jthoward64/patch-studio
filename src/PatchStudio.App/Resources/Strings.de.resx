@@ -3999,4 +3999,19 @@
   <data name="RunRecipesTypes" xml:space="preserve">
     <value>Rezepttypen</value>
   </data>
+  <data name="MeshSiblingsType" xml:space="preserve">
+    <value>Von Mesh-Geschwistern übernehmen</value>
+  </data>
+  <data name="MeshSiblingsDescription" xml:space="preserve">
+    <value>Outfit-Traits, die das Projekt anderen Records mit denselben Meshes gegeben hat, wo sie übereinstimmen</value>
+  </data>
+  <data name="MeshSiblingsRecipe" xml:space="preserve">
+    <value>Outfit-Traits von Records mit denselben Meshes</value>
+  </data>
+  <data name="MeshSiblingsShared" xml:space="preserve">
+    <value>Records mit denselben Meshes, die es haben: {0}</value>
+  </data>
+  <data name="MeshSiblingsDisagree" xml:space="preserve">
+    <value>{0}; uneinig bei {1}</value>
+  </data>
 </root>

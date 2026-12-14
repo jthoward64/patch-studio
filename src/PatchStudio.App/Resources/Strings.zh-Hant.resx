@@ -3999,4 +3999,19 @@
   <data name="RunRecipesTypes" xml:space="preserve">
     <value>配方類型</value>
   </data>
+  <data name="MeshSiblingsType" xml:space="preserve">
+    <value>從同網格記錄複製</value>
+  </data>
+  <data name="MeshSiblingsDescription" xml:space="preserve">
+    <value>專案為使用相同網格的其他記錄賦予的 outfit 特性，在它們一致時</value>
+  </data>
+  <data name="MeshSiblingsRecipe" xml:space="preserve">
+    <value>來自相同網格記錄的 outfit 特性</value>
+  </data>
+  <data name="MeshSiblingsShared" xml:space="preserve">
+    <value>具有它的相同網格記錄：{0}</value>
+  </data>
+  <data name="MeshSiblingsDisagree" xml:space="preserve">
+    <value>{0}；它們在 {1} 上不一致</value>
+  </data>
 </root>

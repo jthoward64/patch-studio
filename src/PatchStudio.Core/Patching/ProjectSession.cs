@@ -80,9 +80,16 @@ public sealed class ProjectSession
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         _records = new SessionRecords(Records, Modlist, project.RecordTypes, () => Replay);
         IReadOnlyList<IPatcher> installed = [.. patchers];
+        List<IPatcher> offered =
+        [
+            .. installed,
+            .. options.MeshSiblings is { } words
+                ? [new MeshSiblingsPatcher(words.Patcher, new MeshSiblingsRecipe(words, new MeshSiblings(Records), () => Patchers, () => Replay))]
+                : Array.Empty<IPatcher>(),
+        ];
         progress?.Report(OpenStage.OpeningPatchers);
         _history = new SessionHistory(
-            project.Actions, _records, Modlist, edits => SessionFrameworks.Open(installed, Modlist, project.PluginsOnly, options.QuietPatchers, working, _records.Of, edits));
+            project.Actions, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, project.PluginsOnly, options.QuietPatchers, working, _records.Of, edits));
         _export = new SessionExport(data, Records, project, Modlist, _records, installed, () => _history.State);
         _intake = new RuleIntake(_records, Modlist, () => Patchers);
         progress?.Report(OpenStage.Replaying);

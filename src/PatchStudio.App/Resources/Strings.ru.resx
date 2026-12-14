@@ -3999,4 +3999,19 @@
   <data name="RunRecipesTypes" xml:space="preserve">
     <value>Типы рецептов</value>
   </data>
+  <data name="MeshSiblingsType" xml:space="preserve">
+    <value>Копировать с записей с теми же мешами</value>
+  </data>
+  <data name="MeshSiblingsDescription" xml:space="preserve">
+    <value>Особенности нарядов, которые проект дал другим записям с теми же мешами, где они совпадают</value>
+  </data>
+  <data name="MeshSiblingsRecipe" xml:space="preserve">
+    <value>Особенности нарядов с записей с теми же мешами</value>
+  </data>
+  <data name="MeshSiblingsShared" xml:space="preserve">
+    <value>Записей с теми же мешами, у которых оно есть: {0}</value>
+  </data>
+  <data name="MeshSiblingsDisagree" xml:space="preserve">
+    <value>{0}; расходятся в: {1}</value>
+  </data>
 </root>

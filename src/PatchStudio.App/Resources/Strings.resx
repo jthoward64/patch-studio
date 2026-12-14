@@ -4050,4 +4050,22 @@
   <data name="RunRecipesTypes" xml:space="preserve">
     <value>Recipe Types</value>
   </data>
+  <data name="MeshSiblingsType" xml:space="preserve">
+    <value>Copy From Mesh Siblings</value>
+  </data>
+  <data name="MeshSiblingsDescription" xml:space="preserve">
+    <value>Outfit Traits the project gave other records with the same meshes, where they agree</value>
+  </data>
+  <data name="MeshSiblingsRecipe" xml:space="preserve">
+    <value>Outfit Traits from records with the same meshes</value>
+  </data>
+  <data name="MeshSiblingsShared" xml:space="preserve">
+    <value>Records with the same meshes that have it: {0}</value>
+  </data>
+  <data name="MeshSiblingsDisagree" xml:space="preserve">
+    <value>{0}; they disagree on {1}</value>
+  </data>
+  <data name="MeshSiblingsPatcher" xml:space="preserve">
+    <value>PatchStudio</value>
+  </data>
 </root>

@@ -34,9 +34,17 @@ internal static class CsRecordTypes
     /// <summary>The names of the record types of a signature, such as each kind of object mod for <c>OMOD</c>.</summary>
     public static IEnumerable<string> Names(string signature) => Known.Where(t => t.Signature == signature).Select(t => t.Name);
 
-    /// <summary>The record types a link of a getter type may name, such as every item type for a recipe's created object.</summary>
+    /// <summary>
+    /// The record types a link of a getter type may name, such as every item type for a recipe's created object: those whose getter it is, and
+    /// those sharing a signature with them, as xEdit checks a link by signature, such as <c>DamageTypeIndexed</c> for <c>DamageType</c>.
+    /// </summary>
     public static IReadOnlyList<string> Of(Type getter) =>
-        Targets.GetOrAdd(getter, g => [.. Known.Where(t => t.Getter.IsAssignableTo(g)).Select(t => t.Name)]);
+        Targets.GetOrAdd(getter, g =>
+        {
+            var named = Known.Where(t => t.Getter.IsAssignableTo(g)).ToList();
+            var signatures = named.Select(t => t.Signature).ToHashSet(StringComparer.Ordinal);
+            return [.. named.Concat(Known.Where(t => signatures.Contains(t.Signature))).Select(t => t.Name).Distinct(StringComparer.Ordinal)];
+        });
 
     /// <summary>The signatures of the record types a link of a getter type may name.</summary>
     public static IEnumerable<string> SignaturesOf(Type getter) => Of(getter).Select(n => Signatures[n]).Distinct(StringComparer.Ordinal);

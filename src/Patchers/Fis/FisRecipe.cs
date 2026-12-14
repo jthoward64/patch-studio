@@ -26,7 +26,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
 
     public RecipeType Type => RecipeTypes.ItemSorting;
 
-    public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string>([.. ItemTypes.Inventory, "LeveledItem", .. configuration is null ? Array.Empty<string>() : ["InstanceNamingRules"]], StringComparer.Ordinal);
+    public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string>([.. FisRecordTypes.Tagged, .. configuration is null ? Array.Empty<string>() : ["InstanceNamingRules"]], StringComparer.Ordinal);
 
     public IReadOnlyList<RecipeSetting> Settings => field ??= [.. TagSet is { } tagSet ? [tagSet] : Array.Empty<RecipeSetting>(), OwnRules];
 

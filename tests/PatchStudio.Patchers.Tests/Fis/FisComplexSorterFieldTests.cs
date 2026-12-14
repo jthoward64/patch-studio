@@ -183,13 +183,21 @@ public sealed class FisComplexSorterFieldTests
         addon.Race.SetTo(_mod.Races.AddNew("GhoulRace"));
         addon.AdditionalRaces.Add(_mod.Races.AddNew("SynthGen2RaceValentine").ToLink());
         addon.AdditionalRaces.Add(human.ToLink());
-        var radiation = new DamageType(_mod) { EditorID = "dtRadiationExposure" };
-        _mod.DamageTypes.Add(radiation);
+        // the game's own damage types are of Mutagen's indexed kind, which a link typed for the plain kind also names
+        var radiation = new DamageTypeIndexed(new FormKey(_game.ModKey, 0x60A85), Fallout4Release.Fallout4) { EditorID = "dtRadiationExposure" };
+        _game.DamageTypes.Add(radiation);
+        var poison = new DamageTypeIndexed(new FormKey(_game.ModKey, 0x60A84), Fallout4Release.Fallout4) { EditorID = "dtPoisonExposure" };
+        _game.DamageTypes.Add(poison);
         var suit = _mod.Armors.AddNew("Gear_Suit");
         suit.Name = "Suit";
         suit.Race.SetTo(_mod.Races.AddNew("SuperMutantRace"));
         suit.Armatures.Add(new ArmorAddonModel { ArmorAddon = addon.ToNullableLink() });
-        suit.Resistances = [new ArmorResistance { DamageType = new FormLink<IDamageTypeGetter>(radiation.FormKey), Value = 5 }];
+        // xEdit reads resistances in file order, so the radiation one is the first though another sorts before it
+        suit.Resistances =
+        [
+            new ArmorResistance { DamageType = new FormLink<IDamageTypeGetter>(radiation.FormKey), Value = 5 },
+            new ArmorResistance { DamageType = new FormLink<IDamageTypeGetter>(poison.FormKey), Value = 1 },
+        ];
         suit.ObjectTemplates = [new ObjectTemplate<Armor.Property>()];
 
         var inner = _mod.LeveledItems.AddNew("Gear_Inner");

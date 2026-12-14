@@ -22,6 +22,11 @@ internal sealed record CsRule(IReadOnlyList<CsCondition> Conditions, string Iden
         {
             return null;
         }
+        // a plugin's PluginScript: value is a script, as CSPluginSystem._preparseShortPluginNotation reads it, which PatchStudio does not run
+        if (reading.Settings is not null && ident.Replace(":PluginScript:", "", StringComparison.Ordinal).Contains("PluginScript:", StringComparison.Ordinal))
+        {
+            return null;
+        }
         if (!ident.Contains(Special, StringComparison.Ordinal))
         {
             return new CsRule([.. parsed.OfType<CsCondition>()], ident.Trim(), []);

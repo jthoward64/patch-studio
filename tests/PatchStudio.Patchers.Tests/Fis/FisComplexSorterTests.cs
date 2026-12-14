@@ -122,7 +122,7 @@ public sealed class FisComplexSorterTests
             + "SPECIAL:GetVar:x equals 1 = ring\n"
             + "TagIdent equals Device = ring\n"
             + "$bSetting, EDID equals Gear_Item = ring\n"
-            + "EDID equals Gear_Item = SPECIAL:FindCustomTag:x\n"
+            + "EDID equals Gear_Item = SPECIAL:PregReplace:FULL:a:b\n"
             + "* = hit\n" + TagSet;
         var log = new FakeLogger();
 

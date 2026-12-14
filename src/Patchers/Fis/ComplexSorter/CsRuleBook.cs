@@ -28,8 +28,8 @@ internal sealed class CsRuleBook
     private readonly CsLinks _links;
     private readonly List<CsPlugin> _active;
     private readonly List<CsPlugin> _runnable;
-    private readonly ConcurrentDictionary<string, CsIni?> _modFiles = new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<(string Mod, string Task, bool Prefilter, string Type), IReadOnlyList<CsRuleSet>> _modRules = new();
+    private readonly ConcurrentDictionary<string, CsIni?> _ruleFiles = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<(string Path, string Task, bool Prefilter, string Type), IReadOnlyList<CsRuleSet>> _fileRules = new();
     private const int UsedSections = 10;
 
     private readonly CsTagSet _tags;
@@ -120,7 +120,7 @@ internal sealed class CsRuleBook
         }
         foreach (var mod in _modlist.LoadOrder)
         {
-            foreach (var (name, lines) in ModFile(mod.Name)?.Sections ?? [])
+            foreach (var (name, lines) in RuleFile(ModFile(mod.Name))?.Sections ?? [])
             {
                 if (name.StartsWith("INNR_RULES:", StringComparison.OrdinalIgnoreCase))
                 {
@@ -208,7 +208,7 @@ internal sealed class CsRuleBook
     // Sorter's own item sorting plugin, item sorting keeps a record no prefilter decides, as that plugin would
     private (string Ident, string File)? Run(CsRecord item, string task, IReadOnlyDictionary<string, object> settings, List<CsPlugin> running, List<(CsEdit, CsRuleSet)>? applied)
     {
-        var state = new CsState("", settings);
+        var state = new CsState("", settings, Section);
         var decided = Sets(item, task, running, prefilter: true).Select(s => s.Decide(item, state)).FirstOrDefault(d => d is "IGNORE" or "KEEP");
         if (task == CsNames.ItemSorterTags && !running.Any(p => p.Id.Equals(Core, StringComparison.OrdinalIgnoreCase)) ? decided == "IGNORE" : decided != "KEEP")
         {
@@ -223,7 +223,7 @@ internal sealed class CsRuleBook
                 break;
             }
         }
-        foreach (var set in Of(running, new CsSectionKey(task, CsPriority.AfterMatch, false, item.Signature)))
+        foreach (var set in Sets(item, task, running, prefilter: false, afterMatch: true))
         {
             if (set.Decide(item, state with { Ident = ident is "IGNORE" ? "" : ident }, applied) is { } found)
             {
@@ -233,40 +233,48 @@ internal sealed class CsRuleBook
         return (ident, file);
     }
 
-    // before-all plugins, plugins' rules for the item's mods, the mods' own rule files, before-main plugins, then main plugins
-    private IEnumerable<CsRuleSet> Sets(CsRecord item, string task, List<CsPlugin> running, bool prefilter)
+    // a group's sets as CustomRuleSets.getProccessingRuleSetsArray orders them: by priority, then priority(N), the highest first, then the
+    // order they were read in, later plugins first; a plugin's sections for one mod and the rule files for one mod only for that mod's records
+    private IEnumerable<CsRuleSet> Sets(CsRecord item, string task, List<CsPlugin> running, bool prefilter, bool afterMatch = false)
     {
         var type = item.Signature;
-        return
-        [
-            .. Of(running, new CsSectionKey(task, CsPriority.BeforeAll, prefilter, type)),
-            .. item.Sources.SelectMany(m => Of(running, new CsSectionKey(task, CsPriority.Mod, prefilter, type, m))),
-            .. item.Sources.SelectMany(m => ModRules(m, task, prefilter, type)),
-            .. Of(running, new CsSectionKey(task, CsPriority.BeforeMain, prefilter, type)),
-            .. Of(running, new CsSectionKey(task, CsPriority.Main, prefilter, type)),
-        ];
+        var sources = item.Sources.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var found = new List<(CsSectionKey Key, CsRuleSet Set)>();
+        foreach (var plugin in Enumerable.Reverse(running))
+        {
+            found.AddRange(plugin.Keyed.Where(k => k.Key.Task == task && k.Key.Prefilter == prefilter && k.Key.RecordType == type
+                && (afterMatch ? k.Key.Priority == CsPriority.AfterMatch : k.Key.Priority != CsPriority.AfterMatch) && (k.Key.Mod.Length == 0 || sources.Contains(k.Key.Mod))).Select(k => (k.Key, k.Value)));
+        }
+        if (!afterMatch)
+        {
+            var key = new CsSectionKey(task, CsPriority.ModRules, 0, prefilter, type);
+            found.AddRange(item.Sources.SelectMany(m => FileRules(ModFile(m), task, prefilter, type)).Select(s => (key, s)));
+            found.AddRange(item.Sources.SelectMany(m => FileRules(Tool + $"Rules (User)/{m}.ini", task, prefilter, type)).Select(s => (key with { Priority = CsPriority.UserMod }, s)));
+            found.AddRange(FileRules(Tool + "Rules (User)/rules-processing.ini", task, prefilter, type).Select(s => (key with { Priority = CsPriority.User }, s)));
+        }
+        return found.Select((f, loaded) => (f.Key, f.Set, Loaded: loaded)).OrderBy(f => f.Key.Priority).ThenByDescending(f => f.Key.Order).ThenBy(f => f.Loaded).Select(f => f.Set);
     }
 
-    // later plugins first, so they override earlier ones of the same priority
-    private static IEnumerable<CsRuleSet> Of(List<CsPlugin> running, CsSectionKey key) => Enumerable.Reverse(running).Select(p => p.Set(key)).OfType<CsRuleSet>();
+    // the data folder's rule file for a mod, else Complex Sorter's own
+    private string ModFile(string mod) => _modlist.FileExists($"{Folder}Rules (Mods)/{mod}.ini") ? $"{Folder}Rules (Mods)/{mod}.ini" : $"{Tool}Rules (Mods)/{mod}.ini";
 
-    private CsIni? ModFile(string mod) => _modFiles.GetOrAdd(mod, m => Read(_modlist.OpenFile($"{Folder}Rules (Mods)/{m}.ini")));
+    private CsIni? RuleFile(string path) =>
+        _ruleFiles.GetOrAdd(path, p => Read(p.StartsWith(Tool, StringComparison.Ordinal) ? _modlist.OpenEditScript(p) : _modlist.OpenFile(p)));
 
-    // a section of the mod's own rule file names its task, item sorting when it names none
-    private IReadOnlyList<CsRuleSet> ModRules(string mod, string task, bool prefilter, string type) =>
-        _modRules.GetOrAdd((mod, task, prefilter, type), key =>
+    // a rule file's sections for a task, item sorting when a section names none, the record type's then those for every type
+    private IReadOnlyList<CsRuleSet> FileRules(string path, string task, bool prefilter, string type) =>
+        _fileRules.GetOrAdd((path, task, prefilter, type), key =>
         {
-            var path = $"{Folder}Rules (Mods)/{key.Mod}.ini";
             var sets = new List<CsRuleSet>();
             foreach (var wanted in new[] { key.Type, CsPath.AnyType })
             {
-                foreach (var (name, lines) in ModFile(key.Mod)?.Sections ?? [])
+                foreach (var (name, lines) in RuleFile(key.Path)?.Sections ?? [])
                 {
                     if (CsNames.Typed([.. name.Split(':')]) is var (named, isPrefilter, sectionType)
                         && (named ?? CsNames.ItemSorterTags).Equals(key.Task, StringComparison.OrdinalIgnoreCase) && isPrefilter == key.Prefilter && sectionType == wanted)
                     {
                         var skipped = 0;
-                        sets.Add(CsRuleSet.Read(path, "", lines, new CsReading(wanted, null), ref skipped));
+                        sets.Add(CsRuleSet.Read(key.Path, "", lines, new CsReading(wanted, null), ref skipped));
                     }
                 }
             }

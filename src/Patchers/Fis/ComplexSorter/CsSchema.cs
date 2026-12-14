@@ -49,6 +49,7 @@ internal static class CsSchema
         "MISC" => MiscItem,
         "NOTE" => Holotape,
         "OMOD" => ObjectMod,
+        "QUST" => Quest,
         "WEAP" => Weapon,
         _ => [],
     };
@@ -182,6 +183,14 @@ internal static class CsSchema
             CsFields<IAObjectModificationGetter>.Link("Attach Point", null, r => r.AttachPoint),
             CsFields<IAObjectModificationGetter>.List("Attach Parent Slots", null, r => r.AttachParentSlots, Keyword, CsEditKind.AttachParentSlot)),
         CsFields<IAObjectModificationGetter>.Link("LNAM - Loose Mod", "LNAM", r => r.LooseMod),
+    ];
+
+    private static CsField[] Quest =>
+    [
+        CsFields<IQuestGetter>.Struct("DNAM - General", "DNAM", r => r.Data,
+            CsFields<IQuestDataGetter>.Enum("Type", null, d => (int)d.Type, CsFlagNames.QuestTypes)),
+        CsFields<IQuestGetter>.Link("XNAM - Quest Completion XP", "XNAM", r => r.QuestCompletionXp),
+        CsFields<IQuestGetter>.Text("SNAM - SWF File", "SNAM", r => r.SwfFile),
     ];
 
     private static CsField[] Weapon =>

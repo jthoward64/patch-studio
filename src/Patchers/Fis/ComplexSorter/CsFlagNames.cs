@@ -35,6 +35,12 @@ internal static class CsFlagNames
     public static readonly IReadOnlyList<string> AnimationTypes =
         ["HandToHandMelee", "OneHandSword", "OneHandDagger", "OneHandAxe", "OneHandMace", "TwoHandSword", "TwoHandAxe", "Bow", "Staff", "Gun", "Grenade", "Mine"];
 
+    public static readonly IReadOnlyList<string> QuestTypes =
+    [
+        "None", "Main Quest", "Brotherhood of Steel", "Institute", "Minutemen", "Railroad", "Miscellaneous", "Side Quests", "DLC01", "DLC02", "DLC03", "DLC04",
+        "DLC05", "DLC06", "DLC07",
+    ];
+
     /// <summary>A record type's header flags: its own names, the rest <c>Unknown</c> and the bit.</summary>
     public static IReadOnlyList<string> Record(string signature)
     {

@@ -9,7 +9,10 @@ namespace PatchStudio.Patchers.Fis.ComplexSorter;
 /// <param name="Rules">Its rules PatchStudio can apply, in order.</param>
 internal sealed record CsRuleSet(string File, string Plugin, IReadOnlyList<CsRule> Rules)
 {
-    /// <summary>The ident of the first matching rule giving one, as <c>DynamicPatcher.processRuleset</c> finds it; null when none does or an <c>EndRuleset</c> comes first.</summary>
+    /// <summary>
+    /// The ident of the first matching rule giving one, or of a <c>FindCustomTag</c> finding one, as <c>DynamicPatcher.processRuleset</c> finds it;
+    /// null when none does or an <c>EndRuleset</c> comes first.
+    /// </summary>
     /// <param name="record">The record.</param>
     /// <param name="state">What the conditions read besides it.</param>
     /// <param name="applied">Takes the changes of the rules of actions that match before then, with this set.</param>
@@ -30,6 +33,10 @@ internal sealed record CsRuleSet(string File, string Plugin, IReadOnlyList<CsRul
                 if (action is CsEndRuleset)
                 {
                     return null;
+                }
+                if (action is CsFindTag find && find.Find(record, state) is { } found)
+                {
+                    return found;
                 }
                 if (action is CsEdit edit)
                 {

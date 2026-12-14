@@ -53,6 +53,10 @@ internal sealed class CsRecord(IRecordContext context, string signature, CsLinks
     /// <summary>Its keywords' editor IDs.</summary>
     public IReadOnlySet<string> Keywords => field ??= (KeywordList.Resolve(this)?.EditorIds ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Its keywords as <c>plugin file:editor ID</c>, each by the plugin whose version of the keyword wins.</summary>
+    public IReadOnlySet<string> KeywordsByFile => field ??= (KeywordList.Resolve(this)?.Items ?? [])
+        .Select(k => k.Target is { } keyword ? $"{keyword.Context.Plugin.FileName}:{keyword.Context.EditorId}" : null).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>xEdit's name for it, as a link to it reads.</summary>
     public string ShortName => field ??= links.ShortName(this);
 

@@ -24,6 +24,8 @@ internal abstract record CsAction
         [Prefix, "AddKeyword", var keyword] => Keyword("KWDA", keyword, reading),
         [Prefix, "AddKeyword", var path, var keyword] => Keyword(path, keyword, reading),
         [Prefix, "SetFieldRecRef", var path, var signature, var editorId] => Link(path, signature, editorId, reading),
+        [Prefix, "FindCustomTag", var section] => new CsFindTag(section, false),
+        [Prefix, "FindCustomTagLVLI" or "FindCustomTagLVLIOverride", var section] => new CsFindTag(section, true),
         [_, var name, ..] when !Known.Contains(name) => new CsUnknownAction(),
         [_] => new CsUnknownAction(),
         _ => null,
@@ -46,6 +48,32 @@ internal abstract record CsAction
 
 /// <summary>Stops the rule set the rule is in, without a tag.</summary>
 internal sealed record CsEndRuleset : CsAction;
+
+/// <summary>
+/// The tag ident of the first line of a naming rule section whose keywords the record has, each or <c>*</c>, as
+/// <c>DynamicPatcher._findTagForWeaponByDynRules</c> finds it; when one does, it is the rule's ident.
+/// </summary>
+/// <param name="Section">The section, such as <c>_custom_naming_no_innr_weapons</c>.</param>
+/// <param name="Listed">Whether it tests the record a leveled list's first entry names, followed through leveled lists.</param>
+internal sealed record CsFindTag(string Section, bool Listed) : CsAction
+{
+    public string? Find(CsRecord record, CsState state)
+    {
+        if ((Listed ? record.Listed() : record) is not { } tested || state.Naming(Section) is not { } lines)
+        {
+            return null;
+        }
+        foreach (var (key, value) in lines)
+        {
+            if (key is not ("ADD_EMPTY_RULESET" or "MODIFICATION_INSTRUCTIONS")
+                && key.Split(',').Select(k => k.Trim()).All(k => k == "*" || (k.Contains(':', StringComparison.Ordinal) ? tested.KeywordsByFile : tested.Keywords).Contains(k)))
+            {
+                return value;
+            }
+        }
+        return null;
+    }
+}
 
 /// <summary>An action Complex Sorter does not know, such as <c>SPECIAL: EndRuleset</c> with a space, which it warns of and passes over.</summary>
 internal sealed record CsUnknownAction : CsAction;

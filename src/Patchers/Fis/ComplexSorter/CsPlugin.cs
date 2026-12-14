@@ -62,10 +62,11 @@ internal sealed class CsPlugin
     /// <summary>Its sections for naming rules, by the rule's editor ID, in file order; a replacing one sets the rule's lines, an extending one goes before them.</summary>
     public IEnumerable<(string Rule, bool Replace, IReadOnlyList<(string Key, string Value)> Lines)> NamingRules => _namingRules;
 
-    public CsRuleSet? Set(CsSectionKey key) => _sets.GetValueOrDefault(key);
-
     /// <summary>Every rule set it has, of every task.</summary>
     public IEnumerable<CsRuleSet> Sets => _sets.Values;
+
+    /// <summary>Every rule set it has, with what its section name says of it.</summary>
+    public IEnumerable<KeyValuePair<CsSectionKey, CsRuleSet>> Keyed => _sets;
 
     /// <summary>The tasks its rule sections serve.</summary>
     public IEnumerable<string> Tasks => _sets.Keys.Select(k => k.Task).Distinct(StringComparer.Ordinal);
@@ -91,13 +92,9 @@ internal sealed class CsPlugin
             return null;
         }
         var settings = plugin.Settings.DistinctBy(s => s.Id).ToDictionary(s => s.Id[(plugin.Id.Length + 1)..], StringComparer.Ordinal);
-        var priority = (ini.Get("Plugin", "defaultRulesPriority") ?? "") switch
-        {
-            "beforeAll" => CsPriority.BeforeAll,
-            "beforeMain" => CsPriority.BeforeMain,
-            "afterMatch" => CsPriority.AfterMatch,
-            _ => CsPriority.Main,
-        };
+        var priority = CsSectionKey.Named(ini.Get("Plugin", "defaultRulesPriority") ?? "") ?? CsPriority.Main;
+        // CSPluginSystem clamps it to a thousand either way
+        var order = Math.Clamp(int.TryParse(ini.Get("Plugin", "defaultRulesPriorityMod"), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var mod) ? mod : 0, -1000, 1000);
         var skipped = 0;
         foreach (var (name, lines) in ini.Sections)
         {
@@ -113,7 +110,7 @@ internal sealed class CsPlugin
                 var rule = replace ? rest[..^8] : rest.EndsWith(".extend", StringComparison.Ordinal) ? rest[..^7] : rest;
                 plugin._namingRules.Add((rule, replace, lines));
             }
-            else if (CsSectionKey.Of(name, plugin.Task, priority) is { } key)
+            else if (CsSectionKey.Of(name, plugin.Task, priority, order) is { } key)
             {
                 plugin._sets.TryAdd(key, CsRuleSet.Read(file, plugin.Id, lines, new CsReading(key.RecordType, settings), ref skipped));
             }

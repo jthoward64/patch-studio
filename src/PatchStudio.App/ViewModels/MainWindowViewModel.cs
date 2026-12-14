@@ -485,6 +485,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
                 session.Rename(Path.GetFileName(Path.TrimEndingDirectorySeparator(path)));
             }
             ProjectFolder.Save(path, project.Project);
+            project.Session?.KeepRecordTypes();
             project.Path = path;
             project.MarkSaved();
             Log.For(ProjectLog.Category).Saved(path);

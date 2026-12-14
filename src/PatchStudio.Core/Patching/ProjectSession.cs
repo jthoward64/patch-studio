@@ -25,6 +25,7 @@ public sealed class ProjectSession
     private readonly RuleIntake _intake;
     // null when the session has no coverage
     private readonly Lazy<SessionCoverage>? _coverage;
+    private readonly Caching.RecordTypesCache _recordTypes;
 
     /// <summary>Loads the modlist's data and opens the project on it.</summary>
     /// <param name="source">The modlist's data folder.</param>
@@ -77,7 +78,8 @@ public sealed class ProjectSession
         });
         var races = Records.Kind("Race");
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
-        _records = new SessionRecords(Records, Modlist, new Dictionary<FormKey, string>(), () => Replay);
+        _recordTypes = new Caching.RecordTypesCache(caches is null ? null : Path.Combine(caches, "record-types.bin"));
+        _records = new SessionRecords(Records, Modlist, _recordTypes.Read(), () => Replay);
         IReadOnlyList<IPatcher> installed = [.. patchers];
         List<IPatcher> offered =
         [
@@ -115,6 +117,9 @@ public sealed class ProjectSession
     public RecordResolver Records { get; }
 
     public ModlistContext Modlist { get; }
+
+    /// <summary>Keeps the type of every record found so far in the modlist's cache, so the next session on it looks for each there first.</summary>
+    public void KeepRecordTypes() => _recordTypes.Keep(_records.FoundTypes());
 
     /// <summary>Forgets what the session keeps between sessions, in memory and on disk, so none of it is written back once the cache folder is cleared.</summary>
     public void ForgetKept()

@@ -412,6 +412,33 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void ASessionOnAModlistWhoseRecordTypesWereKeptReadsOnlyTheCatalogsOfThoseTypes()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var scroll = master.Scrolls.AddNew("FireScroll");
+        master.Activators.AddNew("Lever");
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var options = SessionOptions.Default with { Caches = tree.Path("caches"), Modlist = Guid.NewGuid() };
+        var project = Project.Of([new AddRule(new Edit(scroll.FormKey, new SetName("Flames")))]);
+        ProjectSession Open() => new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, [], options: options);
+        var first = Open();
+        first.Records.Catalogued.Select(k => k.Name).ShouldContain("Activator");
+
+        first.KeepRecordTypes();
+        var session = Open();
+
+        session.Replay.Edits.Select(e => e.Edit.Target).ShouldBe([scroll.FormKey]);
+        // the session reads keywords and, ahead of time, armor and weapons
+        session.Records.Catalogued.Select(k => k.Name).ShouldBeSubsetOf(["Armor", "Keyword", "Scroll", "Weapon"]);
+        Open().Records.Catalogued.Select(k => k.Name).ShouldNotContain("Activator");
+        File.Exists(Path.Combine(tree.Path("caches"), options.Modlist.ToString("N"), "record-types.bin")).ShouldBeTrue();
+    }
+
+    [Fact]
     public void ARecordsContextIsMadeOnceAndHandedBackOnEveryLaterAsk()
     {
         using var tree = new TempTree();

@@ -418,6 +418,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     public void Dispose()
     {
+        Session?.KeepRecordTypes();
         _leftOff.Dispose();
         _disposed = true;
         _subscriptions.Dispose();

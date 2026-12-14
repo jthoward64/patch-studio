@@ -1,0 +1,52 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+
+namespace PatchStudio.Core.Caching;
+
+/// <summary>The type each record was last found as on a modlist, so a session looks for it there first; any project's records, kept together.</summary>
+/// <param name="path">The cache file; null to keep nothing.</param>
+internal sealed class RecordTypesCache(string? path)
+{
+    private const string Header = "patchstudio-record-types-1";
+
+    /// <summary>The types kept; none when the file is missing or does not read.</summary>
+    public IReadOnlyDictionary<FormKey, string> Read() => (path is null ? null : CacheFile.Read(path, Header, ReadTypes)) ?? [];
+
+    /// <summary>Adds the types to those kept, a record's latest type replacing an earlier one.</summary>
+    public void Keep(IReadOnlyDictionary<FormKey, string> types)
+    {
+        if (path is null || types.Count == 0)
+        {
+            return;
+        }
+        var kept = new Dictionary<FormKey, string>(Read());
+        foreach (var (record, type) in types)
+        {
+            kept[record] = type;
+        }
+        CacheFile.Write(path, Header, writer =>
+        {
+            writer.Write(kept.Count);
+            foreach (var (record, type) in kept)
+            {
+                writer.Write(record.ModKey.FileName.String);
+                writer.Write(record.ID);
+                writer.Write(type);
+            }
+        });
+    }
+
+    private static Dictionary<FormKey, string> ReadTypes(BinaryReader reader)
+    {
+        var count = reader.ReadInt32();
+        var types = new Dictionary<FormKey, string>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var (plugin, id, type) = (reader.ReadString(), reader.ReadUInt32(), reader.ReadString());
+            types[new FormKey(ModKey.FromFileName(plugin), id)] = type;
+        }
+        return types;
+    }
+}

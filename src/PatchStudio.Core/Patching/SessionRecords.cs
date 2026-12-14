@@ -12,7 +12,7 @@ namespace PatchStudio.Core.Patching;
 /// <summary>A session's records as Traits see them, each read once, those the project creates among them.</summary>
 /// <param name="resolver">Finds the load order's records.</param>
 /// <param name="modlist">Makes a record's context.</param>
-/// <param name="storedTypes">Where the project file says its records were last found.</param>
+/// <param name="storedTypes">The type each record was last found as on the modlist, to look there first.</param>
 /// <param name="replay">The project's Edits now, which name the records it creates.</param>
 /// <remarks>Members are safe to call from any thread.</remarks>
 internal sealed class SessionRecords(RecordResolver resolver, ModlistContext modlist, IReadOnlyDictionary<FormKey, string> storedTypes, Func<ReplayResult> replay)
@@ -154,20 +154,12 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
         }
     }
 
-    /// <summary>The type each of the records was found as; those not found, and those the project creates, whose actions give their type, are left out.</summary>
-    public Dictionary<FormKey, string> TypesOf(IEnumerable<FormKey> records)
+    /// <summary>The type each record looked up so far was found as; those the project creates are left out.</summary>
+    public Dictionary<FormKey, string> FoundTypes()
     {
-        var types = new Dictionary<FormKey, string>();
         lock (_lock)
         {
-            foreach (var key in records)
-            {
-                if (!_created.ContainsKey(key) && _contexts.GetValueOrDefault(key) is { } context)
-                {
-                    types.TryAdd(key, context.RecordType);
-                }
-            }
+            return _contexts.Where(c => c.Value is not null && !_created.ContainsKey(c.Key)).ToDictionary(c => c.Key, c => c.Value!.RecordType);
         }
-        return types;
     }
 }

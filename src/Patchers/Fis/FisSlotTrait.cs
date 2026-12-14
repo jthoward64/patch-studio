@@ -11,6 +11,7 @@ internal sealed class FisSlotTrait : ITrait
 {
     private readonly FisConfig _config;
     private readonly FisInstanceNames _names;
+    private readonly string _slotKeyword;
 
     /// <param name="keyword">The tag.</param>
     /// <param name="second">Whether it fills the second slot, drawn as a small icon over the first's.</param>
@@ -19,7 +20,7 @@ internal sealed class FisSlotTrait : ITrait
     /// <param name="names">Reads the tags a naming rule gives.</param>
     public FisSlotTrait(string keyword, bool second, string? category, FisConfig config, FisInstanceNames names)
     {
-        (Keyword, Second, _config, _names) = (keyword, second, config, names);
+        (Keyword, Second, _config, _names, _slotKeyword) = (keyword, second, config, names, FisKeywords.For(keyword, second));
         var text = $"[{keyword}]";
         Info = second
             ? new(NameOf(keyword, true), Strings.FormatSecondName(text), Strings.FormatSecondDescription(text, keyword), category ?? "FIS",
@@ -42,9 +43,9 @@ internal sealed class FisSlotTrait : ITrait
     /// <summary>Whether the item shows the tag in the slot: by its name, or for an item with a naming rule, by the slot's keyword or the rule's words.</summary>
     public bool IsPresent(IRecordContext record)
     {
-        if (FisInstanceNames.Named(record))
+        if (_names.Named(record))
         {
-            return record.HasKeyword(FisKeywords.For(Keyword, Second)) || (!_names.HasSlotKeyword(record, Second) && _names.Visible(record) is { } visible && Shows(visible));
+            return record.HasKeyword(_slotKeyword) || (!_names.HasSlotKeyword(record, Second) && _names.Visible(record) is { } visible && Shows(visible));
         }
         return record.Name is { } name && Shows(name);
     }

@@ -31,6 +31,9 @@ internal sealed class CsRuleBook
     private readonly List<CsPlugin> _runnable;
     private readonly ConcurrentDictionary<string, CsIni?> _ruleFiles = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<(string Path, string Task, bool Prefilter, string Type), IReadOnlyList<CsRuleSet>> _fileRules = new();
+
+    // the running plugins' sections for a group, later plugins first, by the plugin a run switches on ("" for none) and the group
+    private readonly ConcurrentDictionary<(string Running, string Task, string Type, bool Prefilter, bool AfterMatch), (CsSectionKey Key, CsRuleSet Set)[]> _pluginSets = new();
     private const int UsedSections = 10;
 
     private readonly CsTagSet _tags;
@@ -181,7 +184,7 @@ internal sealed class CsRuleBook
     /// <param name="settings">The run's setting values by id; a plugin setting not among them takes its default.</param>
     public (string Tag, string File)? Tag(IRecordContext record, IReadOnlyDictionary<string, object> settings)
     {
-        if (_links.For(record) is not { } item || Run(item, CsNames.ItemSorterTags, settings, _active, null) is not var (ident, file) || ident is "" or "IGNORE")
+        if (_links.For(record) is not { } item || Run(item, CsNames.ItemSorterTags, settings, ("", _active), null) is not var (ident, file) || ident is "" or "IGNORE")
         {
             return null;
         }
@@ -206,9 +209,10 @@ internal sealed class CsRuleBook
         if (_links.For(record) is { } item)
         {
             List<CsPlugin> running = [.. _runnable.Where(p => p == plugin || _active.Contains(p))];
-            foreach (var task in plugin.Tasks)
+            // a task its own rules change nothing of the record's type in needs no run
+            foreach (var task in plugin.Tasks.Where(t => plugin.Changes(t, item.Signature)))
             {
-                _ = Run(item, task, settings, running, applied);
+                _ = Run(item, task, settings, (plugin.Id, running), applied);
             }
         }
         return [.. applied.Where(a => a.Set.Plugin == plugin.Id && Targets.Of(a.Edit) is not null).Select(a => (a.Edit.Trait, a.Set.File))];
@@ -216,11 +220,12 @@ internal sealed class CsRuleBook
 
     // the task's prefilters keep the record, the first set giving an ident decides, and after-match sets may change it; without Complex
     // Sorter's own item sorting plugin, item sorting keeps a record no prefilter decides, as that plugin would
-    private (string Ident, string File)? Run(CsRecord item, string task, IReadOnlyDictionary<string, object> settings, List<CsPlugin> running, List<(CsEdit, CsRuleSet)>? applied)
+    private (string Ident, string File)? Run(
+        CsRecord item, string task, IReadOnlyDictionary<string, object> settings, (string Key, List<CsPlugin> Plugins) running, List<(CsEdit, CsRuleSet)>? applied)
     {
         var state = new CsState("", settings, Section);
         var decided = Sets(item, task, running, prefilter: true).Select(s => s.Decide(item, state)).FirstOrDefault(d => d is "IGNORE" or "KEEP");
-        if (task == CsNames.ItemSorterTags && !running.Any(p => p.Id.Equals(Core, StringComparison.OrdinalIgnoreCase)) ? decided == "IGNORE" : decided != "KEEP")
+        if (task == CsNames.ItemSorterTags && !running.Plugins.Any(p => p.Id.Equals(Core, StringComparison.OrdinalIgnoreCase)) ? decided == "IGNORE" : decided != "KEEP")
         {
             return null;
         }
@@ -245,16 +250,16 @@ internal sealed class CsRuleBook
 
     // a group's sets as CustomRuleSets.getProccessingRuleSetsArray orders them: by priority, then priority(N), the highest first, then the
     // order they were read in, later plugins first; a plugin's sections for one mod and the rule files for one mod only for that mod's records
-    private IEnumerable<CsRuleSet> Sets(CsRecord item, string task, List<CsPlugin> running, bool prefilter, bool afterMatch = false)
+    private IEnumerable<CsRuleSet> Sets(CsRecord item, string task, (string Key, List<CsPlugin> Plugins) running, bool prefilter, bool afterMatch = false)
     {
         var type = item.Signature;
         var sources = item.Sources.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var found = new List<(CsSectionKey Key, CsRuleSet Set)>();
-        foreach (var plugin in Enumerable.Reverse(running))
-        {
-            found.AddRange(plugin.Keyed.Where(k => k.Key.Task == task && k.Key.Prefilter == prefilter && k.Key.RecordType == type
-                && (afterMatch ? k.Key.Priority == CsPriority.AfterMatch : k.Key.Priority != CsPriority.AfterMatch) && (k.Key.Mod.Length == 0 || sources.Contains(k.Key.Mod))).Select(k => (k.Key, k.Value)));
-        }
+        var candidates = _pluginSets.GetOrAdd((running.Key, task, type, prefilter, afterMatch), _ =>
+        [
+            .. Enumerable.Reverse(running.Plugins).SelectMany(p => p.Keyed.Where(k => k.Key.Task == task && k.Key.Prefilter == prefilter && k.Key.RecordType == type
+                && (afterMatch ? k.Key.Priority == CsPriority.AfterMatch : k.Key.Priority != CsPriority.AfterMatch))).Select(k => (k.Key, k.Value)),
+        ]);
+        List<(CsSectionKey Key, CsRuleSet Set)> found = [.. candidates.Where(c => c.Key.Mod.Length == 0 || sources.Contains(c.Key.Mod))];
         if (!afterMatch)
         {
             var key = new CsSectionKey(task, CsPriority.ModRules, 0, prefilter, type);

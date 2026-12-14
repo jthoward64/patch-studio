@@ -9,6 +9,7 @@ internal sealed class CsPlugin
     private readonly Dictionary<CsSectionKey, CsRuleSet> _sets = [];
     private readonly List<(string Set, IReadOnlyList<(string Key, string Value)> Lines)> _tagSets = [];
     private readonly List<(string Rule, bool Replace, IReadOnlyList<(string Key, string Value)> Lines)> _namingRules = [];
+    private readonly Lazy<HashSet<(string Task, string RecordType)>> _changes;
 
     private CsPlugin(string file, CsIni ini, CsChoices choices)
     {
@@ -25,6 +26,7 @@ internal sealed class CsPlugin
         RequiredFiles = Header("requiredFiles");
         RequiredDataFiles = Header("requiredDataFiles");
         UseTagSet = Header("useTagSet") is { Length: > 0 } set ? CsNames.TagSet(set) : null;
+        _changes = new(() => [.. _sets.Where(s => !s.Key.Prefilter && s.Value.Edits.Any()).Select(s => (s.Key.Task, s.Key.RecordType))]);
     }
 
     public string File { get; }
@@ -70,6 +72,9 @@ internal sealed class CsPlugin
 
     /// <summary>The tasks its rule sections serve.</summary>
     public IEnumerable<string> Tasks => _sets.Keys.Select(k => k.Task).Distinct(StringComparer.Ordinal);
+
+    /// <summary>Whether its own rules for a task change records of a type, by signature.</summary>
+    public bool Changes(string task, string recordType) => _changes.Value.Contains((task, recordType));
 
     /// <summary>The signatures of the records its rule sections sort.</summary>
     public IEnumerable<string> RecordTypes => _sets.Keys.Select(k => k.RecordType).Distinct(StringComparer.Ordinal);

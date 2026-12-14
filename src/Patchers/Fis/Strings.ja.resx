@@ -114,4 +114,16 @@
   <data name="SettingOwnRulesDescription" xml:space="preserve">
     <value>Complex Sorter のルールがタグを付けないアイテムに、スロット、キーワード、防御値からタグを付ける</value>
   </data>
+  <data name="ActionKeyword" xml:space="preserve">
+    <value>Complex Sorterの{0}がレコードにこのキーワードを付けます</value>
+  </data>
+  <data name="ActionSlot" xml:space="preserve">
+    <value>Complex Sorterの{0}がレコードにこの取り付けスロットを付けます</value>
+  </data>
+  <data name="ActionNamingRule" xml:space="preserve">
+    <value>Complex Sorterの{0}がレコードにこのインスタンス命名ルールを付けます</value>
+  </data>
+  <data name="ActionWorkbench" xml:space="preserve">
+    <value>Complex Sorterの{0}がレシピをこの作業台へ移します</value>
+  </data>
 </root>

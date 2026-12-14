@@ -117,4 +117,16 @@
   <data name="SettingOwnRulesDescription" xml:space="preserve">
     <value>Where no Complex Sorter rule tags an item, tag it by its slots, keywords and armor rating</value>
   </data>
+  <data name="ActionKeyword" xml:space="preserve">
+    <value>Complex Sorter's {0} gives the record this keyword</value>
+  </data>
+  <data name="ActionSlot" xml:space="preserve">
+    <value>Complex Sorter's {0} gives the record this attach parent slot</value>
+  </data>
+  <data name="ActionNamingRule" xml:space="preserve">
+    <value>Complex Sorter's {0} gives the record this instance naming rule</value>
+  </data>
+  <data name="ActionWorkbench" xml:space="preserve">
+    <value>Complex Sorter's {0} moves the recipe to this workbench</value>
+  </data>
 </root>

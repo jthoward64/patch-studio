@@ -23,10 +23,12 @@ internal static class CsCompare
         "contains" => values.Any(v => v.Length > 0 && text.Contains(v, StringComparison.OrdinalIgnoreCase)),
         "beginsWith" => values.Any(v => v.Length > 0 && text.StartsWith(v, StringComparison.Ordinal)),
         "endsWith" => values.Any(v => v.Length > 0 && text.EndsWith(v, StringComparison.Ordinal)),
-        "numEquals" => Number(text) is { } n && Number(values[0]) is { } m && n == m,
-        "greaterThan" => Number(text) is { } n && Number(values[0]) is { } m && n > m,
-        _ => Number(text) is { } n && Number(values[0]) is { } m && n < m,
+        "numEquals" => Number(text) is { } n && Number(First(values)) is { } m && n == m,
+        "greaterThan" => Number(text) is { } n && Number(First(values)) is { } m && n > m,
+        _ => Number(text) is { } n && Number(First(values)) is { } m && n < m,
     };
+
+    private static string First(IReadOnlyList<string> values) => values is [var first, ..] ? first : "";
 
     private static double? Number(string text) =>
         text.Length == 0 ? 0 : double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : null;

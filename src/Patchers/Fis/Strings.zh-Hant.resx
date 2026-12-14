@@ -114,4 +114,16 @@
   <data name="SettingOwnRulesDescription" xml:space="preserve">
     <value>沒有 Complex Sorter 規則為物品加標籤時，依其欄位、關鍵字與護甲值加標籤</value>
   </data>
+  <data name="ActionKeyword" xml:space="preserve">
+    <value>Complex Sorter 的 {0} 為紀錄加入此關鍵字</value>
+  </data>
+  <data name="ActionSlot" xml:space="preserve">
+    <value>Complex Sorter 的 {0} 為紀錄加入此掛接槽位</value>
+  </data>
+  <data name="ActionNamingRule" xml:space="preserve">
+    <value>Complex Sorter 的 {0} 為紀錄設定此實例命名規則</value>
+  </data>
+  <data name="ActionWorkbench" xml:space="preserve">
+    <value>Complex Sorter 的 {0} 將配方移至此工作檯</value>
+  </data>
 </root>

@@ -55,7 +55,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
         {
             return [];
         }
-        var rules = new Rules(books.For(TagSet is { } tagSet && ask.Value(tagSet) is { Length: > 0 } picked ? picked : null), ask.Value(OwnRules));
+        var rules = new Rules(books.For(TagSet is { } tagSet && ask.Value(tagSet) is { Length: > 0 } picked ? picked : null), ask.Value(OwnRules), ask.Settings);
         return (Packed(record, rules) ?? Guessed(record, rules) ?? Listed(record, 0, rules)) is var (keyword, reason)
             && keyword != config.Parse(name).First && !ask.Dismissed.Contains(Qualified(keyword))
             ? [new Suggestion(Qualified(keyword), reason)]
@@ -63,7 +63,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
     }
 
     private (string Tag, string Reason)? Packed(IRecordContext record, Rules rules) =>
-        rules.Book is { } book && book.Tag(record) is var (tag, file) && config.Tags.Get(tag) is not null
+        rules.Book is { } book && book.Tag(record, rules.Settings) is var (tag, file) && config.Tags.Get(tag) is not null
             ? (tag, Strings.FormatReasonComplexSorter(file))
             : null;
 
@@ -115,6 +115,6 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
 
     private static string Qualified(string tag) => $"{Patcher}:{tag}";
 
-    // the Complex Sorter rules a run reads, and whether PatchStudio's own rules follow them
-    private sealed record Rules(CsRuleBook? Book, bool Own);
+    // the Complex Sorter rules a run reads with the run's settings, and whether PatchStudio's own rules follow them
+    private sealed record Rules(CsRuleBook? Book, bool Own, IReadOnlyDictionary<string, object> Settings);
 }

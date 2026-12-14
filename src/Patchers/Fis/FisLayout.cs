@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using System.Text.RegularExpressions;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Layout;
 using PatchStudio.Patchers.Kit;
 
@@ -21,8 +22,16 @@ internal sealed partial class FisLayout
     /// <summary>A choice of container tab, with a Guess button picking the tab from the record's type, then of taggroup; and for naming rules, tagging by configuration.</summary>
     /// <param name="config">FIS as installed.</param>
     /// <param name="packs">Whether mods ship Complex Sorter rules, which naming rules can be tagged by.</param>
-    public static TraitNode Build(FisConfig config, bool packs) =>
-        packs ? new TraitSection(null, [new FisLayout(config).Root(), new TraitCheckboxes(Strings.NodeNamingRule, [FisConfigurationTrait.TraitName])]) : new FisLayout(config).Root();
+    /// <param name="actions">The Traits of Complex Sorter's actions, each a checkbox under the plugin its category names.</param>
+    public static TraitNode Build(FisConfig config, bool packs, IReadOnlyList<ITrait> actions) =>
+        packs
+            ? new TraitSection(null,
+            [
+                new FisLayout(config).Root(),
+                new TraitCheckboxes(Strings.NodeNamingRule, [FisConfigurationTrait.TraitName]),
+                .. actions.GroupBy(a => a.Info.Category).Select(g => new TraitCheckboxes(g.Key, [.. g.Select(a => a.Info.Name)])),
+            ])
+            : new FisLayout(config).Root();
 
     private TraitChoice Root()
     {

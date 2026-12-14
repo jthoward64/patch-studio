@@ -15,7 +15,10 @@ internal sealed class CsPlugin
         File = file;
         string Header(string key) => ini.Get("Plugin", key) ?? "";
         Id = Header("id");
+        Name = Header("name") is { Length: > 0 } name ? name : Id;
         Type = Header("type");
+        Task = (ini.Get("Plugin", "task") ?? CsNames.ItemSorterTags).Split(':')[0].Trim();
+        Settings = CsSetting.Read(Id, ini.Section("PluginSettings") is { Count: > 0 } own ? own : ini.Section("Settings"));
         ActiveDefault = Header("activeDefault").Equals("true", StringComparison.OrdinalIgnoreCase);
         RequiredPlugins = Header("requiredPlugins");
         RequiredFiles = Header("requiredFiles");
@@ -26,6 +29,14 @@ internal sealed class CsPlugin
     public string File { get; }
 
     public string Id { get; }
+
+    /// <summary>Its own name for itself; its ID when it gives none.</summary>
+    public string Name { get; }
+
+    /// <summary>The task its sections serve when they name none.</summary>
+    public string Task { get; }
+
+    public IReadOnlyList<CsSetting> Settings { get; }
 
     /// <summary><c>special</c> and <c>addon</c> plugins are registered before the others.</summary>
     public string Type { get; }
@@ -49,21 +60,27 @@ internal sealed class CsPlugin
 
     public CsRuleSet? Set(CsSectionKey key) => _sets.GetValueOrDefault(key);
 
+    /// <summary>Every rule set it has, of every task.</summary>
+    public IEnumerable<CsRuleSet> Sets => _sets.Values;
+
     /// <summary>Its sections for a tag set, by canonical name, in file order.</summary>
     /// <summary>The tag sets it writes to, by canonical name.</summary>
     public IEnumerable<string> TagSets => _tagSets.Select(t => t.Set).Distinct(StringComparer.Ordinal);
 
     public IEnumerable<IReadOnlyList<(string Key, string Value)>> TagSet(string set) => _tagSets.Where(t => t.Set == set).Select(t => t.Lines);
 
+    /// <param name="file">The file, relative to the data folder.</param>
+    /// <param name="ini">Its contents.</param>
+    /// <param name="targets">Where the records its actions name are found.</param>
     /// <returns>Null for a file without a plugin ID.</returns>
-    public static CsPlugin? Read(string file, CsIni ini)
+    public static CsPlugin? Read(string file, CsIni ini, CsTargets targets)
     {
         var plugin = new CsPlugin(file, ini);
         if (plugin.Id.Length == 0)
         {
             return null;
         }
-        var task = (ini.Get("Plugin", "task") ?? "ItemSorterTags").Split(':')[0].Trim();
+        var settings = plugin.Settings.DistinctBy(s => s.Id).ToDictionary(s => s.Id[(plugin.Id.Length + 1)..], StringComparer.Ordinal);
         var priority = (ini.Get("Plugin", "defaultRulesPriority") ?? "") switch
         {
             "beforeAll" => CsPriority.BeforeAll,
@@ -86,9 +103,9 @@ internal sealed class CsPlugin
                 var rule = replace ? rest[..^8] : rest.EndsWith(".extend", StringComparison.Ordinal) ? rest[..^7] : rest;
                 plugin._namingRules.Add((rule, replace, lines));
             }
-            else if (CsSectionKey.Of(name, task, priority) is { } key)
+            else if (CsSectionKey.Of(name, plugin.Task, priority) is { } key)
             {
-                plugin._sets.TryAdd(key, CsRuleSet.Read(file, lines, key.RecordType, ref skipped));
+                plugin._sets.TryAdd(key, CsRuleSet.Read(file, plugin.Id, lines, new CsReading(key.RecordType, settings, targets), ref skipped));
             }
         }
         plugin.Skipped = skipped;

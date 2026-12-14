@@ -4,6 +4,7 @@
 using System.Globalization;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Fis.ComplexSorter;
 
@@ -27,9 +28,9 @@ internal static class CsFields<T>
         new CsFlagsField(name, signature, v => Of(v) is { } t ? read(t) : null, names);
 
     /// <summary>A link; a nullable one left empty is not there, as xEdit has no subrecord for it.</summary>
-    public static CsField Link<TTarget>(string name, string? signature, Func<T, IFormLinkGetter<TTarget>?> read)
+    public static CsField Link<TTarget>(string name, string? signature, Func<T, IFormLinkGetter<TTarget>?> read, RecordLink? sets = null)
         where TTarget : class, IMajorRecordGetter =>
-        new CsLinkField(name, signature, v => Of(v) is { } t && read(t) is { } link && link is not IFormLinkNullableGetter<TTarget> { FormKeyNullable: null } ? link : null, typeof(TTarget));
+        new CsLinkField(name, signature, v => Of(v) is { } t && read(t) is { } link && link is not IFormLinkNullableGetter<TTarget> { FormKeyNullable: null } ? link : null, typeof(TTarget), sets);
 
     public static CsField Struct(string name, string? signature, Func<T, object?> read, params CsField[] members) =>
         new CsStructField(name, signature, v => Of(v) is { } t ? read(t) : null, members);
@@ -37,8 +38,8 @@ internal static class CsFields<T>
     /// <summary>A struct whose members Mutagen keeps on the getter itself.</summary>
     public static CsField Flat(string name, string? signature, params CsField[] members) => Struct(name, signature, t => t, members);
 
-    public static CsField List(string name, string? signature, Func<T, IReadOnlyList<object>?> read, CsField item) =>
-        new CsListField(name, signature, v => Of(v) is { } t ? read(t) : null, item);
+    public static CsField List(string name, string? signature, Func<T, IReadOnlyList<object>?> read, CsField item, CsEditKind? adds = null) =>
+        new CsListField(name, signature, v => Of(v) is { } t ? read(t) : null, item, adds);
 
     private static T? Of(object value) => value as T ?? (value as CsRecord)?.Context.Record as T;
 }

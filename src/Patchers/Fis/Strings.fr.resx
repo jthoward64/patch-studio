@@ -114,4 +114,16 @@
   <data name="SettingOwnRulesDescription" xml:space="preserve">
     <value>Là où aucune règle de Complex Sorter n'étiquette un objet, l'étiqueter d'après ses emplacements, ses mots-clés et sa valeur d'armure</value>
   </data>
+  <data name="ActionKeyword" xml:space="preserve">
+    <value>{0} de Complex Sorter donne ce mot-clé à l'enregistrement</value>
+  </data>
+  <data name="ActionSlot" xml:space="preserve">
+    <value>{0} de Complex Sorter donne cet emplacement de fixation à l'enregistrement</value>
+  </data>
+  <data name="ActionNamingRule" xml:space="preserve">
+    <value>{0} de Complex Sorter donne cette règle de nommage d'instance à l'enregistrement</value>
+  </data>
+  <data name="ActionWorkbench" xml:space="preserve">
+    <value>{0} de Complex Sorter déplace la recette vers cet établi</value>
+  </data>
 </root>

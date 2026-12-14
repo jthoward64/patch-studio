@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Fis.ComplexSorter;
 
@@ -10,11 +11,14 @@ namespace PatchStudio.Patchers.Fis.ComplexSorter;
 /// <param name="signature">The signature a path may name it by; null for one without.</param>
 /// <param name="read">The link under its container's value; null when the record lacks it.</param>
 /// <param name="target">The getter type of the records it may name.</param>
-internal sealed class CsLinkField(string name, string? signature, Func<object, IFormLinkGetter?> read, Type target) : CsField(name, signature, read)
+/// <param name="sets">The link an Edit sets it through; null for one no Edit sets.</param>
+internal sealed class CsLinkField(string name, string? signature, Func<object, IFormLinkGetter?> read, Type target, RecordLink? sets = null) : CsField(name, signature, read)
 {
     private const string Null = "NULL - Null Reference [00000000]";
 
     public Type TargetType => target;
+
+    public RecordLink? Sets => sets;
 
     /// <summary>The linked record's short name, as xEdit's edit value of a form ID gives it.</summary>
     public override string Text(object value, CsRecord record) =>

@@ -114,4 +114,16 @@
   <data name="SettingOwnRulesDescription" xml:space="preserve">
     <value>Где ни одно правило Complex Sorter не ставит тег предмету, ставить его по слотам, ключевым словам и рейтингу брони</value>
   </data>
+  <data name="ActionKeyword" xml:space="preserve">
+    <value>{0} из Complex Sorter даёт записи это ключевое слово</value>
+  </data>
+  <data name="ActionSlot" xml:space="preserve">
+    <value>{0} из Complex Sorter даёт записи этот слот крепления</value>
+  </data>
+  <data name="ActionNamingRule" xml:space="preserve">
+    <value>{0} из Complex Sorter даёт записи это правило именования экземпляров</value>
+  </data>
+  <data name="ActionWorkbench" xml:space="preserve">
+    <value>{0} из Complex Sorter переносит рецепт на этот верстак</value>
+  </data>
 </root>

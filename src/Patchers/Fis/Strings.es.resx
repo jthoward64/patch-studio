@@ -114,4 +114,16 @@
   <data name="SettingOwnRulesDescription" xml:space="preserve">
     <value>Donde ninguna regla de Complex Sorter etiqueta un objeto, etiquetarlo por sus ranuras, palabras clave y valor de armadura</value>
   </data>
+  <data name="ActionKeyword" xml:space="preserve">
+    <value>{0} de Complex Sorter da al registro esta palabra clave</value>
+  </data>
+  <data name="ActionSlot" xml:space="preserve">
+    <value>{0} de Complex Sorter da al registro esta ranura de acoplamiento</value>
+  </data>
+  <data name="ActionNamingRule" xml:space="preserve">
+    <value>{0} de Complex Sorter da al registro esta regla de nombres de instancia</value>
+  </data>
+  <data name="ActionWorkbench" xml:space="preserve">
+    <value>{0} de Complex Sorter traslada la receta a este banco de trabajo</value>
+  </data>
 </root>

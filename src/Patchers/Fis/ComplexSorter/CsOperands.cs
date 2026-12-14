@@ -26,11 +26,11 @@ internal static class CsOperands
     /// <summary>The text a field reads, as xEdit's <c>GetElementEditValues</c> or the special identifier gives it; empty for an element the record lacks.</summary>
     /// <param name="field">The field as the condition names it.</param>
     /// <param name="recordType">The signature of the records the section sorts, or <see cref="CsPath.AnyType"/>.</param>
-    public static Func<CsRecord, string, string>? Text(string field, string recordType)
+    public static Func<CsRecord, CsState, string>? Text(string field, string recordType)
     {
         if (field.StartsWith("SPECIAL:TagIdent", StringComparison.Ordinal))
         {
-            return (_, ident) => ident;
+            return (_, state) => state.Ident;
         }
         switch (field)
         {

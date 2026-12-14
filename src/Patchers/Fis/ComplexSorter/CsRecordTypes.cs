@@ -31,6 +31,9 @@ internal static class CsRecordTypes
     /// <summary>The signature of a record type, such as <c>ARMO</c> for <c>Armor</c>; null for a type Fallout 4 does not have.</summary>
     public static string? Signature(string recordType) => Signatures.GetValueOrDefault(recordType);
 
+    /// <summary>The names of the record types of a signature, such as each kind of object mod for <c>OMOD</c>.</summary>
+    public static IEnumerable<string> Names(string signature) => Known.Where(t => t.Signature == signature).Select(t => t.Name);
+
     /// <summary>The record types a link of a getter type may name, such as every item type for a recipe's created object.</summary>
     public static IReadOnlyList<string> Of(Type getter) =>
         Targets.GetOrAdd(getter, g => [.. Known.Where(t => t.Getter.IsAssignableTo(g)).Select(t => t.Name)]);

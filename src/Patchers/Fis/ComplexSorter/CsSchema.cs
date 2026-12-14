@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Fis.ComplexSorter;
 
@@ -30,7 +31,7 @@ internal static class CsSchema
             CsFields<IMajorRecordGetter>.Flags("Record Flags", null, r => (uint)r.MajorRecordFlagsRaw, CsFlagNames.Record(signature))),
         CsFields<CsRecord>.Text("EDID - Editor ID", "EDID", r => r.Context.EditorId),
         CsFields<CsRecord>.Text("FULL - Name", "FULL", r => r.FullName),
-        CsFields<IKeywordedGetter<IKeywordGetter>>.List("KWDA - Keywords", "KWDA", r => r.Keywords, Keyword),
+        CsFields<IKeywordedGetter<IKeywordGetter>>.List("KWDA - Keywords", "KWDA", r => r.Keywords, Keyword, CsEditKind.Keyword),
         CsFields<IModeledGetter>.Struct("Model", "MODL", r => r.Model,
             CsFields<IModelGetter>.Text("MODL - Model FileName", "MODL", m => m.File)),
     ];
@@ -87,7 +88,7 @@ internal static class CsSchema
         CsFields<IArmorGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
         BipedBody<IArmorGetter>(r => r.BipedBodyTemplate?.FirstPersonFlags),
         CsFields<IArmorGetter>.Link("RNAM - Race", "RNAM", r => r.Race),
-        CsFields<IArmorGetter>.Link("INRD - Instance Naming", "INRD", r => r.InstanceNaming),
+        CsFields<IArmorGetter>.Link("INRD - Instance Naming", "INRD", r => r.InstanceNaming, RecordLink.InstanceNamingRule),
         CsFields<IArmorGetter>.List("Models", null, r => r.Armatures,
             CsFields<IArmorAddonModelGetter>.Struct("Model", null, m => m,
                 CsFields<IArmorAddonModelGetter>.Number("INDX - Addon Index", "INDX", m => m.AddonIndex),
@@ -98,7 +99,7 @@ internal static class CsSchema
             CsFields<IArmorResistanceGetter>.Struct("Resistance", null, d => d,
                 CsFields<IArmorResistanceGetter>.Link("Damage Type", null, d => d.DamageType),
                 CsFields<IArmorResistanceGetter>.Number("Value", null, d => d.Value))),
-        CsFields<IArmorGetter>.List("APPR - Attach Parent Slots", "APPR", r => r.AttachParentSlots, Keyword),
+        CsFields<IArmorGetter>.List("APPR - Attach Parent Slots", "APPR", r => r.AttachParentSlots, Keyword, CsEditKind.AttachParentSlot),
         ObjectTemplate<IArmorGetter>(r => r.ObjectTemplates?.Count),
     ];
 
@@ -123,7 +124,7 @@ internal static class CsSchema
     private static CsField[] Recipe =>
     [
         CsFields<IConstructibleObjectGetter>.Link("CNAM - Created Object", "CNAM", r => r.CreatedObject),
-        CsFields<IConstructibleObjectGetter>.Link("BNAM - Workbench Keyword", "BNAM", r => r.WorkbenchKeyword),
+        CsFields<IConstructibleObjectGetter>.Link("BNAM - Workbench Keyword", "BNAM", r => r.WorkbenchKeyword, RecordLink.WorkbenchKeyword),
         CsFields<IConstructibleObjectGetter>.List("FNAM - Category", "FNAM", r => r.Categories, Keyword),
     ];
 
@@ -179,7 +180,7 @@ internal static class CsSchema
     [
         CsFields<IAObjectModificationGetter>.Flat("DATA - Data", "DATA",
             CsFields<IAObjectModificationGetter>.Link("Attach Point", null, r => r.AttachPoint),
-            CsFields<IAObjectModificationGetter>.List("Attach Parent Slots", null, r => r.AttachParentSlots, Keyword)),
+            CsFields<IAObjectModificationGetter>.List("Attach Parent Slots", null, r => r.AttachParentSlots, Keyword, CsEditKind.AttachParentSlot)),
         CsFields<IAObjectModificationGetter>.Link("LNAM - Loose Mod", "LNAM", r => r.LooseMod),
     ];
 
@@ -187,8 +188,8 @@ internal static class CsSchema
     [
         CsFields<IWeaponGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
         CsFields<IWeaponGetter>.Link("ETYP - Equipment Type", "ETYP", r => r.EquipmentType),
-        CsFields<IWeaponGetter>.Link("INRD - Instance Naming", "INRD", r => r.InstanceNaming),
-        CsFields<IWeaponGetter>.List("APPR - Attach Parent Slots", "APPR", r => r.AttachParentSlots, Keyword),
+        CsFields<IWeaponGetter>.Link("INRD - Instance Naming", "INRD", r => r.InstanceNaming, RecordLink.InstanceNamingRule),
+        CsFields<IWeaponGetter>.List("APPR - Attach Parent Slots", "APPR", r => r.AttachParentSlots, Keyword, CsEditKind.AttachParentSlot),
         ObjectTemplate<IWeaponGetter>(r => r.ObjectTemplates?.Count),
         CsFields<IWeaponGetter>.Flat("DNAM - Data", "DNAM",
             CsFields<IWeaponGetter>.Link("Ammo", null, r => r.Ammo),

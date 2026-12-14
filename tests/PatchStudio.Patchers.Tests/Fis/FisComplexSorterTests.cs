@@ -129,7 +129,7 @@ public sealed class FisComplexSorterTests
         var recipe = BuiltPatchers.Get("fis").Open(modlist, log).Session.ShouldNotBeNull().Recipes.Single();
 
         recipe.Suggest(modlist.Context(item), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Hit");
-        log.Lines.ShouldHaveSingleItem().ShouldContain("Left out 7 Complex Sorter rules", Case.Sensitive);
+        log.Lines.ShouldHaveSingleItem().ShouldContain("Left out 6 Complex Sorter rules", Case.Sensitive);
     }
 
     [Fact]

@@ -23,23 +23,66 @@ internal static class CsNames
         _ => name,
     };
 
-    /// <summary>The rest of a section name after its priority: an item sorter task, if any, then <c>prefilter:</c>, if any, then the type.</summary>
-    /// <returns>Null for another task's section.</returns>
-    public static (bool Prefilter, string Type)? Typed(List<string> parts)
+    /// <summary>The task of item sorting, which tags items; a plugin or section that names no task has it.</summary>
+    public const string ItemSorterTags = "ItemSorterTags";
+
+    /// <summary>The rest of a section name after its priority: a task, if any, then <c>prefilter:</c>, if any, then the type.</summary>
+    /// <returns>The task null when the section names none.</returns>
+    public static (string? Task, bool Prefilter, string Type)? Typed(List<string> parts)
     {
-        if (parts is [var task, ..] && task.StartsWith("Task=", StringComparison.OrdinalIgnoreCase))
+        string? task = null;
+        if (parts is [var named, ..] && named.StartsWith("Task=", StringComparison.OrdinalIgnoreCase))
         {
-            if (!task[5..].Equals("ItemSorterTags", StringComparison.OrdinalIgnoreCase))
-            {
-                return null;
-            }
+            task = named[5..];
             parts = parts[1..];
         }
         return parts switch
         {
-            ["prefilter", var type] => (true, type.ToUpperInvariant()),
-            [var type] => (false, type.ToUpperInvariant()),
+            ["prefilter", var type] => (task, true, type.ToUpperInvariant()),
+            [var type] => (task, false, type.ToUpperInvariant()),
             _ => null,
         };
+    }
+
+    /// <summary>Text split at a delimiter as Delphi's <c>DelimitedText</c> splits it with a strict delimiter: an item in double quotes keeps the delimiter, loses the quotes and reads doubled quotes as one.</summary>
+    public static List<string> Split(string text, char delimiter)
+    {
+        var items = new List<string>();
+        var i = 0;
+        while (i < text.Length)
+        {
+            if (text[i] == '"')
+            {
+                var item = new System.Text.StringBuilder();
+                i++;
+                while (i < text.Length && (text[i] != '"' || (i + 1 < text.Length && text[i + 1] == '"')))
+                {
+                    item.Append(text[i]);
+                    i += text[i] == '"' ? 2 : 1;
+                }
+                items.Add(item.ToString());
+                i++;
+                while (i < text.Length && text[i] != delimiter)
+                {
+                    i++;
+                }
+            }
+            else
+            {
+                var end = text.IndexOf(delimiter, i, StringComparison.Ordinal);
+                end = end < 0 ? text.Length : end;
+                items.Add(text[i..end]);
+                i = end;
+            }
+            if (i < text.Length && text[i] == delimiter)
+            {
+                i++;
+                if (i == text.Length)
+                {
+                    items.Add("");
+                }
+            }
+        }
+        return items;
     }
 }

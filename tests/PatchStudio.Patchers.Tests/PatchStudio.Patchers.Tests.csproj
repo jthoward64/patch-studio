@@ -9,6 +9,10 @@
     <ProjectReference Include="..\..\src\Patchers\Kit\PatchStudio.Patchers.Kit.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- FIS's Complex Sorter rule book, tested directly; Patchers.targets builds it before this project -->
+    <Reference Include="Fis" HintPath="..\..\artifacts\patchers\Fis\Fis.dll" />
+  </ItemGroup>
+  <ItemGroup>
     <None Include="Kit/Data/*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="OutfitKeywords/Data/*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

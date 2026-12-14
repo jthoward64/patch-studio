@@ -23,7 +23,8 @@ internal sealed class FisSession : IPatcherSession
         var book = new Lazy<CsRuleBook?>(() => books.Chosen);
         var configuration = new FisConfigurationTrait(book, modlist, new FisWeaponAnimations(modlist));
         var packs = modlist.FilesUnder("Complex Sorter/").Any();
-        _layout = new(() => FisLayout.Build(config, packs));
+        var actions = packs && books.Chosen is { } chosen ? CsTraits.For(chosen, modlist) : [];
+        _layout = new(() => FisLayout.Build(config, packs, actions));
         Recipes = [new FisRecipe(config, modlist, _names, books, packs ? configuration : null)];
         var paired = FisOverlay.Pairs.Values.SelectMany(p => p.Tags).ToHashSet(StringComparer.Ordinal);
         var tags = config.Tags.All.Select(t => t.Keyword).ToList();
@@ -32,6 +33,7 @@ internal sealed class FisSession : IPatcherSession
             .. tags.Select(t => new FisSlotTrait(t, false, Category(t), config, _names)),
             .. tags.Where(paired.Contains).Select(t => new FisSlotTrait(t, true, Category(t), config, _names)),
             .. packs ? [configuration] : Array.Empty<ITrait>(),
+            .. actions,
         ];
     }
 

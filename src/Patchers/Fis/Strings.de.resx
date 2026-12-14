@@ -114,4 +114,16 @@
   <data name="SettingOwnRulesDescription" xml:space="preserve">
     <value>Wo keine Complex-Sorter-Regel einen Gegenstand taggt, ihn nach Slots, Schlüsselwörtern und Rüstungswert taggen</value>
   </data>
+  <data name="ActionKeyword" xml:space="preserve">
+    <value>{0} von Complex Sorter gibt dem Datensatz dieses Schlüsselwort</value>
+  </data>
+  <data name="ActionSlot" xml:space="preserve">
+    <value>{0} von Complex Sorter gibt dem Datensatz diesen Anbauplatz</value>
+  </data>
+  <data name="ActionNamingRule" xml:space="preserve">
+    <value>{0} von Complex Sorter gibt dem Datensatz diese Instanz-Namensregel</value>
+  </data>
+  <data name="ActionWorkbench" xml:space="preserve">
+    <value>{0} von Complex Sorter verschiebt das Rezept an diese Werkbank</value>
+  </data>
 </root>

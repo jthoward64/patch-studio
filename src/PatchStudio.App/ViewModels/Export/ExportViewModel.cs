@@ -32,12 +32,12 @@ internal sealed class ExportViewModel : ReactiveObject
         Name = name;
         ModsDirectory = session.Records.Data.Source.ModsDirectory;
         var takenIn = session.TakenIn;
-        SwitchOff = HasTakenIn = takenIn.Count > 0;
+        HasTakenIn = takenIn.Count > 0;
         List<string> mods = [.. takenIn.Select(f => session.Modlist.ModOf(f) ?? f).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
-        SwitchOffMods = Punctuation.List(mods);
-        SwitchOffHint = Formats.Format(
-            Formats.ExportSwitchOffHint, takenIn.Count,
-            mods.Count > ModsNamed ? Formats.Format(Formats.EditSkippedMore, Punctuation.List(mods.Take(ModsNamed)), mods.Count - ModsNamed) : SwitchOffMods);
+        TakenInMods = Punctuation.List(mods);
+        TakenInHint = Formats.Format(
+            Formats.ExportTakenInHint, takenIn.Count,
+            mods.Count > ModsNamed ? Formats.Format(Formats.EditSkippedMore, Punctuation.List(mods.Take(ModsNamed)), mods.Count - ModsNamed) : TakenInMods);
         var format = this.WhenAnyValue(e => e.Format).DistinctUntilChanged();
         this.WhenAnyValue(e => e.ToPatcherConfig).Where(config => !config).Subscribe(_ => Zip = false);
         Choose = ReactiveCommand.Create<(EditType Type, string? Writer)>(choice => choose(choice.Type, choice.Writer));
@@ -77,10 +77,10 @@ internal sealed class ExportViewModel : ReactiveObject
                     Conflicts = c;
                 }
             });
-        var previews = this.WhenAnyValue(e => e.ShowPreview, e => e.SwitchOff, (show, off) => (Show: show, Off: off))
-            .CombineLatest(format, Choose.StartWith(Unit.Default), names, layouts, (s, f, _, n, l) => (s.Show, s.Off, Format: f, n.Name, n.Last, Layout: l))
+        var previews = this.WhenAnyValue(e => e.ShowPreview)
+            .CombineLatest(format, Choose.StartWith(Unit.Default), names, layouts, (show, f, _, n, l) => (Show: show, Format: f, n.Name, n.Last, Layout: l))
             .Select(p => p.Show
-                ? Observable.FromAsync(() => Task.Run(() => PreviewOf(session, p.Format, p.Name, p.Off, p.Last, p.Layout)))
+                ? Observable.FromAsync(() => Task.Run(() => PreviewOf(session, p.Format, p.Name, p.Last, p.Layout)))
                     .Catch((Exception e) => Observable.Return(new PreviewResult([], [], Formats.Format(Formats.ExportFailed, ProblemText.Of(e)))))
                     .Select(r => (PreviewResult?)r)
                     .StartWith((PreviewResult?)null)
@@ -179,21 +179,14 @@ internal sealed class ExportViewModel : ReactiveObject
     /// <summary>Records the format chosen for a kind of Edit.</summary>
     public ReactiveCommand<(EditType Type, string? Writer), Unit> Choose { get; }
 
-    /// <summary>Whether the project took in installed rule files, which an export can switch off.</summary>
+    /// <summary>Whether the project took in installed rule files, which the mod manager should switch off.</summary>
     public bool HasTakenIn { get; }
 
-    /// <summary>Writes an empty copy of each rule file the project took in.</summary>
-    public bool SwitchOff
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>What switching them off writes, and which mods the export must win over.</summary>
-    public string SwitchOffHint { get; }
+    /// <summary>Says to switch off the rule files the project took in, and which mods hold them.</summary>
+    public string TakenInHint { get; }
 
     /// <summary>Every mod whose rule files the project took in.</summary>
-    public string SwitchOffMods { get; }
+    public string TakenInMods { get; }
 
     // more mods than this are counted in the hint rather than named
     private const int ModsNamed = 3;
@@ -434,13 +427,13 @@ internal sealed class ExportViewModel : ReactiveObject
             session.PluginShape(format));
     }
 
-    private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, string name, bool switchOff, bool loadLast, PluginLayout layout)
+    private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, string name, bool loadLast, PluginLayout layout)
     {
         if (name.Trim().Length == 0)
         {
             return PreviewResult.None;
         }
-        var (files, result) = ExportPreview.Of(session, format, name, switchOff, loadLast, layout);
+        var (files, result) = ExportPreview.Of(session, format, name, loadLast, layout);
         return new PreviewResult(files, Words(session, result.Problems), null);
     }
 
@@ -469,10 +462,10 @@ internal sealed class ExportViewModel : ReactiveObject
 
     private async Task ExportAsync()
     {
-        var (format, folder, name, zip, switchOff, loadLast, layout) = (Format, Folder, Name, Zip, SwitchOff, LoadLast, Layout);
+        var (format, folder, name, zip, loadLast, layout) = (Format, Folder, Name, Zip, LoadLast, Layout);
         var (result, problems) = await Task.Run(() =>
         {
-            var result = ExportRun.Write(_session, format, folder, name, zip, switchOff, loadLast, layout);
+            var result = ExportRun.Write(_session, format, folder, name, zip, loadLast, layout);
             return (result, Words(_session, result.Problems));
         }).ConfigureAwait(true);
         Result = Formats.Format(Formats.ExportDone, result.Files.Count, folder);

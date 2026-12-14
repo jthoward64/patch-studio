@@ -835,7 +835,7 @@
     <value>_Choisir un dossier…</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>{0} règles importées depuis {1} fichiers ; {3} fichiers n'ont pas été importés en entier. Les règles s'appliquent toujours en jeu jusqu'à ce qu'une exportation les désactive ou que ces mods soient désactivés : {2}.</value>
+    <value>{0} règles importées depuis {1} fichiers ; {3} fichiers n'ont pas été importés en entier. Les règles s'appliquent toujours en jeu jusqu'à ce que ces mods soient désactivés dans le gestionnaire de mods : {2}.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>Nouvelle règle sur {0} enregistrements</value>
@@ -916,13 +916,13 @@
     <value>Importer {0} règles</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>Sélectionnez les fichiers à importer. Leurs règles passent dans le projet, et une exportation les écrit au format choisi. Les fichiers s'appliquent toujours en jeu jusqu'à ce qu'une exportation les désactive ou qu'ils soient désactivés.</value>
+    <value>Sélectionnez les fichiers à importer. Leurs règles passent dans le projet, et une exportation les écrit au format choisi. Les fichiers s'appliquent toujours en jeu jusqu'à ce qu'ils soient désactivés dans le gestionnaire de mods.</value>
   </data>
   <data name="RuleImportPickAll" xml:space="preserve">
     <value>Importer tous les fichiers</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>{0} règles importées depuis {1} fichiers. Les fichiers s'appliquent toujours en jeu jusqu'à ce qu'une exportation les désactive ou qu'ils soient désactivés.</value>
+    <value>{0} règles importées depuis {1} fichiers. Les fichiers s'appliquent toujours en jeu jusqu'à ce qu'ils soient désactivés dans le gestionnaire de mods.</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>Fichier</value>
@@ -1548,11 +1548,8 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>_Panneaux</value>
   </data>
-  <data name="ExportSwitchOff" xml:space="preserve">
-    <value>_Désactiver les fichiers de règles importés</value>
-  </data>
-  <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>Écrit des copies vides des {0} fichiers pour qu'ils n'aient aucun effet en jeu. Placez ce mod après {1} dans le gestionnaire de mods.</value>
+  <data name="ExportTakenInHint" xml:space="preserve">
+    <value>Ce patch contient les règles des {0} fichiers de règles importés. Désactivez ces fichiers dans le gestionnaire de mods pour qu'ils ne s'appliquent pas une seconde fois en jeu : {1}.</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>En une seule archive ._zip</value>

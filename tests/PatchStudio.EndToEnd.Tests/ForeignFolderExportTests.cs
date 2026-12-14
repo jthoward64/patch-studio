@@ -39,28 +39,6 @@ public sealed class ForeignFolderExportTests
     }
 
     [Fact]
-    public void SwitchingOffIntoTheModAFileTheProjectTookInCameFromLeavesTheFileAsItWas()
-    {
-        const string Ini = "SKSE/Plugins/SkyPatcher/armor/Tweaks/vendor.ini";
-        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");
-        var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
-        game.Mod("Armory").Armors.AddNew("Leather").Keywords = [new FormLink<IKeywordGetter>(light)];
-        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
-        var line = $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n";
-        game.Files("Tweaks", Ini, line);
-        var modlist = game.Write();
-        var session = SkyrimMo2.Open(modlist, new Project(modlist.Id, []));
-        session.Do(session.ImportActions([.. session.RuleFiles()]));
-        var tweaks = game.Tree.Path("MO2/mods/Tweaks");
-
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tweaks, "Tweaks", zip: false, switchOff: true);
-
-        result.Problems.ShouldBe([new ForeignFolder(tweaks)]);
-        File.ReadAllText(Path.Combine(tweaks, Ini)).ShouldBe(line);
-        ExportedMods.IsExport(tweaks).ShouldBeFalse();
-    }
-
-    [Fact]
     public void AFolderAnEarlierExportMarkedTakesTheNextExportAsBefore()
     {
         using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");

@@ -115,12 +115,12 @@ public sealed class ExportViewModelTests
 
         var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
 
-        export.SwitchOffHint.ShouldBe(Formats.Format(Formats.ExportSwitchOffHint, 5, Formats.Format(Formats.EditSkippedMore, Punctuation.List("A", "B", "C"), 2)));
-        export.SwitchOffMods.ShouldBe(Punctuation.List(mods));
+        export.TakenInHint.ShouldBe(Formats.Format(Formats.ExportTakenInHint, 5, Formats.Format(Formats.EditSkippedMore, Punctuation.List("A", "B", "C"), 2)));
+        export.TakenInMods.ShouldBe(Punctuation.List(mods));
     }
 
     [Fact]
-    public Task AProjectThatTookInRuleFilesOffersToSwitchThemOffNamingTheirModsAndDoesSoByDefault() => Headless.Run(async () =>
+    public Task AProjectThatTookInRuleFilesSaysToSwitchThemOffNamingTheirModsAndExportsNothingInTheirPlace() => Headless.Run(async () =>
     {
         const string Tweaks = "SKSE/Plugins/SkyPatcher/armor/Tweaks/vendor.ini";
         using var game = new SkyrimMo2("ArmorHeavy");
@@ -134,18 +134,17 @@ public sealed class ExportViewModelTests
         var canExport = false;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
 
-        (untouched.HasTakenIn, untouched.SwitchOff).ShouldBe((false, false));
-        (export.HasTakenIn, export.SwitchOff).ShouldBe((true, true));
-        export.SwitchOffHint.ShouldBe(Formats.Format(Formats.ExportSwitchOffHint, 1, "Tweaks"));
-        export.SwitchOffMods.ShouldBe("Tweaks");
+        untouched.HasTakenIn.ShouldBeFalse();
+        export.HasTakenIn.ShouldBeTrue();
+        export.TakenInHint.ShouldBe(Formats.Format(Formats.ExportTakenInHint, 1, "Tweaks"));
+        export.TakenInMods.ShouldBe("Tweaks");
         await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
         export.ShowPreview = true;
-        await Previewed(export, ["Out.esp", Tweaks]).ConfigureAwait(true);
+        await Previewed(export, ["Out.esp"]).ConfigureAwait(true);
         await export.Export.Execute().ToTask().ConfigureAwait(true);
 
-        new FileInfo(game.Tree.Path($"out/{Tweaks}")).Length.ShouldBe(0);
-        export.SwitchOff = false;
-        await Previewed(export, ["Out.esp"]).ConfigureAwait(true);
+        File.Exists(game.Tree.Path("out/Out.esp")).ShouldBeTrue();
+        File.Exists(game.Tree.Path($"out/{Tweaks}")).ShouldBeFalse();
     });
 
     [Fact]
@@ -160,11 +159,11 @@ public sealed class ExportViewModelTests
         session.Do(session.ImportActions([.. session.RuleFiles()]));
         var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ShowPreview = true };
 
-        await Previewed(export, ["Out.esp", Tweaks]).ConfigureAwait(true);
-        export.SelectedOutput = export.Output.Single(o => o.Path == Tweaks);
+        await Previewed(export, ["Out.esp"]).ConfigureAwait(true);
+        export.SelectedOutput = export.Output.Single(o => o.Path == "meta.ini");
         export.Name = "Renamed";
-        await Previewed(export, ["Renamed.esp", Tweaks]).ConfigureAwait(true);
-        export.SelectedOutput!.Path.ShouldBe(Tweaks);
+        await Previewed(export, ["Renamed.esp"]).ConfigureAwait(true);
+        export.SelectedOutput!.Path.ShouldBe("meta.ini");
 
         export.ShowPreview = false;
         await Ui.Until(() => !export.HasOutput, "the preview to close").ConfigureAwait(true);

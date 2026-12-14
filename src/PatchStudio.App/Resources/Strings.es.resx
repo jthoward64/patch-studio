@@ -850,7 +850,7 @@
     <value>_Elegir carpeta…</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>Se importaron {0} reglas de {1} archivos; {3} archivos no se importaron por completo. Las reglas siguen aplicándose en el juego hasta que una exportación las desactive o se desactiven estos mods: {2}.</value>
+    <value>Se importaron {0} reglas de {1} archivos; {3} archivos no se importaron por completo. Las reglas siguen aplicándose en el juego hasta que se desactiven estos mods en el gestor de mods: {2}.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>Nueva regla sobre {0} registros</value>
@@ -931,13 +931,13 @@
     <value>Importar {0} reglas</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>Seleccionar los archivos que importar. Sus reglas pasan al proyecto y una exportación las escribe en el formato elegido. Los archivos siguen aplicándose en el juego hasta que una exportación los desactive o se desactiven.</value>
+    <value>Seleccionar los archivos que importar. Sus reglas pasan al proyecto y una exportación las escribe en el formato elegido. Los archivos siguen aplicándose en el juego hasta que se desactiven en el gestor de mods.</value>
   </data>
   <data name="RuleImportPickAll" xml:space="preserve">
     <value>Importar todos los archivos</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>Se importaron {0} reglas de {1} archivos. Los archivos siguen aplicándose en el juego hasta que una exportación los desactive o se desactiven.</value>
+    <value>Se importaron {0} reglas de {1} archivos. Los archivos siguen aplicándose en el juego hasta que se desactiven en el gestor de mods.</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>Archivo</value>
@@ -1566,11 +1566,8 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>_Paneles</value>
   </data>
-  <data name="ExportSwitchOff" xml:space="preserve">
-    <value>_Desactivar los archivos de reglas importados</value>
-  </data>
-  <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>Escribe copias vacías de los {0} archivos para que no hagan nada en el juego. Colocar este mod después de {1} en el gestor de mods.</value>
+  <data name="ExportTakenInHint" xml:space="preserve">
+    <value>Este parche contiene las reglas de los {0} archivos de reglas importados. Desactivar esos archivos en el gestor de mods para que no vuelvan a aplicarse en el juego: {1}.</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>Como un único archivo ._zip</value>

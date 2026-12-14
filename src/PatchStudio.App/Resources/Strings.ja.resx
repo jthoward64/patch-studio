@@ -850,7 +850,7 @@
     <value>フォルダーを選択(_F)…</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>{1}個のファイルから{0}件のルールをインポートしました。{3}個のファイルは一部のみインポートされました。エクスポートで無効にするか、次のmodを無効にするまで、ルールはゲーム内で適用され続けます：{2}。</value>
+    <value>{1}個のファイルから{0}件のルールをインポートしました。{3}個のファイルは一部のみインポートされました。Modマネージャーで次のmodを無効にするまで、ルールはゲーム内で適用され続けます：{2}。</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>{0}件のレコードに対する新しいルール</value>
@@ -931,13 +931,13 @@
     <value>{0}ルールをインポート</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>インポートするファイルを選択してください。ルールはプロジェクトに移り、エクスポートで選択した形式に書き出されます。エクスポートで無効にするか、ファイルを無効にするまで、ゲーム内では適用され続けます。</value>
+    <value>インポートするファイルを選択してください。ルールはプロジェクトに移り、エクスポートで選択した形式に書き出されます。Modマネージャーでファイルを無効にするまで、ゲーム内では適用され続けます。</value>
   </data>
   <data name="RuleImportPickAll" xml:space="preserve">
     <value>すべてのファイルをインポート</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>{1}個のファイルから{0}件のルールをインポートしました。エクスポートで無効にするか、ファイルを無効にするまで、ゲーム内では適用され続けます。</value>
+    <value>{1}個のファイルから{0}件のルールをインポートしました。Modマネージャーでファイルを無効にするまで、ゲーム内では適用され続けます。</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>ファイル</value>
@@ -1566,11 +1566,8 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>パネル(_P)</value>
   </data>
-  <data name="ExportSwitchOff" xml:space="preserve">
-    <value>インポートしたルールファイルを無効にする(_I)</value>
-  </data>
-  <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>{0}個のファイルの空のコピーを書き出し、ゲーム内で何もしないようにします。Modマネージャーでこのmodを{1}より後に配置してください。</value>
+  <data name="ExportTakenInHint" xml:space="preserve">
+    <value>このパッチには、インポートした{0}個のルールファイルのルールが含まれています。ゲーム内で再び適用されないよう、Modマネージャーでこれらのファイルを無効にしてください: {1}。</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>1つの.zipアーカイブ(_Z)</value>

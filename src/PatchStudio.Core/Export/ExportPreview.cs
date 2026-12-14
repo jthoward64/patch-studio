@@ -15,15 +15,14 @@ public static class ExportPreview
     /// <param name="session">The project.</param>
     /// <param name="format">What to write.</param>
     /// <param name="name">Base name for the plugin.</param>
-    /// <param name="switchOff">As <see cref="ExportRun.Write"/> takes it.</param>
     /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
     /// <param name="layout">As <see cref="ExportRun.Write"/> takes it.</param>
-    public static (IReadOnlyList<OutputFile> Files, ExportResult Result) Of(ProjectSession session, ExportFormat format, string name, bool switchOff = false, bool loadLast = false, PluginLayout? layout = null)
+    public static (IReadOnlyList<OutputFile> Files, ExportResult Result) Of(ProjectSession session, ExportFormat format, string name, bool loadLast = false, PluginLayout? layout = null)
     {
         var folder = Directory.CreateTempSubdirectory("patchstudio-preview-").FullName;
         try
         {
-            var result = ExportRun.Write(session, format, folder, name, zip: false, switchOff, loadLast, layout);
+            var result = ExportRun.Write(session, format, folder, name, zip: false, loadLast, layout);
             IReadOnlyList<OutputFile> files =
             [
                 .. result.Files.Order(StringComparer.OrdinalIgnoreCase).Select(path =>

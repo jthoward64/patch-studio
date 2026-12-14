@@ -847,7 +847,7 @@
     <value>选择文件夹(_F)…</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>已从 {1} 个文件导入 {0} 条规则；{3} 个文件未完整导入。在导出将其停用或停用以下模组之前，这些规则仍会在游戏中生效：{2}。</value>
+    <value>已从 {1} 个文件导入 {0} 条规则；{3} 个文件未完整导入。在模组管理器中停用以下模组之前，这些规则仍会在游戏中生效：{2}。</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>针对 {0} 条记录的新规则</value>
@@ -928,13 +928,13 @@
     <value>导入 {0} 规则</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>选择要导入的文件。其规则会移入项目，导出时以所选格式写入。在导出将其停用或停用这些文件之前，它们仍会在游戏中生效。</value>
+    <value>选择要导入的文件。其规则会移入项目，导出时以所选格式写入。在模组管理器中停用这些文件之前，它们仍会在游戏中生效。</value>
   </data>
   <data name="RuleImportPickAll" xml:space="preserve">
     <value>导入所有文件</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>已从 {1} 个文件导入 {0} 条规则。在导出将其停用或停用这些文件之前，它们仍会在游戏中生效。</value>
+    <value>已从 {1} 个文件导入 {0} 条规则。在模组管理器中停用这些文件之前，它们仍会在游戏中生效。</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>文件</value>
@@ -1560,11 +1560,8 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>面板(_P)</value>
   </data>
-  <data name="ExportSwitchOff" xml:space="preserve">
-    <value>停用已导入的规则文件(_I)</value>
-  </data>
-  <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>写入这 {0} 个文件的空副本，使它们在游戏中不起作用。请在模组管理器中将此模组放在 {1} 之后。</value>
+  <data name="ExportTakenInHint" xml:space="preserve">
+    <value>此补丁包含这 {0} 个已导入规则文件的规则。请在模组管理器中停用这些文件，以免它们在游戏中再次生效：{1}。</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>单个 .zip 压缩包(_Z)</value>

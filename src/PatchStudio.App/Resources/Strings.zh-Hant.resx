@@ -850,7 +850,7 @@
     <value>選擇資料夾(_F)…</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>已從 {1} 個檔案匯入 {0} 條規則；{3} 個檔案未完整匯入。在匯出將其停用或停用以下 mod 之前，這些規則仍會在遊戲中生效：{2}。</value>
+    <value>已從 {1} 個檔案匯入 {0} 條規則；{3} 個檔案未完整匯入。在 mod 管理器中停用以下 mod 之前，這些規則仍會在遊戲中生效：{2}。</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>針對 {0} 筆記錄的新規則</value>
@@ -931,13 +931,13 @@
     <value>匯入 {0} 規則</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>選擇要匯入的檔案。其規則會移入專案，匯出時以所選格式寫出。在匯出將其停用或停用這些檔案之前，它們仍會在遊戲中生效。</value>
+    <value>選擇要匯入的檔案。其規則會移入專案，匯出時以所選格式寫出。在 mod 管理器中停用這些檔案之前，它們仍會在遊戲中生效。</value>
   </data>
   <data name="RuleImportPickAll" xml:space="preserve">
     <value>匯入所有檔案</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>已從 {1} 個檔案匯入 {0} 條規則。在匯出將其停用或停用這些檔案之前，它們仍會在遊戲中生效。</value>
+    <value>已從 {1} 個檔案匯入 {0} 條規則。在 mod 管理器中停用這些檔案之前，它們仍會在遊戲中生效。</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>檔案</value>
@@ -1566,11 +1566,8 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>面板(_P)</value>
   </data>
-  <data name="ExportSwitchOff" xml:space="preserve">
-    <value>停用已匯入的規則檔案(_I)</value>
-  </data>
-  <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>寫出這 {0} 個檔案的空白副本，讓它們在遊戲中不起作用。請在 mod 管理器中將此 mod 放在 {1} 之後。</value>
+  <data name="ExportTakenInHint" xml:space="preserve">
+    <value>此修補檔包含這 {0} 個已匯入規則檔案的規則。請在 mod 管理器中停用這些檔案，以免它們在遊戲中再次生效：{1}。</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>單一 .zip 封存檔(_Z)</value>

@@ -15,17 +15,13 @@ public static class ExportRun
     /// <param name="folder">Where the files, or the archive, go.</param>
     /// <param name="name">Base name for the plugin, and the archive's name.</param>
     /// <param name="zip">Whether to write one <c>.zip</c> laid out like the data folder instead of loose files.</param>
-    /// <param name="switchOff">
-    /// Whether to write an empty file in place of each rule file the project took in, so a mod manager laying the export over the mods they came from leaves
-    /// their frameworks nothing to read; a path the export writes itself is left as written.
-    /// </param>
     /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
     /// <param name="layout">How a plugin export lays its records out; null for one full plugin.</param>
     /// <returns>
     /// Paths relative to <paramref name="folder"/>, and what was not written; nothing is written into a folder holding files no export wrote, and
     /// no file an export did not write is replaced or removed.
     /// </returns>
-    public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip, bool switchOff = false, bool loadLast = false, PluginLayout? layout = null)
+    public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip, bool loadLast = false, PluginLayout? layout = null)
     {
         if (!zip && ExportedMods.Foreign(folder))
         {
@@ -36,10 +32,6 @@ public static class ExportRun
         try
         {
             var result = session.Export(format, staging, name, loadLast, layout);
-            if (switchOff)
-            {
-                result = result with { Files = [.. result.Files, .. Blank(session.TakenIn, staging, result.Files)] };
-            }
             if (result.Files.Count > 0 && (zip || !File.Exists(Path.Combine(folder, ModMeta.FileName))))
             {
                 ModMeta.Write(staging, session.Modlist.Release, DateOnly.FromDateTime(DateTime.Now));
@@ -134,20 +126,6 @@ public static class ExportRun
             ExportedMods.Record(folder, [archive], complete: false);
         }
         return result with { Files = [archive] };
-    }
-
-    private static List<string> Blank(IEnumerable<string> files, string folder, IReadOnlyList<string> written)
-    {
-        var taken = new HashSet<string>(written.Select(Slashed), StringComparer.OrdinalIgnoreCase);
-        var blanked = new List<string>();
-        foreach (var file in files.Select(Slashed).Where(ExportedMods.Inside).Order(StringComparer.OrdinalIgnoreCase).Where(taken.Add))
-        {
-            var path = Path.Combine(folder, file);
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllBytes(path, []);
-            blanked.Add(file);
-        }
-        return blanked;
     }
 
     private static string Slashed(string path) => path.Replace('\\', '/');

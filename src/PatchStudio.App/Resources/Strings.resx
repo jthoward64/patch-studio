@@ -868,7 +868,7 @@
     <value>Importing installed rules…</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>Imported {0} rules from {1} files; {3} files were not imported in full. The rules keep applying in game until an export switches them off or these mods are disabled: {2}.</value>
+    <value>Imported {0} rules from {1} files; {3} files were not imported in full. The rules keep applying in game until these mods are switched off in the mod manager: {2}.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>New Rule Over {0} Records</value>
@@ -955,13 +955,13 @@
     <value>Import {0} Rules</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>Select the files to import. Their rules move into the project, and an export writes them in the format chosen. The files keep applying in game until an export switches them off or they are disabled.</value>
+    <value>Select the files to import. Their rules move into the project, and an export writes them in the format chosen. The files keep applying in game until they are switched off in the mod manager.</value>
   </data>
   <data name="RuleImportPickAll" xml:space="preserve">
     <value>Import every file</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>Imported {0} rules from {1} files. The files keep applying in game until an export switches them off or they are disabled.</value>
+    <value>Imported {0} rules from {1} files. The files keep applying in game until they are switched off in the mod manager.</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>File</value>
@@ -1593,11 +1593,8 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>_Panels</value>
   </data>
-  <data name="ExportSwitchOff" xml:space="preserve">
-    <value>Switch off the _imported rule files</value>
-  </data>
-  <data name="ExportSwitchOffHint" xml:space="preserve">
-    <value>Writes empty copies of the {0} files so they do nothing in game. Place this mod after {1} in the mod manager.</value>
+  <data name="ExportTakenInHint" xml:space="preserve">
+    <value>This patch holds the rules of the {0} imported rule files. Turn those files off in the mod manager so they do not apply again in game: {1}.</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
     <value>As one ._zip archive</value>

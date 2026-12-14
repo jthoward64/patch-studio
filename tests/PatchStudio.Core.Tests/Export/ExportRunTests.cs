@@ -91,23 +91,6 @@ public sealed class ExportRunTests
     }
 
     [Fact]
-    public void SwitchingOffBlanksTheRuleFilesTakenInButNothingOutsideTheExport()
-    {
-        using var tree = new TempTree();
-        var session = Session(tree);
-        tree.File("escape.ini", "outside");
-        tree.File("rooted.ini", "outside");
-        session.Do([new IgnoreRuleFiles(["Heavy_KID.ini", "SKSE\\Plugins\\a.ini", "../escape.ini", "sub/../../escape.ini", tree.Path("rooted.ini")])]);
-
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Mine", zip: false, switchOff: true);
-
-        result.Files.ShouldBe(["Mine.esp", "Heavy_KID.ini", "SKSE/Plugins/a.ini", "meta.ini"]);
-        new FileInfo(tree.Path("out/SKSE/Plugins/a.ini")).Length.ShouldBe(0);
-        File.ReadAllText(tree.Path("escape.ini")).ShouldBe("outside");
-        File.ReadAllText(tree.Path("rooted.ini")).ShouldBe("outside");
-    }
-
-    [Fact]
     public void WhatAWriterWroteBeforeItFailedIsNeitherPlacedNorZippedAndTheLastGoodCopyStays()
     {
         using var tree = new TempTree();

@@ -60,6 +60,12 @@ internal sealed class CsRuleBook
     /// <summary>The plugins whose requirements are met, which a run may switch on whether or not they are on by default, in registry order.</summary>
     public IReadOnlyList<CsPlugin> Plugins => _runnable;
 
+    /// <summary>One of <see cref="Plugins"/> by ID; null when the data folder lacks it or the load order does not meet its requirements.</summary>
+    public CsPlugin? Plugin(string id) => _runnable.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Whether the plugin runs when Complex Sorter runs, switched on by the user or by default.</summary>
+    public bool IsActive(CsPlugin plugin) => _active.Contains(plugin);
+
     /// <summary>Where the forms actions name are found.</summary>
     public CsTargets Targets { get; }
 

@@ -126,4 +126,31 @@
   <data name="ActionWorkbench" xml:space="preserve">
     <value>{0} из Complex Sorter переносит рецепт на этот верстак</value>
   </data>
+  <data name="TypeEco" xml:space="preserve">
+    <value>ECO: броня и оружие</value>
+  </data>
+  <data name="TypeEcoDescription" xml:space="preserve">
+    <value>Точка входа и правила именования экземпляров Equipment and Crafting Overhaul для брони и оружия, как их даёт его plugin для Complex Sorter</value>
+  </data>
+  <data name="EcoRecipeName" xml:space="preserve">
+    <value>Точки входа и правила именования ECO</value>
+  </data>
+  <data name="SettingEcoArmorEntry" xml:space="preserve">
+    <value>Точка входа на броне</value>
+  </data>
+  <data name="SettingEcoWeaponEntry" xml:space="preserve">
+    <value>Точка входа на оружии</value>
+  </data>
+  <data name="SettingEcoEntryDescription" xml:space="preserve">
+    <value>Ключевое слово и слот крепления, к которым крепятся модификации снаряжения ECO</value>
+  </data>
+  <data name="SettingEcoArmorNaming" xml:space="preserve">
+    <value>Правило именования для брони без него</value>
+  </data>
+  <data name="SettingEcoWeaponNaming" xml:space="preserve">
+    <value>Правило именования для оружия без него</value>
+  </data>
+  <data name="SettingEcoNamingDescription" xml:space="preserve">
+    <value>Общее правило именования экземпляров ECO, чтобы его метки показывались в названии предмета</value>
+  </data>
 </root>

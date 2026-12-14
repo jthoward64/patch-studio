@@ -126,4 +126,31 @@
   <data name="ActionWorkbench" xml:space="preserve">
     <value>Complex Sorterの{0}がレシピをこの作業台へ移します</value>
   </data>
+  <data name="TypeEco" xml:space="preserve">
+    <value>ECO：防具と武器</value>
+  </data>
+  <data name="TypeEcoDescription" xml:space="preserve">
+    <value>Equipment and Crafting Overhaul のエントリーポイントとインスタンス命名ルールを、その Complex Sorter plugin と同じように防具と武器に付けます</value>
+  </data>
+  <data name="EcoRecipeName" xml:space="preserve">
+    <value>ECO のエントリーポイントと命名ルール</value>
+  </data>
+  <data name="SettingEcoArmorEntry" xml:space="preserve">
+    <value>防具のエントリーポイント</value>
+  </data>
+  <data name="SettingEcoWeaponEntry" xml:space="preserve">
+    <value>武器のエントリーポイント</value>
+  </data>
+  <data name="SettingEcoEntryDescription" xml:space="preserve">
+    <value>ECO の装備 mod が取り付けるキーワードと取り付けスロット</value>
+  </data>
+  <data name="SettingEcoArmorNaming" xml:space="preserve">
+    <value>命名ルールのない防具に命名ルール</value>
+  </data>
+  <data name="SettingEcoWeaponNaming" xml:space="preserve">
+    <value>命名ルールのない武器に命名ルール</value>
+  </data>
+  <data name="SettingEcoNamingDescription" xml:space="preserve">
+    <value>ECO の共通インスタンス命名ルール。そのタグがアイテム名に表示されます</value>
+  </data>
 </root>

@@ -24,12 +24,12 @@ internal sealed class FisSession : IPatcherSession
         var configuration = new FisConfigurationTrait(book, modlist, new FisWeaponAnimations(modlist));
         var chosen = books.Chosen;
         var packs = chosen is not null;
-        var actions = chosen is null ? [] : CsTraits.For(chosen.Edits, chosen.Targets);
+        var actions = chosen is null ? [] : CsTraits.For(chosen.Edits.Where(e => !FisEcoRecipe.IsEntryPoint(e.Edit, e.Plugin)), chosen.Targets);
         _layout = new(() => FisLayout.Build(config, packs, actions));
         Recipes =
         [
             new FisRecipe(config, modlist, _names, books, packs ? configuration : null),
-            .. chosen?.Plugins.Where(p => !Claimed.Contains(p.Id) && CsRuleBook.Edited(p).Any()).Select(p => new FisPluginRecipe(p, chosen)) ?? [],
+            .. chosen is null ? [] : PluginRecipes(chosen),
         ];
         var paired = FisOverlay.Pairs.Values.SelectMany(p => p.Tags).ToHashSet(StringComparer.Ordinal);
         var tags = config.Tags.All.Select(t => t.Keyword).ToList();
@@ -42,9 +42,6 @@ internal sealed class FisSession : IPatcherSession
         ];
     }
 
-    // the IDs of Complex Sorter plugins a hand-written Recipe type covers, which get no type of their own
-    private static readonly HashSet<string> Claimed = [with(StringComparer.OrdinalIgnoreCase)];
-
     public IReadOnlyList<ITrait> Traits { get; }
 
     public IReadOnlyList<IRecipe> Recipes { get; }
@@ -56,6 +53,13 @@ internal sealed class FisSession : IPatcherSession
         var slots = applied.OfType<FisSlotTrait>().ToList();
         return FisNaming.Write(record, _config, _names, slots.LastOrDefault(t => !t.Second), slots.LastOrDefault(t => t.Second));
     }
+
+    // the hand-written types, then a type of its own for each other plugin whose rules change records
+    private static IEnumerable<IRecipe> PluginRecipes(CsRuleBook book) =>
+    [
+        .. new IRecipe?[] { FisEcoRecipe.For(book) }.OfType<IRecipe>(),
+        .. book.Plugins.Where(p => !FisClaim.Claimed.Contains(p.Id) && CsRuleBook.Edited(p).Any()).Select(p => new FisPluginRecipe(p, book)),
+    ];
 
     private static void Loaded(CsRuleBook? book, ILogger log)
     {

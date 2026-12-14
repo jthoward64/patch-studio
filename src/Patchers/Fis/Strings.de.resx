@@ -126,4 +126,31 @@
   <data name="ActionWorkbench" xml:space="preserve">
     <value>{0} von Complex Sorter verschiebt das Rezept an diese Werkbank</value>
   </data>
+  <data name="TypeEco" xml:space="preserve">
+    <value>ECO: Rüstungen und Waffen</value>
+  </data>
+  <data name="TypeEcoDescription" xml:space="preserve">
+    <value>Einstiegspunkt und Instanz-Namensregeln von Equipment and Crafting Overhaul für Rüstungen und Waffen, wie sein Complex-Sorter-Plugin sie vergibt</value>
+  </data>
+  <data name="EcoRecipeName" xml:space="preserve">
+    <value>ECO-Einstiegspunkte und Namensregeln</value>
+  </data>
+  <data name="SettingEcoArmorEntry" xml:space="preserve">
+    <value>Einstiegspunkt an Rüstungen</value>
+  </data>
+  <data name="SettingEcoWeaponEntry" xml:space="preserve">
+    <value>Einstiegspunkt an Waffen</value>
+  </data>
+  <data name="SettingEcoEntryDescription" xml:space="preserve">
+    <value>Das Schlüsselwort und der Anbauplatz, an den sich die Ausrüstungsmods von ECO anbauen</value>
+  </data>
+  <data name="SettingEcoArmorNaming" xml:space="preserve">
+    <value>Namensregel für Rüstungen ohne eine</value>
+  </data>
+  <data name="SettingEcoWeaponNaming" xml:space="preserve">
+    <value>Namensregel für Waffen ohne eine</value>
+  </data>
+  <data name="SettingEcoNamingDescription" xml:space="preserve">
+    <value>Die allgemeine Instanz-Namensregel von ECO, damit ihre Tags im Namen des Gegenstands erscheinen</value>
+  </data>
 </root>

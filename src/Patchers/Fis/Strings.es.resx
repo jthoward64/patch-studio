@@ -126,4 +126,31 @@
   <data name="ActionWorkbench" xml:space="preserve">
     <value>{0} de Complex Sorter traslada la receta a este banco de trabajo</value>
   </data>
+  <data name="TypeEco" xml:space="preserve">
+    <value>ECO: armaduras y armas</value>
+  </data>
+  <data name="TypeEcoDescription" xml:space="preserve">
+    <value>El punto de entrada y las reglas de nombres de instancia de Equipment and Crafting Overhaul para armaduras y armas, como los da su plugin de Complex Sorter</value>
+  </data>
+  <data name="EcoRecipeName" xml:space="preserve">
+    <value>Puntos de entrada y reglas de nombres de ECO</value>
+  </data>
+  <data name="SettingEcoArmorEntry" xml:space="preserve">
+    <value>Punto de entrada en armaduras</value>
+  </data>
+  <data name="SettingEcoWeaponEntry" xml:space="preserve">
+    <value>Punto de entrada en armas</value>
+  </data>
+  <data name="SettingEcoEntryDescription" xml:space="preserve">
+    <value>La palabra clave y la ranura de acoplamiento a las que se acoplan los mods de equipo de ECO</value>
+  </data>
+  <data name="SettingEcoArmorNaming" xml:space="preserve">
+    <value>Regla de nombres para armaduras sin ella</value>
+  </data>
+  <data name="SettingEcoWeaponNaming" xml:space="preserve">
+    <value>Regla de nombres para armas sin ella</value>
+  </data>
+  <data name="SettingEcoNamingDescription" xml:space="preserve">
+    <value>La regla de nombres de instancia común de ECO, para que sus etiquetas se vean en el nombre del objeto</value>
+  </data>
 </root>

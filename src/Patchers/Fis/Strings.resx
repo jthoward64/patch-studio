@@ -129,4 +129,31 @@
   <data name="ActionWorkbench" xml:space="preserve">
     <value>Complex Sorter's {0} moves the recipe to this workbench</value>
   </data>
+  <data name="TypeEco" xml:space="preserve">
+    <value>ECO Armor and Weapons</value>
+  </data>
+  <data name="TypeEcoDescription" xml:space="preserve">
+    <value>Equipment and Crafting Overhaul's entry point and instance naming rules for armor and weapons, as its Complex Sorter plugin gives them</value>
+  </data>
+  <data name="EcoRecipeName" xml:space="preserve">
+    <value>ECO entry points and naming rules</value>
+  </data>
+  <data name="SettingEcoArmorEntry" xml:space="preserve">
+    <value>Entry point on armor</value>
+  </data>
+  <data name="SettingEcoWeaponEntry" xml:space="preserve">
+    <value>Entry point on weapons</value>
+  </data>
+  <data name="SettingEcoEntryDescription" xml:space="preserve">
+    <value>The keyword and attach parent slot that ECO's equipment mods attach to</value>
+  </data>
+  <data name="SettingEcoArmorNaming" xml:space="preserve">
+    <value>Naming rule for armor without one</value>
+  </data>
+  <data name="SettingEcoWeaponNaming" xml:space="preserve">
+    <value>Naming rule for weapons without one</value>
+  </data>
+  <data name="SettingEcoNamingDescription" xml:space="preserve">
+    <value>ECO's common instance naming rule, so its tags show in the item's name</value>
+  </data>
 </root>

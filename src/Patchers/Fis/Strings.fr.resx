@@ -126,4 +126,31 @@
   <data name="ActionWorkbench" xml:space="preserve">
     <value>{0} de Complex Sorter déplace la recette vers cet établi</value>
   </data>
+  <data name="TypeEco" xml:space="preserve">
+    <value>ECO : armures et armes</value>
+  </data>
+  <data name="TypeEcoDescription" xml:space="preserve">
+    <value>Le point d'entrée et les règles de nommage d'instance d'Equipment and Crafting Overhaul pour les armures et les armes, tels que les donne son plugin Complex Sorter</value>
+  </data>
+  <data name="EcoRecipeName" xml:space="preserve">
+    <value>Points d'entrée et règles de nommage d'ECO</value>
+  </data>
+  <data name="SettingEcoArmorEntry" xml:space="preserve">
+    <value>Point d'entrée sur les armures</value>
+  </data>
+  <data name="SettingEcoWeaponEntry" xml:space="preserve">
+    <value>Point d'entrée sur les armes</value>
+  </data>
+  <data name="SettingEcoEntryDescription" xml:space="preserve">
+    <value>Le mot-clé et l'emplacement de fixation auxquels se fixent les mods d'équipement d'ECO</value>
+  </data>
+  <data name="SettingEcoArmorNaming" xml:space="preserve">
+    <value>Règle de nommage pour les armures qui n'en ont pas</value>
+  </data>
+  <data name="SettingEcoWeaponNaming" xml:space="preserve">
+    <value>Règle de nommage pour les armes qui n'en ont pas</value>
+  </data>
+  <data name="SettingEcoNamingDescription" xml:space="preserve">
+    <value>La règle de nommage d'instance commune d'ECO, pour que ses étiquettes apparaissent dans le nom de l'objet</value>
+  </data>
 </root>

@@ -126,4 +126,31 @@
   <data name="ActionWorkbench" xml:space="preserve">
     <value>Complex Sorter 的 {0} 將配方移至此工作檯</value>
   </data>
+  <data name="TypeEco" xml:space="preserve">
+    <value>ECO：護甲與武器</value>
+  </data>
+  <data name="TypeEcoDescription" xml:space="preserve">
+    <value>Equipment and Crafting Overhaul 的入口點與實例命名規則，依其 Complex Sorter plugin 的方式給予護甲與武器</value>
+  </data>
+  <data name="EcoRecipeName" xml:space="preserve">
+    <value>ECO 入口點與命名規則</value>
+  </data>
+  <data name="SettingEcoArmorEntry" xml:space="preserve">
+    <value>護甲的入口點</value>
+  </data>
+  <data name="SettingEcoWeaponEntry" xml:space="preserve">
+    <value>武器的入口點</value>
+  </data>
+  <data name="SettingEcoEntryDescription" xml:space="preserve">
+    <value>ECO 裝備 mod 掛接的關鍵字與掛接槽位</value>
+  </data>
+  <data name="SettingEcoArmorNaming" xml:space="preserve">
+    <value>為沒有命名規則的護甲加入命名規則</value>
+  </data>
+  <data name="SettingEcoWeaponNaming" xml:space="preserve">
+    <value>為沒有命名規則的武器加入命名規則</value>
+  </data>
+  <data name="SettingEcoNamingDescription" xml:space="preserve">
+    <value>ECO 的通用實例命名規則，使其標籤顯示在物品名稱中</value>
+  </data>
 </root>

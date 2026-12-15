@@ -15,6 +15,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
     private readonly KidRules _rules;
     private readonly Dictionary<string, KidIndex> _byType;
     private readonly ILookup<KidKeyword, KidKeyword> _excluding;
+    private readonly HashSet<(KidKeyword, KidKeyword)> _exclusions;
     private readonly bool _tweaks;
 
     internal KidRuntimeLayer(IModlistContext modlist, KidRules rules)
@@ -27,6 +28,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
             .ToDictionary(g => g.Key, g => new KidIndex(KidOrder.Of([.. g], editorIds), modlist), StringComparer.Ordinal);
         _excluding = rules.ExclusiveGroups.SelectMany(g => g.SelectMany(k => g.Where(o => o != k).Select(o => (Keyword: k, Other: o))))
             .Distinct().ToLookup(p => p.Keyword, p => p.Other);
+        _exclusions = [.. _excluding.SelectMany(g => g.Select(o => (g.Key, o)))];
     }
 
     public override RuntimeLayerInfo Info { get; } = KidFramework.Identity.Layer(new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "po3_KeywordItemDistributor.dll"), Strings.LayerDescription);
@@ -67,6 +69,33 @@ public sealed class KidRuntimeLayer : RuleRunLayer
             }
         }
         return run;
+    }
+
+    protected override bool Leaves(string recordType) => !_byType.ContainsKey(recordType);
+
+    protected override bool Alike(RuleRunLayer before) => before is KidRuntimeLayer kid && kid._tweaks == _tweaks && kid._exclusions.SetEquals(_exclusions);
+
+    // the lines of every keyword the record could be tried for: those its index offers it, and those filtering on what the expansion added
+    protected override IReadOnlyList<Rule>? RulesFor(IRecordContext record, IReadOnlyList<RuntimeEdit> expanded)
+    {
+        if (!_byType.TryGetValue(record.RecordType, out var index))
+        {
+            return [];
+        }
+        var positions = index.For(new RuleRun(record, _modlist).Current, _tweaks || record.RecordType == "Race");
+        var added = expanded.Select(e => e.Edit.Change).OfType<AddKeyword>().Select(a => a.Keyword).ToHashSet();
+        for (var position = 0; position < index.Nodes.Count; position++)
+        {
+            if (added.Contains(index.Nodes[position].Keyword.Ref))
+            {
+                positions.UnionWith(index.Holding(index.Keys[position]));
+                if (index.Texts[position] is { } text)
+                {
+                    positions.UnionWith(index.HoldingText(text));
+                }
+            }
+        }
+        return [.. positions.SelectMany(p => index.Nodes[p].Lines.Select(l => l.Rule))];
     }
 
     private static int FirstMatching(RecordMatch[] lines, EffectiveContext record)

@@ -63,6 +63,13 @@ public interface IRuntimeLayer
     /// <param name="record">The record as the plugins, the project's Edits and the layers of earlier <see cref="RuntimeLayerInfo.Stage"/>s leave it.</param>
     IEnumerable<RuntimeEdit> Expand(IRecordContext record);
 
+    /// <summary>Whether the layer expands the record as <paramref name="before"/>, its framework's layer over the rule files as they were, expanded it;
+    /// false when it cannot tell, so the host expands it again.</summary>
+    /// <param name="before">The layer this one replaces.</param>
+    /// <param name="record">As for <see cref="Expand"/>.</param>
+    /// <param name="expanded">What <paramref name="before"/> expanded the record to.</param>
+    bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) => false;
+
     /// <summary>Every rule the record matches in the order applied, including those a later rule overrides, and those that cannot be told.</summary>
     /// <param name="record">As for <see cref="Expand"/>.</param>
     IEnumerable<RuleMatch> Matches(IRecordContext record) => [];

@@ -91,6 +91,12 @@ public sealed class FolderRuleLayer : RuleRunLayer
         return records.ToDictionary(r => r.FormKey, r => rules is null ? r : Apply(r, rules));
     }
 
+    protected override bool Leaves(string recordType) => !_byType.ContainsKey(recordType) && !_linking.Contains(recordType);
+
+    // a type whose rules look through a link depends on other records too
+    protected override IReadOnlyList<Rule>? RulesFor(IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) =>
+        _linking.Contains(record.RecordType) ? null : _byType.TryGetValue(record.RecordType, out var rules) ? [.. rules.For(record.FormKey).Select(r => r.Rule)] : [];
+
     private EffectiveContext Apply(IRecordContext record, FormRuleIndex rules)
     {
         var run = new RuleRun(record, _modlist);

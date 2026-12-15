@@ -19,6 +19,11 @@ public sealed class RuntimeChain
     private readonly Earlier[] _read;
     private readonly ConcurrentDictionary<FormKey, Run> _runs = [];
     private readonly Lock _versionsGate = new();
+    // the chain this one replaces, whose runs it takes over as far as they hold; null for none
+    private readonly RuntimeChain? _before;
+    private readonly int _firstReplaced;
+    // versions of what readers read, unique across chains so a layer's cache from another chain never passes for current
+    private static long _lastVersion;
     private (ILookup<FormKey, AppliedEdit> All, long[] Versions)? _versions;
 
     // the Edits the call in progress on this flow was handed, which a layer reading across records reads the other records with
@@ -32,11 +37,17 @@ public sealed class RuntimeChain
     /// layer reading across records outside <see cref="Effects"/> and <see cref="Matches"/>.</param>
     /// <param name="working">Told the work a layer reading across records does; null to tell nothing.</param>
     /// <param name="origin">Where an Edit a layer makes comes from, given the line that decides it; null for that line.</param>
+    /// <param name="before">The chain this one replaces, with the same frameworks in the same order, some of them over other rule files; null for none.</param>
     public RuntimeChain(
         IReadOnlyList<IRuntimeLayer> layers, IModlistContext modlist, Func<string, string?> modOf, Func<string, IReadOnlyList<IRecordContext>> recordsOf,
-        Func<ILookup<FormKey, AppliedEdit>> edits, IProgress<RuntimeWork?>? working = null, Func<RuntimeOrigin, Edit, EditOrigin>? origin = null)
+        Func<ILookup<FormKey, AppliedEdit>> edits, IProgress<RuntimeWork?>? working = null, Func<RuntimeOrigin, Edit, EditOrigin>? origin = null, RuntimeChain? before = null)
     {
         (Layers, _modlist, _modOf, _edits, _origin) = (layers, modlist, modOf, edits, origin ?? ((line, _) => line));
+        if (before is not null && before.Layers.Count == layers.Count && layers.Zip(before.Layers).All(p => p.First.Info.Name == p.Second.Info.Name))
+        {
+            _before = before;
+            _firstReplaced = Enumerable.Range(0, layers.Count).FirstOrDefault(i => !ReferenceEquals(layers[i], before.Layers[i]), layers.Count);
+        }
         var progress = working ?? new Progress<RuntimeWork?>();
         _readers = [.. Enumerable.Range(0, layers.Count).Where(i => layers[i].Info.Reads is { Count: > 0 })];
         _read = [.. _readers.Select(i => new Earlier(this, i, layers[i].Info.Reads!, recordsOf, progress))];
@@ -109,8 +120,64 @@ public sealed class RuntimeChain
     private Run RunOf(IRecordContext record, ILookup<FormKey, AppliedEdit> all)
     {
         var project = all[record.FormKey].Select(e => e.Edit);
-        return _runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project) ? cached : new Run([.. project]);
+        if (_runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project))
+        {
+            return cached;
+        }
+        var run = new Run([.. project]);
+        if (_before?._runs.GetValueOrDefault(record.FormKey) is { } old && old.Project.SequenceEqual(run.Project))
+        {
+            Carry(old, run, record, all);
+        }
+        return run;
     }
+
+    // takes over what the chain before did to the record, layer by layer while each would do it alike: a layer kept as it was, handed the record
+    // alike, does; one replaced does when it says so; a layer reading across records after one replaced does only for a type its reading cannot change
+    private void Carry(Run old, Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all)
+    {
+        var before = _before!;
+        IReadOnlyList<AppliedEdit>[] outputs;
+        Dictionary<int, EffectiveContext> handedBefore;
+        long[]? seen;
+        lock (old)
+        {
+            (outputs, handedBefore, seen) = ([.. old.Outputs], old.Handed.ToDictionary(), old.Versions);
+        }
+        var limit = Math.Min(outputs.Length, seen is null ? 0 : before.FirstStale(seen, before.VersionsOf(all), record.RecordType));
+        for (var i = 0; i < limit; i++)
+        {
+            var layer = Layers[i];
+            var replaced = !ReferenceEquals(layer, before.Layers[i]);
+            if (i > _firstReplaced && layer.Info.Reads is { Count: > 0 } && (layer.Info.ReadsChange is not { } changes || changes.Contains(record.RecordType)))
+            {
+                break;
+            }
+            if (replaced)
+            {
+                var handed = handedBefore.GetValueOrDefault(i) ?? Leaving(run.Project, record, run.Outputs);
+                var expanded = outputs[i].Select(a => new RuntimeEdit(a.Edit, RuntimeOf(a.Origin).Rule)).ToList();
+                if (!(Untrusted.Run(() => Calling(all, () => layer.ExpandsAsBefore(before.Layers[i], handed, expanded))).TryGet(out var alike, out _) && alike))
+                {
+                    break;
+                }
+            }
+            run.Outputs.Add(i < _firstReplaced ? outputs[i] : [.. outputs[i].Select(a => new AppliedEdit(a.Edit, _origin(RuntimeOf(a.Origin), a.Edit)))]);
+        }
+        // the same objects handed on, so what a layer keeps by record holds
+        foreach (var (count, handed) in handedBefore.Where(h => h.Key <= run.Outputs.Count))
+        {
+            run.Handed[count] = handed;
+        }
+        (run.Edits, run.Versions) = (all, VersionsOf(all));
+    }
+
+    private static RuntimeOrigin RuntimeOf(EditOrigin origin) => origin switch
+    {
+        RuntimeOrigin runtime => runtime,
+        LayerOrigin layer => layer.Runtime,
+        _ => throw new InvalidOperationException($"A runtime layer's Edit came from {origin}"),
+    };
 
     // runs work handed the Edits, restoring those of any call it is part of
     private T Calling<T>(ILookup<FormKey, AppliedEdit> all, Func<T> work)
@@ -263,14 +330,14 @@ public sealed class RuntimeChain
             {
                 if (_seen is null)
                 {
-                    (_seen, _version) = (all, 1);
+                    (_seen, _version) = (all, Interlocked.Increment(ref _lastVersion));
                 }
                 else if (!ReferenceEquals(all, _seen))
                 {
                     var seen = _seen;
                     if (reads.Any(t => recordsOf(t).Any(r => !seen[r.FormKey].Select(e => e.Edit).SequenceEqual(all[r.FormKey].Select(e => e.Edit)))))
                     {
-                        _version++;
+                        _version = Interlocked.Increment(ref _lastVersion);
                     }
                     _seen = all;
                 }

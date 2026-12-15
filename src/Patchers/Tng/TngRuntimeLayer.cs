@@ -51,6 +51,8 @@ internal sealed class TngRuntimeLayer(IModlistContext modlist, ModKey plugin, Tn
 
     public override void Connect(IRuntimeRecords records) => _genitalAddons.Connect(records);
 
+    protected override bool Leaves(string recordType) => recordType != "Armor";
+
     protected override RuleRun? Run(IRecordContext record)
     {
         if (record.RecordType != "Armor")

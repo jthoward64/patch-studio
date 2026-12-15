@@ -62,6 +62,8 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
 
     public override void Connect(IRuntimeRecords records) => _matcher.Connect(records);
 
+    protected override bool Leaves(string recordType) => recordType != "Npc";
+
     protected override RuleRun? Run(IRecordContext record)
     {
         if (record.RecordType != "Npc" || _config.Entries.Count == 0 || record.FormKey == _config.Game.Player || record.Record.IsDeleted)

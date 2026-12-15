@@ -18,12 +18,13 @@ internal sealed class SessionFrameworks
     private readonly IReadOnlyList<(PatcherManifest Patcher, IReadOnlyList<IRuntimeLayer> Layers)> _read;
 
     private SessionFrameworks(
-        Sources sources, PatcherSessions patchers, IReadOnlyList<(PatcherManifest Patcher, IReadOnlyList<IRuntimeLayer> Layers)> read, FrameworkLayers layers)
+        Sources sources, PatcherSessions patchers, IReadOnlyList<(PatcherManifest Patcher, IReadOnlyList<IRuntimeLayer> Layers)> read, FrameworkLayers layers,
+        RuntimeChain? before = null)
     {
         (_sources, Patchers, _read, Layers) = (sources, patchers, read, layers);
         Runtime = new RuntimeChain(
             [.. read.SelectMany(r => r.Layers).OrderBy(l => l.Info.Stage, RuntimeStage.GameOrder)], sources.Modlist, sources.Modlist.ModOf, sources.RecordsOf, sources.Edits,
-            sources.Working, layers.Origin);
+            sources.Working, layers.Origin, before);
     }
 
     public PatcherSessions Patchers { get; }
@@ -84,7 +85,7 @@ internal sealed class SessionFrameworks
             var reopen = kept.Count > 0 && changed.Count > 0 && (writes || kept.Any(l => l.Info.Reads is { Count: > 0 }));
             read.Add((patcher, reopen ? Reopened(patcher, over) ?? kept : kept));
         }
-        return new SessionFrameworks(_sources, Patchers, read, layers);
+        return new SessionFrameworks(_sources, Patchers, read, layers, Runtime);
     }
 
     /// <summary>The patchers offering runtime layers, found without reading their files.</summary>

@@ -47,6 +47,8 @@ public sealed class BosRuntimeLayer : RuleRunLayer
             new AnyOf([new RecordTypeIs("PlacedObject"), new RecordTypeIs("PlacedNpc")]), [new FrameworkAction(BosFramework.Id, l.Section, l.Text)], l.Source)),
     ];
 
+    protected override bool Leaves(string recordType) => recordType is not ("PlacedObject" or "PlacedNpc");
+
     protected override RuleRun? Run(IRecordContext record)
     {
         if (record.RecordType is not ("PlacedObject" or "PlacedNpc") || _config.Lines.Count == 0 || record.Link(RecordLink.BaseObject) is not { } original)

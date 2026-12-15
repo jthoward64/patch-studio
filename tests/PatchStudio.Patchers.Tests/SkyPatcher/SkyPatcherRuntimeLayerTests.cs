@@ -13,6 +13,40 @@ namespace PatchStudio.Patchers.Tests.SkyPatcher;
 public sealed class SkyPatcherRuntimeLayerTests
 {
     [Fact]
+    public void AfterLinesChangeARecordExpandsAsBeforeUnlessAChangedLineCanMatchIt()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var mark = master.Keywords.AddNew("Mark");
+        var helmet = master.Armors.AddNew("IronHelmet");
+        var boots = master.Armors.AddNew("IronBoots");
+        var sword = master.Weapons.AddNew("IronSword");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        static string Pipe(FormKey k) => $"Skyrim.esm|{k.ID:X}";
+        modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableArmorPatching=1\n";
+        var lines = $"filterByArmors={Pipe(boots.FormKey)}:keywordsToAdd={Pipe(mark.FormKey)}\n";
+        modlist.Files["SKSE/Plugins/SkyPatcher/armor/a.ini"] = lines;
+        var before = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        modlist.Files["SKSE/Plugins/SkyPatcher/armor/a.ini"] = lines + $"filterByArmors={Pipe(helmet.FormKey)}:weight=3\n";
+        var formScoped = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        modlist.Files["SKSE/Plugins/SkyPatcher/armor/a.ini"] = lines + "filterByModNames=Skyrim.esm:value=5\n";
+        var scanned = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        bool Alike(IRuntimeLayer after, Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record)
+        {
+            var context = modlist.Context(record);
+            var alike = after.ExpandsAsBefore(before, context, [.. before.Expand(context)]);
+            if (alike)
+            {
+                after.Expand(context).ShouldBe(before.Expand(context));
+            }
+            return alike;
+        }
+
+        (Alike(formScoped, helmet), Alike(formScoped, boots), Alike(formScoped, sword)).ShouldBe((false, true, true));
+        (Alike(scanned, helmet), Alike(scanned, boots)).ShouldBe((false, false));
+    }
+
+    [Fact]
     public void AppliesItemLinesAsSkyPatcherMatchesThem()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);

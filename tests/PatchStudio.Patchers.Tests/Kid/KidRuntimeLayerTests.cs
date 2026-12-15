@@ -57,6 +57,41 @@ public sealed class KidRuntimeLayerTests
     }
 
     [Fact]
+    public void AfterLinesChangeARecordExpandsAsBeforeUnlessAChangedLineIsOfferedItOrFiltersOnAKeywordItGained()
+    {
+        var iron = Armor("IronHelmet", "Iron Helmet", ArmorType.HeavyArmor);
+        var bikini = Armor("SteelBikini", "Steel Bikini", ArmorType.LightArmor);
+        var boots = Armor("LeatherBoots", "Leather Boots", ArmorType.LightArmor);
+        var sword = _master.Weapons.AddNew("IronSword");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        const string Lines = """
+            Keyword = PS_Swim|Armor|*bikini
+            Keyword = PS_Boots|Armor|*boots
+            """;
+        modlist.Files["A_KID.ini"] = Lines;
+        var before = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        modlist.Files["A_KID.ini"] = Lines + """
+
+            Keyword = PS_Iron|Armor|*iron
+            Keyword = PS_Wet|Armor|PS_Swim
+            """;
+        var after = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        bool Alike(IMajorRecordGetter record)
+        {
+            var context = modlist.Context(record);
+            var alike = after.ExpandsAsBefore(before, context, [.. before.Expand(context)]);
+            if (alike)
+            {
+                after.Expand(context).ShouldBe(before.Expand(context));
+            }
+            return alike;
+        }
+
+        (Alike(iron), Alike(bikini), Alike(boots), Alike(sword)).ShouldBe((false, false, true, true));
+    }
+
+    [Fact]
     public void ALineWhoseOnlyEntryNamesAPluginNotLoadedIsSkippedAndTheRestStillApply()
     {
         var helmet = Armor("Helmet", "Helmet", ArmorType.LightArmor);

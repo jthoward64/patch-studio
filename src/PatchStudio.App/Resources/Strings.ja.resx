@@ -4119,4 +4119,22 @@
   <data name="SettingsUndoLimitTip" xml:space="preserve">
     <value>*次に開くプロジェクトから適用。* これを超えると、最も古い手順は元に戻せなくなります</value>
   </data>
+  <data name="ProblemPluginsAfterProject" xml:space="preserve">
+    <value>{0} は {1} より前に読み込まれ、同じレコードを変更する箇所ではゲーム内でそちらが優先されます。ロード順の最後に移動してください</value>
+  </data>
+  <data name="ProblemLayerCannotExpress" xml:space="preserve">
+    <value>レイヤー {0}: {2} が書き込めない編集 {1}件はエクスポートから除外されます</value>
+  </data>
+  <data name="LayerOfferTitle" xml:space="preserve">
+    <value>レイヤーの選択</value>
+  </data>
+  <data name="LayerOfferIntro" xml:space="preserve">
+    <value>{1} はこの変更の内容を書き込めないため、レイヤー {0} には入れられません。変更の入れ先:</value>
+  </data>
+  <data name="LayerOfferNew" xml:space="preserve">
+    <value>新しい {0} レイヤー</value>
+  </data>
+  <data name="LayerOfferUse" xml:space="preserve">
+    <value>レイヤーを使用(_U)</value>
+  </data>
 </root>

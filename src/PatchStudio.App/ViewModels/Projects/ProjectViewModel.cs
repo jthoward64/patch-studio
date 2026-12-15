@@ -319,6 +319,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks the user what a new record is called and links to: true to create it.</summary>
     public Interaction<NewRecordViewModel, bool> AskNewRecord { get; } = new();
 
+    /// <summary>Asks which layer a change the active layer cannot hold goes into: true to go on.</summary>
+    public Interaction<LayerOfferViewModel, bool> AskLayer { get; } = new();
+
     /// <summary>Shows what the wand left out for clashing; true to flag those records Suspect.</summary>
     public Interaction<IReadOnlyList<string>, bool> AskFlagClashes { get; } = new();
 
@@ -482,7 +485,30 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             ShowProblems([Strings.ProjectReadOnly]);
             return Task.CompletedTask;
         }
-        return ApplyAsync(Session!, change);
+        return OfferingAsync(Session!, change);
+    }
+
+    // a change the active layer cannot hold goes, once the user picks one, into a layer that can
+    private async Task OfferingAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change)
+    {
+        try
+        {
+            await ApplyAsync(session, change).ConfigureAwait(true);
+        }
+        catch (InexpressibleStepException refused)
+        {
+            var offer = new LayerOfferViewModel(refused, session.Project, session.Writers);
+            if (offer.Options.Count == 0)
+            {
+                throw;
+            }
+            if (!await AskLayer.Handle(offer).ConfigureAwait(true))
+            {
+                return;
+            }
+            await ApplyAsync(session, (s, p) => s.Edit(offer.Apply, p)).ConfigureAwait(true);
+            await ApplyAsync(session, change).ConfigureAwait(true);
+        }
     }
 
     // what a change left is shown before the panels hear of it, applied between
@@ -604,7 +630,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         [
             .. session.Patchers.Failures.Select(f => new ProblemRowViewModel(Formats.Format(Formats.PatchersFailed, f.Patcher.Name, ProblemText.Of(f.Error)))),
             .. session.BaselineProblems.SelectMany(p => p.Problems.Select(line => new ProblemRowViewModel(Punctuation.Labeled(p.Layer, line)))),
-            .. replay.Problems.Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
+            .. session.OutputProblems.Concat(session.LayerProblems).Concat(replay.Problems).Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
         ]);
         Records?.Mark(
             record => (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0) || replay.AllOn[record].Any(e => e.Origin.Own() is { ByHand: true }),

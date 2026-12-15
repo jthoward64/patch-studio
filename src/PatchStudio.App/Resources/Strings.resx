@@ -4173,4 +4173,22 @@
   <data name="SettingsUndoLimitTip" xml:space="preserve">
     <value>*From the next project opened.* Past this, the oldest step can no longer be undone</value>
   </data>
+  <data name="ProblemPluginsAfterProject" xml:space="preserve">
+    <value>{0} loads before {1}, which win over it in game where they change the same records; move it to the end of the load order</value>
+  </data>
+  <data name="ProblemLayerCannotExpress" xml:space="preserve">
+    <value>Layer {0}: {1} Edits that {2} cannot write are left out of the export</value>
+  </data>
+  <data name="LayerOfferTitle" xml:space="preserve">
+    <value>Choose a Layer</value>
+  </data>
+  <data name="LayerOfferIntro" xml:space="preserve">
+    <value>{1} cannot write what this change makes, so it cannot go into layer {0}. Put the change into:</value>
+  </data>
+  <data name="LayerOfferNew" xml:space="preserve">
+    <value>New {0} layer</value>
+  </data>
+  <data name="LayerOfferUse" xml:space="preserve">
+    <value>_Use Layer</value>
+  </data>
 </root>

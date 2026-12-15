@@ -6,12 +6,17 @@ namespace PatchStudio.Core.Projects;
 /// <summary>Operations on a project's layers, each giving the project after it.</summary>
 public static class LayerOperations
 {
-    /// <summary>Adds the layer directly above the active one, in its folder, or on top when none is active, and makes it active.</summary>
+    /// <summary>Adds the layer directly above the active one when it has the same target, else above the highest layer of its target, else on
+    /// top, in that one's folder, and makes it active.</summary>
     public static Project Add(Project project, RulesLayer layer)
     {
         var item = new LayerItem(layer.Id);
-        var stack = project.ActiveLayer is { } active && Contains(project.Stack, active)
-            ? Insert(project.Stack, active, item)
+        var sameTarget = project.Layers.Where(l => l.Target == layer.Target).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        var below = project.ActiveLayer is { } active && sameTarget.Contains(active)
+            ? active
+            : StackOrder.Layers(project.Stack).Select(l => l.Layer).LastOrDefault(sameTarget.Contains);
+        var stack = below is not null && Contains(project.Stack, below)
+            ? Insert(project.Stack, below, item)
             : [.. project.Stack, item];
         return project with { Layers = [.. project.Layers, layer], Stack = stack, ActiveLayer = layer.Id };
     }
@@ -61,25 +66,17 @@ public static class LayerOperations
         return next.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    /// <summary>The stack with every layer above the given one switched off, what the project is through that layer.</summary>
-    public static IReadOnlyList<StackItem> Through(IReadOnlyList<StackItem> stack, string layer)
+    /// <summary>The project with every layer above the given one in game order switched off, what the project is through that layer.</summary>
+    public static Project Through(Project project, string layer)
     {
-        var passed = false;
-        StackItem Off(StackItem item)
+        var kept = project.Enabled.Select(l => l.Id).TakeWhile(l => l != layer).Append(layer).ToHashSet(StringComparer.Ordinal);
+        StackItem Off(StackItem item) => item switch
         {
-            switch (item)
-            {
-                case LayerItem l:
-                    var off = passed ? l with { Enabled = false } : l;
-                    passed |= l.Layer == layer;
-                    return off;
-                case FolderItem f:
-                    return f with { Items = [.. f.Items.Select(Off)] };
-                default:
-                    return item;
-            }
-        }
-        return [.. stack.Select(Off)];
+            LayerItem l => kept.Contains(l.Layer) ? l : l with { Enabled = false },
+            FolderItem f => f with { Items = [.. f.Items.Select(Off)] },
+            _ => item,
+        };
+        return project with { Stack = [.. project.Stack.Select(Off)] };
     }
 
     private static bool Contains(IReadOnlyList<StackItem> stack, string layer) => StackOrder.Layers(stack).Any(l => l.Layer == layer);

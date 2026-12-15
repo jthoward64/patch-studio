@@ -1,0 +1,29 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Projects"
+        x:Class="PatchStudio.Views.Projects.LayerOfferWindow"
+        x:DataType="vm:LayerOfferViewModel"
+        Title="{x:Static res:Strings.LayerOfferTitle}"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="12" Spacing="{StaticResource FormRowSpacing}">
+    <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" />
+    <ListBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" MaxHeight="240">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:LayerOption">
+          <TextBlock Text="{Binding Text}" />
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.LayerOfferUse}" Click="Use" IsDefault="True"
+              IsEnabled="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" MinWidth="88" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="88" />
+    </StackPanel>
+  </StackPanel>
+</Window>

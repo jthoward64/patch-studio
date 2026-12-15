@@ -34,7 +34,6 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:attribute name="name" type="xs:string" use="required"/>
       <xs:attribute name="activeLayer" type="xs:string"/>
       <!-- the plugin the Plugin target's block loads after; the end of the load order when missing -->
-      <xs:attribute name="pluginAnchor" type="xs:string"/>
       <!-- whether created records may take IDs from 0x001; Mutagen's rule when missing -->
       <xs:attribute name="lowerRange" type="xs:boolean"/>
     </xs:complexType>

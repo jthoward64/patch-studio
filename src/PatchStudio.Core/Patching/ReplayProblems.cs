@@ -9,6 +9,12 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Trait">Its qualified name.</param>
 public sealed record TraitMissing(string Trait) : Problem;
 
+/// <summary>A layer holding Edits its writer cannot express, which the export leaves out.</summary>
+/// <param name="Layer">The layer's name.</param>
+/// <param name="Writer">Its writer; named by its ID alone when not installed.</param>
+/// <param name="Edits">The Edits.</param>
+public sealed record LayerCannotExpress(string Layer, WriterInfo Writer, IReadOnlyList<Contract.Edits.Edit> Edits) : Problem;
+
 /// <summary>A record the project names that the modlist no longer has.</summary>
 public sealed record RecordGone(FormKey Record) : Problem;
 

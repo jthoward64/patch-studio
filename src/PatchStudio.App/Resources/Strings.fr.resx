@@ -4119,4 +4119,22 @@
   <data name="SettingsUndoLimitTip" xml:space="preserve">
     <value>*À partir du prochain projet ouvert.* Au-delà, l'étape la plus ancienne ne peut plus être annulée</value>
   </data>
+  <data name="ProblemPluginsAfterProject" xml:space="preserve">
+    <value>{0} se charge avant {1}, qui l'emportent en jeu là où ils modifient les mêmes enregistrements ; placez-le à la fin de l'ordre de chargement</value>
+  </data>
+  <data name="ProblemLayerCannotExpress" xml:space="preserve">
+    <value>Calque {0} : {1} modifications que {2} ne peut pas écrire sont exclues de l'exportation</value>
+  </data>
+  <data name="LayerOfferTitle" xml:space="preserve">
+    <value>Choisir un calque</value>
+  </data>
+  <data name="LayerOfferIntro" xml:space="preserve">
+    <value>{1} ne peut pas écrire ce que fait cette modification, elle ne peut donc pas aller dans le calque {0}. La placer dans :</value>
+  </data>
+  <data name="LayerOfferNew" xml:space="preserve">
+    <value>Nouveau calque {0}</value>
+  </data>
+  <data name="LayerOfferUse" xml:space="preserve">
+    <value>_Utiliser le calque</value>
+  </data>
 </root>

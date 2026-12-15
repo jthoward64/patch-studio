@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Xml.Linq;
-using Mutagen.Bethesda.Plugins;
 using static PatchStudio.Core.Projects.ProjectXmlNames;
 
 namespace PatchStudio.Core.Projects;
@@ -14,7 +13,6 @@ internal static class ManifestXml
         Name("project"),
         new XAttribute("name", project.Name),
         project.ActiveLayer is { } active ? new XAttribute("activeLayer", active) : null,
-        project.PluginAnchor is { } anchor ? new XAttribute("pluginAnchor", anchor.FileName.String) : null,
         project.LowerRange is { } lower ? new XAttribute("lowerRange", lower) : null,
         project.Modlist is { } modlist ? ModlistIdentityXml.ToXml(modlist) : null,
         project.OutputNames.Count == 0
@@ -52,7 +50,6 @@ internal static class ManifestXml
             (string?)root.Attribute("activeLayer"))
         {
             OutputNames = outputs,
-            PluginAnchor = ModKey.TryFromFileName((string?)root.Attribute("pluginAnchor") ?? "", out var anchor) ? (ModKey?)anchor : null,
             LowerRange = (bool?)root.Attribute("lowerRange"),
         };
     }

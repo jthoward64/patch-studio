@@ -4119,4 +4119,22 @@
   <data name="SettingsUndoLimitTip" xml:space="preserve">
     <value>*A partir del próximo proyecto que se abra.* Por encima de este número, el paso más antiguo ya no se puede deshacer</value>
   </data>
+  <data name="ProblemPluginsAfterProject" xml:space="preserve">
+    <value>{0} se carga antes que {1}, que lo anulan en el juego donde cambian los mismos registros; muévelo al final del orden de carga</value>
+  </data>
+  <data name="ProblemLayerCannotExpress" xml:space="preserve">
+    <value>Capa {0}: {1} ediciones que {2} no puede escribir quedan fuera de la exportación</value>
+  </data>
+  <data name="LayerOfferTitle" xml:space="preserve">
+    <value>Elegir una capa</value>
+  </data>
+  <data name="LayerOfferIntro" xml:space="preserve">
+    <value>{1} no puede escribir lo que hace este cambio, así que no puede ir en la capa {0}. Poner el cambio en:</value>
+  </data>
+  <data name="LayerOfferNew" xml:space="preserve">
+    <value>Nueva capa de {0}</value>
+  </data>
+  <data name="LayerOfferUse" xml:space="preserve">
+    <value>_Usar capa</value>
+  </data>
 </root>

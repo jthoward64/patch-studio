@@ -935,15 +935,15 @@ public sealed class ProjectSessionTests
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
-        var list = master.LeveledItems.AddNew("Loot");
+        var sword = master.Weapons.AddNew("Sword");
         var session = Open(tree, master, Project.Of([]), new FakePatcher("p", []));
-        var named = new AddRule(new Rule(new FormIs(list.FormKey), [new SetName("Loot")]));
+        var named = new AddRule(new Rule(new FormIs(sword.FormKey), [new SetName("Sword")]));
 
         session.Do([named]);
         session.Undo();
         session.Redo();
 
-        session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(list.FormKey, new SetName("Loot"))]);
+        session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(sword.FormKey, new SetName("Sword"))]);
         session.Replay.Problems.ShouldBeEmpty();
         session.Actions.ShouldBe([named]);
     }

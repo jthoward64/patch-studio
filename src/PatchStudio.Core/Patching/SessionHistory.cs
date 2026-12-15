@@ -17,6 +17,9 @@ internal sealed class SessionHistory
     private readonly SessionRecords _records;
     private readonly ReplayEngine _replay;
     private readonly ModlistContext _modlist;
+    // every writer, the built-in ones first
+    private readonly Func<IReadOnlyList<Contract.IWriter>> _writers;
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionState, IReadOnlyList<Contract.Problem>> _layerProblems = [];
     // counts the rebuilds of the frameworks started; only the latest publishes
     private long _rebuild;
     // cancels the latest rebuild once it runs; called and cleared only under the lock
@@ -28,9 +31,12 @@ internal sealed class SessionHistory
     /// <param name="modlist">The modlist.</param>
     /// <param name="frameworks">Opens the frameworks on the project's Edits by record.</param>
     /// <param name="undoLimit">The most steps kept for undo.</param>
+    /// <param name="writers">Every writer, the built-in ones first, which decide what a layer of their target can hold.</param>
     public SessionHistory(
-        Project project, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks, int undoLimit = ProjectHistory.DefaultLimit)
+        Project project, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks, int undoLimit = ProjectHistory.DefaultLimit,
+        Func<IReadOnlyList<Contract.IWriter>>? writers = null)
     {
+        _writers = writers ?? (() => [.. State.Frameworks.Patchers.Writers]);
         _history = new ProjectHistory(project, undoLimit);
         (_records, _replay, _modlist) = (records, new ReplayEngine(records.Known, modlist, records.Of), modlist);
         State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), project, [], CanUndo: false, CanRedo: false);
@@ -63,8 +69,11 @@ internal sealed class SessionHistory
     /// <summary>Applies actions to the active layer as one undo step, the Traits panel's gestures as the rules they come to, taking records back out
     /// of that layer's own rules only.</summary>
     /// <exception cref="InvalidOperationException">The project has no active layer, or an action takes out or replaces a rule it does not hold.</exception>
+    /// <exception cref="InexpressibleStepException">The active layer's writer cannot express what the step makes there.</exception>
     public ReplayResult Do(IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null)
     {
+        RulesLayer? layer = null;
+        var before = State.Replay;
         var log = Log.For("Project");
         if (log.IsEnabled(LogLevel.Information))
         {
@@ -74,13 +83,38 @@ internal sealed class SessionHistory
             () =>
             {
                 var project = _history.Current;
-                var layer = project.Active ?? throw new InvalidOperationException("The project has no layer to record into");
-                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, layer.Id, resolved).Actions;
+                var active = layer = project.Active ?? throw new InvalidOperationException("The project has no layer to record into");
+                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, active.Id, resolved).Actions;
                 var resolved = TraitGestures.Resolve(
-                    step, layer.Rules, (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
-                _history.Do(LayerEdits.Apply(project, layer.Id, resolved));
+                    step, active.Rules, (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
+                _history.Do(LayerEdits.Apply(project, active.Id, resolved));
             },
-            progress);
+            progress,
+            state => Refuse(layer!, before, state));
+    }
+
+    // what the change makes in the layer that its writer cannot express, Edits the layer already made aside
+    private void Refuse(RulesLayer layer, ReplayResult before, SessionState state)
+    {
+        var after = state.Project.Layers.First(l => l.Id == layer.Id);
+        var added = after.Rules.Except(layer.Rules, ReferenceEqualityComparer.Instance).ToHashSet(ReferenceEqualityComparer.Instance);
+        var creates = after.Created.Except(layer.Created).Any();
+        if (added.Count == 0 && !creates)
+        {
+            return;
+        }
+        var made = added.Count == 0
+            ? []
+            : state.Replay.All.Where(e => e.Origin.Own() is { } own && added.Contains(own.Rule) && !before.AllOn[e.Edit.Target].Any(b => b.Edit == e.Edit)).Select(e => e.Edit).Distinct().ToList();
+        var writers = _writers();
+        bool HoldsAll(Contract.IWriter writer, IEnumerable<Contract.Edits.Edit> edits) => (!creates || writer.Info.CreatesRecords) && edits.All(e => Holds(writer, e));
+        var own = writers.FirstOrDefault(w => w.Info.Id == layer.Target);
+        var refused = own is null ? made : [.. made.Where(e => !Holds(own, e))];
+        var refusesCreating = creates && own is not { Info.CreatesRecords: true };
+        if (refused.Count > 0 || refusesCreating)
+        {
+            throw new InexpressibleStepException(layer.Id, refused, refusesCreating, [.. writers.Where(w => w.Info.Id != layer.Target && HoldsAll(w, made)).Select(w => w.Info.Id)]);
+        }
     }
 
     /// <summary>Makes the project what the change leaves, as one undo step: a layer operation of <see cref="LayerOperations"/>, say.</summary>
@@ -102,7 +136,35 @@ internal sealed class SessionHistory
     }
 
     // a change that fails anywhere leaves the history and the records the project creates as they were, and the replay to start again from nothing
-    private ReplayResult Change(Action change, IProgress<ChangeProgress>? progress = null)
+    /// <summary>Gives the layers another target as one undo step, what it cannot express moved into a layer of a target that can.</summary>
+    /// <param name="layers">The layers' IDs.</param>
+    /// <param name="target">The new target's writer ID.</param>
+    public ReplayResult Retype(IReadOnlyCollection<string> layers, string target) => Change(() =>
+    {
+        var project = _history.Current;
+        _history.Do(LayerRetype.Retype(project, layers, target, LayerContent.EditsByLayer(project, State.Replay), _writers(), Holds));
+    });
+
+    /// <summary>Each enabled layer whose writer cannot express all it makes, now; the export leaves those Edits out.</summary>
+    public IReadOnlyList<Contract.Problem> LayerProblems(SessionState state) => _layerProblems.GetValue(state, s =>
+    {
+        var writers = _writers();
+        var edits = LayerContent.EditsByLayer(s.Project, s.Replay);
+        return
+        [
+            .. s.Project.Enabled.Select(l => (Layer: l, Writer: writers.FirstOrDefault(w => w.Info.Id == l.Target)))
+                .Select(l => (l.Layer, Edits: edits[l.Layer.Id].Select(e => e.Edit).Distinct().Where(e => l.Writer is null || !Holds(l.Writer, e)).ToList()))
+                .Where(l => l.Edits.Count > 0)
+                .Select(l => new LayerCannotExpress(l.Layer.Name, writers.FirstOrDefault(w => w.Info.Id == l.Layer.Target)?.Info ?? new Contract.WriterInfo(l.Layer.Target, l.Layer.Target), l.Edits)),
+        ];
+    });
+
+    // whether the writer can express the Edit on its record
+    private bool Holds(Contract.IWriter writer, Contract.Edits.Edit edit) =>
+        _records.Known(edit.Target) is { } record && Untrusted.Holds(static (w, p) => w.CanExpress(p.Edit, p.Record), writer, (Edit: edit, Record: record));
+
+    // check: refuses the state the change leaves by throwing, before it is published
+    private ReplayResult Change(Action change, IProgress<ChangeProgress>? progress = null, Action<SessionState>? check = null)
     {
         lock (_lock)
         {
@@ -112,6 +174,7 @@ internal sealed class SessionHistory
             {
                 change();
                 state = Refresh(State, ChangeStages.Of(progress, ChangeStage.Replaying));
+                check?.Invoke(state);
                 Publishing?.Invoke();
             }
             catch

@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Projects;
+
+/// <summary>A layer a refused change can go into: an existing one by ID, or a new one of a target.</summary>
+/// <param name="Text">What the list shows.</param>
+/// <param name="Layer">The existing layer's ID; null for a new one.</param>
+/// <param name="Target">The new layer's writer; null for an existing one.</param>
+internal sealed record LayerOption(string Text, string? Layer, WriterInfo? Target);
+
+/// <summary>Where to put a change the active layer's writer cannot express: the layers whose writers can, or a new layer of one.</summary>
+internal sealed class LayerOfferViewModel : ReactiveObject
+{
+    /// <param name="refused">The refusal.</param>
+    /// <param name="project">The project.</param>
+    /// <param name="writers">Every writer.</param>
+    public LayerOfferViewModel(InexpressibleStepException refused, Project project, IReadOnlyList<IWriter> writers)
+    {
+        var info = writers.Select(w => w.Info).ToDictionary(w => w.Id, StringComparer.Ordinal);
+        var active = project.Layers.FirstOrDefault(l => l.Id == refused.Layer);
+        Intro = Formats.Format(Formats.LayerOfferIntro, active?.Name ?? refused.Layer, active is not null && info.TryGetValue(active.Target, out var own) ? WriterText.Name(own) : active?.Target ?? "");
+        var targets = refused.Targets.Where(info.ContainsKey).ToList();
+        Options =
+        [
+            .. project.Enabled.Where(l => targets.Contains(l.Target)).OrderBy(l => targets.IndexOf(l.Target))
+                .Select(l => new LayerOption(Punctuation.Labeled(l.Name, WriterText.Name(info[l.Target])), l.Id, null)),
+            .. targets.Select(t => new LayerOption(Formats.Format(Formats.LayerOfferNew, WriterText.Name(info[t])), null, info[t])),
+        ];
+        Selected = Options.Count > 0 ? Options[0] : null;
+    }
+
+    public string Intro { get; }
+
+    public IReadOnlyList<LayerOption> Options { get; }
+
+    public LayerOption? Selected
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The project with the chosen layer active, added first when new.</summary>
+    public Project Apply(Project project) => Selected switch
+    {
+        { Layer: { } layer } => LayerOperations.Activate(project, layer),
+        { Target: { } target } => LayerOperations.Add(project, new RulesLayer(LayerOperations.NewId(project), WriterText.Name(target), target.Id)),
+        _ => project,
+    };
+}

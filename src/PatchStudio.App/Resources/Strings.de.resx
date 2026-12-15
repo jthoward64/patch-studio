@@ -4119,4 +4119,22 @@
   <data name="SettingsUndoLimitTip" xml:space="preserve">
     <value>*Ab dem nächsten geöffneten Projekt.* Darüber hinaus lässt sich der älteste Schritt nicht mehr rückgängig machen</value>
   </data>
+  <data name="ProblemPluginsAfterProject" xml:space="preserve">
+    <value>{0} lädt vor {1}, die es im Spiel überschreiben, wo sie dieselben Datensätze ändern; verschiebe es ans Ende der Ladereihenfolge</value>
+  </data>
+  <data name="ProblemLayerCannotExpress" xml:space="preserve">
+    <value>Ebene {0}: {1} Edits, die {2} nicht schreiben kann, werden beim Export ausgelassen</value>
+  </data>
+  <data name="LayerOfferTitle" xml:space="preserve">
+    <value>Ebene wählen</value>
+  </data>
+  <data name="LayerOfferIntro" xml:space="preserve">
+    <value>{1} kann nicht schreiben, was diese Änderung erzeugt, daher kann sie nicht in Ebene {0}. Die Änderung ablegen in:</value>
+  </data>
+  <data name="LayerOfferNew" xml:space="preserve">
+    <value>Neue {0}-Ebene</value>
+  </data>
+  <data name="LayerOfferUse" xml:space="preserve">
+    <value>Ebene _verwenden</value>
+  </data>
 </root>

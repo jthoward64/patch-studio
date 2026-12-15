@@ -20,9 +20,6 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>The file each target writes, by target ID, without extension; a target not listed takes its default.</summary>
     public IReadOnlyDictionary<string, string> OutputNames { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
-    /// <summary>The plugin the Plugin target's block loads after; null for the end of the load order.</summary>
-    public ModKey? PluginAnchor { get; init; }
-
     /// <summary>Whether created records may take IDs from 0x001; null for Mutagen's rule for the game and header.</summary>
     public bool? LowerRange { get; init; }
 
@@ -42,13 +39,13 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     public static Project Of(IReadOnlyList<ProjectAction> actions, string name = "Project", ModlistIdentity? modlist = null) =>
         LayerEdits.Apply(new(name, modlist, [new RulesLayer(FirstLayer, name, EspWriter.Id)], [new LayerItem(FirstLayer)], FirstLayer), FirstLayer, actions);
 
-    /// <summary>The enabled layers in game order, lowest first.</summary>
+    /// <summary>The enabled layers in game order, lowest first: those plugins hold, then those frameworks apply, each in stack order.</summary>
     public IReadOnlyList<RulesLayer> Enabled
     {
         get
         {
             var byId = Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
-            return [.. StackOrder.Layers(Stack).Where(l => l.Enabled).Select(l => byId.GetValueOrDefault(l.Layer)).OfType<RulesLayer>()];
+            return [.. StackOrder.Layers(Stack).Where(l => l.Enabled).Select(l => byId.GetValueOrDefault(l.Layer)).OfType<RulesLayer>().OrderBy(l => l.Framework is null ? 0 : 1)];
         }
     }
 
@@ -71,7 +68,6 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         Name == other.Name
         && Modlist == other.Modlist
         && ActiveLayer == other.ActiveLayer
-        && PluginAnchor == other.PluginAnchor
         && LowerRange == other.LowerRange
         && Stack.SequenceEqual(other.Stack)
         && Layers.OrderBy(l => l.Id, StringComparer.Ordinal).SequenceEqual(other.Layers.OrderBy(l => l.Id, StringComparer.Ordinal))

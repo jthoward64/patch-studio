@@ -4119,4 +4119,22 @@
   <data name="SettingsUndoLimitTip" xml:space="preserve">
     <value>*从下一个打开的项目起生效。* 超过此数后，最早的步骤将无法撤销</value>
   </data>
+  <data name="ProblemPluginsAfterProject" xml:space="preserve">
+    <value>{0} 在 {1} 之前加载，它们在游戏中会覆盖其对相同记录的更改；请将其移到加载顺序的末尾</value>
+  </data>
+  <data name="ProblemLayerCannotExpress" xml:space="preserve">
+    <value>图层 {0}：{2} 无法写入的 {1} 项修改不会导出</value>
+  </data>
+  <data name="LayerOfferTitle" xml:space="preserve">
+    <value>选择图层</value>
+  </data>
+  <data name="LayerOfferIntro" xml:space="preserve">
+    <value>{1} 无法写入此更改的内容，因此不能放入图层 {0}。将更改放入：</value>
+  </data>
+  <data name="LayerOfferNew" xml:space="preserve">
+    <value>新建 {0} 图层</value>
+  </data>
+  <data name="LayerOfferUse" xml:space="preserve">
+    <value>使用图层(_U)</value>
+  </data>
 </root>

@@ -230,6 +230,10 @@ internal static class Formats
     public static readonly CompositeFormat FilterFormIs = CompositeFormat.Parse(Strings.FilterFormIs);
     public static readonly CompositeFormat FilterChance = CompositeFormat.Parse(Strings.FilterChance);
     public static readonly CompositeFormat ProblemTraitMissing = CompositeFormat.Parse(Strings.ProblemTraitMissing);
+    public static readonly CompositeFormat ProblemPluginsAfterProject = CompositeFormat.Parse(Strings.ProblemPluginsAfterProject);
+    public static readonly CompositeFormat ProblemLayerCannotExpress = CompositeFormat.Parse(Strings.ProblemLayerCannotExpress);
+    public static readonly CompositeFormat LayerOfferIntro = CompositeFormat.Parse(Strings.LayerOfferIntro);
+    public static readonly CompositeFormat LayerOfferNew = CompositeFormat.Parse(Strings.LayerOfferNew);
     public static readonly CompositeFormat ProblemRecordGone = CompositeFormat.Parse(Strings.ProblemRecordGone);
     public static readonly CompositeFormat ProblemCannotCreate = CompositeFormat.Parse(Strings.ProblemCannotCreate);
     public static readonly CompositeFormat CarriedNewRecords = CompositeFormat.Parse(Strings.CarriedNewRecords);

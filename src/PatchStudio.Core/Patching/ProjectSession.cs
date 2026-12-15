@@ -41,7 +41,13 @@ public sealed class ProjectSession
         // Mutagen's first mod of a game takes a second to set up, which needs nothing from the data
         _ = Task.Run(() => RecordKinds.For(source.Release));
         var stages = new OpenStageLog(progress, Log.For("Opening"));
-        var session = new ProjectSession(GameData.Load(source, stages), project, patchers, stages, options, working);
+        var data = GameData.Load(source, stages);
+        var installed = InstalledOutput.Find(data, project.OutputName(EspWriter.Id));
+        if (installed is not null)
+        {
+            data = GameData.Load(source.Excluding([installed.Mod]), stages);
+        }
+        var session = new ProjectSession(data, project, patchers, stages, options, working, installed);
         stages.Done();
         return session;
     }
@@ -52,10 +58,12 @@ public sealed class ProjectSession
     /// <param name="progress">Told each step as it starts.</param>
     /// <param name="options">Whether there is coverage and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
     /// <param name="working">Told the work runtime layers do over many records, then null once done.</param>
+    /// <param name="output">The installed copy of the project's plugin left out of <paramref name="data"/>; null for none.</param>
     public ProjectSession(
         GameData data, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null,
-        IProgress<RuntimeWork?>? working = null)
+        IProgress<RuntimeWork?>? working = null, InstalledOutput? output = null)
     {
+        Installed = output;
         options ??= SessionOptions.Default;
         progress?.Report(OpenStage.ReadingRecordTypes);
         // kept for the modlist the project is bound to, which a project without one has not
@@ -90,7 +98,8 @@ public sealed class ProjectSession
         ];
         progress?.Report(OpenStage.OpeningPatchers);
         _history = new SessionHistory(
-            project, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits), options.UndoLimit);
+            project, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits), options.UndoLimit,
+            () => Writers);
         _export = new SessionExport(data, Records, project, Modlist, _records, installed, () => _history.State);
         _intake = new RuleIntake(_records, Modlist, () => Patchers);
         progress?.Report(OpenStage.Replaying);
@@ -242,6 +251,20 @@ public sealed class ProjectSession
             r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });
     }
 
+    /// <summary>The installed copy of the project's plugin, left out of the modlist the project edits; null for none.</summary>
+    public InstalledOutput? Installed { get; }
+
+    /// <summary>Gives the layers another target as one undo step, what it cannot express moved into a layer of a target that can.</summary>
+    /// <param name="layers">The layers' IDs.</param>
+    /// <param name="target">The new target's writer ID.</param>
+    public ReplayResult Retype(IReadOnlyCollection<string> layers, string target) => _history.Retype(layers, target);
+
+    /// <summary>Each enabled layer whose writer cannot express all it makes; the export leaves those Edits out.</summary>
+    public IReadOnlyList<Problem> LayerProblems => _history.LayerProblems(_history.State);
+
+    /// <summary>What is wrong with where the project's output is installed: plugins loading after its plugin.</summary>
+    public IReadOnlyList<Problem> OutputProblems => Installed is { After.Count: > 0 } installed ? [new PluginsAfterProject(installed.Plugins[0], installed.After)] : [];
+
     /// <summary>The project's Edits as the current actions produce them.</summary>
     public ReplayResult Replay => _history.State.Replay;
 
@@ -311,7 +334,7 @@ public sealed class ProjectSession
             return (state.Replay, Baseline);
         }
         _records.Resolve(records.Select(r => r.FormKey));
-        var replay = _history.Trial((project with { Stack = LayerOperations.Through(project.Stack, active) }).Actions, records.Select(r => r.FormKey).ToHashSet());
+        var replay = _history.Trial(LayerOperations.Through(project, active).Actions, records.Select(r => r.FormKey).ToHashSet());
         var runtime = state.Frameworks.Runtime;
         return (replay, record => runtime.Effects(record, runtime.Layers.Count, replay.EditsOn));
     }

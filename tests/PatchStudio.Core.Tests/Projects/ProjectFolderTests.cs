@@ -63,7 +63,6 @@ public sealed class ProjectFolderTests
             layers, [new LayerItem("a1"), new FolderItem("Rules", [new LayerItem("k2"), new LayerItem("off", Enabled: false)])], "k2")
         {
             OutputNames = new Dictionary<string, string> { [EspWriter.Id] = "Armor Patch", ["kid"] = "Armor" },
-            PluginAnchor = ModKey.FromFileName("Lists.esp"),
             LowerRange = false,
             KeywordIds = new Dictionary<string, uint> { ["PS_Tag"] = 0x801 },
             Flags = built.Flags,
@@ -88,7 +87,6 @@ public sealed class ProjectFolderTests
             project with { Name = "Other" },
             project with { Modlist = null },
             project with { ActiveLayer = "a1" },
-            project with { PluginAnchor = null },
             project with { LowerRange = null },
             project with { OutputNames = new Dictionary<string, string>() },
             project with { KeywordIds = new Dictionary<string, uint>() },

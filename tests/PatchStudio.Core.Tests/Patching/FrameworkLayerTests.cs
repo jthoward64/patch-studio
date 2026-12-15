@@ -141,6 +141,121 @@ public sealed class FrameworkLayerTests
         session.Replay.Traits.ContainsKey(game.Hood).ShouldBeFalse();
     }
 
+    [Fact]
+    public void AChangeTheActiveLayersWriterCannotExpressIsRefusedLeavingTheProjectAsItWasAndNamesTheTargetsThatCan()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"));
+
+        var refused = Should.Throw<InexpressibleStepException>(() => session.Do([new AddRule(new Edit(game.Hood, new SetName("Cowl")))]));
+
+        (refused.Layer, refused.Creates).ShouldBe(("f", false));
+        refused.Edits.ShouldBe([new Edit(game.Hood, new SetName("Cowl"))]);
+        refused.Targets.ShouldContain(EspWriter.Id);
+        refused.Targets.ShouldNotContain(Framework);
+        session.Project.Active!.Rules.ShouldBeEmpty();
+        session.CanUndo.ShouldBeFalse();
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        session.Project.Active!.Rules.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task RetypingALayerKeepsWhatTheNewTargetExpressesAndMovesTheRestIntoALayerOfItsOldTargetAsOneUndoStep()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "p"));
+        var keyword = new AddKeyword(new KeywordForm(game.Keyword));
+        session.Do([new AddRule(new Edit(game.Boots, keyword))]);
+        session.Do([new AddRule(new Rule(Rule.For(new Edit(game.Hood, keyword)).Filter, [keyword, new SetName("Cowl")]))]);
+
+        session.Retype(["p"], Framework);
+        await session.Settled();
+
+        var retyped = session.Project.Layers.Single(l => l.Id == "p");
+        retyped.Target.ShouldBe(Framework);
+        retyped.Rules.Select(r => string.Join("|", r.Changes)).ShouldBe([keyword.ToString(), keyword.ToString()]);
+        var rest = session.Project.Layers.Single(l => l.Id is not ("p" or "f"));
+        rest.Target.ShouldBe(EspWriter.Id);
+        rest.Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("Cowl")]);
+        session.Project.ActiveLayer.ShouldBe("p");
+        session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(game.Hood, new SetName("Cowl"))]);
+        session.Replay.Written.Select(w => w.Edit.Edit.Target).ShouldBe([game.Boots, game.Hood], ignoreOrder: true);
+
+        session.Undo();
+
+        session.Project.Layers.Select(l => (l.Id, l.Target)).ShouldBe([("p", EspWriter.Id), ("f", Framework)]);
+        session.Project.Layers[0].Rules.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void ALayerHoldingWhatItsWriterCannotExpressIsFlaggedWithThoseEditsAsIsOneWhoseWriterIsNotInstalled()
+    {
+        using var game = new Game();
+        var project = new Project(
+            "P", null,
+            [
+                new RulesLayer("f", "Lines", Framework, [Rule.For(new Edit(game.Hood, new SetName("Cowl")))], []),
+                new RulesLayer("g", "Gone", "gone", [Rule.For(new Edit(game.Boots, new SetName("Shoes")))], []),
+            ],
+            [new LayerItem("f"), new LayerItem("g")], "f");
+
+        var session = game.Open(project);
+
+        session.LayerProblems.Cast<LayerCannotExpress>().Select(p => (p.Layer, p.Writer.Id, string.Join("|", p.Edits))).ShouldBe(
+        [
+            ("Lines", Framework, new Edit(game.Hood, new SetName("Cowl")).ToString()),
+            ("Gone", "gone", new Edit(game.Boots, new SetName("Shoes")).ToString()),
+        ]);
+    }
+
+    [Fact]
+    public async Task AFrameworkLayerBelowAPluginLayerInTheStackStillSeesThePluginLayersEditsAsInGame()
+    {
+        using var game = new Game();
+        var project = new Project("P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("f"), new LayerItem("p")], "p");
+        var session = game.Open(project);
+        var keyword = new AddKeyword(new KeywordForm(game.Keyword));
+        session.Do([new AddRule(new Edit(game.Hood, keyword))]);
+        session.Edit(p => LayerOperations.Activate(p, "f"));
+
+        session.Do([new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(game.Keyword))]), [keyword]))]);
+        await session.Settled();
+
+        session.Replay.Written.ShouldHaveSingleItem().Edit.Edit.Target.ShouldBe(game.Hood);
+    }
+
+    [Fact]
+    public void AnInstalledCopyOfTheProjectsPluginIsLeftOutOfTheModlistAndPluginsLoadingAfterItAreWarnedOf()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        hood.Name = "Hood";
+        var output = new SkyrimMod(ModKey.FromFileName("Armor Patch.esp"), SkyrimRelease.SkyrimSE);
+        output.Armors.GetOrAddAsOverride(hood).Name = "Cowl";
+        foreach (var (mod, plugin) in new[] { ("Base", master), ("Out", output), ("Later", new SkyrimMod(ModKey.FromFileName("Later.esp"), SkyrimRelease.SkyrimSE)) })
+        {
+            tree.Dir($"{mods}/{mod}");
+            plugin.WriteToBinary(tree.Path($"{mods}/{mod}/{plugin.ModKey.FileName}"));
+        }
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Armor Patch.esp\n*Later.esp\n");
+
+        var session = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n"), Project.New("Armor Patch", null), []);
+
+        session.Installed.ShouldBe(new InstalledOutput("Out", [output.ModKey], [ModKey.FromFileName("Later.esp")]), new InstalledOutputComparer());
+        Game.Context(session, hood.FormKey).Name.ShouldBe("Hood");
+        session.OutputProblems.ShouldHaveSingleItem().ShouldBeOfType<PluginsAfterProject>().After.ShouldBe([ModKey.FromFileName("Later.esp")]);
+    }
+
+    private sealed class InstalledOutputComparer : IEqualityComparer<InstalledOutput?>
+    {
+        public bool Equals(InstalledOutput? x, InstalledOutput? y) =>
+            x is not null && y is not null && x.Mod == y.Mod && x.Plugins.SequenceEqual(y.Plugins) && x.After.SequenceEqual(y.After);
+
+        public int GetHashCode(InstalledOutput? obj) => obj?.Mod.GetHashCode(StringComparison.Ordinal) ?? 0;
+    }
+
     private static Project Layered(string active) => new(
         "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")], active);
 

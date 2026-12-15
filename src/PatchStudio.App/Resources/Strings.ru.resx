@@ -4119,4 +4119,22 @@
   <data name="SettingsUndoLimitTip" xml:space="preserve">
     <value>*Со следующего открытого проекта.* Сверх этого числа самый старый шаг больше нельзя отменить</value>
   </data>
+  <data name="ProblemPluginsAfterProject" xml:space="preserve">
+    <value>{0} загружается раньше {1}, которые перекрывают его в игре там, где меняют те же записи; переместите его в конец порядка загрузки</value>
+  </data>
+  <data name="ProblemLayerCannotExpress" xml:space="preserve">
+    <value>Слой {0}: правок, которые {2} не может записать, {1}; они не попадают в экспорт</value>
+  </data>
+  <data name="LayerOfferTitle" xml:space="preserve">
+    <value>Выбор слоя</value>
+  </data>
+  <data name="LayerOfferIntro" xml:space="preserve">
+    <value>{1} не может записать то, что делает это изменение, поэтому оно не может попасть в слой {0}. Поместить изменение в:</value>
+  </data>
+  <data name="LayerOfferNew" xml:space="preserve">
+    <value>Новый слой {0}</value>
+  </data>
+  <data name="LayerOfferUse" xml:space="preserve">
+    <value>_Использовать слой</value>
+  </data>
 </root>

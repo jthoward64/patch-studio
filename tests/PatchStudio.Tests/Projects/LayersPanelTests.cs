@@ -44,6 +44,25 @@ public sealed class LayersPanelTests
     });
 
     [Fact]
+    public Task AnInstalledFrameworkHasASectionWhoseHeaderAddsALayerOfItsType() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        game.Files("KID", "SKSE/Plugins/po3_KeywordItemDistributor.dll", "");
+        using var project = await Opened(game).ConfigureAwait(true);
+        var layers = project.Layers;
+        await Ui.Until(() => layers.Sections.Count == 2, "the KID section").ConfigureAwait(true);
+        var kid = layers.Sections.Single(s => s.Target == "kid");
+        kid.Children.OfType<LayerRow>().ShouldBeEmpty();
+        layers.Sections.Single(s => s.Target == EspWriter.Id).Adds.ShouldNotBeNull();
+
+        await layers.Add.Execute(kid.Adds.ShouldNotBeNull()).ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => layers.Sections.Single(s => s.Target == "kid").Children.OfType<LayerRow>().Any(l => l.IsActive), "the new KID layer, active")
+            .ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task LayersMoveWithinTheirSectionAreRenamedAndDeletedEachAsOneUndoStep() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

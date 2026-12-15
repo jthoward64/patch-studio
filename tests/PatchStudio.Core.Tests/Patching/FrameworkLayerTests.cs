@@ -325,6 +325,20 @@ public sealed class FrameworkLayerTests
         LayerSections.Around([File("Lines/A.txt")], []).Below.ShouldHaveSingleItem();
     }
 
+    [Fact]
+    public void AFrameworkWhoseDllTheModlistHasHasASectionBeforeTheProjectHasALayerOfIt()
+    {
+        using var without = new Game();
+        without.Open(Project.New("P", null)).LayerSections().Select(s => s.Target).ShouldBe([EspWriter.Id]);
+
+        using var game = new Game();
+        game.Install($"SKSE/Plugins/{Framework}");
+        var sections = game.Open(Project.New("P", null)).LayerSections();
+
+        sections.Select(s => (s.Target, s.Patcher)).ShouldBe([(EspWriter.Id, null), (Framework, Framework)]);
+        sections[1].Items.ShouldBeEmpty();
+    }
+
     private static Project Layered(string active) => new(
         "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")], active);
 
@@ -345,6 +359,9 @@ public sealed class FrameworkLayerTests
         public FormKey Hood { get; }
 
         public FormKey Boots { get; }
+
+        /// <summary>Puts a file at the data path in the mod Base.</summary>
+        public void Install(string dataPath) => _tree.File($"{TestAmethyst.Skyrim}/profiles/P/mods/Base/{dataPath}", "");
 
         public ProjectSession Open(Project project, params IPatcher[] patchers)
         {

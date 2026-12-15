@@ -4137,4 +4137,7 @@
   <data name="ImportUnreadableRecord" xml:space="preserve">
     <value>{0}（{1}）</value>
   </data>
+  <data name="LayersAddHereTip" xml:space="preserve">
+    <value>此类型的新图层，并设为活动图层</value>
+  </data>
 </root>

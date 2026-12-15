@@ -34,7 +34,12 @@ SPDX-License-Identifier: GPL-3.0-only
       </TreeView.Styles>
       <TreeView.DataTemplates>
         <TreeDataTemplate DataType="vm:LayerSectionRow" ItemsSource="{Binding Children}">
-          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Classes="secondary" />
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.LayersAdd}" ToolTip.Tip="{x:Static res:Strings.LayersAddHereTip}"
+                    IsVisible="{Binding Adds, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Add}" CommandParameter="{Binding Adds}" />
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Classes="secondary" VerticalAlignment="Center" />
+          </DockPanel>
         </TreeDataTemplate>
         <TreeDataTemplate DataType="vm:FolderRow" ItemsSource="{Binding Children}">
           <TextBlock Text="{Binding Name}" Background="Transparent" Classes="layerDrop">

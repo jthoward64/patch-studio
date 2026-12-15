@@ -301,7 +301,7 @@ public sealed class ProjectSession
     }
 
     /// <summary>The layer stack by section, in the order the game applies them.</summary>
-    public IReadOnlyList<LayerSection> LayerSections() => Patching.LayerSections.Of(_history.State.Project, Patchers, Writers);
+    public IReadOnlyList<LayerSection> LayerSections() => Patching.LayerSections.Of(_history.State.Project, Patchers, Writers, path => Records.Data.TryGet(path, out _));
 
     /// <summary>The installed files the section's framework reads before the project's own and those it reads after; none for one no framework reads.</summary>
     public (IReadOnlyList<Import.RuleFile> Below, IReadOnlyList<Import.RuleFile> Above) InstalledAround(LayerSection section) =>

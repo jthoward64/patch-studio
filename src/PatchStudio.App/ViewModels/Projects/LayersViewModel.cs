@@ -25,9 +25,12 @@ internal abstract class LayerTreeRow : ReactiveObject
 }
 
 /// <summary>A section of the stack: one target's layers, between the installed files its framework reads before and after them.</summary>
-internal sealed class LayerSectionRow(string target, string name) : LayerTreeRow
+internal sealed class LayerSectionRow(string target, string name, LayerTarget? adds = null) : LayerTreeRow
 {
     public string Target => target;
+
+    /// <summary>The type a new layer in the section takes; null when no installed patcher writes it.</summary>
+    public LayerTarget? Adds => adds;
 
     public override string Name => name;
 
@@ -246,7 +249,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         IReadOnlyList<string> plugins = [.. session.Records.Data.LoadOrder.Active.Select(p => p.ModKey.FileName.String)];
         Sections =
         [
-            .. sections.Select(s => new LayerSectionRow(s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Writer is { } w ? WriterText.Name(w) : s.Target)
+            .. sections.Select(s => new LayerSectionRow(
+                s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Writer is { } w ? WriterText.Name(w) : s.Target, Targets.FirstOrDefault(t => t.Target == s.Target))
             {
                 Children = [.. s.Items.Reverse().Select(Row)],
             }),
@@ -271,7 +275,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         LayerTreeRow[] below = section.Target == EspWriter.Id ? [new InstalledRow(Strings.LayersLoadOrder, [.. plugins.Reverse()])]
             : installed.Below.Count > 0 ? [new InstalledRow(installed.Above.Count > 0 ? Strings.LayersInstalledBefore : Strings.LayersInstalled, Files(installed.Below))]
             : [];
-        return new LayerSectionRow(row.Target, row.Name) { Children = [.. above, .. row.Children.Where(c => c is not InstalledRow), .. below] };
+        return new LayerSectionRow(row.Target, row.Name, row.Adds) { Children = [.. above, .. row.Children.Where(c => c is not InstalledRow), .. below] };
     }
 
     private static string NameOf(ProjectSession session, string target) =>

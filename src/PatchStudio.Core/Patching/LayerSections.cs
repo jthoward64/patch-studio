@@ -18,19 +18,22 @@ public sealed record LayerSection(string Target, WriterInfo? Writer, string? Pat
 
 public static class LayerSections
 {
-    /// <summary>The plugin's section, then one for each target the project's layers have, in the order the game applies them: frameworks by the
-    /// stage they patch at, then targets no framework reads in game.</summary>
+    /// <summary>The plugin's section, then one for each target the project's layers have and each framework whose DLL the modlist has, in the
+    /// order the game applies them: frameworks by the stage they patch at, then targets no framework reads in game.</summary>
     /// <param name="project">The project.</param>
     /// <param name="patchers">The installed patchers; null when they are not open, every framework section then in target order.</param>
     /// <param name="writers">Every writer.</param>
-    public static IReadOnlyList<LayerSection> Of(Project project, PatcherSessions? patchers, IReadOnlyList<IWriter> writers)
+    /// <param name="installed">Whether the modlist has a data file, by path; null lists only the project's own targets.</param>
+    public static IReadOnlyList<LayerSection> Of(Project project, PatcherSessions? patchers, IReadOnlyList<IWriter> writers, Func<string, bool>? installed = null)
     {
         var byId = project.Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
-        var targets = project.Layers.Select(LayerOperations.SectionOf).Prepend(EspWriter.Id).Distinct(StringComparer.Ordinal);
+        var frameworks = patchers is null || installed is null ? []
+            : patchers.Sessions.Where(s => Reads(s.Session) && s.Session.RuntimeLayers.Any(l => installed(l.Info.Stage.Path))).SelectMany(s => s.Session.Writers.Select(w => w.Info.Id));
+        var targets = project.Layers.Select(LayerOperations.SectionOf).Concat(frameworks).Prepend(EspWriter.Id).Distinct(StringComparer.Ordinal);
         var sections = targets.Select(target =>
         {
             var (patcher, session) = target == EspWriter.Id || patchers is null ? default
-                : patchers.Sessions.FirstOrDefault(s => s.Session.Writers.Any(w => w.Info.Id == target) && (Untrusted.Try(() => s.Session.RuntimeLayers) ?? []).Count > 0);
+                : patchers.Sessions.FirstOrDefault(s => s.Session.Writers.Any(w => w.Info.Id == target) && Reads(s.Session));
             var stage = session?.RuntimeLayers.Select(l => l.Info.Stage).Min(RuntimeStage.GameOrder);
             var items = Within(project.Stack, id => byId.TryGetValue(id, out var layer) && LayerOperations.SectionOf(layer) == target);
             return (Section: new LayerSection(target, writers.FirstOrDefault(w => w.Info.Id == target)?.Info, patcher?.Id, items), Stage: stage);
@@ -42,6 +45,9 @@ public static class LayerSections
             .. sections.Where(s => s.Section.Target != EspWriter.Id && s.Stage is null).OrderBy(s => s.Section.Target, StringComparer.Ordinal).Select(s => s.Section),
         ];
     }
+
+    // a framework PatchStudio applies in the editor
+    private static bool Reads(IPatcherSession session) => (Untrusted.Try(() => session.RuntimeLayers) ?? []).Count > 0;
 
     /// <summary>The installed files read before the project's own and those read after, as a framework reading files in path order reads them.</summary>
     /// <param name="installed">The framework's installed files.</param>

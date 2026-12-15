@@ -4191,4 +4191,7 @@
   <data name="ImportUnreadableRecord" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>
+  <data name="LayersAddHereTip" xml:space="preserve">
+    <value>A new layer of this type, made active</value>
+  </data>
 </root>

@@ -53,6 +53,13 @@ public sealed record RuntimeStage(ExtenderMessage Message, string Dll, string? A
         : (a.After is null).CompareTo(b.After is null) is var waits and not 0 ? -waits
         : Listed(a.Dll, b.Dll));
 
+    /// <summary>The DLL's data folder path, in its extender's plugin folder.</summary>
+    public string Path => Message switch
+    {
+        ExtenderMessage.SkseDataLoaded or ExtenderMessage.SkseActorLoad or ExtenderMessage.SkseReferenceInit or ExtenderMessage.SkseItemShown => "SKSE/Plugins/",
+        _ => "F4SE/Plugins/",
+    } + Dll;
+
     private static int Listed(string a, string b) =>
         StringComparer.OrdinalIgnoreCase.Compare(a, b) is var folded and not 0 ? folded : StringComparer.Ordinal.Compare(a, b);
 }

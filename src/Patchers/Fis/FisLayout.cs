@@ -39,16 +39,16 @@ internal sealed partial class FisLayout
         var byTab = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var tab in _config.Categories.Tabs)
         {
-            if (Choice(Strings.NodeGroup, [.. tab.Groups.Select(id => Group(id, [])).OfType<TraitBranch>()]) is { } content)
+            if (Choice(Strings.NodeGroup, [.. tab.Groups.Select(id => Group(id, [])).OfType<TraitBranch>()], true) is ({ } content, var preset))
             {
                 var name = Unique(_config.Names.Text(tab.Name ?? tab.Id), branches);
                 byTab[tab.Id] = name;
-                branches.Add(new TraitBranch(name, content, Icon(tab.IconTag)));
+                branches.Add(new TraitBranch(name, content, Icon(tab.IconTag), preset));
             }
         }
-        if (Other() is { } other)
+        if (Other() is ({ } other, var otherPreset))
         {
-            branches.Add(new TraitBranch(Strings.NodeOther, other));
+            branches.Add(new TraitBranch(Strings.NodeOther, other, Default: otherPreset));
         }
         var guess = new TraitSidecar(
             Strings.GuessLabel,
@@ -77,7 +77,7 @@ internal sealed partial class FisLayout
             own = new TraitPair(null, pair.FirstName, Options(pair.First), pair.SecondName, Options(pair.Second));
             if (rest.Count > 0)
             {
-                subgroups.Add(new TraitBranch(Strings.NodeOther, new TraitSelect(Strings.NodeTag, rest)));
+                subgroups.Add(Tags(Strings.NodeOther, rest));
             }
             if (subgroups.Count > 0)
             {
@@ -90,13 +90,15 @@ internal sealed partial class FisLayout
             own = rest.Count > 0 ? new TraitSelect(Strings.NodeTag, rest) : null;
             if (own is not null && subgroups.Count > 0)
             {
-                subgroups.Insert(0, new TraitBranch(Strings.NodeSpecific, own));
+                subgroups.Insert(0, Tags(Strings.NodeSpecific, rest));
                 own = null;
             }
         }
         subgroups.AddRange(group.Groups.Select(g => Group(g, seen)).OfType<TraitBranch>());
-        var content = Content([.. own is null ? [] : new[] { own }, .. Choice(Strings.NodeSubgroup, subgroups) is { } choice ? [choice] : Array.Empty<TraitNode>()]);
-        var preset = generic.FirstOrDefault();
+        var preset = generic.FirstOrDefault() ?? (own is TraitSelect && rest is [var only] ? only : null);
+        var (choice, lifted) = Choice(Strings.NodeSubgroup, subgroups, own is null && preset is null);
+        preset ??= lifted;
+        var content = Content([.. own is null ? [] : new[] { own }, .. choice is null ? Array.Empty<TraitNode>() : [choice]]);
         if (content is null && preset is null)
         {
             return null;
@@ -104,24 +106,27 @@ internal sealed partial class FisLayout
         return new TraitBranch(_config.Names.Text(group.Name ?? id), content ?? new TraitSection(null, []), Icon(group.IconTag), preset);
     }
 
-    // a choice of one branch without a default is just that branch's content
-    private static TraitNode? Choice(string name, List<TraitBranch> branches)
+    // a choice of one branch is just that branch's content; a lone tag's default is handed to the enclosing branch when it may take one
+    private static (TraitNode? Content, string? Default) Choice(string name, List<TraitBranch> branches, bool lift)
     {
         if (branches.Count == 0)
         {
-            return null;
+            return (null, null);
         }
-        if (branches is [{ Default: null } only])
+        if (branches is [var only] && (only.Default is null || (lift && TraitLayouts.Traits(only.Content).All(t => t == only.Default))))
         {
-            return only.Content;
+            return (only.Content, only.Default);
         }
         var unique = new List<TraitBranch>();
         foreach (var branch in branches)
         {
             unique.Add(branch with { Name = Unique(branch.Name, unique) });
         }
-        return new TraitChoice(name, unique);
+        return (new TraitChoice(name, unique), null);
     }
+
+    // a lone tag is the branch's default, applied by choosing it
+    private static TraitBranch Tags(string name, List<string> tags) => new(name, new TraitSelect(Strings.NodeTag, tags), Default: tags is [var only] ? only : null);
 
     private static TraitNode? Content(List<TraitNode> parts) => parts switch
     {
@@ -133,20 +138,20 @@ internal sealed partial class FisLayout
     private List<SlotOption> Options(IEnumerable<string> tags) =>
         [.. Defined(tags).Select(t => new SlotOption(FisSlotTrait.NameOf(t, false), FisSlotTrait.NameOf(t, true)))];
 
-    private TraitNode? Other()
+    private (TraitNode? Content, string? Default) Other()
     {
         var branches = FisOverlay.Ungrouped
             .Select(u => (u.Name, Tags: Unreached(u.Tags).ToList()))
             .Where(u => u.Tags.Count > 0)
-            .Select(u => new TraitBranch(u.Name, new TraitSelect(Strings.NodeTag, u.Tags)))
+            .Select(u => Tags(u.Name, u.Tags))
             .ToList();
         var listed = FisOverlay.Ungrouped.SelectMany(u => u.Tags).ToHashSet(StringComparer.Ordinal);
         var unlisted = Unreached(_config.Tags.All.Select(t => t.Keyword).Where(t => !listed.Contains(t))).ToList();
         if (unlisted.Count > 0)
         {
-            branches.Add(new TraitBranch(Strings.NodeUnlisted, new TraitSelect(Strings.NodeTag, unlisted)));
+            branches.Add(Tags(Strings.NodeUnlisted, unlisted));
         }
-        return Choice(Strings.NodeGroup, branches);
+        return Choice(Strings.NodeGroup, branches, true);
     }
 
     private Contract.PreviewIcon? Icon(string? tag) => tag is null ? null : FisIcons.For(tag, _config);

@@ -53,6 +53,30 @@ public sealed class FisLayoutTests
     });
 
     [Fact]
+    public Task PickingATabOfOneTagAppliesItAndShowsItAloneInADisabledDropdown() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        using var project = ProjectSetup.Open(FisModlist(tree, "Field Coat"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+
+        await Pick(project, "Tab", "Weapons").ConfigureAwait(true);
+        await Ui.Until(() => project.IsDirty && TraitTree.Select(project.Traits!, "[Pistol]")?.Selected?.Label == "[Pistol]", "the tab's one tag to be applied and shown").ConfigureAwait(true);
+
+        var record = project.Records.Rows.Single().Record.FormKey;
+        project.Project.Actions.ShouldBe([Actions.Applied("fis:Pistol", record)], Actions.Comparer);
+        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldContain(new Edit(record, new AddNameTag(NameTagPosition.Prefix, "[Pistol]")));
+        TraitTree.Choice(project.Traits!, "Group").ShouldBeNull();
+        var tag = TraitTree.Select(project.Traits!, "[Pistol]")!;
+        tag.IsEnabled.ShouldBeFalse();
+        tag.Options.Select(o => o.Label).ShouldBe(["None", "[Pistol]"]);
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !project.IsDirty, "the tag to be undone").ConfigureAwait(true);
+        project.Session.Replay.Edits.ShouldBeEmpty();
+    });
+
+    [Fact]
     public Task ATagTwoTabsListShowsUnderTheTabFittingTheRecordsType() => Headless.Run(async () =>
     {
         using var tree = new TempTree();

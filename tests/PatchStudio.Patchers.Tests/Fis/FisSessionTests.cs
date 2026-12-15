@@ -167,7 +167,7 @@ public sealed class FisSessionTests
         root.Branches.Select(b => b.Name).ShouldBe(["Weapons", "Apparel", "Aid", "Other"]);
         root.Branches[0].Icon.ShouldNotBeNull().Class.ShouldBe("m_M8r.Pistol");
         var guns = root.Branches[0].Content.ShouldBeOfType<TraitChoice>();
-        guns.Branches.Select(b => (b.Name, b.Default, b.Content.ShouldBeOfType<TraitSelect>().Traits.Single())).ShouldBe([("Pistols", null, "Pistol"), ("Melee", null, "Melee")]);
+        guns.Branches.Select(b => (b.Name, b.Default, b.Content.ShouldBeOfType<TraitSelect>().Traits.Single())).ShouldBe([("Pistols", "Pistol", "Pistol"), ("Melee", "Melee", "Melee")]);
 
         var apparel = root.Branches[1].Content.ShouldBeOfType<TraitChoice>();
         apparel.Branches.Select(b => (b.Name, b.Default)).ShouldBe([("Power Armor", "PowerArmor"), ("Armor", "Armor")]);
@@ -176,7 +176,7 @@ public sealed class FisSessionTests
         pair.First.ShouldBe([new SlotOption("T45", "T45#2")]);
         pair.Second.ShouldBe([new SlotOption("PowerLegL", "PowerLegL#2")]);
         var armor = apparel.Branches[1].Content.ShouldBeOfType<TraitChoice>();
-        armor.Branches.Select(b => (b.Name, b.Default)).ShouldBe([("Sets & Parts", null), ("Full Armor", "FullArmor"), ("Vault Suit", "VaultSuit"), ("Other", null)]);
+        armor.Branches.Select(b => (b.Name, b.Default)).ShouldBe([("Sets & Parts", null), ("Full Armor", "FullArmor"), ("Vault Suit", "VaultSuit"), ("Other", "ProtectionSuit")]);
         var other = armor.Branches[3].Content.ShouldBeOfType<TraitSelect>();
         (other.Name, other.Traits.Single()).ShouldBe(("Tag", "ProtectionSuit"));
         armor.Branches[0].Content.ShouldBeOfType<TraitPair>().First.ShouldBe([new SlotOption("SetLeather", "SetLeather#2")]);

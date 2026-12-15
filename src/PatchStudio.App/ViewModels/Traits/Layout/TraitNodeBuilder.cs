@@ -147,7 +147,7 @@ internal sealed class TraitNodeBuilder(
             e => plan(now => e.Key is { } key ? Applying(now, key)
                 : fallbackName is not null ? Applying(now, fallbackName)
                 : [.. Remove(names.Select(now.GetValueOrDefault))]),
-            enabled,
+            enabled && !(names is [var lone] && lone == fallbackName),
             sidecar,
             (on ?? other) is { } held ? held.Applied > 0 : options.Any(o => o.Applied > 0));
         node.Suggested.Show([.. options.Select(o => o.Trait.QualifiedName)], suggested);

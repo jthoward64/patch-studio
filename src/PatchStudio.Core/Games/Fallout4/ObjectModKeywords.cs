@@ -10,6 +10,10 @@ namespace PatchStudio.Core.Games.Fallout4;
 /// <summary>A Fallout 4 object mod's keywords: the forms its Keywords properties add. Properties that remove keywords are left as they are.</summary>
 internal static class ObjectModKeywords
 {
+    /// <summary>Whether records with this Mutagen getter interface are object mods with Keywords properties.</summary>
+    public static bool On(Type getter) =>
+        getter.IsAssignableTo(typeof(IWeaponModificationGetter)) || getter.IsAssignableTo(typeof(IArmorModificationGetter)) || getter.IsAssignableTo(typeof(INpcModificationGetter));
+
     /// <returns>The keywords; null for a record that is not an object mod with Keywords properties.</returns>
     public static IReadOnlySet<FormKey>? Of(IMajorRecordGetter record) => record switch
     {

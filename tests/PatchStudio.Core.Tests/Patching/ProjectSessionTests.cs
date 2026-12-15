@@ -934,6 +934,29 @@ public sealed class ProjectSessionTests
         listed.ContainsKey(tag.FormKey).ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheFiltersReadFactsOnlyOfTypesThatCanCarryKeywordsTakeATraitOrBeChangedByAFramework(bool declared)
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        var sword = master.Weapons.AddNew("Sword");
+        var rock = master.Statics.AddNew("Rock");
+        var music = master.MusicTypes.AddNew("Music");
+        var layer = new FakeLayer(_ => [], typeof(AddKeyword)) { Types = declared ? new HashSet<string> { "Armor" } : null };
+        var session = Open(tree, master, new FakePatcher("t", [new FakeTrait("music", _ => []) { RecordTypes = new HashSet<string> { "MusicType" } }], layers: [layer]));
+        var all = RecordKinds.All("All");
+
+        var facts = session.FactsOn(all, session.Catalog(all).Records, TestContext.Current.CancellationToken);
+
+        facts.Keywords.Keys.ShouldContain(cuirass.FormKey);
+        facts.Keywords.Keys.ShouldContain(sword.FormKey);
+        facts.Keywords.Keys.ShouldContain(music.FormKey);
+        facts.Keywords.ContainsKey(rock.FormKey).ShouldBe(!declared);
+    }
+
     [Fact]
     public void AFrameworkWhoseFilesCannotBeReadFailsItsPatcherAtOpenAndTheOthersRun()
     {

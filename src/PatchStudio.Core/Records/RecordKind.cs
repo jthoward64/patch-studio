@@ -29,6 +29,9 @@ public sealed record RecordKind(Type Getter, string Name, string? Signature, Typ
     /// <summary>Its records can carry a name.</summary>
     public bool Named => RecordNames.Carried(Getter);
 
+    /// <summary>Its records carry keywords.</summary>
+    public bool Keyworded => RecordKeywords.Carried(Getter);
+
     /// <summary>Its records have a type, such as heavy armor or a bow.</summary>
     public bool Typed => ItemTypes.On(Getter);
 

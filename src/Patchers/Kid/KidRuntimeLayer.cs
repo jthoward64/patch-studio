@@ -31,9 +31,12 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         _excluding = rules.ExclusiveGroups.SelectMany(g => g.SelectMany(k => g.Where(o => o != k).Select(o => (Keyword: k, Other: o))))
             .Distinct().ToLookup(p => p.Keyword, p => p.Other);
         _exclusions = [.. _excluding.SelectMany(g => g.Select(o => (g.Key, o)))];
+        Info = KidFramework.Identity.Layer(
+            new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "po3_KeywordItemDistributor.dll"), Strings.LayerDescription,
+            types: _byType.Keys.ToHashSet(StringComparer.Ordinal));
     }
 
-    public override RuntimeLayerInfo Info { get; } = KidFramework.Identity.Layer(new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "po3_KeywordItemDistributor.dll"), Strings.LayerDescription);
+    public override RuntimeLayerInfo Info { get; }
 
     public override IReadOnlyList<string> Problems => _rules.Problems;
 

@@ -165,7 +165,14 @@ public sealed class ProjectSession
     public RecordFacts FactsOn(RecordKind kind, IReadOnlyList<RecordSummary> records, CancellationToken cancel = default)
     {
         var state = _history.State;
-        return RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, records), Modlist, r => RuntimeEffects(state, r), cancel);
+        var all = kind.IsAll ? _all ?? Catalog(kind) : null;
+        Dictionary<RecordKind, bool> known = [];
+        // a type whose records can carry keywords, take a Trait or be changed by a runtime framework; the others have none of these to read
+        bool Holds(RecordKind type) => known.TryGetValue(type, out var holds) ? holds : known[type] = type.Keyworded
+            || state.Frameworks.Patchers.Traits.Any(t => t.Trait.RecordTypes is not { } types || types.Contains(type.Name))
+            || state.Frameworks.Runtime.Layers.Any(l => l.Info.Types is not { } types || types.Contains(type.Name));
+        List<RecordSummary> wanted = [.. records.Where(r => Holds(all?.KindOf(r) ?? kind))];
+        return RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, wanted), Modlist, r => RuntimeEffects(state, r), cancel);
     }
 
     /// <summary>What runtime frameworks do to the record.</summary>

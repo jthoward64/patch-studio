@@ -36,8 +36,22 @@ internal sealed class FacetSection : ReactiveObject
     public bool IsExpanded
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            _filters.SectionToggled();
+        }
     }
+
+    /// <summary>Whether its kind's values are costly to read and not read yet; they are read once it opens.</summary>
+    public bool Pending
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>What it says while its values are read.</summary>
+    public string PendingText => Formats.Format(Formats.Reading, Title);
 
     /// <summary>Text the values shown hold; empty for every value.</summary>
     public string Search
@@ -99,9 +113,10 @@ internal sealed class FacetSection : ReactiveObject
     public ReactiveCommand<Unit, Unit> ToggleMore { get; }
 
     /// <param name="offers">Its values on offer.</param>
-    public void Show(IReadOnlyList<FilterOffer> offers)
+    /// <param name="pending">Whether its values are not read yet.</param>
+    public void Show(IReadOnlyList<FilterOffer> offers, bool pending = false)
     {
-        _offers = offers;
+        (_offers, Pending) = (offers, pending);
         Refresh();
     }
 
@@ -117,7 +132,7 @@ internal sealed class FacetSection : ReactiveObject
         ];
         var active = values.Count(v => v.State != FacetState.Off);
         Header = active > 0 ? Punctuation.Qualified(Title, active) : Title;
-        HasValues = values.Count > 0;
+        HasValues = Pending || values.Count > 0;
         Searchable = values.Count > Shown;
         List<FacetValue> matching = [.. values.Where(v => Search.Length == 0 || v.Offer.Terms.Any(t => t.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase)))];
         Values = ShowAll ? matching : [.. matching.Take(Shown)];

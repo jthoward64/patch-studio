@@ -114,6 +114,7 @@ SPDX-License-Identifier: GPL-3.0-only
                     <DataTemplate x:DataType="f:FacetSection">
                       <Expander Header="{Binding Header}" IsExpanded="{Binding IsExpanded}" IsVisible="{Binding HasValues}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,4">
                         <StackPanel Spacing="2">
+                          <TextBlock Classes="secondary" Text="{Binding PendingText}" IsVisible="{Binding Pending}" />
                           <TextBox Text="{Binding Search}" IsVisible="{Binding Searchable}" PlaceholderText="{x:Static res:Strings.FacetSearch}"
                                    AutomationProperties.Name="{x:Static res:Strings.FacetSearch}" />
                           <ItemsControl ItemsSource="{Binding Values}">

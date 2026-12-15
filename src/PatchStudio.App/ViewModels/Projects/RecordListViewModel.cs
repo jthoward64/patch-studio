@@ -85,8 +85,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(Filters);
         Saved = new SavedFiltersViewModel(saved, Filters, this);
         _subscriptions.Add(Saved);
-        _subscriptions.Add(this.WhenAnyValue(l => l.FiltersOpen, l => l.SavedFiltersOpen, l => l.Search, (open, saved, search) => open || saved || FilterQuery.Prefixed(search))
+        _subscriptions.Add(this.WhenAnyValue(l => l.SavedFiltersOpen, l => l.Search, (saved, search) => saved || FilterQuery.Prefixed(search))
             .Subscribe(w => Filters.Wanted = w));
+        _subscriptions.Add(this.WhenAnyValue(l => l.FiltersOpen).Subscribe(open => Filters.Open = open));
         _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ =>
         {
             this.RaisePropertyChanged(nameof(Refiltering));

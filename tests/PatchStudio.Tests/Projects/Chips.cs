@@ -33,10 +33,15 @@ internal static class Chips
         return Offer(records, kind, name)!;
     }
 
-    /// <returns>The value on offer, the Filters flyout opened so every kind is offered.</returns>
+    /// <returns>The value on offer, the Filters flyout opened with the section its kind shows in open, so a kind costly to read is read.</returns>
     public static FilterOffer? Offer(RecordListViewModel records, FilterKind kind, string name)
     {
         records.FiltersOpen = true;
+        var shownIn = kind == FilterKinds.Trait ? FilterKinds.Traits : kind;
+        foreach (var section in records.Filters.Sections.Where(s => s.Kind == shownIn && s.Pending))
+        {
+            section.IsExpanded = true;
+        }
         return records.Filters.Offers.FirstOrDefault(o => o.Kind == kind && o.Name == name);
     }
 

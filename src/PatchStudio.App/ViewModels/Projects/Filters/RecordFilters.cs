@@ -71,14 +71,31 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     } = [];
 
     /// <summary>
-    /// Whether every kind's values are wanted now, as while the Filters flyout is open or a filter is typed; until they are, the kinds costly to read offer
-    /// none, unless a chip filters by them.
+    /// Whether every kind's values are wanted now, as while a filter is typed or saved filters are shown; until they are, the kinds costly to read offer
+    /// none, unless a chip filters by them or the open flyout shows one of their sections open.
     /// </summary>
     public bool Wanted
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    /// <summary>Whether the Filters flyout is open, so a costly kind's values are read while its section is open.</summary>
+    public bool Open
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            SectionToggled();
+        }
+    }
+
+    /// <summary>Whether the flyout shows a section of a kind costly to read open.</summary>
+    internal bool CostlyOpen => Open && _sections.Any(s => s.IsExpanded && IsCostly(s.Kind));
+
+    /// <summary>Called when a section opens or closes.</summary>
+    internal void SectionToggled() => this.RaisePropertyChanged(nameof(CostlyOpen));
 
     /// <summary>What has been read of the values for the records listed.</summary>
     internal FilterReads Reads
@@ -303,7 +320,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     /// </returns>
     public IObservable<Func<RecordRowViewModel, bool>> Tests(IObservable<FilterScope?> scopes)
     {
-        var asked = scopes.CombineLatest(_changes, this.WhenAnyValue(f => f.Wanted),
+        var asked = scopes.CombineLatest(_changes, this.WhenAnyValue(f => f.Wanted, f => f.CostlyOpen, (wanted, open) => wanted || open).DistinctUntilChanged(),
                 (scope, _, wanted) => new Ask(scope, [.. _chips.Select(c => new ChipState(c.Kind, c.Values, c.IsNegated, c.Text))], wanted))
             .Replay(1)
             .RefCount();
@@ -372,24 +389,43 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         Settle();
     }
 
-    // a section is kept while its values are offered, so what is typed into it and whether it is open stay
+    // a section is kept while its values are offered or awaited, so what is typed into it and whether it is open stay; a costly kind not read yet
+    // shows its section to open, Traits standing for Trait, whose sections are known only once read
     private void ShowSections()
     {
         var kept = _sections.ToDictionary(s => (s.Kind, s.Section));
-        List<FacetSection> shown = [.. Offers.Select(o => (o.Kind, o.Section)).Distinct().Select(k => kept.GetValueOrDefault(k) ?? new FacetSection(k.Kind, k.Section, this))];
-        if (!shown.SequenceEqual(_sections))
+        HashSet<FilterKind> waiting = Reads.Listed is { } listed
+            ? [.. FilterKinds.All.Where(k => k != FilterKinds.Trait && IsCostly(k) && k.AppliesTo(listed) && !Reads.Kinds.ContainsKey(k) && !Offers.Any(o => o.Kind == k))]
+            : [];
+        List<FacetSection> shown =
+        [
+            .. Offers.Select(o => (o.Kind, o.Section)).Concat(waiting.Select(k => (Kind: k, Section: (string?)null))).Distinct()
+                .OrderBy(k => FilterKinds.All.ToList().IndexOf(k.Kind))
+                .Select(k => kept.GetValueOrDefault(k) ?? new FacetSection(k.Kind, k.Section, this)),
+        ];
+        // those gone taken out and those new put in place, the rest kept in their order, so a section kept keeps what shows it
+        for (var i = _sections.Count - 1; i >= 0; i--)
         {
-            _sections.Clear();
-            foreach (var section in shown)
+            if (!shown.Contains(_sections[i]))
             {
-                _sections.Add(section);
+                _sections.RemoveAt(i);
+            }
+        }
+        for (var i = 0; i < shown.Count; i++)
+        {
+            if (i >= _sections.Count || !ReferenceEquals(_sections[i], shown[i]))
+            {
+                _sections.Insert(i, shown[i]);
             }
         }
         foreach (var section in shown)
         {
-            section.Show([.. Offers.Where(o => o.Kind == section.Kind && o.Section == section.Section)]);
+            section.Show([.. Offers.Where(o => o.Kind == section.Kind && o.Section == section.Section)], waiting.Contains(section.Kind));
         }
+        SectionToggled();
     }
+
+    private bool IsCostly(FilterKind kind) => _facets.TryGetValue(kind, out var facet) && facet.Costly;
 
     private static ChipState? Unready(Ask ask) =>
         ask.Scope is not { } scope ? null : ask.Chips.FirstOrDefault(c => c.Tests.Any(t => !t.Ready(scope)));

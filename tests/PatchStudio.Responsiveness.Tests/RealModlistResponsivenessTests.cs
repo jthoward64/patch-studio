@@ -150,8 +150,9 @@ public sealed class RealModlistResponsivenessTests
             Task<IReadOnlyDictionary<(FilterKind Kind, object Key), int>>? counting = null;
             await steps.Run("count every filter value", () => counting = Task.Run(() => FacetCounts.Of(scope.Rows, kinds.Zip(read!.Result).ToDictionary(p => p.First, p => p.Second), [])),
                 () => counting!.IsCompleted).ConfigureAwait(true);
-            await steps.Run("show the Filters flyout's sections", () => records.FiltersOpen = true, () => records.Filters.Sections.Any(s => s.Kind == FilterKinds.Keyword) && records.Filters.Sections.Any(s => s.Kind == FilterKinds.Trait))
+            await steps.Run("show the Filters flyout's sections", () => records.FiltersOpen = true, () => records.Filters.Sections.Any(s => s.Kind == FilterKinds.Plugin && s.HasValues))
                 .ConfigureAwait(true);
+            await steps.Run("open the Filters flyout's keywords", () => OpenKeywords(records), () => KeywordsRead(records)).ConfigureAwait(true);
             var plugin = records.Filters.OffersOf(FilterKinds.Plugin).Single(p => Equals(p.Key, biggest));
             var keyword = records.Filters.OffersOf(FilterKinds.Keyword).MaxBy(records.Filters.CountOf)!;
             await steps.Run("include one plugin from Filters", () => records.Filters.Set(plugin, FacetState.Include), () => records.Rows.Count < all).ConfigureAwait(true);
@@ -225,18 +226,33 @@ public sealed class RealModlistResponsivenessTests
         }
     }
 
-    // the Filters button opened until every kind's values for the list are read and counted, then closed
+    // the Filters button opened until the kinds cheap to read are counted, then its keywords opened until they and the Traits are read, then closed
     private static async Task ClickFilters(RecordListViewModel records, Steps steps, Func<string, Task> note, string when)
     {
         await note($"filters clicked: {when}").ConfigureAwait(true);
         var (clock, disk) = (System.Diagnostics.Stopwatch.StartNew(), DiskRead());
         await steps.Run(
             $"all types: Filters clicked {when}", () => records.FiltersOpen = true,
-            () => records.Filters.Reads is { Listed.Kind.IsAll: true } reads && reads.Kinds.ContainsKey(FilterKinds.Trait) && reads.Kinds.ContainsKey(FilterKinds.Named)).ConfigureAwait(true);
+            () => records.Filters.Reads is { Listed.Kind.IsAll: true } reads && reads.Kinds.ContainsKey(FilterKinds.Named)).ConfigureAwait(true);
         await note($"filters ready: {when}, {clock.ElapsedMilliseconds} ms, {(DiskRead() - disk) >> 20} MB from disk, sections {string.Join(",", records.Filters.Sections.Select(s => s.Kind.Id).Distinct())}")
             .ConfigureAwait(true);
+        await note($"keywords opened: {when}").ConfigureAwait(true);
+        (clock, disk) = (System.Diagnostics.Stopwatch.StartNew(), DiskRead());
+        await steps.Run($"all types: keywords opened {when}", () => OpenKeywords(records), () => KeywordsRead(records)).ConfigureAwait(true);
+        await note($"keywords ready: {when}, {clock.ElapsedMilliseconds} ms, {(DiskRead() - disk) >> 20} MB from disk").ConfigureAwait(true);
         records.FiltersOpen = false;
     }
+
+    private static void OpenKeywords(RecordListViewModel records)
+    {
+        foreach (var section in records.Filters.Sections.Where(s => s.Kind == FilterKinds.Keyword))
+        {
+            section.IsExpanded = true;
+        }
+    }
+
+    private static bool KeywordsRead(RecordListViewModel records) =>
+        records.Filters.Reads.Kinds.ContainsKey(FilterKinds.Keyword) && records.Filters.Reads.Kinds.ContainsKey(FilterKinds.Trait);
 
     // bytes this process has had read from disk, mapped files included
     private static long DiskRead() => long.Parse(File.ReadLines("/proc/self/io").Single(l => l.StartsWith("read_bytes:", StringComparison.Ordinal))[11..].Trim(), CultureInfo.InvariantCulture);

@@ -183,6 +183,7 @@ public sealed class RealModlistResponsivenessTests
                 () => steps.Run("undo to try again", () => project.Undo.Execute().Subscribe(), () => untouched.Edited && !project.Busy!.Working && records.ListSettled),
                 Toggle, ToggleTries).ConfigureAwait(true);
 
+            await KidEdits(project, records, steps).ConfigureAwait(true);
             await Recipes(project, records, steps).ConfigureAwait(true);
 
             var weapon = records.Kinds.Single(k => k.Name == "Weapon");
@@ -195,6 +196,55 @@ public sealed class RealModlistResponsivenessTests
         finally
         {
             Directory.Delete(config, recursive: true);
+        }
+    }
+
+    // two edits in a KID layer with nothing listed between, then what every armor's frameworks do read as the Filters or an export reads it,
+    // each undone after
+    private static async Task KidEdits(ProjectViewModel project, RecordListViewModel records, Steps steps)
+    {
+        var session = project.Session!;
+        var armor = records.Kind!;
+        List<RecordRowViewModel> picked = [.. records.Rows.Where(r => !r.Edited).Take(2)];
+        var contexts = session.Contexts(armor, [.. picked.Select(r => r.Record)]);
+        // a Trait KID can write: one adding only keywords to both
+        var trait = session.Patchers.Traits.FirstOrDefault(t =>
+        {
+            try
+            {
+                return contexts.All(c => t.Trait.AppliesTo(c) && !t.Trait.IsPresent(c) && t.Trait.Expand(c).ToList() is [_, ..] edits
+                    && edits.All(e => e.Change is Contract.Edits.AddKeyword));
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                return false;
+            }
+        });
+        if (trait is null || picked.Count < 2)
+        {
+            return;
+        }
+        var (undos, layers) = (session.Actions.Count, session.Project.Layers.Count);
+        bool Settled() => !project.Busy!.Working && records.ListSettled && session.Settled().IsCompleted;
+        Task? adding = null;
+        await steps.Run("add a KID layer", () => adding = project.EditAsync(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), "kid", "kid"))),
+            () => adding is { IsCompleted: true } && Settled()).ConfigureAwait(true);
+        foreach (var (row, step) in picked.Zip(["apply a Trait to 1 in a KID layer", "apply it to another in the KID layer"]))
+        {
+            await steps.Run(step, () => project.Act.Execute([new ApplyTrait(trait.QualifiedName, [row.Record.FormKey])]).Subscribe(), () => row.Edited && Settled())
+                .ConfigureAwait(true);
+        }
+        Task<RecordFacts>? facts = null;
+        await steps.Run("read every armor's frameworks after two KID edits", () => facts = Task.Run(() => session.FactsOn(armor, session.Catalog(armor).Records)),
+            () => facts!.IsCompleted).ConfigureAwait(true);
+        await steps.Run("  and again, nothing changed", () => facts = Task.Run(() => session.FactsOn(armor, session.Catalog(armor).Records)), () => facts!.IsCompleted)
+            .ConfigureAwait(true);
+        // the layer added is undone too
+        while (session.Actions.Count > undos || session.Project.Layers.Count > layers)
+        {
+            var left = (session.Actions.Count, session.Project.Layers.Count);
+            await steps.Run("  undo them", () => project.Undo.Execute().Subscribe(), () => (session.Actions.Count, session.Project.Layers.Count) != left && Settled())
+                .ConfigureAwait(true);
         }
     }
 

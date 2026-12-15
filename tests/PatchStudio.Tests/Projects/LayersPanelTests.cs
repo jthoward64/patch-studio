@@ -170,7 +170,8 @@ public sealed class LayersPanelTests
         page.IsDirty.ShouldBeTrue();
         page.Apply().ShouldBeNull();
 
-        await Ui.Until(() => project.DisplayName == "Armory Patch", "the project renamed").ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.PluginsOnly, "the settings applied").ConfigureAwait(true);
+        project.DisplayName.ShouldBe("Armory Patch");
         var settled = project.Session!.Project;
         (settled.OutputName("kid"), settled.OutputName(EspWriter.Id), settled.LowerRange, settled.PluginsOnly).ShouldBe(("Armory Keywords", "Armory Patch", false, true));
         project.Session.Frameworks.ShouldNotBeEmpty();

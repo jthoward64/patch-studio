@@ -77,6 +77,17 @@ public sealed class ReEvaluatorTests
         Edits([games], new Dictionary<string, object> { ["ignore-game-items"] = false }).ShouldBe([new Edit(games.FormKey, new SetField(RecordField.Value, 30))]);
     }
 
+    // the script reads no row without text, so one does not end the skip a matched else row starts
+    [Fact]
+    public void ARowWithoutTextIsLeftOutAsTheScriptLeavesItOut()
+    {
+        var cuirass = Armor("SteelCuirass", 1);
+        Recipe(_mod, cuirass, _forge, ("IngotSteel", 1), ("IngotIron", 1));
+        TableRow[] rules = [new(["item", "IngotSteel", "2", "true"]), new(["item", "", "1", "false"]), new(["item", "IngotIron", "10", "true"])];
+
+        Edits([cuirass], new Dictionary<string, object> { ["rules"] = rules }).ShouldBe([new Edit(cuirass.FormKey, new SetField(RecordField.Value, 54))]);
+    }
+
     [Fact]
     public void OffersMatorsRulesAsATableOfConditionTextMultiplierAndElse()
     {

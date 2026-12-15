@@ -190,13 +190,15 @@ internal static class ChangeXml
         .. Optional(("value", condition.Value?.ToString("R", CultureInfo.InvariantCulture))),
         .. Optional(("global", condition.Global?.ToString())),
         .. condition.Or ? [("or", "true")] : Array.Empty<(string, string)>(),
+        .. Optional(("runOn", condition.RunOn)),
+        .. Optional(("reference", condition.Reference?.ToString())),
     ];
 
     private static RecordCondition? ConditionOf(XElement e) => Text(e, "function") is { } function && Text(e, "operator") is { } comparison
         ? new RecordCondition(
             function, Form(e, "parameter"), comparison,
             double.TryParse(Text(e, "value"), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null,
-            Form(e, "global"), Text(e, "or") == "true")
+            Form(e, "global"), Text(e, "or") == "true", RunOn: Text(e, "runOn"), Reference: Form(e, "reference"))
         : null;
 
     private static string Whole(int value) => value.ToString(CultureInfo.InvariantCulture);

@@ -18,6 +18,9 @@ internal sealed partial class RecordEdits
 
     private FormKey? Mapped(FormKey? form) => form is { } set ? Mapped(set) : null;
 
+    private RecordCondition Mapped(RecordCondition condition) =>
+        condition with { Parameter = Mapped(condition.Parameter), Global = Mapped(condition.Global), Reference = Mapped(condition.Reference) };
+
     // a later change naming a replaced form names its replacement instead
     public Change Remapped(Change change) => _replaced.Count == 0 ? change : change switch
     {
@@ -33,8 +36,8 @@ internal sealed partial class RecordEdits
         AddEffect add => add with { Effect = Mapped(add.Effect) },
         SetIngredient set => set with { Item = Mapped(set.Item) },
         RemoveIngredient remove => remove with { Item = Mapped(remove.Item) },
-        AddCondition add => add with { Condition = add.Condition with { Parameter = Mapped(add.Condition.Parameter), Global = Mapped(add.Condition.Global) } },
-        RemoveCondition remove => remove with { Condition = remove.Condition with { Parameter = Mapped(remove.Condition.Parameter), Global = Mapped(remove.Condition.Global) } },
+        AddCondition add => add with { Condition = Mapped(add.Condition) },
+        RemoveCondition remove => remove with { Condition = Mapped(remove.Condition) },
         _ => change,
     };
 

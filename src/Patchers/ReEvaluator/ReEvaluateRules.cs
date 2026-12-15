@@ -26,7 +26,8 @@ internal static class ReEvaluateRules
     {
         double value = recipes.Worth(recipe);
         ElseRows.Apply(
-            rules.Where(r => r.Cells.Count == 4),
+            // the script leaves out a row without text or multiplier before reading any
+            rules.Where(r => r.Cells.Count == 4 && r.Cells[1].Length > 0 && r.Cells[2].Trim().Length > 0),
             r => r.Cells[3] == "true",
             r => Matches(item, recipe, recipes, r.Cells[0], r.Cells[1]) && Scale(r.Cells[2], ref value));
         // Delphi turns a float into an integer with banker's rounding

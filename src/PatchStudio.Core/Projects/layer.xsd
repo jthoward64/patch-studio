@@ -571,6 +571,8 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:attribute name="value" type="xs:double"/>
     <xs:attribute name="global" type="p:Form"/>
     <xs:attribute name="or" type="xs:boolean"/>
+    <xs:attribute name="runOn" type="xs:string"/>
+    <xs:attribute name="reference" type="p:Form"/>
   </xs:attributeGroup>
   <xs:simpleType name="Form">
     <xs:restriction base="xs:string">

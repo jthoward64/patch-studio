@@ -61,7 +61,7 @@ public static class ProjectRecords
             or ClearItems or FrameworkAction or HasTrait or NotTrait or ClearEffects or SetEffectValues or AddNamingRuleEntry or RenameObjectTemplates or CarryField => [],
     };
 
-    private static IEnumerable<FormKey> ConditionForms(RecordCondition condition) => new[] { condition.Parameter, condition.Global }.OfType<FormKey>();
+    private static IEnumerable<FormKey> ConditionForms(RecordCondition condition) => new[] { condition.Parameter, condition.Global, condition.Reference }.OfType<FormKey>();
 
     /// <summary>The created records as records of the game, with the types they name.</summary>
     /// <param name="release">The game.</param>

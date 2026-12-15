@@ -334,6 +334,7 @@ public sealed class ProjectFolderTests
                 new RemoveIngredient(Heavy),
                 new AddCondition(new RecordCondition("GetGlobalValue", Boots, "GreaterThanOrEqualTo", null, Heavy, Or: true), First: true),
                 new AddCondition(new RecordCondition("GetCurrentTime", null, "LessThan", 6.5)),
+                new AddCondition(new RecordCondition("GetItemCount", Boots, "EqualTo", 0, Or: true, RunOn: "Reference", Reference: Heavy)),
                 new RemoveCondition(new RecordCondition("HasPerk", Heavy, "EqualTo", 1)),
                 new RemoveAttachParentSlot(Boots),
                 new SetRecordFlag(RecordFlagKind.PublicArea, true),

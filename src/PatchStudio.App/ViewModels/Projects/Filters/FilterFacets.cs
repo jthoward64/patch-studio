@@ -27,45 +27,59 @@ internal static class FilterFacets
             [FilterKinds.Framework] = FromFacts(facts, FilterKinds.Framework, r => r.Frameworks, r => r.Frameworks.Values.SelectMany(v => v).Distinct().Order(StringComparer.OrdinalIgnoreCase)),
             [FilterKinds.Outfit] = new KindFacet(async (f, s) => Outfits(f, await lookups.Outfits().ConfigureAwait(false), s.Listed), s => (s.Listed, s.OutfitChanges)),
             [FilterKinds.Race] = new KindFacet(async (f, s) => Races(f, await RacesOf(lookups, s.Listed).ConfigureAwait(false)), s => s.Listed),
-            [FilterKinds.Uses] = FromRows(row => slots.Where(v => row.BipedSlots is { } used && used.Overlaps(v.Slots)).Select(v => v.Key),
+            [FilterKinds.Uses] = FromRows(row => row.BipedSlots is { Count: > 0 } used ? slots.Where(v => used.Overlaps(v.Slots)).Select(v => v.Key) : [],
                 f => [.. slots.Select(v => new FilterOffer(FilterKinds.Uses, v.Name, v.Key, new FacetTest(f, v.Key), terms: v.Terms))]),
-            [FilterKinds.UsesOnly] = FromRows(row => slots.Where(v => row.BipedSlots is { Count: > 0 } used && used.IsSubsetOf(v.Slots)).Select(v => v.Key),
+            [FilterKinds.UsesOnly] = FromRows(row => row.BipedSlots is { Count: > 0 } used ? slots.Where(v => used.IsSubsetOf(v.Slots)).Select(v => v.Key) : [],
                 _ => [.. slots.Select(v => new FilterOffer(FilterKinds.UsesOnly, v.Name, v.Key, new SlotTest(v.Slots, only: true), terms: v.Terms))]),
             [FilterKinds.Keyword] = FromFacts(facts, FilterKinds.Keyword, r => r.Keywords, r => r.Keywords.Values.SelectMany(v => v).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)),
             [FilterKinds.Traits] = new KindFacet(async (f, s) => TraitGroups(f, await facts.Read(s).ConfigureAwait(false)), s => (s.Listed, s.Changes), costly: true),
             [FilterKinds.Trait] = new KindFacet(async (f, s) => Traits(f, await facts.Read(s).ConfigureAwait(false)), s => (s.Listed, s.Changes), costly: true),
-            [FilterKinds.Named] = FromRows(row => row.Name.Length > 0 ? [true] : [], f => [new FilterOffer(FilterKinds.Named, "", true, new FacetTest(f, true))]),
-            [FilterKinds.Flag] = FromRows(row => [row.Flag], f => [.. Enum.GetValues<FlagKind>().Where(k => k != FlagKind.None).Append(FlagKind.None)
+            [FilterKinds.Named] = FromRows(row => row.Name.Length > 0 ? Yes : [], f => [new FilterOffer(FilterKinds.Named, "", true, new FacetTest(f, true))]),
+            [FilterKinds.Flag] = FromRows(row => Flags[row.Flag], f => [.. Enum.GetValues<FlagKind>().Where(k => k != FlagKind.None).Append(FlagKind.None)
                 .Select(k => (Flag: k, Name: k == FlagKind.None ? Strings.FlagUnflagged : FlagNames.Of(k)))
                 .Select(k => new FilterOffer(FilterKinds.Flag, k.Name, k.Flag, new FacetTest(f, k.Flag), terms: Terms(k.Name)))]),
-            [FilterKinds.Changed] = FromRows(row => row.Edited ? [true] : [], f => [new FilterOffer(FilterKinds.Changed, "", true, new FacetTest(f, true))]),
+            [FilterKinds.Changed] = FromRows(row => row.Edited ? Yes : [], f => [new FilterOffer(FilterKinds.Changed, "", true, new FacetTest(f, true))]),
         };
     }
 
-    // a value worth offering whatever the records hold, read off the rows as they are marked
-    // read again only once a row's values change, not each time the rows are made again
-    private static KindFacet FromRows(Func<RecordRowViewModel, IEnumerable<object>> keys, Func<IFacet, IReadOnlyList<FilterOffer>> offers) =>
-        new((f, s) => Task.FromResult(new Facet(Held(s.Rows, keys).Held, offers(f))), s => Held(s.Rows, keys));
+    private static readonly object[] Yes = [true];
+
+    private static readonly Dictionary<FlagKind, object[]> Flags = Enum.GetValues<FlagKind>().ToDictionary(k => k, k => new object[] { k });
+
+    // a value worth offering whatever the records hold, read off the rows as they are marked; read again only once a row's values change, not each
+    // time the rows are made again, each list of rows read once
+    private static KindFacet FromRows(Func<RecordRowViewModel, IEnumerable<object>> keys, Func<IFacet, IReadOnlyList<FilterOffer>> offers)
+    {
+        var read = new System.Runtime.CompilerServices.ConditionalWeakTable<IReadOnlyList<RecordRowViewModel>, RowValues>();
+        RowValues Of(FilterScope s) => read.GetValue(s.Rows, rows => new RowValues(Held(rows, keys)));
+        return new((f, s) => Task.FromResult(new Facet(Of(s).Held, offers(f))), Of);
+    }
 
     // rows holding none left out, and rows holding the same values sharing one set
-    private static RowValues Held(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, IEnumerable<object>> keys)
+    private static Dictionary<FormKey, IReadOnlySet<object>> Held(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, IEnumerable<object>> keys)
     {
         var shared = new Dictionary<IReadOnlySet<object>, IReadOnlySet<object>>(ValueSets.Comparer);
         var held = new Dictionary<FormKey, IReadOnlySet<object>>();
+        var scratch = new HashSet<object>();
         foreach (var row in rows)
         {
-            var values = keys(row).ToHashSet();
-            if (values.Count == 0)
+            scratch.Clear();
+            foreach (var key in keys(row))
+            {
+                scratch.Add(key);
+            }
+            if (scratch.Count == 0)
             {
                 continue;
             }
-            if (!shared.TryGetValue(values, out var same))
+            if (!shared.TryGetValue(scratch, out var same))
             {
-                shared[values] = same = values;
+                same = scratch.ToHashSet();
+                shared[same] = same;
             }
             held[row.Record.FormKey] = same;
         }
-        return new RowValues(held);
+        return held;
     }
 
     private static KindFacet FromFacts(

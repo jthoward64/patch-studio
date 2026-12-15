@@ -212,42 +212,47 @@ internal sealed partial class RecordListView : UserControl
         _replacingSelection = true;
         try
         {
-            // the grid works out its whole selection again for each row added or taken off, so most rows are selected at once with the rest taken off,
-            // and most taken off at once
-            if (rows.Count > 1 && (long)(listed.Count - rows.Count) * listed.Count < (long)rows.Count * rows.Count / 2)
-            {
-                Records.SelectedItem = _list.Selected is { } current && rows.Contains(current) ? current : rows[0];
-                Records.SelectAll();
-                foreach (var left in listed.Except(rows))
-                {
-                    Records.SelectedItems.Remove(left);
-                }
-                return;
-            }
-            if (shown.Count - rows.Count > rows.Count)
-            {
-                Records.SelectedItem = null;
-                shown = [];
-            }
-            // the grid can keep a focused row it did not list, as one focused while filtered out, which rows added to it then lose
-            if (shown.Count == 0 && rows.Count > 0)
-            {
-                Records.SelectedItem = null;
-                Records.SelectedItem = _list.Selected is { } focused && rows.Contains(focused) ? focused : rows[0];
-                shown = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
-            }
-            foreach (var gone in shown.Except(rows))
-            {
-                Records.SelectedItems.Remove(gone);
-            }
-            foreach (var row in rows.Except(shown))
-            {
-                Records.SelectedItems.Add(row);
-            }
+            GridSelectionHold.While(Records, () => Replace(listed, rows, shown, _list.Selected));
         }
         finally
         {
             _replacingSelection = false;
+        }
+    }
+
+    // the grid's selection held meanwhile, so it is worked out once
+    private void Replace(HashSet<RecordRowViewModel> listed, List<RecordRowViewModel> rows, List<RecordRowViewModel> shown, RecordRowViewModel? focused)
+    {
+        // most rows go in as one range with the rest taken off, and most come off at once
+        if (rows.Count > 1 && (long)(listed.Count - rows.Count) * listed.Count < (long)rows.Count * rows.Count / 2)
+        {
+            Records.SelectedItem = focused is not null && rows.Contains(focused) ? focused : rows[0];
+            Records.SelectAll();
+            foreach (var left in listed.Except(rows))
+            {
+                Records.SelectedItems.Remove(left);
+            }
+            return;
+        }
+        if (shown.Count - rows.Count > rows.Count)
+        {
+            Records.SelectedItem = null;
+            shown = [];
+        }
+        // the grid can keep a focused row it did not list, as one focused while filtered out, which rows added to it then lose
+        if (shown.Count == 0 && rows.Count > 0)
+        {
+            Records.SelectedItem = null;
+            Records.SelectedItem = focused is not null && rows.Contains(focused) ? focused : rows[0];
+            shown = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
+        }
+        foreach (var gone in shown.Except(rows))
+        {
+            Records.SelectedItems.Remove(gone);
+        }
+        foreach (var row in rows.Except(shown))
+        {
+            Records.SelectedItems.Add(row);
         }
     }
 

@@ -16,6 +16,9 @@ namespace PatchStudio.Tests.Views;
 public sealed class RecordGridSelectionTests
 {
     [Fact]
+    public void TheGridHasTheSelectionCountItsChangesAreHeldBy() => GridSelectionHold.Available.ShouldBeTrue();
+
+    [Fact]
     public Task EveryRowMostRowsAndThenOneShowSelectedInTheGridWithTheFocusedRowKept() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
@@ -47,6 +50,13 @@ public sealed class RecordGridSelectionTests
         await Shows([.. rows.Where((_, i) => i is not (10 or 20 or 30))], rows[40], "all but three selected").ConfigureAwait(true);
         await Shows([rows[7]], rows[7], "one selected").ConfigureAwait(true);
         await Shows([rows[1], rows[2]], rows[2], "two selected").ConfigureAwait(true);
+
+        // a scattered half is neither most nor few, so its rows go in one by one with the grid's selection change raised once
+        await Shows([rows[40]], rows[40], "the focused row alone").ConfigureAwait(true);
+        var raised = 0;
+        grid.SelectionChanged += (_, _) => raised++;
+        await Shows([.. rows.Where((_, i) => i % 2 == 0)], rows[40], "every other row selected").ConfigureAwait(true);
+        raised.ShouldBe(1);
         window.Close();
     });
 }

@@ -15,7 +15,7 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
     private readonly List<StepTime> _done = [];
 
     /// <summary>The step running, or the last one run.</summary>
-    public string Current => _watch.Step;
+    public string Current => _watch.Step.Name;
 
     /// <summary>Does it, waits until it shows, then lets the UI thread settle so late work is still counted against the step.</summary>
     /// <param name="name">What the user does, for the report.</param>
@@ -57,7 +57,8 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
 
     private async Task<TimeSpan> Time(string name, Action act, Func<bool> ready, Func<string>? state, bool closely)
     {
-        _watch.Step = name;
+        var step = new StepName(_watch.Step.Number + 1, name);
+        _watch.Step = step;
         Mark();
         var (paused, full, cpu, allocated) = (GC.GetTotalPauseDuration(), GC.CollectionCount(2), ThreadSchedule.Read().Cpu, GC.GetAllocatedBytesForCurrentThread());
         var clock = Stopwatch.StartNew();
@@ -74,7 +75,7 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
         var settling = Stopwatch.StartNew();
         await Ui.Until(() => settling.Elapsed > settle, "the step to settle").ConfigureAwait(true);
         _done.Add(new StepTime(
-            name, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full, ThreadSchedule.Read().Cpu - cpu, GC.GetAllocatedBytesForCurrentThread() - allocated));
+            step, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full, ThreadSchedule.Read().Cpu - cpu, GC.GetAllocatedBytesForCurrentThread() - allocated));
         return shown;
     }
 

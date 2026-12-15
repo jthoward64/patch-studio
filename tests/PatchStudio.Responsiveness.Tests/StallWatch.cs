@@ -20,7 +20,7 @@ internal sealed class StallWatch : IDisposable
     private readonly Lock _lock = new();
     private readonly List<Stall> _stalls = [];
     private readonly Thread _thread;
-    private volatile string _step = "before the first step";
+    private volatile StepName _step = new(0, "before the first step");
 
     public StallWatch(TimeSpan threshold)
     {
@@ -33,7 +33,7 @@ internal sealed class StallWatch : IDisposable
     public TimeSpan Now => _clock.Elapsed;
 
     /// <summary>The step stalls from now on belong to.</summary>
-    public string Step
+    public StepName Step
     {
         get => _step;
         set => _step = value;

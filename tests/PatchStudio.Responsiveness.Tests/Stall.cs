@@ -8,4 +8,4 @@ namespace PatchStudio.Responsiveness.Tests;
 /// <param name="Waited">How long the UI thread took to run it.</param>
 /// <param name="GcPaused">How long the runtime paused every thread for garbage collection meanwhile.</param>
 /// <param name="Ui">The UI thread's time running and waiting for a CPU meanwhile.</param>
-internal sealed record Stall(string Step, TimeSpan At, TimeSpan Waited, TimeSpan GcPaused, ThreadSchedule Ui);
+internal sealed record Stall(StepName Step, TimeSpan At, TimeSpan Waited, TimeSpan GcPaused, ThreadSchedule Ui);

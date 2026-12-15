@@ -47,8 +47,26 @@ internal static class FilterFacets
     private static KindFacet FromRows(Func<RecordRowViewModel, IEnumerable<object>> keys, Func<IFacet, IReadOnlyList<FilterOffer>> offers) =>
         new((f, s) => Task.FromResult(new Facet(Held(s.Rows, keys).Held, offers(f))), s => Held(s.Rows, keys));
 
-    private static RowValues Held(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, IEnumerable<object>> keys) =>
-        new(rows.ToDictionary(r => r.Record.FormKey, r => (IReadOnlySet<object>)keys(r).ToHashSet()));
+    // rows holding none left out, and rows holding the same values sharing one set
+    private static RowValues Held(IReadOnlyList<RecordRowViewModel> rows, Func<RecordRowViewModel, IEnumerable<object>> keys)
+    {
+        var shared = new Dictionary<IReadOnlySet<object>, IReadOnlySet<object>>(ValueSets.Comparer);
+        var held = new Dictionary<FormKey, IReadOnlySet<object>>();
+        foreach (var row in rows)
+        {
+            var values = keys(row).ToHashSet();
+            if (values.Count == 0)
+            {
+                continue;
+            }
+            if (!shared.TryGetValue(values, out var same))
+            {
+                shared[values] = same = values;
+            }
+            held[row.Record.FormKey] = same;
+        }
+        return new RowValues(held);
+    }
 
     private static KindFacet FromFacts(
         SharedRead<RecordFacts> facts, FilterKind kind, Func<RecordFacts, IReadOnlyDictionary<FormKey, IReadOnlySet<string>>> held, Func<RecordFacts, IEnumerable<string>> offered) =>

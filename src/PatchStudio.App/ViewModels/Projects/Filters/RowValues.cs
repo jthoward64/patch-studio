@@ -12,7 +12,7 @@ internal sealed class RowValues(IReadOnlyDictionary<FormKey, IReadOnlySet<object
     public IReadOnlyDictionary<FormKey, IReadOnlySet<object>> Held => held;
 
     public bool Equals(RowValues? other) =>
-        other is not null && other.Held.Count == held.Count && held.All(h => other.Held.TryGetValue(h.Key, out var values) && values.SetEquals(h.Value));
+        other is not null && other.Held.Count == held.Count && held.All(h => other.Held.TryGetValue(h.Key, out var values) && ValueSets.Comparer.Equals(values, h.Value));
 
     public override bool Equals(object? obj) => Equals(obj as RowValues);
 

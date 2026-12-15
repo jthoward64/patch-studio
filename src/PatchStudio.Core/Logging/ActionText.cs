@@ -26,6 +26,7 @@ internal static class ActionText
         RemoveRule a => $"remove {Of(a.Rule)}",
         ReplaceRule a => $"replace {Of(a.Old)} with {a.New.Count} rules",
         CreateRecord a => $"create {a.RecordType} {a.EditorId} [{a.Record}]",
+        RemoveRecord a => $"remove created [{a.Record}]",
         DismissSuggestion a => $"dismiss Trait {a.Trait} suggested by {a.Recipe} for {Records(a.Records)}",
         SetFlag a => $"flag {Records(a.Records)} {a.Flag}",
         _ => action.GetType().Name,

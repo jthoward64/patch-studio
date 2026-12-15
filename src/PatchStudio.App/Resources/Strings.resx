@@ -4191,4 +4191,10 @@
   <data name="LayerOfferUse" xml:space="preserve">
     <value>_Use Layer</value>
   </data>
+  <data name="RecordsDeleteRecords" xml:space="preserve">
+    <value>Delete Record</value>
+  </data>
+  <data name="RecordsDeleteRecordsTip" xml:space="preserve">
+    <value>Take the records the project created out of the active layer, with its rules on them alone</value>
+  </data>
 </root>

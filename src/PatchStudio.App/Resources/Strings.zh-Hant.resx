@@ -4137,4 +4137,10 @@
   <data name="LayerOfferUse" xml:space="preserve">
     <value>使用圖層(_U)</value>
   </data>
+  <data name="RecordsDeleteRecords" xml:space="preserve">
+    <value>刪除記錄</value>
+  </data>
+  <data name="RecordsDeleteRecordsTip" xml:space="preserve">
+    <value>從目前圖層移除專案建立的記錄，以及只針對它們的規則</value>
+  </data>
 </root>

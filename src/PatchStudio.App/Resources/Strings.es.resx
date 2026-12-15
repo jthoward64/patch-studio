@@ -4137,4 +4137,10 @@
   <data name="LayerOfferUse" xml:space="preserve">
     <value>_Usar capa</value>
   </data>
+  <data name="RecordsDeleteRecords" xml:space="preserve">
+    <value>Eliminar registro</value>
+  </data>
+  <data name="RecordsDeleteRecordsTip" xml:space="preserve">
+    <value>Quita de la capa activa los registros que creó el proyecto, con sus reglas que solo los afectan a ellos</value>
+  </data>
 </root>

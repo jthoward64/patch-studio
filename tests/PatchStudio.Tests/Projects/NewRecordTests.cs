@@ -179,4 +179,25 @@ public sealed class NewRecordTests
         ToolTip.GetTip(plus).ShouldBe(Strings.RecordsNewRecordReadOnly);
         window.Close();
     });
+
+    [Fact]
+    public Task DeleteRecordOnARecordTheProjectCreatedTakesItOutOfTheListAndTheProject() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Hamlet").Armors.AddNew("Filler");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        var den = ProjectRecords.Next([]);
+        await project.Act.Execute([new CreateRecord("Location", den, "PS_Den"), new AddRule(new Edit(den, new SetName("Den")))]).ToTask().ConfigureAwait(true);
+        project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "Location");
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Den"]), "the created location listed").ConfigureAwait(true);
+        var row = project.Records.Rows.Single();
+        project.Records.ActsOnCreated(row).ShouldBeTrue();
+
+        await project.Records.DeleteRecords.Execute(row).ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => project.Records.Rows.Count == 0, "the location gone from the list", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
+        project.Session!.Project.Active!.Created.ShouldBeEmpty();
+        project.Session.Replay.Edits.ShouldBeEmpty();
+    });
 }

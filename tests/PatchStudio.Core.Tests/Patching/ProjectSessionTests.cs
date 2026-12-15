@@ -694,6 +694,30 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void RemovingACreatedRecordTakesItAndTheLayersRulesOnItAloneOutAsOneUndoStepAndIsRefusedInALayerThatDoesNotCreateIt()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        var session = Open(tree, master, new FakePatcher("t", []));
+        var den = ProjectRecords.Next([]);
+        var both = new Rule(new AnyOf([new FormIs(den), new FormIs(cuirass.FormKey)]), [new AddKeyword(new RuntimeKeyword("PS_Both"))]);
+        session.Do([new CreateRecord("Location", den, "PS_Den"), new AddRule(new Edit(den, new SetName("Den"))), new AddRule(both)]);
+
+        session.Do([new RemoveRecord(den)]);
+
+        session.Project.Active!.Created.ShouldBeEmpty();
+        session.Project.Active.Rules.ShouldBe([both]);
+        session.Created.ShouldBeEmpty();
+        session.Undo();
+        session.Project.Active!.Created.ShouldHaveSingleItem().Record.ShouldBe(den);
+        session.Project.Active.Rules.Count.ShouldBe(2);
+        session.Edit(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), "Other", EspWriter.Id)));
+        Should.Throw<InvalidOperationException>(() => session.Do([new RemoveRecord(den)]));
+        session.Project.Layers.Single(l => l.Id == Project.FirstLayer).Created.ShouldHaveSingleItem();
+    }
+
+    [Fact]
     public void ACreatedRecordKeepsItsIdAcrossExportsOneTakenOutLeavesItsIdRetiredUntilReclaimedAndNewOnesTakeTheLowestFree()
     {
         using var tree = new TempTree();

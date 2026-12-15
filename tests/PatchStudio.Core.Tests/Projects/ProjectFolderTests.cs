@@ -315,7 +315,7 @@ public sealed class ProjectFolderTests
         RemoveRule a => $"undo {Describe(a.Rule)}",
         CreateRecord a => $"create {a.RecordType} {a.Record} {a.EditorId}",
         ReplaceRule a => $"replace {Describe(a.Old)} with {string.Join(';', a.New.Select(Describe))}",
-        ApplyTrait or RemoveTrait or DismissSuggestion or RestoreKeyword => throw new System.Diagnostics.UnreachableException(),
+        ApplyTrait or RemoveTrait or DismissSuggestion or RestoreKeyword or RemoveRecord => throw new System.Diagnostics.UnreachableException(),
         SetFlag a => $"flag {a.Flag} {string.Join(',', a.Records)}",
     };
 

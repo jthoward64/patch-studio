@@ -17,6 +17,7 @@ public static class ActionTargets
         RemoveRule remove => RuleForms.Of(remove.Rule.Filter) ?? Enumerable.Empty<FormKey>(),
         ReplaceRule replace => new[] { replace.Old }.Concat(replace.New).SelectMany(r => RuleForms.Of(r.Filter) ?? Enumerable.Empty<FormKey>()),
         CreateRecord create => [create.Record],
+        RemoveRecord remove => [remove.Record],
         DismissSuggestion dismiss => dismiss.Records,
         SetFlag flag => flag.Records,
         _ => throw new UnreachableException(),

@@ -69,7 +69,8 @@ internal sealed partial class RecordListView : UserControl
         menu.Opening += (_, _) => FillColumnMenu();
         var rowMenu = (MenuFlyout)Resources["RowMenu"]!;
         var newLocation = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "NewLocationMenu");
-        rowMenu.Opening += (_, _) => newLocation.IsVisible = _list?.ShowsCells ?? false;
+        var deleteRecords = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "DeleteRecordsMenu");
+        rowMenu.Opening += (_, _) => (newLocation.IsVisible, deleteRecords.IsVisible) = (_list?.ShowsCells ?? false, _list?.ActsOnCreated(_menuRow) ?? false);
         GridRowMenu.OnEnter(Records, () => Keep(null));
         FillFlagMenu(rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "FlagMenu"));
         // the grid makes its collection view as its rows are set
@@ -431,6 +432,8 @@ internal sealed partial class RecordListView : UserControl
     private void Keep(RecordRowViewModel? row) => _list?.KeepTraits.Run(row);
 
     private void ClearEdits(object? sender, RoutedEventArgs e) => _list?.ClearEdits.Run(_menuRow);
+
+    private void DeleteRecords(object? sender, RoutedEventArgs e) => _list?.DeleteRecords.Run(_menuRow);
 
     private void ReplaceLinks(object? sender, RoutedEventArgs e) => _list?.ReplaceLinks.Run(_menuRow);
 

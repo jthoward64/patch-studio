@@ -4137,4 +4137,10 @@
   <data name="LayerOfferUse" xml:space="preserve">
     <value>_Использовать слой</value>
   </data>
+  <data name="RecordsDeleteRecords" xml:space="preserve">
+    <value>Удалить запись</value>
+  </data>
+  <data name="RecordsDeleteRecordsTip" xml:space="preserve">
+    <value>Убрать из активного слоя созданные проектом записи вместе с его правилами только для них</value>
+  </data>
 </root>

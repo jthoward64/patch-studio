@@ -152,6 +152,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Records.RunRecipes.Subscribe(rows => RunRecipesFor.Run(rows)));
             _subscriptions.Add(Records.ReplaceLinks.Subscribe(rows => ReplaceLinksIn.Run(rows)));
             _subscriptions.Add(Records.ReplaceEverywhere.Subscribe(row => ReplaceEverywhere.Run(row)));
+            _subscriptions.Add(Records.DeleteRecords.Subscribe(rows =>
+                Act.Run([.. rows.Select(r => r.Record.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Distinct().Select(k => new RemoveRecord(k))])));
             _subscriptions.Add(Records.ClearEdits.Subscribe(rows =>
             {
                 if (Session is { } open && ProjectEdits.Clear(open.Replay.Rules, [.. rows.Select(r => r.Record.FormKey)]) is { Count: > 0 } step)

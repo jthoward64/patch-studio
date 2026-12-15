@@ -4137,4 +4137,10 @@
   <data name="LayerOfferUse" xml:space="preserve">
     <value>_Utiliser le calque</value>
   </data>
+  <data name="RecordsDeleteRecords" xml:space="preserve">
+    <value>Supprimer l'enregistrement</value>
+  </data>
+  <data name="RecordsDeleteRecordsTip" xml:space="preserve">
+    <value>Retire du calque actif les enregistrements créés par le projet, avec ses règles qui ne visent qu'eux</value>
+  </data>
 </root>

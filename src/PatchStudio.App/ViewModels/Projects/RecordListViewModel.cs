@@ -76,6 +76,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         NewRecord = ReactiveCommand.Create(() => Kind!, this.WhenAnyValue(l => l.Kind, l => l.Changeable, (k, c) => c && k is not null && CreatableKinds.Names.Contains(k.Name)));
         RunRecipes = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         ClearEdits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
+        DeleteRecords = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         ReplaceLinks = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         ReplaceEverywhere = ReactiveCommand.Create<RecordRowViewModel?, RecordRowViewModel?>(row => row);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
@@ -393,6 +394,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public IReadOnlyList<RecordRowViewModel> ActedOn(RecordRowViewModel? row) =>
         row is null || SelectedRows.Contains(row) ? SelectedRows : WithStacks([row]);
 
+    /// <summary>Whether the rows a row is acted on with are all records the project creates.</summary>
+    public bool ActsOnCreated(RecordRowViewModel? row) => ActedOn(row) is { Count: > 0 } rows && rows.All(r => r.Record.FormKey.ModKey == Core.Patching.ProjectRecords.Plugin);
+
     /// <summary>Asks for the Traits of the rows a row is acted on with, in a tab of their own.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> KeepTraits { get; }
 
@@ -439,6 +443,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>Asks for Recipes to be run on the rows acted on.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> RunRecipes { get; }
+
+    /// <summary>Asks for the records the project creates among the rows acted on to be taken out of the active layer; gives the rows.</summary>
+    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> DeleteRecords { get; }
 
     /// <summary>Takes everything the project does to the row's records off them, or the selection's; gives the rows.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> ClearEdits { get; }

@@ -73,6 +73,10 @@ public sealed record ReplaceRule(Rule Old, IReadOnlyList<Rule> New) : ProjectAct
 /// <param name="EditorId">Its editor ID.</param>
 public sealed record CreateRecord(string RecordType, FormKey Record, string EditorId) : ProjectAction;
 
+/// <summary>Takes a record the layer creates out of it, with the layer's rules that name it alone.</summary>
+/// <param name="Record">Its FormKey in the project's plugin.</param>
+public sealed record RemoveRecord(FormKey Record) : ProjectAction;
+
 /// <summary>Dismisses a suggestion: the project-wide state <see cref="Project.Dismissals"/> records, never a layer.</summary>
 /// <param name="Recipe">The Recipe that suggested it.</param>
 /// <param name="Trait">The suggested Trait's qualified name, no longer offered for these records.</param>

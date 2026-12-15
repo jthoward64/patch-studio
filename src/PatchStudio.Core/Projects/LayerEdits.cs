@@ -11,7 +11,7 @@ public static class LayerEdits
     /// <param name="project">The project.</param>
     /// <param name="layer">The ID of the layer the actions edit.</param>
     /// <param name="actions">Actions with no gestures, in order.</param>
-    /// <exception cref="InvalidOperationException">The project holds no such layer, or a rule taken out or replaced is not in it.</exception>
+    /// <exception cref="InvalidOperationException">The project holds no such layer, or a rule taken out or replaced, or a record taken out, is not in it.</exception>
     public static Project Apply(Project project, string layer, IEnumerable<ProjectAction> actions)
     {
         var edited = project.Layers.FirstOrDefault(l => l.Id == layer) ?? throw new InvalidOperationException($"The project has no layer {layer}");
@@ -39,6 +39,14 @@ public static class LayerEdits
                     break;
                 case CreateRecord create:
                     (created ??= [.. edited.Created]).Add(create);
+                    break;
+                case RemoveRecord remove:
+                    created ??= [.. edited.Created];
+                    if (created.RemoveAll(c => c.Record == remove.Record) == 0)
+                    {
+                        throw new InvalidOperationException($"Layer {layer} creates no record {remove.Record}");
+                    }
+                    (rules ??= [.. edited.Rules]).RemoveAll(r => RuleScope.Forms(r.Filter) is { Count: 1 } forms && forms.Contains(remove.Record));
                     break;
                 case SetFlag flag:
                     flags ??= [with(project.Flags)];

@@ -31,6 +31,15 @@ SPDX-License-Identifier: GPL-3.0-only
         <Style Selector="TreeViewItem">
           <Setter Property="IsExpanded" Value="True" />
         </Style>
+        <Style Selector="Border.layerHandle">
+          <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="TreeViewItem:pointerover Border.layerHandle, TreeViewItem:selected Border.layerHandle">
+          <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="Border.layerHandle:pointerover">
+          <Setter Property="Opacity" Value="0.8" />
+        </Style>
       </TreeView.Styles>
       <TreeView.DataTemplates>
         <TreeDataTemplate DataType="vm:LayerSectionRow" ItemsSource="{Binding Children}">
@@ -56,8 +65,11 @@ SPDX-License-Identifier: GPL-3.0-only
         </TreeDataTemplate>
         <DataTemplate DataType="vm:LayerRow">
           <DockPanel Background="Transparent" Classes="layerDrop">
-            <TextBlock DockPanel.Dock="Left" Classes="layerHandle secondary" Text="⋮⋮" Margin="0,0,6,0" VerticalAlignment="Center" Cursor="SizeAll"
-                       ToolTip.Tip="{x:Static res:Strings.LayersDragTip}" />
+            <Border DockPanel.Dock="Left" Classes="layerHandle" Background="Transparent" Padding="3,2" Margin="0,0,4,0" VerticalAlignment="Center"
+                    Cursor="SizeAll" ToolTip.Tip="{x:Static res:Strings.LayersDragTip}">
+              <Path Fill="{DynamicResource SemiColorText1}"
+                    Data="M1.2,0 A1.2,1.2 0 1 1 1.2,2.4 A1.2,1.2 0 1 1 1.2,0 Z M5.2,0 A1.2,1.2 0 1 1 5.2,2.4 A1.2,1.2 0 1 1 5.2,0 Z M1.2,4.4 A1.2,1.2 0 1 1 1.2,6.8 A1.2,1.2 0 1 1 1.2,4.4 Z M5.2,4.4 A1.2,1.2 0 1 1 5.2,6.8 A1.2,1.2 0 1 1 5.2,4.4 Z M1.2,8.8 A1.2,1.2 0 1 1 1.2,11.2 A1.2,1.2 0 1 1 1.2,8.8 Z M5.2,8.8 A1.2,1.2 0 1 1 5.2,11.2 A1.2,1.2 0 1 1 5.2,8.8 Z" />
+            </Border>
             <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsEnabled}" ToolTip.Tip="{x:Static res:Strings.LayersEnabledTip}"
                       AutomationProperties.Name="{x:Static res:Strings.LayersEnabledTip}" />
             <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{x:Static res:Strings.LayersActive}" IsVisible="{Binding IsActive}" Margin="6,0,0,0"

@@ -28,7 +28,8 @@ internal sealed partial class LayersView : UserControl
 
     private async void Pressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.Source is not TextBlock { Classes: var classes } handle || !classes.Contains("layerHandle") || handle.DataContext is not LayerRow row)
+        if ((e.Source as Control)?.FindAncestorOfType<Border>(includeSelf: true) is not { Classes: var classes } handle || !classes.Contains("layerHandle")
+            || handle.DataContext is not LayerRow row)
         {
             return;
         }

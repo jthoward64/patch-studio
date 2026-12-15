@@ -25,8 +25,8 @@ public sealed class FrameworkLayerEditTests
             armor.Name = name;
             armors.Add(armor.FormKey);
         }
-        armory.FormLists.AddNew("PS_Swimwear");
-        game.Files("Rules", "Rules_KID.ini", "Keyword = PS_Swim|Armor|*bikini\nKeyword = PS_Wet|Armor|PS_Swim\nKeyword = PS_Dressed|Armor|AND_Bra\n");
+        var swimwear = armory.FormLists.AddNew("PS_Swimwear");
+        game.Files("Rules", "Rules_KID.ini", "Keyword = PS_Swim|Armor|*bikini\nKeyword = PS_Wet|Armor|PS_Swim\nKeyword = PS_Dressed|Armor|AND_Bra\nKeyword = PS_Swim|Armor|AND_Bra\n");
         game.Files("Tweaks", "SKSE/Plugins/po3_Tweaks.dll", []);
         game.Files("Rules", "Rules_FLM.ini", "Collection = Wet|Armor|PS_Wet\nFormList = PS_Swimwear|#Wet\n");
         var modlist = game.Write();
@@ -37,10 +37,10 @@ public sealed class FrameworkLayerEditTests
         // every record asked after each change, as the record list asks again, so the next change has what it worked out to keep
         Shown(session, kinds);
 
-        session.Do([new ApplyTrait("outfit:AND_Bra", [armors[0], armors[1]])]);
+        session.Do([new ApplyTrait("outfit:AND_Bra", [armors[0], armors[2]])]);
         await session.Settled().ConfigureAwait(true);
         Shown(session, kinds);
-        session.Do([new RemoveTrait("outfit:AND_Bra", [armors[1]])]);
+        session.Do([new RemoveTrait("outfit:AND_Bra", [armors[2]])]);
         await session.Settled().ConfigureAwait(true);
 
         var fresh = SkyrimMo2.Open(modlist, session.Project, SessionOptions.Default);
@@ -49,6 +49,9 @@ public sealed class FrameworkLayerEditTests
         shown.ShouldBe(Shown(fresh, kinds));
         shown[armors[0]].ShouldContain("PS_Dressed");
         shown.Values.Count(v => v.Contains("AddToFormList", StringComparison.Ordinal)).ShouldBe(1);
+        // the bra the KID layer gives the helmet makes it swimwear for FLM; the boots it took back from are not
+        shown[swimwear.FormKey].ShouldContain(armors[0].ToString());
+        shown[swimwear.FormKey].ShouldNotContain(armors[2].ToString());
     }
 
     // every record's runtime Edits through every framework, each with the framework and line it comes from

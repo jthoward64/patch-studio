@@ -69,8 +69,7 @@ internal sealed class SessionFrameworks
     /// <param name="cancel">Stops between patchers.</param>
     public SessionFrameworks Reading(bool pluginsOnly, CancellationToken cancel = default) => Opened(_sources, pluginsOnly).With(Layers, cancel);
 
-    /// <summary>These frameworks reading the project's framework layers: each patcher whose files changed, or whose layers read across records, opened
-    /// again with them installed.</summary>
+    /// <summary>These frameworks reading the project's framework layers: each patcher whose files changed opened again with them installed.</summary>
     /// <param name="layers">The layers as written.</param>
     /// <param name="cancel">Stops between patchers.</param>
     public SessionFrameworks With(FrameworkLayers layers, CancellationToken cancel)
@@ -82,8 +81,7 @@ internal sealed class SessionFrameworks
         {
             cancel.ThrowIfCancellationRequested();
             var writes = Patchers.Sessions.First(s => s.Patcher.Id == patcher.Id).Session.Writers.Any(w => changed.Contains(w.Info.Id));
-            var reopen = kept.Count > 0 && changed.Count > 0 && (writes || kept.Any(l => l.Info.Reads is { Count: > 0 }));
-            read.Add((patcher, reopen ? Reopened(patcher, over) ?? kept : kept));
+            read.Add((patcher, kept.Count > 0 && writes ? Reopened(patcher, over) ?? kept : kept));
         }
         return new SessionFrameworks(_sources, Patchers, read, layers, Runtime);
     }

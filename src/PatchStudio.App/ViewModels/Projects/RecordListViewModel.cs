@@ -604,10 +604,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed, IReadOnlySet<FormKey>? only) =>
         _listed is not { Records.Count: > 0 } shown
             ? null
-            : [
-                .. (await Task.WhenAll(ByKind(shown, only is null ? shown.Records : shown.Records.Where(r => only.Contains(r.FormKey))).Select(k => listed(k.Key, [.. k])))
-                    .ConfigureAwait(false)).SelectMany(r => r),
-            ];
+            : await listed(shown.Kind, [.. only is null ? shown.Records : shown.Records.Where(r => only.Contains(r.FormKey))]).ConfigureAwait(false);
 
     private void ShowListed(ListRequest request, IReadOnlyList<IRecordContext>? found, string? error)
     {

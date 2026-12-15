@@ -73,6 +73,65 @@ public sealed class RealModlistResponsivenessTests
         }
     });
 
+    [Fact]
+    public Task AllTypesIsListedAndItsFiltersOpen() => Headless.Run(async () =>
+    {
+        var name = Environment.GetEnvironmentVariable("PATCHSTUDIO_ALLTYPES_MODLIST");
+        Assert.SkipWhen(string.IsNullOrEmpty(name), "PATCHSTUDIO_ALLTYPES_MODLIST names no modlist");
+        var modlist = ModlistDiscovery.Find().Single(m => ModlistNames.Of(m) == name);
+        var config = Directory.CreateTempSubdirectory("patchstudio-alltypes-").FullName;
+        try
+        {
+            var modlists = Path.Combine(config, "modlists.xml");
+            ModlistStore.Save(modlists, new StoredModlists([], [], ReadOnly: false));
+            var main = new MainWindowViewModel(
+                PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), new UserData(modlists, Path.Combine(config, "settings.xml"), Path.Combine(config, "gui.xml"), () => [modlist]));
+            var window = new MainWindow { ViewModel = main, Width = 1600, Height = 1000 };
+            window.Show();
+            await Ui.Until(() => window.IsLoaded, "the main window to load").ConfigureAwait(true);
+            main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+            main.AskToSave.RegisterHandler(context => context.SetOutput(false));
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            main.NewProject.Execute().Subscribe();
+            await Until(() => main.Project is { Session: not null, Records.Kinds.Count: > 0 }, "open project").ConfigureAwait(true);
+            var records = main.Project!.Records!;
+            await Until(() => records is { Status: null, Rows.Count: > 0 } && records.ListSettled, "list armor", () => records.Kind ??= records.Kinds.Single(k => k.Name == "Armor")).ConfigureAwait(true);
+            var every = records.Kinds.Single(k => k.IsAll);
+            await Until(() => records is { Status: null, Rows.Count: > 100000 } && records.Kind == every, "list all types", () => records.Kind = every).ConfigureAwait(true);
+            var session = main.Project.Session!;
+            var catalog = session.Catalog(every);
+            var facets = FilterFacets.For(new ProjectQueries(Task.FromResult(session)).Filters, SlotNames.For(session.Modlist.Release), Core.Records.BipedSlotGroups.For(session.Modlist.Release));
+            var scope = new FilterScope(catalog, 1, 1, true, [.. records.Rows]);
+            foreach (var kind in FilterKinds.All.Where(k => facets.TryGetValue(k, out var f) && !f.Costly && k.AppliesTo(catalog)))
+            {
+                Task<Facet>? reading = null;
+                await Until(() => reading!.IsCompleted, $"  read {kind.Id}", () => reading = facets[kind].Read(scope)).ConfigureAwait(true);
+            }
+            await Until(() => records.Filters.Reads is { Listed.Kind.IsAll: true } reads && reads.Kinds.ContainsKey(FilterKinds.Named), "open filters", () => records.FiltersOpen = true)
+                .ConfigureAwait(true);
+            await Until(() => records.ListSettled, "list settled").ConfigureAwait(true);
+            window.Close();
+            main.Project.Dispose();
+
+            async Task Until(Func<bool> done, string what, Action? act = null)
+            {
+                var step = System.Diagnostics.Stopwatch.StartNew();
+                act?.Invoke();
+                while (!done() && step.Elapsed < TimeSpan.FromMinutes(3))
+                {
+                    await Task.Delay(50, CancellationToken.None).ConfigureAwait(true);
+                }
+                var line = $"{what}: {step.ElapsedMilliseconds} ms{(done() ? "" : " (gave up)")}, {clock.ElapsedMilliseconds} ms in";
+                Console.WriteLine(line);
+                TestContext.Current.SendDiagnosticMessage(line);
+            }
+        }
+        finally
+        {
+            Directory.Delete(config, recursive: true);
+        }
+    });
+
     private static async Task WorkThrough(Modlist modlist, string? projectFile, Steps steps)
     {
         var config = Directory.CreateTempSubdirectory("patchstudio-responsiveness-").FullName;

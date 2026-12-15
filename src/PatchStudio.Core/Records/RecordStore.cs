@@ -68,23 +68,22 @@ public sealed class RecordStore
                     return;
                 }
                 using var mod = _reader.Open(group.Key);
-                foreach (var (kind, keys) in wanted)
+                // walked in order, the records found copied in parallel, as most of a large list's records sit in one plugin
+                List<IMajorRecordGetter> found = [.. wanted.SelectMany(w => w.Kind.In(mod).Where(r => w.Keys.Contains(r.FormKey)))];
+                Parallel.ForEach(found, record =>
                 {
-                    foreach (var record in kind.In(mod).Where(r => keys.Contains(r.FormKey)))
+                    try
                     {
-                        try
-                        {
-                            _records[record.FormKey] = _copy(record);
-                        }
-                        catch (RecordException)
-                        {
-                            // copying reads every field, and Mutagen leaves some Fallout 4 object template properties unread
-                        }
+                        _records[record.FormKey] = _copy(record);
                     }
-                    foreach (var key in keys.Where(k => !_records.ContainsKey(k)))
+                    catch (RecordException)
                     {
-                        _unread.TryAdd(key, 0);
+                        // copying reads every field, and Mutagen leaves some Fallout 4 object template properties unread
                     }
+                });
+                foreach (var key in wanted.SelectMany(w => w.Keys).Where(k => !_records.ContainsKey(k)))
+                {
+                    _unread.TryAdd(key, 0);
                 }
             }
         });

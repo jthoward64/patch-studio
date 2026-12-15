@@ -92,8 +92,15 @@ internal static class FilterFacets
                 [.. offered(read).Select(v => new FilterOffer(kind, v, v, new FacetTest(f, v)))]);
         }, s => (s.Listed, s.Changes), costly: true);
 
-    private static Facet Plugins(IFacet facet, RecordCatalog catalog) => new(
-        catalog.Records.ToDictionary(r => r.FormKey, r => (IReadOnlySet<object>)new HashSet<object> { r.Origin }),
+    private static Facet Plugins(IFacet facet, RecordCatalog catalog)
+    {
+        // one set for each plugin, shared by its records
+        var of = catalog.Records.Select(r => r.Origin).Distinct().ToDictionary(p => p, p => (IReadOnlySet<object>)new HashSet<object> { p });
+        return Plugins(facet, catalog, of);
+    }
+
+    private static Facet Plugins(IFacet facet, RecordCatalog catalog, Dictionary<ModKey, IReadOnlySet<object>> of) => new(
+        catalog.Records.ToDictionary(r => r.FormKey, r => of[r.Origin]),
         [.. catalog.Records.Select(r => r.Origin).Distinct().OrderBy(p => p.FileName.String, StringComparer.OrdinalIgnoreCase)
             .Select(p => new FilterOffer(FilterKinds.Plugin, p.FileName, p, new FacetTest(facet, p)))]);
 

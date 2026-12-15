@@ -31,7 +31,7 @@ public static class Outfits
             given[outfit.FormKey].Concat(session.Baseline(outfit)).Select(e => e.Edit.Change).OfType<DistributeItem>().Select(d => d.Item);
         return
         [
-            .. session.Contexts(kind, session.Records.Catalog(kind).Records)
+            .. session.Contexts(kind, session.Records.Catalog(kind).Records).AsParallel()
                 .Select(o => new OutfitGroup(o.FormKey, o.EditorId ?? o.FormKey.ToString(), reader.Contents(o.Record).Select(e => e.Item).Concat(Given(o)).ToHashSet()))
                 .Where(o => o.Items.Count > 0)
                 .OrderBy(o => o.Label, StringComparer.OrdinalIgnoreCase),

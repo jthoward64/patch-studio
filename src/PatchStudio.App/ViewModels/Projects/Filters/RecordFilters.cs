@@ -4,6 +4,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
+using System.Reactive.Concurrency;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
@@ -455,6 +456,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
     }
 
+    // the kinds cheap to read are shown first when costly ones are read too, unless a chip filters by a costly one, which every count waits on
     private async Task<Counted?> Count(Ask ask, CancellationToken cancel)
     {
         if (ask.Scope is not { } scope)
@@ -465,6 +467,23 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         [
             .. FilterKinds.All.Where(k => _facets.TryGetValue(k, out var facet) && k.AppliesTo(scope.Listed) && (ask.Wanted || !facet.Costly || ask.Chips.Any(c => c.Kind == k))),
         ];
+        List<FilterKind> cheap = [.. kinds.Where(k => !IsCostly(k))];
+        if (cheap.Count < kinds.Count && !ask.Chips.Any(c => IsCostly(c.Kind)))
+        {
+            var first = await Counting(ask, scope, cheap, cancel).ConfigureAwait(false);
+            RxSchedulers.MainThreadScheduler.Schedule(() =>
+            {
+                if (!cancel.IsCancellationRequested)
+                {
+                    ShowCounts(scope.Listed, first, null);
+                }
+            });
+        }
+        return await Counting(ask, scope, kinds, cancel).ConfigureAwait(false);
+    }
+
+    private async Task<Counted> Counting(Ask ask, FilterScope scope, IReadOnlyList<FilterKind> kinds, CancellationToken cancel)
+    {
         var read = await Task.WhenAll(kinds.Select(k => Read(k, scope))).ConfigureAwait(false);
         var chips = await Task.WhenAll(ask.Chips.Select(c => Prepare(scope, c, cancel))).ConfigureAwait(false);
         Dictionary<FilterKind, Facet> facets = [];

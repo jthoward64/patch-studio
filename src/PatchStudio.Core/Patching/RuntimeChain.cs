@@ -15,8 +15,11 @@ public sealed class RuntimeChain
     private readonly Func<string, string?> _modOf;
     private readonly Func<ILookup<FormKey, AppliedEdit>> _edits;
     private readonly Func<RuntimeOrigin, Edit, EditOrigin> _origin;
-    private readonly int _firstReader;
+    private readonly int[] _readers;
+    private readonly Earlier[] _read;
     private readonly ConcurrentDictionary<FormKey, Run> _runs = [];
+    private readonly Lock _versionsGate = new();
+    private (ILookup<FormKey, AppliedEdit> All, long[] Versions)? _versions;
 
     // the Edits the call in progress on this flow was handed, which a layer reading across records reads the other records with
     private readonly AsyncLocal<ILookup<FormKey, AppliedEdit>?> _calling = new();
@@ -35,13 +38,11 @@ public sealed class RuntimeChain
     {
         (Layers, _modlist, _modOf, _edits, _origin) = (layers, modlist, modOf, edits, origin ?? ((line, _) => line));
         var progress = working ?? new Progress<RuntimeWork?>();
-        _firstReader = layers.Select((l, i) => l.Info.Reads is { Count: > 0 } ? i : (int?)null).FirstOrDefault(i => i is not null) ?? layers.Count;
-        for (var i = 0; i < layers.Count; i++)
+        _readers = [.. Enumerable.Range(0, layers.Count).Where(i => layers[i].Info.Reads is { Count: > 0 })];
+        _read = [.. _readers.Select(i => new Earlier(this, i, layers[i].Info.Reads!, recordsOf, progress))];
+        for (var r = 0; r < _readers.Length; r++)
         {
-            if (layers[i].Info.Reads is { Count: > 0 } reads)
-            {
-                layers[i].Connect(new Earlier(this, i, reads, recordsOf, progress));
-            }
+            layers[_readers[r]].Connect(_read[r]);
         }
     }
 
@@ -139,7 +140,7 @@ public sealed class RuntimeChain
             EffectiveContext handed;
             lock (run)
             {
-                Align(run, all);
+                Align(run, record.RecordType, all);
                 outputs.AddRange(run.Outputs.Skip(outputs.Count).Take(count - outputs.Count));
                 _runs[record.FormKey] = run;
                 if (outputs.Count >= count)
@@ -166,25 +167,62 @@ public sealed class RuntimeChain
         }
     }
 
-    // drops what a layer reading across records did with other Edits of every record; the caller holds the run
-    private void Align(Run run, ILookup<FormKey, AppliedEdit> all)
+    // drops what layers did that other Edits of every record may change for a record of the type; the caller holds the run
+    private void Align(Run run, string recordType, ILookup<FormKey, AppliedEdit> all)
     {
-        if (!ReferenceEquals(run.Edits, all))
+        if (ReferenceEquals(run.Edits, all))
         {
-            if (run.Outputs.Count > _firstReader)
-            {
-                run.Outputs.RemoveRange(_firstReader, run.Outputs.Count - _firstReader);
-                foreach (var stale in run.Handed.Keys.Where(k => k > _firstReader).ToList())
-                {
-                    run.Handed.Remove(stale);
-                }
-                foreach (var stale in run.Effects.Keys.Where(k => k > _firstReader).ToList())
-                {
-                    run.Effects.Remove(stale);
-                }
-            }
-            run.Edits = all;
+            return;
         }
+        var now = VersionsOf(all);
+        var from = run.Versions is { } seen ? FirstStale(seen, now, recordType) : 0;
+        if (run.Outputs.Count > from)
+        {
+            run.Outputs.RemoveRange(from, run.Outputs.Count - from);
+            foreach (var stale in run.Handed.Keys.Where(k => k > from).ToList())
+            {
+                run.Handed.Remove(stale);
+            }
+            foreach (var stale in run.Effects.Keys.Where(k => k > from).ToList())
+            {
+                run.Effects.Remove(stale);
+            }
+        }
+        (run.Edits, run.Versions) = (all, now);
+    }
+
+    // each reading layer's version of what it reads for the Edits, worked out once per Edits
+    private long[] VersionsOf(ILookup<FormKey, AppliedEdit> all)
+    {
+        lock (_versionsGate)
+        {
+            if (_versions is not { } known || !ReferenceEquals(known.All, all))
+            {
+                _versions = known = (all, [.. _read.Select(r => r.VersionOf(all))]);
+            }
+            return known.Versions;
+        }
+    }
+
+    // the first layer whose Edits on a record of the type may differ: a reader whose records read differ, or whose types read an earlier such reader
+    // changes, and that changes the type from what it reads
+    private int FirstStale(long[] seen, long[] now, string recordType)
+    {
+        List<IReadOnlySet<string>?> changing = [];
+        for (var r = 0; r < _readers.Length; r++)
+        {
+            var info = Layers[_readers[r]].Info;
+            if (seen[r] == now[r] && !changing.Any(c => c is null || c.Overlaps(info.Reads!)))
+            {
+                continue;
+            }
+            if (info.ReadsChange is not { } changes || changes.Contains(recordType))
+            {
+                return _readers[r];
+            }
+            changing.Add(changes);
+        }
+        return Layers.Count;
     }
 
     // a record's run: the Edits it was handed before any layer, every record's Edits when last run, and each layer's Edits as far as it has gone
@@ -193,6 +231,9 @@ public sealed class RuntimeChain
         public IReadOnlyList<Edit> Project => project;
 
         public ILookup<FormKey, AppliedEdit>? Edits { get; set; }
+
+        // each reading layer's version when the outputs were last aligned
+        public long[]? Versions { get; set; }
 
         public List<IReadOnlyList<AppliedEdit>> Outputs { get; } = [];
 
@@ -209,32 +250,31 @@ public sealed class RuntimeChain
     {
         private readonly Lock _gate = new();
         private ILookup<FormKey, AppliedEdit>? _seen;
+        private long _version;
 
         public IProgress<RuntimeWork?> Progress => progress;
 
+        public long Version => VersionOf(chain.Current);
+
         // a new version only once the Edits of a record of a type the layer reads differ, so a change to other records leaves what it read be
-        public long Version
+        public long VersionOf(ILookup<FormKey, AppliedEdit> all)
         {
-            get
+            lock (_gate)
             {
-                var all = chain.Current;
-                lock (_gate)
+                if (_seen is null)
                 {
-                    if (_seen is null)
-                    {
-                        (_seen, field) = (all, 1);
-                    }
-                    else if (!ReferenceEquals(all, _seen))
-                    {
-                        var seen = _seen;
-                        if (reads.Any(t => recordsOf(t).Any(r => !seen[r.FormKey].Select(e => e.Edit).SequenceEqual(all[r.FormKey].Select(e => e.Edit)))))
-                        {
-                            field++;
-                        }
-                        _seen = all;
-                    }
-                    return field;
+                    (_seen, _version) = (all, 1);
                 }
+                else if (!ReferenceEquals(all, _seen))
+                {
+                    var seen = _seen;
+                    if (reads.Any(t => recordsOf(t).Any(r => !seen[r.FormKey].Select(e => e.Edit).SequenceEqual(all[r.FormKey].Select(e => e.Edit)))))
+                    {
+                        _version++;
+                    }
+                    _seen = all;
+                }
+                return _version;
             }
         }
 

@@ -118,6 +118,44 @@ public sealed class RuntimeChainTests
     }
 
     [Fact]
+    public void AnEditRunsAnotherRecordAgainOnlyFromTheFirstLayerWhatTheEditedRecordsChangeCanChangeOnIt()
+    {
+        var helmet = _master.Armors.AddNew("Helmet");
+        helmet.Name = "Helmet";
+        var armors = new[] { _modlist.Context(_cuirass), _modlist.Context(helmet) };
+        List<string> expanded = [];
+        Layer Naming(string mark) => new(
+            r =>
+            {
+                lock (expanded)
+                {
+                    expanded.Add($"{mark} {r.EditorId}");
+                }
+                return [new Edit(r.FormKey, new SetName(r.Name + mark))];
+            },
+            typeof(SetName));
+        // reads armors to change form lists, as FLM does
+        Layer Lists() => new(_ => [], typeof(AddToFormList)) { Reads = new HashSet<string> { "Armor" }, ReadsChange = new HashSet<string> { "FormList" } };
+        var listsOnly = Chain(type => type == "Armor" ? armors : [], Lists(), Naming("!"));
+        var namedFromLists = Chain(
+            type => type == "Armor" ? armors : [], Lists(), Naming("!"),
+            new Layer(r => [new Edit(r.FormKey, new SetName(r.Name + "?"))], typeof(SetName)) { Reads = new HashSet<string> { "FormList" }, ReadsChange = new HashSet<string> { "Armor" } },
+            Naming("#"));
+        foreach (var armor in armors)
+        {
+            listsOnly.Effects(armor, 2, _edits);
+            namedFromLists.Effects(armor, 4, _edits);
+        }
+        expanded.Clear();
+
+        _edits = new[] { AppliedEdit.Manual(new Edit(_cuirass.FormKey, new SetName("Breastplate"))) }.ToLookup(e => e.Edit.Target);
+        listsOnly.Effects(armors[1], 2, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Helmet!")]);
+        expanded.ShouldBeEmpty();
+        namedFromLists.Effects(armors[1], 4, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Helmet!"), new SetName("Helmet!?"), new SetName("Helmet!?#")]);
+        expanded.ShouldBe(["# Helmet"]);
+    }
+
+    [Fact]
     public void ALayerReadingTheTypeItExpandsIsHandedTheRecordItExpandsWithoutRunningItThroughTheLayersBeforeAgain()
     {
         var plain = 0;
@@ -188,9 +226,11 @@ public sealed class RuntimeChainTests
     {
         public IReadOnlySet<string>? Reads { get; init; }
 
+        public IReadOnlySet<string>? ReadsChange { get; init; }
+
         public Action<IRuntimeRecords>? Connected { get; init; }
 
-        public RuntimeLayerInfo Info => new("layer", changes.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "layer.dll"), Reads: Reads);
+        public RuntimeLayerInfo Info => new("layer", changes.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "layer.dll"), Reads: Reads, ReadsChange: ReadsChange);
 
         public IReadOnlyList<string> Problems => [];
 

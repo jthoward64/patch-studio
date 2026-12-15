@@ -18,6 +18,10 @@ public sealed record RecipeRunType(RecipeType? Declared, IReadOnlyList<SessionRe
     /// <summary>Its id.</summary>
     public string Id => Declared?.Id ?? SuggestionsId;
 
+    /// <summary>The versions of the patchers whose Recipes it runs, which a run keeps to tell when they change.</summary>
+    public string Version =>
+        string.Join(' ', Recipes.Select(r => r.Patcher).DistinctBy(p => p.Id).OrderBy(p => p.Id, StringComparer.Ordinal).Select(p => $"{p.Id}@{p.Version}"));
+
     /// <summary>Whether it runs its Recipes, so they suggest what they are less sure of; Apply Suggestions does not.</summary>
     public bool Running => Declared is not null;
 

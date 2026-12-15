@@ -90,7 +90,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 RunRecipesFor.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
-        Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default));
+        Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), _recipes.RerunAsync);
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;

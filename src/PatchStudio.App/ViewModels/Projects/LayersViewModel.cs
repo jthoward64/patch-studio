@@ -54,6 +54,12 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
 
     public bool IsActive => active;
 
+    /// <summary>What made the layer, for a generated one; null for a layer made by hand.</summary>
+    public LayerRun? Run { get; init; }
+
+    /// <summary>Whether it is a Recipe run's layer, which can be run again.</summary>
+    public bool Reruns => Run is { } run && !run.Generator.StartsWith("import:", StringComparison.Ordinal);
+
     public bool IsEnabled
     {
         get => enabled;
@@ -97,9 +103,13 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
     /// <param name="change">Runs a change to the project as the project view does, offering another layer when one is refused.</param>
     /// <param name="changed">Ticks after each change to the project.</param>
+    /// <param name="rerun">Runs a Recipe run's layer again, every record or only the changed ones.</param>
     public LayersViewModel(
-        Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed)
+        Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed,
+        Func<string, bool, Task>? rerun = null)
     {
+        Rerun = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id, false) ?? Task.CompletedTask);
+        RerunChanged = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id, true) ?? Task.CompletedTask);
         (_session, _project, _change) = (session, project, change);
         _refresh = changed.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Refresh());
         Add = ReactiveCommand.CreateFromTask<LayerTarget>(t => Edit(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), t.Name, t.Target))));
@@ -137,8 +147,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, MoveUp.ThrownExceptions, MoveDown.ThrownExceptions, Rename.ThrownExceptions,
-                NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
+                Add.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, RerunChanged.ThrownExceptions, MoveUp.ThrownExceptions,
+                MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
     }
@@ -169,6 +179,12 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     public ReactiveCommand<LayerRow, Unit> Activate { get; }
 
     public ReactiveCommand<LayerRow, Unit> Delete { get; }
+
+    /// <summary>Runs a Recipe run's layer again on every record it was asked about.</summary>
+    public ReactiveCommand<LayerRow, Unit> Rerun { get; }
+
+    /// <summary>Runs a Recipe run's layer again on the records whose reads changed.</summary>
+    public ReactiveCommand<LayerRow, Unit> RerunChanged { get; }
 
     public ReactiveCommand<LayerRow, Unit> MoveUp { get; }
 
@@ -236,7 +252,10 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         LayerTreeRow Row(StackItem item) => item switch
         {
             LayerItem l when byId.TryGetValue(l.Layer, out var layer) =>
-                new LayerRow(layer.Id, layer.Name, layer.Target, project.ActiveLayer == layer.Id, l.Enabled, (id, on) => _ = Edit(p => LayerOperations.SetEnabled(p, id, on))),
+                new LayerRow(layer.Id, layer.Name, layer.Target, project.ActiveLayer == layer.Id, l.Enabled, (id, on) => _ = Edit(p => LayerOperations.SetEnabled(p, id, on)))
+                {
+                    Run = layer.Run,
+                },
             FolderItem f => new FolderRow(f.Id, f.Name) { Children = [.. f.Items.Select(Row)] },
             _ => throw new ArgumentException($"No row for {item}", nameof(item)),
         };

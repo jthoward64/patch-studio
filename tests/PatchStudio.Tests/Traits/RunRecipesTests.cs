@@ -172,6 +172,47 @@ public sealed class RunRecipesTests
         session.Replay.Traits.ContainsKey(fixture.Armor).ShouldBeFalse();
     });
 
+    [Fact]
+    public Task RunningARunsLayerAgainOpensTheDialogOnWhatItWasRunWithAndReplacesItsContentInPlace() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var fixture = Fixture.Add(game);
+        using var project = await Opened(game, fixture).ConfigureAwait(true);
+        var session = project.Session!;
+        var on = true;
+        RunRecipesViewModel? reopened = null;
+        using var asked = project.AskRunRecipes.RegisterHandler(context =>
+        {
+            if (on)
+            {
+                context.Input.Selected = context.Input.Types.Single(t => t.Id == "r:marks");
+                context.Input.Selected.Settings.OfType<ToggleSettingViewModel>().Single().IsOn = true;
+            }
+            else
+            {
+                reopened = context.Input;
+                context.Input.Selected.Settings.OfType<ToggleSettingViewModel>().Single().IsOn = false;
+            }
+            context.SetOutput(true);
+        });
+        await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => session.Replay.Traits.ContainsKey(fixture.Armor), "the run's Trait").ConfigureAwait(true);
+        var made = session.Project.Active!;
+        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.Reruns), "the run's row").ConfigureAwait(true);
+        var row = project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.Id == made.Id);
+        on = false;
+
+        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+
+        reopened.ShouldNotBeNull().Selected.Id.ShouldBe("r:marks");
+        reopened.Targets.Single().Target.ShouldBe(made.Target);
+        await Ui.Until(() => !session.Replay.Traits.ContainsKey(fixture.Armor), "the Trait gone").ConfigureAwait(true);
+        var again = session.Project.Layers.Single(l => l.Id == made.Id);
+        (again.Rules.Count, again.Run!.Settings["mark"], session.Project.Layers.Count).ShouldBe((0, "false", 2));
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        session.Replay.Traits[fixture.Armor].Keys.ShouldBe(["r:marked"]);
+    });
+
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, Fixture fixture)
     {
         var project = ProjectSetup.Open(game.Write(), patchers: [fixture.Run, fixture.Other, fixture.Marks]);

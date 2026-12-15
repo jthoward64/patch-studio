@@ -4173,4 +4173,10 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>La capa {0} incorporó archivos de reglas que la lista de mods aún tiene instalados, así que el juego los vuelve a aplicar en {1} registros. Desactívalos en el gestor de mods: {2}</value>
   </data>
+  <data name="LayersRerun" xml:space="preserve">
+    <value>Ejecutar de nuevo…</value>
+  </data>
+  <data name="LayersRerunChanged" xml:space="preserve">
+    <value>Ejecutar de nuevo en los registros cambiados…</value>
+  </data>
 </root>

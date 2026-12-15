@@ -4173,4 +4173,10 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Le calque {0} a repris des fichiers de règles que la liste de mods a encore installés, donc le jeu les applique de nouveau sur {1} enregistrements. Désactivez-les dans le gestionnaire de mods : {2}</value>
   </data>
+  <data name="LayersRerun" xml:space="preserve">
+    <value>Relancer…</value>
+  </data>
+  <data name="LayersRerunChanged" xml:space="preserve">
+    <value>Relancer sur les enregistrements modifiés…</value>
+  </data>
 </root>

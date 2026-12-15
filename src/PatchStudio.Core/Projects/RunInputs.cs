@@ -19,6 +19,24 @@ public sealed record RunInputs(
     public static RunInputs None { get; } = new(
         new Dictionary<FormKey, string>(), new Dictionary<string, string>(), new Dictionary<string, string>(), null, new Dictionary<FormKey, AskedInputs>());
 
+    /// <summary>These inputs with the records asked about again taking what the newer run read, each fingerprint as the newer run took it.</summary>
+    /// <param name="newer">What the newer run read.</param>
+    /// <param name="again">The records the newer run was asked about.</param>
+    public RunInputs With(RunInputs newer, IReadOnlySet<FormKey> again) => new(
+        Merged(Forms, newer.Forms), Merged(Files, newer.Files), Merged(Listings, newer.Listings), newer.LoadOrder ?? LoadOrder,
+        Asked.Where(a => !again.Contains(a.Key)).Concat(newer.Asked).ToDictionary(a => a.Key, a => a.Value));
+
+    private static Dictionary<TKey, string> Merged<TKey>(IReadOnlyDictionary<TKey, string> older, IReadOnlyDictionary<TKey, string> newer)
+        where TKey : notnull
+    {
+        var merged = older.ToDictionary(p => p.Key, p => p.Value, older is Dictionary<TKey, string> d ? d.Comparer : null);
+        foreach (var (key, value) in newer)
+        {
+            merged[key] = value;
+        }
+        return merged;
+    }
+
     /// <summary>Whether the inputs are the same.</summary>
     public bool SameAs(RunInputs other) =>
         LoadOrder == other.LoadOrder && Same(Forms, other.Forms) && Same(Files, other.Files) && Same(Listings, other.Listings)

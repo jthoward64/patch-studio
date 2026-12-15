@@ -4227,4 +4227,10 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Layer {0} took in rule files the modlist still has installed, so the game applies them again on {1} records. Turn them off in the mod manager: {2}</value>
   </data>
+  <data name="LayersRerun" xml:space="preserve">
+    <value>Run Again…</value>
+  </data>
+  <data name="LayersRerunChanged" xml:space="preserve">
+    <value>Run Again on Changed Records…</value>
+  </data>
 </root>

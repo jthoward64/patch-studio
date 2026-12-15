@@ -51,34 +51,73 @@ internal sealed class RecipeRunner(
             {
                 remembered.Keep(asked.Selected.Id, asked.Selected.Values);
             }
-            await RunAsync(rows, asked).ConfigureAwait(true);
+            var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
+            await RunAsync(
+                rows.Count, s => [.. rows.GroupBy(r => r.Kind).SelectMany(g => s.Contexts(g.Key, g.Select(r => r.Record)))], r => names.GetValueOrDefault(r) ?? r.ToString(),
+                asked, null, generate).ConfigureAwait(true);
         }
+    }
+
+    /// <summary>Asks again how to run a Recipe run's layer, on what it was run with, then runs it again in place: on every record it was asked about,
+    /// or only those whose reads changed.</summary>
+    /// <param name="layer">The generated layer's ID.</param>
+    /// <param name="changedOnly">Whether only the records whose reads changed are asked about again.</param>
+    public async Task RerunAsync(string layer, bool changedOnly)
+    {
+        if (session() is not { } open || open.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Run: { } made } generated)
+        {
+            return;
+        }
+        var wanted = changedOnly ? await Task.Run(() => open.StalenessOf(layer).Records).ConfigureAwait(true) : [.. made.Inputs.Asked.Keys];
+        if (wanted.Count == 0)
+        {
+            return;
+        }
+        var records = await Task.Run(() => open.Resolved(wanted)).ConfigureAwait(true);
+        var asked = new RunRecipesViewModel(
+            open.Patchers, records.CountBy(r => r.RecordType).ToDictionary(), type => type == made.Generator ? made.Settings : remembered.Of(type),
+            [new(generated.Target, generated.Target == Core.Export.EspWriter.Id ? Strings.WriterPlugin : open.Writers.FirstOrDefault(w => w.Info.Id == generated.Target) is { } w ? WriterText.Name(w.Info) : generated.Target)]);
+        if (asked.Types.FirstOrDefault(t => t.Id == made.Generator) is { IsEnabled: true } type)
+        {
+            asked.Selected = type;
+        }
+        if (!await askRunRecipes.Handle(asked).ConfigureAwait(true))
+        {
+            return;
+        }
+        var only = changedOnly ? wanted.ToHashSet() : null;
+        var names = records.ToDictionary(r => r.FormKey, r => r.Name ?? r.EditorId ?? r.FormKey.ToString());
+        await RunAsync(
+            records.Count, _ => records, r => names.GetValueOrDefault(r) ?? r.ToString(), asked, layer,
+            step => change((s, p) => s.Rerun(layer, step, only, p))).ConfigureAwait(true);
     }
 
     /// <summary>
     /// Runs Recipes on the records and applies what they pick as one change, then offers to flag the records whose picks clashed and shows what
     /// the run left to know about.
     /// </summary>
-    /// <param name="rows">The records, of any types.</param>
+    /// <param name="count">How many records.</param>
+    /// <param name="read">The records, of any types, read off the UI thread.</param>
+    /// <param name="named">What a record is called in what the run says.</param>
     /// <param name="asked">The run as the dialog leaves it.</param>
-    public async Task RunAsync(IReadOnlyList<RecordRowViewModel> rows, RunRecipesViewModel asked)
+    /// <param name="again">The generated layer run again; null for a new run.</param>
+    /// <param name="into">Puts what the run gave into its layer.</param>
+    private async Task RunAsync(
+        int count, Func<ProjectSession, IReadOnlyList<IRecordContext>> read, Func<FormKey, string> named, RunRecipesViewModel asked, string? again,
+        Func<GeneratedStep, Task> into)
     {
-        if (rows.Count == 0)
-        {
-            return;
-        }
         var open = session()!;
         using var cancel = new CancellationTokenSource();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var (shown, finished) = (-1, false);
         // shown about once a percent; records finish on many threads, so a count can arrive after a larger one or after the run
-        var step = Math.Max(1, rows.Count / 100);
+        var step = Math.Max(1, count / 100);
         void Show(int done)
         {
-            if (!finished && !disposed() && (shown < 0 || done >= shown + step || (done == rows.Count && done > shown)))
+            if (!finished && !disposed() && (shown < 0 || done >= shown + step || (done == count && done > shown)))
             {
                 shown = done;
-                working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, rows.Count), (double)done / rows.Count, stop, Timed: true));
+                working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, count), (double)done / count, stop, Timed: true));
             }
         }
         Show(0);
@@ -89,8 +128,8 @@ internal sealed class RecipeRunner(
         {
             (run, problems) = await Task.Run(() =>
             {
-                List<IRecordContext> records = [.. rows.GroupBy(r => r.Kind).SelectMany(g => open.Contexts(g.Key, g.Select(r => r.Record)))];
-                var run = open.RunRecipes(records, asked.Ask(open.Patchers), progress, cancel.Token);
+                var records = read(open);
+                var run = open.RunRecipes(records, asked.Ask(open.Patchers), progress, again, cancel.Token);
                 // asked before the change, as coverage keeps its problems for the project as it stands
                 List<(FormKey, Problem)> found = [.. records.SelectMany(r => (open.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
                 return (run, found);
@@ -112,15 +151,14 @@ internal sealed class RecipeRunner(
         {
             return;
         }
-        if (RecipeRuns.Actions([run]) is { Count: > 0 } accepting)
+        if (RecipeRuns.Actions([run]) is var accepting && (accepting.Count > 0 || again is not null))
         {
             var type = asked.Selected;
-            await generate(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now) { Inputs = run.Inputs }, accepting))
+            await into(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now) { Inputs = run.Inputs }, accepting))
                 .ConfigureAwait(true);
         }
-        var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
         var clashing = run.Suggestions.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
-            .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, names[r], s.Trait.Trait.Info.DisplayName,
+            .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, named(r), s.Trait.Trait.Info.DisplayName,
                 open.Patchers.FindTrait(s.Clash!)?.Trait.Info.DisplayName ?? s.Clash))))
             .ToArray();
         if (clashing.Length > 0 && await askFlagClashes.Handle([.. clashing.Select(c => c.Line)]).ConfigureAwait(true))
@@ -131,7 +169,7 @@ internal sealed class RecipeRunner(
         {
             await showNotice.Handle(new NoticeList(
                 Strings.SuggestionProblemsTitle, Strings.SuggestionProblemsIntro,
-                [.. problems.Select(p => Punctuation.Labeled(names[p.Record], ProblemText.Of(p.Problem)))])).ConfigureAwait(true);
+                [.. problems.Select(p => Punctuation.Labeled(named(p.Record), ProblemText.Of(p.Problem)))])).ConfigureAwait(true);
         }
     }
 }

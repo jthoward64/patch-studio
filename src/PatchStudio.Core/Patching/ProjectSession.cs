@@ -171,15 +171,17 @@ public sealed class ProjectSession
     /// <summary>What runtime frameworks do to the record.</summary>
     public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => RuntimeEffects(_history.State, record);
 
-    /// <summary>What Recipes suggest for records and what taking it means, as <see cref="RunRecipes(IReadOnlyList{IRecordContext}, SuggestionAsk, IProgress{int}?, CancellationToken)"/>.</summary>
-    public RecipeRun RunRecipes(IReadOnlyList<IRecordContext> records, SuggestionAsk ask, CancellationToken cancel = default) => RunRecipes(records, ask, null, cancel);
+    /// <summary>What Recipes suggest for records and what taking it means, as <see cref="RunRecipes(IReadOnlyList{IRecordContext}, SuggestionAsk, IProgress{int}?, string?, CancellationToken)"/>.</summary>
+    public RecipeRun RunRecipes(IReadOnlyList<IRecordContext> records, SuggestionAsk ask, CancellationToken cancel = default) => RunRecipes(records, ask, null, null, cancel);
 
     /// <summary>What Recipes suggest for records and what taking it means, on the project as it stands.</summary>
     /// <param name="records">The records, read through <see cref="Contexts"/>.</param>
     /// <param name="ask">Which Recipes, and how.</param>
     /// <param name="done">Told how many records the Recipes are done with each time they are done with one, from the thread that asked them.</param>
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
-    public RecipeRun RunRecipes(IReadOnlyList<IRecordContext> records, SuggestionAsk ask, IProgress<int>? done, CancellationToken cancel = default)
+    /// <param name="again">The generated layer run again, whose inputs count the layers below it; null for a new run, whose inputs count the layers
+    /// up to the active one.</param>
+    public RecipeRun RunRecipes(IReadOnlyList<IRecordContext> records, SuggestionAsk ask, IProgress<int>? done, string? again = null, CancellationToken cancel = default)
     {
         var state = _history.State;
         var recorder = new InputRecorder();
@@ -189,7 +191,12 @@ public sealed class ProjectSession
             run = RecipeRuns.Run(state.Frameworks.Patchers, state.Replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, cancel);
         }
         _records.Resolve([.. recorder.Reads.Values.SelectMany(r => r.Forms).Distinct()]);
-        return run with { Inputs = new InputFingerprints(Modlist, _records.Known, f => state.Replay.AllOn[f]).Of(recorder) };
+        var enabled = state.Project.Enabled;
+        var counted = again is not null
+            ? enabled.TakeWhile(l => l.Id != again)
+            : enabled.Take(enabled.ToList().FindIndex(l => l.Id == state.Project.ActiveLayer) + 1);
+        var edits = EditsOf(state, counted);
+        return run with { Inputs = new InputFingerprints(Modlist, _records.Known, f => edits[f]).Of(recorder) };
     }
 
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
@@ -235,6 +242,70 @@ public sealed class ProjectSession
             Run = s.Run with { Inputs = FileInputs(s.Run.Settings["files"] is IReadOnlyList<TableRow> rows ? rows.Select(r => r.Cells[0]) : []) },
         }),
     ];
+
+    /// <summary>Whether the generated layer is stale, worked out from what its run read against the modlist and the layers below it now.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    /// <returns>Not stale for a layer made by hand.</returns>
+    public Staleness StalenessOf(string layer)
+    {
+        var state = _history.State;
+        if (state.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Run: { } run })
+        {
+            return Staleness.Fresh;
+        }
+        var inputs = run.Inputs;
+        var edits = EditsOf(state, state.Project.Enabled.TakeWhile(l => l.Id != layer));
+        _records.Resolve([.. inputs.Forms.Keys]);
+        var now = new InputFingerprints(Modlist, _records.Known, f => edits[f]);
+        var forms = inputs.Forms.Where(f => now.Form(f.Key) != f.Value).Select(f => f.Key).ToHashSet();
+        var files = inputs.Files.Where(f => now.File(f.Key) != f.Value).Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var listings = inputs.Listings.Where(f => now.Listing(f.Key) != f.Value).Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var order = inputs.LoadOrder is { } was && now.LoadOrder() != was;
+        var generator = GeneratorVersion(run.Generator) != run.Version;
+        List<StaleReason> reasons =
+        [
+            .. generator ? [StaleReason.Generator] : Array.Empty<StaleReason>(),
+            .. order ? [StaleReason.LoadOrder] : Array.Empty<StaleReason>(),
+            .. forms.Count > 0 ? [StaleReason.Records] : Array.Empty<StaleReason>(),
+            .. files.Count > 0 || listings.Count > 0 ? [StaleReason.Files] : Array.Empty<StaleReason>(),
+        ];
+        return new Staleness(
+            reasons,
+            [
+                .. inputs.Asked.Where(a => generator || (order && a.Value.LoadOrder) || a.Value.Forms.Any(forms.Contains) || a.Value.Files.Any(files.Contains)
+                    || a.Value.Listings.Any(listings.Contains)).Select(a => a.Key),
+            ]);
+    }
+
+    // the project's Edits the layers make, by record
+    private static ILookup<FormKey, AppliedEdit> EditsOf(SessionState state, IEnumerable<RulesLayer> layers)
+    {
+        var byLayer = LayerContent.EditsByLayer(state.Project, state.Replay);
+        return layers.SelectMany(l => byLayer[l.Id]).ToLookup(e => e.Edit.Target);
+    }
+
+    // the version a generator would run at now; null when it is gone
+    private string? GeneratorVersion(string generator) =>
+        generator.StartsWith("import:", StringComparison.Ordinal)
+            ? LayerRun.Imported(generator, new Dictionary<string, object>()).Version
+            : RecipeRunType.Of(Patchers).FirstOrDefault(t => t.Id == generator)?.Version;
+
+    /// <summary>Records read and found, wherever they are.</summary>
+    public IReadOnlyList<IRecordContext> Resolved(IEnumerable<FormKey> records)
+    {
+        List<FormKey> wanted = [.. records];
+        _records.Resolve(wanted);
+        return [.. wanted.Select(_records.Known).OfType<IRecordContext>()];
+    }
+
+    /// <summary>Runs a generated layer again in place, as one undo step: what the run gave replaces its content, or with <paramref name="only"/>
+    /// its content for those records alone, the rest of its rules kept for the other records.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="step">What running it again gave; its name and target are the layer's.</param>
+    /// <param name="only">The records run again; null when the whole layer was.</param>
+    /// <param name="progress">Told how far the change is.</param>
+    public ReplayResult Rerun(string layer, GeneratedStep step, IReadOnlySet<FormKey>? only = null, IProgress<ChangeProgress>? progress = null) =>
+        _history.Rerun(layer, step.Run, step.Actions, only, progress);
 
     /// <summary>Inputs of reading only these files, as their mods and stamps stand now.</summary>
     public RunInputs FileInputs(IEnumerable<string> paths) => new InputFingerprints(Modlist, _records.Known, _ => []).OfFiles(paths);

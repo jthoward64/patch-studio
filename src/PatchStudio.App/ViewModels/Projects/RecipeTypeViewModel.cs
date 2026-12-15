@@ -40,8 +40,7 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
     public string Id => _type.Id;
 
     /// <summary>The versions of the patchers whose Recipes it runs, which a run keeps to tell when they change.</summary>
-    public string Version =>
-        string.Join(' ', _type.Recipes.Select(r => r.Patcher).DistinctBy(p => p.Id).OrderBy(p => p.Id, StringComparer.Ordinal).Select(p => $"{p.Id}@{p.Version}"));
+    public string Version => _type.Version;
 
     public string Name { get; }
 

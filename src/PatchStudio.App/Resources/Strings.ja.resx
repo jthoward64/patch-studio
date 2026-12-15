@@ -4173,4 +4173,10 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>レイヤー {0} は、modlist にまだインストールされているルールファイルを取り込んだため、ゲームは {1} 件のレコードに再び適用します。mod マネージャーで無効にしてください: {2}</value>
   </data>
+  <data name="LayersRerun" xml:space="preserve">
+    <value>再実行…</value>
+  </data>
+  <data name="LayersRerunChanged" xml:space="preserve">
+    <value>変更されたレコードで再実行…</value>
+  </data>
 </root>

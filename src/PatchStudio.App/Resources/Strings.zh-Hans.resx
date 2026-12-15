@@ -4173,4 +4173,10 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>图层 {0} 导入的规则文件仍安装在 modlist 中，游戏会在 {1} 条记录上再次应用它们。请在模组管理器中关闭：{2}</value>
   </data>
+  <data name="LayersRerun" xml:space="preserve">
+    <value>重新运行…</value>
+  </data>
+  <data name="LayersRerunChanged" xml:space="preserve">
+    <value>对已更改的记录重新运行…</value>
+  </data>
 </root>

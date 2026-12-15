@@ -4173,4 +4173,10 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Ebene {0} hat Regeldateien übernommen, die die Modliste noch installiert hat, daher wendet das Spiel sie auf {1} Records erneut an. Schalten Sie sie im Mod-Manager ab: {2}</value>
   </data>
+  <data name="LayersRerun" xml:space="preserve">
+    <value>Erneut ausführen…</value>
+  </data>
+  <data name="LayersRerunChanged" xml:space="preserve">
+    <value>Auf geänderten Records erneut ausführen…</value>
+  </data>
 </root>

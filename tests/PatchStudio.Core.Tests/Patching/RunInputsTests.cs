@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -48,6 +49,44 @@ public sealed class RunInputsTests
         var layer = new RulesLayer("r", "Run", PatchStudio.Core.Export.EspWriter.Id, [], []) { Run = new LayerRun("t", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = inputs } };
         ProjectFolder.Save(tree.Path("P"), new Project("P", null, [layer], [new LayerItem("r")], "r"));
         ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single().Run!.Inputs.SameAs(inputs).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void AGeneratedLayerGoesStaleForTheRecordsWhoseReadsALayerBelowChangesAndRunningThoseAgainKeepsTheRest()
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var cuirass = armory.Armors.AddNew("Cuirass");
+        var boots = armory.Armors.AddNew("Boots");
+        var helmet = armory.Armors.AddNew("Helmet");
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Reading(boots.FormKey)]);
+        var ask = new SuggestionAsk([.. session.Patchers.Recipes], Running: true);
+        RecipeRun Run(string? again, params FormKey[] records) => session.RunRecipes(session.Resolved(records), ask, null, again, TestContext.Current.CancellationToken);
+        var first = Run(null, cuirass.FormKey, helmet.FormKey);
+        var made = new LayerRun(RecipeRunType.SuggestionsId, "x", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
+        var tag = new AddRule(new Edit(cuirass.FormKey, new SetName("Tagged")));
+        session.Generate("run", new GeneratedStep("Run", PatchStudio.Core.Export.EspWriter.Id, made with { Inputs = first.Inputs }, [tag]));
+
+        var fresh = session.StalenessOf("run");
+        (fresh.Reasons.Single(), fresh.Records.Count).ShouldBe((StaleReason.Generator, 2));
+        session.Edit(p => LayerOperations.Rerun(p, "run", p.Layers.Single(l => l.Id == "run").Rules, [], p.Layers.Single(l => l.Id == "run").Run! with { Version = $"reading@{new Version(1, 0)}" }));
+        session.StalenessOf("run").Stale.ShouldBeFalse();
+
+        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        session.Do([new AddRule(new Edit(cuirass.FormKey, new SetField(RecordField.Weight, 3)))]);
+
+        var stale = session.StalenessOf("run");
+        (stale.Reasons.Single(), stale.Records.Single()).ShouldBe((StaleReason.Records, cuirass.FormKey));
+        var again = Run("run", cuirass.FormKey);
+        var rerun = session.Project.Layers.Single(l => l.Id == "run").Run! with { Inputs = again.Inputs, Ran = DateTimeOffset.UnixEpoch.AddDays(1) };
+        session.Rerun("run", new GeneratedStep("Run", PatchStudio.Core.Export.EspWriter.Id, rerun, [new AddRule(new Edit(cuirass.FormKey, new SetName("Again")))]), new HashSet<FormKey> { cuirass.FormKey });
+
+        session.StalenessOf("run").Stale.ShouldBeFalse();
+        var layer = session.Project.Layers.Single(l => l.Id == "run");
+        layer.Run!.Inputs.Asked.Keys.ShouldBe([cuirass.FormKey, helmet.FormKey], ignoreOrder: true);
+        session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).OfType<SetName>().ShouldBe([new SetName("Again")]);
+        session.Undo();
+        session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).OfType<SetName>().ShouldBe([new SetName("Tagged")]);
     }
 
     // a Recipe reading another record, a mesh named after the record, a folder listing and the load order

@@ -15,7 +15,11 @@ internal static class LayerXml
         new XAttribute("id", layer.Id),
         new XAttribute("name", layer.Name),
         new XAttribute("target", layer.Target),
-        layer.Run is { } run ? RunElement(run, ContentHash(layer)) : Content(layer));
+        layer.Run is { } run ? RunElement(run, ContentHash(layer)) : Content(layer),
+        layer.Mask.Count == 0
+            ? null
+            : new XElement(Name("mask"), layer.Mask.Select(m => new XElement(
+                Name("entry"), new XAttribute("record", m.Record.ToString()), m.Change is { } change ? ChangeXml.ToXml(change) : null))));
 
     /// <summary>A generated layer's content, as <c>runs/&lt;hash&gt;.xml</c> holds it.</summary>
     public static XElement RunContentXml(RulesLayer layer) => new(Name("content"), Content(layer), layer.Run is { } run ? RunInputsXml.ToXml(run.Inputs) : null);
@@ -78,6 +82,7 @@ internal static class LayerXml
         {
             return null;
         }
+        var mask = element.Element(Name("mask"))?.Elements(Name("entry")).Select(Masked).ToList() ?? [];
         LayerRun? run = null;
         if (element.Element(Name("run")) is { } ran)
         {
@@ -90,9 +95,22 @@ internal static class LayerXml
         }
         var rules = element.Element(Name("rules"))?.Elements(Name("rule")).Select(RuleXml.FromXml).ToList() ?? [];
         var created = element.Element(Name("created"))?.Elements(Name("createRecord")).Select(Created).ToList() ?? [];
-        return !lenient && (rules.Contains(null) || created.Contains(null))
+        return !lenient && (rules.Contains(null) || created.Contains(null) || mask.Contains(null))
             ? null
-            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run };
+            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Mask = [.. mask.OfType<MaskEntry>()] };
+    }
+
+    private static MaskEntry? Masked(XElement e)
+    {
+        if (!FormKey.TryFactory((string?)e.Attribute("record"), out var record))
+        {
+            return null;
+        }
+        if (e.Elements().FirstOrDefault() is not { } change)
+        {
+            return new MaskEntry(record);
+        }
+        return ChangeXml.FromXml(change) is { } read ? new MaskEntry(record, read) : null;
     }
 
     private static CreateRecord? Created(XElement e) =>

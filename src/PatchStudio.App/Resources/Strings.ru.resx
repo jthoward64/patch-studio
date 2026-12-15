@@ -4179,4 +4179,10 @@
   <data name="LayersRerunChanged" xml:space="preserve">
     <value>Запустить снова для изменённых записей…</value>
   </data>
+  <data name="EditsRemoveFromLayer" xml:space="preserve">
+    <value>Убрать из его слоя</value>
+  </data>
+  <data name="EditsRemoveFromLayerTip" xml:space="preserve">
+    <value>Исключает правку из слоя, который её делает, что бы ни давали его правила или повторный запуск; отмена возвращает её</value>
+  </data>
 </root>

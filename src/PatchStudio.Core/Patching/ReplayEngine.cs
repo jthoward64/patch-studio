@@ -25,14 +25,20 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
     private PatcherSessions? _sessions;
     private StepIndex? _index;
     private ReplayState _state = ReplayState.None;
+    private LayerMasks _masks = LayerMasks.None;
 
     /// <summary>Brings the replay to the actions; with patchers other than the last ones, every record is replayed.</summary>
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
     /// <param name="sessions">The installed patchers, opened for the modlist.</param>
     /// <param name="recreated">The records the project creates that were made again or are gone since the last change.</param>
     /// <param name="progress">Told the share of records replayed.</param>
-    public ReplayResult Apply(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlyCollection<FormKey> recreated, IProgress<double>? progress = null)
+    /// <param name="masks">What each layer leaves out; nothing when null.</param>
+    public ReplayResult Apply(
+        IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlyCollection<FormKey> recreated, IProgress<double>? progress = null, LayerMasks? masks = null)
     {
+        masks ??= LayerMasks.None;
+        var masked = masks.ChangedFrom(_masks).ToList();
+        _masks = masks;
         if (!ReferenceEquals(sessions, _sessions))
         {
             (_sessions, _index, _state) = (sessions, null, ReplayState.None);
@@ -62,6 +68,7 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
             affected.UnionWith(step.Forms!.Where(f => index.NamedRecord(f) is not null));
         }
         affected.UnionWith(foundAgain);
+        affected.UnionWith(masked.Where(f => Context(index, f) is not null));
 
         // a record of a type that steps were added for changes only from the first added step that matches it
         var addedOf = index.Types.ToDictionary(t => t, t => index.OfType(t).Where(p => added.Contains(index.Steps[p])).ToList(), StringComparer.Ordinal);
@@ -131,7 +138,7 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
     /// <summary>Keeps nothing of the replays so far, so the next replays every record from nothing; for after a change that failed partway.</summary>
     public void Forget()
     {
-        (_index, _state) = (null, ReplayState.None);
+        (_index, _state, _masks) = (null, ReplayState.None, LayerMasks.None);
         _reached.Clear();
         _types.Forget();
     }
@@ -140,11 +147,13 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
     /// <param name="actions">Actions not yet recorded, oldest first, with no gestures.</param>
     /// <param name="sessions">The installed patchers, opened for the modlist.</param>
     /// <param name="only">The records to replay.</param>
-    public ReplayResult Trial(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlySet<FormKey> only)
+    /// <param name="masks">What each layer leaves out; the replay's own when null.</param>
+    public ReplayResult Trial(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlySet<FormKey> only, LayerMasks? masks = null)
     {
         var index = new StepIndex(_compile, records, _types.Typed, only);
         index.Update(actions, []);
-        var (state, _) = ReplayState.None.With(only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions) : null), index.Positions);
+        var (state, _) = ReplayState.None.With(
+            only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions, masks) : null), index.Positions);
         return new ReplayResult(state, index.Rules, Problems(index, state), index.Flags, null, index.Positions);
     }
 
@@ -165,7 +174,7 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
     private (bool Changed, RecordOutcome? Outcome) Probe(
         StepIndex index, IRecordContext record, PatcherSessions sessions, IEnumerable<int> positions, IReadOnlyList<string> listed, HashSet<ReplayStep> added)
     {
-        var replay = new RecordReplay(record, sessions, modlist!);
+        var replay = new RecordReplay(record, sessions, modlist!, _masks);
         var applied = _state.Outcomes.GetValueOrDefault(record.FormKey)?.Applied.Select(index.PositionOf) ?? [];
         foreach (var position in StepIndex.Merge(applied, positions))
         {
@@ -204,9 +213,9 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
         }
     }
 
-    private RecordOutcome? Run(StepIndex index, IRecordContext record, PatcherSessions sessions)
+    private RecordOutcome? Run(StepIndex index, IRecordContext record, PatcherSessions sessions, LayerMasks? masks = null)
     {
-        var replay = new RecordReplay(record, sessions, modlist!);
+        var replay = new RecordReplay(record, sessions, modlist!, masks ?? _masks);
         foreach (var position in index.StepsFor(record.FormKey, ListedUnder(index, record.FormKey)))
         {
             replay.Run(index.Steps[position], position);

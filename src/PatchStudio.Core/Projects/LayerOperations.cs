@@ -43,6 +43,17 @@ public static class LayerOperations
         return project with { Stack = Insert(Without(project.Stack, layer), below, item) };
     }
 
+    /// <summary>The project with the entries added to the layer's mask, each once.</summary>
+    public static Project Mask(Project project, string layer, IEnumerable<MaskEntry> entries) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer ? l with { Mask = [.. l.Mask.Concat(entries).Distinct()] } : l)] };
+
+    /// <summary>The project with the entries taken out of the layer's mask.</summary>
+    public static Project Unmask(Project project, string layer, IEnumerable<MaskEntry> entries)
+    {
+        var gone = entries.ToHashSet();
+        return project with { Layers = [.. project.Layers.Select(l => l.Id == layer ? l with { Mask = [.. l.Mask.Where(m => !gone.Contains(m))] } : l)] };
+    }
+
     /// <summary>The project with a generated layer's content and run replaced by what running it again gave, its mask and place kept.</summary>
     /// <param name="project">The project.</param>
     /// <param name="layer">The generated layer's ID.</param>

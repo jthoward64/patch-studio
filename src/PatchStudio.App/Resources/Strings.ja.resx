@@ -4179,4 +4179,10 @@
   <data name="LayersRerunChanged" xml:space="preserve">
     <value>変更されたレコードで再実行…</value>
   </data>
+  <data name="EditsRemoveFromLayer" xml:space="preserve">
+    <value>そのレイヤーから外す</value>
+  </data>
+  <data name="EditsRemoveFromLayerTip" xml:space="preserve">
+    <value>その編集を作るレイヤーから外します。レイヤーのルールや再実行が何を出しても外れたままです。元に戻すと戻ります</value>
+  </data>
 </root>

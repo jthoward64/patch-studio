@@ -48,6 +48,32 @@ public sealed class EditsViewTests
     });
 
     [Fact]
+    public Task RemovingAnEditFromItsLayerMasksItThereEvenInAGeneratedLayerAndUndoBringsItBack() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        plate.Name = "Plate Cuirass";
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the plate to be listed").ConfigureAwait(true);
+        var run = new Core.Projects.LayerRun("x", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
+        await project.GenerateAsync(new Core.Projects.GeneratedStep("Run", Core.Export.EspWriter.Id, run, [new Core.Projects.AddRule(new Edit(plate.FormKey, new SetField(RecordField.Weight, 9)))]))
+            .ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        var edits = project.Document!.Edits;
+        project.Document.ShowsEdits = true;
+        await Ui.Until(() => edits.Rows.Count == 1, "the run's Edit", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        edits.SelectedRows = edits.Rows;
+
+        await edits.RemoveFromLayer.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => edits.Rows.Count == 0, "the Edit left out", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        var layer = project.Session!.Project.Active.ShouldNotBeNull();
+        (layer.Run is not null, layer.Mask.Single().Part).ShouldBe((true, ChangeParts.Of(new SetField(RecordField.Weight, 9))));
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => edits.Rows.Count == 1, "the Edit back").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task ShowingTheTraitThatMadeAnEditSwitchesToTheTraitsViewAndMarksThatPatchersSectionForAMoment() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

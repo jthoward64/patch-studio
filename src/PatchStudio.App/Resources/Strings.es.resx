@@ -4179,4 +4179,10 @@
   <data name="LayersRerunChanged" xml:space="preserve">
     <value>Ejecutar de nuevo en los registros cambiados…</value>
   </data>
+  <data name="EditsRemoveFromLayer" xml:space="preserve">
+    <value>Quitar de su capa</value>
+  </data>
+  <data name="EditsRemoveFromLayerTip" xml:space="preserve">
+    <value>Deja la edición fuera de la capa que la hace, den lo que den sus reglas o una nueva ejecución; deshacer la devuelve</value>
+  </data>
 </root>

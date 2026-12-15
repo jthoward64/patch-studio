@@ -393,6 +393,43 @@ public sealed class FrameworkLayerTests
         session.Project.Layers.Single(l => l.Id == "g").Run.ShouldBe(run);
     }
 
+    [Fact]
+    public void AMaskLeavesARecordOrOnePartOutOfItsLayerReplayingOnlyThoseRecordsAndOutlivesARerun()
+    {
+        using var game = new Game();
+        var tag = new AddKeyword(new KeywordForm(game.Keyword));
+        var rule = new Rule(new AnyOf([new FormIs(game.Hood), new FormIs(game.Boots)]), [tag, new SetName("Tagged")]);
+        var run = new LayerRun("x", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
+        var project = Layered(active: "g") with
+        {
+            Layers = [.. Layered("g").Layers, new RulesLayer("g", "Run", EspWriter.Id, [rule], []) { Run = run }],
+            Stack = [new LayerItem("p"), new LayerItem("g"), new LayerItem("f")],
+        };
+        var session = game.Open(project);
+        Change[] On(FormKey record) => [.. session.Replay.AllOn[record].Select(e => e.Edit.Change)];
+        On(game.Boots).ShouldBe([tag, new SetName("Tagged")]);
+
+        var replay = session.Do([new MaskEdits("g", [new MaskEntry(game.Boots), new MaskEntry(game.Hood, new AddKeyword(new KeywordForm(FormKey.Factory("000123:Other.esp"))))])]);
+
+        replay.Changed.ShouldNotBeNull().ShouldBe([game.Boots, game.Hood], ignoreOrder: true);
+        On(game.Boots).ShouldBeEmpty();
+        On(game.Hood).ShouldBe([tag, new SetName("Tagged")]);
+        session.Do([new MaskEdits("g", [new MaskEntry(game.Hood, new AddKeyword(new KeywordForm(game.Keyword)))])]);
+        On(game.Hood).ShouldBe([new SetName("Tagged")]);
+        session.UnusedMask("g").ShouldBe([new MaskEntry(game.Hood, new AddKeyword(new KeywordForm(FormKey.Factory("000123:Other.esp"))))]);
+        session.Edit(p => LayerOperations.Rerun(p, "g", [rule with { Changes = [tag, new SetName("Again")] }], [], run with { Version = "2" }));
+        On(game.Hood).ShouldBe([new SetName("Again")]);
+        On(game.Boots).ShouldBeEmpty();
+        session.Undo();
+        session.Undo();
+        On(game.Hood).ShouldBe([tag, new SetName("Tagged")]);
+        session.Project.Layers.Single(l => l.Id == "g").Mask.Select(m => m.Record).ShouldBe([game.Boots, game.Hood]);
+
+        using var tree = new TempTree();
+        ProjectFolder.Save(tree.Path("P"), session.Project);
+        ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single(l => l.Id == "g").Mask.ShouldBe(session.Project.Layers.Single(l => l.Id == "g").Mask);
+    }
+
     private static Project Layered(string active) => new(
         "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")], active);
 

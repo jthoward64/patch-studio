@@ -10,10 +10,25 @@ SPDX-License-Identifier: GPL-3.0-only
   <!-- a layer: made by hand, holding its content, or generated, naming its run and the content the run gave -->
   <xs:element name="layer">
     <xs:complexType>
-      <xs:choice>
-        <xs:element name="run" type="p:Run"/>
-        <xs:group ref="p:Content"/>
-      </xs:choice>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element name="run" type="p:Run"/>
+          <xs:group ref="p:Content"/>
+        </xs:choice>
+        <!-- what the layer leaves out: a record, or the part of a record the change decides -->
+        <xs:element name="mask" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="entry" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:group ref="p:Change" minOccurs="0"/>
+                  <xs:attribute name="record" type="p:Form" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
       <xs:attribute name="id" type="p:LayerId" use="required"/>
       <xs:attribute name="name" type="xs:string" use="required"/>

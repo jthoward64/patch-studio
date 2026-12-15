@@ -23,13 +23,16 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <summary>What made it, for a generated layer, whose content changes only by running again; null for a layer made by hand.</summary>
     public LayerRun? Run { get; init; }
 
+    /// <summary>What the layer leaves out of what its rules do, kept through reruns.</summary>
+    public IReadOnlyList<MaskEntry> Mask { get; init; } = [];
+
     /// <summary>The ID of the framework writer that writes it, whose framework applies it in game; null when a plugin holds it.</summary>
     public string? Framework => Target is Export.EspWriter.Id or Export.SpriggitWriter.Id ? null : Target;
 
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
-        && Equals(Run, other.Run);
+        && Equals(Run, other.Run) && Mask.SequenceEqual(other.Mask);
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Id, Name, Target, Rules.Count, Created.Count);

@@ -85,7 +85,7 @@ internal sealed class SessionHistory
             {
                 var project = _history.Current;
                 var active = layer = project.Active ?? throw new InvalidOperationException("The project has no layer to record into");
-                if (active.Run is not null && step.Any(a => a is not (SetFlag or DismissSuggestion)))
+                if (active.Run is not null && step.Any(a => a is not (SetFlag or DismissSuggestion or MaskEdits)))
                 {
                     throw new InexpressibleStepException(active.Id, [], false, [active.Target]) { Generated = true };
                 }
@@ -361,7 +361,7 @@ internal sealed class SessionHistory
         }
         var (createProblems, recreated) = _records.Create(actions);
         _records.Resolve(actions.Skip(Shared(before.Actions, actions)).SelectMany(ActionTargets.Of));
-        var replay = _replay.Apply(actions, frameworks.Patchers, recreated, progress).With(createProblems).With(project.Dismissals, before.Replay);
+        var replay = _replay.Apply(actions, frameworks.Patchers, recreated, progress, LayerMasks.Of(project)).With(createProblems).With(project.Dismissals, before.Replay);
         _records.Resolve(replay.Changed ?? replay.EditsOn.Select(e => e.Key));
         Log.For("Replay").Replayed(actions.Count, replay.EditsOn.Count, replay.Changed?.Count ?? replay.EditsOn.Count, replay.Problems.Count, started);
         return new SessionState(replay, before.EditVersion + 1, frameworks, project, actions, _history.CanUndo, _history.CanRedo);
@@ -404,6 +404,28 @@ internal sealed class SessionHistory
                 return TraitKeywords.Given(found, Contract.Edits.EffectiveContext.Of(record, edits.Select(e => e.Edit), _modlist)).Select(k => (k, record.FormKey));
             }),
         ];
+    }
+
+    /// <summary>The mask entries of the layer that leave nothing out now: the layer's rules give nothing they name.</summary>
+    public IReadOnlyList<MaskEntry> UnusedMask(string layer)
+    {
+        var state = State;
+        if (state.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Mask.Count: > 0 } masked)
+        {
+            return [];
+        }
+        var bare = state.Project with { Layers = [.. state.Project.Layers.Select(l => l.Id == layer ? l with { Mask = [] } : l)] };
+        var records = masked.Mask.Select(m => m.Record).ToHashSet();
+        _records.Resolve(records);
+        var trial = _replay.Trial(bare.Actions, state.Frameworks.Patchers, records, LayerMasks.Of(bare));
+        var own = masked.Rules.ToHashSet(ReferenceEqualityComparer.Instance);
+        var given = trial.All.Where(e => e.Origin.Own() is { } o && own.Contains(o.Rule)).ToLookup(e => e.Edit.Target);
+        var traits = masked.Rules.SelectMany(r => r.Changes.OfType<Contract.Edits.HasTrait>()).Select(t => t.Trait).ToHashSet(StringComparer.Ordinal);
+        bool Used(MaskEntry entry) => entry.Part is not { } part
+            ? given[entry.Record].Any() || (trial.Traits.GetValueOrDefault(entry.Record)?.Keys.Any(traits.Contains) ?? false)
+            : given[entry.Record].Any(e => Contract.Edits.ChangeParts.Of(e.Edit.Change) == part)
+              || (part.Kind == Contract.Edits.ChangePartKind.Trait && (trial.Traits.GetValueOrDefault(entry.Record)?.ContainsKey((string)part.Key!) ?? false));
+        return [.. masked.Mask.Where(m => !Used(m))];
     }
 
     internal ReplayResult Trial(IReadOnlyList<ProjectAction> actions, IReadOnlySet<FormKey> records)

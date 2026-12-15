@@ -4179,4 +4179,10 @@
   <data name="LayersRerunChanged" xml:space="preserve">
     <value>Relancer sur les enregistrements modifiés…</value>
   </data>
+  <data name="EditsRemoveFromLayer" xml:space="preserve">
+    <value>Retirer de son calque</value>
+  </data>
+  <data name="EditsRemoveFromLayerTip" xml:space="preserve">
+    <value>Retire la modification du calque qui la fait, quoi que donnent ses règles ou une nouvelle exécution ; annuler la rétablit</value>
+  </data>
 </root>

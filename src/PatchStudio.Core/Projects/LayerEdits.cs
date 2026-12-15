@@ -7,7 +7,8 @@ namespace PatchStudio.Core.Projects;
 
 public static class LayerEdits
 {
-    /// <summary>The project with the actions applied: rules and created records to the layer, flags and dismissals to the project.</summary>
+    /// <summary>The project with the actions applied: rules and created records to the layer, masks to the layers they name, flags and
+    /// dismissals to the project.</summary>
     /// <param name="project">The project.</param>
     /// <param name="layer">The ID of the layer the actions edit.</param>
     /// <param name="actions">Actions with no gestures, in order.</param>
@@ -20,6 +21,7 @@ public static class LayerEdits
         List<CreateRecord>? created = null;
         Dictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind>? flags = null;
         Dictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>>? dismissals = null;
+        Project? masked = null;
         foreach (var action in actions)
         {
             switch (action)
@@ -62,6 +64,9 @@ public static class LayerEdits
                         }
                     }
                     break;
+                case MaskEdits mask:
+                    masked = mask.Unmask ? LayerOperations.Unmask(masked ?? project, mask.Layer, mask.Entries) : LayerOperations.Mask(masked ?? project, mask.Layer, mask.Entries);
+                    break;
                 case DismissSuggestion dismiss:
                     dismissals ??= [with(project.Dismissals)];
                     foreach (var record in dismiss.Records)
@@ -73,11 +78,12 @@ public static class LayerEdits
                     throw new ArgumentException($"{action} is a gesture, resolved to rules before it is applied", nameof(actions));
             }
         }
+        var layers = (masked ?? project).Layers;
         return project with
         {
             Layers = rules is null && created is null
-                ? project.Layers
-                : [.. project.Layers.Select(l => ReferenceEquals(l, edited) ? l with { Rules = rules ?? l.Rules, Created = created ?? l.Created } : l)],
+                ? layers
+                : [.. layers.Select(l => l.Id == layer ? l with { Rules = rules ?? l.Rules, Created = created ?? l.Created } : l)],
             Flags = flags ?? project.Flags,
             Dismissals = dismissals ?? project.Dismissals,
         };

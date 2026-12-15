@@ -83,6 +83,12 @@ public sealed record RemoveRecord(FormKey Record) : ProjectAction;
 /// <param name="Records">The records it was dismissed for.</param>
 public sealed record DismissSuggestion(string Recipe, string Trait, IReadOnlyList<FormKey> Records) : ProjectAction;
 
+/// <summary>Leaves the entries out of a layer, whichever layer is active, so its rules no longer give what they name.</summary>
+/// <param name="Layer">The layer's ID.</param>
+/// <param name="Entries">What to leave out.</param>
+/// <param name="Unmask">Whether the entries are taken out of the mask instead.</param>
+public sealed record MaskEdits(string Layer, IReadOnlyList<MaskEntry> Entries, bool Unmask = false) : ProjectAction;
+
 /// <param name="Flag">The records' flag from now on; <see cref="FlagKind.None"/> clears it.</param>
 /// <param name="Records">The records flagged.</param>
 public sealed record SetFlag(FlagKind Flag, IReadOnlyList<FormKey> Records) : ProjectAction;

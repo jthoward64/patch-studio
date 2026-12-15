@@ -307,6 +307,12 @@ public sealed class ProjectSession
     public ReplayResult Rerun(string layer, GeneratedStep step, IReadOnlySet<FormKey>? only = null, IProgress<ChangeProgress>? progress = null) =>
         _history.Rerun(layer, step.Run, step.Actions, only, progress);
 
+    /// <summary>The enabled layer holding the rule; null when none does.</summary>
+    public string? LayerOf(Contract.Rules.Rule rule) => _history.State.Project.Enabled.FirstOrDefault(l => l.Rules.Contains(rule, ReferenceEqualityComparer.Instance))?.Id;
+
+    /// <inheritdoc cref="SessionHistory.UnusedMask"/>
+    public IReadOnlyList<MaskEntry> UnusedMask(string layer) => _history.UnusedMask(layer);
+
     /// <summary>Inputs of reading only these files, as their mods and stamps stand now.</summary>
     public RunInputs FileInputs(IEnumerable<string> paths) => new InputFingerprints(Modlist, _records.Known, _ => []).OfFiles(paths);
 

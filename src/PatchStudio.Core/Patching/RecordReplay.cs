@@ -9,12 +9,12 @@ using PatchStudio.Core.Projects;
 namespace PatchStudio.Core.Patching;
 
 /// <summary>Runs the steps that may apply to one record in order, each filter seeing the record as the steps before it leave it.</summary>
-internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessions, IModlistContext modlist)
+internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessions, IModlistContext modlist, LayerMasks masks)
 {
     // runtime: the step's layer when a framework applies it in game, null when a plugin holds it
     private readonly List<(int Position, AppliedEdit Edit, RuleLayer? Runtime)> _changes = [];
     // a Trait whose patcher is not installed stays in force by name, expanding to nothing
-    private readonly List<(string Name, SessionTrait? Trait, string? Recipe, Rule Rule, int Position, RuleLayer? Runtime)> _traits = [];
+    private readonly List<(string Name, SessionTrait? Trait, string? Recipe, Rule Rule, int Position, RuleLayer? Runtime, string? Layer)> _traits = [];
     private readonly List<ReplayStep> _applied = [];
     private readonly List<Problem> _problems = [];
 
@@ -29,12 +29,13 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
     /// <param name="position">Its position, after those of the steps run before it.</param>
     public void Run(ReplayStep step, int position)
     {
-        if (!Matches(step))
+        if (!Matches(step) || masks.For(step.Layer?.Id, record.FormKey) is { Whole: true })
         {
             return;
         }
         _applied.Add(step);
-        foreach (var change in step.Rule.Changes)
+        var mask = masks.For(step.Layer?.Id, record.FormKey);
+        foreach (var change in step.Rule.Changes.Where(c => mask?.Leaves(c) != true))
         {
             Apply(change, step, position);
         }
@@ -65,7 +66,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
                 {
                     _problems.Add(new TraitMissing(has.Trait));
                 }
-                Assert(has.Trait, trait, has.Recipe, rule, position, Runtime(step));
+                Assert(has.Trait, trait, has.Recipe, rule, position, Runtime(step), step.Layer?.Id);
                 break;
             case NotTrait not:
                 if (_traits.RemoveAll(t => t.Name == not.Trait) > 0)
@@ -85,11 +86,11 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
     }
 
     // applying a Trait takes off the others in its exclusive group, and asserting it again moves it to this position
-    private void Assert(string name, SessionTrait? trait, string? recipe, Rule rule, int position, RuleLayer? runtime)
+    private void Assert(string name, SessionTrait? trait, string? recipe, Rule rule, int position, RuleLayer? runtime, string? layer)
     {
         var group = trait?.Trait.Info.ExclusiveGroup;
         _traits.RemoveAll(t => t.Name == name || (group is not null && t.Trait?.Trait.Info.ExclusiveGroup == group));
-        _traits.Add((name, trait, recipe, rule, position, runtime));
+        _traits.Add((name, trait, recipe, rule, position, runtime, layer));
         _view = null;
     }
 
@@ -106,9 +107,11 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
             return [.. _changes.Select(c => (c.Edit, c.Runtime))];
         }
         var placed = installed.ToDictionary(t => t.Name, t => t, StringComparer.Ordinal);
-        var expanded = sessions.Expand(record, installed.Select(t => t.Trait!)).Select(e => placed[e.Trait.QualifiedName] is var by
-            ? (by.Position, Kind: 0, Edit: new AppliedEdit(e.Edit, new ProjectOrigin(by.Rule, e.Trait.QualifiedName, by.Recipe)), by.Runtime)
-            : default);
+        var expanded = sessions.Expand(record, installed.Select(t => t.Trait!))
+            .Where(e => masks.For(placed[e.Trait.QualifiedName].Layer, record.FormKey)?.Leaves(e.Edit.Change) != true)
+            .Select(e => placed[e.Trait.QualifiedName] is var by
+                ? (by.Position, Kind: 0, Edit: new AppliedEdit(e.Edit, new ProjectOrigin(by.Rule, e.Trait.QualifiedName, by.Recipe)), by.Runtime)
+                : default);
         return [.. expanded.Concat(_changes.Select(c => (c.Position, Kind: 1, c.Edit, c.Runtime))).OrderBy(e => e.Position).ThenBy(e => e.Kind).Select(e => (e.Edit, e.Runtime))];
     }
 }

@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <MenuFlyout>
           <MenuItem Header="{x:Static res:Strings.EditsEdit}" Command="{Binding Edit}" />
           <MenuItem Header="{x:Static res:Strings.EditsRemove}" Command="{Binding Remove}" InputGesture="Delete" />
+          <MenuItem Header="{x:Static res:Strings.EditsRemoveFromLayer}" Command="{Binding RemoveFromLayer}" ToolTip.Tip="{x:Static res:Strings.EditsRemoveFromLayerTip}" />
           <MenuItem Header="{x:Static res:Strings.EditsShowTrait}" Command="{Binding ShowTrait}" />
         </MenuFlyout>
       </DataGrid.ContextFlyout>

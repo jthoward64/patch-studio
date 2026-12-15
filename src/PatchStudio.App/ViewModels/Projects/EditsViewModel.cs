@@ -47,11 +47,29 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             }));
         var manual = this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.IsManual));
         Remove = ReactiveCommand.CreateFromObservable(() => act.Execute(ManualEdits.TakeBack(SelectedRows.Where(r => r.IsManual).Select(r => r.Made))), manual);
+        RemoveFromLayer = ReactiveCommand.CreateFromTask(
+            async () =>
+            {
+                var open = await _session.ConfigureAwait(true);
+                List<ProjectAction> masks =
+                [
+                    .. SelectedRows.Where(r => r.Made.Origin.Own() is not null)
+                        .Select(r => (Layer: open.LayerOf(r.Made.Origin.Own()!.Rule), Entry: new MaskEntry(r.Made.Edit.Target, r.Made.Edit.Change)))
+                        .Where(m => m.Layer is not null)
+                        .GroupBy(m => m.Layer!, StringComparer.Ordinal)
+                        .Select(g => new MaskEdits(g.Key, [.. g.Select(m => m.Entry)])),
+                ];
+                if (masks.Count > 0)
+                {
+                    await act.Execute(masks);
+                }
+            },
+            this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.Made.Origin.Own() is not null)));
         Edit = ReactiveCommand.CreateFromTask(() => EditAsync(SelectedRows), this.WhenAnyValue(e => e.SelectedRows).Select(rows => Shared(rows) is not null));
         _type = ReactiveCommand.CreateFromTask<(EditRowViewModel Row, string Text)>(typed => TypeAsync([typed.Row], typed.Text));
         _flip = ReactiveCommand.CreateFromTask<EditRowViewModel>(row => ChangeAsync([row], InlineEdits.Flipping((SetRecordFlag)row.Made.Edit.Change)));
         _editRow = ReactiveCommand.CreateFromTask<EditRowViewModel>(row => EditAsync([row]));
-        _subscriptions.Add(Observable.Merge(Remove.ThrownExceptions, Edit.ThrownExceptions, _type.ThrownExceptions, _flip.ThrownExceptions, _editRow.ThrownExceptions)
+        _subscriptions.Add(Observable.Merge(Remove.ThrownExceptions, RemoveFromLayer.ThrownExceptions, Edit.ThrownExceptions, _type.ThrownExceptions, _flip.ThrownExceptions, _editRow.ThrownExceptions)
             .Subscribe(e => problems([ProblemText.Of(e)])));
         ShowTrait = ReactiveCommand.Create(
             () => ShowTraitOf(SelectedRows.First(r => r.Trait is not null)),
@@ -104,6 +122,9 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
 
     /// <summary>Asks a new value for the selected Edits made by hand, all of one kind, and gives it to their records as one undo step.</summary>
     public ReactiveCommand<Unit, Unit> Edit { get; }
+
+    /// <summary>Leaves the selected Edits out of the layers that make them, as one undo step.</summary>
+    public ReactiveCommand<Unit, Unit> RemoveFromLayer { get; }
 
     /// <summary>Asks the new value; true once given.</summary>
     public Interaction<EditValueViewModel, bool> AskValue { get; } = new();
@@ -200,6 +221,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         _subscriptions.Dispose();
         Remove.Dispose();
         Edit.Dispose();
+        RemoveFromLayer.Dispose();
         _type.Dispose();
         _flip.Dispose();
         _editRow.Dispose();

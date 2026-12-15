@@ -20,6 +20,7 @@ public static class ActionTargets
         RemoveRecord remove => [remove.Record],
         DismissSuggestion dismiss => dismiss.Records,
         SetFlag flag => flag.Records,
+        MaskEdits mask => mask.Entries.Select(e => e.Record),
         _ => throw new UnreachableException(),
     };
 }

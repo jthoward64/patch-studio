@@ -4179,4 +4179,10 @@
   <data name="LayersRerunChanged" xml:space="preserve">
     <value>對已變更的記錄重新執行…</value>
   </data>
+  <data name="EditsRemoveFromLayer" xml:space="preserve">
+    <value>從其圖層中移除</value>
+  </data>
+  <data name="EditsRemoveFromLayerTip" xml:space="preserve">
+    <value>將此編輯從產生它的圖層中排除，無論該圖層的規則或重新執行給出什麼；復原可恢復</value>
+  </data>
 </root>

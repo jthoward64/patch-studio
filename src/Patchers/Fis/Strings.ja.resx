@@ -208,7 +208,7 @@
     <value>アニメーション</value>
   </data>
   <data name="TypeAnimationsDescription" xml:space="preserve">
-    <value>Complex Sorter が見つけるソート用タグに応じて、食料、飲料、ケミカルに Immersive Animation Framework のキーワードを付けます</value>
+    <value>Complex Sorter が見つけるソート用タグに応じて、食料、飲料、薬品に Immersive Animation Framework のキーワードを付けます</value>
   </data>
   <data name="AnimationsName" xml:space="preserve">
     <value>アニメーションのキーワード</value>
@@ -223,18 +223,264 @@
     <value>補給品</value>
   </data>
   <data name="SettingAnimateChems" xml:space="preserve">
-    <value>ケミカル</value>
+    <value>薬品</value>
   </data>
   <data name="SettingAnimateVanilla" xml:space="preserve">
     <value>ベースゲームのアイテムも</value>
   </data>
   <data name="SettingAnimateVanillaDescription" xml:space="preserve">
-    <value>ゲーム自体の plugin の食料、飲料、ケミカルもアニメーションさせます</value>
+    <value>ゲーム自体の plugin の食料、飲料、薬品もアニメーションさせます</value>
   </data>
   <data name="SettingAnimationRules" xml:space="preserve">
     <value>ルール</value>
   </data>
   <data name="SettingAnimationRulesDescription" xml:space="preserve">
     <value>どの Complex Sorter plugin のルールでアニメーションを選ぶか</value>
+  </data>
+  <data name="TreeWeapons" xml:space="preserve">
+    <value>武器</value>
+  </data>
+  <data name="TreeApparel" xml:space="preserve">
+    <value>アパレル</value>
+  </data>
+  <data name="TreeAid" xml:space="preserve">
+    <value>補給品</value>
+  </data>
+  <data name="TreeMisc" xml:space="preserve">
+    <value>その他のアイテム</value>
+  </data>
+  <data name="TreeJunk" xml:space="preserve">
+    <value>ジャンク</value>
+  </data>
+  <data name="TreeAmmo" xml:space="preserve">
+    <value>弾薬</value>
+  </data>
+  <data name="TreeMods" xml:space="preserve">
+    <value>MOD</value>
+  </data>
+  <data name="TreeMelee" xml:space="preserve">
+    <value>近接</value>
+  </data>
+  <data name="TreeFist" xml:space="preserve">
+    <value>拳</value>
+  </data>
+  <data name="TreeBlunt" xml:space="preserve">
+    <value>打撃</value>
+  </data>
+  <data name="TreeBlade" xml:space="preserve">
+    <value>刃物</value>
+  </data>
+  <data name="TreePistols" xml:space="preserve">
+    <value>ピストル</value>
+  </data>
+  <data name="TreeShotguns" xml:space="preserve">
+    <value>ショットガン</value>
+  </data>
+  <data name="TreeRifles" xml:space="preserve">
+    <value>ライフル</value>
+  </data>
+  <data name="TreeHeavy" xml:space="preserve">
+    <value>ヘビーガン</value>
+  </data>
+  <data name="TreeEnergy" xml:space="preserve">
+    <value>エネルギー</value>
+  </data>
+  <data name="TreeExplosives" xml:space="preserve">
+    <value>爆発物</value>
+  </data>
+  <data name="TreeGrenades" xml:space="preserve">
+    <value>グレネード</value>
+  </data>
+  <data name="TreeMines" xml:space="preserve">
+    <value>地雷</value>
+  </data>
+  <data name="TreeUniques" xml:space="preserve">
+    <value>ユニーク</value>
+  </data>
+  <data name="TreeArmor" xml:space="preserve">
+    <value>アーマー</value>
+  </data>
+  <data name="TreePowerArmor" xml:space="preserve">
+    <value>パワーアーマー</value>
+  </data>
+  <data name="TreeClothing" xml:space="preserve">
+    <value>衣服</value>
+  </data>
+  <data name="TreeHeadwear" xml:space="preserve">
+    <value>ヘッドウェア</value>
+  </data>
+  <data name="TreeAccessories" xml:space="preserve">
+    <value>アクセサリー</value>
+  </data>
+  <data name="TreeUnderarmor" xml:space="preserve">
+    <value>アンダーアーマー</value>
+  </data>
+  <data name="TreeClothingPieces" xml:space="preserve">
+    <value>衣服パーツ</value>
+  </data>
+  <data name="TreeArms" xml:space="preserve">
+    <value>腕</value>
+  </data>
+  <data name="TreeTorso" xml:space="preserve">
+    <value>胴体</value>
+  </data>
+  <data name="TreeLegs" xml:space="preserve">
+    <value>脚</value>
+  </data>
+  <data name="TreeGearSets" xml:space="preserve">
+    <value>装備セット</value>
+  </data>
+  <data name="TreeNonHuman" xml:space="preserve">
+    <value>人間以外</value>
+  </data>
+  <data name="TreeDog" xml:space="preserve">
+    <value>犬</value>
+  </data>
+  <data name="TreeSuperMutant" xml:space="preserve">
+    <value>スーパーミュータント</value>
+  </data>
+  <data name="TreeClothingPacks" xml:space="preserve">
+    <value>衣服パック</value>
+  </data>
+  <data name="TreeMedicine" xml:space="preserve">
+    <value>医薬品</value>
+  </data>
+  <data name="TreeConditions" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="TreeChems" xml:space="preserve">
+    <value>薬品</value>
+  </data>
+  <data name="TreeFood" xml:space="preserve">
+    <value>食料</value>
+  </data>
+  <data name="TreeRawIngredients" xml:space="preserve">
+    <value>生の材料</value>
+  </data>
+  <data name="TreeDrinks" xml:space="preserve">
+    <value>飲料</value>
+  </data>
+  <data name="TreeAlcohol" xml:space="preserve">
+    <value>アルコール</value>
+  </data>
+  <data name="TreeDarts" xml:space="preserve">
+    <value>ダーツ</value>
+  </data>
+  <data name="TreeCollectibles" xml:space="preserve">
+    <value>コレクション</value>
+  </data>
+  <data name="TreeValuables" xml:space="preserve">
+    <value>貴重品とコレクション</value>
+  </data>
+  <data name="TreeToys" xml:space="preserve">
+    <value>おもちゃ</value>
+  </data>
+  <data name="TreeBoardgames" xml:space="preserve">
+    <value>ボードゲームとカード</value>
+  </data>
+  <data name="TreeModels" xml:space="preserve">
+    <value>模型</value>
+  </data>
+  <data name="TreeBobbleheads" xml:space="preserve">
+    <value>ボブルヘッド</value>
+  </data>
+  <data name="TreeMagazines" xml:space="preserve">
+    <value>雑誌</value>
+  </data>
+  <data name="TreeNotes" xml:space="preserve">
+    <value>メモ</value>
+  </data>
+  <data name="TreeHolotapes" xml:space="preserve">
+    <value>ホロテープ</value>
+  </data>
+  <data name="TreeHolotapeGames" xml:space="preserve">
+    <value>ホロテープゲーム</value>
+  </data>
+  <data name="TreeKeys" xml:space="preserve">
+    <value>カギ</value>
+  </data>
+  <data name="TreeDevices" xml:space="preserve">
+    <value>デバイス</value>
+  </data>
+  <data name="TreeSettings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="TreeQuestItems" xml:space="preserve">
+    <value>クエストアイテム</value>
+  </data>
+  <data name="TreeCamping" xml:space="preserve">
+    <value>キャンプ</value>
+  </data>
+  <data name="TreeTrash" xml:space="preserve">
+    <value>ゴミ</value>
+  </data>
+  <data name="TreeResources" xml:space="preserve">
+    <value>資源</value>
+  </data>
+  <data name="TreeScrap" xml:space="preserve">
+    <value>スクラップ</value>
+  </data>
+  <data name="TreeBottles" xml:space="preserve">
+    <value>ボトル</value>
+  </data>
+  <data name="TreeCurrencies" xml:space="preserve">
+    <value>通貨</value>
+  </data>
+  <data name="TreeAmmoParts" xml:space="preserve">
+    <value>弾薬パーツ</value>
+  </data>
+  <data name="TreeRounds" xml:space="preserve">
+    <value>弾丸</value>
+  </data>
+  <data name="TreeShells" xml:space="preserve">
+    <value>ショットシェル</value>
+  </data>
+  <data name="TreeMissiles" xml:space="preserve">
+    <value>ミサイル</value>
+  </data>
+  <data name="TreeCannon" xml:space="preserve">
+    <value>キャノン</value>
+  </data>
+  <data name="TreeFusionCores" xml:space="preserve">
+    <value>フュージョン・コア</value>
+  </data>
+  <data name="TreeWeaponParts" xml:space="preserve">
+    <value>武器パーツ</value>
+  </data>
+  <data name="TreeMeleeMods" xml:space="preserve">
+    <value>近接武器MOD</value>
+  </data>
+  <data name="TreeArmorMods" xml:space="preserve">
+    <value>アーマーMOD</value>
+  </data>
+  <data name="TreePowerArmorMods" xml:space="preserve">
+    <value>パワーアーマーMOD</value>
+  </data>
+  <data name="TreeRobotParts" xml:space="preserve">
+    <value>ロボットパーツ</value>
+  </data>
+  <data name="TreeGeneral" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="TreeStickers" xml:space="preserve">
+    <value>ステッカー</value>
+  </data>
+  <data name="TreePlates" xml:space="preserve">
+    <value>プレート</value>
+  </data>
+  <data name="TreeQuests" xml:space="preserve">
+    <value>クエストと勢力</value>
+  </data>
+  <data name="TreeLocations" xml:space="preserve">
+    <value>ロケーション</value>
+  </data>
+  <data name="TreeRadio" xml:space="preserve">
+    <value>ラジオ</value>
+  </data>
+  <data name="TreeSymbols" xml:space="preserve">
+    <value>シンボル</value>
+  </data>
+  <data name="TreeFlags" xml:space="preserve">
+    <value>旗</value>
   </data>
 </root>

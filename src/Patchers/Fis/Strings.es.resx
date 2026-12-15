@@ -208,7 +208,7 @@
     <value>Animaciones</value>
   </data>
   <data name="TypeAnimationsDescription" xml:space="preserve">
-    <value>Palabras clave de Immersive Animation Framework en comida, bebida y químicos, según la etiqueta de ordenación que Complex Sorter les encuentra</value>
+    <value>Palabras clave de Immersive Animation Framework en comida, bebida y drogas, según la etiqueta de ordenación que Complex Sorter les encuentra</value>
   </data>
   <data name="AnimationsName" xml:space="preserve">
     <value>Palabras clave de animación</value>
@@ -223,18 +223,264 @@
     <value>Ayuda</value>
   </data>
   <data name="SettingAnimateChems" xml:space="preserve">
-    <value>Químicos</value>
+    <value>Drogas</value>
   </data>
   <data name="SettingAnimateVanilla" xml:space="preserve">
     <value>También objetos del juego base</value>
   </data>
   <data name="SettingAnimateVanillaDescription" xml:space="preserve">
-    <value>Anima también la comida, bebida y químicos de los plugins del propio juego</value>
+    <value>Anima también la comida, bebida y drogas de los plugins del propio juego</value>
   </data>
   <data name="SettingAnimationRules" xml:space="preserve">
     <value>Reglas</value>
   </data>
   <data name="SettingAnimationRulesDescription" xml:space="preserve">
     <value>Qué plugin de Complex Sorter elige las animaciones con sus reglas</value>
+  </data>
+  <data name="TreeWeapons" xml:space="preserve">
+    <value>Armas</value>
+  </data>
+  <data name="TreeApparel" xml:space="preserve">
+    <value>Atuendo</value>
+  </data>
+  <data name="TreeAid" xml:space="preserve">
+    <value>Ayuda</value>
+  </data>
+  <data name="TreeMisc" xml:space="preserve">
+    <value>Otros</value>
+  </data>
+  <data name="TreeJunk" xml:space="preserve">
+    <value>Chatarra</value>
+  </data>
+  <data name="TreeAmmo" xml:space="preserve">
+    <value>Munición</value>
+  </data>
+  <data name="TreeMods" xml:space="preserve">
+    <value>Módulos</value>
+  </data>
+  <data name="TreeMelee" xml:space="preserve">
+    <value>Cuerpo a cuerpo</value>
+  </data>
+  <data name="TreeFist" xml:space="preserve">
+    <value>Puño</value>
+  </data>
+  <data name="TreeBlunt" xml:space="preserve">
+    <value>Contundentes</value>
+  </data>
+  <data name="TreeBlade" xml:space="preserve">
+    <value>Hojas</value>
+  </data>
+  <data name="TreePistols" xml:space="preserve">
+    <value>Pistolas</value>
+  </data>
+  <data name="TreeShotguns" xml:space="preserve">
+    <value>Escopetas</value>
+  </data>
+  <data name="TreeRifles" xml:space="preserve">
+    <value>Rifles</value>
+  </data>
+  <data name="TreeHeavy" xml:space="preserve">
+    <value>Armas pesadas</value>
+  </data>
+  <data name="TreeEnergy" xml:space="preserve">
+    <value>Energía</value>
+  </data>
+  <data name="TreeExplosives" xml:space="preserve">
+    <value>Explosivos</value>
+  </data>
+  <data name="TreeGrenades" xml:space="preserve">
+    <value>Granadas</value>
+  </data>
+  <data name="TreeMines" xml:space="preserve">
+    <value>Minas</value>
+  </data>
+  <data name="TreeUniques" xml:space="preserve">
+    <value>Únicas</value>
+  </data>
+  <data name="TreeArmor" xml:space="preserve">
+    <value>Armadura</value>
+  </data>
+  <data name="TreePowerArmor" xml:space="preserve">
+    <value>Servoarmadura</value>
+  </data>
+  <data name="TreeClothing" xml:space="preserve">
+    <value>Ropa</value>
+  </data>
+  <data name="TreeHeadwear" xml:space="preserve">
+    <value>Prendas de cabeza</value>
+  </data>
+  <data name="TreeAccessories" xml:space="preserve">
+    <value>Accesorios</value>
+  </data>
+  <data name="TreeUnderarmor" xml:space="preserve">
+    <value>Bajo la armadura</value>
+  </data>
+  <data name="TreeClothingPieces" xml:space="preserve">
+    <value>Prendas sueltas</value>
+  </data>
+  <data name="TreeArms" xml:space="preserve">
+    <value>Brazos</value>
+  </data>
+  <data name="TreeTorso" xml:space="preserve">
+    <value>Torso</value>
+  </data>
+  <data name="TreeLegs" xml:space="preserve">
+    <value>Piernas</value>
+  </data>
+  <data name="TreeGearSets" xml:space="preserve">
+    <value>Conjuntos de equipo</value>
+  </data>
+  <data name="TreeNonHuman" xml:space="preserve">
+    <value>No humanos</value>
+  </data>
+  <data name="TreeDog" xml:space="preserve">
+    <value>Perro</value>
+  </data>
+  <data name="TreeSuperMutant" xml:space="preserve">
+    <value>Supermutante</value>
+  </data>
+  <data name="TreeClothingPacks" xml:space="preserve">
+    <value>Paquetes de ropa</value>
+  </data>
+  <data name="TreeMedicine" xml:space="preserve">
+    <value>Medicina</value>
+  </data>
+  <data name="TreeConditions" xml:space="preserve">
+    <value>Estados</value>
+  </data>
+  <data name="TreeChems" xml:space="preserve">
+    <value>Drogas</value>
+  </data>
+  <data name="TreeFood" xml:space="preserve">
+    <value>Alimentos</value>
+  </data>
+  <data name="TreeRawIngredients" xml:space="preserve">
+    <value>Ingredientes crudos</value>
+  </data>
+  <data name="TreeDrinks" xml:space="preserve">
+    <value>Bebidas</value>
+  </data>
+  <data name="TreeAlcohol" xml:space="preserve">
+    <value>Alcohol</value>
+  </data>
+  <data name="TreeDarts" xml:space="preserve">
+    <value>Dardos</value>
+  </data>
+  <data name="TreeCollectibles" xml:space="preserve">
+    <value>Coleccionables</value>
+  </data>
+  <data name="TreeValuables" xml:space="preserve">
+    <value>Objetos de valor y coleccionables</value>
+  </data>
+  <data name="TreeToys" xml:space="preserve">
+    <value>Juguetes</value>
+  </data>
+  <data name="TreeBoardgames" xml:space="preserve">
+    <value>Juegos de mesa y cartas</value>
+  </data>
+  <data name="TreeModels" xml:space="preserve">
+    <value>Maquetas</value>
+  </data>
+  <data name="TreeBobbleheads" xml:space="preserve">
+    <value>Cabezones</value>
+  </data>
+  <data name="TreeMagazines" xml:space="preserve">
+    <value>Revistas</value>
+  </data>
+  <data name="TreeNotes" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="TreeHolotapes" xml:space="preserve">
+    <value>Holocintas</value>
+  </data>
+  <data name="TreeHolotapeGames" xml:space="preserve">
+    <value>Juegos en holocinta</value>
+  </data>
+  <data name="TreeKeys" xml:space="preserve">
+    <value>Llaves</value>
+  </data>
+  <data name="TreeDevices" xml:space="preserve">
+    <value>Dispositivos</value>
+  </data>
+  <data name="TreeSettings" xml:space="preserve">
+    <value>Configuración</value>
+  </data>
+  <data name="TreeQuestItems" xml:space="preserve">
+    <value>Objetos de misión</value>
+  </data>
+  <data name="TreeCamping" xml:space="preserve">
+    <value>Acampada</value>
+  </data>
+  <data name="TreeTrash" xml:space="preserve">
+    <value>Basura</value>
+  </data>
+  <data name="TreeResources" xml:space="preserve">
+    <value>Recursos</value>
+  </data>
+  <data name="TreeScrap" xml:space="preserve">
+    <value>Desechos</value>
+  </data>
+  <data name="TreeBottles" xml:space="preserve">
+    <value>Botellas</value>
+  </data>
+  <data name="TreeCurrencies" xml:space="preserve">
+    <value>Monedas</value>
+  </data>
+  <data name="TreeAmmoParts" xml:space="preserve">
+    <value>Piezas de munición</value>
+  </data>
+  <data name="TreeRounds" xml:space="preserve">
+    <value>Balas</value>
+  </data>
+  <data name="TreeShells" xml:space="preserve">
+    <value>Cartuchos</value>
+  </data>
+  <data name="TreeMissiles" xml:space="preserve">
+    <value>Misiles</value>
+  </data>
+  <data name="TreeCannon" xml:space="preserve">
+    <value>Cañones</value>
+  </data>
+  <data name="TreeFusionCores" xml:space="preserve">
+    <value>Núcleos de fusión</value>
+  </data>
+  <data name="TreeWeaponParts" xml:space="preserve">
+    <value>Piezas de arma</value>
+  </data>
+  <data name="TreeMeleeMods" xml:space="preserve">
+    <value>Módulos cuerpo a cuerpo</value>
+  </data>
+  <data name="TreeArmorMods" xml:space="preserve">
+    <value>Módulos de armadura</value>
+  </data>
+  <data name="TreePowerArmorMods" xml:space="preserve">
+    <value>Módulos de servoarmadura</value>
+  </data>
+  <data name="TreeRobotParts" xml:space="preserve">
+    <value>Piezas de robot</value>
+  </data>
+  <data name="TreeGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="TreeStickers" xml:space="preserve">
+    <value>Pegatinas</value>
+  </data>
+  <data name="TreePlates" xml:space="preserve">
+    <value>Placas</value>
+  </data>
+  <data name="TreeQuests" xml:space="preserve">
+    <value>Misiones y facciones</value>
+  </data>
+  <data name="TreeLocations" xml:space="preserve">
+    <value>Lugares</value>
+  </data>
+  <data name="TreeRadio" xml:space="preserve">
+    <value>Radio</value>
+  </data>
+  <data name="TreeSymbols" xml:space="preserve">
+    <value>Símbolos</value>
+  </data>
+  <data name="TreeFlags" xml:space="preserve">
+    <value>Banderas</value>
   </data>
 </root>

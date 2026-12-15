@@ -237,4 +237,250 @@
   <data name="SettingAnimationRulesDescription" xml:space="preserve">
     <value>由哪個 Complex Sorter plugin 的規則選擇動畫</value>
   </data>
+  <data name="TreeWeapons" xml:space="preserve">
+    <value>武器</value>
+  </data>
+  <data name="TreeApparel" xml:space="preserve">
+    <value>穿著</value>
+  </data>
+  <data name="TreeAid" xml:space="preserve">
+    <value>輔助品</value>
+  </data>
+  <data name="TreeMisc" xml:space="preserve">
+    <value>雜項</value>
+  </data>
+  <data name="TreeJunk" xml:space="preserve">
+    <value>垃圾</value>
+  </data>
+  <data name="TreeAmmo" xml:space="preserve">
+    <value>彈藥</value>
+  </data>
+  <data name="TreeMods" xml:space="preserve">
+    <value>改造配件</value>
+  </data>
+  <data name="TreeMelee" xml:space="preserve">
+    <value>近戰</value>
+  </data>
+  <data name="TreeFist" xml:space="preserve">
+    <value>拳</value>
+  </data>
+  <data name="TreeBlunt" xml:space="preserve">
+    <value>鈍器</value>
+  </data>
+  <data name="TreeBlade" xml:space="preserve">
+    <value>刀刃</value>
+  </data>
+  <data name="TreePistols" xml:space="preserve">
+    <value>手槍</value>
+  </data>
+  <data name="TreeShotguns" xml:space="preserve">
+    <value>霰彈槍</value>
+  </data>
+  <data name="TreeRifles" xml:space="preserve">
+    <value>步槍</value>
+  </data>
+  <data name="TreeHeavy" xml:space="preserve">
+    <value>重型槍枝</value>
+  </data>
+  <data name="TreeEnergy" xml:space="preserve">
+    <value>能量</value>
+  </data>
+  <data name="TreeExplosives" xml:space="preserve">
+    <value>爆裂物</value>
+  </data>
+  <data name="TreeGrenades" xml:space="preserve">
+    <value>手榴彈</value>
+  </data>
+  <data name="TreeMines" xml:space="preserve">
+    <value>地雷</value>
+  </data>
+  <data name="TreeUniques" xml:space="preserve">
+    <value>獨特</value>
+  </data>
+  <data name="TreeArmor" xml:space="preserve">
+    <value>裝甲</value>
+  </data>
+  <data name="TreePowerArmor" xml:space="preserve">
+    <value>動力裝甲</value>
+  </data>
+  <data name="TreeClothing" xml:space="preserve">
+    <value>服飾</value>
+  </data>
+  <data name="TreeHeadwear" xml:space="preserve">
+    <value>頭飾</value>
+  </data>
+  <data name="TreeAccessories" xml:space="preserve">
+    <value>配件</value>
+  </data>
+  <data name="TreeUnderarmor" xml:space="preserve">
+    <value>護甲內襯</value>
+  </data>
+  <data name="TreeClothingPieces" xml:space="preserve">
+    <value>服飾部件</value>
+  </data>
+  <data name="TreeArms" xml:space="preserve">
+    <value>手臂</value>
+  </data>
+  <data name="TreeTorso" xml:space="preserve">
+    <value>軀幹</value>
+  </data>
+  <data name="TreeLegs" xml:space="preserve">
+    <value>腿部</value>
+  </data>
+  <data name="TreeGearSets" xml:space="preserve">
+    <value>裝備套裝</value>
+  </data>
+  <data name="TreeNonHuman" xml:space="preserve">
+    <value>非人類</value>
+  </data>
+  <data name="TreeDog" xml:space="preserve">
+    <value>狗</value>
+  </data>
+  <data name="TreeSuperMutant" xml:space="preserve">
+    <value>超級變種人</value>
+  </data>
+  <data name="TreeClothingPacks" xml:space="preserve">
+    <value>服飾包</value>
+  </data>
+  <data name="TreeMedicine" xml:space="preserve">
+    <value>醫療用品</value>
+  </data>
+  <data name="TreeConditions" xml:space="preserve">
+    <value>狀態</value>
+  </data>
+  <data name="TreeChems" xml:space="preserve">
+    <value>藥物</value>
+  </data>
+  <data name="TreeFood" xml:space="preserve">
+    <value>食物</value>
+  </data>
+  <data name="TreeRawIngredients" xml:space="preserve">
+    <value>生食材</value>
+  </data>
+  <data name="TreeDrinks" xml:space="preserve">
+    <value>飲料</value>
+  </data>
+  <data name="TreeAlcohol" xml:space="preserve">
+    <value>酒精</value>
+  </data>
+  <data name="TreeDarts" xml:space="preserve">
+    <value>飛鏢</value>
+  </data>
+  <data name="TreeCollectibles" xml:space="preserve">
+    <value>收藏品</value>
+  </data>
+  <data name="TreeValuables" xml:space="preserve">
+    <value>貴重品與收藏品</value>
+  </data>
+  <data name="TreeToys" xml:space="preserve">
+    <value>玩具</value>
+  </data>
+  <data name="TreeBoardgames" xml:space="preserve">
+    <value>桌遊與卡牌</value>
+  </data>
+  <data name="TreeModels" xml:space="preserve">
+    <value>模型</value>
+  </data>
+  <data name="TreeBobbleheads" xml:space="preserve">
+    <value>搖頭娃娃</value>
+  </data>
+  <data name="TreeMagazines" xml:space="preserve">
+    <value>雜誌</value>
+  </data>
+  <data name="TreeNotes" xml:space="preserve">
+    <value>筆記</value>
+  </data>
+  <data name="TreeHolotapes" xml:space="preserve">
+    <value>全像卡帶</value>
+  </data>
+  <data name="TreeHolotapeGames" xml:space="preserve">
+    <value>全像卡帶遊戲</value>
+  </data>
+  <data name="TreeKeys" xml:space="preserve">
+    <value>鑰匙</value>
+  </data>
+  <data name="TreeDevices" xml:space="preserve">
+    <value>裝置</value>
+  </data>
+  <data name="TreeSettings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="TreeQuestItems" xml:space="preserve">
+    <value>任務物品</value>
+  </data>
+  <data name="TreeCamping" xml:space="preserve">
+    <value>露營</value>
+  </data>
+  <data name="TreeTrash" xml:space="preserve">
+    <value>廢物</value>
+  </data>
+  <data name="TreeResources" xml:space="preserve">
+    <value>資源</value>
+  </data>
+  <data name="TreeScrap" xml:space="preserve">
+    <value>廢料</value>
+  </data>
+  <data name="TreeBottles" xml:space="preserve">
+    <value>瓶子</value>
+  </data>
+  <data name="TreeCurrencies" xml:space="preserve">
+    <value>貨幣</value>
+  </data>
+  <data name="TreeAmmoParts" xml:space="preserve">
+    <value>彈藥零件</value>
+  </data>
+  <data name="TreeRounds" xml:space="preserve">
+    <value>子彈</value>
+  </data>
+  <data name="TreeShells" xml:space="preserve">
+    <value>霰彈</value>
+  </data>
+  <data name="TreeMissiles" xml:space="preserve">
+    <value>火箭彈</value>
+  </data>
+  <data name="TreeCannon" xml:space="preserve">
+    <value>大砲</value>
+  </data>
+  <data name="TreeFusionCores" xml:space="preserve">
+    <value>核融合核心</value>
+  </data>
+  <data name="TreeWeaponParts" xml:space="preserve">
+    <value>武器零件</value>
+  </data>
+  <data name="TreeMeleeMods" xml:space="preserve">
+    <value>近戰改造配件</value>
+  </data>
+  <data name="TreeArmorMods" xml:space="preserve">
+    <value>裝甲改造配件</value>
+  </data>
+  <data name="TreePowerArmorMods" xml:space="preserve">
+    <value>動力裝甲改造配件</value>
+  </data>
+  <data name="TreeRobotParts" xml:space="preserve">
+    <value>機器人零件</value>
+  </data>
+  <data name="TreeGeneral" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="TreeStickers" xml:space="preserve">
+    <value>貼紙</value>
+  </data>
+  <data name="TreePlates" xml:space="preserve">
+    <value>插板</value>
+  </data>
+  <data name="TreeQuests" xml:space="preserve">
+    <value>任務與派系</value>
+  </data>
+  <data name="TreeLocations" xml:space="preserve">
+    <value>地點</value>
+  </data>
+  <data name="TreeRadio" xml:space="preserve">
+    <value>收音機</value>
+  </data>
+  <data name="TreeSymbols" xml:space="preserve">
+    <value>標誌</value>
+  </data>
+  <data name="TreeFlags" xml:space="preserve">
+    <value>旗幟</value>
+  </data>
 </root>

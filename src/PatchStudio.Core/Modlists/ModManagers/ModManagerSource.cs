@@ -20,7 +20,7 @@ internal static class ModManagerSource
         {
             var exact = Path.Combine(profile.ModsDirectory, mod.Name);
             var root = Directory.Exists(exact) ? exact : folders.GetValueOrDefault(mod.Name);
-            if (mod.Enabled && root is not null && !rules.IgnoresFolder(Path.GetFileName(root)) && !ExportedMods.IsExport(root))
+            if (mod.Enabled && root is not null && !rules.IgnoresFolder(Path.GetFileName(root)))
             {
                 layers.Add(new DataLayer(DataLayerKind.Mod, root, rules.Metadata(mod.Name, root), rules.ModMap(mod.Name)));
             }

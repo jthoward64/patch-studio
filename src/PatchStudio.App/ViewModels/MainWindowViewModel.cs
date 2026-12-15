@@ -52,8 +52,18 @@ internal sealed class MainWindowViewModel : ReactiveObject
         this.WhenAnyValue(m => m.Project!.Path).Where(p => p is not null).Subscribe(path =>
         {
             _gui.LastProject = path;
+            _gui.Bind(path!, Project?.ModlistId);
             _gui.Save();
+            this.RaisePropertyChanged(nameof(RecentProjects));
         });
+        OpenRecent = ReactiveCommand.CreateFromTask<string>(async path =>
+        {
+            if (await ResolveUnsavedAsync().ConfigureAwait(true))
+            {
+                await OpenAsync(path).ConfigureAwait(true);
+            }
+        });
+        Rebind = ReactiveCommand.CreateFromTask(RebindAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null));
         PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         // work shading the project leaves only starting, opening or closing a project
         var busy = Observable.Switch(this.WhenAnyValue(m => m.Project).Select(p => p is null ? Observable.Return<BusyOverlay?>(null) : p.WhenAnyValue(x => x.Busy)));
@@ -301,6 +311,15 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> SaveProjectAs { get; }
 
+    /// <summary>The project folders opened or saved here, the latest first.</summary>
+    public IReadOnlyList<string> RecentProjects => [.. _gui.Projects.Select(p => p.Path)];
+
+    /// <summary>Opens a recent project folder once the open one's changes are saved or discarded.</summary>
+    public ReactiveCommand<string, Unit> OpenRecent { get; }
+
+    /// <summary>Binds the open project to a modlist asked for, keeping its changes, and says once what the new modlist lacks.</summary>
+    public ReactiveCommand<Unit, Unit> Rebind { get; }
+
     /// <summary>Closes the project once its changes are saved or discarded, so the next launch opens none.</summary>
     public ReactiveCommand<Unit, Unit> CloseProject { get; }
 
@@ -327,7 +346,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             var name = ModlistNames.Of(modlist);
             Log.For(ProjectLog.Category).Created(name, picker.ImportFromGame);
             var identity = modlist.Source.ReadGame() is { } game ? ModlistIdentity.Of(modlist, game, name) : null;
-            var project = Project = ProjectFor(null, Core.Projects.Project.New(name, identity), readOnly: false, library);
+            var project = Project = ProjectFor(null, Core.Projects.Project.New(name, identity), readOnly: false, modlist);
             if (picker.ImportFromGame)
             {
                 await TakeInRulesAsync(project).ConfigureAwait(true);
@@ -370,8 +389,44 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         Log.For(ProjectLog.Category).Opening(path);
         var (loaded, library) = await Task.Run(() => (ProjectFolder.Load(path).Unwrap(), _data.Library())).ConfigureAwait(true);
-        Project = ProjectFor(path, loaded.Project, loaded.ReadOnly, library);
+        await BindAsync(path, loaded, library).ConfigureAwait(true);
     }
+
+    // opens the project bound to the modlist this folder was bound to here, while it is still in the library; else to the one asked for,
+    // never one guessed
+    private async Task BindAsync(string path, LoadedProject loaded, ModlistLibrary library)
+    {
+        var project = loaded.Project;
+        var modlist = _gui.ModlistOf(path) is { } id && library.Entries.FirstOrDefault(e => e.Modlist.Id == id)?.Modlist is { } kept
+            ? kept
+            : await ChooseModlist.Handle(new ModlistPickerViewModel(library, _data.Modlists, project.Modlist)).ConfigureAwait(true);
+        var bound = modlist is null ? project : project with { Modlist = Identity(modlist) ?? project.Modlist };
+        Project = ProjectFor(path, bound, loaded.ReadOnly, modlist, saved: project);
+        _gui.Bind(path, modlist?.Id);
+        _gui.Save();
+        this.RaisePropertyChanged(nameof(RecentProjects));
+    }
+
+    private async Task RebindAsync()
+    {
+        var open = Project!;
+        var library = await LoadLibraryAsync().ConfigureAwait(true);
+        var current = open.Session?.Project ?? open.Project;
+        if (await ChooseModlist.Handle(new ModlistPickerViewModel(library, _data.Modlists, current.Modlist)).ConfigureAwait(true) is not { } modlist)
+        {
+            return;
+        }
+        var rebound = Project = ProjectFor(open.Path, current with { Modlist = Identity(modlist) ?? current.Modlist }, open.NewerVersion, modlist, saved: open.Saved);
+        if (open.Path is { } path)
+        {
+            _gui.Bind(path, modlist.Id);
+            _gui.Save();
+        }
+        await rebound.SummarizeRebindAsync().ConfigureAwait(true);
+    }
+
+    private static ModlistIdentity? Identity(Modlist modlist) =>
+        modlist.Source.ReadGame() is { } game ? ModlistIdentity.Of(modlist, game, ModlistNames.Of(modlist)) : null;
 
     private async Task ExportAsync()
     {
@@ -384,8 +439,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
         await ShowExport.Handle(export).ConfigureAwait(true);
     }
 
-    private ProjectViewModel ProjectFor(string? path, Project project, bool readOnly, ModlistLibrary library) =>
-        new(path, project, readOnly, library, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync);
+    private ProjectViewModel ProjectFor(string? path, Project project, bool readOnly, Modlist? modlist, Project? saved = null) =>
+        new(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved);
 
     private async Task ImportAsync()
     {
@@ -525,7 +580,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         }
         Log.For(ProjectLog.Category).Opening(zip);
         var (loaded, library) = await Task.Run(() => (ProjectArchive.Import(zip, folder).Unwrap(), _data.Library())).ConfigureAwait(true);
-        Project = ProjectFor(folder, loaded.Project, loaded.ReadOnly, library);
+        await BindAsync(folder, loaded, library).ConfigureAwait(true);
     }
 
     // a project saved under a name of its own also names its modlist

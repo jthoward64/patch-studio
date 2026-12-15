@@ -13,7 +13,6 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core;
 using PatchStudio.Core.Logging;
-using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -33,7 +32,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 {
     private readonly Task<ProjectSession>? _session;
     private readonly CompositeDisposable _subscriptions = [];
-    private Project _saved;
     private bool _disposed;
     // what a change replayed to; null once the frameworks read the framework layers again, when any record may show otherwise
     private readonly Subject<ReplayResult?> _changed = new();
@@ -49,7 +47,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="path">The project file, if saved.</param>
     /// <param name="project">The project as loaded.</param>
     /// <param name="readOnly">The file is from a newer version and cannot be saved.</param>
-    /// <param name="library">The modlists.</param>
+    /// <param name="modlist">The modlist the project is bound to; null opens it read only, its layers shown and nothing else.</param>
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="options">Whether there is coverage and which patchers suggest.</param>
     /// <param name="layouts">The panel layouts the view lays the project out with.</param>
@@ -59,20 +57,22 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="leftOff">Where the user left off in each project, restored as this one opens and kept as it changes.</param>
     /// <param name="previewSex">Whose mesh the 3D preview draws first, read as each record is shown.</param>
     /// <param name="syncsOn">Whether the Outfit view's Sync may turn itself on where women's and men's keywords match, read as each selection is shown; on when null.</param>
+    /// <param name="saved">The project as its folder holds it, changes measured against it; <paramref name="project"/> when null.</param>
     public ProjectViewModel(
-        string? path, Project project, bool readOnly, ModlistLibrary library, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets, RunSettings runs,
-        LeftOffFiles leftOff, Func<MaleFemaleGender> previewSex, Func<bool>? syncsOn = null)
+        string? path, Project project, bool readOnly, Core.Modlists.Modlist? modlist, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets, RunSettings runs,
+        LeftOffFiles leftOff, Func<MaleFemaleGender> previewSex, Func<bool>? syncsOn = null, Project? saved = null)
     {
         _syncsOn = syncsOn;
         Layouts = layouts;
         Kept = new(_kept);
         Path = path;
         Project = project;
-        _saved = project;
-        ReadOnly = readOnly;
-        var modlist = project.Modlist is { } identity ? ModlistBinding.Find(library, identity) : null;
+        Saved = saved ?? project;
+        NewerVersion = readOnly;
+        ModlistId = modlist?.Id;
+        ReadOnly = readOnly || modlist is null;
         ModlistName = modlist is null ? null : ModlistNames.Of(modlist);
-        Error = modlist is null ? Strings.ModlistNotFound : null;
+        Error = modlist is null ? Strings.ProjectUnbound : null;
 
         var canAct = this.WhenAnyValue(p => p.Session).Select(s => s is not null && !readOnly);
         Plan = ReactiveCommand.CreateFromTask<Func<ProjectSession, IReadOnlyList<ProjectAction>>>(plan => ChangeAsync((s, p) => plan(s) is { Count: > 0 } step ? s.Do(step, p) : s.Replay), canAct);
@@ -90,6 +90,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 RunRecipesFor.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
+        Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default));
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -110,7 +111,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id }, working));
             var queries = new ProjectQueries(_session);
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
-            Layers = new LayersViewModel(() => Session, ChangeAsync, _changed.Select(_ => Unit.Default));
             Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct, filters);
             Inspector = new InspectorViewModel(queries.InspectAsync);
             // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then the record list reading its records
@@ -268,10 +268,33 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         this.RaisePropertyChanged(nameof(DisplayName));
     }
 
+    /// <summary>The project as last saved, what changes are measured against.</summary>
+    public Project Saved { get; private set; }
+
+    /// <summary>Whether the folder was written by a newer version, which keeps the project read only whatever it is bound to.</summary>
+    public bool NewerVersion { get; }
+
+    /// <summary>The ID of the modlist the project is bound to here; null when none is.</summary>
+    public Guid? ModlistId { get; }
+
+    /// <summary>Once the project opens on its new modlist, says once how many records it names are missing and how many layers' types no
+    /// installed patcher writes.</summary>
+    public async Task SummarizeRebindAsync()
+    {
+        if (await Opened.ConfigureAwait(true) is not { } session)
+        {
+            return;
+        }
+        var missing = session.Replay.Problems.OfType<Core.Patching.RecordGone>().Count();
+        var untargeted = session.Project.Layers.Count(l => session.Writers.All(w => w.Info.Id != l.Target));
+        await ShowNotice.Handle(new NoticeList(
+            Strings.RebindTitle, Formats.Format(Formats.RebindSummary, ModlistName, missing, untargeted), [])).ConfigureAwait(true);
+    }
+
     /// <summary>Records that the project as it stands is what the file holds.</summary>
     public void MarkSaved()
     {
-        _saved = Project;
+        Saved = Project;
         IsDirty = false;
         this.RaisePropertyChanged(nameof(DisplayName));
     }
@@ -350,8 +373,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>The record list; null when the modlist cannot be read.</summary>
     public RecordListViewModel? Records { get; }
 
-    /// <summary>The project's layers by section; null without a modlist.</summary>
-    public LayersViewModel? Layers { get; }
+    /// <summary>The project's layers by section, read only until the project's modlist opens.</summary>
+    public LayersViewModel Layers { get; }
 
     /// <summary>The selected record's fields; null when the modlist cannot be read.</summary>
     public InspectorViewModel? Inspector { get; }
@@ -450,7 +473,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Previews?.Dispose();
         Panels?.Dispose();
         Records?.Dispose();
-        Layers?.Dispose();
+        Layers.Dispose();
     }
 
     [SuppressMessage("Design", "CA1031", Justification = "The session is open whatever filling the views does; a failure there is shown, not left in an unobserved task")]
@@ -473,7 +496,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             .Subscribe(_ => Rebuilt(session)));
         try
         {
-            Layers?.Refresh();
+            Layers.Refresh();
             Records?.Offer(Session.Records.Kinds);
             Records?.OfferFrameworks(Session.Frameworks);
             Refresh(Session.Replay);
@@ -635,7 +658,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private void Refresh(ReplayResult replay)
     {
         var session = Session!;
-        IsDirty = !session.SameAs(_saved);
+        IsDirty = !session.SameAs(Saved);
         CanUndo = session.CanUndo;
         CanRedo = session.CanRedo;
         var lines = new RuleLines(session.Modlist);

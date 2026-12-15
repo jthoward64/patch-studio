@@ -11,15 +11,15 @@ SPDX-License-Identifier: GPL-3.0-only
                      x:Class="PatchStudio.Views.Projects.ModlistPickerWindow"
                      x:TypeArguments="vm:ModlistPickerViewModel"
                      x:DataType="vm:ModlistPickerViewModel"
-                     Title="{x:Static res:Strings.ChooseModlistTitle}"
+                     Title="{Binding Title}"
                      Width="560" Height="640"
                      WindowStartupLocation="CenterOwner">
   <DockPanel Margin="{StaticResource DialogPadding}">
     <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
       <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="{StaticResource SectionMargin}">
         <TextBlock Classes="secondary" Text="{x:Static res:Strings.NewProjectStart}" />
-        <RadioButton GroupName="Start" Content="{x:Static res:Strings.NewProjectFromScratch}" IsChecked="{Binding FromScratch}" />
-        <RadioButton GroupName="Start" Content="{x:Static res:Strings.NewProjectImport}" IsChecked="{Binding ImportFromGame}" />
+        <RadioButton GroupName="Start" Content="{x:Static res:Strings.NewProjectFromScratch}" IsChecked="{Binding FromScratch}" IsVisible="{Binding IsNewProject}" />
+        <RadioButton GroupName="Start" Content="{x:Static res:Strings.NewProjectImport}" IsChecked="{Binding ImportFromGame}" IsVisible="{Binding IsNewProject}" />
       </StackPanel>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{StaticResource DialogButtonSpacing}">
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.Choose}" Command="{Binding Choose}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />

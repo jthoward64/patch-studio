@@ -53,6 +53,8 @@ internal sealed class SkyrimGame : IGame
 
     public bool Owns(IMajorRecordGetter record) => record is ISkyrimMajorRecordGetter;
 
+    public string? HeaderDescription(IModGetter mod) => ((ISkyrimModGetter)mod).ModHeader.Description;
+
     public uint? BipedSlotFlags(IMajorRecordGetter record) => record switch
     {
         IArmorGetter armor => (uint)(armor.BodyTemplate?.FirstPersonFlags ?? 0),

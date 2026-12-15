@@ -144,9 +144,6 @@
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>Dieses Projekt wurde von einer neueren PatchStudio-Version geschrieben. Änderungen können nicht gespeichert werden.</value>
   </data>
-  <data name="ModlistNotFound" xml:space="preserve">
-    <value>Die Modliste dieses Projekts ist nicht mehr verfügbar.</value>
-  </data>
   <data name="Reading" xml:space="preserve">
     <value>{0} wird gelesen…</value>
   </data>
@@ -4112,5 +4109,23 @@
   </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>E_benen</value>
+  </data>
+  <data name="ProjectUnbound" xml:space="preserve">
+    <value>Diesem Projekt ist hier keine Modliste zugeordnet; es bleibt schreibgeschützt, bis du eine mit „Mit Modliste verbinden“ zuordnest.</value>
+  </data>
+  <data name="BindModlistTitle" xml:space="preserve">
+    <value>Modliste für dieses Projekt auswählen</value>
+  </data>
+  <data name="MenuOpenRecent" xml:space="preserve">
+    <value>Zuletzt _geöffnet</value>
+  </data>
+  <data name="MenuRebind" xml:space="preserve">
+    <value>Mit Modliste _verbinden…</value>
+  </data>
+  <data name="RebindTitle" xml:space="preserve">
+    <value>Mit anderer Modliste verbunden</value>
+  </data>
+  <data name="RebindSummary" xml:space="preserve">
+    <value>Das Projekt ist jetzt mit {0} verbunden. Vom Projekt genannte Datensätze, die dieser Modliste fehlen: {1}. Ebenen, deren Typ kein installierter Patcher schreibt: {2}.</value>
   </data>
 </root>

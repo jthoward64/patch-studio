@@ -86,16 +86,18 @@ internal sealed class InstalledRow(string name, IReadOnlyList<string> files) : L
 internal sealed class LayersViewModel : ReactiveObject, IDisposable
 {
     private readonly Func<ProjectSession?> _session;
+    private readonly Func<Project> _project;
     private readonly Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> _change;
     private readonly IDisposable _refresh;
 
-    /// <param name="session">The open project; null until it opens.</param>
+    /// <param name="session">The open project; null until it opens, or when no modlist is bound.</param>
+    /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
     /// <param name="change">Runs a change to the project as the project view does, offering another layer when one is refused.</param>
     /// <param name="changed">Ticks after each change to the project.</param>
     public LayersViewModel(
-        Func<ProjectSession?> session, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed)
+        Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed)
     {
-        (_session, _change) = (session, change);
+        (_session, _project, _change) = (session, project, change);
         _refresh = changed.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Refresh());
         Add = ReactiveCommand.CreateFromTask<LayerTarget>(t => Edit(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), t.Name, t.Target))));
         Activate = ReactiveCommand.CreateFromTask<LayerRow>(r => Edit(p => LayerOperations.Activate(p, r.Id)));
@@ -218,19 +220,16 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private Task Edit(Func<Project, Project> change)
     {
         Error = null;
-        return _change((s, p) => s.Edit(change, p));
+        return _session() is null ? Task.CompletedTask : _change((s, p) => s.Edit(change, p));
     }
 
     /// <summary>Reads the layers again, as when the project opens.</summary>
     public void Refresh()
     {
-        if (_session() is not { } session)
-        {
-            return;
-        }
-        var project = session.Project;
+        var session = _session();
+        var project = session?.Project ?? _project();
         var byId = project.Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
-        Targets = [new(EspWriter.Id, Strings.WriterPlugin), .. session.Patchers.Writers.Select(w => new LayerTarget(w.Info.Id, WriterText.Name(w.Info)))];
+        Targets = session is null ? [] : [new(EspWriter.Id, Strings.WriterPlugin), .. session.Patchers.Writers.Select(w => new LayerTarget(w.Info.Id, WriterText.Name(w.Info)))];
         LayerTreeRow Row(StackItem item) => item switch
         {
             LayerItem l when byId.TryGetValue(l.Layer, out var layer) =>
@@ -238,7 +237,12 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             FolderItem f => new FolderRow(f.Id, f.Name) { Children = [.. f.Items.Select(Row)] },
             _ => throw new ArgumentException($"No row for {item}", nameof(item)),
         };
-        var sections = session.LayerSections().Reverse().ToList();
+        var sections = (session?.LayerSections() ?? LayerSections.Of(project, null, [])).Reverse().ToList();
+        if (session is null)
+        {
+            Sections = [.. sections.Select(s => new LayerSectionRow(s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Target) { Children = [.. s.Items.Reverse().Select(Row)] })];
+            return;
+        }
         IReadOnlyList<string> plugins = [.. session.Records.Data.LoadOrder.Active.Select(p => p.ModKey.FileName.String)];
         Sections =
         [

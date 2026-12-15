@@ -258,4 +258,11 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         references.Clear();
         references.AddRange(masters.Select(m => new MasterReference { Master = m }));
     }
+
+    public void SetHeader(IMod patch, string author, string description)
+    {
+        var header = ((IFallout4Mod)patch).ModHeader;
+        header.Author = author;
+        header.Description = description;
+    }
 }

@@ -20,13 +20,16 @@ public static class LayerSections
 {
     /// <summary>The plugin's section, then one for each target the project's layers have, in the order the game applies them: frameworks by the
     /// stage they patch at, then targets no framework reads in game.</summary>
-    public static IReadOnlyList<LayerSection> Of(Project project, PatcherSessions patchers, IReadOnlyList<IWriter> writers)
+    /// <param name="project">The project.</param>
+    /// <param name="patchers">The installed patchers; null when they are not open, every framework section then in target order.</param>
+    /// <param name="writers">Every writer.</param>
+    public static IReadOnlyList<LayerSection> Of(Project project, PatcherSessions? patchers, IReadOnlyList<IWriter> writers)
     {
         var byId = project.Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
         var targets = project.Layers.Select(LayerOperations.SectionOf).Prepend(EspWriter.Id).Distinct(StringComparer.Ordinal);
         var sections = targets.Select(target =>
         {
-            var (patcher, session) = target == EspWriter.Id ? default
+            var (patcher, session) = target == EspWriter.Id || patchers is null ? default
                 : patchers.Sessions.FirstOrDefault(s => s.Session.Writers.Any(w => w.Info.Id == target) && (Untrusted.Try(() => s.Session.RuntimeLayers) ?? []).Count > 0);
             var stage = session?.RuntimeLayers.Select(l => l.Info.Stage).Min(RuntimeStage.GameOrder);
             var items = Within(project.Stack, id => byId.TryGetValue(id, out var layer) && LayerOperations.SectionOf(layer) == target);

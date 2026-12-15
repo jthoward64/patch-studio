@@ -54,7 +54,7 @@ public sealed class AmethystDeploymentTests
     }
 
     [Fact]
-    public void AHardLinkDeployedExportIsNotReadBack()
+    public void AHardLinkDeployedExportIsReadFromItsModAlone()
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "hard link counts are read on Linux");
         using var tree = new TempTree();
@@ -67,7 +67,10 @@ public sealed class AmethystDeploymentTests
         HardLink(tree.Path($"{export}/Studio.esp"), tree.Path("game/Data/Studio.esp"));
         HardLink(tree.Path($"{export}/Studio_KID.ini"), tree.Path("game/Data/Studio_KID.ini"));
 
-        DataFileIndex.Build(TestAmethyst.Profile(tree, "+PatchStudio\n")).Files.ShouldBeEmpty();
+        var files = DataFileIndex.Build(TestAmethyst.Profile(tree, "+PatchStudio\n")).Files;
+
+        files.Select(f => f.Path).ShouldBe([ExportedMods.Marker, "Studio.esp", "Studio_KID.ini"], ignoreOrder: true);
+        files.ShouldAllBe(f => f.Layer.Kind == DataLayerKind.Mod);
     }
 
     [Fact]

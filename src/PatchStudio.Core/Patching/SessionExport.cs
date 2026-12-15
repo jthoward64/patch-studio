@@ -36,7 +36,7 @@ internal sealed class SessionExport
         var addons = resolver.Kind("ArmorAddon");
         _release = data.Source.Release;
         _plugin = new EspWriter(_release, data.LoadOrder, data.Language, keys => resolver.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open,
-            new PluginIds(() => Ids, () => _state().Project.LowerRange, Release));
+            new PluginIds(() => Ids, () => _state().Project.LowerRange, Release), project: () => _state().Project.Id);
         OneLayout = BuiltIn(_plugin);
     }
 

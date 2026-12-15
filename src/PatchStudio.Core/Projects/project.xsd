@@ -31,9 +31,9 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="stack" type="p:Stack"/>
       </xs:sequence>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
+      <xs:attribute name="id" type="t:Guid" use="required"/>
       <xs:attribute name="name" type="xs:string" use="required"/>
       <xs:attribute name="activeLayer" type="xs:string"/>
-      <!-- the plugin the Plugin target's block loads after; the end of the load order when missing -->
       <!-- whether created records may take IDs from 0x001; Mutagen's rule when missing -->
       <xs:attribute name="lowerRange" type="xs:boolean"/>
     </xs:complexType>

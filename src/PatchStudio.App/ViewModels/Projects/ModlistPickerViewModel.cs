@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Projects;
 using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Core.Modlists;
@@ -16,13 +17,15 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
 {
     private readonly string _path;
     private readonly IReadOnlyList<Modlist> _discovered;
+    private readonly ModlistIdentity? _binding;
     private IReadOnlyList<ModlistChoice> _all = [];
 
     /// <param name="library">The modlists to pick from.</param>
     /// <param name="path">The stored modlists' file.</param>
-    public ModlistPickerViewModel(ModlistLibrary library, string path)
+    /// <param name="binding">The project being bound: only its game's modlists are offered, those its identity names first; null for a new project.</param>
+    public ModlistPickerViewModel(ModlistLibrary library, string path, ModlistIdentity? binding = null)
     {
-        _path = path;
+        (_path, _binding) = (path, binding);
         _discovered = library.Discovered;
         Show(library.Entries.Select(e => e.Modlist));
         Choose = ReactiveCommand.Create(() => Selected?.Modlist, this.WhenAnyValue(p => p.Selected).Select(s => s is not null));
@@ -30,6 +33,11 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
         ToggleStar = ReactiveCommand.Create<ModlistChoice>(Star, Observable.Return(!library.Stored.ReadOnly));
         ToggleStar.ThrownExceptions.Subscribe(e => Error = ProblemText.Of(e));
     }
+
+    /// <summary>Whether a new project is being started, rather than an existing one bound.</summary>
+    public bool IsNewProject => _binding is null;
+
+    public string Title => _binding is null ? Strings.ChooseModlistTitle : Strings.BindModlistTitle;
 
     public IReadOnlyList<ModlistChoice> Choices
     {
@@ -97,8 +105,9 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
     {
         _all =
         [
-            .. modlists.Select(m => new ModlistChoice(m))
-                .OrderByDescending(c => c.Modlist.Starred)
+            .. modlists.Where(m => _binding is null || m.Source.ReadGame() == _binding.Release).Select(m => new ModlistChoice(m))
+                .OrderByDescending(c => _binding is not null && _binding.Names(c.Modlist, _binding.Release))
+                .ThenByDescending(c => c.Modlist.Starred)
                 .ThenBy(c => c.Game, StringComparer.CurrentCultureIgnoreCase)
                 .ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase),
         ];

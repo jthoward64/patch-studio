@@ -150,9 +150,6 @@
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>Ce projet a été écrit par une version plus récente de PatchStudio. Les modifications ne peuvent pas être enregistrées.</value>
   </data>
-  <data name="ModlistNotFound" xml:space="preserve">
-    <value>La modlist de ce projet n'est plus disponible.</value>
-  </data>
   <data name="Reading" xml:space="preserve">
     <value>Lecture de {0}…</value>
   </data>
@@ -4112,5 +4109,23 @@
   </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>_Calques</value>
+  </data>
+  <data name="ProjectUnbound" xml:space="preserve">
+    <value>Aucune modlist n'est liée à ce projet ici : il reste en lecture seule jusqu'à ce que vous en liiez une avec Lier à une modlist.</value>
+  </data>
+  <data name="BindModlistTitle" xml:space="preserve">
+    <value>Choisir une modlist pour ce projet</value>
+  </data>
+  <data name="MenuOpenRecent" xml:space="preserve">
+    <value>Ouvrir _récent</value>
+  </data>
+  <data name="MenuRebind" xml:space="preserve">
+    <value>_Lier à une modlist…</value>
+  </data>
+  <data name="RebindTitle" xml:space="preserve">
+    <value>Lié à une autre modlist</value>
+  </data>
+  <data name="RebindSummary" xml:space="preserve">
+    <value>Le projet est maintenant lié à {0}. Enregistrements nommés par le projet absents de cette modlist : {1}. Calques dont aucun patcheur installé n'écrit le type : {2}.</value>
   </data>
 </root>

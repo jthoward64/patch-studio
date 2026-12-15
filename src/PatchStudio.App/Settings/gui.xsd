@@ -10,6 +10,15 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:sequence>
         <xs:element name="projects" minOccurs="0">
           <xs:complexType>
+            <xs:sequence>
+              <!-- a project folder opened or saved, the latest first, with the modlist it was last bound to here -->
+              <xs:element name="project" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="path" type="xs:string" use="required"/>
+                  <xs:attribute name="modlist" type="xs:string"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
             <xs:attribute name="reopenLast" type="xs:boolean" use="required"/>
             <xs:attribute name="last" type="xs:string"/>
             <xs:attribute name="undoLimit" type="xs:positiveInteger"/>

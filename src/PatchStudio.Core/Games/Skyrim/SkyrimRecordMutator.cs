@@ -237,4 +237,11 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
         references.Clear();
         references.AddRange(masters.Select(m => new MasterReference { Master = m }));
     }
+
+    public void SetHeader(IMod patch, string author, string description)
+    {
+        var header = ((ISkyrimMod)patch).ModHeader;
+        header.Author = author;
+        header.Description = description;
+    }
 }

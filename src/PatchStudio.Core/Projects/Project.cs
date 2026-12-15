@@ -20,6 +20,9 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>The file each target writes, by target ID, without extension; a target not listed takes its default.</summary>
     public IReadOnlyDictionary<string, string> OutputNames { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
+    /// <summary>Identifies the project wherever its folder or exports go; the Plugin export stamps it into its plugins' headers.</summary>
+    public Guid Id { get; init; } = Guid.NewGuid();
+
     /// <summary>Whether created records may take IDs from 0x001; null for Mutagen's rule for the game and header.</summary>
     public bool? LowerRange { get; init; }
 

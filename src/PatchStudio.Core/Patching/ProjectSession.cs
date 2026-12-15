@@ -42,7 +42,7 @@ public sealed class ProjectSession
         _ = Task.Run(() => RecordKinds.For(source.Release));
         var stages = new OpenStageLog(progress, Log.For("Opening"));
         var data = GameData.Load(source, stages);
-        var installed = InstalledOutput.Find(data, project.OutputName(EspWriter.Id));
+        var installed = InstalledOutput.Find(data, project.OutputName(EspWriter.Id), project.Id);
         if (installed is not null)
         {
             data = GameData.Load(source.Excluding([installed.Mod]), stages);

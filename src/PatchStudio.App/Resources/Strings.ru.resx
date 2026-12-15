@@ -153,9 +153,6 @@
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>Этот проект записан более новой версией PatchStudio. Изменения сохранить нельзя.</value>
   </data>
-  <data name="ModlistNotFound" xml:space="preserve">
-    <value>Модлист этого проекта больше недоступен.</value>
-  </data>
   <data name="Reading" xml:space="preserve">
     <value>Чтение {0}…</value>
   </data>
@@ -4112,5 +4109,23 @@
   </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>С_лои</value>
+  </data>
+  <data name="ProjectUnbound" xml:space="preserve">
+    <value>К этому проекту здесь не привязан модлист, поэтому он доступен только для чтения, пока вы не привяжете его через «Привязать к модлисту».</value>
+  </data>
+  <data name="BindModlistTitle" xml:space="preserve">
+    <value>Выбор модлиста для проекта</value>
+  </data>
+  <data name="MenuOpenRecent" xml:space="preserve">
+    <value>Не_давние</value>
+  </data>
+  <data name="MenuRebind" xml:space="preserve">
+    <value>_Привязать к модлисту…</value>
+  </data>
+  <data name="RebindTitle" xml:space="preserve">
+    <value>Привязан к другому модлисту</value>
+  </data>
+  <data name="RebindSummary" xml:space="preserve">
+    <value>Теперь проект привязан к {0}. Записей проекта, которых нет в этом модлисте: {1}. Слоёв, тип которых не пишет ни один установленный патчер: {2}.</value>
   </data>
 </root>

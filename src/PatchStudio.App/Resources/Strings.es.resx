@@ -153,9 +153,6 @@
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>Este proyecto lo escribió una versión más reciente de PatchStudio. No se pueden guardar los cambios.</value>
   </data>
-  <data name="ModlistNotFound" xml:space="preserve">
-    <value>La modlist de este proyecto ya no está disponible.</value>
-  </data>
   <data name="Reading" xml:space="preserve">
     <value>Leyendo {0}…</value>
   </data>
@@ -4112,5 +4109,23 @@
   </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>_Capas</value>
+  </data>
+  <data name="ProjectUnbound" xml:space="preserve">
+    <value>Este proyecto no tiene una modlist vinculada aquí, así que es de solo lectura hasta que vincules una con Vincular a una modlist.</value>
+  </data>
+  <data name="BindModlistTitle" xml:space="preserve">
+    <value>Elegir una modlist para este proyecto</value>
+  </data>
+  <data name="MenuOpenRecent" xml:space="preserve">
+    <value>Abrir recien_te</value>
+  </data>
+  <data name="MenuRebind" xml:space="preserve">
+    <value>_Vincular a una modlist…</value>
+  </data>
+  <data name="RebindTitle" xml:space="preserve">
+    <value>Vinculado a otra modlist</value>
+  </data>
+  <data name="RebindSummary" xml:space="preserve">
+    <value>El proyecto ahora está vinculado a {0}. Registros que nombra el proyecto y que faltan en esta modlist: {1}. Capas cuyo tipo no escribe ningún parcheador instalado: {2}.</value>
   </data>
 </root>

@@ -266,7 +266,7 @@ public sealed class MainWindowViewModelTests
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
         var identity = ModlistIdentity.Of(modlist, Mutagen.Bethesda.GameRelease.SkyrimSE, "Skyrim");
         game.Tree.File("Newer/project.xml", $"""
-            <project xmlns="urn:patchstudio:project" version="9" name="Newer" activeLayer="1">
+            <project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="9" name="Newer" activeLayer="1">
               <modlist release="{identity.Release}" manager="{identity.Manager}" profile="{identity.Profile}" instance="{identity.Instance}" name="Skyrim"/>
               <stack><layer id="1"/></stack>
             </project>
@@ -274,6 +274,7 @@ public sealed class MainWindowViewModelTests
         game.Tree.File("Newer/layers/1.xml", """<layer xmlns="urn:patchstudio:project" version="9" id="1" name="L" target="esp"><rules/></layer>""");
         var file = game.Tree.Path("Newer");
         main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         bool? canSave = null;
         using var watch = main.SaveProject.CanExecute.Subscribe(c => canSave = c);
 

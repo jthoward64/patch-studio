@@ -25,6 +25,9 @@ internal sealed class GuiSettings
 
     public const int DefaultUndoLimit = 100;
 
+    // the most project folders kept
+    private const int MaxProjects = 10;
+
     private readonly SettingsFile _file;
 
     private GuiSettings(SettingsFile file)
@@ -34,6 +37,14 @@ internal sealed class GuiSettings
         ReopenLastProject = (bool?)projects?.Attribute("reopenLast") ?? DefaultReopenLastProject;
         LastProject = (string?)projects?.Attribute("last");
         UndoLimit = (int?)projects?.Attribute("undoLimit") ?? DefaultUndoLimit;
+        Projects =
+        [
+            .. (projects?.Elements(Namespace + "project") ?? [])
+                .Select(p => (Path: (string?)p.Attribute("path"), Modlist: Guid.TryParse((string?)p.Attribute("modlist"), out var id) ? id : (Guid?)null))
+                .Where(p => p.Path is not null)
+                .Select(p => (p.Path!, p.Modlist))
+                .DistinctBy(p => p.Item1, StringComparer.Ordinal),
+        ];
         Language = (string?)file.Root?.Attribute("language");
         PreviewSex = (string?)file.Root?.Element(Namespace + "preview")?.Attribute("sex") switch
         {
@@ -56,6 +67,19 @@ internal sealed class GuiSettings
 
     /// <summary>The project folder last opened or saved.</summary>
     public string? LastProject { get; set; }
+
+    /// <summary>The project folders opened or saved, the latest first, each with the modlist it was last bound to here.</summary>
+    public IReadOnlyList<(string Path, Guid? Modlist)> Projects { get; private set; }
+
+    /// <summary>The modlist the project folder was last bound to here; null for none.</summary>
+    public Guid? ModlistOf(string path) => Projects.FirstOrDefault(p => p.Path == path).Modlist;
+
+    /// <summary>Puts the project folder first among the recent ones, bound to the modlist; null keeps the one it has.</summary>
+    public void Bind(string path, Guid? modlist)
+    {
+        var kept = modlist ?? ModlistOf(path);
+        Projects = [(path, kept), .. Projects.Where(p => p.Path != path).Take(MaxProjects - 1)];
+    }
 
     /// <summary>The most steps a project keeps for undo, for projects opened from then on.</summary>
     public int UndoLimit { get; set; }
@@ -85,7 +109,8 @@ internal sealed class GuiSettings
                 Namespace + "projects",
                 new XAttribute("reopenLast", ReopenLastProject),
                 LastProject is null ? null : new XAttribute("last", LastProject),
-                UndoLimit == DefaultUndoLimit ? null : new XAttribute("undoLimit", UndoLimit)),
+                UndoLimit == DefaultUndoLimit ? null : new XAttribute("undoLimit", UndoLimit),
+                Projects.Select(p => new XElement(Namespace + "project", new XAttribute("path", p.Path), p.Modlist is { } id ? new XAttribute("modlist", id) : null))),
             new XElement(Namespace + "preview", new XAttribute("sex", PreviewSex == MaleFemaleGender.Female ? "female" : "male")),
             new XElement(Namespace + "outfit", new XAttribute("autoSync", AutoSync)),
             MainWindow is null

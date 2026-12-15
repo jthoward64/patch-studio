@@ -153,9 +153,6 @@
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>此项目由较新版本的 PatchStudio 写入，无法保存更改。</value>
   </data>
-  <data name="ModlistNotFound" xml:space="preserve">
-    <value>此项目的模组列表已不可用。</value>
-  </data>
   <data name="Reading" xml:space="preserve">
     <value>正在读取 {0}…</value>
   </data>
@@ -4112,5 +4109,23 @@
   </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>图层(_A)</value>
+  </data>
+  <data name="ProjectUnbound" xml:space="preserve">
+    <value>此项目在这里没有绑定模组列表，因此在用“绑定到模组列表”绑定之前为只读。</value>
+  </data>
+  <data name="BindModlistTitle" xml:space="preserve">
+    <value>为此项目选择模组列表</value>
+  </data>
+  <data name="MenuOpenRecent" xml:space="preserve">
+    <value>最近的项目(_R)</value>
+  </data>
+  <data name="MenuRebind" xml:space="preserve">
+    <value>绑定到模组列表(_B)…</value>
+  </data>
+  <data name="RebindTitle" xml:space="preserve">
+    <value>已绑定到其他模组列表</value>
+  </data>
+  <data name="RebindSummary" xml:space="preserve">
+    <value>项目现已绑定到 {0}。此模组列表缺少的项目所指记录：{1}。没有已安装补丁程序能写入其类型的图层：{2}。</value>
   </data>
 </root>

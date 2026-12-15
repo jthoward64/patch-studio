@@ -168,9 +168,6 @@
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>This project was written by a newer PatchStudio. Changes cannot be saved.</value>
   </data>
-  <data name="ModlistNotFound" xml:space="preserve">
-    <value>This project's modlist is no longer available.</value>
-  </data>
   <data name="Reading" xml:space="preserve">
     <value>Reading {0}…</value>
   </data>
@@ -4166,5 +4163,23 @@
   </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>L_ayers</value>
+  </data>
+  <data name="ProjectUnbound" xml:space="preserve">
+    <value>No modlist is bound to this project here, so it is read only until you bind one with Rebind to Modlist.</value>
+  </data>
+  <data name="BindModlistTitle" xml:space="preserve">
+    <value>Choose a Modlist for This Project</value>
+  </data>
+  <data name="MenuOpenRecent" xml:space="preserve">
+    <value>Open _Recent</value>
+  </data>
+  <data name="MenuRebind" xml:space="preserve">
+    <value>Re_bind to Modlist…</value>
+  </data>
+  <data name="RebindTitle" xml:space="preserve">
+    <value>Bound to Another Modlist</value>
+  </data>
+  <data name="RebindSummary" xml:space="preserve">
+    <value>The project is now bound to {0}. Records the project names that this modlist lacks: {1}. Layers whose type no installed patcher writes: {2}.</value>
   </data>
 </root>

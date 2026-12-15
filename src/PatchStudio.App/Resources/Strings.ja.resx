@@ -153,9 +153,6 @@
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>このプロジェクトは新しいバージョンのPatchStudioで書き込まれたため、変更は保存できません。</value>
   </data>
-  <data name="ModlistNotFound" xml:space="preserve">
-    <value>このプロジェクトのモッドリストは利用できなくなりました。</value>
-  </data>
   <data name="Reading" xml:space="preserve">
     <value>{0}を読み込んでいます…</value>
   </data>
@@ -4112,5 +4109,23 @@
   </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>レイヤー(_A)</value>
+  </data>
+  <data name="ProjectUnbound" xml:space="preserve">
+    <value>このプロジェクトにはここでモッドリストが関連付けられていないため、「モッドリストに関連付け」で関連付けるまで読み取り専用です。</value>
+  </data>
+  <data name="BindModlistTitle" xml:space="preserve">
+    <value>このプロジェクトのモッドリストを選択</value>
+  </data>
+  <data name="MenuOpenRecent" xml:space="preserve">
+    <value>最近使ったプロジェクト(_R)</value>
+  </data>
+  <data name="MenuRebind" xml:space="preserve">
+    <value>モッドリストに関連付け(_B)…</value>
+  </data>
+  <data name="RebindTitle" xml:space="preserve">
+    <value>別のモッドリストに関連付けました</value>
+  </data>
+  <data name="RebindSummary" xml:space="preserve">
+    <value>プロジェクトは {0} に関連付けられました。このモッドリストにない、プロジェクトが指定するレコード: {1}。インストール済みのパッチャーが書き込めない種類のレイヤー: {2}。</value>
   </data>
 </root>

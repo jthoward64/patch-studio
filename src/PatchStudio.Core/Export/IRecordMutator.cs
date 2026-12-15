@@ -124,4 +124,7 @@ internal interface IRecordMutator
     FormKey DefineKeyword(IMod patch, string editorId, uint? id);
 
     void SetMasters(IMod patch, IEnumerable<ModKey> masters);
+
+    /// <summary>Sets the author and description in the plugin's header.</summary>
+    void SetHeader(IMod patch, string author, string description);
 }

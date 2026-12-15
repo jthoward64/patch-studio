@@ -24,6 +24,7 @@ namespace PatchStudio.Core.Export;
 /// <param name="open">Opens a plugin, for records that sit inside others such as cells; null leaves those unwritten.</param>
 /// <param name="ids">Where the project's own forms stand and what to tell of new ones; null gives each the lowest free ID and keeps nothing.</param>
 /// <param name="layout">How the records are laid out over plugins; null for one full plugin.</param>
+/// <param name="project">The ID stamped into each plugin's header as <see cref="ProjectStamp"/> words it; null stamps nothing.</param>
 public sealed class EspWriter(
     GameRelease release,
     PluginLoadOrder loadOrder,
@@ -31,7 +32,8 @@ public sealed class EspWriter(
     Func<IReadOnlyCollection<FormKey>, IReadOnlyDictionary<FormKey, ResolvedRecord>>? resolve = null,
     Func<ModKey, IModDisposeGetter>? open = null,
     PluginIds? ids = null,
-    PluginLayout? layout = null)
+    PluginLayout? layout = null,
+    Func<Guid>? project = null)
     : IWriter
 {
     public const string Id = "esp";
@@ -212,6 +214,10 @@ public sealed class EspWriter(
     {
         _mutator.SetMasters(part, Masters(part, part.EnumerateMajorRecords().Select(r => r.FormKey).Where(winners.ContainsKey).Select(k => winners[k])));
         part.IsSmallMaster = light;
+        if (project is not null)
+        {
+            _mutator.SetHeader(part, ProjectStamp.Author, ProjectStamp.Description(project()));
+        }
     }
 
     // what each record needs as masters, its parents and the version it overrides included

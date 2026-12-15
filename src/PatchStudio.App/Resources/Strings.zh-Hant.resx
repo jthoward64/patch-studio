@@ -153,9 +153,6 @@
   <data name="ProjectReadOnly" xml:space="preserve">
     <value>此專案由較新版的 PatchStudio 寫入，無法儲存變更。</value>
   </data>
-  <data name="ModlistNotFound" xml:space="preserve">
-    <value>此專案的 modlist 已無法使用。</value>
-  </data>
   <data name="Reading" xml:space="preserve">
     <value>正在讀取 {0}…</value>
   </data>
@@ -4112,5 +4109,23 @@
   </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>圖層(_A)</value>
+  </data>
+  <data name="ProjectUnbound" xml:space="preserve">
+    <value>此專案在這裡沒有綁定 modlist，因此在用「綁定到 modlist」綁定之前為唯讀。</value>
+  </data>
+  <data name="BindModlistTitle" xml:space="preserve">
+    <value>為此專案選擇 modlist</value>
+  </data>
+  <data name="MenuOpenRecent" xml:space="preserve">
+    <value>最近的專案(_R)</value>
+  </data>
+  <data name="MenuRebind" xml:space="preserve">
+    <value>綁定到 modlist(_B)…</value>
+  </data>
+  <data name="RebindTitle" xml:space="preserve">
+    <value>已綁定到其他 modlist</value>
+  </data>
+  <data name="RebindSummary" xml:space="preserve">
+    <value>專案現已綁定到 {0}。此 modlist 缺少的專案所指記錄：{1}。沒有已安裝修補程式能寫入其類型的圖層：{2}。</value>
   </data>
 </root>

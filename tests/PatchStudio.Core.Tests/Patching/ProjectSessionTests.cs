@@ -616,6 +616,7 @@ public sealed class ProjectSessionTests
         result.Problems.ShouldBeEmpty();
         using (var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE))
         {
+            (patch.ModHeader.Author, patch.ModHeader.Description).ShouldBe((ProjectStamp.Author, ProjectStamp.Description(session.Project.Id)));
             var location = patch.Locations.ShouldHaveSingleItem();
             (location.EditorID, location.Name?.String, location.ParentLocation.FormKey).ShouldBe(("PS_Inn", "The Inn", hold.FormKey));
             patch.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem().Location.FormKey.ShouldBe(location.FormKey);

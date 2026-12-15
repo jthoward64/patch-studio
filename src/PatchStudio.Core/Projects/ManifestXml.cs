@@ -11,6 +11,7 @@ internal static class ManifestXml
 {
     public static XElement ToXml(Project project) => new(
         Name("project"),
+        new XAttribute("id", project.Id),
         new XAttribute("name", project.Name),
         project.ActiveLayer is { } active ? new XAttribute("activeLayer", active) : null,
         project.LowerRange is { } lower ? new XAttribute("lowerRange", lower) : null,
@@ -49,6 +50,7 @@ internal static class ManifestXml
             root.Element(Name("stack")) is { } stack ? StackXml.FromXml(stack) : [],
             (string?)root.Attribute("activeLayer"))
         {
+            Id = (Guid)root.Attribute("id")!,
             OutputNames = outputs,
             LowerRange = (bool?)root.Attribute("lowerRange"),
         };

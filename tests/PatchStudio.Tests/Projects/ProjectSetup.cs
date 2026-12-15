@@ -6,8 +6,6 @@ using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
-using PatchStudio.Core.Modlists.Discovery;
-using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Settings;
@@ -36,7 +34,7 @@ internal static class ProjectSetup
         RunSettings? runs = null)
     {
         var project = new ProjectViewModel(
-            path, Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test")), readOnly, new ModlistLibrary(new StoredModlists([], [], ReadOnly: false), [modlist]), patchers ?? BuiltPatchers.All,
+            path, Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test")), readOnly, modlist, patchers ?? BuiltPatchers.All,
             options ?? SessionOptions.Default,
             new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
             filters ?? SavedFilters.Load(Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml")),

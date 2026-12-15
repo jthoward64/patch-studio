@@ -228,11 +228,63 @@ public sealed class FrameworkLayerTests
     public void AnInstalledCopyOfTheProjectsPluginIsLeftOutOfTheModlistAndPluginsLoadingAfterItAreWarnedOf()
     {
         using var tree = new TempTree();
+        var project = Project.New("Armor Patch", null);
+        var (hood, output) = Installed(tree, ProjectStamp.Description(project.Id));
+
+        var session = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n"), project, []);
+
+        session.Installed.ShouldBe(new InstalledOutput("Out", [output], [ModKey.FromFileName("Later.esp")]), new InstalledOutputComparer());
+        Game.Context(session, hood).Name.ShouldBe("Hood");
+        session.OutputProblems.ShouldHaveSingleItem().ShouldBeOfType<PluginsAfterProject>().After.ShouldBe([ModKey.FromFileName("Later.esp")]);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("PatchStudio project 00000000-0000-0000-0000-000000000001")]
+    public void APluginNamedLikeTheProjectsOutputWithoutItsStampIsAModOfTheModlist(string? description)
+    {
+        using var tree = new TempTree();
+        var (hood, _) = Installed(tree, description);
+
+        var session = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n"), Project.New("Armor Patch", null), []);
+
+        session.Installed.ShouldBeNull();
+        Game.Context(session, hood).Name.ShouldBe("Cowl");
+        session.OutputProblems.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void TheProjectsOwnExportInstalledInTheModlistIsKnownAsItsCopyWhenTheProjectOpensAgain()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        hood.Name = "Hood";
+        tree.Dir($"{mods}/Base");
+        tree.Dir($"{mods}/Out");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var first = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n"), Project.New("Armor Patch", null), []);
+        first.Do([new AddRule(new Edit(hood.FormKey, new SetName("Cowl")))]).Problems.ShouldBeEmpty();
+        first.ExportAs(ExportFormat.Plugin, tree.Path($"{mods}/Out"), "Armor Patch", zip: false).Problems.ShouldBeEmpty();
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Armor Patch.esp\n");
+
+        var again = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n"), first.Project, []);
+
+        again.Installed.ShouldNotBeNull().Mod.ShouldBe("Out");
+        Game.Context(again, hood.FormKey).Name.ShouldBe("Hood");
+    }
+
+    // Base.esm's Hood, renamed Cowl by Armor Patch.esp in mod Out with the header description given, and Later.esp after it
+    private static (FormKey Hood, ModKey Output) Installed(TempTree tree, string? description)
+    {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var hood = master.Armors.AddNew("Hood");
         hood.Name = "Hood";
         var output = new SkyrimMod(ModKey.FromFileName("Armor Patch.esp"), SkyrimRelease.SkyrimSE);
+        output.ModHeader.Description = description;
         output.Armors.GetOrAddAsOverride(hood).Name = "Cowl";
         foreach (var (mod, plugin) in new[] { ("Base", master), ("Out", output), ("Later", new SkyrimMod(ModKey.FromFileName("Later.esp"), SkyrimRelease.SkyrimSE)) })
         {
@@ -240,12 +292,7 @@ public sealed class FrameworkLayerTests
             plugin.WriteToBinary(tree.Path($"{mods}/{mod}/{plugin.ModKey.FileName}"));
         }
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Armor Patch.esp\n*Later.esp\n");
-
-        var session = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n"), Project.New("Armor Patch", null), []);
-
-        session.Installed.ShouldBe(new InstalledOutput("Out", [output.ModKey], [ModKey.FromFileName("Later.esp")]), new InstalledOutputComparer());
-        Game.Context(session, hood.FormKey).Name.ShouldBe("Hood");
-        session.OutputProblems.ShouldHaveSingleItem().ShouldBeOfType<PluginsAfterProject>().After.ShouldBe([ModKey.FromFileName("Later.esp")]);
+        return (hood.FormKey, output.ModKey);
     }
 
     private sealed class InstalledOutputComparer : IEqualityComparer<InstalledOutput?>

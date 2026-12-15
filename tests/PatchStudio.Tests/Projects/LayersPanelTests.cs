@@ -157,7 +157,7 @@ public sealed class LayersPanelTests
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game)
     {
         var project = ProjectSetup.Open(game.Write());
-        await Ui.Until(() => project.Session is not null && project.Layers!.Sections.Count > 0, "the project and its layers").ConfigureAwait(true);
+        await Ui.Until(() => project.Session is not null && project.Layers.Sections.Count > 0, "the project and its layers").ConfigureAwait(true);
         return project;
     }
 

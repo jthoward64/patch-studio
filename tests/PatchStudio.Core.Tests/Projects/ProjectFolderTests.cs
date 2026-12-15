@@ -106,7 +106,7 @@ public sealed class ProjectFolderTests
         using var tree = new TempTree();
         var path = tree.Path("New");
         tree.File("New/project.xml", """
-            <project xmlns="urn:patchstudio:project" version="9" name="New"><modlist release="FutureGame" manager="Mo2" name="Next"/>
+            <project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="9" name="New"><modlist release="FutureGame" manager="Mo2" name="Next"/>
               <stack><layer id="1"/><future/></stack>
             </project>
             """);
@@ -165,7 +165,7 @@ public sealed class ProjectFolderTests
     {
         using var tree = new TempTree();
         tree.File("New/project.xml", """
-            <project xmlns="urn:patchstudio:project" version="9" name="New">
+            <project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="9" name="New">
               <outputs><output target="kid" name="First"/><output target="kid" name="Second"/><output name="NoTarget"/></outputs>
               <stack/>
             </project>
@@ -175,16 +175,16 @@ public sealed class ProjectFolderTests
     }
 
     [Theory]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><modlist release="NotAGame" manager="Mo2" name="M"/><stack/></project>""", null)]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"/>""", null)]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0"><stack/></project>""", null)]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><outputs><output target="kid" name="A"/><output target="kid" name="B"/></outputs><stack/></project>""", null)]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack><layer id="1"/></stack></project>""", null)]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack><layer id="1"/></stack></project>""",
+    [InlineData("""<project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="0" name="P"><modlist release="NotAGame" manager="Mo2" name="M"/><stack/></project>""", null)]
+    [InlineData("""<project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="0" name="P"/>""", null)]
+    [InlineData("""<project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="0"><stack/></project>""", null)]
+    [InlineData("""<project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="0" name="P"><outputs><output target="kid" name="A"/><output target="kid" name="B"/></outputs><stack/></project>""", null)]
+    [InlineData("""<project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="0" name="P"><stack><layer id="1"/></stack></project>""", null)]
+    [InlineData("""<project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="0" name="P"><stack><layer id="1"/></stack></project>""",
         """<layer xmlns="urn:patchstudio:project" version="0" id="1" name="L" target="esp"><rules><rule><form form="000801:Base.esm"/><changes><hasTrait trait="noqualifier"/></changes></rule></rules></layer>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack><layer id="1"/></stack></project>""",
+    [InlineData("""<project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="0" name="P"><stack><layer id="1"/></stack></project>""",
         """<layer xmlns="urn:patchstudio:project" version="0" id="1" name="L" target="esp"><rules><addRule><form form="000801:Base.esm"/><changes><addKeyword keyword="000800:Base.esm"/></changes></addRule></rules></layer>""")]
-    [InlineData("""<project xmlns="urn:patchstudio:project" version="0" name="P"><stack><layer id="1"/></stack></project>""",
+    [InlineData("""<project xmlns="urn:patchstudio:project" id="7d1e8a52-0c55-4f0e-9a51-5b2d3c4e6f70" version="0" name="P"><stack><layer id="1"/></stack></project>""",
         """<layer xmlns="urn:patchstudio:project" version="0" id="2" name="L" target="esp"><rules/></layer>""")]
     [InlineData("""<modlists xmlns="urn:patchstudio:modlists" version="0"/>""", null)]
     public void RejectsWhatIsNotAProject(string manifest, string? layer)

@@ -152,7 +152,7 @@ public sealed class ViewBindingTests
         using var errors = BindingErrors.Capture();
         using var game = Armory(out _);
         using var project = ProjectSetup.Open(game.Write());
-        await Ui.Until(() => project.Session is not null && project.Layers!.Sections.Count > 0, "the layers").ConfigureAwait(true);
+        await Ui.Until(() => project.Session is not null && project.Layers.Sections.Count > 0, "the layers").ConfigureAwait(true);
         var panel = new Window { Content = new LayersView { DataContext = project.Layers }, Width = 400, Height = 400 };
         var page = new Window { Content = new PatchStudio.Views.Settings.ProjectSettingsView { DataContext = new PatchStudio.ViewModels.Settings.ProjectSettingsViewModel(project) }, Width = 600, Height = 400 };
 

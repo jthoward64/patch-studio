@@ -32,9 +32,19 @@ SPDX-License-Identifier: GPL-3.0-only
       <MenuItem Header="{x:Static res:Strings.MenuFile}">
         <MenuItem Header="{x:Static res:Strings.MenuNewProject}" Command="{Binding NewProject}" />
         <MenuItem Header="{x:Static res:Strings.MenuOpenProject}" Command="{Binding OpenProject}" />
+        <MenuItem Header="{x:Static res:Strings.MenuOpenRecent}" ItemsSource="{Binding RecentProjects}" IsEnabled="{Binding RecentProjects.Count}">
+          <MenuItem.ItemContainerTheme>
+            <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="x:String">
+              <Setter Property="Header" Value="{Binding}" />
+              <Setter Property="Command" Value="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenRecent}" />
+              <Setter Property="CommandParameter" Value="{Binding}" />
+            </ControlTheme>
+          </MenuItem.ItemContainerTheme>
+        </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuSave}" Command="{Binding SaveProject}" InputGesture="Ctrl+S" />
         <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" Command="{Binding SaveProjectAs}" />
         <MenuItem Header="{x:Static res:Strings.MenuCloseProject}" Command="{Binding CloseProject}" />
+        <MenuItem Header="{x:Static res:Strings.MenuRebind}" Command="{Binding Rebind}" />
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuExportProjectZip}" Command="{Binding ExportProjectZip}" />
         <MenuItem Header="{x:Static res:Strings.MenuImportProjectZip}" Command="{Binding ImportProjectZip}" />

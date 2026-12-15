@@ -339,6 +339,35 @@ public sealed class FrameworkLayerTests
         sections[1].Items.ShouldBeEmpty();
     }
 
+    [Fact]
+    public async Task PluginsOnlyLeavesTheInstalledRuleFilesUnreadWhileTheProjectsFrameworkLayersStillApplyAndUndoReadsThemAgain()
+    {
+        using var game = new Game();
+        game.Install("Lines/Installed_lines.txt", $"{game.Boots} {game.Keyword}\n");
+        var session = game.Open(Layered(active: "f"));
+        session.Baseline(Game.Context(session, game.Boots)).ShouldHaveSingleItem();
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        await session.Settled();
+
+        session.Edit(p => p with { PluginsOnly = true });
+        await session.Settled();
+
+        session.Baseline(Game.Context(session, game.Boots)).ShouldBeEmpty();
+        session.InstalledRules().ShouldBeEmpty();
+        session.RuleFiles().ShouldBeEmpty();
+        session.Baseline(Game.Context(session, game.Hood)).ShouldHaveSingleItem().Origin.ShouldBeOfType<LayerOrigin>().Layer.ShouldBe("f");
+        session.Undo();
+        await session.Settled();
+        session.Baseline(Game.Context(session, game.Boots)).ShouldHaveSingleItem();
+        session.Baseline(Game.Context(session, game.Hood)).ShouldHaveSingleItem();
+
+        using var reopened = new Game();
+        reopened.Install("Lines/Installed_lines.txt", $"{reopened.Boots} {reopened.Keyword}\n");
+        var plugins = reopened.Open(Layered(active: "f") with { PluginsOnly = true });
+        plugins.Baseline(Game.Context(plugins, reopened.Boots)).ShouldBeEmpty();
+        plugins.LayerSections().Select(s => s.Target).ShouldBe([EspWriter.Id, Framework]);
+    }
+
     private static Project Layered(string active) => new(
         "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")], active);
 
@@ -361,7 +390,7 @@ public sealed class FrameworkLayerTests
         public FormKey Boots { get; }
 
         /// <summary>Puts a file at the data path in the mod Base.</summary>
-        public void Install(string dataPath) => _tree.File($"{TestAmethyst.Skyrim}/profiles/P/mods/Base/{dataPath}", "");
+        public void Install(string dataPath, string content = "") => _tree.File($"{TestAmethyst.Skyrim}/profiles/P/mods/Base/{dataPath}", content);
 
         public ProjectSession Open(Project project, params IPatcher[] patchers)
         {
@@ -395,6 +424,8 @@ public sealed class FrameworkLayerTests
             public IReadOnlyList<IWriter> Writers => [this];
 
             public IReadOnlyList<ITrait> Traits { get; } = [new Tag(keyword)];
+
+            public RuleFilePlaces? RuleFilePlaces { get; } = new(["Lines"], []);
 
             public IReadOnlyList<IRuntimeLayer> RuntimeLayers => field ??= [new Layer(id, Read())];
 

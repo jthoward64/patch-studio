@@ -4140,4 +4140,13 @@
   <data name="LayersAddHereTip" xml:space="preserve">
     <value>Un nouveau calque de ce type, rendu actif</value>
   </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>Ce que l'éditeur lit</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>_Plugins et configurations de patchers installées (KID, SPID, SkyPatcher, RobCo et autres)</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>Plugins _uniquement : les configurations de patchers installées ne sont pas lues, mais s'appliquent toujours en jeu</value>
+  </data>
 </root>

@@ -4140,4 +4140,13 @@
   <data name="LayersAddHereTip" xml:space="preserve">
     <value>この種類の新しいレイヤーを作成し、アクティブにします</value>
   </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>エディターが読み込む内容</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>pluginとインストール済みのパッチャー設定（KID、SPID、SkyPatcher、RobCoなど）(_P)</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>pluginのみ：インストール済みのパッチャー設定は読み込まれませんが、ゲーム内では引き続き適用されます(_L)</value>
+  </data>
 </root>

@@ -4194,4 +4194,13 @@
   <data name="LayersAddHereTip" xml:space="preserve">
     <value>A new layer of this type, made active</value>
   </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>What the editor reads</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>_Plugins and installed patcher configs (KID, SPID, SkyPatcher, RobCo and the like)</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>Plugins on_ly: installed patcher configs are left unread, though they still apply in game</value>
+  </data>
 </root>

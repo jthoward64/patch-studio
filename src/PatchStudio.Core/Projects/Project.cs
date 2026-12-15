@@ -26,6 +26,9 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>Whether created records may take IDs from 0x001; null for Mutagen's rule for the game and header.</summary>
     public bool? LowerRange { get; init; }
 
+    /// <summary>Whether the editor leaves the modlist's installed framework rule files unread; the project's own framework layers still apply.</summary>
+    public bool PluginsOnly { get; init; }
+
     /// <summary>Each flagged record's review flag.</summary>
     public IReadOnlyDictionary<FormKey, FlagKind> Flags { get; init; } = new Dictionary<FormKey, FlagKind>();
 
@@ -72,6 +75,7 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         && Modlist == other.Modlist
         && ActiveLayer == other.ActiveLayer
         && LowerRange == other.LowerRange
+        && PluginsOnly == other.PluginsOnly
         && Stack.SequenceEqual(other.Stack)
         && Layers.OrderBy(l => l.Id, StringComparer.Ordinal).SequenceEqual(other.Layers.OrderBy(l => l.Id, StringComparer.Ordinal))
         && Same(OutputNames, other.OutputNames)

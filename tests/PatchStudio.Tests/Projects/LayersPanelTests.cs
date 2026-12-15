@@ -148,7 +148,7 @@ public sealed class LayersPanelTests
     });
 
     [Fact]
-    public Task TheProjectPageRenamesTheProjectNamesATargetsFileAndSetsTheLowerRange() => Headless.Run(async () =>
+    public Task TheProjectPageRenamesTheProjectNamesATargetsFileSetsTheLowerRangeAndReadsPluginsOnly() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Cuirass");
@@ -164,12 +164,16 @@ public sealed class LayersPanelTests
         page.Name = "Armory Patch";
         page.Outputs.Single(o => o.Target == "kid").Name = "Armory Keywords";
         page.LowerRange = page.LowerRanges.Single(c => c.Allowed == false);
+        page.ReadsConfigs.ShouldBeTrue();
+        page.PluginsOnly = true;
+        page.ReadsConfigs.ShouldBeFalse();
         page.IsDirty.ShouldBeTrue();
         page.Apply().ShouldBeNull();
 
         await Ui.Until(() => project.DisplayName == "Armory Patch", "the project renamed").ConfigureAwait(true);
         var settled = project.Session!.Project;
-        (settled.OutputName("kid"), settled.OutputName(EspWriter.Id), settled.LowerRange).ShouldBe(("Armory Keywords", "Armory Patch", false));
+        (settled.OutputName("kid"), settled.OutputName(EspWriter.Id), settled.LowerRange, settled.PluginsOnly).ShouldBe(("Armory Keywords", "Armory Patch", false, true));
+        project.Session.Frameworks.ShouldNotBeEmpty();
         new ProjectSettingsViewModel(project) { Name = " " }.Apply().ShouldBe(Strings.SettingsProjectNameMissing);
     });
 

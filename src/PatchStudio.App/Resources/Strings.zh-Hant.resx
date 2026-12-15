@@ -4140,4 +4140,13 @@
   <data name="LayersAddHereTip" xml:space="preserve">
     <value>此類型的新圖層，並設為使用中圖層</value>
   </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>編輯器讀取的內容</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>Plugin 與已安裝的 patcher 設定檔（KID、SPID、SkyPatcher、RobCo 等）(_P)</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>僅 plugin：不讀取已安裝的 patcher 設定檔，但它們在遊戲中仍會生效(_L)</value>
+  </data>
 </root>

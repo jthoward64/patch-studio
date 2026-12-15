@@ -36,6 +36,8 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:attribute name="activeLayer" type="xs:string"/>
       <!-- whether created records may take IDs from 0x001; Mutagen's rule when missing -->
       <xs:attribute name="lowerRange" type="xs:boolean"/>
+      <!-- whether the modlist's installed framework rule files are left unread -->
+      <xs:attribute name="pluginsOnly" type="xs:boolean"/>
     </xs:complexType>
   </xs:element>
 

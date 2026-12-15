@@ -4140,4 +4140,13 @@
   <data name="LayersAddHereTip" xml:space="preserve">
     <value>Una capa nueva de este tipo, que pasa a ser la activa</value>
   </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>Qué lee el editor</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>Plu_gins y configuraciones de patchers instaladas (KID, SPID, SkyPatcher, RobCo y similares)</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>_Solo plugins: las configuraciones de patchers instaladas no se leen, aunque siguen aplicándose en el juego</value>
+  </data>
 </root>

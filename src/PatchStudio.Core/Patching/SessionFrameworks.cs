@@ -41,17 +41,32 @@ internal sealed class SessionFrameworks
     /// <param name="working">Told the work runtime layers do over many records.</param>
     /// <param name="recordsOf">Every record of a type, for runtime layers that read across records.</param>
     /// <param name="edits">The project's Edits by record.</param>
+    /// <param name="pluginsOnly">Whether the rule files installed where frameworks read them are left unread.</param>
     public static SessionFrameworks Open(
         IEnumerable<IPatcher> patchers, ModlistContext modlist, IReadOnlySet<string>? quiet, IProgress<RuntimeWork?>? working,
-        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, AppliedEdit>> edits)
+        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, AppliedEdit>> edits, bool pluginsOnly = false) =>
+        Opened(new Sources([.. patchers], modlist, quiet, working, recordsOf, edits), pluginsOnly);
+
+    private static SessionFrameworks Opened(Sources sources, bool pluginsOnly)
     {
-        List<IPatcher> installed = [.. patchers];
-        var sources = new Sources(installed, modlist, quiet, working, recordsOf, edits);
-        var sessions = PatcherSessions.Open(installed, modlist, quiet).WithLayersRead();
-        var opened = new SessionFrameworks(sources, sessions, [.. sessions.Sessions.Select(s => (s.Patcher, LayersOf(s.Session)))], FrameworkLayers.None);
+        PatcherSessions? placing = null;
+        IModlistContext read = pluginsOnly
+            ? new RuleFilesHidden(sources.Modlist, () => placing is null ? null : [.. placing.Sessions.Select(s => s.Session.RuleFilePlaces).OfType<RuleFilePlaces>()])
+            : sources.Modlist;
+        placing = PatcherSessions.Open(sources.Patchers, read, sources.Quiet);
+        var sessions = placing.WithLayersRead();
+        var opened = new SessionFrameworks(sources with { Read = read, PluginsOnly = pluginsOnly }, sessions, [.. sessions.Sessions.Select(s => (s.Patcher, LayersOf(s.Session)))], FrameworkLayers.None);
         opened.LogOpened();
         return opened;
     }
+
+    /// <summary>Whether the rule files installed where frameworks read them are left unread.</summary>
+    public bool PluginsOnly => _sources.PluginsOnly;
+
+    /// <summary>The patchers opened again reading the installed rule files or leaving them unread, with the project's framework layers as these read them.</summary>
+    /// <param name="pluginsOnly">Whether the installed rule files are left unread.</param>
+    /// <param name="cancel">Stops between patchers.</param>
+    public SessionFrameworks Reading(bool pluginsOnly, CancellationToken cancel = default) => Opened(_sources, pluginsOnly).With(Layers, cancel);
 
     /// <summary>These frameworks reading the project's framework layers: each patcher whose files changed, or whose layers read across records, opened
     /// again with them installed.</summary>
@@ -60,7 +75,7 @@ internal sealed class SessionFrameworks
     public SessionFrameworks With(FrameworkLayers layers, CancellationToken cancel)
     {
         var changed = layers.ChangedFrom(Layers);
-        var over = layers.Over(_sources.Modlist);
+        var over = layers.Over(_sources.Read);
         var read = new List<(PatcherManifest Patcher, IReadOnlyList<IRuntimeLayer> Layers)>();
         foreach (var (patcher, kept) in _read)
         {
@@ -189,7 +204,13 @@ internal sealed class SessionFrameworks
         return null;
     }
 
+    // Read: the modlist as the patchers read it, the installed rule files hidden with PluginsOnly
     private sealed record Sources(
         IReadOnlyList<IPatcher> Patchers, ModlistContext Modlist, IReadOnlySet<string>? Quiet, IProgress<RuntimeWork?>? Working,
-        Func<string, IReadOnlyList<IRecordContext>> RecordsOf, Func<ILookup<FormKey, AppliedEdit>> Edits);
+        Func<string, IReadOnlyList<IRecordContext>> RecordsOf, Func<ILookup<FormKey, AppliedEdit>> Edits)
+    {
+        public IModlistContext Read { get; init; } = Modlist;
+
+        public bool PluginsOnly { get; init; }
+    }
 }

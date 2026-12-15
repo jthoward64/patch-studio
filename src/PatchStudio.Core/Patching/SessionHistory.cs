@@ -269,6 +269,11 @@ internal sealed class SessionHistory
         var project = _history.Current;
         var actions = project.Actions;
         var frameworks = before.Frameworks;
+        if (frameworks.PluginsOnly != project.PluginsOnly)
+        {
+            frameworks = frameworks.Reading(project.PluginsOnly);
+            _replay.Forget();
+        }
         var (createProblems, recreated) = _records.Create(actions);
         _records.Resolve(actions.Skip(Shared(before.Actions, actions)).SelectMany(ActionTargets.Of));
         var replay = _replay.Apply(actions, frameworks.Patchers, recreated, progress).With(createProblems).With(project.Dismissals, before.Replay);

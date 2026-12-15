@@ -98,7 +98,7 @@ public sealed class ProjectSession
         ];
         progress?.Report(OpenStage.OpeningPatchers);
         _history = new SessionHistory(
-            project, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits), options.UndoLimit,
+            project, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits, project.PluginsOnly), options.UndoLimit,
             () => Writers);
         _export = new SessionExport(data, Records, project, Modlist, _records, () => _history.State);
         _intake = new RuleIntake(_records, Modlist, () => Patchers);

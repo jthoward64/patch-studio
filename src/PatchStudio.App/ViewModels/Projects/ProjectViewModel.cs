@@ -254,16 +254,17 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>What the window and prompts call the project.</summary>
     public string DisplayName => Project.Name;
 
-    /// <summary>Renames the project, and gives its targets' files their names and its plugins their lower-range setting as one undo step.</summary>
+    /// <summary>Renames the project, and gives its targets' files their names and its plugins their lower-range setting, and sets what the editor reads, as one undo step.</summary>
     /// <param name="name">The project's name.</param>
     /// <param name="outputs">The name each target's file takes, by writer ID; a target not listed takes the project's name.</param>
     /// <param name="lowerRange">Whether created records may take IDs from 001; null for the game and header's rule.</param>
-    public async Task ApplySettingsAsync(string name, IReadOnlyDictionary<string, string> outputs, bool? lowerRange)
+    /// <param name="pluginsOnly">Whether the modlist's installed framework rule files are left unread.</param>
+    public async Task ApplySettingsAsync(string name, IReadOnlyDictionary<string, string> outputs, bool? lowerRange, bool pluginsOnly)
     {
         await ChangeAsync((s, p) =>
         {
             s.Rename(name);
-            return s.Edit(project => project with { OutputNames = outputs, LowerRange = lowerRange }, p);
+            return s.Edit(project => project with { OutputNames = outputs, LowerRange = lowerRange, PluginsOnly = pluginsOnly }, p);
         }).ConfigureAwait(true);
         this.RaisePropertyChanged(nameof(DisplayName));
     }

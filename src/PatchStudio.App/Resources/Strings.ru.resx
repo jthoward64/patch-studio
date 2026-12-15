@@ -4140,4 +4140,13 @@
   <data name="LayersAddHereTip" xml:space="preserve">
     <value>Новый слой этого типа, становится активным</value>
   </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>Что читает редактор</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>Plugin и установленные _конфигурации патчеров (KID, SPID, SkyPatcher, RobCo и подобные)</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>_Только plugin: установленные конфигурации патчеров не читаются, хотя в игре они всё равно действуют</value>
+  </data>
 </root>

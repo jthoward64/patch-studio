@@ -15,6 +15,7 @@ internal static class ManifestXml
         new XAttribute("name", project.Name),
         project.ActiveLayer is { } active ? new XAttribute("activeLayer", active) : null,
         project.LowerRange is { } lower ? new XAttribute("lowerRange", lower) : null,
+        project.PluginsOnly ? new XAttribute("pluginsOnly", true) : null,
         project.Modlist is { } modlist ? ModlistIdentityXml.ToXml(modlist) : null,
         project.OutputNames.Count == 0
             ? null
@@ -53,6 +54,7 @@ internal static class ManifestXml
             Id = (Guid)root.Attribute("id")!,
             OutputNames = outputs,
             LowerRange = (bool?)root.Attribute("lowerRange"),
+            PluginsOnly = (bool?)root.Attribute("pluginsOnly") ?? false,
         };
     }
 }

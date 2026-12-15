@@ -64,6 +64,7 @@ public sealed class ProjectFolderTests
         {
             OutputNames = new Dictionary<string, string> { [EspWriter.Id] = "Armor Patch", ["kid"] = "Armor" },
             LowerRange = false,
+            PluginsOnly = true,
             Ids = new IdRegistry(new Dictionary<uint, PartId> { [0x800] = new(0, 0x801) }, new Dictionary<string, PartId> { ["PS_Tag"] = new(1, 0x802) }),
             Flags = built.Flags,
             Dismissals = built.Dismissals,
@@ -88,6 +89,7 @@ public sealed class ProjectFolderTests
             project with { Modlist = null },
             project with { ActiveLayer = "a1" },
             project with { LowerRange = null },
+            project with { PluginsOnly = false },
             project with { OutputNames = new Dictionary<string, string>() },
             project with { Ids = IdRegistry.Empty },
             project with { Stack = [new LayerItem("a1"), new LayerItem("k2"), new LayerItem("off", Enabled: false)] },

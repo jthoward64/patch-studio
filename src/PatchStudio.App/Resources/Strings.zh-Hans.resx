@@ -4140,4 +4140,13 @@
   <data name="LayersAddHereTip" xml:space="preserve">
     <value>此类型的新图层，并设为活动图层</value>
   </data>
+  <data name="ProjectLoad" xml:space="preserve">
+    <value>编辑器读取的内容</value>
+  </data>
+  <data name="ProjectLoadConfigs" xml:space="preserve">
+    <value>Plugin 和已安装的补丁器配置（KID、SPID、SkyPatcher、RobCo 等）(_P)</value>
+  </data>
+  <data name="ProjectLoadPluginsOnly" xml:space="preserve">
+    <value>仅 plugin：不读取已安装的补丁器配置，但它们在游戏中仍会生效(_L)</value>
+  </data>
 </root>

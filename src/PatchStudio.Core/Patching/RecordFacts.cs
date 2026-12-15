@@ -36,6 +36,9 @@ public sealed record RecordFacts(
         CancellationToken cancel = default)
     {
         List<SessionTrait> traits = [.. sessions.Traits];
+        // each type asks only the Traits that can apply to it
+        var forType = new System.Collections.Concurrent.ConcurrentDictionary<string, int[]>(StringComparer.Ordinal);
+        int[] Asked(string type) => forType.GetOrAdd(type, t => [.. Enumerable.Range(0, traits.Count).Where(i => traits[i].Trait.RecordTypes is not { } types || types.Contains(t))]);
         var found = records.AsParallel().AsOrdered().WithCancellation(cancel).Select(record =>
         {
             var effects = runtime(record);
@@ -43,7 +46,7 @@ public sealed record RecordFacts(
             replay.Traits.TryGetValue(record.FormKey, out var applied);
             var applies = new List<int>();
             var present = new HashSet<string>(StringComparer.Ordinal);
-            for (var i = 0; i < traits.Count; i++)
+            foreach (var i in Asked(record.RecordType))
             {
                 var trait = traits[i];
                 if (!Untrusted.Holds(static (t, r) => t.AppliesTo(r), trait.Trait, (IRecordContext)effective))

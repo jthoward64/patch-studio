@@ -16,6 +16,9 @@ internal static class KnownGames
     public static IGame For(GameRelease release) =>
         All.FirstOrDefault(g => g.Category == release.ToCategory()) ?? throw new NotSupportedException($"Unsupported game: {release.ToCategory()}");
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, IGame> ByType = [];
+
     public static IGame Of(IMajorRecordGetter record) =>
-        All.FirstOrDefault(g => g.Owns(record)) ?? throw new NotSupportedException($"Unsupported record: {record.GetType().Name}");
+        ByType.TryGetValue(record.GetType(), out var game) ? game
+            : ByType[record.GetType()] = All.FirstOrDefault(g => g.Owns(record)) ?? throw new NotSupportedException($"Unsupported record: {record.GetType().Name}");
 }

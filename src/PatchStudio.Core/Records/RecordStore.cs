@@ -23,8 +23,8 @@ public sealed class RecordStore
     // the keywords winning plugins give records read for those alone, which plugins never change while the modlist is open
     private readonly ConcurrentDictionary<FormKey, FormKey[]> _keywords = [];
 
-    // held while a plugin is read, so two threads wanting its records read it once
-    private readonly ConcurrentDictionary<ModKey, Lock> _plugins = [];
+    // held while a plugin's records of a type are read, so two threads wanting them read them once
+    private readonly ConcurrentDictionary<(ModKey Plugin, string Type), Lock> _plugins = [];
 
     public RecordStore(GameData data)
         : this(data, RecordCopy.WithoutChildren)
@@ -55,22 +55,18 @@ public sealed class RecordStore
         {
             return;
         }
-        Parallel.ForEach(untried.GroupBy(r => r.Record.Plugin), group =>
+        // a plugin and type at a time, so the types of one plugin holding most records are read in parallel
+        Parallel.ForEach(untried.GroupBy(r => (r.Record.Plugin, r.Kind)), group =>
         {
-            lock (_plugins.GetOrAdd(group.Key, _ => new Lock()))
+            lock (_plugins.GetOrAdd((group.Key.Plugin, group.Key.Kind.Name), _ => new Lock()))
             {
-                List<(RecordKind Kind, HashSet<FormKey> Keys)> wanted =
-                [
-                    .. group.GroupBy(r => r.Kind).Select(k => (k.Key, k.Select(r => r.Record.FormKey).Where(f => !Tried(f)).ToHashSet())).Where(k => k.Item2.Count > 0),
-                ];
-                if (wanted.Count == 0)
+                var keys = group.Select(r => r.Record.FormKey).Where(f => !Tried(f)).ToHashSet();
+                if (keys.Count == 0)
                 {
                     return;
                 }
-                using var mod = _reader.Open(group.Key);
-                // walked in order, the records found copied in parallel, as most of a large list's records sit in one plugin
-                List<IMajorRecordGetter> found = [.. wanted.SelectMany(w => w.Kind.In(mod).Where(r => w.Keys.Contains(r.FormKey)))];
-                Parallel.ForEach(found, record =>
+                using var mod = _reader.Open(group.Key.Plugin);
+                foreach (var record in group.Key.Kind.In(mod).Where(r => keys.Contains(r.FormKey)))
                 {
                     try
                     {
@@ -80,8 +76,8 @@ public sealed class RecordStore
                     {
                         // copying reads every field, and Mutagen leaves some Fallout 4 object template properties unread
                     }
-                });
-                foreach (var key in wanted.SelectMany(w => w.Keys).Where(k => !_records.ContainsKey(k)))
+                }
+                foreach (var key in keys.Where(k => !_records.ContainsKey(k)))
                 {
                     _unread.TryAdd(key, 0);
                 }
@@ -89,36 +85,30 @@ public sealed class RecordStore
         });
     }
 
-    /// <summary>The keywords the winning plugins give records of several types, read without copying the records, each plugin involved opened once.</summary>
+    /// <summary>The keywords the winning plugins give records of several types, read without copying the records.</summary>
     /// <returns>Each record's keywords; none for one missing from its winning plugin or with a field Mutagen cannot read.</returns>
     internal IReadOnlyDictionary<FormKey, FormKey[]> Keywords(IEnumerable<(RecordKind Kind, IEnumerable<RecordSummary> Records)> byKind)
     {
         List<(RecordKind Kind, RecordSummary Record)> wanted = [.. byKind.SelectMany(k => k.Records.Select(r => (k.Kind, r)))];
-        Parallel.ForEach(wanted.Where(r => !_keywords.ContainsKey(r.Record.FormKey) && !_records.ContainsKey(r.Record.FormKey)).GroupBy(r => r.Record.Plugin), group =>
+        Parallel.ForEach(wanted.Where(r => !_keywords.ContainsKey(r.Record.FormKey) && !_records.ContainsKey(r.Record.FormKey)).GroupBy(r => (r.Record.Plugin, r.Kind)), group =>
         {
-            lock (_plugins.GetOrAdd(group.Key, _ => new Lock()))
+            lock (_plugins.GetOrAdd((group.Key.Plugin, group.Key.Kind.Name), _ => new Lock()))
             {
-                List<(RecordKind Kind, HashSet<FormKey> Keys)> unread =
-                [
-                    .. group.GroupBy(r => r.Kind).Select(k => (k.Key, k.Select(r => r.Record.FormKey).Where(f => !_keywords.ContainsKey(f)).ToHashSet())).Where(k => k.Item2.Count > 0),
-                ];
-                if (unread.Count == 0)
+                var keys = group.Select(r => r.Record.FormKey).Where(f => !_keywords.ContainsKey(f)).ToHashSet();
+                if (keys.Count == 0)
                 {
                     return;
                 }
-                using var mod = _reader.Open(group.Key);
-                foreach (var (kind, keys) in unread)
+                using var mod = _reader.Open(group.Key.Plugin);
+                foreach (var record in group.Key.Kind.In(mod).Where(r => keys.Contains(r.FormKey)))
                 {
-                    foreach (var record in kind.In(mod).Where(r => keys.Contains(r.FormKey)))
+                    try
                     {
-                        try
-                        {
-                            _keywords[record.FormKey] = RecordKeywords.Of(record)?.ToArray() ?? [];
-                        }
-                        catch (RecordException)
-                        {
-                            // as for a copy, Mutagen leaves some Fallout 4 object template properties unread
-                        }
+                        _keywords[record.FormKey] = RecordKeywords.Of(record)?.ToArray() ?? [];
+                    }
+                    catch (RecordException)
+                    {
+                        // as for a copy, Mutagen leaves some Fallout 4 object template properties unread
                     }
                 }
             }

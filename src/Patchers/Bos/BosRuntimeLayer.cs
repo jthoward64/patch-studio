@@ -31,7 +31,7 @@ public sealed class BosRuntimeLayer : RuleRunLayer
         Info = BosFramework.Identity.Layer(
             new HashSet<Type> { typeof(SetLink), typeof(SetField), typeof(SetRecordFlag) },
             _fallout4 ? new RuntimeStage(ExtenderMessage.F4seReferenceInit, "po3_BaseObjectSwapperF4.dll") : new RuntimeStage(ExtenderMessage.SkseReferenceInit, "po3_BaseObjectSwapper.dll"),
-            Strings.LayerDescription);
+            Strings.LayerDescription, types: new HashSet<string>(StringComparer.Ordinal) { "PlacedObject", "PlacedNpc" });
     }
 
     public override RuntimeLayerInfo Info { get; }

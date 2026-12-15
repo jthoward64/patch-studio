@@ -110,6 +110,26 @@ public sealed class RealModlistResponsivenessTests
             await Until(() => records.Filters.Reads is { Listed.Kind.IsAll: true } reads && reads.Kinds.ContainsKey(FilterKinds.Named), "open filters", () => records.FiltersOpen = true)
                 .ConfigureAwait(true);
             await Until(() => records.ListSettled, "list settled").ConfigureAwait(true);
+            HashSet<string>? taken = [];
+            foreach (var types in session.Patchers.Traits.Select(t => t.Trait.RecordTypes).Concat(session.Patchers.RuntimeLayers.Select(l => l.Info.Types)))
+            {
+                if (types is null)
+                {
+                    taken = null;
+                    break;
+                }
+                taken.UnionWith(types);
+            }
+            var full = taken is null ? "any type" : string.Join(", ", catalog.Records.GroupBy(catalog.KindOf).Where(g => taken.Contains(g.Key.Name)).OrderByDescending(g => g.Count()).Select(g => $"{g.Key.Name} {g.Count()}"));
+            Console.WriteLine($"full path: {full}");
+            TestContext.Current.SendDiagnosticMessage($"full path: {full}");
+            await Until(() => records.Filters.Reads.Kinds.ContainsKey(FilterKinds.Keyword), "open keywords", () =>
+            {
+                foreach (var section in records.Filters.Sections.Where(s => s.Kind == FilterKinds.Keyword))
+                {
+                    section.IsExpanded = true;
+                }
+            }).ConfigureAwait(true);
             window.Close();
             main.Project.Dispose();
 

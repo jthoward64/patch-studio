@@ -137,6 +137,18 @@ public sealed class KidRulesTests
         Added().ShouldBe(["PS_Heavy"]);
     }
 
+    // the first editor ID in ordinal order holding the string is the one waited for: ps_zlast at the very end of them all
+    [Fact]
+    public void APartialStringWaitsForTheFirstKeywordHoldingItThoughALaterLineCreatesIt()
+    {
+        _modlist.Files["A_KID.ini"] = """
+            Keyword = PS_Waits|Armor|*zlast
+            Keyword = PS_ZLast|Armor|ArmorHeavy
+            """;
+
+        Added().ShouldBe(["PS_ZLast", "PS_Waits"]);
+    }
+
     [Fact]
     public void TheLastTraitOfAKindWinsAndOneNumberIsExact()
     {

@@ -540,7 +540,9 @@ public sealed class ProjectSession
         }
         var all = _all ?? Catalog(kind);
         List<RecordSummary> wanted = [.. records];
-        var found = wanted.GroupBy(all.KindOf).SelectMany(g => _records.Contexts(g.Key, g)).ToDictionary(c => c.FormKey);
+        List<IGrouping<RecordKind, RecordSummary>> byKind = [.. wanted.GroupBy(all.KindOf)];
+        Records.Read(byKind.Select(g => (g.Key, g.Where(r => r.Plugin != ProjectRecords.Plugin))));
+        var found = byKind.SelectMany(g => _records.Contexts(g.Key, g)).ToDictionary(c => c.FormKey);
         return [.. wanted.Select(r => found.GetValueOrDefault(r.FormKey)).OfType<IRecordContext>()];
     }
 

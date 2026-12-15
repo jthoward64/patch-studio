@@ -96,6 +96,9 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     public IReadOnlyDictionary<FormKey, IMajorRecordGetter> Records(RecordKind kind, IEnumerable<RecordSummary> records) =>
         _store.Get(kind, records);
 
+    /// <summary>Reads records of several types ahead, each plugin involved opened once for all of them.</summary>
+    public void Read(IEnumerable<(RecordKind Kind, IEnumerable<RecordSummary> Records)> byKind) => _store.Read(byKind);
+
     /// <param name="keys">The records wanted.</param>
     /// <param name="likely">Types to look in first, after those already catalogued.</param>
     /// <param name="types">The type each record was last found as, by name, looked in before any other for that record.</param>

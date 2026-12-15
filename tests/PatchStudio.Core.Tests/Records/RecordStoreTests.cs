@@ -36,6 +36,35 @@ public sealed class RecordStoreTests
     }
 
     [Fact]
+    public void ReadsRecordsOfSeveralTypesInOneGoEachAsItsOwnType()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        var sword = master.Weapons.AddNew("Sword");
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
+        var kinds = RecordKinds.For(GameRelease.SkyrimSE);
+        var (armor, weapon) = (kinds.Single(k => k.Name == "Armor"), kinds.Single(k => k.Name == "Weapon"));
+        var copied = 0;
+        var store = new RecordStore(data, r =>
+        {
+            Interlocked.Increment(ref copied);
+            return r.DeepCopy();
+        });
+
+        store.Read([(armor, RecordCatalog.Read(data, armor).Records), (weapon, RecordCatalog.Read(data, weapon).Records)]);
+
+        store.Find(cuirass.FormKey).ShouldBeAssignableTo<IArmorGetter>();
+        store.Find(sword.FormKey).ShouldBeAssignableTo<IWeaponGetter>();
+        store.Get(weapon, RecordCatalog.Read(data, weapon).Records).Keys.ShouldBe([sword.FormKey]);
+        copied.ShouldBe(2);
+    }
+
+    [Fact]
     public void KeepsACellWithoutItsPlacedReferences()
     {
         using var tree = new TempTree();

@@ -42,37 +42,46 @@ public sealed class RecordStore
     }
 
     /// <summary>Reads the records not read before, each plugin involved once.</summary>
-    internal void Read(RecordKind kind, IEnumerable<RecordSummary> records)
+    internal void Read(RecordKind kind, IEnumerable<RecordSummary> records) => Read([(kind, records)]);
+
+    /// <summary>Reads the records of several types not read before, each plugin involved opened once for all of them.</summary>
+    internal void Read(IEnumerable<(RecordKind Kind, IEnumerable<RecordSummary> Records)> byKind)
     {
-        List<RecordSummary> untried = [.. records.Where(r => !Tried(r.FormKey))];
+        List<(RecordKind Kind, RecordSummary Record)> untried = [.. byKind.SelectMany(k => k.Records.Where(r => !Tried(r.FormKey)).Select(r => (k.Kind, r)))];
         if (untried.Count == 0)
         {
             return;
         }
-        Parallel.ForEach(untried.GroupBy(r => r.Plugin), group =>
+        Parallel.ForEach(untried.GroupBy(r => r.Record.Plugin), group =>
         {
             lock (_plugins.GetOrAdd(group.Key, _ => new Lock()))
             {
-                var keys = group.Select(r => r.FormKey).Where(k => !Tried(k)).ToHashSet();
-                if (keys.Count == 0)
+                List<(RecordKind Kind, HashSet<FormKey> Keys)> wanted =
+                [
+                    .. group.GroupBy(r => r.Kind).Select(k => (k.Key, k.Select(r => r.Record.FormKey).Where(f => !Tried(f)).ToHashSet())).Where(k => k.Item2.Count > 0),
+                ];
+                if (wanted.Count == 0)
                 {
                     return;
                 }
                 using var mod = _reader.Open(group.Key);
-                foreach (var record in kind.In(mod).Where(r => keys.Contains(r.FormKey)))
+                foreach (var (kind, keys) in wanted)
                 {
-                    try
+                    foreach (var record in kind.In(mod).Where(r => keys.Contains(r.FormKey)))
                     {
-                        _records[record.FormKey] = _copy(record);
+                        try
+                        {
+                            _records[record.FormKey] = _copy(record);
+                        }
+                        catch (RecordException)
+                        {
+                            // copying reads every field, and Mutagen leaves some Fallout 4 object template properties unread
+                        }
                     }
-                    catch (RecordException)
+                    foreach (var key in keys.Where(k => !_records.ContainsKey(k)))
                     {
-                        // copying reads every field, and Mutagen leaves some Fallout 4 object template properties unread
+                        _unread.TryAdd(key, 0);
                     }
-                }
-                foreach (var key in keys.Where(k => !_records.ContainsKey(k)))
-                {
-                    _unread.TryAdd(key, 0);
                 }
             }
         });

@@ -58,7 +58,7 @@ public sealed record RecipeRunType(RecipeType? Declared, IReadOnlyList<SessionRe
         return [suggestions, .. declared];
     }
 
-    private static bool Askable(RecipeSetting setting) => setting is ToggleSetting or NumberSetting or ChoiceSetting { Choices.Count: > 0 } or TableSetting { Columns.Count: > 0 };
+    private static bool Askable(RecipeSetting setting) => setting is ToggleSetting or NumberSetting or TextSetting or ChoiceSetting { Choices.Count: > 0 } or TableSetting { Columns.Count: > 0 };
 
     /// <summary>A run of it.</summary>
     /// <param name="sessions">The installed patchers.</param>

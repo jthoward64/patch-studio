@@ -22,7 +22,8 @@ public sealed class RunRecipesWindowTests
         using var errors = BindingErrors.Capture();
         var owner = new Window();
         owner.Show();
-        var run = new RunRecipesViewModel(Sessions(), new Dictionary<string, int> { ["Armor"] = 4 });
+        var sessions = Sessions();
+        var run = new RunRecipesViewModel(sessions, new Dictionary<string, int> { ["Armor"] = 4 });
         var window = new RunRecipesWindow(run);
 
         var answer = window.ShowDialog<bool>(owner);
@@ -37,6 +38,9 @@ public sealed class RunRecipesWindowTests
         await Ui.Until(() => window.GetVisualDescendants().OfType<CheckBox>().Any(c => Equals(c.Content, "Only what is clearly covered")), "the type's setting").ConfigureAwait(true);
         Shown(window).ShouldContain(Formats.Format(Formats.RunRecipesApplies, 4, 4));
         window.GetVisualDescendants().OfType<NumericUpDown>().ShouldHaveSingleItem().Value.ShouldBe(2);
+        var prefix = window.GetVisualDescendants().OfType<TextBox>().Single(t => t.Text == "Breakdown");
+        prefix.Text = "BD_";
+        run.Ask(sessions).Picked["prefix"].ShouldBe("BD_");
         window.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Strings.RunRecipesRun)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
         (await answer.ConfigureAwait(true)).ShouldBeTrue();
@@ -49,7 +53,7 @@ public sealed class RunRecipesWindowTests
     private static PatcherSessions Sessions()
     {
         var coverage = new RecipeType(RecipeType.Coverage, "Coverage", "What armor covers");
-        RecipeSetting[] settings = [new ToggleSetting("strict", "Only what is clearly covered", false), new NumberSetting("depth", "Depth", 2, 0, 9)];
+        RecipeSetting[] settings = [new ToggleSetting("strict", "Only what is clearly covered", false), new NumberSetting("depth", "Depth", 2, 0, 9), new TextSetting("prefix", "Prefix", "Breakdown")];
         return PatcherSessions.Open(
         [
             new FakePatcher("outfit", [new FakeTrait("bra", _ => [])], [new FakeRecipe("cover", _ => [], new HashSet<string> { "outfit:bra" }, type: coverage, settings: settings)]),

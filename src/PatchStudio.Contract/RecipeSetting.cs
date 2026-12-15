@@ -48,6 +48,13 @@ public sealed record SettingChoice(string Id, string Label);
 public sealed record NumberSetting(string Id, string Label, double Default, double Minimum, double Maximum, string? Description = null)
     : RecipeSetting<double>(Id, Label, Default, Description);
 
+/// <summary>A line of text, such as a prefix for the editor IDs of records a run makes.</summary>
+/// <param name="Id">Unique within the type.</param>
+/// <param name="Label">What the user sees.</param>
+/// <param name="Default">Its value until the user changes it.</param>
+/// <param name="Description">What it changes; null for none.</param>
+public sealed record TextSetting(string Id, string Label, string Default, string? Description = null) : RecipeSetting<string>(Id, Label, Default, Description);
+
 /// <summary>An ordered table of rows the user edits, adds to and removes from, such as rules applied in order.</summary>
 /// <param name="Id">Unique within the type.</param>
 /// <param name="Label">What the user sees.</param>

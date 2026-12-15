@@ -135,6 +135,11 @@ SPDX-License-Identifier: GPL-3.0-only
                   </ListBox>
                 </StackPanel>
               </DataTemplate>
+              <DataTemplate DataType="vm:TextSettingViewModel">
+                <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
+                  <TextBox Text="{Binding Text}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Label}" />
+                </c:FieldRow>
+              </DataTemplate>
               <DataTemplate DataType="vm:NumberSettingViewModel">
                 <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
                   <NumericUpDown Value="{Binding Number}" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" HorizontalAlignment="Stretch"

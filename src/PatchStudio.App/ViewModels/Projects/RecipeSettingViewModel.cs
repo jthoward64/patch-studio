@@ -25,6 +25,7 @@ internal abstract class RecipeSettingViewModel(RecipeSetting setting) : Reactive
         ToggleSetting toggle => new ToggleSettingViewModel(toggle, remembered as string),
         ChoiceSetting choice => new ChoiceSettingViewModel(choice, remembered as string),
         NumberSetting number => new NumberSettingViewModel(number, remembered as string),
+        TextSetting text => new TextSettingViewModel(text, remembered as string),
         TableSetting table => new TableSettingViewModel(table, remembered as IReadOnlyList<TableRow>),
         _ => throw new ArgumentOutOfRangeException(nameof(setting), setting.GetType().Name, null),
     };

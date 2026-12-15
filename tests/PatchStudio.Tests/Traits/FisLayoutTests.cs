@@ -53,6 +53,27 @@ public sealed class FisLayoutTests
     });
 
     [Fact]
+    public Task ATagTwoTabsListShowsUnderTheTabFittingTheRecordsType() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        tree.Dir("game/Data");
+        new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4).WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        var gear = new Fallout4Mod(ModKey.FromFileName("Gear.esp"), Fallout4Release.Fallout4);
+        gear.Ammunitions.AddNew("Ammo40mm").Name = "[Ammo] 40mm Grenade Round";
+        gear.WriteToBinary(tree.Path("game/Data/Gear.esp"));
+        tree.File("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml", Main.Replace("<tags iconLibraryFile=\"FallUI_IconLib.swf\">", "<tags iconLibraryFile=\"FallUI_IconLib.swf\"><tag keyword=\"Ammo\" icon=\"M8r.Ammo\" />", StringComparison.Ordinal));
+        tree.File("game/Data/Interface/ItemSorter/FIS/FIS Categories.xml", AmmoTwiceCategories);
+        using var project = ProjectSetup.Open(Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n"))));
+        await Ui.Until(() => project.Session is not null && project.Records is not null, "the project").ConfigureAwait(true);
+        project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "Ammunition");
+        await Ui.Until(() => project.Records.Rows.Count == 1, "the ammunition to be listed").ConfigureAwait(true);
+
+        ProjectSetup.Select(project, project.Records.Rows.Single());
+
+        await Ui.Until(() => Picked(project, "Tab") == "Ammo", "the tag under the Ammo tab", () => $"tab {Picked(project, "Tab")}").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task APairsLeftListLeadsTheNameAndSwapExchangesThem() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
@@ -173,6 +194,21 @@ public sealed class FisLayoutTests
             <tag keyword="SetLeather" icon="M8r.SetLeather" />
           </tags>
         </TagConfiguration>
+        """;
+
+    // FIS's own file lists Ammo among the grenades too
+    private const string AmmoTwiceCategories = """
+        <?xml version="1.0" ?>
+        <TagCategories>
+          <taggroups>
+            <taggroup id="grenades" name="«Grenades»" tags="Pistol,Ammo" />
+            <taggroup id="ammo_other" name="«Other»" tags="Ammo" />
+          </taggroups>
+          <container>
+            <tab id="con_weapons" src="WEAPONS" name="«Weapons»" taggroups="grenades" />
+            <tab id="con_ammo" src="AMMO" name="«Ammo»" taggroups="ammo_other" />
+          </container>
+        </TagCategories>
         """;
 
     private const string Categories = """

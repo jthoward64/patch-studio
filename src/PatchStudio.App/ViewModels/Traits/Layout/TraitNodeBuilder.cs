@@ -215,8 +215,7 @@ internal sealed class TraitNodeBuilder(
     private TraitChoiceViewModel? Choice(TraitChoice choice, string path, bool enabled, TraitState? fallback, bool covered)
     {
         var shown = new List<(TraitBranch Branch, TraitState? Preset)>();
-        string? holding = null;
-        var own = false;
+        var holders = new List<(string Name, bool Own)>();
         foreach (var branch in choice.Branches)
         {
             var preset = branch.Default is { } name ? State(name) : null;
@@ -226,16 +225,18 @@ internal sealed class TraitNodeBuilder(
                 continue;
             }
             shown.Add((branch, preset));
-            if (holding is null && (preset is { PresentOnNone: false } || traits.Any(t => states.GetValueOrDefault(t) is { PresentOnNone: false })))
+            if (preset is { PresentOnNone: false } || traits.Any(t => states.GetValueOrDefault(t) is { PresentOnNone: false }))
             {
-                holding = branch.Name;
-                own = preset is { Applied: > 0 } || traits.Any(t => states.GetValueOrDefault(t) is { Applied: > 0 });
+                holders.Add((branch.Name, preset is { Applied: > 0 } || traits.Any(t => states.GetValueOrDefault(t) is { Applied: > 0 })));
             }
         }
         if (shown.Count == 0)
         {
             return null;
         }
+        // what the records have sits under several branches: the one the choice's own sidecar picks for them, else the first
+        var fitting = holders.Count > 1 && choice.Sidecar is { } guess ? TraitSidecars.Pick(guess, records) : null;
+        var (holding, own) = holders.Any(h => h.Name == fitting) ? holders.First(h => h.Name == fitting) : holders.FirstOrDefault();
         var options = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
         options.AddRange(shown.Select(s => new TraitOptionViewModel(
             s.Branch.Name, s.Branch.Name, s.Branch.Icon is { } icon ? () => branchIcon($"{path}/{s.Branch.Name}", icon) : null)));

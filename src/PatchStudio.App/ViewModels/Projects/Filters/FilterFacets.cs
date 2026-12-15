@@ -26,7 +26,7 @@ internal static class FilterFacets
             [FilterKinds.Plugin] = new KindFacet((f, s) => Task.FromResult(Plugins(f, s.Listed)), s => s.Listed),
             [FilterKinds.Framework] = FromFacts(facts, FilterKinds.Framework, r => r.Frameworks, r => r.Frameworks.Values.SelectMany(v => v).Distinct().Order(StringComparer.OrdinalIgnoreCase)),
             [FilterKinds.Outfit] = new KindFacet(async (f, s) => Outfits(f, await lookups.Outfits().ConfigureAwait(false), s.Listed), s => (s.Listed, s.OutfitChanges)),
-            [FilterKinds.Race] = new KindFacet(async (f, s) => Races(f, await lookups.Races(s.Listed.Kind, s.Listed.Records).ConfigureAwait(false)), s => s.Listed),
+            [FilterKinds.Race] = new KindFacet(async (f, s) => Races(f, await RacesOf(lookups, s.Listed).ConfigureAwait(false)), s => s.Listed),
             [FilterKinds.Uses] = FromRows(row => slots.Where(v => row.BipedSlots is { } used && used.Overlaps(v.Slots)).Select(v => v.Key),
                 f => [.. slots.Select(v => new FilterOffer(FilterKinds.Uses, v.Name, v.Key, new FacetTest(f, v.Key), terms: v.Terms))]),
             [FilterKinds.UsesOnly] = FromRows(row => slots.Where(v => row.BipedSlots is { Count: > 0 } used && used.IsSubsetOf(v.Slots)).Select(v => v.Key),
@@ -73,6 +73,15 @@ internal static class FilterFacets
             holding.SelectMany(g => g.Items.Where(listed.Contains).Select(i => (Item: i, g.Outfit))).GroupBy(p => p.Item)
                 .ToDictionary(g => g.Key, g => (IReadOnlySet<object>)g.Select(p => (object)p.Outfit).ToHashSet()),
             [.. holding.Select(g => new FilterOffer(FilterKinds.Outfit, g.Label, g.Outfit, new FacetTest(facet, g.Outfit)))]);
+    }
+
+    // each raced type's records read as their own type
+    private static async Task<RaceSupport> RacesOf(FilterLookups lookups, RecordCatalog listed)
+    {
+        var read = await Task.WhenAll(listed.Records.GroupBy(listed.KindOf).Where(g => g.Key.Raced).Select(g => lookups.Races(g.Key, [.. g]))).ConfigureAwait(false);
+        return new RaceSupport(
+            read.SelectMany(r => r.ByRecord).DistinctBy(r => r.Key).ToDictionary(r => r.Key, r => r.Value),
+            read.SelectMany(r => r.Races).DistinctBy(r => r.Key).ToDictionary(r => r.Key, r => r.Value));
     }
 
     private static Facet Races(IFacet facet, RaceSupport support) => new(

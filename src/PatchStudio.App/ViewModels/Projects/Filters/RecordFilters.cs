@@ -130,7 +130,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
         foreach (var saved in filter.Chips)
         {
-            if (FilterKinds.ById(saved.Kind) is not { } kind || saved.Values.Count == 0 || (Reads.Listed is { } listed && !kind.AppliesTo(listed.Kind)))
+            if (FilterKinds.ById(saved.Kind) is not { } kind || saved.Values.Count == 0 || (Reads.Listed is { } listed && !kind.AppliesTo(listed)))
             {
                 continue;
             }
@@ -181,7 +181,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
             return AddTyped(text);
         }
         var reads = Reads;
-        while (reads is { Failure: null, Listed: { } listed } && kind.AppliesTo(listed.Kind) && !reads.Kinds.ContainsKey(kind))
+        while (reads is { Failure: null, Listed: { } listed } && kind.AppliesTo(listed) && !reads.Kinds.ContainsKey(kind))
         {
             var waited = reads;
             reads = await this.WhenAnyValue(f => f.Reads).Where(r => !ReferenceEquals(r, waited)).FirstAsync().ToTask(cancel).ConfigureAwait(true);
@@ -266,12 +266,12 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     public void Show(RecordCatalog? catalog)
     {
         Reads = new(catalog, new Dictionary<FilterKind, string?>());
-        foreach (var chip in _chips.Where(c => c.Kind == FilterKinds.SameMeshes || (catalog is not null && !c.Kind.AppliesTo(catalog.Kind))).ToList())
+        foreach (var chip in _chips.Where(c => c.Kind == FilterKinds.SameMeshes || (catalog is not null && !c.Kind.AppliesTo(catalog))).ToList())
         {
             Remove(chip);
         }
         // values of a kind the type does not have go at once; the rest stay until counted again
-        Offers = [.. Offers.Where(o => catalog is not null && o.Kind.AppliesTo(catalog.Kind))];
+        Offers = [.. Offers.Where(o => catalog is not null && o.Kind.AppliesTo(catalog))];
         ShowSections();
     }
 
@@ -427,7 +427,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
         List<FilterKind> kinds =
         [
-            .. FilterKinds.All.Where(k => _facets.TryGetValue(k, out var facet) && k.AppliesTo(scope.Listed.Kind) && (ask.Wanted || !facet.Costly || ask.Chips.Any(c => c.Kind == k))),
+            .. FilterKinds.All.Where(k => _facets.TryGetValue(k, out var facet) && k.AppliesTo(scope.Listed) && (ask.Wanted || !facet.Costly || ask.Chips.Any(c => c.Kind == k))),
         ];
         var read = await Task.WhenAll(kinds.Select(k => Read(k, scope))).ConfigureAwait(false);
         var chips = await Task.WhenAll(ask.Chips.Select(c => Prepare(scope, c, cancel))).ConfigureAwait(false);

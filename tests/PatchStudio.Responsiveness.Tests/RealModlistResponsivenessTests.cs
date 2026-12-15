@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
@@ -143,9 +144,9 @@ public sealed class RealModlistResponsivenessTests
             var facets = FilterFacets.For(new ProjectQueries(Task.FromResult(session)).Filters, SlotNames.For(session.Modlist.Release), Core.Records.BipedSlotGroups.For(session.Modlist.Release));
             var scope = new FilterScope(catalog, 1, 1, true, [.. records.Rows]);
             Task<Facet[]>? read = null;
-            await steps.Run("read every filter's facets", () => read = Task.WhenAll(facets.Where(f => f.Key.AppliesTo(armor)).Select(f => f.Value.Read(scope))), () => read!.IsCompleted)
+            await steps.Run("read every filter's facets", () => read = Task.WhenAll(facets.Where(f => f.Key.AppliesTo(catalog)).Select(f => f.Value.Read(scope))), () => read!.IsCompleted)
                 .ConfigureAwait(true);
-            var kinds = facets.Keys.Where(k => k.AppliesTo(armor)).ToList();
+            var kinds = facets.Keys.Where(k => k.AppliesTo(catalog)).ToList();
             Task<IReadOnlyDictionary<(FilterKind Kind, object Key), int>>? counting = null;
             await steps.Run("count every filter value", () => counting = Task.Run(() => FacetCounts.Of(scope.Rows, kinds.Zip(read!.Result).ToDictionary(p => p.First, p => p.Second), [])),
                 () => counting!.IsCompleted).ConfigureAwait(true);
@@ -158,6 +159,8 @@ public sealed class RealModlistResponsivenessTests
                 .ConfigureAwait(true);
             await steps.Run("clear every filter", () => records.Filters.ClearAll.Execute().Subscribe(), () => records.Rows.Count == all).ConfigureAwait(true);
             records.FiltersOpen = false;
+            await AllTypesFilters(records, steps).ConfigureAwait(true);
+            await steps.Run("armor again", () => records.Kind = armor, () => records is { Status: null } && records.Rows.Count == all).ConfigureAwait(true);
             await steps.Run("search", () => records.Search = "iron", () => records.Rows.Count < all).ConfigureAwait(true);
             await steps.Run("clear search", () => records.Search = "", () => records.Rows.Count == all).ConfigureAwait(true);
             await steps.Run("stack same meshes", () => records.StackSameMeshes = true, () => records.Rows.Count < all).ConfigureAwait(true);
@@ -198,6 +201,45 @@ public sealed class RealModlistResponsivenessTests
             Directory.Delete(config, recursive: true);
         }
     }
+
+    // Filters clicked as the user does under All types: right after the list shows, then once the list has settled, each noted for a trace to bracket
+    private static async Task AllTypesFilters(RecordListViewModel records, Steps steps)
+    {
+        var log = Path.Combine(Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS")!, "alltypes.txt");
+        Task Note(string text) =>
+            File.AppendAllTextAsync(log, $"{DateTime.Now:HH:mm:ss.fff} {text}{Environment.NewLine}", CancellationToken.None);
+        var every = records.Kinds.Single(k => k.IsAll);
+        var (clock, disk) = (System.Diagnostics.Stopwatch.StartNew(), DiskRead());
+        await steps.Run("list all types", () => records.Kind = every, () => records is { Status: null, Rows.Count: > 0 } && records.Kind == every).ConfigureAwait(true);
+        await Note($"listed all types: {records.Rows.Count} rows, {clock.ElapsedMilliseconds} ms, {(DiskRead() - disk) >> 20} MB from disk").ConfigureAwait(true);
+        await ClickFilters(records, steps, Note, "right after listing").ConfigureAwait(true);
+        (clock, disk) = (System.Diagnostics.Stopwatch.StartNew(), DiskRead());
+        while (!records.ListSettled && clock.Elapsed < TimeSpan.FromMinutes(20))
+        {
+            await Task.Delay(1000, CancellationToken.None).ConfigureAwait(true);
+        }
+        await Note($"list settled: {records.ListSettled}, after {clock.ElapsedMilliseconds} ms, {(DiskRead() - disk) >> 20} MB from disk").ConfigureAwait(true);
+        if (records.ListSettled)
+        {
+            await ClickFilters(records, steps, Note, "once settled").ConfigureAwait(true);
+        }
+    }
+
+    // the Filters button opened until every kind's values for the list are read and counted, then closed
+    private static async Task ClickFilters(RecordListViewModel records, Steps steps, Func<string, Task> note, string when)
+    {
+        await note($"filters clicked: {when}").ConfigureAwait(true);
+        var (clock, disk) = (System.Diagnostics.Stopwatch.StartNew(), DiskRead());
+        await steps.Run(
+            $"all types: Filters clicked {when}", () => records.FiltersOpen = true,
+            () => records.Filters.Reads is { Listed.Kind.IsAll: true } reads && reads.Kinds.ContainsKey(FilterKinds.Trait) && reads.Kinds.ContainsKey(FilterKinds.Named)).ConfigureAwait(true);
+        await note($"filters ready: {when}, {clock.ElapsedMilliseconds} ms, {(DiskRead() - disk) >> 20} MB from disk, sections {string.Join(",", records.Filters.Sections.Select(s => s.Kind.Id).Distinct())}")
+            .ConfigureAwait(true);
+        records.FiltersOpen = false;
+    }
+
+    // bytes this process has had read from disk, mapped files included
+    private static long DiskRead() => long.Parse(File.ReadLines("/proc/self/io").Single(l => l.StartsWith("read_bytes:", StringComparison.Ordinal))[11..].Trim(), CultureInfo.InvariantCulture);
 
     // two edits in a KID layer with nothing listed between, then what every armor's frameworks do read as the Filters or an export reads it,
     // each undone after

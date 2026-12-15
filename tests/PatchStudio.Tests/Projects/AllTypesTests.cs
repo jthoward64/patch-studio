@@ -3,9 +3,11 @@
 
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects.Filters;
 using Shouldly;
 
 namespace PatchStudio.Tests.Projects;
@@ -56,4 +58,36 @@ public sealed class AllTypesTests
             () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
         project.Session!.Replay.Traits[sword.FormKey].Keys.ShouldBe(["p:tag"]);
     });
+
+    [Fact]
+    public Task AllTypesOffersTheFiltersAnyOfItsTypesTakesAndTheyNarrowRecordsOfEveryType() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var race = game.Master.Races.AddNew("Wearer");
+        race.Flags = Race.Flag.Playable;
+        var armory = game.Mod("Armory");
+        var addon = armory.ArmorAddons.AddNew("CuirassAA");
+        addon.Race.SetTo(race);
+        var cuirass = armory.Armors.AddNew("Cuirass");
+        cuirass.Name = "Cuirass";
+        cuirass.Armature.Add(addon);
+        armory.Armors.AddNew("Unnamed");
+        var sword = armory.Weapons.AddNew("Sword");
+        sword.Name = "Sword";
+        using var project = ProjectSetup.Open(game.Write(), kind: RecordKinds.AllName);
+        await Ui.Until(() => project.Records!.Rows.Any(r => r.Record.FormKey == sword.FormKey), "the weapon listed").ConfigureAwait(true);
+        var records = project.Records!;
+
+        var named = await Chips.Add(records, FilterKinds.Named, "").ConfigureAwait(true);
+        await Ui.Until(
+            () => records.Rows.All(r => r.Name.Length > 0) && Listed(records).Contains(cuirass.FormKey) && Listed(records).Contains(sword.FormKey), "only named records, the armor and weapon among them")
+            .ConfigureAwait(true);
+        records.Filters.Remove(named);
+        var raced = records.Filters.Offers.Where(o => o.Kind == FilterKinds.Race).ShouldHaveSingleItem();
+        records.Filters.Add(raced);
+
+        await Ui.Until(() => Listed(records).SetEquals([cuirass.FormKey, addon.FormKey]), "the armor and its addon only", () => string.Join(", ", Listed(records))).ConfigureAwait(true);
+    });
+
+    private static HashSet<Mutagen.Bethesda.Plugins.FormKey> Listed(ViewModels.Projects.RecordListViewModel records) => [.. records.Rows.Select(r => r.Record.FormKey)];
 }

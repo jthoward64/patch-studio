@@ -31,7 +31,8 @@ internal sealed class FilterKind(
     /// <returns>What its section of the Filters flyout is called, for values of the named section or of none.</returns>
     public string TitleOf(string? section) => section is null ? title?.Invoke() ?? Name : string.Format(System.Globalization.CultureInfo.CurrentCulture, title?.Invoke() ?? Name, section);
 
-    public bool AppliesTo(RecordKind kind) => appliesTo(kind);
+    /// <summary>Whether the listed records can be narrowed by it: whether any of their types can.</summary>
+    public bool AppliesTo(RecordCatalog listed) => listed.Kinds.Any(appliesTo);
 
     /// <returns>The one test a chip's values make together; null for a kind whose chip takes any of them.</returns>
     public IRowTest? Together(IReadOnlyList<IRowTest> values) => together?.Invoke(values);

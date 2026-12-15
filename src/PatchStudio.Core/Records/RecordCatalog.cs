@@ -21,11 +21,13 @@ public sealed class RecordCatalog
         Records = records;
         Unreadable = unreadable;
         _byKey = new(() => records.ToDictionary(r => r.FormKey));
+        _members = new(() => kinds is null ? [kind] : [.. kinds.Values.Distinct()]);
         _byPlugin = new(() => records.ToLookup(r => r.Plugin));
     }
 
     private readonly Lazy<Dictionary<FormKey, RecordSummary>> _byKey;
     private readonly Lazy<ILookup<ModKey, RecordSummary>> _byPlugin;
+    private readonly Lazy<IReadOnlyList<RecordKind>> _members;
 
     /// <summary>The records a plugin wins.</summary>
     public IEnumerable<RecordSummary> WonBy(ModKey plugin) => _byPlugin.Value[plugin];
@@ -34,6 +36,9 @@ public sealed class RecordCatalog
     public RecordSummary? Find(FormKey key) => _byKey.Value.GetValueOrDefault(key);
 
     public RecordKind Kind { get; }
+
+    /// <summary>The types its records are of: the catalog's own, or for a catalog of several each type it was made from that holds records.</summary>
+    public IReadOnlyList<RecordKind> Kinds => _members.Value;
 
     /// <summary>The record's own type: the catalog's, or for a catalog of several types the one it was read as.</summary>
     public RecordKind KindOf(RecordSummary record) => _kinds?.GetValueOrDefault(record.FormKey) ?? Kind;

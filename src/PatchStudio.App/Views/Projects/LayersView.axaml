@@ -90,7 +90,8 @@ SPDX-License-Identifier: GPL-3.0-only
                 <MenuItem Header="{x:Static res:Strings.LayersMoveUp}" InputGesture="Alt+Up" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).MoveUp}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersMoveDown}" InputGesture="Alt+Down" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).MoveDown}" CommandParameter="{Binding}" />
                 <MenuItem Name="RetypeMenu" Header="{x:Static res:Strings.LayersRetype}" />
-                <MenuItem Header="{x:Static res:Strings.LayersSelectRecords}" IsVisible="{Binding Run, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SelectRecords}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.LayersSelectRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SelectRecords}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.LayersFilterRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).FilterRecords}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersRerun}" IsVisible="{Binding Reruns}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Rerun}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersRerunChanged}" IsVisible="{Binding RerunsChanged}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).RerunChanged}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersNewFolder}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).NewFolder}" CommandParameter="{Binding}" />

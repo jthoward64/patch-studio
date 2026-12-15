@@ -169,9 +169,11 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="rerun">Runs a Recipe run's layer again, every record or only the changed ones.</param>
     /// <param name="select">Selects records in the record list.</param>
     /// <param name="addSynthesis">Runs a Synthesis patcher into a new layer; null where patchers cannot be built.</param>
+    /// <param name="filter">Narrows the record list to a layer's records, by its ID and name.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed,
-        Func<string, bool, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null)
+        Func<string, bool, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
+        Action<string, string>? filter = null)
     {
         OffersSynthesis = addSynthesis is not null;
         AddSynthesis = ReactiveCommand.CreateFromTask(() => addSynthesis?.Invoke() ?? Task.CompletedTask);
@@ -182,6 +184,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 select?.Invoke(open.ContentOf(r.Id).Records);
             }
         });
+        FilterRecords = ReactiveCommand.Create<LayerRow>(r => filter?.Invoke(r.Id, r.Name));
         Rerun = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id, false) ?? Task.CompletedTask);
         RerunChanged = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id, true) ?? Task.CompletedTask);
         (_session, _project, _change) = (session, project, change);
@@ -262,6 +265,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Selects the records the layer's Edits reach in the record list.</summary>
     public ReactiveCommand<LayerRow, Unit> SelectRecords { get; }
+
+    /// <summary>Narrows the record list to the records the layer's Edits reach.</summary>
+    public ReactiveCommand<LayerRow, Unit> FilterRecords { get; }
 
     /// <summary>Runs a Recipe run's layer again on every record it was asked about.</summary>
     public ReactiveCommand<LayerRow, Unit> Rerun { get; }

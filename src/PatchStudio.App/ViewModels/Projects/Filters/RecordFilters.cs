@@ -161,9 +161,10 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         }
     }
 
-    // a saved value of a kind made from the records shown rather than offered
+    // a saved value of a kind made rather than offered
     private FilterOffer? Made(FilterKind kind, SavedValue saved) =>
-        kind == FilterKinds.SameMeshes && Reads.Listed is { } listed ? FilterOffers.SameMeshes(saved, listed, _lookups) : null;
+        kind == FilterKinds.Layer ? FilterOffers.Layer(saved.Key, saved.Name, _lookups)
+        : kind == FilterKinds.SameMeshes && Reads.Listed is { } listed ? FilterOffers.SameMeshes(saved, listed, _lookups) : null;
 
     // a saved value as the values on offer have it
     private FilterOffer? Found(FilterKind kind, SavedValue saved) => Offers.FirstOrDefault(o => o.Kind == kind && o.Saved is null && FilterOffer.KeyText(o.Key) == saved.Key);
@@ -307,12 +308,20 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     {
         if (FilterOffers.SameMeshes(rows, _lookups) is { } offer)
         {
-            foreach (var chip in _chips.Where(c => c.Kind == FilterKinds.SameMeshes).ToList())
-            {
-                Remove(chip);
-            }
-            Add(offer);
+            Narrow(offer);
         }
+    }
+
+    /// <summary>Narrows the list to the records the layer's Edits reach, in place of any such chip before.</summary>
+    public void NarrowToLayer(string id, string name) => Narrow(FilterOffers.Layer(id, name, _lookups));
+
+    private void Narrow(FilterOffer offer)
+    {
+        foreach (var chip in _chips.Where(c => c.Kind == offer.Kind).ToList())
+        {
+            Remove(chip);
+        }
+        Add(offer);
     }
 
     /// <returns>

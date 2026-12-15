@@ -450,6 +450,16 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         RevealListed();
     }
 
+    /// <summary>Lists every type, narrowed to the records the layer's Edits reach.</summary>
+    public void FilterToLayer(string id, string name)
+    {
+        if (Kinds.FirstOrDefault(k => k.IsAll) is { } all && Kind != all)
+        {
+            Kind = all;
+        }
+        Filters.NarrowToLayer(id, name);
+    }
+
     /// <summary>Selects the record once it is listed, if the list shows its type.</summary>
     public void Reveal(RecordKind kind, FormKey record)
     {

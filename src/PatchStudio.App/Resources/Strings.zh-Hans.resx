@@ -4230,6 +4230,15 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>选择其记录</value>
   </data>
+  <data name="LayersFilterRecords" xml:space="preserve">
+    <value>筛选为其记录</value>
+  </data>
+  <data name="ChipLayer" xml:space="preserve">
+    <value>在图层中编辑</value>
+  </data>
+  <data name="ChipNotLayer" xml:space="preserve">
+    <value>未在图层中编辑</value>
+  </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>图层 {0} 由一次运行生成，{1} 类型的图层无法容纳全部内容，因此保留原类型。</value>
   </data>

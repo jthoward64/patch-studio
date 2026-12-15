@@ -4230,6 +4230,15 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Seleccionar sus registros</value>
   </data>
+  <data name="LayersFilterRecords" xml:space="preserve">
+    <value>Filtrar por sus registros</value>
+  </data>
+  <data name="ChipLayer" xml:space="preserve">
+    <value>Editado en la capa</value>
+  </data>
+  <data name="ChipNotLayer" xml:space="preserve">
+    <value>No editado en la capa</value>
+  </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>La capa {0} la hizo una ejecución y una capa de tipo {1} no puede contenerla entera, así que conserva su tipo.</value>
   </data>

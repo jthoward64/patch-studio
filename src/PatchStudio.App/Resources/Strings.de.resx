@@ -4230,6 +4230,15 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Seine Records auswählen</value>
   </data>
+  <data name="LayersFilterRecords" xml:space="preserve">
+    <value>Auf seine Records filtern</value>
+  </data>
+  <data name="ChipLayer" xml:space="preserve">
+    <value>In Ebene bearbeitet</value>
+  </data>
+  <data name="ChipNotLayer" xml:space="preserve">
+    <value>Nicht in Ebene bearbeitet</value>
+  </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>Ebene {0} wurde von einem Lauf erzeugt und eine Ebene vom Typ {1} kann nicht alles aufnehmen, daher behält sie ihren Typ.</value>
   </data>

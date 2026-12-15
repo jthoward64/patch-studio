@@ -39,4 +39,8 @@ internal static class FilterOffers
         List<RecordSummary> records = [.. keys.Select(k => FormKey.TryFactory(k, out var key) ? listed.Find(key) : null).OfType<RecordSummary>()];
         return records.Count == keys.Length && records.Select(listed.KindOf).Distinct().ToList() is [var kind] ? SameMeshes(kind, records, saved.Name, lookups) : null;
     }
+
+    /// <returns>The records the layer's Edits reach, found again after each change to the project.</returns>
+    public static FilterOffer Layer(string id, string name, FilterLookups lookups) =>
+        new(FilterKinds.Layer, name, id, new SetTest((_, _) => lookups.Layer(id), s => s.Changes));
 }

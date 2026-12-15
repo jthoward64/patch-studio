@@ -4230,6 +4230,15 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Выбрать его записи</value>
   </data>
+  <data name="LayersFilterRecords" xml:space="preserve">
+    <value>Отфильтровать его записи</value>
+  </data>
+  <data name="ChipLayer" xml:space="preserve">
+    <value>Изменено в слое</value>
+  </data>
+  <data name="ChipNotLayer" xml:space="preserve">
+    <value>Не изменено в слое</value>
+  </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>Слой {0} создан запуском, и слой типа {1} не может вместить его целиком, поэтому тип не меняется.</value>
   </data>

@@ -4230,6 +4230,15 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>そのレコードを選択</value>
   </data>
+  <data name="LayersFilterRecords" xml:space="preserve">
+    <value>そのレコードで絞り込む</value>
+  </data>
+  <data name="ChipLayer" xml:space="preserve">
+    <value>レイヤーで編集</value>
+  </data>
+  <data name="ChipNotLayer" xml:space="preserve">
+    <value>レイヤーで未編集</value>
+  </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>レイヤー {0} は実行で作られたもので、種類 {1} のレイヤーにはすべてを入れられないため、種類はそのままです。</value>
   </data>

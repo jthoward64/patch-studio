@@ -4230,6 +4230,15 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Sélectionner ses enregistrements</value>
   </data>
+  <data name="LayersFilterRecords" xml:space="preserve">
+    <value>Filtrer sur ses enregistrements</value>
+  </data>
+  <data name="ChipLayer" xml:space="preserve">
+    <value>Modifié dans le calque</value>
+  </data>
+  <data name="ChipNotLayer" xml:space="preserve">
+    <value>Non modifié dans le calque</value>
+  </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>Le calque {0} a été produit par une exécution et un calque de type {1} ne peut pas tout contenir, il garde donc son type.</value>
   </data>

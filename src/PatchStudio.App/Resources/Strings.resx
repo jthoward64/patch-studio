@@ -4284,6 +4284,15 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Select Its Records</value>
   </data>
+  <data name="LayersFilterRecords" xml:space="preserve">
+    <value>Filter to Its Records</value>
+  </data>
+  <data name="ChipLayer" xml:space="preserve">
+    <value>Edited in Layer</value>
+  </data>
+  <data name="ChipNotLayer" xml:space="preserve">
+    <value>Not Edited in Layer</value>
+  </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>Layer {0} was made by a run and a layer of type {1} cannot hold all of it, so it keeps its type.</value>
   </data>

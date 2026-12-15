@@ -195,8 +195,14 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
         return await Task.Run(() => session.FactsOn(kind, records, cancel), cancel).ConfigureAwait(false);
     }
 
+    public async Task<IReadOnlySet<FormKey>> LayerRecordsAsync(string layer)
+    {
+        var session = await opening.ConfigureAwait(false);
+        return await Task.Run(() => session.ContentOf(layer).Records).ConfigureAwait(false);
+    }
+
     /// <summary>What the record list's filters ask of the session.</summary>
-    public FilterLookups Filters => new(SameMeshesAsync, OutfitsAsync, RacesAsync, FactsAsync);
+    public FilterLookups Filters => new(SameMeshesAsync, OutfitsAsync, RacesAsync, FactsAsync, LayerRecordsAsync);
 
     public async Task<IReadOnlyList<IRecordContext>> ListedAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {

@@ -324,38 +324,8 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>Не удалось экспортировать: {0}</value>
   </data>
-  <data name="ExportToPlugin" xml:space="preserve">
-    <value>_Plugin</value>
-  </data>
-  <data name="ExportToConfig" xml:space="preserve">
-    <value>_Файлы конфигурации патчеров</value>
-  </data>
   <data name="ExportAsSpriggit" xml:space="preserve">
     <value>_Как текст Spriggit</value>
-  </data>
-  <data name="ExportNotExported" xml:space="preserve">
-    <value>Не экспортируется</value>
-  </data>
-  <data name="ExportNotExportedCount" xml:space="preserve">
-    <value>Правок не экспортируется: {0}; выберите формат для их вида, чтобы включить их</value>
-  </data>
-  <data name="ExportConflictCount" xml:space="preserve">
-    <value>Экспортированных изменений, не действующих в игре: {0}</value>
-  </data>
-  <data name="ExportConflictsShow" xml:space="preserve">
-    <value>Показать ко_нфликты</value>
-  </data>
-  <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>Экспортированные изменения, не действующие в игре</value>
-  </data>
-  <data name="ExportConflictsNoMod" xml:space="preserve">
-    <value>Не из mod</value>
-  </data>
-  <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>В игре его ничто не применяет</value>
-  </data>
-  <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>Не удалось проверить, какие изменения действуют в игре: {0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Даётся в игре: {0}, {1}</value>
@@ -369,59 +339,8 @@
   <data name="TraitsGivenByMany" xml:space="preserve">
     <value>Даётся в игре правилами: {0}</value>
   </data>
-  <data name="ExportChoices" xml:space="preserve">
-    <value>Формат для каждого вида изменений</value>
-  </data>
   <data name="ExportChoice" xml:space="preserve">
     <value>{0} в {1} ({2})</value>
-  </data>
-  <data name="ExportKindAddKeyword" xml:space="preserve">
-    <value>Добавленные ключевые слова</value>
-  </data>
-  <data name="ExportKindRemoveKeyword" xml:space="preserve">
-    <value>Удалённые ключевые слова</value>
-  </data>
-  <data name="ExportKindName" xml:space="preserve">
-    <value>Названия</value>
-  </data>
-  <data name="ExportKindSetField" xml:space="preserve">
-    <value>Значения</value>
-  </data>
-  <data name="ExportKindAddAttachParentSlot" xml:space="preserve">
-    <value>Добавленные родительские слоты крепления</value>
-  </data>
-  <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
-    <value>Удалённые родительские слоты крепления</value>
-  </data>
-  <data name="ExportKindAddEntry" xml:space="preserve">
-    <value>Добавленные фракции, заклинания, умения и пакеты</value>
-  </data>
-  <data name="ExportKindRemoveEntry" xml:space="preserve">
-    <value>Удалённые фракции, заклинания, умения и пакеты</value>
-  </data>
-  <data name="ExportKindSetRecordFlag" xml:space="preserve">
-    <value>Флаги</value>
-  </data>
-  <data name="ExportKindSetLink" xml:space="preserve">
-    <value>Связи</value>
-  </data>
-  <data name="ExportKindDistributeItem" xml:space="preserve">
-    <value>Распределённые предметы</value>
-  </data>
-  <data name="ExportKindRemoveItem" xml:space="preserve">
-    <value>Предметы, убранные из уровневых списков</value>
-  </data>
-  <data name="ExportKindClearItems" xml:space="preserve">
-    <value>Очищенные уровневые списки</value>
-  </data>
-  <data name="ExportKindAddToFormList" xml:space="preserve">
-    <value>Элементы списков форм</value>
-  </data>
-  <data name="ExportKindAddBipedSlot" xml:space="preserve">
-    <value>Добавленные слоты</value>
-  </data>
-  <data name="ExportKindRemoveBipedSlot" xml:space="preserve">
-    <value>Удалённые слоты</value>
   </data>
   <data name="PatchersFailed" xml:space="preserve">
     <value>Не удалось открыть патчеры ({0}): {1}</value>
@@ -1548,12 +1467,6 @@
   <data name="ExportZip" xml:space="preserve">
     <value>Одним _архивом .zip</value>
   </data>
-  <data name="ExportLoadLast" xml:space="preserve">
-    <value>Назвать файлы конфигурации так, чтобы они _читались последними</value>
-  </data>
-  <data name="ExportLoadLastHint" xml:space="preserve">
-    <value>Добавляет {0} в начало их имён, чтобы framework, читающие свои файлы в порядке имён, например KID и SPID, читали их после остальных. Файлы SkyPatcher и RobCo сохраняют свои имена, которые называют изменяемый ими plugin.</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>Предпросмотр _вывода</value>
   </data>
@@ -1922,36 +1835,6 @@
   </data>
   <data name="EditPropertyTypeFormNumber" xml:space="preserve">
     <value>Форма с числом</value>
-  </data>
-  <data name="ExportKindAddObjectModProperty" xml:space="preserve">
-    <value>Добавленные свойства модификаций объектов</value>
-  </data>
-  <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
-    <value>Удалённые свойства модификаций объектов</value>
-  </data>
-  <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
-    <value>Заменённые формы в свойствах модификаций объектов</value>
-  </data>
-  <data name="ExportKindReplaceLinks" xml:space="preserve">
-    <value>Заменённые связи</value>
-  </data>
-  <data name="ExportKindDropObjectModProperties" xml:space="preserve">
-    <value>Свойства модификаций объектов, удалённые по имени или форме</value>
-  </data>
-  <data name="ExportKindAddEffect" xml:space="preserve">
-    <value>Добавленные эффекты</value>
-  </data>
-  <data name="ExportKindRemoveEffect" xml:space="preserve">
-    <value>Удалённые эффекты</value>
-  </data>
-  <data name="ExportKindClearEffects" xml:space="preserve">
-    <value>Очищенные списки эффектов</value>
-  </data>
-  <data name="ExportKindSetEffectValues" xml:space="preserve">
-    <value>Заданные значения эффектов</value>
-  </data>
-  <data name="ExportKindAddToEffectValues" xml:space="preserve">
-    <value>Увеличенные значения эффектов</value>
   </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>Изменить</value>
@@ -2892,21 +2775,6 @@
   <data name="ModelAddonFemale" xml:space="preserve">
     <value>Женский, дополнение брони {0}</value>
   </data>
-  <data name="ConflictKeyword" xml:space="preserve">
-    <value>ключевое слово {0}</value>
-  </data>
-  <data name="ConflictName" xml:space="preserve">
-    <value>название</value>
-  </data>
-  <data name="ConflictAttachSlot" xml:space="preserve">
-    <value>родительский слот крепления {0}</value>
-  </data>
-  <data name="ConflictProperty" xml:space="preserve">
-    <value>свойство модификации объекта {0}</value>
-  </data>
-  <data name="ConflictSlot" xml:space="preserve">
-    <value>слот {0}</value>
-  </data>
   <data name="ProblemUnknownKeywords" xml:space="preserve">
     <value>Ни один загруженный plugin не определяет {0}</value>
   </data>
@@ -2921,9 +2789,6 @@
   </data>
   <data name="EditDescription" xml:space="preserve">
     <value>Описание</value>
-  </data>
-  <data name="ConflictDescription" xml:space="preserve">
-    <value>описание</value>
   </data>
   <data name="EntriesTitle" xml:space="preserve">
     <value>Записи</value>
@@ -3476,9 +3341,6 @@
   </data>
   <data name="ChangeItemCountLevel" xml:space="preserve">
     <value>{0} × {1} с уровня {2}</value>
-  </data>
-  <data name="ConflictEntry" xml:space="preserve">
-    <value>{0} {1}</value>
   </data>
   <data name="ModlistVortex" xml:space="preserve">
     <value>{0} (Vortex)</value>
@@ -4062,9 +3924,6 @@
   <data name="TableResetTip" xml:space="preserve">
     <value>Вернуть строки, поставляемые с рецептом</value>
   </data>
-  <data name="ExportKindRemoveFromFormList" xml:space="preserve">
-    <value>Формы, убранные из списков форм</value>
-  </data>
   <data name="ChangeSetIngredient" xml:space="preserve">
     <value>Рецепт требует</value>
   </data>
@@ -4082,18 +3941,6 @@
   </data>
   <data name="ChangeConditionOr" xml:space="preserve">
     <value>{0} ИЛИ</value>
-  </data>
-  <data name="ExportKindSetIngredient" xml:space="preserve">
-    <value>Заданные компоненты рецептов</value>
-  </data>
-  <data name="ExportKindRemoveIngredient" xml:space="preserve">
-    <value>Удалённые компоненты рецептов</value>
-  </data>
-  <data name="ExportKindAddCondition" xml:space="preserve">
-    <value>Добавленные условия</value>
-  </data>
-  <data name="ExportKindRemoveCondition" xml:space="preserve">
-    <value>Удалённые условия</value>
   </data>
   <data name="MenuExportProjectZip" xml:space="preserve">
     <value>Экспорт проекта в _ZIP…</value>

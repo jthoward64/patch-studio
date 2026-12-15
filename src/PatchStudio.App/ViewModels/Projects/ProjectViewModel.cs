@@ -12,7 +12,6 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core;
-using PatchStudio.Core.Export;
 using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists.Discovery;
 using PatchStudio.Core.Patching;
@@ -253,14 +252,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>What the window and prompts call the project.</summary>
     public string DisplayName => Project.Name;
-
-    /// <param name="type">The kind of Edit.</param>
-    /// <param name="writer">The writer ID to write it with in patcher config exports; null to leave it out.</param>
-    public void ChooseFormat(EditType type, string? writer)
-    {
-        Session!.ChooseFormat(type, writer);
-        IsDirty = !Session.SameAs(_saved);
-    }
 
     /// <summary>Records that the project as it stands is what the file holds.</summary>
     public void MarkSaved()

@@ -100,9 +100,9 @@ public sealed class MagicItemExportTests
         var records = resolver.Resolve(edits.Select(e => e.Target).Distinct(), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source));
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, tree.Path("out"), "Magic", groupOf: null).Problems.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Magic").Problems.ShouldBeEmpty();
         return (records, tree.Path("out/Magic.esp"));
     }
 }

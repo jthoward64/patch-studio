@@ -5,7 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
-using PatchStudio.Core.Export;
+using PatchStudio.Core.Patching;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Modlists;
@@ -23,15 +23,12 @@ public sealed class ForwardedModlistTests
     [Fact]
     public void AModlistWithFilesOverlaidStillFindsFormsRecordsAndPlacements()
     {
-        using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
         var sword = master.Weapons.AddNew("IronSword");
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
         modlist.Files["a_KID.ini"] = "a";
         modlist.Files["meshes/b.nif"] = "b";
-        tree.File("out/meshes/c.nif", "c");
-
-        IModlistContext context = new ExportOverlay(modlist, tree.Path("out"), ["meshes/c.nif"]);
+        IModlistContext context = new WrittenFiles(modlist, new Dictionary<string, byte[]> { ["meshes/c.nif"] = "c"u8.ToArray() });
 
         context.FormsNamed("IronSword").ShouldBe([sword.FormKey]);
         context.Record(sword.FormKey, "Weapon")!.FormKey.ShouldBe(sword.FormKey);

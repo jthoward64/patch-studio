@@ -100,7 +100,7 @@ public sealed class ProjectSession
         _history = new SessionHistory(
             project, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits), options.UndoLimit,
             () => Writers);
-        _export = new SessionExport(data, Records, project, Modlist, _records, installed, () => _history.State);
+        _export = new SessionExport(data, Records, project, Modlist, _records, () => _history.State);
         _intake = new RuleIntake(_records, Modlist, () => Patchers);
         progress?.Report(OpenStage.Replaying);
         _history.Start();
@@ -402,17 +402,16 @@ public sealed class ProjectSession
         if (_records.Known(record) is { } context)
         {
             var state = _history.State;
-            var applied = new List<Edit>();
-            // the chain runs frameworks in order, so grouping keeps it
+            // the project's plugin Edits, then each framework in the order the chain runs them, as the game applies them
+            List<Edit> applied = [.. state.Replay.EditsOn[record].Select(e => e.Edit)];
+            if (applied.Count > 0)
+            {
+                layers.Add((editsName, EditPreview.Of(context, [.. applied], Modlist, keywords)));
+            }
             foreach (var stage in RuntimeEffects(state, context).GroupBy(e => e.Origin switch { RuntimeOrigin runtime => runtime.Framework, LayerOrigin layer => layer.Runtime.Framework, _ => "" }))
             {
                 applied.AddRange(stage.Select(e => e.Edit));
                 layers.Add((stage.Key, EditPreview.Of(context, [.. applied], Modlist, keywords)));
-            }
-            var edits = state.Replay.EditsOn[record].Select(e => e.Edit).ToList();
-            if (edits.Count > 0)
-            {
-                layers.Add((editsName, EditPreview.Of(context, [.. applied, .. edits], Modlist, keywords)));
             }
         }
         return new RecordLayers(layers, form => Modlist.KeywordEditorId(form) ?? keywords.EditorId(form));
@@ -458,42 +457,22 @@ public sealed class ProjectSession
         return new RecordOverview(EffectiveContext.Of(context, [.. applied.Select(e => e.Edit)], Modlist), KeywordSources.Of(context, applied, Modlist));
     }
 
-    /// <summary>The writers an export in the format writes with, most preferred first.</summary>
-    public IReadOnlyList<IWriter> WritersFor(ExportFormat format) => _export.WritersFor(format);
-
-    /// <summary>The writer ID chosen for each kind of Edit a patcher config export writes.</summary>
-    public IReadOnlyDictionary<EditType, string> Formats => _export.Formats;
-
-    /// <param name="type">The kind of Edit.</param>
-    /// <param name="writer">The writer ID to write it with; null to leave it out of patcher config exports.</param>
-    public void ChooseFormat(EditType type, string? writer) => _export.ChooseFormat(type, writer);
-
     public ExportPlan Plan(ExportFormat format) => _export.Plan(format);
 
-    /// <summary>What an export would change that runtime frameworks change back in game.</summary>
-    /// <param name="format">What to write.</param>
-    /// <param name="name">Base name for the plugin, as the export will use it.</param>
-    /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
-    /// <param name="layout">How a plugin export lays its records out; null for one full plugin.</param>
-    public IReadOnlyList<RuntimeConflict> RuntimeConflicts(ExportFormat format, string name, bool loadLast = false, PluginLayout? layout = null) =>
-        _export.RuntimeConflicts(format, name, loadLast, layout);
-
-    /// <param name="format">What to write.</param>
+    /// <summary>Writes each target in use to a file under its output name.</summary>
+    /// <param name="format">How the Plugin target is written.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
-    /// <param name="name">Base name for the plugin.</param>
-    /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
-    /// <param name="layout">How a plugin export lays its records out; null for one full plugin.</param>
-    public ExportResult Export(ExportFormat format, string outputDirectory, string name, bool loadLast = false, PluginLayout? layout = null) =>
-        _export.Export(format, outputDirectory, name, loadLast, layout);
+    /// <param name="layout">How the Plugin target lays its records out; null for one full plugin.</param>
+    public ExportResult Export(ExportFormat format, string outputDirectory, PluginLayout? layout = null) => _export.Export(format, outputDirectory, layout);
 
-    /// <summary>What a plugin export in the format would need of its plugins; null for a format that writes none.</summary>
+    /// <summary>What a plugin export in the format would need of its plugins; null when the Plugin target writes nothing.</summary>
     public PluginShape? PluginShape(ExportFormat format) => _export.PluginShape(format);
 
     private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
         state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);
 
     // what the game does to the record, whether or not the panels show the baseline
-    private static List<AppliedEdit> Applied(SessionState state, IRecordContext record) => [.. RuntimeEffects(state, record), .. state.Replay.EditsOn[record.FormKey]];
+    private static List<AppliedEdit> Applied(SessionState state, IRecordContext record) => [.. state.Replay.EditsOn[record.FormKey], .. RuntimeEffects(state, record)];
 
     private ReferencePlacement? Placement(FormKey reference) =>
         Records.ReferencesAsync().Result is var index && index.Find(reference) is { } found ? new ReferencePlacement(found.Cell, index.WorldspaceOf(found.Cell)) : null;

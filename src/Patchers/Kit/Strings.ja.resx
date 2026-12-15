@@ -54,9 +54,6 @@
   <data name="RuleActions" xml:space="preserve">
     <value>PatchStudioが適用しないアクション（{0}）</value>
   </data>
-  <data name="WriterPerGroup" xml:space="preserve">
-    <value>{0}はグループとパッチ対象pluginごとにファイルを書き出します</value>
-  </data>
   <data name="WriterSwitchOff" xml:space="preserve">
     <value>{0}：{2}で{1}がオンになっていないため、{3}はこのフォルダーをスキップします</value>
   </data>

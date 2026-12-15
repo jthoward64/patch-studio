@@ -49,9 +49,9 @@ public sealed class NpcLevelImportTests
         var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source))], records, chosen: null);
+        var plan = ExportPlan.For([(new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source)), [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, exporting.Path("out"), "Levels", groupOf: null).Problems.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, exporting.Path("out"), _ => "Levels").Problems.ShouldBeEmpty();
 
         using var patch = SkyrimMod.CreateFromBinaryOverlay(exporting.Path("out/Levels.esp"), SkyrimRelease.SkyrimSE);
         patch.Npcs.ToDictionary(n => n.FormKey, n => ((INpcLevelGetter)n.Configuration.Level).Level)

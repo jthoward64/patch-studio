@@ -40,11 +40,10 @@ internal sealed class FrameworkLayers
     /// <param name="records">The records the Edits target.</param>
     /// <param name="ofType">Every record of a type, as the load order leaves it.</param>
     /// <param name="modlist">The modlist.</param>
-    /// <param name="groupOf">The group of an Edit's origin, as a patcher config export batches them.</param>
     /// <param name="cancel">Stops between frameworks.</param>
     public static FrameworkLayers Write(
         ReplayResult replay, Project project, IEnumerable<IWriter> writers, IReadOnlyDictionary<FormKey, IRecordContext> records,
-        Func<string, IEnumerable<IRecordContext>> ofType, IModlistContext modlist, Func<EditOrigin, string> groupOf, CancellationToken cancel)
+        Func<string, IEnumerable<IRecordContext>> ofType, IModlistContext modlist, CancellationToken cancel)
     {
         var byId = writers.ToDictionary(w => w.Info.Id, StringComparer.Ordinal);
         var before = replay.EditsOn.SelectMany(e => e).Select(e => e.Edit).ToLookup(e => e.Target);
@@ -56,8 +55,8 @@ internal sealed class FrameworkLayers
             {
                 continue;
             }
-            var plan = RuleExports.Lift(ExportPlan.Make(framework.Select(w => w.Edit), [writer], records, null), replay.Matched, ofType, modlist, before);
-            files[framework.Key] = Export(plan, records, modlist, project.OutputName(framework.Key), groupOf);
+            var plan = RuleExports.Lift(ExportPlan.For([(writer, [.. framework.Select(w => w.Edit)])], records), replay.Matched, ofType, modlist, before);
+            files[framework.Key] = Export(plan, records, modlist, project.OutputName(framework.Key));
         }
         return new(replay.Written, files, modlist);
     }
@@ -94,12 +93,12 @@ internal sealed class FrameworkLayers
     }
 
     private static Dictionary<string, byte[]> Export(
-        ExportPlan plan, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, string name, Func<EditOrigin, string> groupOf)
+        ExportPlan plan, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, string name)
     {
         var folder = Directory.CreateTempSubdirectory("patchstudio-layers-").FullName;
         try
         {
-            var written = Exporter.Export(plan, records, modlist, folder, name, groupOf);
+            var written = Exporter.Export(plan, records, modlist, folder, _ => name);
             return written.Files.ToDictionary(DataPath.Normalize, f => File.ReadAllBytes(Path.Combine(folder, f)), StringComparer.OrdinalIgnoreCase);
         }
         finally

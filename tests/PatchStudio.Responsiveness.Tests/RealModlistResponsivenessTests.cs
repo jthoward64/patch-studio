@@ -102,12 +102,11 @@ public sealed class RealModlistResponsivenessTests
             main.AskToSave.RegisterHandler(context => context.SetOutput(false));
             main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(copy));
             ExportViewModel? export = null;
-            ConflictCheck? firstCheck = null;
             var closeExport = new TaskCompletionSource();
             main.ShowExport.RegisterHandler(async context =>
             {
                 var dialog = new ExportWindow { ViewModel = context.Input };
-                (export, firstCheck) = (context.Input, context.Input.Conflicts);
+                export = context.Input;
                 dialog.Show(window);
                 await closeExport.Task.ConfigureAwait(true);
                 dialog.Close();
@@ -168,7 +167,6 @@ public sealed class RealModlistResponsivenessTests
             var hundred = records.Rows.Take(100).Select(r => r.Record.FormKey).ToList();
             await steps.Run("apply a Trait to 100", () => project.Act.Execute([new ApplyTrait(trait, hundred)]).Subscribe(), () => project.IsDirty).ConfigureAwait(true);
             await steps.Run("export plan shown", () => main.Export.Execute().Subscribe(), () => export is { Plan.Lines.Count: > 0 }, () => export is null ? "no export dialog" : "no plan yet").ConfigureAwait(true);
-            await steps.Run("export conflict check", () => { }, () => !ReferenceEquals(export!.Conflicts, firstCheck)).ConfigureAwait(true);
             closeExport.SetResult();
             await steps.Run("undo", () => project.Undo.Execute().Subscribe(), () => !project.IsDirty).ConfigureAwait(true);
 

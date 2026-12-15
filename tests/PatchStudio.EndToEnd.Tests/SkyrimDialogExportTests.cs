@@ -32,7 +32,7 @@ public sealed class SkyrimDialogExportTests
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
 
         session.Do([new AddRule(new Edit(topic.FormKey, new SetName("Tell me a longer story")))]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);

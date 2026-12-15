@@ -200,7 +200,7 @@ public sealed class Fallout4EditExportTests
     private static IFallout4ModDisposableGetter Export(TempTree tree, ProjectSession session, IReadOnlyList<Edit> edits)
     {
         session.Do([.. edits.Select(e => new AddRule(e))]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
         result.Problems.ShouldBeEmpty();
         return Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);
     }

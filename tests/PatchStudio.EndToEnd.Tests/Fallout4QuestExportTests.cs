@@ -36,7 +36,7 @@ public sealed class Fallout4QuestExportTests
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
 
         session.Do([new AddRule(new Edit(quest.FormKey, new SetName("[Quest] A Story")))]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var written = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);

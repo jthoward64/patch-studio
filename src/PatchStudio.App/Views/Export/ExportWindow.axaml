@@ -32,31 +32,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </StackPanel>
     </ScrollViewer>
     <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource FormRowSpacing}">
-      <StackPanel Margin="{StaticResource GroupMargin}">
-        <RadioButton GroupName="ExportFormat" Content="{x:Static res:Strings.ExportToPlugin}" IsChecked="{Binding !ToPatcherConfig, Mode=OneWay}" />
-        <CheckBox Content="{x:Static res:Strings.ExportAsSpriggit}" IsChecked="{Binding AsSpriggit}" IsVisible="{Binding !ToPatcherConfig}" Margin="24,0,0,0" />
-        <RadioButton GroupName="ExportFormat" Content="{x:Static res:Strings.ExportToConfig}" IsChecked="{Binding ToPatcherConfig}" />
-      </StackPanel>
-      <StackPanel Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource GroupMargin}" IsVisible="{Binding HasChoices}">
-        <TextBlock Classes="secondary" Text="{x:Static res:Strings.ExportChoices}" />
-        <ItemsControl ItemsSource="{Binding Choices}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:FormatChoiceViewModel">
-              <DockPanel>
-                <ComboBox DockPanel.Dock="Right" MinWidth="240" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding Label}">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:FormatOption"><TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Description}" /></DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
-                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
-              </DockPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </StackPanel>
+      <CheckBox Content="{x:Static res:Strings.ExportAsSpriggit}" IsChecked="{Binding AsSpriggit}" Margin="{StaticResource GroupMargin}" />
       <DockPanel>
         <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.ExportFolder}" MinWidth="{StaticResource FieldLabelWidth}" />
         <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportModFolder}" Command="{Binding UseModFolder}" Margin="8,0,0,0"
@@ -68,7 +44,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.ExportName}" MinWidth="{StaticResource FieldLabelWidth}" />
         <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ExportName}" />
       </DockPanel>
-      <StackPanel IsVisible="{Binding !ToPatcherConfig}" Margin="{StaticResource FieldIndent}">
+      <StackPanel Margin="{StaticResource FieldIndent}">
         <StackPanel IsVisible="{Binding SplitText, Converter={x:Static ObjectConverters.IsNotNull}}">
           <TextBlock Classes="warning" Text="{Binding SplitText}" TextWrapping="Wrap" />
           <CheckBox Content="{x:Static res:Strings.ExportSplitPlugins}" IsChecked="{Binding SplitPlugins}" />
@@ -81,11 +57,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <RadioButton GroupName="SpreadNew" Content="{x:Static res:Strings.ExportOneFullPlugin}" IsChecked="{Binding OneFullChosen}" />
         </StackPanel>
       </StackPanel>
-      <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" IsVisible="{Binding ToPatcherConfig}" Margin="{StaticResource FieldIndent}" />
-      <StackPanel IsVisible="{Binding ToPatcherConfig}" Margin="{StaticResource FieldIndent}">
-        <CheckBox Content="{x:Static res:Strings.ExportLoadLast}" IsChecked="{Binding LoadLast}" />
-        <TextBlock Classes="hint" Text="{x:Static vm:ExportViewModel.LoadLastHint}" TextWrapping="Wrap" Margin="24,0,0,0" />
-      </StackPanel>
+      <CheckBox Content="{x:Static res:Strings.ExportZip}" IsChecked="{Binding Zip}" Margin="{StaticResource FieldIndent}" />
       <TextBlock Classes="warning" Text="{Binding Warning}"
                  IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <c:WorkingBar IsVisible="{Binding Working}" />
@@ -97,11 +69,6 @@ SPDX-License-Identifier: GPL-3.0-only
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </Border>
-      <DockPanel IsVisible="{Binding ConflictSummary, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportConflictsShow}" Command="{Binding ShowConflictList}"
-                IsVisible="{Binding HasConflicts}" Margin="8,0,0,0" />
-        <TextBlock Classes="warning" Text="{Binding ConflictSummary}" VerticalAlignment="Center" />
-      </DockPanel>
       <ToggleButton Content="{x:Static res:Strings.ExportPreview}" IsChecked="{Binding ShowPreview}" IsEnabled="{Binding Plan.CanWrite}" HorizontalAlignment="Left" />
     </StackPanel>
     <Grid ColumnDefinitions="260,8,*" MinHeight="200" Margin="0,4,0,0" IsVisible="{Binding HasOutput}">

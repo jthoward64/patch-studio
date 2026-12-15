@@ -51,9 +51,6 @@
   <data name="RuleActions" xml:space="preserve">
     <value>действия, которые PatchStudio не применяет ({0})</value>
   </data>
-  <data name="WriterPerGroup" xml:space="preserve">
-    <value>{0} записывает файл на каждую группу и исправляемый plugin</value>
-  </data>
   <data name="WriterSwitchOff" xml:space="preserve">
     <value>{0}: {1} не включён в {2}, поэтому {3} пропускает эту папку</value>
   </data>

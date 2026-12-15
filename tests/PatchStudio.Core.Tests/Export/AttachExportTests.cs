@@ -315,9 +315,9 @@ public sealed class AttachExportTests
         var records = resolver.Resolve(edits.Select(e => e.Target).Distinct(), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(release, data.LoadOrder, GameLanguage.Of(data.Source));
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, tree.Path("out"), "Attach", groupOf: null).Problems.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Attach").Problems.ShouldBeEmpty();
         return (records, tree.Path("out/Attach.esp"));
     }
 }

@@ -41,7 +41,7 @@ public sealed class SkyrimReplaceLinksExportTests
             new AddRule(new Edit(cuirass.FormKey, new ReplaceLinks(iron.FormKey, steel.FormKey))),
             new AddRule(new Edit(cuirass.FormKey, new ReplaceLinks(ironBody.FormKey, steelBody.FormKey))),
         ]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);

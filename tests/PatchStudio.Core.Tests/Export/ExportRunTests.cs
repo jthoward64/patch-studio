@@ -25,12 +25,12 @@ public sealed class ExportRunTests
         using var tree = new TempTree();
         var session = Session(tree);
         var output = tree.Path("out");
-        ExportRun.Write(session, ExportFormat.Plugin, output, "Old", zip: false);
+        Write(session, output, "Old", false);
         tree.File("out/keep.txt", "mine");
         tree.File("escape.txt", "outside");
         File.AppendAllLines(Path.Combine(output, ExportRun.Manifest), ["../escape.txt", "keep.txt.missing"]);
 
-        var result = ExportRun.Write(session, ExportFormat.Plugin, output, "New", zip: false);
+        var result = Write(session, output, "New", false);
 
         result.Files.ShouldBe(["New.esp"]);
         Directory.GetFiles(output).Select(Path.GetFileName).Order(StringComparer.Ordinal).ShouldBe([ExportRun.Manifest, "New.esp", "keep.txt", "meta.ini"]);
@@ -44,7 +44,8 @@ public sealed class ExportRunTests
         using var tree = new TempTree();
         var session = Session(tree);
 
-        var (files, result) = ExportPreview.Of(session, ExportFormat.Plugin, "Mine");
+        session.Rename("Mine");
+        var (files, result) = ExportPreview.Of(session, ExportFormat.Plugin);
 
         result.Problems.ShouldBeEmpty();
         files.Select(f => f.Path).ShouldBe(["meta.ini", "Mine.esp"]);
@@ -60,7 +61,7 @@ public sealed class ExportRunTests
         using var tree = new TempTree();
         var session = Session(tree);
 
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Mine", zip: true);
+        var result = Write(session, tree.Path("out"), "Mine", true);
 
         result.Files.ShouldBe(["Mine.zip"]);
         Directory.GetFiles(tree.Path("out")).Select(Path.GetFileName).ShouldBe(["Mine.zip", ExportRun.Manifest], ignoreOrder: true);
@@ -78,7 +79,7 @@ public sealed class ExportRunTests
         var session = Session(tree);
         var output = tree.Path("out");
 
-        ExportRun.Write(session, ExportFormat.Plugin, output, "Mine", zip: false).Files.ShouldBe(["Mine.esp", "meta.ini"]);
+        Write(session, output, "Mine", false).Files.ShouldBe(["Mine.esp", "meta.ini"]);
 
         File.ReadAllText(Path.Combine(output, "meta.ini")).ShouldBe(MetaText());
         ExportedMods.Listed(output).ShouldBe(["Mine.esp"]);
@@ -86,7 +87,7 @@ public sealed class ExportRunTests
         read.Version.ShouldBe(Today());
         read.NexusId.ShouldBeNull();
         File.WriteAllText(Path.Combine(output, "meta.ini"), "[General]\nversion=edited\n");
-        ExportRun.Write(session, ExportFormat.Plugin, output, "Other", zip: false).Files.ShouldBe(["Other.esp"]);
+        Write(session, output, "Other", false).Files.ShouldBe(["Other.esp"]);
         File.ReadAllText(Path.Combine(output, "meta.ini")).ShouldBe("[General]\nversion=edited\n");
     }
 
@@ -97,12 +98,12 @@ public sealed class ExportRunTests
         var writer = new Scripted("cfg", ["Partial.ini"], "good");
         var session = Session(tree, writer);
         var output = tree.Path("out");
-        ExportRun.Write(session, ExportFormat.PatcherConfig, output, "Out", zip: false).Problems.ShouldBeEmpty();
+        Write(session, output, "Out", false).Problems.ShouldBeEmpty();
         (writer.Contents, writer.Fails) = ("partial", true);
         writer.Names = ["Partial.ini", "New.ini"];
 
-        var folder = ExportRun.Write(session, ExportFormat.PatcherConfig, output, "Out", zip: false);
-        var zipped = ExportRun.Write(session, ExportFormat.PatcherConfig, tree.Path("zip"), "Out", zip: true);
+        var folder = Write(session, output, "Out", false);
+        var zipped = Write(session, tree.Path("zip"), "Out", true);
 
         folder.Problems.ShouldHaveSingleItem().ShouldBeOfType<WriterFailed>();
         folder.Complete.ShouldBeFalse();
@@ -124,13 +125,13 @@ public sealed class ExportRunTests
         var writer = new Scripted("cfg", ["a.ini", "locked/b.ini"], "first");
         var session = Session(tree, writer);
         var output = tree.Path("out");
-        ExportRun.Write(session, ExportFormat.PatcherConfig, output, "Out", zip: false).Problems.ShouldBeEmpty();
+        Write(session, output, "Out", false).Problems.ShouldBeEmpty();
         writer.Names = ["a2.ini", "locked/b.ini"];
         var locked = Path.Combine(output, "locked");
         File.SetUnixFileMode(locked, UnixFileMode.UserRead | UnixFileMode.UserExecute);
         try
         {
-            Should.Throw<UnauthorizedAccessException>(() => ExportRun.Write(session, ExportFormat.PatcherConfig, output, "Out", zip: false));
+            Should.Throw<UnauthorizedAccessException>(() => Write(session, output, "Out", false));
         }
         finally
         {
@@ -140,7 +141,7 @@ public sealed class ExportRunTests
         File.ReadAllText(Path.Combine(output, "a2.ini")).ShouldBe("first");
         ExportedMods.Listed(output).ShouldBe(["a.ini", "a2.ini", "locked/b.ini"], ignoreOrder: true);
         writer.Names = ["a2.ini"];
-        ExportRun.Write(session, ExportFormat.PatcherConfig, output, "Out", zip: false).Problems.ShouldBeEmpty();
+        Write(session, output, "Out", false).Problems.ShouldBeEmpty();
         ExportedMods.Listed(output).ShouldBe(["a2.ini"]);
     }
 
@@ -151,10 +152,10 @@ public sealed class ExportRunTests
         var writer = new Scripted("cfg", ["a.ini"], "good");
         var session = Session(tree, writer);
         var folder = tree.Path("zip");
-        ExportRun.Write(session, ExportFormat.PatcherConfig, folder, "Out", zip: true).Problems.ShouldBeEmpty();
+        Write(session, folder, "Out", true).Problems.ShouldBeEmpty();
         (writer.Contents, writer.Unwritten) = ("new", ["missing.ini"]);
 
-        Should.Throw<FileNotFoundException>(() => ExportRun.Write(session, ExportFormat.PatcherConfig, folder, "Out", zip: true));
+        Should.Throw<FileNotFoundException>(() => Write(session, folder, "Out", true));
 
         using (var archive = ZipFile.OpenRead(Path.Combine(folder, "Out.zip")))
         {
@@ -176,7 +177,7 @@ public sealed class ExportRunTests
         tree.File("made/.mm_overwrite_log.txt", "");
 
         ExportedMods.Foreign(made).ShouldBeFalse();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, made, "Out", zip: false);
+        var result = Write(session, made, "Out", false);
 
         result.Problems.ShouldBeEmpty();
         result.Files.ShouldBe(["Out.esp"]);
@@ -198,13 +199,13 @@ public sealed class ExportRunTests
         var first = tree.Path("first");
         tree.File($"first/SKSE/Plugins/.x.ini.{Guid.NewGuid():N}.partial", "half");
         var marked = tree.Path("marked");
-        ExportRun.Write(session, ExportFormat.Plugin, marked, "Out", zip: false).Problems.ShouldBeEmpty();
+        Write(session, marked, "Out", false).Problems.ShouldBeEmpty();
         tree.File($"marked/{leftover}", "half");
         tree.File("marked/.notes.partial", "mine");
 
         ExportedMods.Foreign(first).ShouldBeFalse();
-        ExportRun.Write(session, ExportFormat.Plugin, first, "Out", zip: false).Problems.ShouldBeEmpty();
-        ExportRun.Write(session, ExportFormat.Plugin, marked, "Out", zip: false).Problems.ShouldBeEmpty();
+        Write(session, first, "Out", false).Problems.ShouldBeEmpty();
+        Write(session, marked, "Out", false).Problems.ShouldBeEmpty();
 
         Directory.EnumerateFiles(first, "*.partial", SearchOption.AllDirectories).ShouldBeEmpty();
         File.Exists(Path.Combine(marked, leftover)).ShouldBeFalse();
@@ -246,16 +247,19 @@ public sealed class ExportRunTests
         }
     }
 
-    private static ProjectSession Session(TempTree tree, IWriter writer)
+    // the project under the name, which names its files, exported
+    private static ExportResult Write(ProjectSession session, string folder, string name, bool zip)
     {
-        var session = Session(tree, [new FakePatcher("p", [], writers: [writer])]);
-        session.ChooseFormat(new EditType(EditType.Name, "Armor"), writer.Info.Id);
-        return session;
+        session.Rename(name);
+        return ExportRun.Write(session, ExportFormat.Plugin, folder, name, zip);
     }
 
-    private static ProjectSession Session(TempTree tree) => Session(tree, []);
+    private static ProjectSession Session(TempTree tree, IWriter writer) => Session(tree, [new FakePatcher("p", [], writers: [writer])], writer.Info.Id);
 
-    private static ProjectSession Session(TempTree tree, IReadOnlyList<Contract.IPatcher> patchers)
+    private static ProjectSession Session(TempTree tree) => Session(tree, [], EspWriter.Id);
+
+    // the project's one layer targets the writer
+    private static ProjectSession Session(TempTree tree, IReadOnlyList<Contract.IPatcher> patchers, string target)
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
@@ -265,7 +269,7 @@ public sealed class ExportRunTests
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
-        var session = new ProjectSession(data, Project.Of([]), patchers);
+        var session = new ProjectSession(data, new Project("Project", null, [new RulesLayer("1", "Layer", target)], [new LayerItem("1")], "1"), patchers);
         session.Do([new AddRule(new Edit(cuirass.FormKey, new SetName("Plate")))]);
         return session;
     }

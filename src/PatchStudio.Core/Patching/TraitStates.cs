@@ -103,6 +103,6 @@ public static class TraitStates
     {
         // runtime layers evaluate each record on its own, so large selections spread across cores
         return [.. records.AsParallel().AsOrdered().WithCancellation(cancel)
-            .Select(r => (IRecordContext)EffectiveContext.Of(r, baseline(r).Concat(replay.EditsOn[r.FormKey]).Select(e => e.Edit), modlist))];
+            .Select(r => (IRecordContext)EffectiveContext.Of(r, replay.EditsOn[r.FormKey].Concat(baseline(r)).Select(e => e.Edit), modlist))];
     }
 }

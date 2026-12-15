@@ -327,38 +327,8 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>匯出失敗：{0}</value>
   </data>
-  <data name="ExportToPlugin" xml:space="preserve">
-    <value>Plugin(_P)</value>
-  </data>
-  <data name="ExportToConfig" xml:space="preserve">
-    <value>Patcher 設定檔(_T)</value>
-  </data>
   <data name="ExportAsSpriggit" xml:space="preserve">
     <value>Spriggit 文字(_S)</value>
-  </data>
-  <data name="ExportNotExported" xml:space="preserve">
-    <value>未匯出</value>
-  </data>
-  <data name="ExportNotExportedCount" xml:space="preserve">
-    <value>有 {0} 個修改項未匯出；請為其類型選擇格式以納入</value>
-  </data>
-  <data name="ExportConflictCount" xml:space="preserve">
-    <value>{0} 項匯出的變更在遊戲中不會生效</value>
-  </data>
-  <data name="ExportConflictsShow" xml:space="preserve">
-    <value>顯示衝突(_N)</value>
-  </data>
-  <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>在遊戲中不會生效的匯出變更</value>
-  </data>
-  <data name="ExportConflictsNoMod" xml:space="preserve">
-    <value>並非來自 mod</value>
-  </data>
-  <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>遊戲中沒有任何東西套用它</value>
-  </data>
-  <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>無法檢查哪些變更在遊戲中生效：{0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>遊戲中由 {0}、{1} 賦予</value>
@@ -372,59 +342,8 @@
   <data name="TraitsGivenByMany" xml:space="preserve">
     <value>遊戲中由 {0} 條規則賦予</value>
   </data>
-  <data name="ExportChoices" xml:space="preserve">
-    <value>各類變更的格式</value>
-  </data>
   <data name="ExportChoice" xml:space="preserve">
     <value>{0}，位於 {1}（{2}）</value>
-  </data>
-  <data name="ExportKindAddKeyword" xml:space="preserve">
-    <value>新增的關鍵字</value>
-  </data>
-  <data name="ExportKindRemoveKeyword" xml:space="preserve">
-    <value>移除的關鍵字</value>
-  </data>
-  <data name="ExportKindName" xml:space="preserve">
-    <value>名稱</value>
-  </data>
-  <data name="ExportKindSetField" xml:space="preserve">
-    <value>值</value>
-  </data>
-  <data name="ExportKindAddAttachParentSlot" xml:space="preserve">
-    <value>新增的 attach parent slot</value>
-  </data>
-  <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
-    <value>移除的 attach parent slot</value>
-  </data>
-  <data name="ExportKindAddEntry" xml:space="preserve">
-    <value>新增的陣營、法術、perk 與 package</value>
-  </data>
-  <data name="ExportKindRemoveEntry" xml:space="preserve">
-    <value>移除的陣營、法術、perk 與 package</value>
-  </data>
-  <data name="ExportKindSetRecordFlag" xml:space="preserve">
-    <value>旗標</value>
-  </data>
-  <data name="ExportKindSetLink" xml:space="preserve">
-    <value>連結</value>
-  </data>
-  <data name="ExportKindDistributeItem" xml:space="preserve">
-    <value>分配的物品</value>
-  </data>
-  <data name="ExportKindRemoveItem" xml:space="preserve">
-    <value>從等級列表移除的物品</value>
-  </data>
-  <data name="ExportKindClearItems" xml:space="preserve">
-    <value>已清空的等級列表</value>
-  </data>
-  <data name="ExportKindAddToFormList" xml:space="preserve">
-    <value>表單清單項目</value>
-  </data>
-  <data name="ExportKindAddBipedSlot" xml:space="preserve">
-    <value>新增的欄位</value>
-  </data>
-  <data name="ExportKindRemoveBipedSlot" xml:space="preserve">
-    <value>移除的欄位</value>
   </data>
   <data name="PatchersFailed" xml:space="preserve">
     <value>有 {0} 個 patcher 無法開啟：{1}</value>
@@ -1554,12 +1473,6 @@
   <data name="ExportZip" xml:space="preserve">
     <value>單一 .zip 封存檔(_Z)</value>
   </data>
-  <data name="ExportLoadLast" xml:space="preserve">
-    <value>將設定檔命名為最後讀取(_L)</value>
-  </data>
-  <data name="ExportLoadLastHint" xml:space="preserve">
-    <value>在檔名前加上 {0}，讓依名稱順序讀取檔案的 framework（如 KID 和 SPID）在其他檔案之後讀取它們。SkyPatcher 和 RobCo 的檔案保留原名，因為檔名標明了它們修補的 plugin。</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>預覽輸出(_R)</value>
   </data>
@@ -1934,36 +1847,6 @@
   </data>
   <data name="EditPropertyTypeFormNumber" xml:space="preserve">
     <value>附數字的 form</value>
-  </data>
-  <data name="ExportKindAddObjectModProperty" xml:space="preserve">
-    <value>新增的 object mod 屬性</value>
-  </data>
-  <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
-    <value>移除的 object mod 屬性</value>
-  </data>
-  <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
-    <value>替換的 object mod 屬性 form</value>
-  </data>
-  <data name="ExportKindReplaceLinks" xml:space="preserve">
-    <value>替換的連結</value>
-  </data>
-  <data name="ExportKindDropObjectModProperties" xml:space="preserve">
-    <value>依名稱或 form 移除的 object mod 屬性</value>
-  </data>
-  <data name="ExportKindAddEffect" xml:space="preserve">
-    <value>新增的效果</value>
-  </data>
-  <data name="ExportKindRemoveEffect" xml:space="preserve">
-    <value>移除的效果</value>
-  </data>
-  <data name="ExportKindClearEffects" xml:space="preserve">
-    <value>清空的效果列表</value>
-  </data>
-  <data name="ExportKindSetEffectValues" xml:space="preserve">
-    <value>設定的效果數值</value>
-  </data>
-  <data name="ExportKindAddToEffectValues" xml:space="preserve">
-    <value>增加的效果數值</value>
   </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>編輯</value>
@@ -2907,21 +2790,6 @@
   <data name="ModelAddonFemale" xml:space="preserve">
     <value>女性，護甲 addon {0}</value>
   </data>
-  <data name="ConflictKeyword" xml:space="preserve">
-    <value>關鍵字 {0}</value>
-  </data>
-  <data name="ConflictName" xml:space="preserve">
-    <value>名稱</value>
-  </data>
-  <data name="ConflictAttachSlot" xml:space="preserve">
-    <value>附加父欄位 {0}</value>
-  </data>
-  <data name="ConflictProperty" xml:space="preserve">
-    <value>object mod 屬性 {0}</value>
-  </data>
-  <data name="ConflictSlot" xml:space="preserve">
-    <value>欄位 {0}</value>
-  </data>
   <data name="WriterPlugin" xml:space="preserve">
     <value>Plugin</value>
   </data>
@@ -2941,9 +2809,6 @@
     <value>護甲附件</value>
   </data>
   <data name="EditDescription" xml:space="preserve">
-    <value>描述</value>
-  </data>
-  <data name="ConflictDescription" xml:space="preserve">
     <value>描述</value>
   </data>
   <data name="EntriesTitle" xml:space="preserve">
@@ -3479,9 +3344,6 @@
   </data>
   <data name="ChangeItemCount" xml:space="preserve">
     <value>{0} × {1}</value>
-  </data>
-  <data name="ConflictEntry" xml:space="preserve">
-    <value>{0} {1}</value>
   </data>
   <data name="DistributeNpc" xml:space="preserve">
     <value>NPC</value>
@@ -4062,9 +3924,6 @@
   <data name="TableResetTip" xml:space="preserve">
     <value>恢復配方附帶的列</value>
   </data>
-  <data name="ExportKindRemoveFromFormList" xml:space="preserve">
-    <value>從表單清單移除的表單</value>
-  </data>
   <data name="ChangeSetIngredient" xml:space="preserve">
     <value>配方需要</value>
   </data>
@@ -4082,18 +3941,6 @@
   </data>
   <data name="ChangeConditionOr" xml:space="preserve">
     <value>{0} 或</value>
-  </data>
-  <data name="ExportKindSetIngredient" xml:space="preserve">
-    <value>設定的配方材料</value>
-  </data>
-  <data name="ExportKindRemoveIngredient" xml:space="preserve">
-    <value>移除的配方材料</value>
-  </data>
-  <data name="ExportKindAddCondition" xml:space="preserve">
-    <value>新增的條件</value>
-  </data>
-  <data name="ExportKindRemoveCondition" xml:space="preserve">
-    <value>移除的條件</value>
   </data>
   <data name="MenuExportProjectZip" xml:space="preserve">
     <value>將專案匯出為 ZIP(_Z)…</value>

@@ -38,7 +38,7 @@ public sealed class EcoEntryPointTests
         var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
         var records = new[] { modlist.Context(bare) }.ToDictionary(r => r.FormKey);
         using var output = new TempTree();
-        writer.Write(new WriteRequest([.. trait.Expand(records[bare.FormKey])], records, modlist, output.Root, "ECO", "ECO", game.ModKey)).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest([.. trait.Expand(records[bare.FormKey])], records, modlist, output.Root, "ECO")).Problems.ShouldBeEmpty();
         output.Lines("F4SE/Plugins/RobCo_Patcher/armor/ECO/Fallout4.esm.ini").Skip(1).ShouldBe(
             [$"filterByArmors=Fallout4.esm|{bare.FormKey.ID:X}:keywordsToAdd=Dank_ECO.esp|{keyword.FormKey.ID:X}:attachParentSlotKeywordsToAdd=Dank_ECO.esp|{slot.FormKey.ID:X}"]);
     }

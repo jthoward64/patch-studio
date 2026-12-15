@@ -67,7 +67,7 @@ public sealed class DialogScreenshots
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [.. session.Records.Catalog(session.Records.Kind("Armor")).Records.Take(2).Select(r => r.FormKey)])]);
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Armory Patch");
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Armory Patch");
         var window = new ExportWindow { ViewModel = export, RequestedThemeVariant = Shots.Theme(theme) };
         window.Show();
 
@@ -75,9 +75,6 @@ public sealed class DialogScreenshots
         export.ShowPreview = true;
         await Ui.Until(() => export.HasOutput, "the previewed files").ConfigureAwait(true);
         Shots.Save(window, $"export-plugin-{theme}");
-        export.ToPatcherConfig = true;
-        await Ui.Until(() => export.HasChoices, "the format choices").ConfigureAwait(true);
-        Shots.Save(window, $"export-config-{theme}");
         window.Close();
     });
 
@@ -109,11 +106,6 @@ public sealed class DialogScreenshots
             new ProblemRowViewModel(
                 "Record 00521B:Skyrim.esm: no longer in the modlist, so the project's changes to it are skipped", new Rule(new FormIs(default), [], new RuleSource("SKSE/Plugins/SkyPatcher/npc/Armory.ini", 33)),
                 "SKSE/Plugins/SkyPatcher/npc/Armory.ini:33", "filterByNpcs=Skyrim.esm|0300521B:outfitDefault=Armory.esp|009CD", "/data/Armory.ini"))), $"problems-{theme}", theme).ConfigureAwait(true);
-        await Show(new ConflictsWindow(
-        [
-            new ConflictGroup("Armory Rebalance: 2 changes", [new ConflictRule("SkyPatcher: armor/rebalance.ini, line 4", ["Steel Plate Armor: weight 38", "Steel Plate Helmet: weight 5"])]),
-            new ConflictGroup("Not applied: 1 change", [new ConflictRule(null, ["Leather Boots: keyword ArmorHeavy"])]),
-        ]), $"conflicts-{theme}", theme).ConfigureAwait(true);
         await Show(new SuggestionClashesWindow(["Steel Plate Fur Bikini: Warm and Cold clash, so neither was applied", "Noble Rags: Rich and Poor clash, so neither was applied"]),
             $"suggestion-clashes-{theme}", theme).ConfigureAwait(true);
         var run = new RunRecipesViewModel(RecipeSessions(), "Armor", 12);

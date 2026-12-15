@@ -63,7 +63,6 @@ internal static class Formats
     public static readonly CompositeFormat PatcherImportTitle = CompositeFormat.Parse(Strings.PatcherImportTitle);
     public static readonly CompositeFormat RuleEditorNew = CompositeFormat.Parse(Strings.RuleEditorNew);
     public static readonly CompositeFormat RuleEditorEdit = CompositeFormat.Parse(Strings.RuleEditorEdit);
-    public static readonly CompositeFormat ExportLoadLastHint = CompositeFormat.Parse(Strings.ExportLoadLastHint);
     public static readonly CompositeFormat RuleImportNone = CompositeFormat.Parse(Strings.RuleImportNone);
     public static readonly CompositeFormat RuleEditorMatches = CompositeFormat.Parse(Strings.RuleEditorMatches);
     public static readonly CompositeFormat GroupStandsFor = CompositeFormat.Parse(Strings.GroupStandsFor);
@@ -84,7 +83,6 @@ internal static class Formats
     public static readonly CompositeFormat PatcherImportDone = CompositeFormat.Parse(Strings.PatcherImportDone);
     public static readonly CompositeFormat RuleImportDone = CompositeFormat.Parse(Strings.RuleImportDone);
     public static readonly CompositeFormat ExportChoice = CompositeFormat.Parse(Strings.ExportChoice);
-    public static readonly CompositeFormat ExportNotExportedCount = CompositeFormat.Parse(Strings.ExportNotExportedCount);
     public static readonly CompositeFormat PatcherDetails = CompositeFormat.Parse(Strings.PatcherDetails);
     public static readonly CompositeFormat PatcherSuggestionsName = CompositeFormat.Parse(Strings.PatcherSuggestionsName);
     public static readonly CompositeFormat ChangeAddTo = CompositeFormat.Parse(Strings.ChangeAddTo);
@@ -187,11 +185,6 @@ internal static class Formats
     public static readonly CompositeFormat ProblemSwfUnknownBitmapFormat = CompositeFormat.Parse(Strings.ProblemSwfUnknownBitmapFormat);
     public static readonly CompositeFormat ModelAddonMale = CompositeFormat.Parse(Strings.ModelAddonMale);
     public static readonly CompositeFormat ModelAddonFemale = CompositeFormat.Parse(Strings.ModelAddonFemale);
-    public static readonly CompositeFormat ConflictKeyword = CompositeFormat.Parse(Strings.ConflictKeyword);
-    public static readonly CompositeFormat ConflictEntry = CompositeFormat.Parse(Strings.ConflictEntry);
-    public static readonly CompositeFormat ConflictAttachSlot = CompositeFormat.Parse(Strings.ConflictAttachSlot);
-    public static readonly CompositeFormat ConflictProperty = CompositeFormat.Parse(Strings.ConflictProperty);
-    public static readonly CompositeFormat ConflictSlot = CompositeFormat.Parse(Strings.ConflictSlot);
     public static readonly CompositeFormat ModlistVortex = CompositeFormat.Parse(Strings.ModlistVortex);
     public static readonly CompositeFormat ModlistMo2 = CompositeFormat.Parse(Strings.ModlistMo2);
     public static readonly CompositeFormat ProblemUnknownKeywords = CompositeFormat.Parse(Strings.ProblemUnknownKeywords);
@@ -246,8 +239,6 @@ internal static class Formats
     public static readonly CompositeFormat TraitsGivenByMany = CompositeFormat.Parse(Strings.TraitsGivenByMany);
     public static readonly CompositeFormat ExportNeedsPlugins = CompositeFormat.Parse(Strings.ExportNeedsPlugins);
     public static readonly CompositeFormat ExportTooManyNew = CompositeFormat.Parse(Strings.ExportTooManyNew);
-    public static readonly CompositeFormat ExportConflictCount = CompositeFormat.Parse(Strings.ExportConflictCount);
-    public static readonly CompositeFormat ExportConflictsFailed = CompositeFormat.Parse(Strings.ExportConflictsFailed);
     public static readonly CompositeFormat PatchersFailed = CompositeFormat.Parse(Strings.PatchersFailed);
     public static readonly CompositeFormat EntryRank = CompositeFormat.Parse(Strings.EntryRank);
     public static readonly CompositeFormat EntryCount = CompositeFormat.Parse(Strings.EntryCount);

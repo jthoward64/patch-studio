@@ -39,7 +39,7 @@ public sealed record RecordFacts(
         var found = records.AsParallel().AsOrdered().WithCancellation(cancel).Select(record =>
         {
             var effects = runtime(record);
-            var effective = EffectiveContext.Of(record, effects.Concat(replay.EditsOn[record.FormKey]).Select(e => e.Edit), modlist);
+            var effective = EffectiveContext.Of(record, replay.EditsOn[record.FormKey].Concat(effects).Select(e => e.Edit), modlist);
             replay.Traits.TryGetValue(record.FormKey, out var applied);
             var applies = new List<int>();
             var present = new HashSet<string>(StringComparer.Ordinal);

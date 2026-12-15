@@ -327,38 +327,8 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>エクスポートに失敗しました：{0}</value>
   </data>
-  <data name="ExportToPlugin" xml:space="preserve">
-    <value>plugin(_P)</value>
-  </data>
-  <data name="ExportToConfig" xml:space="preserve">
-    <value>パッチャー設定ファイル(_T)</value>
-  </data>
   <data name="ExportAsSpriggit" xml:space="preserve">
     <value>Spriggitテキスト(_S)</value>
-  </data>
-  <data name="ExportNotExported" xml:space="preserve">
-    <value>エクスポートされません</value>
-  </data>
-  <data name="ExportNotExportedCount" xml:space="preserve">
-    <value>編集 {0}件がエクスポートされません。含めるには、その種類の形式を選択してください</value>
-  </data>
-  <data name="ExportConflictCount" xml:space="preserve">
-    <value>エクスポートした変更のうち{0}件はゲーム内で反映されません</value>
-  </data>
-  <data name="ExportConflictsShow" xml:space="preserve">
-    <value>競合を表示(_N)</value>
-  </data>
-  <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>ゲーム内で反映されないエクスポート済みの変更</value>
-  </data>
-  <data name="ExportConflictsNoMod" xml:space="preserve">
-    <value>modに由来しません</value>
-  </data>
-  <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>ゲーム内で何も適用しません</value>
-  </data>
-  <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>ゲーム内で反映される変更を確認できませんでした：{0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>ゲーム内で{0}、{1}により付与</value>
@@ -372,59 +342,8 @@
   <data name="TraitsGivenByMany" xml:space="preserve">
     <value>ゲーム内で{0}件のルールにより付与</value>
   </data>
-  <data name="ExportChoices" xml:space="preserve">
-    <value>変更の種類ごとの形式</value>
-  </data>
   <data name="ExportChoice" xml:space="preserve">
     <value>{1}の{0}（{2}）</value>
-  </data>
-  <data name="ExportKindAddKeyword" xml:space="preserve">
-    <value>追加されたkeyword</value>
-  </data>
-  <data name="ExportKindRemoveKeyword" xml:space="preserve">
-    <value>削除されたkeyword</value>
-  </data>
-  <data name="ExportKindName" xml:space="preserve">
-    <value>名前</value>
-  </data>
-  <data name="ExportKindSetField" xml:space="preserve">
-    <value>値</value>
-  </data>
-  <data name="ExportKindAddAttachParentSlot" xml:space="preserve">
-    <value>追加されたアタッチ親スロット</value>
-  </data>
-  <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
-    <value>削除されたアタッチ親スロット</value>
-  </data>
-  <data name="ExportKindAddEntry" xml:space="preserve">
-    <value>追加されたファクション、呪文、パーク、パッケージ</value>
-  </data>
-  <data name="ExportKindRemoveEntry" xml:space="preserve">
-    <value>削除されたファクション、呪文、パーク、パッケージ</value>
-  </data>
-  <data name="ExportKindSetRecordFlag" xml:space="preserve">
-    <value>フラグ</value>
-  </data>
-  <data name="ExportKindSetLink" xml:space="preserve">
-    <value>リンク</value>
-  </data>
-  <data name="ExportKindDistributeItem" xml:space="preserve">
-    <value>配布されたアイテム</value>
-  </data>
-  <data name="ExportKindRemoveItem" xml:space="preserve">
-    <value>レベルリストから取り除いたアイテム</value>
-  </data>
-  <data name="ExportKindClearItems" xml:space="preserve">
-    <value>空にしたレベルリスト</value>
-  </data>
-  <data name="ExportKindAddToFormList" xml:space="preserve">
-    <value>フォームリストのエントリー</value>
-  </data>
-  <data name="ExportKindAddBipedSlot" xml:space="preserve">
-    <value>追加されたスロット</value>
-  </data>
-  <data name="ExportKindRemoveBipedSlot" xml:space="preserve">
-    <value>削除されたスロット</value>
   </data>
   <data name="PatchersFailed" xml:space="preserve">
     <value>{0}個のパッチャーを開けませんでした：{1}</value>
@@ -1554,12 +1473,6 @@
   <data name="ExportZip" xml:space="preserve">
     <value>1つの.zipアーカイブ(_Z)</value>
   </data>
-  <data name="ExportLoadLast" xml:space="preserve">
-    <value>設定ファイルを最後に読まれる名前にする(_L)</value>
-  </data>
-  <data name="ExportLoadLastHint" xml:space="preserve">
-    <value>名前の先頭に {0} を付け、KID や SPID のようにファイルを名前順に読むフレームワークが、他のファイルの後にこれらを読むようにします。SkyPatcher と RobCo のファイルは、パッチ対象の plugin を表す名前のまま変わりません。</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>出力のプレビュー(_R)</value>
   </data>
@@ -1937,36 +1850,6 @@
   </data>
   <data name="EditPropertyTypeFormNumber" xml:space="preserve">
     <value>番号付きフォーム</value>
-  </data>
-  <data name="ExportKindAddObjectModProperty" xml:space="preserve">
-    <value>追加されたオブジェクトmodプロパティ</value>
-  </data>
-  <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
-    <value>削除されたオブジェクトmodプロパティ</value>
-  </data>
-  <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
-    <value>置き換えられたオブジェクトmodプロパティのフォーム</value>
-  </data>
-  <data name="ExportKindReplaceLinks" xml:space="preserve">
-    <value>置き換えられたリンク</value>
-  </data>
-  <data name="ExportKindDropObjectModProperties" xml:space="preserve">
-    <value>名前またはフォームで削除されたオブジェクトmodプロパティ</value>
-  </data>
-  <data name="ExportKindAddEffect" xml:space="preserve">
-    <value>追加された効果</value>
-  </data>
-  <data name="ExportKindRemoveEffect" xml:space="preserve">
-    <value>削除された効果</value>
-  </data>
-  <data name="ExportKindClearEffects" xml:space="preserve">
-    <value>空にされた効果リスト</value>
-  </data>
-  <data name="ExportKindSetEffectValues" xml:space="preserve">
-    <value>設定された効果の値</value>
-  </data>
-  <data name="ExportKindAddToEffectValues" xml:space="preserve">
-    <value>加算された効果の値</value>
   </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>編集</value>
@@ -2913,24 +2796,6 @@
   <data name="ModelAddonFemale" xml:space="preserve">
     <value>女性、アーマーアドオン{0}</value>
   </data>
-  <data name="ConflictKeyword" xml:space="preserve">
-    <value>キーワード{0}</value>
-  </data>
-  <data name="ConflictName" xml:space="preserve">
-    <value>名前</value>
-  </data>
-  <data name="ConflictEntry" xml:space="preserve">
-    <value>{0} {1}</value>
-  </data>
-  <data name="ConflictAttachSlot" xml:space="preserve">
-    <value>アタッチ親スロット{0}</value>
-  </data>
-  <data name="ConflictProperty" xml:space="preserve">
-    <value>オブジェクトmodプロパティ{0}</value>
-  </data>
-  <data name="ConflictSlot" xml:space="preserve">
-    <value>スロット{0}</value>
-  </data>
   <data name="ProblemUnknownKeywords" xml:space="preserve">
     <value>読み込まれたpluginに{0}を定義するものはありません</value>
   </data>
@@ -2944,9 +2809,6 @@
     <value>防具アドオン</value>
   </data>
   <data name="EditDescription" xml:space="preserve">
-    <value>説明</value>
-  </data>
-  <data name="ConflictDescription" xml:space="preserve">
     <value>説明</value>
   </data>
   <data name="EntriesTitle" xml:space="preserve">
@@ -4062,9 +3924,6 @@
   <data name="TableResetTip" xml:space="preserve">
     <value>レシピ付属の行に戻します</value>
   </data>
-  <data name="ExportKindRemoveFromFormList" xml:space="preserve">
-    <value>フォームリストから取り除いたフォーム</value>
-  </data>
   <data name="ChangeSetIngredient" xml:space="preserve">
     <value>レシピの材料</value>
   </data>
@@ -4082,18 +3941,6 @@
   </data>
   <data name="ChangeConditionOr" xml:space="preserve">
     <value>{0} または</value>
-  </data>
-  <data name="ExportKindSetIngredient" xml:space="preserve">
-    <value>設定されたレシピの材料</value>
-  </data>
-  <data name="ExportKindRemoveIngredient" xml:space="preserve">
-    <value>削除されたレシピの材料</value>
-  </data>
-  <data name="ExportKindAddCondition" xml:space="preserve">
-    <value>追加された条件</value>
-  </data>
-  <data name="ExportKindRemoveCondition" xml:space="preserve">
-    <value>削除された条件</value>
   </data>
   <data name="MenuExportProjectZip" xml:space="preserve">
     <value>プロジェクトをZIPでエクスポート(_Z)…</value>

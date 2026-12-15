@@ -64,7 +64,8 @@ public sealed class NpcEntriesTests
         await Ui.Until(() => sleep.Source == Strings.RulesProject && inventory.Rows[0].IsRemoved, "the project's changes shown").ConfigureAwait(true);
 
         var removed = Formats.Format(Formats.EntryRemovedBy, Strings.RulesProject);
-        Shown(factions).ShouldBe([("Town Faction (TownFaction)", Rank(2), "Guards.esp", false, false), ("Watch Faction (WatchFaction)", null, removed, true, false)]);
+        // SkyPatcher gives the faction after every plugin, the project's own included, so taking it off in a Plugin layer does not hold
+        Shown(factions).ShouldBe([("Town Faction (TownFaction)", Rank(2), "Guards.esp", false, false), ("Watch Faction (WatchFaction)", Rank(1), "SkyPatcher", false, false)]);
         Shown(spells).ShouldBe([("Fire (Flames)", null, "Guards.esp", false, false), ("Ward (WardSpell)", null, Strings.RulesProject, false, true)]);
         Shown(inventory).ShouldBe([("Gold (Gold001)", null, removed, true, false), ("Bread (BreadLoaf)", Count(2), "SkyPatcher", false, false)]);
         Edits(project.Session!).ShouldBe(
@@ -84,8 +85,8 @@ public sealed class NpcEntriesTests
         var guard = reopened.Contexts(reopened.Records.Kind("Npc"), reopened.Catalog(reopened.Records.Kind("Npc")).Records).Single();
         var saved = reopened.Entries(guard).ShouldNotBeNull();
         saved.Entries.Where(e => e.Held).Select(e => (e.Form, e.By is ProjectOrigin)).ShouldBe(
-            [(npc.Town, false), (npc.Flames, false), (npc.Gold, false), (npc.Bread, false), (npc.Ward, true)]);
-        saved.Entries.Single(e => e.Form == npc.Watch).RemovedBy.ShouldBeOfType<ProjectOrigin>();
+            [(npc.Town, false), (npc.Watch, false), (npc.Flames, false), (npc.Gold, false), (npc.Bread, false), (npc.Ward, true)], ignoreOrder: true);
+        saved.Entries.Single(e => e.Form == npc.Watch).By.ShouldBeOfType<RuntimeOrigin>().Framework.ShouldBe("SkyPatcher");
         saved.Outfits.Single(o => o.Link == RecordLink.SleepOutfit).ShouldBe(new NpcOutfit(RecordLink.SleepOutfit, npc.Plate, saved.Outfits[1].By));
         saved.Outfits[1].By.ShouldBeOfType<ProjectOrigin>();
     });

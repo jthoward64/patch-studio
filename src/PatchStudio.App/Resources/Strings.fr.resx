@@ -312,38 +312,8 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>Échec de l'exportation : {0}</value>
   </data>
-  <data name="ExportToPlugin" xml:space="preserve">
-    <value>Un _plugin</value>
-  </data>
-  <data name="ExportToConfig" xml:space="preserve">
-    <value>Fichiers de _configuration de patchers</value>
-  </data>
   <data name="ExportAsSpriggit" xml:space="preserve">
     <value>En texte _Spriggit</value>
-  </data>
-  <data name="ExportNotExported" xml:space="preserve">
-    <value>Non exporté</value>
-  </data>
-  <data name="ExportNotExportedCount" xml:space="preserve">
-    <value>{0} modifications non exportées ; choisissez un format pour leur type afin de les inclure</value>
-  </data>
-  <data name="ExportConflictCount" xml:space="preserve">
-    <value>{0} modifications exportées ne prennent pas effet en jeu</value>
-  </data>
-  <data name="ExportConflictsShow" xml:space="preserve">
-    <value>Afficher les co_nflits</value>
-  </data>
-  <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>Modifications exportées sans effet en jeu</value>
-  </data>
-  <data name="ExportConflictsNoMod" xml:space="preserve">
-    <value>Ne provient pas d'un mod</value>
-  </data>
-  <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>Rien ne l'applique en jeu</value>
-  </data>
-  <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>Impossible de vérifier quelles modifications prennent effet en jeu : {0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Attribué en jeu par {0}, {1}</value>
@@ -357,59 +327,8 @@
   <data name="TraitsGivenByMany" xml:space="preserve">
     <value>Attribué en jeu par {0} règles</value>
   </data>
-  <data name="ExportChoices" xml:space="preserve">
-    <value>Format pour chaque type de modification</value>
-  </data>
   <data name="ExportChoice" xml:space="preserve">
     <value>{0} sur {1} ({2})</value>
-  </data>
-  <data name="ExportKindAddKeyword" xml:space="preserve">
-    <value>Mots-clés ajoutés</value>
-  </data>
-  <data name="ExportKindRemoveKeyword" xml:space="preserve">
-    <value>Mots-clés retirés</value>
-  </data>
-  <data name="ExportKindName" xml:space="preserve">
-    <value>Noms</value>
-  </data>
-  <data name="ExportKindSetField" xml:space="preserve">
-    <value>Valeurs</value>
-  </data>
-  <data name="ExportKindAddAttachParentSlot" xml:space="preserve">
-    <value>Emplacements parents d'attache ajoutés</value>
-  </data>
-  <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
-    <value>Emplacements parents d'attache retirés</value>
-  </data>
-  <data name="ExportKindAddEntry" xml:space="preserve">
-    <value>Factions, sorts, atouts et paquets ajoutés</value>
-  </data>
-  <data name="ExportKindRemoveEntry" xml:space="preserve">
-    <value>Factions, sorts, atouts et paquets retirés</value>
-  </data>
-  <data name="ExportKindSetRecordFlag" xml:space="preserve">
-    <value>Indicateurs</value>
-  </data>
-  <data name="ExportKindSetLink" xml:space="preserve">
-    <value>Liens</value>
-  </data>
-  <data name="ExportKindDistributeItem" xml:space="preserve">
-    <value>Objets distribués</value>
-  </data>
-  <data name="ExportKindRemoveItem" xml:space="preserve">
-    <value>Objets retirés des listes à niveaux</value>
-  </data>
-  <data name="ExportKindClearItems" xml:space="preserve">
-    <value>Listes à niveaux vidées</value>
-  </data>
-  <data name="ExportKindAddToFormList" xml:space="preserve">
-    <value>Entrées de listes de formes</value>
-  </data>
-  <data name="ExportKindAddBipedSlot" xml:space="preserve">
-    <value>Emplacements ajoutés</value>
-  </data>
-  <data name="ExportKindRemoveBipedSlot" xml:space="preserve">
-    <value>Emplacements retirés</value>
   </data>
   <data name="PatchersFailed" xml:space="preserve">
     <value>{0} patchers n'ont pas pu s'ouvrir : {1}</value>
@@ -1536,12 +1455,6 @@
   <data name="ExportZip" xml:space="preserve">
     <value>En une seule archive ._zip</value>
   </data>
-  <data name="ExportLoadLast" xml:space="preserve">
-    <value>Nommer les fichiers de configuration pour qu'ils soient _lus en dernier</value>
-  </data>
-  <data name="ExportLoadLastHint" xml:space="preserve">
-    <value>Fait commencer leur nom par {0}, pour que les frameworks qui lisent leurs fichiers dans l'ordre des noms, comme KID et SPID, les lisent après les autres. Les fichiers de SkyPatcher et RobCo gardent leur nom, qui désigne le plugin qu'ils modifient.</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>_Aperçu de la sortie</value>
   </data>
@@ -1907,36 +1820,6 @@
   </data>
   <data name="EditPropertyTypeFormNumber" xml:space="preserve">
     <value>Forme avec nombre</value>
-  </data>
-  <data name="ExportKindAddObjectModProperty" xml:space="preserve">
-    <value>Propriétés de mods d'objet ajoutées</value>
-  </data>
-  <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
-    <value>Propriétés de mods d'objet retirées</value>
-  </data>
-  <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
-    <value>Formes de propriétés de mods d'objet remplacées</value>
-  </data>
-  <data name="ExportKindReplaceLinks" xml:space="preserve">
-    <value>Liens remplacés</value>
-  </data>
-  <data name="ExportKindDropObjectModProperties" xml:space="preserve">
-    <value>Propriétés de mods d'objet retirées par nom ou par forme</value>
-  </data>
-  <data name="ExportKindAddEffect" xml:space="preserve">
-    <value>Effets ajoutés</value>
-  </data>
-  <data name="ExportKindRemoveEffect" xml:space="preserve">
-    <value>Effets retirés</value>
-  </data>
-  <data name="ExportKindClearEffects" xml:space="preserve">
-    <value>Listes d’effets vidées</value>
-  </data>
-  <data name="ExportKindSetEffectValues" xml:space="preserve">
-    <value>Valeurs d’effet définies</value>
-  </data>
-  <data name="ExportKindAddToEffectValues" xml:space="preserve">
-    <value>Valeurs d’effet augmentées</value>
   </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>Modifier</value>
@@ -2877,21 +2760,6 @@
   <data name="ModelAddonFemale" xml:space="preserve">
     <value>Féminin, addon d'armure {0}</value>
   </data>
-  <data name="ConflictKeyword" xml:space="preserve">
-    <value>mot-clé {0}</value>
-  </data>
-  <data name="ConflictName" xml:space="preserve">
-    <value>nom</value>
-  </data>
-  <data name="ConflictAttachSlot" xml:space="preserve">
-    <value>emplacement parent d'attache {0}</value>
-  </data>
-  <data name="ConflictProperty" xml:space="preserve">
-    <value>propriété de mod d'objet {0}</value>
-  </data>
-  <data name="ConflictSlot" xml:space="preserve">
-    <value>emplacement {0}</value>
-  </data>
   <data name="WriterPlugin" xml:space="preserve">
     <value>Plugin</value>
   </data>
@@ -2909,9 +2777,6 @@
   </data>
   <data name="EditDescription" xml:space="preserve">
     <value>Description</value>
-  </data>
-  <data name="ConflictDescription" xml:space="preserve">
-    <value>description</value>
   </data>
   <data name="EntriesTitle" xml:space="preserve">
     <value>Entrées</value>
@@ -3479,9 +3344,6 @@
   </data>
   <data name="SlotFallout4_61" xml:space="preserve">
     <value>FX</value>
-  </data>
-  <data name="ConflictEntry" xml:space="preserve">
-    <value>{0} {1}</value>
   </data>
   <data name="ModlistVortex" xml:space="preserve">
     <value>{0} (Vortex)</value>
@@ -4062,9 +3924,6 @@
   <data name="TableResetTip" xml:space="preserve">
     <value>Rétablir les lignes fournies avec la recette</value>
   </data>
-  <data name="ExportKindRemoveFromFormList" xml:space="preserve">
-    <value>Formes retirées des listes de formes</value>
-  </data>
   <data name="ChangeSetIngredient" xml:space="preserve">
     <value>La recette requiert</value>
   </data>
@@ -4082,18 +3941,6 @@
   </data>
   <data name="ChangeConditionOr" xml:space="preserve">
     <value>{0} OU</value>
-  </data>
-  <data name="ExportKindSetIngredient" xml:space="preserve">
-    <value>Ingrédients de recette définis</value>
-  </data>
-  <data name="ExportKindRemoveIngredient" xml:space="preserve">
-    <value>Ingrédients de recette retirés</value>
-  </data>
-  <data name="ExportKindAddCondition" xml:space="preserve">
-    <value>Conditions ajoutées</value>
-  </data>
-  <data name="ExportKindRemoveCondition" xml:space="preserve">
-    <value>Conditions retirées</value>
   </data>
   <data name="MenuExportProjectZip" xml:space="preserve">
     <value>Exporter le projet en _ZIP…</value>

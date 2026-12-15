@@ -201,7 +201,7 @@ public sealed class SkyrimEditExportTests
     private static ISkyrimModDisposableGetter Export(SkyrimMo2 game, ProjectSession session, IReadOnlyList<Edit> edits)
     {
         session.Do([.. edits.Select(e => new AddRule(e))]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
         result.Problems.ShouldBeEmpty();
         return SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
     }

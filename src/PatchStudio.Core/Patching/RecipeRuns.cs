@@ -87,13 +87,13 @@ public static class RecipeRuns
         var traits = replaced.Where(t => Untrusted.Holds(static (t, r) => t.AppliesTo(r), t.Trait, record)).ToList();
         if (traits.Count == 0)
         {
-            return new Stripped(EffectiveContext.Of(record, runtime.Concat(edits).Select(e => e.Edit), modlist), [], []);
+            return new Stripped(EffectiveContext.Of(record, edits.Concat(runtime).Select(e => e.Edit), modlist), [], []);
         }
         var on = replay.Traits.GetValueOrDefault(record.FormKey) ?? new Dictionary<string, string?>();
         List<string> applied = [.. traits.Select(t => t.QualifiedName).Where(on.ContainsKey)];
         var names = traits.Select(t => t.QualifiedName).ToHashSet(StringComparer.Ordinal);
         var game = EffectiveContext.Of(record, runtime.Select(e => e.Edit), modlist);
-        var full = EffectiveContext.Of(record, runtime.Concat(edits).Select(e => e.Edit), modlist);
+        var full = EffectiveContext.Of(record, edits.Concat(runtime).Select(e => e.Edit), modlist);
         List<Given> given = [];
         foreach (var trait in traits.Where(t => TraitKeywords.Present(t, game)))
         {

@@ -214,7 +214,7 @@ public sealed class DistributeTests
         ProjectReplay.Rules(project.Session!.Project.Actions).ShouldBe([new Rule(new FormIs(list), [new AddToFormList(helmet.FormKey)])]);
         distribute.Given.Chips.Single().Label.ShouldBe(Punctuation.Qualified("PS_Helmets", Strings.DistributeFormList));
         var output = Path.Combine(game.Tree.Root, "out");
-        Core.Export.ExportRun.Write(project.Session, Core.Export.ExportFormat.Plugin, output, "Out", zip: false).Problems.ShouldBeEmpty();
+        project.Session.ExportAs(Core.Export.ExportFormat.Plugin, output, "Out").Problems.ShouldBeEmpty();
         using var esp = SkyrimMod.CreateFromBinaryOverlay(Path.Combine(output, "Out.esp"), SkyrimRelease.SkyrimSE);
         var written = esp.FormLists.ShouldHaveSingleItem();
         (written.EditorID, written.Items.Single().FormKey).ShouldBe(("PS_Helmets", helmet.FormKey));

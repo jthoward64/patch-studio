@@ -75,7 +75,7 @@ public sealed class SkyPatcherNpcEntryTests
         edits.ShouldAllBe(e => writer.CanExpress(e, records[npc.Guard.FormKey]));
         writer.CanExpress(new Edit(npc.Guard.FormKey, new SetLink(RecordLink.Race, null)), records[npc.Guard.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(npc.Guard.FormKey, new RemoveEntry(RecordList.Perks, npc.Perk.FormKey)), records[npc.Guard.FormKey]).ShouldBeFalse();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out", "Group", _master.ModKey));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Group"));
 
         var written = result.Files.ShouldHaveSingleItem();
         var reread = new TestModlist(GameRelease.SkyrimSE, _master);

@@ -162,7 +162,7 @@ public static class ManualEdits
         IModlistContext modlist, IReadOnlyList<IWriter> writers) =>
         Hold(
             records.Where(NpcEntries.Applies), replay, writers, e => ChangeParts.Decides(e.Change, new(ChangePartKind.Entry, (list, form))),
-            (r, kept) => EffectiveContext.Of(r, baseline(r).Concat(kept).Select(e => e.Edit), modlist).Entries(list)!.Contains(form) == held,
+            (r, kept) => EffectiveContext.Of(r, kept.Concat(baseline(r)).Select(e => e.Edit), modlist).Entries(list)!.Contains(form) == held,
             held ? new AddEntry(list, form) : new RemoveEntry(list, form));
 
     /// <summary>
@@ -181,7 +181,7 @@ public static class ManualEdits
         IReadOnlyList<IWriter> writers) =>
         Hold(
             records.Where(NpcEntries.Applies), replay, writers, e => e.Change switch { DistributeItem given => given.Item == item, RemoveItem taken => taken.Item == item, _ => false },
-            (r, kept) => NpcEntries.Of(r, [.. baseline(r), .. kept])!.Holds(item) == held,
+            (r, kept) => NpcEntries.Of(r, [.. kept, .. baseline(r)])!.Holds(item) == held,
             held ? new DistributeItem(item, Count: count) : new RemoveItem(item));
 
     // each member some record has, with the values the records having it hold

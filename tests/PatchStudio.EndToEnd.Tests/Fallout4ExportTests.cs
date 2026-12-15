@@ -36,7 +36,7 @@ public sealed class Fallout4ExportTests
         session.Contexts(armor, session.Records.Catalog(armor).Records);
 
         var replay = session.Do([new ApplyTrait("vanilla:ObjectTypeArmor", [coat.FormKey])]);
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();
@@ -59,12 +59,11 @@ public sealed class Fallout4ExportTests
         tree.File("game/Data/F4SE/Plugins/RobCo_Patcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "")));
         var session = Open(modlist);
+        session.IntoNewLayer("robco");
         session.Do([new AddRule(new Edit(vest.FormKey, new AddBipedSlot(41))), new AddRule(new Edit(vest.FormKey, new RemoveBipedSlot(33)))]);
-        session.ChooseFormat(new EditType(nameof(AddBipedSlot), "Armor"), "robco");
-        session.ChooseFormat(new EditType(nameof(RemoveBipedSlot), "Armor"), "robco");
-        const string Path = "F4SE/Plugins/RobCo_Patcher/armor/Manual/Fallout4.esm.ini";
+        const string Path = "F4SE/Plugins/RobCo_Patcher/armor/Out/Fallout4.esm.ini";
 
-        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
         result.Problems.ShouldBeEmpty();
         tree.Lines($"out/{Path}").ShouldContain($"filterByArmors=Fallout4.esm|{vest.FormKey.ID:X}:bipedSlotsToAdd=11:bipedSlotsToRemove=3");
         tree.File($"game/Data/{Path}", File.ReadAllText(tree.Path($"out/{Path}")));
@@ -81,7 +80,7 @@ public sealed class Fallout4ExportTests
         var (session, rounds, npcRounds, _, _) = Eco(tree);
 
         var replay = session.Do([new ApplyTrait(Conversion, [rounds])]);
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();
@@ -100,7 +99,7 @@ public sealed class Fallout4ExportTests
 
         session.Do([new ApplyTrait(Conversion, [rounds])]).Problems.ShouldBeEmpty();
         session.Do([new ApplyTrait(Conversion, [hollowPoints])]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var written = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);
@@ -122,11 +121,11 @@ public sealed class Fallout4ExportTests
         var plugins = tree.File("plugins.txt", "");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), plugins));
         var session = Open(modlist);
+        session.IntoNewLayer("robco");
         session.Do([new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(light))]), [new AddKeyword(new KeywordForm(vendor))]))]);
-        session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "robco");
-        const string Path = "F4SE/Plugins/RobCo_Patcher/armor/Manual/Rules.ini";
+        const string Path = "F4SE/Plugins/RobCo_Patcher/armor/Out/Rules.ini";
 
-        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         tree.Lines($"out/{Path}").ShouldContain($"filterByKeywords=Fallout4.esm|{light.ID:X}:keywordsToAdd=Fallout4.esm|{vendor.ID:X}");
@@ -165,16 +164,16 @@ public sealed class Fallout4ExportTests
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), plugins));
         var session = Open(modlist);
         var slot = new AnyOf([new HasBipedSlot(33)]);
+        session.IntoNewLayer("robco");
         session.Do(
         [
             new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), slot]), [new AddKeyword(new KeywordForm(vendor))])),
             new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(light)), slot]), [new AddKeyword(new KeywordForm(chest))])),
         ]);
-        session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "robco");
-        const string Path = "F4SE/Plugins/RobCo_Patcher/armor/Manual/Rules.ini";
+        const string Path = "F4SE/Plugins/RobCo_Patcher/armor/Out/Rules.ini";
 
-        var plan = session.Plan(ExportFormat.PatcherConfig);
-        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, tree.Path("out"), "Out", zip: false);
+        var plan = session.Plan(ExportFormat.Plugin);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         plan.Rules.ShouldHaveSingleItem().Rule.Changes.ShouldBe([new AddKeyword(new KeywordForm(vendor))]);
         plan.Notes.ShouldHaveSingleItem();

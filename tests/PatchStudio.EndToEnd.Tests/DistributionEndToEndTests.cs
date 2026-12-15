@@ -55,16 +55,17 @@ public sealed class DistributionEndToEndTests
         var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var group = new DistributionTarget(new NpcGroup(NpcGroupKind.Keyword, npcKeyword), null, Count: 2);
 
+        session.IntoNewLayer("spid");
+
         session.Do(Distributions.Give(group, [sword.FormKey], "Weapon", ProjectReplay.Rules(session.Project.Actions))).Problems.ShouldBeEmpty();
-        session.ChooseFormat(new EditType(nameof(DistributeItem), "Npc"), "spid");
-        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         Distributions.Of(ProjectReplay.Rules(session.Project.Actions), new HashSet<FormKey> { sword.FormKey }).ShouldHaveSingleItem().Target.ShouldBe(group);
-        game.Tree.Lines("out/Manual_DISTR.ini").ShouldContain("Item = 0x800~Goods.esp|ActorTypeNPC|NONE|NONE|NONE|2");
-        game.Files("Out", "Manual_DISTR.ini", File.ReadAllText(game.Tree.Path("out/Manual_DISTR.ini")));
+        game.Tree.Lines("out/Out_DISTR.ini").ShouldContain("Item = 0x800~Goods.esp|ActorTypeNPC|NONE|NONE|NONE|2");
+        game.Files("Out", "Out_DISTR.ini", File.ReadAllText(game.Tree.Path("out/Out_DISTR.ini")));
         var recruit = game.Mod("Later").Npcs.AddNew("Recruit");
         recruit.Keywords = [new FormLink<IKeywordGetter>(npcKeyword)];
-        result.Files.ShouldBe(["Manual_DISTR.ini", "meta.ini"]);
+        result.Files.ShouldBe(["Out_DISTR.ini", "meta.ini"]);
         var given = Given(SkyrimMo2.Open(game.Write(), Project.Of([])));
         given[guard.FormKey].ShouldBe([new DistributeItem(sword.FormKey, Count: 2)]);
         given[recruit.FormKey].ShouldBe([new DistributeItem(sword.FormKey, Count: 2)]);
@@ -84,12 +85,13 @@ public sealed class DistributionEndToEndTests
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
+        session.IntoNewLayer("spid");
+
         session.Do(Distributions.Give(new(new NpcGroup(NpcGroupKind.Faction, bandits.FormKey), null), [perk.FormKey], "Perk", [])).Problems.ShouldBeEmpty();
-        session.ChooseFormat(new EditType(nameof(AddEntry), "Npc"), "spid");
-        var result = ExportRun.Write(session, ExportFormat.PatcherConfig, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldHaveSingleItem().ShouldBeOfType<RuleRecordByRecord>().Reason.ShouldBe(RuleSplitReason.WriterCannotWrite);
-        const string Path = "Manual - Goods.esp_DISTR.ini";
+        const string Path = "Out_DISTR.ini";
         result.Files.ShouldBe([Path, "meta.ini"]);
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
         var given = Given(SkyrimMo2.Open(game.Write(), Project.Of([])));
@@ -117,7 +119,7 @@ public sealed class DistributionEndToEndTests
             .. Distributions.Give(new(null, chest.FormKey, Count: 3), [helmet.FormKey], "Armor", []),
             .. Distributions.Give(new(null, outfit.FormKey), [helmet.FormKey], "Armor", []),
         ]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         using var written = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path($"out/{result.Files.Single(f => f.EndsWith(".esp", StringComparison.Ordinal))}"), SkyrimRelease.SkyrimSE);
         var entry = written.LeveledItems.Single().Entries!.ShouldHaveSingleItem().Data!;

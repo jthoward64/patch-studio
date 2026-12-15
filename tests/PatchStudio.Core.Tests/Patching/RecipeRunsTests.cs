@@ -17,7 +17,7 @@ public sealed class RecipeRunsTests
     private static readonly TestModlist Modlist = new(GameRelease.SkyrimSE);
 
     [Fact]
-    public void ReplacingTakesOffWhatIsNotSuggestedAgainWhetherThePluginOrAFrameworkGivesItAndKeepsWhatIs()
+    public void ReplacingTakesOffWhatIsNotSuggestedAgainAndKeepsWhatIsThoughAFrameworkGivesItsOwnBackAfterThePlugin()
     {
         var setup = Setup.Open("Replace");
         ProjectAction[] applied = [new ApplyTrait("p:applied", [setup.Record.FormKey]), new ApplyTrait("p:again", [setup.Record.FormKey])];
@@ -33,8 +33,9 @@ public sealed class RecipeRunsTests
 
         var after = GestureReplay.Replay([.. applied, .. RecipeRuns.Actions([run])], setup.Sessions, setup.Find, Modlist);
         var keywords = TraitStates.Effective(after, [setup.Record], Modlist, setup.Baseline, TestContext.Current.CancellationToken).Single().Keywords;
+        // the framework applies after the project's plugin Edits, so it gives its keyword back
         keywords.ShouldBe(
-            [setup.Keywords["kept"], setup.Keywords["shared"], setup.Keywords["again"], setup.Keywords["fresh"]],
+            [setup.Keywords["kept"], setup.Keywords["shared"], setup.Keywords["again"], setup.Keywords["fresh"], setup.Keywords["framework"]],
             ignoreOrder: true);
         after.Traits[setup.Record.FormKey].Keys.ShouldBe(["p:again", "p:fresh"], ignoreOrder: true);
     }

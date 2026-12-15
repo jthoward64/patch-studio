@@ -69,27 +69,25 @@ public sealed class ViewBindingTests
     });
 
     [Fact]
-    public Task TheExportWindowShowsItsPlanAndFormatChoicesWithoutBindingErrors() => Headless.Run(async () =>
+    public Task TheExportWindowShowsItsPlanWithoutBindingErrors() => Headless.Run(async () =>
     {
         using var errors = BindingErrors.Capture();
         using var game = Armory(out var plate);
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate])]);
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
         var window = new ExportWindow { ViewModel = export };
 
         window.Show();
         await Ui.Until(() => export.Plan.CanWrite && export.Plan.Lines.All(l => Shows(window, l)), "the plan on screen").ConfigureAwait(true);
-        export.ToPatcherConfig = true;
-        await Ui.Until(() => export.HasChoices && export.Choices.All(c => Shows(window, c.Label)), "the format choices on screen").ConfigureAwait(true);
         window.Close();
 
         errors.Logged.ShouldBeEmpty();
     });
 
     [Fact]
-    public Task AnExportWritingHundredsOfFilesSaysHowManyAndLeavesTheFormClearOfItsOutcome() => Headless.Run(async () =>
+    public Task AnExportOverHundredsOfPluginsSaysHowManyFilesItWroteAndLeavesTheFormClearOfItsOutcome() => Headless.Run(async () =>
     {
         const int Plugins = 200;
         using var game = new SkyrimMo2("ArmorHeavy");
@@ -98,18 +96,15 @@ public sealed class ViewBindingTests
         var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", armors)]);
         var folder = game.Tree.Path("out");
-        var export = new ExportViewModel(session, session.ChooseFormat, folder, "Out") { ToPatcherConfig = true };
+        var export = new ExportViewModel(session, folder, "Out");
         var window = new ExportWindow { ViewModel = export };
         var canExport = false;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
 
         window.Show();
-        await Ui.Until(() => export.HasChoices, "the format choices").ConfigureAwait(true);
-        var choice = export.Choices.ShouldHaveSingleItem();
-        choice.Selected = choice.Options.Single(o => o.Writer == "kid");
         await Ui.Until(() => canExport && !export.Working, "export to be ready").ConfigureAwait(true);
         await export.Export.Execute().ToTask().ConfigureAwait(true);
-        var message = Formats.Format(Formats.ExportDone, Plugins + 1, folder); // and its meta.ini
+        var message = Formats.Format(Formats.ExportDone, 2, folder); // the plugin and its meta.ini
         await Ui.Until(() => Shows(window, message), "the outcome on screen", () => export.Result ?? "none").ConfigureAwait(true);
 
         var outcome = window.FindControl<ScrollViewer>("Outcome")!;

@@ -80,7 +80,7 @@ public sealed class ReferenceIndexTests
             new AddRule(new Edit(ids.InsideChair, new SetLink(RecordLink.BaseObject, ids.Bench))),
             new AddRule(new Edit(ids.Sentry, new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true))),
         ]);
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Refs", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Refs", zip: false);
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();
@@ -116,7 +116,7 @@ public sealed class ReferenceIndexTests
             new AddRule(new Edit(ids.InsideChair, new AddToField(RecordField.RotationZ, 1.5))),
             new AddRule(new Edit(ids.InsideChair, new SetField(RecordField.Scale, 2))),
         ]);
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Refs", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Refs", zip: false);
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();

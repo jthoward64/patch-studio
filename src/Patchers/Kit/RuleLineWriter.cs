@@ -63,10 +63,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
 
     public WriteResult Write(WriteRequest request)
     {
-        if (request.Group is not { } group || (request.Edits.Count > 0 && request.Plugin is null))
-        {
-            return new WriteResult([], [new PatcherText(Strings.FormatWriterPerGroup(info.DisplayName))]);
-        }
+        var group = request.Name;
         var problems = new List<Problem>();
         var paths = new SortedDictionary<string, (RuleType Type, List<string> Lines)>(StringComparer.Ordinal);
         void Add(RuleType type, string file, string line)
@@ -85,8 +82,8 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
                 problems.Add(new NotWritable(edits.Key));
                 continue;
             }
-            // named for the plugin, so the patcher skips it while that plugin is not loaded
-            Add(type, request.Plugin!.Value.FileName, Line(type, target, [.. edits]));
+            // named for the plugin defining the record, so the patcher skips it while that plugin is not loaded
+            Add(type, edits.Key.ModKey.FileName, Line(type, target, [.. edits]));
         }
         foreach (var rule in request.Rules ?? [])
         {

@@ -380,7 +380,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var folder = project.Path is { } saved
             ? Path.Combine(Path.GetDirectoryName(saved)!, name + " Export")
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PatchStudio", name);
-        var export = new ExportViewModel(project.Session!, project.ChooseFormat, folder, name);
+        var export = new ExportViewModel(project.Session!, folder, name);
         await ShowExport.Handle(export).ConfigureAwait(true);
     }
 

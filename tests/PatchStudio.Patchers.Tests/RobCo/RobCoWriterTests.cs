@@ -49,7 +49,7 @@ public sealed class RobCoWriterTests
         writer.CanExpress(new Edit(vest.FormKey, new SetField(RecordField.Value, 10)), records[vest.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(vest.FormKey, new AddKeyword(new RuntimeKeyword("Missing"))), records[vest.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(vest.FormKey, new SetName("A~B")), records[vest.FormKey]).ShouldBeFalse();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "SAKR - Fallout4", "SAKR", master.ModKey));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "SAKR"));
 
         const string Root = "F4SE/Plugins/RobCo_Patcher";
         result.Files.ShouldBe([$"{Root}/armor/SAKR/Fallout4.esm.ini", $"{Root}/formList/SAKR/Fallout4.esm.ini", $"{Root}/leveledList/SAKR/Fallout4.esm.ini", $"{Root}/npc/SAKR/Fallout4.esm.ini"]);
@@ -92,7 +92,7 @@ public sealed class RobCoWriterTests
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(shotgun.FormKey, new SetLink(RecordLink.Ammo, null)), records[shotgun.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(shotgun.FormKey, new SetField(RecordField.Speed, 2)), records[shotgun.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Guns", "Guns", master.ModKey)).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Guns")).Problems.ShouldBeEmpty();
 
         const string File = "F4SE/Plugins/RobCo_Patcher/weapon/Guns/Fallout4.esm.ini";
         var line = output.Lines(File).Skip(1).ShouldHaveSingleItem();
@@ -128,7 +128,7 @@ public sealed class RobCoWriterTests
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO", "ECO", master.ModKey)).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO")).Problems.ShouldBeEmpty();
 
         foreach (var folder in new[] { "objectModification", "armor", "constructibleObject" })
         {
@@ -172,7 +172,7 @@ public sealed class RobCoWriterTests
         records[mod.FormKey].Keywords.ShouldBe([scope.FormKey]);
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(npcMod.FormKey, new AddKeyword(new KeywordForm(featured.FormKey))), records[npcMod.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO", "ECO", master.ModKey)).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO")).Problems.ShouldBeEmpty();
 
         const string File = "F4SE/Plugins/RobCo_Patcher/objectModification/ECO/Fallout4.esm.ini";
         var line = output.Lines(File).Skip(1).ShouldHaveSingleItem();
@@ -205,7 +205,7 @@ public sealed class RobCoWriterTests
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO", "ECO", master.ModKey)).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO")).Problems.ShouldBeEmpty();
 
         const string File = "F4SE/Plugins/RobCo_Patcher/armor/ECO/Fallout4.esm.ini";
         output.Lines(File).Skip(1).ShouldBe(
@@ -252,7 +252,7 @@ public sealed class RobCoWriterTests
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(conversion.FormKey, new AddObjectModProperty(new("Ammo", ObjectModValueType.FormInt, ObjectModFunction.Set, 3, Form: shells.FormKey))), records[conversion.FormKey])
             .ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO", "ECO", master.ModKey)).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "ECO")).Problems.ShouldBeEmpty();
 
         const string File = "F4SE/Plugins/RobCo_Patcher/objectModification/ECO/Fallout4.esm.ini";
         output.Lines(File).Skip(1).ShouldBe(
@@ -279,7 +279,7 @@ public sealed class RobCoWriterTests
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Slots", "Slots", master.ModKey)).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Slots")).Problems.ShouldBeEmpty();
 
         output.Lines("F4SE/Plugins/RobCo_Patcher/armor/Slots/Fallout4.esm.ini").Skip(1).ShouldBe(
             [$"filterByArmors=Fallout4.esm|{vest.FormKey.ID:X}:bipedSlotsToAdd=11,15:bipedSlotsToRemove=3"]);

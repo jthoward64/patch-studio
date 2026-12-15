@@ -185,8 +185,8 @@ public sealed class LeveledListExportTests
         var records = resolver.Resolve(edits.Select(e => e.Target), [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(release, data.LoadOrder, GameLanguage.Of(data.Source));
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
-        var result = Exporter.Export(plan, records, modlist, tree.Path("out"), "Studio", groupOf: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
+        var result = Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Studio");
         plan.Unexpressed.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();
         return ModFactory.ImportGetter(new ModPath(tree.Path("out/Studio.esp")), release);

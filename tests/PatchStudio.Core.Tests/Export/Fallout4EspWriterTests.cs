@@ -49,8 +49,8 @@ public sealed class Fallout4EspWriterTests
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.Fallout4, data.LoadOrder, GameLanguage.Of(data.Source));
 
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
-        var result = Exporter.Export(plan, records, modlist, tree.Path("out"), "Studio", groupOf: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
+        var result = Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Studio");
 
         result.Problems.ShouldBeEmpty();
         plan.Unexpressed.ShouldBeEmpty();
@@ -87,9 +87,9 @@ public sealed class Fallout4EspWriterTests
         var writer = new EspWriter(GameRelease.Fallout4, data.LoadOrder, GameLanguage.Of(data.Source));
 
         records[sanctuary.FormKey].Link(RecordLink.ParentLocation).ShouldBe(commonwealth.FormKey);
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, tree.Path("out"), "Studio", groupOf: null).Problems.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Studio").Problems.ShouldBeEmpty();
 
         using var patch = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Studio.esp"), Fallout4Release.Fallout4);
         var written = patch.Locations.ToDictionary(l => l.FormKey);
@@ -133,9 +133,9 @@ public sealed class Fallout4EspWriterTests
         var writer = new EspWriter(GameRelease.Fallout4, data.LoadOrder, GameLanguage.Of(data.Source), open: new Core.Modlists.Reading.PluginReader(data).Open);
 
         records[vault.FormKey].Link(RecordLink.Music).ShouldBe(music.FormKey);
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, tree.Path("out"), "Cells", groupOf: null).Problems.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Cells").Problems.ShouldBeEmpty();
 
         using var patch = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Cells.esp"), Fallout4Release.Fallout4);
         var cell = patch.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem();
@@ -172,9 +172,9 @@ public sealed class Fallout4EspWriterTests
         var writer = new EspWriter(GameRelease.Fallout4, data.LoadOrder, GameLanguage.Of(data.Source), open: new Core.Modlists.Reading.PluginReader(data).Open);
 
         records.Values.Select(r => r.Field(RecordField.GlobalValue)).ShouldBe([0, 1.5, 2], ignoreOrder: true);
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, tree.Path("out"), "Globals", groupOf: null).Problems.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Globals").Problems.ShouldBeEmpty();
 
         using var patch = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Globals.esp"), Fallout4Release.Fallout4);
         var written = patch.Globals.ToDictionary(g => g.FormKey);

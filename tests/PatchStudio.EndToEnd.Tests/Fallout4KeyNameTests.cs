@@ -34,7 +34,7 @@ public sealed class Fallout4KeyNameTests
         keys.Named.ShouldBeTrue();
         session.Contexts(keys, session.Records.Catalog(keys).Records).Single().Name.ShouldBe("Vault Key");
         session.Do([new AddRule(new Edit(key.FormKey, new SetName("[Key] Vault Key")))]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var written = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);

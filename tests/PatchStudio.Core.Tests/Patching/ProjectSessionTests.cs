@@ -96,7 +96,8 @@ public sealed class ProjectSessionTests
         var inspected = RecordInspector.Read(data, armor, summary, layers);
         inspected.Layers.ShouldBe(["Base.esm", "Edits"]);
         inspected.Fields.Single(f => f.Name == "Name").SetBy.ShouldBe(1);
-        var result = session.Export(ExportFormat.Plugin, tree.Path("out"), "Out");
+        session.Rename("Out");
+        var result = session.Export(ExportFormat.Plugin, tree.Path("out"));
         result.Problems.ShouldBeEmpty();
         using (var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE))
         {
@@ -108,20 +109,6 @@ public sealed class ProjectSessionTests
         session.Layers(cuirass.FormKey, "Edits").Layers.ShouldBeEmpty();
         session.Redo().Edits.Count.ShouldBe(2);
         session.Project.Actions.ShouldHaveSingleItem();
-    }
-
-    [Fact]
-    public void WarnsOfRuntimeConflicts()
-    {
-        using var tree = new TempTree();
-        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
-        var keyword = new KeywordForm(master.Keywords.AddNew("Hooded").FormKey);
-        var hood = master.Armors.AddNew("Hood");
-        var layer = new FakeLayer(r => [new Edit(r.FormKey, new AddKeyword(keyword))], typeof(AddKeyword));
-        var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
-        session.Do([new AddRule(new Edit(hood.FormKey, new RemoveKeyword(keyword)))]);
-
-        session.RuntimeConflicts(ExportFormat.Plugin, "Out").ShouldBe([new RuntimeConflict(hood.FormKey, "Hood", new KeywordAspect(keyword), new RuntimeOrigin("Fake.dll", new RuleSource("Fake.dll", 1), null))]);
     }
 
     [Fact]
@@ -179,9 +166,9 @@ public sealed class ProjectSessionTests
         [
             (hooded.FormKey, "Hooded", null, "project"),
             (warm.FormKey, "Warm", null, null),
+            (rich.FormKey, "Rich", "project", null),
             (cloth.FormKey, "Cloth", "Fake.dll", null),
             (null, "Unlisted", "Fake.dll", null),
-            (rich.FormKey, "Rich", "project", null),
         ]);
         (keyword.Effective.RecordType, keyword.Effective.EditorId, keyword.Keywords.Count).ShouldBe(("Keyword", "Warm", 0));
         session.Overview(new FormKey(master.ModKey, 0xFFF)).ShouldBeNull();
@@ -214,9 +201,9 @@ public sealed class ProjectSessionTests
         layers.Layers.Count.ShouldBe(3);
         keywords.Select(k => k.Values.Skip(1).Select(v => v?.Split(' ')[0]).ToList()).ShouldBe(
         [
-            ["Unlisted", "Unlisted", "Unlisted"],
-            [null, "Second", "Second"],
-            [null, null, "Third"],
+            ["Third", "Third", "Third"],
+            [null, "Unlisted", "Unlisted"],
+            [null, null, "Second"],
         ]);
         keywords.Select(k => k.Values[^1]).Distinct().Count().ShouldBe(3);
         keywords[0].Values.Skip(1).Distinct().Count().ShouldBe(1);
@@ -625,7 +612,7 @@ public sealed class ProjectSessionTests
             new Edit(created, new SetLink(RecordLink.ParentLocation, hold.FormKey)),
             new Edit(inn.FormKey, new SetLink(RecordLink.Location, created)),
         ], ignoreOrder: true);
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
         result.Problems.ShouldBeEmpty();
         using (var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE))
         {
@@ -655,7 +642,7 @@ public sealed class ProjectSessionTests
             new AddRule(new Edit(list.FormKey, new AddToFormList(hall))),
         ]).Problems.ShouldBeEmpty();
 
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
@@ -684,7 +671,7 @@ public sealed class ProjectSessionTests
             new AddRule(new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Fresh")))),
         ]).Problems.ShouldBeEmpty();
 
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
@@ -727,7 +714,7 @@ public sealed class ProjectSessionTests
         var session = Open(tree, master, Project.Of([new CreateRecord("Location", Local(0x800), "PS_Den"), new CreateRecord("Location", Local(0x801), "PS_Camp")]), new FakePatcher("t", []));
         IReadOnlyDictionary<string, uint> Exported(string name)
         {
-            ExportRun.Write(session, ExportFormat.Plugin, tree.Path(name), "Out", zip: false).Problems.ShouldBeEmpty();
+            session.ExportAs(ExportFormat.Plugin, tree.Path(name), "Out", zip: false).Problems.ShouldBeEmpty();
             using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path($"{name}/Out.esp"), SkyrimRelease.SkyrimSE);
             return patch.Locations.ToDictionary(l => l.EditorID!, l => l.FormKey.ID);
         }
@@ -761,7 +748,7 @@ public sealed class ProjectSessionTests
         var session = Open(tree, master, new FakePatcher("t", []));
         IReadOnlyDictionary<string, uint> Exported(ProjectSession from, string name)
         {
-            ExportRun.Write(from, ExportFormat.Plugin, tree.Path(name), "Out", zip: false).Problems.ShouldBeEmpty();
+            from.ExportAs(ExportFormat.Plugin, tree.Path(name), "Out", zip: false).Problems.ShouldBeEmpty();
             using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path($"{name}/Out.esp"), SkyrimRelease.SkyrimSE);
             return patch.Keywords.ToDictionary(k => k.EditorID!, k => k.FormKey.ID);
         }
@@ -794,7 +781,7 @@ public sealed class ProjectSessionTests
         var gone = ProjectRecords.Next([]);
         session.Do([new AddRule(new Edit(list.FormKey, new AddToFormList(gone))), new AddRule(new Edit(list.FormKey, new AddToFormList(master.Armors.Single().FormKey)))]);
 
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldHaveSingleItem().ShouldBeOfType<FromWriter>().Problem.ShouldBeOfType<LinkCleared>();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
@@ -811,7 +798,7 @@ public sealed class ProjectSessionTests
         var plain = AppliedEdit.Manual(new Edit(armor.FormKey, new SetName("Plate")));
         var records = new Dictionary<FormKey, IRecordContext> { [armor.FormKey] = armor, [created] = FakeRecords.Armor("PlanCreated", "Den") };
 
-        var plan = ExportPlan.Make([on, naming, plain], [new AnyWriter()], records, chosen: null);
+        var plan = ExportPlan.For([(new AnyWriter(), [on, naming, plain])], records);
 
         plan.Assignments.ShouldHaveSingleItem().Edits.ShouldBe([plain]);
         plan.Unexpressed.ShouldBe([on, naming]);

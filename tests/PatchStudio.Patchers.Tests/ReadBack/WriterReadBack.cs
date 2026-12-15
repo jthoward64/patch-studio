@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -36,20 +35,15 @@ internal sealed class WriterReadBack(string patcher, Func<TestModlist> modlist)
             writer.AsRead(rule).ShouldNotBeNull($"{writer.Info.Id} cannot write {rule.Filter}");
         }
         using var output = new TempTree();
-        var requests = writer.Info.OneFile
-            ? edits.GroupBy(_ => (ModKey?)null)
-            : edits.GroupBy(e => (ModKey?)e.Record.FormKey.ModKey);
+        // the rules under a name of their own, so what is read back from them can be told apart
         var files = new List<string>();
-        foreach (var request in requests)
+        foreach (var request in new[]
         {
-            var result = writer.Write(new WriteRequest(
-                [.. request.Select(e => new Edit(e.Record.FormKey, e.Change))], records, before, output.Root, request.Key is { } plugin ? $"{Group} - {plugin.FileName}" : "Out", Group, request.Key));
-            result.Problems.ShouldBeEmpty();
-            files.AddRange(result.Files);
-        }
-        if (rules is { Count: > 0 })
+            new WriteRequest([.. edits.Select(e => new Edit(e.Record.FormKey, e.Change))], records, before, output.Root, Group),
+            new WriteRequest([], records, before, output.Root, "Rules", rules),
+        }.Where(r => r.Edits.Count > 0 || r.Rules is { Count: > 0 }))
         {
-            var result = writer.Write(new WriteRequest([], records, before, output.Root, "Rules", Group, Rules: rules));
+            var result = writer.Write(request);
             result.Problems.ShouldBeEmpty();
             files.AddRange(result.Files);
         }

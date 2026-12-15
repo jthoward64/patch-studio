@@ -57,9 +57,6 @@
   <data name="RuleActions" xml:space="preserve">
     <value>Aktionen, die PatchStudio nicht anwendet ({0})</value>
   </data>
-  <data name="WriterPerGroup" xml:space="preserve">
-    <value>{0} schreibt pro Gruppe und gepatchtem Plugin eine Datei</value>
-  </data>
   <data name="WriterSwitchOff" xml:space="preserve">
     <value>{0}: {1} ist in {2} nicht aktiviert, daher überspringt {3} diesen Ordner</value>
   </data>

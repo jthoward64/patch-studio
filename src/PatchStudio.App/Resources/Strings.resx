@@ -342,38 +342,8 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>Export failed: {0}</value>
   </data>
-  <data name="ExportToPlugin" xml:space="preserve">
-    <value>A _plugin</value>
-  </data>
-  <data name="ExportToConfig" xml:space="preserve">
-    <value>Pa_tcher config files</value>
-  </data>
   <data name="ExportAsSpriggit" xml:space="preserve">
     <value>As _Spriggit text</value>
-  </data>
-  <data name="ExportNotExported" xml:space="preserve">
-    <value>Not exported</value>
-  </data>
-  <data name="ExportNotExportedCount" xml:space="preserve">
-    <value>{0} Edits not exported; choose a format for their kind to include them</value>
-  </data>
-  <data name="ExportConflictCount" xml:space="preserve">
-    <value>{0} exported changes do not take effect in game</value>
-  </data>
-  <data name="ExportConflictsShow" xml:space="preserve">
-    <value>Show Co_nflicts</value>
-  </data>
-  <data name="ExportConflictsTitle" xml:space="preserve">
-    <value>Exported Changes That Do Not Take Effect in Game</value>
-  </data>
-  <data name="ExportConflictsNoMod" xml:space="preserve">
-    <value>Not from a mod</value>
-  </data>
-  <data name="ExportConflictsUnapplied" xml:space="preserve">
-    <value>Nothing applies it in game</value>
-  </data>
-  <data name="ExportConflictsFailed" xml:space="preserve">
-    <value>Could not check which changes take effect in game: {0}</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Given in game by {0}, {1}</value>
@@ -387,59 +357,8 @@
   <data name="TraitsGivenByMany" xml:space="preserve">
     <value>Given in game by {0} rules</value>
   </data>
-  <data name="ExportChoices" xml:space="preserve">
-    <value>Format for each kind of change</value>
-  </data>
   <data name="ExportChoice" xml:space="preserve">
     <value>{0} on {1} ({2})</value>
-  </data>
-  <data name="ExportKindAddKeyword" xml:space="preserve">
-    <value>Keywords added</value>
-  </data>
-  <data name="ExportKindRemoveKeyword" xml:space="preserve">
-    <value>Keywords removed</value>
-  </data>
-  <data name="ExportKindName" xml:space="preserve">
-    <value>Names</value>
-  </data>
-  <data name="ExportKindSetField" xml:space="preserve">
-    <value>Values</value>
-  </data>
-  <data name="ExportKindAddAttachParentSlot" xml:space="preserve">
-    <value>Attach parent slots added</value>
-  </data>
-  <data name="ExportKindRemoveAttachParentSlot" xml:space="preserve">
-    <value>Attach parent slots removed</value>
-  </data>
-  <data name="ExportKindAddEntry" xml:space="preserve">
-    <value>Factions, spells, perks and packages added</value>
-  </data>
-  <data name="ExportKindRemoveEntry" xml:space="preserve">
-    <value>Factions, spells, perks and packages removed</value>
-  </data>
-  <data name="ExportKindSetRecordFlag" xml:space="preserve">
-    <value>Flags</value>
-  </data>
-  <data name="ExportKindSetLink" xml:space="preserve">
-    <value>Links</value>
-  </data>
-  <data name="ExportKindDistributeItem" xml:space="preserve">
-    <value>Items distributed</value>
-  </data>
-  <data name="ExportKindRemoveItem" xml:space="preserve">
-    <value>Items taken out of leveled lists</value>
-  </data>
-  <data name="ExportKindClearItems" xml:space="preserve">
-    <value>Leveled lists cleared</value>
-  </data>
-  <data name="ExportKindAddToFormList" xml:space="preserve">
-    <value>Form list entries</value>
-  </data>
-  <data name="ExportKindAddBipedSlot" xml:space="preserve">
-    <value>Slots added</value>
-  </data>
-  <data name="ExportKindRemoveBipedSlot" xml:space="preserve">
-    <value>Slots removed</value>
   </data>
   <data name="PatchersFailed" xml:space="preserve">
     <value>{0} patchers failed to open: {1}</value>
@@ -1581,12 +1500,6 @@
   <data name="ExportZip" xml:space="preserve">
     <value>As one ._zip archive</value>
   </data>
-  <data name="ExportLoadLast" xml:space="preserve">
-    <value>Name config files to _load last</value>
-  </data>
-  <data name="ExportLoadLastHint" xml:space="preserve">
-    <value>Starts their names with {0}, so frameworks that read their files in name order, such as KID and SPID, read these after the others. SkyPatcher and RobCo files keep their names, which name the plugin they patch.</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>P_review Output</value>
   </data>
@@ -1973,36 +1886,6 @@
   </data>
   <data name="EditPropertyTypeFormNumber" xml:space="preserve">
     <value>Form with number</value>
-  </data>
-  <data name="ExportKindAddObjectModProperty" xml:space="preserve">
-    <value>Object mod properties added</value>
-  </data>
-  <data name="ExportKindRemoveObjectModProperty" xml:space="preserve">
-    <value>Object mod properties removed</value>
-  </data>
-  <data name="ExportKindSwapObjectModPropertyForm" xml:space="preserve">
-    <value>Object mod property forms swapped</value>
-  </data>
-  <data name="ExportKindReplaceLinks" xml:space="preserve">
-    <value>Links replaced</value>
-  </data>
-  <data name="ExportKindDropObjectModProperties" xml:space="preserve">
-    <value>Object mod properties removed by name or form</value>
-  </data>
-  <data name="ExportKindAddEffect" xml:space="preserve">
-    <value>Effects added</value>
-  </data>
-  <data name="ExportKindRemoveEffect" xml:space="preserve">
-    <value>Effects removed</value>
-  </data>
-  <data name="ExportKindClearEffects" xml:space="preserve">
-    <value>Effect lists cleared</value>
-  </data>
-  <data name="ExportKindSetEffectValues" xml:space="preserve">
-    <value>Effect values set</value>
-  </data>
-  <data name="ExportKindAddToEffectValues" xml:space="preserve">
-    <value>Effect values added to</value>
   </data>
   <data name="EditPropertyEdit" xml:space="preserve">
     <value>Edit</value>
@@ -2961,24 +2844,6 @@
   <data name="ModelAddonFemale" xml:space="preserve">
     <value>Female, armor addon {0}</value>
   </data>
-  <data name="ConflictKeyword" xml:space="preserve">
-    <value>keyword {0}</value>
-  </data>
-  <data name="ConflictName" xml:space="preserve">
-    <value>name</value>
-  </data>
-  <data name="ConflictEntry" xml:space="preserve">
-    <value>{0} {1}</value>
-  </data>
-  <data name="ConflictAttachSlot" xml:space="preserve">
-    <value>attach parent slot {0}</value>
-  </data>
-  <data name="ConflictProperty" xml:space="preserve">
-    <value>object mod property {0}</value>
-  </data>
-  <data name="ConflictSlot" xml:space="preserve">
-    <value>slot {0}</value>
-  </data>
   <data name="WriterPlugin" xml:space="preserve">
     <value>Plugin</value>
   </data>
@@ -3077,9 +2942,6 @@
   </data>
   <data name="EditDescription" xml:space="preserve">
     <value>Description</value>
-  </data>
-  <data name="ConflictDescription" xml:space="preserve">
-    <value>description</value>
   </data>
   <data name="EntriesTitle" xml:space="preserve">
     <value>Entries</value>
@@ -4116,9 +3978,6 @@
   <data name="TableResetTip" xml:space="preserve">
     <value>Put back the rows the Recipe comes with</value>
   </data>
-  <data name="ExportKindRemoveFromFormList" xml:space="preserve">
-    <value>Forms taken out of form lists</value>
-  </data>
   <data name="ChangeSetIngredient" xml:space="preserve">
     <value>Recipe takes</value>
   </data>
@@ -4136,18 +3995,6 @@
   </data>
   <data name="ChangeConditionOr" xml:space="preserve">
     <value>{0} OR</value>
-  </data>
-  <data name="ExportKindSetIngredient" xml:space="preserve">
-    <value>Recipe items set</value>
-  </data>
-  <data name="ExportKindRemoveIngredient" xml:space="preserve">
-    <value>Recipe items removed</value>
-  </data>
-  <data name="ExportKindAddCondition" xml:space="preserve">
-    <value>Conditions added</value>
-  </data>
-  <data name="ExportKindRemoveCondition" xml:space="preserve">
-    <value>Conditions removed</value>
   </data>
   <data name="MenuExportProjectZip" xml:space="preserve">
     <value>Export Project as _Zip…</value>

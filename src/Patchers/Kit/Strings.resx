@@ -57,9 +57,6 @@
   <data name="RuleActions" xml:space="preserve">
     <value>actions PatchStudio does not apply ({0})</value>
   </data>
-  <data name="WriterPerGroup" xml:space="preserve">
-    <value>{0} writes a file per group and patched plugin</value>
-  </data>
   <data name="WriterSwitchOff" xml:space="preserve">
     <value>{0}: {1} is not on in {2}, so {3} skips this folder</value>
   </data>

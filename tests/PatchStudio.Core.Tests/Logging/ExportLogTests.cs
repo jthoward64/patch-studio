@@ -14,8 +14,8 @@ public sealed class ExportLogTests
     public void AFewExportProblemsAreLoggedEachAndManyAsACountOfEachKind()
     {
         static string Exported(int problems) => GlobalLog.Capture(() => Exporter.Export(
-            new ExportPlan([], [], [], []) { Notes = [.. Enumerable.Range(1, problems).Select(i => new PatcherText($"note {i}"))] },
-            new Dictionary<Mutagen.Bethesda.Plugins.FormKey, IRecordContext>(), null!, "out", "Mine", groupOf: null)).Logged;
+            new ExportPlan([], []) { Notes = [.. Enumerable.Range(1, problems).Select(i => new PatcherText($"note {i}"))] },
+            new Dictionary<Mutagen.Bethesda.Plugins.FormKey, IRecordContext>(), null!, "out", _ => "Mine")).Logged;
 
         var few = Exported(2);
         few.Split('\n').Count(l => l.Contains("Export problem: PatcherText", StringComparison.Ordinal)).ShouldBe(2);

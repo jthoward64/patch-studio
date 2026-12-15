@@ -11,17 +11,16 @@ namespace PatchStudio.Core.Export;
 public static class ExportRun
 {
     /// <param name="session">The project.</param>
-    /// <param name="format">What to write.</param>
+    /// <param name="format">How the Plugin target is written.</param>
     /// <param name="folder">Where the files, or the archive, go.</param>
-    /// <param name="name">Base name for the plugin, and the archive's name.</param>
+    /// <param name="name">The archive's name.</param>
     /// <param name="zip">Whether to write one <c>.zip</c> laid out like the data folder instead of loose files.</param>
-    /// <param name="loadLast">As <see cref="Exporter.Export"/> takes it.</param>
-    /// <param name="layout">How a plugin export lays its records out; null for one full plugin.</param>
+    /// <param name="layout">How the Plugin target lays its records out; null for one full plugin.</param>
     /// <returns>
     /// Paths relative to <paramref name="folder"/>, and what was not written; nothing is written into a folder holding files no export wrote, and
     /// no file an export did not write is replaced or removed.
     /// </returns>
-    public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip, bool loadLast = false, PluginLayout? layout = null)
+    public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip, PluginLayout? layout = null)
     {
         if (!zip && ExportedMods.Foreign(folder))
         {
@@ -31,7 +30,7 @@ public static class ExportRun
         var staging = Directory.CreateTempSubdirectory("patchstudio-export-").FullName;
         try
         {
-            var result = session.Export(format, staging, name, loadLast, layout);
+            var result = session.Export(format, staging, layout);
             if (result.Files.Count > 0 && (zip || !File.Exists(Path.Combine(folder, ModMeta.FileName))))
             {
                 ModMeta.Write(staging, session.Modlist.Release, DateOnly.FromDateTime(DateTime.Now));

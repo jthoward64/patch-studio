@@ -125,7 +125,7 @@ public sealed class RuleExportsTests
     }
 
     [Fact]
-    public void TheExporterHandsAWriterItsRulesUnderTheirGroup()
+    public void TheExporterHandsAWriterItsRulesUnderItsName()
     {
         var requests = new List<WriteRequest>();
         var writer = new RuleWriter("kid", write: r =>
@@ -135,20 +135,22 @@ public sealed class RuleExportsTests
         });
         var plan = Lift([new AddRule(HeavyGets(new HasTrait("t:sturdy")))], writer);
 
-        var result = Exporter.Export(plan, Records(), null!, "out", "Mine", Sessions.GroupOf);
+        var result = Exporter.Export(plan, Records(), null!, "out", _ => "Mine");
 
         result.Files.ShouldBe(["kid.ini"]);
         var request = requests.ShouldHaveSingleItem();
         request.Edits.ShouldBeEmpty();
         request.Rules.ShouldNotBeNull().ShouldBe(plan.Rules.Select(r => r.Rule));
-        request.Group.ShouldBe("t");
-        request.Plugin.ShouldBeNull();
+        request.Name.ShouldBe("Mine");
     }
 
     private ExportPlan Lift(IReadOnlyList<ProjectAction> actions, params IWriter[] writers)
     {
         var replay = ProjectReplay.Replay(actions, Sessions, k => Records().GetValueOrDefault(k), null, OfType);
-        return RuleExports.Lift(ExportPlan.Make(replay.Edits, writers, Records(), null), replay.Matched, OfType, null!);
+        // each Edit goes to the first writer that expresses it, as if its layer had that writer's target
+        IWriter? First(AppliedEdit edit) => writers.FirstOrDefault(w => w.CanExpress(edit.Edit, Records()[edit.Edit.Target]));
+        var targets = writers.Select(w => ((IWriter?)w, (IReadOnlyList<AppliedEdit>)[.. replay.Edits.Where(e => First(e) == w)]));
+        return RuleExports.Lift(ExportPlan.For(targets, Records()), replay.Matched, OfType, null!);
     }
 
     private Dictionary<FormKey, IRecordContext> Records() =>

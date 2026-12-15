@@ -51,9 +51,6 @@
   <data name="RuleActions" xml:space="preserve">
     <value>acciones que PatchStudio no aplica ({0})</value>
   </data>
-  <data name="WriterPerGroup" xml:space="preserve">
-    <value>{0} escribe un archivo por grupo y plugin parcheado</value>
-  </data>
   <data name="WriterSwitchOff" xml:space="preserve">
     <value>{0}: {1} no está activado en {2}, por lo que {3} omite esta carpeta</value>
   </data>

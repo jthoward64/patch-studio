@@ -4,7 +4,6 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
@@ -25,7 +24,7 @@ public sealed class ForeignFolderExportTests
         game.Tree.File("theirs/Vanilla - Armory.esp_KID.ini", "; their KID file");
         var folder = game.Tree.Path("theirs");
 
-        foreach (var format in new[] { ExportFormat.Plugin, ExportFormat.PatcherConfig })
+        foreach (var format in new[] { ExportFormat.Plugin, ExportFormat.Spriggit })
         {
             var result = ExportRun.Write(session, format, folder, "Out", zip: false);
 
@@ -45,8 +44,8 @@ public sealed class ForeignFolderExportTests
         var session = Heavy(game);
         var folder = game.Tree.Path("ours");
 
-        var first = ExportRun.Write(session, ExportFormat.Plugin, folder, "Out", zip: false);
-        var second = ExportRun.Write(session, ExportFormat.Plugin, folder, "Out", zip: false);
+        var first = session.ExportAs(ExportFormat.Plugin, folder, "Out", zip: false);
+        var second = session.ExportAs(ExportFormat.Plugin, folder, "Out", zip: false);
 
         first.Problems.ShouldBeEmpty();
         second.Problems.ShouldBeEmpty();
@@ -61,13 +60,17 @@ public sealed class ForeignFolderExportTests
         using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
         var session = Heavy(game);
         var folder = game.Tree.Path("ours");
-        const string Kid = "Vanilla - Armory.esp_KID.ini";
-        ExportRun.Write(session, ExportFormat.PatcherConfig, folder, "Out", zip: false).Problems.ShouldBeEmpty();
+        session.Retype([Project.FirstLayer], "skypatcher");
+        var config = session.ExportAs(ExportFormat.Plugin, folder, "Out", zip: false);
+        config.Problems.ShouldBeEmpty();
+        var framework = config.Files.Single(f => f != "meta.ini");
         game.Tree.File("ours/Out.esp", "their plugin");
         game.Tree.File("ours/notes.txt", "their notes");
 
-        var plugin = ExportRun.Write(session, ExportFormat.Plugin, folder, "Out", zip: false);
-        var again = ExportRun.Write(session, ExportFormat.PatcherConfig, folder, "Out", zip: false);
+        session.Retype([Project.FirstLayer], EspWriter.Id);
+        var plugin = session.ExportAs(ExportFormat.Plugin, folder, "Out", zip: false);
+        session.Retype([Project.FirstLayer], "skypatcher");
+        var again = session.ExportAs(ExportFormat.Plugin, folder, "Out", zip: false);
 
         plugin.Problems.ShouldBe([new NotOurs("Out.esp")]);
         plugin.Files.ShouldNotContain("Out.esp");
@@ -75,7 +78,7 @@ public sealed class ForeignFolderExportTests
         again.Problems.ShouldBeEmpty();
         File.ReadAllText(Path.Combine(folder, "Out.esp")).ShouldBe("their plugin");
         File.ReadAllText(Path.Combine(folder, "notes.txt")).ShouldBe("their notes");
-        File.Exists(Path.Combine(folder, Kid)).ShouldBeTrue();
+        File.Exists(Path.Combine(folder, framework)).ShouldBeTrue();
         ExportedMods.Listed(folder).ShouldNotContain("Out.esp");
         ExportedMods.Listed(folder).ShouldNotContain("notes.txt");
     }
@@ -89,10 +92,10 @@ public sealed class ForeignFolderExportTests
         var theirs = game.Tree.Path("theirs");
         var ours = game.Tree.Path("ours");
 
-        var refused = ExportRun.Write(session, ExportFormat.Plugin, theirs, "Out", zip: true);
-        ExportRun.Write(session, ExportFormat.Plugin, ours, "Out", zip: false).Problems.ShouldBeEmpty();
-        var first = ExportRun.Write(session, ExportFormat.Plugin, ours, "Out", zip: true);
-        var second = ExportRun.Write(session, ExportFormat.Plugin, ours, "Out", zip: true);
+        var refused = session.ExportAs(ExportFormat.Plugin, theirs, "Out", zip: true);
+        session.ExportAs(ExportFormat.Plugin, ours, "Out", zip: false).Problems.ShouldBeEmpty();
+        var first = session.ExportAs(ExportFormat.Plugin, ours, "Out", zip: true);
+        var second = session.ExportAs(ExportFormat.Plugin, ours, "Out", zip: true);
 
         refused.Problems.ShouldBe([new NotOurs("Out.zip")]);
         refused.Files.ShouldBeEmpty();
@@ -103,7 +106,7 @@ public sealed class ForeignFolderExportTests
         File.Exists(Path.Combine(ours, "Out.esp")).ShouldBeTrue();
     }
 
-    // an armor made heavy, which a plugin or KID and SkyPatcher can say
+    // an armor made heavy
     private static ProjectSession Heavy(SkyrimMo2 game)
     {
         var plate = game.Mod("Armory").Armors.AddNew("Plate");
@@ -112,8 +115,6 @@ public sealed class ForeignFolderExportTests
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, Project.Of([]));
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
-        session.ChooseFormat(new EditType(nameof(AddKeyword), "Armor"), "kid");
-        session.ChooseFormat(new EditType(nameof(RemoveKeyword), "Armor"), "skypatcher");
         return session;
     }
 }

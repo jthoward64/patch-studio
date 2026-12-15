@@ -1,11 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -23,7 +21,7 @@ public sealed class ExportViewModelTests
         using var game = new SkyrimMo2("ArmorHeavy");
         Plate(game);
         var session = Open(game);
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
         var canExport = true;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
 
@@ -42,7 +40,7 @@ public sealed class ExportViewModelTests
         var session = Open(game);
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
         game.Tree.File("theirs/Theirs.esp", "their plugin");
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("theirs"), "Out");
+        var export = new ExportViewModel(session, game.Tree.Path("theirs"), "Out");
         var canExport = true;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
         await Ui.Until(() => export.Plan.CanWrite, "the plan").ConfigureAwait(true);
@@ -55,18 +53,17 @@ public sealed class ExportViewModelTests
     });
 
     [Fact]
-    public Task TheDialogShowsItIsWorkingWhileThePlanTheConflictCheckAndAnExportRun() => Headless.Run(async () =>
+    public Task TheDialogShowsItIsWorkingWhileThePlanAndAnExportRun() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var plate = Plate(game);
         var session = Open(game);
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
-        var firstCheck = export.Conflicts;
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
         var working = new List<bool>();
         using var watch = export.WhenAnyValue(e => e.Working).Subscribe(working.Add);
 
-        await Ui.Until(() => export.Plan.CanWrite && !ReferenceEquals(export.Conflicts, firstCheck) && !export.Working, "the plan and the check").ConfigureAwait(true);
+        await Ui.Until(() => export.Plan.CanWrite && !export.Working, "the plan").ConfigureAwait(true);
         working.ShouldContain(true);
         working.Clear();
         await export.Export.Execute().ToTask().ConfigureAwait(true);
@@ -83,7 +80,7 @@ public sealed class ExportViewModelTests
         var plate = Plate(game);
         var session = Open(game);
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
         var canExport = false;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
 
@@ -109,7 +106,7 @@ public sealed class ExportViewModelTests
         game.Files("Tweaks", Tweaks, $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("ArmorHeavy").ID:X}\n");
         var session = Open(game);
         session.Do(session.ImportActions([.. session.RuleFiles()]));
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
         var canExport = false;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
 
@@ -123,7 +120,7 @@ public sealed class ExportViewModelTests
     });
 
     [Fact]
-    public Task AShownPreviewFollowsTheNameKeepingTheFileShownAndTogglingItOffHidesIt() => Headless.Run(async () =>
+    public Task AShownPreviewFollowsTheOptionsKeepingTheFileShownAndTogglingItOffHidesIt() => Headless.Run(async () =>
     {
         const string Tweaks = "SKSE/Plugins/SkyPatcher/armor/Tweaks/vendor.ini";
         using var game = new SkyrimMo2("ArmorHeavy");
@@ -132,12 +129,13 @@ public sealed class ExportViewModelTests
         game.Files("Tweaks", Tweaks, $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("ArmorHeavy").ID:X}\n");
         var session = Open(game);
         session.Do(session.ImportActions([.. session.RuleFiles()]));
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ShowPreview = true };
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out") { ShowPreview = true };
 
         await Previewed(export, ["Out.esp"]).ConfigureAwait(true);
+        var shown = export.Output;
         export.SelectedOutput = export.Output.Single(o => o.Path == "meta.ini");
-        export.Name = "Renamed";
-        await Previewed(export, ["Renamed.esp"]).ConfigureAwait(true);
+        export.LightPlugins = !export.LightPlugins;
+        await Ui.Until(() => !ReferenceEquals(export.Output, shown) && !export.Working, "the preview again").ConfigureAwait(true);
         export.SelectedOutput!.Path.ShouldBe("meta.ini");
 
         export.ShowPreview = false;
@@ -155,103 +153,12 @@ public sealed class ExportViewModelTests
         using var game = new SkyrimMo2("ArmorHeavy");
         Plate(game);
         var session = Open(game);
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "My Patch") { ToPatcherConfig = true, Zip = true };
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "My Patch") { Zip = true };
 
         await export.UseModFolder.Execute().ToTask().ConfigureAwait(true);
 
         export.Folder.ShouldBe(Path.Combine(game.Tree.Path("MO2/mods"), "My Patch"));
         export.Zip.ShouldBeFalse();
-    });
-
-    [Fact]
-    public Task PatcherConfigOffersTheFormatsThatCanWriteAKindNotExportedUntilOneIsChosenAndTheProjectKeepsIt() => Headless.Run(async () =>
-    {
-        using var game = new SkyrimMo2("ArmorHeavy");
-        var plate = Plate(game);
-        var session = Open(game);
-        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ToPatcherConfig = true };
-
-        await Ui.Until(() => export.HasChoices, "the format choices").ConfigureAwait(true);
-        var choice = export.Choices.ShouldHaveSingleItem();
-        choice.Label.ShouldBe(Formats.Format(Formats.ExportChoice, Strings.ExportKindAddKeyword, "Armor", 1));
-        choice.Options.Select(o => o.Writer).ShouldBe([null, "kid", "skypatcher", "okt"]);
-        choice.Options.Select(o => o.Description).ShouldBe([null, .. choice.Options.Skip(1).Select(o => session.Patchers.Writers.Single(w => w.Info.Id == o.Writer).Info.Description)]);
-        choice.Options[1].Description.ShouldBe("A _KID.ini that adds keywords in game; KID cannot remove keywords");
-        choice.Selected.ShouldBe(new FormatOption(null, Strings.ExportNotExported));
-        export.Plan.Lines.ShouldBe([Formats.Format(Formats.ExportNotExportedCount, 1)]);
-        export.Plan.CanWrite.ShouldBeFalse();
-        choice.Selected = choice.Options.Single(o => o.Writer == "skypatcher");
-        await Ui.Until(() => export.Plan.Lines.Contains(Formats.Format(Formats.ExportPlanWriter, "SkyPatcher", 1)), "the plan to follow the choice",
-            () => string.Join(" | ", export.Plan.Lines)).ConfigureAwait(true);
-        export.ShowPreview = true;
-        await Previewed(export, ["SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini"]).ConfigureAwait(true);
-
-        session.Formats.ShouldBe(new Dictionary<EditType, string> { [new EditType(nameof(AddKeyword), "Armor")] = "skypatcher" });
-        var reopened = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ToPatcherConfig = true };
-        await Ui.Until(() => reopened.HasChoices, "the format choices again").ConfigureAwait(true);
-        reopened.Choices.ShouldHaveSingleItem().Selected.Writer.ShouldBe("skypatcher");
-    });
-
-    [Fact]
-    public Task LoadingLastStartsTheNamesOfConfigFilesNamedForTheExportWithZzAndLeavesOtherNamesAlone() => Headless.Run(async () =>
-    {
-        const string Kid = "Vanilla - Armory.esp_KID.ini";
-        const string SkyPatcher = "SKSE/Plugins/SkyPatcher/armor/Vanilla/Armory.esp.ini";
-        using var game = new SkyrimMo2("ArmorHeavy");
-        var plate = Plate(game);
-        var session = Open(game);
-        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out") { ToPatcherConfig = true, ShowPreview = true };
-        await Ui.Until(() => export.HasChoices, "the format choices").ConfigureAwait(true);
-        var choice = export.Choices.ShouldHaveSingleItem();
-        choice.Selected = choice.Options.Single(o => o.Writer == "kid");
-        var canExport = false;
-        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
-
-        export.LoadLast.ShouldBeFalse();
-        ExportViewModel.LoadLastHint.ShouldBe(Formats.Format(Formats.ExportLoadLastHint, "zz_"));
-        await Previewed(export, [Kid]).ConfigureAwait(true);
-        export.LoadLast = true;
-        await Previewed(export, ["zz_" + Kid]).ConfigureAwait(true);
-        await Ui.Until(() => canExport && !export.Working, "export to be ready").ConfigureAwait(true);
-        await export.Export.Execute().ToTask().ConfigureAwait(true);
-        export.Problems.ShouldBeEmpty();
-        (await File.ReadAllLinesAsync(game.Tree.Path("out/zz_" + Kid)).ConfigureAwait(true)).ShouldContain(l => l.StartsWith("Keyword = ArmorHeavy", StringComparison.Ordinal));
-        File.Exists(game.Tree.Path("out/" + Kid)).ShouldBeFalse();
-
-        export.Choices.ShouldHaveSingleItem().Selected = export.Choices[0].Options.Single(o => o.Writer == "skypatcher");
-        await Previewed(export, [SkyPatcher]).ConfigureAwait(true);
-        export.ToPatcherConfig = false;
-        await Previewed(export, ["Out.esp"]).ConfigureAwait(true);
-    });
-
-    [Fact]
-    public Task WhatAFrameworkChangesBackInGameIsSummedUpAndListedOnRequest() => Headless.Run(async () =>
-    {
-        using var game = new SkyrimMo2("ArmorHeavy");
-        var plate = Plate(game);
-        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
-        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher/armor/a.ini", $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToRemove=ArmorHeavy\n");
-        var session = Open(game);
-        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
-        IReadOnlyList<ConflictGroup>? listed = null;
-        using var handler = export.ShowConflicts.RegisterHandler(c =>
-        {
-            listed = c.Input;
-            c.SetOutput(Unit.Default);
-        });
-
-        await Ui.Until(() => export.HasConflicts, "the conflicts", () => export.ConflictSummary ?? "none").ConfigureAwait(true);
-        await export.ShowConflictList.Execute().ToTask().ConfigureAwait(true);
-
-        export.ConflictSummary.ShouldBe(Formats.Format(Formats.ExportConflictCount, 1));
-        var group = listed.ShouldHaveSingleItem();
-        group.Header.ShouldBe(Punctuation.Qualified("SkyPatcher", 1));
-        var rule = group.Rules.ShouldHaveSingleItem();
-        rule.Header.ShouldBe(Punctuation.List("SkyPatcher", "SKSE/Plugins/SkyPatcher/armor/a.ini:1"));
-        rule.Changes.ShouldBe([Punctuation.Labeled("Plate Cuirass", "keyword ArmorHeavy")]);
     });
 
     [Fact]
@@ -261,7 +168,7 @@ public sealed class ExportViewModelTests
         var armors = Enumerable.Range(1, 260).Select(i => game.Mod($"Mod{i:D3}").Armors.AddNew($"Armor{i:D3}").FormKey).ToList();
         var session = Open(game);
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", armors)]);
-        var export = new ExportViewModel(session, session.ChooseFormat, game.Tree.Path("out"), "Out");
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
         var canExport = false;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
 
@@ -289,9 +196,6 @@ public sealed class ExportViewModelTests
         return plate;
     }
 
-    private static ProjectSession Open(SkyrimMo2 game)
-    {
-        var modlist = game.Write();
-        return SkyrimMo2.Open(modlist, Project.Of([]));
-    }
+    // the project named Out, which names its plugin
+    private static ProjectSession Open(SkyrimMo2 game) => SkyrimMo2.Open(game.Write(), Project.Of([], "Out"));
 }

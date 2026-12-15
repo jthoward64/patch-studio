@@ -3,7 +3,6 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
@@ -12,32 +11,28 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Export;
 
-/// <summary>Writes the project's Edits as a plugin or as patcher config files.</summary>
+/// <summary>Writes each target the project's layers use to a file under its output name.</summary>
 internal sealed class ExportViewModel : ReactiveObject
 {
     private readonly ProjectSession _session;
     private bool _planning;
-    private bool _checking;
     private bool _previewing;
     private bool _running;
 
     /// <param name="session">The project.</param>
-    /// <param name="choose">Records in the project the writer ID chosen for a kind of Edit, null for none.</param>
     /// <param name="folder">Suggested output folder.</param>
-    /// <param name="name">Suggested base name for the plugin.</param>
-    public ExportViewModel(ProjectSession session, Action<EditType, string?> choose, string folder, string name)
+    /// <param name="name">Suggested name of the mod folder or archive.</param>
+    public ExportViewModel(ProjectSession session, string folder, string name)
     {
         _session = session;
         Folder = folder;
         Name = name;
         ModsDirectory = session.Records.Data.Source.ModsDirectory;
         var format = this.WhenAnyValue(e => e.Format).DistinctUntilChanged();
-        this.WhenAnyValue(e => e.ToPatcherConfig).Where(config => !config).Subscribe(_ => Zip = false);
-        Choose = ReactiveCommand.Create<(EditType Type, string? Writer)>(choice => choose(choice.Type, choice.Writer));
         // each request says it is pending, then gives its result
-        var plans = format.CombineLatest(Choose.StartWith(Unit.Default), (f, _) => f)
+        var plans = format
             .Select(f => Observable.FromAsync(() => Task.Run(() => Summarize(session, f)))
-                .Catch((Exception e) => Observable.Return(new PlanSummary([ProblemText.Of(e)], false, [])))
+                .Catch((Exception e) => Observable.Return(new PlanSummary([ProblemText.Of(e)], false)))
                 .Select(p => (PlanSummary?)p)
                 .StartWith((PlanSummary?)null));
         Observable.Switch(plans)
@@ -48,32 +43,13 @@ internal sealed class ExportViewModel : ReactiveObject
                 if (p is not null)
                 {
                     Plan = p;
-                    Choices = [.. p.Choices.Select(c => new FormatChoiceViewModel(c, (type, writer) => Choose.Run((type, writer))))];
                 }
             });
-        var names = this.WhenAnyValue(e => e.Name).Throttle(TimeSpan.FromMilliseconds(250))
-            .CombineLatest(this.WhenAnyValue(e => e.LoadLast), (n, last) => (Name: n, Last: last));
-        // the names decide which files the export writes, and so where its rules fall among the installed ones
         var layouts = this.WhenAnyValue(e => e.Layout);
-        var checks = format.CombineLatest(Choose.StartWith(Unit.Default), names, layouts, (f, _, n, l) => (Format: f, n.Name, n.Last, Layout: l))
-            .Select(c => Observable.FromAsync(() => Task.Run(() => Check(session, c.Format, c.Name, c.Last, c.Layout)))
-                .Catch((Exception e) => Observable.Return(new ConflictCheck([], Formats.Format(Formats.ExportConflictsFailed, ProblemText.Of(e)))))
-                .Select(c => (ConflictCheck?)c)
-                .StartWith((ConflictCheck?)null));
-        Observable.Switch(checks)
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(c =>
-            {
-                SetWorking(ref _checking, c is null);
-                if (c is not null)
-                {
-                    Conflicts = c;
-                }
-            });
         var previews = this.WhenAnyValue(e => e.ShowPreview)
-            .CombineLatest(format, Choose.StartWith(Unit.Default), names, layouts, (show, f, _, n, l) => (Show: show, Format: f, n.Name, n.Last, Layout: l))
+            .CombineLatest(format, layouts, (show, f, l) => (Show: show, Format: f, Layout: l))
             .Select(p => p.Show
-                ? Observable.FromAsync(() => Task.Run(() => PreviewOf(session, p.Format, p.Name, p.Last, p.Layout)))
+                ? Observable.FromAsync(() => Task.Run(() => PreviewOf(session, p.Format, p.Layout)))
                     .Catch((Exception e) => Observable.Return(new PreviewResult([], [], Formats.Format(Formats.ExportFailed, ProblemText.Of(e)))))
                     .Select(r => (PreviewResult?)r)
                     .StartWith((PreviewResult?)null)
@@ -88,7 +64,6 @@ internal sealed class ExportViewModel : ReactiveObject
                     Show(r);
                 }
             });
-        ShowConflictList = ReactiveCommand.CreateFromTask(() => ShowConflicts.Handle(ConflictGroup.Of(Conflicts.Found, Conflicts.Names ?? (form => form.ToString()))));
         this.WhenAnyValue(e => e.Folder, e => e.Zip, ModFolderWarning).Subscribe(w => Warning = w);
         var ready = this.WhenAnyValue(
             e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, e => e.AskSpread, e => e.SpreadNew,
@@ -96,7 +71,6 @@ internal sealed class ExportViewModel : ReactiveObject
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Export.IsExecuting.Subscribe(r => SetWorking(ref _running, r));
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, ProblemText.Of(e)), []));
-        Choose.ThrownExceptions.Subscribe(e => Result = Formats.Format(Formats.ExportFailed, ProblemText.Of(e)));
         Browse = ReactiveCommand.CreateFromTask(async () =>
         {
             if (await PickFolder.Handle(Folder).ConfigureAwait(true) is { } picked)
@@ -117,8 +91,8 @@ internal sealed class ExportViewModel : ReactiveObject
     /// <summary>The mod manager's folder of mods; null when the modlist does not come from one.</summary>
     public string? ModsDirectory { get; }
 
-    /// <summary>The plan, the conflict check, a preview or an export is still running.</summary>
-    public bool Working => _planning || _checking || _previewing || _running;
+    /// <summary>The plan, a preview or an export is still running.</summary>
+    public bool Working => _planning || _previewing || _running;
 
     public bool HasModsDirectory => ModsDirectory is not null;
 
@@ -132,17 +106,6 @@ internal sealed class ExportViewModel : ReactiveObject
     /// <summary>Points the export at a mod of the export's name in the mod manager's folder of mods.</summary>
     public ReactiveCommand<Unit, Unit> UseModFolder { get; }
 
-    /// <summary>Writes patcher config files rather than a plugin.</summary>
-    public bool ToPatcherConfig
-    {
-        get;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(Format));
-        }
-    }
-
     /// <summary>Writes the plugin as Spriggit text.</summary>
     public bool AsSpriggit
     {
@@ -154,39 +117,14 @@ internal sealed class ExportViewModel : ReactiveObject
         }
     }
 
-    public ExportFormat Format => ToPatcherConfig ? ExportFormat.PatcherConfig : AsSpriggit ? ExportFormat.Spriggit : ExportFormat.Plugin;
+    public ExportFormat Format => AsSpriggit ? ExportFormat.Spriggit : ExportFormat.Plugin;
 
-    /// <summary>The kinds of Edit some format can write, each with the one chosen or none.</summary>
-    public IReadOnlyList<FormatChoiceViewModel> Choices
-    {
-        get;
-        private set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(HasChoices));
-        }
-    } = [];
-
-    public bool HasChoices => Choices.Count > 0;
-
-    /// <summary>Records the format chosen for a kind of Edit.</summary>
-    public ReactiveCommand<(EditType Type, string? Writer), Unit> Choose { get; }
-
-    /// <summary>Writes one <c>.zip</c> instead of loose files; patcher config only.</summary>
+    /// <summary>Writes one <c>.zip</c> instead of loose files.</summary>
     public bool Zip
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
-
-    /// <summary>Starts config file names with <see cref="Exporter.LoadLastPrefix"/>; patcher config only.</summary>
-    public bool LoadLast
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    public static string LoadLastHint { get; } = Formats.Format(Formats.ExportLoadLastHint, Exporter.LoadLastPrefix);
 
     public string Folder
     {
@@ -194,6 +132,7 @@ internal sealed class ExportViewModel : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>The name of the mod folder or archive.</summary>
     public string Name
     {
         get;
@@ -211,7 +150,7 @@ internal sealed class ExportViewModel : ReactiveObject
             this.RaisePropertyChanged(nameof(TooManyNewText));
             this.RaisePropertyChanged(nameof(AskSpread));
         }
-    } = new([], false, []);
+    } = new([], false);
 
     /// <summary>Spreads a plugin export over as many plugins as its masters need.</summary>
     public bool SplitPlugins
@@ -302,27 +241,6 @@ internal sealed class ExportViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
-    /// <summary>What the export changes that runtime frameworks change back in game.</summary>
-    public ConflictCheck Conflicts
-    {
-        get;
-        private set
-        {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(ConflictSummary));
-            this.RaisePropertyChanged(nameof(HasConflicts));
-        }
-    } = new([], null);
-
-    public string? ConflictSummary => Conflicts.Failure ?? (HasConflicts ? Formats.Format(Formats.ExportConflictCount, Conflicts.Found.Count) : null);
-
-    public bool HasConflicts => Conflicts.Found.Count > 0;
-
-    public ReactiveCommand<Unit, Unit> ShowConflictList { get; }
-
-    /// <summary>Asks the view to list the conflicts.</summary>
-    public Interaction<IReadOnlyList<ConflictGroup>, Unit> ShowConflicts { get; } = new();
-
     /// <summary>Asks the view for a folder, starting at the one given.</summary>
     public Interaction<string, string?> PickFolder { get; } = new();
 
@@ -390,31 +308,26 @@ internal sealed class ExportViewModel : ReactiveObject
     private static PlanSummary Summarize(ProjectSession session, ExportFormat format)
     {
         var plan = session.Plan(format);
-        if (plan.Assignments.Count == 0 && plan.Rules.Count == 0 && plan.Unexpressed.Count == 0 && plan.NotExported.Count == 0)
+        if (plan.Assignments.Count == 0 && plan.Rules.Count == 0 && plan.Unexpressed.Count == 0)
         {
-            return new PlanSummary([Strings.ExportNothing], false, []);
+            return new PlanSummary([Strings.ExportNothing], false);
         }
         string[] lines =
         [
             .. plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, WriterText.Name(a.Writer.Info), a.Edits.Count)),
             .. plan.Rules.GroupBy(r => r.Writer).Select(g => Formats.Format(Formats.ExportPlanRules, WriterText.Name(g.Key.Info), g.Count())),
             .. plan.Notes.Count > 0 ? [Formats.Format(Formats.ExportPlanNotes, plan.Notes.Count)] : Array.Empty<string>(),
-            .. plan.NotExported.Count > 0 ? [Formats.Format(Formats.ExportNotExportedCount, plan.NotExported.Count)] : Array.Empty<string>(),
             .. plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, plan.Unexpressed.Count)] : Array.Empty<string>(),
         ];
         var missing = plan.MissingMasters(session.Modlist);
-        return new PlanSummary(lines, plan.Assignments.Count > 0 || plan.Rules.Count > 0, plan.Choices,
+        return new PlanSummary(lines, plan.Assignments.Count > 0 || plan.Rules.Count > 0,
             missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, Punctuation.List(missing.Select(m => m.FileName.String))) : null,
             session.PluginShape(format));
     }
 
-    private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, string name, bool loadLast, PluginLayout layout)
+    private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, PluginLayout layout)
     {
-        if (name.Trim().Length == 0)
-        {
-            return PreviewResult.None;
-        }
-        var (files, result) = ExportPreview.Of(session, format, name, loadLast, layout);
+        var (files, result) = ExportPreview.Of(session, format, layout);
         return new PreviewResult(files, Words(session, result.Problems), null);
     }
 
@@ -431,22 +344,12 @@ internal sealed class ExportViewModel : ReactiveObject
         }
     }
 
-    private static ConflictCheck Check(ProjectSession session, ExportFormat format, string name, bool loadLast, PluginLayout layout)
-    {
-        if (name.Trim().Length == 0)
-        {
-            return new ConflictCheck([], null);
-        }
-        var found = session.RuntimeConflicts(format, name, loadLast, layout);
-        return new ConflictCheck(found, null, FormNames.Of(session, ConflictText.Forms(found.Select(c => c.Change))));
-    }
-
     private async Task ExportAsync()
     {
-        var (format, folder, name, zip, loadLast, layout) = (Format, Folder, Name, Zip, LoadLast, Layout);
+        var (format, folder, name, zip, layout) = (Format, Folder, Name, Zip, Layout);
         var (result, problems) = await Task.Run(() =>
         {
-            var result = ExportRun.Write(_session, format, folder, name, zip, loadLast, layout);
+            var result = ExportRun.Write(_session, format, folder, name, zip, layout);
             return (result, Words(_session, result.Problems));
         }).ConfigureAwait(true);
         Result = Formats.Format(Formats.ExportDone, result.Files.Count, folder);
@@ -460,17 +363,11 @@ internal sealed class ExportViewModel : ReactiveObject
     }
 }
 
-/// <param name="Lines">One per writer, then the Edits not exported or left out.</param>
+/// <param name="Lines">One per writer, then the Edits left out.</param>
 /// <param name="CanWrite">Some writer has Edits.</param>
-/// <param name="Choices">The kinds of Edit some format can write.</param>
 /// <param name="MissingMasters">Says which plugins the load order lacks the written plugin would need as masters; null when none.</param>
-/// <param name="Shape">What a plugin export needs of its plugins; null for patcher config.</param>
-internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, IReadOnlyList<FormatChoice> Choices, string? MissingMasters = null, PluginShape? Shape = null);
-
-/// <param name="Found">What does not last in game.</param>
-/// <param name="Failure">Why the check could not run; null when it ran.</param>
-/// <param name="Names">The names of the forms the conflicts name; null when there are none.</param>
-internal sealed record ConflictCheck(IReadOnlyList<RuntimeConflict> Found, string? Failure, Func<FormKey, string>? Names = null);
+/// <param name="Shape">What the Plugin target needs of its plugins; null when it writes nothing.</param>
+internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, string? MissingMasters = null, PluginShape? Shape = null);
 
 /// <param name="Files">What the export would write.</param>
 /// <param name="Problems">What it would not write, worded.</param>

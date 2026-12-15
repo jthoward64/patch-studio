@@ -221,8 +221,7 @@ internal sealed class SessionHistory
             try
             {
                 var layers = FrameworkLayers.Write(
-                    state.Replay, state.Project, state.Frameworks.Patchers.Writers, _records.KnownRecords(), _records.Of, _modlist, state.Frameworks.Patchers.GroupOf,
-                    rebuilding.Token);
+                    state.Replay, state.Project, state.Frameworks.Patchers.Writers, _records.KnownRecords(), _records.Of, _modlist, rebuilding.Token);
                 var frameworks = state.Frameworks.With(layers, rebuilding.Token);
                 Rebuilding?.Invoke();
                 lock (_lock)
@@ -299,8 +298,8 @@ internal sealed class SessionHistory
             .. records.Select(_records.Known).OfType<Contract.IRecordContext>().SelectMany(record =>
             {
                 // the framework layers as the actions leave them, not as the frameworks last read them
-                var edits = runtime.Effects(record, runtime.Layers.Count, replay.EditsOn).Where(e => !layers.Wrote(e.Origin))
-                    .Concat(replay.EditsOn[record.FormKey]).Concat(written[record.FormKey]);
+                var edits = replay.EditsOn[record.FormKey].Concat(runtime.Effects(record, runtime.Layers.Count, replay.EditsOn).Where(e => !layers.Wrote(e.Origin)))
+                    .Concat(written[record.FormKey]);
                 return TraitKeywords.Given(found, Contract.Edits.EffectiveContext.Of(record, edits.Select(e => e.Edit), _modlist)).Select(k => (k, record.FormKey));
             }),
         ];

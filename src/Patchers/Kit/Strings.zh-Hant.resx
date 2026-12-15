@@ -51,9 +51,6 @@
   <data name="RuleActions" xml:space="preserve">
     <value>PatchStudio 不套用的動作（{0}）</value>
   </data>
-  <data name="WriterPerGroup" xml:space="preserve">
-    <value>{0} 會為每個群組和每個已修補的 plugin 寫入一個檔案</value>
-  </data>
   <data name="WriterSwitchOff" xml:space="preserve">
     <value>{0}:{2} 中未啟用 {1},因此 {3} 會略過此資料夾</value>
   </data>

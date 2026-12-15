@@ -46,8 +46,8 @@ public sealed class CellLinkExportTests
 
         records[ids.Interior].Link(RecordLink.Location).ShouldBe(ids.Town);
         records[ids.Interior].Plugin.ShouldBe(Patch);
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
-        var result = Exporter.Export(plan, records, modlist, tree.Path("out"), "Homes", groupOf: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
+        var result = Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Homes");
 
         plan.Unexpressed.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();
@@ -79,8 +79,8 @@ public sealed class CellLinkExportTests
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: new PluginReader(data).Open);
 
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
-        Exporter.Export(plan, records, modlist, tree.Path("out"), "World", groupOf: null).Problems.ShouldBeEmpty();
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
+        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "World").Problems.ShouldBeEmpty();
 
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/World.esp"), SkyrimRelease.SkyrimSE);
         var world = patch.Worldspaces.ShouldHaveSingleItem();
@@ -102,9 +102,9 @@ public sealed class CellLinkExportTests
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: new PluginReader(data).Open);
 
         records[ids.Home].Link(RecordLink.ParentLocation).ShouldBeNull();
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, tree.Path("out"), "Places", groupOf: null).Problems.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Places").Problems.ShouldBeEmpty();
 
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Places.esp"), SkyrimRelease.SkyrimSE);
         var home = patch.Locations.ShouldHaveSingleItem();
@@ -137,9 +137,9 @@ public sealed class CellLinkExportTests
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: new PluginReader(data).Open);
 
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, tree.Path("out"), "Cells", groupOf: null).Problems.ShouldBeEmpty();
+        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Cells").Problems.ShouldBeEmpty();
 
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Cells.esp"), SkyrimRelease.SkyrimSE);
         var cell = patch.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem();
@@ -164,8 +164,8 @@ public sealed class CellLinkExportTests
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), open: new PluginReader(data).Open);
 
         EffectiveContext.Of(records[ids.Interior], edits, modlist).ChangedLinks.ShouldBe(new Dictionary<RecordLink, FormKey?> { [RecordLink.Location] = null });
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
-        Exporter.Export(plan, records, modlist, tree.Path("out"), "Homes", groupOf: null).Problems.ShouldBeEmpty();
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
+        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Homes").Problems.ShouldBeEmpty();
 
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Homes.esp"), SkyrimRelease.SkyrimSE);
         patch.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem().Location.IsNull.ShouldBeTrue();
@@ -183,9 +183,9 @@ public sealed class CellLinkExportTests
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source));
 
-        var plan = ExportPlan.Make(edits.Select(AppliedEdit.Manual), [writer], records, chosen: null);
+        var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
 
-        Exporter.Export(plan, records, modlist, tree.Path("out"), "Homes", groupOf: null).Problems
+        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Homes").Problems
             .ShouldBe([new FromWriter(writer.Info, new CannotOverride(ids.Interior, "Cell"))]);
     }
 

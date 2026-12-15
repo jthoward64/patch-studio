@@ -65,7 +65,7 @@ public sealed class NpcRecordTests
             new AddRule(new Edit(npc.Npc.FormKey, new SetLink(RecordLink.Skin, bare.FormKey))),
             new AddRule(new Edit(npc.Npc.FormKey, new SetLink(RecordLink.CombatStyle, null))),
         ]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
@@ -97,7 +97,7 @@ public sealed class NpcRecordTests
             new AddRule(new Edit(npc.Npc.FormKey, new AddEntry(RecordList.Perks, light.FormKey))),
             new AddRule(new Edit(npc.Npc.FormKey, new AddEntry(RecordList.Packages, patrol.FormKey))),
         ]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
@@ -172,7 +172,7 @@ public sealed class NpcRecordTests
             new AddRule(new Edit(npc.FormKey, new SetLink(RecordLink.DefaultOutfit, armor.FormKey))),
             new AddRule(new Edit(npc.FormKey, new SetLink(RecordLink.Skin, null))),
         ]).Problems.ShouldBeEmpty();
-        var result = ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         result.Problems.ShouldBeEmpty();
         using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4.Fallout4Release.Fallout4);
@@ -206,7 +206,7 @@ public sealed class NpcRecordTests
                 new AddRule(new Edit(race.FormKey, new AddEntry(RecordList.Spells, added.FormKey))),
                 new AddRule(new Edit(race.FormKey, new RemoveEntry(RecordList.Spells, old.FormKey))),
             ]).Problems.ShouldBeEmpty();
-            ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
+            session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
 
             using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
             patch.Races.ShouldHaveSingleItem().ActorEffect!.Select(s => s.FormKey).ShouldBe([added.FormKey]);
@@ -226,7 +226,7 @@ public sealed class NpcRecordTests
             session.Contexts(races, session.Records.Catalog(races).Records).Single().Entries(RecordList.Spells).ShouldBe([old.FormKey]);
 
             session.Do([new AddRule(new Edit(race.FormKey, new AddEntry(RecordList.Spells, added.FormKey)))]).Problems.ShouldBeEmpty();
-            ExportRun.Write(session, ExportFormat.Plugin, tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
+            session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
 
             using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4.Fallout4Release.Fallout4);
             patch.Races.ShouldHaveSingleItem().ActorEffect!.Select(s => s.FormKey).ShouldBe([old.FormKey, added.FormKey]);

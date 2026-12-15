@@ -69,7 +69,8 @@ internal sealed class SessionHistory
     /// <summary>Applies actions to the active layer as one undo step, the Traits panel's gestures as the rules they come to, taking records back out
     /// of that layer's own rules only.</summary>
     /// <exception cref="InvalidOperationException">The project has no active layer, or an action takes out or replaces a rule it does not hold.</exception>
-    /// <exception cref="InexpressibleStepException">The active layer's writer cannot express what the step makes there.</exception>
+    /// <exception cref="InexpressibleStepException">The active layer's writer cannot express what the step makes there, or the active layer is
+    /// generated.</exception>
     public ReplayResult Do(IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null)
     {
         RulesLayer? layer = null;
@@ -84,6 +85,10 @@ internal sealed class SessionHistory
             {
                 var project = _history.Current;
                 var active = layer = project.Active ?? throw new InvalidOperationException("The project has no layer to record into");
+                if (active.Run is not null)
+                {
+                    throw new InexpressibleStepException(active.Id, [], false, [active.Target]) { Generated = true };
+                }
                 IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, active.Id, resolved).Actions;
                 var resolved = TraitGestures.Resolve(
                     step, active.Rules, (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));

@@ -4158,4 +4158,7 @@
   <data name="TraitsSeveralTypes" xml:space="preserve">
     <value>В выборе есть записи нескольких типов. Выберите записи одного типа, чтобы увидеть применимые к ним особенности.</value>
   </data>
+  <data name="LayerOfferGenerated" xml:space="preserve">
+    <value>Слой {0} создан запуском и меняется только при повторном запуске. Поместить изменение в:</value>
+  </data>
 </root>

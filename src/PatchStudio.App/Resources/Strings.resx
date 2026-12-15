@@ -4212,4 +4212,7 @@
   <data name="TraitsSeveralTypes" xml:space="preserve">
     <value>The selection holds records of several types. Select records of one type to see the Traits that apply to them.</value>
   </data>
+  <data name="LayerOfferGenerated" xml:space="preserve">
+    <value>Layer {0} was made by a run and changes only by running it again. Put the change into:</value>
+  </data>
 </root>

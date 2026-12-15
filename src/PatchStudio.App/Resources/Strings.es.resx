@@ -4158,4 +4158,7 @@
   <data name="TraitsSeveralTypes" xml:space="preserve">
     <value>La selección contiene registros de varios tipos. Seleccionar registros de un solo tipo para ver los rasgos que se les aplican.</value>
   </data>
+  <data name="LayerOfferGenerated" xml:space="preserve">
+    <value>La capa {0} la hizo una ejecución y solo cambia al ejecutarla de nuevo. Poner el cambio en:</value>
+  </data>
 </root>

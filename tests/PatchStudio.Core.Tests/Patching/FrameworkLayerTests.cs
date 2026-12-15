@@ -368,6 +368,31 @@ public sealed class FrameworkLayerTests
         plugins.LayerSections().Select(s => s.Target).ShouldBe([EspWriter.Id, Framework]);
     }
 
+    [Fact]
+    public void AGeneratedLayerReplaysItsContentTakesNoEditsOfferingALayerOfItsTargetAndRunningItAgainIsOneUndoStep()
+    {
+        using var game = new Game();
+        var run = new LayerRun("x:tag", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
+        Edit Tag(FormKey record) => new(record, new AddKeyword(new KeywordForm(game.Keyword)));
+        var project = Layered(active: "g") with
+        {
+            Layers = [.. Layered("g").Layers, new RulesLayer("g", "Run", EspWriter.Id, [Rule.For(Tag(game.Hood))], []) { Run = run }],
+            Stack = [new LayerItem("p"), new LayerItem("g"), new LayerItem("f")],
+        };
+        var session = game.Open(project);
+        session.Replay.Edits.ShouldHaveSingleItem().Edit.ShouldBe(Tag(game.Hood));
+
+        var refused = Should.Throw<InexpressibleStepException>(() => session.Do([new AddRule(Tag(game.Boots))]));
+
+        (refused.Generated, refused.Layer, refused.Targets.Single()).ShouldBe((true, "g", EspWriter.Id));
+        session.Project.SameAs(project).ShouldBeTrue();
+        session.Edit(p => LayerOperations.Rerun(p, "g", [Rule.For(Tag(game.Boots))], [], run with { Version = "2" }));
+        session.Replay.Edits.ShouldHaveSingleItem().Edit.ShouldBe(Tag(game.Boots));
+        session.Undo();
+        session.Replay.Edits.ShouldHaveSingleItem().Edit.ShouldBe(Tag(game.Hood));
+        session.Project.Layers.Single(l => l.Id == "g").Run.ShouldBe(run);
+    }
+
     private static Project Layered(string active) => new(
         "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")], active);
 

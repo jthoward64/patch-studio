@@ -43,6 +43,15 @@ public static class LayerOperations
         return project with { Stack = Insert(Without(project.Stack, layer), below, item) };
     }
 
+    /// <summary>The project with a generated layer's content and run replaced by what running it again gave, its mask and place kept.</summary>
+    /// <param name="project">The project.</param>
+    /// <param name="layer">The generated layer's ID.</param>
+    /// <param name="rules">The new content's rules.</param>
+    /// <param name="created">The new content's created records.</param>
+    /// <param name="run">The new run.</param>
+    public static Project Rerun(Project project, string layer, IReadOnlyList<Contract.Rules.Rule> rules, IReadOnlyList<CreateRecord> created, LayerRun run) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer ? l with { Rules = rules, Created = created, Run = run } : l)] };
+
     /// <summary>Moves the layer to the bottom of the stack, keeping whether it is enabled.</summary>
     public static Project MoveToBottom(Project project, string layer) =>
         StackOrder.Layers(project.Stack).FirstOrDefault(l => l.Layer == layer) is { } item ? project with { Stack = [item, .. Without(project.Stack, layer)] } : project;

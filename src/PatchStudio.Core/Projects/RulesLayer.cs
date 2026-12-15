@@ -5,7 +5,8 @@ using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Core.Projects;
 
-/// <summary>A layer of the project made by hand: its rules and the records it creates as they stand, written by one target.</summary>
+/// <summary>A layer of the project: its rules and the records it creates as they stand, written by one target; made by hand, or by a run when
+/// <see cref="Run"/> says which.</summary>
 /// <param name="Id">Stable for the layer's life; names its file.</param>
 /// <param name="Name">What the user calls it.</param>
 /// <param name="Target">The ID of the writer that writes it, such as <see cref="Export.EspWriter.Id"/>.</param>
@@ -19,12 +20,16 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     {
     }
 
+    /// <summary>What made it, for a generated layer, whose content changes only by running again; null for a layer made by hand.</summary>
+    public LayerRun? Run { get; init; }
+
     /// <summary>The ID of the framework writer that writes it, whose framework applies it in game; null when a plugin holds it.</summary>
     public string? Framework => Target is Export.EspWriter.Id or Export.SpriggitWriter.Id ? null : Target;
 
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
-        other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created);
+        other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
+        && Equals(Run, other.Run);
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Id, Name, Target, Rules.Count, Created.Count);

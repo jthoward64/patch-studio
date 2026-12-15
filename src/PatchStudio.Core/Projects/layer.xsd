@@ -7,38 +7,98 @@ SPDX-License-Identifier: GPL-3.0-only
            targetNamespace="urn:patchstudio:project" elementFormDefault="qualified">
   <xs:import namespace="urn:patchstudio:types"/>
 
-  <!-- a layer made by hand: the user's actions, written by its target -->
+  <!-- a layer: made by hand, holding its content, or generated, naming its run and the content the run gave -->
   <xs:element name="layer">
     <xs:complexType>
-      <xs:sequence>
-        <xs:element name="created" minOccurs="0">
-          <xs:complexType>
-            <xs:sequence>
-              <xs:element name="createRecord" maxOccurs="unbounded">
-                <xs:complexType>
-                  <xs:attribute name="type" type="xs:NCName" use="required"/>
-                  <xs:attribute name="record" type="p:Form" use="required"/>
-                  <xs:attribute name="editorId" type="xs:string" use="required"/>
-                </xs:complexType>
-              </xs:element>
-            </xs:sequence>
-          </xs:complexType>
-        </xs:element>
-        <!-- in order: a later rule's change to a part wins over an earlier one's -->
-        <xs:element name="rules">
-          <xs:complexType>
-            <xs:sequence>
-              <xs:element name="rule" type="p:Rule" minOccurs="0" maxOccurs="unbounded"/>
-            </xs:sequence>
-          </xs:complexType>
-        </xs:element>
-      </xs:sequence>
+      <xs:choice>
+        <xs:element name="run" type="p:Run"/>
+        <xs:group ref="p:Content"/>
+      </xs:choice>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
       <xs:attribute name="id" type="p:LayerId" use="required"/>
       <xs:attribute name="name" type="xs:string" use="required"/>
       <xs:attribute name="target" type="xs:string" use="required"/>
     </xs:complexType>
   </xs:element>
+
+  <!-- a generated layer's content, in runs/<content>.xml; never changed once written -->
+  <xs:element name="content">
+    <xs:complexType>
+      <xs:group ref="p:Content"/>
+      <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:group name="Content">
+    <xs:sequence>
+      <xs:element name="created" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="createRecord" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="type" type="xs:NCName" use="required"/>
+                <xs:attribute name="record" type="p:Form" use="required"/>
+                <xs:attribute name="editorId" type="xs:string" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <!-- in order: a later rule's change to a part wins over an earlier one's -->
+      <xs:element name="rules">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="rule" type="p:Rule" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:group>
+
+  <!-- what made a generated layer: the generator and its version, when it ran, what it was given, and the hash naming its content -->
+  <xs:complexType name="Run">
+    <xs:sequence>
+      <xs:element name="settings" minOccurs="0">
+        <xs:complexType>
+          <xs:choice maxOccurs="unbounded">
+            <xs:element name="value">
+              <xs:complexType>
+                <xs:simpleContent>
+                  <xs:extension base="xs:string">
+                    <xs:attribute name="id" type="xs:string" use="required"/>
+                  </xs:extension>
+                </xs:simpleContent>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="table">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="row" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                      <xs:sequence>
+                        <xs:element name="cell" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+                      </xs:sequence>
+                    </xs:complexType>
+                  </xs:element>
+                </xs:sequence>
+                <xs:attribute name="id" type="xs:string" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:choice>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="generator" type="xs:string" use="required"/>
+    <xs:attribute name="version" type="xs:string" use="required"/>
+    <xs:attribute name="ran" type="xs:dateTime" use="required"/>
+    <xs:attribute name="content" type="p:ContentHash" use="required"/>
+  </xs:complexType>
+
+  <xs:simpleType name="ContentHash">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9a-f]{32}"/>
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:simpleType name="LayerId">
     <xs:restriction base="xs:string">

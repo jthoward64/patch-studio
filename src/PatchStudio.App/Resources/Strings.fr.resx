@@ -4158,4 +4158,7 @@
   <data name="TraitsSeveralTypes" xml:space="preserve">
     <value>La sélection contient des enregistrements de plusieurs types. Sélectionnez des enregistrements d'un seul type pour voir les Traits qui s'y appliquent.</value>
   </data>
+  <data name="LayerOfferGenerated" xml:space="preserve">
+    <value>Le calque {0} a été produit par une exécution et ne change qu'en la relançant. La placer dans :</value>
+  </data>
 </root>

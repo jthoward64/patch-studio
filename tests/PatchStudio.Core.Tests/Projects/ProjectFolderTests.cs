@@ -103,6 +103,45 @@ public sealed class ProjectFolderTests
     }
 
     [Fact]
+    public void AGeneratedLayersContentIsKeptOnceUnderItsHashSharedByLayersGivingTheSameAndDroppedOnceNoLayerNamesIt()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("Runs");
+        var run = new LayerRun("x:rate", "2.1", new Dictionary<string, object>
+        {
+            ["mode"] = "Heavy & <light>",
+            ["table"] = (IReadOnlyList<TableRow>)[new TableRow(["Iron", "10"]), new TableRow(["Steel", ""])],
+        }, new DateTimeOffset(2026, 12, 15, 3, 4, 5, TimeSpan.Zero));
+        Rule[] content = [Rule.For(new Edit(Cuirass, new SetField(RecordField.Weight, 4))), new Rule(new FormIs(Boots), [new HasTrait("vanilla:heavy")])];
+        RulesLayer[] layers =
+        [
+            new("hand", "Hand", EspWriter.Id),
+            new RulesLayer("r1", "Rate", EspWriter.Id, content, [new CreateRecord("Keyword", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Rated")]) { Run = run },
+            new RulesLayer("r2", "Rate again", EspWriter.Id, content, [new CreateRecord("Keyword", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Rated")]) { Run = run with { Ran = run.Ran.AddHours(1) } },
+        ];
+        var project = new Project("Runs", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "hand");
+
+        ProjectFolder.Save(path, project);
+
+        var runs = Directory.GetFiles(Path.Combine(path, "runs"));
+        runs.ShouldHaveSingleItem().ShouldEndWith(LayerXml.ContentHash(layers[1]) + ".xml");
+        File.ReadAllText(Path.Combine(path, "layers", "r1.xml")).ShouldNotContain("<rules");
+        var loaded = ProjectFolder.Load(path).Unwrap().Project;
+        loaded.SameAs(project).ShouldBeTrue();
+        loaded.Layers.Single(l => l.Id == "r1").Run.ShouldBe(run);
+        loaded.Layers.Single(l => l.Id == "hand").Run.ShouldBeNull();
+        project.SameAs(project with { Layers = [layers[0], layers[1] with { Run = run with { Version = "2.2" } }, layers[2]] }).ShouldBeFalse();
+
+        var rerun = LayerOperations.Rerun(project, "r1", [content[0]], [], run with { Ran = run.Ran.AddDays(1) });
+        ProjectFolder.Save(path, rerun with { Layers = [.. rerun.Layers.Where(l => l.Id != "r2")], Stack = [new LayerItem("hand"), new LayerItem("r1")] });
+        Directory.GetFiles(Path.Combine(path, "runs")).ShouldHaveSingleItem().ShouldNotBe(runs[0]);
+        ProjectFolder.Load(path).Unwrap().Project.Layers.Single(l => l.Id == "r1").Rules.ShouldHaveSingleItem();
+        File.Delete(Directory.GetFiles(Path.Combine(path, "runs"))[0]);
+        ProjectFolder.Load(path).TryGet(out _, out var missing).ShouldBeFalse();
+        missing.ShouldBeOfType<UnreadablePart>().Part.ShouldBe(DocumentPart.ProjectLayer);
+    }
+
+    [Fact]
     public void ANameWithAControlCharacterIsSavedAsValidXmlAndReadBackExactly()
     {
         using var tree = new TempTree();

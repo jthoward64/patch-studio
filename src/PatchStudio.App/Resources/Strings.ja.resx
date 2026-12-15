@@ -4158,4 +4158,7 @@
   <data name="TraitsSeveralTypes" xml:space="preserve">
     <value>選択に複数のタイプのレコードが含まれています。1つのタイプのレコードを選択すると、適用される特性が表示されます。</value>
   </data>
+  <data name="LayerOfferGenerated" xml:space="preserve">
+    <value>レイヤー {0} は実行で作られたもので、再実行でのみ変わります。変更の入れ先:</value>
+  </data>
 </root>

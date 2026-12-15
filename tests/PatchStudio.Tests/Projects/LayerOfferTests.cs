@@ -41,4 +41,34 @@ public sealed class LayerOfferTests
         session.Project.Layers.Single(l => l.Target == "kid").Rules.ShouldBeEmpty();
         session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(cuirass.FormKey, new SetName("Plate"))]);
     });
+
+    [Fact]
+    public Task AnEditWhileAGeneratedLayerIsActiveIsOfferedANewLayerOfItsTargetDirectlyAboveItAndGoesThere() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        var session = project.Session!;
+        var run = new LayerRun("x:tag", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
+        session.Edit(p => LayerOperations.Add(p, new RulesLayer("run", "Rated", EspWriter.Id) { Run = run }));
+        LayerOfferViewModel? offered = null;
+        using var handler = project.AskLayer.RegisterHandler(context =>
+        {
+            offered = context.Input;
+            context.SetOutput(true);
+        });
+
+        await project.Act.Execute([new AddRule(new Edit(cuirass.FormKey, new SetName("Plate")))]).ToTask().ConfigureAwait(true);
+
+        offered.ShouldNotBeNull().Intro.ShouldBe(Formats.Format(Formats.LayerOfferGenerated, "Rated", Strings.WriterPlugin));
+        offered.Options.Select(o => o.Text).ShouldBe([Formats.Format(Formats.LayerOfferNew, Strings.WriterPlugin), Punctuation.Labeled("Test", Strings.WriterPlugin)]);
+        offered.Options.ShouldAllBe(o => o.Layer != "run");
+        offered.Selected.ShouldNotBeNull().Target.ShouldNotBeNull().Id.ShouldBe(EspWriter.Id);
+        var stack = StackOrder.Layers(session.Project.Stack).Select(l => l.Layer).ToList();
+        stack.IndexOf(session.Project.ActiveLayer!).ShouldBe(stack.IndexOf("run") + 1);
+        session.Project.Active!.Run.ShouldBeNull();
+        session.Project.Layers.Single(l => l.Id == "run").Rules.ShouldBeEmpty();
+        session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(cuirass.FormKey, new SetName("Plate"))]);
+    });
 }

@@ -41,4 +41,7 @@ public sealed class InexpressibleStepException : InvalidOperationException
 
     /// <summary>The writer IDs that can express all of it, most preferred first.</summary>
     public IReadOnlyList<string> Targets { get; } = [];
+
+    /// <summary>Whether the active layer is generated, so it takes no edits whatever they are.</summary>
+    public bool Generated { get; init; }
 }

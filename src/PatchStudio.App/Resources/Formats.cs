@@ -226,6 +226,8 @@ internal static class Formats
     public static readonly CompositeFormat ProblemPluginsAfterProject = CompositeFormat.Parse(Strings.ProblemPluginsAfterProject);
     public static readonly CompositeFormat ProblemLayerCannotExpress = CompositeFormat.Parse(Strings.ProblemLayerCannotExpress);
     public static readonly CompositeFormat LayerOfferIntro = CompositeFormat.Parse(Strings.LayerOfferIntro);
+
+    public static readonly CompositeFormat LayerOfferGenerated = CompositeFormat.Parse(Strings.LayerOfferGenerated);
     public static readonly CompositeFormat LayersRetypeIntro = CompositeFormat.Parse(Strings.LayersRetypeIntro);
     public static readonly CompositeFormat SettingsRetiredIds = CompositeFormat.Parse(Strings.SettingsRetiredIds);
     public static readonly CompositeFormat RebindSummary = CompositeFormat.Parse(Strings.RebindSummary);

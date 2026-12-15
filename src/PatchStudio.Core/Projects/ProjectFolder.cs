@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Xml.Linq;
 using PatchStudio.Core.Documents;
 using static PatchStudio.Core.Projects.ProjectXmlNames;
 
@@ -13,6 +14,8 @@ public static class ProjectFolder
 
     private const string LayersFolder = "layers";
 
+    private const string RunsFolder = "runs";
+
     private const string IdsFile = "ids.xml";
 
     private const string AnnotationsFile = "annotations.xml";
@@ -22,6 +25,8 @@ public static class ProjectFolder
     private static readonly XmlFormat Manifest = Format("project", "project.xsd");
 
     private static readonly XmlFormat Layer = Format("layer", "layer.xsd");
+
+    private static readonly XmlFormat RunContent = Format("content", "layer.xsd");
 
     private static readonly XmlFormat Ids = Format("ids", "ids.xsd");
 
@@ -58,7 +63,21 @@ public static class ProjectFolder
                 return problem;
             }
             newer |= loaded.FromNewerVersion;
-            if (LayerXml.FromXml(loaded.Root, loaded.FromNewerVersion) is not { } layer || layer.Id != id)
+            XElement? content = null;
+            if (LayerXml.ContentOf(loaded.Root) is { } hash)
+            {
+                var run = RunPath(folder, hash);
+                if (!File.Exists(run))
+                {
+                    return new UnreadablePart(run, DocumentPart.ProjectLayer);
+                }
+                if (!RunContent.Load(run).TryGet(out var read, out var unread))
+                {
+                    return unread;
+                }
+                (content, newer) = (read.Root, newer | read.FromNewerVersion);
+            }
+            if (LayerXml.FromXml(loaded.Root, loaded.FromNewerVersion, content) is not { } layer || layer.Id != id)
             {
                 return new UnreadablePart(file, DocumentPart.ProjectAction);
             }
@@ -100,7 +119,8 @@ public static class ProjectFolder
         return Result.Ok(new LoadedProject(project with { Layers = layers, Ids = registry, Flags = flags, Dismissals = dismissals }, newer));
     }
 
-    /// <summary>Writes the project into the folder, creating it, and removes the files of layers it no longer holds.</summary>
+    /// <summary>Writes the project into the folder, creating it, and removes the files of layers it no longer holds and run content no layer
+    /// names; a generated layer's content is written once, under its hash.</summary>
     /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: a file in the folder was written by a newer version; nothing is written.</exception>
     public static void Save(string folder, Project project)
     {
@@ -108,10 +128,21 @@ public static class ProjectFolder
         var stale = Directory.Exists(layers)
             ? Directory.EnumerateFiles(layers, "*.xml").Where(f => project.Layers.All(l => !string.Equals(LayerPath(folder, l.Id), f, StringComparison.Ordinal))).ToList()
             : [];
+        var contents = project.Layers.Where(l => l.Run is not null).Select(l => (Layer: l, Path: RunPath(folder, LayerXml.ContentHash(l))))
+            .DistinctBy(c => c.Path, StringComparer.Ordinal).ToList();
+        var runs = Path.Combine(folder, RunsFolder);
+        var unused = Directory.Exists(runs)
+            ? Directory.EnumerateFiles(runs, "*.xml").Where(f => contents.All(c => !string.Equals(c.Path, f, StringComparison.Ordinal))).ToList()
+            : [];
+        stale.AddRange(unused);
         string[] written = [Path.Combine(folder, ManifestFile), Path.Combine(folder, IdsFile), Path.Combine(folder, AnnotationsFile), Path.Combine(folder, DismissalsFile), .. project.Layers.Select(l => LayerPath(folder, l.Id)), .. stale];
         if (written.FirstOrDefault(XmlFormat.FromNewer) is { } newer)
         {
             throw new ProblemException(new WrittenByNewer(newer));
+        }
+        foreach (var (layer, path) in contents.Where(c => !File.Exists(c.Path)))
+        {
+            XmlFormat.Save(path, LayerXml.RunContentXml(layer));
         }
         foreach (var layer in project.Layers)
         {
@@ -128,6 +159,8 @@ public static class ProjectFolder
     }
 
     private static string LayerPath(string folder, string id) => Path.Combine(folder, LayersFolder, id + ".xml");
+
+    private static string RunPath(string folder, string hash) => Path.Combine(folder, RunsFolder, hash + ".xml");
 
     private static XmlFormat Format(string root, string schema) =>
         new(Name(root), XmlSchemas.FromResource(typeof(ProjectFolder).Assembly, $"PatchStudio.Core.Projects.{schema}"));

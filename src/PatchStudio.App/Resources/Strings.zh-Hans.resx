@@ -4158,4 +4158,7 @@
   <data name="TraitsSeveralTypes" xml:space="preserve">
     <value>所选内容包含多种类型的记录。选择同一类型的记录以查看适用于它们的特性。</value>
   </data>
+  <data name="LayerOfferGenerated" xml:space="preserve">
+    <value>图层 {0} 由一次运行生成，只能通过重新运行来更改。将更改放入：</value>
+  </data>
 </root>

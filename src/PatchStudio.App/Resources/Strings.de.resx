@@ -4158,4 +4158,7 @@
   <data name="TraitsSeveralTypes" xml:space="preserve">
     <value>Die Auswahl enthält Records mehrerer Typen. Wählen Sie Records eines einzigen Typs aus, um die Traits zu sehen, die für sie gelten.</value>
   </data>
+  <data name="LayerOfferGenerated" xml:space="preserve">
+    <value>Ebene {0} wurde von einem Lauf erzeugt und ändert sich nur durch erneutes Ausführen. Die Änderung ablegen in:</value>
+  </data>
 </root>

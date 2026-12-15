@@ -9,31 +9,89 @@ namespace PatchStudio.Core.Projects;
 
 internal static class LayerXml
 {
+    /// <summary>The layer's file: for a generated layer its run and the name of its content, else its content too.</summary>
     public static XElement ToXml(RulesLayer layer) => new(
         Name("layer"),
         new XAttribute("id", layer.Id),
         new XAttribute("name", layer.Name),
         new XAttribute("target", layer.Target),
+        layer.Run is { } run ? RunElement(run, ContentHash(layer)) : Content(layer));
+
+    /// <summary>A generated layer's content, as <c>runs/&lt;hash&gt;.xml</c> holds it.</summary>
+    public static XElement RunContentXml(RulesLayer layer) => new(Name("content"), Content(layer));
+
+    /// <summary>The name a generated layer's content is kept under: a hash of the content, so a run giving the same content shares it.</summary>
+    public static string ContentHash(RulesLayer layer) =>
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(RunContentXml(layer).ToString(SaveOptions.DisableFormatting))))[..32];
+
+    /// <summary>The content hash a generated layer's file names; null for a layer made by hand.</summary>
+    public static string? ContentOf(XElement element) => (string?)element.Element(Name("run"))?.Attribute("content");
+
+    private static object?[] Content(RulesLayer layer) =>
+    [
         layer.Created.Count == 0
             ? null
             : new XElement(Name("created"), layer.Created.Select(c => new XElement(
                 Name("createRecord"), new XAttribute("type", c.RecordType), new XAttribute("record", c.Record.ToString()), new XAttribute("editorId", c.EditorId)))),
-        new XElement(Name("rules"), layer.Rules.Select(r => new XElement(Name("rule"), RuleXml.ToXml(r)))));
+        new XElement(Name("rules"), layer.Rules.Select(r => new XElement(Name("rule"), RuleXml.ToXml(r)))),
+    ];
+
+    private static XElement RunElement(LayerRun run, string content) => new(
+        Name("run"),
+        new XAttribute("generator", run.Generator),
+        new XAttribute("version", run.Version),
+        new XAttribute("ran", run.Ran),
+        new XAttribute("content", content),
+        run.Settings.Count == 0
+            ? null
+            : new XElement(Name("settings"), run.Settings.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => s.Value is IReadOnlyList<Contract.TableRow> rows
+                ? new XElement(Name("table"), new XAttribute("id", s.Key), rows.Select(r => new XElement(Name("row"), r.Cells.Select(c => new XElement(Name("cell"), c)))))
+                : new XElement(Name("value"), new XAttribute("id", s.Key), s.Value))));
+
+    private static LayerRun? RunOf(XElement run)
+    {
+        if (((string?)run.Attribute("generator"), (string?)run.Attribute("version"), (DateTimeOffset?)run.Attribute("ran")) is not ({ } generator, { } version, { } ran))
+        {
+            return null;
+        }
+        var settings = new Dictionary<string, object>(StringComparer.Ordinal);
+        foreach (var setting in run.Element(Name("settings"))?.Elements() ?? [])
+        {
+            if ((string?)setting.Attribute("id") is not { } id)
+            {
+                continue;
+            }
+            settings[id] = setting.Name == Name("table")
+                ? (IReadOnlyList<Contract.TableRow>)[.. setting.Elements(Name("row")).Select(r => new Contract.TableRow([.. r.Elements(Name("cell")).Select(c => c.Value)]))]
+                : setting.Value;
+        }
+        return new LayerRun(generator, version, settings, ran);
+    }
 
     /// <param name="element">The layer.</param>
     /// <param name="lenient">Whether a rule or created record that does not read is skipped, as in a file a newer version wrote; otherwise the layer does not read.</param>
+    /// <param name="content">A generated layer's content, read from where the layer names it; null when it is not there.</param>
     /// <returns>Null when the layer does not read.</returns>
-    public static RulesLayer? FromXml(XElement element, bool lenient)
+    public static RulesLayer? FromXml(XElement element, bool lenient, XElement? content = null)
     {
         if (((string?)element.Attribute("id"), (string?)element.Attribute("name"), (string?)element.Attribute("target")) is not ({ } id, { } name, { } target))
         {
             return null;
         }
+        LayerRun? run = null;
+        if (element.Element(Name("run")) is { } ran)
+        {
+            if ((run = RunOf(ran)) is null || content is null)
+            {
+                return null;
+            }
+            element = content;
+        }
         var rules = element.Element(Name("rules"))?.Elements(Name("rule")).Select(RuleXml.FromXml).ToList() ?? [];
         var created = element.Element(Name("created"))?.Elements(Name("createRecord")).Select(Created).ToList() ?? [];
         return !lenient && (rules.Contains(null) || created.Contains(null))
             ? null
-            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]);
+            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run };
     }
 
     private static CreateRecord? Created(XElement e) =>

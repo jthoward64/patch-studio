@@ -134,6 +134,13 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/commandlineparser/2.9.1/commandlineparser.2.9.1.nupkg",
+        "sha512": "4f364e45c9668c7e7cc6a922b488f3fa523033c20d7a432694f0a6af05ce528ea0481d8375e2f4f1032c6990347b4803ce9a0e48068c6fe15ec46fb1254f085d",
+        "dest": "nuget-sources",
+        "dest-filename": "commandlineparser.2.9.1.nupkg"
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/communitytoolkit.highperformance/8.4.0/communitytoolkit.highperformance.8.4.0.nupkg",
         "sha512": "d262aef945498d4699e96229a6e0ac661f9856960b942b6df7690915c699a10f018aae2133bba63968daab503209de07abd3ae4770ec1f96c519257b9df699a8",
         "dest": "nuget-sources",
@@ -421,6 +428,13 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/mutagen.bethesda.core/0.54.0/mutagen.bethesda.core.0.54.0.nupkg",
+        "sha512": "9344fc33506f649ed9fd51dad9f485c529e25e2fe9155a3e5e582816f0d13e486b76c88cc1f7d3954272a6532ea82cbc02513c7868b8032dc7e933fbb75d2699",
+        "dest": "nuget-sources",
+        "dest-filename": "mutagen.bethesda.core.0.54.0.nupkg"
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/mutagen.bethesda.core/0.54.4/mutagen.bethesda.core.0.54.4.nupkg",
         "sha512": "e004ec6b0ce975609380a85624675cf4d2c39ef5b6bcb81348ebcb67a42f06f889348bfecd05e156ea5ae40c3a554b02b9e51133ec44ce6e21fdd10b8f141fcb",
         "dest": "nuget-sources",
@@ -435,6 +449,13 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/mutagen.bethesda.json/0.54.4/mutagen.bethesda.json.0.54.4.nupkg",
+        "sha512": "ba22452e4a78b850214923c829a8776a54ebb1787af9d9e0dcdb782021c2bfbed6b672328e65055b35bfcfc783dbdde07c229fd2431961396c9b6eb85adb635d",
+        "dest": "nuget-sources",
+        "dest-filename": "mutagen.bethesda.json.0.54.4.nupkg"
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/mutagen.bethesda.kernel/0.54.4/mutagen.bethesda.kernel.0.54.4.nupkg",
         "sha512": "3362f18f70a480c3de718c379a2245a91f82393826258e786ee87628f711176881dfd48338a67f2635e49d4e43dc14fac25ff86b4fc80af43b7ac1882dac9ede",
         "dest": "nuget-sources",
@@ -442,10 +463,45 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/mutagen.bethesda.serialization/1.38.6/mutagen.bethesda.serialization.1.38.6.nupkg",
+        "sha512": "f8529b594e94ae73c170a1d0a6f93b0694bf71863dd2d3e8ae43e99dc1098a58eec8898267a42e8bf0c382f73238676cba489f5113d24380bf81919ffc7d6a14",
+        "dest": "nuget-sources",
+        "dest-filename": "mutagen.bethesda.serialization.1.38.6.nupkg"
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/mutagen.bethesda.serialization.sourcegenerator/1.38.6/mutagen.bethesda.serialization.sourcegenerator.1.38.6.nupkg",
+        "sha512": "7a9c490f018dde91e68238d7af3212cd5286f197fe8b83e817375d6c65d9ab1dfdc395e5ed1cded078baa2a6800d6bf689eea48b6e2478a5d25c5ad7a884cddc",
+        "dest": "nuget-sources",
+        "dest-filename": "mutagen.bethesda.serialization.sourcegenerator.1.38.6.nupkg"
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/mutagen.bethesda.serialization.yaml/1.38.6/mutagen.bethesda.serialization.yaml.1.38.6.nupkg",
+        "sha512": "662c39231028c6712450dc2b89ce0cdb65b447b268f7802d24906531e632f82310c355118ab2ef10159818b67ebcf1da270b184572a98983bae42170feca3998",
+        "dest": "nuget-sources",
+        "dest-filename": "mutagen.bethesda.serialization.yaml.1.38.6.nupkg"
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/mutagen.bethesda.skyrim/0.54.4/mutagen.bethesda.skyrim.0.54.4.nupkg",
         "sha512": "df3ba257d4939bf0fb35afd31554c351938d9f7733a74d78e771d5c18c0f713209cf8e47c38c51d959aca112fc9ea045beffd74a62bd67d88e4ff633de392176",
         "dest": "nuget-sources",
         "dest-filename": "mutagen.bethesda.skyrim.0.54.4.nupkg"
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/mutagen.bethesda.synthesis/0.36.6/mutagen.bethesda.synthesis.0.36.6.nupkg",
+        "sha512": "10735f2ddcb35e1dd131b4f7ced0caac3367d51f6065945bed79d780a8b094b76c05e0670d7cb46b072bd8eda4691fb2f1173d3de9808e149f14534181e88424",
+        "dest": "nuget-sources",
+        "dest-filename": "mutagen.bethesda.synthesis.0.36.6.nupkg"
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/newtonsoft.json/13.0.4/newtonsoft.json.13.0.4.nupkg",
+        "sha512": "6d1faff84ff227a83b195dae5f0d8ead44a36187e32e438b0bc243e24092db79ac2daa672ad7493c1240ef97f01c7fbe12b21f7de22acd82132f102eaf82805c",
+        "dest": "nuget-sources",
+        "dest-filename": "newtonsoft.json.13.0.4.nupkg"
     },
     {
         "type": "file",
@@ -467,6 +523,13 @@
         "sha512": "3b1bc144daaa854e2fb176400d30369d4832d93c9dab2b5740631272c23b364b352e431a58df08c1624de09acf0d0c276817d026749d3f8e28f6526dcd818935",
         "dest": "nuget-sources",
         "dest-filename": "noggog.csharpext.4.3.0.nupkg"
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/noggog.sourcegenerators/4.3.0/noggog.sourcegenerators.4.3.0.nupkg",
+        "sha512": "db9e074877d6fd32f699b3f76b14e726bec566adcbb517ff2c16d4a29a2b0b0b8da7c47dd1d20917bc14c84b04a12d03a046fde0b9087cfa26e4bd9dc2d9e63c",
+        "dest": "nuget-sources",
+        "dest-filename": "noggog.sourcegenerators.4.3.0.nupkg"
     },
     {
         "type": "file",
@@ -778,6 +841,34 @@
     },
     {
         "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/synthesis.bethesda/0.36.6/synthesis.bethesda.0.36.6.nupkg",
+        "sha512": "bffc25e5fbf608515a9e8e610b7371277accbbc6e1bbaa2ad3cf03d18090aded789a079aa6d8881402d80c646c685895adf01bbf197fd740d553be6225242724",
+        "dest": "nuget-sources",
+        "dest-filename": "synthesis.bethesda.0.36.6.nupkg"
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/system.data.hashfunction.core/2.0.0/system.data.hashfunction.core.2.0.0.nupkg",
+        "sha512": "5e4543224d45adbaef2c06e2c61c6337f8dbd9ab2d7b94babec4421c24b615b20b77a7518f2620563a2da135c57d2083ab3808ec633e39e1cd0238f0635a9444",
+        "dest": "nuget-sources",
+        "dest-filename": "system.data.hashfunction.core.2.0.0.nupkg"
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/system.data.hashfunction.interfaces/2.0.0/system.data.hashfunction.interfaces.2.0.0.nupkg",
+        "sha512": "4958a1d3199d028d89912c6c56491ab8fae817336899ca4128d5197ea8767e32fbaefe8aaa3766d203609462ac9872d8f70558fc6a2a5304bee8ed561a0359d7",
+        "dest": "nuget-sources",
+        "dest-filename": "system.data.hashfunction.interfaces.2.0.0.nupkg"
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/system.data.hashfunction.xxhash/2.0.0/system.data.hashfunction.xxhash.2.0.0.nupkg",
+        "sha512": "8a10bfe74679908a34b9816e0dfeec22511927308d82ef2532dede3e0b688d26ad11e2465b3874689dce2ba007e08b7b8696fdf53d9b80bf7deeceb6b7a6a849",
+        "dest": "nuget-sources",
+        "dest-filename": "system.data.hashfunction.xxhash.2.0.0.nupkg"
+    },
+    {
+        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/system.io.abstractions/22.1.1/system.io.abstractions.22.1.1.nupkg",
         "sha512": "2a6dbfd6b9e1368ba89f301bf723ce7058826626835fe8ce61d601859ce3a84082c811570dc75361e1fb7b06ab0d3b4e6edcc1f9aa1f9399efd8597731637238",
         "dest": "nuget-sources",
@@ -845,5 +936,12 @@
         "sha512": "1750684c0a479fa50feda05fac5e76bdb9603aea4cba58e7f59fc579c1cd4417aa0ba50c62345ef6a2e0b50715fd5a6a03527abbcff6489ce6cf7c08fd0189ad",
         "dest": "nuget-sources",
         "dest-filename": "valvekeyvalue.0.13.1.398.nupkg"
+    },
+    {
+        "type": "file",
+        "url": "https://api.nuget.org/v3-flatcontainer/yamldotnet/18.1.0/yamldotnet.18.1.0.nupkg",
+        "sha512": "b9ec6e231b7b90819a5a5a7e2a3e554ed10012205f9712e890b69fa57f570d029bda369375d8a894b9476c571766b985c5eeaf6b474bae9bb9d47b594274abce",
+        "dest": "nuget-sources",
+        "dest-filename": "yamldotnet.18.1.0.nupkg"
     }
 ]

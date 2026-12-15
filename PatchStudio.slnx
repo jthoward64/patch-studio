@@ -29,6 +29,7 @@
     <Project Path="src/Patchers/SkyUI/SkyUI.csproj" />
     <Project Path="src/Patchers/SkyUIEntry/PatchStudio.Patchers.SkyUIEntry.csproj" />
     <Project Path="src/Patchers/Bos/Bos.csproj" />
+    <Project Path="src/Patchers/CcorCompatibility/CcorCompatibility.csproj" />
     <Project Path="src/Patchers/BreakItDown/BreakItDown.csproj" />
     <Project Path="src/Patchers/Spid/Spid.csproj" />
     <Project Path="src/Patchers/Wheeler/Wheeler.csproj" />

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>加入 CCOR 條件</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>透過 Complete Crafting Overhaul Remastered 的全域變數，把其他模組在鍛造爐、熔爐和製革架上的配方綁定到其類別、風格、材料、學習和模組開關，與 CCOR 自己的配方一樣，以相容 CCOR。需要載入 CCOR。移植自 matortheeternal、kryptopyr 與 danielleonyett 的 CCOR xEdit 腳本 Compatibility。</value>
+  </data>
+</root>

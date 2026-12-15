@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Ajouter les conditions de CCOR</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Lie les recettes d'autres mods à la forge, à la fonderie et au tanneur aux options de catégorie, de style, de matériau, d'apprentissage et de mods de Complete Crafting Overhaul Remastered par ses variables globales, comme le sont celles de CCOR, pour la compatibilité avec CCOR. Demande CCOR chargé. Porté du script xEdit Compatibility de CCOR, par matortheeternal, kryptopyr et danielleonyett.</value>
+  </data>
+</root>

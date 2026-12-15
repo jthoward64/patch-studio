@@ -4296,4 +4296,7 @@
   <data name="ImportLayersGap" xml:space="preserve">
     <value>レイヤー {0} は、選ばなかったレイヤーが作成する {1} 件のレコードを編集します。このプロジェクトにはそれらがありません。</value>
   </data>
+  <data name="EditCreatedObjectCount" xml:space="preserve">
+    <value>作成数</value>
+  </data>
 </root>

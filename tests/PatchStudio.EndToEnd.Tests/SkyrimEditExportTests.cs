@@ -172,20 +172,27 @@ public sealed class SkyrimEditExportTests
         ListedRecord.Of(session, recipe.FormKey, "ConstructibleObject");
         var had = new RecordCondition("GetGlobalValue", option.FormKey, "EqualTo", 1);
         var added = new RecordCondition("GetGlobalValue", threshold.FormKey, "GreaterThanOrEqualTo", null, option.FormKey, Or: true);
+        var chest = goods.Containers.AddNew("Chest");
+        var elsewhere = new RecordCondition("GetItemCount", iron.FormKey, "EqualTo", 0, RunOn: "Reference", Reference: chest.FormKey);
         Edit[] edits =
         [
+            new Edit(recipe.FormKey, new SetField(RecordField.CreatedObjectCount, 4)),
             new Edit(recipe.FormKey, new SetIngredient(iron.FormKey, 3)),
             new Edit(recipe.FormKey, new RemoveIngredient(leather.FormKey)),
             new Edit(recipe.FormKey, new SetIngredient(steel.FormKey, 1)),
             new Edit(recipe.FormKey, new RemoveCondition(had)),
             new Edit(recipe.FormKey, new AddCondition(added)),
+            new Edit(recipe.FormKey, new AddCondition(elsewhere)),
         ];
 
         using (var written = Export(game, session, edits))
         {
             var made = written.ConstructibleObjects.Single();
             made.Items!.Select(e => (e.Item.Item.FormKey, e.Item.Count)).ShouldBe([(iron.FormKey, 3), (steel.FormKey, 1)]);
-            var condition = made.Conditions.ShouldHaveSingleItem().ShouldBeAssignableTo<IConditionGlobalGetter>()!;
+            made.CreatedObjectCount.ShouldBe((ushort)4);
+            made.Conditions.Count.ShouldBe(2);
+            (made.Conditions[1].Data.RunOnType, made.Conditions[1].Data.Reference.FormKey).ShouldBe((Condition.RunOnType.Reference, chest.FormKey));
+            var condition = made.Conditions[0].ShouldBeAssignableTo<IConditionGlobalGetter>()!;
             (condition.ComparisonValue.FormKey, condition.CompareOperator, condition.Flags.HasFlag(Condition.Flag.OR)).ShouldBe((option.FormKey, CompareOperator.GreaterThanOrEqualTo, true));
             condition.Data.ShouldBeAssignableTo<IGetGlobalValueConditionDataGetter>()!.Global.Link.FormKey.ShouldBe(threshold.FormKey);
         }

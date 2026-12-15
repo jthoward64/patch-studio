@@ -4350,4 +4350,7 @@
   <data name="ImportLayersGap" xml:space="preserve">
     <value>Layer {0} edits {1} records a layer left out creates, which this project will not have.</value>
   </data>
+  <data name="EditCreatedObjectCount" xml:space="preserve">
+    <value>Created count</value>
+  </data>
 </root>

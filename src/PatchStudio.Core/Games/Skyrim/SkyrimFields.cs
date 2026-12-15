@@ -65,6 +65,7 @@ internal static class SkyrimFields
         table.Of<IKeyGetter, IKey>()
             .Add(RecordField.Weight, k => k.Weight, (k, v) => k.Weight = v)
             .Whole<uint>(RecordField.Value, k => k.Value, (k, v) => k.Value = v);
+        table.Of<IConstructibleObjectGetter, IConstructibleObject>().Whole<ushort>(RecordField.CreatedObjectCount, r => r.CreatedObjectCount, (r, v) => r.CreatedObjectCount = v);
         table.Of<ILeveledItemGetter, ILeveledItem>().Percent(RecordField.ChanceNone, l => l.ChanceNone, (l, v) => l.ChanceNone = v);
         table.Of<ILeveledNpcGetter, ILeveledNpc>().Percent(RecordField.ChanceNone, l => l.ChanceNone, (l, v) => l.ChanceNone = v);
         table.Of<ILeveledSpellGetter, ILeveledSpell>().Percent(RecordField.ChanceNone, l => l.ChanceNone, (l, v) => l.ChanceNone = v);

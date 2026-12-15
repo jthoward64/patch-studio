@@ -4296,4 +4296,7 @@
   <data name="ImportLayersGap" xml:space="preserve">
     <value>Le calque {0} modifie {1} enregistrements créés par un calque laissé de côté, que ce projet n'aura pas.</value>
   </data>
+  <data name="EditCreatedObjectCount" xml:space="preserve">
+    <value>Quantité créée</value>
+  </data>
 </root>

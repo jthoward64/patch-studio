@@ -4296,4 +4296,7 @@
   <data name="ImportLayersGap" xml:space="preserve">
     <value>Ebene {0} ändert {1} Records, die eine ausgelassene Ebene erzeugt und die dieses Projekt nicht haben wird.</value>
   </data>
+  <data name="EditCreatedObjectCount" xml:space="preserve">
+    <value>Erzeugte Anzahl</value>
+  </data>
 </root>

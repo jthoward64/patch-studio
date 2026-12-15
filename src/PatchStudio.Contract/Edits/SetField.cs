@@ -171,6 +171,9 @@ public enum RecordField
 
     /// <summary>How far off a race's aim may be.</summary>
     AimAngleTolerance,
+
+    /// <summary>How many of its created object a recipe makes.</summary>
+    CreatedObjectCount,
 }
 
 /// <summary>Sets a numeric field.</summary>

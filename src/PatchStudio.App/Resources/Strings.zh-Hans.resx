@@ -4296,4 +4296,7 @@
   <data name="ImportLayersGap" xml:space="preserve">
     <value>图层 {0} 编辑了 {1} 条由未选图层创建的记录，此项目中不会有这些记录。</value>
   </data>
+  <data name="EditCreatedObjectCount" xml:space="preserve">
+    <value>制作数量</value>
+  </data>
 </root>

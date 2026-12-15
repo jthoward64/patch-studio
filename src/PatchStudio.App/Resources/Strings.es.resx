@@ -4296,4 +4296,7 @@
   <data name="ImportLayersGap" xml:space="preserve">
     <value>La capa {0} edita {1} registros que crea una capa no elegida, que este proyecto no tendrá.</value>
   </data>
+  <data name="EditCreatedObjectCount" xml:space="preserve">
+    <value>Cantidad creada</value>
+  </data>
 </root>

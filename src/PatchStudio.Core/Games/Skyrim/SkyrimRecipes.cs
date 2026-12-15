@@ -57,7 +57,8 @@ internal static class SkyrimRecipes
 
     /// <summary>Whether a condition can be written: its function is one the game has, and a form it names goes in a parameter taking a form.</summary>
     public static bool CanWrite(RecordCondition condition) =>
-        DataTypes.Value.TryGetValue(condition.Function, out var type) && (condition.Parameter is null || LinkOf(New(type)) is not null);
+        DataTypes.Value.TryGetValue(condition.Function, out var type) && (condition.Parameter is null || LinkOf(New(type)) is not null)
+        && (condition.RunOn is null || Enum.TryParse<Condition.RunOnType>(condition.RunOn, out _));
 
     public static void SetConditions(IMajorRecord record, IReadOnlyList<RecordCondition> conditions)
     {
@@ -74,7 +75,9 @@ internal static class SkyrimRecipes
         condition is IConditionFloatGetter number ? number.ComparisonValue : null,
         condition is IConditionGlobalGetter global && !global.ComparisonValue.IsNull ? global.ComparisonValue.FormKey : null,
         condition.Flags.HasFlag(Condition.Flag.OR),
-        at);
+        at,
+        condition.Data.RunOnType == Condition.RunOnType.Subject ? null : condition.Data.RunOnType.ToString(),
+        condition.Data.Reference.FormKeyNullable is { IsNull: false } reference ? reference : null);
 
     // the record's own condition where its function is kept, so what this view leaves out stays
     private static Condition Written(RecordCondition wanted, Condition? own)
@@ -85,6 +88,8 @@ internal static class SkyrimRecipes
             var link = LinkOf(data) ?? throw new ArgumentException($"{wanted.Function} takes no form", nameof(wanted));
             LinkSetters.GetOrAdd(link.GetType(), static t => t.GetMethod("SetTo", [typeof(FormKey?)]))!.Invoke(link, [parameter]);
         }
+        data.RunOnType = wanted.RunOn is { } on ? Enum.Parse<Condition.RunOnType>(on) : Condition.RunOnType.Subject;
+        data.Reference.SetTo(wanted.Reference ?? FormKey.Null);
         Condition written = wanted.Global is { } compared
             ? new ConditionGlobal { ComparisonValue = new FormLink<IGlobalGetter>(compared) }
             : new ConditionFloat { ComparisonValue = (float)(wanted.Value ?? 0) };

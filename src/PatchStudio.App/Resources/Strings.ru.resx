@@ -4296,4 +4296,7 @@
   <data name="ImportLayersGap" xml:space="preserve">
     <value>Слой {0} правит записи ({1}), которые создаёт невыбранный слой; в этом проекте их не будет.</value>
   </data>
+  <data name="EditCreatedObjectCount" xml:space="preserve">
+    <value>Создаваемое количество</value>
+  </data>
 </root>

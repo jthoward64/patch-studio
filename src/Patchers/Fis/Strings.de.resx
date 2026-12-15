@@ -36,14 +36,8 @@
   <data name="NodeUnlisted" xml:space="preserve">
     <value>Nicht aufgeführt</value>
   </data>
-  <data name="OverlayExtra" xml:space="preserve">
-    <value>Extra</value>
-  </data>
   <data name="OverlayParts" xml:space="preserve">
     <value>Teile</value>
-  </data>
-  <data name="OverlayQuests" xml:space="preserve">
-    <value>Quests</value>
   </data>
   <data name="OverlaySets" xml:space="preserve">
     <value>Sets</value>
@@ -83,9 +77,6 @@
   </data>
   <data name="NodeTag" xml:space="preserve">
     <value>Tag</value>
-  </data>
-  <data name="OverlayRadio" xml:space="preserve">
-    <value>Radio</value>
   </data>
   <data name="ConfigurationName" xml:space="preserve">
     <value>Nach Konfiguration taggen</value>

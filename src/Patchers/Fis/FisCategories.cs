@@ -5,26 +5,33 @@ using System.Xml.Linq;
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>FIS's taggroups and container tabs, merged across category files in load order as FallUI's Categorization merges them.</summary>
-internal sealed class FisCategories(FisMcm mcm)
+/// <summary>
+/// FIS's taggroups merged across category files in load order, leaving out every definition with a <c>when</c>
+/// condition, and the game categories each is shown for by the container and Pip-Boy tabs listing it under any condition.
+/// </summary>
+internal sealed class FisCategories
 {
     private readonly Dictionary<string, FisTaggroup> _groups = [with(StringComparer.Ordinal)];
     private readonly List<string> _groupOrder = [];
     private readonly Dictionary<string, FisTab> _tabs = [with(StringComparer.Ordinal)];
-    private readonly List<string> _tabOrder = [];
+    private readonly List<(string Tab, string Group)> _listed = [];
 
     /// <summary>The taggroups, in the order first defined.</summary>
     public IEnumerable<FisTaggroup> Groups => _groupOrder.Select(id => _groups[id]);
 
-    /// <summary>The container tabs, in the order the container menu shows them.</summary>
-    public IEnumerable<FisTab> Tabs => _tabOrder.Select(id => _tabs[id]);
-
     public FisTaggroup? Group(string id) => _groups.GetValueOrDefault(id);
+
+    /// <summary>The <c>src</c> categories of the tabs listing a taggroup or one holding it, such as <c>WEAPONS</c>.</summary>
+    public IReadOnlySet<string> Sources(string id) => Sources(id, []);
+
+    /// <summary>The icon tag of the first tab shown for a category that has one.</summary>
+    public string? IconTag(string category) =>
+        _tabs.Values.FirstOrDefault(t => t.IconTag is not null && t.Sources.Contains(category))?.IconTag;
 
     /// <summary>Merges a <c>&lt;TagCategories&gt;</c> file.</summary>
     public void Read(XElement categories)
     {
-        foreach (var node in categories.Elements("taggroups").Elements("taggroup").Where(n => mcm.When((string?)n.Attribute("when"))))
+        foreach (var node in categories.Elements("taggroups").Elements("taggroup").Where(n => n.Attribute("when") is null))
         {
             var id = (string?)node.Attribute("id") ?? "";
             if (!_groups.TryGetValue(id, out var group))
@@ -34,19 +41,20 @@ internal sealed class FisCategories(FisMcm mcm)
             }
             group.Update(node);
         }
-        foreach (var node in categories.Elements("container").Elements("tab").Where(n => mcm.When((string?)n.Attribute("when"))))
+        foreach (var node in categories.Elements("container").Concat(categories.Elements("pipboy")).Elements("tab"))
         {
             var id = (string?)node.Attribute("id") ?? "";
             if (!_tabs.TryGetValue(id, out var tab))
             {
                 _tabs[id] = tab = new FisTab(id);
-                _tabOrder.Add(id);
             }
-            tab.Update(node);
-            if ((string?)node.Attribute("sortAfter") is { Length: > 0 } after && _tabOrder.Contains(after))
+            if (node.Attribute("when") is null)
             {
-                _tabOrder.Remove(id);
-                _tabOrder.Insert(_tabOrder.IndexOf(after) + 1, id);
+                tab.Update(node);
+            }
+            foreach (var attribute in new[] { "taggroups", "add-taggroups" })
+            {
+                _listed.AddRange(FisXml.List((string?)node.Attribute(attribute)).Select(g => (id, g)));
             }
         }
     }
@@ -63,25 +71,18 @@ internal sealed class FisCategories(FisMcm mcm)
         }
     }
 
-    /// <summary>Every tag a taggroup holds, directly or through the taggroups it includes, in order.</summary>
-    public IEnumerable<string> TagsOf(FisTaggroup group) => TagsOf(group, []);
-
-    private IEnumerable<string> TagsOf(FisTaggroup group, HashSet<string> seen)
+    private HashSet<string> Sources(string id, HashSet<string> seen)
     {
-        if (!seen.Add(group.Id))
+        var sources = new HashSet<string>(StringComparer.Ordinal);
+        if (!seen.Add(id))
         {
-            yield break;
+            return sources;
         }
-        foreach (var tag in group.Tags)
+        sources.UnionWith(_listed.Where(l => l.Group == id).SelectMany(l => _tabs[l.Tab].Sources));
+        foreach (var parent in _groups.Values.Where(g => g.Groups.Contains(id)))
         {
-            yield return tag;
+            sources.UnionWith(Sources(parent.Id, seen));
         }
-        foreach (var sub in group.Groups.Select(Group).OfType<FisTaggroup>())
-        {
-            foreach (var tag in TagsOf(sub, seen))
-            {
-                yield return tag;
-            }
-        }
+        return sources;
     }
 }

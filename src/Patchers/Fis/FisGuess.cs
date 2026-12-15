@@ -6,7 +6,7 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>The container tab FallUI would show an item under, from its record type.</summary>
+/// <summary>The game's inventory category an item shows under, from its record type, as a FIS tab's <c>src</c> names it.</summary>
 /// <remarks>
 /// A tab's <c>src</c> names the game's own inventory categories, which this approximates: scrap is a misc item with
 /// components, and books, keys and holotapes are misc.
@@ -23,8 +23,4 @@ internal static class FisGuess
         "MiscItem" or "Book" or "Key" or "Holotape" => "MISC",
         _ => null,
     };
-
-    /// <summary>The first tab, in menu order, that shows the record's category and holds taggroups.</summary>
-    public static FisTab? Tab(IRecordContext record, IEnumerable<FisTab> tabs) =>
-        Category(record) is { } category ? tabs.FirstOrDefault(t => t.Groups.Count > 0 && t.Sources.Contains(category)) : null;
 }

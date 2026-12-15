@@ -49,8 +49,8 @@ public sealed class FisSessionTests
         <TagCategories>
           <taggroups>
             <taggroup id="pistols" name="«${Pistols}»" tags="Pistol" />
-            <taggroup id="melee" name="«Melee»" tags="Melee" />
-            <taggroup id="guns" name="«Guns»" taggroups="pistols,melee" />
+            <taggroup id="melee_generic" name="«Melee»" tags="Melee" />
+            <taggroup id="guns" name="«Guns»" taggroups="pistols,melee_generic" />
             <taggroup id="powerarmors" name="«Power Armor»" tags="PowerArmor,T45,PowerLegL" />
             <taggroup id="armors" name="«Armor»" tags="Armor,FullArmor,VaultSuit,SetLeather,LegL,ProtectionSuit" />
             <taggroup id="foods" name="«Food»" tags="Food,Stew" />
@@ -157,7 +157,7 @@ public sealed class FisSessionTests
     }
 
     [Fact]
-    public void LaysTagsOutByContainerTabAndTaggroupWithTheOverlay()
+    public void LaysTagsOutByTheTreeWithTheOverlay()
     {
         var (_, session) = Open();
 
@@ -167,15 +167,15 @@ public sealed class FisSessionTests
         root.Branches.Select(b => b.Name).ShouldBe(["Weapons", "Apparel", "Aid", "Other"]);
         root.Branches[0].Icon.ShouldNotBeNull().Class.ShouldBe("m_M8r.Pistol");
         var guns = root.Branches[0].Content.ShouldBeOfType<TraitChoice>();
-        guns.Branches.Select(b => (b.Name, b.Default, b.Content.ShouldBeOfType<TraitSelect>().Traits.Single())).ShouldBe([("Pistols", "Pistol", "Pistol"), ("Melee", "Melee", "Melee")]);
+        guns.Branches.Select(b => (b.Name, b.Default, b.Content.ShouldBeOfType<TraitSelect>().Traits.Single())).ShouldBe([("Melee", "Melee", "Melee"), ("Pistols", "Pistol", "Pistol")]);
 
         var apparel = root.Branches[1].Content.ShouldBeOfType<TraitChoice>();
-        apparel.Branches.Select(b => (b.Name, b.Default)).ShouldBe([("Power Armor", "PowerArmor"), ("Armor", "Armor")]);
-        var pair = apparel.Branches[0].Content.ShouldBeOfType<TraitPair>();
+        apparel.Branches.Select(b => (b.Name, b.Default)).ShouldBe([("Armor", "Armor"), ("Power Armor", "PowerArmor")]);
+        var pair = apparel.Branches[1].Content.ShouldBeOfType<TraitPair>();
         (pair.FirstName, pair.SecondName).ShouldBe(("Type", "Parts"));
         pair.First.ShouldBe([new SlotOption("T45", "T45#2")]);
         pair.Second.ShouldBe([new SlotOption("PowerLegL", "PowerLegL#2")]);
-        var armor = apparel.Branches[1].Content.ShouldBeOfType<TraitChoice>();
+        var armor = apparel.Branches[0].Content.ShouldBeOfType<TraitChoice>();
         armor.Branches.Select(b => (b.Name, b.Default)).ShouldBe([("Sets & Parts", null), ("Full Armor", "FullArmor"), ("Vault Suit", "VaultSuit"), ("Other", "ProtectionSuit")]);
         var other = armor.Branches[3].Content.ShouldBeOfType<TraitSelect>();
         (other.Name, other.Traits.Single()).ShouldBe(("Tag", "ProtectionSuit"));
@@ -185,7 +185,7 @@ public sealed class FisSessionTests
         (food.Default, food.Content.ShouldBeOfType<TraitSelect>().Traits.Single()).ShouldBe(("Food", "Stew"));
 
         root.Branches[3].Content.ShouldBeOfType<TraitChoice>().Branches.Select(b => (b.Name, b.Content.ShouldBeOfType<TraitSelect>().Traits.Single()))
-            .ShouldBe([("Quests", "Quest"), ("Unlisted", "Odd")]);
+            .ShouldBe([("Quests & Factions", "Quest"), ("Unlisted", "Odd")]);
     }
 
     [Fact]

@@ -3,7 +3,7 @@
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>What FIS's own categories leave out: pairs of tag lists, tags meaning nothing more specific, and homes for ungrouped tags.</summary>
+/// <summary>What FIS's own categories leave out: pairs of tag lists, and tags meaning nothing more specific.</summary>
 internal static class FisOverlay
 {
     /// <summary>Taggroups split into a pair of lists filling the two tag slots; their tags appear in no other taggroup.</summary>
@@ -30,13 +30,4 @@ internal static class FisOverlay
         ["meds"] = ["Aid"],
         ["drugs"] = ["Chem"],
     };
-
-    /// <summary>Lists for tags no container tab reaches.</summary>
-    public static readonly IReadOnlyList<(string Name, IReadOnlyList<string> Tags)> Ungrouped =
-    [
-        (Strings.OverlayQuests, ["Brotherhood", "Minutemen", "Institute", "Railroad", "VaultTec", "Companion", "Quest", "MainQuest", "DiamondCity", "Goodneighbor",
-            "Cabot", "Robot", "FarHarbor", "Acadia", "Atom", "Harbor", "NukaWorld", "Raid"]),
-        (Strings.OverlayRadio, ["Radio", "SilverShroud", "Warning", "Military", "Distress", "Skylane"]),
-        (Strings.OverlayExtra, ["Fire", "SkullCowboy", "Atom2", "Anarchy", "Energy", "StarOutline", "Defense2", "Biohazard", "Water", "Water2"]),
-    ];
 }

@@ -42,17 +42,8 @@
   <data name="NodeUnlisted" xml:space="preserve">
     <value>Не в списке</value>
   </data>
-  <data name="OverlayExtra" xml:space="preserve">
-    <value>Дополнительно</value>
-  </data>
   <data name="OverlayParts" xml:space="preserve">
     <value>Части</value>
-  </data>
-  <data name="OverlayQuests" xml:space="preserve">
-    <value>Задания</value>
-  </data>
-  <data name="OverlayRadio" xml:space="preserve">
-    <value>Радио</value>
   </data>
   <data name="OverlaySets" xml:space="preserve">
     <value>Наборы</value>

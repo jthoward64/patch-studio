@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Layout;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Fis;
@@ -44,7 +45,7 @@ public sealed class FisAddonTests
         var modlist = Modlist();
         modlist.Files[AddonFolder + "Mine.xml"] = Tags("""<tag keyword="MyPistol" icon="Mine.Pistol" addto-taggroup="pistols" />""");
 
-        Placed(modlist).ShouldBe([("Pistol", "Pistols"), ("Rifle", "Precious & Collectibles"), ("MyPistol", "Pistols")]);
+        Placed(modlist).ShouldBe([("Pistol", "Pistols"), ("Rifle", "Valuables & Collectibles"), ("MyPistol", "Pistols")]);
     }
 
     [Fact]
@@ -82,7 +83,7 @@ public sealed class FisAddonTests
     }
 
     [Fact]
-    public void CategoryAddonsEditTaggroupsTheirConditionsAllow()
+    public void CategoryAddonsEditTaggroupsButNoDefinitionUnderAConditionWhateverTheMcmSays()
     {
         var modlist = Modlist();
         modlist.Files["Interface/ItemSorter/FIS/Categories.Addons/Edit.xml"] = """
@@ -90,45 +91,100 @@ public sealed class FisAddonTests
               <taggroups>
                 <taggroup id="pistols" remove-tags="Pistol" />
                 <taggroup id="valuables" add-tags="Pistol" />
-                <taggroup id="valuables" name="«Hidden»" when="mcmini:FIS:Container:bShown==1" />
+                <taggroup id="valuables" remove-tags="Rifle" when="mcmini:FIS:Pipboy:bShown==1" />
               </taggroups>
             </TagCategories>
             """;
-        modlist.Files["MCM/Config/FIS/settings.ini"] = "[Container]\nbShown = 0\n";
+        modlist.Files["MCM/Settings/FIS.ini"] = "[Pipboy]\nbShown=1\n";
 
-        Placed(modlist).ShouldBe([("Pistol", "Precious & Collectibles"), ("Rifle", "Precious & Collectibles")]);
+        Placed(modlist).ShouldBe([("Pistol", "Valuables & Collectibles"), ("Rifle", "Valuables & Collectibles")]);
+    }
+
+    [Fact]
+    public void AnAddonsTaggroupTheTreeDoesNotNameShowsUnderTheTabOfTheCategoryATabListingItShows()
+    {
+        var modlist = Modlist();
+        modlist.Files[AddonFolder + "Pack.xml"] = Tags("""<tag keyword="PackHoodie" icon="Pack.Hoodie" addto-taggroup="MyPack" /><tag keyword="PackHat" icon="Pack.Hat" /><tag keyword="Vtaw6Bikini" icon="Pack.Bikini" />""");
+        modlist.Files["Interface/ItemSorter/FIS/Categories.Addons/Pack.xml"] = """
+            <TagCategories>
+              <taggroups>
+                <taggroup id="MyPack" name="«My Pack»" />
+                <taggroup id="clothes" name="«Clothes»" tags="PackHat" />
+              </taggroups>
+              <container>
+                <tab id="con_apparel" src="APPAREL" />
+                <tab id="con_apparel" when="mcmini:FIS:Container:bPack==1" add-taggroups="MyPack" />
+              </container>
+            </TagCategories>
+            """;
+
+        var session = BuiltPatchers.Open("fis", modlist);
+
+        session.Traits.Single(t => t.Info.Name == "PackHoodie").Info.Category.ShouldBe("My Pack");
+        // its own lone tag is no default, since choosing it is also how its packs are reached
+        var packs = Branch(session.Layout, "Apparel", "Clothing Packs");
+        packs.Default.ShouldBeNull();
+        var parts = packs.Content.ShouldBeOfType<TraitSection>().Children;
+        parts[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["Vtaw6Bikini"]);
+        var pack = parts[1].ShouldBeOfType<TraitChoice>().Branches.ShouldHaveSingleItem();
+        (pack.Name, pack.Default).ShouldBe(("My Pack", "PackHoodie"));
+    }
+
+    [Fact]
+    public void ATagInNoTaggroupShowsUnderTheFirstGroupOfTheTreeTakingIt()
+    {
+        var modlist = Modlist();
+        modlist.Files[AddonFolder + "Parts.xml"] = Tags("""<tag keyword="SGT1" icon="ha_sight_1" /><tag keyword="Unheard" icon="Mine.Odd" />""");
+
+        var session = BuiltPatchers.Open("fis", modlist);
+
+        Placed(modlist).ShouldBe([("Pistol", "Pistols"), ("Rifle", "Valuables & Collectibles"), ("SGT1", "Weapon Parts"), ("Unheard", "FIS")]);
+        Branch(session.Layout, "Mods").Content.ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["SGT1"]);
+        Branch(session.Layout, "Other").Content.ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["Unheard"]);
     }
 
     [Fact]
     public void ThePlayersMcmSettingOverridesTheShippedOne()
     {
-        var modlist = HiddenUnlessShown();
-        modlist.Files["MCM/Settings/FIS.ini"] = "[Container]\nbShown=1\n";
+        var (modlist, rifle) = TaggedInAngles();
+        modlist.Files["MCM/Config/FallUI/settings.ini"] = "[Itemlist]\niItemTagDetectMode=1\nsItemTagDetectRegExp=^\\{(.+?)\\} ?\n";
+        Shows(modlist, rifle).ShouldBeFalse();
 
-        Placed(modlist).ShouldBe([("Pistol", "Pistols"), ("Rifle", "Hidden")]);
+        modlist.Files["MCM/Settings/FallUI.ini"] = "[Itemlist]\nsItemTagDetectRegExp=^<(.+?)> ?\n";
+
+        Shows(modlist, rifle).ShouldBeTrue();
     }
 
     [Fact]
     public void AKeyThePlayerNeverSetKeepsItsShippedValue()
     {
-        var modlist = HiddenUnlessShown();
-        modlist.Files["MCM/Settings/FIS.ini"] = "[Container]\nbOther=1\n";
+        var (modlist, rifle) = TaggedInAngles();
+        modlist.Files["MCM/Config/FallUI/settings.ini"] = "[Itemlist]\niItemTagDetectMode=1\nsItemTagDetectRegExp=^<(.+?)> ?\n";
+        modlist.Files["MCM/Settings/FallUI.ini"] = "[Itemlist]\nbOther=1\n";
 
-        Placed(modlist).ShouldBe([("Pistol", "Pistols"), ("Rifle", "Precious & Collectibles")]);
+        Shows(modlist, rifle).ShouldBeTrue();
     }
 
-    private static TestModlist HiddenUnlessShown()
+    private static (TestModlist Modlist, Weapon Rifle) TaggedInAngles()
     {
-        var modlist = Modlist();
-        modlist.Files["Interface/ItemSorter/FIS/Categories.Addons/Edit.xml"] = """
-            <TagCategories>
-              <taggroups>
-                <taggroup id="valuables" name="«Hidden»" when="mcmini:FIS:Container:bShown==1" />
-              </taggroups>
-            </TagCategories>
-            """;
-        modlist.Files["MCM/Config/FIS/settings.ini"] = "[Container]\nbShown = 0\n";
-        return modlist;
+        var mod = new Fallout4Mod(ModKey.FromFileName("Guns.esp"), Fallout4Release.Fallout4);
+        var rifle = mod.Weapons.AddNew("Rifle");
+        rifle.Name = "<Rifle> Hunting Rifle";
+        return (Modlist(mod), rifle);
+    }
+
+    private static bool Shows(TestModlist modlist, Weapon rifle) =>
+        BuiltPatchers.Open("fis", modlist).Traits.Single(t => t.Info.Name == "Rifle").IsPresent(modlist.Context(rifle));
+
+    // the branch at a path of names from the tab choice down, through choices a lone branch was folded out of
+    private static TraitBranch Branch(TraitNode layout, params string[] path)
+    {
+        var branch = layout.ShouldBeOfType<TraitChoice>().Branches.Single(b => b.Name == path[0]);
+        foreach (var name in path.Skip(1))
+        {
+            branch = branch.Content.ShouldBeOfType<TraitChoice>().Branches.Single(b => b.Name == name);
+        }
+        return branch;
     }
 
     private static List<(string Tag, string? Category)> Placed(TestModlist modlist) =>

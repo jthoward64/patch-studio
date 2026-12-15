@@ -94,24 +94,6 @@ public sealed class FisLoadTests
         log.Lines.ShouldHaveSingleItem().ShouldContain("^(a|aa|Rifle)+( |$)", Case.Sensitive);
     }
 
-    [Theory]
-    [InlineData("99999999999")]
-    [InlineData("١")]
-    public void AWhenNumberAnIntCannotHoldOrThatIsNotAsciiDigitsDoesNotHold(string number)
-    {
-        var modlist = Modlist();
-        modlist.Files["Interface/ItemSorter/FIS/Categories.Addons/Edit.xml"] = $"""
-            <TagCategories>
-              <taggroups>
-                <taggroup id="rifles" name="«Hidden»" when="mcmini:FIS:Container:bShown=={number}" />
-              </taggroups>
-            </TagCategories>
-            """;
-        modlist.Files["MCM/Config/FIS/settings.ini"] = "[Container]\nbShown = 1\n";
-
-        BuiltPatchers.Open("fis", modlist).Traits.Select(t => (t.Info.Name, t.Info.Category)).ShouldBe([("Pistol", "Pistols"), ("Rifle", "Rifles")]);
-    }
-
     private Weapon Weapon(string name)
     {
         var weapon = _mod.Weapons.AddNew("Gun" + _mod.Weapons.Count);

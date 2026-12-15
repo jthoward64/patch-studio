@@ -14,6 +14,7 @@ internal sealed class FisSession : IPatcherSession
     private readonly FisConfig _config;
     private readonly FisInstanceNames _names;
     private readonly Lazy<TraitNode> _layout;
+    private readonly FisPlacement _placement;
 
     public FisSession(FisConfig config, IModlistContext modlist, ILogger log)
     {
@@ -25,7 +26,9 @@ internal sealed class FisSession : IPatcherSession
         var chosen = books.Chosen;
         var packs = chosen is not null;
         var actions = chosen is null ? [] : CsTraits.For(chosen.Edits.Where(e => !FisEcoRecipe.IsEntryPoint(e.Edit, e.Plugin)), chosen.Targets);
-        _layout = new(() => FisLayout.Build(config, packs, actions));
+        var placement = new FisPlacement(config);
+        _placement = placement;
+        _layout = new(() => FisLayout.Build(config, placement, packs, actions));
         Recipes =
         [
             new FisRecipe(config, modlist, _names, books, packs ? configuration : null),
@@ -70,6 +73,5 @@ internal sealed class FisSession : IPatcherSession
         }
     }
 
-    private string? Category(string tag) =>
-        _config.Categories.Groups.FirstOrDefault(g => g.Tags.Contains(tag))?.Name is { } name ? _config.Names.Text(name) : null;
+    private string? Category(string tag) => _placement.Category(tag);
 }

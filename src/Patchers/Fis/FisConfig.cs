@@ -57,7 +57,7 @@ internal sealed record FisConfig(FisTags Tags, FisColors Colors, FisCategories C
             tags.Read(configuration);
         }
 
-        var categories = new FisCategories(mcm);
+        var categories = new FisCategories();
         var categoriesUse = uses.Elements("tagCategories").FirstOrDefault();
         if ((string?)categoriesUse?.Attribute("path") is { Length: > 0 } path && FisXml.Read(modlist, "Interface/" + path, log) is { } mainCategories)
         {

@@ -4182,4 +4182,7 @@
   <data name="RebindSummary" xml:space="preserve">
     <value>The project is now bound to {0}. Records the project names that this modlist lacks: {1}. Layers whose type no installed patcher writes: {2}.</value>
   </data>
+  <data name="ProjectFolderType" xml:space="preserve">
+    <value>PatchStudio project</value>
+  </data>
 </root>

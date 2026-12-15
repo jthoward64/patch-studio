@@ -4128,4 +4128,7 @@
   <data name="RebindSummary" xml:space="preserve">
     <value>El proyecto ahora está vinculado a {0}. Registros que nombra el proyecto y que faltan en esta modlist: {1}. Capas cuyo tipo no escribe ningún parcheador instalado: {2}.</value>
   </data>
+  <data name="ProjectFolderType" xml:space="preserve">
+    <value>Proyecto de PatchStudio</value>
+  </data>
 </root>

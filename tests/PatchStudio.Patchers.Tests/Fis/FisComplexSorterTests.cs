@@ -35,7 +35,6 @@ public sealed class FisComplexSorterTests
         suggestion.ShouldBe(new Suggestion("fis:Bra", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini"));
         session.Traits.Single(t => t.Info.Name == "Bra").Expand(modlist.Context(bra)).ShouldBe(
         [
-            new Edit(bra.FormKey, new SetName("Gear")),
             new Edit(bra.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Bra]")),
         ]);
     }
@@ -62,7 +61,6 @@ public sealed class FisComplexSorterTests
         recipe.Suggest(modlist.Context(note), RecipeAsk.Shown).ShouldBeEmpty();
         session.Traits.Single(t => t.Info.Name == "Radio").Expand(modlist.Context(station)).ShouldBe(
         [
-            new Edit(station.FormKey, new SetName("Gear Radio")),
             new Edit(station.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Radio]")),
         ]);
     }

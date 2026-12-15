@@ -4128,4 +4128,7 @@
   <data name="RebindSummary" xml:space="preserve">
     <value>Das Projekt ist jetzt mit {0} verbunden. Vom Projekt genannte Datensätze, die dieser Modliste fehlen: {1}. Ebenen, deren Typ kein installierter Patcher schreibt: {2}.</value>
   </data>
+  <data name="ProjectFolderType" xml:space="preserve">
+    <value>PatchStudio-Projekt</value>
+  </data>
 </root>

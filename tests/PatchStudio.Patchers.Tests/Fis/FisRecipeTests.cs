@@ -33,7 +33,6 @@ public sealed class FisRecipeTests
         suggestion.ShouldBe(new Suggestion("fis:Shotgun", "Has the ma_DoubleBarrelShotgun keyword"));
         session.Traits.Single(t => "fis:" + t.Info.Name == suggestion.Trait).Expand(modlist.Context(gun)).ShouldBe(
         [
-            new Edit(gun.FormKey, new SetName("Double-Barrel Shotgun")),
             new Edit(gun.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Shotgun]")),
         ]);
     }
@@ -107,7 +106,6 @@ public sealed class FisRecipeTests
         trait.AppliesTo(modlist.Context(inner)).ShouldBeFalse();
         trait.Expand(modlist.Context(outer)).ShouldBe(
         [
-            new Edit(outer.FormKey, new SetName("Kellogg's Shotgun")),
             new Edit(outer.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Shotgun]")),
         ]);
     }

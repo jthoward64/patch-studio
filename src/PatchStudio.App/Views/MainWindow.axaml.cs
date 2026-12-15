@@ -99,11 +99,19 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             }));
             disposables(ViewModel.PickProjectToSave.RegisterHandler(async context =>
             {
-                var picked = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = context.Input }).ConfigureAwait(true);
+                var picked = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+                {
+                    SuggestedFileName = context.Input,
+                    FileTypeChoices = [ProjectFolder],
+                    SuggestedFileType = ProjectFolder,
+                }).ConfigureAwait(true);
                 context.SetOutput(picked?.TryGetLocalPath());
             }));
         });
     }
+
+    // no patterns, so the portal's own "*" filter cannot come back as an extension on the folder's name
+    private static readonly FilePickerFileType ProjectFolder = new(Strings.ProjectFolderType) { MimeTypes = ["inode/directory"] };
 
     // before the window is shown, so a compositor restoring its session overrides it
     protected override void OnDataContextChanged(EventArgs e)

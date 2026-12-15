@@ -31,7 +31,10 @@ internal static class FisNaming
             yield break;
         }
         var parsed = config.Parse(name);
-        yield return new TraitEdit(owner, new Edit(record.FormKey, new SetName(parsed.Rest)));
+        if (parsed.Rest != name)
+        {
+            yield return new TraitEdit(owner, new Edit(record.FormKey, new SetName(parsed.Rest)));
+        }
         var firstTag = first?.Keyword ?? parsed.First;
         var secondTag = second?.Keyword ?? (first is null ? parsed.Second : null);
         if (string.Join(' ', new[] { firstTag, secondTag }.OfType<string>().Select(t => $"[{t}]")) is { Length: > 0 } tags)

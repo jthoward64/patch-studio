@@ -526,6 +526,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         }
     }
 
+    /// <summary>Whether every record asked to be listed again has been, and shows it.</summary>
+    internal bool ListSettled => _relisting is { Count: 0 };
+
     private int Done(int by)
     {
         if (SelectedRows.Count > 0)

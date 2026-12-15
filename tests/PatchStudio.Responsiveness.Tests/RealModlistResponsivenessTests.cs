@@ -165,22 +165,22 @@ public sealed class RealModlistResponsivenessTests
 
             var trait = project.Session!.Patchers.Traits.First(t => t.Patcher.Id == "vanilla").QualifiedName;
             var hundred = records.Rows.Take(100).Select(r => r.Record.FormKey).ToList();
-            await steps.Run("apply a Trait to 100", () => project.Act.Execute([new ApplyTrait(trait, hundred)]).Subscribe(), () => project.IsDirty).ConfigureAwait(true);
+            await steps.Run("apply a Trait to 100", () => project.Act.Execute([new ApplyTrait(trait, hundred)]).Subscribe(), () => project.IsDirty && records.ListSettled).ConfigureAwait(true);
             await steps.Run("export plan shown", () => main.Export.Execute().Subscribe(), () => export is { Plan.Lines.Count: > 0 }, () => export is null ? "no export dialog" : "no plan yet").ConfigureAwait(true);
             closeExport.SetResult();
-            await steps.Run("undo", () => project.Undo.Execute().Subscribe(), () => !project.IsDirty).ConfigureAwait(true);
+            await steps.Run("undo", () => project.Undo.Execute().Subscribe(), () => !project.IsDirty && records.ListSettled).ConfigureAwait(true);
 
             var untouched = records.Rows.First(r => !r.Edited);
             await steps.Run("select an unchanged armor", () => Select(records, [untouched]), () => Shows(traits.Summary, 1)).ConfigureAwait(true);
             await steps.Gated(
                 "apply a Trait to 1", () => project.Act.Execute([new ApplyTrait(trait, [untouched.Record.FormKey])]).Subscribe(),
-                () => untouched.Edited && !project.Busy!.Working,
-                () => steps.Run("undo to try again", () => project.Undo.Execute().Subscribe(), () => !untouched.Edited && !project.Busy!.Working),
+                () => untouched.Edited && !project.Busy!.Working && records.ListSettled,
+                () => steps.Run("undo to try again", () => project.Undo.Execute().Subscribe(), () => !untouched.Edited && !project.Busy!.Working && records.ListSettled),
                 Toggle, ToggleTries).ConfigureAwait(true);
             await steps.Gated(
                 "take the Trait off 1", () => project.Act.Execute([new RemoveTrait(trait, [untouched.Record.FormKey])]).Subscribe(),
-                () => !untouched.Edited && !project.Busy!.Working,
-                () => steps.Run("undo to try again", () => project.Undo.Execute().Subscribe(), () => untouched.Edited && !project.Busy!.Working),
+                () => !untouched.Edited && !project.Busy!.Working && records.ListSettled,
+                () => steps.Run("undo to try again", () => project.Undo.Execute().Subscribe(), () => untouched.Edited && !project.Busy!.Working && records.ListSettled),
                 Toggle, ToggleTries).ConfigureAwait(true);
 
             await Recipes(project, records, steps).ConfigureAwait(true);
@@ -218,12 +218,12 @@ public sealed class RealModlistResponsivenessTests
             Task? running = null;
             await steps.Run(
                 $"run {id} on {count}", () => running = project.RunRecipesFor.Execute(spread).ToTask(),
-                () => running is { IsCompleted: true } && !project.Busy!.Working, () => project.Busy!.Shown?.Text ?? "not done").ConfigureAwait(true);
+                () => running is { IsCompleted: true } && !project.Busy!.Working && records.ListSettled, () => project.Busy!.Shown?.Text ?? "not done").ConfigureAwait(true);
             await running!.ConfigureAwait(true);
             while (project.Session!.Actions.Count > before)
             {
                 var left = project.Session.Actions.Count;
-                await steps.Run("  undo them", () => project.Undo.Execute().Subscribe(), () => project.Session.Actions.Count < left && !project.Busy!.Working).ConfigureAwait(true);
+                await steps.Run("  undo them", () => project.Undo.Execute().Subscribe(), () => project.Session.Actions.Count < left && !project.Busy!.Working && records.ListSettled).ConfigureAwait(true);
             }
         }
     }

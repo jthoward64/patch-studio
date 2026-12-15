@@ -28,6 +28,9 @@ internal sealed class CsTagSet
 
     public bool Has(string ident) => _tags.TryGetValue(ident, out var tag) && tag.Length > 0;
 
+    /// <summary>The first ident the set gives a tag, without its brackets, itself rather than through a fallback; null when none does.</summary>
+    public string? Direct(string tag) => _tags.FirstOrDefault(t => t.Value.Length > 0 && Keyword(t.Value) == tag).Key;
+
     /// <summary>The ident's tag, without its brackets, following fallbacks; null when none resolves.</summary>
     public string? Resolve(string ident) => Text(ident) is { } text ? Keyword(text) : null;
 

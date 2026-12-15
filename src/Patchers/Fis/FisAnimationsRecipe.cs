@@ -8,7 +8,7 @@ namespace PatchStudio.Patchers.Fis;
 
 /// <summary>
 /// Immersive Animation Framework's keywords on food, drink and chems, by the item sorting tag Complex Sorter finds, with the rules of its
-/// own plugin for the framework or of Angel's ALCH Enhancements and IAF.
+/// own plugin for the framework or of Angel's ALCH Enhancements and IAF; an item showing another tag than that one goes by the tag it shows.
 /// </summary>
 internal sealed class FisAnimationsRecipe : IRecipe
 {
@@ -18,13 +18,15 @@ internal sealed class FisAnimationsRecipe : IRecipe
     private const string Signature = "ALCH";
     private const string VanillaName = "bVanilla";
 
+    private readonly FisConfig _config;
     private readonly Dictionary<string, FisClaim> _rules;
     private readonly ChoiceSetting _rule;
     private readonly ToggleSetting _vanilla;
     private readonly (ToggleSetting Setting, string Name)[] _kinds;
 
-    private FisAnimationsRecipe(List<FisClaim> claims)
+    private FisAnimationsRecipe(List<FisClaim> claims, FisConfig config)
     {
+        _config = config;
         _rules = claims.ToDictionary(c => c.Plugin.Id, StringComparer.OrdinalIgnoreCase);
         // the first the user animates with in Complex Sorter, else the first found
         var preferred = claims.FirstOrDefault(c => c.Book.IsActive(c.Plugin) && Names.Any(c.Toggle)) ?? claims[0];
@@ -57,10 +59,10 @@ internal sealed class FisAnimationsRecipe : IRecipe
     public IReadOnlySet<string> Traits { get; }
 
     /// <returns>Null when the data folder has neither plugin or the load order does not meet their requirements.</returns>
-    public static FisAnimationsRecipe? For(CsRuleBook book)
+    public static FisAnimationsRecipe? For(CsRuleBook book, FisConfig config)
     {
         List<FisClaim> claims = [.. new[] { Iaf, Angel }.Select(book.Plugin).OfType<CsPlugin>().Select(p => new FisClaim(p, book))];
-        return claims.Count == 0 ? null : new FisAnimationsRecipe(claims);
+        return claims.Count == 0 ? null : new FisAnimationsRecipe(claims, config);
     }
 
     public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask)
@@ -75,6 +77,7 @@ internal sealed class FisAnimationsRecipe : IRecipe
         {
             return [];
         }
-        return FisClaim.Suggested(rules.Actions(record, [.. _kinds.Select(k => (k.Name, (object)ask.Value(k.Setting))), (VanillaName, ask.Value(_vanilla))]), ask);
+        var shown = record.Name is { } name ? _config.Parse(name).First : null;
+        return FisClaim.Suggested(rules.Actions(record, [.. _kinds.Select(k => (k.Name, (object)ask.Value(k.Setting))), (VanillaName, ask.Value(_vanilla))], shown), ask);
     }
 }

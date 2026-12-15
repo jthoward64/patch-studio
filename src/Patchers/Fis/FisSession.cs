@@ -32,7 +32,7 @@ internal sealed class FisSession : IPatcherSession
         Recipes =
         [
             new FisRecipe(config, modlist, _names, books, packs ? configuration : null),
-            .. chosen is null ? [] : PluginRecipes(chosen),
+            .. chosen is null ? [] : PluginRecipes(chosen, config),
         ];
         var paired = FisOverlay.Pairs.Values.SelectMany(p => p.Tags).ToHashSet(StringComparer.Ordinal);
         var tags = config.Tags.All.Select(t => t.Keyword).ToList();
@@ -59,9 +59,9 @@ internal sealed class FisSession : IPatcherSession
     }
 
     // the hand-written types, then a type of its own for each other plugin whose rules change records
-    private static IEnumerable<IRecipe> PluginRecipes(CsRuleBook book) =>
+    private static IEnumerable<IRecipe> PluginRecipes(CsRuleBook book, FisConfig config) =>
     [
-        .. new IRecipe?[] { FisEcoRecipe.For(book), FisMoveRecipesRecipe.For(book), FisAnimationsRecipe.For(book) }.OfType<IRecipe>(),
+        .. new IRecipe?[] { FisEcoRecipe.For(book), FisMoveRecipesRecipe.For(book), FisAnimationsRecipe.For(book, config) }.OfType<IRecipe>(),
         .. book.Plugins.Where(p => !FisClaim.Claimed.Contains(p.Id) && CsRuleBook.Edited(p).Any()).Select(p => new FisPluginRecipe(p, book)),
     ];
 

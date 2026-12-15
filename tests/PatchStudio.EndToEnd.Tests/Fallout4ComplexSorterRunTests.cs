@@ -33,6 +33,63 @@ public sealed class Fallout4ComplexSorterRunTests
         $bArmourINNR, KEYWORDS contains ArmorTypePower, not INRD exists = SPECIAL:SetFieldRecRef:INRD:INNR:dn_PowerArmor
         """;
 
+    private const string Tagger = """
+        [Plugin]
+        id = tagger
+        activeDefault = true
+        useTagSet = FIS
+        [Rules.ALCH]
+        EDID contains Stew = food_stew
+        * = food
+        [TagSet.FIS]
+        food_stew=[Soup]
+        food=[Food]
+        """;
+
+    private const string AngelPlugin = """
+        [Plugin]
+        id = AngelALCHEnhandIAF
+        name = Angel's ALCH Enhancements and IAF
+        activeDefault = false
+        task = ItemSorterTags:Item sorter tags
+        [Settings]
+        bFood = setting:bool:true:"Add animations to eatables"
+        [Rules.ALCH.afterMatch]
+        $bFood,SPECIAL:TagIdent equals food_stew = SPECIAL:AddKeyword:IAF_EatSoupBowl_Keyword, SPECIAL:EndRuleset
+        """;
+
+    [Fact]
+    public void AnimationsGoByAFisTagTheUserPickedInTheProject()
+    {
+        using var tree = new TempTree();
+        var game = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var iaf = new Fallout4Mod(ModKey.FromFileName("ImmersiveAnimationFramework.esp"), Fallout4Release.Fallout4);
+        iaf.Keywords.AddNew("IAF_EatSoupBowl_Keyword");
+        var gear = new Fallout4Mod(ModKey.FromFileName("Gear.esp"), Fallout4Release.Fallout4);
+        var bread = gear.Ingestibles.AddNew("Gear_Bread");
+        bread.Name = "Bread";
+        tree.Dir("game/Data/Complex Sorter/Plugins");
+        game.WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        iaf.WriteToBinary(tree.Path("game/Data/ImmersiveAnimationFramework.esp"));
+        gear.WriteToBinary(tree.Path("game/Data/Gear.esp"));
+        File.WriteAllText(tree.Path("game/Data/Complex Sorter/Plugins/Tagger.ini"), Tagger);
+        File.WriteAllText(tree.Path("game/Data/Complex Sorter/Plugins/Angel_ALCHEnhancements+IAF.ini"), AngelPlugin);
+        tree.Dir("game/Data/Interface/ItemSorter");
+        File.WriteAllText(
+            tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"),
+            """<TagConfiguration><tags iconLibraryFile="Lib.swf"><tag keyword="Soup" icon="I.Soup" /><tag keyword="Food" icon="I.Food" /></tags></TagConfiguration>""");
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*ImmersiveAnimationFramework.esp\n*Gear.esp\n")));
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var ingestible = session.Records.Kind("Ingestible");
+        var ask = new SuggestionAsk([.. session.Patchers.Recipes.Where(r => r.Recipe.Type?.Id == "fis:animations")], Running: true);
+        List<string> Suggested() =>
+            [.. session.RunRecipes(session.Contexts(ingestible, session.Records.Catalog(ingestible).Records), ask, TestContext.Current.CancellationToken).Suggestions.Select(s => s.Trait.QualifiedName)];
+
+        Suggested().ShouldBeEmpty();
+        session.Do([new ApplyTrait("fis:Soup", [bread.FormKey])]).Problems.ShouldBeEmpty();
+        Suggested().ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword"]);
+    }
+
     [Fact]
     public void EcosRunReadsAKeywordTheUserAddedInTheProject()
     {

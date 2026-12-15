@@ -203,7 +203,9 @@ internal sealed class CsRuleBook
     /// <param name="record">The record.</param>
     /// <param name="plugin">The plugin, one of <see cref="Plugins"/>.</param>
     /// <param name="settings">The run's setting values by id; a plugin setting not among them takes its default.</param>
-    public IReadOnlyList<(string Trait, string File)> Actions(IRecordContext record, CsPlugin plugin, IReadOnlyDictionary<string, object> settings)
+    /// <param name="shown">The tag the item shows, without its brackets; item sorting goes on from an ident the tag set gives it, unless the
+    /// ident its rules find already resolves to it.</param>
+    public IReadOnlyList<(string Trait, string File)> Actions(IRecordContext record, CsPlugin plugin, IReadOnlyDictionary<string, object> settings, string? shown = null)
     {
         var applied = new List<(CsEdit Edit, CsRuleSet Set)>();
         if (_links.For(record) is { } item)
@@ -212,7 +214,7 @@ internal sealed class CsRuleBook
             // a task its own rules change nothing of the record's type in needs no run
             foreach (var task in plugin.Tasks.Where(t => plugin.Changes(t, item.Signature)))
             {
-                _ = Run(item, task, settings, (plugin.Id, running), applied);
+                _ = Run(item, task, settings, (plugin.Id, running), applied, task == CsNames.ItemSorterTags ? shown : null);
             }
         }
         return [.. applied.Where(a => a.Set.Plugin == plugin.Id && Targets.Of(a.Edit) is not null).Select(a => (a.Edit.Trait, a.Set.File))];
@@ -221,7 +223,8 @@ internal sealed class CsRuleBook
     // the task's prefilters keep the record, the first set giving an ident decides, and after-match sets may change it; without Complex
     // Sorter's own item sorting plugin, item sorting keeps a record no prefilter decides, as that plugin would
     private (string Ident, string File)? Run(
-        CsRecord item, string task, IReadOnlyDictionary<string, object> settings, (string Key, List<CsPlugin> Plugins) running, List<(CsEdit, CsRuleSet)>? applied)
+        CsRecord item, string task, IReadOnlyDictionary<string, object> settings, (string Key, List<CsPlugin> Plugins) running, List<(CsEdit, CsRuleSet)>? applied,
+        string? shown = null)
     {
         var state = new CsState("", settings, Section);
         var decided = Sets(item, task, running, prefilter: true).Select(s => s.Decide(item, state)).FirstOrDefault(d => d is "IGNORE" or "KEEP");
@@ -237,6 +240,10 @@ internal sealed class CsRuleBook
                 (ident, file) = (found, set.File);
                 break;
             }
+        }
+        if (shown is not null && _tags.Resolve(ident) != shown && _tags.Direct(shown) is { } picked)
+        {
+            ident = picked;
         }
         foreach (var set in Sets(item, task, running, prefilter: false, afterMatch: true))
         {

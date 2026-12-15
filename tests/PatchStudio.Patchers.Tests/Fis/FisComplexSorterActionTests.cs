@@ -481,6 +481,13 @@ public sealed class FisComplexSorterActionTests
         Run(apple, ("animate-vanilla", true)).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatGeneric_Keyword"]);
         Run(stew, ("animation-rules", "AngelALCHEnhandIAF")).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword"]);
         Run(bread, ("animation-rules", "AngelALCHEnhandIAF")).ShouldBeEmpty();
+        Shown(bread, "[Soup] Bread").ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatStewBowl_Keyword"]);
+        Shown(stew, "[Food] Stew").ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatGeneric_Keyword"]);
+        Shown(stew, "[Soup] Stew").ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatStewBowl_Keyword"]);
+
+        // the item as a layer that tagged it by hand leaves it
+        List<string> Shown(Ingestible food, string name) =>
+            [.. animations.Suggest(EffectiveContext.Of(modlist.Context(food), [new Edit(food.FormKey, new SetName(name))], modlist), RecipeAsks.Run()).Select(s => s.Trait)];
     }
 
     [Theory]

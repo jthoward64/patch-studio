@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SettingRules" xml:space="preserve">
+    <value>ルール</value>
+  </data>
+  <data name="ColumnCondition" xml:space="preserve">
+    <value>条件</value>
+  </data>
+  <data name="ConditionHasKeyword" xml:space="preserve">
+    <value>キーワードあり</value>
+  </data>
+  <data name="ConditionNameContains" xml:space="preserve">
+    <value>名前に含む</value>
+  </data>
+  <data name="ConditionEditorIdContains" xml:space="preserve">
+    <value>エディター ID に含む</value>
+  </data>
+  <data name="ColumnText" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="ColumnElse" xml:space="preserve">
+    <value>それ以外</value>
+  </data>
+  <data name="ColumnElseDescription" xml:space="preserve">
+    <value>このルールに一致したら、次の「それ以外」なしのルールまで（それを含めて）後続のルールを飛ばします</value>
+  </data>
+  <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
+    <value>ゲーム本体のプラグインのアイテムは変更しません</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>アイテムの価値を再評価</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>鍛冶場で作るアイテムの価値を、レシピの材料の価値から、素材・パーク・キーワード・名前に対するルールで倍率をかけて設定します。matortheeternal の xEdit スクリプト Re-Evaluator から移植。</value>
+  </data>
+  <data name="SettingRulesDescription" xml:space="preserve">
+    <value>順に読み取ります。一致したルールごとに値に倍率をかけます。「それ以外」があると、続くルールのうち最初に一致したものだけが使われます。</value>
+  </data>
+  <data name="ConditionHasItem" xml:space="preserve">
+    <value>レシピで使う</value>
+  </data>
+  <data name="ConditionHasPerkCondition" xml:space="preserve">
+    <value>レシピに必要なパーク</value>
+  </data>
+  <data name="ColumnTextDescription" xml:space="preserve">
+    <value>材料、パーク、キーワードのエディター ID、または検索するテキスト（大文字と小文字を区別）</value>
+  </data>
+  <data name="ColumnMultiplier" xml:space="preserve">
+    <value>倍率</value>
+  </data>
+  <data name="ColumnMultiplierDescription" xml:space="preserve">
+    <value>ルールに一致したときに値にかける倍率（例: 2.5）</value>
+  </data>
+  <data name="SettingIgnoreGameItems" xml:space="preserve">
+    <value>ゲーム本体のアイテムを無視</value>
+  </data>
+</root>

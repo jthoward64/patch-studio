@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SettingRules" xml:space="preserve">
+    <value>Reglas</value>
+  </data>
+  <data name="ColumnCondition" xml:space="preserve">
+    <value>Condición</value>
+  </data>
+  <data name="ConditionHasKeyword" xml:space="preserve">
+    <value>Tiene palabra clave</value>
+  </data>
+  <data name="ConditionNameContains" xml:space="preserve">
+    <value>El nombre contiene</value>
+  </data>
+  <data name="ConditionEditorIdContains" xml:space="preserve">
+    <value>El ID de editor contiene</value>
+  </data>
+  <data name="ColumnText" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="ColumnElse" xml:space="preserve">
+    <value>Si no</value>
+  </data>
+  <data name="ColumnElseDescription" xml:space="preserve">
+    <value>Si esta regla coincide, se omiten las siguientes hasta la próxima sin Si no, incluida</value>
+  </data>
+  <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
+    <value>Dejar como están los objetos de los plugins del propio juego</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Revalorar objetos</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Fija el valor de cada objeto forjado según lo que valen los ingredientes de su receta, escalado por reglas sobre sus materiales, perks, palabras clave y nombres. Portado del script de xEdit Re-Evaluator de matortheeternal.</value>
+  </data>
+  <data name="SettingRulesDescription" xml:space="preserve">
+    <value>Se leen en orden: cada regla que coincide multiplica el valor. Con Si no, solo cuenta la primera coincidencia de una serie de reglas.</value>
+  </data>
+  <data name="ConditionHasItem" xml:space="preserve">
+    <value>La receta usa</value>
+  </data>
+  <data name="ConditionHasPerkCondition" xml:space="preserve">
+    <value>La receta requiere el perk</value>
+  </data>
+  <data name="ColumnTextDescription" xml:space="preserve">
+    <value>El ID de editor del ingrediente, perk o palabra clave, o el texto que buscar, distinguiendo mayúsculas</value>
+  </data>
+  <data name="ColumnMultiplier" xml:space="preserve">
+    <value>Multiplicador</value>
+  </data>
+  <data name="ColumnMultiplierDescription" xml:space="preserve">
+    <value>Por cuánto se multiplica el valor cuando la regla coincide, como 2.5</value>
+  </data>
+  <data name="SettingIgnoreGameItems" xml:space="preserve">
+    <value>Ignorar los objetos del propio juego</value>
+  </data>
+</root>

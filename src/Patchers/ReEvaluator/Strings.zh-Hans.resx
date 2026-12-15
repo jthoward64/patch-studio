@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SettingRules" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="ColumnCondition" xml:space="preserve">
+    <value>条件</value>
+  </data>
+  <data name="ConditionHasKeyword" xml:space="preserve">
+    <value>具有关键字</value>
+  </data>
+  <data name="ConditionNameContains" xml:space="preserve">
+    <value>名称包含</value>
+  </data>
+  <data name="ConditionEditorIdContains" xml:space="preserve">
+    <value>编辑器 ID 包含</value>
+  </data>
+  <data name="ColumnText" xml:space="preserve">
+    <value>文本</value>
+  </data>
+  <data name="ColumnElse" xml:space="preserve">
+    <value>否则</value>
+  </data>
+  <data name="ColumnElseDescription" xml:space="preserve">
+    <value>此规则匹配时，跳过其后的规则，直到并包括下一条未勾选“否则”的规则</value>
+  </data>
+  <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
+    <value>保持游戏自带插件中的物品不变</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>重新评估物品价值</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>根据配方材料的价值设置每件在锻造炉制作的物品的价值，并按其材料、技能、关键字和名称的规则缩放。移植自 matortheeternal 的 xEdit 脚本 Re-Evaluator。</value>
+  </data>
+  <data name="SettingRulesDescription" xml:space="preserve">
+    <value>按顺序读取：每条匹配的规则都会乘以价值。勾选“否则”时，一串规则中只有第一个匹配生效。</value>
+  </data>
+  <data name="ConditionHasItem" xml:space="preserve">
+    <value>配方使用</value>
+  </data>
+  <data name="ConditionHasPerkCondition" xml:space="preserve">
+    <value>配方需要技能</value>
+  </data>
+  <data name="ColumnTextDescription" xml:space="preserve">
+    <value>材料、技能或关键字的编辑器 ID，或要查找的文本，区分大小写</value>
+  </data>
+  <data name="ColumnMultiplier" xml:space="preserve">
+    <value>倍数</value>
+  </data>
+  <data name="ColumnMultiplierDescription" xml:space="preserve">
+    <value>规则匹配时价值所乘的数，例如 2.5</value>
+  </data>
+  <data name="SettingIgnoreGameItems" xml:space="preserve">
+    <value>忽略游戏本身的物品</value>
+  </data>
+</root>

@@ -5,6 +5,7 @@
 
 using System.Globalization;
 using PatchStudio.Contract;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.ReBalancer;
 
@@ -23,26 +24,8 @@ internal static class ReBalanceRules
     public static int? Value(IRecordContext record, IReadOnlyList<TableRow> rules)
     {
         double low = 0, span = 0;
-        var (matched, skipping) = (0, false);
-        foreach (var rule in rules)
-        {
-            if (rule.Cells is not [var condition, var text, var value, var otherwise])
-            {
-                continue;
-            }
-            var orElse = otherwise == "true";
-            if (skipping)
-            {
-                skipping = orElse;
-                continue;
-            }
-            if (!Matches(record, condition, text) || !Apply(value, ref low, ref span))
-            {
-                continue;
-            }
-            matched++;
-            skipping = orElse;
-        }
+        var matched = ElseRows.Apply(
+            rules.Where(r => r.Cells.Count == 4), r => r.Cells[3] == "true", r => Matches(record, r.Cells[0], r.Cells[1]) && Apply(r.Cells[2], ref low, ref span));
         // Delphi turns a float into an integer with banker's rounding
         return matched < 2 ? null : (int)Math.Round(low + span, MidpointRounding.ToEven);
     }

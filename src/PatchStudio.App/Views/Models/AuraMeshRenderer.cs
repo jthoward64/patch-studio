@@ -24,6 +24,11 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
     private float _distance = 100;
     private Orbit _orbit = new();
     private Avalonia.Point? _drag;
+    private int _showing;
+
+    // each image handed to Aura3D once, as color or as normals, for every part and model showing it; nodes taken out of the scene keep theirs
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<RgbaImage, Texture> _colors = [];
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<RgbaImage, Texture> _normals = [];
 
     public AuraMeshRenderer(Aura3DView view)
     {
@@ -54,7 +59,31 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
             _pending = parts;
             return;
         }
-        _meshes.Show(parts);
+        _ = ShowAsync(parts, ++_showing);
+    }
+
+    // the meshes of parts not shown are made off the UI thread, and shown only if no other parts were asked for meanwhile
+    private async Task ShowAsync(IReadOnlyList<RenderPart> parts, int showing)
+    {
+        List<RenderPart> fresh = [.. parts.Where(p => !_meshes.Shows(p))];
+        var made = fresh.Count == 0 ? null : await Task.Run(() =>
+        {
+            Dictionary<RenderPart, Queue<Mesh>> meshes = [with(ReferenceEqualityComparer.Instance)];
+            foreach (var part in fresh)
+            {
+                if (!meshes.TryGetValue(part, out var queue))
+                {
+                    meshes[part] = queue = [];
+                }
+                queue.Enqueue(Make(part));
+            }
+            return meshes;
+        }).ConfigureAwait(true);
+        if (showing != _showing)
+        {
+            return;
+        }
+        _meshes.Show(parts, made);
         var (min, max) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
         foreach (var part in parts)
         {
@@ -89,7 +118,7 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
     }
 
     // the games are z-up
-    private static Mesh Make(RenderPart part) => new() { Geometry = Geometry(part.Part), Material = Material(part), RotationDegrees = new Vector3(-90, 0, 0) };
+    private Mesh Make(RenderPart part) => new() { Geometry = Geometry(part.Part), Material = Material(part), RotationDegrees = new Vector3(-90, 0, 0) };
 
     private static Geometry Geometry(MeshPart part)
     {
@@ -115,7 +144,7 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         return geometry;
     }
 
-    private static Material Material(RenderPart part)
+    private Material Material(RenderPart part)
     {
         var material = new Material
         {
@@ -133,11 +162,11 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         }
         if (part.Diffuse is { } diffuse)
         {
-            material.BaseColor = Texture(diffuse, gamma: true);
+            material.BaseColor = _colors.GetValue(diffuse, image => Texture(image, gamma: true));
         }
         if (part.Normal is { } normal && part.Part.Normals.Length > 0 && part.Part.Uvs.Length > 0)
         {
-            material.Normal = Texture(normal, gamma: false);
+            material.Normal = _normals.GetValue(normal, image => Texture(image, gamma: false));
         }
         return material;
     }

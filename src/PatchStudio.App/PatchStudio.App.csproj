@@ -35,6 +35,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\PatchStudio.Synthesis\PatchStudio.Synthesis.csproj" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
   <Import Project="..\..\build\ThirdPartyNotices.targets" />

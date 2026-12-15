@@ -74,6 +74,19 @@ public static class PatcherBuild
             : throw new PatcherBuildException($"Building {project} failed", said.Result + failed.Result);
     }
 
+    /// <summary>The patcher's project in its source: the only project, else the only one referencing Synthesis.</summary>
+    /// <exception cref="PatcherBuildException">None is found, or several are and none stands out.</exception>
+    public static string FindProject(string source)
+    {
+        List<string> projects = [.. Files(source).Where(f => f.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))];
+        if (projects is [var only])
+        {
+            return only;
+        }
+        List<string> patchers = [.. projects.Where(p => File.ReadAllText(Path.Combine(source, p)).Contains("Mutagen.Bethesda.Synthesis", StringComparison.Ordinal))];
+        return patchers is [var patcher] ? patcher : throw new PatcherBuildException($"{Path.GetFileName(source)} holds {projects.Count} projects; name the patcher's", "");
+    }
+
     // the source's files as they stand and the versions, so a change to either builds again
     private static string Key(string source, string project)
     {

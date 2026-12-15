@@ -1,0 +1,25 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Synthesis"
+        x:Class="PatchStudio.Views.Synthesis.SynthesisSettingsWindow"
+        x:DataType="vm:SynthesisSettingsViewModel"
+        Title="{Binding Title}"
+        Width="640" Height="520" MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <TextBlock DockPanel.Dock="Top" Classes="hint" Text="{x:Static res:Strings.SynthesisSettingsHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.SynthesisRun}" Click="Use" IsDefault="True"
+              MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Bottom" Classes="danger" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBox Text="{Binding Text}" AcceptsReturn="True" AcceptsTab="True" FontFamily="monospace" TextWrapping="NoWrap"
+             AutomationProperties.Name="{Binding Title}" />
+  </DockPanel>
+</Window>

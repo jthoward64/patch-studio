@@ -4215,4 +4215,67 @@
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>レイヤー {0} は実行で作られたもので、種類 {1} のレイヤーにはすべてを入れられないため、種類はそのままです。</value>
   </data>
+  <data name="SynthesisAdd" xml:space="preserve">
+    <value>Synthesis パッチャーを実行…</value>
+  </data>
+  <data name="SynthesisAddTip" xml:space="preserve">
+    <value>Synthesis パッチャーをビルドし、modlist に対して新しい Plugin レイヤーへ実行します</value>
+  </data>
+  <data name="SynthesisPickerTitle" xml:space="preserve">
+    <value>Synthesis パッチャーの実行</value>
+  </data>
+  <data name="SynthesisFromRegistry" xml:space="preserve">
+    <value>Synthesis の一覧から(_L)</value>
+  </data>
+  <data name="SynthesisFromRepository" xml:space="preserve">
+    <value>git リポジトリから(_G)</value>
+  </data>
+  <data name="SynthesisFromFolder" xml:space="preserve">
+    <value>フォルダーから(_F)</value>
+  </data>
+  <data name="SynthesisSearch" xml:space="preserve">
+    <value>パッチャーを検索</value>
+  </data>
+  <data name="SynthesisRepository" xml:space="preserve">
+    <value>リポジトリ</value>
+  </data>
+  <data name="SynthesisFolder" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
+  <data name="SynthesisBrowse" xml:space="preserve">
+    <value>参照(_R)…</value>
+  </data>
+  <data name="SynthesisProject" xml:space="preserve">
+    <value>プロジェクトファイル</value>
+  </data>
+  <data name="SynthesisProjectHint" xml:space="preserve">
+    <value>パッチャーが 1 つだけなら空欄のまま</value>
+  </data>
+  <data name="SynthesisNoRegistry" xml:space="preserve">
+    <value>Synthesis の一覧を読めませんでした。リポジトリかフォルダーを指定してください。</value>
+  </data>
+  <data name="SynthesisNext" xml:space="preserve">
+    <value>ビルド(_B)</value>
+  </data>
+  <data name="SynthesisSettingsTitle" xml:space="preserve">
+    <value>{0} の設定</value>
+  </data>
+  <data name="SynthesisSettingsHint" xml:space="preserve">
+    <value>Synthesis が保存する形式の JSON によるパッチャーの設定。</value>
+  </data>
+  <data name="SynthesisSettingsBad" xml:space="preserve">
+    <value>この設定を読めません: {0}</value>
+  </data>
+  <data name="SynthesisRun" xml:space="preserve">
+    <value>実行(_R)</value>
+  </data>
+  <data name="SynthesisBuilding" xml:space="preserve">
+    <value>{0} をビルド中…</value>
+  </data>
+  <data name="SynthesisRunning" xml:space="preserve">
+    <value>{0} を実行中…</value>
+  </data>
+  <data name="SynthesisFailed" xml:space="preserve">
+    <value>{0} を実行できませんでした: {1}</value>
+  </data>
 </root>

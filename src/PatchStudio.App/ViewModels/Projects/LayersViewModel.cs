@@ -79,6 +79,9 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>Whether it is a Recipe run's layer, which can be run again.</summary>
     public bool Reruns => Run is { } run && !run.Generator.StartsWith("import:", StringComparison.Ordinal);
 
+    /// <summary>Whether it can run again on the changed records alone: a Recipe run's, not a Synthesis patcher's, which runs whole.</summary>
+    public bool RerunsChanged => Reruns && !Run!.Generator.StartsWith("synthesis:", StringComparison.Ordinal);
+
     public bool IsEnabled
     {
         get => enabled;
@@ -124,10 +127,13 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="changed">Ticks after each change to the project.</param>
     /// <param name="rerun">Runs a Recipe run's layer again, every record or only the changed ones.</param>
     /// <param name="select">Selects records in the record list.</param>
+    /// <param name="addSynthesis">Runs a Synthesis patcher into a new layer; null where patchers cannot be built.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed,
-        Func<string, bool, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null)
+        Func<string, bool, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null)
     {
+        OffersSynthesis = addSynthesis is not null;
+        AddSynthesis = ReactiveCommand.CreateFromTask(() => addSynthesis?.Invoke() ?? Task.CompletedTask);
         SelectRecords = ReactiveCommand.Create<LayerRow>(r =>
         {
             if (session() is { } open)
@@ -174,7 +180,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, RerunChanged.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, RerunChanged.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -206,6 +212,12 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     public ReactiveCommand<LayerRow, Unit> Activate { get; }
 
     public ReactiveCommand<LayerRow, Unit> Delete { get; }
+
+    /// <summary>Whether Synthesis patchers can be run here.</summary>
+    public bool OffersSynthesis { get; }
+
+    /// <summary>Runs a Synthesis patcher into a new layer.</summary>
+    public ReactiveCommand<Unit, Unit> AddSynthesis { get; }
 
     /// <summary>Selects the records the layer's Edits reach in the record list.</summary>
     public ReactiveCommand<LayerRow, Unit> SelectRecords { get; }

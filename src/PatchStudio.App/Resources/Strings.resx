@@ -4269,4 +4269,67 @@
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>Layer {0} was made by a run and a layer of type {1} cannot hold all of it, so it keeps its type.</value>
   </data>
+  <data name="SynthesisAdd" xml:space="preserve">
+    <value>Run Synthesis Patcher…</value>
+  </data>
+  <data name="SynthesisAddTip" xml:space="preserve">
+    <value>Builds a Synthesis patcher and runs it on the modlist into a new Plugin layer</value>
+  </data>
+  <data name="SynthesisPickerTitle" xml:space="preserve">
+    <value>Run a Synthesis Patcher</value>
+  </data>
+  <data name="SynthesisFromRegistry" xml:space="preserve">
+    <value>From Synthesis's _list</value>
+  </data>
+  <data name="SynthesisFromRepository" xml:space="preserve">
+    <value>From a _git repository</value>
+  </data>
+  <data name="SynthesisFromFolder" xml:space="preserve">
+    <value>From a _folder</value>
+  </data>
+  <data name="SynthesisSearch" xml:space="preserve">
+    <value>Search patchers</value>
+  </data>
+  <data name="SynthesisRepository" xml:space="preserve">
+    <value>Repository</value>
+  </data>
+  <data name="SynthesisFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="SynthesisBrowse" xml:space="preserve">
+    <value>B_rowse…</value>
+  </data>
+  <data name="SynthesisProject" xml:space="preserve">
+    <value>Project file</value>
+  </data>
+  <data name="SynthesisProjectHint" xml:space="preserve">
+    <value>Leave empty when it holds one patcher</value>
+  </data>
+  <data name="SynthesisNoRegistry" xml:space="preserve">
+    <value>Synthesis's list could not be read; give a repository or a folder.</value>
+  </data>
+  <data name="SynthesisNext" xml:space="preserve">
+    <value>_Build</value>
+  </data>
+  <data name="SynthesisSettingsTitle" xml:space="preserve">
+    <value>Settings for {0}</value>
+  </data>
+  <data name="SynthesisSettingsHint" xml:space="preserve">
+    <value>The patcher's settings as JSON, as Synthesis keeps them.</value>
+  </data>
+  <data name="SynthesisSettingsBad" xml:space="preserve">
+    <value>These settings do not read: {0}</value>
+  </data>
+  <data name="SynthesisRun" xml:space="preserve">
+    <value>_Run</value>
+  </data>
+  <data name="SynthesisBuilding" xml:space="preserve">
+    <value>Building {0}…</value>
+  </data>
+  <data name="SynthesisRunning" xml:space="preserve">
+    <value>Running {0}…</value>
+  </data>
+  <data name="SynthesisFailed" xml:space="preserve">
+    <value>{0} did not run: {1}</value>
+  </data>
 </root>

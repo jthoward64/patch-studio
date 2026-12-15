@@ -1,0 +1,57 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Synthesis"
+        xmlns:synth="using:PatchStudio.Synthesis"
+        x:Class="PatchStudio.Views.Synthesis.SynthesisPickerWindow"
+        x:DataType="vm:SynthesisPickerViewModel"
+        Title="{x:Static res:Strings.SynthesisPickerTitle}"
+        Width="640" Height="560" MinWidth="460" MinHeight="380"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.SynthesisNext}" Click="Use" IsDefault="True"
+              IsEnabled="{Binding Source, Converter={x:Static ObjectConverters.IsNotNull}}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Spacing="{StaticResource FormRowSpacing}" Margin="0,8,0,0" IsVisible="{Binding !FromRegistry}">
+      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding FromRepository}">
+        <TextBlock Text="{x:Static res:Strings.SynthesisRepository}" VerticalAlignment="Center" MinWidth="{StaticResource FieldLabelWidth}" />
+        <TextBox Text="{Binding Repository}" Width="420" Watermark="https://github.com/…" AutomationProperties.Name="{x:Static res:Strings.SynthesisRepository}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding FromFolder}">
+        <TextBlock Text="{x:Static res:Strings.SynthesisFolder}" VerticalAlignment="Center" MinWidth="{StaticResource FieldLabelWidth}" />
+        <TextBox Text="{Binding Folder}" Width="320" AutomationProperties.Name="{x:Static res:Strings.SynthesisFolder}" />
+        <Button Content="{x:Static res:Strings.SynthesisBrowse}" Click="Browse" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{x:Static res:Strings.SynthesisProject}" VerticalAlignment="Center" MinWidth="{StaticResource FieldLabelWidth}" />
+        <TextBox Text="{Binding Project}" Width="420" Watermark="{x:Static res:Strings.SynthesisProjectHint}" AutomationProperties.Name="{x:Static res:Strings.SynthesisProject}" />
+      </StackPanel>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
+      <RadioButton GroupName="From" IsChecked="{Binding FromRegistry}" IsEnabled="{Binding HasRegistry}" Content="{x:Static res:Strings.SynthesisFromRegistry}" />
+      <RadioButton GroupName="From" IsChecked="{Binding FromRepository}" Content="{x:Static res:Strings.SynthesisFromRepository}" />
+      <RadioButton GroupName="From" IsChecked="{Binding FromFolder}" Content="{x:Static res:Strings.SynthesisFromFolder}" />
+      <TextBlock Classes="hint" Text="{x:Static res:Strings.SynthesisNoRegistry}" IsVisible="{Binding !HasRegistry}" TextWrapping="Wrap" />
+    </StackPanel>
+    <DockPanel IsVisible="{Binding FromRegistry}">
+      <TextBox DockPanel.Dock="Top" Text="{Binding Search}" Watermark="{x:Static res:Strings.SynthesisSearch}" Margin="0,0,0,6"
+               AutomationProperties.Name="{x:Static res:Strings.SynthesisSearch}" />
+      <ListBox ItemsSource="{Binding Listed}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{x:Static res:Strings.SynthesisFromRegistry}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="synth:RegistryPatcher">
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+              <TextBlock Classes="hint" Text="{Binding Description}" TextWrapping="Wrap" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </DockPanel>
+</Window>

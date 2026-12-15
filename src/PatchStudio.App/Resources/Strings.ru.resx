@@ -4215,4 +4215,67 @@
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>Слой {0} создан запуском, и слой типа {1} не может вместить его целиком, поэтому тип не меняется.</value>
   </data>
+  <data name="SynthesisAdd" xml:space="preserve">
+    <value>Запустить патчер Synthesis…</value>
+  </data>
+  <data name="SynthesisAddTip" xml:space="preserve">
+    <value>Собирает патчер Synthesis и запускает его на списке модов в новый слой Plugin</value>
+  </data>
+  <data name="SynthesisPickerTitle" xml:space="preserve">
+    <value>Запуск патчера Synthesis</value>
+  </data>
+  <data name="SynthesisFromRegistry" xml:space="preserve">
+    <value>Из _списка Synthesis</value>
+  </data>
+  <data name="SynthesisFromRepository" xml:space="preserve">
+    <value>Из _репозитория git</value>
+  </data>
+  <data name="SynthesisFromFolder" xml:space="preserve">
+    <value>Из _папки</value>
+  </data>
+  <data name="SynthesisSearch" xml:space="preserve">
+    <value>Поиск патчеров</value>
+  </data>
+  <data name="SynthesisRepository" xml:space="preserve">
+    <value>Репозиторий</value>
+  </data>
+  <data name="SynthesisFolder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="SynthesisBrowse" xml:space="preserve">
+    <value>_Обзор…</value>
+  </data>
+  <data name="SynthesisProject" xml:space="preserve">
+    <value>Файл проекта</value>
+  </data>
+  <data name="SynthesisProjectHint" xml:space="preserve">
+    <value>Оставьте пустым, если там один патчер</value>
+  </data>
+  <data name="SynthesisNoRegistry" xml:space="preserve">
+    <value>Не удалось прочитать список Synthesis; укажите репозиторий или папку.</value>
+  </data>
+  <data name="SynthesisNext" xml:space="preserve">
+    <value>Со_брать</value>
+  </data>
+  <data name="SynthesisSettingsTitle" xml:space="preserve">
+    <value>Настройки {0}</value>
+  </data>
+  <data name="SynthesisSettingsHint" xml:space="preserve">
+    <value>Настройки патчера в JSON, как их хранит Synthesis.</value>
+  </data>
+  <data name="SynthesisSettingsBad" xml:space="preserve">
+    <value>Эти настройки не читаются: {0}</value>
+  </data>
+  <data name="SynthesisRun" xml:space="preserve">
+    <value>_Запустить</value>
+  </data>
+  <data name="SynthesisBuilding" xml:space="preserve">
+    <value>Сборка {0}…</value>
+  </data>
+  <data name="SynthesisRunning" xml:space="preserve">
+    <value>Выполнение {0}…</value>
+  </data>
+  <data name="SynthesisFailed" xml:space="preserve">
+    <value>{0} не запустился: {1}</value>
+  </data>
 </root>

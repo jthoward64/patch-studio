@@ -50,6 +50,7 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
         var (folder, version) = source.Repository is { } repository
             ? GitCheckout.Fetch(repository, source.Commit, Path.Combine(cache, "git"), cancel)
             : (source.Folder!, "folder");
+        source = source.Project.Length > 0 ? source : source with { Project = PatcherBuild.FindProject(folder) };
         var built = PatcherBuild.Build(folder, source.Project, Path.Combine(cache, "builds"), cancel);
         if (source.Folder is not null)
         {

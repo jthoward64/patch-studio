@@ -4215,4 +4215,67 @@
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>图层 {0} 由一次运行生成，{1} 类型的图层无法容纳全部内容，因此保留原类型。</value>
   </data>
+  <data name="SynthesisAdd" xml:space="preserve">
+    <value>运行 Synthesis 补丁器…</value>
+  </data>
+  <data name="SynthesisAddTip" xml:space="preserve">
+    <value>构建 Synthesis 补丁器并在 modlist 上运行到新的 Plugin 图层</value>
+  </data>
+  <data name="SynthesisPickerTitle" xml:space="preserve">
+    <value>运行 Synthesis 补丁器</value>
+  </data>
+  <data name="SynthesisFromRegistry" xml:space="preserve">
+    <value>来自 Synthesis 列表(_L)</value>
+  </data>
+  <data name="SynthesisFromRepository" xml:space="preserve">
+    <value>来自 git 仓库(_G)</value>
+  </data>
+  <data name="SynthesisFromFolder" xml:space="preserve">
+    <value>来自文件夹(_F)</value>
+  </data>
+  <data name="SynthesisSearch" xml:space="preserve">
+    <value>搜索补丁器</value>
+  </data>
+  <data name="SynthesisRepository" xml:space="preserve">
+    <value>仓库</value>
+  </data>
+  <data name="SynthesisFolder" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="SynthesisBrowse" xml:space="preserve">
+    <value>浏览(_R)…</value>
+  </data>
+  <data name="SynthesisProject" xml:space="preserve">
+    <value>项目文件</value>
+  </data>
+  <data name="SynthesisProjectHint" xml:space="preserve">
+    <value>只含一个补丁器时留空</value>
+  </data>
+  <data name="SynthesisNoRegistry" xml:space="preserve">
+    <value>无法读取 Synthesis 列表；请指定仓库或文件夹。</value>
+  </data>
+  <data name="SynthesisNext" xml:space="preserve">
+    <value>构建(_B)</value>
+  </data>
+  <data name="SynthesisSettingsTitle" xml:space="preserve">
+    <value>{0} 的设置</value>
+  </data>
+  <data name="SynthesisSettingsHint" xml:space="preserve">
+    <value>补丁器的设置，采用 Synthesis 保存的 JSON 格式。</value>
+  </data>
+  <data name="SynthesisSettingsBad" xml:space="preserve">
+    <value>无法读取这些设置：{0}</value>
+  </data>
+  <data name="SynthesisRun" xml:space="preserve">
+    <value>运行(_R)</value>
+  </data>
+  <data name="SynthesisBuilding" xml:space="preserve">
+    <value>正在构建 {0}…</value>
+  </data>
+  <data name="SynthesisRunning" xml:space="preserve">
+    <value>正在运行 {0}…</value>
+  </data>
+  <data name="SynthesisFailed" xml:space="preserve">
+    <value>{0} 未运行：{1}</value>
+  </data>
 </root>

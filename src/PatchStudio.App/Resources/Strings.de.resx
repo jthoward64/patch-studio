@@ -4215,4 +4215,67 @@
   <data name="ProblemGeneratedRetype" xml:space="preserve">
     <value>Ebene {0} wurde von einem Lauf erzeugt und eine Ebene vom Typ {1} kann nicht alles aufnehmen, daher behält sie ihren Typ.</value>
   </data>
+  <data name="SynthesisAdd" xml:space="preserve">
+    <value>Synthesis-Patcher ausführen…</value>
+  </data>
+  <data name="SynthesisAddTip" xml:space="preserve">
+    <value>Baut einen Synthesis-Patcher und führt ihn auf der Modliste in eine neue Plugin-Ebene aus</value>
+  </data>
+  <data name="SynthesisPickerTitle" xml:space="preserve">
+    <value>Einen Synthesis-Patcher ausführen</value>
+  </data>
+  <data name="SynthesisFromRegistry" xml:space="preserve">
+    <value>Aus der _Liste von Synthesis</value>
+  </data>
+  <data name="SynthesisFromRepository" xml:space="preserve">
+    <value>Aus einem _Git-Repository</value>
+  </data>
+  <data name="SynthesisFromFolder" xml:space="preserve">
+    <value>Aus einem _Ordner</value>
+  </data>
+  <data name="SynthesisSearch" xml:space="preserve">
+    <value>Patcher suchen</value>
+  </data>
+  <data name="SynthesisRepository" xml:space="preserve">
+    <value>Repository</value>
+  </data>
+  <data name="SynthesisFolder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="SynthesisBrowse" xml:space="preserve">
+    <value>_Durchsuchen…</value>
+  </data>
+  <data name="SynthesisProject" xml:space="preserve">
+    <value>Projektdatei</value>
+  </data>
+  <data name="SynthesisProjectHint" xml:space="preserve">
+    <value>Leer lassen, wenn es nur einen Patcher enthält</value>
+  </data>
+  <data name="SynthesisNoRegistry" xml:space="preserve">
+    <value>Die Liste von Synthesis konnte nicht gelesen werden; geben Sie ein Repository oder einen Ordner an.</value>
+  </data>
+  <data name="SynthesisNext" xml:space="preserve">
+    <value>_Bauen</value>
+  </data>
+  <data name="SynthesisSettingsTitle" xml:space="preserve">
+    <value>Einstellungen für {0}</value>
+  </data>
+  <data name="SynthesisSettingsHint" xml:space="preserve">
+    <value>Die Einstellungen des Patchers als JSON, wie Synthesis sie speichert.</value>
+  </data>
+  <data name="SynthesisSettingsBad" xml:space="preserve">
+    <value>Diese Einstellungen lassen sich nicht lesen: {0}</value>
+  </data>
+  <data name="SynthesisRun" xml:space="preserve">
+    <value>_Ausführen</value>
+  </data>
+  <data name="SynthesisBuilding" xml:space="preserve">
+    <value>{0} wird gebaut…</value>
+  </data>
+  <data name="SynthesisRunning" xml:space="preserve">
+    <value>{0} wird ausgeführt…</value>
+  </data>
+  <data name="SynthesisFailed" xml:space="preserve">
+    <value>{0} lief nicht: {1}</value>
+  </data>
 </root>

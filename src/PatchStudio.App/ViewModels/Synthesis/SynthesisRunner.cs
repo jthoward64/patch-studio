@@ -1,0 +1,105 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using PatchStudio.Core.Caching;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using PatchStudio.Synthesis;
+using PatchStudio.ViewModels.Projects;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Synthesis;
+
+/// <summary>Runs Synthesis patchers on a project: picks one, asks for its settings, runs it into a new layer or again into its own.</summary>
+/// <param name="session">The open project; null while it opens.</param>
+/// <param name="generate">Puts what a patcher gave into a new generated layer.</param>
+/// <param name="change">Applies a change to the project after those asked before it.</param>
+/// <param name="working">Where the work reports how far it is, and null once it ends.</param>
+/// <param name="registry">Reads Synthesis's registry; none when it cannot.</param>
+/// <param name="askPatcher">Asks which patcher.</param>
+/// <param name="askSettings">Asks for its settings.</param>
+/// <param name="problems">Shows what went wrong.</param>
+/// <param name="cache">Where checkouts, builds and runs are kept.</param>
+internal sealed class SynthesisRunner(
+    Func<ProjectSession?> session,
+    Func<GeneratedStep, Task> generate,
+    Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
+    IObserver<BusyWork?> working,
+    Func<CancellationToken, Task<IReadOnlyList<RegistryPatcher>>> registry,
+    Interaction<SynthesisPickerViewModel, bool> askPatcher,
+    Interaction<SynthesisSettingsViewModel, bool> askSettings,
+    Action<string[]> problems,
+    Func<string> cache)
+{
+    /// <summary>Where Synthesis keeps its work unless told otherwise.</summary>
+    public static string DefaultCache => Path.Combine(CacheFolder.Root, "synthesis");
+
+    /// <summary>Whether patchers can be built here.</summary>
+    public static bool Available => SynthesisLayers.Available;
+
+    /// <summary>Asks for a patcher and its settings, then runs it into a new layer.</summary>
+    public async Task AddAsync()
+    {
+        if (session() is not { } open)
+        {
+            return;
+        }
+        var listed = await registry(CancellationToken.None).ConfigureAwait(true);
+        var picker = new SynthesisPickerViewModel(listed, open.Records.Data.Source.Release.ToCategory().ToString());
+        if (await askPatcher.Handle(picker).ConfigureAwait(true) && picker.Source is { } source)
+        {
+            await RunAsync(open, source, null, null).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Runs the patcher that made the layer again into it, asking for its settings from those it ran with.</summary>
+    public async Task RerunAsync(string layer)
+    {
+        if (session() is { } open && open.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } made && SynthesisLayers.SourceOf(made) is { } source)
+        {
+            await RunAsync(open, source, made.Run!.Settings.GetValueOrDefault("settings") as string, layer).ConfigureAwait(true);
+        }
+    }
+
+    private async Task RunAsync(ProjectSession open, PatcherSource source, string? settings, string? again)
+    {
+        using var cancel = new CancellationTokenSource();
+        using var stop = ReactiveCommand.Create(cancel.Cancel);
+        var layers = new SynthesisLayers(open, cache());
+        PreparedPatcher? patcher = null;
+        try
+        {
+            working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisBuilding, source.Name), null, stop));
+            patcher = await Task.Run(() => layers.Prepare(source, cancel.Token), cancel.Token).ConfigureAwait(true);
+            working.OnNext(null);
+            var asked = new SynthesisSettingsViewModel(patcher, SynthesisLayers.SettingsOf(patcher, settings));
+            if (asked.HasSettings && !await askSettings.Handle(asked).ConfigureAwait(true))
+            {
+                return;
+            }
+            working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisRunning, source.Name), null, stop));
+            var ran = patcher;
+            var step = await Task.Run(() => layers.Run(ran, asked.Text, again, cancel.Token), cancel.Token).ConfigureAwait(true);
+            working.OnNext(null);
+            await (again is null ? generate(step) : change((s, p) => s.Rerun(again, step, null, p))).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (PatcherBuildException failed)
+        {
+            problems([Formats.Format(Formats.SynthesisFailed, source.Name, failed.Message), .. Tail(failed.Output)]);
+        }
+        finally
+        {
+            working.OnNext(null);
+            patcher?.Dispose();
+        }
+    }
+
+    // a build's own words for why it failed sit at its end
+    private static IEnumerable<string> Tail(string output) =>
+        output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(l => l.Contains("error", StringComparison.OrdinalIgnoreCase)).Distinct().Take(8);
+}

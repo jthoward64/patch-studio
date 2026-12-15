@@ -39,6 +39,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly ChangeQueue _changes = new();
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
     private readonly RecipeRunner _recipes;
+    private readonly Synthesis.SynthesisRunner _synthesis;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
     private readonly Func<bool>? _syncsOn;
@@ -82,6 +83,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
         _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, _working, () => _disposed, AskRunRecipes, AskFlagClashes, ShowNotice, runs);
+        _synthesis = new Synthesis.SynthesisRunner(
+            () => Session, GenerateAsync, ChangeAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, ShowProblems, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
@@ -90,7 +93,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 RunRecipesFor.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
-        Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), _recipes.RerunAsync, records => Records?.Choose(records));
+        Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
+            Synthesis.SynthesisRunner.Available ? _synthesis.AddAsync : null);
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -347,6 +351,40 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks which Recipes to run and how: true to run them.</summary>
     public Interaction<RunRecipesViewModel, bool> AskRunRecipes { get; } = new();
+
+    // a Synthesis patcher's layer runs again whole; a Recipe run's on every record or the changed ones
+    private Task RerunAsync(string layer, bool changedOnly) =>
+        Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Run?.Generator.StartsWith("synthesis:", StringComparison.Ordinal) == true
+            ? _synthesis.RerunAsync(layer)
+            : _recipes.RerunAsync(layer, changedOnly);
+
+    /// <summary>Asks which Synthesis patcher to run.</summary>
+    public Interaction<Synthesis.SynthesisPickerViewModel, bool> AskSynthesisPatcher { get; } = new();
+
+    /// <summary>Asks for a Synthesis patcher's settings.</summary>
+    public Interaction<Synthesis.SynthesisSettingsViewModel, bool> AskSynthesisSettings { get; } = new();
+
+    /// <summary>Where Synthesis keeps checkouts, builds and runs; for tests to keep their own.</summary>
+    internal string SynthesisCache { get; set; } = Synthesis.SynthesisRunner.DefaultCache;
+
+    /// <summary>Reads Synthesis's registry of patchers; for tests to hand their own.</summary>
+    internal Func<CancellationToken, Task<IReadOnlyList<PatchStudio.Synthesis.RegistryPatcher>>> SynthesisRegistryAsync { get; set; } = SynthesisRegistryDefault;
+
+    private static readonly System.Net.Http.HttpClient Http = new();
+
+    // the registry, read once a day; none when it cannot be read
+    private static async Task<IReadOnlyList<PatchStudio.Synthesis.RegistryPatcher>> SynthesisRegistryDefault(CancellationToken cancel)
+    {
+        try
+        {
+            return await PatchStudio.Synthesis.SynthesisRegistry.LoadAsync(
+                System.IO.Path.Combine(Core.Caching.CacheFolder.Root, "synthesis", "registry.json"), Http, cancel).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is System.Net.Http.HttpRequestException or IOException or System.Text.Json.JsonException or TaskCanceledException)
+        {
+            return [];
+        }
+    }
 
     /// <summary>Asks the user what a new record is called and links to: true to create it.</summary>
     public Interaction<NewRecordViewModel, bool> AskNewRecord { get; } = new();

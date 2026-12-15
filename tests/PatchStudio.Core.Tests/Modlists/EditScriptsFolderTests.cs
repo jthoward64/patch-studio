@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.ModManagers.Mo2;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Modlists;
@@ -36,6 +37,33 @@ public sealed class EditScriptsFolderTests
 
         EditScriptsFolder.InAmethyst(tree.Path("Staging"), GameRelease.Fallout4).ShouldBe(tree.Path("Staging/Applications/xEdit/Edit Scripts"));
         EditScriptsFolder.InAmethyst(tree.Path("None"), GameRelease.Fallout4).ShouldBeNull();
+    }
+
+    [Fact]
+    public void AnMo2InstanceReadsTheEditScriptsBesideTheGamesOwnXEditAmongItsExecutables()
+    {
+        using var tree = new TempTree();
+        tree.File("tools/xEdit/Edit Scripts/a.txt", "a");
+        tree.File("tools/SSEEdit/Edit Scripts/M8r Complex Item Sorter/Plugins/AWKCR Workbenches.ini", "[Plugin]");
+        tree.Dir("tools/LOOT");
+        string Windows(string path) => OperatingSystem.IsWindows() ? tree.Path(path) : "Z:" + tree.Path(path);
+        var ini = TestMo2.Instance(tree, "", $"""
+            [customExecutables]
+            1\title=LOOT
+            1\binary={Windows("tools/LOOT/LOOT.exe")}
+            2\title=xEdit
+            2\binary={Windows("tools/xEdit/xEdit64.exe")}
+            3\title=SSEEdit
+            3\binary={Windows("tools/SSEEdit/SSEEdit.exe")}
+            size=3
+            """);
+        tree.File("MO2/profiles/P/plugins.txt", "");
+
+        var source = Mo2Source.FromInstance(ini, "P");
+
+        source.EditScripts.ShouldBe(tree.Path("tools/SSEEdit/Edit Scripts"));
+        new EditScriptsFolder(source.EditScripts!).Under("M8r Complex Item Sorter/Plugins").ShouldHaveSingleItem();
+        Mo2Source.FromInstance(TestMo2.Instance(tree, "", directory: "Bare"), "P").EditScripts.ShouldBeNull();
     }
 
     [Fact]

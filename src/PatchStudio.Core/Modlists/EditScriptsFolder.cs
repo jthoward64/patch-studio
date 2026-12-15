@@ -19,15 +19,23 @@ public sealed class EditScriptsFolder(string root)
     public static string? InAmethyst(string staging, GameRelease release)
     {
         var applications = Path.Combine(staging, "Applications");
-        return Directory.Exists(applications)
-            ? Directory.EnumerateDirectories(applications)
-                .Where(d => Directory.Exists(Path.Combine(d, "Edit Scripts")))
-                .OrderBy(d => Rank(Path.GetFileName(d), release))
-                .ThenBy(d => d, StringComparer.Ordinal)
-                .Select(d => Path.Combine(d, "Edit Scripts"))
-                .FirstOrDefault()
-            : null;
+        return Best(Directory.Exists(applications) ? Directory.EnumerateDirectories(applications).Select(d => (Path.GetFileName(d), d)) : [], release);
     }
+
+    /// <summary>The <c>Edit Scripts</c> folder beside one of a mod manager's executables, such as Mod Organizer 2's; null when none has one.</summary>
+    /// <param name="binaries">The executables' paths on this host.</param>
+    /// <param name="release">The game.</param>
+    public static string? Beside(IEnumerable<string> binaries, GameRelease release) =>
+        Best(binaries.Select(b => (Path.GetFileNameWithoutExtension(b), Path.GetDirectoryName(b) ?? "")), release);
+
+    // the game's own xEdit first, then the generic one, then any other, a 64-bit build as its name
+    private static string? Best(IEnumerable<(string Name, string Folder)> candidates, GameRelease release) =>
+        candidates
+            .Where(c => c.Folder.Length > 0 && Directory.Exists(Path.Combine(c.Folder, "Edit Scripts")))
+            .OrderBy(c => Rank(c.Name.EndsWith("64", StringComparison.Ordinal) ? c.Name[..^2] : c.Name, release))
+            .ThenBy(c => c.Folder, StringComparer.Ordinal)
+            .Select(c => Path.Combine(c.Folder, "Edit Scripts"))
+            .FirstOrDefault();
 
     /// <summary>Paths of its files under a folder, relative to it, at any depth.</summary>
     /// <param name="folder">Relative to it, either separator, any case; empty for all of it.</param>
@@ -68,7 +76,6 @@ public sealed class EditScriptsFolder(string root)
         return files;
     }
 
-    // the game's own xEdit first, then the generic one, then any other
     private static int Rank(string folder, GameRelease release) =>
         folder.Equals(XEdit(release), StringComparison.OrdinalIgnoreCase) ? 0 : folder.Equals("xEdit", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
 

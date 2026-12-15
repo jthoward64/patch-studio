@@ -12,7 +12,7 @@ public static class Mo2Source
     {
         var instance = Mo2Instance.Load(iniPath);
         var profile = Path.Combine(instance.ProfilesDirectory, profileName);
-        return ModManagerSource.Build(
+        var source = ModManagerSource.Build(
             new ModManagerProfile(
                 instance.Game.Release,
                 instance.GameDirectory,
@@ -22,6 +22,7 @@ public static class Mo2Source
                 Path.Combine(profile, "plugins.txt"),
                 IniDirectory(instance, profile)),
             new Mo2Rules(instance.SkipSuffixes, instance.SkipDirectories));
+        return source with { EditScripts = EditScriptsFolder.Beside(instance.Executables, instance.Game.Release) };
     }
 
     // profile INIs when the profile's settings.ini has LocalSettings, else the user's My Games

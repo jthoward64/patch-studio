@@ -14,7 +14,8 @@ internal sealed record Mo2Instance(
     string OverwriteDirectory,
     string? WinePrefix,
     IReadOnlyList<string> SkipSuffixes,
-    IReadOnlyList<string> SkipDirectories)
+    IReadOnlyList<string> SkipDirectories,
+    IReadOnlyList<string> Executables)
 {
     public static Mo2Instance Load(string iniPath)
     {
@@ -40,6 +41,20 @@ internal sealed record Mo2Instance(
             Configured("overwrite_directory", "overwrite"),
             prefix,
             ini.GetList("Settings/skip_file_suffixes") ?? [".mohidden"],
-            ini.GetList("Settings/skip_directories") ?? [".git"]);
+            ini.GetList("Settings/skip_directories") ?? [".git"],
+            [.. ExecutablesOf(ini, prefix)]);
+    }
+
+    // the binaries of the executables the instance lists, as QSettings writes an array: customExecutables/<n>/binary for n from 1 to size
+    private static IEnumerable<string> ExecutablesOf(QtIni ini, string? prefix)
+    {
+        var size = int.TryParse(ini.Get("customExecutables/size"), out var count) ? count : 0;
+        for (var i = 1; i <= size; i++)
+        {
+            if (ini.Get($"customExecutables/{i}/binary") is { Length: > 0 } binary)
+            {
+                yield return WindowsPaths.ToHost(binary, prefix);
+            }
+        }
     }
 }

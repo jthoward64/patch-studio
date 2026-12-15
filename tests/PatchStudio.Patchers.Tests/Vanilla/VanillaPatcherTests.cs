@@ -527,6 +527,10 @@ public sealed class VanillaPatcherTests
         recipe.Suggest(modlist.Context(ring), RecipeAsks.Shown()).Select(s => s.Trait).ShouldBeEmpty();
         recipe.Suggest(modlist.Context(pistol), RecipeAsks.Shown()).Select(s => s.Trait).ShouldBe(["vanilla:ObjectTypeWeapon"]);
         recipe.Suggest(modlist.Context(hidden), RecipeAsks.Shown()).Select(s => s.Trait).ShouldBeEmpty();
+        recipe.Suggest(Renamed(hidden, "Claw"), RecipeAsks.Shown()).Select(s => s.Trait).ShouldBe(["vanilla:ObjectTypeWeapon"]);
+        recipe.Suggest(Renamed(pistol, ""), RecipeAsks.Shown()).Select(s => s.Trait).ShouldBeEmpty();
+
+        EffectiveContext Renamed(Fallout4.Weapon weapon, string name) => EffectiveContext.Of(modlist.Context(weapon), [new Edit(weapon.FormKey, new SetName(name))], modlist);
     }
 
     // the type every Fallout 4 mod association keyword carries

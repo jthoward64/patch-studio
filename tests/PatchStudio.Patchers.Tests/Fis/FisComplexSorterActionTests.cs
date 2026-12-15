@@ -209,6 +209,35 @@ public sealed class FisComplexSorterActionTests
     }
 
     [Fact]
+    public void EcoReadsAnArmorAsEarlierLayersLeaveItsKeywordsSlotsAndNamingRule()
+    {
+        var suit = Suit("Gear_Suit");
+        _game.InstanceNamingRules.AddNew("dn_PowerArmor");
+        var modlist = Modlist();
+        var eco = Eco(modlist);
+        var entryPoint = new AddKeyword(new KeywordForm(_eco.Keywords.Single(k => k.EditorID == "ECO_HasEntryPoint").FormKey));
+        var slot = new AddAttachParentSlot(_eco.Keywords.Single(k => k.EditorID == "ap_any_ECO_EE").FormKey);
+        var power = new AddKeyword(new KeywordForm(_game.Keywords.Single(k => k.EditorID == "ArmorTypePower").FormKey));
+        var named = new SetLink(RecordLink.InstanceNamingRule, _game.InstanceNamingRules.Single(r => r.EditorID == "dn_CommonArmor").FormKey);
+
+        Traits(eco, modlist, suit, entryPoint, slot).ShouldBe(["fis:ComplexSorter.InstanceNamingRule.dn_CommonArmor"]);
+        Traits(eco, modlist, suit, power).ShouldBe([EntryPoint, "fis:ComplexSorter.InstanceNamingRule.dn_PowerArmor"]);
+        Traits(eco, modlist, suit, entryPoint, slot, named).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void MovingRecipesLeavesARecipeAnEarlierLayerMovedOffTheChemStation()
+    {
+        var ammoRecipe = Recipe("co_Ammo", _mod.Ammunitions.AddNew("Gear_Ammo"));
+        var bench = _game.Keywords.AddNew("WorkbenchWeaponsA");
+        var modlist = Modlist();
+        var move = BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == RecipeType.MoveRecipes);
+
+        Traits(move, modlist, ammoRecipe).ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo"]);
+        Traits(move, modlist, ammoRecipe, new SetLink(RecordLink.WorkbenchKeyword, bench.FormKey)).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void TheSessionExpandsEveryActionTraitAppliedToARecordAsItsOwnEditsAre()
     {
         var suit = Suit("Gear_Suit");
@@ -502,6 +531,10 @@ public sealed class FisComplexSorterActionTests
 
     private static List<Suggestion> Suggested(IRecipe recipe, TestModlist modlist, IMajorRecordGetter record, params (string Name, object Value)[] picked) =>
         [.. recipe.Suggest(modlist.Context(record), RecipeAsks.Run() with { Settings = picked.ToDictionary(p => p.Name, p => p.Value) })];
+
+    // the record as Edits of an earlier layer leave it
+    private static List<string> Traits(IRecipe recipe, TestModlist modlist, IMajorRecordGetter record, params Change[] changes) =>
+        [.. recipe.Suggest(EffectiveContext.Of(modlist.Context(record), changes.Select(c => new Edit(record.FormKey, c)), modlist), RecipeAsks.Run()).Select(s => s.Trait)];
 
     private Armor Suit(string editorId)
     {

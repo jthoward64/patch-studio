@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Fis.ComplexSorter;
@@ -31,7 +32,7 @@ internal static class CsSchema
             CsFields<IMajorRecordGetter>.Flags("Record Flags", null, r => (uint)r.MajorRecordFlagsRaw, CsFlagNames.Record(signature))),
         CsFields<CsRecord>.Text("EDID - Editor ID", "EDID", r => r.Context.EditorId),
         CsFields<CsRecord>.Text("FULL - Name", "FULL", r => r.FullName),
-        CsFields<IKeywordedGetter<IKeywordGetter>>.List("KWDA - Keywords", "KWDA", r => r.Keywords, Keyword, CsEditKind.Keyword),
+        CsFields<IKeywordedGetter<IKeywordGetter>>.Keywords("KWDA - Keywords", "KWDA", r => r.Keywords, Keyword, CsEditKind.Keyword, c => c.Keywords),
         CsFields<IModeledGetter>.Struct("Model", "MODL", r => r.Model,
             CsFields<IModelGetter>.Text("MODL - Model FileName", "MODL", m => m.File)),
     ];
@@ -59,9 +60,9 @@ internal static class CsSchema
     private static CsField[] Ingestible =>
     [
         CsFields<IIngestibleGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
-        CsFields<IIngestibleGetter>.Float("DATA - Weight", "DATA", r => r.Weight),
+        CsFields<IIngestibleGetter>.Float("DATA - Weight", "DATA", r => r.Weight, RecordField.Weight),
         CsFields<IIngestibleGetter>.Flat("ENIT - Effect Data", "ENIT",
-            CsFields<IIngestibleGetter>.Number("Value", null, r => r.Value),
+            CsFields<IIngestibleGetter>.Number("Value", null, r => r.Value, RecordField.Value),
             CsFields<IIngestibleGetter>.Link("Addiction", null, r => r.Addiction),
             CsFields<IIngestibleGetter>.Float("Addiction Chance", null, r => r.AddictionChance),
             CsFields<IIngestibleGetter>.Link("Sound - Consume", null, r => r.ConsumeSound)),
@@ -74,12 +75,12 @@ internal static class CsSchema
     [
         CsFields<IAmmunitionGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
         CsFields<IAmmunitionGetter>.Flat("DATA - Data", "DATA",
-            CsFields<IAmmunitionGetter>.Number("Value", null, r => r.Value),
-            CsFields<IAmmunitionGetter>.Float("Weight", null, r => r.Weight)),
+            CsFields<IAmmunitionGetter>.Number("Value", null, r => r.Value, RecordField.Value),
+            CsFields<IAmmunitionGetter>.Float("Weight", null, r => r.Weight, RecordField.Weight)),
         CsFields<IAmmunitionGetter>.Flat("DNAM - DNAM", "DNAM",
             CsFields<IAmmunitionGetter>.Link("Projectile", null, r => r.Projectile),
             CsFields<IAmmunitionGetter>.Flags("Flags", null, r => (ulong)r.Flags, CsFlagNames.Ammunition),
-            CsFields<IAmmunitionGetter>.Float("Damage", null, r => r.Damage),
+            CsFields<IAmmunitionGetter>.Float("Damage", null, r => r.Damage, RecordField.Damage),
             CsFields<IAmmunitionGetter>.Number("Health", null, r => r.Health)),
         CsFields<IAmmunitionGetter>.Text("ONAM - Short Name", "ONAM", r => r.ShortName?.String),
     ];
@@ -95,12 +96,12 @@ internal static class CsSchema
                 CsFields<IArmorAddonModelGetter>.Number("INDX - Addon Index", "INDX", m => m.AddonIndex),
                 CsFields<IArmorAddonModelGetter>.Link("MODL - Armor Addon", "MODL", m => m.ArmorAddon))),
         CsFields<IArmorGetter>.Flat("FNAM - FNAM", "FNAM",
-            CsFields<IArmorGetter>.Number("Armor Rating", null, r => r.ArmorRating)),
+            CsFields<IArmorGetter>.Number("Armor Rating", null, r => r.ArmorRating, RecordField.ArmorRating)),
         CsFields<IArmorGetter>.List("DAMA - Resistances", "DAMA", r => r.Resistances,
             CsFields<IArmorResistanceGetter>.Struct("Resistance", null, d => d,
                 CsFields<IArmorResistanceGetter>.Link("Damage Type", null, d => d.DamageType),
                 CsFields<IArmorResistanceGetter>.Number("Value", null, d => d.Value))),
-        CsFields<IArmorGetter>.List("APPR - Attach Parent Slots", "APPR", r => r.AttachParentSlots, Keyword, CsEditKind.AttachParentSlot),
+        CsFields<IArmorGetter>.Keywords("APPR - Attach Parent Slots", "APPR", r => r.AttachParentSlots, Keyword, CsEditKind.AttachParentSlot, c => c.AttachParentSlots),
         ObjectTemplate<IArmorGetter>(r => r.ObjectTemplates?.Count),
     ];
 
@@ -117,8 +118,8 @@ internal static class CsSchema
         CsFields<IBookGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
         CsFields<IBookGetter>.Link("FIMD - Featured Item Message", "FIMD", r => r.FeaturedItemMessage),
         CsFields<IBookGetter>.Flat("DATA - Data", "DATA",
-            CsFields<IBookGetter>.Number("Value", null, r => r.Value),
-            CsFields<IBookGetter>.Float("Weight", null, r => r.Weight)),
+            CsFields<IBookGetter>.Number("Value", null, r => r.Value, RecordField.Value),
+            CsFields<IBookGetter>.Float("Weight", null, r => r.Weight, RecordField.Weight)),
         CsFields<IBookGetter>.Link("INAM - Inventory Art", "INAM", r => r.InventoryArt),
     ];
 
@@ -133,8 +134,8 @@ internal static class CsSchema
     [
         CsFields<IKeyGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
         CsFields<IKeyGetter>.Flat("DATA - DATA", "DATA",
-            CsFields<IKeyGetter>.Number("Value", null, r => r.Value),
-            CsFields<IKeyGetter>.Float("Weight", null, r => r.Weight)),
+            CsFields<IKeyGetter>.Number("Value", null, r => r.Value, RecordField.Value),
+            CsFields<IKeyGetter>.Float("Weight", null, r => r.Weight, RecordField.Weight)),
     ];
 
     private static CsField[] LeveledItem =>
@@ -153,8 +154,8 @@ internal static class CsSchema
         CsFields<IMiscItemGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
         CsFields<IMiscItemGetter>.Link("FIMD - Featured Item Message", "FIMD", r => r.FeaturedItemMessage),
         CsFields<IMiscItemGetter>.Flat("DATA - Data", "DATA",
-            CsFields<IMiscItemGetter>.Number("Value", null, r => r.Value),
-            CsFields<IMiscItemGetter>.Float("Weight", null, r => r.Weight)),
+            CsFields<IMiscItemGetter>.Number("Value", null, r => r.Value, RecordField.Value),
+            CsFields<IMiscItemGetter>.Float("Weight", null, r => r.Weight, RecordField.Weight)),
         CsFields<IMiscItemGetter>.List("CVPA - Components", "CVPA", r => r.Components,
             CsFields<IMiscItemComponentGetter>.Struct("Component", null, c => c,
                 CsFields<IMiscItemComponentGetter>.Link("Component", null, c => c.Component),
@@ -173,15 +174,15 @@ internal static class CsSchema
             _ => null,
         }, ["Sound", "Voice", "Program", "Terminal"]),
         CsFields<IHolotapeGetter>.Flat("DATA - DATA", "DATA",
-            CsFields<IHolotapeGetter>.Number("Value", null, r => r.Value),
-            CsFields<IHolotapeGetter>.Float("Weight", null, r => r.Weight)),
+            CsFields<IHolotapeGetter>.Number("Value", null, r => r.Value, RecordField.Value),
+            CsFields<IHolotapeGetter>.Float("Weight", null, r => r.Weight, RecordField.Weight)),
     ];
 
     private static CsField[] ObjectMod =>
     [
         CsFields<IAObjectModificationGetter>.Flat("DATA - Data", "DATA",
             CsFields<IAObjectModificationGetter>.Link("Attach Point", null, r => r.AttachPoint),
-            CsFields<IAObjectModificationGetter>.List("Attach Parent Slots", null, r => r.AttachParentSlots, Keyword, CsEditKind.AttachParentSlot)),
+            CsFields<IAObjectModificationGetter>.Keywords("Attach Parent Slots", null, r => r.AttachParentSlots, Keyword, CsEditKind.AttachParentSlot, c => c.AttachParentSlots)),
         CsFields<IAObjectModificationGetter>.Link("LNAM - Loose Mod", "LNAM", r => r.LooseMod),
     ];
 
@@ -198,21 +199,26 @@ internal static class CsSchema
         CsFields<IWeaponGetter>.Link("PTRN - Preview Transform", "PTRN", r => r.PreviewTransform),
         CsFields<IWeaponGetter>.Link("ETYP - Equipment Type", "ETYP", r => r.EquipmentType),
         CsFields<IWeaponGetter>.Link("INRD - Instance Naming", "INRD", r => r.InstanceNaming, RecordLink.InstanceNamingRule),
-        CsFields<IWeaponGetter>.List("APPR - Attach Parent Slots", "APPR", r => r.AttachParentSlots, Keyword, CsEditKind.AttachParentSlot),
+        CsFields<IWeaponGetter>.Keywords("APPR - Attach Parent Slots", "APPR", r => r.AttachParentSlots, Keyword, CsEditKind.AttachParentSlot, c => c.AttachParentSlots),
         ObjectTemplate<IWeaponGetter>(r => r.ObjectTemplates?.Count),
         CsFields<IWeaponGetter>.Flat("DNAM - Data", "DNAM",
             CsFields<IWeaponGetter>.Link("Ammo", null, r => r.Ammo),
             CsFields<IWeaponGetter>.Flags("Flags", null, r => (ulong)r.Flags, CsFlagNames.Weapon),
             CsFields<IWeaponGetter>.Enum("Animation Type", null, r => (int)r.AnimationType, CsFlagNames.AnimationTypes),
-            CsFields<IWeaponGetter>.Float("Weight", null, r => r.Weight),
-            CsFields<IWeaponGetter>.Number("Value", null, r => r.Value)),
+            CsFields<IWeaponGetter>.Float("Weight", null, r => r.Weight, RecordField.Weight),
+            CsFields<IWeaponGetter>.Number("Value", null, r => r.Value, RecordField.Value)),
     ];
 
-    // the struct's value is its flags
-    private static CsField BipedBody<T>(Func<T, BipedObjectFlag?> flags)
+    // the struct's value is its flags, as Edits leave the record's slots
+    private static CsStructField BipedBody<T>(Func<T, BipedObjectFlag?> flags)
         where T : class =>
-        CsFields<T>.Struct("BOD2 - Biped Body Template", "BOD2", t => flags(t) is { } set ? (ulong)set : null,
-            new CsFlagsField("First Person Flags", null, v => v as ulong?, CsFlagNames.Biped));
+        new("BOD2 - Biped Body Template", "BOD2", v => v switch
+        {
+            CsRecord { Context.BipedSlots: { } slots } => (ulong)BipedSlotFlags.Of(slots),
+            CsRecord { Context.Record: T t } when flags(t) is { } set => (ulong)set,
+            T t when flags(t) is { } set => (ulong)set,
+            _ => null,
+        }, [new CsFlagsField("First Person Flags", null, v => v as ulong?, CsFlagNames.Biped)]);
 
     // the struct's value is the count xEdit keeps of a record's object templates, there with them
     private static CsField ObjectTemplate<T>(Func<T, int?> count)

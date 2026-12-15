@@ -21,7 +21,7 @@ internal sealed class Fallout4Suggestions(string patcher, IReadOnlyList<KeywordT
     {
         switch (record.Record)
         {
-            case IWeaponGetter weapon when !weapon.MajorFlags.HasFlag(Weapon.MajorFlag.NonPlayable) && weapon.Name?.String is { Length: > 0 }:
+            case IWeaponGetter weapon when !weapon.MajorFlags.HasFlag(Weapon.MajorFlag.NonPlayable) && record.Name is { Length: > 0 }:
                 yield return ("ObjectTypeWeapon", Strings.ReasonPlayableWeapon);
                 break;
             case IAmmunitionGetter:

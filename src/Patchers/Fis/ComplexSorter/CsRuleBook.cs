@@ -14,7 +14,7 @@ namespace PatchStudio.Patchers.Fis.ComplexSorter;
 /// <remarks>
 /// Plugins run at their default activation; Complex Sorter's own core plugin, which is not in the data folder, counts as active. A
 /// record's own mod rules are read for its winning plugin and then its master, without the overrides between them. Conditions read the record
-/// as the load order leaves it, not as earlier actions of the run change it.
+/// as the project's Edits leave it, not as earlier actions of the run change it.
 /// </remarks>
 internal sealed class CsRuleBook
 {

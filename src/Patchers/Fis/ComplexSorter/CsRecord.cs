@@ -8,7 +8,7 @@ using PatchStudio.Contract;
 namespace PatchStudio.Patchers.Fis.ComplexSorter;
 
 /// <summary>A record of any type as Complex Sorter's rules read it.</summary>
-/// <param name="context">The winning record.</param>
+/// <param name="context">The record as the project's Edits leave it, or the winning record for one a link names.</param>
 /// <param name="signature">Its record signature, such as <c>ARMO</c>.</param>
 /// <param name="links">Where the records its links name are found.</param>
 internal sealed class CsRecord(IRecordContext context, string signature, CsLinks links)
@@ -34,12 +34,7 @@ internal sealed class CsRecord(IRecordContext context, string signature, CsLinks
     public CsLinks Links => links;
 
     /// <summary>Its <c>FULL</c> name; null for a record without one, such as a leveled list, whose override name is another field.</summary>
-    public string? FullName => context.Record switch
-    {
-        INamedGetter named => named.Name,
-        INamedRequiredGetter required => required.Name,
-        _ => null,
-    };
+    public string? FullName => context.Record is INamedGetter or INamedRequiredGetter ? context.Name : null;
 
     /// <summary>The base name of the plugin that defines it.</summary>
     public string Master => context.FormKey.ModKey.Name;

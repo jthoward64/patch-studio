@@ -219,12 +219,13 @@ public sealed class ProjectSession
         {
             run = RecipeRuns.Run(state.Frameworks.Patchers, state.Replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, again) : null, cancel);
         }
-        _records.Resolve([.. recorder.Reads.Values.SelectMany(r => r.Forms).Distinct()]);
-        var enabled = state.Project.Enabled;
+        var read = recorder.Reads.Values.SelectMany(r => r.Forms).ToHashSet();
+        _records.Resolve(read);
+        var project = state.Project;
         var counted = again is not null
-            ? enabled.TakeWhile(l => l.Id != again)
-            : enabled.Take(enabled.ToList().FindIndex(l => l.Id == state.Project.ActiveLayer) + 1);
-        var edits = EditsOf(state, counted);
+            ? LayerOperations.Below(project, again)
+            : project.ActiveLayer is { } active ? LayerOperations.Through(project, active) : project with { Stack = [] };
+        var edits = EditsThrough(counted, read);
         return run with { Inputs = new InputFingerprints(Modlist, _records.Known, f => edits[f]).Of(recorder) };
     }
 
@@ -283,8 +284,8 @@ public sealed class ProjectSession
             return Staleness.Fresh;
         }
         var inputs = run.Inputs;
-        var edits = EditsOf(state, state.Project.Enabled.TakeWhile(l => l.Id != layer));
         _records.Resolve([.. inputs.Forms.Keys]);
+        var edits = EditsThrough(LayerOperations.Below(state.Project, layer), inputs.Forms.Keys.ToHashSet());
         var now = new InputFingerprints(Modlist, _records.Known, f => edits[f]);
         var forms = inputs.Forms.Where(f => now.Form(f.Key) != f.Value).Select(f => f.Key).ToHashSet();
         var files = inputs.Files.Where(f => now.File(f.Key) != f.Value).Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -306,11 +307,12 @@ public sealed class ProjectSession
             ]);
     }
 
-    // the project's Edits the layers make, by record
-    private static ILookup<FormKey, AppliedEdit> EditsOf(SessionState state, IEnumerable<RulesLayer> layers)
+    // the project's Edits on the records as the layers enabled in counted leave them, by record
+    private ILookup<FormKey, AppliedEdit> EditsThrough(Project counted, IReadOnlySet<FormKey> records)
     {
-        var byLayer = LayerContent.EditsByLayer(state.Project, state.Replay);
-        return layers.SelectMany(l => byLayer[l.Id]).ToLookup(e => e.Edit.Target);
+        var state = _history.State;
+        var replay = counted.Enabled.Count == state.Project.Enabled.Count ? state.Replay : _history.Trial(counted.Actions, records);
+        return LayerContent.EditsByLayer(counted, replay).SelectMany(l => l).ToLookup(e => e.Edit.Target);
     }
 
     // the version a generator would run at now; null when it is gone
@@ -573,26 +575,6 @@ public sealed class ProjectSession
         Records.Read(byKind.Select(g => (g.Key, g.Where(r => r.Plugin != ProjectRecords.Plugin))));
         var found = byKind.SelectMany(g => _records.Contexts(g.Key, g)).ToDictionary(c => c.FormKey);
         return [.. wanted.Select(r => found.GetValueOrDefault(r.FormKey)).OfType<IRecordContext>()];
-    }
-
-    /// <summary>Every record of each listed type any of the run types suggests for, as <see cref="Catalog"/> has them, one catalog per type.</summary>
-    public IReadOnlyList<RecordCatalog> CatalogsFor(IEnumerable<RecipeRunType> types)
-    {
-        List<RecipeRunType> wanted = [.. types];
-        List<RecordKind> kinds = [.. Records.Kinds.Where(k => wanted.Any(t => t.AppliesTo(k.Name)))];
-        Records.ReadCatalogs(kinds);
-        return [.. kinds.Select(_records.Catalog)];
-    }
-
-    /// <summary>Contexts for every record of each listed type the run type suggests for, as <see cref="CatalogsFor"/> finds them.</summary>
-    /// <param name="type">The run type.</param>
-    /// <param name="wanted">Whether a record is read; every one when null.</param>
-    public IReadOnlyList<IRecordContext> EveryRecord(RecipeRunType type, Func<FormKey, bool>? wanted = null)
-    {
-        List<(RecordKind Kind, List<RecordSummary> Records)> byKind =
-            [.. CatalogsFor([type]).Select(c => (c.Kind, wanted is null ? [.. c.Records] : c.Records.Where(r => wanted(r.FormKey)).ToList()))];
-        Records.Read(byKind.Select(k => (k.Kind, k.Records.Where(r => r.Plugin != ProjectRecords.Plugin))));
-        return [.. byKind.SelectMany(k => _records.Contexts(k.Kind, k.Records))];
     }
 
     /// <summary>The records as <see cref="Baseline"/> and then the project's Edits leave what a record list shows of them: name, and slots for a

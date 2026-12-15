@@ -89,6 +89,30 @@ public sealed class RunInputsTests
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).OfType<SetName>().ShouldBe([new SetName("Tagged")]);
     }
 
+    [Fact]
+    public void ALayerAboveAGeneratedLayerTakingThePlaceOfATraitBelowItLeavesItFresh()
+    {
+        using var game = new SkyrimMo2();
+        var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass");
+        var patcher = new FakePatcher(
+            "tags",
+            [new FakeTrait("aid", r => [new Edit(r.FormKey, new SetName("[Aid]"))], "first"), new FakeTrait("chem", r => [new Edit(r.FormKey, new SetName("[Chem]"))], "first")],
+            [new FakeRecipe("reads", _ => [])]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [patcher]);
+        session.Do([new ApplyTrait("tags:aid", [cuirass.FormKey])]);
+        var run = session.RunRecipes(session.Resolved([cuirass.FormKey]), new SuggestionAsk([.. session.Patchers.Recipes], Running: true), TestContext.Current.CancellationToken);
+        var version = RecipeRunType.Of(session.Patchers).Single(t => t.Id == RecipeRunType.SuggestionsId).Version;
+        var made = new LayerRun(RecipeRunType.SuggestionsId, version, new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = run.Inputs };
+        session.Generate("run", new GeneratedStep("Run", PatchStudio.Core.Export.EspWriter.Id, made, []));
+        session.StalenessOf("run").Stale.ShouldBeFalse();
+
+        session.Edit(p => LayerOperations.Add(p, new RulesLayer("above", "Above", PatchStudio.Core.Export.EspWriter.Id)));
+        session.Do([new ApplyTrait("tags:chem", [cuirass.FormKey])]);
+
+        session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldBe([new SetName("[Chem]")]);
+        session.StalenessOf("run").Reasons.ShouldBeEmpty();
+    }
+
     // a Recipe reading another record, a mesh named after the record, a folder listing and the load order
     private sealed class Reading(FormKey other) : IPatcher
     {

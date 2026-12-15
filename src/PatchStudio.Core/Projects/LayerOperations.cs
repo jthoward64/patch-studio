@@ -87,9 +87,14 @@ public static class LayerOperations
     }
 
     /// <summary>The project with every layer above the given one in game order switched off, what the project is through that layer.</summary>
-    public static Project Through(Project project, string layer)
+    public static Project Through(Project project, string layer) => Keeping(project, [.. project.Enabled.Select(l => l.Id).TakeWhile(l => l != layer), layer]);
+
+    /// <summary>The project with the given layer and every layer above it in game order switched off, what the layers below it make.</summary>
+    public static Project Below(Project project, string layer) => Keeping(project, project.Enabled.Select(l => l.Id).TakeWhile(l => l != layer));
+
+    private static Project Keeping(Project project, IEnumerable<string> layers)
     {
-        var kept = project.Enabled.Select(l => l.Id).TakeWhile(l => l != layer).Append(layer).ToHashSet(StringComparer.Ordinal);
+        var kept = layers.ToHashSet(StringComparer.Ordinal);
         StackItem Off(StackItem item) => item switch
         {
             LayerItem l => kept.Contains(l.Layer) ? l : l with { Enabled = false },

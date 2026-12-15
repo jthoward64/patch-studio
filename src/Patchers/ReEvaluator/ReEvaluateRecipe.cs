@@ -6,6 +6,7 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.ReEvaluator;
 
@@ -37,8 +38,7 @@ internal sealed class ReEvaluateRecipe(ForgeRecipes recipes, IReadOnlySet<ModKey
 
     public RecipeType Type { get; } = new("reevaluator:reevaluate", Strings.RecipeName, Strings.RecipeDescription);
 
-    public IReadOnlySet<string> RecordTypes { get; } =
-        new HashSet<string>(["Weapon", "Armor", "Ammunition", "MiscItem", "Ingredient", "Ingestible", "SoulGem", "Book", "Scroll", "Key"], StringComparer.Ordinal);
+    public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string>(CraftingRecipes.ItemTypes, StringComparer.Ordinal);
 
     public IReadOnlyList<RecipeSetting> Settings => [_rules, _ignoreGame];
 

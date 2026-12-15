@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Gegenstände zerlegen</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Erstellt am Schmelzofen oder Gerbgestell ein Rezept, das jeden an der Schmiede hergestellten Gegenstand wieder in seine Materialien zerlegt, mit dem Schutz ausgerüsteter und favorisierter Gegenstände aus Complete Crafting Overhaul Remastered, wenn CCOR geladen ist. Portiert aus dem xEdit-Skript Break It Down von CCOR, von matortheeternal und danielleonyett.</value>
+  </data>
+  <data name="SettingPrefix" xml:space="preserve">
+    <value>Präfix der Editor-ID</value>
+  </data>
+  <data name="SettingPrefixDescription" xml:space="preserve">
+    <value>Wird der Editor-ID des Gegenstands vorangestellt, um sein Rezept zu benennen</value>
+  </data>
+  <data name="SettingSuffix" xml:space="preserve">
+    <value>Suffix der Editor-ID</value>
+  </data>
+  <data name="SettingSuffixDescription" xml:space="preserve">
+    <value>Wird der Editor-ID des Gegenstands angehängt, um sein Rezept zu benennen</value>
+  </data>
+  <data name="SettingEquipped" xml:space="preserve">
+    <value>Ausgerüstete Gegenstände zerlegen</value>
+  </data>
+  <data name="SettingEquippedDescription" xml:space="preserve">
+    <value>Lässt den Schutz von CCOR weg, der ausgerüstete und favorisierte Gegenstände vor dem Zerlegen bewahrt</value>
+  </data>
+  <data name="SettingEnchanted" xml:space="preserve">
+    <value>Verzauberte Gegenstände zerlegen</value>
+  </data>
+  <data name="SettingDaedric" xml:space="preserve">
+    <value>Daedrische Gegenstände zerlegen</value>
+  </data>
+  <data name="SettingChitin" xml:space="preserve">
+    <value>Chitingegenstände zerlegen</value>
+  </data>
+  <data name="SettingChitinDescription" xml:space="preserve">
+    <value>Auch Gegenstände aus Drachenknochen, Drachenschuppen oder Knochenmehl</value>
+  </data>
+  <data name="SettingStrips" xml:space="preserve">
+    <value>Lederstreifen</value>
+  </data>
+  <data name="SettingStripsDescription" xml:space="preserve">
+    <value>Was ein Gegenstand aus Leder am Gerbgestell zurückgibt</value>
+  </data>
+  <data name="StripsNever" xml:space="preserve">
+    <value>Nie, nur Leder</value>
+  </data>
+  <data name="StripsOneLeather" xml:space="preserve">
+    <value>Für Gegenstände aus 1 Leder</value>
+  </data>
+  <data name="StripsAlways" xml:space="preserve">
+    <value>Immer</value>
+  </data>
+</root>

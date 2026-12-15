@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>アイテムの分解</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>鍛冶場で作る各アイテムを材料に戻すレシピを溶鉱炉またはなめし台に作ります。CCOR が読み込まれているときは、Complete Crafting Overhaul Remastered の装備中・お気に入りアイテムの保護を付けます。matortheeternal と danielleonyett による CCOR の xEdit スクリプト Break It Down から移植。</value>
+  </data>
+  <data name="SettingPrefix" xml:space="preserve">
+    <value>エディター ID の接頭辞</value>
+  </data>
+  <data name="SettingPrefixDescription" xml:space="preserve">
+    <value>アイテムのエディター ID の前に付けてレシピの名前にします</value>
+  </data>
+  <data name="SettingSuffix" xml:space="preserve">
+    <value>エディター ID の接尾辞</value>
+  </data>
+  <data name="SettingSuffixDescription" xml:space="preserve">
+    <value>アイテムのエディター ID の後に付けてレシピの名前にします</value>
+  </data>
+  <data name="SettingEquipped" xml:space="preserve">
+    <value>装備中のアイテムも分解</value>
+  </data>
+  <data name="SettingEquippedDescription" xml:space="preserve">
+    <value>装備中やお気に入りのアイテムを分解させない CCOR の保護を付けません</value>
+  </data>
+  <data name="SettingEnchanted" xml:space="preserve">
+    <value>エンチャント付きアイテムも分解</value>
+  </data>
+  <data name="SettingDaedric" xml:space="preserve">
+    <value>デイドラのアイテムも分解</value>
+  </data>
+  <data name="SettingChitin" xml:space="preserve">
+    <value>キチンのアイテムも分解</value>
+  </data>
+  <data name="SettingChitinDescription" xml:space="preserve">
+    <value>ドラゴンの骨、ドラゴンの鱗、骨粉で作ったアイテムも含みます</value>
+  </data>
+  <data name="SettingStrips" xml:space="preserve">
+    <value>革紐</value>
+  </data>
+  <data name="SettingStripsDescription" xml:space="preserve">
+    <value>革で作ったアイテムがなめし台で返すもの</value>
+  </data>
+  <data name="StripsNever" xml:space="preserve">
+    <value>使わない（革のみ）</value>
+  </data>
+  <data name="StripsOneLeather" xml:space="preserve">
+    <value>革1枚のアイテムのみ</value>
+  </data>
+  <data name="StripsAlways" xml:space="preserve">
+    <value>常に</value>
+  </data>
+</root>

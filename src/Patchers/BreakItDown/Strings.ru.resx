@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Разбор предметов</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Создаёт рецепт в плавильне или на дубильном станке, разбирающий каждый сделанный в кузнице предмет на материалы, из которых он сделан, с защитой экипированных и избранных предметов из Complete Crafting Overhaul Remastered, если CCOR загружен. Перенесено из скрипта xEdit Break It Down из CCOR от matortheeternal и danielleonyett.</value>
+  </data>
+  <data name="SettingPrefix" xml:space="preserve">
+    <value>Префикс Editor ID</value>
+  </data>
+  <data name="SettingPrefixDescription" xml:space="preserve">
+    <value>Ставится перед Editor ID предмета в имени его рецепта</value>
+  </data>
+  <data name="SettingSuffix" xml:space="preserve">
+    <value>Суффикс Editor ID</value>
+  </data>
+  <data name="SettingSuffixDescription" xml:space="preserve">
+    <value>Ставится после Editor ID предмета в имени его рецепта</value>
+  </data>
+  <data name="SettingEquipped" xml:space="preserve">
+    <value>Разбирать экипированные предметы</value>
+  </data>
+  <data name="SettingEquippedDescription" xml:space="preserve">
+    <value>Не добавлять защиту CCOR, которая не даёт разбирать экипированные и избранные предметы</value>
+  </data>
+  <data name="SettingEnchanted" xml:space="preserve">
+    <value>Разбирать зачарованные предметы</value>
+  </data>
+  <data name="SettingDaedric" xml:space="preserve">
+    <value>Разбирать даэдрические предметы</value>
+  </data>
+  <data name="SettingChitin" xml:space="preserve">
+    <value>Разбирать хитиновые предметы</value>
+  </data>
+  <data name="SettingChitinDescription" xml:space="preserve">
+    <value>Также предметы из костей дракона, чешуи дракона или костной муки</value>
+  </data>
+  <data name="SettingStrips" xml:space="preserve">
+    <value>Полоски кожи</value>
+  </data>
+  <data name="SettingStripsDescription" xml:space="preserve">
+    <value>Что возвращает на дубильном станке предмет из кожи</value>
+  </data>
+  <data name="StripsNever" xml:space="preserve">
+    <value>Никогда, только кожа</value>
+  </data>
+  <data name="StripsOneLeather" xml:space="preserve">
+    <value>Для предметов из 1 кожи</value>
+  </data>
+  <data name="StripsAlways" xml:space="preserve">
+    <value>Всегда</value>
+  </data>
+</root>

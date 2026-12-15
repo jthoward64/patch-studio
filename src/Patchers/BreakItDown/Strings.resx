@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Break Down Items</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Makes a recipe at the smelter or tanning rack breaking each item made at the forge back down into the materials it took, with Complete Crafting Overhaul Remastered's protection for equipped and favorited items when CCOR is loaded. Ported from CCOR's Break It Down xEdit script by matortheeternal and danielleonyett.</value>
+  </data>
+  <data name="SettingPrefix" xml:space="preserve">
+    <value>Editor ID prefix</value>
+  </data>
+  <data name="SettingPrefixDescription" xml:space="preserve">
+    <value>Put before the item's editor ID to name its recipe</value>
+  </data>
+  <data name="SettingSuffix" xml:space="preserve">
+    <value>Editor ID suffix</value>
+  </data>
+  <data name="SettingSuffixDescription" xml:space="preserve">
+    <value>Put after the item's editor ID to name its recipe</value>
+  </data>
+  <data name="SettingEquipped" xml:space="preserve">
+    <value>Break down equipped items</value>
+  </data>
+  <data name="SettingEquippedDescription" xml:space="preserve">
+    <value>Leave out CCOR's protection, which keeps equipped and favorited items from being broken down</value>
+  </data>
+  <data name="SettingEnchanted" xml:space="preserve">
+    <value>Break down enchanted items</value>
+  </data>
+  <data name="SettingDaedric" xml:space="preserve">
+    <value>Break down daedric items</value>
+  </data>
+  <data name="SettingChitin" xml:space="preserve">
+    <value>Break down chitin items</value>
+  </data>
+  <data name="SettingChitinDescription" xml:space="preserve">
+    <value>Also items made with dragon bone, dragon scales or bone meal</value>
+  </data>
+  <data name="SettingStrips" xml:space="preserve">
+    <value>Leather strips</value>
+  </data>
+  <data name="SettingStripsDescription" xml:space="preserve">
+    <value>What an item made with leather gives back at the tanning rack</value>
+  </data>
+  <data name="StripsNever" xml:space="preserve">
+    <value>Never, only leather</value>
+  </data>
+  <data name="StripsOneLeather" xml:space="preserve">
+    <value>For items of 1 leather</value>
+  </data>
+  <data name="StripsAlways" xml:space="preserve">
+    <value>Always</value>
+  </data>
+</root>

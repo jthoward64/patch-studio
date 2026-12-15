@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>拆解物品</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>在熔爐或製革架上製作配方，把每件在鍛造爐製作的物品拆回所用材料；載入 CCOR 時附帶 Complete Crafting Overhaul Remastered 對已裝備和收藏物品的保護。移植自 matortheeternal 與 danielleonyett 的 CCOR xEdit 腳本 Break It Down。</value>
+  </data>
+  <data name="SettingPrefix" xml:space="preserve">
+    <value>編輯器 ID 前綴</value>
+  </data>
+  <data name="SettingPrefixDescription" xml:space="preserve">
+    <value>加在物品編輯器 ID 之前，作為其配方的名稱</value>
+  </data>
+  <data name="SettingSuffix" xml:space="preserve">
+    <value>編輯器 ID 後綴</value>
+  </data>
+  <data name="SettingSuffixDescription" xml:space="preserve">
+    <value>加在物品編輯器 ID 之後，作為其配方的名稱</value>
+  </data>
+  <data name="SettingEquipped" xml:space="preserve">
+    <value>拆解已裝備的物品</value>
+  </data>
+  <data name="SettingEquippedDescription" xml:space="preserve">
+    <value>不加入 CCOR 的保護，該保護防止拆解已裝備和收藏的物品</value>
+  </data>
+  <data name="SettingEnchanted" xml:space="preserve">
+    <value>拆解附魔物品</value>
+  </data>
+  <data name="SettingDaedric" xml:space="preserve">
+    <value>拆解魔族物品</value>
+  </data>
+  <data name="SettingChitin" xml:space="preserve">
+    <value>拆解甲殼物品</value>
+  </data>
+  <data name="SettingChitinDescription" xml:space="preserve">
+    <value>也包括用龍骨、龍鱗或骨粉製作的物品</value>
+  </data>
+  <data name="SettingStrips" xml:space="preserve">
+    <value>皮條</value>
+  </data>
+  <data name="SettingStripsDescription" xml:space="preserve">
+    <value>用皮革製作的物品在製革架上返還的東西</value>
+  </data>
+  <data name="StripsNever" xml:space="preserve">
+    <value>從不，只返還皮革</value>
+  </data>
+  <data name="StripsOneLeather" xml:space="preserve">
+    <value>用於 1 張皮革的物品</value>
+  </data>
+  <data name="StripsAlways" xml:space="preserve">
+    <value>總是</value>
+  </data>
+</root>

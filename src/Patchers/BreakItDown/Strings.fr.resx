@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Démonter les objets</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Crée une recette à la fonderie ou au tanneur qui démonte chaque objet forgé en les matériaux qu'il a demandés, avec la protection des objets équipés et favoris de Complete Crafting Overhaul Remastered quand CCOR est chargé. Porté du script xEdit Break It Down de CCOR, par matortheeternal et danielleonyett.</value>
+  </data>
+  <data name="SettingPrefix" xml:space="preserve">
+    <value>Préfixe de l'ID d'éditeur</value>
+  </data>
+  <data name="SettingPrefixDescription" xml:space="preserve">
+    <value>Placé avant l'ID d'éditeur de l'objet pour nommer sa recette</value>
+  </data>
+  <data name="SettingSuffix" xml:space="preserve">
+    <value>Suffixe de l'ID d'éditeur</value>
+  </data>
+  <data name="SettingSuffixDescription" xml:space="preserve">
+    <value>Placé après l'ID d'éditeur de l'objet pour nommer sa recette</value>
+  </data>
+  <data name="SettingEquipped" xml:space="preserve">
+    <value>Démonter les objets équipés</value>
+  </data>
+  <data name="SettingEquippedDescription" xml:space="preserve">
+    <value>Omet la protection de CCOR, qui empêche de démonter les objets équipés et favoris</value>
+  </data>
+  <data name="SettingEnchanted" xml:space="preserve">
+    <value>Démonter les objets enchantés</value>
+  </data>
+  <data name="SettingDaedric" xml:space="preserve">
+    <value>Démonter les objets daedriques</value>
+  </data>
+  <data name="SettingChitin" xml:space="preserve">
+    <value>Démonter les objets en chitine</value>
+  </data>
+  <data name="SettingChitinDescription" xml:space="preserve">
+    <value>Aussi les objets faits d'os de dragon, d'écailles de dragon ou de poudre d'os</value>
+  </data>
+  <data name="SettingStrips" xml:space="preserve">
+    <value>Lanières de cuir</value>
+  </data>
+  <data name="SettingStripsDescription" xml:space="preserve">
+    <value>Ce que rend au tanneur un objet fait de cuir</value>
+  </data>
+  <data name="StripsNever" xml:space="preserve">
+    <value>Jamais, seulement du cuir</value>
+  </data>
+  <data name="StripsOneLeather" xml:space="preserve">
+    <value>Pour les objets d'un cuir</value>
+  </data>
+  <data name="StripsAlways" xml:space="preserve">
+    <value>Toujours</value>
+  </data>
+</root>

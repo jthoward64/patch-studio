@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -253,7 +253,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnName}" Tag="Name" Width="2*" MinWidth="220" x:DataType="vm:RecordRowViewModel">
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnName}" Tag="Name" SortMemberPath="Name" Width="2*" MinWidth="220" x:DataType="vm:RecordRowViewModel">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:RecordRowViewModel">
               <StackPanel Orientation="Horizontal">

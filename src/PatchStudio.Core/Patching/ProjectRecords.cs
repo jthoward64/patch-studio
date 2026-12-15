@@ -18,7 +18,7 @@ public static class ProjectRecords
     public static readonly ModKey Plugin = ModKey.FromFileName("PatchStudioProject.esp");
 
     // the first ID a plugin's own records take
-    private const uint FirstId = 0x800;
+    public const uint FirstId = 0x800;
 
     /// <summary>The FormKey for the next record the project creates.</summary>
     public static FormKey Next(IEnumerable<ProjectAction> actions) =>

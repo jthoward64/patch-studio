@@ -1,4 +1,5 @@
 <Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" />
   <!-- inert until a run passes coverlet; patchers load at runtime from beside the test app, so coverlet has to be pointed at them -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --coverlet-output-format cobertura --coverlet-include-directory $(TargetDir)patchers/*</TestingPlatformCommandLineArguments>

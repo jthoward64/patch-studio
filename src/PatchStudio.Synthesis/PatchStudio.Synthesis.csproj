@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Synthesis" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
+  </ItemGroup>
+</Project>

@@ -72,4 +72,7 @@ public interface IRecordContext
 
     /// <summary>Whether the record carries the keyword with this editor ID.</summary>
     bool HasKeyword(string editorId);
+
+    /// <summary>How often the record has been changed in place since it was made, so what is read of it can be kept until it changes again.</summary>
+    int Changes => 0;
 }

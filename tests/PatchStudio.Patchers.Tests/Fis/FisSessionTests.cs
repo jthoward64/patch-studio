@@ -124,6 +124,12 @@ public sealed class FisSessionTests
         Trait(session, "PowerLegL").IsPresent(modlist.Context(fallback)).ShouldBeFalse();
         Trait(session, "T45").IsPresent(modlist.Context(byKeyword)).ShouldBeTrue();
         Trait(session, "PowerLegL").IsPresent(modlist.Context(byKeyword)).ShouldBeFalse();
+
+        // a record changed in place after its name was read is read again
+        var changing = new EffectiveContext(modlist.Context(fallback), modlist);
+        (Trait(session, "PowerArmor").IsPresent(changing), Trait(session, "PowerLegL").IsPresent(changing)).ShouldBe((true, false));
+        changing.Apply(new AddKeyword(new KeywordForm(leftLeg.FormKey)));
+        (Trait(session, "PowerArmor").IsPresent(changing), Trait(session, "PowerLegL").IsPresent(changing)).ShouldBe((false, true));
     }
 
     [Fact]

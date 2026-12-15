@@ -47,6 +47,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     /// <returns>Whether it touched the record; a change that sets a part counts even when it sets the value already there.</returns>
     public bool Apply(Change change)
     {
+        Changes++;
         change = _edits.Remapped(change);
         var part = _edits.Apply(change);
         switch (part)
@@ -123,6 +124,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <inheritdoc/>
     public IReadOnlySet<FormKey> Keywords => _keywords;
+
+    /// <inheritdoc/>
+    public int Changes { get; private set; }
 
     /// <inheritdoc/>
     public IReadOnlySet<int>? BipedSlots => _edits.BipedSlots;

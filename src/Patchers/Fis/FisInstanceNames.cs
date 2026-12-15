@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Runtime.CompilerServices;
 using Mutagen.Bethesda.Fallout4;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -11,9 +12,8 @@ namespace PatchStudio.Patchers.Fis;
 /// <remarks>Each rule set gives its first entry whose keywords the item has all of, before the name; keywords attached mods add in game are not known.</remarks>
 internal sealed class FisInstanceNames(IModlistContext modlist)
 {
-    // the last record read on the thread, which a run asks of every slot Trait in turn
-    [ThreadStatic]
-    private static (IRecordContext Record, FisInstanceNames Names, Seen Seen)? _last;
+    // each record read once while its context lives, as a run asks every slot Trait of it and the Traits panel every record of each slot Trait
+    private readonly ConditionalWeakTable<IRecordContext, Reading> _seen = [];
 
     /// <summary>Whether the item has a naming rule, which its FIS tags then go through.</summary>
     public bool Named(IRecordContext record) => Of(record).Named;
@@ -30,16 +30,21 @@ internal sealed class FisInstanceNames(IModlistContext modlist)
 
     private Seen Of(IRecordContext record)
     {
-        if (_last is var (last, names, seen) && ReferenceEquals(last, record) && ReferenceEquals(names, this))
+        if (_seen.TryGetValue(record, out var kept) && kept.Changes == record.Changes)
         {
-            return seen;
+            return kept.Seen;
         }
+        var reading = new Reading(record.Changes, Read(record));
+        _seen.AddOrUpdate(record, reading);
+        return reading.Seen;
+    }
+
+    private Seen Read(IRecordContext record)
+    {
         var link = record.Link(RecordLink.InstanceNamingRule);
-        var read = new Seen(
+        return new Seen(
             link is not null, string.Join(' ', new[] { Prefix(record, link), record.Name }.Where(p => !string.IsNullOrEmpty(p))), SlotKeywords(record, false).Any(),
             SlotKeywords(record, true).Any());
-        _last = (record, this, read);
-        return read;
     }
 
     private string? Prefix(IRecordContext record, Mutagen.Bethesda.Plugins.FormKey? link) =>
@@ -50,4 +55,6 @@ internal sealed class FisInstanceNames(IModlistContext modlist)
             : null;
 
     private sealed record Seen(bool Named, string Visible, bool First, bool Second);
+
+    private sealed record Reading(int Changes, Seen Seen);
 }

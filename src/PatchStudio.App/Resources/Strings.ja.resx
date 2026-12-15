@@ -4188,4 +4188,31 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>フィールドを引き継ぐ</value>
   </data>
+  <data name="LayersRunDetail" xml:space="preserve">
+    <value>{0:g} に実行、{1} 件のレコード、{2} 件の編集</value>
+  </data>
+  <data name="LayersRunFrom" xml:space="preserve">
+    <value>{0}（バージョン {1}）で作成</value>
+  </data>
+  <data name="LayersStale" xml:space="preserve">
+    <value>古い</value>
+  </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>作成元が変わりました</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>ロード順が変わりました</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>読み取ったレコードが変わりました</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>読み取ったファイルが変わりました</value>
+  </data>
+  <data name="LayersSelectRecords" xml:space="preserve">
+    <value>そのレコードを選択</value>
+  </data>
+  <data name="ProblemGeneratedRetype" xml:space="preserve">
+    <value>レイヤー {0} は実行で作られたもので、種類 {1} のレイヤーにはすべてを入れられないため、種類はそのままです。</value>
+  </data>
 </root>

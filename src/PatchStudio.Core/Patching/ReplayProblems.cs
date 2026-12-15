@@ -21,6 +21,11 @@ public sealed record LayerCannotExpress(string Layer, WriterInfo Writer, IReadOn
 /// <param name="Records">How many records the layer's rules reach, which the files reach again.</param>
 public sealed record OriginalsStillActive(string Layer, IReadOnlyList<string> Files, int Records) : Problem;
 
+/// <summary>A generated layer kept its type, as the new one cannot hold all it holds and its content changes only by running again.</summary>
+/// <param name="Layer">The layer's name.</param>
+/// <param name="Target">The type refused.</param>
+public sealed record GeneratedKeepsType(string Layer, WriterInfo Target) : Problem;
+
 /// <summary>A record the project names that the modlist no longer has.</summary>
 public sealed record RecordGone(FormKey Record) : Problem;
 

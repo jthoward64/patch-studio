@@ -4188,4 +4188,31 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Feld übernehmen</value>
   </data>
+  <data name="LayersRunDetail" xml:space="preserve">
+    <value>Ausgeführt {0:g}, {1} Records, {2} Änderungen</value>
+  </data>
+  <data name="LayersRunFrom" xml:space="preserve">
+    <value>Erzeugt von {0} in Version {1}</value>
+  </data>
+  <data name="LayersStale" xml:space="preserve">
+    <value>Veraltet</value>
+  </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>was sie erzeugt hat, hat sich geändert</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>die Ladereihenfolge hat sich geändert</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>gelesene Records haben sich geändert</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>gelesene Dateien haben sich geändert</value>
+  </data>
+  <data name="LayersSelectRecords" xml:space="preserve">
+    <value>Seine Records auswählen</value>
+  </data>
+  <data name="ProblemGeneratedRetype" xml:space="preserve">
+    <value>Ebene {0} wurde von einem Lauf erzeugt und eine Ebene vom Typ {1} kann nicht alles aufnehmen, daher behält sie ihren Typ.</value>
+  </data>
 </root>

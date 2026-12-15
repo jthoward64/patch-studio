@@ -231,10 +231,18 @@ internal sealed class SessionHistory
     /// <summary>Gives the layers another target as one undo step, what it cannot express moved into a layer of a target that can.</summary>
     /// <param name="layers">The layers' IDs.</param>
     /// <param name="target">The new target's writer ID.</param>
+    /// <exception cref="ProblemException">With <see cref="GeneratedKeepsType"/>: a generated layer would have content moved out of it.</exception>
     public ReplayResult Retype(IReadOnlyCollection<string> layers, string target) => Change(() =>
     {
         var project = _history.Current;
-        _history.Do(LayerRetype.Retype(project, layers, target, LayerContent.EditsByLayer(project, State.Replay), _writers(), Holds));
+        var writers = _writers();
+        var retyped = LayerRetype.Retype(project, layers, target, LayerContent.EditsByLayer(project, State.Replay), writers, Holds);
+        var moved = retyped.Layers.Count > project.Layers.Count;
+        if (moved && project.Layers.FirstOrDefault(l => layers.Contains(l.Id) && l.Run is not null) is { } generated)
+        {
+            throw new ProblemException(new GeneratedKeepsType(generated.Name, writers.FirstOrDefault(w => w.Info.Id == target)?.Info ?? new Contract.WriterInfo(target, target)));
+        }
+        _history.Do(retyped);
     });
 
     /// <summary>What retyping the layers would move out of them: how many rules and created records, and the target of the layer they would

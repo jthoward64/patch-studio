@@ -4242,4 +4242,31 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Carry field</value>
   </data>
+  <data name="LayersRunDetail" xml:space="preserve">
+    <value>Ran {0:g}, {1} records, {2} Edits</value>
+  </data>
+  <data name="LayersRunFrom" xml:space="preserve">
+    <value>Made by {0} at {1}</value>
+  </data>
+  <data name="LayersStale" xml:space="preserve">
+    <value>Stale</value>
+  </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>what made it changed</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>the load order changed</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>records it read changed</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>files it read changed</value>
+  </data>
+  <data name="LayersSelectRecords" xml:space="preserve">
+    <value>Select Its Records</value>
+  </data>
+  <data name="ProblemGeneratedRetype" xml:space="preserve">
+    <value>Layer {0} was made by a run and a layer of type {1} cannot hold all of it, so it keeps its type.</value>
+  </data>
 </root>

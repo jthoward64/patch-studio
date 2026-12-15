@@ -4188,4 +4188,31 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Перенести поле</value>
   </data>
+  <data name="LayersRunDetail" xml:space="preserve">
+    <value>Запуск {0:g}, записей: {1}, правок: {2}</value>
+  </data>
+  <data name="LayersRunFrom" xml:space="preserve">
+    <value>Создано {0}, версия {1}</value>
+  </data>
+  <data name="LayersStale" xml:space="preserve">
+    <value>Устарел</value>
+  </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>изменилось то, что его создало</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>изменился порядок загрузки</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>изменились прочитанные записи</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>изменились прочитанные файлы</value>
+  </data>
+  <data name="LayersSelectRecords" xml:space="preserve">
+    <value>Выбрать его записи</value>
+  </data>
+  <data name="ProblemGeneratedRetype" xml:space="preserve">
+    <value>Слой {0} создан запуском, и слой типа {1} не может вместить его целиком, поэтому тип не меняется.</value>
+  </data>
 </root>

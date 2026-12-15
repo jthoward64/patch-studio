@@ -51,6 +51,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private IReadOnlyList<RecordRowViewModel> _picked = [];
     // a record to select once listed
     private (RecordKind Kind, FormKey Record)? _revealing;
+    // records to select once every type is listed
+    private IReadOnlySet<FormKey>? _choosing;
 
     /// <param name="read">Reads, or returns the cached, records of a type.</param>
     /// <param name="listed">Records as runtime frameworks and the project leave their names and biped slots; only those something could change.</param>
@@ -435,6 +437,18 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         }
     }
 
+    /// <summary>Lists every type and selects the records once they are listed.</summary>
+    public void Choose(IReadOnlySet<FormKey> records)
+    {
+        _choosing = records;
+        if (Kinds.FirstOrDefault(k => k.IsAll) is { } all && Kind != all)
+        {
+            Kind = all;
+            return;
+        }
+        RevealListed();
+    }
+
     /// <summary>Selects the record once it is listed, if the list shows its type.</summary>
     public void Reveal(RecordKind kind, FormKey record)
     {
@@ -644,6 +658,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     private void RevealListed()
     {
+        if (_choosing is { } chosen && _listed?.Kind.IsAll == true)
+        {
+            _choosing = null;
+            SelectedRows = [.. _rows.Items.Where(r => chosen.Contains(r.Record.FormKey))];
+            Selected = SelectedRows.Count > 0 ? SelectedRows[0] : null;
+        }
         if (_revealing is { } wanted && (_listed?.Kind == wanted.Kind || _listed?.Kind.IsAll == true) && _rows.Items.FirstOrDefault(r => r.Record.FormKey == wanted.Record) is { } row)
         {
             _revealing = null;

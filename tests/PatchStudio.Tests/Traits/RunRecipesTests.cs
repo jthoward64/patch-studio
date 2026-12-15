@@ -213,6 +213,41 @@ public sealed class RunRecipesTests
         session.Replay.Traits[fixture.Armor].Keys.ShouldBe(["r:marked"]);
     });
 
+    [Fact]
+    public Task ARunsLayerSaysWhenItRanAndWhatItHoldsGoesStaleWhenALayerBelowChangesWhatItReadAndSelectsItsRecords() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var fixture = Fixture.Add(game);
+        using var project = await Opened(game, fixture).ConfigureAwait(true);
+        var session = project.Session!;
+        var hand = session.Project.ActiveLayer!;
+        using var asked = project.AskRunRecipes.RegisterHandler(context =>
+        {
+            context.Input.Selected = context.Input.Types.Single(t => t.Id == "r:marks");
+            context.Input.Selected.Settings.OfType<ToggleSettingViewModel>().Single().IsOn = true;
+            context.SetOutput(true);
+        });
+        await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer").ConfigureAwait(true);
+        var made = session.Project.Active!;
+        LayerRow? Shown() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == made.Id);
+        LayerRow Row() => Shown()!;
+        await Ui.Until(() => Shown()?.Detail is not null, "the run's row").ConfigureAwait(true);
+
+        Row().Detail.ShouldBe(Formats.Format(Formats.LayersRunDetail, made.Run!.Ran.LocalDateTime, 1, 1));
+        Row().Made.ShouldBe(Formats.Format(Formats.LayersRunFrom, "r:marks", made.Run.Version));
+        Row().IsStale.ShouldBeFalse();
+        session.Edit(p => LayerOperations.Activate(p, hand));
+        await project.Act.Execute([new AddRule(new Edit(fixture.Armor, new SetName("Changed")))]).ToTask().ConfigureAwait(true);
+        project.Layers.Refresh();
+        await Ui.Until(() => Row().IsStale, "the run's layer stale").ConfigureAwait(true);
+        Row().Stale.ShouldBe(Strings.StaleRecords);
+
+        await project.Layers.SelectRecords.Execute(Row()).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Records.SelectedRows.Count == 1, "the run's record selected").ConfigureAwait(true);
+        (project.Records.Kind!.IsAll, project.Records.SelectedRows.Single().Record.FormKey).ShouldBe((true, fixture.Armor));
+    });
+
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, Fixture fixture)
     {
         var project = ProjectSetup.Open(game.Write(), patchers: [fixture.Run, fixture.Other, fixture.Marks]);

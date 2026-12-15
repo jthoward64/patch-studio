@@ -4188,4 +4188,31 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Llevar campo</value>
   </data>
+  <data name="LayersRunDetail" xml:space="preserve">
+    <value>Ejecutada el {0:g}, {1} registros, {2} ediciones</value>
+  </data>
+  <data name="LayersRunFrom" xml:space="preserve">
+    <value>Hecha por {0} en la versión {1}</value>
+  </data>
+  <data name="LayersStale" xml:space="preserve">
+    <value>Desfasada</value>
+  </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>cambió lo que la hizo</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>cambió el orden de carga</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>cambiaron registros que leyó</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>cambiaron archivos que leyó</value>
+  </data>
+  <data name="LayersSelectRecords" xml:space="preserve">
+    <value>Seleccionar sus registros</value>
+  </data>
+  <data name="ProblemGeneratedRetype" xml:space="preserve">
+    <value>La capa {0} la hizo una ejecución y una capa de tipo {1} no puede contenerla entera, así que conserva su tipo.</value>
+  </data>
 </root>

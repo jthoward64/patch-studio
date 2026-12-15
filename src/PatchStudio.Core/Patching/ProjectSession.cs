@@ -307,6 +307,14 @@ public sealed class ProjectSession
     public ReplayResult Rerun(string layer, GeneratedStep step, IReadOnlySet<FormKey>? only = null, IProgress<ChangeProgress>? progress = null) =>
         _history.Rerun(layer, step.Run, step.Actions, only, progress, step.Carried);
 
+    /// <summary>The records the layer's Edits reach now, and how many Edits it makes.</summary>
+    public (IReadOnlySet<FormKey> Records, int Edits) ContentOf(string layer)
+    {
+        var state = _history.State;
+        var edits = LayerContent.EditsByLayer(state.Project, state.Replay)[layer].ToList();
+        return (edits.Select(e => e.Edit.Target).ToHashSet(), edits.Count);
+    }
+
     /// <summary>The enabled layer holding the rule; null when none does.</summary>
     public string? LayerOf(Contract.Rules.Rule rule) => _history.State.Project.Enabled.FirstOrDefault(l => l.Rules.Contains(rule, ReferenceEqualityComparer.Instance))?.Id;
 

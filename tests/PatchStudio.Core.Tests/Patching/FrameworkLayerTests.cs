@@ -430,6 +430,28 @@ public sealed class FrameworkLayerTests
         ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single(l => l.Id == "g").Mask.ShouldBe(session.Project.Layers.Single(l => l.Id == "g").Mask);
     }
 
+    [Fact]
+    public void AGeneratedLayerKeepsItsTypeWhenTheNewOneCannotHoldAllOfIt()
+    {
+        using var game = new Game();
+        var run = new LayerRun("x", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
+        var project = Layered(active: "p") with
+        {
+            Layers = [.. Layered("p").Layers, new RulesLayer("g", "Run", EspWriter.Id, [Rule.For(new Edit(game.Hood, new SetName("Hood"))), Rule.For(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))], []) { Run = run }],
+            Stack = [new LayerItem("p"), new LayerItem("g"), new LayerItem("f")],
+        };
+        var session = game.Open(project);
+
+        var refused = Should.Throw<PatchStudio.Core.ProblemException>(() => session.Retype(["g"], Framework)).Problem.ShouldBeOfType<GeneratedKeepsType>();
+
+        refused.Layer.ShouldBe("Run");
+        session.Project.SameAs(project).ShouldBeTrue();
+        var keywords = project with { Layers = [.. project.Layers.Select(l => l.Id == "g" ? l with { Rules = [l.Rules[1]] } : l)] };
+        var only = game.Open(keywords);
+        only.Retype(["g"], Framework);
+        only.Project.Layers.Single(l => l.Id == "g").Target.ShouldBe(Framework);
+    }
+
     private static Project Layered(string active) => new(
         "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")], active);
 

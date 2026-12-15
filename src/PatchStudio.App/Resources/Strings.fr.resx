@@ -4188,4 +4188,31 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Reprendre le champ</value>
   </data>
+  <data name="LayersRunDetail" xml:space="preserve">
+    <value>Exécuté le {0:g}, {1} enregistrements, {2} modifications</value>
+  </data>
+  <data name="LayersRunFrom" xml:space="preserve">
+    <value>Produit par {0} en version {1}</value>
+  </data>
+  <data name="LayersStale" xml:space="preserve">
+    <value>Périmé</value>
+  </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>ce qui l'a produit a changé</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>l'ordre de chargement a changé</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>des enregistrements lus ont changé</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>des fichiers lus ont changé</value>
+  </data>
+  <data name="LayersSelectRecords" xml:space="preserve">
+    <value>Sélectionner ses enregistrements</value>
+  </data>
+  <data name="ProblemGeneratedRetype" xml:space="preserve">
+    <value>Le calque {0} a été produit par une exécution et un calque de type {1} ne peut pas tout contenir, il garde donc son type.</value>
+  </data>
 </root>

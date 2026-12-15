@@ -4188,4 +4188,31 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>沿用字段</value>
   </data>
+  <data name="LayersRunDetail" xml:space="preserve">
+    <value>运行于 {0:g}，{1} 条记录，{2} 项编辑</value>
+  </data>
+  <data name="LayersRunFrom" xml:space="preserve">
+    <value>由 {0}（版本 {1}）生成</value>
+  </data>
+  <data name="LayersStale" xml:space="preserve">
+    <value>已过时</value>
+  </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>生成它的内容已更改</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>加载顺序已更改</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>它读取的记录已更改</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>它读取的文件已更改</value>
+  </data>
+  <data name="LayersSelectRecords" xml:space="preserve">
+    <value>选择其记录</value>
+  </data>
+  <data name="ProblemGeneratedRetype" xml:space="preserve">
+    <value>图层 {0} 由一次运行生成，{1} 类型的图层无法容纳全部内容，因此保留原类型。</value>
+  </data>
 </root>

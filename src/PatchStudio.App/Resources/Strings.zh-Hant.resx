@@ -4188,4 +4188,31 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>沿用欄位</value>
   </data>
+  <data name="LayersRunDetail" xml:space="preserve">
+    <value>執行於 {0:g}，{1} 筆記錄，{2} 項編輯</value>
+  </data>
+  <data name="LayersRunFrom" xml:space="preserve">
+    <value>由 {0}（版本 {1}）產生</value>
+  </data>
+  <data name="LayersStale" xml:space="preserve">
+    <value>已過時</value>
+  </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>產生它的內容已變更</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>載入順序已變更</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>它讀取的記錄已變更</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>它讀取的檔案已變更</value>
+  </data>
+  <data name="LayersSelectRecords" xml:space="preserve">
+    <value>選取其記錄</value>
+  </data>
+  <data name="ProblemGeneratedRetype" xml:space="preserve">
+    <value>圖層 {0} 由一次執行產生，{1} 類型的圖層無法容納全部內容，因此保留原類型。</value>
+  </data>
 </root>

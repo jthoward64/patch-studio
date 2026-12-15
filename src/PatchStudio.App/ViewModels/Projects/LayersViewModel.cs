@@ -57,6 +57,25 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>What made the layer, for a generated one; null for a layer made by hand.</summary>
     public LayerRun? Run { get; init; }
 
+    /// <summary>For a generated layer, when it ran and how much it holds; null for a layer made by hand.</summary>
+    public string? Detail { get; init; }
+
+    /// <summary>For a generated layer, what made it, at which version.</summary>
+    public string? Made => Run is { } run ? Formats.Format(Formats.LayersRunFrom, run.Generator, run.Version) : null;
+
+    /// <summary>Why the generated layer is stale; null while it is not, or not yet worked out.</summary>
+    public string? Stale
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsStale));
+        }
+    }
+
+    public bool IsStale => Stale is not null;
+
     /// <summary>Whether it is a Recipe run's layer, which can be run again.</summary>
     public bool Reruns => Run is { } run && !run.Generator.StartsWith("import:", StringComparison.Ordinal);
 
@@ -104,10 +123,18 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="change">Runs a change to the project as the project view does, offering another layer when one is refused.</param>
     /// <param name="changed">Ticks after each change to the project.</param>
     /// <param name="rerun">Runs a Recipe run's layer again, every record or only the changed ones.</param>
+    /// <param name="select">Selects records in the record list.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed,
-        Func<string, bool, Task>? rerun = null)
+        Func<string, bool, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null)
     {
+        SelectRecords = ReactiveCommand.Create<LayerRow>(r =>
+        {
+            if (session() is { } open)
+            {
+                select?.Invoke(open.ContentOf(r.Id).Records);
+            }
+        });
         Rerun = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id, false) ?? Task.CompletedTask);
         RerunChanged = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id, true) ?? Task.CompletedTask);
         (_session, _project, _change) = (session, project, change);
@@ -180,6 +207,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     public ReactiveCommand<LayerRow, Unit> Delete { get; }
 
+    /// <summary>Selects the records the layer's Edits reach in the record list.</summary>
+    public ReactiveCommand<LayerRow, Unit> SelectRecords { get; }
+
     /// <summary>Runs a Recipe run's layer again on every record it was asked about.</summary>
     public ReactiveCommand<LayerRow, Unit> Rerun { get; }
 
@@ -230,6 +260,31 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         await _change((s, _) => s.Retype([retype.Layer.Id], retype.Target.Target)).ConfigureAwait(true);
     }
 
+    // every layer row under a row, folders opened
+    private static IEnumerable<LayerRow> Rows(LayerTreeRow row) => row is LayerRow layer ? [layer] : row.Children.SelectMany(Rows);
+
+    // staleness reads files and replays nothing, but reads every input a run kept, so it is worked out off the UI thread
+    private static async Task StaleAsync(ProjectSession session, IReadOnlyList<LayerRow> rows)
+    {
+        if (rows.Count == 0)
+        {
+            return;
+        }
+        var found = await Task.Run(() => rows.Select(r => (Row: r, Staleness: session.StalenessOf(r.Id))).ToList()).ConfigureAwait(true);
+        foreach (var (row, staleness) in found.Where(f => f.Staleness.Stale))
+        {
+            row.Stale = Punctuation.List(staleness.Reasons.Select(Reason));
+        }
+    }
+
+    private static string Reason(StaleReason reason) => reason switch
+    {
+        StaleReason.Generator => Strings.StaleGenerator,
+        StaleReason.LoadOrder => Strings.StaleLoadOrder,
+        StaleReason.Records => Strings.StaleRecords,
+        _ => Strings.StaleFiles,
+    };
+
     private async Task<string?> Named(string title, string start)
     {
         var asked = new EditValueViewModel(title, EditValueKind.Typed, []) { Text = start };
@@ -255,6 +310,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 new LayerRow(layer.Id, layer.Name, layer.Target, project.ActiveLayer == layer.Id, l.Enabled, (id, on) => _ = Edit(p => LayerOperations.SetEnabled(p, id, on)))
                 {
                     Run = layer.Run,
+                    Detail = layer.Run is { } run && session?.ContentOf(layer.Id) is var (records, edits)
+                        ? Formats.Format(Formats.LayersRunDetail, run.Ran.LocalDateTime, records.Count, edits)
+                        : null,
                 },
             FolderItem f => new FolderRow(f.Id, f.Name) { Children = [.. f.Items.Select(Row)] },
             _ => throw new ArgumentException($"No row for {item}", nameof(item)),
@@ -283,6 +341,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 }
             },
             TaskScheduler.FromCurrentSynchronizationContext());
+        _ = StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)]);
     }
 
     // the section with its installed files around its layers, the top of the list the last read

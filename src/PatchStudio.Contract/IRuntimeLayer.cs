@@ -11,7 +11,9 @@ namespace PatchStudio.Contract;
 /// <param name="Stage">When the framework patches in game, which orders the layers.</param>
 /// <param name="Description">What it applies and from where.</param>
 /// <param name="Reads">Record types, as <see cref="IRecordContext.RecordType"/> names them, whose every record it reads to expand any one record.</param>
-public sealed record RuntimeLayerInfo(string Name, IReadOnlySet<Type> Changes, RuntimeStage Stage, string? Description = null, IReadOnlySet<string>? Reads = null);
+/// <param name="ReadsChange">Record types whose Edits from the layer can differ when the records it <paramref name="Reads"/> do; null for any type.</param>
+public sealed record RuntimeLayerInfo(
+    string Name, IReadOnlySet<Type> Changes, RuntimeStage Stage, string? Description = null, IReadOnlySet<string>? Reads = null, IReadOnlySet<string>? ReadsChange = null);
 
 /// <summary>Work a runtime layer is doing that the user may wait on.</summary>
 /// <param name="What">What it works out, such as <c>FormList Manipulator collections</c>.</param>

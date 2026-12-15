@@ -161,12 +161,21 @@ internal sealed class SessionFrameworks
         Runtime.Layers.Select((l, i) => l.Info.Changes.Contains(typeof(SetName)) || l.Info.Changes.Contains(typeof(AddNameTag))
             || (slotted && (l.Info.Changes.Contains(typeof(AddBipedSlot)) || l.Info.Changes.Contains(typeof(RemoveBipedSlot)))) ? i + 1 : 0).DefaultIfEmpty().Max();
 
-    /// <summary>Whether a runtime layer run for what a record list shows reads records of a type a change touched, so the change may change what it shows
-    /// of every one.</summary>
+    /// <summary>Whether a runtime layer run for what a record list shows reads records of a type a change touched, and what it reads changes records of
+    /// the type shown, so the change may change what the list shows of every one.</summary>
+    /// <param name="shown">The type the list shows; null for every type.</param>
     /// <param name="slotted">Whether the list shows slots.</param>
     /// <param name="touched">Whether the change touched records of the type.</param>
-    public bool ListedLayersRead(bool slotted, Func<string, bool> touched) =>
-        Runtime.Layers.Take(ListedLayers(slotted)).Any(l => l.Info.Reads is { } reads && reads.Any(touched));
+    public bool ListedLayersRead(string? shown, bool slotted, Func<string, bool> touched)
+    {
+        List<IRuntimeLayer> layers = [.. Runtime.Layers.Take(ListedLayers(slotted))];
+        return layers.Select((l, i) => (Layer: l, Index: i)).Any(l => l.Layer.Info.Reads is { } reads && reads.Any(touched) && Reaches(layers, l.Index, shown));
+    }
+
+    // whether what the layer reads can change records of the type shown, on them or through a later layer reading the records it changes
+    private static bool Reaches(List<IRuntimeLayer> layers, int layer, string? shown) =>
+        layers[layer].Info.ReadsChange is not { } changes || shown is null || changes.Contains(shown)
+        || Enumerable.Range(layer + 1, layers.Count - layer - 1).Any(later => layers[later].Info.Reads is { } reads && reads.Overlaps(changes) && Reaches(layers, later, shown));
 
     // each layer's rules are listed only when someone reads the debug log
     private void LogOpened()

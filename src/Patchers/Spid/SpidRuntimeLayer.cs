@@ -27,7 +27,7 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
         _matcher = new(records => new SpidMatcher(modlist, records?.All("Race").ToDictionary(r => r.FormKey) ?? [], config.Game));
         Info = SpidFramework.Identity.Layer(
             new HashSet<Type> { typeof(AddKeyword), typeof(DistributeItem), typeof(AddEntry), typeof(SetLink) },
-            config.Game.Stage, Strings.LayerDescription, new HashSet<string>(StringComparer.Ordinal) { "Race" });
+            config.Game.Stage, Strings.LayerDescription, new HashSet<string>(StringComparer.Ordinal) { "Race" }, new HashSet<string>(StringComparer.Ordinal) { "Npc" });
     }
 
     public override RuntimeLayerInfo Info { get; }

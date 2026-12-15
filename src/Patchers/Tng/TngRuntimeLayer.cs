@@ -41,7 +41,7 @@ internal sealed class TngRuntimeLayer(IModlistContext modlist, ModKey plugin, Tn
         new(records => records?.All(ArmorAddon).Where(a => a.BipedSlots?.Contains(GenitalSlot) == true).Select(a => a.FormKey).ToHashSet());
 
     public override RuntimeLayerInfo Info { get; } = TngFramework.Identity.Layer(
-        new HashSet<Type> { typeof(AddKeyword), typeof(RemoveKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "TheNewGentleman.dll"), Strings.LayerDescription, new HashSet<string> { ArmorAddon });
+        new HashSet<Type> { typeof(AddKeyword), typeof(RemoveKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "TheNewGentleman.dll"), Strings.LayerDescription, new HashSet<string> { ArmorAddon }, new HashSet<string> { "Armor" });
 
     public override IReadOnlyList<string> Problems => [];
 

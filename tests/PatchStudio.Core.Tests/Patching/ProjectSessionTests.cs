@@ -967,6 +967,18 @@ public sealed class ProjectSessionTests
         var readsAddons = Open(third, master, new FakePatcher("t", [tag], layers: [addons]));
         readsAddons.Relisted(armor, readsAddons.Do([new ApplyTrait("t:tag", [cuirass.FormKey])])).ShouldBe([cuirass.FormKey]);
         readsAddons.Relisted(armor, readsAddons.Do([new SetFlag(FlagKind.Done, [addon.FormKey])])).ShouldBeNull();
+
+        // a layer reading armors to change form lists changes no armor's name, unless a later listed layer reads form lists, and the list of every type shows form lists
+        FakeLayer Lists() => new(_ => [], typeof(AddToFormList)) { Dll = "Lists.dll", Reads = new HashSet<string> { "Armor" }, ReadsChange = new HashSet<string> { "FormList" } };
+        FakeLayer Naming(IReadOnlySet<string>? reads) =>
+            new(r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Prefix, "[N]"))], typeof(AddNameTag)) { Dll = "Naming.dll", After = "Lists.dll", Reads = reads };
+        using var fourth = new TempTree();
+        var listsOnly = Open(fourth, master, new FakePatcher("t", [tag], layers: [Lists(), Naming(null)]));
+        listsOnly.Relisted(armor, listsOnly.Do([new ApplyTrait("t:tag", [cuirass.FormKey])])).ShouldBe([cuirass.FormKey]);
+        listsOnly.Relisted(RecordKinds.All("All"), listsOnly.Do([new SetFlag(FlagKind.Done, [cuirass.FormKey])])).ShouldBeNull();
+        using var fifth = new TempTree();
+        var namesFromLists = Open(fifth, master, new FakePatcher("t", [tag], layers: [Lists(), Naming(new HashSet<string> { "FormList" })]));
+        namesFromLists.Relisted(armor, namesFromLists.Do([new ApplyTrait("t:tag", [cuirass.FormKey])])).ShouldBeNull();
     }
 
     [Fact]
@@ -1298,9 +1310,11 @@ public sealed class ProjectSessionTests
 
         public IReadOnlySet<string>? Reads { get; init; }
 
+        public IReadOnlySet<string>? ReadsChange { get; init; }
+
         public IRuntimeRecords? Records { get; private set; }
 
-        public RuntimeLayerInfo Info => new(Dll, edits.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, Dll, After), Reads: Reads);
+        public RuntimeLayerInfo Info => new(Dll, edits.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, Dll, After), Reads: Reads, ReadsChange: ReadsChange);
 
         public void Connect(IRuntimeRecords records) => Records = records;
 

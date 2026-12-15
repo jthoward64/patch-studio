@@ -33,7 +33,8 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
             new HashSet<Type> { typeof(AddToFormList) },
             new RuntimeStage(ExtenderMessage.SkseDataLoaded, "FormListManipulator.dll", "po3_KeywordItemDistributor.dll"),
             Strings.LayerDescription,
-            config.Collections.Select(c => FlmFormTypes.RecordType(c.FormType)!).ToHashSet(StringComparer.Ordinal));
+            config.Collections.Select(c => FlmFormTypes.RecordType(c.FormType)!).ToHashSet(StringComparer.Ordinal),
+            new HashSet<string>(StringComparer.Ordinal) { "FormList" });
     }
 
     public RuntimeLayerInfo Info { get; }

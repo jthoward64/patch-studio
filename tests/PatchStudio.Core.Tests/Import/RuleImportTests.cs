@@ -30,7 +30,7 @@ public sealed class RuleImportTests
             Line("live.ini", 8, new Negated(Nothing)),
             Line("dead.ini", 1, Nothing));
 
-        var files = RuleImport.Files([layer], _ => "Mod");
+        var files = RuleImport.Files([(layer, null)], _ => "Mod");
 
         var live = files.Single(f => f.Path == "live.ini");
         live.Rules.Select(r => r.Source!.Line).ShouldBe([1, 7, 8]);

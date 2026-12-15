@@ -120,21 +120,16 @@ internal sealed class SessionFrameworks
 
     /// <summary>Every installed rule file not taken in, in the order the frameworks patch; files a patcher cannot read are left out.</summary>
     /// <param name="patcher">The ID of the one patcher whose files to read; every patcher's when null.</param>
-    public IReadOnlyList<Import.RuleFile> RuleFiles(string? patcher)
-    {
-        var layers = Patchers.Sessions.Where(s => patcher is null || s.Patcher.Id == patcher)
-            .SelectMany(s => Untrusted.Try(() => s.Session.RuntimeLayers) ?? [])
-            .OrderBy(l => l.Info.Stage, RuntimeStage.GameOrder);
-        return Import.RuleImport.Files(layers, _sources.Modlist.ModOf);
-    }
+    public IReadOnlyList<Import.RuleFile> RuleFiles(string? patcher) =>
+        Import.RuleImport.Files(Written(Patchers.Sessions.Where(s => patcher is null || s.Patcher.Id == patcher)), _sources.Modlist.ModOf);
 
     /// <summary>The rule files in a folder laid out as a data folder, read by every framework as if installed, in the order the frameworks patch.</summary>
     /// <param name="folder">The folder on disk; its name stands for the files' mod.</param>
     public IReadOnlyList<Import.RuleFile> RuleFilesIn(string folder)
     {
         var mod = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
-        var layers = PatcherSessions.Open(_sources.Patchers, OverlaidFiles.Folder(_sources.Modlist, folder), _sources.Quiet).WithLayersRead().RuntimeLayers;
-        return Import.RuleImport.Files(layers, _ => mod);
+        var opened = PatcherSessions.Open(_sources.Patchers, OverlaidFiles.Folder(_sources.Modlist, folder), _sources.Quiet).WithLayersRead();
+        return Import.RuleImport.Files(Written(opened.Sessions), _ => mod);
     }
 
     /// <summary>The rule files of the ones picked that one patcher reads, each at its data path, its folder on disk standing for its mod.</summary>
@@ -143,14 +138,18 @@ internal sealed class SessionFrameworks
     public IReadOnlyList<Import.RuleFile> RuleFilesPicked(string patcher, IReadOnlyDictionary<string, string> placed)
     {
         var onDisk = placed.ToDictionary(p => DataPath.Normalize(p.Key), p => p.Value, StringComparer.OrdinalIgnoreCase);
-        var layers = PatcherSessions.Open(_sources.Patchers.Where(p => p.Manifest.Id == patcher), OverlaidFiles.Picked(_sources.Modlist, onDisk), _sources.Quiet)
-            .WithLayersRead().RuntimeLayers;
+        var opened = PatcherSessions.Open(_sources.Patchers.Where(p => p.Manifest.Id == patcher), OverlaidFiles.Picked(_sources.Modlist, onDisk), _sources.Quiet).WithLayersRead();
         return
         [
-            .. Import.RuleImport.Files(layers, p => onDisk.TryGetValue(DataPath.Normalize(p), out var file) ? Path.GetFileName(Path.GetDirectoryName(file)) : null)
+            .. Import.RuleImport.Files(Written(opened.Sessions), p => onDisk.TryGetValue(DataPath.Normalize(p), out var file) ? Path.GetFileName(Path.GetDirectoryName(file)) : null)
                 .Where(f => onDisk.ContainsKey(DataPath.Normalize(f.Path))),
         ];
     }
+
+    // each runtime layer in game order with the writer of its patcher
+    private static IEnumerable<(IRuntimeLayer Layer, string? Writer)> Written(IEnumerable<(PatcherManifest Patcher, IPatcherSession Session)> sessions) =>
+        sessions.SelectMany(s => LayersOf(s.Session).Select(l => (Layer: l, Writer: Untrusted.Try(() => s.Session.Writers is [var first, ..] ? first.Info.Id : null))))
+            .OrderBy(l => l.Layer.Info.Stage, RuntimeStage.GameOrder);
 
     /// <summary>Where a patcher's frameworks read rule files; null when it reads none a user could pick or is not open.</summary>
     public RuleFilePlaces? RuleFilePlaces(string patcher) =>

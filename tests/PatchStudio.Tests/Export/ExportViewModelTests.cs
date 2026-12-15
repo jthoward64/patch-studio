@@ -105,7 +105,7 @@ public sealed class ExportViewModelTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         game.Files("Tweaks", Tweaks, $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("ArmorHeavy").ID:X}\n");
         var session = Open(game);
-        session.Do(session.ImportActions([.. session.RuleFiles()]));
+        session.Do(session.ImportSteps([.. session.RuleFiles()]).Single().Actions);
         var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
         var canExport = false;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
@@ -128,7 +128,7 @@ public sealed class ExportViewModelTests
         game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
         game.Files("Tweaks", Tweaks, $"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("ArmorHeavy").ID:X}\n");
         var session = Open(game);
-        session.Do(session.ImportActions([.. session.RuleFiles()]));
+        session.Do(session.ImportSteps([.. session.RuleFiles()]).Single().Actions);
         var export = new ExportViewModel(session, game.Tree.Path("out"), "Out") { ShowPreview = true };
 
         await Previewed(export, ["Out.esp"]).ConfigureAwait(true);

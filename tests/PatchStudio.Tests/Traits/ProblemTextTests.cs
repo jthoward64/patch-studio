@@ -39,7 +39,7 @@ public sealed class ProblemTextTests
         new RuleAcrossWriters(3, [Kid, new WriterInfo("esp", "Plugin")]), new RuleAsMatchedNow(3, Kid),
         .. Enum.GetValues<RuleSplitReason>().Select(r => new RuleRecordByRecord(3, Kid, r, 2)),
         new RuleReadsDifferently(3, Kid, [new EffectHasKeyword(new KeywordForm(Guild))], [new DefinedIn("Dawnguard.esm", TextCase.Exact)]),
-        new TraitMissing("sakr:Heavy"), new LayerCannotExpress("Keywords", Kid, [new Edit(Sword, new SetName("Blade"))]),
+        new TraitMissing("sakr:Heavy"), new LayerCannotExpress("Keywords", Kid, [new Edit(Sword, new SetName("Blade"))]), new OriginalsStillActive("SkyPatcher", ["SKSE/Plugins/SkyPatcher/armor/a.ini"], 3),
         new PluginsAfterProject(ModKey.FromFileName("Armor Patch.esp"), [ModKey.FromFileName("Later.esp")]), new RecordGone(Sword), new RuleWithoutTargets(), new CannotCreate(Sword, "PS_Den", "Location"),
         .. Enum.GetValues<CarriedKind>().Select(k => new Carried("Armor", new CarriedChange(k, "Weight"), 2)),
     ];

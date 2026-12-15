@@ -12,6 +12,12 @@ namespace PatchStudio.Core.Projects;
 /// <param name="Ran">When it ran.</param>
 public sealed record LayerRun(string Generator, string Version, IReadOnlyDictionary<string, object> Settings, DateTimeOffset Ran)
 {
+    /// <summary>A run of one of PatchStudio's own importers, now, at this version.</summary>
+    /// <param name="generator">The importer, such as <c>import:plugin</c>.</param>
+    /// <param name="settings">What it was given.</param>
+    public static LayerRun Imported(string generator, IReadOnlyDictionary<string, object> settings) =>
+        new(generator, typeof(LayerRun).Assembly.GetName().Version?.ToString() ?? "0", settings, DateTimeOffset.Now);
+
     /// <summary>Settings as a run keeps them: a table's rows as they are, a switch as <c>true</c> or <c>false</c>, a number in full, anything else
     /// as its text.</summary>
     public static IReadOnlyDictionary<string, object> Kept(IReadOnlyDictionary<string, object> values) =>

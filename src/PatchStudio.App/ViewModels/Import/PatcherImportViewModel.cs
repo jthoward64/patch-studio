@@ -13,8 +13,10 @@ namespace PatchStudio.ViewModels.Import;
 internal sealed class PatcherImportViewModel : ImportDialogViewModel
 {
     /// <param name="importer">What brings the Edits in.</param>
-    /// <param name="act">Records project actions as one undo step.</param>
-    public PatcherImportViewModel(IImporter importer, Func<IReadOnlyList<ProjectAction>, Task> act)
+    /// <param name="generator">Names the importer for the layer it makes, such as <c>import:okt</c>.</param>
+    /// <param name="target">The writer whose layer the import goes into.</param>
+    /// <param name="generate">Puts what the importer gives into a new generated layer.</param>
+    public PatcherImportViewModel(IImporter importer, string generator, string target, Func<GeneratedStep, Task> generate)
     {
         Title = Formats.Format(Formats.PatcherImportTitle, importer.Info.Name);
         Description = importer.Info.Description ?? "";
@@ -25,7 +27,10 @@ internal sealed class PatcherImportViewModel : ImportDialogViewModel
                 (Result, Skipped) = (ProblemText.Of(problem), []);
                 return;
             }
-            await act(result.Actions).ConfigureAwait(true);
+            if (result.Actions.Count > 0)
+            {
+                await generate(new GeneratedStep(importer.Info.Name, target, LayerRun.Imported(generator, new Dictionary<string, object>()), result.Actions)).ConfigureAwait(true);
+            }
             Result = Formats.Format(Formats.PatcherImportDone, result.Actions.Count);
             Skipped = [.. result.Carried.Select(c => ProblemText.Of(c))];
         });

@@ -214,9 +214,8 @@ public sealed class ProjectSession
     /// <param name="progress">The share of the rules worked out so far.</param>
     public IReadOnlyList<Import.RuleFile> Promote(IReadOnlyList<Import.RuleFile> files, IProgress<double>? progress = null) => _intake.Promote(files, progress);
 
-    /// <summary>The actions taking the files in whole, as <see cref="Promote"/> leaves them.</summary>
-    /// <param name="files">Files <see cref="RuleFiles"/> listed, in its order.</param>
-    public IReadOnlyList<ProjectAction> ImportActions(IReadOnlyList<Import.RuleFile> files) => _intake.ImportActions(files);
+    /// <summary>The files taken in whole, their rules promoted, as a new generated layer per framework.</summary>
+    public IReadOnlyList<GeneratedStep> ImportSteps(IReadOnlyList<Import.RuleFile> files) => _intake.ImportSteps(files);
 
     /// <summary>How many records the rule matches as the load order leaves them.</summary>
     public int Matching(Contract.Rules.Rule rule) => _intake.Matching(rule);
@@ -370,9 +369,12 @@ public sealed class ProjectSession
     /// <summary>Makes the project what the change leaves, as one undo step: a layer operation of <see cref="LayerOperations"/>, say.</summary>
     public ReplayResult Edit(Func<Project, Project> change, IProgress<ChangeProgress>? progress = null) => _history.Edit(change, progress);
 
-    /// <inheritdoc cref="SessionHistory.Generate"/>
-    public ReplayResult Generate(string id, string name, string target, LayerRun run, IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null) =>
-        _history.Generate(id, name, target, run, step, progress);
+    /// <summary>Puts what a run or an import gave into a new generated layer, as <see cref="SessionHistory.Generate"/> does.</summary>
+    /// <param name="id">The new layer's ID.</param>
+    /// <param name="step">What goes in, and into a layer of which name and target.</param>
+    /// <param name="progress">Told how far the change is.</param>
+    public ReplayResult Generate(string id, GeneratedStep step, IProgress<ChangeProgress>? progress = null) =>
+        _history.Generate(id, step.Name, step.Target, step.Run, step.Actions, progress);
 
     /// <summary>The project through its active layer for some records, the layers above it left out, as suggestions for that layer see it: the replay,
     /// and what runtime frameworks then do to each record.</summary>

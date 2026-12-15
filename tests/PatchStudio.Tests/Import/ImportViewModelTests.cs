@@ -31,7 +31,7 @@ public sealed class ImportViewModelTests
         patch.Keywords.AddNew("PatchOwnKeyword");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
-        var import = new ImportViewModel(project.Session!, step => project.Act.Execute(step).ToTask());
+        var import = new ImportViewModel(project.Session!, project.GenerateAsync);
         var canImport = true;
         using var watch = import.Import.CanExecute.Subscribe(c => canImport = c);
 

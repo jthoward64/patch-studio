@@ -206,12 +206,21 @@ internal sealed class SessionHistory
         var edits = LayerContent.EditsByLayer(s.Project, s.Replay);
         return
         [
+            .. s.Project.Enabled.Where(l => l.Run?.Generator == "import:rules").Select(l => (Layer: l, Files: StillInstalled(l)))
+                .Where(l => l.Files.Count > 0)
+                .Select(l => new OriginalsStillActive(l.Layer.Name, l.Files, edits[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())),
             .. s.Project.Enabled.Select(l => (Layer: l, Writer: writers.FirstOrDefault(w => w.Info.Id == l.Target)))
                 .Select(l => (l.Layer, Edits: edits[l.Layer.Id].Select(e => e.Edit).Distinct().Where(e => l.Writer is null || !Holds(l.Writer, e)).ToList()))
                 .Where(l => l.Edits.Count > 0)
                 .Select(l => new LayerCannotExpress(l.Layer.Name, writers.FirstOrDefault(w => w.Info.Id == l.Layer.Target)?.Info ?? new Contract.WriterInfo(l.Layer.Target, l.Layer.Target), l.Edits)),
         ];
     });
+
+    // the files a rule-file import took in that the modlist still installs
+    private List<string> StillInstalled(RulesLayer layer) =>
+        layer.Run?.Settings.GetValueOrDefault("files") is IReadOnlyList<Contract.TableRow> files
+            ? [.. files.Select(f => f.Cells[0]).Where(_modlist.FileExists)]
+            : [];
 
     // whether the writer can express the Edit on its record
     private bool Holds(Contract.IWriter writer, Contract.Edits.Edit edit) =>

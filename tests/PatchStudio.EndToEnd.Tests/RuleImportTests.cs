@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Patching;
@@ -41,15 +42,20 @@ public sealed class RuleImportTests
         var ownAdded = new AddKeyword(new KeywordForm(own));
         session.Baseline(context).Select(e => e.Edit.Change).ShouldContain(added);
 
-        var actions = session.ImportActions([tweaks]);
-        var replay = session.Do(actions);
+        var step = session.ImportSteps([tweaks]).ShouldHaveSingleItem();
+        (step.Name, step.Target, step.Run.Generator).ShouldBe(("SkyPatcher", "skypatcher", "import:rules"));
+        step.Run.Settings["files"].ShouldBeAssignableTo<IReadOnlyList<TableRow>>().ShouldBe([new TableRow([tweaks.Path, "Tweaks"])]);
+        var replay = session.Import([tweaks]);
 
-        actions.OfType<AddRule>().ShouldHaveSingleItem().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor"), ownAdded]);
-        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, added), new Edit(leather.FormKey, ownAdded)], ignoreOrder: true);
-        replay.Edits.Select(e => e.Origin).OfType<ProjectOrigin>().ShouldAllBe(o => o.Rule.Source == tweaks.Rules.Single().Source);
+        step.Actions.OfType<AddRule>().ShouldHaveSingleItem().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor"), ownAdded]);
+        session.Project.Active.ShouldNotBeNull().Run.ShouldNotBeNull().Generator.ShouldBe("import:rules");
+        var still = session.LayerProblems.OfType<OriginalsStillActive>().ShouldHaveSingleItem();
+        (still.Layer, still.Files.Single(), still.Records).ShouldBe(("SkyPatcher", tweaks.Path, 1));
+        replay.All.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, added), new Edit(leather.FormKey, ownAdded)], ignoreOrder: true);
+        replay.All.Select(e => e.Origin.Own()).ShouldAllBe(o => o != null && o.Rule.Source == tweaks.Rules.Single().Source);
         replay.Traits[leather.FormKey].Keys.ShouldBe(["vanilla:VendorItemArmor"]);
         session.RuleFiles().ShouldContain(f => f.Path == tweaks.Path);
-        session.Undo().Edits.ShouldBeEmpty();
+        session.Undo().All.ShouldBeEmpty();
         session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).Select(e => e.Edit.Change).ShouldBe([added, ownAdded], ignoreOrder: true);
     }
 

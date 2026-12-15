@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Core.Projects;
+
+/// <summary>What a run or an import gives, to go into a new generated layer.</summary>
+/// <param name="Name">The new layer's name.</param>
+/// <param name="Target">The new layer's target.</param>
+/// <param name="Run">What made it.</param>
+/// <param name="Actions">Its content, as actions.</param>
+public sealed record GeneratedStep(string Name, string Target, LayerRun Run, IReadOnlyList<ProjectAction> Actions);

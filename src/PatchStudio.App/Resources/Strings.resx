@@ -4224,4 +4224,7 @@
   <data name="LayerOfferRun" xml:space="preserve">
     <value>A layer of the type picked cannot hold what this run makes. Put the run into:</value>
   </data>
+  <data name="ProblemOriginalsStillActive" xml:space="preserve">
+    <value>Layer {0} took in rule files the modlist still has installed, so the game applies them again on {1} records. Turn them off in the mod manager: {2}</value>
+  </data>
 </root>

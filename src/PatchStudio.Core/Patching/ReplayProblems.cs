@@ -15,6 +15,12 @@ public sealed record TraitMissing(string Trait) : Problem;
 /// <param name="Edits">The Edits.</param>
 public sealed record LayerCannotExpress(string Layer, WriterInfo Writer, IReadOnlyList<Contract.Edits.Edit> Edits) : Problem;
 
+/// <summary>A layer that took in rule files the modlist still has installed, so the game applies their rules twice.</summary>
+/// <param name="Layer">The layer's name.</param>
+/// <param name="Files">The files still installed, as data paths.</param>
+/// <param name="Records">How many records the layer's rules reach, which the files reach again.</param>
+public sealed record OriginalsStillActive(string Layer, IReadOnlyList<string> Files, int Records) : Problem;
+
 /// <summary>A record the project names that the modlist no longer has.</summary>
 public sealed record RecordGone(FormKey Record) : Problem;
 

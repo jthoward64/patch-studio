@@ -56,7 +56,7 @@ public sealed class ClearEditsTests
             $"filterByArmors=Armory.esp|{robe.FormKey.ID:X},Armory.esp|{boots.FormKey.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors listed").ConfigureAwait(true);
-        await project.Act.Execute(project.Session!.ImportActions(project.Session.RuleFiles("skypatcher"))).ToTask().ConfigureAwait(true);
+        project.Session!.Do(project.Session.ImportSteps(project.Session.RuleFiles("skypatcher")).Single().Actions);
         Rule Imported() => project.Session!.Replay.Rules.Single();
         bool Has(FormKey record) => project.Session!.Replay.Edits.Any(e => e.Edit.Target == record && e.Edit.Change is AddKeyword { Keyword: KeywordForm k } && k.FormKey == vendor);
         Imported().Filter.ShouldBeOfType<AllOf>();

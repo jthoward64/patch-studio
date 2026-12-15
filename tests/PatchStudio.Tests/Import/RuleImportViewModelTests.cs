@@ -40,8 +40,8 @@ public sealed class RuleImportViewModelTests
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
 
-        var skyPatcher = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "skypatcher"), project.Session!.RuleFiles("skypatcher"), step => project.Act.Execute(step).ToTask());
-        var kid = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "kid"), project.Session!.RuleFiles("kid"), step => project.Act.Execute(step).ToTask());
+        var skyPatcher = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "skypatcher"), project.Session!.RuleFiles("skypatcher"), project.GenerateAsync);
+        var kid = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "kid"), project.Session!.RuleFiles("kid"), project.GenerateAsync);
         await skyPatcher.Counted.ConfigureAwait(true);
         await Ui.Until(() => skyPatcher.Files.All(f => f.Edits.Length > 0), "the Edits to be counted").ConfigureAwait(true);
 
@@ -61,11 +61,12 @@ public sealed class RuleImportViewModelTests
         await skyPatcher.Import.Execute().ToTask().ConfigureAwait(true);
 
         skyPatcher.Result.ShouldBe(Formats.Format(Formats.RuleImportDone, 1, 1));
-        project.Session!.Replay.Edits.ShouldHaveSingleItem().Origin.ShouldBeOfType<ProjectOrigin>().Rule.Source!.Path.ShouldEndWith("vendor.ini");
+        project.Session!.Replay.All.ShouldHaveSingleItem().Origin.Own().ShouldNotBeNull().Rule.Source!.Path.ShouldEndWith("vendor.ini");
+        (project.Session.Project.Active!.Target, project.Session.Project.Active.Run!.Generator).ShouldBe(("skypatcher", "import:rules"));
         project.Session.RuleFiles().ShouldContain(f => f.Path == vendor.Path);
         project.CanUndo.ShouldBeTrue();
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
-        project.Session.Replay.Edits.ShouldBeEmpty();
+        project.Session.Replay.All.ShouldBeEmpty();
     });
 
     [Fact]
@@ -77,7 +78,7 @@ public sealed class RuleImportViewModelTests
         var vendor = project.Session!.RuleFiles("skypatcher").ShouldHaveSingleItem();
         var broken = vendor with { Mod = "Broken", Rules = new WatchedRules(vendor.Rules, () => throw new InvalidOperationException("the rules cannot be read")) };
 
-        using var import = new RuleImportViewModel(project.Session, Patcher(project.Session, "skypatcher"), [vendor, broken], step => project.Act.Execute(step).ToTask());
+        using var import = new RuleImportViewModel(project.Session, Patcher(project.Session, "skypatcher"), [vendor, broken], project.GenerateAsync);
         await import.Counted.ConfigureAwait(true);
         await Ui.Until(() => import.Files[1].Edits.Length > 0, "the file after the broken one to be counted").ConfigureAwait(true);
 
@@ -105,7 +106,7 @@ public sealed class RuleImportViewModelTests
         };
         var second = vendor with { Mod = "Second", Rules = new WatchedRules(vendor.Rules, () => Interlocked.Increment(ref later)) };
 
-        var import = new RuleImportViewModel(project.Session, Patcher(project.Session, "skypatcher"), [first, second], step => project.Act.Execute(step).ToTask());
+        var import = new RuleImportViewModel(project.Session, Patcher(project.Session, "skypatcher"), [first, second], project.GenerateAsync);
         await counting.Task.ConfigureAwait(true);
         import.Dispose();
         closed.Set();
@@ -126,7 +127,7 @@ public sealed class RuleImportViewModelTests
         var notes = game.Tree.File("Downloads/loose/notes.txt", "not rules\n");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
-        using var import = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "skypatcher"), project.Session!.RuleFiles("skypatcher"), step => project.Act.Execute(step).ToTask());
+        using var import = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "skypatcher"), project.Session!.RuleFiles("skypatcher"), project.GenerateAsync);
         RuleFoldersViewModel? asked = null;
         import.PickFiles.RegisterHandler(context => context.SetOutput([placed, bare, notes]));
         import.ChooseFolders.RegisterHandler(context =>
@@ -169,7 +170,7 @@ public sealed class RuleImportViewModelTests
         var unnamed = game.Tree.File("Downloads/foo.ini", "Keyword = VendorItemArmor|Armor\n");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
-        using var import = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "kid"), [], step => project.Act.Execute(step).ToTask());
+        using var import = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "kid"), [], project.GenerateAsync);
         import.PickFiles.RegisterHandler(context => context.SetOutput([named, unnamed]));
         import.ChooseFolders.RegisterHandler(_ => throw new InvalidOperationException("KID reads no folder to choose"));
 
@@ -192,7 +193,7 @@ public sealed class RuleImportViewModelTests
         var notes = game.Tree.File("Downloads/loose/SKSE/Plugins/SkyPatcher/armor/notes.txt", "not rules\n");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
-        using var import = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "skypatcher"), project.Session!.RuleFiles("skypatcher"), step => project.Act.Execute(step).ToTask());
+        using var import = new RuleImportViewModel(project.Session!, Patcher(project.Session!, "skypatcher"), project.Session!.RuleFiles("skypatcher"), project.GenerateAsync);
         import.PickFiles.RegisterHandler(context => context.SetOutput([notes]));
         await import.AddFiles.Execute().ToTask().ConfigureAwait(true);
         var window = new PatchStudio.Views.Import.RuleImportWindow { ViewModel = import };

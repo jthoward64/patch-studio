@@ -445,7 +445,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private async Task ImportAsync()
     {
         var project = Project!;
-        await ShowImport.Handle(new ImportViewModel(project.Session!, async step => await project.Act.Execute(step))).ConfigureAwait(true);
+        await ShowImport.Handle(new ImportViewModel(project.Session!, project.GenerateAsync)).ConfigureAwait(true);
     }
 
     // the patcher's files are read only now, off the UI thread
@@ -454,7 +454,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var project = Project!;
         var session = project.Session!;
         var files = await Task.Run(() => session.RuleFiles(patcher.Id)).ConfigureAwait(true);
-        using var import = new RuleImportViewModel(session, patcher, files, async step => await project.Act.Execute(step));
+        using var import = new RuleImportViewModel(session, patcher, files, project.GenerateAsync);
         await ShowRuleImport.Handle(import).ConfigureAwait(true);
     }
 
@@ -463,7 +463,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         if (await project.Opened.ConfigureAwait(true) is { } session)
         {
-            await TakeInAsync(project, session, Strings.TakingInRules, () => session.RuleFiles(), taken => Formats.Format(Formats.NewProjectTookIn,
+            await TakeInAsync(project, session, Strings.TakingInRules, "import:rules", () => session.RuleFiles(), taken => Formats.Format(Formats.NewProjectTookIn,
                 taken.Rules, taken.Files, Punctuation.List(taken.Whole.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)), taken.Left)).ConfigureAwait(true);
         }
     }
@@ -486,12 +486,13 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
-        await TakeInAsync(project, session, Formats.Format(Formats.ReadingRuleFolder, name), () => session.RuleFilesIn(folder),
+        await TakeInAsync(project, session, Formats.Format(Formats.ReadingRuleFolder, name), "import:folder", () => session.RuleFilesIn(folder),
             taken => Formats.Format(Formats.FolderTookIn, taken.Rules, taken.Files, name, taken.Left)).ConfigureAwait(true);
     }
 
     // the changes the user picks of the files' rules, as one undo step
-    private async Task TakeInAsync(ProjectViewModel project, ProjectSession session, string reading, Func<IReadOnlyList<RuleFile>> read, Func<TakenIn, string> said)
+    private async Task TakeInAsync(
+        ProjectViewModel project, ProjectSession session, string reading, string generator, Func<IReadOnlyList<RuleFile>> read, Func<TakenIn, string> said)
     {
         IReadOnlyList<RuleFile> files = [], promoted = [];
         await project.WorkAsync(reading, async progress =>
@@ -512,7 +513,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         bool Keep(Contract.Edits.Change change) => chosen.Contains(ImportGroups.Of(change, session.Patchers));
-        await project.Act.Execute(RuleImport.Actions(promoted, Keep));
+        foreach (var step in RuleImport.Steps(promoted, generator, Keep))
+        {
+            await project.GenerateAsync(step).ConfigureAwait(true);
+        }
         var whole = promoted.Where(f => f.Rules.All(r => r.Changes.All(Keep))).ToList();
         Status = new(ImportText.WithUnmatched(said(new TakenIn(
             promoted.Sum(f => f.Rules.Count(r => r.Changes.Any(Keep))), promoted.Count(f => f.Rules.Any(r => r.Changes.Any(Keep))), whole, files.Count - whole.Count)),
@@ -522,7 +526,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private async Task ImportFromAsync(IImporter importer)
     {
         var project = Project!;
-        await ShowPatcherImport.Handle(new PatcherImportViewModel(importer, async step => await project.Act.Execute(step))).ConfigureAwait(true);
+        var session = project.Session!;
+        var (patcher, owner) = session.Patchers.Sessions.FirstOrDefault(s => s.Session.Importers.Contains(importer));
+        var target = owner?.Writers is [var writer, ..] ? writer.Info.Id : Core.Export.EspWriter.Id;
+        await ShowPatcherImport.Handle(new PatcherImportViewModel(importer, $"import:{patcher?.Id ?? importer.Info.Name}", target, project.GenerateAsync)).ConfigureAwait(true);
     }
 
     private async Task SaveAsync(bool saveAs)

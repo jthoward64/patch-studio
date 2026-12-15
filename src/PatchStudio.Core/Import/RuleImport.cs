@@ -15,17 +15,22 @@ namespace PatchStudio.Core.Import;
 /// <param name="Rules">Its rules in the order the framework applies them.</param>
 /// <param name="Unimportable">Why the project cannot take it in as it is; null when it can.</param>
 /// <param name="Unmatched">How many of its rules match no record in this load order, left out of <paramref name="Rules"/>.</param>
-public sealed record RuleFile(string Framework, string Path, string? Mod, IReadOnlyList<Rule> Rules, string? Unimportable, int Unmatched = 0);
+public sealed record RuleFile(string Framework, string Path, string? Mod, IReadOnlyList<Rule> Rules, string? Unimportable, int Unmatched = 0)
+{
+    /// <summary>The ID of the writer of the framework's patcher, whose layers the file's rules go into; null for one that writes none.</summary>
+    public string? Writer { get; init; }
+}
 
 /// <summary>Takes installed frameworks' rule files into the project, whole files at a time.</summary>
 public static class RuleImport
 {
-    /// <param name="layers">The frameworks, in the order they patch in game.</param>
+    /// <param name="layers">The frameworks, in the order they patch in game, each with the writer its patcher writes its files with.</param>
     /// <param name="modOf">The mod that installs a data file, null for none.</param>
-    public static IReadOnlyList<RuleFile> Files(IEnumerable<IRuntimeLayer> layers, Func<string, string?> modOf) =>
+    public static IReadOnlyList<RuleFile> Files(IEnumerable<(IRuntimeLayer Layer, string? Writer)> layers, Func<string, string?> modOf) =>
     [
-        .. layers.SelectMany(layer =>
+        .. layers.SelectMany(written =>
         {
+            var layer = written.Layer;
             var problems = Untrusted.Try(() => layer.ProblemFiles) ?? new HashSet<string>();
             return (Untrusted.Try(() => layer.Rules) ?? [])
                 .Where(r => r.Source is not null)
@@ -38,7 +43,7 @@ public static class RuleImport
                         !matching.All(Modelled) ? "some of its lines do things only the framework can tell, such as a chance or a filter kept as written"
                         : problems.Contains(file.Key) ? "some of its lines cannot be reproduced"
                         : null,
-                        file.Count() - matching.Count);
+                        file.Count() - matching.Count) { Writer = written.Writer };
                 });
         }),
     ];
@@ -50,6 +55,23 @@ public static class RuleImport
     [
         .. files.SelectMany(f => f.Rules).Select(r => r with { Changes = [.. r.Changes.Where(c => keep?.Invoke(c) ?? true)] }).Where(r => r.Changes.Count > 0)
             .Select(r => new AddRule(r)),
+    ];
+
+    /// <summary>The files taken in as new generated layers, one per framework writer in the order the frameworks patch, each listing its files.</summary>
+    /// <param name="files">Files to take in, in the order <see cref="Files"/> lists them.</param>
+    /// <param name="generator">What took them in, such as <c>import:rules</c>.</param>
+    /// <param name="keep">Whether a change is taken in; every one when null.</param>
+    public static IReadOnlyList<GeneratedStep> Steps(IReadOnlyList<RuleFile> files, string generator, Func<Change, bool>? keep = null) =>
+    [
+        .. files.GroupBy(f => f.Writer ?? Export.EspWriter.Id, StringComparer.Ordinal)
+            .Select(g => new GeneratedStep(
+                g.First().Framework, g.Key,
+                LayerRun.Imported(generator, new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["files"] = (IReadOnlyList<TableRow>)[.. g.Select(f => new TableRow([f.Path, f.Mod ?? ""]))],
+                }),
+                Actions([.. g], keep)))
+            .Where(s => s.Actions.Count > 0),
     ];
 
     // the project can match it and do what it does the same way

@@ -4170,4 +4170,7 @@
   <data name="LayerOfferRun" xml:space="preserve">
     <value>所選類型的圖層無法容納此次執行的內容。將執行放入：</value>
   </data>
+  <data name="ProblemOriginalsStillActive" xml:space="preserve">
+    <value>圖層 {0} 匯入的規則檔仍安裝在 modlist 中，遊戲會在 {1} 筆記錄上再次套用它們。請在模組管理器中關閉：{2}</value>
+  </data>
 </root>

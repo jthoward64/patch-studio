@@ -525,8 +525,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         return OfferingAsync(Session!, change);
     }
 
-    // a run goes into a new generated layer, of another type the user picks when its own cannot hold what the run made
-    private async Task GenerateAsync(string name, string target, LayerRun run, IReadOnlyList<ProjectAction> step)
+    /// <summary>Puts what a run or an import gave into a new generated layer, of another type the user picks when its own cannot hold it.</summary>
+    public async Task GenerateAsync(GeneratedStep step)
     {
         if (_disposed)
         {
@@ -540,7 +540,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var session = Session!;
         try
         {
-            await ApplyAsync(session, (s, p) => s.Generate(LayerOperations.NewId(s.Project), name, target, run, step, p)).ConfigureAwait(true);
+            await ApplyAsync(session, (s, p) => s.Generate(LayerOperations.NewId(s.Project), step, p)).ConfigureAwait(true);
         }
         catch (InexpressibleStepException refused) when (refused.NewLayer)
         {
@@ -553,7 +553,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             {
                 return;
             }
-            await ApplyAsync(session, (s, p) => s.Generate(LayerOperations.NewId(s.Project), name, other.Id, run, step, p)).ConfigureAwait(true);
+            await ApplyAsync(session, (s, p) => s.Generate(LayerOperations.NewId(s.Project), step with { Target = other.Id }, p)).ConfigureAwait(true);
         }
     }
 

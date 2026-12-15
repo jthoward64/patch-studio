@@ -15,7 +15,7 @@ namespace PatchStudio.ViewModels.Projects;
 /// <summary>Runs a project's Recipes on records, with the dialogs that ask how and tell what the run left.</summary>
 /// <param name="session">The open project; null while it opens.</param>
 /// <param name="change">Applies a change to the project after those asked before it.</param>
-/// <param name="generate">Puts what a run gave into a new generated layer: its name, target, run and actions.</param>
+/// <param name="generate">Puts what a run gave into a new generated layer.</param>
 /// <param name="working">Where the run reports how far it is, and null once it ends.</param>
 /// <param name="disposed">Whether the project has closed, so nothing more is shown.</param>
 /// <param name="askRunRecipes">Asks which Recipes to run and how.</param>
@@ -25,7 +25,7 @@ namespace PatchStudio.ViewModels.Projects;
 internal sealed class RecipeRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
-    Func<string, string, LayerRun, IReadOnlyList<ProjectAction>, Task> generate,
+    Func<GeneratedStep, Task> generate,
     IObserver<BusyWork?> working,
     Func<bool> disposed,
     Interaction<RunRecipesViewModel, bool> askRunRecipes,
@@ -115,7 +115,8 @@ internal sealed class RecipeRunner(
         if (RecipeRuns.Actions([run]) is { Count: > 0 } accepting)
         {
             var type = asked.Selected;
-            await generate(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now), accepting).ConfigureAwait(true);
+            await generate(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now), accepting))
+                .ConfigureAwait(true);
         }
         var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
         var clashing = run.Suggestions.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)

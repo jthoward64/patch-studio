@@ -87,6 +87,7 @@ internal static class ProblemText
             RuleRecordByRecord p => Formats.Format(Formats.ProblemRuleRecordByRecord, p.Records, WriterText.Name(p.Writer), Split(p)),
             RuleReadsDifferently p => ReadsDifferently(p, formName),
             TraitMissing p => Formats.Format(Formats.ProblemTraitMissing, p.Trait),
+            OriginalsStillActive p => Formats.Format(Formats.ProblemOriginalsStillActive, p.Layer, p.Records, Punctuation.List(p.Files)),
             LayerCannotExpress p => Formats.Format(Formats.ProblemLayerCannotExpress, p.Layer, p.Edits.Count, WriterText.Name(p.Writer)),
             PluginsAfterProject p => Formats.Format(Formats.ProblemPluginsAfterProject, p.Plugin.FileName, Punctuation.List(p.After.Select(a => a.FileName.String))),
             RecordGone p => Formats.Format(Formats.ProblemRecordGone, formName(p.Record)),

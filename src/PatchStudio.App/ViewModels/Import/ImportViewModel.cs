@@ -17,8 +17,8 @@ internal sealed class ImportViewModel : ImportDialogViewModel
     private readonly IReadOnlyList<ModKey> _all;
 
     /// <param name="session">The project.</param>
-    /// <param name="act">Records project actions as one undo step.</param>
-    public ImportViewModel(ProjectSession session, Func<IReadOnlyList<ProjectAction>, Task> act)
+    /// <param name="generate">Puts what the plugin gives into a new generated layer.</param>
+    public ImportViewModel(ProjectSession session, Func<GeneratedStep, Task> generate)
     {
         _all = [.. session.Records.Data.LoadOrder.Active.Select(p => p.ModKey)];
         Plugins = _all;
@@ -26,12 +26,16 @@ internal sealed class ImportViewModel : ImportDialogViewModel
         Imports(async () =>
         {
             var plugin = Selected!.Value;
-            await ApplyAsync(await Task.Run(() => EspImporter.Import(session.Records, plugin)).ConfigureAwait(true)).ConfigureAwait(true);
+            await ApplyAsync(plugin, await Task.Run(() => EspImporter.Import(session.Records, plugin)).ConfigureAwait(true)).ConfigureAwait(true);
         }, this.WhenAnyValue(i => i.Selected).Select(s => s is not null));
 
-        async Task ApplyAsync(ImportResult result)
+        async Task ApplyAsync(ModKey plugin, ImportResult result)
         {
-            await act(result.Actions).ConfigureAwait(true);
+            if (result.Actions.Count > 0)
+            {
+                var run = LayerRun.Imported("import:plugin", new Dictionary<string, object>(StringComparer.Ordinal) { ["plugin"] = plugin.FileName.String });
+                await generate(new GeneratedStep(plugin.FileName, Core.Export.EspWriter.Id, run, result.Actions)).ConfigureAwait(true);
+            }
             Result = Formats.Format(Formats.ImportDone, result.Actions.Count);
             Carried = [.. result.Carried.Select(c => ProblemText.Of(c))];
             Unreadable = [.. result.Unreadable.Select(r => Formats.Format(Formats.ImportUnreadableRecord, r.EditorId ?? "", r.Record))];

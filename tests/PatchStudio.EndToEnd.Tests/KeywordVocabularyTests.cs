@@ -31,12 +31,12 @@ public sealed class KeywordVocabularyTests
 
         var state = TraitStates.For(session.Patchers, session.Replay, [context], session.Modlist, session.Baseline, TestContext.Current.CancellationToken)
             .Single(s => s.Trait.QualifiedName == "packs:BoobiesWeapTypeSpear");
-        var replay = session.Do(session.ImportActions([.. session.RuleFiles()]));
+        var replay = session.Import([.. session.RuleFiles()]);
 
         state.PresentOn.ShouldBe([spear.FormKey]);
         state.GivenBy.ShouldNotBeNull().ShouldHaveSingleItem().Framework.ShouldBe("Keyword Item Distributor (KID)");
         replay.Traits[spear.FormKey].Keys.ShouldBe(["packs:BoobiesWeapTypeSpear"]);
-        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(spear.FormKey, new AddKeyword(new RuntimeKeyword("BoobiesWeapTypeSpear")))]);
+        replay.All.Select(e => e.Edit).ShouldBe([new Edit(spear.FormKey, new AddKeyword(new RuntimeKeyword("BoobiesWeapTypeSpear")))]);
     }
 
     [Fact]
@@ -51,10 +51,10 @@ public sealed class KeywordVocabularyTests
         var modlist = game.Write();
         var session = SkyrimMo2.Open(modlist, Project.Of([]));
 
-        var replay = session.Do(session.ImportActions([.. session.RuleFiles()]));
+        var replay = session.Import([.. session.RuleFiles()]);
 
         replay.Traits[spear.FormKey].Keys.ShouldBe(["packs:WeapTypeSpear"]);
-        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(spear.FormKey, new AddKeyword(new KeywordForm(kcf.FormKey)))]);
+        replay.All.Select(e => e.Edit).ShouldBe([new Edit(spear.FormKey, new AddKeyword(new KeywordForm(kcf.FormKey)))]);
     }
 
     [Fact]
@@ -96,9 +96,9 @@ public sealed class KeywordVocabularyTests
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*ImmersiveAnimationFramework.esp\n*Drinks.esp\n")));
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
 
-        var replay = session.Do(session.ImportActions([.. session.RuleFiles()]));
+        var replay = session.Import([.. session.RuleFiles()]);
 
         replay.Traits[cola.FormKey].Keys.ShouldBe(["packs:IAF_Nuka_Keyword"]);
-        replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(cola.FormKey, new AddKeyword(new KeywordForm(nuka.FormKey)))]);
+        replay.All.Select(e => e.Edit).ShouldBe([new Edit(cola.FormKey, new AddKeyword(new KeywordForm(nuka.FormKey)))]);
     }
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
@@ -80,6 +81,20 @@ public static class RecipeRuns
         .. SuggestionStates.Accepting(runs.SelectMany(r => r.Suggestions)),
         .. runs.SelectMany(r => r.Made),
     ];
+
+    /// <summary>The records applying the run changes, of those it was asked about; records it makes are not among them.</summary>
+    public static IReadOnlySet<FormKey> Changed(RecipeRun run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        return new HashSet<FormKey>(
+        [
+            .. SuggestionStates.Accepting(run.Suggestions).SelectMany(a => a.Records),
+            .. run.Removed.Select(r => r.Record),
+            .. run.Unkeyworded.Select(r => r.Record),
+            .. run.Restored.Select(r => r.Record),
+            .. run.Made.OfType<AddRule>().SelectMany(a => FormSets.Of(a.Rule.Filter) ?? []),
+        ]);
+    }
 
     // the record as runtime frameworks and the project's Edits leave it, less the replaced Traits the project applies and the keywords its plugin and frameworks give for them
     private static Stripped Strip(

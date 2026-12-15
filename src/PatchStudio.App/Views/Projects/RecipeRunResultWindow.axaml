@@ -1,0 +1,48 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        x:Class="PatchStudio.Views.Projects.RecipeRunResultWindow"
+        Title="{x:Static res:Strings.RunResultTitle}"
+        Width="640" Height="420"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button x:Name="FlagButton" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.SuggestionClashesFlag}" Click="Flag" />
+      <Button Content="{x:Static res:Strings.ExportClose}" Click="Dismiss" IsDefault="True" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="4">
+        <TextBlock x:Name="Recipe" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <SelectableTextBlock x:Name="Summary" TextWrapping="Wrap" />
+        <ItemsControl x:Name="Types" Margin="12,0,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <SelectableTextBlock x:Name="Made" TextWrapping="Wrap" />
+        <TextBlock x:Name="Unchanged" Classes="secondary" Text="{x:Static res:Strings.RunResultUnchanged}" TextWrapping="Wrap" />
+        <StackPanel x:Name="ClashSection" Spacing="4" Margin="0,8,0,0">
+          <TextBlock Text="{x:Static res:Strings.RunResultClashes}" FontWeight="SemiBold" />
+          <ItemsControl x:Name="Clashes">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel x:Name="ProblemSection" Spacing="4" Margin="0,8,0,0">
+          <TextBlock Text="{x:Static res:Strings.SuggestionProblemsTitle}" FontWeight="SemiBold" />
+          <TextBlock Classes="secondary" Text="{x:Static res:Strings.SuggestionProblemsIntro}" TextWrapping="Wrap" />
+          <ItemsControl x:Name="Problems">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

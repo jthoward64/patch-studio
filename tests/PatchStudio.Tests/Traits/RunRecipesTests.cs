@@ -248,6 +248,33 @@ public sealed class RunRecipesTests
         (project.Records.Kind!.IsAll, project.Records.SelectedRows.Single().Record.FormKey).ShouldBe((true, fixture.Armor));
     });
 
+    [Fact]
+    public Task ARunThatPicksNothingStillShowsItsResultAndMakesNoLayer() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var fixture = Fixture.Add(game);
+        using var project = await Opened(game, fixture).ConfigureAwait(true);
+        using var asked = project.AskRunRecipes.RegisterHandler(context =>
+        {
+            context.Input.Selected = context.Input.Types.Single(t => t.Id == "r:marks");
+            context.SetOutput(true);
+        });
+        RecipeRunResult? shown = null;
+        using var result = project.ShowRunResult.RegisterHandler(context =>
+        {
+            shown = context.Input;
+            context.SetOutput(false);
+        });
+
+        await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+
+        shown.ShouldNotBeNull();
+        (shown.Recipe, shown.Unchanged, shown.Clashes.Count, shown.Problems.Count).ShouldBe(("Marks", true, 0, 0));
+        shown.Counts.ShouldBe([new RecipeRunCount("Armor", 0, 1)]);
+        shown.Types.ShouldBeEmpty();
+        project.Session!.Project.Layers.ShouldHaveSingleItem();
+    });
+
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, Fixture fixture)
     {
         var project = ProjectSetup.Open(game.Write(), patchers: [fixture.Run, fixture.Other, fixture.Marks]);

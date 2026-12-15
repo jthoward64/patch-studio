@@ -1647,9 +1647,6 @@
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} und {2} widersprechen sich, daher wurde keiner angewendet</value>
   </data>
-  <data name="SuggestionClashesTitle" xml:space="preserve">
-    <value>Ausgelassene Vorschläge</value>
-  </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
     <value>Diese Records als Verdächtig _markieren</value>
   </data>
@@ -2912,6 +2909,24 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>Die Abdeckung konnte diese Meshes nicht lesen. Records, die sie nutzen, haben eine unvollständige Abdeckung oder keine Abdeckungsvorschläge, wenn ihr eigenes Mesh fehlschlug.</value>
+  </data>
+  <data name="RunResultTitle" xml:space="preserve">
+    <value>Ergebnisse der Rezeptausführung</value>
+  </data>
+  <data name="RunResultChanged" xml:space="preserve">
+    <value>Geänderte Records: {0} von {1}</value>
+  </data>
+  <data name="RunResultByType" xml:space="preserve">
+    <value>{0}: {1} von {2}</value>
+  </data>
+  <data name="RunResultMade" xml:space="preserve">
+    <value>Neue Records: {0}</value>
+  </data>
+  <data name="RunResultUnchanged" xml:space="preserve">
+    <value>Nichts zu ändern: Die Records sind bereits so, wie das Rezept sie hinterlässt.</value>
+  </data>
+  <data name="RunResultClashes" xml:space="preserve">
+    <value>Wegen Konflikt ausgelassen</value>
   </data>
   <data name="RuleImportNone" xml:space="preserve">
     <value>{0} hat keine installierten Regeldateien mehr zu importieren.</value>

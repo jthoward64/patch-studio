@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.Settings;
 using ReactiveUI.Reactive;
@@ -19,8 +20,7 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="working">Where the run reports how far it is, and null once it ends.</param>
 /// <param name="disposed">Whether the project has closed, so nothing more is shown.</param>
 /// <param name="askRunRecipes">Asks which Recipes to run and how.</param>
-/// <param name="askFlagClashes">Shows what was left out for clashing; true to flag those records.</param>
-/// <param name="showNotice">Shows what a run left to know about.</param>
+/// <param name="showResult">Shows what a run did; true to flag the records whose suggestions clashed.</param>
 /// <param name="remembered">What each type was last run with, kept as each runs.</param>
 internal sealed class RecipeRunner(
     Func<ProjectSession?> session,
@@ -29,8 +29,7 @@ internal sealed class RecipeRunner(
     IObserver<BusyWork?> working,
     Func<bool> disposed,
     Interaction<RunRecipesViewModel, bool> askRunRecipes,
-    Interaction<IReadOnlyList<string>, bool> askFlagClashes,
-    Interaction<NoticeList, Unit> showNotice,
+    Interaction<RecipeRunResult, bool> showResult,
     RunSettings remembered)
 {
     /// <summary>Asks which Recipes to run on the records and how, then runs them.</summary>
@@ -93,8 +92,8 @@ internal sealed class RecipeRunner(
     }
 
     /// <summary>
-    /// Runs Recipes on the records and applies what they pick as one change, then offers to flag the records whose picks clashed and shows what
-    /// the run left to know about.
+    /// Runs Recipes on the records and applies what they pick as one change, then shows what the run did, flagging the records whose picks clashed
+    /// when asked to.
     /// </summary>
     /// <param name="count">How many records.</param>
     /// <param name="read">The records, of any types, read off the UI thread.</param>
@@ -122,17 +121,21 @@ internal sealed class RecipeRunner(
         }
         Show(0);
         var progress = new Progress<int>(Show);
+        var type = asked.Selected;
+        var log = Log.For(ProjectLog.Category);
         RecipeRun run;
         List<(FormKey Record, Problem Problem)> problems;
+        Dictionary<FormKey, string> types;
         try
         {
-            (run, problems) = await Task.Run(() =>
+            (run, problems, types) = await Task.Run(() =>
             {
                 var records = read(open);
+                log.RecipeRunning(type.Name, type.Id, type.Version, records.Select(r => r.RecordType), LayerRun.Kept(type.Values));
                 var run = open.RunRecipes(records, asked.Ask(open.Patchers), progress, again, cancel.Token);
                 // asked before the change, as coverage keeps its problems for the project as it stands
                 List<(FormKey, Problem)> found = [.. records.SelectMany(r => (open.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
-                return (run, found);
+                return (run, found, records.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => r.RecordType));
             }, cancel.Token).ConfigureAwait(true);
         }
         catch (OperationCanceledException)
@@ -153,7 +156,6 @@ internal sealed class RecipeRunner(
         }
         if (RecipeRuns.Actions([run]) is var accepting && (accepting.Count > 0 || again is not null))
         {
-            var type = asked.Selected;
             await into(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now) { Inputs = run.Inputs }, accepting))
                 .ConfigureAwait(true);
         }
@@ -161,15 +163,17 @@ internal sealed class RecipeRunner(
             .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, named(r), s.Trait.Trait.Info.DisplayName,
                 open.Patchers.FindTrait(s.Clash!)?.Trait.Info.DisplayName ?? s.Clash))))
             .ToArray();
-        if (clashing.Length > 0 && await askFlagClashes.Handle([.. clashing.Select(c => c.Line)]).ConfigureAwait(true))
+        var changed = RecipeRuns.Changed(run);
+        var result = new RecipeRunResult(
+            type.Name,
+            [.. types.GroupBy(t => t.Value, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.CurrentCulture).Select(g => new RecipeRunCount(g.Key, g.Count(t => changed.Contains(t.Key)), g.Count()))],
+            run.Made.OfType<CreateRecord>().Count(),
+            [.. clashing.Select(c => c.Line)],
+            [.. problems.Select(p => Punctuation.Labeled(named(p.Record), ProblemText.Of(p.Problem)))]);
+        log.RecipeRan(type.Name, result.Changed, result.Asked, result.Made, result.Clashes.Count, result.Problems.Count);
+        if (await showResult.Handle(result).ConfigureAwait(true) && clashing.Length > 0)
         {
             await change((s, p) => s.Do([new SetFlag(FlagKind.Suspect, [.. clashing.Select(c => c.Record).Distinct()])], p)).ConfigureAwait(true);
-        }
-        if (problems.Count > 0)
-        {
-            await showNotice.Handle(new NoticeList(
-                Strings.SuggestionProblemsTitle, Strings.SuggestionProblemsIntro,
-                [.. problems.Select(p => Punctuation.Labeled(named(p.Record), ProblemText.Of(p.Problem)))])).ConfigureAwait(true);
         }
     }
 }

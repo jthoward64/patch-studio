@@ -42,6 +42,7 @@ internal static class ProjectSetup
             runs ?? RunSettings.Load(Path.Combine(Path.GetTempPath(), "patchstudio-runs-" + Guid.NewGuid().ToString("N"), "runs.xml")),
             leftOff ?? new LeftOffFiles(Path.Combine(Path.GetTempPath(), "patchstudio-leftoff-" + Guid.NewGuid().ToString("N"))),
             () => MaleFemaleGender.Male);
+        project.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
         if (kind is not null)
         {
             PickKind(project, kind);

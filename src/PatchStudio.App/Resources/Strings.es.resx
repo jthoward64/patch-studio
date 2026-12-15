@@ -1683,9 +1683,6 @@
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} y {2} entran en conflicto, por lo que no se aplicó ninguna</value>
   </data>
-  <data name="SuggestionClashesTitle" xml:space="preserve">
-    <value>Sugerencias omitidas</value>
-  </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
     <value>_Marcar estos registros como Sospechoso</value>
   </data>
@@ -2969,6 +2966,24 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>La cobertura no pudo leer estas mallas. Los registros que las usan tienen una cobertura incompleta, o ninguna sugerencia de cobertura si falló su propia malla.</value>
+  </data>
+  <data name="RunResultTitle" xml:space="preserve">
+    <value>Resultados de la ejecución de recetas</value>
+  </data>
+  <data name="RunResultChanged" xml:space="preserve">
+    <value>Registros modificados: {0} de {1}</value>
+  </data>
+  <data name="RunResultByType" xml:space="preserve">
+    <value>{0}: {1} de {2}</value>
+  </data>
+  <data name="RunResultMade" xml:space="preserve">
+    <value>Registros nuevos: {0}</value>
+  </data>
+  <data name="RunResultUnchanged" xml:space="preserve">
+    <value>Nada que cambiar: los registros ya están como los deja la receta.</value>
+  </data>
+  <data name="RunResultClashes" xml:space="preserve">
+    <value>Omitidas por conflicto</value>
   </data>
   <data name="RuleImportNone" xml:space="preserve">
     <value>{0} no tiene archivos de reglas instalados pendientes de importar.</value>

@@ -1674,9 +1674,6 @@
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}：{1} 与 {2} 冲突，因此均未应用</value>
   </data>
-  <data name="SuggestionClashesTitle" xml:space="preserve">
-    <value>被略过的建议</value>
-  </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
     <value>将这些记录标记为可疑(_F)</value>
   </data>
@@ -2957,6 +2954,24 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>覆盖检查无法读取这些网格。使用它们的记录覆盖不完整；自身网格读取失败的记录没有覆盖建议。</value>
+  </data>
+  <data name="RunResultTitle" xml:space="preserve">
+    <value>配方运行结果</value>
+  </data>
+  <data name="RunResultChanged" xml:space="preserve">
+    <value>已更改的记录：{0}/{1}</value>
+  </data>
+  <data name="RunResultByType" xml:space="preserve">
+    <value>{0}：{1}/{2}</value>
+  </data>
+  <data name="RunResultMade" xml:space="preserve">
+    <value>新记录：{0}</value>
+  </data>
+  <data name="RunResultUnchanged" xml:space="preserve">
+    <value>无需更改：记录已是配方所给的样子。</value>
+  </data>
+  <data name="RunResultClashes" xml:space="preserve">
+    <value>因冲突而略过</value>
   </data>
   <data name="RuleImportNone" xml:space="preserve">
     <value>{0} 没有剩余可导入的已安装规则文件。</value>

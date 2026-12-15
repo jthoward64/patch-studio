@@ -1674,9 +1674,6 @@
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} и {2} конфликтуют, поэтому ни одно не применено</value>
   </data>
-  <data name="SuggestionClashesTitle" xml:space="preserve">
-    <value>Пропущенные предложения</value>
-  </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
     <value>_Пометить эти записи как подозрительные</value>
   </data>
@@ -2951,6 +2948,24 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>Покрытие не смогло прочитать эти меши. У записей, которые их используют, покрытие неполное, а если не прочитался их собственный меш, предложений по покрытию нет.</value>
+  </data>
+  <data name="RunResultTitle" xml:space="preserve">
+    <value>Результаты запуска рецептов</value>
+  </data>
+  <data name="RunResultChanged" xml:space="preserve">
+    <value>Изменено записей: {0} из {1}</value>
+  </data>
+  <data name="RunResultByType" xml:space="preserve">
+    <value>{0}: {1} из {2}</value>
+  </data>
+  <data name="RunResultMade" xml:space="preserve">
+    <value>Новых записей: {0}</value>
+  </data>
+  <data name="RunResultUnchanged" xml:space="preserve">
+    <value>Менять нечего: записи уже такие, какими их оставляет рецепт.</value>
+  </data>
+  <data name="RunResultClashes" xml:space="preserve">
+    <value>Пропущено из-за конфликта</value>
   </data>
   <data name="RuleImportNone" xml:space="preserve">
     <value>У {0} не осталось установленных файлов правил для импорта.</value>

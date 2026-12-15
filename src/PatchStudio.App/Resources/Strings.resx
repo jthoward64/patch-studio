@@ -1713,9 +1713,6 @@
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} and {2} clash, so neither was applied</value>
   </data>
-  <data name="SuggestionClashesTitle" xml:space="preserve">
-    <value>Suggestions Left Out</value>
-  </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
     <value>_Flag These Records as Suspect</value>
   </data>
@@ -1724,6 +1721,24 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>Coverage could not read these meshes. Records using them have incomplete coverage, or no coverage suggestions if their own mesh failed.</value>
+  </data>
+  <data name="RunResultTitle" xml:space="preserve">
+    <value>Recipe Run Results</value>
+  </data>
+  <data name="RunResultChanged" xml:space="preserve">
+    <value>Records changed: {0} of {1}</value>
+  </data>
+  <data name="RunResultByType" xml:space="preserve">
+    <value>{0}: {1} of {2}</value>
+  </data>
+  <data name="RunResultMade" xml:space="preserve">
+    <value>New records: {0}</value>
+  </data>
+  <data name="RunResultUnchanged" xml:space="preserve">
+    <value>Nothing to change: the records are already as the Recipe leaves them.</value>
+  </data>
+  <data name="RunResultClashes" xml:space="preserve">
+    <value>Left out for clashing</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
     <value>Not changed on {0}: no installed framework can write this change there</value>

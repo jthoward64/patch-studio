@@ -82,7 +82,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
-        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, _working, () => _disposed, AskRunRecipes, AskFlagClashes, ShowNotice, runs);
+        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, _working, () => _disposed, AskRunRecipes, ShowRunResult, runs);
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, GenerateAsync, ChangeAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, ShowProblems, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
@@ -392,8 +392,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks which layer a change the active layer cannot hold goes into: true to go on.</summary>
     public Interaction<LayerOfferViewModel, bool> AskLayer { get; } = new();
 
-    /// <summary>Shows what the wand left out for clashing; true to flag those records Suspect.</summary>
-    public Interaction<IReadOnlyList<string>, bool> AskFlagClashes { get; } = new();
+    /// <summary>Shows what a Recipe run did; true to flag the records whose suggestions clashed Suspect.</summary>
+    public Interaction<RecipeRunResult, bool> ShowRunResult { get; } = new();
 
     /// <summary>Shows what a run left to know about, such as the meshes it could not read or the Traits a framework gives that it left in place.</summary>
     public Interaction<NoticeList, Unit> ShowNotice { get; } = new();

@@ -1662,9 +1662,6 @@
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0} : {1} et {2} entrent en conflit, donc aucune n'a été appliquée</value>
   </data>
-  <data name="SuggestionClashesTitle" xml:space="preserve">
-    <value>Suggestions écartées</value>
-  </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
     <value>_Marquer ces enregistrements comme Suspect</value>
   </data>
@@ -2942,6 +2939,24 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>La couverture n'a pas pu lire ces maillages. Les enregistrements qui les utilisent ont une couverture incomplète, ou aucune suggestion de couverture si leur propre maillage a échoué.</value>
+  </data>
+  <data name="RunResultTitle" xml:space="preserve">
+    <value>Résultats de l'exécution des recettes</value>
+  </data>
+  <data name="RunResultChanged" xml:space="preserve">
+    <value>Enregistrements modifiés : {0} sur {1}</value>
+  </data>
+  <data name="RunResultByType" xml:space="preserve">
+    <value>{0} : {1} sur {2}</value>
+  </data>
+  <data name="RunResultMade" xml:space="preserve">
+    <value>Nouveaux enregistrements : {0}</value>
+  </data>
+  <data name="RunResultUnchanged" xml:space="preserve">
+    <value>Rien à modifier : les enregistrements sont déjà tels que la recette les laisse.</value>
+  </data>
+  <data name="RunResultClashes" xml:space="preserve">
+    <value>Omises pour conflit</value>
   </data>
   <data name="RuleImportNone" xml:space="preserve">
     <value>{0} n'a plus de fichiers de règles installés à importer.</value>

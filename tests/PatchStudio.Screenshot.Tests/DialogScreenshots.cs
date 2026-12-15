@@ -106,8 +106,11 @@ public sealed class DialogScreenshots
             new ProblemRowViewModel(
                 "Record 00521B:Skyrim.esm: no longer in the modlist, so the project's changes to it are skipped", new Rule(new FormIs(default), [], new RuleSource("SKSE/Plugins/SkyPatcher/npc/Armory.ini", 33)),
                 "SKSE/Plugins/SkyPatcher/npc/Armory.ini:33", "filterByNpcs=Skyrim.esm|0300521B:outfitDefault=Armory.esp|009CD", "/data/Armory.ini"))), $"problems-{theme}", theme).ConfigureAwait(true);
-        await Show(new SuggestionClashesWindow(["Steel Plate Fur Bikini: Warm and Cold clash, so neither was applied", "Noble Rags: Rich and Poor clash, so neither was applied"]),
-            $"suggestion-clashes-{theme}", theme).ConfigureAwait(true);
+        await Show(new RecipeRunResultWindow(new RecipeRunResult(
+                "Apply Suggestions", [new RecipeRunCount("Armor", 9, 12), new RecipeRunCount("Outfit", 2, 4)], 0,
+                ["Steel Plate Fur Bikini: Warm and Cold clash, so neither was applied", "Noble Rags: Rich and Poor clash, so neither was applied"],
+                ["Steel Plate Fur Bikini: meshes/armor/bikini.nif could not be read"])),
+            $"recipe-run-result-{theme}", theme).ConfigureAwait(true);
         var run = new RunRecipesViewModel(RecipeSessions(), new Dictionary<string, int> { ["Armor"] = 12 });
         await Show(new RunRecipesWindow(run), $"apply-suggestions-{theme}", theme).ConfigureAwait(true);
         run = new RunRecipesViewModel(RecipeSessions(), new Dictionary<string, int> { ["Armor"] = 12 });

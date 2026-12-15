@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Microsoft.Extensions.Logging;
+using PatchStudio.Contract;
 
 namespace PatchStudio.Logging;
 
@@ -36,6 +37,31 @@ internal static partial class ProjectLog
 
     [LoggerMessage(Level = LogLevel.Information, Message = "The project has {Count} problems")]
     public static partial void ProblemCount(this ILogger logger, int count);
+
+    /// <param name="logger">The project's log.</param>
+    /// <param name="name">The Recipe type's name.</param>
+    /// <param name="id">Its ID.</param>
+    /// <param name="version">Its version.</param>
+    /// <param name="recordTypes">Each record's type.</param>
+    /// <param name="settings">Its settings as a layer keeps them.</param>
+    public static void RecipeRunning(this ILogger logger, string name, string id, string version, IEnumerable<string> recordTypes, IReadOnlyDictionary<string, object> settings)
+    {
+        if (logger.IsEnabled(LogLevel.Information))
+        {
+            logger.RecipeRunning(
+                name, id, version, string.Join(", ", recordTypes.CountBy(t => t).OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => $"{c.Key} {c.Value}")),
+                string.Join(", ", settings.Select(s => $"{s.Key}={Setting(s.Value)}")));
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Running Recipe {Name} ({Id} {Version}) on {Records} with settings {Settings}")]
+    private static partial void RecipeRunning(this ILogger logger, string name, string id, string version, string records, string settings);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Recipe {Name} changed {Changed} of {Asked} records, made {Made}; clashes: {Clashes}, meshes not read: {Problems}")]
+    public static partial void RecipeRan(this ILogger logger, string name, int changed, int asked, int made, int clashes, int problems);
+
+    // a kept setting, a table as its rows with cells apart by '|'
+    private static string Setting(object kept) => kept is IReadOnlyList<TableRow> rows ? $"[{string.Join("; ", rows.Select(r => string.Join('|', r.Cells)))}]" : $"{kept}";
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Problem: {Problem}")]
     public static partial void Problem(this ILogger logger, string problem);

@@ -257,7 +257,7 @@ public sealed class RealModlistResponsivenessTests
             context.Input.Selected = context.Input.Types.Single(t => t.Id == type);
             context.SetOutput(true);
         });
-        using var clashes = project.AskFlagClashes.RegisterHandler(context => context.SetOutput(false));
+        using var results = project.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
         using var notices = project.ShowNotice.RegisterHandler(context => context.SetOutput(Unit.Default));
         var count = Math.Min(RecipeRows, records.Rows.Count);
         List<RecordRowViewModel> spread = [.. Enumerable.Range(0, count).Select(i => records.Rows[i * records.Rows.Count / count])];

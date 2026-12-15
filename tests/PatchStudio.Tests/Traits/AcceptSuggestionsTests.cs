@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins.Records;
@@ -47,9 +46,9 @@ public sealed class AcceptSuggestionsTests
         armory.Armors.AddNew("Plain").Name = "Plain";
         using var project = await Opened(game, 2, Clashing()).ConfigureAwait(true);
         IReadOnlyList<string>? shown = null;
-        using var asked = project.AskFlagClashes.RegisterHandler(context =>
+        using var asked = project.ShowRunResult.RegisterHandler(context =>
         {
-            shown = context.Input;
+            shown = context.Input.Clashes;
             context.SetOutput(true);
         });
         var top = project.Records!.Rows.Single(r => r.Name == "Top");
@@ -72,7 +71,7 @@ public sealed class AcceptSuggestionsTests
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Top").Name = "Top";
         using var project = await Opened(game, 1, Clashing()).ConfigureAwait(true);
-        using var asked = project.AskFlagClashes.RegisterHandler(context => context.SetOutput(true));
+        using var asked = project.ShowRunResult.RegisterHandler(context => context.SetOutput(true));
         var top = project.Records!.Rows.Single();
         project.Records.Flag(FlagKind.Done, [top]);
         await Ui.Until(() => top.Flag == FlagKind.Done, "Top flagged Done").ConfigureAwait(true);
@@ -88,7 +87,7 @@ public sealed class AcceptSuggestionsTests
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Top").Name = "Top";
         using var project = await Opened(game, 1, Clashing()).ConfigureAwait(true);
-        using var asked = project.AskFlagClashes.RegisterHandler(context => context.SetOutput(false));
+        using var asked = project.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
 
         await ProjectSetup.ApplySuggestions(project, [.. project.Records!.Rows]).ConfigureAwait(true);
 
@@ -254,10 +253,10 @@ public sealed class AcceptSuggestionsTests
         })]);
         using var project = opened = await Opened(game, 1, measuring, SessionOptions.Default with { Coverage = true }).ConfigureAwait(true);
         IReadOnlyList<string>? shown = null;
-        using var listed = project.ShowNotice.RegisterHandler(context =>
+        using var listed = project.ShowRunResult.RegisterHandler(context =>
         {
-            shown = context.Input.Lines;
-            context.SetOutput(Unit.Default);
+            shown = context.Input.Problems;
+            context.SetOutput(false);
         });
 
         await ProjectSetup.ApplySuggestions(project, [.. project.Records!.Rows]).ConfigureAwait(true);

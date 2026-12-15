@@ -1686,9 +1686,6 @@
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}：{1}と{2}が競合するため、どちらも適用しませんでした</value>
   </data>
-  <data name="SuggestionClashesTitle" xml:space="preserve">
-    <value>除外された提案</value>
-  </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
     <value>これらのレコードに「要確認」フラグを付ける(_F)</value>
   </data>
@@ -2972,6 +2969,24 @@
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
     <value>カバレッジはこれらのメッシュを読み取れませんでした。これらを使うレコードのカバレッジは不完全です。自身のメッシュが読み取れなかったレコードにはカバレッジの提案がありません。</value>
+  </data>
+  <data name="RunResultTitle" xml:space="preserve">
+    <value>レシピの実行結果</value>
+  </data>
+  <data name="RunResultChanged" xml:space="preserve">
+    <value>変更したレコード: {1} 件中 {0} 件</value>
+  </data>
+  <data name="RunResultByType" xml:space="preserve">
+    <value>{0}: {2} 件中 {1} 件</value>
+  </data>
+  <data name="RunResultMade" xml:space="preserve">
+    <value>新しいレコード: {0}</value>
+  </data>
+  <data name="RunResultUnchanged" xml:space="preserve">
+    <value>変更はありません: レコードはすでにレシピが残す状態です。</value>
+  </data>
+  <data name="RunResultClashes" xml:space="preserve">
+    <value>競合のため除外</value>
   </data>
   <data name="RuleImportNone" xml:space="preserve">
     <value>{0}にはインポートしていないインストール済みのルールファイルがありません。</value>

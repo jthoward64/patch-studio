@@ -182,7 +182,14 @@ public sealed class ProjectSession
     public RecipeRun RunRecipes(IReadOnlyList<IRecordContext> records, SuggestionAsk ask, IProgress<int>? done, CancellationToken cancel = default)
     {
         var state = _history.State;
-        return RecipeRuns.Run(state.Frameworks.Patchers, state.Replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, cancel);
+        var recorder = new InputRecorder();
+        RecipeRun run;
+        using (recorder.Recording())
+        {
+            run = RecipeRuns.Run(state.Frameworks.Patchers, state.Replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, cancel);
+        }
+        _records.Resolve([.. recorder.Reads.Values.SelectMany(r => r.Forms).Distinct()]);
+        return run with { Inputs = new InputFingerprints(Modlist, _records.Known, f => state.Replay.AllOn[f]).Of(recorder) };
     }
 
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
@@ -215,7 +222,22 @@ public sealed class ProjectSession
     public IReadOnlyList<Import.RuleFile> Promote(IReadOnlyList<Import.RuleFile> files, IProgress<double>? progress = null) => _intake.Promote(files, progress);
 
     /// <summary>The files taken in whole, their rules promoted, as a new generated layer per framework.</summary>
-    public IReadOnlyList<GeneratedStep> ImportSteps(IReadOnlyList<Import.RuleFile> files) => _intake.ImportSteps(files);
+    public IReadOnlyList<GeneratedStep> ImportSteps(IReadOnlyList<Import.RuleFile> files) => StepsOf(Promote(files), "import:rules");
+
+    /// <summary>Files whose rules are promoted taken in as a new generated layer per framework, each reading its files.</summary>
+    /// <param name="promoted">The files, as <see cref="Promote"/> leaves them.</param>
+    /// <param name="generator">What took them in, such as <c>import:rules</c>.</param>
+    /// <param name="keep">Whether a change is taken in; every one when null.</param>
+    public IReadOnlyList<GeneratedStep> StepsOf(IReadOnlyList<Import.RuleFile> promoted, string generator, Func<Contract.Edits.Change, bool>? keep = null) =>
+    [
+        .. Import.RuleImport.Steps(promoted, generator, keep).Select(s => s with
+        {
+            Run = s.Run with { Inputs = FileInputs(s.Run.Settings["files"] is IReadOnlyList<TableRow> rows ? rows.Select(r => r.Cells[0]) : []) },
+        }),
+    ];
+
+    /// <summary>Inputs of reading only these files, as their mods and stamps stand now.</summary>
+    public RunInputs FileInputs(IEnumerable<string> paths) => new InputFingerprints(Modlist, _records.Known, _ => []).OfFiles(paths);
 
     /// <summary>How many records the rule matches as the load order leaves them.</summary>
     public int Matching(Contract.Rules.Rule rule) => _intake.Matching(rule);

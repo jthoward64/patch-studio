@@ -12,6 +12,9 @@ namespace PatchStudio.Core.Projects;
 /// <param name="Ran">When it ran.</param>
 public sealed record LayerRun(string Generator, string Version, IReadOnlyDictionary<string, object> Settings, DateTimeOffset Ran)
 {
+    /// <summary>What the run read, kept with its content; none for a run that records nothing.</summary>
+    public RunInputs Inputs { get; init; } = RunInputs.None;
+
     /// <summary>A run of one of PatchStudio's own importers, now, at this version.</summary>
     /// <param name="generator">The importer, such as <c>import:plugin</c>.</param>
     /// <param name="settings">What it was given.</param>
@@ -31,7 +34,7 @@ public sealed record LayerRun(string Generator, string Version, IReadOnlyDiction
 
     /// <inheritdoc/>
     public bool Equals(LayerRun? other) =>
-        other is not null && Generator == other.Generator && Version == other.Version && Ran == other.Ran
+        other is not null && Generator == other.Generator && Version == other.Version && Ran == other.Ran && Inputs.SameAs(other.Inputs)
         && Settings.Count == other.Settings.Count && Settings.All(s => other.Settings.TryGetValue(s.Key, out var value) && SameValue(s.Value, value));
 
     /// <inheritdoc/>

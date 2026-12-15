@@ -24,7 +24,10 @@ SPDX-License-Identifier: GPL-3.0-only
   <!-- a generated layer's content, in runs/<content>.xml; never changed once written -->
   <xs:element name="content">
     <xs:complexType>
-      <xs:group ref="p:Content"/>
+      <xs:sequence>
+        <xs:group ref="p:Content"/>
+        <xs:element name="inputs" type="p:Inputs" minOccurs="0"/>
+      </xs:sequence>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
     </xs:complexType>
   </xs:element>
@@ -92,6 +95,46 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:attribute name="version" type="xs:string" use="required"/>
     <xs:attribute name="ran" type="xs:dateTime" use="required"/>
     <xs:attribute name="content" type="p:ContentHash" use="required"/>
+  </xs:complexType>
+
+  <!-- what a run read: each input's fingerprint when it ran, then what asking about each record read -->
+  <xs:complexType name="Inputs">
+    <xs:sequence>
+      <xs:element name="form" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="key" type="p:Form" use="required"/>
+          <xs:attribute name="print" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="file" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="path" type="xs:string" use="required"/>
+          <xs:attribute name="print" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="listing" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="folder" type="xs:string" use="required"/>
+          <xs:attribute name="print" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="asked" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="reads" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="form" type="p:Form"/>
+                <xs:attribute name="file" type="xs:string"/>
+                <xs:attribute name="listing" type="xs:string"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="record" type="p:Form" use="required"/>
+          <xs:attribute name="loadOrder" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="loadOrder" type="xs:string"/>
   </xs:complexType>
 
   <xs:simpleType name="ContentHash">

@@ -18,7 +18,7 @@ internal static class LayerXml
         layer.Run is { } run ? RunElement(run, ContentHash(layer)) : Content(layer));
 
     /// <summary>A generated layer's content, as <c>runs/&lt;hash&gt;.xml</c> holds it.</summary>
-    public static XElement RunContentXml(RulesLayer layer) => new(Name("content"), Content(layer));
+    public static XElement RunContentXml(RulesLayer layer) => new(Name("content"), Content(layer), layer.Run is { } run ? RunInputsXml.ToXml(run.Inputs) : null);
 
     /// <summary>The name a generated layer's content is kept under: a hash of the content, so a run giving the same content shares it.</summary>
     public static string ContentHash(RulesLayer layer) =>
@@ -85,6 +85,7 @@ internal static class LayerXml
             {
                 return null;
             }
+            run = run with { Inputs = content.Element(Name("inputs")) is { } inputs ? RunInputsXml.FromXml(inputs) : RunInputs.None };
             element = content;
         }
         var rules = element.Element(Name("rules"))?.Elements(Name("rule")).Select(RuleXml.FromXml).ToList() ?? [];

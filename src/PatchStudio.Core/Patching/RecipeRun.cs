@@ -15,4 +15,8 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Made">The Edits Recipes made on records themselves, as the user's own, each in place of the user's Edit to the same part.</param>
 public sealed record RecipeRun(
     IReadOnlyList<SuggestionState> Suggestions, IReadOnlyList<(string Trait, FormKey Record)> Removed, IReadOnlyList<(KeywordRef Keyword, FormKey Record)> Unkeyworded,
-    IReadOnlyList<(KeywordRef Keyword, FormKey Record)> Restored, IReadOnlyList<ProjectAction> Made);
+    IReadOnlyList<(KeywordRef Keyword, FormKey Record)> Restored, IReadOnlyList<ProjectAction> Made)
+{
+    /// <summary>What the Recipes read, each record asked about with what reading it took; none when nothing recorded them.</summary>
+    public RunInputs Inputs { get; init; } = RunInputs.None;
+}

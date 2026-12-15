@@ -115,7 +115,7 @@ internal sealed class RecipeRunner(
         if (RecipeRuns.Actions([run]) is { Count: > 0 } accepting)
         {
             var type = asked.Selected;
-            await generate(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now), accepting))
+            await generate(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now) { Inputs = run.Inputs }, accepting))
                 .ConfigureAwait(true);
         }
         var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);

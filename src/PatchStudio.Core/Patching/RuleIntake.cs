@@ -42,8 +42,6 @@ internal sealed class RuleIntake(SessionRecords records, ModlistContext modlist,
         ];
     }
 
-    /// <summary>The files taken in whole, their rules promoted, as a new generated layer per framework.</summary>
-    public IReadOnlyList<GeneratedStep> ImportSteps(IReadOnlyList<RuleFile> files) => RuleImport.Steps(Promote(files), "import:rules");
 
     /// <summary>How many records the rule matches as the load order leaves them.</summary>
     public int Matching(Rule rule)

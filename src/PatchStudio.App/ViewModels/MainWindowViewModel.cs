@@ -513,7 +513,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         bool Keep(Contract.Edits.Change change) => chosen.Contains(ImportGroups.Of(change, session.Patchers));
-        foreach (var step in RuleImport.Steps(promoted, generator, Keep))
+        foreach (var step in session.StepsOf(promoted, generator, Keep))
         {
             await project.GenerateAsync(step).ConfigureAwait(true);
         }

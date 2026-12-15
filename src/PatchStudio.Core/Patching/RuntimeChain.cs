@@ -19,8 +19,8 @@ public sealed class RuntimeChain
     private readonly Earlier[] _read;
     private readonly ConcurrentDictionary<FormKey, Run> _runs = [];
     private readonly Lock _versionsGate = new();
-    // the chain this one replaces, whose runs it takes over as far as they hold; null for none
-    private readonly RuntimeChain? _before;
+    // the chain this one replaces, whose runs it takes over as far as they hold; null for none, and the chain before that is let go
+    private RuntimeChain? _before;
     private readonly int _firstReplaced;
     // versions of what readers read, unique across chains so a layer's cache from another chain never passes for current
     private static long _lastVersion;
@@ -45,7 +45,7 @@ public sealed class RuntimeChain
         (Layers, _modlist, _modOf, _edits, _origin) = (layers, modlist, modOf, edits, origin ?? ((line, _) => line));
         if (before is not null && before.Layers.Count == layers.Count && layers.Zip(before.Layers).All(p => p.First.Info.Name == p.Second.Info.Name))
         {
-            _before = before;
+            (_before, before._before) = (before, null);
             _firstReplaced = Enumerable.Range(0, layers.Count).FirstOrDefault(i => !ReferenceEquals(layers[i], before.Layers[i]), layers.Count);
         }
         var progress = working ?? new Progress<RuntimeWork?>();
@@ -125,18 +125,17 @@ public sealed class RuntimeChain
             return cached;
         }
         var run = new Run([.. project]);
-        if (_before?._runs.GetValueOrDefault(record.FormKey) is { } old && old.Project.SequenceEqual(run.Project))
+        if (_before is { } before && before._runs.GetValueOrDefault(record.FormKey) is { } old && old.Project.SequenceEqual(run.Project))
         {
-            Carry(old, run, record, all);
+            Carry(before, old, run, record, all);
         }
         return run;
     }
 
     // takes over what the chain before did to the record, layer by layer while each would do it alike: a layer kept as it was, handed the record
     // alike, does; one replaced does when it says so; a layer reading across records after one replaced does only for a type its reading cannot change
-    private void Carry(Run old, Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all)
+    private void Carry(RuntimeChain before, Run old, Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all)
     {
-        var before = _before!;
         IReadOnlyList<AppliedEdit>[] outputs;
         Dictionary<int, EffectiveContext> handedBefore;
         long[]? seen;

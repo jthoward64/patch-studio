@@ -46,6 +46,9 @@ internal sealed class KeptTraitsPanel(TraitsTab tab) : Document, IDeferredConten
 /// <summary>The focused record's fields across its layers.</summary>
 internal sealed class InspectorPanel : PanelTool;
 
+/// <summary>The project's layers by section.</summary>
+internal sealed class LayersPanel : PanelTool;
+
 /// <summary>How installed mods show the focused record.</summary>
 internal sealed class PreviewsPanel : PanelTool;
 

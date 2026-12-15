@@ -1,0 +1,43 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PatchStudio.ViewModels.Settings"
+             xmlns:res="using:PatchStudio.Resources"
+             x:Class="PatchStudio.Views.Settings.ProjectSettingsView"
+             x:DataType="vm:ProjectSettingsViewModel">
+  <StackPanel Spacing="{StaticResource FormRowSpacing}">
+    <StackPanel Orientation="Horizontal">
+      <TextBlock Text="{x:Static res:Strings.SettingsProjectName}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+      <TextBox Text="{Binding Name}" MinWidth="240" AutomationProperties.Name="{x:Static res:Strings.SettingsProjectName}" />
+    </StackPanel>
+    <TextBlock Text="{x:Static res:Strings.SettingsOutputNames}" FontWeight="SemiBold" />
+    <TextBlock Classes="hint" Text="{x:Static res:Strings.SettingsOutputNamesHint}" TextWrapping="Wrap" />
+    <ItemsControl ItemsSource="{Binding Outputs}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:OutputNameRow">
+          <StackPanel Orientation="Horizontal" Margin="0,2">
+            <TextBlock Text="{Binding Label}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+            <TextBox Text="{Binding Name}" MinWidth="240" Watermark="{Binding $parent[UserControl].((vm:ProjectSettingsViewModel)DataContext).Name}"
+                     AutomationProperties.Name="{Binding Label}" />
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <StackPanel Orientation="Horizontal">
+      <TextBlock Text="{x:Static res:Strings.SettingsLowerRange}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+      <ComboBox ItemsSource="{Binding LowerRanges}" SelectedItem="{Binding LowerRange}" MinWidth="240"
+                AutomationProperties.Name="{x:Static res:Strings.SettingsLowerRange}" ToolTip.Tip="{x:Static res:Strings.SettingsLowerRangeTip}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LowerRangeChoice"><TextBlock Text="{Binding Name}" /></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <TextBlock Text="{Binding Retired}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
+      <Button Content="{x:Static res:Strings.SettingsReclaimIds}" Command="{Binding Reclaim}" ToolTip.Tip="{x:Static res:Strings.SettingsReclaimIdsTip}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

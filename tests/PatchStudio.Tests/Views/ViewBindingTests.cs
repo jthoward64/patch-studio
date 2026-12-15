@@ -146,6 +146,25 @@ public sealed class ViewBindingTests
         errors.Logged.ShouldBeEmpty();
     });
 
+    [Fact]
+    public Task TheLayersPanelAndTheProjectPageShowWithoutBindingErrors() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var game = Armory(out _);
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Layers!.Sections.Count > 0, "the layers").ConfigureAwait(true);
+        var panel = new Window { Content = new LayersView { DataContext = project.Layers }, Width = 400, Height = 400 };
+        var page = new Window { Content = new PatchStudio.Views.Settings.ProjectSettingsView { DataContext = new PatchStudio.ViewModels.Settings.ProjectSettingsViewModel(project) }, Width = 600, Height = 400 };
+
+        panel.Show();
+        page.Show();
+        await Ui.Until(() => Shows(panel, "Test") && Shows(page, Strings.SettingsNoRetiredIds), "the layer and the project page on screen").ConfigureAwait(true);
+        panel.Close();
+        page.Close();
+
+        errors.Logged.ShouldBeEmpty();
+    });
+
     private static bool Shows(Window window, string text) => window.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == text);
 
     // a heavy-or-light armor wrongly keyworded light, in the slots given

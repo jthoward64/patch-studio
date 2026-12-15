@@ -1076,7 +1076,7 @@ public sealed class ProjectSessionTests
                 new RulesLayer("high", "High", EspWriter.Id, [Named("High")], []),
                 new RulesLayer("off", "Off", EspWriter.Id, [Named("Off")], []),
             ],
-            [new LayerItem("low"), new FolderItem("F", [new LayerItem("high"), new LayerItem("off", Enabled: false)])],
+            [new LayerItem("low"), new FolderItem("f", "F", [new LayerItem("high"), new LayerItem("off", Enabled: false)])],
             "low");
         var session = Open(tree, master, project, new FakePatcher("p", []));
 

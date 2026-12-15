@@ -57,8 +57,8 @@ public static class LayerOperations
     /// <summary>A layer ID the project does not hold yet.</summary>
     public static string NewId(Project project)
     {
-        var taken = project.Layers.Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
-        var next = taken.Count + 1;
+        var taken = project.Layers.Select(l => l.Id).Concat(Folders(project.Stack).Select(f => f.Id)).ToHashSet(StringComparer.Ordinal);
+        var next = project.Layers.Count + 1;
         while (taken.Contains(next.ToString(System.Globalization.CultureInfo.InvariantCulture)))
         {
             next++;
@@ -79,6 +79,79 @@ public static class LayerOperations
         return project with { Stack = [.. project.Stack.Select(Off)] };
     }
 
+    /// <summary>Moves the layer to directly below another, in that one's folder, keeping whether it is enabled.</summary>
+    public static Project MoveBelow(Project project, string layer, string above)
+    {
+        if (layer == above || StackOrder.Layers(project.Stack).FirstOrDefault(l => l.Layer == layer) is not { } item)
+        {
+            return project;
+        }
+        return project with { Stack = InsertBelow(Without(project.Stack, layer), above, item) };
+    }
+
+    /// <summary>The section a layer sits in: the plugin's for a layer a plugin holds, else its target's writer ID.</summary>
+    public static string SectionOf(RulesLayer layer) => layer.Framework is null ? Export.EspWriter.Id : layer.Target;
+
+    /// <summary>Moves the layer past as many layers of its section as asked, up for more than 0; nothing past either end.</summary>
+    public static Project MoveWithin(Project project, string layer, int by)
+    {
+        var byId = project.Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
+        if (!byId.TryGetValue(layer, out var moved))
+        {
+            return project;
+        }
+        var section = SectionOf(moved);
+        List<string> peers = [.. StackOrder.Layers(project.Stack).Select(l => l.Layer).Where(id => byId.TryGetValue(id, out var l) && SectionOf(l) == section)];
+        var to = peers.IndexOf(layer) + by;
+        return to < 0 || to >= peers.Count || by == 0 ? project
+            : by > 0 ? MoveAbove(project, layer, peers[to])
+            : MoveBelow(project, layer, peers[to]);
+    }
+
+    /// <summary>Puts the layer in a new folder where it stands.</summary>
+    /// <param name="project">The project.</param>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="name">The folder's name.</param>
+    public static Project NewFolder(Project project, string layer, string name)
+    {
+        var id = NewId(project);
+        IReadOnlyList<StackItem> Wrap(IReadOnlyList<StackItem> stack) =>
+        [
+            .. stack.Select(i => i switch
+            {
+                LayerItem l when l.Layer == layer => new FolderItem(id, name, [l]),
+                FolderItem f => f with { Items = Wrap(f.Items) },
+                _ => i,
+            }),
+        ];
+        return project with { Stack = Wrap(project.Stack) };
+    }
+
+    public static Project RenameFolder(Project project, string folder, string name) => project with { Stack = MapFolder(project.Stack, folder, f => [f with { Name = name }]) };
+
+    /// <summary>Takes the folder away, leaving what it holds where it stood.</summary>
+    public static Project RemoveFolder(Project project, string folder) => project with { Stack = MapFolder(project.Stack, folder, f => f.Items) };
+
+    /// <summary>Moves the layer to the top of the folder, keeping whether it is enabled.</summary>
+    public static Project MoveInto(Project project, string layer, string folder)
+    {
+        if (StackOrder.Layers(project.Stack).FirstOrDefault(l => l.Layer == layer) is not { } item)
+        {
+            return project;
+        }
+        return project with { Stack = MapFolder(Without(project.Stack, layer), folder, f => [f with { Items = [.. f.Items, item] }]) };
+    }
+
+    private static IEnumerable<FolderItem> Folders(IEnumerable<StackItem> stack) =>
+        stack.OfType<FolderItem>().SelectMany(f => Folders(f.Items).Prepend(f));
+
+    private static IReadOnlyList<StackItem> MapFolder(IReadOnlyList<StackItem> stack, string folder, Func<FolderItem, IEnumerable<StackItem>> change) =>
+    [
+        .. stack.SelectMany(i => i is FolderItem f
+            ? f.Id == folder ? change(f) : [f with { Items = MapFolder(f.Items, folder, change) }]
+            : [i]),
+    ];
+
     private static bool Contains(IReadOnlyList<StackItem> stack, string layer) => StackOrder.Layers(stack).Any(l => l.Layer == layer);
 
     // the stack with the item put directly above the layer, in its folder
@@ -88,6 +161,17 @@ public static class LayerOperations
         {
             LayerItem l when l.Layer == above => [i, item],
             FolderItem f => [f with { Items = Insert(f.Items, above, item) }],
+            _ => (IEnumerable<StackItem>)[i],
+        }),
+    ];
+
+    // the stack with the item put directly below the layer, in its folder
+    private static IReadOnlyList<StackItem> InsertBelow(IReadOnlyList<StackItem> stack, string below, StackItem item) =>
+    [
+        .. stack.SelectMany(i => i switch
+        {
+            LayerItem l when l.Layer == below => [item, i],
+            FolderItem f => [f with { Items = InsertBelow(f.Items, below, item) }],
             _ => (IEnumerable<StackItem>)[i],
         }),
     ];

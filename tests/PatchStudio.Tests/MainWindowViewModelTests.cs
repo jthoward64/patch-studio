@@ -52,7 +52,7 @@ public sealed class MainWindowViewModelTests
         await main.OpenSettings.Execute().ToTask().ConfigureAwait(true);
 
         var layouts = pages.OfType<LayoutsViewModel>().Single();
-        pages.SkipWhile(p => p is not GeneralViewModel).Skip(1).First().ShouldBe(layouts);
+        pages.SkipWhile(p => p is not GeneralViewModel).Skip(1).Take(2).ShouldBe([pages.OfType<ProjectSettingsViewModel>().Single(), layouts]);
         layouts.Title.ShouldBe(Strings.LayoutsTitle);
         layouts.Selected = layouts.Layouts.First(l => !l.IsDefault);
         await layouts.MakeDefault.Execute().ToTask().ConfigureAwait(true);

@@ -3990,4 +3990,127 @@
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
     <value>Quita de la capa activa los registros que creó el proyecto, con sus reglas que solo los afectan a ellos</value>
   </data>
+  <data name="PanelLayers" xml:space="preserve">
+    <value>Capas</value>
+  </data>
+  <data name="LayersAdd" xml:space="preserve">
+    <value>Añadir capa</value>
+  </data>
+  <data name="LayersAddTip" xml:space="preserve">
+    <value>Una nueva capa de un tipo, encima de la activa si es de ese tipo, y pasa a ser la activa</value>
+  </data>
+  <data name="LayersActivate" xml:space="preserve">
+    <value>Hacer activa</value>
+  </data>
+  <data name="LayersRename" xml:space="preserve">
+    <value>Cambiar nombre…</value>
+  </data>
+  <data name="LayersMoveUp" xml:space="preserve">
+    <value>Subir</value>
+  </data>
+  <data name="LayersMoveDown" xml:space="preserve">
+    <value>Bajar</value>
+  </data>
+  <data name="LayersRetype" xml:space="preserve">
+    <value>Cambiar tipo</value>
+  </data>
+  <data name="LayersNewFolder" xml:space="preserve">
+    <value>Poner en carpeta nueva…</value>
+  </data>
+  <data name="LayersDelete" xml:space="preserve">
+    <value>Eliminar capa</value>
+  </data>
+  <data name="LayersRenameFolder" xml:space="preserve">
+    <value>Cambiar nombre de carpeta…</value>
+  </data>
+  <data name="LayersRemoveFolder" xml:space="preserve">
+    <value>Quitar carpeta</value>
+  </data>
+  <data name="LayersEnabledTip" xml:space="preserve">
+    <value>Si la capa cuenta: se muestra, se exporta y la ven las capas superiores</value>
+  </data>
+  <data name="LayersActive" xml:space="preserve">
+    <value>activa</value>
+  </data>
+  <data name="LayersActiveTip" xml:space="preserve">
+    <value>Los cambios que haces van a esta capa</value>
+  </data>
+  <data name="LayersDragTip" xml:space="preserve">
+    <value>Arrastra para mover la capa dentro de su sección</value>
+  </data>
+  <data name="LayersRenameTitle" xml:space="preserve">
+    <value>Cambiar nombre de capa</value>
+  </data>
+  <data name="LayersFolderTitle" xml:space="preserve">
+    <value>Nombre de carpeta</value>
+  </data>
+  <data name="LayersFolderName" xml:space="preserve">
+    <value>Carpeta</value>
+  </data>
+  <data name="LayersInstalled" xml:space="preserve">
+    <value>Archivos instalados</value>
+  </data>
+  <data name="LayersInstalledBefore" xml:space="preserve">
+    <value>Archivos instalados leídos antes que los del proyecto</value>
+  </data>
+  <data name="LayersInstalledAfter" xml:space="preserve">
+    <value>Archivos instalados leídos después que los del proyecto</value>
+  </data>
+  <data name="LayersLoadOrder" xml:space="preserve">
+    <value>Orden de carga</value>
+  </data>
+  <data name="LayersRetypeTitle" xml:space="preserve">
+    <value>Cambiar tipo de capa</value>
+  </data>
+  <data name="LayersRetypeConfirm" xml:space="preserve">
+    <value>_Cambiar tipo</value>
+  </data>
+  <data name="LayersRetypeIntro" xml:space="preserve">
+    <value>{0} no puede contener toda esta capa, así que {1} reglas y {2} registros que crea pasan a una nueva capa de {3} encima.</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>Proyecto</value>
+  </data>
+  <data name="SettingsProjectName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="SettingsProjectNameMissing" xml:space="preserve">
+    <value>El proyecto necesita un nombre</value>
+  </data>
+  <data name="SettingsOutputNames" xml:space="preserve">
+    <value>Nombres de archivo</value>
+  </data>
+  <data name="SettingsOutputNamesHint" xml:space="preserve">
+    <value>El nombre del archivo de cada tipo, en el editor y en la exportación; vacío usa el nombre del proyecto. Un framework lee sus archivos por orden de nombre, así que el nombre decide dónde quedan las reglas del proyecto entre las instaladas.</value>
+  </data>
+  <data name="SettingsLowerRange" xml:space="preserve">
+    <value>ID desde 001</value>
+  </data>
+  <data name="SettingsLowerRangeTip" xml:space="preserve">
+    <value>Si los registros que crea el proyecto pueden usar ID por debajo de 800 en sus plugins</value>
+  </data>
+  <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
+    <value>Según lo que permitan el juego y la cabecera del plugin</value>
+  </data>
+  <data name="SettingsLowerRangeAllowed" xml:space="preserve">
+    <value>Permitido</value>
+  </data>
+  <data name="SettingsLowerRangeNotAllowed" xml:space="preserve">
+    <value>No permitido</value>
+  </data>
+  <data name="SettingsRetiredIds" xml:space="preserve">
+    <value>Se reservan {0} ID para registros y palabras clave que el proyecto ya no tiene</value>
+  </data>
+  <data name="SettingsNoRetiredIds" xml:space="preserve">
+    <value>No se reservan ID para registros ni palabras clave que el proyecto ya no tiene</value>
+  </data>
+  <data name="SettingsReclaimIds" xml:space="preserve">
+    <value>_Recuperar ID</value>
+  </data>
+  <data name="SettingsReclaimIdsTip" xml:space="preserve">
+    <value>Permite que nuevos registros y palabras clave usen estos ID; un plugin ya publicado con ellos puede entonces chocar con la próxima exportación</value>
+  </data>
+  <data name="MenuPanelLayers" xml:space="preserve">
+    <value>_Capas</value>
+  </data>
 </root>

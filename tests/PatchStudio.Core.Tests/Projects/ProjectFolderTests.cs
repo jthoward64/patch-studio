@@ -60,7 +60,7 @@ public sealed class ProjectFolderTests
         ];
         var project = new Project(
             "Armor & <Co>", new ModlistIdentity(Mutagen.Bethesda.GameRelease.SkyrimSE, ModlistManager.Mo2, "Default", "Skyrim Main", "Skyrim: Main"),
-            layers, [new LayerItem("a1"), new FolderItem("Rules", [new LayerItem("k2"), new LayerItem("off", Enabled: false)])], "k2")
+            layers, [new LayerItem("a1"), new FolderItem("f", "Rules", [new LayerItem("k2"), new LayerItem("off", Enabled: false)])], "k2")
         {
             OutputNames = new Dictionary<string, string> { [EspWriter.Id] = "Armor Patch", ["kid"] = "Armor" },
             LowerRange = false,

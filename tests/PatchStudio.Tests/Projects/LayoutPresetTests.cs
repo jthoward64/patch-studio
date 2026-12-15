@@ -27,7 +27,7 @@ public sealed class LayoutPresetTests
         factory.InitLayout(layout);
 
         var docks = ProjectDockFactory.Dockables(layout).OfType<IToolDock>().ToList();
-        docks.Single(d => d.Id == "RecordList").VisibleDockables!.Select(p => p.Id).ShouldBe(["Records", "Inspector", "Previews", "Model", "Texture", "References"]);
+        docks.Single(d => d.Id == "RecordList").VisibleDockables!.Select(p => p.Id).ShouldBe(["Records", "Layers", "Inspector", "Previews", "Model", "Texture", "References"]);
         var meshes = ProjectDockFactory.Dockables(layout).OfType<Mesh3DPanel>().ToList();
         meshes.Select(m => m.Id).ShouldBe(["Mesh3D", "Mesh3D:2"]);
         var views = meshes.Select(m => m.Context.ShouldBeOfType<Mesh3DViewModel>()).ToList();

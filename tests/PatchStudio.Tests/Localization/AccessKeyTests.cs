@@ -45,7 +45,7 @@ public sealed partial class AccessKeyTests
                 .Select(e => (KeyOf(e) ?? "menu bar", (IReadOnlyList<string>)[.. e.Elements().Where(IsMenuItem).Select(KeyOf).OfType<string>()])),
         ];
 
-        shown.Single(s => s.Where == "MenuPanels").Keys.Count.ShouldBe(10);
+        shown.Single(s => s.Where == "MenuPanels").Keys.Count.ShouldBe(11);
         Problems(shown).ShouldBeEmpty();
     }
 

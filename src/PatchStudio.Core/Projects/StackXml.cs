@@ -16,7 +16,7 @@ internal static class StackXml
         .. element.Elements().Select(e => e.Name.LocalName switch
         {
             "layer" when (string?)e.Attribute("id") is { } id => new LayerItem(id, (bool?)e.Attribute("enabled") ?? true),
-            "folder" when (string?)e.Attribute("name") is { } name => new FolderItem(name, FromXml(e)),
+            "folder" when (string?)e.Attribute("id") is { } id && (string?)e.Attribute("name") is { } name => new FolderItem(id, name, FromXml(e)),
             _ => (StackItem?)null,
         }).OfType<StackItem>(),
     ];
@@ -24,7 +24,7 @@ internal static class StackXml
     private static IEnumerable<XElement> Items(IEnumerable<StackItem> items) => items.Select(item => item switch
     {
         LayerItem layer => new XElement(Name("layer"), new XAttribute("id", layer.Layer), layer.Enabled ? null : new XAttribute("enabled", false)),
-        FolderItem folder => new XElement(Name("folder"), new XAttribute("name", folder.Name), Items(folder.Items)),
+        FolderItem folder => new XElement(Name("folder"), new XAttribute("id", folder.Id), new XAttribute("name", folder.Name), Items(folder.Items)),
         _ => throw new ArgumentException($"No XML for {item}", nameof(items)),
     });
 }

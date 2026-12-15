@@ -65,6 +65,9 @@ internal sealed class FrameworkLayers
     public bool WrittenFrom(IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)> edits) =>
         edits.Count == Edits.Count && edits.Zip(Edits).All(p => p.First.Layer == p.Second.Layer && Same(p.First.Edit, p.Second.Edit));
 
+    /// <summary>The data paths of the files the framework's layers are written to; none when it has none.</summary>
+    public IReadOnlyCollection<string> FilesOf(string framework) => _files.TryGetValue(framework, out var files) ? [.. files.Keys] : [];
+
     /// <summary>The frameworks whose files differ from those of the layers before.</summary>
     public IReadOnlySet<string> ChangedFrom(FrameworkLayers before) =>
         _files.Keys.Union(before._files.Keys, StringComparer.Ordinal)

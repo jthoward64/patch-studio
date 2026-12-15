@@ -265,6 +265,29 @@ public sealed class ProjectSession
     /// <summary>Takes back the places in its plugins of forms the project no longer has, in any layer, so new forms may take them.</summary>
     public void ReclaimRetiredIds()
     {
+        var (records, keywords) = InUse();
+        _export.Reclaim(records, keywords);
+    }
+
+    /// <summary>How many places in its plugins are kept for forms the project no longer has.</summary>
+    public int RetiredIds
+    {
+        get
+        {
+            var (records, keywords) = InUse();
+            var ids = _export.Ids;
+            var kept = ids.Reclaimed(records, keywords);
+            return ids.Records.Count + ids.Keywords.Count - kept.Records.Count - kept.Keywords.Count;
+        }
+    }
+
+    /// <summary>What retyping the layers would move out of them into a layer of a target that can hold it.</summary>
+    /// <returns>How many rules and created records would move, and that layer's target; nothing when the new target holds it all.</returns>
+    public (int Rules, int Records, string? Into) RetypeMoves(IReadOnlyCollection<string> layers, string target) => _history.RetypeMoves(layers, target);
+
+    // the local IDs of the records any layer creates, and the editor IDs of the keywords any layer gives by name
+    private (IReadOnlySet<uint> Records, IReadOnlySet<string> Keywords) InUse()
+    {
         var state = _history.State;
         static string? Named(Change change) => change switch
         {
@@ -274,8 +297,15 @@ public sealed class ProjectSession
         };
         var keywords = state.Project.Layers.SelectMany(l => l.Rules).SelectMany(r => r.Changes).Concat(state.Replay.All.Select(e => e.Edit.Change))
             .Select(Named).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
-        _export.Reclaim(state.Project.Layers.SelectMany(l => l.Created).Select(c => c.Record.ID).ToHashSet(), keywords);
+        return (state.Project.Layers.SelectMany(l => l.Created).Select(c => c.Record.ID).ToHashSet(), keywords);
     }
+
+    /// <summary>The layer stack by section, in the order the game applies them.</summary>
+    public IReadOnlyList<LayerSection> LayerSections() => Patching.LayerSections.Of(_history.State.Project, Patchers, Writers);
+
+    /// <summary>The installed files the section's framework reads before the project's own and those it reads after; none for one no framework reads.</summary>
+    public (IReadOnlyList<Import.RuleFile> Below, IReadOnlyList<Import.RuleFile> Above) InstalledAround(LayerSection section) =>
+        section.Patcher is { } patcher ? Patching.LayerSections.Around(RuleFiles(patcher), _history.State.Frameworks.Layers.FilesOf(section.Target)) : ([], []);
 
     /// <summary>What is wrong with where the project's output is installed: plugins loading after its plugin.</summary>
     public IReadOnlyList<Problem> OutputProblems => Installed is { After.Count: > 0 } installed ? [new PluginsAfterProject(installed.Plugins[0], installed.After)] : [];

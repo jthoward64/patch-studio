@@ -23,7 +23,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     public override bool HideToolsOnClose { get; set; } = true;
 
     /// <summary>The panels by id, as layouts name them.</summary>
-    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Traits", "Inspector", "Previews", "Model", "Mesh3D", "Texture", "References"];
+    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Layers", "Traits", "Inspector", "Previews", "Model", "Mesh3D", "Texture", "References"];
 
     /// <summary>A new panel, another of a model, mesh or texture panel by its <c>kind:number</c> ID; null for an ID no panel has.</summary>
     public static IDockable? Panel(string id) =>
@@ -32,6 +32,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     private static IDockable? First(string id) => id switch
     {
         "Records" => new RecordsPanel { Id = id, Title = Strings.PanelRecords },
+        "Layers" => new LayersPanel { Id = id, Title = Strings.PanelLayers },
         "Traits" => new TraitsPanel { Id = id, Title = Strings.EditorTitle, CanClose = false, CanDrag = false, AllowedDropOperations = DockOperationMask.None },
         "Inspector" => new InspectorPanel { Id = id, Title = Strings.PanelInspector },
         "Previews" => new PreviewsPanel { Id = id, Title = Strings.PanelPreviews },
@@ -65,13 +66,13 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     public IRootDock Preset(string id) => id switch
     {
         LayoutLibrary.StackedPreset => Root(Split("Main", Orientation.Vertical, double.NaN,
-            Tools("RecordList", 0.4, "Records"),
+            Tools("RecordList", 0.4, "Records", "Layers"),
             Split("Work", Orientation.Horizontal, 0.6, Documents(0.7), Tools("Details", 0.3, DetailIds)))),
         LayoutLibrary.RecordsPreset => Root(Split("Main", Orientation.Horizontal, double.NaN,
-            Tools("RecordList", 0.6, "Records"),
+            Tools("RecordList", 0.6, "Records", "Layers"),
             Split("Work", Orientation.Vertical, 0.4, Documents(0.6), Tools("Details", 0.4, DetailIds)))),
         LayoutLibrary.PreviewsPreset => Root(Split("Main", Orientation.Horizontal, double.NaN,
-            Tools("RecordList", 0.25, ["Records", .. DetailIds.Where(id => id != "Mesh3D")]),
+            Tools("RecordList", 0.25, ["Records", "Layers", .. DetailIds.Where(id => id != "Mesh3D")]),
             Documents(0.4),
             Split("Meshes", Orientation.Horizontal, 0.35, Worn("Mesh3D", MaleFemaleGender.Female), Worn("Mesh3D:2", MaleFemaleGender.Male)))),
         _ => CreateLayout(),
@@ -86,7 +87,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     }
 
     public override IRootDock CreateLayout() =>
-        Root(Split("Main", Orientation.Horizontal, double.NaN, Tools("RecordList", 0.3, "Records"), Documents(0.45), Tools("Details", 0.25, DetailIds)));
+        Root(Split("Main", Orientation.Horizontal, double.NaN, Tools("RecordList", 0.3, "Records", "Layers"), Documents(0.45), Tools("Details", 0.25, DetailIds)));
 
     private static readonly string[] DetailIds = ["Inspector", "Previews", "Model", "Mesh3D", "Texture", "References"];
 
@@ -130,6 +131,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             dockable.Context = dockable switch
             {
                 RecordsPanel => project.Records,
+                LayersPanel => project.Layers,
                 TraitsPanel => project.Document,
                 InspectorPanel => project.Inspector,
                 PreviewsPanel => project.Previews,

@@ -4044,4 +4044,127 @@
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
     <value>Take the records the project created out of the active layer, with its rules on them alone</value>
   </data>
+  <data name="PanelLayers" xml:space="preserve">
+    <value>Layers</value>
+  </data>
+  <data name="LayersAdd" xml:space="preserve">
+    <value>Add Layer</value>
+  </data>
+  <data name="LayersAddTip" xml:space="preserve">
+    <value>A new layer of a type, above the active one when it has that type, and made active</value>
+  </data>
+  <data name="LayersActivate" xml:space="preserve">
+    <value>Make Active</value>
+  </data>
+  <data name="LayersRename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="LayersMoveUp" xml:space="preserve">
+    <value>Move Up</value>
+  </data>
+  <data name="LayersMoveDown" xml:space="preserve">
+    <value>Move Down</value>
+  </data>
+  <data name="LayersRetype" xml:space="preserve">
+    <value>Change Type</value>
+  </data>
+  <data name="LayersNewFolder" xml:space="preserve">
+    <value>Put in New Folder…</value>
+  </data>
+  <data name="LayersDelete" xml:space="preserve">
+    <value>Delete Layer</value>
+  </data>
+  <data name="LayersRenameFolder" xml:space="preserve">
+    <value>Rename Folder…</value>
+  </data>
+  <data name="LayersRemoveFolder" xml:space="preserve">
+    <value>Remove Folder</value>
+  </data>
+  <data name="LayersEnabledTip" xml:space="preserve">
+    <value>Whether the layer counts: shown, exported and seen by the layers above</value>
+  </data>
+  <data name="LayersActive" xml:space="preserve">
+    <value>active</value>
+  </data>
+  <data name="LayersActiveTip" xml:space="preserve">
+    <value>Changes you make go into this layer</value>
+  </data>
+  <data name="LayersDragTip" xml:space="preserve">
+    <value>Drag to move the layer within its section</value>
+  </data>
+  <data name="LayersRenameTitle" xml:space="preserve">
+    <value>Rename Layer</value>
+  </data>
+  <data name="LayersFolderTitle" xml:space="preserve">
+    <value>Folder Name</value>
+  </data>
+  <data name="LayersFolderName" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="LayersInstalled" xml:space="preserve">
+    <value>Installed files</value>
+  </data>
+  <data name="LayersInstalledBefore" xml:space="preserve">
+    <value>Installed files read before the project's</value>
+  </data>
+  <data name="LayersInstalledAfter" xml:space="preserve">
+    <value>Installed files read after the project's</value>
+  </data>
+  <data name="LayersLoadOrder" xml:space="preserve">
+    <value>Load order</value>
+  </data>
+  <data name="LayersRetypeTitle" xml:space="preserve">
+    <value>Change Layer Type</value>
+  </data>
+  <data name="LayersRetypeConfirm" xml:space="preserve">
+    <value>_Change Type</value>
+  </data>
+  <data name="LayersRetypeIntro" xml:space="preserve">
+    <value>{0} cannot hold all of this layer, so {1} rules and {2} records it creates move into a new {3} layer above it.</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="SettingsProjectName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SettingsProjectNameMissing" xml:space="preserve">
+    <value>The project needs a name</value>
+  </data>
+  <data name="SettingsOutputNames" xml:space="preserve">
+    <value>File names</value>
+  </data>
+  <data name="SettingsOutputNamesHint" xml:space="preserve">
+    <value>The name each type's file takes, in the editor and the export; empty takes the project's name. A framework reads its files in name order, so the name sets where the project's rules fall among the installed ones.</value>
+  </data>
+  <data name="SettingsLowerRange" xml:space="preserve">
+    <value>IDs from 001</value>
+  </data>
+  <data name="SettingsLowerRangeTip" xml:space="preserve">
+    <value>Whether records the project creates may take IDs below 800 in its plugins</value>
+  </data>
+  <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
+    <value>As the game and plugin header allow</value>
+  </data>
+  <data name="SettingsLowerRangeAllowed" xml:space="preserve">
+    <value>Allowed</value>
+  </data>
+  <data name="SettingsLowerRangeNotAllowed" xml:space="preserve">
+    <value>Not allowed</value>
+  </data>
+  <data name="SettingsRetiredIds" xml:space="preserve">
+    <value>{0} IDs are kept for records and keywords the project no longer has</value>
+  </data>
+  <data name="SettingsNoRetiredIds" xml:space="preserve">
+    <value>No IDs are kept for records or keywords the project no longer has</value>
+  </data>
+  <data name="SettingsReclaimIds" xml:space="preserve">
+    <value>_Reclaim IDs</value>
+  </data>
+  <data name="SettingsReclaimIdsTip" xml:space="preserve">
+    <value>Lets new records and keywords take these IDs; a plugin already released with them may then clash with the next export</value>
+  </data>
+  <data name="MenuPanelLayers" xml:space="preserve">
+    <value>L_ayers</value>
+  </data>
 </root>

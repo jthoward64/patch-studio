@@ -3990,4 +3990,127 @@
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
     <value>Entfernt die vom Projekt erstellten Datensätze aus der aktiven Ebene, mit ihren Regeln, die nur sie betreffen</value>
   </data>
+  <data name="PanelLayers" xml:space="preserve">
+    <value>Ebenen</value>
+  </data>
+  <data name="LayersAdd" xml:space="preserve">
+    <value>Ebene hinzufügen</value>
+  </data>
+  <data name="LayersAddTip" xml:space="preserve">
+    <value>Eine neue Ebene eines Typs, über der aktiven, wenn diese den Typ hat, und aktiv gemacht</value>
+  </data>
+  <data name="LayersActivate" xml:space="preserve">
+    <value>Aktiv machen</value>
+  </data>
+  <data name="LayersRename" xml:space="preserve">
+    <value>Umbenennen…</value>
+  </data>
+  <data name="LayersMoveUp" xml:space="preserve">
+    <value>Nach oben</value>
+  </data>
+  <data name="LayersMoveDown" xml:space="preserve">
+    <value>Nach unten</value>
+  </data>
+  <data name="LayersRetype" xml:space="preserve">
+    <value>Typ ändern</value>
+  </data>
+  <data name="LayersNewFolder" xml:space="preserve">
+    <value>In neuen Ordner legen…</value>
+  </data>
+  <data name="LayersDelete" xml:space="preserve">
+    <value>Ebene löschen</value>
+  </data>
+  <data name="LayersRenameFolder" xml:space="preserve">
+    <value>Ordner umbenennen…</value>
+  </data>
+  <data name="LayersRemoveFolder" xml:space="preserve">
+    <value>Ordner auflösen</value>
+  </data>
+  <data name="LayersEnabledTip" xml:space="preserve">
+    <value>Ob die Ebene zählt: angezeigt, exportiert und von den Ebenen darüber gesehen</value>
+  </data>
+  <data name="LayersActive" xml:space="preserve">
+    <value>aktiv</value>
+  </data>
+  <data name="LayersActiveTip" xml:space="preserve">
+    <value>Deine Änderungen gehen in diese Ebene</value>
+  </data>
+  <data name="LayersDragTip" xml:space="preserve">
+    <value>Ziehen, um die Ebene innerhalb ihres Abschnitts zu verschieben</value>
+  </data>
+  <data name="LayersRenameTitle" xml:space="preserve">
+    <value>Ebene umbenennen</value>
+  </data>
+  <data name="LayersFolderTitle" xml:space="preserve">
+    <value>Ordnername</value>
+  </data>
+  <data name="LayersFolderName" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="LayersInstalled" xml:space="preserve">
+    <value>Installierte Dateien</value>
+  </data>
+  <data name="LayersInstalledBefore" xml:space="preserve">
+    <value>Installierte Dateien, die vor denen des Projekts gelesen werden</value>
+  </data>
+  <data name="LayersInstalledAfter" xml:space="preserve">
+    <value>Installierte Dateien, die nach denen des Projekts gelesen werden</value>
+  </data>
+  <data name="LayersLoadOrder" xml:space="preserve">
+    <value>Ladereihenfolge</value>
+  </data>
+  <data name="LayersRetypeTitle" xml:space="preserve">
+    <value>Ebenentyp ändern</value>
+  </data>
+  <data name="LayersRetypeConfirm" xml:space="preserve">
+    <value>Typ ä_ndern</value>
+  </data>
+  <data name="LayersRetypeIntro" xml:space="preserve">
+    <value>{0} kann nicht die ganze Ebene aufnehmen, daher kommen {1} Regeln und {2} von ihr erstellte Datensätze in eine neue {3}-Ebene darüber.</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>Projekt</value>
+  </data>
+  <data name="SettingsProjectName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SettingsProjectNameMissing" xml:space="preserve">
+    <value>Das Projekt braucht einen Namen</value>
+  </data>
+  <data name="SettingsOutputNames" xml:space="preserve">
+    <value>Dateinamen</value>
+  </data>
+  <data name="SettingsOutputNamesHint" xml:space="preserve">
+    <value>Der Name der Datei jedes Typs, im Editor und beim Export; leer nimmt den Namen des Projekts. Ein Framework liest seine Dateien in Namensreihenfolge, daher bestimmt der Name, wo die Regeln des Projekts zwischen den installierten liegen.</value>
+  </data>
+  <data name="SettingsLowerRange" xml:space="preserve">
+    <value>IDs ab 001</value>
+  </data>
+  <data name="SettingsLowerRangeTip" xml:space="preserve">
+    <value>Ob vom Projekt erstellte Datensätze in seinen Plugins IDs unter 800 nehmen dürfen</value>
+  </data>
+  <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
+    <value>Wie Spiel und Plugin-Header es erlauben</value>
+  </data>
+  <data name="SettingsLowerRangeAllowed" xml:space="preserve">
+    <value>Erlaubt</value>
+  </data>
+  <data name="SettingsLowerRangeNotAllowed" xml:space="preserve">
+    <value>Nicht erlaubt</value>
+  </data>
+  <data name="SettingsRetiredIds" xml:space="preserve">
+    <value>{0} IDs sind für Datensätze und Schlüsselwörter reserviert, die das Projekt nicht mehr hat</value>
+  </data>
+  <data name="SettingsNoRetiredIds" xml:space="preserve">
+    <value>Für Datensätze oder Schlüsselwörter, die das Projekt nicht mehr hat, sind keine IDs reserviert</value>
+  </data>
+  <data name="SettingsReclaimIds" xml:space="preserve">
+    <value>IDs _zurückholen</value>
+  </data>
+  <data name="SettingsReclaimIdsTip" xml:space="preserve">
+    <value>Lässt neue Datensätze und Schlüsselwörter diese IDs nehmen; ein bereits damit veröffentlichtes Plugin kann dann mit dem nächsten Export kollidieren</value>
+  </data>
+  <data name="MenuPanelLayers" xml:space="preserve">
+    <value>E_benen</value>
+  </data>
 </root>

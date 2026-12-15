@@ -130,6 +130,10 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new PickRecordWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))) ?? Disposable.Empty,
             project.AskNewRecord.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new NewRecordWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.Layers?.AskName.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new EditValueWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))) ?? Disposable.Empty,
+            project.Layers?.AskRetype.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))) ?? Disposable.Empty,
             project.AskLayer.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new LayerOfferWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.Links.AskForm.RegisterHandler(async context =>

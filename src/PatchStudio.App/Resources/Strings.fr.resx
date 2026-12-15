@@ -3990,4 +3990,127 @@
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
     <value>Retire du calque actif les enregistrements créés par le projet, avec ses règles qui ne visent qu'eux</value>
   </data>
+  <data name="PanelLayers" xml:space="preserve">
+    <value>Calques</value>
+  </data>
+  <data name="LayersAdd" xml:space="preserve">
+    <value>Ajouter un calque</value>
+  </data>
+  <data name="LayersAddTip" xml:space="preserve">
+    <value>Un nouveau calque d'un type, au-dessus du calque actif s'il est de ce type, et rendu actif</value>
+  </data>
+  <data name="LayersActivate" xml:space="preserve">
+    <value>Rendre actif</value>
+  </data>
+  <data name="LayersRename" xml:space="preserve">
+    <value>Renommer…</value>
+  </data>
+  <data name="LayersMoveUp" xml:space="preserve">
+    <value>Monter</value>
+  </data>
+  <data name="LayersMoveDown" xml:space="preserve">
+    <value>Descendre</value>
+  </data>
+  <data name="LayersRetype" xml:space="preserve">
+    <value>Changer de type</value>
+  </data>
+  <data name="LayersNewFolder" xml:space="preserve">
+    <value>Placer dans un nouveau dossier…</value>
+  </data>
+  <data name="LayersDelete" xml:space="preserve">
+    <value>Supprimer le calque</value>
+  </data>
+  <data name="LayersRenameFolder" xml:space="preserve">
+    <value>Renommer le dossier…</value>
+  </data>
+  <data name="LayersRemoveFolder" xml:space="preserve">
+    <value>Retirer le dossier</value>
+  </data>
+  <data name="LayersEnabledTip" xml:space="preserve">
+    <value>Si le calque compte : affiché, exporté et vu par les calques au-dessus</value>
+  </data>
+  <data name="LayersActive" xml:space="preserve">
+    <value>actif</value>
+  </data>
+  <data name="LayersActiveTip" xml:space="preserve">
+    <value>Vos modifications vont dans ce calque</value>
+  </data>
+  <data name="LayersDragTip" xml:space="preserve">
+    <value>Faites glisser pour déplacer le calque dans sa section</value>
+  </data>
+  <data name="LayersRenameTitle" xml:space="preserve">
+    <value>Renommer le calque</value>
+  </data>
+  <data name="LayersFolderTitle" xml:space="preserve">
+    <value>Nom du dossier</value>
+  </data>
+  <data name="LayersFolderName" xml:space="preserve">
+    <value>Dossier</value>
+  </data>
+  <data name="LayersInstalled" xml:space="preserve">
+    <value>Fichiers installés</value>
+  </data>
+  <data name="LayersInstalledBefore" xml:space="preserve">
+    <value>Fichiers installés lus avant ceux du projet</value>
+  </data>
+  <data name="LayersInstalledAfter" xml:space="preserve">
+    <value>Fichiers installés lus après ceux du projet</value>
+  </data>
+  <data name="LayersLoadOrder" xml:space="preserve">
+    <value>Ordre de chargement</value>
+  </data>
+  <data name="LayersRetypeTitle" xml:space="preserve">
+    <value>Changer le type du calque</value>
+  </data>
+  <data name="LayersRetypeConfirm" xml:space="preserve">
+    <value>_Changer de type</value>
+  </data>
+  <data name="LayersRetypeIntro" xml:space="preserve">
+    <value>{0} ne peut pas contenir tout ce calque : {1} règles et {2} enregistrements qu'il crée passent dans un nouveau calque {3} au-dessus.</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>Projet</value>
+  </data>
+  <data name="SettingsProjectName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SettingsProjectNameMissing" xml:space="preserve">
+    <value>Le projet doit avoir un nom</value>
+  </data>
+  <data name="SettingsOutputNames" xml:space="preserve">
+    <value>Noms des fichiers</value>
+  </data>
+  <data name="SettingsOutputNamesHint" xml:space="preserve">
+    <value>Le nom du fichier de chaque type, dans l'éditeur et à l'exportation ; vide, il prend le nom du projet. Un framework lit ses fichiers par ordre de nom : le nom décide où tombent les règles du projet parmi celles installées.</value>
+  </data>
+  <data name="SettingsLowerRange" xml:space="preserve">
+    <value>ID à partir de 001</value>
+  </data>
+  <data name="SettingsLowerRangeTip" xml:space="preserve">
+    <value>Si les enregistrements créés par le projet peuvent prendre des ID sous 800 dans ses plugins</value>
+  </data>
+  <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
+    <value>Selon ce que permettent le jeu et l'en-tête du plugin</value>
+  </data>
+  <data name="SettingsLowerRangeAllowed" xml:space="preserve">
+    <value>Autorisé</value>
+  </data>
+  <data name="SettingsLowerRangeNotAllowed" xml:space="preserve">
+    <value>Non autorisé</value>
+  </data>
+  <data name="SettingsRetiredIds" xml:space="preserve">
+    <value>{0} ID sont gardés pour des enregistrements et mots-clés que le projet n'a plus</value>
+  </data>
+  <data name="SettingsNoRetiredIds" xml:space="preserve">
+    <value>Aucun ID n'est gardé pour des enregistrements ou mots-clés que le projet n'a plus</value>
+  </data>
+  <data name="SettingsReclaimIds" xml:space="preserve">
+    <value>_Récupérer les ID</value>
+  </data>
+  <data name="SettingsReclaimIdsTip" xml:space="preserve">
+    <value>Permet aux nouveaux enregistrements et mots-clés de prendre ces ID ; un plugin déjà publié avec eux peut alors entrer en conflit avec la prochaine exportation</value>
+  </data>
+  <data name="MenuPanelLayers" xml:space="preserve">
+    <value>_Calques</value>
+  </data>
 </root>

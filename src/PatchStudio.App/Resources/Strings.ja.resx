@@ -3990,4 +3990,127 @@
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
     <value>プロジェクトが作成したレコードを、それだけを対象とするルールとともにアクティブなレイヤーから取り除きます</value>
   </data>
+  <data name="PanelLayers" xml:space="preserve">
+    <value>レイヤー</value>
+  </data>
+  <data name="LayersAdd" xml:space="preserve">
+    <value>レイヤーを追加</value>
+  </data>
+  <data name="LayersAddTip" xml:space="preserve">
+    <value>種類を選んで新しいレイヤーを追加し、アクティブにします。アクティブなレイヤーが同じ種類ならその上に置きます</value>
+  </data>
+  <data name="LayersActivate" xml:space="preserve">
+    <value>アクティブにする</value>
+  </data>
+  <data name="LayersRename" xml:space="preserve">
+    <value>名前を変更…</value>
+  </data>
+  <data name="LayersMoveUp" xml:space="preserve">
+    <value>上へ移動</value>
+  </data>
+  <data name="LayersMoveDown" xml:space="preserve">
+    <value>下へ移動</value>
+  </data>
+  <data name="LayersRetype" xml:space="preserve">
+    <value>種類を変更</value>
+  </data>
+  <data name="LayersNewFolder" xml:space="preserve">
+    <value>新しいフォルダーに入れる…</value>
+  </data>
+  <data name="LayersDelete" xml:space="preserve">
+    <value>レイヤーを削除</value>
+  </data>
+  <data name="LayersRenameFolder" xml:space="preserve">
+    <value>フォルダー名を変更…</value>
+  </data>
+  <data name="LayersRemoveFolder" xml:space="preserve">
+    <value>フォルダーを解除</value>
+  </data>
+  <data name="LayersEnabledTip" xml:space="preserve">
+    <value>このレイヤーを有効にするか：表示、エクスポートされ、上のレイヤーから参照されます</value>
+  </data>
+  <data name="LayersActive" xml:space="preserve">
+    <value>アクティブ</value>
+  </data>
+  <data name="LayersActiveTip" xml:space="preserve">
+    <value>行った変更はこのレイヤーに入ります</value>
+  </data>
+  <data name="LayersDragTip" xml:space="preserve">
+    <value>ドラッグしてセクション内でレイヤーを移動します</value>
+  </data>
+  <data name="LayersRenameTitle" xml:space="preserve">
+    <value>レイヤー名を変更</value>
+  </data>
+  <data name="LayersFolderTitle" xml:space="preserve">
+    <value>フォルダー名</value>
+  </data>
+  <data name="LayersFolderName" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
+  <data name="LayersInstalled" xml:space="preserve">
+    <value>インストール済みファイル</value>
+  </data>
+  <data name="LayersInstalledBefore" xml:space="preserve">
+    <value>プロジェクトのファイルより前に読まれるインストール済みファイル</value>
+  </data>
+  <data name="LayersInstalledAfter" xml:space="preserve">
+    <value>プロジェクトのファイルより後に読まれるインストール済みファイル</value>
+  </data>
+  <data name="LayersLoadOrder" xml:space="preserve">
+    <value>ロード順</value>
+  </data>
+  <data name="LayersRetypeTitle" xml:space="preserve">
+    <value>レイヤーの種類を変更</value>
+  </data>
+  <data name="LayersRetypeConfirm" xml:space="preserve">
+    <value>種類を変更(_C)</value>
+  </data>
+  <data name="LayersRetypeIntro" xml:space="preserve">
+    <value>{0} はこのレイヤーのすべてを保持できないため、ルール {1} 件と作成するレコード {2} 件を上の新しい {3} レイヤーへ移します。</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>プロジェクト</value>
+  </data>
+  <data name="SettingsProjectName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="SettingsProjectNameMissing" xml:space="preserve">
+    <value>プロジェクトには名前が必要です</value>
+  </data>
+  <data name="SettingsOutputNames" xml:space="preserve">
+    <value>ファイル名</value>
+  </data>
+  <data name="SettingsOutputNamesHint" xml:space="preserve">
+    <value>各種類のファイル名（エディターとエクスポートで共通）。空の場合はプロジェクト名を使います。フレームワークはファイルを名前順に読むため、名前によってプロジェクトのルールがインストール済みのものの間のどこに入るかが決まります。</value>
+  </data>
+  <data name="SettingsLowerRange" xml:space="preserve">
+    <value>001 からの ID</value>
+  </data>
+  <data name="SettingsLowerRangeTip" xml:space="preserve">
+    <value>プロジェクトが作成するレコードが plugin 内で 800 未満の ID を使えるか</value>
+  </data>
+  <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
+    <value>ゲームと plugin ヘッダーが許す場合</value>
+  </data>
+  <data name="SettingsLowerRangeAllowed" xml:space="preserve">
+    <value>許可</value>
+  </data>
+  <data name="SettingsLowerRangeNotAllowed" xml:space="preserve">
+    <value>許可しない</value>
+  </data>
+  <data name="SettingsRetiredIds" xml:space="preserve">
+    <value>プロジェクトにもうないレコードとキーワード用に ID が {0} 個確保されています</value>
+  </data>
+  <data name="SettingsNoRetiredIds" xml:space="preserve">
+    <value>プロジェクトにもうないレコードやキーワード用に確保された ID はありません</value>
+  </data>
+  <data name="SettingsReclaimIds" xml:space="preserve">
+    <value>ID を回収(_R)</value>
+  </data>
+  <data name="SettingsReclaimIdsTip" xml:space="preserve">
+    <value>新しいレコードとキーワードがこれらの ID を使えるようにします。これらの ID ですでに公開した plugin は次のエクスポートと衝突する場合があります</value>
+  </data>
+  <data name="MenuPanelLayers" xml:space="preserve">
+    <value>レイヤー(_A)</value>
+  </data>
 </root>

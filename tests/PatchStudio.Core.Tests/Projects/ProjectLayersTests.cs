@@ -23,7 +23,7 @@ public sealed class ProjectLayersTests
         static RulesLayer Layer(string id) => new(id, id, EspWriter.Id, [Rule.For(new Edit(Hood, new SetName(id)))], []);
         var project = new Project(
             "P", null, [Layer("d"), Layer("c"), Layer("b"), Layer("a"), Layer("unstacked")],
-            [new LayerItem("a"), new FolderItem("F", [new LayerItem("b"), new LayerItem("c", Enabled: false), new FolderItem("G", [new LayerItem("d")])]), new LayerItem("gone")],
+            [new LayerItem("a"), new FolderItem("f", "F", [new LayerItem("b"), new LayerItem("c", Enabled: false), new FolderItem("f", "G", [new LayerItem("d")])]), new LayerItem("gone")],
             "b");
 
         project.Enabled.Select(l => l.Id).ShouldBe(["a", "b", "d"]);

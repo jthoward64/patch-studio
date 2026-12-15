@@ -1,0 +1,82 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:vm="using:PatchStudio.ViewModels.Projects"
+             x:Class="PatchStudio.Views.Projects.LayersView"
+             x:DataType="vm:LayersViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
+      <DropDownButton Content="{x:Static res:Strings.LayersAdd}" ToolTip.Tip="{x:Static res:Strings.LayersAddTip}">
+        <DropDownButton.Flyout>
+          <MenuFlyout ItemsSource="{Binding Targets}">
+            <MenuFlyout.ItemContainerTheme>
+              <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:LayerTarget">
+                <Setter Property="Header" Value="{Binding Name}" />
+                <Setter Property="Command" Value="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Add}" />
+                <Setter Property="CommandParameter" Value="{Binding}" />
+              </ControlTheme>
+            </MenuFlyout.ItemContainerTheme>
+          </MenuFlyout>
+        </DropDownButton.Flyout>
+      </DropDownButton>
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Bottom" Classes="warning" Text="{Binding Error}" TextWrapping="Wrap"
+               IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TreeView Name="Tree" ItemsSource="{Binding Sections}" AutomationProperties.Name="{x:Static res:Strings.PanelLayers}">
+      <TreeView.Styles>
+        <Style Selector="TreeViewItem">
+          <Setter Property="IsExpanded" Value="True" />
+        </Style>
+      </TreeView.Styles>
+      <TreeView.DataTemplates>
+        <TreeDataTemplate DataType="vm:LayerSectionRow" ItemsSource="{Binding Children}">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Classes="secondary" />
+        </TreeDataTemplate>
+        <TreeDataTemplate DataType="vm:FolderRow" ItemsSource="{Binding Children}">
+          <TextBlock Text="{Binding Name}" Background="Transparent" Classes="layerDrop">
+            <TextBlock.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{x:Static res:Strings.LayersRenameFolder}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).RenameFolder}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.LayersRemoveFolder}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).RemoveFolder}" CommandParameter="{Binding}" />
+              </ContextMenu>
+            </TextBlock.ContextMenu>
+          </TextBlock>
+        </TreeDataTemplate>
+        <TreeDataTemplate DataType="vm:InstalledRow" ItemsSource="{Binding Files}">
+          <TextBlock Text="{Binding Name}" Classes="secondary" FontStyle="Italic" />
+        </TreeDataTemplate>
+        <DataTemplate DataType="vm:LayerRow">
+          <DockPanel Background="Transparent" Classes="layerDrop">
+            <TextBlock DockPanel.Dock="Left" Classes="layerHandle secondary" Text="⋮⋮" Margin="0,0,6,0" VerticalAlignment="Center" Cursor="SizeAll"
+                       ToolTip.Tip="{x:Static res:Strings.LayersDragTip}" />
+            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsEnabled}" ToolTip.Tip="{x:Static res:Strings.LayersEnabledTip}"
+                      AutomationProperties.Name="{x:Static res:Strings.LayersEnabledTip}" />
+            <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{x:Static res:Strings.LayersActive}" IsVisible="{Binding IsActive}" Margin="6,0,0,0"
+                       VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.LayersActiveTip}" />
+            <TextBlock Text="{Binding Name}" FontWeight="{Binding IsActive, Converter={x:Static vm:LayerRowWeight.Instance}}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <DockPanel.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{x:Static res:Strings.LayersActivate}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Activate}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.LayersRename}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Rename}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.LayersMoveUp}" InputGesture="Alt+Up" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).MoveUp}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.LayersMoveDown}" InputGesture="Alt+Down" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).MoveDown}" CommandParameter="{Binding}" />
+                <MenuItem Name="RetypeMenu" Header="{x:Static res:Strings.LayersRetype}" />
+                <MenuItem Header="{x:Static res:Strings.LayersNewFolder}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).NewFolder}" CommandParameter="{Binding}" />
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.LayersDelete}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Delete}" CommandParameter="{Binding}" />
+              </ContextMenu>
+            </DockPanel.ContextMenu>
+          </DockPanel>
+        </DataTemplate>
+        <DataTemplate DataType="x:String">
+          <TextBlock Text="{Binding}" Classes="secondary" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" />
+        </DataTemplate>
+      </TreeView.DataTemplates>
+    </TreeView>
+  </DockPanel>
+</UserControl>

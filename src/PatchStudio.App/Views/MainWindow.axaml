@@ -67,6 +67,7 @@ SPDX-License-Identifier: GPL-3.0-only
         </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuPanels}">
           <MenuItem Header="{x:Static res:Strings.MenuPanelRecords}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Records" />
+          <MenuItem Header="{x:Static res:Strings.MenuPanelLayers}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Layers" />
           <MenuItem Header="{x:Static res:Strings.MenuPanelInspector}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Inspector" />
           <MenuItem Header="{x:Static res:Strings.MenuPanelPreviews}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Previews" />
           <MenuItem Header="{x:Static res:Strings.MenuPanelModel}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Model" />

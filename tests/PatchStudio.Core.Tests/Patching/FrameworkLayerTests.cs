@@ -256,6 +256,28 @@ public sealed class FrameworkLayerTests
         public int GetHashCode(InstalledOutput? obj) => obj?.Mod.GetHashCode(StringComparison.Ordinal) ?? 0;
     }
 
+    [Fact]
+    public void TheStackIsInSectionsPluginFirstThenEachFrameworkEachWithOnlyItsLayersAndItsInstalledFilesAroundTheProjects()
+    {
+        using var game = new Game();
+        var project = Layered(active: "p") with
+        {
+            Layers = [.. Layered(active: "p").Layers, new RulesLayer("q", "Second", EspWriter.Id)],
+            Stack = [new LayerItem("f"), new FolderItem("x", "Folder", [new LayerItem("p"), new LayerItem("q")])],
+        };
+        var session = game.Open(project);
+
+        var sections = session.LayerSections();
+
+        sections.Select(s => (s.Target, s.Patcher)).ShouldBe([(EspWriter.Id, null), (Framework, Framework)]);
+        sections[0].Items.ShouldBe([new FolderItem("x", "Folder", [new LayerItem("p"), new LayerItem("q")])]);
+        sections[1].Items.ShouldBe([new LayerItem("f")]);
+        static PatchStudio.Core.Import.RuleFile File(string path) => new("Lines", path, "Mod", [], null);
+        var (below, above) = LayerSections.Around([File("Lines/A.txt"), File("Lines/Zed.txt")], ["Lines/Out_lines.txt"]);
+        (below.Single().Path, above.Single().Path).ShouldBe(("Lines/A.txt", "Lines/Zed.txt"));
+        LayerSections.Around([File("Lines/A.txt")], []).Below.ShouldHaveSingleItem();
+    }
+
     private static Project Layered(string active) => new(
         "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")], active);
 

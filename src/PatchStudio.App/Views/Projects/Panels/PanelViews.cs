@@ -18,13 +18,14 @@ namespace PatchStudio.Views.Projects.Panels;
 /// </remarks>
 internal sealed class PanelViews : IDataTemplate
 {
-    public bool Match(object? data) => data is RecordsPanel or TraitsPanel or KeptTraitsPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel or ReferencesPanel;
+    public bool Match(object? data) => data is RecordsPanel or LayersPanel or TraitsPanel or KeptTraitsPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel or ReferencesPanel;
 
     public Control? Build(object? param)
     {
         Control? view = param switch
         {
             RecordsPanel records => new RecordListView(records),
+            LayersPanel => new LayersView(),
             TraitsPanel or KeptTraitsPanel => new TraitsDocumentView(),
             InspectorPanel => new InspectorView(),
             PreviewsPanel => new PreviewsView(),

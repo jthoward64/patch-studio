@@ -1,0 +1,66 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Import;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
+
+namespace PatchStudio.Core.Patching;
+
+/// <summary>A section of the project's layer stack: one target's layers, where the game applies them.</summary>
+/// <param name="Target">The writer ID; <see cref="EspWriter.Id"/> for the plugin's section.</param>
+/// <param name="Writer">The target's writer; null when none is installed.</param>
+/// <param name="Patcher">The ID of the patcher whose framework reads the target's files; null for the plugin, or a target no framework reads in game.</param>
+/// <param name="Items">The stack's items holding the section's layers, lowest first, each folder with only those.</param>
+public sealed record LayerSection(string Target, WriterInfo? Writer, string? Patcher, IReadOnlyList<StackItem> Items);
+
+public static class LayerSections
+{
+    /// <summary>The plugin's section, then one for each target the project's layers have, in the order the game applies them: frameworks by the
+    /// stage they patch at, then targets no framework reads in game.</summary>
+    public static IReadOnlyList<LayerSection> Of(Project project, PatcherSessions patchers, IReadOnlyList<IWriter> writers)
+    {
+        var byId = project.Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
+        var targets = project.Layers.Select(LayerOperations.SectionOf).Prepend(EspWriter.Id).Distinct(StringComparer.Ordinal);
+        var sections = targets.Select(target =>
+        {
+            var (patcher, session) = target == EspWriter.Id ? default
+                : patchers.Sessions.FirstOrDefault(s => s.Session.Writers.Any(w => w.Info.Id == target) && (Untrusted.Try(() => s.Session.RuntimeLayers) ?? []).Count > 0);
+            var stage = session?.RuntimeLayers.Select(l => l.Info.Stage).Min(RuntimeStage.GameOrder);
+            var items = Within(project.Stack, id => byId.TryGetValue(id, out var layer) && LayerOperations.SectionOf(layer) == target);
+            return (Section: new LayerSection(target, writers.FirstOrDefault(w => w.Info.Id == target)?.Info, patcher?.Id, items), Stage: stage);
+        }).ToList();
+        return
+        [
+            .. sections.Where(s => s.Section.Target == EspWriter.Id).Select(s => s.Section),
+            .. sections.Where(s => s.Stage is not null).OrderBy(s => s.Stage!, RuntimeStage.GameOrder).Select(s => s.Section),
+            .. sections.Where(s => s.Section.Target != EspWriter.Id && s.Stage is null).OrderBy(s => s.Section.Target, StringComparer.Ordinal).Select(s => s.Section),
+        ];
+    }
+
+    /// <summary>The installed files read before the project's own and those read after, as a framework reading files in path order reads them.</summary>
+    /// <param name="installed">The framework's installed files.</param>
+    /// <param name="ours">The data paths of the files the project's layers are written to; with none, every installed file is before.</param>
+    public static (IReadOnlyList<RuleFile> Below, IReadOnlyList<RuleFile> Above) Around(IReadOnlyList<RuleFile> installed, IReadOnlyCollection<string> ours)
+    {
+        if (ours.Count == 0)
+        {
+            return (installed, []);
+        }
+        var first = ours.Select(DataPath.Normalize).Min(StringComparer.OrdinalIgnoreCase);
+        bool Before(RuleFile file) => StringComparer.OrdinalIgnoreCase.Compare(DataPath.Normalize(file.Path), first) < 0;
+        return ([.. installed.Where(Before)], [.. installed.Where(f => !Before(f))]);
+    }
+
+    private static IReadOnlyList<StackItem> Within(IReadOnlyList<StackItem> stack, Func<string, bool> holds) =>
+    [
+        .. stack.SelectMany(i => i switch
+        {
+            LayerItem l when holds(l.Layer) => [l],
+            FolderItem f when Within(f.Items, holds) is { Count: > 0 } inside => [f with { Items = inside }],
+            _ => (IEnumerable<StackItem>)[],
+        }),
+    ];
+}

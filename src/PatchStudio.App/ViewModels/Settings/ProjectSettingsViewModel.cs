@@ -1,0 +1,107 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive;
+using PatchStudio.Core.Export;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Settings;
+
+/// <summary>The name a target's file takes; empty for the project's own.</summary>
+internal sealed class OutputNameRow(string target, string label, string name) : ReactiveObject
+{
+    public string Target => target;
+
+    public string Label => label;
+
+    public string Name
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = name;
+}
+
+/// <summary>Whether records the project creates may take IDs from 001: by the game and header, or as chosen.</summary>
+internal sealed record LowerRangeChoice(bool? Allowed, string Name);
+
+/// <summary>The settings page for the open project: its name, the names its targets' files take, and the IDs its plugins give.</summary>
+internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
+{
+    private readonly ProjectViewModel _project;
+    private readonly string _name;
+    private readonly IReadOnlyDictionary<string, string> _outputs;
+    private readonly bool? _lower;
+
+    public ProjectSettingsViewModel(ProjectViewModel project)
+    {
+        _project = project;
+        var session = project.Session!;
+        var settings = session.Project;
+        (_name, _outputs, _lower) = (settings.Name, settings.OutputNames, settings.LowerRange);
+        Name = _name;
+        Outputs =
+        [
+            .. session.LayerSections().Select(s => new OutputNameRow(
+                s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Writer is { } w ? WriterText.Name(w) : s.Target, settings.OutputNames.GetValueOrDefault(s.Target) ?? "")),
+        ];
+        foreach (var row in Outputs)
+        {
+            row.PropertyChanged += (_, _) => this.RaisePropertyChanged(nameof(IsDirty));
+        }
+        LowerRange = LowerRanges.Single(c => c.Allowed == _lower);
+        Reclaim = ReactiveCommand.Create(() =>
+        {
+            session.ReclaimRetiredIds();
+            this.RaisePropertyChanged(nameof(Retired));
+        });
+    }
+
+    public string Title => Strings.SettingsProject;
+
+    public string Name
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsDirty));
+        }
+    }
+
+    /// <summary>The target of each section, with the name its file takes.</summary>
+    public IReadOnlyList<OutputNameRow> Outputs { get; }
+
+    public IReadOnlyList<LowerRangeChoice> LowerRanges { get; } =
+        [new(null, Strings.SettingsLowerRangeAutomatic), new(true, Strings.SettingsLowerRangeAllowed), new(false, Strings.SettingsLowerRangeNotAllowed)];
+
+    public LowerRangeChoice LowerRange
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsDirty));
+        }
+    }
+
+    /// <summary>Says how many IDs are kept for forms the project no longer has.</summary>
+    public string Retired => _project.Session is { RetiredIds: > 0 and var count } ? Formats.Format(Formats.SettingsRetiredIds, count) : Strings.SettingsNoRetiredIds;
+
+    /// <summary>Takes back the kept IDs at once, so new forms may take them.</summary>
+    public ReactiveCommand<Unit, Unit> Reclaim { get; }
+
+    public bool IsDirty => Name.Trim() != _name || LowerRange.Allowed != _lower || Outputs.Any(o => o.Name.Trim() != (_outputs.GetValueOrDefault(o.Target) ?? ""));
+
+    public string? Apply()
+    {
+        if (Name.Trim() is not { Length: > 0 } name)
+        {
+            return Strings.SettingsProjectNameMissing;
+        }
+        _ = _project.ApplySettingsAsync(
+            name, Outputs.Where(o => o.Name.Trim().Length > 0).ToDictionary(o => o.Target, o => o.Name.Trim(), StringComparer.Ordinal), LowerRange.Allowed);
+        return null;
+    }
+}

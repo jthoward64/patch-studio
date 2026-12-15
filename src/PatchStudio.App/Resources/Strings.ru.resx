@@ -3990,4 +3990,127 @@
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
     <value>Убрать из активного слоя созданные проектом записи вместе с его правилами только для них</value>
   </data>
+  <data name="PanelLayers" xml:space="preserve">
+    <value>Слои</value>
+  </data>
+  <data name="LayersAdd" xml:space="preserve">
+    <value>Добавить слой</value>
+  </data>
+  <data name="LayersAddTip" xml:space="preserve">
+    <value>Новый слой выбранного типа, над активным, если он того же типа, и становится активным</value>
+  </data>
+  <data name="LayersActivate" xml:space="preserve">
+    <value>Сделать активным</value>
+  </data>
+  <data name="LayersRename" xml:space="preserve">
+    <value>Переименовать…</value>
+  </data>
+  <data name="LayersMoveUp" xml:space="preserve">
+    <value>Вверх</value>
+  </data>
+  <data name="LayersMoveDown" xml:space="preserve">
+    <value>Вниз</value>
+  </data>
+  <data name="LayersRetype" xml:space="preserve">
+    <value>Изменить тип</value>
+  </data>
+  <data name="LayersNewFolder" xml:space="preserve">
+    <value>Поместить в новую папку…</value>
+  </data>
+  <data name="LayersDelete" xml:space="preserve">
+    <value>Удалить слой</value>
+  </data>
+  <data name="LayersRenameFolder" xml:space="preserve">
+    <value>Переименовать папку…</value>
+  </data>
+  <data name="LayersRemoveFolder" xml:space="preserve">
+    <value>Убрать папку</value>
+  </data>
+  <data name="LayersEnabledTip" xml:space="preserve">
+    <value>Учитывается ли слой: показан, экспортируется и виден слоям выше</value>
+  </data>
+  <data name="LayersActive" xml:space="preserve">
+    <value>активный</value>
+  </data>
+  <data name="LayersActiveTip" xml:space="preserve">
+    <value>Ваши изменения попадают в этот слой</value>
+  </data>
+  <data name="LayersDragTip" xml:space="preserve">
+    <value>Перетащите, чтобы переместить слой в пределах его раздела</value>
+  </data>
+  <data name="LayersRenameTitle" xml:space="preserve">
+    <value>Переименовать слой</value>
+  </data>
+  <data name="LayersFolderTitle" xml:space="preserve">
+    <value>Имя папки</value>
+  </data>
+  <data name="LayersFolderName" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="LayersInstalled" xml:space="preserve">
+    <value>Установленные файлы</value>
+  </data>
+  <data name="LayersInstalledBefore" xml:space="preserve">
+    <value>Установленные файлы, читаемые до файлов проекта</value>
+  </data>
+  <data name="LayersInstalledAfter" xml:space="preserve">
+    <value>Установленные файлы, читаемые после файлов проекта</value>
+  </data>
+  <data name="LayersLoadOrder" xml:space="preserve">
+    <value>Порядок загрузки</value>
+  </data>
+  <data name="LayersRetypeTitle" xml:space="preserve">
+    <value>Изменить тип слоя</value>
+  </data>
+  <data name="LayersRetypeConfirm" xml:space="preserve">
+    <value>_Изменить тип</value>
+  </data>
+  <data name="LayersRetypeIntro" xml:space="preserve">
+    <value>{0} не может вместить весь этот слой, поэтому {1} правил и {2} создаваемых им записей перейдут в новый слой {3} над ним.</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>Проект</value>
+  </data>
+  <data name="SettingsProjectName" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="SettingsProjectNameMissing" xml:space="preserve">
+    <value>Проекту нужно имя</value>
+  </data>
+  <data name="SettingsOutputNames" xml:space="preserve">
+    <value>Имена файлов</value>
+  </data>
+  <data name="SettingsOutputNamesHint" xml:space="preserve">
+    <value>Имя файла каждого типа в редакторе и при экспорте; пустое берёт имя проекта. Фреймворк читает свои файлы по порядку имён, поэтому имя определяет, где правила проекта окажутся среди установленных.</value>
+  </data>
+  <data name="SettingsLowerRange" xml:space="preserve">
+    <value>ID с 001</value>
+  </data>
+  <data name="SettingsLowerRangeTip" xml:space="preserve">
+    <value>Могут ли создаваемые проектом записи получать в его plugin ID ниже 800</value>
+  </data>
+  <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
+    <value>Как позволяют игра и заголовок plugin</value>
+  </data>
+  <data name="SettingsLowerRangeAllowed" xml:space="preserve">
+    <value>Разрешено</value>
+  </data>
+  <data name="SettingsLowerRangeNotAllowed" xml:space="preserve">
+    <value>Не разрешено</value>
+  </data>
+  <data name="SettingsRetiredIds" xml:space="preserve">
+    <value>{0} ID сохранены для записей и ключевых слов, которых в проекте больше нет</value>
+  </data>
+  <data name="SettingsNoRetiredIds" xml:space="preserve">
+    <value>Для записей и ключевых слов, которых в проекте больше нет, ID не сохранены</value>
+  </data>
+  <data name="SettingsReclaimIds" xml:space="preserve">
+    <value>_Вернуть ID</value>
+  </data>
+  <data name="SettingsReclaimIdsTip" xml:space="preserve">
+    <value>Позволяет новым записям и ключевым словам занять эти ID; уже выпущенный с ними plugin может тогда конфликтовать со следующим экспортом</value>
+  </data>
+  <data name="MenuPanelLayers" xml:space="preserve">
+    <value>С_лои</value>
+  </data>
 </root>

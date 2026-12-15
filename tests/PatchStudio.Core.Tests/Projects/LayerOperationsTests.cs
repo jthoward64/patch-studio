@@ -12,7 +12,7 @@ public sealed class LayerOperationsTests
     // a, then a folder holding b and c, then d; b active
     private static readonly Project Stacked = new(
         "P", null, [.. new[] { "a", "b", "c", "d" }.Select(id => new RulesLayer(id, id.ToUpperInvariant(), EspWriter.Id))],
-        [new LayerItem("a"), new FolderItem("F", [new LayerItem("b"), new LayerItem("c", Enabled: false)]), new LayerItem("d")], "b");
+        [new LayerItem("a"), new FolderItem("f", "F", [new LayerItem("b"), new LayerItem("c", Enabled: false)]), new LayerItem("d")], "b");
 
     private static string Order(Project project) => string.Join(",", StackOrder.Layers(project.Stack).Select(l => l.Enabled ? l.Layer : $"({l.Layer})"));
 
@@ -73,5 +73,39 @@ public sealed class LayerOperationsTests
         Order(LayerOperations.Through(Stacked, "b")).ShouldBe("a,b,(c),(d)");
         LayerOperations.NewId(Stacked).ShouldBe("5");
         LayerOperations.NewId(Stacked with { Layers = [new RulesLayer("1", "1", EspWriter.Id)] }).ShouldBe("2");
+    }
+
+    [Fact]
+    public void MovingWithinASectionPassesOnlyItsOwnLayersAndStopsAtEitherEnd()
+    {
+        // a, k (kid), b, l (kid), c: the plugin's a, b, c and KID's k, l
+        var mixed = new Project(
+            "P", null,
+            [new RulesLayer("a", "A", EspWriter.Id), new RulesLayer("k", "K", "kid"), new RulesLayer("b", "B", EspWriter.Id), new RulesLayer("l", "L", "kid"), new RulesLayer("c", "C", EspWriter.Id)],
+            [new LayerItem("a"), new LayerItem("k"), new LayerItem("b"), new LayerItem("l"), new LayerItem("c")], "a");
+
+        Order(LayerOperations.MoveWithin(mixed, "a", 1)).ShouldBe("k,b,a,l,c");
+        Order(LayerOperations.MoveWithin(mixed, "k", 1)).ShouldBe("a,b,l,k,c");
+        Order(LayerOperations.MoveWithin(mixed, "c", -1)).ShouldBe("a,k,c,b,l");
+        Order(LayerOperations.MoveWithin(mixed, "c", 1)).ShouldBe("a,k,b,l,c");
+        Order(LayerOperations.MoveWithin(mixed, "k", -1)).ShouldBe("a,k,b,l,c");
+        Order(LayerOperations.MoveBelow(mixed, "c", "a")).ShouldBe("c,a,k,b,l");
+    }
+
+    [Fact]
+    public void AFolderWrapsALayerWhereItStandsTakesLayersOnTopAndOnRemovalLeavesThemInPlace()
+    {
+        var folded = LayerOperations.NewFolder(Stacked, "d", "Mine");
+        var id = folded.Stack.OfType<FolderItem>().Single(f => f.Name == "Mine").Id;
+
+        id.ShouldNotBeOneOf("a", "b", "c", "d", "f");
+        Order(folded).ShouldBe("a,b,(c),d");
+        var filled = LayerOperations.MoveInto(folded, "a", id);
+        filled.Stack.OfType<FolderItem>().Single(f => f.Id == id).Items.Select(i => ((LayerItem)i).Layer).ShouldBe(["d", "a"]);
+        LayerOperations.RenameFolder(filled, id, "Ours").Stack.OfType<FolderItem>().Single(f => f.Id == id).Name.ShouldBe("Ours");
+        var removed = LayerOperations.RemoveFolder(filled, id);
+        removed.Stack.OfType<FolderItem>().ShouldHaveSingleItem().Id.ShouldBe("f");
+        Order(removed).ShouldBe("b,(c),d,a");
+        LayerOperations.NewId(folded with { Layers = [.. folded.Layers, new RulesLayer("5", "5", EspWriter.Id)] }).ShouldNotBe(id);
     }
 }

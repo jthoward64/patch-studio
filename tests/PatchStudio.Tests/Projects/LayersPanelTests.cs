@@ -1,0 +1,171 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Mutagen.Bethesda;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Settings;
+using Shouldly;
+
+namespace PatchStudio.Tests.Projects;
+
+public sealed class LayersPanelTests
+{
+    [Fact]
+    public Task ThePanelListsTheSectionsTopFirstAddsALayerOfATypeActiveAndSwitchesOneOff() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass").FormKey;
+        using var project = await Opened(game).ConfigureAwait(true);
+        var layers = project.Layers!;
+
+        Shown(layers).ShouldBe([$"{Strings.WriterPlugin}: Test*"]);
+        layers.Targets.Select(t => t.Target).ShouldContain("kid");
+        layers.Targets[0].ShouldBe(new LayerTarget(EspWriter.Id, Strings.WriterPlugin));
+
+        await layers.Add.Execute(layers.Targets.Single(t => t.Target == "kid")).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => layers.Sections.Count == 2, "the KID section").ConfigureAwait(true);
+        Shown(layers).ShouldBe(["Keyword Item Distributor (KID): Keyword Item Distributor (KID)*", $"{Strings.WriterPlugin}: Test"]);
+        await project.Act.Execute([new AddRule(new Edit(cuirass, new AddKeyword(new RuntimeKeyword("PS_Tag"))))]).ToTask().ConfigureAwait(true);
+        project.Session!.Replay.Written.ShouldHaveSingleItem();
+
+        Row(layers, "kid").IsEnabled = false;
+        await Ui.Until(() => !Row(layers, "kid").IsEnabled, "the KID layer off").ConfigureAwait(true);
+        project.Session.Replay.Written.ShouldBeEmpty();
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Row(layers, "kid").IsEnabled, "the KID layer on again").ConfigureAwait(true);
+        await layers.Activate.Execute(Row(layers, EspWriter.Id)).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Row(layers, EspWriter.Id).IsActive, "the plugin layer active").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task LayersMoveWithinTheirSectionAreRenamedAndDeletedEachAsOneUndoStep() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        using var project = await Opened(game).ConfigureAwait(true);
+        var layers = project.Layers!;
+        using var named = layers.AskName.RegisterHandler(c =>
+        {
+            c.Input.Text = "Tweaks";
+            c.SetOutput(true);
+        });
+        await layers.Add.Execute(layers.Targets[0]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Plugin(layers).Count == 2, "a second plugin layer").ConfigureAwait(true);
+        var added = Plugin(layers)[0];
+
+        await layers.MoveDown.Execute(added).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Plugin(layers)[^1].Id == added.Id, "the new layer below").ConfigureAwait(true);
+        await layers.MoveDown.Execute(Plugin(layers)[^1]).ToTask().ConfigureAwait(true);
+        Plugin(layers)[^1].Id.ShouldBe(added.Id);
+        await layers.Rename.Execute(Plugin(layers)[^1]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Plugin(layers)[^1].Name == "Tweaks", "the layer renamed").ConfigureAwait(true);
+        await layers.Delete.Execute(Plugin(layers)[^1]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Plugin(layers).Count == 1, "the layer gone").ConfigureAwait(true);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Plugin(layers).Count == 2 && Plugin(layers)[^1].Name == "Tweaks", "the layer back").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task ChangingTypeAsksFirstWhenItMovesRulesAndSplitsThemIntoALayerThatHoldsThemAsOneUndoStep() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass").FormKey;
+        using var project = await Opened(game).ConfigureAwait(true);
+        var layers = project.Layers!;
+        await project.Act.Execute([new AddRule(new Edit(cuirass, new AddKeyword(new RuntimeKeyword("PS_Tag")))), new AddRule(new Edit(cuirass, new SetName("Plate")))])
+            .ToTask().ConfigureAwait(true);
+        var answers = new Queue<bool>([false, true]);
+        Confirmation? asked = null;
+        using var handler = layers.AskRetype.RegisterHandler(c =>
+        {
+            asked = c.Input;
+            c.SetOutput(answers.Dequeue());
+        });
+        var kid = layers.Targets.Single(t => t.Target == "kid");
+
+        await layers.Retype.Execute((Row(layers, EspWriter.Id), kid)).ToTask().ConfigureAwait(true);
+        project.Session!.Project.Layers.ShouldHaveSingleItem().Target.ShouldBe(EspWriter.Id);
+        await layers.Retype.Execute((Row(layers, EspWriter.Id), kid)).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => layers.Sections.Count == 2, "the layer split").ConfigureAwait(true);
+
+        asked.ShouldNotBeNull().Text.ShouldBe(Formats.Format(Formats.LayersRetypeIntro, kid.Name, 1, 0, Strings.WriterPlugin));
+        var session = project.Session;
+        session.Project.Layers.Select(l => (l.Target, l.Rules.Count)).ShouldBe([("kid", 1), (EspWriter.Id, 1)], ignoreOrder: true);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => layers.Sections.Count == 1, "the split undone").ConfigureAwait(true);
+        session.Project.Layers.ShouldHaveSingleItem().Rules.Count.ShouldBe(2);
+    });
+
+    [Fact]
+    public Task AFolderWrapsALayerIsRenamedAndRemovedLeavingTheLayer() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        using var project = await Opened(game).ConfigureAwait(true);
+        var layers = project.Layers!;
+        var names = new Queue<string>(["Mine", "Ours"]);
+        using var named = layers.AskName.RegisterHandler(c =>
+        {
+            c.Input.Text = names.Dequeue();
+            c.SetOutput(true);
+        });
+
+        await layers.NewFolder.Execute(Row(layers, EspWriter.Id)).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => layers.Sections[0].Children.OfType<FolderRow>().Any(), "the folder").ConfigureAwait(true);
+        var folder = layers.Sections[0].Children.OfType<FolderRow>().Single();
+        folder.Name.ShouldBe("Mine");
+        folder.Children.OfType<LayerRow>().ShouldHaveSingleItem();
+        await layers.RenameFolder.Execute(folder).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => layers.Sections[0].Children.OfType<FolderRow>().SingleOrDefault()?.Name == "Ours", "the folder renamed").ConfigureAwait(true);
+        await layers.RemoveFolder.Execute(layers.Sections[0].Children.OfType<FolderRow>().Single()).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !layers.Sections[0].Children.OfType<FolderRow>().Any(), "the folder gone").ConfigureAwait(true);
+        layers.Sections[0].Children.OfType<LayerRow>().ShouldHaveSingleItem();
+    });
+
+    [Fact]
+    public Task TheProjectPageRenamesTheProjectNamesATargetsFileAndSetsTheLowerRange() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        using var project = await Opened(game).ConfigureAwait(true);
+        var layers = project.Layers!;
+        await layers.Add.Execute(layers.Targets.Single(t => t.Target == "kid")).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => layers.Sections.Count == 2, "the KID section").ConfigureAwait(true);
+        var page = new ProjectSettingsViewModel(project);
+
+        page.IsDirty.ShouldBeFalse();
+        page.Outputs.Select(o => o.Target).ShouldBe([EspWriter.Id, "kid"]);
+        page.Retired.ShouldBe(Strings.SettingsNoRetiredIds);
+        page.Name = "Armory Patch";
+        page.Outputs.Single(o => o.Target == "kid").Name = "Armory Keywords";
+        page.LowerRange = page.LowerRanges.Single(c => c.Allowed == false);
+        page.IsDirty.ShouldBeTrue();
+        page.Apply().ShouldBeNull();
+
+        await Ui.Until(() => project.DisplayName == "Armory Patch", "the project renamed").ConfigureAwait(true);
+        var settled = project.Session!.Project;
+        (settled.OutputName("kid"), settled.OutputName(EspWriter.Id), settled.LowerRange).ShouldBe(("Armory Keywords", "Armory Patch", false));
+        new ProjectSettingsViewModel(project) { Name = " " }.Apply().ShouldBe(Strings.SettingsProjectNameMissing);
+    });
+
+    private static async Task<ProjectViewModel> Opened(SkyrimMo2 game)
+    {
+        var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Layers!.Sections.Count > 0, "the project and its layers").ConfigureAwait(true);
+        return project;
+    }
+
+    // each section's layers as "section: layer", the active one marked
+    private static IReadOnlyList<string> Shown(LayersViewModel layers) =>
+        [.. layers.Sections.SelectMany(s => s.Children.OfType<LayerRow>().Select(l => $"{s.Name}: {l.Name}{(l.IsActive ? "*" : "")}"))];
+
+    private static LayerRow Row(LayersViewModel layers, string target) => layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().First(l => l.Target == target);
+
+    private static List<LayerRow> Plugin(LayersViewModel layers) => [.. layers.Sections.Single(s => s.Target == EspWriter.Id).Children.OfType<LayerRow>()];
+}

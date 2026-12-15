@@ -110,6 +110,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id }, working));
             var queries = new ProjectQueries(_session);
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
+            Layers = new LayersViewModel(() => Session, ChangeAsync, _changed.Select(_ => Unit.Default));
             Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct, filters);
             Inspector = new InspectorViewModel(queries.InspectAsync);
             // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then the record list reading its records
@@ -253,6 +254,20 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>What the window and prompts call the project.</summary>
     public string DisplayName => Project.Name;
 
+    /// <summary>Renames the project, and gives its targets' files their names and its plugins their lower-range setting as one undo step.</summary>
+    /// <param name="name">The project's name.</param>
+    /// <param name="outputs">The name each target's file takes, by writer ID; a target not listed takes the project's name.</param>
+    /// <param name="lowerRange">Whether created records may take IDs from 001; null for the game and header's rule.</param>
+    public async Task ApplySettingsAsync(string name, IReadOnlyDictionary<string, string> outputs, bool? lowerRange)
+    {
+        await ChangeAsync((s, p) =>
+        {
+            s.Rename(name);
+            return s.Edit(project => project with { OutputNames = outputs, LowerRange = lowerRange }, p);
+        }).ConfigureAwait(true);
+        this.RaisePropertyChanged(nameof(DisplayName));
+    }
+
     /// <summary>Records that the project as it stands is what the file holds.</summary>
     public void MarkSaved()
     {
@@ -334,6 +349,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>The record list; null when the modlist cannot be read.</summary>
     public RecordListViewModel? Records { get; }
+
+    /// <summary>The project's layers by section; null without a modlist.</summary>
+    public LayersViewModel? Layers { get; }
 
     /// <summary>The selected record's fields; null when the modlist cannot be read.</summary>
     public InspectorViewModel? Inspector { get; }
@@ -432,6 +450,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Previews?.Dispose();
         Panels?.Dispose();
         Records?.Dispose();
+        Layers?.Dispose();
     }
 
     [SuppressMessage("Design", "CA1031", Justification = "The session is open whatever filling the views does; a failure there is shown, not left in an unobserved task")]
@@ -454,6 +473,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             .Subscribe(_ => Rebuilt(session)));
         try
         {
+            Layers?.Refresh();
             Records?.Offer(Session.Records.Kinds);
             Records?.OfferFrameworks(Session.Frameworks);
             Refresh(Session.Replay);

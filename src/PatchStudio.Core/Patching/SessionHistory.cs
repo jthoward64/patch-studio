@@ -145,6 +145,17 @@ internal sealed class SessionHistory
         _history.Do(LayerRetype.Retype(project, layers, target, LayerContent.EditsByLayer(project, State.Replay), _writers(), Holds));
     });
 
+    /// <summary>What retyping the layers would move out of them: how many rules and created records, and the target of the layer they would
+    /// move into; nothing when the new target holds it all.</summary>
+    public (int Rules, int Records, string? Into) RetypeMoves(IReadOnlyCollection<string> layers, string target)
+    {
+        var state = State;
+        var project = state.Project;
+        var retyped = LayerRetype.Retype(project, layers, target, LayerContent.EditsByLayer(project, state.Replay), _writers(), Holds);
+        var made = retyped.Layers.Where(l => !project.Layers.Any(o => o.Id == l.Id)).ToList();
+        return (made.Sum(l => l.Rules.Count), made.Sum(l => l.Created.Count), made.FirstOrDefault()?.Target);
+    }
+
     /// <summary>Each enabled layer whose writer cannot express all it makes, now; the export leaves those Edits out.</summary>
     public IReadOnlyList<Contract.Problem> LayerProblems(SessionState state) => _layerProblems.GetValue(state, s =>
     {

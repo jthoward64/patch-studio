@@ -3990,4 +3990,127 @@
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
     <value>從目前圖層移除專案建立的記錄，以及只針對它們的規則</value>
   </data>
+  <data name="PanelLayers" xml:space="preserve">
+    <value>圖層</value>
+  </data>
+  <data name="LayersAdd" xml:space="preserve">
+    <value>新增圖層</value>
+  </data>
+  <data name="LayersAddTip" xml:space="preserve">
+    <value>新增所選類型的圖層並設為作用中圖層；目前作用中圖層為同一類型時放在其上方</value>
+  </data>
+  <data name="LayersActivate" xml:space="preserve">
+    <value>設為作用中</value>
+  </data>
+  <data name="LayersRename" xml:space="preserve">
+    <value>重新命名…</value>
+  </data>
+  <data name="LayersMoveUp" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="LayersMoveDown" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="LayersRetype" xml:space="preserve">
+    <value>變更類型</value>
+  </data>
+  <data name="LayersNewFolder" xml:space="preserve">
+    <value>放入新資料夾…</value>
+  </data>
+  <data name="LayersDelete" xml:space="preserve">
+    <value>刪除圖層</value>
+  </data>
+  <data name="LayersRenameFolder" xml:space="preserve">
+    <value>重新命名資料夾…</value>
+  </data>
+  <data name="LayersRemoveFolder" xml:space="preserve">
+    <value>移除資料夾</value>
+  </data>
+  <data name="LayersEnabledTip" xml:space="preserve">
+    <value>此圖層是否生效：顯示、匯出，並被上方圖層看到</value>
+  </data>
+  <data name="LayersActive" xml:space="preserve">
+    <value>作用中</value>
+  </data>
+  <data name="LayersActiveTip" xml:space="preserve">
+    <value>你所做的變更會放入此圖層</value>
+  </data>
+  <data name="LayersDragTip" xml:space="preserve">
+    <value>拖曳以在所在區段內移動圖層</value>
+  </data>
+  <data name="LayersRenameTitle" xml:space="preserve">
+    <value>重新命名圖層</value>
+  </data>
+  <data name="LayersFolderTitle" xml:space="preserve">
+    <value>資料夾名稱</value>
+  </data>
+  <data name="LayersFolderName" xml:space="preserve">
+    <value>資料夾</value>
+  </data>
+  <data name="LayersInstalled" xml:space="preserve">
+    <value>已安裝的檔案</value>
+  </data>
+  <data name="LayersInstalledBefore" xml:space="preserve">
+    <value>在專案檔案之前讀取的已安裝檔案</value>
+  </data>
+  <data name="LayersInstalledAfter" xml:space="preserve">
+    <value>在專案檔案之後讀取的已安裝檔案</value>
+  </data>
+  <data name="LayersLoadOrder" xml:space="preserve">
+    <value>載入順序</value>
+  </data>
+  <data name="LayersRetypeTitle" xml:space="preserve">
+    <value>變更圖層類型</value>
+  </data>
+  <data name="LayersRetypeConfirm" xml:space="preserve">
+    <value>變更類型(_C)</value>
+  </data>
+  <data name="LayersRetypeIntro" xml:space="preserve">
+    <value>{0} 無法容納此圖層的全部內容，因此 {1} 條規則和它建立的 {2} 筆記錄將移到上方新的 {3} 圖層。</value>
+  </data>
+  <data name="SettingsProject" xml:space="preserve">
+    <value>專案</value>
+  </data>
+  <data name="SettingsProjectName" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="SettingsProjectNameMissing" xml:space="preserve">
+    <value>專案需要名稱</value>
+  </data>
+  <data name="SettingsOutputNames" xml:space="preserve">
+    <value>檔案名稱</value>
+  </data>
+  <data name="SettingsOutputNamesHint" xml:space="preserve">
+    <value>各類型檔案使用的名稱（編輯器和匯出相同）；留空則使用專案名稱。框架按名稱順序讀取檔案，因此名稱決定專案規則在已安裝規則中的位置。</value>
+  </data>
+  <data name="SettingsLowerRange" xml:space="preserve">
+    <value>從 001 開始的 ID</value>
+  </data>
+  <data name="SettingsLowerRangeTip" xml:space="preserve">
+    <value>專案建立的記錄能否在其 plugin 中使用低於 800 的 ID</value>
+  </data>
+  <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
+    <value>依遊戲和 plugin 標頭的允許</value>
+  </data>
+  <data name="SettingsLowerRangeAllowed" xml:space="preserve">
+    <value>允許</value>
+  </data>
+  <data name="SettingsLowerRangeNotAllowed" xml:space="preserve">
+    <value>不允許</value>
+  </data>
+  <data name="SettingsRetiredIds" xml:space="preserve">
+    <value>為專案已不再有的記錄和關鍵字保留了 {0} 個 ID</value>
+  </data>
+  <data name="SettingsNoRetiredIds" xml:space="preserve">
+    <value>沒有為專案已不再有的記錄或關鍵字保留 ID</value>
+  </data>
+  <data name="SettingsReclaimIds" xml:space="preserve">
+    <value>回收 ID(_R)</value>
+  </data>
+  <data name="SettingsReclaimIdsTip" xml:space="preserve">
+    <value>讓新的記錄和關鍵字可以使用這些 ID；已用這些 ID 發布的 plugin 可能會與下次匯出衝突</value>
+  </data>
+  <data name="MenuPanelLayers" xml:space="preserve">
+    <value>圖層(_A)</value>
+  </data>
 </root>

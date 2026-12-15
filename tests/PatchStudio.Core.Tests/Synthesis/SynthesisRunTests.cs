@@ -68,6 +68,89 @@ public sealed class SynthesisRunTests
         RunOnce("run2", kept).Actions.OfType<CreateRecord>().ShouldHaveSingleItem().Record.ShouldBe(created.Record);
     }
 
+    [Fact]
+    public void APatcherFromAGitRepositoryRunsOnItsSettingsAsJsonIntoALayerThatKnowsItsSourceAndRunsAgainInPlace()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("IronCuirass");
+        (cuirass.Name, cuirass.Weight) = ("Iron Cuirass", 10);
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.New("P", null), []);
+        var repository = tree.Path("repo");
+        CopyFolder(Fixture(), repository);
+        foreach (var git in new[] { "init -q", "-c user.email=t@t -c user.name=t add -A", "-c user.email=t@t -c user.name=t commit -q -m fixture" })
+        {
+            using var run = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("git", $"-C {repository} {git}"))!;
+            run.WaitForExit();
+            run.ExitCode.ShouldBe(0, git);
+        }
+        var layers = new SynthesisLayers(session, tree.Path("cache"));
+        var source = new PatcherSource(repository, null, "SynthesisFixture.csproj", null, "Fixture");
+
+        using (var patcher = layers.Prepare(source, TestContext.Current.CancellationToken))
+        {
+            patcher.Version.Length.ShouldBe(40);
+            var defaults = SynthesisLayers.SettingsOf(patcher);
+            defaults.ShouldContain("\"Factor\": 2.0");
+            var step = layers.Run(patcher, defaults.Replace("2.0", "4.0", StringComparison.Ordinal), cancel: TestContext.Current.CancellationToken);
+            step.Actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new SetField(RecordField.Weight, 40));
+            session.Generate("s", step);
+        }
+        var layer = session.Project.Layers.Single(l => l.Id == "s");
+        var again = SynthesisLayers.SourceOf(layer).ShouldNotBeNull();
+        (again.Repository, again.Project, again.Name).ShouldBe((repository, "SynthesisFixture.csproj", "Fixture"));
+        using (var patcher = layers.Prepare(again, TestContext.Current.CancellationToken))
+        {
+            var settings = SynthesisLayers.SettingsOf(patcher, (string)layer.Run!.Settings["settings"]);
+            settings.ShouldContain("\"Factor\": 4.0");
+            session.Rerun("s", layers.Run(patcher, settings.Replace("4.0", "5.0", StringComparison.Ordinal), "s", TestContext.Current.CancellationToken));
+        }
+        session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 50));
+        session.Project.Layers.Single(l => l.Id == "s").Created.ShouldHaveSingleItem().Record.ShouldBe(layer.Created.Single().Record);
+    }
+
+    [Fact]
+    public void TheRegistryListsEachVisiblePatcherWithItsRepositoryProjectNameGamesAndCommit()
+    {
+        const string Listing = """
+            { "Repositories": [
+              { "User": "someone", "Repository": "Patchers", "Sha": "abc",
+                "Patchers": [
+                  { "ProjectPath": "Glow/Glow.csproj", "IncludedLibraries": ["Skyrim"],
+                    "Customization": { "Nickname": "Remove Glow", "Visibility": "Visible", "OneLineDescription": "No glow" } },
+                  { "ProjectPath": "Old/Old.csproj", "IncludedLibraries": ["Skyrim"], "Customization": { "Visibility": "Exclude" } },
+                  { "ProjectPath": "Plain\\Plain.csproj", "IncludedLibraries": ["Fallout4"] } ] } ] }
+            """;
+
+        SynthesisRegistry.Read(Listing).ShouldBe(
+        [
+            new RegistryPatcher("https://github.com/someone/Patchers.git", "Plain\\Plain.csproj", "Plain", "", ["Fallout4"], "abc"),
+            new RegistryPatcher("https://github.com/someone/Patchers.git", "Glow/Glow.csproj", "Remove Glow", "No glow", ["Skyrim"], "abc"),
+        ], new RegistryComparer());
+    }
+
+    private sealed class RegistryComparer : IEqualityComparer<RegistryPatcher>
+    {
+        public bool Equals(RegistryPatcher? x, RegistryPatcher? y) =>
+            x is not null && y is not null && x with { Games = [] } == y with { Games = [] } && x.Games.SequenceEqual(y.Games);
+
+        public int GetHashCode(RegistryPatcher obj) => obj.Project.GetHashCode(StringComparison.Ordinal);
+    }
+
+    private static void CopyFolder(string from, string to)
+    {
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories).Where(f => !f.Contains("/bin/", StringComparison.Ordinal) && !f.Contains("/obj/", StringComparison.Ordinal)))
+        {
+            var target = Path.Combine(to, Path.GetRelativePath(from, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target);
+        }
+    }
+
     // the fixture patcher's source, as a git checkout would have it
     private static string Fixture()
     {

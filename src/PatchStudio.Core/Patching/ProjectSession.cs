@@ -288,6 +288,8 @@ public sealed class ProjectSession
     private string? GeneratorVersion(string generator) =>
         generator.StartsWith("import:", StringComparison.Ordinal)
             ? LayerRun.Imported(generator, new Dictionary<string, object>()).Version
+            : generator.StartsWith("synthesis:", StringComparison.Ordinal)
+            ? _history.State.Project.Layers.FirstOrDefault(l => l.Run?.Generator == generator)?.Run?.Version
             : RecipeRunType.Of(Patchers).FirstOrDefault(t => t.Id == generator)?.Version;
 
     /// <summary>Records read and found, wherever they are.</summary>
@@ -320,6 +322,9 @@ public sealed class ProjectSession
 
     /// <inheritdoc cref="SessionHistory.UnusedMask"/>
     public IReadOnlyList<MaskEntry> UnusedMask(string layer) => _history.UnusedMask(layer);
+
+    /// <summary>Inputs of reading the load order as a whole, as it stands now, such as a Synthesis patcher's.</summary>
+    public RunInputs LoadOrderInputs() => RunInputs.None with { LoadOrder = new InputFingerprints(Modlist, _records.Known, _ => []).LoadOrder() };
 
     /// <summary>Inputs of reading only these files, as their mods and stamps stand now.</summary>
     public RunInputs FileInputs(IEnumerable<string> paths) => new InputFingerprints(Modlist, _records.Known, _ => []).OfFiles(paths);

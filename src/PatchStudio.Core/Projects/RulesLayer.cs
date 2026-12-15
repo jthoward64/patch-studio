@@ -23,6 +23,9 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <summary>What made it, for a generated layer, whose content changes only by running again; null for a layer made by hand.</summary>
     public LayerRun? Run { get; init; }
 
+    /// <summary>The records a generated layer stores, whose fields its <see cref="Contract.Edits.CarryField"/> Edits carry; none for most layers.</summary>
+    public IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter> Carried { get; init; } = [];
+
     /// <summary>What the layer leaves out of what its rules do, kept through reruns.</summary>
     public IReadOnlyList<MaskEntry> Mask { get; init; } = [];
 
@@ -32,7 +35,8 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
-        && Equals(Run, other.Run) && Mask.SequenceEqual(other.Mask);
+        && Equals(Run, other.Run) && Mask.SequenceEqual(other.Mask)
+        && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second));
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Id, Name, Target, Rules.Count, Created.Count);

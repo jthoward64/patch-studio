@@ -9,7 +9,12 @@ using PatchStudio.Core.Records;
 namespace PatchStudio.Core.Export;
 
 /// <summary>Applies Edits to a copy of a record, as a plugin overriding it would carry them.</summary>
-internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keywords, IModlistContext modlist)
+/// <param name="mutator">Changes records of the game.</param>
+/// <param name="keywords">Resolves keywords to forms.</param>
+/// <param name="modlist">The modlist.</param>
+/// <param name="stored">A record as a generated layer stores it, by the layer's ID; null when it stores none.</param>
+internal sealed class RecordPatcher(
+    IRecordMutator mutator, KeywordResolver keywords, IModlistContext modlist, Func<string, Mutagen.Bethesda.Plugins.FormKey, IMajorRecordGetter?>? stored = null)
 {
     /// <summary>Whether a plugin overriding the record can carry the Edit.</summary>
     public static bool CanCarry(IRecordMutator mutator, Edit edit, IRecordContext target) => edit.Change switch
@@ -38,6 +43,7 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
         AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues => mutator.HasEffects(target.Record),
         SetIngredient or RemoveIngredient or RemoveCondition => mutator.IsRecipe(target.Record),
         AddCondition add => mutator.IsRecipe(target.Record) && mutator.CanWrite(add.Condition),
+        CarryField => true,
         FrameworkAction or HasTrait or NotTrait => false,
     };
 
@@ -63,8 +69,16 @@ internal sealed class RecordPatcher(IRecordMutator mutator, KeywordResolver keyw
     /// <param name="record">The override, as the load order's version left it.</param>
     /// <param name="target">The record as the load order leaves it.</param>
     /// <param name="edits">Edits targeting the record, in order.</param>
+    /// <remarks>Carried fields go first, so the Edits after them change them as they change any field.</remarks>
     public void Apply(IMajorRecord record, IRecordContext target, IReadOnlyList<Edit> edits)
     {
+        foreach (var carried in edits.Select(e => e.Change).OfType<CarryField>().GroupBy(c => c.Layer, StringComparer.Ordinal))
+        {
+            if (stored?.Invoke(carried.Key, target.FormKey) is { } source)
+            {
+                FieldCopy.CopyIn(record, source, carried.Select(c => c.Field));
+            }
+        }
         var effective = EffectiveContext.Of(target, edits, modlist);
         if (KeywordLists.IsKeyworded(record))
         {

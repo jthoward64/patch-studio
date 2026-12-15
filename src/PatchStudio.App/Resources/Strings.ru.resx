@@ -4185,4 +4185,7 @@
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
     <value>Исключает правку из слоя, который её делает, что бы ни давали его правила или повторный запуск; отмена возвращает её</value>
   </data>
+  <data name="ChangeCarryField" xml:space="preserve">
+    <value>Перенести поле</value>
+  </data>
 </root>

@@ -4239,4 +4239,7 @@
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
     <value>Leaves the Edit out of the layer that makes it, whatever that layer's rules or a rerun give; undo brings it back</value>
   </data>
+  <data name="ChangeCarryField" xml:space="preserve">
+    <value>Carry field</value>
+  </data>
 </root>

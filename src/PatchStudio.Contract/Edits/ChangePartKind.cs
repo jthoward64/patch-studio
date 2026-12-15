@@ -47,4 +47,7 @@ public enum ChangePartKind
 
     /// <summary>How many of an item a recipe takes.</summary>
     Ingredient,
+
+    /// <summary>A field a generated layer carries as it stores the record.</summary>
+    CarriedField,
 }

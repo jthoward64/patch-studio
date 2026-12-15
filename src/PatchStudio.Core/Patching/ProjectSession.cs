@@ -305,7 +305,7 @@ public sealed class ProjectSession
     /// <param name="only">The records run again; null when the whole layer was.</param>
     /// <param name="progress">Told how far the change is.</param>
     public ReplayResult Rerun(string layer, GeneratedStep step, IReadOnlySet<FormKey>? only = null, IProgress<ChangeProgress>? progress = null) =>
-        _history.Rerun(layer, step.Run, step.Actions, only, progress);
+        _history.Rerun(layer, step.Run, step.Actions, only, progress, step.Carried);
 
     /// <summary>The enabled layer holding the rule; null when none does.</summary>
     public string? LayerOf(Contract.Rules.Rule rule) => _history.State.Project.Enabled.FirstOrDefault(l => l.Rules.Contains(rule, ReferenceEqualityComparer.Instance))?.Id;
@@ -473,7 +473,7 @@ public sealed class ProjectSession
     /// <param name="step">What goes in, and into a layer of which name and target.</param>
     /// <param name="progress">Told how far the change is.</param>
     public ReplayResult Generate(string id, GeneratedStep step, IProgress<ChangeProgress>? progress = null) =>
-        _history.Generate(id, step.Name, step.Target, step.Run, step.Actions, progress);
+        _history.Generate(id, step.Name, step.Target, step.Run, step.Actions, progress, step.Carried);
 
     /// <summary>The project through its active layer for some records, the layers above it left out, as suggestions for that layer see it: the replay,
     /// and what runtime frameworks then do to each record.</summary>

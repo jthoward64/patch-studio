@@ -4185,4 +4185,7 @@
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
     <value>將此編輯從產生它的圖層中排除，無論該圖層的規則或重新執行給出什麼；復原可恢復</value>
   </data>
+  <data name="ChangeCarryField" xml:space="preserve">
+    <value>沿用欄位</value>
+  </data>
 </root>

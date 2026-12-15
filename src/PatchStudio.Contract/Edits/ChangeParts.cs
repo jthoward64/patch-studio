@@ -39,6 +39,7 @@ public static class ChangeParts
         ReplaceLinks replace => new(ChangePartKind.LinksTo, replace.From),
         SetIngredient set => new(ChangePartKind.Ingredient, set.Item),
         RemoveIngredient remove => new(ChangePartKind.Ingredient, remove.Item),
+        CarryField carry => new(ChangePartKind.CarriedField, carry.Field),
         DistributeItem or RemoveItem or ClearItems or AddToFormList or RemoveFromFormList or FrameworkAction or AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues
             or AddNamingRuleEntry or AddCondition or RemoveCondition => null,
     };

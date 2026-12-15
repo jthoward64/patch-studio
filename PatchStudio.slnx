@@ -3,6 +3,8 @@
     <Project Path="src/PatchStudio.App/PatchStudio.App.csproj" />
     <Project Path="src/PatchStudio.Contract/PatchStudio.Contract.csproj" />
     <Project Path="src/PatchStudio.Core/PatchStudio.Core.csproj" />
+    <Project Path="src/PatchStudio.RecordFiles.Fallout4/PatchStudio.RecordFiles.Fallout4.csproj" />
+    <Project Path="src/PatchStudio.RecordFiles.Skyrim/PatchStudio.RecordFiles.Skyrim.csproj" />
   </Folder>
   <Folder Name="/src/Patchers/">
     <Project Path="src/Patchers/CraftingCategories/CraftingCategories.csproj" />

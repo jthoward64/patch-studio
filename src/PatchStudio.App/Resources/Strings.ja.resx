@@ -4185,4 +4185,7 @@
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
     <value>その編集を作るレイヤーから外します。レイヤーのルールや再実行が何を出しても外れたままです。元に戻すと戻ります</value>
   </data>
+  <data name="ChangeCarryField" xml:space="preserve">
+    <value>フィールドを引き継ぐ</value>
+  </data>
 </root>

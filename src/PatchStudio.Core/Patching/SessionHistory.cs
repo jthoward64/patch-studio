@@ -108,8 +108,12 @@ internal sealed class SessionHistory
     /// <param name="progress">Told how far the change is.</param>
     /// <exception cref="InexpressibleStepException">With <see cref="InexpressibleStepException.NewLayer"/>: the target's writer cannot express what
     /// the run makes; its targets are those that can.</exception>
-    public ReplayResult Generate(string id, string name, string target, LayerRun run, IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null)
+    /// <param name="carried">The records the layer stores, whose fields its carried Edits copy.</param>
+    public ReplayResult Generate(
+        string id, string name, string target, LayerRun run, IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null,
+        IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null)
     {
+        step = Carrying(step, id);
         var made = new RulesLayer(id, name, target);
         var before = State.Replay;
         return Change(
@@ -120,7 +124,7 @@ internal sealed class SessionHistory
                 var resolved = TraitGestures.Resolve(
                     step, [], (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                 var filled = LayerEdits.Apply(project, id, resolved);
-                _history.Do(filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = run } : l)] });
+                _history.Do(filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = run, Carried = carried ?? [] } : l)] });
             },
             progress,
             state =>
@@ -142,7 +146,10 @@ internal sealed class SessionHistory
     /// <param name="step">What it gave, as actions.</param>
     /// <param name="only">The records run again, the layer's other rules kept for the rest; null to replace all its content.</param>
     /// <param name="progress">Told how far the change is.</param>
-    public ReplayResult Rerun(string id, LayerRun run, IReadOnlyList<ProjectAction> step, IReadOnlySet<FormKey>? only, IProgress<ChangeProgress>? progress = null) =>
+    /// <param name="carried">The records the run stores; with <paramref name="only"/>, those of the records run again, the others kept.</param>
+    public ReplayResult Rerun(
+        string id, LayerRun run, IReadOnlyList<ProjectAction> step, IReadOnlySet<FormKey>? only, IProgress<ChangeProgress>? progress = null,
+        IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null) =>
         Change(
             () =>
             {
@@ -163,11 +170,20 @@ internal sealed class SessionHistory
                     : current;
                 IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, id, resolved).Actions;
                 var resolved = TraitGestures.Resolve(
-                    step, kept, (soFar, records) => Trial(With(soFar), records), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
+                    Carrying(step, id), kept, (soFar, records) => Trial(With(soFar), records), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                 var filled = LayerEdits.Apply(project, id, resolved);
-                _history.Do(filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = run } : l)] });
+                var stored = only is null ? carried ?? [] : [.. old.Carried.Where(r => !only.Contains(r.FormKey)), .. carried ?? []];
+                _history.Do(filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = run, Carried = stored } : l)] });
             },
             progress);
+
+    // the step with each carried field naming no layer naming this one
+    private static IReadOnlyList<ProjectAction> Carrying(IReadOnlyList<ProjectAction> step, string layer) =>
+    [
+        .. step.Select(a => a is AddRule { Rule: var rule } add && rule.Changes.Any(c => c is Contract.Edits.CarryField { Layer: "" })
+            ? add with { Rule = rule with { Changes = [.. rule.Changes.Select(c => c is Contract.Edits.CarryField { Layer: "" } carry ? carry with { Layer = layer } : c)] } }
+            : a),
+    ];
 
     // what the change makes in the layer that its writer cannot express, Edits the layer already made aside
     private void Refuse(RulesLayer layer, ReplayResult before, SessionState state)

@@ -49,7 +49,7 @@ public sealed class ChangeTextTests
                 new DropObjectModProperties("Ammo"), new DropObjectModProperties(null, Sword), new AddNamingRuleEntry(0, "[Pistol]", [new RuntimeKeyword("FIS_Tag_Pistol")]),
                 new RenameObjectTemplates("Unique", "[Pistol] Unique"), new ReplaceLinks(Sword, Guild), new RemoveFromFormList(Sword),
                 new SetIngredient(Sword, 3), new RemoveIngredient(Sword), new AddCondition(new RecordCondition("GetGlobalValue", Sword, "GreaterThanOrEqualTo", null, Guild, Or: true), First: true),
-                new RemoveCondition(new RecordCondition("GetCurrentTime", null, "LessThan", 6)),
+                new RemoveCondition(new RecordCondition("GetCurrentTime", null, "LessThan", 6)), new CarryField("2", "EnchantmentAmount"),
             ];
             typeof(Change).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Change)) && !t.IsAbstract).ShouldBe(every.Select(c => c.GetType()).Distinct(), ignoreOrder: true);
             var words = every.ToDictionary(c => c, c => ChangeText.Of(c, form => form == Sword ? "Iron Sword" : "Guild"));
@@ -78,6 +78,7 @@ public sealed class ChangeTextTests
             words[new AddEffect(Sword, 2.5f, 0, 60, First: true)].ShouldBe("Add effect Iron Sword first: magnitude 2.5, area 0, duration 60");
             words[new RemoveEffect(Sword)].ShouldBe("Remove effect Iron Sword");
             words[new SetDescription("Sharp")].ShouldBe("Description: Sharp");
+            words[new CarryField("2", "EnchantmentAmount")].ShouldBe("Carry field EnchantmentAmount");
             words[new DropObjectModProperties("Ammo")].ShouldBe("Remove properties Ammo");
             words[new DropObjectModProperties(null, Sword)].ShouldBe("Remove properties Iron Sword");
             words[new ClearEffects()].ShouldBe("Remove every effect");

@@ -24,9 +24,34 @@ internal static class LayerXml
     /// <summary>A generated layer's content, as <c>runs/&lt;hash&gt;.xml</c> holds it.</summary>
     public static XElement RunContentXml(RulesLayer layer) => new(Name("content"), Content(layer), layer.Run is { } run ? RunInputsXml.ToXml(run.Inputs) : null);
 
-    /// <summary>The name a generated layer's content is kept under: a hash of the content, so a run giving the same content shares it.</summary>
-    public static string ContentHash(RulesLayer layer) =>
-        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(RunContentXml(layer).ToString(SaveOptions.DisableFormatting))))[..32];
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RulesLayer, string> Hashes = [];
+
+    /// <summary>The name a generated layer's content is kept under: a hash of the content, its stored records included, so a run giving the same
+    /// content shares it; worked out once per layer.</summary>
+    public static string ContentHash(RulesLayer layer) => Hashes.GetValue(layer, static l =>
+    {
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        hash.AppendData(System.Text.Encoding.UTF8.GetBytes(RunContentXml(l).ToString(SaveOptions.DisableFormatting)));
+        if (l.Carried.Count > 0)
+        {
+            var folder = Directory.CreateTempSubdirectory("patchstudio-carried-").FullName;
+            try
+            {
+                var written = Path.Combine(folder, "records");
+                StoredRecords.Write(l.Carried, written);
+                foreach (var file in Directory.EnumerateFiles(written, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+                {
+                    hash.AppendData(System.Text.Encoding.UTF8.GetBytes(Path.GetRelativePath(written, file)));
+                    hash.AppendData(File.ReadAllBytes(file));
+                }
+            }
+            finally
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+        return Convert.ToHexStringLower(hash.GetHashAndReset())[..32];
+    });
 
     /// <summary>The content hash a generated layer's file names; null for a layer made by hand.</summary>
     public static string? ContentOf(XElement element) => (string?)element.Element(Name("run"))?.Attribute("content");
@@ -76,7 +101,8 @@ internal static class LayerXml
     /// <param name="lenient">Whether a rule or created record that does not read is skipped, as in a file a newer version wrote; otherwise the layer does not read.</param>
     /// <param name="content">A generated layer's content, read from where the layer names it; null when it is not there.</param>
     /// <returns>Null when the layer does not read.</returns>
-    public static RulesLayer? FromXml(XElement element, bool lenient, XElement? content = null)
+    /// <param name="carried">The records a generated layer stores, read from where the layer names its content.</param>
+    public static RulesLayer? FromXml(XElement element, bool lenient, XElement? content = null, IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null)
     {
         if (((string?)element.Attribute("id"), (string?)element.Attribute("name"), (string?)element.Attribute("target")) is not ({ } id, { } name, { } target))
         {
@@ -97,7 +123,7 @@ internal static class LayerXml
         var created = element.Element(Name("created"))?.Elements(Name("createRecord")).Select(Created).ToList() ?? [];
         return !lenient && (rules.Contains(null) || created.Contains(null) || mask.Contains(null))
             ? null
-            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Mask = [.. mask.OfType<MaskEntry>()] };
+            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Mask = [.. mask.OfType<MaskEntry>()], Carried = carried ?? [] };
     }
 
     private static MaskEntry? Masked(XElement e)

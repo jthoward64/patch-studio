@@ -15,7 +15,11 @@ namespace PatchStudio.Core.Import;
 /// <param name="Actions">A manual Edit per change the plugin makes that an Edit kind covers.</param>
 /// <param name="Carried">What it found but could not bring in, such as changes no Edit covers, kept as written and not editable.</param>
 /// <param name="Unreadable">The records it overrides that Mutagen cannot read in full, left out.</param>
-public sealed record ImportResult(IReadOnlyList<ProjectAction> Actions, IReadOnlyList<Contract.Problem> Carried, IReadOnlyList<UnreadableRecord> Unreadable);
+public sealed record ImportResult(IReadOnlyList<ProjectAction> Actions, IReadOnlyList<Contract.Problem> Carried, IReadOnlyList<UnreadableRecord> Unreadable)
+{
+    /// <summary>The plugin's versions of the records whose fields no Edit covers, which the actions' carried Edits copy those fields from.</summary>
+    public IReadOnlyList<IMajorRecordGetter> Stored { get; init; } = [];
+}
 
 public static class EspImporter
 {
@@ -30,6 +34,7 @@ public static class EspImporter
         var actions = new List<ProjectAction>();
         var carried = new Dictionary<(string? RecordType, CarriedChange Change), int>();
         var unreadable = new List<UnreadableRecord>();
+        var stored = new List<IMajorRecordGetter>();
         void Carry(string? recordType, CarriedChange change) => carried[(recordType, change)] = carried.GetValueOrDefault((recordType, change)) + 1;
 
         using var mod = reader.Open(plugin);
@@ -88,7 +93,13 @@ public static class EspImporter
                         continue;
                     }
                     actions.AddRange(edits.Select(e => new AddRule(e)));
-                    foreach (var field in notCovered)
+                    var uncovered = notCovered.Where(c => c.Kind == CarriedKind.Field && c.Field is not null).Select(c => c.Field!).ToList();
+                    if (uncovered.Count > 0)
+                    {
+                        actions.Add(new AddRule(new Contract.Rules.Rule(new Contract.Rules.FormIs(before.FormKey), [.. uncovered.Select(f => new CarryField("", f))])));
+                        stored.Add(wanted[before.FormKey]);
+                    }
+                    foreach (var field in notCovered.Where(c => c.Kind != CarriedKind.Field))
                     {
                         Carry(kindGroup.Key.Name, field);
                     }
@@ -99,6 +110,9 @@ public static class EspImporter
         [
             .. carried.OrderBy(c => c.Key.RecordType, StringComparer.Ordinal).ThenBy(c => c.Key.Change.Kind).ThenBy(c => c.Key.Change.Field, StringComparer.Ordinal)
                 .Select(c => new Carried(c.Key.RecordType, c.Key.Change, c.Value)),
-        ], unreadable);
+        ], unreadable)
+        {
+            Stored = stored,
+        };
     }
 }

@@ -72,6 +72,7 @@ internal static class ChangeXml
         FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
         HasTrait c => Element("hasTrait", [("trait", c.Trait), .. c.Recipe is { } recipe ? [("recipe", recipe)] : Array.Empty<(string, string)>()]),
         NotTrait c => Element("notTrait", ("trait", c.Trait)),
+        CarryField c => Element("carryField", ("layer", c.Layer), ("field", c.Field)),
     };
 
     /// <returns>Null when the element is no change this version knows, or is incomplete.</returns>
@@ -135,6 +136,7 @@ internal static class ChangeXml
             new FrameworkAction(framework, key, value),
         "hasTrait" when Text(e, "trait") is { } trait => new HasTrait(trait, Text(e, "recipe")),
         "notTrait" when Text(e, "trait") is { } trait => new NotTrait(trait),
+        "carryField" when Text(e, "layer") is { } layer && Text(e, "field") is { } field => new CarryField(layer, field),
         _ => null,
     };
 

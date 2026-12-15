@@ -4185,4 +4185,7 @@
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
     <value>Deja la edición fuera de la capa que la hace, den lo que den sus reglas o una nueva ejecución; deshacer la devuelve</value>
   </data>
+  <data name="ChangeCarryField" xml:space="preserve">
+    <value>Llevar campo</value>
+  </data>
 </root>

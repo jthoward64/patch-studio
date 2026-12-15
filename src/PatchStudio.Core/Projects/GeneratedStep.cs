@@ -7,5 +7,9 @@ namespace PatchStudio.Core.Projects;
 /// <param name="Name">The new layer's name.</param>
 /// <param name="Target">The new layer's target.</param>
 /// <param name="Run">What made it.</param>
-/// <param name="Actions">Its content, as actions.</param>
-public sealed record GeneratedStep(string Name, string Target, LayerRun Run, IReadOnlyList<ProjectAction> Actions);
+/// <param name="Actions">Its content, as actions; a <see cref="Contract.Edits.CarryField"/> naming no layer names the new one.</param>
+public sealed record GeneratedStep(string Name, string Target, LayerRun Run, IReadOnlyList<ProjectAction> Actions)
+{
+    /// <summary>The records the layer stores, whose fields its carried Edits copy.</summary>
+    public IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter> Carried { get; init; } = [];
+}

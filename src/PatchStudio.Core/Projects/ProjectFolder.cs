@@ -77,7 +77,8 @@ public static class ProjectFolder
                 }
                 (content, newer) = (read.Root, newer | read.FromNewerVersion);
             }
-            if (LayerXml.FromXml(loaded.Root, loaded.FromNewerVersion, content) is not { } layer || layer.Id != id)
+            var carried = LayerXml.ContentOf(loaded.Root) is { } stored && Directory.Exists(RecordsPath(folder, stored)) ? StoredRecords.Read(RecordsPath(folder, stored)) : null;
+            if (LayerXml.FromXml(loaded.Root, loaded.FromNewerVersion, content, carried) is not { } layer || layer.Id != id)
             {
                 return new UnreadablePart(file, DocumentPart.ProjectAction);
             }
@@ -135,6 +136,9 @@ public static class ProjectFolder
             ? Directory.EnumerateFiles(runs, "*.xml").Where(f => contents.All(c => !string.Equals(c.Path, f, StringComparison.Ordinal))).ToList()
             : [];
         stale.AddRange(unused);
+        var unusedRecords = Directory.Exists(runs)
+            ? Directory.EnumerateDirectories(runs).Where(d => contents.All(c => !string.Equals(Path.ChangeExtension(c.Path, null), d, StringComparison.Ordinal))).ToList()
+            : [];
         string[] written = [Path.Combine(folder, ManifestFile), Path.Combine(folder, IdsFile), Path.Combine(folder, AnnotationsFile), Path.Combine(folder, DismissalsFile), .. project.Layers.Select(l => LayerPath(folder, l.Id)), .. stale];
         if (written.FirstOrDefault(XmlFormat.FromNewer) is { } newer)
         {
@@ -143,6 +147,10 @@ public static class ProjectFolder
         foreach (var (layer, path) in contents.Where(c => !File.Exists(c.Path)))
         {
             XmlFormat.Save(path, LayerXml.RunContentXml(layer));
+        }
+        foreach (var (layer, path) in contents.Where(c => c.Layer.Carried.Count > 0 && !Directory.Exists(Path.ChangeExtension(c.Path, null))))
+        {
+            StoredRecords.Write(layer.Carried, Path.ChangeExtension(path, null));
         }
         foreach (var layer in project.Layers)
         {
@@ -156,11 +164,17 @@ public static class ProjectFolder
         {
             File.Delete(file);
         }
+        foreach (var records in unusedRecords)
+        {
+            Directory.Delete(records, recursive: true);
+        }
     }
 
     private static string LayerPath(string folder, string id) => Path.Combine(folder, LayersFolder, id + ".xml");
 
     private static string RunPath(string folder, string hash) => Path.Combine(folder, RunsFolder, hash + ".xml");
+
+    private static string RecordsPath(string folder, string hash) => Path.Combine(folder, RunsFolder, hash);
 
     private static XmlFormat Format(string root, string schema) =>
         new(Name(root), XmlSchemas.FromResource(typeof(ProjectFolder).Assembly, $"PatchStudio.Core.Projects.{schema}"));

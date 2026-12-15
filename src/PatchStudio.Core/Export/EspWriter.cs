@@ -25,6 +25,7 @@ namespace PatchStudio.Core.Export;
 /// <param name="ids">Where the project's own forms stand and what to tell of new ones; null gives each the lowest free ID and keeps nothing.</param>
 /// <param name="layout">How the records are laid out over plugins; null for one full plugin.</param>
 /// <param name="project">The ID stamped into each plugin's header as <see cref="ProjectStamp"/> words it; null stamps nothing.</param>
+/// <param name="stored">A record as a generated layer stores it, by the layer's ID, for the fields its carried Edits copy.</param>
 public sealed class EspWriter(
     GameRelease release,
     PluginLoadOrder loadOrder,
@@ -33,7 +34,8 @@ public sealed class EspWriter(
     Func<ModKey, IModDisposeGetter>? open = null,
     PluginIds? ids = null,
     PluginLayout? layout = null,
-    Func<Guid>? project = null)
+    Func<Guid>? project = null,
+    Func<string, FormKey, IMajorRecordGetter?>? stored = null)
     : IWriter
 {
     public const string Id = "esp";
@@ -47,7 +49,7 @@ public sealed class EspWriter(
     public bool CanExpress(Edit edit, IRecordContext target) => RecordPatcher.CanCarry(_mutator, edit, target);
 
     /// <summary>The same writer, laying its records out as given.</summary>
-    public EspWriter Laid(PluginLayout laid) => new(release, loadOrder, language, resolve, open, ids, laid);
+    public EspWriter Laid(PluginLayout laid) => new(release, loadOrder, language, resolve, open, ids, laid, project, stored);
 
     public WriteResult Write(WriteRequest request)
     {
@@ -93,7 +95,7 @@ public sealed class EspWriter(
         // created records keep their project IDs, so records the export defines start past them
         patch.NextFormID = request.Records.Keys.Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID + 1).Append(patch.NextFormID).Max();
         var defined = new Dictionary<string, FormKey>(StringComparer.OrdinalIgnoreCase);
-        var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => defined[editorId] = _mutator.DefineKeyword(patch, editorId, null)), request.Modlist);
+        var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => defined[editorId] = _mutator.DefineKeyword(patch, editorId, null)), request.Modlist, stored);
         var problems = new List<Problem>();
         var winners = new Dictionary<FormKey, ModKey>();
         var addons = new Dictionary<FormKey, IMajorRecord>();

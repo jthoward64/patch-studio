@@ -4185,4 +4185,7 @@
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
     <value>Lässt die Änderung aus der Ebene, die sie macht, was auch immer deren Regeln oder ein erneuter Lauf ergeben; Rückgängig bringt sie zurück</value>
   </data>
+  <data name="ChangeCarryField" xml:space="preserve">
+    <value>Feld übernehmen</value>
+  </data>
 </root>

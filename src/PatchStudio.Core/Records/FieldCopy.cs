@@ -1,0 +1,69 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Collections.Concurrent;
+using System.Reflection;
+using Loqui;
+using Mutagen.Bethesda.Plugins.Records;
+
+namespace PatchStudio.Core.Records;
+
+/// <summary>A record's top-level fields by Mutagen's names for them: which differ between two versions, and copying some from one to another.</summary>
+/// <remarks>Mutagen's per-type equals masks and translation masks are generated types reached through each type's mix-in class.</remarks>
+public static class FieldCopy
+{
+    // a record's identity and its header's bookkeeping, never carried
+    private static readonly HashSet<string> Bookkeeping = [with(StringComparer.Ordinal), "FormKey", "VersionControl", "Version2", "FormVersion"];
+
+    private static readonly ConcurrentDictionary<Type, (Type Class, Type MixIn)> Types = new();
+
+    /// <summary>The fields where the records differ, by name.</summary>
+    public static IReadOnlyList<string> Differing(IMajorRecordGetter first, IMajorRecordGetter second)
+    {
+        var (_, mixin) = Of(first);
+        var method = mixin.GetMethods().First(m => m.Name == "GetEqualsMask" && m.GetParameters().Length == 3);
+        var mask = method.Invoke(null, [first, second, Enum.Parse(method.GetParameters()[2].ParameterType, "All")])!;
+        var type = mask.GetType();
+        return
+        [
+            .. type.GetFields(BindingFlags.Public | BindingFlags.Instance).Select(f => (f.Name, Value: f.GetValue(mask)))
+                .Concat(type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.GetIndexParameters().Length == 0).Select(p => (p.Name, Value: p.GetValue(mask))))
+                .Where(f => !Bookkeeping.Contains(f.Name) && !Same(f.Value))
+                .Select(f => f.Name)
+                .Distinct(StringComparer.Ordinal),
+        ];
+    }
+
+    /// <summary>Copies the named fields from the source into the record, leaving its others as they are; a name the type lacks is skipped.</summary>
+    public static void CopyIn(IMajorRecord record, IMajorRecordGetter source, IEnumerable<string> fields)
+    {
+        var (type, mixin) = Of(source);
+        var maskType = type.GetNestedType("TranslationMask")!;
+        var mask = Activator.CreateInstance(maskType, false, true)!;
+        foreach (var name in fields)
+        {
+            if (maskType.GetField(name) is not { } field)
+            {
+                continue;
+            }
+            field.SetValue(mask, field.FieldType == typeof(bool) ? true : Activator.CreateInstance(Nullable.GetUnderlyingType(field.FieldType) ?? field.FieldType, true, true));
+        }
+        var crystal = maskType.GetMethod("GetCrystal")!.Invoke(mask, [])!;
+        mixin.GetMethods().First(m => m.Name == "DeepCopyIn" && m.GetParameters() is [_, _, _, { ParameterType.Name: "TranslationCrystal" }])
+            .Invoke(null, [record, source, null, crystal]);
+    }
+
+    // a mask entry: a bool for a plain field, an item with an overall verdict for one with parts
+    private static bool Same(object? value) => value switch
+    {
+        null => true,
+        bool same => same,
+        _ => value.GetType().GetField("Overall")?.GetValue(value) is bool overall ? overall : value.GetType().GetProperty("Overall")?.GetValue(value) is not bool all || all,
+    };
+
+    private static (Type Class, Type MixIn) Of(IMajorRecordGetter record) => Types.GetOrAdd(record.GetType(), t =>
+    {
+        var registration = LoquiRegistration.GetRegister(t)!;
+        return (registration.ClassType, registration.ClassType.Assembly.GetType($"{registration.Namespace}.{registration.Name}MixIn")!);
+    });
+}

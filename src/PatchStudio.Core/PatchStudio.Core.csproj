@@ -10,6 +10,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Contract\PatchStudio.Contract.csproj" />
+    <ProjectReference Include="..\PatchStudio.RecordFiles.Fallout4\PatchStudio.RecordFiles.Fallout4.csproj" />
+    <ProjectReference Include="..\PatchStudio.RecordFiles.Skyrim\PatchStudio.RecordFiles.Skyrim.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="**/*.xsd" />

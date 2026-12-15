@@ -65,6 +65,32 @@ public sealed class RecordStoreTests
     }
 
     [Fact]
+    public void ReadsKeywordsWithoutCopyingTheRecords()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var mark = master.Keywords.AddNew("Mark");
+        var coin = master.MiscItems.AddNew("Coin");
+        coin.Keywords = [mark.ToLink()];
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
+        var misc = RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == "MiscItem");
+        var copied = 0;
+        var store = new RecordStore(data, r =>
+        {
+            Interlocked.Increment(ref copied);
+            return r.DeepCopy();
+        });
+
+        store.Keywords([(misc, RecordCatalog.Read(data, misc).Records)])[coin.FormKey].ShouldBe([mark.FormKey]);
+
+        (copied, store.Find(coin.FormKey)).ShouldBe((0, null));
+    }
+
+    [Fact]
     public void KeepsACellWithoutItsPlacedReferences()
     {
         using var tree = new TempTree();

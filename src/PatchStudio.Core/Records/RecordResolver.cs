@@ -54,6 +54,20 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     public RecordCatalog Catalog(RecordKind kind) =>
         _catalogs.GetOrAdd(kind, k => new Lazy<RecordCatalog>(() => RecordCatalog.Read(data, k))).Value;
 
+    /// <summary>Reads the catalogs of the types not read yet together, each active plugin opened once for all of them.</summary>
+    public void ReadCatalogs(IEnumerable<RecordKind> kinds)
+    {
+        List<RecordKind> missing = [.. kinds.Where(k => !_catalogs.ContainsKey(k))];
+        if (missing.Count == 0)
+        {
+            return;
+        }
+        foreach (var (kind, catalog) in RecordCatalog.ReadAll(data, missing))
+        {
+            _catalogs.TryAdd(kind, new Lazy<RecordCatalog>(catalog));
+        }
+    }
+
     /// <summary>Whether a form is a winning record of a type; null for a type the game does not list.</summary>
     public bool? IsRecordType(FormKey form, string recordType) =>
         FindKind(recordType) is { } kind ? Catalog(kind).Find(form) is not null
@@ -95,6 +109,9 @@ public sealed class RecordResolver(GameData data, IReadOnlyList<RecordKind> kind
     /// <summary>The winning records of a type.</summary>
     public IReadOnlyDictionary<FormKey, IMajorRecordGetter> Records(RecordKind kind, IEnumerable<RecordSummary> records) =>
         _store.Get(kind, records);
+
+    /// <summary>The keywords the winning plugins give records of several types, read without copying the records.</summary>
+    public IReadOnlyDictionary<FormKey, FormKey[]> Keywords(IEnumerable<(RecordKind Kind, IEnumerable<RecordSummary> Records)> byKind) => _store.Keywords(byKind);
 
     /// <summary>Reads records of several types ahead, each plugin involved opened once for all of them.</summary>
     public void Read(IEnumerable<(RecordKind Kind, IEnumerable<RecordSummary> Records)> byKind) => _store.Read(byKind);

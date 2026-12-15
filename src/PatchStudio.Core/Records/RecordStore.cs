@@ -20,6 +20,9 @@ public sealed class RecordStore
     // read but not kept: missing from the winning plugin, or with a field Mutagen cannot read
     private readonly ConcurrentDictionary<FormKey, byte> _unread = [];
 
+    // the keywords winning plugins give records read for those alone, which plugins never change while the modlist is open
+    private readonly ConcurrentDictionary<FormKey, FormKey[]> _keywords = [];
+
     // held while a plugin is read, so two threads wanting its records read it once
     private readonly ConcurrentDictionary<ModKey, Lock> _plugins = [];
 
@@ -85,6 +88,46 @@ public sealed class RecordStore
                 }
             }
         });
+    }
+
+    /// <summary>The keywords the winning plugins give records of several types, read without copying the records, each plugin involved opened once.</summary>
+    /// <returns>Each record's keywords; none for one missing from its winning plugin or with a field Mutagen cannot read.</returns>
+    internal IReadOnlyDictionary<FormKey, FormKey[]> Keywords(IEnumerable<(RecordKind Kind, IEnumerable<RecordSummary> Records)> byKind)
+    {
+        List<(RecordKind Kind, RecordSummary Record)> wanted = [.. byKind.SelectMany(k => k.Records.Select(r => (k.Kind, r)))];
+        Parallel.ForEach(wanted.Where(r => !_keywords.ContainsKey(r.Record.FormKey) && !_records.ContainsKey(r.Record.FormKey)).GroupBy(r => r.Record.Plugin), group =>
+        {
+            lock (_plugins.GetOrAdd(group.Key, _ => new Lock()))
+            {
+                List<(RecordKind Kind, HashSet<FormKey> Keys)> unread =
+                [
+                    .. group.GroupBy(r => r.Kind).Select(k => (k.Key, k.Select(r => r.Record.FormKey).Where(f => !_keywords.ContainsKey(f)).ToHashSet())).Where(k => k.Item2.Count > 0),
+                ];
+                if (unread.Count == 0)
+                {
+                    return;
+                }
+                using var mod = _reader.Open(group.Key);
+                foreach (var (kind, keys) in unread)
+                {
+                    foreach (var record in kind.In(mod).Where(r => keys.Contains(r.FormKey)))
+                    {
+                        try
+                        {
+                            _keywords[record.FormKey] = RecordKeywords.Of(record)?.ToArray() ?? [];
+                        }
+                        catch (RecordException)
+                        {
+                            // as for a copy, Mutagen leaves some Fallout 4 object template properties unread
+                        }
+                    }
+                }
+            }
+        });
+        return wanted.ToDictionary(
+            r => r.Record.FormKey,
+            r => _keywords.TryGetValue(r.Record.FormKey, out var keywords) ? keywords
+                : _records.TryGetValue(r.Record.FormKey, out var copy) ? RecordKeywords.Of(copy)?.ToArray() ?? [] : []);
     }
 
     /// <summary>A record read before, if it was kept.</summary>

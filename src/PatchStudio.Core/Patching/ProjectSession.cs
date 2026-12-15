@@ -166,13 +166,35 @@ public sealed class ProjectSession
     {
         var state = _history.State;
         var all = kind.IsAll ? _all ?? Catalog(kind) : null;
+        RecordKind Own(RecordSummary r) => all?.KindOf(r) ?? kind;
         Dictionary<RecordKind, bool> known = [];
-        // a type whose records can carry keywords, take a Trait or be changed by a runtime framework; the others have none of these to read
-        bool Holds(RecordKind type) => known.TryGetValue(type, out var holds) ? holds : known[type] = type.Keyworded
-            || state.Frameworks.Patchers.Traits.Any(t => t.Trait.RecordTypes is not { } types || types.Contains(type.Name))
+        // a type a Trait or a runtime framework can take; of the others, only those carrying keywords hold anything, as their plugins give it
+        bool Taken(RecordKind type) => known.TryGetValue(type, out var taken) ? taken : known[type] =
+            state.Frameworks.Patchers.Traits.Any(t => t.Trait.RecordTypes is not { } types || types.Contains(type.Name))
             || state.Frameworks.Runtime.Layers.Any(l => l.Info.Types is not { } types || types.Contains(type.Name));
-        List<RecordSummary> wanted = [.. records.Where(r => Holds(all?.KindOf(r) ?? kind))];
-        return RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, wanted), Modlist, r => RuntimeEffects(state, r), cancel);
+        List<RecordSummary> full = [], plain = [];
+        foreach (var record in records)
+        {
+            if (Taken(Own(record)) || record.Plugin == ProjectRecords.Plugin || state.Replay.AllOn.Contains(record.FormKey))
+            {
+                full.Add(record);
+            }
+            else if (Own(record).Keyworded)
+            {
+                plain.Add(record);
+            }
+        }
+        var facts = RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, full), Modlist, r => RuntimeEffects(state, r), cancel);
+        if (plain.Count == 0)
+        {
+            return facts;
+        }
+        var keywords = facts.Keywords.ToDictionary();
+        foreach (var (form, given) in Records.Keywords(plain.GroupBy(Own).Select(g => (g.Key, (IEnumerable<RecordSummary>)g))))
+        {
+            keywords[form] = given.Select(Modlist.KeywordEditorId).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+        return facts with { Keywords = keywords };
     }
 
     /// <summary>What runtime frameworks do to the record.</summary>
@@ -520,8 +542,15 @@ public sealed class ProjectSession
 
     /// <summary>Every record of a type: the load order's, then those the project creates, named as the project names them.</summary>
     /// <remarks>For <see cref="RecordKind.IsAll"/>, every type's records at once, each keeping its type.</remarks>
-    public RecordCatalog Catalog(RecordKind kind) =>
-        kind.IsAll ? (_all = RecordCatalog.Of(kind, Records.Kinds.AsParallel().AsOrdered().Select(_records.Catalog))) : _records.Catalog(kind);
+    public RecordCatalog Catalog(RecordKind kind)
+    {
+        if (!kind.IsAll)
+        {
+            return _records.Catalog(kind);
+        }
+        Records.ReadCatalogs(Records.Kinds);
+        return _all = RecordCatalog.Of(kind, Records.Kinds.Select(_records.Catalog));
+    }
 
     /// <summary>The placed references of base objects; the first call reads every active plugin's references.</summary>
     public async Task<IReadOnlyList<IndexedReference>> ReferencesOf(IReadOnlyCollection<FormKey> bases)

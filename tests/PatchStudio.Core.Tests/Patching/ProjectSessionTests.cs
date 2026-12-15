@@ -958,6 +958,27 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void TheFiltersReadAsThePluginsGiveThemTheKeywordsOfATypeNoTraitOrFrameworkTakesAndAsTheProjectLeavesThemOfOneItEdits()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var mark = master.Keywords.AddNew("Mark");
+        var added = master.Keywords.AddNew("Added");
+        var coin = master.MiscItems.AddNew("Coin");
+        coin.Keywords = [mark.ToLink()];
+        var gem = master.MiscItems.AddNew("Gem");
+        var layer = new FakeLayer(_ => [], typeof(AddKeyword)) { Types = new HashSet<string> { "Armor" } };
+        var session = Open(tree, master, new FakePatcher("t", [new FakeTrait("armor", _ => []) { RecordTypes = new HashSet<string> { "Armor" } }], layers: [layer]));
+        session.Do([new AddRule(new Edit(gem.FormKey, new AddKeyword(new KeywordForm(added.FormKey))))]);
+        var all = RecordKinds.All("All");
+
+        var facts = session.FactsOn(all, session.Catalog(all).Records, TestContext.Current.CancellationToken);
+
+        facts.Keywords[coin.FormKey].ShouldBe(["Mark"]);
+        facts.Keywords[gem.FormKey].ShouldBe(["Added"]);
+    }
+
+    [Fact]
     public void AFrameworkWhoseFilesCannotBeReadFailsItsPatcherAtOpenAndTheOthersRun()
     {
         using var tree = new TempTree();

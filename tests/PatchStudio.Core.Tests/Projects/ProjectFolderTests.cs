@@ -64,7 +64,7 @@ public sealed class ProjectFolderTests
         {
             OutputNames = new Dictionary<string, string> { [EspWriter.Id] = "Armor Patch", ["kid"] = "Armor" },
             LowerRange = false,
-            KeywordIds = new Dictionary<string, uint> { ["PS_Tag"] = 0x801 },
+            Ids = new IdRegistry(new Dictionary<uint, PartId> { [0x800] = new(0, 0x801) }, new Dictionary<string, PartId> { ["PS_Tag"] = new(1, 0x802) }),
             Flags = built.Flags,
             Dismissals = built.Dismissals,
         };
@@ -89,7 +89,7 @@ public sealed class ProjectFolderTests
             project with { ActiveLayer = "a1" },
             project with { LowerRange = null },
             project with { OutputNames = new Dictionary<string, string>() },
-            project with { KeywordIds = new Dictionary<string, uint>() },
+            project with { Ids = IdRegistry.Empty },
             project with { Stack = [new LayerItem("a1"), new LayerItem("k2"), new LayerItem("off", Enabled: false)] },
             project with { Layers = [layers[0], layers[1] with { Target = "spid" }, layers[2]] },
             project with { Layers = [layers[0] with { Rules = [.. layers[0].Rules.Skip(1)] }, layers[1], layers[2]] },
@@ -134,12 +134,12 @@ public sealed class ProjectFolderTests
         var path = tree.Path("P");
         ProjectFolder.Save(path, Project.Of([]));
         var manifest = File.ReadAllText(tree.Path("P/project.xml"));
-        tree.File("P/ids.xml", """<ids xmlns="urn:patchstudio:project" version="9"><keywords><keyword editorId="PS_Tag" id="FFFFFF"/><keyword editorId="ps_tag" id="FFFFFE"/><keyword editorId="PS_Bad" id="xyz"/></keywords><future/></ids>""");
+        tree.File("P/ids.xml", """<ids xmlns="urn:patchstudio:project" version="9"><keywords><keyword editorId="PS_Tag" part="0" id="FFFFFF"/><keyword editorId="ps_tag" part="0" id="FFFFFE"/><keyword editorId="PS_Bad" part="0" id="xyz"/></keywords><future/></ids>""");
 
         var loaded = ProjectFolder.Load(path).Unwrap();
 
         loaded.ReadOnly.ShouldBeTrue();
-        loaded.Project.KeywordIds.ShouldBe(new Dictionary<string, uint> { ["PS_Tag"] = 0xFFFFFF });
+        loaded.Project.Ids.Keywords.ShouldBe(new Dictionary<string, PartId> { ["PS_Tag"] = new(0, 0xFFFFFF) });
         Should.Throw<ProblemException>(() => ProjectFolder.Save(path, loaded.Project with { Name = "Changed" })).Problem.ShouldBeOfType<WrittenByNewer>();
         File.ReadAllText(tree.Path("P/project.xml")).ShouldBe(manifest);
     }
@@ -205,7 +205,7 @@ public sealed class ProjectFolderTests
         using var tree = new TempTree();
         var project = new Project("Zipped", null, [new RulesLayer("a", "A", "kid", [Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(Heavy))))], [new CreateRecord("Location", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Den")])], [new LayerItem("a")], "a")
         {
-            KeywordIds = new Dictionary<string, uint> { ["PS_Tag"] = 0x801 },
+            Ids = new IdRegistry(new Dictionary<uint, PartId> { [0x800] = new(0, 0x801) }, new Dictionary<string, PartId> { ["PS_Tag"] = new(1, 0x802) }),
         };
         var zip = tree.Path("Zipped" + ProjectArchive.Extension);
         tree.File("busy/other.txt", "mine");

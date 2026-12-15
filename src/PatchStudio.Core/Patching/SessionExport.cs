@@ -19,7 +19,7 @@ internal sealed class SessionExport
 
     private readonly Lock _lock = new();
     private readonly Dictionary<EditType, string> _formats;
-    private readonly Dictionary<string, uint> _keywordIds;
+    private IdRegistry _ids;
     private readonly ModlistContext _modlist;
     private readonly SessionRecords _records;
     private readonly IReadOnlyList<IPatcher> _installed;
@@ -29,7 +29,7 @@ internal sealed class SessionExport
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="resolver">Finds the load order's records.</param>
-    /// <param name="project">The project as saved, with its formats and keyword IDs.</param>
+    /// <param name="project">The project as saved, with where its own forms stand in its plugins.</param>
     /// <param name="modlist">The modlist.</param>
     /// <param name="records">The session's records.</param>
     /// <param name="installed">The installed patchers, opened again over an export to find what runtime frameworks change back.</param>
@@ -40,10 +40,11 @@ internal sealed class SessionExport
     {
         (_modlist, _records, _installed, _state) = (modlist, records, installed, state);
         _formats = [];
-        _keywordIds = new Dictionary<string, uint>(project.KeywordIds, StringComparer.OrdinalIgnoreCase);
+        _ids = project.Ids;
         var addons = resolver.Kind("ArmorAddon");
         _release = data.Source.Release;
-        _plugin = new EspWriter(_release, data.LoadOrder, data.Language, keys => resolver.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open, KeywordId);
+        _plugin = new EspWriter(_release, data.LoadOrder, data.Language, keys => resolver.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open,
+            new PluginIds(() => Ids, () => _state().Project.LowerRange, Release));
         OneLayout = BuiltIn(_plugin);
     }
 
@@ -66,15 +67,26 @@ internal sealed class SessionExport
         }
     }
 
-    /// <summary>The ID each keyword no plugin defines has taken in a plugin export, by editor ID.</summary>
-    public IReadOnlyDictionary<string, uint> KeywordIds
+    /// <summary>Where the project's own forms stand in its plugins, as exports so far gave them.</summary>
+    public IdRegistry Ids
     {
         get
         {
             lock (_lock)
             {
-                return new Dictionary<string, uint>(_keywordIds, StringComparer.OrdinalIgnoreCase);
+                return _ids;
             }
+        }
+    }
+
+    /// <summary>Takes back the places of forms the project no longer has, so new forms may take them.</summary>
+    /// <param name="records">The local IDs of the records the project creates.</param>
+    /// <param name="keywords">The editor IDs of the keywords the project gives that no plugin defines.</param>
+    public void Reclaim(IReadOnlySet<uint> records, IReadOnlySet<string> keywords)
+    {
+        lock (_lock)
+        {
+            _ids = _ids.Reclaimed(records, keywords);
         }
     }
 
@@ -157,16 +169,11 @@ internal sealed class SessionExport
     private IReadOnlyList<IWriter> WritersOf(PatcherSessions patchers, PluginLayout layout) =>
         [.. layout == PluginLayout.One ? OneLayout : BuiltIn(_plugin.Laid(layout)), .. patchers.Writers];
 
-    // a keyword no plugin defines keeps the ID its first export gave it; created records count up from 0x800, these down from the top
-    private uint KeywordId(string editorId)
+    private void Release(IdRegistry released)
     {
         lock (_lock)
         {
-            if (!_keywordIds.TryGetValue(editorId, out var id))
-            {
-                _keywordIds[editorId] = id = _keywordIds.Values.Append(0x1000000u).Min() - 1;
-            }
-            return id;
+            _ids = _ids.With(released.Records, released.Keywords);
         }
     }
 }

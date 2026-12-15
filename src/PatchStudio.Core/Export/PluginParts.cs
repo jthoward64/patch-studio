@@ -3,6 +3,8 @@
 
 using Mutagen.Bethesda.Plugins;
 
+using PatchStudio.Core.Projects;
+
 namespace PatchStudio.Core.Export;
 
 /// <summary>A record of a built plugin, as a split weighs it.</summary>
@@ -18,31 +20,37 @@ internal sealed record Part(IReadOnlyList<FormKey> Records, bool Light);
 
 /// <param name="Parts">The plugins, the first under the export's own name.</param>
 /// <param name="Moved">The key each created record takes where it differs from the built one.</param>
-internal sealed record PartsLaid(IReadOnlyList<Part> Parts, IReadOnlyDictionary<FormKey, FormKey> Moved);
+/// <param name="Places">Where each created record stands.</param>
+internal sealed record PartsLaid(IReadOnlyList<Part> Parts, IReadOnlyDictionary<FormKey, FormKey> Moved, IReadOnlyDictionary<FormKey, PartId> Places);
 
-/// <summary>Lays a built plugin's records out over plugins.</summary>
 internal static class PluginParts
 {
+    // the highest ID a plugin may hold
+    private const uint MaxId = 0xFFFFFF;
+
     /// <param name="records">Every record of the built plugin, created ones keyed to <paramref name="keyOf"/> 0.</param>
     /// <param name="keyOf">The key of each plugin by index.</param>
-    /// <param name="light">The IDs a light plugin may create records with; null when the game has none.</param>
+    /// <param name="low">The lowest ID a created record may take.</param>
+    /// <param name="light">The highest ID a light plugin may hold; null when the game has none.</param>
     /// <param name="layout">The choices.</param>
     /// <param name="loadIndex">Where a plugin sits in the load order, so the plugins they patch follow it.</param>
-    public static PartsLaid Lay(IReadOnlyList<PartRecord> records, Func<int, ModKey> keyOf, (uint Low, uint High)? light, PluginLayout layout, Func<ModKey, int> loadIndex)
+    /// <param name="placed">Where created records already stand, by their key in the built plugin; they keep it.</param>
+    /// <param name="taken">Every place taken, those of forms no longer created included; no new record takes one.</param>
+    public static PartsLaid Lay(
+        IReadOnlyList<PartRecord> records, Func<int, ModKey> keyOf, uint low, uint? light, PluginLayout layout, Func<ModKey, int> loadIndex,
+        IReadOnlyDictionary<FormKey, PartId> placed, IReadOnlySet<PartId> taken)
     {
-        var capacity = light is { } range ? (int)(range.High - range.Low + 1) : 0;
         var created = records.Where(r => r.Created).ToList();
-        var chunks = layout.Light && layout.SpreadNew && light is not null && created.Count > capacity ? Chunks(created, capacity) : [created];
+        var places = Place(created, low, layout.Light ? light : null, layout.Light && layout.SpreadNew, placed, taken);
         var parts = new List<Filling>();
-        var partOf = new Dictionary<FormKey, int>();
-        foreach (var chunk in chunks)
+        var partOf = places.ToDictionary(p => p.Key, p => p.Value.Part);
+        foreach (var group in created.GroupBy(r => places[r.Key].Part).OrderBy(g => g.Key))
         {
-            var part = new Filling(parts.Count);
-            parts.Add(part);
-            chunk.ForEach(r => partOf[r.Key] = part.Index);
-            part.Add(chunk, Needs(chunk, partOf, keyOf, part.Index));
+            var part = Into(parts, group.Key);
+            List<PartRecord> all = [.. group];
+            part.Add(all, Needs(all, partOf, keyOf, part.Index));
         }
-        var start = chunks.Count > 1 ? chunks.Count : 0;
+        var start = parts.Count > 1 ? parts.Count : 0;
         var units = records.Where(r => !r.Created)
             .GroupBy(r => r.Key.ModKey)
             .OrderBy(g => loadIndex(g.Key))
@@ -72,23 +80,69 @@ internal static class PluginParts
             parts.Add(new Filling(0));
         }
         var moved = new Dictionary<FormKey, FormKey>();
-        var laid = new List<Part>();
-        foreach (var part in parts)
+        foreach (var record in created)
         {
-            var own = part.Records.Where(r => r.Created).Select(r => r.Key.ID).ToList();
-            var isLight = layout.Light && light is not null && own.Count <= capacity;
-            var ids = isLight ? Compact(own, light!.Value) : own.ToDictionary(id => id);
-            foreach (var record in part.Records.Where(r => r.Created))
+            var key = new FormKey(keyOf(places[record.Key].Part), places[record.Key].Id);
+            if (key != record.Key)
             {
-                var key = new FormKey(keyOf(part.Index), ids[record.Key.ID]);
-                if (key != record.Key)
-                {
-                    moved[record.Key] = key;
-                }
+                moved[record.Key] = key;
             }
-            laid.Add(new Part([.. part.Records.Select(r => r.Key)], isLight));
         }
-        return new PartsLaid(laid, moved);
+        List<Part> laid =
+        [
+            .. parts.Select(part => new Part(
+                [.. part.Records.Select(r => r.Key)],
+                layout.Light && light is { } high && part.Records.Where(r => r.Created).All(r => places[r.Key].Id <= high))),
+        ];
+        return new PartsLaid(laid, moved, places);
+    }
+
+    // the created records not placed take the lowest free IDs, a cluster at a time in the order they link, in the first plugin from the last one
+    // a cluster links to with room; a plugin has room up to the light limit when new records spread over light plugins, else up to the top
+    private static Dictionary<FormKey, PartId> Place(
+        List<PartRecord> created, uint low, uint? light, bool spread, IReadOnlyDictionary<FormKey, PartId> placed, IReadOnlySet<PartId> taken)
+    {
+        var places = created.Where(r => placed.ContainsKey(r.Key)).ToDictionary(r => r.Key, r => placed[r.Key]);
+        var used = taken.Concat(places.Values).GroupBy(p => p.Part).ToDictionary(g => g.Key, g => g.Select(p => p.Id).ToHashSet());
+        foreach (var cluster in Clusters([.. created.Where(r => !places.ContainsKey(r.Key))]))
+        {
+            var part = cluster.SelectMany(r => r.Links).Where(places.ContainsKey).Select(l => places[l].Part).DefaultIfEmpty().Max();
+            while (true)
+            {
+                var ids = Free(used.GetValueOrDefault(part) ?? [], low, spread && light is { } high ? high : MaxId, cluster.Count);
+                if (ids is null && spread)
+                {
+                    part++;
+                    continue;
+                }
+                ids ??= Free(used.GetValueOrDefault(part) ?? [], low, MaxId, cluster.Count) ?? throw new InvalidOperationException("No free IDs left in a plugin");
+                if (!used.TryGetValue(part, out var inPart))
+                {
+                    used[part] = inPart = [];
+                }
+                foreach (var (record, id) in cluster.Zip(ids))
+                {
+                    places[record.Key] = new PartId(part, id);
+                    inPart.Add(id);
+                }
+                break;
+            }
+        }
+        return places;
+    }
+
+    // the lowest count IDs from low to high not used; null when there are fewer
+    private static List<uint>? Free(HashSet<uint> used, uint low, uint high, int count)
+    {
+        var free = new List<uint>(count);
+        for (var id = low; id <= high && free.Count < count; id++)
+        {
+            if (!used.Contains(id))
+            {
+                free.Add(id);
+            }
+        }
+        return free.Count == count ? free : null;
     }
 
     private static Filling Into(List<Filling> parts, int index)
@@ -129,21 +183,6 @@ internal static class PluginParts
         }
         needs.Remove(keyOf(index));
         return needs;
-    }
-
-    // created records in plugins of at most capacity each, a record no later than any it links to
-    private static List<List<PartRecord>> Chunks(List<PartRecord> created, int capacity)
-    {
-        List<List<PartRecord>> chunks = [[]];
-        foreach (var cluster in Clusters(created))
-        {
-            if (chunks[^1].Count > 0 && chunks[^1].Count + cluster.Count > capacity)
-            {
-                chunks.Add([]);
-            }
-            chunks[^1].AddRange(cluster);
-        }
-        return chunks;
     }
 
     // records linking to each other in a ring, each cluster after every cluster it links to
@@ -191,25 +230,6 @@ internal static class PluginParts
             Visit(record);
         }
         return clusters;
-    }
-
-    // IDs in range keep their place; the rest take the free ones from the top, the highest first, so earlier IDs keep theirs as more are made
-    private static Dictionary<uint, uint> Compact(List<uint> ids, (uint Low, uint High) range)
-    {
-        var map = ids.Where(id => id >= range.Low && id <= range.High).ToDictionary(id => id);
-        var free = new Stack<uint>();
-        for (var id = range.Low; id <= range.High; id++)
-        {
-            if (!map.ContainsKey(id))
-            {
-                free.Push(id);
-            }
-        }
-        foreach (var id in ids.Where(id => !map.ContainsKey(id)).OrderDescending())
-        {
-            map[id] = free.Count > 0 ? free.Pop() : id;
-        }
-        return map;
     }
 
     private sealed class Filling(int index)

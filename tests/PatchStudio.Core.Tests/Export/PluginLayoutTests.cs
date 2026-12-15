@@ -60,10 +60,10 @@ public sealed class PluginLayoutTests
     }
 
     [Fact]
-    public void LightRenumbersNewRecordsOutsideTheRangeAndKeepsLinksToThem()
+    public void LightGivesANewRecordTheLowestFreeIdAndKeepsLinksToIt()
     {
         using var tree = new TempTree();
-        var setup = Setup(tree, 2, keywordId: _ => 0xFFFFFF);
+        var setup = Setup(tree, 2);
 
         var result = setup.Writer.Laid(new PluginLayout(Light: true)).Write(setup.Request("Light"));
 
@@ -71,7 +71,7 @@ public sealed class PluginLayoutTests
         using var patch = Read(tree, "Light.esp");
         patch.ModHeader.Flags.HasFlag(SkyrimModHeader.HeaderFlag.Small).ShouldBeTrue();
         var keyword = patch.Keywords.ShouldHaveSingleItem();
-        keyword.FormKey.ID.ShouldBeLessThanOrEqualTo(0xFFFu);
+        keyword.FormKey.ID.ShouldBe(1u);
         patch.Armors.ShouldAllBe(a => a.Keywords!.Single().FormKey == keyword.FormKey);
     }
 
@@ -81,8 +81,7 @@ public sealed class PluginLayoutTests
         using var tree = new TempTree();
         var probe = Setup(tree, 1);
         var capacity = probe.Writer.Shape(probe.Request("Spread")).LightCapacity;
-        var ids = new Dictionary<string, uint>();
-        var setup = Setup(tree, 1, keywordId: k => ids.TryGetValue(k, out var id) ? id : ids[k] = 0xFFFFFF - (uint)ids.Count, keywords: capacity + 5);
+        var setup = Setup(tree, 1, keywords: capacity + 5);
 
         var shape = setup.Writer.Shape(setup.Request("Spread"));
         var result = setup.Writer.Laid(new PluginLayout(Light: true, SpreadNew: true)).Write(setup.Request("Spread"));
@@ -123,7 +122,7 @@ public sealed class PluginLayoutTests
     private sealed record Setting(EspWriter Writer, IReadOnlyList<FormKey> Armors, Func<string, WriteRequest> Request);
 
     // mods each defining one armor, every armor renamed and given the export's own keywords
-    private static Setting Setup(TempTree tree, int mods, Func<string, uint>? keywordId = null, int keywords = 1)
+    private static Setting Setup(TempTree tree, int mods, PluginIds? ids = null, int keywords = 1)
     {
         var root = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var names = Enumerable.Range(1, mods).Select(i => $"Mod{i:D3}").ToList();
@@ -147,7 +146,7 @@ public sealed class PluginLayoutTests
         ];
         var records = resolver.Resolve(armors, [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
-        var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), keywordIds: keywordId);
+        var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), ids: ids);
         return new Setting(writer, armors, name => new WriteRequest(edits, records, modlist, tree.Path("out"), name));
     }
 

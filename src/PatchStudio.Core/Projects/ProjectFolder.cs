@@ -64,7 +64,7 @@ public static class ProjectFolder
             }
             layers.Add(layer);
         }
-        var keywordIds = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+        var registry = IdRegistry.Empty;
         var ids = Path.Combine(folder, IdsFile);
         if (File.Exists(ids))
         {
@@ -73,7 +73,7 @@ public static class ProjectFolder
                 return problem;
             }
             newer |= loaded.FromNewerVersion;
-            keywordIds = new(IdsXml.FromXml(loaded.Root), StringComparer.OrdinalIgnoreCase);
+            registry = IdsXml.FromXml(loaded.Root);
         }
         IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind> flags = new Dictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind>();
         var annotations = Path.Combine(folder, AnnotationsFile);
@@ -97,7 +97,7 @@ public static class ProjectFolder
             newer |= loaded.FromNewerVersion;
             dismissals = DismissalsXml.FromXml(loaded.Root);
         }
-        return Result.Ok(new LoadedProject(project with { Layers = layers, KeywordIds = keywordIds, Flags = flags, Dismissals = dismissals }, newer));
+        return Result.Ok(new LoadedProject(project with { Layers = layers, Ids = registry, Flags = flags, Dismissals = dismissals }, newer));
     }
 
     /// <summary>Writes the project into the folder, creating it, and removes the files of layers it no longer holds.</summary>
@@ -117,7 +117,7 @@ public static class ProjectFolder
         {
             XmlFormat.Save(LayerPath(folder, layer.Id), LayerXml.ToXml(layer));
         }
-        XmlFormat.Save(Path.Combine(folder, IdsFile), IdsXml.ToXml(project.KeywordIds));
+        XmlFormat.Save(Path.Combine(folder, IdsFile), IdsXml.ToXml(project.Ids));
         XmlFormat.Save(Path.Combine(folder, AnnotationsFile), AnnotationsXml.ToXml(project.Flags));
         XmlFormat.Save(Path.Combine(folder, DismissalsFile), DismissalsXml.ToXml(project.Dismissals));
         XmlFormat.Save(Path.Combine(folder, ManifestFile), ManifestXml.ToXml(project));

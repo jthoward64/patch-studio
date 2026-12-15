@@ -29,8 +29,8 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>The suggested Traits the user dismissed, by qualified name, for each record with any; Recipes no longer suggest them there.</summary>
     public IReadOnlyDictionary<FormKey, IReadOnlySet<string>> Dismissals { get; init; } = new Dictionary<FormKey, IReadOnlySet<string>>();
 
-    /// <summary>The ID each keyword no plugin defines takes in a plugin export, by editor ID, given on the first export that needs it and kept.</summary>
-    public IReadOnlyDictionary<string, uint> KeywordIds { get; init; } = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Where the project's own forms stand in its exported plugins, given on the first export that carries each and kept.</summary>
+    public IdRegistry Ids { get; init; } = IdRegistry.Empty;
 
     /// <summary>A project with one empty Plugin layer, active.</summary>
     public static Project New(string name, ModlistIdentity? modlist) => Of([], name, modlist);
@@ -71,11 +71,11 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         && LowerRange == other.LowerRange
         && Stack.SequenceEqual(other.Stack)
         && Layers.OrderBy(l => l.Id, StringComparer.Ordinal).SequenceEqual(other.Layers.OrderBy(l => l.Id, StringComparer.Ordinal))
-        && Same(OutputNames, other.OutputNames, StringComparer.Ordinal)
-        && Same(KeywordIds, other.KeywordIds, EqualityComparer<uint>.Default)
+        && Same(OutputNames, other.OutputNames)
+        && Ids.SameAs(other.Ids)
         && Flags.Count == other.Flags.Count && Flags.All(f => other.Flags.GetValueOrDefault(f.Key) == f.Value)
         && Dismissals.Count == other.Dismissals.Count && Dismissals.All(d => other.Dismissals.TryGetValue(d.Key, out var traits) && traits.SetEquals(d.Value));
 
-    private static bool Same<T>(IReadOnlyDictionary<string, T> first, IReadOnlyDictionary<string, T> second, IEqualityComparer<T> values) =>
-        first.Count == second.Count && first.All(f => second.TryGetValue(f.Key, out var value) && values.Equals(f.Value, value));
+    private static bool Same(IReadOnlyDictionary<string, string> first, IReadOnlyDictionary<string, string> second) =>
+        first.Count == second.Count && first.All(f => second.TryGetValue(f.Key, out var value) && f.Value == value);
 }

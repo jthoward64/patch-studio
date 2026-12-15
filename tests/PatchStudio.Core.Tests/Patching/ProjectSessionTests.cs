@@ -668,7 +668,7 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void ACreatedRecordKeepsItsProjectFormIdInTheExportedPluginAndKeywordsTheExportDefinesTakeLaterOnes()
+    public void CreatedRecordsAndKeywordsAnExportDefinesTakeTheLowestFreeIdsInTheOrderTheProjectMadeThem()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
@@ -688,8 +688,44 @@ public sealed class ProjectSessionTests
 
         result.Problems.ShouldBeEmpty();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
-        patch.Locations.Select(l => (l.EditorID, l.FormKey)).ShouldBe([("PS_Den", new FormKey(patch.ModKey, den.ID)), ("PS_Hall", new FormKey(patch.ModKey, hall.ID))], ignoreOrder: true);
-        patch.Keywords.ShouldHaveSingleItem().FormKey.ID.ShouldBeGreaterThan(hall.ID);
+        patch.Locations.Select(l => (l.EditorID, l.FormKey)).ShouldBe([("PS_Den", new FormKey(patch.ModKey, 1)), ("PS_Hall", new FormKey(patch.ModKey, 2))], ignoreOrder: true);
+        patch.Locations.Single(l => l.EditorID == "PS_Hall").Name!.String.ShouldBe("The Hall");
+        patch.Keywords.ShouldHaveSingleItem().FormKey.ID.ShouldBe(3u);
+    }
+
+    [Fact]
+    public void ACreatedRecordKeepsItsIdAcrossExportsOneTakenOutLeavesItsIdRetiredUntilReclaimedAndNewOnesTakeTheLowestFree()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        FormKey Local(uint id) => new(ProjectRecords.Plugin, id);
+        var session = Open(tree, master, Project.Of([new CreateRecord("Location", Local(0x800), "PS_Den"), new CreateRecord("Location", Local(0x801), "PS_Camp")]), new FakePatcher("t", []));
+        IReadOnlyDictionary<string, uint> Exported(string name)
+        {
+            ExportRun.Write(session, ExportFormat.Plugin, tree.Path(name), "Out", zip: false).Problems.ShouldBeEmpty();
+            using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path($"{name}/Out.esp"), SkyrimRelease.SkyrimSE);
+            return patch.Locations.ToDictionary(l => l.EditorID!, l => l.FormKey.ID);
+        }
+
+        var first = Exported("first");
+        session.Edit(p => p with { Layers = [.. p.Layers.Select(l => l with { Created = [.. l.Created.Where(c => c.Record != Local(0x800))] })] });
+        session.Do([new CreateRecord("Location", Local(0x802), "PS_Cave")]);
+        var second = Exported("second");
+        session.ReclaimRetiredIds();
+        session.Do([new CreateRecord("Location", Local(0x803), "PS_Hut")]);
+        var third = Exported("third");
+
+        first["PS_Camp"].ShouldBe(first["PS_Den"] + 1);
+        first["PS_Den"].ShouldBe(1u);
+        second.ShouldBe(new Dictionary<string, uint> { ["PS_Camp"] = first["PS_Camp"], ["PS_Cave"] = first["PS_Camp"] + 1 }, ignoreOrder: true);
+        third.ShouldBe(new Dictionary<string, uint> { ["PS_Camp"] = first["PS_Camp"], ["PS_Cave"] = first["PS_Camp"] + 1, ["PS_Hut"] = first["PS_Den"] }, ignoreOrder: true);
+        session.Project.Ids.Records.ShouldBe(new Dictionary<uint, PartId>
+        {
+            [0x801] = new(0, first["PS_Camp"]),
+            [0x802] = new(0, first["PS_Camp"] + 1),
+            [0x803] = new(0, first["PS_Den"]),
+        }, ignoreOrder: true);
     }
 
     [Fact]
@@ -719,7 +755,7 @@ public sealed class ProjectSessionTests
 
         second["PS_Zed"].ShouldBe(first["PS_Zed"]);
         second["PS_Able"].ShouldNotBe(first["PS_Zed"]);
-        session.Project.KeywordIds.ShouldBe(second);
+        session.Project.Ids.Keywords.ToDictionary(k => k.Key, k => k.Value.Id).ShouldBe(second);
         third.ShouldBe(new Dictionary<string, uint> { ["PS_Able"] = second["PS_Able"] });
     }
 

@@ -262,6 +262,21 @@ public sealed class ProjectSession
     /// <summary>Each enabled layer whose writer cannot express all it makes; the export leaves those Edits out.</summary>
     public IReadOnlyList<Problem> LayerProblems => _history.LayerProblems(_history.State);
 
+    /// <summary>Takes back the places in its plugins of forms the project no longer has, in any layer, so new forms may take them.</summary>
+    public void ReclaimRetiredIds()
+    {
+        var state = _history.State;
+        static string? Named(Change change) => change switch
+        {
+            AddKeyword { Keyword: RuntimeKeyword named } => named.EditorId,
+            RemoveKeyword { Keyword: RuntimeKeyword named } => named.EditorId,
+            _ => null,
+        };
+        var keywords = state.Project.Layers.SelectMany(l => l.Rules).SelectMany(r => r.Changes).Concat(state.Replay.All.Select(e => e.Edit.Change))
+            .Select(Named).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _export.Reclaim(state.Project.Layers.SelectMany(l => l.Created).Select(c => c.Record.ID).ToHashSet(), keywords);
+    }
+
     /// <summary>What is wrong with where the project's output is installed: plugins loading after its plugin.</summary>
     public IReadOnlyList<Problem> OutputProblems => Installed is { After.Count: > 0 } installed ? [new PluginsAfterProject(installed.Plugins[0], installed.After)] : [];
 
@@ -289,7 +304,7 @@ public sealed class ProjectSession
     public IReadOnlySet<FormKey> Created => _records.Created;
 
     /// <summary>The project as it stands, as it is saved.</summary>
-    public Project Project => _history.State.Project with { KeywordIds = _export.KeywordIds };
+    public Project Project => _history.State.Project with { Ids = _export.Ids };
 
     /// <summary>The actions <see cref="Replay"/> replays: the enabled layers' in game order.</summary>
     public IReadOnlyList<ProjectAction> Actions => _history.State.Actions;

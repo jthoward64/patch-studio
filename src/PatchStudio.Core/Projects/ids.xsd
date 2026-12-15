@@ -11,19 +11,26 @@ SPDX-License-Identifier: GPL-3.0-only
   <xs:element name="ids">
     <xs:complexType>
       <xs:sequence>
+        <!-- the records the project creates, by the local ID of their placeholder FormKey -->
+        <xs:element name="records" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="record" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="local" type="p:id" use="required"/>
+                  <xs:attributeGroup ref="p:place"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
         <xs:element name="keywords" minOccurs="0">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="keyword" minOccurs="0" maxOccurs="unbounded">
                 <xs:complexType>
                   <xs:attribute name="editorId" type="xs:string" use="required"/>
-                  <xs:attribute name="id" use="required">
-                    <xs:simpleType>
-                      <xs:restriction base="xs:string">
-                        <xs:pattern value="[0-9A-F]{6}"/>
-                      </xs:restriction>
-                    </xs:simpleType>
-                  </xs:attribute>
+                  <xs:attributeGroup ref="p:place"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>
@@ -33,4 +40,16 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
     </xs:complexType>
   </xs:element>
+
+  <xs:simpleType name="id">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9A-F]{6}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- which exported plugin, 0 for the first, and the ID in it -->
+  <xs:attributeGroup name="place">
+    <xs:attribute name="part" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="id" type="p:id" use="required"/>
+  </xs:attributeGroup>
 </xs:schema>

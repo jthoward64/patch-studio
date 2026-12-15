@@ -11,6 +11,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists.LoadOrder;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Export;
@@ -21,7 +22,7 @@ namespace PatchStudio.Core.Export;
 /// <param name="language">The language names are written in.</param>
 /// <param name="resolve">Finds records' winning versions, for the armor addons that follow an armor's biped slots; null leaves addons alone.</param>
 /// <param name="open">Opens a plugin, for records that sit inside others such as cells; null leaves those unwritten.</param>
-/// <param name="keywordIds">The ID a keyword no plugin defines takes, by editor ID; null gives each the plugin's next.</param>
+/// <param name="ids">Where the project's own forms stand and what to tell of new ones; null gives each the lowest free ID and keeps nothing.</param>
 /// <param name="layout">How the records are laid out over plugins; null for one full plugin.</param>
 public sealed class EspWriter(
     GameRelease release,
@@ -29,7 +30,7 @@ public sealed class EspWriter(
     Language language,
     Func<IReadOnlyCollection<FormKey>, IReadOnlyDictionary<FormKey, ResolvedRecord>>? resolve = null,
     Func<ModKey, IModDisposeGetter>? open = null,
-    Func<string, uint>? keywordIds = null,
+    PluginIds? ids = null,
     PluginLayout? layout = null)
     : IWriter
 {
@@ -44,12 +45,12 @@ public sealed class EspWriter(
     public bool CanExpress(Edit edit, IRecordContext target) => RecordPatcher.CanCarry(_mutator, edit, target);
 
     /// <summary>The same writer, laying its records out as given.</summary>
-    public EspWriter Laid(PluginLayout laid) => new(release, loadOrder, language, resolve, open, keywordIds, laid);
+    public EspWriter Laid(PluginLayout laid) => new(release, loadOrder, language, resolve, open, ids, laid);
 
     public WriteResult Write(WriteRequest request)
     {
         var built = Build(request);
-        var parts = Parts(built, KeyOf(request.Name));
+        var (parts, released) = Parts(built, KeyOf(request.Name));
         Directory.CreateDirectory(request.OutputDirectory);
         var order = new MastersListOrderingByLoadOrder(loadOrder.Active.Select(p => p.ModKey).Concat(parts.Select(p => p.ModKey)).Distinct());
         foreach (var part in parts)
@@ -59,8 +60,11 @@ public sealed class EspWriter(
                 MastersListContent = MastersListContentOption.NoCheck,
                 MastersListOrdering = order,
                 TargetLanguageOverride = language,
+                MinimumFormID = ids?.LowerRange() is { } lower ? new ForceLowerFormIdRangeOption { ForceLowerRangeSetting = lower } : new AutomaticLowerFormIdRangeOption(),
+                LowerRangeDisallowedHandler = new AddPlaceholderMasterIfLowerRangeDisallowed { ModKey = loadOrder.Active.FirstOrDefault()?.ModKey },
             });
         }
+        ids?.Released(released);
         return new WriteResult([.. parts.Select(p => p.ModKey.FileName.String)], built.Problems);
     }
 
@@ -71,12 +75,14 @@ public sealed class EspWriter(
         var keyOf = KeyOf(request.Name);
         var light = LightRange(built.Patch);
         var records = Weigh(built, _mutator.Records(built.Patch));
-        var split = PluginParts.Lay(records, keyOf, light, new PluginLayout(Split: true), LoadIndex);
+        var split = Lay(built, records, keyOf, new PluginLayout(Split: true));
         return new PluginShape(
-            Masters(built.Patch, built.Winners.Values).Count(), split.Parts.Count, records.Count(r => r.Created), light is { } range ? (int)(range.High - range.Low + 1) : 0);
+            Masters(built.Patch, built.Winners.Values).Count(), split.Parts.Count, records.Count(r => r.Created), light is { } high ? (int)(high - Low(built.Patch) + 1) : 0);
     }
 
-    private sealed record Built(IMod Patch, Dictionary<FormKey, ModKey> Winners, List<Problem> Problems);
+    // created: the key in the patch of each record the project creates, by its placeholder; defined: the key of each keyword it defines, by editor ID
+    private sealed record Built(
+        IMod Patch, Dictionary<FormKey, ModKey> Winners, List<Problem> Problems, Dictionary<FormKey, FormKey> Created, IReadOnlyDictionary<string, FormKey> Defined);
 
     // every Edit in one plugin, with the plugin whose version each override overrides
     private Built Build(WriteRequest request)
@@ -84,7 +90,8 @@ public sealed class EspWriter(
         var patch = ModFactory.Activator(KeyOf(request.Name)(0), release);
         // created records keep their project IDs, so records the export defines start past them
         patch.NextFormID = request.Records.Keys.Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID + 1).Append(patch.NextFormID).Max();
-        var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => _mutator.DefineKeyword(patch, editorId, keywordIds?.Invoke(editorId))), request.Modlist);
+        var defined = new Dictionary<string, FormKey>(StringComparer.OrdinalIgnoreCase);
+        var patcher = new RecordPatcher(_mutator, new KeywordResolver(request.Modlist, editorId => defined[editorId] = _mutator.DefineKeyword(patch, editorId, null)), request.Modlist);
         var problems = new List<Problem>();
         var winners = new Dictionary<FormKey, ModKey>();
         var addons = new Dictionary<FormKey, IMajorRecord>();
@@ -128,26 +135,54 @@ public sealed class EspWriter(
         HashSet<FormKey> unwritten = [.. Links(patch).Where(k => k.ModKey == ProjectRecords.Plugin && !created.ContainsKey(k))];
         problems.AddRange(unwritten.Select(k => new LinkCleared(k)));
         patch.RemapLinks(created.Concat(unwritten.Select(k => KeyValuePair.Create(k, FormKey.Null))).ToDictionary());
-        return new Built(patch, winners, problems);
+        return new Built(patch, winners, problems, created, defined);
     }
 
     private static Func<int, ModKey> KeyOf(string name) => i => ModKey.FromFileName(i == 0 ? $"{name}.esp" : $"{name} {i + 1}.esp");
 
     private int LoadIndex(ModKey plugin) => _loadIndex.Value.GetValueOrDefault(plugin, int.MaxValue);
 
-    // the IDs below the default range need a master, which a plugin of new records alone lacks
-    private static (uint Low, uint High)? LightRange(IMod patch) =>
-        patch.CanBeSmallMaster ? (patch.GetDefaultInitialNextFormID(forceUseLowerFormIDRanges: false), FormID.SmallIdMask) : null;
+    // the highest ID a light plugin holds; null when the game has none
+    private static uint? LightRange(IMod patch) => patch.CanBeSmallMaster ? FormID.SmallIdMask : null;
 
-    // the built plugin as the layout spreads it; itself when it stays whole
-    private List<IMod> Parts(Built built, Func<int, ModKey> keyOf)
+    // the lowest ID the project's own forms take; never 0, which some tools read as no form
+    private uint Low(IMod patch) => Math.Max(1u, patch.GetDefaultInitialNextFormID(ids?.LowerRange()));
+
+    // the records laid out, the project's own forms where the registry puts them
+    private PartsLaid Lay(Built built, IReadOnlyList<PartRecord> records, Func<int, ModKey> keyOf, PluginLayout layout)
+    {
+        var registry = ids?.Registry() ?? IdRegistry.Empty;
+        var placed = new Dictionary<FormKey, PartId>();
+        foreach (var (local, key) in built.Created)
+        {
+            if (registry.Records.TryGetValue(local.ID, out var place))
+            {
+                placed[key] = place;
+            }
+        }
+        foreach (var (editorId, key) in built.Defined)
+        {
+            if (registry.Keywords.TryGetValue(editorId, out var place))
+            {
+                placed[key] = place;
+            }
+        }
+        return PluginParts.Lay(records, keyOf, Low(built.Patch), LightRange(built.Patch), layout, LoadIndex, placed, registry.Taken);
+    }
+
+    // the built plugin as the layout spreads it, itself when it stays whole, with the places it gave forms the registry has none for
+    private (List<IMod> Parts, IdRegistry Released) Parts(Built built, Func<int, ModKey> keyOf)
     {
         var records = _mutator.Records(built.Patch).ToList();
-        var laid = PluginParts.Lay(Weigh(built, records), keyOf, LightRange(built.Patch), _layout, LoadIndex);
+        var laid = Lay(built, Weigh(built, records), keyOf, _layout);
+        var registry = ids?.Registry() ?? IdRegistry.Empty;
+        var released = new IdRegistry(
+            built.Created.Where(c => !registry.Records.ContainsKey(c.Key.ID) && laid.Places.ContainsKey(c.Value)).ToDictionary(c => c.Key.ID, c => laid.Places[c.Value]),
+            built.Defined.Where(d => !registry.Keywords.ContainsKey(d.Key) && laid.Places.ContainsKey(d.Value)).ToDictionary(d => d.Key, d => laid.Places[d.Value], StringComparer.OrdinalIgnoreCase));
         if (laid.Parts.Count == 1 && laid.Moved.Count == 0)
         {
             Finish(built.Patch, built.Winners, laid.Parts[0].Light);
-            return [built.Patch];
+            return ([built.Patch], released);
         }
         var byKey = records.ToDictionary(r => r.Record.FormKey);
         var parts = new List<IMod>();
@@ -170,7 +205,7 @@ public sealed class EspWriter(
             Finish(mod, built.Winners, part.Light);
             parts.Add(mod);
         }
-        return parts;
+        return (parts, released);
     }
 
     private void Finish(IMod part, Dictionary<FormKey, ModKey> winners, bool light)

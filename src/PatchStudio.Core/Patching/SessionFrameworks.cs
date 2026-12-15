@@ -161,8 +161,12 @@ internal sealed class SessionFrameworks
         Runtime.Layers.Select((l, i) => l.Info.Changes.Contains(typeof(SetName)) || l.Info.Changes.Contains(typeof(AddNameTag))
             || (slotted && (l.Info.Changes.Contains(typeof(AddBipedSlot)) || l.Info.Changes.Contains(typeof(RemoveBipedSlot)))) ? i + 1 : 0).DefaultIfEmpty().Max();
 
-    /// <summary>Whether a runtime layer run for what a record list shows reads other records, so a change to any record may change what it shows of every one.</summary>
-    public bool ListedLayersRead(bool slotted) => Runtime.Layers.Take(ListedLayers(slotted)).Any(l => l.Info.Reads is { Count: > 0 });
+    /// <summary>Whether a runtime layer run for what a record list shows reads records of a type a change touched, so the change may change what it shows
+    /// of every one.</summary>
+    /// <param name="slotted">Whether the list shows slots.</param>
+    /// <param name="touched">Whether the change touched records of the type.</param>
+    public bool ListedLayersRead(bool slotted, Func<string, bool> touched) =>
+        Runtime.Layers.Take(ListedLayers(slotted)).Any(l => l.Info.Reads is { } reads && reads.Any(touched));
 
     // each layer's rules are listed only when someone reads the debug log
     private void LogOpened()

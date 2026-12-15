@@ -553,7 +553,7 @@ public sealed class ProjectSession
     /// <param name="replay">What the change replayed to.</param>
     /// <returns>Those the change touched; null when any may differ.</returns>
     public IReadOnlySet<FormKey>? Relisted(RecordKind kind, ReplayResult replay) =>
-        replay.Changed is { } changed && !_history.State.Frameworks.ListedLayersRead(kind.Slotted) ? changed : null;
+        replay.Changed is { } changed && !_history.State.Frameworks.ListedLayersRead(kind.Slotted, type => changed.Any(k => Modlist.IsRecordType(k, type) != false)) ? changed : null;
 
     /// <summary>The record after the plugins: with each runtime framework that changes it in turn, then with the project's Edits.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>

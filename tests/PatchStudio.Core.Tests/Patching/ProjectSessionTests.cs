@@ -943,11 +943,12 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void AChangeListsAgainOnlyTheRecordsItChangedUnlessAListedLayerReadsOthers()
+    public void AChangeListsAgainOnlyTheRecordsItChangedUnlessAListedLayerReadsOthersOfATypeItChanged()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var cuirass = master.Armors.AddNew("Cuirass");
+        var addon = master.ArmorAddons.AddNew("CuirassAA");
         master.Armors.AddNew("Boots");
         var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
         var session = Open(tree, master, new FakePatcher("t", [tag]));
@@ -960,6 +961,12 @@ public sealed class ProjectSessionTests
         session.Relisted(armor, session.Do([new SetFlag(FlagKind.Done, [cuirass.FormKey])])).ShouldBe([cuirass.FormKey]);
         read.Relisted(armor, read.Do([new ApplyTrait("t:tag", [cuirass.FormKey])])).ShouldBeNull();
         session.Relisted(armor, session.Undo()).ShouldBe([cuirass.FormKey]);
+
+        using var third = new TempTree();
+        var addons = new FakeLayer(r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Prefix, "[A]"))], typeof(AddNameTag)) { Reads = new HashSet<string> { "ArmorAddon" } };
+        var readsAddons = Open(third, master, new FakePatcher("t", [tag], layers: [addons]));
+        readsAddons.Relisted(armor, readsAddons.Do([new ApplyTrait("t:tag", [cuirass.FormKey])])).ShouldBe([cuirass.FormKey]);
+        readsAddons.Relisted(armor, readsAddons.Do([new SetFlag(FlagKind.Done, [addon.FormKey])])).ShouldBeNull();
     }
 
     [Fact]

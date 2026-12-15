@@ -67,7 +67,7 @@ internal static partial class FisTreeTags
     public static readonly Func<string, bool> Quests = In(
         "Brotherhood", "Minutemen", "Institute", "Railroad", "VaultTec", "Companion", "Quest", "MainQuest", "DiamondCity", "Goodneighbor", "Cabot", "Robot",
         "FarHarbor", "Acadia", "Atom", "Harbor", "NukaWorld", "Raid", "Vault4", "Storyteller", "Military", "GRS", "MrJC", "SS2Leader", "MAXGoggle",
-        "MAXSmile", "GFH", "Ghoul");
+        "MAXSmile", "GFH", "Ghoul", "BOG");
 
     public static readonly Func<string, bool> Locations = In("Skylane", "Camper", "RedRocket");
 
@@ -80,7 +80,7 @@ internal static partial class FisTreeTags
 
     public static readonly Func<string, bool> Flags = In("CA", "CN", "DE", "Enc", "FR", "IT", "KZ", "N7", "RU", "UA", "USA", "USSR", "UZ", "VE");
 
-    public static readonly Func<string, bool> StoryWealth = In("BOG", "SW");
+    public static readonly Func<string, bool> StoryWealth = In("SW");
 
     private static Func<string, bool> In(params string[] tags)
     {

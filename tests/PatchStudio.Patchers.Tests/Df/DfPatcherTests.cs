@@ -18,6 +18,37 @@ public sealed class DfPatcherTests
     private readonly SkyrimMod _master = new(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
 
     [Fact]
+    public void AfterLinesChangeARecordExpandsAsBeforeUnlessItsOwnLineOrOneOfItsKeywordsChanged()
+    {
+        var sharp = _master.Keywords.AddNew("PS_Sharp");
+        var plate = _master.Armors.AddNew("Plate");
+        var sword = _master.Weapons.AddNew("Sword");
+        sword.Keywords = [sharp.ToLink()];
+        var coin = _master.MiscItems.AddNew("Coin");
+        var rock = _master.MiscItems.AddNew("Rock");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Dll] = [];
+        string Id(Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record) => $"0x{record.FormKey.ID:X}~Skyrim.esm";
+        modlist.Files["A_DESC.ini"] = $"{Id(plate)}|Plain\n{Id(coin)}|Gold\nPS_Sharp|Cuts\n";
+        var before = BuiltPatchers.Open("df", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        modlist.Files["A_DESC.ini"] = $"{Id(plate)}|Polished\n{Id(coin)}|Gold\nPS_Sharp|Slices\n{Id(rock)}|Grey\n";
+        var after = BuiltPatchers.Open("df", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        bool Alike(Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record)
+        {
+            var context = modlist.Context(record);
+            var alike = after.ExpandsAsBefore(before, context, [.. before.Expand(context)]);
+            if (alike)
+            {
+                after.Expand(context).ShouldBe(before.Expand(context));
+            }
+            return alike;
+        }
+
+        (Alike(plate), Alike(sword), Alike(coin), Alike(rock)).ShouldBe((false, false, true, false));
+    }
+
+    [Fact]
     public void GivesRecordsTheDescriptionsTheFilesGiveThemOrTheirKeywordsAsDescriptionFrameworkReadsThem()
     {
         var sharp = _master.Keywords.AddNew("PS_Sharp");

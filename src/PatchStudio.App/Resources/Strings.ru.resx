@@ -4278,4 +4278,22 @@
   <data name="SynthesisFailed" xml:space="preserve">
     <value>{0} не запустился: {1}</value>
   </data>
+  <data name="MenuImportLayersZip" xml:space="preserve">
+    <value>Импорт слоё_в из ZIP…</value>
+  </data>
+  <data name="ImportLayersTitle" xml:space="preserve">
+    <value>Импорт слоёв из {0}</value>
+  </data>
+  <data name="ImportLayersIntro" xml:space="preserve">
+    <value>Отмеченные слои попадут в этот проект, слои каждого раздела в папку с именем исходного проекта. Создаваемые ими записи получат ID этого проекта.</value>
+  </data>
+  <data name="ImportLayersImport" xml:space="preserve">
+    <value>_Импорт</value>
+  </data>
+  <data name="ImportLayersAnnotations" xml:space="preserve">
+    <value>Перенести также _флаги проверки и отклонённые предложения</value>
+  </data>
+  <data name="ImportLayersGap" xml:space="preserve">
+    <value>Слой {0} правит записи ({1}), которые создаёт невыбранный слой; в этом проекте их не будет.</value>
+  </data>
 </root>

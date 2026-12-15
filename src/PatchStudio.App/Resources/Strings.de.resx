@@ -4278,4 +4278,22 @@
   <data name="SynthesisFailed" xml:space="preserve">
     <value>{0} lief nicht: {1}</value>
   </data>
+  <data name="MenuImportLayersZip" xml:space="preserve">
+    <value>E_benen aus ZIP importieren…</value>
+  </data>
+  <data name="ImportLayersTitle" xml:space="preserve">
+    <value>Ebenen aus {0} importieren</value>
+  </data>
+  <data name="ImportLayersIntro" xml:space="preserve">
+    <value>Die angehakten Ebenen kommen in dieses Projekt, die jedes Abschnitts in einen Ordner mit dem Namen des Herkunftsprojekts. Records, die sie erzeugen, erhalten IDs dieses Projekts.</value>
+  </data>
+  <data name="ImportLayersImport" xml:space="preserve">
+    <value>_Importieren</value>
+  </data>
+  <data name="ImportLayersAnnotations" xml:space="preserve">
+    <value>Auch seine Prüf_markierungen und verworfenen Vorschläge übernehmen</value>
+  </data>
+  <data name="ImportLayersGap" xml:space="preserve">
+    <value>Ebene {0} ändert {1} Records, die eine ausgelassene Ebene erzeugt und die dieses Projekt nicht haben wird.</value>
+  </data>
 </root>

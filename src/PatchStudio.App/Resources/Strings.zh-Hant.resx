@@ -4278,4 +4278,22 @@
   <data name="SynthesisFailed" xml:space="preserve">
     <value>{0} 未執行：{1}</value>
   </data>
+  <data name="MenuImportLayersZip" xml:space="preserve">
+    <value>從 ZIP 匯入圖層(_L)…</value>
+  </data>
+  <data name="ImportLayersTitle" xml:space="preserve">
+    <value>從 {0} 匯入圖層</value>
+  </data>
+  <data name="ImportLayersIntro" xml:space="preserve">
+    <value>勾選的圖層將匯入此專案，每個分區的圖層放入以來源專案命名的資料夾。它們建立的記錄使用此專案的 ID。</value>
+  </data>
+  <data name="ImportLayersImport" xml:space="preserve">
+    <value>匯入(_I)</value>
+  </data>
+  <data name="ImportLayersAnnotations" xml:space="preserve">
+    <value>同時匯入其審閱標記和已忽略的建議(_F)</value>
+  </data>
+  <data name="ImportLayersGap" xml:space="preserve">
+    <value>圖層 {0} 編輯了 {1} 筆由未選圖層建立的記錄，此專案中不會有這些記錄。</value>
+  </data>
 </root>

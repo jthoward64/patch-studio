@@ -4278,4 +4278,22 @@
   <data name="SynthesisFailed" xml:space="preserve">
     <value>{0} を実行できませんでした: {1}</value>
   </data>
+  <data name="MenuImportLayersZip" xml:space="preserve">
+    <value>ZIP からレイヤーをインポート(_L)…</value>
+  </data>
+  <data name="ImportLayersTitle" xml:space="preserve">
+    <value>{0} からレイヤーをインポート</value>
+  </data>
+  <data name="ImportLayersIntro" xml:space="preserve">
+    <value>チェックしたレイヤーをこのプロジェクトに取り込みます。セクションごとに、元のプロジェクト名のフォルダーに入ります。作成するレコードにはこのプロジェクトの ID が割り当てられます。</value>
+  </data>
+  <data name="ImportLayersImport" xml:space="preserve">
+    <value>インポート(_I)</value>
+  </data>
+  <data name="ImportLayersAnnotations" xml:space="preserve">
+    <value>確認フラグと却下した提案も取り込む(_F)</value>
+  </data>
+  <data name="ImportLayersGap" xml:space="preserve">
+    <value>レイヤー {0} は、選ばなかったレイヤーが作成する {1} 件のレコードを編集します。このプロジェクトにはそれらがありません。</value>
+  </data>
 </root>

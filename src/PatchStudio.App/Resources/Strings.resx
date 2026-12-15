@@ -4332,4 +4332,22 @@
   <data name="SynthesisFailed" xml:space="preserve">
     <value>{0} did not run: {1}</value>
   </data>
+  <data name="MenuImportLayersZip" xml:space="preserve">
+    <value>Import _Layers From Zip…</value>
+  </data>
+  <data name="ImportLayersTitle" xml:space="preserve">
+    <value>Import Layers From {0}</value>
+  </data>
+  <data name="ImportLayersIntro" xml:space="preserve">
+    <value>The layers ticked come into this project, each section's in a folder named after the project they come from. Records they create get IDs of this project.</value>
+  </data>
+  <data name="ImportLayersImport" xml:space="preserve">
+    <value>_Import</value>
+  </data>
+  <data name="ImportLayersAnnotations" xml:space="preserve">
+    <value>Bring its review _flags and dismissed suggestions too</value>
+  </data>
+  <data name="ImportLayersGap" xml:space="preserve">
+    <value>Layer {0} edits {1} records a layer left out creates, which this project will not have.</value>
+  </data>
 </root>

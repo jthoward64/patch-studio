@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Projects;
+
+public sealed class ProjectMergeTests
+{
+    private static readonly FormKey Made = new(ProjectRecords.Plugin, 0x800);
+    private static readonly FormKey Here = new(ProjectRecords.Plugin, 0x800);
+    private static readonly FormKey Cuirass = FormKey.Factory("000801:Base.esm");
+
+    [Fact]
+    public void ChosenLayersComeInUnderNewIdsInAFolderPerSectionTheirRecordsAtFreeIdsWithEveryReferenceFollowing()
+    {
+        var stored = new Keyword(Made, SkyrimRelease.SkyrimSE) { EditorID = "PS_Made" };
+        RulesLayer[] layers =
+        [
+            new RulesLayer("1", "Makes", EspWriter.Id, [Rule.For(new Edit(Made, new SetName("Made"))), new Rule(new FormIs(Made), [new CarryField("1", "EditorID")])],
+                [new CreateRecord("Keyword", Made, "PS_Made")]) { Carried = [stored], Mask = [new MaskEntry(Made, new SetName("x"))] },
+            new RulesLayer("2", "Uses", "kid", [Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(Made))))], []),
+            new RulesLayer("3", "Left", EspWriter.Id, [Rule.For(new Edit(Cuirass, new SetName("Left")))], []),
+        ];
+        var source = new Project("Source", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "1")
+        {
+            Flags = new Dictionary<FormKey, FlagKind> { [Made] = FlagKind.Suspect },
+        };
+        var target = Project.Of([new CreateRecord("Keyword", Here, "PS_Here")], "Target");
+
+        var merged = ProjectMerge.Merge(target, source, new HashSet<string> { "1", "2" }, annotations: true);
+
+        var moved = new FormKey(ProjectRecords.Plugin, 0x801);
+        merged.Layers.Select(l => l.Id).ShouldBe(["1", "2", "3"]);
+        var makes = merged.Layers.Single(l => l.Name == "Makes");
+        makes.Created.ShouldHaveSingleItem().Record.ShouldBe(moved);
+        makes.Rules.Select(r => r.Filter).ShouldAllBe(f => f == new FormIs(moved));
+        makes.Rules[1].Changes.ShouldBe([new CarryField(makes.Id, "EditorID")]);
+        (makes.Mask.Single().Record, makes.Carried.Single().FormKey).ShouldBe((moved, moved));
+        merged.Layers.Single(l => l.Name == "Uses").Rules.Single().Changes.ShouldBe([new AddKeyword(new KeywordForm(moved))]);
+        var folders = merged.Stack.OfType<FolderItem>().ToList();
+        folders.Select(f => (f.Name, string.Join(',', f.Items.OfType<LayerItem>().Select(i => i.Layer)))).ShouldBe([("Source", makes.Id), ("Source", "3")]);
+        merged.Flags.ShouldBe(new Dictionary<FormKey, FlagKind> { [moved] = FlagKind.Suspect });
+        ProjectMerge.Merge(target, source, new HashSet<string> { "2" }).Flags.ShouldBeEmpty();
+        ProjectMerge.Gaps(source, new HashSet<string> { "2", "3" }).ShouldBe([new MergeGap("Uses", 1)]);
+        ProjectMerge.Gaps(source, new HashSet<string> { "1", "2" }).ShouldBeEmpty();
+    }
+}

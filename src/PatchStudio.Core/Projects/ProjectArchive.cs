@@ -44,4 +44,19 @@ public static class ProjectArchive
         }
         return ProjectFolder.Load(folder);
     }
+
+    /// <summary>The project a zip holds, read without keeping it anywhere, such as to bring some of its layers into another.</summary>
+    /// <returns>A problem when the zip holds no project this version can read.</returns>
+    public static Result<LoadedProject> Read(string zip)
+    {
+        var folder = Directory.CreateTempSubdirectory("patchstudio-archive-").FullName;
+        try
+        {
+            return Import(zip, folder);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

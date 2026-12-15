@@ -4278,4 +4278,22 @@
   <data name="SynthesisFailed" xml:space="preserve">
     <value>{0} no se ejecutó: {1}</value>
   </data>
+  <data name="MenuImportLayersZip" xml:space="preserve">
+    <value>Importar capas _desde ZIP…</value>
+  </data>
+  <data name="ImportLayersTitle" xml:space="preserve">
+    <value>Importar capas de {0}</value>
+  </data>
+  <data name="ImportLayersIntro" xml:space="preserve">
+    <value>Las capas marcadas entran en este proyecto, las de cada sección en una carpeta con el nombre del proyecto de origen. Los registros que crean reciben ID de este proyecto.</value>
+  </data>
+  <data name="ImportLayersImport" xml:space="preserve">
+    <value>_Importar</value>
+  </data>
+  <data name="ImportLayersAnnotations" xml:space="preserve">
+    <value>Traer también sus _marcas de revisión y sugerencias descartadas</value>
+  </data>
+  <data name="ImportLayersGap" xml:space="preserve">
+    <value>La capa {0} edita {1} registros que crea una capa no elegida, que este proyecto no tendrá.</value>
+  </data>
 </root>

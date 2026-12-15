@@ -1,0 +1,40 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Projects"
+        x:Class="PatchStudio.Views.Projects.ImportLayersWindow"
+        x:DataType="vm:ImportLayersViewModel"
+        Title="{Binding Title}"
+        Width="520" Height="480" MinWidth="380" MinHeight="300"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <TextBlock DockPanel.Dock="Top" Classes="hint" Text="{x:Static res:Strings.ImportLayersIntro}" TextWrapping="Wrap" Margin="0,0,0,6" />
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportLayersImport}" Click="Use" IsDefault="True"
+              IsEnabled="{Binding CanImport}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <CheckBox DockPanel.Dock="Bottom" IsChecked="{Binding Annotations}" Content="{x:Static res:Strings.ImportLayersAnnotations}" Margin="0,6,0,0" />
+    <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding Gaps}" IsVisible="{Binding HasGaps}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String"><TextBlock Classes="warning" Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <ListBox ItemsSource="{Binding Layers}" AutomationProperties.Name="{Binding Title}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:LayerChoice">
+          <CheckBox IsChecked="{Binding IsChosen}">
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" />
+              <TextBlock Classes="hint" Text="{Binding Type}" />
+            </StackPanel>
+          </CheckBox>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

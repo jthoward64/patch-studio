@@ -563,6 +563,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         return OfferingAsync(Session!, change);
     }
 
+    /// <summary>Makes the project what the change leaves, as one undo step.</summary>
+    public Task EditAsync(Func<Project, Project> change) => ChangeAsync((s, p) => s.Edit(change, p));
+
     /// <summary>Puts what a run or an import gave into a new generated layer, of another type the user picks when its own cannot hold it.</summary>
     public async Task GenerateAsync(GeneratedStep step)
     {

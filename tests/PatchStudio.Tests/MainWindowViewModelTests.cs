@@ -10,6 +10,8 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
@@ -204,6 +206,42 @@ public sealed class MainWindowViewModelTests
         main.Project.Project.SameAs(exported).ShouldBeTrue();
         main.Project.Session!.Replay.Traits[plate.FormKey].Keys.ShouldBe(["vanilla:ArmorHeavy"]);
         ProjectFolder.IsProject(game.Tree.Path("Shared")).ShouldBeTrue();
+        main.Project.Dispose();
+    });
+
+    [Fact]
+    public Task LayersPickedFromAZippedProjectComeIntoTheOpenOneInAFolderNamedAfterItAsOneUndoStep() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var modlist = game.Write();
+        var zip = game.Tree.Path("Other" + ProjectArchive.Extension);
+        var other = Project.Of([new AddRule(new Edit(plate.FormKey, new SetName("Plate")))], "Other") is var made
+            ? LayerOperations.Add(made, new RulesLayer("2", "Left out", EspWriter.Id, [Rule.For(new Edit(plate.FormKey, new SetField(RecordField.Weight, 9)))], []))
+            : null!;
+        ProjectArchive.Export(other, zip);
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickProjectZipToOpen.RegisterHandler(context => context.SetOutput(zip));
+        ImportLayersViewModel? asked = null;
+        main.AskImportLayers.RegisterHandler(context =>
+        {
+            asked = context.Input;
+            context.Input.Layers.Single(l => l.Name == "Left out").IsChosen = false;
+            context.SetOutput(true);
+        });
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        var session = main.Project!.Session!;
+
+        await main.ImportLayersZip.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => session.Project.Layers.Count == 2, "the layer brought in").ConfigureAwait(true);
+        (asked.ShouldNotBeNull().Layers.Count, asked.Annotations, asked.HasGaps).ShouldBe((2, false, false));
+        session.Project.Stack.OfType<FolderItem>().ShouldHaveSingleItem().Name.ShouldBe("Other");
+        session.Replay.AllOn[plate.FormKey].Select(e => e.Edit.Change).ShouldBe([new SetName("Plate")]);
+        await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
+        session.Project.Layers.ShouldHaveSingleItem();
         main.Project.Dispose();
     });
 

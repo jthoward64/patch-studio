@@ -80,6 +80,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         CloseProject = ReactiveCommand.CreateFromTask(CloseProjectAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null));
         ExportProjectZip = ReactiveCommand.CreateFromTask(ExportProjectZipAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null).CombineLatest(idle, (p, i) => p && i));
         ImportProjectZip = ReactiveCommand.CreateFromTask(ImportProjectZipAsync);
+        ImportLayersZip = ReactiveCommand.CreateFromTask(ImportLayersZipAsync, canWork);
         Export = ReactiveCommand.CreateFromTask(ExportAsync, canWork);
         Import = ReactiveCommand.CreateFromTask(ImportAsync, canWork);
         ImportRuleFolder = ReactiveCommand.CreateFromTask(ImportRuleFolderAsync, canWork);
@@ -92,7 +93,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         });
         Observable.Merge(
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, ExportProjectZip.ThrownExceptions, ImportProjectZip.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions, About.ThrownExceptions)
+                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, ExportProjectZip.ThrownExceptions, ImportProjectZip.ThrownExceptions, ImportLayersZip.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions, About.ThrownExceptions)
             .Subscribe(e => Status = new(ProblemText.Of(e), StatusTone.Error));
         // a finished job's tone lasts until it reads as plain or another status replaces it
         Observable.Switch(this.WhenAnyValue(m => m.Status)
@@ -265,6 +266,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     /// <summary>Unpacks a project's zip into a new folder and opens it there.</summary>
     public ReactiveCommand<Unit, Unit> ImportProjectZip { get; }
+
+    /// <summary>Brings layers of a zipped project into the open one.</summary>
+    public ReactiveCommand<Unit, Unit> ImportLayersZip { get; }
+
+    /// <summary>Asks which of a zip's layers to bring in.</summary>
+    public Interaction<ImportLayersViewModel, bool> AskImportLayers { get; } = new();
 
     /// <summary>Asks the view to show the export dialog until it closes.</summary>
     public Interaction<ExportViewModel, Unit> ShowExport { get; } = new();
@@ -570,6 +577,27 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             await Task.Run(() => ProjectArchive.Export(project.Project, zip)).ConfigureAwait(true);
             Log.For(ProjectLog.Category).Saved(zip);
+        }
+    }
+
+    // the zip is read off the UI thread, then the layers picked come in as one undo step
+    private async Task ImportLayersZipAsync()
+    {
+        var project = Project!;
+        if (project.Session is not { } session || await PickProjectZipToOpen.Handle(Unit.Default).ConfigureAwait(true) is not { } zip)
+        {
+            return;
+        }
+        if (!(await Task.Run(() => ProjectArchive.Read(zip)).ConfigureAwait(true)).TryGet(out var loaded, out var problem))
+        {
+            Status = new(ProblemText.Of(problem), StatusTone.Error);
+            return;
+        }
+        var asked = new ImportLayersViewModel(
+            loaded.Project, target => target == Core.Export.EspWriter.Id ? Strings.WriterPlugin : session.Writers.FirstOrDefault(w => w.Info.Id == target) is { } w ? WriterText.Name(w.Info) : target);
+        if (await AskImportLayers.Handle(asked).ConfigureAwait(true) && Project == project)
+        {
+            await project.EditAsync(asked.Apply).ConfigureAwait(true);
         }
     }
 

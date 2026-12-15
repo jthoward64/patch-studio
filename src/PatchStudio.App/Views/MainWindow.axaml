@@ -48,6 +48,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuExportProjectZip}" Command="{Binding ExportProjectZip}" />
         <MenuItem Header="{x:Static res:Strings.MenuImportProjectZip}" Command="{Binding ImportProjectZip}" />
+        <MenuItem Header="{x:Static res:Strings.MenuImportLayersZip}" Command="{Binding ImportLayersZip}" />
         <Separator />
         <MenuItem Header="{x:Static res:Strings.MenuImport}" ItemsSource="{Binding ImportSources}">
           <MenuItem.ItemContainerTheme>

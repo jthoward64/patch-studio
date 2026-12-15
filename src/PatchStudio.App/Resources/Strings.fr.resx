@@ -4278,4 +4278,22 @@
   <data name="SynthesisFailed" xml:space="preserve">
     <value>{0} ne s'est pas exécuté : {1}</value>
   </data>
+  <data name="MenuImportLayersZip" xml:space="preserve">
+    <value>Importer des _calques depuis un ZIP…</value>
+  </data>
+  <data name="ImportLayersTitle" xml:space="preserve">
+    <value>Importer des calques de {0}</value>
+  </data>
+  <data name="ImportLayersIntro" xml:space="preserve">
+    <value>Les calques cochés entrent dans ce projet, ceux de chaque section dans un dossier au nom du projet d'origine. Les enregistrements qu'ils créent reçoivent des ID de ce projet.</value>
+  </data>
+  <data name="ImportLayersImport" xml:space="preserve">
+    <value>_Importer</value>
+  </data>
+  <data name="ImportLayersAnnotations" xml:space="preserve">
+    <value>Reprendre aussi ses _marques de revue et suggestions écartées</value>
+  </data>
+  <data name="ImportLayersGap" xml:space="preserve">
+    <value>Le calque {0} modifie {1} enregistrements créés par un calque laissé de côté, que ce projet n'aura pas.</value>
+  </data>
 </root>

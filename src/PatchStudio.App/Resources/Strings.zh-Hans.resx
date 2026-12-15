@@ -4278,4 +4278,22 @@
   <data name="SynthesisFailed" xml:space="preserve">
     <value>{0} 未运行：{1}</value>
   </data>
+  <data name="MenuImportLayersZip" xml:space="preserve">
+    <value>从 ZIP 导入图层(_L)…</value>
+  </data>
+  <data name="ImportLayersTitle" xml:space="preserve">
+    <value>从 {0} 导入图层</value>
+  </data>
+  <data name="ImportLayersIntro" xml:space="preserve">
+    <value>勾选的图层将导入此项目，每个分区的图层放入以来源项目命名的文件夹。它们创建的记录使用此项目的 ID。</value>
+  </data>
+  <data name="ImportLayersImport" xml:space="preserve">
+    <value>导入(_I)</value>
+  </data>
+  <data name="ImportLayersAnnotations" xml:space="preserve">
+    <value>同时导入其审阅标记和已忽略的建议(_F)</value>
+  </data>
+  <data name="ImportLayersGap" xml:space="preserve">
+    <value>图层 {0} 编辑了 {1} 条由未选图层创建的记录，此项目中不会有这些记录。</value>
+  </data>
 </root>

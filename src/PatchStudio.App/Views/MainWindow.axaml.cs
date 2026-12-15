@@ -51,6 +51,8 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 await new ProblemsWindow(context.Input).ShowDialog(this).ConfigureAwait(true);
                 context.SetOutput(Unit.Default);
             }));
+            disposables(ViewModel.AskImportLayers.RegisterHandler(async context =>
+                context.SetOutput(await new ImportLayersWindow(context.Input).ShowDialog<bool>(this).ConfigureAwait(true))));
             disposables(ViewModel.ShowImport.RegisterHandler(async context =>
             {
                 await new ImportWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);

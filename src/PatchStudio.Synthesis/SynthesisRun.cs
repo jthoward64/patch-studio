@@ -40,18 +40,16 @@ public static class SynthesisRun
     /// <param name="patcher">The patcher.</param>
     /// <param name="data">The modlist's data.</param>
     /// <param name="folder">An empty folder for the run's data folder and files; the caller removes it.</param>
-    /// <param name="kept">The FormKey each record the last run created had, by editor ID, so a rerun gives them the same.</param>
-    /// <param name="taken">The project's IDs already in use.</param>
+    /// <param name="allocator">Gives the records it creates FormKeys of the project's, those the last run created the same again.</param>
     /// <param name="cancel">Handed to the patcher.</param>
-    public static SynthesisOutput Run(
-        PatcherAssembly patcher, GameData data, string folder, IReadOnlyDictionary<string, FormKey> kept, IReadOnlySet<uint> taken, CancellationToken cancel = default)
+    public static SynthesisOutput Run(PatcherAssembly patcher, GameData data, string folder, StableAllocator allocator, CancellationToken cancel = default)
     {
         var dataFolder = Path.Combine(folder, "Data");
         Link(data, dataFolder);
         var run = typeof(SynthesisRun).GetMethod(nameof(Typed), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(patcher.ModSetter, patcher.ModGetter);
         try
         {
-            return (SynthesisOutput)run.Invoke(null, [patcher, data, folder, dataFolder, new StableAllocator(kept, taken), cancel])!;
+            return (SynthesisOutput)run.Invoke(null, [patcher, data, folder, dataFolder, allocator, cancel])!;
         }
         catch (TargetInvocationException thrown) when (thrown.InnerException is { } inner)
         {

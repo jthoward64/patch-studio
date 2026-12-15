@@ -40,7 +40,8 @@ public interface IRecipe
     /// <param name="ask">What is asked.</param>
     IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask);
 
-    /// <summary>In a run, Edits the Recipe makes on the record itself rather than through a Trait, such as a value worked out for it.</summary>
+    /// <summary>In a run, Edits the Recipe makes on the record itself rather than through a Trait, such as a value worked out for it, and on records it
+    /// makes through <see cref="RecipeAsk.Records"/>.</summary>
     /// <remarks>Applied as the user's own Edits, each in place of one the user made to the same part.</remarks>
     /// <param name="record">The record with the project's Edits applied.</param>
     /// <param name="ask">What is asked; <see cref="RecipeAsk.Running"/> is true.</param>
@@ -57,6 +58,9 @@ public sealed record RecipeAsk(IReadOnlySet<string> Dismissed, bool Running = fa
 
     /// <summary>Qualified names of the Traits the run replaces: suggest them even where the record shows one already, unless it shows that one.</summary>
     public IReadOnlySet<string> Replacing { get; init; } = new HashSet<string>();
+
+    /// <summary>Makes records of the project's own for the run's Edits; null outside a run.</summary>
+    public IRecordMaker? Records { get; init; }
 
     /// <summary>The values the user picked for the run's settings, by <see cref="RecipeSetting.Id"/>; empty outside a run.</summary>
     public IReadOnlyDictionary<string, object> Settings { get; init; } = new Dictionary<string, object>();

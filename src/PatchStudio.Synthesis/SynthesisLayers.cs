@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda;
 using Mutagen.Bethesda.Json;
 using Newtonsoft.Json;
 using PatchStudio.Core.Export;
@@ -77,12 +76,10 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
         ArgumentNullException.ThrowIfNull(patcher);
         patcher.Assembly.Settle(type => Read(type, settings));
         var project = session.Project;
-        var kept = project.Layers.FirstOrDefault(l => l.Id == again)?.Created.Where(c => c.EditorId.Length > 0).ToDictionary(c => c.EditorId, c => c.Record) ?? [];
-        var taken = project.Layers.Where(l => l.Id != again).SelectMany(l => l.Created).Select(c => c.Record.ID).ToHashSet();
         var folder = Path.Combine(cache, "runs", Guid.NewGuid().ToString("N"));
         try
         {
-            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, folder, kept, taken, cancel);
+            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, folder, StableAllocator.For(project, again), cancel);
             var (actions, stored) = SynthesisContent.Of(output, session.Records.Data.Source.Release);
             var source = patcher.Source;
             Dictionary<string, object> remembered = new(StringComparer.Ordinal)

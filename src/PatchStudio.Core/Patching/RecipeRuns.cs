@@ -11,11 +11,11 @@ namespace PatchStudio.Core.Patching;
 /// <summary>Asks Recipes about records and turns what they say into actions: the always-on suggestions accepted, or a run the user starts.</summary>
 public static class RecipeRuns
 {
-    /// <summary>What the Recipes the ask names suggest, as <see cref="Run(PatcherSessions, ReplayResult, IReadOnlyList{IRecordContext}, IModlistContext, Func{IRecordContext, IEnumerable{AppliedEdit}}, SuggestionAsk, IProgress{int}?, CancellationToken)"/>.</summary>
+    /// <summary>What the Recipes the ask names suggest, as <see cref="Run(PatcherSessions, ReplayResult, IReadOnlyList{IRecordContext}, IModlistContext, Func{IRecordContext, IEnumerable{AppliedEdit}}, SuggestionAsk, IProgress{int}?, RunRecords?, CancellationToken)"/>.</summary>
     public static RecipeRun Run(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
         SuggestionAsk ask, CancellationToken cancel = default) =>
-        Run(sessions, replay, records, modlist, baseline, ask, null, cancel);
+        Run(sessions, replay, records, modlist, baseline, ask, null, null, cancel);
 
     /// <summary>What the Recipes the ask names suggest, each record asked as if it lacked the Traits replaced; one it had is suggested for it no more.</summary>
     /// <param name="sessions">The installed patchers.</param>
@@ -25,10 +25,11 @@ public static class RecipeRuns
     /// <param name="baseline">What runtime frameworks do to a record, before the project's Edits.</param>
     /// <param name="ask">Which Recipes, and how.</param>
     /// <param name="done">Told how many records the Recipes are done with each time they are done with one, from the thread that asked them.</param>
+    /// <param name="made">Makes the records a run's Recipes ask for; null for none.</param>
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static RecipeRun Run(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
-        SuggestionAsk ask, IProgress<int>? done, CancellationToken cancel = default)
+        SuggestionAsk ask, IProgress<int>? done, RunRecords? made, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(ask);
         List<SessionTrait> replaced = [.. ask.Replaced.Select(sessions.FindTrait).OfType<SessionTrait>()];
@@ -42,23 +43,28 @@ public static class RecipeRuns
             [.. stripped.SelectMany(s => s.Applied.Where(t => !again.Contains((t, s.Context.FormKey))).Select(t => (t, s.Context.FormKey)))],
             [.. stripped.SelectMany(s => s.Given.Where(g => !again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.On).Distinct().Select(k => (k, s.Context.FormKey)))],
             [.. stripped.SelectMany(s => s.Given.Where(g => again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.Off ?? []).Distinct().Select(k => (k, s.Context.FormKey)))],
-            ask.Running ? Made(replay, [.. stripped.Select(s => s.Context)], ask, cancel) : []);
+            ask.Running ? Made(replay, [.. stripped.Select(s => s.Context)], ask, made, cancel) : []);
     }
 
-    private static List<ProjectAction> Made(ReplayResult replay, IReadOnlyList<IRecordContext> records, SuggestionAsk ask, CancellationToken cancel) =>
-    [
-        .. RecordsInParallel.Of(records, cancel).SelectMany(record =>
-        {
-            using var recording = InputRecorder.Asked(record.FormKey);
-            var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), true, ask.Sex) { Settings = ask.Picked, Replacing = ask.Replaced };
-            List<Edit> made =
-            [
-                .. ask.Recipes.Where(r => Untrusted.Holds(static (r, t) => r.RecordTypes.Contains(t), r.Recipe, record.RecordType))
-                    .SelectMany(r => Untrusted.Try(() => r.Recipe.Edits(record, recipeAsk).Where(e => e.Target == record.FormKey).ToList()) ?? []),
-            ];
-            return made.Select(e => (ProjectAction)new AddRule(e));
-        }),
-    ];
+    // the records made first, then each record's Edits on itself and on records made
+    private static List<ProjectAction> Made(ReplayResult replay, IReadOnlyList<IRecordContext> records, SuggestionAsk ask, RunRecords? made, CancellationToken cancel)
+    {
+        List<ProjectAction> edits =
+        [
+            .. RecordsInParallel.Of(records, cancel).SelectMany(record =>
+            {
+                using var recording = InputRecorder.Asked(record.FormKey);
+                var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), true, ask.Sex) { Settings = ask.Picked, Replacing = ask.Replaced, Records = made };
+                List<Edit> found =
+                [
+                    .. ask.Recipes.Where(r => Untrusted.Holds(static (r, t) => r.RecordTypes.Contains(t), r.Recipe, record.RecordType))
+                        .SelectMany(r => Untrusted.Try(() => r.Recipe.Edits(record, recipeAsk).Where(e => e.Target == record.FormKey || made?.Holds(e.Target) == true).ToList()) ?? []),
+                ];
+                return found.Select(e => (ProjectAction)new AddRule(e));
+            }),
+        ];
+        return [.. made?.Created ?? [], .. edits];
+    }
 
     /// <summary>
     /// The actions applying runs: replaced Traits and plugin keywords taken off, plugin keywords the project took off put back for Traits picked again,

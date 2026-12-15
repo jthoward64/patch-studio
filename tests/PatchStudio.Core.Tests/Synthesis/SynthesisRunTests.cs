@@ -43,7 +43,7 @@ public sealed class SynthesisRunTests
                 type.GetProperty("Factor")!.SetValue(settings, 3f);
                 return settings;
             });
-            using var output = SynthesisRun.Run(patcher, data, tree.Path(folder), kept, new HashSet<uint>(), TestContext.Current.CancellationToken);
+            using var output = SynthesisRun.Run(patcher, data, tree.Path(folder), new StableAllocator(kept, new HashSet<uint>()), TestContext.Current.CancellationToken);
             return SynthesisContent.Of(output, GameRelease.SkyrimSE);
         }
 

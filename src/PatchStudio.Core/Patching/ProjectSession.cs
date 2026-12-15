@@ -188,7 +188,7 @@ public sealed class ProjectSession
         RecipeRun run;
         using (recorder.Recording())
         {
-            run = RecipeRuns.Run(state.Frameworks.Patchers, state.Replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, cancel);
+            run = RecipeRuns.Run(state.Frameworks.Patchers, state.Replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, again) : null, cancel);
         }
         _records.Resolve([.. recorder.Reads.Values.SelectMany(r => r.Forms).Distinct()]);
         var enabled = state.Project.Enabled;

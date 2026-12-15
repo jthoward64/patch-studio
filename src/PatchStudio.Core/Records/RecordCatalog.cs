@@ -69,17 +69,51 @@ public sealed class RecordCatalog
     /// <summary>Active plugins whose records could not be read; their records are missing.</summary>
     public IReadOnlyList<UnreadablePlugin> Unreadable { get; }
 
-    public static RecordCatalog Read(GameData data, RecordKind kind)
+    public static RecordCatalog Read(GameData data, RecordKind kind) => ReadAll(data, [kind])[kind];
+
+    /// <summary>Every record of each type, each active plugin opened once for all the types it may hold.</summary>
+    public static IReadOnlyDictionary<RecordKind, RecordCatalog> ReadAll(GameData data, IReadOnlyList<RecordKind> kinds)
     {
         var reader = new PluginReader(data);
         var records = RecordReaders.For(data.Source.Release);
-        var group = TopGroups.Of(data.Source.Release, kind);
+        List<Mutagen.Bethesda.Plugins.RecordType?> groups = [.. kinds.Select(k => TopGroups.Of(data.Source.Release, k))];
         var plugins = data.LoadOrder.Active.Select(p => p.ModKey).ToList();
-        var perPlugin = new IReadOnlyList<RecordSummary>?[plugins.Count];
-        var errors = new Contract.Problem?[plugins.Count];
-        Parallel.For(0, plugins.Count, i => perPlugin[i] = !MayHold(data, plugins[i], group) ? []
-            : Untrusted.Run(() => ReadPlugin(reader, records, plugins[i], kind)).TryGet(out var read, out errors[i]) ? read : null);
+        var perPlugin = new IReadOnlyList<RecordSummary>?[plugins.Count][];
+        var errors = new Contract.Problem?[plugins.Count][];
+        Parallel.For(0, plugins.Count, i =>
+        {
+            (perPlugin[i], errors[i]) = (new IReadOnlyList<RecordSummary>?[kinds.Count], new Contract.Problem?[kinds.Count]);
+            List<int> holding = [.. Enumerable.Range(0, kinds.Count).Where(k => MayHold(data, plugins[i], groups[k]))];
+            foreach (var k in Enumerable.Range(0, kinds.Count).Except(holding))
+            {
+                perPlugin[i][k] = [];
+            }
+            if (holding.Count == 0)
+            {
+                return;
+            }
+            if (!Untrusted.Run(() => reader.Open(plugins[i])).TryGet(out var mod, out var failed))
+            {
+                foreach (var k in holding)
+                {
+                    errors[i][k] = failed;
+                }
+                return;
+            }
+            using (mod)
+            {
+                foreach (var k in holding)
+                {
+                    perPlugin[i][k] = Untrusted.Run(() => Summaries(records, mod, plugins[i], kinds[k])).TryGet(out var read, out errors[i][k]) ? read : null;
+                }
+            }
+        });
+        return Enumerable.Range(0, kinds.Count).ToDictionary(k => kinds[k], k => Of(kinds[k], plugins, [.. perPlugin.Select(p => p[k])], [.. errors.Select(e => e[k])]));
+    }
 
+    // the winning record of each FormKey, with every plugin that overrides it
+    private static RecordCatalog Of(RecordKind kind, List<ModKey> plugins, IReadOnlyList<IReadOnlyList<RecordSummary>?> perPlugin, IReadOnlyList<Contract.Problem?> errors)
+    {
         var winners = new Dictionary<FormKey, RecordSummary>();
         foreach (var record in perPlugin.OfType<IReadOnlyList<RecordSummary>>().SelectMany(r => r))
         {
@@ -93,13 +127,9 @@ public sealed class RecordCatalog
             [.. plugins.Zip(errors).Where(p => p.Second is not null).Select(p => new UnreadablePlugin(p.First, p.Second!))]);
     }
 
-    // one whose groups cannot be told is opened, so it is reported if it cannot be read
     private static bool MayHold(GameData data, ModKey plugin, Mutagen.Bethesda.Plugins.RecordType? group) =>
         group is not { } label || data.PluginGroups.Of(plugin)?.Contains(label) != false;
 
-    private static List<RecordSummary> ReadPlugin(PluginReader reader, IRecordReader records, ModKey plugin, RecordKind kind)
-    {
-        using var mod = reader.Open(plugin);
-        return [.. kind.In(mod).Select(r => new RecordSummary(r.FormKey, r.EditorID, records.Name(r), [plugin], records.Type(r)))];
-    }
+    private static List<RecordSummary> Summaries(IRecordReader records, Mutagen.Bethesda.Plugins.Records.IModGetter mod, ModKey plugin, RecordKind kind) =>
+        [.. kind.In(mod).Select(r => new RecordSummary(r.FormKey, r.EditorID, records.Name(r), [plugin], records.Type(r)))];
 }

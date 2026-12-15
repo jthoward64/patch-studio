@@ -14,7 +14,7 @@
 					"editorID": "ArmorCuirass",
 					"formID": "0x6C0EC",
 					"note": "갑옷 몸통으로 취급. PASH는 이게 있으면 갑옷을 입은 것으로 봄. 몸통 갑옷이 아닌 장비에 붙어 있으면 빼고, 몸통 갑옷인데 없으면 넣으세요",
-					"note_en": "Counts as body armor. PASH treats it as armor being worn. Remove it from items that are not body armor; add it to body armor that lacks it"
+					"note_en": "Body armor: PASH counts it as armor worn. Only for body pieces"
 				},
 				{
 					"editorID": "ArmorBoots",
@@ -44,7 +44,7 @@
 					"editorID": "ClothingBody",
 					"formID": "0xA8657",
 					"note": "옷 몸통으로 취급. PASH는 이게 있으면 옷을 입은 것으로 봄. 몸통 옷이 아닌 장비(부츠 등)에 붙어 있으면 빼고, 몸통 옷인데 없으면 넣으세요",
-					"note_en": "Counts as body clothing. PASH treats it as clothing being worn. Remove it from items that are not body clothing (boots etc.); add it to body clothing that lacks it"
+					"note_en": "Body clothing: PASH counts it as clothes worn. Only for body pieces, not boots and the like"
 				},
 				{
 					"editorID": "ClothingFeet",
@@ -576,7 +576,7 @@
 					"editorID": "AND_ChestFlashRiskLow",
 					"formID": "0x801",
 					"note": "가슴 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the chest curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Chest curtain flash chance 20% by default, 55% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -589,7 +589,7 @@
 					"editorID": "AND_ChestFlashRisk",
 					"formID": "0x800",
 					"note": "가슴 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the chest curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Chest curtain flash chance 35% by default, 65% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -602,7 +602,7 @@
 					"editorID": "AND_ChestFlashRiskHigh",
 					"formID": "0x802",
 					"note": "가슴 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the chest curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Chest curtain flash chance 50% by default, 75% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -615,7 +615,7 @@
 					"editorID": "AND_ChestFlashRiskExtreme",
 					"formID": "0x803",
 					"note": "가슴 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the chest curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Chest curtain flash chance 65% by default, 85% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -628,7 +628,7 @@
 					"editorID": "AND_ChestFlashRiskUltra",
 					"formID": "0x81B",
 					"note": "가슴 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the chest curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Chest curtain flash chance 80% by default, 95% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -641,7 +641,7 @@
 					"editorID": "AND_PelvicFlashRiskLow",
 					"formID": "0x810",
 					"note": "골반 앞 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the front pelvic curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Front pelvic curtain flash chance 20% by default, 55% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -654,7 +654,7 @@
 					"editorID": "AND_PelvicFlashRisk",
 					"formID": "0x80D",
 					"note": "골반 앞 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the front pelvic curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Front pelvic curtain flash chance 35% by default, 65% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -667,7 +667,7 @@
 					"editorID": "AND_PelvicFlashRiskHigh",
 					"formID": "0x80F",
 					"note": "골반 앞 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the front pelvic curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Front pelvic curtain flash chance 50% by default, 75% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -680,7 +680,7 @@
 					"editorID": "AND_PelvicFlashRiskExtreme",
 					"formID": "0x80E",
 					"note": "골반 앞 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the front pelvic curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Front pelvic curtain flash chance 65% by default, 85% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -693,7 +693,7 @@
 					"editorID": "AND_PelvicFlashRiskUltra",
 					"formID": "0x81A",
 					"note": "골반 앞 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the front pelvic curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Front pelvic curtain flash chance 80% by default, 95% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -706,7 +706,7 @@
 					"editorID": "AND_AssFlashRiskLow",
 					"formID": "0x814",
 					"note": "엉덩이 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the rear curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Rear curtain flash chance 20% by default, 55% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -719,7 +719,7 @@
 					"editorID": "AND_AssFlashRisk",
 					"formID": "0x811",
 					"note": "엉덩이 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the rear curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Rear curtain flash chance 35% by default, 65% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -732,7 +732,7 @@
 					"editorID": "AND_AssFlashRiskHigh",
 					"formID": "0x812",
 					"note": "엉덩이 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the rear curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Rear curtain flash chance 50% by default, 75% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -745,7 +745,7 @@
 					"editorID": "AND_AssFlashRiskExtreme",
 					"formID": "0x813",
 					"note": "엉덩이 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the rear curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Rear curtain flash chance 65% by default, 85% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -758,7 +758,7 @@
 					"editorID": "AND_AssFlashRiskUltra",
 					"formID": "0x81C",
 					"note": "엉덩이 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the rear curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword",
+					"note_en": "Rear curtain flash chance 80% by default, 95% when see-through",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -1200,7 +1200,7 @@
 					"editorID": "AND_CString",
 					"formID": "0x80A",
 					"note": "C스트링: 끈 없는 초소형 하의. 기본 60% 확률로 \"안 입음\"으로 보여 알몸 판정이 날 수 있음",
-					"note_en": "C-string: strapless micro bottom. 60% default chance to look like nothing is worn, so you can count as nude",
+					"note_en": "Strapless micro bottom: 60% chance by default to count as nothing worn",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
@@ -1252,12 +1252,12 @@
 					"editorID": "AND_CoversAll",
 					"formID": "0x807",
 					"note": "전신을 가림(전신 망토 등). 모든 노출 판정을 막음",
-					"note_en": "Covers the whole body (full cloaks etc.). Prevents every nudity condition",
+					"note_en": "Covers the whole body, as a full cloak does: no nudity condition applies",
 					"if_loaded": [
 						{
 							"plugin": "BARE_ArousalUndress.esp",
 							"note": "\nBARE: 상체 1단계(브라 노출)부터 벗김, 하체 1단계(팬티 노출)부터 벗김",
-							"note_en": "\nBARE: top taken off from stage 1 (showing bra), bottom taken off from stage 1 (showing panties)"
+							"note_en": "\nBARE: top and bottom off from stage 1 (bra and panties showing)"
 						}
 					]
 				},
@@ -1407,91 +1407,91 @@
 					"editorID": "AND_ChestFlashRiskLow_Male",
 					"formID": "0x863",
 					"note": "가슴 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the chest curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Chest curtain flash chance 20% by default, 55% when see-through"
 				},
 				{
 					"editorID": "AND_ChestFlashRisk_Male",
 					"formID": "0x864",
 					"note": "가슴 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the chest curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Chest curtain flash chance 35% by default, 65% when see-through"
 				},
 				{
 					"editorID": "AND_ChestFlashRiskHigh_Male",
 					"formID": "0x865",
 					"note": "가슴 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the chest curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Chest curtain flash chance 50% by default, 75% when see-through"
 				},
 				{
 					"editorID": "AND_ChestFlashRiskExtreme_Male",
 					"formID": "0x866",
 					"note": "가슴 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the chest curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Chest curtain flash chance 65% by default, 85% when see-through"
 				},
 				{
 					"editorID": "AND_ChestFlashRiskUltra_Male",
 					"formID": "0x867",
 					"note": "가슴 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the chest curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Chest curtain flash chance 80% by default, 95% when see-through"
 				},
 				{
 					"editorID": "AND_PelvicFlashRiskLow_Male",
 					"formID": "0x868",
 					"note": "골반 앞 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the front pelvic curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Front pelvic curtain flash chance 20% by default, 55% when see-through"
 				},
 				{
 					"editorID": "AND_PelvicFlashRisk_Male",
 					"formID": "0x869",
 					"note": "골반 앞 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the front pelvic curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Front pelvic curtain flash chance 35% by default, 65% when see-through"
 				},
 				{
 					"editorID": "AND_PelvicFlashRiskHigh_Male",
 					"formID": "0x86A",
 					"note": "골반 앞 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the front pelvic curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Front pelvic curtain flash chance 50% by default, 75% when see-through"
 				},
 				{
 					"editorID": "AND_PelvicFlashRiskExtreme_Male",
 					"formID": "0x86B",
 					"note": "골반 앞 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the front pelvic curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Front pelvic curtain flash chance 65% by default, 85% when see-through"
 				},
 				{
 					"editorID": "AND_PelvicFlashRiskUltra_Male",
 					"formID": "0x86C",
 					"note": "골반 앞 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the front pelvic curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Front pelvic curtain flash chance 80% by default, 95% when see-through"
 				},
 				{
 					"editorID": "AND_AssFlashRiskLow_Male",
 					"formID": "0x855",
 					"note": "엉덩이 커튼이 들춰질 확률 낮음: 기본 20% (비치는 커튼이면 55%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the rear curtain flashes: low, 20% default (55% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Rear curtain flash chance 20% by default, 55% when see-through"
 				},
 				{
 					"editorID": "AND_AssFlashRisk_Male",
 					"formID": "0x856",
 					"note": "엉덩이 커튼이 들춰질 확률 보통: 기본 35% (비치는 커튼이면 65%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the rear curtain flashes: normal, 35% default (65% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Rear curtain flash chance 35% by default, 65% when see-through"
 				},
 				{
 					"editorID": "AND_AssFlashRiskHigh_Male",
 					"formID": "0x857",
 					"note": "엉덩이 커튼이 들춰질 확률 높음: 기본 50% (비치는 커튼이면 75%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the rear curtain flashes: high, 50% default (75% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Rear curtain flash chance 50% by default, 75% when see-through"
 				},
 				{
 					"editorID": "AND_AssFlashRiskExtreme_Male",
 					"formID": "0x858",
 					"note": "엉덩이 커튼이 들춰질 확률 매우 높음: 기본 65% (비치는 커튼이면 85%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the rear curtain flashes: very high, 65% default (85% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Rear curtain flash chance 65% by default, 85% when see-through"
 				},
 				{
 					"editorID": "AND_AssFlashRiskUltra_Male",
 					"formID": "0x862",
 					"note": "엉덩이 커튼이 들춰질 확률 최대: 기본 80% (비치는 커튼이면 95%). 커튼 키워드와 같이 씀",
-					"note_en": "Chance the rear curtain flashes: max, 80% default (95% for see-through curtains). Use with the curtain keyword"
+					"note_en": "Rear curtain flash chance 80% by default, 95% when see-through"
 				},
 				{
 					"editorID": "AND_ArmorTop_Male",
@@ -2386,25 +2386,25 @@
 					"editorID": "UWExposedNipples",
 					"formID": "0x804",
 					"note": "여성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 유두(유륜 포함)를 드러냄",
-					"note_en": "female: underwear (an item with the ClothingUnderwear keyword) leaves the nipples (areola included) exposed"
+					"note_en": "female: underwear leaving the nipples (areolae too) exposed"
 				},
 				{
 					"editorID": "UWExposedNavel",
 					"formID": "0x803",
 					"note": "여성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 배꼽 주변(배꼽보다 조금 넓고 아래쪽이 더 넓음)을 드러냄",
-					"note_en": "female: underwear (an item with the ClothingUnderwear keyword) leaves the navel area (a bit wider than the navel, larger below it) exposed"
+					"note_en": "female: underwear leaving the navel area (a bit wider, more below) exposed"
 				},
 				{
 					"editorID": "UWExposedGenitals",
 					"formID": "0x805",
 					"note": "여성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 성기(음핵과 음순, 음모 부위는 상관없음)를 드러냄",
-					"note_en": "female: underwear (an item with the ClothingUnderwear keyword) leaves the genitals (clitoris and labia; the pubic hair area does not matter) exposed"
+					"note_en": "female: underwear leaving the genitals (clitoris and labia, not pubic hair) exposed"
 				},
 				{
 					"editorID": "UWExposedWaist",
 					"formID": "0x813",
 					"note": "여성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 허리를 한 바퀴 두르는 띠(벨리 체인 자리)를 드러냄",
-					"note_en": "female: underwear (an item with the ClothingUnderwear keyword) leaves the waist, a band all the way around (where a belly chain sits) exposed"
+					"note_en": "female: underwear leaving a band around the waist (where a belly chain sits) exposed"
 				},
 				{
 					"editorID": "CoveredNipples",
@@ -2458,25 +2458,25 @@
 					"editorID": "UWExposedNipplesM",
 					"formID": "0x80D",
 					"note": "남성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 유두(유륜 포함)를 드러냄",
-					"note_en": "male: underwear (an item with the ClothingUnderwear keyword) leaves the nipples (areola included) exposed"
+					"note_en": "male: underwear leaving the nipples (areolae too) exposed"
 				},
 				{
 					"editorID": "UWExposedNavelM",
 					"formID": "0x80C",
 					"note": "남성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 배꼽 주변(배꼽보다 조금 넓고 아래쪽이 더 넓음)을 드러냄",
-					"note_en": "male: underwear (an item with the ClothingUnderwear keyword) leaves the navel area (a bit wider than the navel, larger below it) exposed"
+					"note_en": "male: underwear leaving the navel area (a bit wider, more below) exposed"
 				},
 				{
 					"editorID": "UWExposedGenitalsM",
 					"formID": "0x80E",
 					"note": "남성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 성기(음경과 음낭, 음모 부위는 상관없음)를 드러냄",
-					"note_en": "male: underwear (an item with the ClothingUnderwear keyword) leaves the genitals (penis and scrotum; the pubic hair area does not matter) exposed"
+					"note_en": "male: underwear leaving the genitals (penis and scrotum, not pubic hair) exposed"
 				},
 				{
 					"editorID": "UWExposedWaistM",
 					"formID": "0x816",
 					"note": "남성: 속옷(ClothingUnderwear 키워드가 있는 장비)이 허리를 한 바퀴 두르는 띠(벨리 체인 자리)를 드러냄. PASH 2.19는 쓰지 않음",
-					"note_en": "male: underwear (an item with the ClothingUnderwear keyword) leaves the waist, a band all the way around (where a belly chain sits) exposed. Not used by PASH 2.19"
+					"note_en": "*Not used by PASH 2.19* male: underwear leaving a band around the waist exposed"
 				},
 				{
 					"editorID": "CoveredNipplesM",

@@ -19,6 +19,8 @@ namespace PatchStudio.Core.Patching;
 /// <remarks>Members are safe to call from any thread.</remarks>
 public sealed class ProjectSession
 {
+    // the catalog of every type last read
+    private RecordCatalog? _all;
     private readonly SessionRecords _records;
     private readonly SessionHistory _history;
     private readonly SessionExport _export;
@@ -392,7 +394,9 @@ public sealed class ProjectSession
     public ReplayResult Redo(IProgress<ChangeProgress>? progress = null) => _history.Redo(progress);
 
     /// <summary>Every record of a type: the load order's, then those the project creates, named as the project names them.</summary>
-    public RecordCatalog Catalog(RecordKind kind) => _records.Catalog(kind);
+    /// <remarks>For <see cref="RecordKind.IsAll"/>, every type's records at once, each keeping its type.</remarks>
+    public RecordCatalog Catalog(RecordKind kind) =>
+        kind.IsAll ? (_all = RecordCatalog.Of(kind, Records.Kinds.AsParallel().AsOrdered().Select(_records.Catalog))) : _records.Catalog(kind);
 
     /// <summary>The placed references of base objects; the first call reads every active plugin's references.</summary>
     public async Task<IReadOnlyList<IndexedReference>> ReferencesOf(IReadOnlyCollection<FormKey> bases)
@@ -402,7 +406,18 @@ public sealed class ProjectSession
     }
 
     /// <summary>Contexts for records of one type, as Traits see them.</summary>
-    public IReadOnlyList<IRecordContext> Contexts(RecordKind kind, IEnumerable<RecordSummary> records) => _records.Contexts(kind, records);
+    /// <remarks>For <see cref="RecordKind.IsAll"/>, each record as the type the catalog of every type read it as.</remarks>
+    public IReadOnlyList<IRecordContext> Contexts(RecordKind kind, IEnumerable<RecordSummary> records)
+    {
+        if (!kind.IsAll)
+        {
+            return _records.Contexts(kind, records);
+        }
+        var all = _all ?? Catalog(kind);
+        List<RecordSummary> wanted = [.. records];
+        var found = wanted.GroupBy(all.KindOf).SelectMany(g => _records.Contexts(g.Key, g)).ToDictionary(c => c.FormKey);
+        return [.. wanted.Select(r => found.GetValueOrDefault(r.FormKey)).OfType<IRecordContext>()];
+    }
 
     /// <summary>The records as <see cref="Baseline"/> and then the project's Edits leave what a record list shows of them: name, and slots for a
     /// type with them.</summary>

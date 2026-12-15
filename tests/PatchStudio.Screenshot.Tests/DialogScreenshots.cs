@@ -108,9 +108,9 @@ public sealed class DialogScreenshots
                 "SKSE/Plugins/SkyPatcher/npc/Armory.ini:33", "filterByNpcs=Skyrim.esm|0300521B:outfitDefault=Armory.esp|009CD", "/data/Armory.ini"))), $"problems-{theme}", theme).ConfigureAwait(true);
         await Show(new SuggestionClashesWindow(["Steel Plate Fur Bikini: Warm and Cold clash, so neither was applied", "Noble Rags: Rich and Poor clash, so neither was applied"]),
             $"suggestion-clashes-{theme}", theme).ConfigureAwait(true);
-        var run = new RunRecipesViewModel(RecipeSessions(), "Armor", 12);
+        var run = new RunRecipesViewModel(RecipeSessions(), new Dictionary<string, int> { ["Armor"] = 12 });
         await Show(new RunRecipesWindow(run), $"apply-suggestions-{theme}", theme).ConfigureAwait(true);
-        run = new RunRecipesViewModel(RecipeSessions(), "Armor", 12);
+        run = new RunRecipesViewModel(RecipeSessions(), new Dictionary<string, int> { ["Armor"] = 12 });
         run.Selected = run.Types.Single(t => t.Id == RecipeType.Coverage);
         await Show(new RunRecipesWindow(run), $"run-recipes-{theme}", theme).ConfigureAwait(true);
         await Show(new NoticeListWindow(new NoticeList("Traits Left in Place", "A runtime framework gives these in game, so the run left them on the records.",

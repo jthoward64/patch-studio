@@ -36,7 +36,8 @@ public sealed class RecordKindPickerTests
         await Ui.Until(() => List(picker) is not null && Items(picker).Count > 5, "the types listed").ConfigureAwait(true);
 
         var items = Items(picker);
-        ((RecordKind)items[0].DataContext!).Common.ShouldBeTrue();
+        ((RecordKind)items[0].DataContext!).IsAll.ShouldBeTrue();
+        ((RecordKind)items[1].DataContext!).Common.ShouldBeTrue();
         // each signature ends at its row's right edge, rows being one width
         items.Select(i => i.Bounds.Width).Distinct().ShouldHaveSingleItem();
         items.Select(i => (Item: i, Signature: i.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Classes.Contains("secondary"))))
@@ -44,7 +45,7 @@ public sealed class RecordKindPickerTests
             .Distinct().ShouldHaveSingleItem();
         var leveled = project.Records!.Kinds.Single(k => k.Name == "LeveledNpc");
         Texts(items.Single(i => ReferenceEquals(i.DataContext, leveled))).ShouldBe(["Leveled NPC", "LVLN"]);
-        items.Where(Ruled).Select(i => i.DataContext).ShouldBe([project.Records.Kinds.First(k => !k.Common)]);
+        items.Where(Ruled).Select(i => i.DataContext).ShouldBe([project.Records.Kinds.First(k => !k.Common && !k.IsAll)]);
 
         // a search keeps the rule between the common and other types it matches, and draws none when it matches only one sort
         picker.Search = "ing";

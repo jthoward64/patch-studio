@@ -13,7 +13,10 @@ namespace PatchStudio.Core.Records;
 public sealed record RecordKind(Type Getter, string Name, string? Signature, Type? Group = null)
 {
     /// <summary>Its name as words, such as <c>Leveled Item</c>.</summary>
-    public string Label { get; } = RecordKindLabels.Of(Name);
+    public string Label { get; init; } = RecordKindLabels.Of(Name);
+
+    /// <summary>Whether it stands for every type at once, its records each of their own type.</summary>
+    public bool IsAll => Name == RecordKinds.AllName;
 
     /// <summary>Whether patches often change records of this type, so it is offered first.</summary>
     public bool Common => CommonRecordKinds.Names.Contains(Name);

@@ -4149,4 +4149,13 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>pluginのみ：インストール済みのパッチャー設定は読み込まれませんが、ゲーム内では引き続き適用されます(_L)</value>
   </data>
+  <data name="ColumnRecordType" xml:space="preserve">
+    <value>レコードタイプ</value>
+  </data>
+  <data name="RecordTypesAll" xml:space="preserve">
+    <value>すべてのタイプ</value>
+  </data>
+  <data name="TraitsSeveralTypes" xml:space="preserve">
+    <value>選択に複数のタイプのレコードが含まれています。1つのタイプのレコードを選択すると、適用される特性が表示されます。</value>
+  </data>
 </root>

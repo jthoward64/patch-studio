@@ -141,7 +141,7 @@ internal sealed partial class RecordListView : UserControl
 
     private void ListChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(RecordListViewModel.ShowsSlots) or nameof(RecordListViewModel.ShowsTypes))
+        if (e.PropertyName is nameof(RecordListViewModel.ShowsSlots) or nameof(RecordListViewModel.ShowsTypes) or nameof(RecordListViewModel.ShowsKinds))
         {
             ShowColumns();
         }
@@ -352,6 +352,7 @@ internal sealed partial class RecordListView : UserControl
     {
         "Slots" => _list?.ShowsSlots ?? false,
         "Type" => _list?.ShowsTypes ?? false,
+        "Kind" => _list?.ShowsKinds ?? false,
         _ => true,
     };
 

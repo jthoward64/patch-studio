@@ -22,16 +22,15 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
 
     /// <param name="sessions">The installed patchers.</param>
     /// <param name="type">The run type.</param>
-    /// <param name="recordType">The type of the records it would run on.</param>
-    /// <param name="records">How many records it would run on.</param>
+    /// <param name="records">How many records of each type it would run on, by type name.</param>
     /// <param name="remembered">What its settings were last run with, by id.</param>
-    public RecipeTypeViewModel(PatcherSessions sessions, RecipeRunType type, string recordType, int records, IReadOnlyDictionary<string, object> remembered)
+    public RecipeTypeViewModel(PatcherSessions sessions, RecipeRunType type, IReadOnlyDictionary<string, int> records, IReadOnlyDictionary<string, object> remembered)
     {
         (_sessions, _type) = (sessions, type);
         Name = type.Declared?.DisplayName ?? Strings.ApplySuggestionsName;
         Description = type.Declared is { } declared ? declared.Description : Strings.ApplySuggestionsDescription;
-        Records = type.AppliesTo(recordType) ? records : 0;
-        Applies = Formats.Format(Formats.RunRecipesApplies, Records, records);
+        Records = records.Where(r => type.AppliesTo(r.Key)).Sum(r => r.Value);
+        Applies = Formats.Format(Formats.RunRecipesApplies, Records, records.Values.Sum());
         PicksTitle = type.Running ? Strings.RunRecipesRecipes : Strings.RunRecipesPatchers;
         Picks = [.. type.Picks.Select(p => new RecipePickViewModel(p, Regroup))];
         Settings = [.. type.Settings.Select(s => RecipeSettingViewModel.For(s, remembered.GetValueOrDefault(s.Id)))];

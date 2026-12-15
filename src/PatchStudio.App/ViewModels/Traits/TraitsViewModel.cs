@@ -147,7 +147,10 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
 
-    /// <summary>Why nothing shows: no records selected, or none of the Traits apply to them.</summary>
+    /// <summary>Whether the records picked are of several types, so none are shown.</summary>
+    public bool SeveralTypes { get; set; }
+
+    /// <summary>Why nothing shows: no records selected, records of several types, or none of the Traits apply to them.</summary>
     public string EmptyText
     {
         get;
@@ -288,7 +291,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             .ToList();
         CollectionSync.To(Groups, groups);
         Empty = Searching ? Groups.Count == 0 : Layouts.Count == 0;
-        EmptyText = _records.Count == 0 ? Strings.TraitsEmpty : Strings.TraitsNoneApply;
+        EmptyText = SeveralTypes ? Strings.TraitsSeveralTypes : _records.Count == 0 ? Strings.TraitsEmpty : Strings.TraitsNoneApply;
     }
 
     private TraitRowViewModel Row(TraitState state)

@@ -15,6 +15,13 @@ public static class RecordKinds
 {
     private static readonly ConcurrentDictionary<GameRelease, Lazy<IReadOnlyList<RecordKind>>> Known = new();
 
+    /// <summary>The name of the kind standing for every type at once.</summary>
+    public const string AllName = "*";
+
+    /// <summary>The kind standing for every type <see cref="For"/> lists at once.</summary>
+    /// <param name="label">What it is called.</param>
+    public static RecordKind All(string label) => new(typeof(IMajorRecordGetter), AllName, null) { Label = label };
+
     /// <returns>
     /// Every record type a plugin of the game can list except placed references, those patches often change first, each part by label; worked
     /// out once per game.

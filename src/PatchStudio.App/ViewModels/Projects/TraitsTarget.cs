@@ -11,4 +11,11 @@ internal sealed record TraitsTarget(IReadOnlyList<RecordRowViewModel> Rows)
 {
     /// <summary>The type the records were listed as; null with none.</summary>
     public RecordKind? Kind => Rows is [var first, ..] ? first.Kind : null;
+
+    /// <summary>Whether records of several types were picked, which no Traits are shown for.</summary>
+    public bool SeveralTypes { get; private init; }
+
+    /// <summary>The records picked, none when they are of several types.</summary>
+    public static TraitsTarget Of(IReadOnlyList<RecordRowViewModel> rows) =>
+        rows.Select(r => r.Kind.Name).Distinct(StringComparer.Ordinal).Skip(1).Any() ? new([]) { SeveralTypes = true } : new(rows);
 }

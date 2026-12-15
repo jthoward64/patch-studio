@@ -4149,4 +4149,13 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>_Nur Plugins: Installierte Patcher-Konfigurationen bleiben ungelesen, gelten im Spiel aber weiterhin</value>
   </data>
+  <data name="ColumnRecordType" xml:space="preserve">
+    <value>Record-Typ</value>
+  </data>
+  <data name="RecordTypesAll" xml:space="preserve">
+    <value>Alle Typen</value>
+  </data>
+  <data name="TraitsSeveralTypes" xml:space="preserve">
+    <value>Die Auswahl enthält Records mehrerer Typen. Wählen Sie Records eines einzigen Typs aus, um die Traits zu sehen, die für sie gelten.</value>
+  </data>
 </root>

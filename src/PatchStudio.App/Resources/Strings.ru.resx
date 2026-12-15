@@ -4149,4 +4149,13 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>_Только plugin: установленные конфигурации патчеров не читаются, хотя в игре они всё равно действуют</value>
   </data>
+  <data name="ColumnRecordType" xml:space="preserve">
+    <value>Тип записи</value>
+  </data>
+  <data name="RecordTypesAll" xml:space="preserve">
+    <value>Все типы</value>
+  </data>
+  <data name="TraitsSeveralTypes" xml:space="preserve">
+    <value>В выборе есть записи нескольких типов. Выберите записи одного типа, чтобы увидеть применимые к ним особенности.</value>
+  </data>
 </root>

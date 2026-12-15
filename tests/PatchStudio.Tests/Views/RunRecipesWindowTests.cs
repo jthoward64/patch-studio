@@ -22,7 +22,7 @@ public sealed class RunRecipesWindowTests
         using var errors = BindingErrors.Capture();
         var owner = new Window();
         owner.Show();
-        var run = new RunRecipesViewModel(Sessions(), "Armor", 4);
+        var run = new RunRecipesViewModel(Sessions(), new Dictionary<string, int> { ["Armor"] = 4 });
         var window = new RunRecipesWindow(run);
 
         var answer = window.ShowDialog<bool>(owner);

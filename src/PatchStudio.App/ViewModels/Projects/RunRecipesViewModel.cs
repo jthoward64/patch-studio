@@ -11,13 +11,12 @@ namespace PatchStudio.ViewModels.Projects;
 internal sealed class RunRecipesViewModel : ReactiveObject
 {
     /// <param name="sessions">The installed patchers, every one of whose Recipes is offered.</param>
-    /// <param name="recordType">The type of the records it runs on.</param>
-    /// <param name="records">How many records it runs on.</param>
+    /// <param name="records">How many records of each type it runs on, by type name.</param>
     /// <param name="remembered">What a type's settings were last run with, by id; their defaults when null.</param>
-    public RunRecipesViewModel(PatcherSessions sessions, string recordType, int records, Func<string, IReadOnlyDictionary<string, object>>? remembered = null)
+    public RunRecipesViewModel(PatcherSessions sessions, IReadOnlyDictionary<string, int> records, Func<string, IReadOnlyDictionary<string, object>>? remembered = null)
     {
-        Records = Formats.Format(Formats.RunRecipesRecords, records);
-        Types = [.. RecipeRunType.Of(sessions).Select(t => new RecipeTypeViewModel(sessions, t, recordType, records, remembered?.Invoke(t.Id) ?? new Dictionary<string, object>()))];
+        Records = Formats.Format(Formats.RunRecipesRecords, records.Values.Sum());
+        Types = [.. RecipeRunType.Of(sessions).Select(t => new RecipeTypeViewModel(sessions, t, records, remembered?.Invoke(t.Id) ?? new Dictionary<string, object>()))];
         Selected = Types.FirstOrDefault(t => t.IsEnabled) ?? Types[0];
     }
 

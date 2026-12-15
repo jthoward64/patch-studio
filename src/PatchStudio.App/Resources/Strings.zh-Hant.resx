@@ -4149,4 +4149,13 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>僅 plugin：不讀取已安裝的 patcher 設定檔，但它們在遊戲中仍會生效(_L)</value>
   </data>
+  <data name="ColumnRecordType" xml:space="preserve">
+    <value>記錄類型</value>
+  </data>
+  <data name="RecordTypesAll" xml:space="preserve">
+    <value>所有類型</value>
+  </data>
+  <data name="TraitsSeveralTypes" xml:space="preserve">
+    <value>所選內容包含多種類型的記錄。選取同一類型的記錄以查看適用於它們的特性。</value>
+  </data>
 </root>

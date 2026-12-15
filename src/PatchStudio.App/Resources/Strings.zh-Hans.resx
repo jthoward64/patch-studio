@@ -4149,4 +4149,13 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>仅 plugin：不读取已安装的补丁器配置，但它们在游戏中仍会生效(_L)</value>
   </data>
+  <data name="ColumnRecordType" xml:space="preserve">
+    <value>记录类型</value>
+  </data>
+  <data name="RecordTypesAll" xml:space="preserve">
+    <value>所有类型</value>
+  </data>
+  <data name="TraitsSeveralTypes" xml:space="preserve">
+    <value>所选内容包含多种类型的记录。选择同一类型的记录以查看适用于它们的特性。</value>
+  </data>
 </root>

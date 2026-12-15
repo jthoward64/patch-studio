@@ -4203,4 +4203,13 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>Plugins on_ly: installed patcher configs are left unread, though they still apply in game</value>
   </data>
+  <data name="ColumnRecordType" xml:space="preserve">
+    <value>Record Type</value>
+  </data>
+  <data name="RecordTypesAll" xml:space="preserve">
+    <value>All Types</value>
+  </data>
+  <data name="TraitsSeveralTypes" xml:space="preserve">
+    <value>The selection holds records of several types. Select records of one type to see the Traits that apply to them.</value>
+  </data>
 </root>

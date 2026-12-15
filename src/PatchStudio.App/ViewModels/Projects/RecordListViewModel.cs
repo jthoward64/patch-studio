@@ -150,6 +150,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(ShowsSlots));
             this.RaisePropertyChanged(nameof(ShowsTypes));
+            this.RaisePropertyChanged(nameof(ShowsKinds));
             this.RaisePropertyChanged(nameof(ShowsCells));
             this.RaisePropertyChanged(nameof(NewRecordName));
         }
@@ -170,6 +171,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     /// <summary>Whether the type's records have a type of their own, such as heavy armor or a bow.</summary>
     public bool ShowsTypes => Kind?.Typed ?? false;
+
+    /// <summary>Whether the list holds records of every type, each row saying its own.</summary>
+    public bool ShowsKinds => Kind?.IsAll ?? false;
 
     /// <summary>Whether the type's records carry biped slots.</summary>
     public bool ShowsSlots => Kind?.Slotted ?? false;
@@ -434,7 +438,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Selects the record once it is listed, if the list shows its type.</summary>
     public void Reveal(RecordKind kind, FormKey record)
     {
-        _revealing = Kind == kind ? (kind, record) : null;
+        _revealing = Kind == kind || Kind?.IsAll == true ? (kind, record) : null;
         RevealListed();
     }
 
@@ -542,11 +546,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     }
 
     // stacking off folds nothing
-    private Task<IReadOnlyList<IReadOnlyList<FormKey>>> StacksOf(
+    private async Task<IReadOnlyList<IReadOnlyList<FormKey>>> StacksOf(
         Func<RecordKind, IReadOnlyList<RecordSummary>, bool, Task<IReadOnlyList<IReadOnlyList<FormKey>>>> stacks) =>
         !StackSameMeshes || _listed is not { Records.Count: > 0 } listed
-            ? Task.FromResult<IReadOnlyList<IReadOnlyList<FormKey>>>([])
-            : stacks(listed.Kind, listed.Records, MatchTextures);
+            ? []
+            : [.. (await Task.WhenAll(ByKind(listed, listed.Records).Select(k => stacks(k.Key, [.. k], MatchTextures))).ConfigureAwait(false)).SelectMany(s => s)];
+
+    // a catalog of several types asked of type by type
+    private static IEnumerable<IGrouping<RecordKind, RecordSummary>> ByKind(RecordCatalog catalog, IEnumerable<RecordSummary> records) => records.GroupBy(catalog.KindOf);
 
     private static IReadOnlyList<RecordRowViewModel> WithStacks(IReadOnlyList<RecordRowViewModel> rows) =>
         rows.Any(r => r.Stacked.Count > 0) ? [.. rows.Concat(rows.SelectMany(r => r.Stacked)).Distinct()] : rows;
@@ -579,7 +586,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed, IReadOnlySet<FormKey>? only) =>
         _listed is not { Records.Count: > 0 } shown
             ? null
-            : await listed(shown.Kind, only is null ? shown.Records : [.. shown.Records.Where(r => only.Contains(r.FormKey))]).ConfigureAwait(false);
+            : [
+                .. (await Task.WhenAll(ByKind(shown, only is null ? shown.Records : shown.Records.Where(r => only.Contains(r.FormKey))).Select(k => listed(k.Key, [.. k])))
+                    .ConfigureAwait(false)).SelectMany(r => r),
+            ];
 
     private void ShowListed(ListRequest request, IReadOnlyList<IRecordContext>? found, string? error)
     {
@@ -625,7 +635,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _rows.Edit(rows =>
         {
             rows.Clear();
-            rows.AddRange(catalog?.Records.Select(r => new RecordRowViewModel(catalog.Kind, r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
+            rows.AddRange(catalog?.Records.Select(r => new RecordRowViewModel(catalog.KindOf(r), r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
         RefreshListed();
         _stackRequests.OnNext(Unit.Default);
@@ -634,7 +644,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     private void RevealListed()
     {
-        if (_revealing is { } wanted && _listed?.Kind == wanted.Kind && _rows.Items.FirstOrDefault(r => r.Record.FormKey == wanted.Record) is { } row)
+        if (_revealing is { } wanted && (_listed?.Kind == wanted.Kind || _listed?.Kind.IsAll == true) && _rows.Items.FirstOrDefault(r => r.Record.FormKey == wanted.Record) is { } row)
         {
             _revealing = null;
             SelectedRows = [row];

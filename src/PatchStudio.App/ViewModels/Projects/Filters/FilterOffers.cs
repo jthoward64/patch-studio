@@ -37,6 +37,6 @@ internal static class FilterOffers
     {
         var keys = saved.Key.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         List<RecordSummary> records = [.. keys.Select(k => FormKey.TryFactory(k, out var key) ? listed.Find(key) : null).OfType<RecordSummary>()];
-        return records.Count == keys.Length && records.Count > 0 ? SameMeshes(listed.Kind, records, saved.Name, lookups) : null;
+        return records.Count == keys.Length && records.Select(listed.KindOf).Distinct().ToList() is [var kind] ? SameMeshes(kind, records, saved.Name, lookups) : null;
     }
 }

@@ -32,7 +32,8 @@ public sealed class RecordListMenuTests
         await Ui.Until(() => window.GetVisualDescendants().OfType<DataGridColumnHeader>().Any(h => h.Content is "Editor ID" && h.Bounds.Width > 0), "the headers").ConfigureAwait(true);
         var header = window.GetVisualDescendants().OfType<DataGridColumnHeader>().First(h => h.Content is "Editor ID");
         var columns = view.FindControl<DataGrid>("Records")!.Columns;
-        var shown = columns.Select(c => c.Header).ToList();
+        // the record type column is only for the list of every type
+        var shown = columns.Select(c => c.Header).Where(h => !Equals(h, Strings.ColumnRecordType)).ToList();
 
         var menu = (MenuFlyout)header.ContextFlyout!;
         menu.ShowAt(header);

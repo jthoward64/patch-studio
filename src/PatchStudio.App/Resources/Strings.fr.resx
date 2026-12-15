@@ -4149,4 +4149,13 @@
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
     <value>Plugins _uniquement : les configurations de patchers installées ne sont pas lues, mais s'appliquent toujours en jeu</value>
   </data>
+  <data name="ColumnRecordType" xml:space="preserve">
+    <value>Type d'enregistrement</value>
+  </data>
+  <data name="RecordTypesAll" xml:space="preserve">
+    <value>Tous les types</value>
+  </data>
+  <data name="TraitsSeveralTypes" xml:space="preserve">
+    <value>La sélection contient des enregistrements de plusieurs types. Sélectionnez des enregistrements d'un seul type pour voir les Traits qui s'y appliquent.</value>
+  </data>
 </root>

@@ -34,11 +34,11 @@ internal sealed class RecipeRunner(
     /// <summary>Asks which Recipes to run on the records and how, then runs them.</summary>
     public async Task AskAndRunAsync(IReadOnlyList<RecordRowViewModel> rows)
     {
-        if (rows is not [{ Kind: var kind }, ..] || session() is not { } open)
+        if (rows.Count == 0 || session() is not { } open)
         {
             return;
         }
-        var asked = new RunRecipesViewModel(open.Patchers, kind.Name, rows.Count, remembered.Of);
+        var asked = new RunRecipesViewModel(open.Patchers, rows.CountBy(r => r.Kind.Name).ToDictionary(), remembered.Of);
         if (await askRunRecipes.Handle(asked).ConfigureAwait(true))
         {
             if (asked.Selected.Settings.Count > 0)
@@ -53,11 +53,11 @@ internal sealed class RecipeRunner(
     /// Runs Recipes on the records and applies what they pick as one change, then offers to flag the records whose picks clashed and shows what
     /// the run left to know about.
     /// </summary>
-    /// <param name="rows">The records, all of one type.</param>
+    /// <param name="rows">The records, of any types.</param>
     /// <param name="ask">What to ask the patchers' Recipes for.</param>
     public async Task RunAsync(IReadOnlyList<RecordRowViewModel> rows, Func<PatcherSessions, SuggestionAsk> ask)
     {
-        if (rows is not [{ Kind: var kind }, ..])
+        if (rows.Count == 0)
         {
             return;
         }
@@ -83,7 +83,7 @@ internal sealed class RecipeRunner(
         {
             (run, problems) = await Task.Run(() =>
             {
-                var records = open.Contexts(kind, rows.Select(r => r.Record));
+                List<IRecordContext> records = [.. rows.GroupBy(r => r.Kind).SelectMany(g => open.Contexts(g.Key, g.Select(r => r.Record)))];
                 var run = open.RunRecipes(records, ask(open.Patchers), progress, cancel.Token);
                 // asked before the change, as coverage keeps its problems for the project as it stands
                 List<(FormKey, Problem)> found = [.. records.SelectMany(r => (open.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];

@@ -18,6 +18,9 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
 {
     public RecordKind Kind => kind;
 
+    /// <summary>The record's type as words.</summary>
+    public string KindLabel => kind.Label;
+
     public RecordSummary Record => record;
 
     /// <summary>The name as runtime frameworks and the project leave it.</summary>

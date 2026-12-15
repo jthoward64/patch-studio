@@ -135,7 +135,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             SelectionTraits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
-                .Select(rows => new TraitsTarget(rows)), Act, Plan, icons, ShowProblems, _folds, presets, syncsOn);
+                .Select(TraitsTarget.Of), Act, Plan, icons, ShowProblems, _folds, presets, syncsOn);
             _presets = presets;
             _icons = icons;
             CurrentTraits = SelectionTraits;
@@ -498,7 +498,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         try
         {
             Layers.Refresh();
-            Records?.Offer(Session.Records.Kinds);
+            Records?.Offer([Core.Records.RecordKinds.All(Strings.RecordTypesAll), .. Session.Records.Kinds]);
             Records?.OfferFrameworks(Session.Frameworks);
             Refresh(Session.Replay);
             _ = _leftOff.RestoreAsync(Session);

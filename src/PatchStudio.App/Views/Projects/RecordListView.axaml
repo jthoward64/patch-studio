@@ -268,6 +268,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnFormId}" Tag="FormId" Binding="{Binding FormId}" Width="Auto" CanUserResize="False" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnPlugin}" Tag="Plugin" Binding="{Binding Plugin}" Width="*" MinWidth="100" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnOrigin}" Tag="Origin" Binding="{Binding Origin}" Width="*" MinWidth="100" x:DataType="vm:RecordRowViewModel" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnRecordType}" Tag="Kind" Binding="{Binding KindLabel}" Width="*" MinWidth="90" x:DataType="vm:RecordRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnType}" Tag="Type" Binding="{Binding Type}" Width="*" MinWidth="90" x:DataType="vm:RecordRowViewModel" />
         <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnSlots}" Tag="Slots" SortMemberPath="Slots" Width="*" MinWidth="70" x:DataType="vm:RecordRowViewModel">
           <DataGridTemplateColumn.CellTemplate>

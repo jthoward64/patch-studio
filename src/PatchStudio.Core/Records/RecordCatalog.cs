@@ -11,9 +11,13 @@ namespace PatchStudio.Core.Records;
 /// <summary>Every record of one type in a load order, at the plugin that wins it.</summary>
 public sealed class RecordCatalog
 {
-    private RecordCatalog(RecordKind kind, IReadOnlyList<RecordSummary> records, IReadOnlyList<UnreadablePlugin> unreadable)
+    // each record's own type, for a catalog of several
+    private readonly IReadOnlyDictionary<FormKey, RecordKind>? _kinds;
+
+    private RecordCatalog(RecordKind kind, IReadOnlyList<RecordSummary> records, IReadOnlyList<UnreadablePlugin> unreadable, IReadOnlyDictionary<FormKey, RecordKind>? kinds = null)
     {
         Kind = kind;
+        _kinds = kinds;
         Records = records;
         Unreadable = unreadable;
         _byKey = new(() => records.ToDictionary(r => r.FormKey));
@@ -31,10 +35,31 @@ public sealed class RecordCatalog
 
     public RecordKind Kind { get; }
 
+    /// <summary>The record's own type: the catalog's, or for a catalog of several types the one it was read as.</summary>
+    public RecordKind KindOf(RecordSummary record) => _kinds?.GetValueOrDefault(record.FormKey) ?? Kind;
+
+    /// <summary>One catalog of the records of several, each keeping its type.</summary>
+    /// <param name="kind">What the catalog stands for, such as <see cref="RecordKinds.All"/>.</param>
+    /// <param name="catalogs">The catalog of each type.</param>
+    public static RecordCatalog Of(RecordKind kind, IEnumerable<RecordCatalog> catalogs)
+    {
+        List<RecordCatalog> all = [.. catalogs];
+        var kinds = new Dictionary<FormKey, RecordKind>();
+        foreach (var catalog in all)
+        {
+            foreach (var record in catalog.Records)
+            {
+                kinds.TryAdd(record.FormKey, catalog.Kind);
+            }
+        }
+        return new(
+            kind, [.. all.SelectMany(c => c.Records).DistinctBy(r => r.FormKey)], [.. all.SelectMany(c => c.Unreadable).DistinctBy(u => u.Plugin)], kinds);
+    }
+
     public IReadOnlyList<RecordSummary> Records { get; }
 
     /// <summary>The catalog with records of the project's own after the load order's.</summary>
-    public RecordCatalog With(IReadOnlyList<RecordSummary> created) => created.Count == 0 ? this : new(Kind, [.. Records, .. created], Unreadable);
+    public RecordCatalog With(IReadOnlyList<RecordSummary> created) => created.Count == 0 ? this : new(Kind, [.. Records, .. created], Unreadable, _kinds);
 
     /// <summary>Active plugins whose records could not be read; their records are missing.</summary>
     public IReadOnlyList<UnreadablePlugin> Unreadable { get; }

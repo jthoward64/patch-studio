@@ -65,7 +65,7 @@ public sealed class RunRecipesTests
         shown.Count.ShouldBe(2);
         project.Project.Actions.ShouldBeEmpty();
         fixture.Asked.ShouldBe(0);
-        var second = new RunRecipesViewModel(project.Session!.Patchers, "Armor", 1);
+        var second = new RunRecipesViewModel(project.Session!.Patchers, new Dictionary<string, int> { ["Armor"] = 1 });
         second.Types.Select(t => (t.Id, t.Name)).ShouldBe(
             [
                 (RecipeRunType.SuggestionsId, Strings.ApplySuggestionsName), ("host:mesh-siblings", Strings.MeshSiblingsType), ("p:guess", "Guesses"), ("r:marks", "Marks"),
@@ -94,7 +94,7 @@ public sealed class RunRecipesTests
         using var game = new SkyrimMo2();
         var fixture = Fixture.Add(game);
         using var project = await Opened(game, fixture).ConfigureAwait(true);
-        var run = new RunRecipesViewModel(project.Session!.Patchers, "Armor", 3);
+        var run = new RunRecipesViewModel(project.Session!.Patchers, new Dictionary<string, int> { ["Armor"] = 3 });
         var weapons = run.Types.Single(t => t.Id == "q:weapons");
 
         (weapons.IsEnabled, weapons.CanRun, weapons.Applies).ShouldBe((false, false, Formats.Format(Formats.RunRecipesApplies, 0, 3)));

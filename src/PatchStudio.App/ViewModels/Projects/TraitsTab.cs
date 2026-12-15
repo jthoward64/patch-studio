@@ -81,6 +81,7 @@ internal sealed class TraitsTab : IDisposable
                     _shown = a.Request.Target;
                     _shownTargets.OnNext(a.Request.Target);
                     Document.OffersOutfit = a.Request.Target.Kind?.Signature == "ARMO";
+                    Traits.SeveralTypes = a.Request.Target.SeveralTypes;
                     Traits.Show(a.Result.Traits, a.Request.Target.Rows.Count);
                     Document.Flags.Show(a.Result.Flags);
                 }

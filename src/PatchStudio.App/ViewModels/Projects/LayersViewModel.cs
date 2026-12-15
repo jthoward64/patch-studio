@@ -22,6 +22,36 @@ internal abstract class LayerTreeRow : ReactiveObject
     public abstract string Name { get; }
 
     public IReadOnlyList<LayerTreeRow> Children { get; init; } = [];
+
+    /// <summary>Where the row keeps whether it is open, across rebuilds of the rows; null for a row that never opens.</summary>
+    public LayerExpansion? Expansion { get; init; }
+
+    public bool IsExpanded
+    {
+        get => Expansion?.IsOpen(ExpansionKey, OpenByDefault) ?? false;
+        set
+        {
+            if (Expansion is { } expansion && value != IsExpanded)
+            {
+                expansion.Set(ExpansionKey, value);
+                this.RaisePropertyChanged();
+            }
+        }
+    }
+
+    protected virtual string ExpansionKey => Name;
+
+    protected virtual bool OpenByDefault => true;
+}
+
+/// <summary>Which rows of the layers panel are open, by key, so a row rebuilt after a change opens as it was left.</summary>
+internal sealed class LayerExpansion
+{
+    private readonly Dictionary<string, bool> _open = [with(StringComparer.Ordinal)];
+
+    public bool IsOpen(string key, bool fallback) => _open.GetValueOrDefault(key, fallback);
+
+    public void Set(string key, bool open) => _open[key] = open;
 }
 
 /// <summary>A section of the stack: one target's layers, between the installed files its framework reads before and after them.</summary>
@@ -34,7 +64,7 @@ internal sealed class LayerSectionRow(string target, string name, LayerTarget? a
 
     public override string Name => name;
 
-    public bool IsExpanded { get; set; } = true;
+    protected override string ExpansionKey => "section/" + target;
 }
 
 /// <summary>A layer of the project's.</summary>
@@ -102,15 +132,25 @@ internal sealed class FolderRow(string id, string name) : LayerTreeRow
 
     public override string Name => name;
 
-    public bool IsExpanded { get; set; } = true;
+    protected override string ExpansionKey => "folder/" + id;
 }
 
 /// <summary>Installed files a framework reads, read only, collapsed until opened.</summary>
-internal sealed class InstalledRow(string name, IReadOnlyList<string> files) : LayerTreeRow
+/// <param name="name">What the files are.</param>
+/// <param name="key">Which of its section's installed rows it is, the same across rebuilds.</param>
+internal sealed class InstalledRow(string name, string key) : LayerTreeRow
 {
     public override string Name => name;
 
-    public IReadOnlyList<string> Files => files;
+    protected override string ExpansionKey => "installed/" + key;
+
+    protected override bool OpenByDefault => false;
+}
+
+/// <summary>An installed file, or a plugin of the load order.</summary>
+internal sealed class InstalledFileRow(string name) : LayerTreeRow
+{
+    public override string Name => name;
 }
 
 /// <summary>The project's layers by section in the order the game applies them, each changed as one undo step.</summary>
@@ -120,6 +160,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private readonly Func<Project> _project;
     private readonly Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> _change;
     private readonly IDisposable _refresh;
+    private readonly LayerExpansion _expansion = new();
 
     /// <param name="session">The open project; null until it opens, or when no modlist is bound.</param>
     /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
@@ -326,13 +367,20 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                         ? Formats.Format(Formats.LayersRunDetail, run.Ran.LocalDateTime, records.Count, edits)
                         : null,
                 },
-            FolderItem f => new FolderRow(f.Id, f.Name) { Children = [.. f.Items.Select(Row)] },
+            FolderItem f => new FolderRow(f.Id, f.Name) { Children = [.. f.Items.Select(Row)], Expansion = _expansion },
             _ => throw new ArgumentException($"No row for {item}", nameof(item)),
         };
         var sections = (session?.LayerSections() ?? LayerSections.Of(project, null, [])).Reverse().ToList();
         if (session is null)
         {
-            Sections = [.. sections.Select(s => new LayerSectionRow(s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Target) { Children = [.. s.Items.Reverse().Select(Row)] })];
+            Sections =
+            [
+                .. sections.Select(s => new LayerSectionRow(s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Target)
+                {
+                    Children = [.. s.Items.Reverse().Select(Row)],
+                    Expansion = _expansion,
+                }),
+            ];
             return;
         }
         IReadOnlyList<string> plugins = [.. session.Records.Data.LoadOrder.Active.Select(p => p.ModKey.FileName.String)];
@@ -342,6 +390,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Writer is { } w ? WriterText.Name(w) : s.Target, Targets.FirstOrDefault(t => t.Target == s.Target))
             {
                 Children = [.. s.Items.Reverse().Select(Row)],
+                Expansion = _expansion,
             }),
         ];
         _ = Task.Run(() => sections.Select(s => (s, session.InstalledAround(s))).ToList()).ContinueWith(
@@ -357,15 +406,22 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     }
 
     // the section with its installed files around its layers, the top of the list the last read
-    private static LayerSectionRow WithInstalled(
+    private LayerSectionRow WithInstalled(
         LayerSectionRow row, LayerSection section, (IReadOnlyList<Core.Import.RuleFile> Below, IReadOnlyList<Core.Import.RuleFile> Above) installed, IReadOnlyList<string> plugins)
     {
-        static IReadOnlyList<string> Files(IEnumerable<Core.Import.RuleFile> files) => [.. files.Select(f => f.Mod is { } mod ? Punctuation.Labeled(mod, f.Path) : f.Path)];
-        LayerTreeRow[] above = installed.Above.Count > 0 ? [new InstalledRow(Strings.LayersInstalledAfter, Files(installed.Above))] : [];
-        LayerTreeRow[] below = section.Target == EspWriter.Id ? [new InstalledRow(Strings.LayersLoadOrder, [.. plugins.Reverse()])]
-            : installed.Below.Count > 0 ? [new InstalledRow(installed.Above.Count > 0 ? Strings.LayersInstalledBefore : Strings.LayersInstalled, Files(installed.Below))]
+        static IReadOnlyList<LayerTreeRow> Files(IEnumerable<string> files) => [.. files.Select(f => new InstalledFileRow(f))];
+        static IEnumerable<string> Named(IEnumerable<Core.Import.RuleFile> files) => files.Select(f => f.Mod is { } mod ? Punctuation.Labeled(mod, f.Path) : f.Path);
+        InstalledRow Installed(string name, string where, IReadOnlyList<LayerTreeRow> files) =>
+            new(name, $"{section.Target}/{where}") { Children = files, Expansion = _expansion };
+        LayerTreeRow[] above = installed.Above.Count > 0 ? [Installed(Strings.LayersInstalledAfter, "after", Files(Named(installed.Above)))] : [];
+        LayerTreeRow[] below = section.Target == EspWriter.Id ? [Installed(Strings.LayersLoadOrder, "before", Files(plugins.Reverse()))]
+            : installed.Below.Count > 0 ? [Installed(installed.Above.Count > 0 ? Strings.LayersInstalledBefore : Strings.LayersInstalled, "before", Files(Named(installed.Below)))]
             : [];
-        return new LayerSectionRow(row.Target, row.Name, row.Adds) { Children = [.. above, .. row.Children.Where(c => c is not InstalledRow), .. below] };
+        return new LayerSectionRow(row.Target, row.Name, row.Adds)
+        {
+            Children = [.. above, .. row.Children.Where(c => c is not InstalledRow), .. below],
+            Expansion = _expansion,
+        };
     }
 
     private static string NameOf(ProjectSession session, string target) =>

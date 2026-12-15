@@ -30,8 +30,8 @@ SPDX-License-Identifier: GPL-3.0-only
                IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
     <TreeView Name="Tree" ItemsSource="{Binding Sections}" AutomationProperties.Name="{x:Static res:Strings.PanelLayers}">
       <TreeView.Styles>
-        <Style Selector="TreeViewItem">
-          <Setter Property="IsExpanded" Value="True" />
+        <Style Selector="TreeViewItem" x:DataType="vm:LayerTreeRow">
+          <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
         </Style>
         <Style Selector="Border.layerHandle">
           <Setter Property="Opacity" Value="0" />
@@ -62,7 +62,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </TextBlock.ContextMenu>
           </TextBlock>
         </TreeDataTemplate>
-        <TreeDataTemplate DataType="vm:InstalledRow" ItemsSource="{Binding Files}">
+        <TreeDataTemplate DataType="vm:InstalledRow" ItemsSource="{Binding Children}">
           <TextBlock Text="{Binding Name}" Classes="secondary" FontStyle="Italic" />
         </TreeDataTemplate>
         <DataTemplate DataType="vm:LayerRow">
@@ -100,8 +100,8 @@ SPDX-License-Identifier: GPL-3.0-only
             </DockPanel.ContextMenu>
           </DockPanel>
         </DataTemplate>
-        <DataTemplate DataType="x:String">
-          <TextBlock Text="{Binding}" Classes="secondary" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" />
+        <DataTemplate DataType="vm:InstalledFileRow">
+          <TextBlock Text="{Binding Name}" Classes="secondary" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
         </DataTemplate>
       </TreeView.DataTemplates>
     </TreeView>

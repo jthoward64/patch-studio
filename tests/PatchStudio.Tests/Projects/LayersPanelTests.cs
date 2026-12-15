@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
@@ -10,6 +12,7 @@ using PatchStudio.Resources;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Settings;
+using PatchStudio.Views.Projects;
 using Shouldly;
 
 namespace PatchStudio.Tests.Projects;
@@ -177,6 +180,47 @@ public sealed class LayersPanelTests
         project.Session.Frameworks.ShouldNotBeEmpty();
         new ProjectSettingsViewModel(project) { Name = " " }.Apply().ShouldBe(Strings.SettingsProjectNameMissing);
     });
+
+    [Fact]
+    public Task TheLoadOrderStartsClosedAndEveryRowStaysAsLeftWhenALayerIsRenamed() => Headless.Run(async () =>
+    {
+        using var errors = PatchStudio.Tests.Views.BindingErrors.Capture();
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        using var project = await Opened(game).ConfigureAwait(true);
+        var layers = project.Layers!;
+        var names = new Queue<string>(["Tweaks", "Fixes"]);
+        using var named = layers.AskName.RegisterHandler(c =>
+        {
+            c.Input.Text = names.Dequeue();
+            c.SetOutput(true);
+        });
+        var panel = new Window { Content = new LayersView { DataContext = layers }, Width = 400, Height = 600 };
+        panel.Show();
+        await Ui.Until(() => Item(panel, LoadOrder(layers)) is not null, "the load order on screen").ConfigureAwait(true);
+        Item(panel, LoadOrder(layers))!.IsExpanded.ShouldBeFalse();
+        Item(panel, layers.Sections[0])!.IsExpanded.ShouldBeTrue();
+
+        Item(panel, LoadOrder(layers))!.IsExpanded = true;
+        await layers.Rename.Execute(Row(layers, EspWriter.Id)).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Row(layers, EspWriter.Id).Name == "Tweaks" && Item(panel, LoadOrder(layers)) is not null, "the layer renamed").ConfigureAwait(true);
+        Item(panel, LoadOrder(layers))!.IsExpanded.ShouldBeTrue();
+        panel.GetVisualDescendants().OfType<TreeViewItem>().ShouldContain(i => i.DataContext is InstalledFileRow);
+
+        Item(panel, layers.Sections[0])!.IsExpanded = false;
+        await layers.Rename.Execute(Row(layers, EspWriter.Id)).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Row(layers, EspWriter.Id).Name == "Fixes" && Item(panel, layers.Sections[0]) is not null, "the layer renamed again").ConfigureAwait(true);
+        Item(panel, layers.Sections[0])!.IsExpanded.ShouldBeFalse();
+        panel.Close();
+
+        errors.Logged.ShouldBeEmpty();
+    });
+
+    private static InstalledRow? LoadOrder(LayersViewModel layers) =>
+        layers.Sections.Single(s => s.Target == EspWriter.Id).Children.OfType<InstalledRow>().SingleOrDefault(r => r.Name == Strings.LayersLoadOrder);
+
+    private static TreeViewItem? Item(Window panel, LayerTreeRow? row) =>
+        row is null ? null : panel.GetVisualDescendants().OfType<TreeViewItem>().FirstOrDefault(i => ReferenceEquals(i.DataContext, row));
 
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game)
     {

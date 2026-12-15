@@ -307,8 +307,9 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
                 (scope, _, wanted) => new Ask(scope, [.. _chips.Select(c => new ChipState(c.Kind, c.Values, c.IsNegated, c.Text))], wanted))
             .Replay(1)
             .RefCount();
+        // the rows are marked on the UI thread, and reading the facets that read the rows takes long on a large list
         _subscriptions.Add(asked
-            .Latest(Count)
+            .Latest((ask, cancel) => Task.Run(() => Count(ask, cancel), cancel))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => ShowCounts(a.Request.Scope?.Listed, a.Result, ProblemText.Optional(a.Error))));
         return asked

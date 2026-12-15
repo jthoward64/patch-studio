@@ -94,6 +94,32 @@ public sealed class RecordFilterTests
         bench.Filters.Chips.ShouldBeEmpty();
     });
 
+    // a list marked from the UI thread, as after every edit, has its filter values counted off it
+    [Fact]
+    public async Task TheValuesOnOfferAreCountedOffTheThreadThatMarkedTheList()
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        var armors = RecordCatalog.Read(GameData.Load(game.Write().Open().Source), Armor);
+        var counted = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var filters = new RecordFilters(
+            StubLookups.With(races: (_, _) =>
+            {
+                counted.TrySetResult(Environment.CurrentManagedThreadId);
+                return Task.FromResult(new RaceSupport(new Dictionary<FormKey, IReadOnlySet<FormKey>>(), new Dictionary<FormKey, RecordSummary>()));
+            }),
+            new Dictionary<int, string>(), [], _ => { })
+        { Wanted = true };
+        filters.Show(armors);
+        using var scopes = new BehaviorSubject<FilterScope?>(null);
+        using var tests = filters.Tests(scopes).Subscribe(_ => { });
+
+        var marking = Environment.CurrentManagedThreadId;
+        scopes.OnNext(new FilterScope(armors, 0, 0, true, [Row("Cuirass", "Cuirass", 1)]));
+
+        (await counted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldNotBe(marking);
+    }
+
     [Fact]
     public Task ACountFailingForTheTypeListedBeforeLeavesTheTypeListedNowAndTheFiltersTypedForIt() => Headless.Run(async () =>
     {

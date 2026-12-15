@@ -12,7 +12,7 @@ using PatchStudio.ViewModels.Models;
 
 namespace PatchStudio.Views.Models;
 
-/// <summary>Draws shapes with Aura3D's Blinn-Phong pipeline, orbiting a camera around them by dragging and zooming by wheel.</summary>
+/// <summary>Draws shapes with Aura3D's Blinn-Phong pipeline, orbiting a camera around them by dragging, panning it by middle or Shift dragging and zooming by wheel.</summary>
 internal sealed class AuraMeshRenderer : IMeshRenderer
 {
     private readonly Aura3DView _view;
@@ -20,10 +20,10 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
     private readonly DirectionalLight _light = new();
     private IReadOnlyList<RenderPart>? _pending;
     private bool _ready;
-    private Vector3 _target;
+    private Vector3 _centre;
     private float _distance = 100;
     private Orbit _orbit = new();
-    private Avalonia.Point? _drag;
+    private (Avalonia.Point At, bool Pan)? _drag;
     private int _showing;
 
     // each image handed to Aura3D once, as color or as normals, for every part and model showing it; nodes taken out of the scene keep theirs
@@ -96,9 +96,10 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         }
         if (_meshes.Any)
         {
-            _target = (min + max) / 2;
+            _centre = (min + max) / 2;
             _distance = Math.Max(1, (max - min).Length() * 0.75f);
             _orbit.Zoom = 1;
+            _orbit.Pan = Vector2.Zero;
             Place();
         }
     }
@@ -178,16 +179,15 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
 
     private void Place()
     {
-        var (yaw, pitch, distance) = (_orbit.Yaw * MathF.PI / 180, _orbit.Pitch * MathF.PI / 180, _distance * _orbit.Zoom);
-        var offset = new Vector3(MathF.Cos(pitch) * MathF.Sin(yaw), MathF.Sin(pitch), MathF.Cos(pitch) * MathF.Cos(yaw)) * distance;
         if (!_ready)
         {
             return;
         }
+        var (eye, target) = OrbitCamera.Place(_orbit, _centre, _distance);
         var camera = _view.MainCamera;
-        camera.FarPlane = Math.Max(1000, distance * 10);
-        camera.Position = _target + offset;
-        camera.LookAt(_target);
+        camera.FarPlane = Math.Max(1000, _distance * _orbit.Zoom * 10);
+        camera.Position = eye;
+        camera.LookAt(target);
         // a headlight: lit wherever the camera looks from
         _light.RotationDegrees = camera.RotationDegrees;
         _view.RequestNextFrameRendering();
@@ -195,9 +195,10 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
 
     private void Pressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.GetCurrentPoint(_view).Properties.IsLeftButtonPressed)
+        var buttons = e.GetCurrentPoint(_view).Properties;
+        if (buttons.IsLeftButtonPressed || buttons.IsMiddleButtonPressed)
         {
-            _drag = e.GetPosition(_view);
+            _drag = (e.GetPosition(_view), buttons.IsMiddleButtonPressed || e.KeyModifiers.HasFlag(KeyModifiers.Shift));
             e.Pointer.Capture(_view);
         }
     }
@@ -210,12 +211,17 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
 
     private void Moved(object? sender, PointerEventArgs e)
     {
-        if (_drag is not { } from || !_ready)
+        if (_drag is not { } drag || !_ready)
         {
             return;
         }
-        var to = e.GetPosition(_view);
-        _drag = to;
+        var (from, to) = (drag.At, e.GetPosition(_view));
+        _drag = (to, drag.Pan);
+        if (drag.Pan)
+        {
+            _orbit.Pan = OrbitCamera.Pan(_orbit, new Vector2((float)(to.X - from.X), (float)(to.Y - from.Y)), (float)_view.Bounds.Height, _view.MainCamera.FieldOfView);
+            return;
+        }
         _orbit.Yaw -= (float)(to.X - from.X) * 0.5f;
         _orbit.Pitch = Math.Clamp(_orbit.Pitch + ((float)(to.Y - from.Y) * 0.5f), -85, 85);
     }

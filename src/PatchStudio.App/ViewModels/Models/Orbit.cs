@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Numerics;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Models;
@@ -29,5 +30,12 @@ internal sealed class Orbit : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = 1;
 
-    public Orbit Copy() => new() { Yaw = Yaw, Pitch = Pitch, Zoom = Zoom };
+    /// <summary>How far what it looks at is moved across and up the view from the centre of what is drawn, as a factor of the framing distance.</summary>
+    public Vector2 Pan
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public Orbit Copy() => new() { Yaw = Yaw, Pitch = Pitch, Zoom = Zoom, Pan = Pan };
 }

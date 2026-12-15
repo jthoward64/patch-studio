@@ -101,6 +101,20 @@ public sealed class ProjectFolderTests
     }
 
     [Fact]
+    public void ANameWithAControlCharacterIsSavedAsValidXmlAndReadBackExactly()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("project");
+        var project = Project.Of([new AddRule(new Edit(Cuirass, new SetName("[Mod] Minuteman\u001D (CC)")))], "Names");
+
+        ProjectFolder.Save(path, project);
+        var loaded = ProjectFolder.Load(path).Unwrap();
+
+        System.Xml.Linq.XDocument.Load(Path.Combine(path, "layers", Project.FirstLayer + ".xml")).Root.ShouldNotBeNull();
+        loaded.Project.Layers.ShouldHaveSingleItem().Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("[Mod] Minuteman\u001D (CC)")]);
+    }
+
+    [Fact]
     public void ANewerFolderIsReadOnlySkipsWhatItCannotReadAndIsNotWrittenOver()
     {
         using var tree = new TempTree();

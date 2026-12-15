@@ -37,6 +37,16 @@ public sealed class FisRecipeTests
         ]);
     }
 
+    [Fact]
+    public void ANameAlreadyCarryingTheTagTakenIsLeftAsItIs()
+    {
+        var gun = Weapon("[Shotgun] Double-Barrel Shotgun", "ma_DoubleBarrelShotgun");
+        var modlist = Modlist();
+        var session = BuiltPatchers.Open("fis", modlist);
+
+        session.Traits.Single(t => t.Info.Name == "Shotgun").Expand(modlist.Context(gun)).ShouldBeEmpty();
+    }
+
     [Theory]
     [InlineData(new[] { 51 }, 0, "Ring", "Takes slots 51")]
     [InlineData(new[] { 34, 35 }, 0, "Gloves", "Takes slots 34, 35")]

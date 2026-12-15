@@ -31,25 +31,33 @@ internal static class FisNaming
             yield break;
         }
         var parsed = config.Parse(name);
-        if (parsed.Rest != name)
+        var firstTag = first?.Keyword ?? parsed.First;
+        var secondTag = second?.Keyword ?? (first is null ? parsed.Second : null);
+        var rule = record.Link(RecordLink.InstanceNamingRule);
+        string[] prefixes = [.. new[] { firstTag, secondTag }.OfType<string>().Select(t => $"[{t}]")];
+        // the name already reads as the tags would leave it
+        var kept = rule is null && NameTags.Compose(parsed.Rest, prefixes, []) == name;
+        if (parsed.Rest != name && !kept)
         {
             yield return new TraitEdit(owner, new Edit(record.FormKey, new SetName(parsed.Rest)));
         }
-        var firstTag = first?.Keyword ?? parsed.First;
-        var secondTag = second?.Keyword ?? (first is null ? parsed.Second : null);
-        if (string.Join(' ', new[] { firstTag, secondTag }.OfType<string>().Select(t => $"[{t}]")) is { Length: > 0 } tags)
+        if (string.Join(' ', prefixes) is { Length: > 0 } tags)
         {
             foreach (var template in Templates(record).Where(t => t == name || t == parsed.Rest).Distinct())
             {
                 yield return new TraitEdit(owner, new Edit(record.FormKey, new RenameObjectTemplates(template, $"{tags} {parsed.Rest}")));
             }
         }
-        if (record.Link(RecordLink.InstanceNamingRule) is { } rule)
+        if (rule is { } naming)
         {
-            foreach (var edit in Rule(record, rule, names, firstTag, false, (ITrait?)first ?? owner).Concat(Rule(record, rule, names, secondTag, true, (ITrait?)second ?? owner)))
+            foreach (var edit in Rule(record, naming, names, firstTag, false, (ITrait?)first ?? owner).Concat(Rule(record, naming, names, secondTag, true, (ITrait?)second ?? owner)))
             {
                 yield return edit;
             }
+            yield break;
+        }
+        if (kept)
+        {
             yield break;
         }
         if (firstTag is not null)

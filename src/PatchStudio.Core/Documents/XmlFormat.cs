@@ -60,6 +60,7 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema)
         }
         if (version > CurrentVersion)
         {
+            XmlEscapes.UnescapeAll(element);
             return Result.Ok(new LoadedXml(element, FromNewerVersion: true));
         }
         FailsSchema? invalid = null;
@@ -70,7 +71,12 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema)
                 invalid ??= new FailsSchema(path, e.Exception.LineNumber, e.Exception.LinePosition, e.Message);
             }
         });
-        return invalid is null ? Result.Ok(new LoadedXml(element, FromNewerVersion: false)) : invalid;
+        if (invalid is not null)
+        {
+            return invalid;
+        }
+        XmlEscapes.UnescapeAll(element);
+        return Result.Ok(new LoadedXml(element, FromNewerVersion: false));
     }
 
     /// <summary>Whether the file on disk was written by a newer version, so saving over it is refused.</summary>
@@ -84,6 +90,7 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema)
             throw new ProblemException(new WrittenByNewer(path));
         }
         content.SetAttributeValue(VersionAttribute, CurrentVersion);
+        XmlEscapes.EscapeAll(content);
         AtomicFile.Write(path, new XDocument(content).Save);
         Log.For("Files").DocumentWritten(path);
     }

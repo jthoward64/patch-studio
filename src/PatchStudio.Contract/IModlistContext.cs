@@ -104,7 +104,10 @@ public interface IModlistContext
     /// <returns>Empty when no record carries it, and where the host cannot tell.</returns>
     IReadOnlyList<FormKey> FormsNamed(string editorId) => [];
 
-    /// <summary>A record of a type as the load order leaves it, before any Edit or runtime layer.</summary>
+    /// <summary>
+    /// A record of a type as the load order leaves it, before any Edit or runtime layer; while a Recipe run asks about a record, as that
+    /// run sees it, with what runtime frameworks and the project's Edits do to it.
+    /// </summary>
     /// <param name="form">The record.</param>
     /// <param name="recordType">Its type's name, such as <c>FormList</c>; a record of another type is not found.</param>
     /// <returns>Null when the load order has no such record, and where the host cannot tell.</returns>

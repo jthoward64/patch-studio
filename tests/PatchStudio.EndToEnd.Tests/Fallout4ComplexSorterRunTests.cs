@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Core.Patching;
@@ -88,6 +89,47 @@ public sealed class Fallout4ComplexSorterRunTests
         Suggested().ShouldBeEmpty();
         session.Do([new ApplyTrait("fis:Soup", [bread.FormKey])]).Problems.ShouldBeEmpty();
         Suggested().ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword"]);
+    }
+
+    [Fact]
+    public void ARulesLinkReadsTheLinkedRecordAsTheProjectLeavesIt()
+    {
+        using var tree = new TempTree();
+        var game = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var chemlab = game.Keywords.AddNew("WorkbenchChemlab");
+        game.Keywords.AddNew("Bench_Ammo");
+        var gear = new Fallout4Mod(ModKey.FromFileName("Gear.esp"), Fallout4Release.Fallout4);
+        var ammo = gear.Ammunitions.AddNew("Gear_Ammo");
+        ammo.Name = "Ammo";
+        var recipe = gear.ConstructibleObjects.AddNew("co_Ammo");
+        recipe.CreatedObject.SetTo(ammo.FormKey);
+        recipe.WorkbenchKeyword.SetTo(chemlab);
+        tree.Dir("game/Data/Complex Sorter/Plugins");
+        game.WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        gear.WriteToBinary(tree.Path("game/Data/Gear.esp"));
+        File.WriteAllText(tree.Path("game/Data/Complex Sorter/Plugins/Mover.ini"), """
+            [Plugin]
+            id = mover
+            name = Mover
+            type = pluginRecordModifier
+            activeDefault = true
+            [Rules.COBJ.prefilter.beforeMain]
+            BNAM exists = KEEP
+            [Rules.COBJ.beforeMain]
+            CNAM:link:FULL contains Flagged = SPECIAL:SetFieldRecRef:BNAM:KYWD:Bench_Ammo
+            """);
+        tree.Dir("game/Data/Interface/ItemSorter");
+        File.WriteAllText(tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"), """<TagConfiguration><tags iconLibraryFile="Lib.swf"></tags></TagConfiguration>""");
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var recipes = session.Records.Kind("ConstructibleObject");
+        var ask = new SuggestionAsk([.. session.Patchers.Recipes.Where(r => r.Recipe.Type?.Id == "fis:cs:mover")], Running: true);
+        List<string> Suggested() =>
+            [.. session.RunRecipes(session.Contexts(recipes, session.Records.Catalog(recipes).Records), ask, TestContext.Current.CancellationToken).Suggestions.Select(s => s.Trait.QualifiedName)];
+
+        Suggested().ShouldBeEmpty();
+        session.Do([new AddRule(new Edit(ammo.FormKey, new SetName("Flagged Ammo")))]).Problems.ShouldBeEmpty();
+        Suggested().ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.Bench_Ammo"]);
     }
 
     [Fact]

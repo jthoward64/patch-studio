@@ -108,7 +108,7 @@ public sealed class ModlistContext : IModlistContext
     public IRecordContext? Record(FormKey form, string recordType)
     {
         InputRecorder.Current?.Form(form);
-        return _record?.Invoke(form, recordType);
+        return _record?.Invoke(form, recordType) is { } found ? RunView.Seen(found) : null;
     }
 
     public ReferencePlacement? Placement(FormKey reference) => _placement?.Invoke(reference);

@@ -36,7 +36,7 @@ public static class ProjectReplay
     /// <summary>The ordered rules the actions leave, each with its place.</summary>
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
     /// <param name="flags">Given each record's last flag.</param>
-    internal static IEnumerable<(Rule Rule, IReadOnlyList<int> Place)> Steps(IEnumerable<ProjectAction> actions, Dictionary<FormKey, FlagKind> flags)
+    internal static IEnumerable<(Rule Rule, IReadOnlyList<int> Place, RuleLayer? Layer)> Steps(IEnumerable<ProjectAction> actions, Dictionary<FormKey, FlagKind> flags)
     {
         var steps = new ReplaySteps();
         foreach (var action in actions)
@@ -44,7 +44,7 @@ public static class ProjectReplay
             switch (action)
             {
                 case AddRule add:
-                    steps.Add(add.Rule);
+                    steps.Add(add.Rule, add.Layer);
                     break;
                 case RemoveRule remove:
                     steps.Remove(remove.Rule);

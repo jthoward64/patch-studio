@@ -1,0 +1,261 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Patching;
+
+public sealed class FrameworkLayerTests
+{
+    private const string Framework = "lines";
+
+    [Fact]
+    public async Task AFrameworkLayersEditIsAppliedByItsFrameworkReadingTheLayerAsWrittenAndIsTheLayersOwn()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"));
+        var rule = new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))));
+
+        session.Do([rule]);
+        await session.Settled();
+
+        session.Replay.Edits.ShouldBeEmpty();
+        var (layer, written) = session.Replay.Written.ShouldHaveSingleItem();
+        layer.ShouldBe(new RuleLayer("f", Framework));
+        var applied = session.Baseline(Game.Context(session, game.Hood)).ShouldHaveSingleItem();
+        applied.Edit.ShouldBe(written.Edit);
+        var origin = applied.Origin.ShouldBeOfType<LayerOrigin>();
+        (origin.Layer, origin.Project, origin.Runtime.Framework, origin.Runtime.Rule.Line).ShouldBe(("f", written.Origin, Framework, 1));
+        origin.Own()!.ByHand.ShouldBeTrue();
+        session.Baseline(Game.Context(session, game.Boots)).ShouldBeEmpty();
+        session.Plan(ExportFormat.Plugin).Assignments.SelectMany(a => a.Edits).Select(e => e.Edit).ShouldBe([written.Edit]);
+    }
+
+    [Fact]
+    public async Task AChangePublishesAtOnceWithItsFrameworkPendingAndTheRebuildPublishesOnceTheFrameworkReadsIt()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"));
+        using var hold = new ManualResetEventSlim();
+        session.Rebuilding = () => hold.Wait(TestContext.Current.CancellationToken);
+        var rebuilt = 0;
+        session.Rebuilt += (_, _) => Interlocked.Increment(ref rebuilt);
+
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        var version = session.EditVersion;
+
+        session.FrameworksPending.ShouldBeTrue();
+        session.Replay.Written.ShouldHaveSingleItem();
+        session.Baseline(Game.Context(session, game.Hood)).ShouldBeEmpty();
+        hold.Set();
+        await session.Settled();
+        session.FrameworksPending.ShouldBeFalse();
+        session.EditVersion.ShouldBe(version + 1);
+        session.Baseline(Game.Context(session, game.Hood)).ShouldHaveSingleItem().Origin.ShouldBeOfType<LayerOrigin>();
+        rebuilt.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task ANewerChangeCancelsTheRebuildRunningSoTheFrameworksReadOnlyTheLatest()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"));
+        using var hold = new ManualResetEventSlim();
+        session.Rebuilding = () => hold.Wait(TestContext.Current.CancellationToken);
+        var rebuilt = 0;
+        session.Rebuilt += (_, _) => Interlocked.Increment(ref rebuilt);
+
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        session.Undo();
+        hold.Set();
+        await session.Settled();
+
+        session.FrameworksPending.ShouldBeFalse();
+        session.Baseline(Game.Context(session, game.Hood)).ShouldBeEmpty();
+        rebuilt.ShouldBe(0);
+
+        session.Rebuilding = null;
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        session.Do([new AddRule(new Edit(game.Boots, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        await session.Settled();
+
+        session.Baseline(Game.Context(session, game.Hood)).ShouldHaveSingleItem();
+        session.Baseline(Game.Context(session, game.Boots)).ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task AFrameworkThatReadsNothingInGameHasItsLayersEditsAppliedAsTheProjectsOwn()
+    {
+        using var game = new Game();
+        var project = new Project("P", null, [new RulesLayer("w", "Written", "writes")], [new LayerItem("w")], "w");
+        var session = game.Open(project, new WriterOnly("writes"));
+
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        await session.Settled();
+
+        session.Replay.Written.ShouldBeEmpty();
+        session.Replay.Edits.ShouldHaveSingleItem().Edit.Target.ShouldBe(game.Hood);
+        session.FrameworksPending.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task APluginLayersFiltersDoNotSeeAFrameworkLayersEditsAsFrameworksApplyThemInGameAfterEveryPlugin()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"));
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        session.Edit(p => LayerOperations.Activate(p, "p"));
+
+        session.Do([new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(game.Keyword))]), [new SetName("Marked")]))]);
+        await session.Settled();
+
+        session.Replay.Edits.ShouldBeEmpty();
+        session.Baseline(Game.Context(session, game.Hood)).ShouldHaveSingleItem().Origin.ShouldBeOfType<LayerOrigin>();
+    }
+
+    [Fact]
+    public async Task TakingATraitOffInAFrameworkLayerTakesTheRecordOutOfTheLayersRuleWithoutWaitingOnTheFramework()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"));
+        var tag = session.Patchers.Traits.ShouldHaveSingleItem().QualifiedName;
+        session.Do([new ApplyTrait(tag, [game.Hood])]);
+        await session.Settled();
+        session.Baseline(Game.Context(session, game.Hood)).ShouldHaveSingleItem().Origin.Own()!.Trait.ShouldBe(tag);
+
+        session.Do([new RemoveTrait(tag, [game.Hood])]);
+
+        session.Project.Active!.Rules.ShouldBeEmpty();
+        await session.Settled();
+        session.Baseline(Game.Context(session, game.Hood)).ShouldBeEmpty();
+        session.Replay.Traits.ContainsKey(game.Hood).ShouldBeFalse();
+    }
+
+    private static Project Layered(string active) => new(
+        "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")], active);
+
+    private sealed class Game : IDisposable
+    {
+        private readonly TempTree _tree = new();
+        private readonly SkyrimMod _master = new(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+
+        public Game()
+        {
+            Keyword = _master.Keywords.AddNew("Kw").FormKey;
+            Hood = _master.Armors.AddNew("Hood").FormKey;
+            Boots = _master.Armors.AddNew("Boots").FormKey;
+        }
+
+        public FormKey Keyword { get; }
+
+        public FormKey Hood { get; }
+
+        public FormKey Boots { get; }
+
+        public ProjectSession Open(Project project, params IPatcher[] patchers)
+        {
+            var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+            _tree.Dir($"{mods}/Base");
+            _master.WriteToBinary(_tree.Path($"{mods}/Base/Base.esm"));
+            _tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+            return new ProjectSession(GameData.Load(TestAmethyst.Profile(_tree, "+Base\n")), project, patchers.Length > 0 ? patchers : [new LineFramework(Framework, Keyword)]);
+        }
+
+        public static IRecordContext Context(ProjectSession session, FormKey record)
+        {
+            var armor = session.Records.Kind("Armor");
+            return session.Contexts(armor, session.Records.Catalog(armor).Records.Where(r => r.FormKey == record)).Single();
+        }
+
+        public void Dispose() => _tree.Dispose();
+    }
+
+    // writes each keyword it is given as a line of a file under Lines/, and in game gives each record the keywords those files name, one session per opening
+    private sealed class LineFramework(string id, FormKey keyword) : IPatcher
+    {
+        public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
+
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(id, modlist, keyword));
+
+        private sealed class Session(string id, IModlistContext modlist, FormKey keyword) : IPatcherSession, IWriter
+        {
+            public WriterInfo Info { get; } = new(id, id);
+
+            public IReadOnlyList<IWriter> Writers => [this];
+
+            public IReadOnlyList<ITrait> Traits { get; } = [new Tag(keyword)];
+
+            public IReadOnlyList<IRuntimeLayer> RuntimeLayers => field ??= [new Layer(id, Read())];
+
+            public bool CanExpress(Edit edit, IRecordContext target) => edit.Change is AddKeyword { Keyword: KeywordForm };
+
+            public WriteResult Write(WriteRequest request)
+            {
+                var path = $"Lines/{request.Name}_{id}.txt";
+                var full = Path.Combine(request.OutputDirectory, path);
+                Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+                File.WriteAllLines(full, request.Edits.Select(e => $"{e.Target} {((KeywordForm)((AddKeyword)e.Change).Keyword).FormKey}"));
+                return new([path], []);
+            }
+
+            private List<(FormKey Record, FormKey Keyword, RuleSource Source)> Read() =>
+            [
+                .. modlist.FilesUnder("Lines").Where(p => p.EndsWith($"_{id}.txt", StringComparison.OrdinalIgnoreCase)).Order(StringComparer.OrdinalIgnoreCase)
+                    .SelectMany(path =>
+                    {
+                        using var reader = new StreamReader(modlist.OpenFile(path)!);
+                        return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                            .Select((line, i) => line.Split(' ') is [var record, var given]
+                                ? (FormKey.Factory(record), FormKey.Factory(given), new RuleSource(path, i + 1))
+                                : throw new FormatException(line))
+                            .ToList();
+                    }),
+            ];
+        }
+
+        private sealed class Layer(string id, List<(FormKey Record, FormKey Keyword, RuleSource Source)> lines) : IRuntimeLayer
+        {
+            public RuntimeLayerInfo Info { get; } = new(id, new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, id, null));
+
+            public IReadOnlyList<string> Problems => [];
+
+            public IEnumerable<RuntimeEdit> Expand(IRecordContext record) =>
+                lines.Where(l => l.Record == record.FormKey).Select(l => new RuntimeEdit(new Edit(record.FormKey, new AddKeyword(new KeywordForm(l.Keyword))), l.Source));
+        }
+
+        private sealed class Tag(FormKey keyword) : ITrait
+        {
+            public TraitInfo Info { get; } = new("tag", "Tag");
+
+            public bool AppliesTo(IRecordContext record) => true;
+
+            public IEnumerable<Edit> Expand(IRecordContext record) => [new Edit(record.FormKey, new AddKeyword(new KeywordForm(keyword)))];
+        }
+    }
+
+    // a writer whose patcher has no runtime layer
+    private sealed class WriterOnly(string id) : IPatcher, IPatcherSession, IWriter
+    {
+        public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
+
+        public WriterInfo Info { get; } = new(id, id);
+
+        public IReadOnlyList<IWriter> Writers => [this];
+
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(this);
+
+        public bool CanExpress(Edit edit, IRecordContext target) => true;
+
+        public WriteResult Write(WriteRequest request) => new([], []);
+    }
+}

@@ -26,6 +26,9 @@ internal static partial class CoreLog
     [LoggerMessage(Level = LogLevel.Debug, Message = "Replayed {Actions} actions into Edits on {Records} records, {Changed} of them changed, with {Problems} problems in {Elapsed} ms")]
     public static partial void Replayed(this ILogger logger, int actions, int records, int changed, int problems, Since elapsed);
 
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Frameworks read {Edits} Edits of framework layers again in {Elapsed} ms")]
+    public static partial void FrameworksRebuilt(this ILogger logger, int edits, Since elapsed);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Exporting {Edits} Edits through {Writers} writers as {Name} to {Folder}")]
     public static partial void Exporting(this ILogger logger, int edits, int writers, string name, string folder);
 

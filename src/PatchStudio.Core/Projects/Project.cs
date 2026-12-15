@@ -55,9 +55,13 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>The project as actions replaying to it: each enabled layer's created records and rules in game order, then the flags.</summary>
     public IReadOnlyList<ProjectAction> Actions =>
     [
-        .. Enabled.SelectMany(l => l.Created.Concat<ProjectAction>(l.Rules.Select(r => new AddRule(r)))),
+        .. Enabled.SelectMany(l => l.Created.Concat<ProjectAction>(l.Rules.Select(r => new AddRule(r) { Layer = new(l.Id, l.Framework) }))),
         .. Flags.GroupBy(f => f.Value).OrderBy(g => g.Key).Select(g => new SetFlag(g.Key, [.. g.Select(f => f.Key).OrderBy(k => k.ToString(), StringComparer.Ordinal)])),
     ];
+
+    /// <summary>The name a target writes its file under, without extension.</summary>
+    /// <param name="target">The target's writer ID.</param>
+    public string OutputName(string target) => OutputNames.GetValueOrDefault(target) ?? Name;
 
     /// <summary>The layer edits go into.</summary>
     public RulesLayer? Active => Layers.FirstOrDefault(l => l.Id == ActiveLayer);

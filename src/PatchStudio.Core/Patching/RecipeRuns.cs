@@ -58,7 +58,7 @@ public static class RecipeRuns
             var parts = made.Select(e => ChangeParts.Of(e.Change)).OfType<ChangePart>().ToHashSet();
             return made.Count == 0
                 ? []
-                : (IEnumerable<ProjectAction>)[.. ManualEdits.TakeBack(replay.EditsOn[record.FormKey].Where(e => ChangeParts.Of(e.Edit.Change) is { } part && parts.Contains(part))),
+                : (IEnumerable<ProjectAction>)[.. ManualEdits.TakeBack(replay.AllOn[record.FormKey].Where(e => ChangeParts.Of(e.Edit.Change) is { } part && parts.Contains(part))),
                     .. made.Select(e => new AddRule(e))];
         }),
     ];
@@ -83,7 +83,7 @@ public static class RecipeRuns
         PatcherSessions sessions, IRecordContext record, List<SessionTrait> replaced, ReplayResult replay, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline)
     {
         var runtime = baseline(record).ToList();
-        List<AppliedEdit> edits = [.. replay.EditsOn[record.FormKey]];
+        List<AppliedEdit> edits = [.. replay.AllOn[record.FormKey]];
         var traits = replaced.Where(t => Untrusted.Holds(static (t, r) => t.AppliesTo(r), t.Trait, record)).ToList();
         if (traits.Count == 0)
         {
@@ -106,7 +106,7 @@ public static class RecipeRuns
             [
                 .. given.SelectMany(g => g.On).Distinct().Select(k => new Edit(record.FormKey, new RemoveKeyword(k))),
                 .. runtime.Select(e => e.Edit),
-                .. edits.Where(e => e.Origin is not ProjectOrigin { Trait: { } t } || !names.Contains(t)).Select(e => e.Edit),
+                .. edits.Where(e => e.Origin.Own() is not { Trait: { } t } || !names.Contains(t)).Select(e => e.Edit),
             ],
             modlist);
         return new Stripped(context, applied, given);
@@ -115,7 +115,7 @@ public static class RecipeRuns
     // only rules of the project's own naming records take it off, so taking the records out of them puts it back
     private static bool Liftable(KeywordRef keyword, List<AppliedEdit> edits) =>
         edits.Where(e => e.Edit.Change is RemoveKeyword removed && removed.Keyword == keyword).ToList() is { Count: > 0 } removers
-        && removers.All(e => e.Origin is ProjectOrigin { ByHand: true } origin && FormSets.Of(origin.Rule.Filter) is not null);
+        && removers.All(e => e.Origin.Own() is { ByHand: true } origin && FormSets.Of(origin.Rule.Filter) is not null);
 
     // the keywords it adds, less those another Trait the record has and keeps adds too, such as one several need
     private static List<KeywordRef> Own(PatcherSessions sessions, SessionTrait trait, IRecordContext record, HashSet<string> replaced)

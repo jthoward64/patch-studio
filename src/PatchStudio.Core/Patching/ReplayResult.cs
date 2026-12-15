@@ -12,6 +12,8 @@ namespace PatchStudio.Core.Patching;
 public sealed class ReplayResult
 {
     private readonly Lazy<IReadOnlyList<AppliedEdit>> _edits;
+    private readonly Lazy<IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)>> _written;
+    private readonly Lazy<ILookup<FormKey, AppliedEdit>> _allOn;
     private readonly Lazy<IReadOnlyDictionary<Rule, IReadOnlyList<FormKey>>> _matched;
     // each step's position when the result was made
     private readonly IReadOnlyDictionary<ReplayStep, int> _positions;
@@ -23,6 +25,8 @@ public sealed class ReplayResult
         (State, Rules, Problems, Flags, Changed, _positions) = (state, rules, problems, flags, changed, positions);
         Dismissed = dismissed ?? new Dictionary<FormKey, IReadOnlySet<string>>();
         _edits = new(() => [.. state.Ordered(positions).SelectMany(o => o.Edits)]);
+        _written = new(() => [.. state.Ordered(positions).SelectMany(o => o.Written)]);
+        _allOn = new(() => Written.Count == 0 ? EditsOn : All.ToLookup(e => e.Edit.Target));
         _matched = new(() => Matches(state, positions));
     }
 
@@ -37,6 +41,16 @@ public sealed class ReplayResult
 
     /// <summary>The Edits on each record, a new lookup for each result.</summary>
     public ILookup<FormKey, AppliedEdit> EditsOn => State.EditsOn;
+
+    /// <summary>The Edits of layers frameworks apply in game rather than plugins, each with its layer, record by record in the order the steps apply them.</summary>
+    /// <remarks>Neither <see cref="Edits"/> nor the filters of the project's rules see them; the frameworks apply them after every plugin.</remarks>
+    public IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)> Written => _written.Value;
+
+    /// <summary>Every Edit of the project's, whichever applies it: <see cref="Edits"/>, then those of <see cref="Written"/>.</summary>
+    public IEnumerable<AppliedEdit> All => Edits.Concat(Written.Select(w => w.Edit));
+
+    /// <summary>The Edits of <see cref="All"/> on each record, a plugin's before those frameworks apply.</summary>
+    public ILookup<FormKey, AppliedEdit> AllOn => _allOn.Value;
 
     /// <summary>The Traits applied to each record, by qualified name, with the Recipe that applied each.</summary>
     public IReadOnlyDictionary<FormKey, IReadOnlyDictionary<string, string?>> Traits => State.Traits;

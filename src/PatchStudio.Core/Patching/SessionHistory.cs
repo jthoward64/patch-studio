@@ -17,6 +17,11 @@ internal sealed class SessionHistory
     private readonly SessionRecords _records;
     private readonly ReplayEngine _replay;
     private readonly ModlistContext _modlist;
+    // counts the rebuilds of the frameworks started; only the latest publishes
+    private long _rebuild;
+    // cancels the latest rebuild once it runs; called and cleared only under the lock
+    private Action? _cancelRebuild;
+    private Task _rebuilt = Task.CompletedTask;
 
     /// <param name="project">The project as saved.</param>
     /// <param name="records">The session's records.</param>
@@ -36,6 +41,21 @@ internal sealed class SessionHistory
 
     /// <summary>Called by each change once its state is worked out, before it is published; for tests to hold a change there.</summary>
     internal Action? Publishing { get; set; }
+
+    /// <summary>Called by each rebuild of the frameworks once they read the layers, before it publishes; for tests to hold one there.</summary>
+    internal Action? Rebuilding { get; set; }
+
+    /// <summary>Raised on a worker thread once the frameworks read the framework layers as the latest change left them.</summary>
+    public event EventHandler? Rebuilt;
+
+    /// <summary>Completes once no rebuild of the frameworks is running.</summary>
+    public async Task Settled()
+    {
+        while (Volatile.Read(ref _rebuilt) is var running && !running.IsCompleted)
+        {
+            await running.ConfigureAwait(false);
+        }
+    }
 
     /// <summary>Replays the actions as loaded.</summary>
     public ReplayResult Start() => Change(() => { });
@@ -102,8 +122,71 @@ internal sealed class SessionHistory
                 throw;
             }
             State = state;
+            Rebuild(state);
             return state.Replay;
         }
+    }
+
+    // writes the framework layers and reads them again off the lock when the change left them otherwise; the caller holds the lock
+    private void Rebuild(SessionState state)
+    {
+        var rebuild = ++_rebuild;
+        _cancelRebuild?.Invoke();
+        _cancelRebuild = null;
+        if (state.Frameworks.Layers.Edits.Count == 0 && state.Project.Enabled.All(l => l.Framework is null))
+        {
+            return;
+        }
+        var written = state.Replay.Written;
+        if (state.Frameworks.Layers.WrittenFrom(written))
+        {
+            return;
+        }
+        State = state with { FrameworksPending = true };
+        Volatile.Write(ref _rebuilt, Task.Run(() =>
+        {
+            var started = Since.Now();
+            using var rebuilding = new CancellationTokenSource();
+            lock (_lock)
+            {
+                if (_rebuild != rebuild)
+                {
+                    return;
+                }
+                _cancelRebuild = rebuilding.Cancel;
+            }
+            try
+            {
+                var layers = FrameworkLayers.Write(
+                    state.Replay, state.Project, state.Frameworks.Patchers.Writers, _records.KnownRecords(), _records.Of, _modlist, state.Frameworks.Patchers.GroupOf,
+                    rebuilding.Token);
+                var frameworks = state.Frameworks.With(layers, rebuilding.Token);
+                Rebuilding?.Invoke();
+                lock (_lock)
+                {
+                    if (_rebuild != rebuild)
+                    {
+                        return;
+                    }
+                    State = State with { Frameworks = frameworks, FrameworksPending = false, EditVersion = State.EditVersion + 1 };
+                }
+                Log.For("Replay").FrameworksRebuilt(written.Count, started);
+                Rebuilt?.Invoke(this, EventArgs.Empty);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            finally
+            {
+                lock (_lock)
+                {
+                    if (_rebuild == rebuild)
+                    {
+                        _cancelRebuild = null;
+                    }
+                }
+            }
+        }, CancellationToken.None));
     }
 
     // creates the records the actions create, resolves the records the actions since the last replay and the Edits name, then replays
@@ -146,12 +229,15 @@ internal sealed class SessionHistory
             return [];
         }
         var replay = Trial(actions, records.ToHashSet());
-        var runtime = state.Frameworks.Runtime;
+        var (runtime, layers) = (state.Frameworks.Runtime, state.Frameworks.Layers);
+        var written = replay.Written.ToLookup(w => w.Edit.Edit.Target, w => w.Edit);
         return
         [
             .. records.Select(_records.Known).OfType<Contract.IRecordContext>().SelectMany(record =>
             {
-                var edits = runtime.Effects(record, runtime.Layers.Count, replay.EditsOn).Concat(replay.EditsOn[record.FormKey]);
+                // the framework layers as the actions leave them, not as the frameworks last read them
+                var edits = runtime.Effects(record, runtime.Layers.Count, replay.EditsOn).Where(e => !layers.Wrote(e.Origin))
+                    .Concat(replay.EditsOn[record.FormKey]).Concat(written[record.FormKey]);
                 return TraitKeywords.Given(found, Contract.Edits.EffectiveContext.Of(record, edits.Select(e => e.Edit), _modlist)).Select(k => (k, record.FormKey));
             }),
         ];

@@ -22,9 +22,11 @@ public static class RuleExports
     /// <param name="matched">The records each of the project's filtered rules matches.</param>
     /// <param name="ofType">Every record of a type, as the load order leaves it.</param>
     /// <param name="modlist">Resolves the keywords filters name.</param>
+    /// <param name="before">The Edits each record has in game before the framework reads it; null for those the plan writes in plugins.</param>
     /// <returns>The plan with those rules' Edits moved to <see cref="ExportPlan.Rules"/>, and a note for each rule left record by record.</returns>
     public static ExportPlan Lift(
-        ExportPlan plan, IReadOnlyDictionary<Rule, IReadOnlyList<FormKey>> matched, Func<string, IEnumerable<IRecordContext>> ofType, IModlistContext modlist)
+        ExportPlan plan, IReadOnlyDictionary<Rule, IReadOnlyList<FormKey>> matched, Func<string, IEnumerable<IRecordContext>> ofType, IModlistContext modlist,
+        ILookup<FormKey, Edit>? before = null)
     {
         var writerOf = new Dictionary<AppliedEdit, IWriter>(ReferenceEqualityComparer.Instance);
         foreach (var assignment in plan.Assignments)
@@ -35,7 +37,7 @@ public static class RuleExports
             }
         }
         var byRule = writerOf.Keys.Where(e => e.Origin is ProjectOrigin).ToLookup(e => ((ProjectOrigin)e.Origin).Rule);
-        var inPlugins = writerOf.Where(w => IsPlugin(w.Value)).Select(w => w.Key.Edit).ToLookup(e => e.Target);
+        var inPlugins = before ?? writerOf.Where(w => IsPlugin(w.Value)).Select(w => w.Key.Edit).ToLookup(e => e.Target);
         var lifted = new HashSet<AppliedEdit>(ReferenceEqualityComparer.Instance);
         var rules = new List<RuleAssignment>();
         var notes = new List<Problem>();

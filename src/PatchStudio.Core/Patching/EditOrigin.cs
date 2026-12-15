@@ -4,7 +4,16 @@
 namespace PatchStudio.Core.Patching;
 
 /// <summary>What produced an Edit.</summary>
-public closed record EditOrigin;
+public closed record EditOrigin
+{
+    /// <summary>The project's rule that makes the Edit, whether a plugin or a framework applies it; null for a framework's own rule.</summary>
+    public ProjectOrigin? Own() => this switch
+    {
+        ProjectOrigin project => project,
+        LayerOrigin layer => layer.Project,
+        _ => null,
+    };
+}
 
 /// <summary>A rule of the project's own made the Edit, by hand or through a Trait it applies.</summary>
 /// <param name="Rule">The rule; for a Trait, the one that last applied it.</param>
@@ -21,6 +30,12 @@ public sealed record ProjectOrigin(Contract.Rules.Rule Rule, string? Trait = nul
 /// <param name="Rule">The installed rule that decides it.</param>
 /// <param name="Mod">The mod that installs the rule's file; null when no mod does, such as a file in the game folder.</param>
 public sealed record RuntimeOrigin(string Framework, Contract.RuleSource Rule, string? Mod) : EditOrigin;
+
+/// <summary>An Edit a framework applies in game from a layer of the project's it reads as written.</summary>
+/// <param name="Layer">The layer's ID.</param>
+/// <param name="Project">The rule of the layer's that makes it.</param>
+/// <param name="Runtime">The line of the written layer the framework applies it from.</param>
+public sealed record LayerOrigin(string Layer, ProjectOrigin Project, RuntimeOrigin Runtime) : EditOrigin;
 
 /// <param name="Edit">The Edit.</param>
 /// <param name="Origin">What produced it.</param>

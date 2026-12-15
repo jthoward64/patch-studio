@@ -35,11 +35,12 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
     public StepChanges Update(IEnumerable<ProjectAction> actions, IReadOnlyCollection<FormKey> recreated)
     {
         var flags = new Dictionary<FormKey, FlagKind>();
-        List<Rule> listed = [.. ProjectReplay.Steps(actions, flags).Select(s => s.Rule)];
-        var kept = StepMatch.Kept(_steps, listed);
+        var all = ProjectReplay.Steps(actions, flags).ToList();
+        List<Rule> listed = [.. all.Select(s => s.Rule)];
+        var kept = StepMatch.Kept(_steps, listed, [.. all.Select(s => s.Layer)]);
         var keeping = kept.OfType<ReplayStep>().ToHashSet();
         List<ReplayStep> removed = [.. _steps.Where(s => !keeping.Contains(s))];
-        List<ReplayStep> steps = [.. listed.Select((rule, i) => kept[i] ?? new ReplayStep(rule, compile(rule)))];
+        List<ReplayStep> steps = [.. listed.Select((rule, i) => kept[i] ?? new ReplayStep(rule, compile(rule), all[i].Layer))];
         List<ReplayStep> added = [.. steps.Where(s => !keeping.Contains(s))];
 
         // only these can be found otherwise than before

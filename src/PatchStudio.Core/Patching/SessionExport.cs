@@ -149,7 +149,9 @@ internal sealed class SessionExport
 
     private ExportPlan Plan(ExportFormat format, SessionState state, PluginLayout layout) =>
         RuleExports.Lift(
-            ExportPlan.Make(state.Replay.Edits, WritersFor(format, state.Frameworks.Patchers, layout), _records.KnownRecords(), format == ExportFormat.PatcherConfig ? Formats : null),
+            ExportPlan.Make(
+                [.. state.Replay.All], WritersFor(format, state.Frameworks.Patchers, layout), _records.KnownRecords(),
+                format == ExportFormat.PatcherConfig ? Formats : null),
             state.Replay.Matched, _records.Of, _modlist);
 
     private IReadOnlyList<IWriter> WritersOf(PatcherSessions patchers, PluginLayout layout) =>

@@ -29,6 +29,15 @@ public sealed record RestoreKeyword(Contract.Edits.KeywordRef Keyword, IReadOnly
 /// <param name="Rule">A rule of the project's own, such as an Edit the user made directly on one record.</param>
 public sealed record AddRule(Rule Rule) : ProjectAction
 {
+    /// <summary>The layer holding the rule; null for a rule not yet in one. Not part of what the action does, so not compared.</summary>
+    public RuleLayer? Layer { get; init; }
+
+    /// <inheritdoc/>
+    public bool Equals(AddRule? other) => other is not null && Rule.Equals(other.Rule);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Rule.GetHashCode();
+
     /// <summary>Adds an Edit made directly on its record, as a rule filtered to that record.</summary>
     public AddRule(Edit edit)
         : this(Rule.For(edit))

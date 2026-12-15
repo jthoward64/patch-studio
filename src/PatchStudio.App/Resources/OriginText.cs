@@ -15,6 +15,7 @@ internal static class OriginText
         ProjectOrigin { Trait: { } trait } => (traitName(trait), "", ""),
         ProjectOrigin => (Strings.RulesProject, "", ""),
         RuntimeOrigin runtime => (runtime.Framework, runtime.Mod ?? "", runtime.Rule.ToString()),
+        LayerOrigin layer => Of(layer.Project, traitName),
         _ => throw new System.Diagnostics.UnreachableException(),
     };
 }

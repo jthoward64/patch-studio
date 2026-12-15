@@ -19,6 +19,9 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     {
     }
 
+    /// <summary>The ID of the framework writer that writes it, whose framework applies it in game; null when a plugin holds it.</summary>
+    public string? Framework => Target is Export.EspWriter.Id or Export.SpriggitWriter.Id ? null : Target;
+
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created);

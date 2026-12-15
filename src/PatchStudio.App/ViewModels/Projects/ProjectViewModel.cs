@@ -36,7 +36,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly CompositeDisposable _subscriptions = [];
     private Project _saved;
     private bool _disposed;
-    private readonly Subject<ReplayResult> _changed = new();
+    // what a change replayed to; null once the frameworks read the framework layers again, when any record may show otherwise
+    private readonly Subject<ReplayResult?> _changed = new();
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly ChangeQueue _changes = new();
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
@@ -451,6 +452,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             return null;
         }
         Session = opened.Result;
+        var session = Session;
+        _subscriptions.Add(Observable.FromEventPattern(h => session.Rebuilt += h, h => session.Rebuilt -= h)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(_ => Rebuilt(session)));
         try
         {
             Records?.Offer(Session.Records.Kinds);
@@ -494,13 +499,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         });
 
     // a change reads again only the listed records it may show otherwise, and the outfits only when it may have changed one
-    private void Relist(ReplayResult replay)
+    private void Relist(ReplayResult? replay)
     {
         if (Records is not { } records || Session is not { } session)
         {
             return;
         }
-        var changed = records.Kind is { } kind ? session.Relisted(kind, replay) : null;
+        var changed = records.Kind is { } kind && replay is not null ? session.Relisted(kind, replay) : null;
         records.RefreshListed(changed, changed is null || changed.Any(k => session.Modlist.IsRecordType(k, "Outfit") == true));
     }
 
@@ -578,6 +583,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Records?.Reveal(kind, created);
     }
 
+    private void Rebuilt(ProjectSession session)
+    {
+        if (_disposed || Session != session)
+        {
+            return;
+        }
+        Refresh(session.Replay);
+        _changed.OnNext(null);
+    }
+
     private void Refresh(ReplayResult replay)
     {
         var session = Session!;
@@ -592,7 +607,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             .. replay.Problems.Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
         ]);
         Records?.Mark(
-            record => (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0) || replay.EditsOn[record].Any(e => e.Origin is ProjectOrigin { ByHand: true }),
+            record => (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0) || replay.AllOn[record].Any(e => e.Origin.Own() is { ByHand: true }),
             record => replay.Flags.GetValueOrDefault(record),
             replay.Changed);
     }

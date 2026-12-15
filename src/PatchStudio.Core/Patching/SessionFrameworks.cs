@@ -14,17 +14,25 @@ namespace PatchStudio.Core.Patching;
 internal sealed class SessionFrameworks
 {
     private readonly Sources _sources;
+    // each patcher's runtime layers as the chain runs them
+    private readonly IReadOnlyList<(PatcherManifest Patcher, IReadOnlyList<IRuntimeLayer> Layers)> _read;
 
-    private SessionFrameworks(Sources sources, PatcherSessions patchers)
+    private SessionFrameworks(
+        Sources sources, PatcherSessions patchers, IReadOnlyList<(PatcherManifest Patcher, IReadOnlyList<IRuntimeLayer> Layers)> read, FrameworkLayers layers)
     {
-        (_sources, Patchers) = (sources, patchers);
-        Runtime = new RuntimeChain([.. Patchers.RuntimeLayers], sources.Modlist, sources.Modlist.ModOf, sources.RecordsOf, sources.Edits, sources.Working);
+        (_sources, Patchers, _read, Layers) = (sources, patchers, read, layers);
+        Runtime = new RuntimeChain(
+            [.. read.SelectMany(r => r.Layers).OrderBy(l => l.Info.Stage, RuntimeStage.GameOrder)], sources.Modlist, sources.Modlist.ModOf, sources.RecordsOf, sources.Edits,
+            sources.Working, layers.Origin);
     }
 
     public PatcherSessions Patchers { get; }
 
-    /// <summary>The runtime frameworks over the modlist as installed.</summary>
+    /// <summary>The runtime frameworks over the modlist as installed, with the project's framework layers.</summary>
     public RuntimeChain Runtime { get; }
+
+    /// <summary>The project's framework layers the frameworks read.</summary>
+    public FrameworkLayers Layers { get; }
 
     /// <summary>The patchers opened on the modlist; their frameworks' files are read now, failing a patcher whose files cannot be read.</summary>
     /// <param name="patchers">The installed patchers.</param>
@@ -39,9 +47,29 @@ internal sealed class SessionFrameworks
     {
         List<IPatcher> installed = [.. patchers];
         var sources = new Sources(installed, modlist, quiet, working, recordsOf, edits);
-        var opened = new SessionFrameworks(sources, PatcherSessions.Open(installed, modlist, quiet).WithLayersRead());
+        var sessions = PatcherSessions.Open(installed, modlist, quiet).WithLayersRead();
+        var opened = new SessionFrameworks(sources, sessions, [.. sessions.Sessions.Select(s => (s.Patcher, LayersOf(s.Session)))], FrameworkLayers.None);
         opened.LogOpened();
         return opened;
+    }
+
+    /// <summary>These frameworks reading the project's framework layers: each patcher whose files changed, or whose layers read across records, opened
+    /// again with them installed.</summary>
+    /// <param name="layers">The layers as written.</param>
+    /// <param name="cancel">Stops between patchers.</param>
+    public SessionFrameworks With(FrameworkLayers layers, CancellationToken cancel)
+    {
+        var changed = layers.ChangedFrom(Layers);
+        var over = layers.Over(_sources.Modlist);
+        var read = new List<(PatcherManifest Patcher, IReadOnlyList<IRuntimeLayer> Layers)>();
+        foreach (var (patcher, kept) in _read)
+        {
+            cancel.ThrowIfCancellationRequested();
+            var writes = Patchers.Sessions.First(s => s.Patcher.Id == patcher.Id).Session.Writers.Any(w => changed.Contains(w.Info.Id));
+            var reopen = kept.Count > 0 && changed.Count > 0 && (writes || kept.Any(l => l.Info.Reads is { Count: > 0 }));
+            read.Add((patcher, reopen ? Reopened(patcher, over) ?? kept : kept));
+        }
+        return new SessionFrameworks(_sources, Patchers, read, layers);
     }
 
     /// <summary>The patchers offering runtime layers, found without reading their files.</summary>
@@ -50,7 +78,7 @@ internal sealed class SessionFrameworks
 
     /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
     public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems =>
-        [.. Runtime.Layers.Select(l => (Layer: l.Info.Name, Problems: ProblemsOf(l))).Where(p => p.Problems.Count > 0)];
+        [.. Patchers.RuntimeLayers.Select(l => (Layer: l.Info.Name, Problems: ProblemsOf(l))).Where(p => p.Problems.Count > 0)];
 
     /// <summary>The runtime frameworks run, by name, in the order they patch.</summary>
     public IReadOnlyList<string> Names => [.. Runtime.Layers.Select(l => l.Info.Name)];
@@ -58,7 +86,7 @@ internal sealed class SessionFrameworks
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
     public IReadOnlyList<RecordRule> InstalledRules() =>
     [
-        .. Runtime.Layers.SelectMany(layer => (Untrusted.Try(() => layer.Rules.ToList()) ?? [])
+        .. Patchers.RuntimeLayers.SelectMany(layer => (Untrusted.Try(() => layer.Rules.ToList()) ?? [])
             .Where(r => r.Source is not null)
             .Select(r => new RecordRule(layer.Info.Name, _sources.Modlist.ModOf(r.Source!.Path), r.Source, [.. r.Changes.Select(c => new MatchedChange(c))]))),
     ];
@@ -66,7 +94,7 @@ internal sealed class SessionFrameworks
     /// <summary>How many installed rules test NPCs for each group, the most tested first, groups tested alike in order of their forms.</summary>
     public IReadOnlyList<(Contract.Rules.NpcGroup Group, int Rules)> NpcGroups() =>
     [
-        .. Runtime.Layers.SelectMany(layer => Untrusted.Try(() => layer.NpcGroups.ToList()) ?? [])
+        .. Patchers.RuntimeLayers.SelectMany(layer => Untrusted.Try(() => layer.NpcGroups.ToList()) ?? [])
             .CountBy(g => g)
             .OrderByDescending(c => c.Value)
             .ThenBy(c => c.Key.Form.ModKey.FileName.String, StringComparer.OrdinalIgnoreCase)
@@ -131,7 +159,7 @@ internal sealed class SessionFrameworks
         {
             return;
         }
-        foreach (var layer in Runtime.Layers)
+        foreach (var layer in Patchers.RuntimeLayers)
         {
             var problems = ProblemsOf(layer);
             log.LayerRead(layer.Info.Name, (Untrusted.Try(() => layer.Rules) ?? []).Count, problems.Count);
@@ -143,6 +171,23 @@ internal sealed class SessionFrameworks
     }
 
     private static IReadOnlyList<string> ProblemsOf(IRuntimeLayer layer) => Untrusted.Try(() => layer.Problems) ?? [];
+
+    private static IReadOnlyList<IRuntimeLayer> LayersOf(IPatcherSession session) => Untrusted.Try(() => session.RuntimeLayers) ?? [];
+
+    // null when the patcher fails to open or read its files with the layers installed
+    private IReadOnlyList<IRuntimeLayer>? Reopened(PatcherManifest patcher, IModlistContext over)
+    {
+        var opened = PatcherSessions.Open(_sources.Patchers.Where(p => p.Manifest.Id == patcher.Id), over, _sources.Quiet).WithLayersRead();
+        if (opened.Sessions is [var only])
+        {
+            return LayersOf(only.Session);
+        }
+        foreach (var failure in opened.Failures)
+        {
+            Log.For("RuntimeLayers").LayersFailed(patcher.Id, failure.Error);
+        }
+        return null;
+    }
 
     private sealed record Sources(
         IReadOnlyList<IPatcher> Patchers, ModlistContext Modlist, IReadOnlySet<string>? Quiet, IProgress<RuntimeWork?>? Working,

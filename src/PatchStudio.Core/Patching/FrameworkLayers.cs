@@ -1,0 +1,125 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
+
+namespace PatchStudio.Core.Patching;
+
+/// <summary>The project's layers that frameworks apply in game, each framework's written by its writer as an export writes them.</summary>
+internal sealed class FrameworkLayers
+{
+    // by framework writer ID, each file's content by data path
+    private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, byte[]>> _files;
+    // the framework writer ID that wrote each file, by data path
+    private readonly Dictionary<string, string> _writerOf;
+    private readonly ILookup<FormKey, (RuleLayer Layer, AppliedEdit Edit)> _written;
+    private readonly IModlistContext? _modlist;
+
+    private FrameworkLayers(
+        IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)> edits, IReadOnlyDictionary<string, IReadOnlyDictionary<string, byte[]>> files, IModlistContext? modlist)
+    {
+        (Edits, _files, _modlist) = (edits, files, modlist);
+        _writerOf = files.SelectMany(f => f.Value.Keys.Select(path => (Path: path, Writer: f.Key))).ToDictionary(f => f.Path, f => f.Writer, StringComparer.OrdinalIgnoreCase);
+        _written = edits.ToLookup(e => e.Edit.Edit.Target);
+    }
+
+    public static FrameworkLayers None { get; } = new([], new Dictionary<string, IReadOnlyDictionary<string, byte[]>>(), null);
+
+    /// <summary>The Edits written, as the replay gave them.</summary>
+    public IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)> Edits { get; }
+
+    /// <summary>Writes each framework's Edits of the replay with its writer, into memory.</summary>
+    /// <param name="replay">The replay.</param>
+    /// <param name="project">Names each target's file.</param>
+    /// <param name="writers">The installed patchers' writers.</param>
+    /// <param name="records">The records the Edits target.</param>
+    /// <param name="ofType">Every record of a type, as the load order leaves it.</param>
+    /// <param name="modlist">The modlist.</param>
+    /// <param name="groupOf">The group of an Edit's origin, as a patcher config export batches them.</param>
+    /// <param name="cancel">Stops between frameworks.</param>
+    public static FrameworkLayers Write(
+        ReplayResult replay, Project project, IEnumerable<IWriter> writers, IReadOnlyDictionary<FormKey, IRecordContext> records,
+        Func<string, IEnumerable<IRecordContext>> ofType, IModlistContext modlist, Func<EditOrigin, string> groupOf, CancellationToken cancel)
+    {
+        var byId = writers.ToDictionary(w => w.Info.Id, StringComparer.Ordinal);
+        var before = replay.EditsOn.SelectMany(e => e).Select(e => e.Edit).ToLookup(e => e.Target);
+        var files = new Dictionary<string, IReadOnlyDictionary<string, byte[]>>(StringComparer.Ordinal);
+        foreach (var framework in replay.Written.GroupBy(w => w.Layer.Framework!, StringComparer.Ordinal))
+        {
+            cancel.ThrowIfCancellationRequested();
+            if (byId.GetValueOrDefault(framework.Key) is not { } writer)
+            {
+                continue;
+            }
+            var plan = RuleExports.Lift(ExportPlan.Make(framework.Select(w => w.Edit), [writer], records, null), replay.Matched, ofType, modlist, before);
+            files[framework.Key] = Export(plan, records, modlist, project.OutputName(framework.Key), groupOf);
+        }
+        return new(replay.Written, files, modlist);
+    }
+
+    /// <summary>Whether the Edits are those these were written from.</summary>
+    public bool WrittenFrom(IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)> edits) =>
+        edits.Count == Edits.Count && edits.Zip(Edits).All(p => p.First.Layer == p.Second.Layer && Same(p.First.Edit, p.Second.Edit));
+
+    /// <summary>The frameworks whose files differ from those of the layers before.</summary>
+    public IReadOnlySet<string> ChangedFrom(FrameworkLayers before) =>
+        _files.Keys.Union(before._files.Keys, StringComparer.Ordinal)
+            .Where(f => !(_files.TryGetValue(f, out var now) && before._files.TryGetValue(f, out var was) && SameFiles(now, was)))
+            .ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>The modlist with every framework's files installed after every other mod.</summary>
+    public IModlistContext Over(IModlistContext modlist) => new WrittenFiles(modlist, _files.Values.SelectMany(f => f).ToDictionary(f => f.Key, f => f.Value, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Whether a framework read the Edit's origin from these files.</summary>
+    public bool Wrote(EditOrigin origin) => origin is LayerOrigin || (origin is RuntimeOrigin runtime && Wrote(runtime.Rule.Path));
+
+    /// <summary>Whether the file at the data path is one of these.</summary>
+    public bool Wrote(string path) => _writerOf.ContainsKey(DataPath.Normalize(path));
+
+    /// <summary>Where a framework's Edit comes from: the layer whose Edit it applies when it read it from these files, else its own line.</summary>
+    public EditOrigin Origin(RuntimeOrigin runtime, Edit edit)
+    {
+        if (!_writerOf.TryGetValue(DataPath.Normalize(runtime.Rule.Path), out var framework))
+        {
+            return runtime;
+        }
+        var change = Canonical(edit.Change);
+        var (layer, applied) = _written[edit.Target].LastOrDefault(w => w.Layer.Framework == framework && Canonical(w.Edit.Edit.Change) == change);
+        return applied?.Origin is ProjectOrigin project ? new LayerOrigin(layer.Id, project, runtime) : runtime;
+    }
+
+    private static Dictionary<string, byte[]> Export(
+        ExportPlan plan, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, string name, Func<EditOrigin, string> groupOf)
+    {
+        var folder = Directory.CreateTempSubdirectory("patchstudio-layers-").FullName;
+        try
+        {
+            var written = Exporter.Export(plan, records, modlist, folder, name, groupOf);
+            return written.Files.ToDictionary(DataPath.Normalize, f => File.ReadAllBytes(Path.Combine(folder, f)), StringComparer.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    // a keyword named by editor ID as the form it names, as a framework reading the file finds it
+    private Change Canonical(Change change) => change switch
+    {
+        AddKeyword { Keyword: RuntimeKeyword named } when _modlist?.FindKeyword(named.EditorId) is { } form => new AddKeyword(new KeywordForm(form)),
+        RemoveKeyword { Keyword: RuntimeKeyword named } when _modlist?.FindKeyword(named.EditorId) is { } form => new RemoveKeyword(new KeywordForm(form)),
+        _ => change,
+    };
+
+    private static bool Same(AppliedEdit first, AppliedEdit second) =>
+        first.Edit == second.Edit
+        && first.Origin is ProjectOrigin a && second.Origin is ProjectOrigin b && ReferenceEquals(a.Rule, b.Rule) && a.Trait == b.Trait && a.Recipe == b.Recipe;
+
+    private static bool SameFiles(IReadOnlyDictionary<string, byte[]> first, IReadOnlyDictionary<string, byte[]> second) =>
+        first.Count == second.Count && first.All(f => second.TryGetValue(f.Key, out var other) && f.Value.AsSpan().SequenceEqual(other));
+}

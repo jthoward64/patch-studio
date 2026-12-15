@@ -13,6 +13,7 @@ public sealed class PatcherSessions
     private readonly Dictionary<string, SessionTrait> _traits = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, SessionRecipe> _recipes = [with(StringComparer.Ordinal)];
     private readonly Lazy<IReadOnlyList<(PatcherManifest Patcher, Contract.Layout.TraitNode Layout)>> _layouts;
+    private readonly Lazy<IReadOnlySet<string>> _runtimeWriters;
 
     private readonly IReadOnlySet<string> _quiet;
 
@@ -30,6 +31,8 @@ public sealed class PatcherSessions
                 .Where(l => l.Layout is not null)
                 .Select(l => (l.Patcher, l.Layout!)),
         ]);
+        _runtimeWriters = new(() => sessions.Where(s => (Untrusted.Try(() => s.Session.RuntimeLayers) ?? []).Count > 0)
+            .SelectMany(s => s.Session.Writers.Select(w => w.Info.Id)).ToHashSet(StringComparer.Ordinal));
         foreach (var (patcher, session) in sessions)
         {
             foreach (var trait in session.Traits)
@@ -67,6 +70,10 @@ public sealed class PatcherSessions
     public bool IsQuiet(string patcher) => _quiet.Contains(patcher);
 
     public IEnumerable<IWriter> Writers => Sessions.SelectMany(s => s.Session.Writers);
+
+    /// <summary>Whether a framework applies in game what the writer writes: its patcher has runtime layers to read it.</summary>
+    /// <param name="writer">The writer's ID.</param>
+    public bool AppliesAtRuntime(string writer) => _runtimeWriters.Value.Contains(writer);
 
     /// <summary>The runtime layers in the order their frameworks patch in game.</summary>
     public IEnumerable<IRuntimeLayer> RuntimeLayers => Sessions.SelectMany(s => s.Session.RuntimeLayers).OrderBy(l => l.Info.Stage, RuntimeStage.GameOrder);
@@ -190,6 +197,7 @@ public sealed class PatcherSessions
         ProjectOrigin { Trait: { } trait } => FindTrait(trait)?.Group ?? QualifiedNames.PatcherOf(trait),
         ProjectOrigin => ManualGroup,
         RuntimeOrigin runtime => runtime.Framework,
+        LayerOrigin layer => GroupOf(layer.Project),
     };
 
     /// <summary>The Edits the Traits applied to a record make, each patcher's expanded together, with the Trait each is attributed to.</summary>

@@ -27,10 +27,10 @@ public static class ManualEdits
     public static ManualState State(IReadOnlyList<IRecordContext> records, ReplayResult replay, IModlistContext modlist, IReadOnlyList<IWriter> writers)
     {
         var reader = RecordReaders.For(modlist.Release);
-        var edits = replay.EditsOn;
+        var edits = replay.AllOn;
         var effective = records.Select(r => EffectiveContext.Of(r, edits[r.FormKey].Select(e => e.Edit), modlist)).ToList();
         string? Tag(FormKey record, NameTagPosition position) =>
-            edits[record].Where(e => e.Origin is ProjectOrigin { ByHand: true }).Select(e => e.Edit.Change).OfType<AddNameTag>().LastOrDefault(t => t.Position == position)?.Text;
+            edits[record].Where(e => e.Origin.Own() is { ByHand: true }).Select(e => e.Edit.Change).OfType<AddNameTag>().LastOrDefault(t => t.Position == position)?.Text;
         var fields = Held<RecordField, double>(effective, (r, field) => reader.Get(r.Base.Record, field) is not null, (r, field) => reader.Stored(r.Base.Record, field, r.Field(field)!.Value));
         var links = Held<RecordLink, FormKey?>(effective, (r, link) => reader.HasLink(r.Base.Record, link), (r, link) => r.Link(link));
         var flags = Held<RecordFlagKind, bool>(effective, (r, flag) => reader.Flag(r.Base.Record, flag) is not null, (r, flag) => r.Flag(flag)!.Value);
@@ -38,7 +38,7 @@ public static class ManualEdits
         var properties = effective.Select(r => r.ObjectModProperties).OfType<IReadOnlyList<ObjectModProperty>>().ToList();
         var slotted = effective.Select(r => r.BipedSlots).OfType<IReadOnlySet<int>>().ToList();
         return new ManualState(
-            records.Any(r => edits[r.FormKey].Any(e => e.Origin is ProjectOrigin { ByHand: true })),
+            records.Any(r => edits[r.FormKey].Any(e => e.Origin.Own() is { ByHand: true })),
             records.Any(r => Expressible(new Edit(r.FormKey, new SetName("Name")), r, writers)),
             records.Select(r => edits[r.FormKey].Select(e => e.Edit.Change).OfType<SetName>().LastOrDefault()?.Name ?? r.Name).ToHashSet(),
             records.Select(r => Tag(r.FormKey, NameTagPosition.Prefix)).ToHashSet(),
@@ -86,7 +86,7 @@ public static class ManualEdits
     public static ManualEditStep ChangeObjectModProperty(
         IReadOnlyList<IRecordContext> records, ReplayResult replay, ObjectModProperty? old, ObjectModProperty? added, IModlistContext modlist, IReadOnlyList<IWriter> writers)
     {
-        var edits = replay.EditsOn;
+        var edits = replay.AllOn;
         static bool Touches(Edit e, ObjectModProperty? property) =>
             property is not null && ChangeParts.Decides(e.Change, new(ChangePartKind.ObjectModProperty, property));
         var actions = new List<ProjectAction>();
@@ -98,7 +98,7 @@ public static class ManualEdits
             {
                 continue;
             }
-            var manual = all.Where(e => e.Origin is ProjectOrigin { ByHand: true } && (Touches(e.Edit, old) || Touches(e.Edit, added))).ToList();
+            var manual = all.Where(e => e.Origin.Own() is { ByHand: true } && (Touches(e.Edit, old) || Touches(e.Edit, added))).ToList();
             // an Edit only where the record would otherwise not be as asked
             var without = EffectiveContext.Of(record, all.Except(manual).Select(e => e.Edit), modlist).ObjectModProperties!;
             List<Edit> made =
@@ -204,7 +204,7 @@ public static class ManualEdits
         Func<Edit, bool> same, Func<IRecordContext, IReadOnlyList<AppliedEdit>, bool> asAsked, Change change)
     {
         Edit? Make(IRecordContext record) =>
-            asAsked(record, [.. replay.EditsOn[record.FormKey].Where(e => !(e.Origin is ProjectOrigin { ByHand: true } && same(e.Edit)))])
+            asAsked(record, [.. replay.AllOn[record.FormKey].Where(e => !(e.Origin.Own() is { ByHand: true } && same(e.Edit)))])
                 ? null
                 : new Edit(record.FormKey, change);
         return Replace([.. records], replay, same, Make, writers);
@@ -212,7 +212,7 @@ public static class ManualEdits
 
     /// <summary>Takes back every manual Edit on the records.</summary>
     public static IReadOnlyList<ProjectAction> Clear(ReplayResult replay, IReadOnlySet<FormKey> records) =>
-        [.. TakeBack(replay.Edits.Where(e => records.Contains(e.Edit.Target)))];
+        [.. TakeBack(replay.All.Where(e => records.Contains(e.Edit.Target)))];
 
     /// <summary>Takes back Edits made by hand: a rule of one record loses them, and goes once it has none; a rule over more records stays, for
     /// a newer one to override. Edits not made by hand are left be.</summary>
@@ -220,7 +220,7 @@ public static class ManualEdits
 
     private static IEnumerable<ProjectAction> TakeBackEach(IEnumerable<AppliedEdit> edits)
     {
-        foreach (var made in edits.Where(e => e.Origin is ProjectOrigin { ByHand: true }).GroupBy(e => ((ProjectOrigin)e.Origin).Rule))
+        foreach (var made in edits.Where(e => e.Origin.Own() is { ByHand: true }).GroupBy(e => e.Origin.Own()!.Rule))
         {
             var rule = made.Key;
             if (RuleScope.Forms(rule.Filter) is not { Count: 1 })
@@ -254,7 +254,7 @@ public static class ManualEdits
                 skipped.Add(record.FormKey);
                 continue;
             }
-            actions.AddRange(TakeBack(replay.EditsOn[record.FormKey].Where(e => same(e.Edit))));
+            actions.AddRange(TakeBack(replay.AllOn[record.FormKey].Where(e => same(e.Edit))));
             if (edit is not null)
             {
                 actions.Add(new AddRule(edit));

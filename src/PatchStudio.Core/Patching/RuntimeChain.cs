@@ -14,6 +14,7 @@ public sealed class RuntimeChain
     private readonly IModlistContext _modlist;
     private readonly Func<string, string?> _modOf;
     private readonly Func<ILookup<FormKey, AppliedEdit>> _edits;
+    private readonly Func<RuntimeOrigin, Edit, EditOrigin> _origin;
     private readonly int _firstReader;
     private readonly ConcurrentDictionary<FormKey, Run> _runs = [];
 
@@ -24,14 +25,15 @@ public sealed class RuntimeChain
     /// <param name="modlist">Resolves keywords named by editor ID.</param>
     /// <param name="modOf">The mod that installs a data file, null for none.</param>
     /// <param name="recordsOf">Every record of a type as the load order leaves it, for layers that read across records.</param>
-    /// <param name="working">Told the work a layer reading across records does; null to tell nothing.</param>
     /// <param name="edits">Every record's Edits the game has from plugins before any layer runs, such as the project's, as they are now; for a
     /// layer reading across records outside <see cref="Effects"/> and <see cref="Matches"/>.</param>
+    /// <param name="working">Told the work a layer reading across records does; null to tell nothing.</param>
+    /// <param name="origin">Where an Edit a layer makes comes from, given the line that decides it; null for that line.</param>
     public RuntimeChain(
         IReadOnlyList<IRuntimeLayer> layers, IModlistContext modlist, Func<string, string?> modOf, Func<string, IReadOnlyList<IRecordContext>> recordsOf,
-        Func<ILookup<FormKey, AppliedEdit>> edits, IProgress<RuntimeWork?>? working = null)
+        Func<ILookup<FormKey, AppliedEdit>> edits, IProgress<RuntimeWork?>? working = null, Func<RuntimeOrigin, Edit, EditOrigin>? origin = null)
     {
-        (Layers, _modlist, _modOf, _edits) = (layers, modlist, modOf, edits);
+        (Layers, _modlist, _modOf, _edits, _origin) = (layers, modlist, modOf, edits, origin ?? ((line, _) => line));
         var progress = working ?? new Progress<RuntimeWork?>();
         _firstReader = layers.Select((l, i) => l.Info.Reads is { Count: > 0 } ? i : (int?)null).FirstOrDefault(i => i is not null) ?? layers.Count;
         for (var i = 0; i < layers.Count; i++)
@@ -150,7 +152,7 @@ public sealed class RuntimeChain
             var layer = Layers[outputs.Count];
             var output = Untrusted.Try(() => Calling(all, () => layer.Expand(handed)
                 .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
-                .Select(e => new AppliedEdit(e.Edit, new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path))))
+                .Select(e => new AppliedEdit(e.Edit, _origin(new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path)), e.Edit)))
                 .ToList())) ?? [];
             lock (run)
             {

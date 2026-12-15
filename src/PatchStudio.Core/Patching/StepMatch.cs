@@ -7,9 +7,13 @@ namespace PatchStudio.Core.Patching;
 
 internal static class StepMatch
 {
-    /// <summary>For each rule, the step it stays as: the longest run of steps whose rules, by instance, are still in the same order among the rules.</summary>
-    /// <returns>A step for each rule kept, null for each rule new or moved.</returns>
-    public static ReplayStep?[] Kept(IReadOnlyList<ReplayStep> steps, IReadOnlyList<Rule> rules)
+    /// <summary>For each rule, the step it stays as: the longest run of steps whose rules, by instance, are still in the same order among the rules,
+    /// in the same layer.</summary>
+    /// <param name="steps">The steps as they were.</param>
+    /// <param name="rules">The rules as they are.</param>
+    /// <param name="layers">Each rule's layer, as <see cref="Projects.AddRule.Layer"/>.</param>
+    /// <returns>A step for each rule kept, null for each rule new, moved or now in another layer.</returns>
+    public static ReplayStep?[] Kept(IReadOnlyList<ReplayStep> steps, IReadOnlyList<Rule> rules, IReadOnlyList<Projects.RuleLayer?> layers)
     {
         var kept = new ReplayStep?[rules.Count];
         // each rule instance's steps, in order, so a rule listed twice keeps its steps in turn
@@ -25,7 +29,7 @@ internal static class StepMatch
         var was = new int[rules.Count];
         for (var j = 0; j < rules.Count; j++)
         {
-            was[j] = byRule.TryGetValue(rules[j], out var at) && at.Count > 0 ? at.Dequeue() : -1;
+            was[j] = byRule.TryGetValue(rules[j], out var at) && at.Count > 0 && at.Dequeue() is var old && Equals(steps[old].Layer, layers[j]) ? old : -1;
         }
         foreach (var j in Increasing(was))
         {

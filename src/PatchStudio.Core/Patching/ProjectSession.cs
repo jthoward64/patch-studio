@@ -235,9 +235,9 @@ public sealed class ProjectSession
         var state = _history.State;
         return RuleOverrides.Mark<RecordRule>(
             [
-                .. state.Replay.EditsOn[record.FormKey].Select(e => e.Origin).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
+                .. state.Replay.AllOn[record.FormKey].Select(e => e.Origin.Own()).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
                     .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))], Own: r)),
-                .. state.Frameworks.Runtime.Matches(record, state.Replay.EditsOn),
+                .. state.Frameworks.Runtime.Matches(record, state.Replay.EditsOn).Where(r => r.Source is null || !state.Frameworks.Layers.Wrote(r.Source.Path)),
             ],
             r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });
     }
@@ -245,8 +245,22 @@ public sealed class ProjectSession
     /// <summary>The project's Edits as the current actions produce them.</summary>
     public ReplayResult Replay => _history.State.Replay;
 
-    /// <summary>Counts each change to <see cref="Replay"/>, for what is worked out from the project's Edits to know it is out of date.</summary>
+    /// <summary>Counts each change to <see cref="Replay"/> and to what the frameworks make of it, for what is worked out from the project's Edits to
+    /// know it is out of date.</summary>
     public long EditVersion => _history.State.EditVersion;
+
+    /// <summary>Whether the frameworks still read the framework layers as an earlier change left them, their rebuild running.</summary>
+    public bool FrameworksPending => _history.State.FrameworksPending;
+
+    /// <summary>Raised on a worker thread once the frameworks read the framework layers as the latest change left them.</summary>
+    public event EventHandler? Rebuilt
+    {
+        add => _history.Rebuilt += value;
+        remove => _history.Rebuilt -= value;
+    }
+
+    /// <summary>Completes once the frameworks read the framework layers as the latest change left them.</summary>
+    public Task Settled() => _history.Settled();
 
     /// <summary>The records the project creates, as its actions last made them.</summary>
     public IReadOnlySet<FormKey> Created => _records.Created;
@@ -274,6 +288,13 @@ public sealed class ProjectSession
     {
         get => _history.Publishing;
         set => _history.Publishing = value;
+    }
+
+    /// <summary>Called by each rebuild of the frameworks once they read the layers, before it publishes; for tests to hold one there.</summary>
+    internal Action? Rebuilding
+    {
+        get => _history.Rebuilding;
+        set => _history.Rebuilding = value;
     }
 
     /// <summary>Makes the project what the change leaves, as one undo step: a layer operation of <see cref="LayerOperations"/>, say.</summary>
@@ -322,7 +343,7 @@ public sealed class ProjectSession
     {
         var state = _history.State;
         var layers = state.Frameworks.ListedLayers(kind.Slotted);
-        List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || layers > 0 || state.Replay.EditsOn.Contains(r.FormKey))];
+        List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || layers > 0 || state.Replay.AllOn.Contains(r.FormKey))];
         return wanted.Count == 0 ? [] : TraitStates.Effective(state.Replay, Contexts(kind, wanted), Modlist, r => state.Frameworks.Runtime.Effects(r, layers, state.Replay.EditsOn));
     }
 
@@ -345,7 +366,7 @@ public sealed class ProjectSession
             var state = _history.State;
             var applied = new List<Edit>();
             // the chain runs frameworks in order, so grouping keeps it
-            foreach (var stage in RuntimeEffects(state, context).GroupBy(e => e.Origin is RuntimeOrigin runtime ? runtime.Framework : ""))
+            foreach (var stage in RuntimeEffects(state, context).GroupBy(e => e.Origin switch { RuntimeOrigin runtime => runtime.Framework, LayerOrigin layer => layer.Runtime.Framework, _ => "" }))
             {
                 applied.AddRange(stage.Select(e => e.Edit));
                 layers.Add((stage.Key, EditPreview.Of(context, [.. applied], Modlist, keywords)));

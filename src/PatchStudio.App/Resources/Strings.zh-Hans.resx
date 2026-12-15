@@ -4131,4 +4131,10 @@
   <data name="ProjectFolderType" xml:space="preserve">
     <value>PatchStudio 项目</value>
   </data>
+  <data name="ImportUnreadable" xml:space="preserve">
+    <value>未导入，其数据无法读取：</value>
+  </data>
+  <data name="ImportUnreadableRecord" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
 </root>

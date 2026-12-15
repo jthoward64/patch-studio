@@ -27,6 +27,14 @@ SPDX-License-Identifier: GPL-3.0-only
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
+      <TextBlock Classes="secondary" Text="{x:Static res:Strings.ImportUnreadable}" IsVisible="{Binding HasUnreadable}" />
+      <ScrollViewer MaxHeight="120" IsVisible="{Binding HasUnreadable}">
+        <ItemsControl ItemsSource="{Binding Unreadable}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String"><TextBlock Classes="secondary" Text="{Binding}" FontSize="11" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportRun}" Command="{Binding Import}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
         <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />

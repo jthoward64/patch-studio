@@ -34,6 +34,7 @@ internal sealed class ImportViewModel : ImportDialogViewModel
             await act(result.Actions).ConfigureAwait(true);
             Result = Formats.Format(Formats.ImportDone, result.Actions.Count);
             Carried = [.. result.Carried.Select(c => ProblemText.Of(c))];
+            Unreadable = [.. result.Unreadable.Select(r => Formats.Format(Formats.ImportUnreadableRecord, r.EditorId ?? "", r.Record))];
         }
     }
 
@@ -68,9 +69,23 @@ internal sealed class ImportViewModel : ImportDialogViewModel
 
     public bool HasCarried => Carried.Count > 0;
 
+    /// <summary>The records the plugin overrides that cannot be read in full, left out.</summary>
+    public IReadOnlyList<string> Unreadable
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasUnreadable));
+        }
+    } = [];
+
+    public bool HasUnreadable => Unreadable.Count > 0;
+
     protected override void Failed(Exception error)
     {
         base.Failed(error);
         Carried = [];
+        Unreadable = [];
     }
 }

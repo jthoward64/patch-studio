@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Exceptions;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists.Reading;
 using PatchStudio.Core.Projects;
@@ -12,7 +14,8 @@ namespace PatchStudio.Core.Import;
 
 /// <param name="Actions">A manual Edit per change the plugin makes that an Edit kind covers.</param>
 /// <param name="Carried">What it found but could not bring in, such as changes no Edit covers, kept as written and not editable.</param>
-public sealed record ImportResult(IReadOnlyList<ProjectAction> Actions, IReadOnlyList<Contract.Problem> Carried);
+/// <param name="Unreadable">The records it overrides that Mutagen cannot read in full, left out.</param>
+public sealed record ImportResult(IReadOnlyList<ProjectAction> Actions, IReadOnlyList<Contract.Problem> Carried, IReadOnlyList<UnreadableRecord> Unreadable);
 
 public static class EspImporter
 {
@@ -26,13 +29,25 @@ public static class EspImporter
         var mutator = RecordMutators.For(records.Data.Source.Release);
         var actions = new List<ProjectAction>();
         var carried = new Dictionary<(string? RecordType, CarriedChange Change), int>();
+        var unreadable = new List<UnreadableRecord>();
         void Carry(string? recordType, CarriedChange change) => carried[(recordType, change)] = carried.GetValueOrDefault((recordType, change)) + 1;
 
         using var mod = reader.Open(plugin);
         var overrides = new List<(RecordKind Kind, IMajorRecordGetter After, ModKey Before)>();
         foreach (var kind in records.Kinds)
         {
-            var mine = kind.In(mod).Select(r => r.DeepCopy()).ToList();
+            var mine = new List<IMajorRecordGetter>();
+            foreach (var record in kind.In(mod))
+            {
+                try
+                {
+                    mine.Add(record.DeepCopy());
+                }
+                catch (RecordException)
+                {
+                    unreadable.Add(new UnreadableRecord(record.FormKey, record.EditorID));
+                }
+            }
             if (mine.Count == 0)
             {
                 continue;
@@ -61,7 +76,17 @@ public static class EspImporter
                 var wanted = kindGroup.ToDictionary(o => o.After.FormKey, o => o.After);
                 foreach (var before in kindGroup.Key.In(earlier).Where(r => wanted.ContainsKey(r.FormKey)))
                 {
-                    var edits = RecordDiff.Of(before, wanted[before.FormKey], fields, mutator, out var notCovered);
+                    IReadOnlyList<Edit> edits;
+                    IReadOnlyList<CarriedChange> notCovered;
+                    try
+                    {
+                        edits = RecordDiff.Of(before, wanted[before.FormKey], fields, mutator, out notCovered);
+                    }
+                    catch (RecordException)
+                    {
+                        unreadable.Add(new UnreadableRecord(before.FormKey, before.EditorID));
+                        continue;
+                    }
                     actions.AddRange(edits.Select(e => new AddRule(e)));
                     foreach (var field in notCovered)
                     {
@@ -74,6 +99,6 @@ public static class EspImporter
         [
             .. carried.OrderBy(c => c.Key.RecordType, StringComparer.Ordinal).ThenBy(c => c.Key.Change.Kind).ThenBy(c => c.Key.Change.Field, StringComparer.Ordinal)
                 .Select(c => new Carried(c.Key.RecordType, c.Key.Change, c.Value)),
-        ]);
+        ], unreadable);
     }
 }

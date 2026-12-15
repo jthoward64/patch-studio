@@ -7,6 +7,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Patching;
 
@@ -159,6 +160,15 @@ internal sealed class SessionFrameworks
     public int ListedLayers(bool slotted) =>
         Runtime.Layers.Select((l, i) => l.Info.Changes.Contains(typeof(SetName)) || l.Info.Changes.Contains(typeof(AddNameTag))
             || (slotted && (l.Info.Changes.Contains(typeof(AddBipedSlot)) || l.Info.Changes.Contains(typeof(RemoveBipedSlot)))) ? i + 1 : 0).DefaultIfEmpty().Max();
+
+    /// <summary>Whether a runtime layer run for what a record list shows can change what it shows of records of the type: their names, or their slots
+    /// where the list shows slots.</summary>
+    /// <param name="type">The records' own type.</param>
+    /// <param name="slotted">Whether the list shows slots.</param>
+    public bool ListedChange(RecordKind type, bool slotted) =>
+        Runtime.Layers.Take(ListedLayers(slotted)).Any(l => (l.Info.Types is null || l.Info.Types.Contains(type.Name))
+            && ((type.Named && (l.Info.Changes.Contains(typeof(SetName)) || l.Info.Changes.Contains(typeof(AddNameTag))))
+                || (slotted && type.Slotted && (l.Info.Changes.Contains(typeof(AddBipedSlot)) || l.Info.Changes.Contains(typeof(RemoveBipedSlot))))));
 
     /// <summary>Whether a runtime layer run for what a record list shows reads records of a type a change touched, and what it reads changes records of
     /// the type shown, so the change may change what the list shows of every one.</summary>

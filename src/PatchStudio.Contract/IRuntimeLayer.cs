@@ -12,8 +12,10 @@ namespace PatchStudio.Contract;
 /// <param name="Description">What it applies and from where.</param>
 /// <param name="Reads">Record types, as <see cref="IRecordContext.RecordType"/> names them, whose every record it reads to expand any one record.</param>
 /// <param name="ReadsChange">Record types whose Edits from the layer can differ when the records it <paramref name="Reads"/> do; null for any type.</param>
+/// <param name="Types">Record types, as <see cref="IRecordContext.RecordType"/> names them, whose records <see cref="IRuntimeLayer.Expand"/> can return Edits for; null for any type.</param>
 public sealed record RuntimeLayerInfo(
-    string Name, IReadOnlySet<Type> Changes, RuntimeStage Stage, string? Description = null, IReadOnlySet<string>? Reads = null, IReadOnlySet<string>? ReadsChange = null);
+    string Name, IReadOnlySet<Type> Changes, RuntimeStage Stage, string? Description = null, IReadOnlySet<string>? Reads = null, IReadOnlySet<string>? ReadsChange = null,
+    IReadOnlySet<string>? Types = null);
 
 /// <summary>Work a runtime layer is doing that the user may wait on.</summary>
 /// <param name="What">What it works out, such as <c>FormList Manipulator collections</c>.</param>

@@ -44,8 +44,9 @@ public sealed class FolderRuleLayer : RuleRunLayer
         _linking = _rulesByType.Where(t => t.Value.Any(r => LinkedTypes(r.Filter).Any())).Select(t => t.Key).ToHashSet(StringComparer.Ordinal);
         _byType = _rulesByType.Where(t => !_linking.Contains(t.Key)).ToDictionary(t => t.Key, t => Index(t.Value, modlist), StringComparer.Ordinal);
         _linked = new RuntimeRead<Dictionary<string, FormRuleIndex>>(records => Linked(records, reads));
-        var slots = Rules.SelectMany(r => r.Changes).Any(c => c is AddBipedSlot or RemoveBipedSlot);
-        Info = framework.Layer(new HashSet<Type>([.. RuleLayerChanges.Of(slots), .. changes]), stage, description, reads.Count > 0 ? reads : null, _linking);
+        Info = framework.Layer(
+            new HashSet<Type>([.. RuleLayerChanges.Of(Rules), .. changes]), stage, description, reads.Count > 0 ? reads : null, _linking,
+            _rulesByType.Keys.ToHashSet(StringComparer.Ordinal));
     }
 
     public override RuntimeLayerInfo Info { get; }

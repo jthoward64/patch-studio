@@ -539,12 +539,16 @@ public sealed class ProjectSession
 
     /// <summary>The records as <see cref="Baseline"/> and then the project's Edits leave what a record list shows of them: name, and slots for a
     /// type with them.</summary>
-    /// <returns>Only records whose name or slots something could change; for a type without slots, those an Edit or a runtime framework renames.</returns>
+    /// <returns>Only records whose name or slots something could change: for a type without slots, those with an Edit or of a type a runtime framework
+    /// can rename, each by its own type where the list shows every type.</returns>
     public IReadOnlyList<IRecordContext> Listed(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
         var state = _history.State;
         var layers = state.Frameworks.ListedLayers(kind.Slotted);
-        List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || layers > 0 || state.Replay.AllOn.Contains(r.FormKey))];
+        var all = kind.IsAll ? _all ?? Catalog(kind) : null;
+        Dictionary<RecordKind, bool> changing = [];
+        bool Changed(RecordKind own) => changing.TryGetValue(own, out var known) ? known : changing[own] = state.Frameworks.ListedChange(own, kind.Slotted);
+        List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || state.Replay.AllOn.Contains(r.FormKey) || (layers > 0 && Changed(all?.KindOf(r) ?? kind)))];
         return wanted.Count == 0 ? [] : TraitStates.Effective(state.Replay, Contexts(kind, wanted), Modlist, r => state.Frameworks.Runtime.Effects(r, layers, state.Replay.EditsOn));
     }
 

@@ -905,6 +905,35 @@ public sealed class ProjectSessionTests
         session.Listed(armor, records).Single().Name.ShouldBe("Blade");
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AllTypesListsRecordsWithAnEditAndOfTypesALayerCanRenameEachByItsOwnType(bool declared)
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        cuirass.Name = "Cuirass";
+        var sword = master.Weapons.AddNew("Sword");
+        sword.Name = "Sword";
+        var coin = master.MiscItems.AddNew("Coin");
+        coin.Name = "Coin";
+        var tag = master.Keywords.AddNew("Tag");
+        var layer = new FakeLayer(r => r.RecordType == "Armor" ? [new Edit(r.FormKey, new SetName("Renamed"))] : [], typeof(SetName))
+        {
+            Types = declared ? new HashSet<string> { "Armor" } : null,
+        };
+        var session = Open(tree, master, new FakePatcher("t", [], layers: [layer]));
+        session.Do([new AddRule(new Edit(coin.FormKey, new SetName("Gold")))]);
+        var all = RecordKinds.All("All");
+
+        var listed = session.Listed(all, session.Catalog(all).Records).ToDictionary(c => c.FormKey, c => c.Name);
+
+        (listed[cuirass.FormKey], listed[coin.FormKey]).ShouldBe(("Renamed", "Gold"));
+        listed.ContainsKey(sword.FormKey).ShouldBe(!declared);
+        listed.ContainsKey(tag.FormKey).ShouldBeFalse();
+    }
+
     [Fact]
     public void AFrameworkWhoseFilesCannotBeReadFailsItsPatcherAtOpenAndTheOthersRun()
     {
@@ -1312,9 +1341,11 @@ public sealed class ProjectSessionTests
 
         public IReadOnlySet<string>? ReadsChange { get; init; }
 
+        public IReadOnlySet<string>? Types { get; init; }
+
         public IRuntimeRecords? Records { get; private set; }
 
-        public RuntimeLayerInfo Info => new(Dll, edits.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, Dll, After), Reads: Reads, ReadsChange: ReadsChange);
+        public RuntimeLayerInfo Info => new(Dll, edits.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, Dll, After), Reads: Reads, ReadsChange: ReadsChange, Types: Types);
 
         public void Connect(IRuntimeRecords records) => Records = records;
 

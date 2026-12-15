@@ -14,6 +14,8 @@ public sealed record FrameworkIdentity(string Id, string Name)
     public WriterInfo Writer(string description) => new(Id, Name, description);
 
     /// <summary>Its runtime layer's identity.</summary>
-    public RuntimeLayerInfo Layer(IReadOnlySet<Type> changes, RuntimeStage stage, string description, IReadOnlySet<string>? reads = null, IReadOnlySet<string>? readsChange = null) =>
-        new(Name, changes, stage, description, reads, readsChange);
+    public RuntimeLayerInfo Layer(
+        IReadOnlySet<Type> changes, RuntimeStage stage, string description, IReadOnlySet<string>? reads = null, IReadOnlySet<string>? readsChange = null,
+        IReadOnlySet<string>? types = null) =>
+        new(Name, changes, stage, description, reads, readsChange, types);
 }

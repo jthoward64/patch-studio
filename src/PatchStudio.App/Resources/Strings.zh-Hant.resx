@@ -231,6 +231,9 @@
   <data name="MenuRedo" xml:space="preserve">
     <value>重做(_R)</value>
   </data>
+  <data name="MenuRunRecipes" xml:space="preserve">
+    <value>執行配方(_C)…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>匯出(_E)…</value>
   </data>

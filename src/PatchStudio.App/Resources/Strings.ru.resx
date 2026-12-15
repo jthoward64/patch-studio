@@ -228,6 +228,9 @@
   <data name="MenuRedo" xml:space="preserve">
     <value>_Повторить</value>
   </data>
+  <data name="MenuRunRecipes" xml:space="preserve">
+    <value>_Запустить рецепты…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Экспорт…</value>
   </data>

@@ -575,6 +575,26 @@ public sealed class ProjectSession
         return [.. wanted.Select(r => found.GetValueOrDefault(r.FormKey)).OfType<IRecordContext>()];
     }
 
+    /// <summary>Every record of each listed type any of the run types suggests for, as <see cref="Catalog"/> has them, one catalog per type.</summary>
+    public IReadOnlyList<RecordCatalog> CatalogsFor(IEnumerable<RecipeRunType> types)
+    {
+        List<RecipeRunType> wanted = [.. types];
+        List<RecordKind> kinds = [.. Records.Kinds.Where(k => wanted.Any(t => t.AppliesTo(k.Name)))];
+        Records.ReadCatalogs(kinds);
+        return [.. kinds.Select(_records.Catalog)];
+    }
+
+    /// <summary>Contexts for every record of each listed type the run type suggests for, as <see cref="CatalogsFor"/> finds them.</summary>
+    /// <param name="type">The run type.</param>
+    /// <param name="wanted">Whether a record is read; every one when null.</param>
+    public IReadOnlyList<IRecordContext> EveryRecord(RecipeRunType type, Func<FormKey, bool>? wanted = null)
+    {
+        List<(RecordKind Kind, List<RecordSummary> Records)> byKind =
+            [.. CatalogsFor([type]).Select(c => (c.Kind, wanted is null ? [.. c.Records] : c.Records.Where(r => wanted(r.FormKey)).ToList()))];
+        Records.Read(byKind.Select(k => (k.Kind, k.Records.Where(r => r.Plugin != ProjectRecords.Plugin))));
+        return [.. byKind.SelectMany(k => _records.Contexts(k.Kind, k.Records))];
+    }
+
     /// <summary>The records as <see cref="Baseline"/> and then the project's Edits leave what a record list shows of them: name, and slots for a
     /// type with them.</summary>
     /// <returns>Only records whose name or slots something could change: for a type without slots, those with an Edit or of a type a runtime framework

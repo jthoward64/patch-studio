@@ -231,6 +231,9 @@
   <data name="MenuRedo" xml:space="preserve">
     <value>やり直し(_R)</value>
   </data>
+  <data name="MenuRunRecipes" xml:space="preserve">
+    <value>レシピを実行(_C)…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>エクスポート(_E)…</value>
   </data>

@@ -219,6 +219,9 @@
   <data name="MenuRedo" xml:space="preserve">
     <value>_Rétablir</value>
   </data>
+  <data name="MenuRunRecipes" xml:space="preserve">
+    <value>_Exécuter les recettes…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>E_xporter…</value>
   </data>

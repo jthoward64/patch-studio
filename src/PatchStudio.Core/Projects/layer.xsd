@@ -110,6 +110,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:attribute name="version" type="xs:string" use="required"/>
     <xs:attribute name="ran" type="xs:dateTime" use="required"/>
     <xs:attribute name="content" type="p:ContentHash" use="required"/>
+    <xs:attribute name="allRecords" type="xs:boolean" default="false"/>
   </xs:complexType>
 
   <!-- what a run read: each input's fingerprint when it ran, then what asking about each record read -->

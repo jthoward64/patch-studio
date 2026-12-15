@@ -15,6 +15,9 @@ public sealed record LayerRun(string Generator, string Version, IReadOnlyDiction
     /// <summary>What the run read, kept with its content; none for a run that records nothing.</summary>
     public RunInputs Inputs { get; init; } = RunInputs.None;
 
+    /// <summary>Whether it ran on every record of the types its generator suggests for, so running it again asks the load order for them afresh.</summary>
+    public bool AllRecords { get; init; }
+
     /// <summary>A run of one of PatchStudio's own importers, now, at this version.</summary>
     /// <param name="generator">The importer, such as <c>import:plugin</c>.</param>
     /// <param name="settings">What it was given.</param>
@@ -34,7 +37,8 @@ public sealed record LayerRun(string Generator, string Version, IReadOnlyDiction
 
     /// <inheritdoc/>
     public bool Equals(LayerRun? other) =>
-        other is not null && Generator == other.Generator && Version == other.Version && Ran == other.Ran && Inputs.SameAs(other.Inputs)
+        other is not null && Generator == other.Generator && Version == other.Version && Ran == other.Ran && AllRecords == other.AllRecords
+        && Inputs.SameAs(other.Inputs)
         && Settings.Count == other.Settings.Count && Settings.All(s => other.Settings.TryGetValue(s.Key, out var value) && SameValue(s.Value, value));
 
     /// <inheritdoc/>

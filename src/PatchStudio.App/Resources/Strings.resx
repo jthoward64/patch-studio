@@ -246,6 +246,9 @@
   <data name="MenuRedo" xml:space="preserve">
     <value>_Redo</value>
   </data>
+  <data name="MenuRunRecipes" xml:space="preserve">
+    <value>Run Re_cipes…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Export…</value>
   </data>

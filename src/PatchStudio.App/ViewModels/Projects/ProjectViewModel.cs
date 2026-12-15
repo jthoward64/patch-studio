@@ -86,11 +86,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, GenerateAsync, ChangeAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, ShowProblems, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
+        RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
         ReplaceEverywhere = ReactiveCommand.CreateFromTask<RecordRowViewModel?>(Links.EverywhereAsync, canStart);
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
-                RunRecipesFor.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions)
+                RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
@@ -348,6 +349,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// to flag their records.
     /// </summary>
     public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> RunRecipesFor { get; }
+
+    /// <summary>As <see cref="RunRecipesFor"/>, on every record of each listed type the picked run type suggests for.</summary>
+    public ReactiveCommand<Unit, Unit> RunRecipes { get; }
 
     /// <summary>Asks which Recipes to run and how: true to run them.</summary>
     public Interaction<RunRecipesViewModel, bool> AskRunRecipes { get; } = new();

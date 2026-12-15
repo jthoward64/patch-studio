@@ -213,6 +213,9 @@
   <data name="MenuRedo" xml:space="preserve">
     <value>_Wiederholen</value>
   </data>
+  <data name="MenuRunRecipes" xml:space="preserve">
+    <value>Rezepte _ausführen…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Exportieren…</value>
   </data>

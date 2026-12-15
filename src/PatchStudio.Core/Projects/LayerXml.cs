@@ -71,6 +71,7 @@ internal static class LayerXml
         new XAttribute("version", run.Version),
         new XAttribute("ran", run.Ran),
         new XAttribute("content", content),
+        run.AllRecords ? new XAttribute("allRecords", true) : null,
         run.Settings.Count == 0
             ? null
             : new XElement(Name("settings"), run.Settings.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => s.Value is IReadOnlyList<Contract.TableRow> rows
@@ -94,7 +95,7 @@ internal static class LayerXml
                 ? (IReadOnlyList<Contract.TableRow>)[.. setting.Elements(Name("row")).Select(r => new Contract.TableRow([.. r.Elements(Name("cell")).Select(c => c.Value)]))]
                 : setting.Value;
         }
-        return new LayerRun(generator, version, settings, ran);
+        return new LayerRun(generator, version, settings, ran) { AllRecords = (bool?)run.Attribute("allRecords") ?? false };
     }
 
     /// <param name="element">The layer.</param>

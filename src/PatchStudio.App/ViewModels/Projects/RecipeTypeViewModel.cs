@@ -16,7 +16,6 @@ namespace PatchStudio.ViewModels.Projects;
 internal sealed class RecipeTypeViewModel : ReactiveObject
 {
     private readonly PatcherSessions _sessions;
-    private readonly RecipeRunType _type;
     // a group's choice is kept while its Recipes are unticked and ticked again
     private readonly Dictionary<string, TraitGroupChoiceViewModel> _groups = [];
 
@@ -26,7 +25,7 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
     /// <param name="remembered">What its settings were last run with, by id.</param>
     public RecipeTypeViewModel(PatcherSessions sessions, RecipeRunType type, IReadOnlyDictionary<string, int> records, IReadOnlyDictionary<string, object> remembered)
     {
-        (_sessions, _type) = (sessions, type);
+        (_sessions, Type) = (sessions, type);
         Name = type.Declared?.DisplayName ?? Strings.ApplySuggestionsName;
         Description = type.Declared is { } declared ? declared.Description : Strings.ApplySuggestionsDescription;
         Records = records.Where(r => type.AppliesTo(r.Key)).Sum(r => r.Value);
@@ -37,10 +36,12 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
         Regroup();
     }
 
-    public string Id => _type.Id;
+    public string Id => Type.Id;
+
+    public RecipeRunType Type { get; }
 
     /// <summary>The versions of the patchers whose Recipes it runs, which a run keeps to tell when they change.</summary>
-    public string Version => _type.Version;
+    public string Version => Type.Version;
 
     public string Name { get; }
 
@@ -65,9 +66,9 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
     /// <summary>The Trait groups the ticked Recipes set; updated in place.</summary>
     public ObservableCollection<TraitGroupChoiceViewModel> Groups { get; } = [];
 
-    public bool ShowsSex => _type.Measures;
+    public bool ShowsSex => Type.Measures;
 
-    public bool ShowsFollowOns => _type.Suggests;
+    public bool ShowsFollowOns => Type.Suggests;
 
     public bool ShowsOptions => ShowsSex || ShowsFollowOns;
 
@@ -102,7 +103,7 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
     {
         List<SessionRecipe> recipes =
             [.. Picks.Where(p => p.IsChecked).SelectMany(p => p.Pick.Recipes).Select(r => sessions.FindRecipe(r.QualifiedName)).OfType<SessionRecipe>()];
-        return _type.Ask(
+        return Type.Ask(
             sessions, recipes, Groups.ToDictionary(g => g.Group, g => g.Selected.Choice, StringComparer.Ordinal), Sex.Sex, ShowsFollowOns && FollowOns,
             Values);
     }
@@ -115,7 +116,7 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
             if (!_groups.TryGetValue(group, out var choice))
             {
                 // Apply Suggestions adds to every group, as accepting what is shown always has
-                _groups[group] = choice = new TraitGroupChoiceViewModel(group, name, _type.Running ? GroupChoice.Skip : GroupChoice.Merge);
+                _groups[group] = choice = new TraitGroupChoiceViewModel(group, name, Type.Running ? GroupChoice.Skip : GroupChoice.Merge);
             }
             groups.Add(choice);
         }

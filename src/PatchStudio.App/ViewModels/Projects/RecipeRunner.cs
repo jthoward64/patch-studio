@@ -39,22 +39,57 @@ internal sealed class RecipeRunner(
         {
             return;
         }
+        var asked = Asking(open, rows.CountBy(r => r.Kind.Name).ToDictionary());
+        if (await AskAsync(asked).ConfigureAwait(true))
+        {
+            var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
+            await RunAsync(
+                rows.Count, s => [.. rows.GroupBy(r => r.Kind).SelectMany(g => s.Contexts(g.Key, g.Select(r => r.Record)))], r => names.GetValueOrDefault(r), asked, null,
+                generate, false).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Asks which Recipes to run and how, then runs them on every record of each listed type the picked type suggests for.</summary>
+    public async Task AskAndRunEverywhereAsync()
+    {
+        if (session() is not { } open)
+        {
+            return;
+        }
+        var catalogs = await Task.Run(() => open.CatalogsFor(RecipeRunType.Of(open.Patchers))).ConfigureAwait(true);
+        var counts = catalogs.Where(c => c.Records.Count > 0).ToDictionary(c => c.Kind.Name, c => c.Records.Count);
+        if (counts.Count == 0)
+        {
+            return;
+        }
+        var asked = Asking(open, counts);
+        if (await AskAsync(asked).ConfigureAwait(true))
+        {
+            var type = asked.Selected.Type;
+            await RunAsync(asked.Selected.Records, s => s.EveryRecord(type), _ => null, asked, null, generate, true).ConfigureAwait(true);
+        }
+    }
+
+    // a new run into any type of layer, the active one's type first
+    private RunRecipesViewModel Asking(ProjectSession open, IReadOnlyDictionary<string, int> records)
+    {
         IReadOnlyList<LayerTarget> targets =
             [new(Core.Export.EspWriter.Id, Strings.WriterPlugin), .. open.Patchers.Writers.Select(w => new LayerTarget(w.Info.Id, WriterText.Name(w.Info)))];
         var active = open.Project.Active;
-        var asked = new RunRecipesViewModel(
-            open.Patchers, rows.CountBy(r => r.Kind.Name).ToDictionary(), remembered.Of, targets, active is { Run: null } ? active.Target : null);
-        if (await askRunRecipes.Handle(asked).ConfigureAwait(true))
+        return new RunRecipesViewModel(open.Patchers, records, remembered.Of, targets, active is { Run: null } ? active.Target : null);
+    }
+
+    private async Task<bool> AskAsync(RunRecipesViewModel asked)
+    {
+        if (!await askRunRecipes.Handle(asked).ConfigureAwait(true))
         {
-            if (asked.Selected.Settings.Count > 0)
-            {
-                remembered.Keep(asked.Selected.Id, asked.Selected.Values);
-            }
-            var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
-            await RunAsync(
-                rows.Count, s => [.. rows.GroupBy(r => r.Kind).SelectMany(g => s.Contexts(g.Key, g.Select(r => r.Record)))], r => names.GetValueOrDefault(r) ?? r.ToString(),
-                asked, null, generate).ConfigureAwait(true);
+            return false;
         }
+        if (asked.Selected.Settings.Count > 0)
+        {
+            remembered.Keep(asked.Selected.Id, asked.Selected.Values);
+        }
+        return true;
     }
 
     /// <summary>Asks again how to run a Recipe run's layer, on what it was run with, then runs it again in place: on every record it was asked about,
@@ -67,12 +102,12 @@ internal sealed class RecipeRunner(
         {
             return;
         }
-        var wanted = changedOnly ? await Task.Run(() => open.StalenessOf(layer).Records).ConfigureAwait(true) : [.. made.Inputs.Asked.Keys];
-        if (wanted.Count == 0)
+        var every = made.AllRecords ? RecipeRunType.Of(open.Patchers).FirstOrDefault(t => t.Id == made.Generator) : null;
+        var (records, only) = await Task.Run(() => Wanted(open, layer, made, every, changedOnly)).ConfigureAwait(true);
+        if ((only?.Count ?? records.Count) == 0)
         {
             return;
         }
-        var records = await Task.Run(() => open.Resolved(wanted)).ConfigureAwait(true);
         var asked = new RunRecipesViewModel(
             open.Patchers, records.CountBy(r => r.RecordType).ToDictionary(), type => type == made.Generator ? made.Settings : remembered.Of(type),
             [new(generated.Target, generated.Target == Core.Export.EspWriter.Id ? Strings.WriterPlugin : open.Writers.FirstOrDefault(w => w.Info.Id == generated.Target) is { } w ? WriterText.Name(w.Info) : generated.Target)]);
@@ -84,11 +119,21 @@ internal sealed class RecipeRunner(
         {
             return;
         }
-        var only = changedOnly ? wanted.ToHashSet() : null;
-        var names = records.ToDictionary(r => r.FormKey, r => r.Name ?? r.EditorId ?? r.FormKey.ToString());
-        await RunAsync(
-            records.Count, _ => records, r => names.GetValueOrDefault(r) ?? r.ToString(), asked, layer,
-            step => change((s, p) => s.Rerun(layer, step, only, p))).ConfigureAwait(true);
+        await RunAsync(records.Count, _ => records, _ => null, asked, layer, step => change((s, p) => s.Rerun(layer, step, only, p)), made.AllRecords)
+            .ConfigureAwait(true);
+    }
+
+    // a layer run on every record asks the load order for them again, and when only the changed are wanted, for those it never asked about too
+    private static (IReadOnlyList<IRecordContext> Records, IReadOnlySet<FormKey>? Only) Wanted(
+        ProjectSession open, string layer, LayerRun made, RecipeRunType? every, bool changedOnly)
+    {
+        if (!changedOnly)
+        {
+            return (every is null ? open.Resolved(made.Inputs.Asked.Keys) : open.EveryRecord(every), null);
+        }
+        var stale = open.StalenessOf(layer).Records.ToHashSet();
+        var records = every is null ? open.Resolved(stale) : open.EveryRecord(every, r => stale.Contains(r) || !made.Inputs.Asked.ContainsKey(r));
+        return (records, (HashSet<FormKey>)[.. stale, .. records.Select(r => r.FormKey)]);
     }
 
     /// <summary>
@@ -97,13 +142,14 @@ internal sealed class RecipeRunner(
     /// </summary>
     /// <param name="count">How many records.</param>
     /// <param name="read">The records, of any types, read off the UI thread.</param>
-    /// <param name="named">What a record is called in what the run says.</param>
+    /// <param name="named">What a record is called in what the run says; its own name when null.</param>
     /// <param name="asked">The run as the dialog leaves it.</param>
     /// <param name="again">The generated layer run again; null for a new run.</param>
     /// <param name="into">Puts what the run gave into its layer.</param>
+    /// <param name="allRecords">Whether <paramref name="read"/> gives every record of the types the run suggests for.</param>
     private async Task RunAsync(
-        int count, Func<ProjectSession, IReadOnlyList<IRecordContext>> read, Func<FormKey, string> named, RunRecipesViewModel asked, string? again,
-        Func<GeneratedStep, Task> into)
+        int count, Func<ProjectSession, IReadOnlyList<IRecordContext>> read, Func<FormKey, string?> named, RunRecipesViewModel asked, string? again,
+        Func<GeneratedStep, Task> into, bool allRecords)
     {
         var open = session()!;
         using var cancel = new CancellationTokenSource();
@@ -125,17 +171,18 @@ internal sealed class RecipeRunner(
         var log = Log.For(ProjectLog.Category);
         RecipeRun run;
         List<(FormKey Record, Problem Problem)> problems;
-        Dictionary<FormKey, string> types;
+        Dictionary<FormKey, (string Type, string Name)> seen;
         try
         {
-            (run, problems, types) = await Task.Run(() =>
+            (run, problems, seen) = await Task.Run(() =>
             {
                 var records = read(open);
                 log.RecipeRunning(type.Name, type.Id, type.Version, records.Select(r => r.RecordType), LayerRun.Kept(type.Values));
                 var run = open.RunRecipes(records, asked.Ask(open.Patchers), progress, again, cancel.Token);
+                run = allRecords ? run with { Inputs = run.Inputs with { LoadOrder = open.LoadOrderInputs().LoadOrder } } : run;
                 // asked before the change, as coverage keeps its problems for the project as it stands
                 List<(FormKey, Problem)> found = [.. records.SelectMany(r => (open.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
-                return (run, found, records.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => r.RecordType));
+                return (run, found, records.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => (r.RecordType, r.Name ?? r.EditorId ?? r.FormKey.ToString())));
             }, cancel.Token).ConfigureAwait(true);
         }
         catch (OperationCanceledException)
@@ -154,22 +201,23 @@ internal sealed class RecipeRunner(
         {
             return;
         }
+        string Named(FormKey record) => named(record) ?? (seen.TryGetValue(record, out var own) ? own.Name : record.ToString());
         if (RecipeRuns.Actions([run]) is var accepting && (accepting.Count > 0 || again is not null))
         {
-            await into(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now) { Inputs = run.Inputs }, accepting))
+            await into(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now) { Inputs = run.Inputs, AllRecords = allRecords }, accepting))
                 .ConfigureAwait(true);
         }
         var clashing = run.Suggestions.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
-            .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, named(r), s.Trait.Trait.Info.DisplayName,
+            .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, Named(r), s.Trait.Trait.Info.DisplayName,
                 open.Patchers.FindTrait(s.Clash!)?.Trait.Info.DisplayName ?? s.Clash))))
             .ToArray();
         var changed = RecipeRuns.Changed(run);
         var result = new RecipeRunResult(
             type.Name,
-            [.. types.GroupBy(t => t.Value, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.CurrentCulture).Select(g => new RecipeRunCount(g.Key, g.Count(t => changed.Contains(t.Key)), g.Count()))],
+            [.. seen.GroupBy(t => t.Value.Type, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.CurrentCulture).Select(g => new RecipeRunCount(g.Key, g.Count(t => changed.Contains(t.Key)), g.Count()))],
             run.Made.OfType<CreateRecord>().Count(),
             [.. clashing.Select(c => c.Line)],
-            [.. problems.Select(p => Punctuation.Labeled(named(p.Record), ProblemText.Of(p.Problem)))]);
+            [.. problems.Select(p => Punctuation.Labeled(Named(p.Record), ProblemText.Of(p.Problem)))]);
         log.RecipeRan(type.Name, result.Changed, result.Asked, result.Made, result.Clashes.Count, result.Problems.Count);
         if (await showResult.Handle(result).ConfigureAwait(true) && clashing.Length > 0)
         {

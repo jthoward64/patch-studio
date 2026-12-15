@@ -16,6 +16,8 @@ public sealed class KidRuntimeLayer : RuleRunLayer
     private readonly Dictionary<string, KidIndex> _byType;
     private readonly ILookup<KidKeyword, KidKeyword> _excluding;
     private readonly HashSet<(KidKeyword, KidKeyword)> _exclusions;
+    private readonly Lock _changesGate = new();
+    private (KidRuntimeLayer Before, Dictionary<string, KidIndex?> ByType)? _changes;
     private readonly bool _tweaks;
 
     internal KidRuntimeLayer(IModlistContext modlist, KidRules rules)
@@ -71,31 +73,79 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         return run;
     }
 
-    protected override bool Leaves(string recordType) => !_byType.ContainsKey(recordType);
-
-    protected override bool Alike(RuleRunLayer before) => before is KidRuntimeLayer kid && kid._tweaks == _tweaks && kid._exclusions.SetEquals(_exclusions);
-
-    // the lines of every keyword the record could be tried for: those its index offers it, and those filtering on what the expansion added
-    protected override IReadOnlyList<Rule>? RulesFor(IRecordContext record, IReadOnlyList<RuntimeEdit> expanded)
+    // a record runs as before unless a line added or taken out could be tried on it, at first or for a keyword it gained, or the lines kept run in
+    // another order
+    public override bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded)
     {
-        if (!_byType.TryGetValue(record.RecordType, out var index))
+        if (before is not KidRuntimeLayer earlier || earlier._tweaks != _tweaks || !earlier._exclusions.SetEquals(_exclusions))
         {
-            return [];
+            return false;
         }
-        var positions = index.For(new RuleRun(record, _modlist).Current, _tweaks || record.RecordType == "Race");
-        var added = expanded.Select(e => e.Edit.Change).OfType<AddKeyword>().Select(a => a.Keyword).ToHashSet();
-        for (var position = 0; position < index.Nodes.Count; position++)
+        if (!ChangesFrom(earlier).TryGetValue(record.RecordType, out var changed))
         {
-            if (added.Contains(index.Nodes[position].Keyword.Ref))
+            return true;
+        }
+        if (changed is null || changed.For(record as EffectiveContext ?? new RuleRun(record, _modlist).Current, _tweaks || record.RecordType == "Race").Count > 0)
+        {
+            return false;
+        }
+        foreach (var keyword in expanded.Select(e => e.Edit.Change).OfType<AddKeyword>().Select(a => a.Keyword))
+        {
+            var text = keyword switch
             {
-                positions.UnionWith(index.Holding(index.Keys[position]));
-                if (index.Texts[position] is { } text)
-                {
-                    positions.UnionWith(index.HoldingText(text));
-                }
+                KeywordForm form => _modlist.KeywordEditorId(form.FormKey),
+                RuntimeKeyword runtime => runtime.EditorId,
+                _ => null,
+            };
+            var key = keyword switch
+            {
+                KeywordForm form => KidKey.Of(form.FormKey),
+                RuntimeKeyword runtime => KidKey.Of(KidKeyKind.Runtime, AsciiText.Lower(runtime.EditorId)),
+                _ => (KidKey?)null,
+            };
+            if ((key is { } k && changed.Holding(k).Any()) || (text is not null && changed.HoldingText(AsciiText.Lower(text)).Any()))
+            {
+                return false;
             }
         }
-        return [.. positions.SelectMany(p => index.Nodes[p].Lines.Select(l => l.Rule))];
+        return true;
+    }
+
+    // per record type whose lines differ from those of the layer before: an index of the lines added and taken out, or null when every record of
+    // the type may run otherwise; a type missing ran alike
+    private Dictionary<string, KidIndex?> ChangesFrom(KidRuntimeLayer earlier)
+    {
+        lock (_changesGate)
+        {
+            if (_changes is { } known && ReferenceEquals(known.Before, earlier))
+            {
+                return known.ByType;
+            }
+        }
+        var byType = new Dictionary<string, KidIndex?>(StringComparer.Ordinal);
+        foreach (var type in _byType.Keys.Union(earlier._byType.Keys))
+        {
+            IReadOnlyList<KidLine> mine = _byType.TryGetValue(type, out var own) ? [.. own.Nodes.SelectMany(n => n.Lines)] : [];
+            IReadOnlyList<KidLine> theirs = earlier._byType.TryGetValue(type, out var other) ? [.. other.Nodes.SelectMany(n => n.Lines)] : [];
+            var kept = mine.Select(l => l.Rule).ToHashSet();
+            kept.IntersectWith(theirs.Select(l => l.Rule));
+            List<KidLine> changed = [.. mine.Concat(theirs).Where(l => !kept.Contains(l.Rule))];
+            var reordered = !mine.Select(l => l.Rule).Where(kept.Contains).SequenceEqual(theirs.Select(l => l.Rule).Where(kept.Contains));
+            if (reordered)
+            {
+                byType[type] = null;
+            }
+            else if (changed.Count > 0)
+            {
+                var index = new KidIndex([.. changed.GroupBy(l => l.Keyword).Select(g => new KidNode(g.Key, [.. g]))], _modlist);
+                byType[type] = index.Scans ? null : index;
+            }
+        }
+        lock (_changesGate)
+        {
+            _changes = (earlier, byType);
+        }
+        return byType;
     }
 
     private static int FirstMatching(RecordMatch[] lines, EffectiveContext record)

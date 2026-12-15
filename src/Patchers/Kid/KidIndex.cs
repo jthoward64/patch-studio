@@ -33,6 +33,9 @@ internal sealed class KidIndex
 
     public IReadOnlyList<KidNode> Nodes { get; }
 
+    /// <summary>Whether some keyword is tried on every record, its lines requiring nothing the index knows.</summary>
+    public bool Scans => _scanned.Length > 0;
+
     private static RecordMatch Never { get; } = static _ => false;
 
     /// <summary>Each node's lines' filters, compiled, in order.</summary>

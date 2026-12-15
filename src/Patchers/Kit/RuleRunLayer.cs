@@ -38,7 +38,7 @@ public abstract class RuleRunLayer : IRuntimeLayer
     /// <inheritdoc/>
     /// <remarks>Alike when neither layer expands records of the type, or both are alike beyond their rules and offer the record the same rules in
     /// the same order.</remarks>
-    public bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) =>
+    public virtual bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) =>
         before is RuleRunLayer earlier && earlier.GetType() == GetType()
         && ((Leaves(record.RecordType) && earlier.Leaves(record.RecordType))
             || (Alike(earlier) && RulesFor(record, expanded) is { } mine && earlier.RulesFor(record, expanded) is { } theirs && mine.SequenceEqual(theirs)));

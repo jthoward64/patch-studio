@@ -30,9 +30,9 @@ public static class AmethystSource
                 game.Release,
                 gamePath,
                 mods,
-                Path.Combine(profile, "modlist.txt"),
+                Pinned("MODLIST_FILE") ?? Path.Combine(profile, "modlist.txt"),
                 Path.Combine(Path.GetDirectoryName(mods)!, "overwrite"),
-                Path.Combine(profile, "plugins.txt"),
+                Pinned("PLUGINS_FILE") ?? Path.Combine(profile, "plugins.txt"),
                 iniDirectory,
                 DeploymentFolders(stagingDirectory)),
             new AmethystRules(state, AmethystRouting.Load(gameName, config.Directory))) with
@@ -40,6 +40,9 @@ public static class AmethystSource
             EditScripts = EditScriptsFolder.InAmethyst(stagingDirectory, game.Release),
         };
     }
+
+    // a profile file pinned to a copy for coverage compares
+    private static string? Pinned(string variable) => Environment.GetEnvironmentVariable(variable) is { Length: > 0 } path ? path : null;
 
     // any profile may be the one deployed, from the shared folders or its own
     private static string[] DeploymentFolders(string stagingDirectory)

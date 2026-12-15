@@ -20,10 +20,6 @@ internal sealed class WrittenFiles(IModlistContext modlist, IReadOnlyDictionary<
     public override Stream? OpenFile(string path) =>
         _files.TryGetValue(DataPath.Normalize(path), out var content) ? new MemoryStream(content, writable: false) : Inner.OpenFile(path);
 
-    public override IEnumerable<string> FilesUnder(string folder)
-    {
-        var normalized = DataPath.Normalize(folder);
-        var prefix = normalized.Length == 0 ? "" : normalized + "/";
-        return Inner.FilesUnder(folder).Concat(_files.Keys.Where(p => p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))).Distinct(StringComparer.OrdinalIgnoreCase);
-    }
+    public override IEnumerable<string> FilesUnder(string folder, bool nested = true) =>
+        Inner.FilesUnder(folder, nested).Concat(_files.Keys.Where(p => DataPath.IsUnder(p, folder, nested))).Distinct(StringComparer.OrdinalIgnoreCase);
 }

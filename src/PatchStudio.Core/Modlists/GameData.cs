@@ -53,9 +53,10 @@ public sealed class GameData
     /// <summary>Every file the game sees, by folder; built on first use.</summary>
     internal DataFolderTree Tree => _tree.Value;
 
-    /// <returns>Every file the game sees in the folder and the folders under it, at its winning source; archives themselves are left out.</returns>
+    /// <returns>Every file the game sees in the folder, and with nested the folders under it, at its winning source; archives themselves are left out.</returns>
     /// <param name="folder">Relative to the data folder; either separator, any case; <c>""</c> for the whole data folder.</param>
-    public IEnumerable<string> FilesUnder(string folder) => Tree.FilesUnder(DataPath.Normalize(folder)).Select(f => f.Path);
+    /// <param name="nested">Whether files in the folders under it count too.</param>
+    public IEnumerable<string> FilesUnder(string folder, bool nested = true) => Tree.FilesUnder(DataPath.Normalize(folder), nested).Select(f => f.Path);
 
     /// <param name="source">Where the modlist's files are.</param>
     /// <param name="progress">Told each step as it starts.</param>

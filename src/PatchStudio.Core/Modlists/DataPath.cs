@@ -15,4 +15,18 @@ internal static class DataPath
 
     /// <summary>The first folder of a path, or null for a file at the root.</summary>
     public static string? TopFolder(string path) => path.IndexOf('/', StringComparison.Ordinal) is var slash and > 0 ? path[..slash] : null;
+
+    /// <summary>Whether a normalized path is in the folder, or with nested at any depth under it.</summary>
+    /// <param name="path">Normalized.</param>
+    /// <param name="folder">Either separator, any case; empty for the data folder.</param>
+    /// <param name="nested">Whether files in the folders under it count too.</param>
+    public static bool IsUnder(string path, string folder, bool nested)
+    {
+        var under = Normalize(folder);
+        if (under.Length > 0 && !(path.Length > under.Length && path[under.Length] == '/' && path.StartsWith(under, StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+        return nested || path.IndexOf('/', under.Length == 0 ? 0 : under.Length + 1, StringComparison.Ordinal) < 0;
+    }
 }

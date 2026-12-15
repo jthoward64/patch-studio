@@ -86,8 +86,10 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
         Broken.Contains(Normalize(path)) ? throw new IOException($"Cannot read {path}")
         : EditScripts.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)) : null;
 
-    public IEnumerable<string> FilesUnder(string folder) =>
-        Files.Keys.Concat(Binary.Keys).Where(p => p.StartsWith(Normalize(folder).Trim('/') is { Length: > 0 } f ? f + "/" : "", StringComparison.OrdinalIgnoreCase));
+    public IEnumerable<string> FilesUnder(string folder, bool nested = true) =>
+        Files.Keys.Concat(Binary.Keys).Where(p => Normalize(folder).Trim('/') is var f
+            && p.StartsWith(f.Length > 0 ? f + "/" : "", StringComparison.OrdinalIgnoreCase)
+            && (nested || p.IndexOf('/', f.Length > 0 ? f.Length + 1 : 0, StringComparison.Ordinal) < 0));
 
     public string? KeywordType(FormKey keyword) => (Winner(keyword) as Mutagen.Bethesda.Fallout4.IKeywordGetter)?.Type?.ToString();
 

@@ -41,8 +41,5 @@ internal sealed class OverlaidFiles : ForwardedModlist
 
     public override Stream? OpenFile(string path) => _files.TryGetValue(DataPath.Normalize(path), out var file) ? File.OpenRead(file) : Inner.OpenFile(path);
 
-    public override IEnumerable<string> FilesUnder(string folder) =>
-        DataPath.Normalize(folder) is var under && under.Length == 0
-            ? _files.Keys
-            : _files.Keys.Where(p => p.StartsWith(under + "/", StringComparison.OrdinalIgnoreCase));
+    public override IEnumerable<string> FilesUnder(string folder, bool nested = true) => _files.Keys.Where(p => DataPath.IsUnder(p, folder, nested));
 }

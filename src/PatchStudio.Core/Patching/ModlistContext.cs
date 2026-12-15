@@ -178,10 +178,10 @@ public sealed class ModlistContext : IModlistContext
 
     public bool IsLoose(string path) => Data.LoosePath(path) is not null;
 
-    public IEnumerable<string> FilesUnder(string folder)
+    public IEnumerable<string> FilesUnder(string folder, bool nested = true)
     {
         InputRecorder.Current?.Listing(folder);
-        return Data.FilesUnder(folder);
+        return Data.FilesUnder(folder, nested);
     }
 
     public IEnumerable<string> EditScriptFiles(string folder) => _editScripts.Value?.Under(folder) ?? [];

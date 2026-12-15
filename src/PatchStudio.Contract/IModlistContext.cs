@@ -50,8 +50,10 @@ public interface IModlistContext
     /// <returns>The winning loose or archived file; null when there is none.</returns>
     Stream? OpenFile(string path);
 
-    /// <summary>Paths of the files under a folder of the data folder, at any depth; an empty folder is the data folder.</summary>
-    IEnumerable<string> FilesUnder(string folder);
+    /// <summary>Paths of the files under a folder of the data folder; an empty folder is the data folder.</summary>
+    /// <param name="folder">Relative to the data folder, either separator, any case.</param>
+    /// <param name="nested">Whether files in the folders under it count too, at any depth.</param>
+    IEnumerable<string> FilesUnder(string folder, bool nested = true);
 
     /// <summary>
     /// Paths of the files under a folder of the <c>Edit Scripts</c> folder of the xEdit the mod manager runs for the game, at any depth, such as

@@ -12,8 +12,8 @@ public static class RootConfigs
     /// <param name="modlist">The modlist's files.</param>
     /// <param name="tag">The text the name must hold, such as <c>_KID</c>.</param>
     public static IEnumerable<string> List(IModlistContext modlist, string tag) =>
-        modlist.FilesUnder("")
-            .Where(p => !p.Contains('/', StringComparison.Ordinal) && Named(p, tag) && modlist.IsLoose(p))
+        modlist.FilesUnder("", nested: false)
+            .Where(p => Named(p, tag) && modlist.IsLoose(p))
             .Order(StringComparer.Ordinal);
 
     /// <summary>Whether a config of the tag can have the file name.</summary>

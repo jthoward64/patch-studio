@@ -38,8 +38,8 @@ internal sealed class DfRules
     {
         var rules = new DfRules();
         var editorIds = GameEditorIds.For(modlist);
-        var files = modlist.FilesUnder("")
-            .Where(p => !p.Contains('/', StringComparison.Ordinal) && Named(p) && modlist.IsLoose(p))
+        var files = modlist.FilesUnder("", nested: false)
+            .Where(p => Named(p) && modlist.IsLoose(p))
             .Order(Comparer<string>.Create((a, b) => string.CompareOrdinal(AsciiText.Lower(a), AsciiText.Lower(b))));
         foreach (var file in files)
         {

@@ -25,9 +25,10 @@ internal sealed class DataFolderTree
     /// <param name="folder">The folder, when it exists.</param>
     public bool TryGetFolder(string path, out DataFolder folder) => _folders.TryGetValue(path, out folder!);
 
-    /// <returns>The files in the folder and every folder under it; none when it does not exist.</returns>
+    /// <returns>The files in the folder, and with nested every folder under it; none when it does not exist.</returns>
     /// <param name="path">A folder relative to the data folder; <c>""</c> is the data folder.</param>
-    public IEnumerable<GameFile> FilesUnder(string path)
+    /// <param name="nested">Whether files in the folders under it count too.</param>
+    public IEnumerable<GameFile> FilesUnder(string path, bool nested = true)
     {
         if (!_folders.TryGetValue(path, out var top))
         {
@@ -39,6 +40,10 @@ internal sealed class DataFolderTree
             foreach (var file in folder.Files.Values)
             {
                 yield return file;
+            }
+            if (!nested)
+            {
+                yield break;
             }
             foreach (var child in folder.Folders.Values)
             {

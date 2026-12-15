@@ -31,9 +31,9 @@ internal sealed class PatcherFiles(IModlistContext modlist, ILogger log) : Forwa
         return opened;
     }
 
-    public override IEnumerable<string> FilesUnder(string folder)
+    public override IEnumerable<string> FilesUnder(string folder, bool nested = true)
     {
         log.FilesListed(folder);
-        return Inner.FilesUnder(folder);
+        return Inner.FilesUnder(folder, nested);
     }
 }

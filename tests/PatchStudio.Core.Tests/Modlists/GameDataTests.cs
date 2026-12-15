@@ -50,6 +50,14 @@ public sealed class GameDataTests
         data.FilesUnder("").Select(p => p.ToUpperInvariant()).ShouldContain("ROOT.INI");
         data.FilesUnder("").ShouldNotContain(p => p.EndsWith(".ba2", StringComparison.OrdinalIgnoreCase));
         data.FilesUnder("Missing").ShouldBeEmpty();
+        data.FilesUnder(@"skse\PLUGINS\rules\", nested: false).Select(p => p.ToUpperInvariant()).Order(StringComparer.Ordinal).ShouldBe(
+            ["SKSE/PLUGINS/RULES/A.INI", "SKSE/PLUGINS/RULES/D.INI"]);
+        data.FilesUnder("", nested: false).Select(p => p.ToUpperInvariant()).ShouldBe(["ROOT.INI"]);
+        var resolver = new PatchStudio.Core.Records.RecordResolver(data, PatchStudio.Core.Records.RecordKinds.For(GameRelease.Fallout4));
+        var written = new PatchStudio.Core.Patching.WrittenFiles(
+            new PatchStudio.Core.Patching.ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword"))),
+            new Dictionary<string, byte[]> { ["Mine_KID.ini"] = [], ["skse/x.ini"] = [] });
+        written.FilesUnder("", nested: false).Select(p => p.ToUpperInvariant()).Order(StringComparer.Ordinal).ShouldBe(["MINE_KID.INI", "ROOT.INI"]);
     }
 
     private static string Read(GameData data, GameFile file)

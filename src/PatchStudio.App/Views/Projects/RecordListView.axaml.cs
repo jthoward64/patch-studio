@@ -212,6 +212,23 @@ internal sealed partial class RecordListView : UserControl
         _replacingSelection = true;
         try
         {
+            // the grid works out its whole selection again for each row added or taken off, so most rows are selected at once with the rest taken off,
+            // and most taken off at once
+            if (rows.Count > 1 && (long)(listed.Count - rows.Count) * listed.Count < (long)rows.Count * rows.Count / 2)
+            {
+                Records.SelectedItem = _list.Selected is { } current && rows.Contains(current) ? current : rows[0];
+                Records.SelectAll();
+                foreach (var left in listed.Except(rows))
+                {
+                    Records.SelectedItems.Remove(left);
+                }
+                return;
+            }
+            if (shown.Count - rows.Count > rows.Count)
+            {
+                Records.SelectedItem = null;
+                shown = [];
+            }
             // the grid can keep a focused row it did not list, as one focused while filtered out, which rows added to it then lose
             if (shown.Count == 0 && rows.Count > 0)
             {

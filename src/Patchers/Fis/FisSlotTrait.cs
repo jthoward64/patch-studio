@@ -40,6 +40,8 @@ internal sealed class FisSlotTrait : ITrait
     /// <summary>Items with a name, and leveled lists with a name of their own, which the items they hand out take.</summary>
     public bool AppliesTo(IRecordContext record) => FisRecordTypes.Tagged.Contains(record.RecordType) && record.Name is not null;
 
+    public IReadOnlySet<string>? RecordTypes => FisRecordTypes.Tagged;
+
     /// <summary>Whether the item shows the tag in the slot: by its name, or for an item with a naming rule, by the slot's keyword or the rule's words.</summary>
     public bool IsPresent(IRecordContext record)
     {

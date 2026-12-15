@@ -14,6 +14,8 @@ public sealed class FakeTrait(
 
     public bool AppliesTo(IRecordContext record) => applies?.Invoke(record) ?? true;
 
+    public IReadOnlySet<string>? RecordTypes { get; init; }
+
     public bool IsPresent(IRecordContext record) => present?.Invoke(record) ?? false;
 
     public IEnumerable<Edit> Expand(IRecordContext record) => expand(record);

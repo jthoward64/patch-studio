@@ -28,6 +28,8 @@ public sealed class KeywordTrait(
 
     public bool AppliesTo(IRecordContext record) => recordTypes.Contains(record.RecordType) && (only?.Holds(record) ?? true);
 
+    public IReadOnlySet<string>? RecordTypes => recordTypes;
+
     /// <summary>Going by the keyword's own plugin where it uses the keyword, and by every plugin where it does not.</summary>
     public IReadOnlySet<string>? UsedOn => _usedOn.Value;
 

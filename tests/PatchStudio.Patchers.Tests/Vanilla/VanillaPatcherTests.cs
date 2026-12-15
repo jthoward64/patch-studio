@@ -415,6 +415,7 @@ public sealed class VanillaPatcherTests
         benches.Select(t => (t.Info.DisplayName, t.Info.ExclusiveGroup)).ShouldBe([("ECO Bench UW Ammo Station", "CraftedAt"), ("Workbench Chemlab", "CraftedAt")]);
         var toAmmo = benches.Single(t => t.Info.Description == "ECO_BenchUW_AmmoStation");
         toAmmo.AppliesTo(modlist.Context(weapon)).ShouldBeFalse();
+        DeclaredTypes.ShouldCover(toAmmo, modlist, master, eco);
         toAmmo.IsPresent(modlist.Context(stim)).ShouldBeFalse();
         benches.Single(t => t.Info.Description == "WorkbenchChemlab").IsPresent(modlist.Context(stim)).ShouldBeTrue();
         toAmmo.Expand(modlist.Context(stim)).ShouldBe([new Edit(stim.FormKey, new SetLink(RecordLink.WorkbenchKeyword, ammo.FormKey))]);

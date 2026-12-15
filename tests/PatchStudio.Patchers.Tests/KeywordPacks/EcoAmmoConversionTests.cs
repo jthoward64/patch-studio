@@ -40,6 +40,7 @@ public sealed class EcoAmmoConversionTests
         var modlist = new TestModlist(GameRelease.Fallout4, game, eco, ammoMod);
         var traits = BuiltPatchers.Open("packs", modlist).Traits.Where(t => t.Info.ExclusiveGroup == "ECO_AmmoConversion").ToList();
         var trait = traits.Single(t => t.Info.Name == "ECO_AmmoConversion_mod_ECO_W_AC_455Caliber");
+        DeclaredTypes.ShouldCover(trait, modlist, game, eco, ammoMod);
         var shot = modlist.Context(rounds);
 
         traits.Select(t => t.Info.DisplayName).ShouldBe(["AC: .455 Conversion", "AC: 5.56mm Conversion"]);

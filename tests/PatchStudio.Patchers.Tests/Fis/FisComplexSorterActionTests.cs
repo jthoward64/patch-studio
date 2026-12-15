@@ -313,6 +313,7 @@ public sealed class FisComplexSorterActionTests
         recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:AngelALCHEnhandIAF");
         recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting).Suggest(modlist.Context(stew), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Soup");
         recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:tagger");
+        DeclaredTypes.ShouldCover(BuiltPatchers.Open("fis", modlist).Traits.Single(t => t.Info.Name == "ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword"), modlist, _game, iaf, _mod);
     }
 
     [Fact]

@@ -14,6 +14,9 @@ public interface ITrait
     /// <summary>Whether the Trait can be applied to the record at all.</summary>
     bool AppliesTo(IRecordContext record);
 
+    /// <summary>Record types, as <see cref="IRecordContext.RecordType"/> names them, whose records <see cref="AppliesTo"/> can accept; null for any type.</summary>
+    IReadOnlySet<string>? RecordTypes => null;
+
     /// <summary>The Edits applying the Trait makes; derived each time, so a new patcher version can change them.</summary>
     IEnumerable<Edit> Expand(IRecordContext record);
 

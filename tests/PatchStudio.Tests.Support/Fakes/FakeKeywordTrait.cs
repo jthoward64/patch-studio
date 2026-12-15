@@ -14,6 +14,8 @@ public sealed class FakeKeywordTrait(string name, FormKey keyword, string? exclu
 
     public bool AppliesTo(IRecordContext record) => true;
 
+    public IReadOnlySet<string>? RecordTypes { get; init; }
+
     public IEnumerable<Edit> Expand(IRecordContext record) => [.. needs.Append(keyword).Select(k => new Edit(record.FormKey, new AddKeyword(new KeywordForm(k))))];
 
     public bool IsPresent(IRecordContext record) => needs.Append(keyword).All(record.Keywords.Contains);

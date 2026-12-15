@@ -28,6 +28,8 @@ internal sealed class EcoEntryPoint(FormKey keyword, FormKey slot) : ITrait
 
     public bool AppliesTo(IRecordContext record) => record.RecordType is "Armor" or "Weapon" && record.AttachParentSlots is not null;
 
+    public IReadOnlySet<string>? RecordTypes { get; } = new HashSet<string>(["Armor", "Weapon"], StringComparer.Ordinal);
+
     public bool IsPresent(IRecordContext record) => record.Keywords.Contains(keyword) && record.AttachParentSlots?.Contains(slot) == true;
 
     public IEnumerable<Edit> Expand(IRecordContext record) =>

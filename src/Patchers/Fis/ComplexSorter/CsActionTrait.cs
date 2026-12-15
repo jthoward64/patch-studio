@@ -18,6 +18,8 @@ internal sealed class CsActionTrait(TraitInfo info, CsEdit edit, CsTargets targe
     public bool AppliesTo(IRecordContext record) =>
         recordTypes.Contains(record.RecordType) && targets.Of(edit) is not null && (edit.Kind != CsEditKind.AttachParentSlot || record.AttachParentSlots is not null);
 
+    public IReadOnlySet<string>? RecordTypes => recordTypes;
+
     public bool IsPresent(IRecordContext record) => targets.Of(edit) is { } target && edit.Kind switch
     {
         CsEditKind.Keyword => record.Keywords.Contains(target),

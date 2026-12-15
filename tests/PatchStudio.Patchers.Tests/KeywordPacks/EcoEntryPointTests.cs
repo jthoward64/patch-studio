@@ -27,6 +27,7 @@ public sealed class EcoEntryPointTests
         var modlist = new TestModlist(GameRelease.Fallout4, game, eco);
         modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableArmorPatching=1\niEnableWeaponPatching=1\n";
         var trait = BuiltPatchers.Open("packs", modlist).Traits.Single(t => t.Info.Name == "ECO_EntryPoint");
+        DeclaredTypes.ShouldCover(trait, modlist, game, eco);
 
         trait.AppliesTo(modlist.Context(bare)).ShouldBeTrue();
         trait.AppliesTo(modlist.Context(npc)).ShouldBeFalse();

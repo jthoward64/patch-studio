@@ -28,6 +28,8 @@ internal sealed class FisConfigurationTrait(Lazy<CsRuleBook?> book, IModlistCont
 
     public bool AppliesTo(IRecordContext record) => Entries(record) is { Count: > 0 };
 
+    public IReadOnlySet<string>? RecordTypes { get; } = new HashSet<string>(["InstanceNamingRules"], StringComparer.Ordinal);
+
     /// <summary>Whether the rule already has the entries, in a run in one of its rule sets.</summary>
     public bool IsPresent(IRecordContext record)
     {

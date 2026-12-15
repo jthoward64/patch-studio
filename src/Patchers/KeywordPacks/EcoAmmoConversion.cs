@@ -23,6 +23,8 @@ internal sealed class EcoAmmoConversion(EcoAmmoFramework framework, IRecordConte
         Group: "ECO",
         GroupName: EcoAmmoFramework.Name);
 
+    public IReadOnlySet<string>? RecordTypes { get; } = new HashSet<string>(["Ammunition"], StringComparer.Ordinal);
+
     // an empty conversion, or this ammunition's
     public bool AppliesTo(IRecordContext record) =>
         record.RecordType == "Ammunition" && (EcoAmmoFramework.Ammo(conversion)?.Form is not { } ammo || ammo == record.FormKey);

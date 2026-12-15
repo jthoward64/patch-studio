@@ -18,6 +18,8 @@ public sealed class LinkTrait(TraitInfo info, RecordLink link, FormKey value, IR
 
     public bool AppliesTo(IRecordContext record) => recordTypes.Contains(record.RecordType);
 
+    public IReadOnlySet<string>? RecordTypes => recordTypes;
+
     public bool IsPresent(IRecordContext record) => record.Link(link) == value;
 
     public IEnumerable<Edit> Expand(IRecordContext record) => [new Edit(record.FormKey, new SetLink(link, value))];

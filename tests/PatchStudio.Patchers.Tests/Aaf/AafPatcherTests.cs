@@ -62,6 +62,7 @@ public sealed class AafPatcherTests
         traits[2].Info.Description.ShouldNotBeNull().ShouldContain("AAF/A_protectedEquipmentData.xml");
         traits[1].Expand(modlist.Context(armor)).ShouldBe([new Edit(armor.FormKey, new AddKeyword(new KeywordForm(cuffs.FormKey)))]);
         traits[0].AppliesTo(modlist.Context(armor)).ShouldBeTrue();
+        DeclaredTypes.ShouldCover(traits[0], modlist, _mod);
         traits[0].AppliesTo(modlist.Context(wet)).ShouldBeFalse();
     }
 

@@ -233,6 +233,7 @@ public sealed class FisComplexSorterTests
         var context = modlist.Context(rule);
 
         trait.AppliesTo(context).ShouldBeTrue();
+        DeclaredTypes.ShouldCover(trait, modlist, _mod);
         var layout = session.Layout.ShouldBeOfType<PatchStudio.Contract.Layout.TraitSection>();
         layout.Children[0].ShouldBeOfType<PatchStudio.Contract.Layout.TraitChoice>();
         var checkboxes = layout.Children[1].ShouldBeOfType<PatchStudio.Contract.Layout.TraitCheckboxes>();

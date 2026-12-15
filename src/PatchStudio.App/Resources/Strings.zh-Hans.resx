@@ -4161,4 +4161,13 @@
   <data name="LayerOfferGenerated" xml:space="preserve">
     <value>图层 {0} 由一次运行生成，只能通过重新运行来更改。将更改放入：</value>
   </data>
+  <data name="RunRecipesLayer" xml:space="preserve">
+    <value>新图层</value>
+  </data>
+  <data name="RunRecipesLayerTip" xml:space="preserve">
+    <value>运行结果放入的图层类型；当前活动图层为同一类型时，放在它的正上方</value>
+  </data>
+  <data name="LayerOfferRun" xml:space="preserve">
+    <value>所选类型的图层无法容纳此次运行的内容。将运行放入：</value>
+  </data>
 </root>

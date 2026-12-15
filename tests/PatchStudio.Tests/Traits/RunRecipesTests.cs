@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -135,6 +136,40 @@ public sealed class RunRecipesTests
         await Ui.Until(() => project.Session!.Replay.Traits.ContainsKey(fixture.Armor), "the accepted suggestion").ConfigureAwait(true);
         project.Session!.Replay.Traits[fixture.Armor].Keys.ShouldBe(["q:extra"]);
         fixture.Asked.ShouldBe(0);
+    });
+
+    [Fact]
+    public Task ARunGoesIntoANewGeneratedLayerAboveTheActiveOneKeepingItsSettingsAndHandEditsBelowAndUndoTakesTheLayerAway() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var fixture = Fixture.Add(game);
+        using var project = await Opened(game, fixture).ConfigureAwait(true);
+        var session = project.Session!;
+        await project.Act.Execute([new AddRule(new Edit(fixture.Armor, new SetName("Hand")))]).ToTask().ConfigureAwait(true);
+        var hand = session.Project.ActiveLayer;
+        using var asked = project.AskRunRecipes.RegisterHandler(context =>
+        {
+            context.Input.Targets.Select(t => t.Target).ShouldBe([EspWriter.Id]);
+            context.Input.Target.Target.ShouldBe(EspWriter.Id);
+            context.Input.Selected = context.Input.Types.Single(t => t.Id == "r:marks");
+            context.Input.Selected.Settings.OfType<ToggleSettingViewModel>().Single().IsOn = true;
+            context.SetOutput(true);
+        });
+
+        await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer").ConfigureAwait(true);
+        var made = session.Project.Active.ShouldNotBeNull();
+        (made.Name, made.Target, made.Run.ShouldNotBeNull().Generator, made.Run.Settings["mark"]).ShouldBe(("Marks", EspWriter.Id, "r:marks", "true"));
+        made.Run.Version.ShouldBe($"r@{fixture.Marks.Manifest.Version}");
+        var stack = StackOrder.Layers(session.Project.Stack).Select(l => l.Layer).ToList();
+        stack.IndexOf(made.Id).ShouldBe(stack.IndexOf(hand!) + 1);
+        session.Project.Layers.Single(l => l.Id == hand).Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("Hand")]);
+        session.Replay.Traits[fixture.Armor].Keys.ShouldBe(["r:marked"]);
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        session.Project.Layers.ShouldHaveSingleItem().Id.ShouldBe(hand);
+        session.Replay.Traits.ContainsKey(fixture.Armor).ShouldBeFalse();
     });
 
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, Fixture fixture)

@@ -44,4 +44,7 @@ public sealed class InexpressibleStepException : InvalidOperationException
 
     /// <summary>Whether the active layer is generated, so it takes no edits whatever they are.</summary>
     public bool Generated { get; init; }
+
+    /// <summary>Whether a run was going into a new layer of its own, which a layer of another target can take in its place.</summary>
+    public bool NewLayer { get; init; }
 }

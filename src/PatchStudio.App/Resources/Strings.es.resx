@@ -4161,4 +4161,13 @@
   <data name="LayerOfferGenerated" xml:space="preserve">
     <value>La capa {0} la hizo una ejecución y solo cambia al ejecutarla de nuevo. Poner el cambio en:</value>
   </data>
+  <data name="RunRecipesLayer" xml:space="preserve">
+    <value>Capa nueva</value>
+  </data>
+  <data name="RunRecipesLayerTip" xml:space="preserve">
+    <value>El tipo de la capa en la que entra la ejecución, colocada justo encima de la capa activa cuando es del mismo tipo</value>
+  </data>
+  <data name="LayerOfferRun" xml:space="preserve">
+    <value>Una capa del tipo elegido no puede contener lo que hace esta ejecución. Poner la ejecución en:</value>
+  </data>
 </root>

@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
 using System.Xml.Linq;
 using PatchStudio.Contract;
 using PatchStudio.Core.Documents;
@@ -45,7 +44,7 @@ internal sealed class RunSettings
     /// <param name="values">The values picked, as <see cref="RecipeAsk.Settings"/> carries them.</param>
     public void Keep(string type, IReadOnlyDictionary<string, object> values)
     {
-        _types[type] = values.ToDictionary(v => v.Key, v => v.Value is IReadOnlyList<TableRow> ? v.Value : Text(v.Value), StringComparer.Ordinal);
+        _types[type] = Core.Projects.LayerRun.Kept(values);
         _file.Save(new XElement(
             Namespace + "runs",
             _types.Select(t => new XElement(
@@ -55,11 +54,4 @@ internal sealed class RunSettings
                     ? new XElement(Namespace + "table", new XAttribute("id", v.Key), rows.Select(r => new XElement(Namespace + "row", r.Cells.Select(c => new XElement(Namespace + "cell", c)))))
                     : new XElement(Namespace + "value", new XAttribute("id", v.Key), v.Value))))));
     }
-
-    private static string Text(object value) => value switch
-    {
-        bool on => on ? "true" : "false",
-        double number => number.ToString("R", CultureInfo.InvariantCulture),
-        _ => value.ToString() ?? "",
-    };
 }

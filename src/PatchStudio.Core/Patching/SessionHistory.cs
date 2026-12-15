@@ -85,7 +85,7 @@ internal sealed class SessionHistory
             {
                 var project = _history.Current;
                 var active = layer = project.Active ?? throw new InvalidOperationException("The project has no layer to record into");
-                if (active.Run is not null)
+                if (active.Run is not null && step.Any(a => a is not (SetFlag or DismissSuggestion)))
                 {
                     throw new InexpressibleStepException(active.Id, [], false, [active.Target]) { Generated = true };
                 }
@@ -96,6 +96,44 @@ internal sealed class SessionHistory
             },
             progress,
             state => Refuse(layer!, before, state));
+    }
+
+    /// <summary>Puts what a run gave into a new generated layer of the target, placed as <see cref="LayerOperations.Add"/> places it and made
+    /// active, the Traits panel's gestures among the actions resolved into its rules; one undo step, which takes the layer away.</summary>
+    /// <param name="id">The new layer's ID.</param>
+    /// <param name="name">The new layer's name.</param>
+    /// <param name="target">The new layer's target.</param>
+    /// <param name="run">What made it.</param>
+    /// <param name="step">What the run gave, as actions.</param>
+    /// <param name="progress">Told how far the change is.</param>
+    /// <exception cref="InexpressibleStepException">With <see cref="InexpressibleStepException.NewLayer"/>: the target's writer cannot express what
+    /// the run makes; its targets are those that can.</exception>
+    public ReplayResult Generate(string id, string name, string target, LayerRun run, IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null)
+    {
+        var made = new RulesLayer(id, name, target);
+        var before = State.Replay;
+        return Change(
+            () =>
+            {
+                var project = LayerOperations.Add(_history.Current, made);
+                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, id, resolved).Actions;
+                var resolved = TraitGestures.Resolve(
+                    step, [], (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
+                var filled = LayerEdits.Apply(project, id, resolved);
+                _history.Do(filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = run } : l)] });
+            },
+            progress,
+            state =>
+            {
+                try
+                {
+                    Refuse(made, before, state);
+                }
+                catch (InexpressibleStepException refused)
+                {
+                    throw new InexpressibleStepException(refused.Layer, refused.Edits, refused.Creates, refused.Targets) { NewLayer = true };
+                }
+            });
     }
 
     // what the change makes in the layer that its writer cannot express, Edits the layer already made aside

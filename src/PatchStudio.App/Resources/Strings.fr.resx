@@ -4161,4 +4161,13 @@
   <data name="LayerOfferGenerated" xml:space="preserve">
     <value>Le calque {0} a été produit par une exécution et ne change qu'en la relançant. La placer dans :</value>
   </data>
+  <data name="RunRecipesLayer" xml:space="preserve">
+    <value>Nouveau calque</value>
+  </data>
+  <data name="RunRecipesLayerTip" xml:space="preserve">
+    <value>Le type du calque où va l'exécution, placé juste au-dessus du calque actif quand il est du même type</value>
+  </data>
+  <data name="LayerOfferRun" xml:space="preserve">
+    <value>Un calque du type choisi ne peut pas contenir ce que fait cette exécution. La placer dans :</value>
+  </data>
 </root>

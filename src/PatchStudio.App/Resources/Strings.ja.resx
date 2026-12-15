@@ -4161,4 +4161,13 @@
   <data name="LayerOfferGenerated" xml:space="preserve">
     <value>レイヤー {0} は実行で作られたもので、再実行でのみ変わります。変更の入れ先:</value>
   </data>
+  <data name="RunRecipesLayer" xml:space="preserve">
+    <value>新しいレイヤー</value>
+  </data>
+  <data name="RunRecipesLayerTip" xml:space="preserve">
+    <value>実行を入れるレイヤーの種類。アクティブなレイヤーが同じ種類なら、そのすぐ上に置かれます</value>
+  </data>
+  <data name="LayerOfferRun" xml:space="preserve">
+    <value>選んだ種類のレイヤーには、この実行の内容を入れられません。実行の入れ先:</value>
+  </data>
 </root>

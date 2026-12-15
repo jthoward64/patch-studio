@@ -25,9 +25,11 @@ internal sealed class LayerOfferViewModel : ReactiveObject
     {
         var info = writers.Select(w => w.Info).ToDictionary(w => w.Id, StringComparer.Ordinal);
         var active = project.Layers.FirstOrDefault(l => l.Id == refused.Layer);
-        Intro = Formats.Format(
-            refused.Generated ? Formats.LayerOfferGenerated : Formats.LayerOfferIntro, active?.Name ?? refused.Layer,
-            active is not null && info.TryGetValue(active.Target, out var own) ? WriterText.Name(own) : active?.Target ?? "");
+        Intro = refused.NewLayer
+            ? Strings.LayerOfferRun
+            : Formats.Format(
+                refused.Generated ? Formats.LayerOfferGenerated : Formats.LayerOfferIntro, active?.Name ?? refused.Layer,
+                active is not null && info.TryGetValue(active.Target, out var own) ? WriterText.Name(own) : active?.Target ?? "");
         var targets = refused.Targets.Where(info.ContainsKey).ToList();
         List<LayerOption> existing =
         [
@@ -36,7 +38,7 @@ internal sealed class LayerOfferViewModel : ReactiveObject
         ];
         List<LayerOption> made = [.. targets.Select(t => new LayerOption(Formats.Format(Formats.LayerOfferNew, WriterText.Name(info[t])), null, info[t]))];
         // a generated layer is offered a new layer of its own target first, which goes directly above it
-        Options = refused.Generated ? [.. made, .. existing] : [.. existing, .. made];
+        Options = refused.NewLayer ? made : refused.Generated ? [.. made, .. existing] : [.. existing, .. made];
         Selected = Options.Count > 0 ? Options[0] : null;
     }
 

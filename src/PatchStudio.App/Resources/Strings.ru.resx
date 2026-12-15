@@ -4161,4 +4161,13 @@
   <data name="LayerOfferGenerated" xml:space="preserve">
     <value>Слой {0} создан запуском и меняется только при повторном запуске. Поместить изменение в:</value>
   </data>
+  <data name="RunRecipesLayer" xml:space="preserve">
+    <value>Новый слой</value>
+  </data>
+  <data name="RunRecipesLayerTip" xml:space="preserve">
+    <value>Тип слоя, в который попадёт запуск; он ставится сразу над активным слоем, если тот того же типа</value>
+  </data>
+  <data name="LayerOfferRun" xml:space="preserve">
+    <value>Слой выбранного типа не может вместить то, что делает этот запуск. Поместить запуск в:</value>
+  </data>
 </root>

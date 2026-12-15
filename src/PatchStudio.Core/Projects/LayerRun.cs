@@ -12,6 +12,17 @@ namespace PatchStudio.Core.Projects;
 /// <param name="Ran">When it ran.</param>
 public sealed record LayerRun(string Generator, string Version, IReadOnlyDictionary<string, object> Settings, DateTimeOffset Ran)
 {
+    /// <summary>Settings as a run keeps them: a table's rows as they are, a switch as <c>true</c> or <c>false</c>, a number in full, anything else
+    /// as its text.</summary>
+    public static IReadOnlyDictionary<string, object> Kept(IReadOnlyDictionary<string, object> values) =>
+        values.ToDictionary(v => v.Key, v => v.Value switch
+        {
+            IReadOnlyList<TableRow> rows => (object)rows,
+            bool on => on ? "true" : "false",
+            double number => number.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+            var other => other.ToString() ?? "",
+        }, StringComparer.Ordinal);
+
     /// <inheritdoc/>
     public bool Equals(LayerRun? other) =>
         other is not null && Generator == other.Generator && Version == other.Version && Ran == other.Ran

@@ -81,7 +81,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
-        _recipes = new RecipeRunner(() => Session, ChangeAsync, _working, () => _disposed, AskRunRecipes, AskFlagClashes, ShowNotice, runs);
+        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, _working, () => _disposed, AskRunRecipes, AskFlagClashes, ShowNotice, runs);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
@@ -523,6 +523,38 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             return Task.CompletedTask;
         }
         return OfferingAsync(Session!, change);
+    }
+
+    // a run goes into a new generated layer, of another type the user picks when its own cannot hold what the run made
+    private async Task GenerateAsync(string name, string target, LayerRun run, IReadOnlyList<ProjectAction> step)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+        if (ReadOnly)
+        {
+            ShowProblems([Strings.ProjectReadOnly]);
+            return;
+        }
+        var session = Session!;
+        try
+        {
+            await ApplyAsync(session, (s, p) => s.Generate(LayerOperations.NewId(s.Project), name, target, run, step, p)).ConfigureAwait(true);
+        }
+        catch (InexpressibleStepException refused) when (refused.NewLayer)
+        {
+            var offer = new LayerOfferViewModel(refused, session.Project, session.Writers);
+            if (offer.Options.Count == 0)
+            {
+                throw;
+            }
+            if (!await AskLayer.Handle(offer).ConfigureAwait(true) || offer.Selected?.Target is not { } other)
+            {
+                return;
+            }
+            await ApplyAsync(session, (s, p) => s.Generate(LayerOperations.NewId(s.Project), name, other.Id, run, step, p)).ConfigureAwait(true);
+        }
     }
 
     // a change the active layer cannot hold goes, once the user picks one, into a layer that can

@@ -370,6 +370,10 @@ public sealed class ProjectSession
     /// <summary>Makes the project what the change leaves, as one undo step: a layer operation of <see cref="LayerOperations"/>, say.</summary>
     public ReplayResult Edit(Func<Project, Project> change, IProgress<ChangeProgress>? progress = null) => _history.Edit(change, progress);
 
+    /// <inheritdoc cref="SessionHistory.Generate"/>
+    public ReplayResult Generate(string id, string name, string target, LayerRun run, IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null) =>
+        _history.Generate(id, name, target, run, step, progress);
+
     /// <summary>The project through its active layer for some records, the layers above it left out, as suggestions for that layer see it: the replay,
     /// and what runtime frameworks then do to each record.</summary>
     public (ReplayResult Replay, Func<IRecordContext, IReadOnlyList<AppliedEdit>> Baseline) ThroughActive(IReadOnlyList<IRecordContext> records)

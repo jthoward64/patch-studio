@@ -55,11 +55,7 @@ public static class RecipeRuns
                 .. ask.Recipes.Where(r => Untrusted.Holds(static (r, t) => r.RecordTypes.Contains(t), r.Recipe, record.RecordType))
                     .SelectMany(r => Untrusted.Try(() => r.Recipe.Edits(record, recipeAsk).Where(e => e.Target == record.FormKey).ToList()) ?? []),
             ];
-            var parts = made.Select(e => ChangeParts.Of(e.Change)).OfType<ChangePart>().ToHashSet();
-            return made.Count == 0
-                ? []
-                : (IEnumerable<ProjectAction>)[.. ManualEdits.TakeBack(replay.AllOn[record.FormKey].Where(e => ChangeParts.Of(e.Edit.Change) is { } part && parts.Contains(part))),
-                    .. made.Select(e => new AddRule(e))];
+            return made.Select(e => (ProjectAction)new AddRule(e));
         }),
     ];
 

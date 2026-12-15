@@ -4161,4 +4161,13 @@
   <data name="LayerOfferGenerated" xml:space="preserve">
     <value>Ebene {0} wurde von einem Lauf erzeugt und ändert sich nur durch erneutes Ausführen. Die Änderung ablegen in:</value>
   </data>
+  <data name="RunRecipesLayer" xml:space="preserve">
+    <value>Neue Ebene</value>
+  </data>
+  <data name="RunRecipesLayerTip" xml:space="preserve">
+    <value>Der Typ der Ebene, in die der Lauf kommt, direkt über der aktiven Ebene, wenn diese vom selben Typ ist</value>
+  </data>
+  <data name="LayerOfferRun" xml:space="preserve">
+    <value>Eine Ebene des gewählten Typs kann nicht aufnehmen, was dieser Lauf erzeugt. Den Lauf ablegen in:</value>
+  </data>
 </root>

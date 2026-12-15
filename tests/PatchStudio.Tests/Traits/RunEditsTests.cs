@@ -4,6 +4,7 @@
 using System.Globalization;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
@@ -20,7 +21,7 @@ public sealed class RunEditsTests
         [new TableRow(["whole", "7", "true"])]);
 
     [Fact]
-    public Task ARunsEditsFromItsTableTakeThePlaceOfTheUsersOwnAndTheTableIsKeptForTheNextRun() => Headless.Run(async () =>
+    public Task ARunsEditsFromItsTableWinOverTheUsersOwnInTheLayerBelowAndTheTableIsKeptForTheNextRun() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var mod = game.Mod("Armory");
@@ -55,9 +56,10 @@ public sealed class RunEditsTests
 
         await project.RunRecipesFor.Execute([.. project.Records.Rows]).ToTask().ConfigureAwait(true);
 
-        await Ui.Until(() => project.Session!.Replay.Edits.All(e => e.Edit.Change == new SetField(RecordField.ArmorRating, 9)), "the run's ratings").ConfigureAwait(true);
-        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe(
-            [new Edit(cuirass.FormKey, new SetField(RecordField.ArmorRating, 9)), new Edit(boots.FormKey, new SetField(RecordField.ArmorRating, 9))], ignoreOrder: true);
+        SetField? Rating(FormKey record) => project.Session!.Replay.EditsOn[record].Select(e => e.Edit.Change).OfType<SetField>().LastOrDefault();
+        await Ui.Until(() => Rating(cuirass.FormKey) == new SetField(RecordField.ArmorRating, 9), "the run's ratings").ConfigureAwait(true);
+        Rating(boots.FormKey).ShouldBe(new SetField(RecordField.ArmorRating, 9));
+        project.Session!.Project.Layers.Single(l => l.Run is null).Rules.Count.ShouldBe(2);
         TableRow[] kept = [new(["whole", "7", "false"]), new(["half", "18", "true"])];
         RunSettings.Load(tree.Path("runs.xml")).Of("x:rate")["rules"].ShouldBeAssignableTo<IReadOnlyList<TableRow>>().ShouldBe(kept);
         new RunRecipesViewModel(open.Patchers, new Dictionary<string, int> { ["Armor"] = 2 }, runs.Of).Types.Single(t => t.Id == "x:rate").Settings.OfType<TableSettingViewModel>().Single()

@@ -15,6 +15,7 @@ namespace PatchStudio.ViewModels.Projects;
 /// <summary>Runs a project's Recipes on records, with the dialogs that ask how and tell what the run left.</summary>
 /// <param name="session">The open project; null while it opens.</param>
 /// <param name="change">Applies a change to the project after those asked before it.</param>
+/// <param name="generate">Puts what a run gave into a new generated layer: its name, target, run and actions.</param>
 /// <param name="working">Where the run reports how far it is, and null once it ends.</param>
 /// <param name="disposed">Whether the project has closed, so nothing more is shown.</param>
 /// <param name="askRunRecipes">Asks which Recipes to run and how.</param>
@@ -24,6 +25,7 @@ namespace PatchStudio.ViewModels.Projects;
 internal sealed class RecipeRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
+    Func<string, string, LayerRun, IReadOnlyList<ProjectAction>, Task> generate,
     IObserver<BusyWork?> working,
     Func<bool> disposed,
     Interaction<RunRecipesViewModel, bool> askRunRecipes,
@@ -38,14 +40,18 @@ internal sealed class RecipeRunner(
         {
             return;
         }
-        var asked = new RunRecipesViewModel(open.Patchers, rows.CountBy(r => r.Kind.Name).ToDictionary(), remembered.Of);
+        IReadOnlyList<LayerTarget> targets =
+            [new(Core.Export.EspWriter.Id, Strings.WriterPlugin), .. open.Patchers.Writers.Select(w => new LayerTarget(w.Info.Id, WriterText.Name(w.Info)))];
+        var active = open.Project.Active;
+        var asked = new RunRecipesViewModel(
+            open.Patchers, rows.CountBy(r => r.Kind.Name).ToDictionary(), remembered.Of, targets, active is { Run: null } ? active.Target : null);
         if (await askRunRecipes.Handle(asked).ConfigureAwait(true))
         {
             if (asked.Selected.Settings.Count > 0)
             {
                 remembered.Keep(asked.Selected.Id, asked.Selected.Values);
             }
-            await RunAsync(rows, asked.Ask).ConfigureAwait(true);
+            await RunAsync(rows, asked).ConfigureAwait(true);
         }
     }
 
@@ -54,8 +60,8 @@ internal sealed class RecipeRunner(
     /// the run left to know about.
     /// </summary>
     /// <param name="rows">The records, of any types.</param>
-    /// <param name="ask">What to ask the patchers' Recipes for.</param>
-    public async Task RunAsync(IReadOnlyList<RecordRowViewModel> rows, Func<PatcherSessions, SuggestionAsk> ask)
+    /// <param name="asked">The run as the dialog leaves it.</param>
+    public async Task RunAsync(IReadOnlyList<RecordRowViewModel> rows, RunRecipesViewModel asked)
     {
         if (rows.Count == 0)
         {
@@ -84,7 +90,7 @@ internal sealed class RecipeRunner(
             (run, problems) = await Task.Run(() =>
             {
                 List<IRecordContext> records = [.. rows.GroupBy(r => r.Kind).SelectMany(g => open.Contexts(g.Key, g.Select(r => r.Record)))];
-                var run = open.RunRecipes(records, ask(open.Patchers), progress, cancel.Token);
+                var run = open.RunRecipes(records, asked.Ask(open.Patchers), progress, cancel.Token);
                 // asked before the change, as coverage keeps its problems for the project as it stands
                 List<(FormKey, Problem)> found = [.. records.SelectMany(r => (open.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
                 return (run, found);
@@ -108,7 +114,8 @@ internal sealed class RecipeRunner(
         }
         if (RecipeRuns.Actions([run]) is { Count: > 0 } accepting)
         {
-            await change((s, p) => s.Do(accepting, p)).ConfigureAwait(true);
+            var type = asked.Selected;
+            await generate(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now), accepting).ConfigureAwait(true);
         }
         var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
         var clashing = run.Suggestions.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)

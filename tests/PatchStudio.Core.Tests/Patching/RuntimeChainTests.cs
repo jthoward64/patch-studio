@@ -84,6 +84,21 @@ public sealed class RuntimeChainTests
     }
 
     [Fact]
+    public void AReaderKeptAheadOfTheLayersAChainReplacesKeepsTheVersionOfWhatItRead()
+    {
+        List<IRuntimeRecords> handed = [];
+        var reader = new Layer(_ => [], typeof(SetName)) { Reads = new HashSet<string> { "Weapon" }, Connected = handed.Add };
+        var later = new Layer(_ => [], typeof(SetName));
+        var before = Chain(reader, later);
+        var version = handed[^1].Version;
+
+        _ = new RuntimeChain([reader, new Layer(_ => [], typeof(SetName))], _modlist, path => $"Mod of {path}", type => type == "Weapon" ? [_modlist.Context(_sword)] : [], () => _edits, before: before);
+
+        handed.Count.ShouldBe(2);
+        handed[^1].Version.ShouldBe(version);
+    }
+
+    [Fact]
     public void ARecordsRunIsKeptWhileItsEditsAreTheSameAndALayerReadingOtherRecordsRunsAgainWhenTheirEditsChange()
     {
         var (plain, reading) = (0, 0);

@@ -55,6 +55,11 @@ public sealed class RuntimeChain
         _read = [.. _readers.Select(i => new Earlier(this, i, layers[i].Info.Reads!, recordsOf, progress))];
         for (var r = 0; r < _readers.Length; r++)
         {
+            // a reader ahead of every layer replaced reads the records as before, so it keeps the version of what it read
+            if (_before is { } old && _readers[r] < _firstReplaced && Array.IndexOf(old._readers, _readers[r]) is var kept and >= 0)
+            {
+                _read[r].TakeOver(old._read[kept]);
+            }
             layers[_readers[r]].Connect(_read[r]);
         }
     }
@@ -344,6 +349,15 @@ public sealed class RuntimeChain
         private long _version;
 
         public IProgress<RuntimeWork?> Progress => progress;
+
+        /// <summary>Starts from what the same layer read in the chain before: the Edits it last saw, its version and the records it looked up.</summary>
+        public void TakeOver(Earlier before)
+        {
+            lock (before._gate)
+            {
+                (_seen, _version, _byForm) = (before._seen, before._version, before._byForm);
+            }
+        }
 
         public long Version => VersionOf(chain.Current);
 

@@ -64,6 +64,22 @@ public sealed class CoverageProblemsTests
     }
 
     [Fact]
+    public void WhatARunsCoverageCouldNotReadIsStillReportedOnceAChangeLandsBeforeItIsAsked()
+    {
+        using var game = new SkyrimMo2();
+        var race = SkyrimWearers.Race(game, "cbbe", "3ba");
+        var armor = SkyrimWearers.Outfit(game, game.Mod("Outfits"), race, "guard/cuirassf_1.nif", BipedObjectFlag.Body).FormKey;
+        game.Files("Meshes", "meshes/test/guard/cuirassf_1.nif", Garbage);
+        var session = SkyrimMo2.Open(game.Write(), Project.Of([]));
+        var record = ListedRecord.Of(session, armor);
+        session.RunRecipes([record], new SuggestionAsk([.. session.Patchers.Recipes], Running: true), TestContext.Current.CancellationToken);
+
+        session.Do([new AddRule(new Contract.Edits.Edit(armor, new Contract.Edits.SetName("Renamed")))]);
+
+        session.Modlist.Coverage!.Problems(record).ShouldBe([new UnreadableFile("Meshes/test/guard/cuirassf_1.nif", FileKind.Nif, FileFault.DoesNotParse)]);
+    }
+
+    [Fact]
     public void AMeasureMissingAnAttachmentIsNotKeptForTheNextSession()
     {
         using var broken = new TempTree();

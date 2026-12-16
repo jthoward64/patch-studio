@@ -41,8 +41,8 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     private readonly ByteGenerations<string, Lazy<Cast>> _results = new(generation, StringComparer.Ordinal);
     // counted, not sized: a body grows as its checks' rays are kept
     private readonly ByteGenerations<string, Lazy<NakedBody>> _bodies = new(bodies, StringComparer.Ordinal);
-    // the checks asked for each record and wearer since the project's Edits last changed, by the key their cast is cached under
-    private readonly ByteGenerations<(FormKey, MaleFemaleGender, long), ConcurrentDictionary<string, IReadOnlyList<CoverageCheck>>> _asked = new(AskedGeneration);
+    // the checks asked for each record and wearer at the latest version of the project's Edits any were asked at
+    private readonly ByteGenerations<(FormKey, MaleFemaleGender), Asked> _asked = new(AskedGeneration);
     // the meshes each cast left out or failed on, by the key it is cached under; only casts with some
     private readonly ConcurrentDictionary<string, IReadOnlyList<Problem>> _problems = new(StringComparer.Ordinal);
     private readonly HeelHeights _heels = new(session);
@@ -124,12 +124,16 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     private string Ask(IRecordContext record, MaleFemaleGender sex, Worn wearer, IReadOnlyList<CoverageCheck> checks)
     {
         var key = $"{wearer.Meshes}\n{ChecksKeys.GetValue(checks, ChecksKey)}";
-        var askedKey = (record.FormKey, sex, session.EditVersion);
-        if (!_asked.TryGet(askedKey, out var asked))
+        var (at, version) = ((record.FormKey, sex), session.EditVersion);
+        if (!_asked.TryGet(at, out var asked) || asked.Version < version)
         {
-            asked = _asked.GetOrAdd(askedKey, new(StringComparer.Ordinal));
+            if (asked is not null)
+            {
+                _asked.Remove(at, asked);
+            }
+            asked = _asked.GetOrAdd(at, new Asked(version, new(StringComparer.Ordinal)));
         }
-        if (asked.TryAdd(key, checks))
+        if (asked.Checks.TryAdd(key, checks))
         {
             _asked.Charge((key.Length * sizeof(char)) + EntryBytes);
         }
@@ -204,12 +208,12 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     /// <param name="record">The record.</param>
     /// <param name="sex">Whose meshes.</param>
     public IReadOnlyList<CoverageResult> Results(IRecordContext record, MaleFemaleGender sex) =>
-        _asked.TryGet((record.FormKey, sex, session.EditVersion), out var asked) ? [.. asked.Values.ToList().SelectMany(checks => Check(record, sex, checks) ?? [])] : [];
+        _asked.TryGet((record.FormKey, sex), out var asked) && asked.Version == session.EditVersion ? [.. asked.Checks.Values.ToList().SelectMany(checks => Check(record, sex, checks) ?? [])] : [];
 
     public IReadOnlyList<Problem> Problems(IRecordContext record) =>
     [
         .. new[] { MaleFemaleGender.Male, MaleFemaleGender.Female }
-            .SelectMany(sex => _asked.TryGet((record.FormKey, sex, session.EditVersion), out var asked) ? asked.Keys.ToList() : [])
+            .SelectMany(sex => _asked.TryGet((record.FormKey, sex), out var asked) ? asked.Checks.Keys.ToList() : [])
             .SelectMany(key => _problems.GetValueOrDefault(key) ?? [])
             .Distinct(),
     ];
@@ -217,6 +221,10 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     // its hits, and an entry for each result, input and the list
     private static long Size(Cast cast) =>
         (cast.Results.Sum(r => (long)(r.Hits?.Count ?? 0)) * Unsafe.SizeOf<RayHit>()) + ((cast.Results.Count + cast.Inputs.Count + 1L) * EntryBytes);
+
+    /// <param name="Version">The version of the project's Edits they were asked at.</param>
+    /// <param name="Checks">The checks, by the key their cast is cached under.</param>
+    private sealed record Asked(long Version, ConcurrentDictionary<string, IReadOnlyList<CoverageCheck>> Checks);
 
     /// <param name="Files">The meshes worn.</param>
     /// <param name="Naked">The wearer's naked body.</param>

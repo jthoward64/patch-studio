@@ -9,7 +9,11 @@ using PatchStudio.Tests;
 namespace PatchStudio.Responsiveness.Tests;
 
 /// <summary>Runs what a user does one step at a time, timing each until its result is on screen, with the UI thread watched throughout.</summary>
-internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan settle) : IDisposable
+/// <param name="threshold">How long the UI thread may not answer before it counts as a stall.</param>
+/// <param name="patience">How long a step may take to show before the run fails.</param>
+/// <param name="settle">How long after showing a step's late work still counts against it.</param>
+/// <param name="heap">Whether each step ends with a full collection to read the live heap, which the next step's times then do not carry.</param>
+internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan settle, bool heap = false) : IDisposable
 {
     private readonly StallWatch _watch = new(threshold);
     private readonly List<StepTime> _done = [];
@@ -79,8 +83,17 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
         var settling = Stopwatch.StartNew();
         await Ui.Until(() => settling.Elapsed > settle, "the step to settle").ConfigureAwait(true);
         _done.Add(new StepTime(
-            step, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full, ThreadSchedule.Read().Cpu - cpu, GC.GetAllocatedBytesForCurrentThread() - allocated));
+            step, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full, ThreadSchedule.Read().Cpu - cpu, GC.GetAllocatedBytesForCurrentThread() - allocated,
+            heap ? Live() : null));
         return shown;
+    }
+
+    private static long Live()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        return GC.GetTotalMemory(false);
     }
 
     /// <param name="modlist">What was worked through.</param>

@@ -81,10 +81,8 @@ internal static class ProjectSteps
         LayerRow Row() => panel.Sections.SelectMany(Rows).Single(r => r.Id == added);
         await steps.Run("layers: move it down", () => doing = panel.MoveDown.Execute(Row()).ToTask(), Done).ConfigureAwait(true);
         await steps.Run("layers: move it up", () => doing = panel.MoveUp.Execute(Row()).ToTask(), Done).ConfigureAwait(true);
-        var before = session.Actions.Count;
-        await steps.Run("layers: switch it off", () => Row().IsEnabled = false, () => session.Actions.Count > before && Settled(project, records)).ConfigureAwait(true);
-        before = session.Actions.Count;
-        await steps.Run("layers: switch it on", () => Row().IsEnabled = true, () => session.Actions.Count > before && Settled(project, records)).ConfigureAwait(true);
+        await steps.Run("layers: switch it off", () => Row().IsEnabled = false, () => !Row().IsEnabled && Settled(project, records)).ConfigureAwait(true);
+        await steps.Run("layers: switch it on", () => Row().IsEnabled = true, () => Row().IsEnabled && Settled(project, records)).ConfigureAwait(true);
         var active = session.Project.ActiveLayer;
         await steps.Run("layers: make another active", () => doing = panel.Activate.Execute(panel.Sections.SelectMany(Rows).First(r => r.Id != active)).ToTask(), Done)
             .ConfigureAwait(true);

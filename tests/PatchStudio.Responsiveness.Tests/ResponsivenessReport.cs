@@ -29,11 +29,12 @@ internal static class ResponsivenessReport
             Line(text, $"over budget: {step}");
         }
         Line(text, "");
-        Line(text, $"{"step",-32} {"ready",9} {"stalls",7} {"longest",9} {"stalled",9} {"gc paused",10} {"gen2",5} {"ui cpu",9} {"ui alloc",9}");
+        var heaps = steps.Any(s => s.Heap is not null);
+        Line(text, $"{"step",-32} {"ready",9} {"stalls",7} {"longest",9} {"stalled",9} {"gc paused",10} {"gen2",5} {"ui cpu",9} {"ui alloc",9}{(heaps ? $" {"heap",9}" : "")}");
         foreach (var step in steps)
         {
             var own = stalls.Where(s => s.Step.Number == step.Step.Number).ToList();
-            Line(text, $"{step.Step.Name,-32} {Ms(step.Ready),9} {own.Count,7} {Ms(own.Count == 0 ? TimeSpan.Zero : own.Max(s => s.Waited)),9} {Ms(Sum(own)),9} {Ms(step.GcPaused),10} {step.FullCollections,5} {Ms(step.UiCpu),9} {Mb(step.UiAllocated),9}");
+            Line(text, $"{step.Step.Name,-32} {Ms(step.Ready),9} {own.Count,7} {Ms(own.Count == 0 ? TimeSpan.Zero : own.Max(s => s.Waited)),9} {Ms(Sum(own)),9} {Ms(step.GcPaused),10} {step.FullCollections,5} {Ms(step.UiCpu),9} {Mb(step.UiAllocated),9}{(heaps ? $" {Mb(step.Heap ?? 0),9}" : "")}");
         }
         Line(text, "");
         Line(text, "stalls, in order (sent, waited; meanwhile gc paused, ui thread running, ui thread waiting for a cpu):");

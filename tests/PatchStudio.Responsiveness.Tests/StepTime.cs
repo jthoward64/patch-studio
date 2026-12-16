@@ -9,4 +9,5 @@ namespace PatchStudio.Responsiveness.Tests;
 /// <param name="FullCollections">How many gen 2 collections ran, settling included.</param>
 /// <param name="UiCpu">The UI thread's CPU time, settling included.</param>
 /// <param name="UiAllocated">The bytes the UI thread allocated, settling included.</param>
-internal sealed record StepTime(StepName Step, TimeSpan Ready, TimeSpan GcPaused, int FullCollections, TimeSpan UiCpu, long UiAllocated);
+/// <param name="Heap">The live heap once settled, after a full collection; null unless asked for.</param>
+internal sealed record StepTime(StepName Step, TimeSpan Ready, TimeSpan GcPaused, int FullCollections, TimeSpan UiCpu, long UiAllocated, long? Heap);

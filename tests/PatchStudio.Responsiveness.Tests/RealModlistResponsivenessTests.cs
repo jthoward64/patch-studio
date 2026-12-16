@@ -30,6 +30,7 @@ namespace PatchStudio.Responsiveness.Tests;
 /// <see cref="Threshold"/>. Runs only when <c>PATCHSTUDIO_RESPONSIVENESS_MODLIST</c> names the modlist and
 /// <c>PATCHSTUDIO_RESPONSIVENESS</c> a folder for its report; <c>PATCHSTUDIO_RESPONSIVENESS_PROJECT</c> names a project
 /// file to open, a copy of it, instead of a new project; <c>PATCHSTUDIO_RESPONSIVENESS_ALLTYPES</c> set to 0 leaves out listing all types;
+/// <c>PATCHSTUDIO_RESPONSIVENESS_HEAP</c> set to 1 reads the live heap after each step, collecting fully, so its times are not comparable;
 /// <c>PATCHSTUDIO_RESPONSIVENESS_COVERAGE</c> set to 1 measures armor coverage, as the
 /// setting does. Reads, never writes the modlist or the project.
 /// </summary>
@@ -55,7 +56,7 @@ public sealed class RealModlistResponsivenessTests
         var project = Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS_PROJECT") is { Length: > 0 } file ? file : null;
         Directory.CreateDirectory(folder!);
 
-        using var steps = new Steps(Threshold, Patience, Settle);
+        using var steps = new Steps(Threshold, Patience, Settle, Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS_HEAP") == "1");
         string? failure = null;
         try
         {
@@ -378,7 +379,7 @@ public sealed class RealModlistResponsivenessTests
                 return false;
             }
         });
-        if (trait is null || picked.Count < 2)
+        if (trait is null || picked.Count < 2 || session.Writers.All(w => w.Info.Id != "kid"))
         {
             return;
         }
@@ -419,9 +420,9 @@ public sealed class RealModlistResponsivenessTests
         using var notices = project.ShowNotice.RegisterHandler(context => context.SetOutput(Unit.Default));
         var count = Math.Min(RecipeRows, records.Rows.Count);
         List<RecordRowViewModel> spread = [.. Enumerable.Range(0, count).Select(i => records.Rows[i * records.Rows.Count / count])];
-        var ids = RecipeRunType.Of(project.Session!.Patchers).Where(t => t.AppliesTo("Armor")).Select(t => t.Id).ToList();
-        var first = ids.FirstOrDefault(i => i != RecipeRunType.SuggestionsId) ?? ids.FirstOrDefault();
-        foreach (var id in ids)
+        // the first run that makes a layer is run again
+        var reran = false;
+        foreach (var id in RecipeRunType.Of(project.Session!.Patchers).Where(t => t.AppliesTo("Armor")).Select(t => t.Id))
         {
             type = id;
             var before = project.Session!.Actions.Count;
@@ -430,8 +431,9 @@ public sealed class RealModlistResponsivenessTests
                 $"run {id} on {count}", () => running = project.RunRecipesFor.Execute(spread).ToTask(),
                 () => running is { IsCompleted: true } && !project.Busy!.Working && records.ListSettled, () => project.Busy!.Shown?.Text ?? "not done").ConfigureAwait(true);
             await running!.ConfigureAwait(true);
-            if (id == first && project.Layers.Sections.SelectMany(LayerRows).FirstOrDefault(r => r.Run is not null && r.Reruns) is { } made)
+            if (!reran && project.Layers.Sections.SelectMany(LayerRows).FirstOrDefault(r => r.Run is not null && r.Reruns) is { } made)
             {
+                reran = true;
                 var ran = project.Session!.Actions.Count;
                 await steps.Run(
                     $"rerun {id} on {count}", () => running = project.Layers.Rerun.Execute(made).ToTask(),

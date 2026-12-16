@@ -246,6 +246,9 @@ public sealed class FisComplexSorterTests
             new AddNamingRuleEntry(0, "[Clothes]", [], Order: 1),
         ]);
         session.Recipes.Single().Suggest(context, RecipeAsk.Shown).ShouldBe([new Suggestion("fis:configuration", "Complex Sorter rules for dn_CommonGun")]);
+        var configured = EffectiveContext.Of(context, trait.Expand(context), modlist);
+        trait.IsPresent(configured).ShouldBeTrue();
+        session.Recipes.Single().Suggest(configured, RecipeAsk.Shown).ShouldBeEmpty();
         log.Lines.ShouldHaveSingleItem().ShouldContain("Left out 1 Complex Sorter rules", Case.Sensitive);
     }
 

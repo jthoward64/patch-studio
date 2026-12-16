@@ -82,6 +82,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
             case RecordPart.Effects:
             case RecordPart.Ingredients:
             case RecordPart.Conditions:
+            case RecordPart.NamingRuleEntries:
                 break;
             default:
                 throw new System.Diagnostics.UnreachableException();
@@ -148,6 +149,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <inheritdoc/>
     public IReadOnlyList<RecordIngredient>? Ingredients => _edits.Ingredients;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<AddNamingRuleEntry> NamingRuleEntries => _edits.NamingRuleEntries;
 
     /// <inheritdoc/>
     public double? Field(RecordField field) => _edits.Field(field);

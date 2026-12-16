@@ -52,6 +52,9 @@ public interface IRecordContext
     /// <summary>What a recipe takes to make, in order; null for other records.</summary>
     IReadOnlyList<RecordIngredient>? Ingredients { get; }
 
+    /// <summary>The entries Edits add to a Fallout 4 instance naming rule, in the order they apply; empty before any Edit and for other records.</summary>
+    IReadOnlyList<AddNamingRuleEntry> NamingRuleEntries => [];
+
     /// <summary>A spell's, scroll's, enchantment's, ingestible's or ingredient's effects, in order; null for other records.</summary>
     IReadOnlyList<RecordEffect>? Effects { get; }
 

@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
@@ -130,6 +131,37 @@ public sealed class Fallout4ComplexSorterRunTests
         Suggested().ShouldBeEmpty();
         session.Do([new AddRule(new Edit(ammo.FormKey, new SetName("Flagged Ammo")))]).Problems.ShouldBeEmpty();
         Suggested().ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.Bench_Ammo"]);
+    }
+
+    [Fact]
+    public void ANamedListTakesTheTagTheUserPickedForAWeaponItsNamingRuleNames()
+    {
+        using var tree = new TempTree();
+        var game = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var gear = new Fallout4Mod(ModKey.FromFileName("Gear.esp"), Fallout4Release.Fallout4);
+        var rule = gear.InstanceNamingRules.AddNew("dn_Gear");
+        var rifle = gear.Weapons.AddNew("Gear_Rifle");
+        rifle.Name = "Rifle";
+        rifle.InstanceNaming.SetTo(rule);
+        var list = gear.LeveledItems.AddNew("LL_Gear");
+        list.OverrideName = "Gear Cache";
+        list.Entries = [new LeveledItemEntry { Data = new LeveledItemEntryData { Reference = rifle.ToLink<IItemGetter>(), Count = 1, Level = 1 } }];
+        tree.Dir("game/Data/Interface/ItemSorter");
+        game.WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        gear.WriteToBinary(tree.Path("game/Data/Gear.esp"));
+        File.WriteAllText(
+            tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"),
+            """<TagConfiguration><tags iconLibraryFile="Lib.swf"><tag keyword="Rifle" icon="I.Rifle" /><tag keyword="Pistol" icon="I.Pistol" /></tags></TagConfiguration>""");
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var lists = session.Records.Kind("LeveledItem");
+        var ask = new SuggestionAsk([.. session.Patchers.Recipes.Where(r => r.Patcher.Id == "fis" && r.Recipe.Type?.Id == RecipeType.ItemSorting)], Running: true);
+        List<string> Suggested() =>
+            [.. session.RunRecipes(session.Contexts(lists, session.Records.Catalog(lists).Records), ask, TestContext.Current.CancellationToken).Suggestions.Select(s => s.Trait.QualifiedName)];
+
+        Suggested().ShouldBeEmpty();
+        session.Do([new ApplyTrait("fis:Rifle", [rifle.FormKey])]).Problems.ShouldBeEmpty();
+        Suggested().ShouldBe(["fis:Rifle"]);
     }
 
     [Fact]

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Runtime.CompilerServices;
-using Mutagen.Bethesda.Fallout4;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 
@@ -48,9 +47,9 @@ internal sealed class FisInstanceNames(IModlistContext modlist)
     }
 
     private string? Prefix(IRecordContext record, Mutagen.Bethesda.Plugins.FormKey? link) =>
-        link is { } rule && modlist.Record(rule, "InstanceNamingRules")?.Record is IInstanceNamingRulesGetter rules
-            ? string.Join(' ', rules.RuleSets
-                .Select(set => (set.Names ?? []).FirstOrDefault(n => n.Keywords?.All(k => record.Keywords.Contains(k.FormKey)) ?? true)?.Name?.String)
+        link is { } form && modlist.Record(form, "InstanceNamingRules") is { } rule
+            ? string.Join(' ', FisNamingSets.Of(rule)
+                .Select(set => set.FirstOrDefault(n => n.Keywords.All(k => FisNamingSets.Carries(record, k))).Text)
                 .Where(t => !string.IsNullOrEmpty(t)))
             : null;
 

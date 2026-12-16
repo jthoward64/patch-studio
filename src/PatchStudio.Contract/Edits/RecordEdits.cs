@@ -22,6 +22,7 @@ internal enum RecordPart
     Effects,
     Ingredients,
     Conditions,
+    NamingRuleEntries,
 }
 
 /// <summary>A record's keywords, name, fields and slots as changes leave them, changed in place one change at a time.</summary>
@@ -49,6 +50,8 @@ internal sealed partial class RecordEdits(IRecordContext record)
     public HashSet<FormKey>? AttachParentSlots { get; } = record.AttachParentSlots?.ToHashSet();
 
     public List<ObjectModProperty>? ObjectModProperties { get; } = record.ObjectModProperties?.ToList();
+
+    public List<AddNamingRuleEntry> NamingRuleEntries { get; } = [.. record.NamingRuleEntries];
 
     /// <summary>The effects as changes leave them, copied from the record when first touched; null for a record without them.</summary>
     public IReadOnlyList<RecordEffect>? Effects => _effects ?? record.Effects;
@@ -161,7 +164,8 @@ internal sealed partial class RecordEdits(IRecordContext record)
             return true;
         }),
         RemoveCondition remove => ChangeConditions(c => c.RemoveAll(x => x.Unplaced == remove.Condition.Unplaced) > 0),
-        DistributeItem or RemoveItem or ClearItems or AddToFormList or RemoveFromFormList or FrameworkAction or HasTrait or NotTrait or AddNamingRuleEntry or RenameObjectTemplates
+        AddNamingRuleEntry add => AddNamingEntry(add),
+        DistributeItem or RemoveItem or ClearItems or AddToFormList or RemoveFromFormList or FrameworkAction or HasTrait or NotTrait or RenameObjectTemplates
             or CarryField => RecordPart.None,
     };
 
@@ -288,6 +292,16 @@ internal sealed partial class RecordEdits(IRecordContext record)
     {
         values[key] = value;
         return part;
+    }
+
+    private RecordPart AddNamingEntry(AddNamingRuleEntry entry)
+    {
+        if (NamingRuleEntries.Contains(entry))
+        {
+            return RecordPart.None;
+        }
+        NamingRuleEntries.Add(entry);
+        return RecordPart.NamingRuleEntries;
     }
 
     private static RecordPart Append(List<ObjectModProperty> properties, ObjectModProperty property)

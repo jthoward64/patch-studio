@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -30,17 +29,17 @@ internal sealed class FisConfigurationTrait(Lazy<CsRuleBook?> book, IModlistCont
 
     public IReadOnlySet<string>? RecordTypes { get; } = new HashSet<string>(["InstanceNamingRules"], StringComparer.Ordinal);
 
-    /// <summary>Whether the rule already has the entries, in a run in one of its rule sets.</summary>
+    /// <summary>Whether the rule already has the entries, as Edits leave it, in a run in one of its rule sets.</summary>
     public bool IsPresent(IRecordContext record)
     {
-        if (Entries(record) is not { Count: > 0 } entries || record.Record is not IInstanceNamingRulesGetter rules)
+        if (Entries(record) is not { Count: > 0 } entries || record.RecordType != "InstanceNamingRules")
         {
             return false;
         }
-        var wanted = entries.Select(e => Key(e.Text, e.Keywords.OfType<KeywordForm>().Select(k => k.FormKey))).ToList();
-        return rules.RuleSets.Any(set =>
+        var wanted = entries.Select(e => Key(e.Text, e.Keywords)).ToList();
+        return FisNamingSets.Of(record).Any(set =>
         {
-            var held = (set.Names ?? []).Select(n => Key(n.Name?.String ?? "", (n.Keywords ?? []).Select(k => k.FormKey))).ToList();
+            var held = set.Select(n => Key(n.Text, n.Keywords)).ToList();
             return Enumerable.Range(0, Math.Max(0, held.Count - wanted.Count + 1)).Any(i => held.Skip(i).Take(wanted.Count).SequenceEqual(wanted));
         });
     }
@@ -77,5 +76,5 @@ internal sealed class FisConfigurationTrait(Lazy<CsRuleBook?> book, IModlistCont
         return entries;
     }
 
-    private static string Key(string text, IEnumerable<FormKey> keywords) => text + "|" + string.Join(',', keywords);
+    private static string Key(string text, IEnumerable<KeywordRef> keywords) => text + "|" + string.Join(',', keywords);
 }

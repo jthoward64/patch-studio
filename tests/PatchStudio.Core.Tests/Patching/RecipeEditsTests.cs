@@ -37,14 +37,14 @@ public sealed class RecipeEditsTests
 
         var read = Of();
         read.Ingredients.ShouldBe([new(iron.FormKey, 1), new(leather.FormKey, 2), new(iron.FormKey, 2)]);
-        read.Conditions!.Select(c => c.Unplaced).ShouldBe([optioned, evening]);
+        read.Conditions!.Select(c => c.Unplaced()).ShouldBe([optioned, evening]);
         read.Conditions!.Select(c => c.Source).ShouldBe([0, 1]);
 
         var changed = Of(new SetIngredient(iron.FormKey, 4), new RemoveIngredient(leather.FormKey), new SetIngredient(steel.FormKey, 1),
             new RemoveCondition(optioned), new AddCondition(optioned with { Value = 0 }, First: true), new AddCondition(evening));
         changed.Ingredients.ShouldBe([new(iron.FormKey, 4), new(steel.FormKey, 1)]);
         changed.Conditions.ShouldBe([optioned with { Value = 0 }, evening with { Source = 1 }, evening]);
-        Of(new RemoveCondition(evening)).Conditions!.Select(c => c.Unplaced).ShouldBe([optioned]);
+        Of(new RemoveCondition(evening)).Conditions!.Select(c => c.Unplaced()).ShouldBe([optioned]);
         Of(new ReplaceLinks(option.FormKey, steel.FormKey), new ReplaceLinks(iron.FormKey, steel.FormKey)).ShouldSatisfyAllConditions(
             r => r.Ingredients.ShouldBe([new(steel.FormKey, 1), new(leather.FormKey, 2), new(steel.FormKey, 2)]),
             r => r.Conditions![0].Parameter.ShouldBe(steel.FormKey));

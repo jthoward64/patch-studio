@@ -234,10 +234,10 @@ internal sealed partial class RecordEdits(IRecordContext record)
         RemoveIngredient remove => ChangeIngredients(i => i.RemoveAll(x => x.Item == remove.Item) > 0),
         AddCondition add => ChangeConditions(c =>
         {
-            c.Insert(add.First ? 0 : c.Count, add.Condition.Unplaced);
+            c.Insert(add.First ? 0 : c.Count, add.Condition.Unplaced());
             return true;
         }),
-        RemoveCondition remove => ChangeConditions(c => c.RemoveAll(x => x.Unplaced == remove.Condition.Unplaced) > 0),
+        RemoveCondition remove => ChangeConditions(c => c.RemoveAll(x => x.Unplaced() == remove.Condition.Unplaced()) > 0),
         AddToFormList add => ChangeFormList(l => Added(l, add.Item)),
         RemoveFromFormList remove => ChangeFormList(l => l.RemoveAll(f => f == remove.Item) > 0),
         DistributeItem item when !(item.Once && Holds(item.Item)) => ChangeItems(i => Added(i, Entry(item))),

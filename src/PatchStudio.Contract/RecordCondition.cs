@@ -20,5 +20,5 @@ public sealed record RecordCondition(
     FormKey? Reference = null)
 {
     /// <summary>The condition as a change names it, without the place it has on a record.</summary>
-    public RecordCondition Unplaced => Source is null ? this : this with { Source = null };
+    public RecordCondition Unplaced() => Source is null ? this : this with { Source = null };
 }

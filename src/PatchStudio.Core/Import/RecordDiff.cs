@@ -174,14 +174,14 @@ internal static class RecordDiff
     private static bool Conditions(
         FormKey target, IReadOnlyList<RecordCondition> had, IReadOnlyList<RecordCondition> has, IMajorRecordGetter after, IMajorRecord edited, IRecordMutator mutator, List<Edit> edits)
     {
-        var wanted = has.Select(c => c.Unplaced).ToList();
-        if (had.Select(c => c.Unplaced).SequenceEqual(wanted))
+        var wanted = has.Select(c => c.Unplaced()).ToList();
+        if (had.Select(c => c.Unplaced()).SequenceEqual(wanted))
         {
             return false;
         }
-        var gone = had.Select(c => c.Unplaced).Distinct().Where(c => had.Count(h => h.Unplaced == c) > wanted.Count(w => w == c)).ToList();
-        var kept = had.Where(h => !gone.Contains(h.Unplaced)).ToList();
-        var left = kept.Select(k => k.Unplaced).ToList();
+        var gone = had.Select(c => c.Unplaced()).Distinct().Where(c => had.Count(h => h.Unplaced() == c) > wanted.Count(w => w == c)).ToList();
+        var kept = had.Where(h => !gone.Contains(h.Unplaced())).ToList();
+        var left = kept.Select(k => k.Unplaced()).ToList();
         var added = new List<RecordCondition>();
         foreach (var condition in wanted)
         {
@@ -190,7 +190,7 @@ internal static class RecordDiff
                 added.Add(condition);
             }
         }
-        if (!kept.Select(k => k.Unplaced).Concat(added).SequenceEqual(wanted) || !added.All(mutator.CanWrite))
+        if (!kept.Select(k => k.Unplaced()).Concat(added).SequenceEqual(wanted) || !added.All(mutator.CanWrite))
         {
             return false;
         }

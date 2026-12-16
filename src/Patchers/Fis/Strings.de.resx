@@ -57,6 +57,9 @@
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Hat das Schlüsselwort {0}</value>
   </data>
+  <data name="ReasonLoreHolotape" xml:space="preserve">
+    <value>Holoband-Regel von PatchStudio: keine Einstellungen gefunden</value>
+  </data>
   <data name="ReasonSlots" xml:space="preserve">
     <value>Belegt die Slots {0}</value>
   </data>
@@ -92,6 +95,12 @@
   </data>
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>Complex-Sorter-Regeln für {0}</value>
+  </data>
+  <data name="SettingLoreHolotapes" xml:space="preserve">
+    <value>Holobänder von Mods ohne Einstellungen als Lore taggen</value>
+  </data>
+  <data name="SettingLoreHolotapesDescription" xml:space="preserve">
+    <value>Wo Complex Sorter ein Holoband eines Mods als Settings taggt, es als Lore taggen, außer sein Terminal ist leer oder hat ein Menü oder sein Name oder seine Editor ID spricht von Einstellungen</value>
   </data>
   <data name="SettingTagSet" xml:space="preserve">
     <value>Tag-Satz</value>

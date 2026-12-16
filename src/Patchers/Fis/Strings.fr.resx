@@ -63,6 +63,9 @@
   <data name="ReasonKeyword" xml:space="preserve">
     <value>A le mot-clé {0}</value>
   </data>
+  <data name="ReasonLoreHolotape" xml:space="preserve">
+    <value>Règle des holobandes de PatchStudio : aucun réglage trouvé</value>
+  </data>
   <data name="ReasonSlots" xml:space="preserve">
     <value>Occupe les emplacements {0}</value>
   </data>
@@ -92,6 +95,12 @@
   </data>
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>Règles Complex Sorter pour {0}</value>
+  </data>
+  <data name="SettingLoreHolotapes" xml:space="preserve">
+    <value>Étiqueter comme récit les holobandes de mods sans réglages</value>
+  </data>
+  <data name="SettingLoreHolotapesDescription" xml:space="preserve">
+    <value>Là où Complex Sorter étiquette Settings une holobande d'un mod, l'étiqueter comme récit sauf si son terminal est vide ou a un menu, ou si son nom ou son Editor ID parle de réglages</value>
   </data>
   <data name="SettingTagSet" xml:space="preserve">
     <value>Jeu d'étiquettes</value>

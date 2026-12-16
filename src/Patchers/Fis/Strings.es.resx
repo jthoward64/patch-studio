@@ -63,6 +63,9 @@
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Tiene la palabra clave {0}</value>
   </data>
+  <data name="ReasonLoreHolotape" xml:space="preserve">
+    <value>Regla de holocintas de PatchStudio: no se hallaron ajustes</value>
+  </data>
   <data name="ReasonSlots" xml:space="preserve">
     <value>Ocupa las ranuras {0}</value>
   </data>
@@ -92,6 +95,12 @@
   </data>
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>Reglas de Complex Sorter para {0}</value>
+  </data>
+  <data name="SettingLoreHolotapes" xml:space="preserve">
+    <value>Etiquetar como historia las holocintas de mods sin ajustes</value>
+  </data>
+  <data name="SettingLoreHolotapesDescription" xml:space="preserve">
+    <value>Donde Complex Sorter etiqueta una holocinta de un mod como Settings, etiquetarla como historia salvo que su terminal esté vacía o tenga un menú, o su nombre o Editor ID hable de ajustes</value>
   </data>
   <data name="SettingTagSet" xml:space="preserve">
     <value>Conjunto de etiquetas</value>

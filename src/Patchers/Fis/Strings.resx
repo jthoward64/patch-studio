@@ -66,6 +66,9 @@
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Has the {0} keyword</value>
   </data>
+  <data name="ReasonLoreHolotape" xml:space="preserve">
+    <value>PatchStudio's holotape rule: no settings found</value>
+  </data>
   <data name="ReasonSlots" xml:space="preserve">
     <value>Takes slots {0}</value>
   </data>
@@ -95,6 +98,12 @@
   </data>
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>Complex Sorter rules for {0}</value>
+  </data>
+  <data name="SettingLoreHolotapes" xml:space="preserve">
+    <value>Tag mod holotapes without settings as lore</value>
+  </data>
+  <data name="SettingLoreHolotapesDescription" xml:space="preserve">
+    <value>Where Complex Sorter tags a mod's holotape Settings, tag it lore unless its terminal is empty or has a menu, or its name or Editor ID speaks of settings</value>
   </data>
   <data name="SettingTagSet" xml:space="preserve">
     <value>Tag set</value>

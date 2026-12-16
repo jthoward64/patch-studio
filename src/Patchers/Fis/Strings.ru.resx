@@ -63,6 +63,9 @@
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Есть ключевое слово {0}</value>
   </data>
+  <data name="ReasonLoreHolotape" xml:space="preserve">
+    <value>Правило голозаписей PatchStudio: настроек не найдено</value>
+  </data>
   <data name="ReasonSlots" xml:space="preserve">
     <value>Занимает слоты {0}</value>
   </data>
@@ -92,6 +95,12 @@
   </data>
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>Правила Complex Sorter для {0}</value>
+  </data>
+  <data name="SettingLoreHolotapes" xml:space="preserve">
+    <value>Помечать голозаписи модов без настроек как сюжетные</value>
+  </data>
+  <data name="SettingLoreHolotapesDescription" xml:space="preserve">
+    <value>Где Complex Sorter ставит голозаписи мода тег Settings, ставить ей сюжетный тег, если её терминал не пуст и не содержит меню, а её имя и Editor ID не говорят о настройках</value>
   </data>
   <data name="SettingTagSet" xml:space="preserve">
     <value>Набор тегов</value>

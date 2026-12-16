@@ -63,6 +63,9 @@
   <data name="ReasonKeyword" xml:space="preserve">
     <value>帶有關鍵字 {0}</value>
   </data>
+  <data name="ReasonLoreHolotape" xml:space="preserve">
+    <value>PatchStudio 的全像磁帶規則：未發現設定</value>
+  </data>
   <data name="ReasonSlots" xml:space="preserve">
     <value>佔用欄位 {0}</value>
   </data>
@@ -92,6 +95,12 @@
   </data>
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>{0} 的 Complex Sorter 規則</value>
+  </data>
+  <data name="SettingLoreHolotapes" xml:space="preserve">
+    <value>將沒有設定的 mod 全像磁帶標為劇情</value>
+  </data>
+  <data name="SettingLoreHolotapesDescription" xml:space="preserve">
+    <value>Complex Sorter 將 mod 的全像磁帶標為 Settings 時，除非其終端機為空或帶有選單，或其名稱或 Editor ID 提到設定，否則標為劇情</value>
   </data>
   <data name="SettingTagSet" xml:space="preserve">
     <value>標籤集</value>

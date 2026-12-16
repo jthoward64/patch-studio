@@ -299,7 +299,7 @@ public sealed class FisComplexSorterTests
         modlist.Files[PackFile] = Header + "[Rules.ARMO]\nEDID equals Gear_Bra = bra\n" + TagSet + "[TagSet.Other]\nbra=[Ring]\n";
         var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
         var tagSet = recipe.Settings.OfType<ChoiceSetting>().ShouldHaveSingleItem();
-        var own = recipe.Settings.OfType<ToggleSetting>().ShouldHaveSingleItem();
+        var own = recipe.Settings.OfType<ToggleSetting>().Single(s => s.Id == "own-rules");
 
         tagSet.Choices.Select(c => (c.Id, c.Label)).ShouldBe([("", "As set in Complex Sorter (FIS2)"), ("FIS1", "FIS1"), ("FIS2", "FIS2"), ("Other", "Other")]);
         (tagSet.Default, own.Default).ShouldBe(("", true));

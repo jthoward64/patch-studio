@@ -63,6 +63,9 @@
   <data name="ReasonKeyword" xml:space="preserve">
     <value>キーワード{0}があります</value>
   </data>
+  <data name="ReasonLoreHolotape" xml:space="preserve">
+    <value>PatchStudio のホロテープ ルール: 設定は見つからない</value>
+  </data>
   <data name="ReasonSlots" xml:space="preserve">
     <value>スロット{0}を使用</value>
   </data>
@@ -92,6 +95,12 @@
   </data>
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>{0}のComplex Sorterルール</value>
+  </data>
+  <data name="SettingLoreHolotapes" xml:space="preserve">
+    <value>設定のない Mod のホロテープを物語として分類する</value>
+  </data>
+  <data name="SettingLoreHolotapesDescription" xml:space="preserve">
+    <value>Complex Sorter が Mod のホロテープを Settings に分類するとき、ターミナルが空でもメニューを持つのでもなく、名前と Editor ID が設定に触れていなければ物語として分類する</value>
   </data>
   <data name="SettingTagSet" xml:space="preserve">
     <value>タグセット</value>

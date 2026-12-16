@@ -63,6 +63,9 @@
   <data name="ReasonKeyword" xml:space="preserve">
     <value>带有关键字 {0}</value>
   </data>
+  <data name="ReasonLoreHolotape" xml:space="preserve">
+    <value>PatchStudio 的全息磁带规则：未发现设置</value>
+  </data>
   <data name="ReasonSlots" xml:space="preserve">
     <value>占用部位 {0}</value>
   </data>
@@ -92,6 +95,12 @@
   </data>
   <data name="ReasonNamingRule" xml:space="preserve">
     <value>{0} 的 Complex Sorter 规则</value>
+  </data>
+  <data name="SettingLoreHolotapes" xml:space="preserve">
+    <value>将没有设置的 mod 全息磁带标为剧情</value>
+  </data>
+  <data name="SettingLoreHolotapesDescription" xml:space="preserve">
+    <value>Complex Sorter 将 mod 的全息磁带标为 Settings 时，除非其终端为空或带有菜单，或其名称或 Editor ID 提到设置，否则标为剧情</value>
   </data>
   <data name="SettingTagSet" xml:space="preserve">
     <value>标签集</value>

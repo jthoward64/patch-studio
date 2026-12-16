@@ -17,6 +17,8 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
 {
     private static readonly ToggleSetting OwnRules = new("own-rules", Strings.SettingOwnRules, true, Strings.SettingOwnRulesDescription);
 
+    private static readonly ToggleSetting LoreHolotapes = new("lore-holotapes", Strings.SettingLoreHolotapes, false, Strings.SettingLoreHolotapesDescription);
+
     private const string Patcher = "fis";
 
     // how deep leveled lists inside leveled lists are followed
@@ -28,7 +30,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
 
     public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string>([.. FisRecordTypes.Tagged, .. configuration is null ? Array.Empty<string>() : ["InstanceNamingRules"]], StringComparer.Ordinal);
 
-    public IReadOnlyList<RecipeSetting> Settings => field ??= [.. TagSet is { } tagSet ? [tagSet] : Array.Empty<RecipeSetting>(), OwnRules];
+    public IReadOnlyList<RecipeSetting> Settings => field ??= [.. TagSet is { } tagSet ? [tagSet] : Array.Empty<RecipeSetting>(), OwnRules, LoreHolotapes];
 
     // the tag set the plugins choose, or another one they name; null without a choice to make
     private ChoiceSetting? TagSet => field ??= books.Chosen is { TagSets.Count: > 1 } chosen
@@ -55,7 +57,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
         {
             return [];
         }
-        var rules = new Rules(books.For(TagSet is { } tagSet && ask.Value(tagSet) is { Length: > 0 } picked ? picked : null), ask.Value(OwnRules), ask.Settings, ask.Modlist);
+        var rules = new Rules(books.For(TagSet is { } tagSet && ask.Value(tagSet) is { Length: > 0 } picked ? picked : null), ask.Value(OwnRules), ask.Value(LoreHolotapes), ask.Settings, ask.Modlist);
         return (Packed(record, rules) ?? Guessed(record, rules) ?? Listed(record, 0, rules)) is var (keyword, reason, rule)
             && keyword != config.Parse(name).First && !ask.Dismissed.Contains(Qualified(keyword))
             ? [new Suggestion(Qualified(keyword), reason, Rule: rule)]
@@ -64,8 +66,14 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
 
     private (string Tag, string Reason, RuleSource? Rule)? Packed(IRecordContext record, Rules rules) =>
         rules.Book is { } book && book.Tag(record, rules.Settings, rules.Seen) is var (tag, source) && config.Tags.Get(tag) is not null
-            ? (tag, Strings.FormatReasonComplexSorterRule(source.Ident, source.Section), new RuleSource(source.File, source.Line))
+            ? rules.LoreHolotapes && Lore(record, tag, source, rules.Seen)
+                ? (FisHolotapes.Lore, Strings.ReasonLoreHolotape, null)
+                : (tag, Strings.FormatReasonComplexSorterRule(source.Ident, source.Section), new RuleSource(source.File, source.Line))
             : null;
+
+    private bool Lore(IRecordContext record, string tag, CsSource source, IModlistContext seen) =>
+        tag == FisHolotapes.Settings && source.Ident == FisHolotapes.ModIdent && config.Tags.Get(FisHolotapes.Lore) is not null
+        && !FisHolotapes.HoldsSettings(record, seen);
 
     private (string Tag, string Reason, RuleSource? Rule)? Guessed(IRecordContext record, Rules rules) =>
         rules.Own && Guess(record) is { } hit && hit.Tags.FirstOrDefault(t => config.Tags.Get(t) is not null) is { } tag ? (tag, hit.Reason, null) : null;
@@ -114,7 +122,8 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
 
     private static string Qualified(string tag) => $"{Patcher}:{tag}";
 
-    // the Complex Sorter rules a run reads with the run's settings, and whether PatchStudio's own rules follow them
+    // the Complex Sorter rules a run reads with the run's settings, whether PatchStudio's own rules follow them, and whether its holotape rule
+    // retags them
     // seen: the modlist the Recipe is asked through
-    private sealed record Rules(CsRuleBook? Book, bool Own, IReadOnlyDictionary<string, object> Settings, IModlistContext Seen);
+    private sealed record Rules(CsRuleBook? Book, bool Own, bool LoreHolotapes, IReadOnlyDictionary<string, object> Settings, IModlistContext Seen);
 }

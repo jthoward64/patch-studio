@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\build\AppRuntime.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>PatchStudio.Manual.Shots</AssemblyName>
+    <RootNamespace>PatchStudio.Manual.Shots</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PatchStudio.App\PatchStudio.App.csproj" />
+    <ProjectReference Include="..\..\tests\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\tests\assets\skyrimse\outfits\executioner\*.nif" Link="meshes\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\tests\assets\skyrimse\skeletons\3ba\*.nif" Link="meshes\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="..\..\build\Patchers.targets" />
+</Project>

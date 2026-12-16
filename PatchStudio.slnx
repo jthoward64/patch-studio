@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/manual/">
+    <Project Path="manual/Shots/Shots.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/PatchStudio.App/PatchStudio.App.csproj" />
     <Project Path="src/PatchStudio.Contract/PatchStudio.Contract.csproj" />

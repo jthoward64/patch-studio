@@ -734,24 +734,32 @@ public sealed class ProjectSession
     {
         var keywords = new PreviewKeywords(Modlist);
         var layers = new List<(string, IMajorRecordGetter)>();
+        var decided = new Dictionary<int, IMajorRecordGetter>();
         if (_records.Known(record) is { } context)
         {
             var state = _history.State;
+            List<Edit> applied = [];
+            void Add(string name, IReadOnlyList<Edit> edits)
+            {
+                if (edits.Any(e => Patching.OverriddenEdits.BuildsOn(e.Change)))
+                {
+                    decided[layers.Count] = EditPreview.Of(context, [.. applied, .. edits.Where(e => !Patching.OverriddenEdits.BuildsOn(e.Change))], Modlist, keywords);
+                }
+                applied.AddRange(edits);
+                layers.Add((name, EditPreview.Of(context, [.. applied], Modlist, keywords)));
+            }
             // the project's plugin Edits layer by layer, then each framework in the order the chain runs them, as the game applies them
             var names = state.Project.Layers.ToDictionary(l => l.Id, l => l.Name, StringComparer.Ordinal);
-            List<Edit> applied = [];
             foreach (var layer in state.Replay.EditsOn[record].GroupBy(e => e.Origin.Own()?.Layer))
             {
-                applied.AddRange(layer.Select(e => e.Edit));
-                layers.Add((layer.Key is { } id && names.TryGetValue(id, out var name) ? name : editsName, EditPreview.Of(context, [.. applied], Modlist, keywords)));
+                Add(layer.Key is { } id && names.TryGetValue(id, out var name) ? name : editsName, [.. layer.Select(e => e.Edit)]);
             }
             foreach (var stage in RuntimeEffects(state, context).GroupBy(e => e.Origin switch { RuntimeOrigin runtime => runtime.Framework, LayerOrigin layer => layer.Runtime.Framework, _ => "" }))
             {
-                applied.AddRange(stage.Select(e => e.Edit));
-                layers.Add((stage.Key, EditPreview.Of(context, [.. applied], Modlist, keywords)));
+                Add(stage.Key, [.. stage.Select(e => e.Edit)]);
             }
         }
-        return new RecordLayers(layers, form => Modlist.KeywordEditorId(form) ?? keywords.EditorId(form));
+        return new RecordLayers(layers, form => Modlist.KeywordEditorId(form) ?? keywords.EditorId(form), decided);
     }
 
     /// <summary>How mods show the record once runtime frameworks and the project's Edits apply; previews that show nothing are left out.</summary>

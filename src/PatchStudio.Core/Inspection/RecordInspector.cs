@@ -17,8 +17,11 @@ public static class RecordInspector
     /// <param name="record">The record.</param>
     /// <param name="after">Layers after the plugins, such as the record with runtime frameworks and with the project's Edits.</param>
     /// <param name="name">Names a form, such as a keyword's editor ID; values naming one show it.</param>
+    /// <param name="decided">By index into <paramref name="after"/>, the record as only that layer's changes that decide a value again leave it, where
+    /// some of its changes build on the value before instead.</param>
     public static InspectedRecord Read(
-        GameData data, RecordKind kind, RecordSummary record, IReadOnlyList<(string Name, IMajorRecordGetter Record)>? after = null, Func<FormKey, string?>? name = null)
+        GameData data, RecordKind kind, RecordSummary record, IReadOnlyList<(string Name, IMajorRecordGetter Record)>? after = null, Func<FormKey, string?>? name = null,
+        IReadOnlyDictionary<int, IMajorRecordGetter>? decided = null)
     {
         after ??= [];
         var reader = new PluginReader(data);
@@ -31,15 +34,18 @@ public static class RecordInspector
         return new InspectedRecord(
             record.FormKey,
             [.. record.Overrides.Select(p => p.FileName.String), .. after.Select(a => a.Name)],
-            [.. RecordInspection.Compare(layers).Select(f => Named(f, name))]);
+            [.. RecordInspection.Compare(layers, decided?.ToDictionary(d => record.Overrides.Count + d.Key, d => (IReadOnlyList<FieldNode>?)RecordFields.Read(d.Value))).Select(f => Named(f, name))]);
     }
 
     private static InspectedField Named(InspectedField field, Func<FormKey, string?>? name) =>
         name is null ? field : field with
         {
-            Values = [.. field.Values.Select(v => FormKey.TryFactory(v) is { } form && name(form) is { } named ? $"{named} ({v})" : v)],
+            Values = [.. field.Values.Select(v => Named(v, name))],
+            Decided = field.Decided is null ? null : [.. field.Decided.Select(v => Named(v, name))],
             Children = [.. field.Children.Select(c => Named(c, name))],
         };
+
+    private static string? Named(string? value, Func<FormKey, string?> name) => FormKey.TryFactory(value) is { } form && name(form) is { } named ? $"{named} ({value})" : value;
 
     private static IReadOnlyList<FieldNode>? ReadLayer(PluginReader reader, ModKey plugin, RecordKind kind, FormKey key)
     {

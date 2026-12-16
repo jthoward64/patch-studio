@@ -26,6 +26,8 @@ public static class OverriddenEdits
         return found;
     }
 
-    // a change that builds on the value before it leaves the earlier one counting
-    private static bool Decides(Change change, ChangePart part) => change is not (AddToField or MultiplyField or AddNameTag) && ChangeParts.Of(change) == part;
+    /// <summary>Whether the change builds on the value before it, so leaves the change that gave that value counting.</summary>
+    public static bool BuildsOn(Change change) => change is AddToField or MultiplyField or AddNameTag;
+
+    private static bool Decides(Change change, ChangePart part) => !BuildsOn(change) && ChangeParts.Of(change) == part;
 }

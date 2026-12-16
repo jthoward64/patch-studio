@@ -205,6 +205,36 @@ public sealed class InspectorViewModelTests
             .ConfigureAwait(true);
     });
 
+    [Fact]
+    public Task ALayerThatOnlyAddsToAValueLeavesTheValueBeforeItCountingAndOneThatSetsItStrikesItOut() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = game.Mod("Armory").Armors.AddNew("Plate");
+        (plate.Name, plate.Weight) = ("Plate", 30);
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the plate to be listed").ConfigureAwait(true);
+        await project.Act.Execute([new AddRule(new Rule(new FormIs(plate.FormKey), [new AddToField(RecordField.Weight, 5)]))]).ToTask().ConfigureAwait(true);
+        var inspector = project.Inspector!;
+        (inspector.IsShown, inspector.ChangedOnly) = (true, false);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        await Ui.Until(() => Weight(inspector) is { Value: "35" }, "the plate's weight with the Edit", () => string.Join(" / ", Shown(inspector))).ConfigureAwait(true);
+        Weight(inspector)!.Toggle.Execute().Subscribe();
+
+        Layers(inspector).ShouldBe([("Armory.esp", "30", false), (project.Session!.Project.Layers.Single().Name, "35", false)]);
+
+        await project.Layers.Add.Execute(project.Layers.Targets[0]).ToTask().ConfigureAwait(true);
+        await project.Act.Execute([new AddRule(new Rule(new FormIs(plate.FormKey), [new SetField(RecordField.Weight, 9)]))]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Weight(inspector) is { Value: "9" } && Layers(inspector).Count == 3, "the plate's weight set above", () => string.Join(" / ", Shown(inspector)))
+            .ConfigureAwait(true);
+
+        Layers(inspector).Select(l => l.Overridden).ShouldBe([true, true, false]);
+    });
+
+    private static InspectorRowViewModel? Weight(InspectorViewModel inspector) => inspector.Rows.FirstOrDefault(r => r.Name == Strings.EditWeight && !r.IsLayer);
+
+    private static List<(string Name, string Value, bool Overridden)> Layers(InspectorViewModel inspector) =>
+        [.. inspector.Rows.SkipWhile(r => r != Weight(inspector)).Skip(1).TakeWhile(r => r.IsLayer).Select(r => (r.Name, r.Value, r.Overridden))];
+
     private static InspectedField Field(string name, string?[] values, int setBy) => new(name, values, [.. values.Select(_ => (Problem?)null)], setBy, []);
 
     private static List<(string Name, string Value, string? SetBy, bool Changed, bool IsLayer)> Shown(InspectorViewModel inspector) =>

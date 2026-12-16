@@ -38,7 +38,7 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
         {
             session.Contexts(kind, [record]);
             var layers = session.Layers(record.FormKey, Strings.EditsLayer);
-            return RecordInspector.Read(session.Records.Data, kind, record, layers.Layers, layers.KeywordName);
+            return RecordInspector.Read(session.Records.Data, kind, record, layers.Layers, layers.KeywordName, layers.Decided);
         }).ConfigureAwait(false);
     }
 

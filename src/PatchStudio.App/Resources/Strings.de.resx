@@ -4353,4 +4353,22 @@
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>{0} kann nicht erneut ausgeführt werden: Das Rezept, das es erstellt hat, ist nicht installiert.</value>
   </data>
+  <data name="LayersRunFromWrites" xml:space="preserve">
+    <value>*Schreibt direkt auf die Festplatte* Erzeugt von {0} in Version {1}</value>
+  </data>
+  <data name="SynthesisWritesTitle" xml:space="preserve">
+    <value>Patcher ausführen, der auf die Festplatte schreibt</value>
+  </data>
+  <data name="SynthesisWritesIntro" xml:space="preserve">
+    <value>{0} kann selbst Dateien auf der Festplatte schreiben, verschieben oder löschen, auch die Dateien der Mods der Modliste. Nur ausführen, wenn Sie ihm vertrauen.</value>
+  </data>
+  <data name="SynthesisWritesConfirm" xml:space="preserve">
+    <value>_Trotzdem ausführen</value>
+  </data>
+  <data name="SynthesisChangedFiles" xml:space="preserve">
+    <value>{0} hat {1} Dateien der Modliste auf der Festplatte geändert; prüfen Sie sie oder installieren Sie ihre Mods neu:</value>
+  </data>
+  <data name="SynthesisChangedTitle" xml:space="preserve">
+    <value>Mod-Dateien auf der Festplatte geändert</value>
+  </data>
 </root>

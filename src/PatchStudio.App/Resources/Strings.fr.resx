@@ -4353,4 +4353,22 @@
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>{0} ne peut pas être relancé : la recette qui l'a créé n'est pas installée.</value>
   </data>
+  <data name="LayersRunFromWrites" xml:space="preserve">
+    <value>*Écrit directement sur le disque* Produit par {0} en version {1}</value>
+  </data>
+  <data name="SynthesisWritesTitle" xml:space="preserve">
+    <value>Lancer un patcher qui écrit sur le disque</value>
+  </data>
+  <data name="SynthesisWritesIntro" xml:space="preserve">
+    <value>{0} peut écrire, déplacer ou supprimer des fichiers sur le disque lui-même, y compris ceux des mods de la liste. Ne le lancez que si vous lui faites confiance.</value>
+  </data>
+  <data name="SynthesisWritesConfirm" xml:space="preserve">
+    <value>_Lancer quand même</value>
+  </data>
+  <data name="SynthesisChangedFiles" xml:space="preserve">
+    <value>{0} a modifié {1} fichiers de la liste de mods sur le disque ; vérifiez-les ou réinstallez leurs mods :</value>
+  </data>
+  <data name="SynthesisChangedTitle" xml:space="preserve">
+    <value>Fichiers de mods modifiés sur le disque</value>
+  </data>
 </root>

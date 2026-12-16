@@ -36,6 +36,9 @@ public sealed class SynthesisOutput(
     /// <summary>The keywords the plugin it started from defines that no plugin does, by FormKey, with their editor IDs.</summary>
     public IReadOnlyDictionary<FormKey, string> Defined => defined;
 
+    /// <summary>The modlist's own files whose size or time changed while it ran, by their path on disk.</summary>
+    public IReadOnlyList<string> Changed { get; internal set; } = [];
+
     /// <summary>The files besides records it wrote into the data folder, by their path there.</summary>
     public IReadOnlyDictionary<string, byte[]> Written { get; internal set; } = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 
@@ -61,6 +64,7 @@ public static class SynthesisRun
         ArgumentNullException.ThrowIfNull(patcher);
         ArgumentNullException.ThrowIfNull(links);
         var run = typeof(SynthesisRun).GetMethod(nameof(Typed), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(patcher.ModSetter, patcher.ModGetter);
+        var stamps = links.Stamps();
         SynthesisOutput output;
         try
         {
@@ -73,6 +77,7 @@ public static class SynthesisRun
             throw;
         }
         output.Written = links.Restore();
+        output.Changed = LinkedData.Changed(stamps);
         return output;
     }
 

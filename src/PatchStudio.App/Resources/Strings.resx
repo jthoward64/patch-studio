@@ -4407,4 +4407,22 @@
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>{0} cannot run again: the Recipe that made it is not installed.</value>
   </data>
+  <data name="LayersRunFromWrites" xml:space="preserve">
+    <value>*Writes to disk directly* Made by {0} at {1}</value>
+  </data>
+  <data name="SynthesisWritesTitle" xml:space="preserve">
+    <value>Run Patcher That Writes to Disk</value>
+  </data>
+  <data name="SynthesisWritesIntro" xml:space="preserve">
+    <value>{0} can write, move or delete files on disk itself, the modlist's own mod files included. Run it only if you trust it.</value>
+  </data>
+  <data name="SynthesisWritesConfirm" xml:space="preserve">
+    <value>_Run Anyway</value>
+  </data>
+  <data name="SynthesisChangedFiles" xml:space="preserve">
+    <value>{0} changed {1} of the modlist's own files on disk; check them or reinstall their mods:</value>
+  </data>
+  <data name="SynthesisChangedTitle" xml:space="preserve">
+    <value>Mod Files Changed on Disk</value>
+  </data>
 </root>

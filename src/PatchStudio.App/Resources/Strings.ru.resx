@@ -4353,4 +4353,22 @@
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>{0} нельзя запустить снова: рецепт, который его создал, не установлен.</value>
   </data>
+  <data name="LayersRunFromWrites" xml:space="preserve">
+    <value>*Пишет на диск напрямую* Создано {0}, версия {1}</value>
+  </data>
+  <data name="SynthesisWritesTitle" xml:space="preserve">
+    <value>Запуск патчера, который пишет на диск</value>
+  </data>
+  <data name="SynthesisWritesIntro" xml:space="preserve">
+    <value>{0} может сам записывать, перемещать и удалять файлы на диске, включая файлы модов из списка. Запускайте его, только если доверяете ему.</value>
+  </data>
+  <data name="SynthesisWritesConfirm" xml:space="preserve">
+    <value>_Всё равно запустить</value>
+  </data>
+  <data name="SynthesisChangedFiles" xml:space="preserve">
+    <value>{0} изменил на диске файлы списка модов ({1}); проверьте их или переустановите их моды:</value>
+  </data>
+  <data name="SynthesisChangedTitle" xml:space="preserve">
+    <value>Файлы модов изменены на диске</value>
+  </data>
 </root>

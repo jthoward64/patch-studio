@@ -18,7 +18,7 @@ public static class Program
             .SetTypicalOpen(GameRelease.SkyrimSE, "Fixture.esp")
             .Run(args);
 
-    // doubles every armor's weight, sets its enchantment amount, adds a keyword of its own, and writes a file into the data folder
+    // doubles every armor's weight, sets its enchantment amount, adds a keyword of its own, writes a file into the data folder, and appends to the data file named in its settings
     public static void RunPatch(IPatcherState<ISkyrimMod, ISkyrimModGetter> state)
     {
         foreach (var armor in state.LoadOrder.PriorityOrder.Armor().WinningOverrides())
@@ -31,6 +31,10 @@ public static class Program
         var written = Path.Combine(state.DataFolderPath, "PatchStudioFixture", "written.txt");
         Directory.CreateDirectory(Path.GetDirectoryName(written)!);
         File.WriteAllText(written, $"Factor {_settings.Value.Factor}");
+        if (_settings.Value.Touch.Length > 0)
+        {
+            File.AppendAllText(Path.Combine(state.DataFolderPath, _settings.Value.Touch), "touched");
+        }
     }
 }
 
@@ -39,4 +43,6 @@ public sealed class Settings
     public float Factor { get; set; } = 2;
 
     public string Keyword { get; set; } = "FixtureKeyword";
+
+    public string Touch { get; set; } = "";
 }

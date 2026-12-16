@@ -91,7 +91,9 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     public string? Detail { get; init; }
 
     /// <summary>For a generated layer, what made it, at which version.</summary>
-    public string? Made => Run is { } run ? Formats.Format(Formats.LayersRunFrom, run.Generator, run.Version) : null;
+    public string? Made => Run is { } run
+        ? Formats.Format(global::PatchStudio.Synthesis.SynthesisLayers.Writes(run) ? Formats.LayersRunFromWrites : Formats.LayersRunFrom, run.Generator, run.Version)
+        : null;
 
     /// <summary>Why the generated layer is stale; null while it is not, or not yet worked out.</summary>
     public string? Stale

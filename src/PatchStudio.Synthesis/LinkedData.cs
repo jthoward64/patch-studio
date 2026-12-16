@@ -15,15 +15,14 @@ public sealed class LinkedData
 {
     private static readonly ConditionalWeakTable<GameData, LinkedData> Built = [];
     private readonly GameData _data;
+    // the real file each link points at
+    private readonly List<string> _targets;
 
     private LinkedData(GameData data, string folder)
     {
         (_data, Folder) = (data, folder);
         Directory.CreateDirectory(folder);
-        foreach (var path in data.FilesUnder(""))
-        {
-            Link(path);
-        }
+        _targets = [.. data.FilesUnder("").Select(Link).OfType<string>()];
     }
 
     /// <summary>The folder of links.</summary>
@@ -43,6 +42,36 @@ public sealed class LinkedData
         });
     }
 
+    /// <summary>The size and last write time of every real file a link points at, read side by side.</summary>
+    public IReadOnlyDictionary<string, (long Size, DateTime Written)> Stamps()
+    {
+        var stamps = new System.Collections.Concurrent.ConcurrentDictionary<string, (long, DateTime)>(StringComparer.Ordinal);
+        Parallel.ForEach(_targets, target => stamps[target] = Stamp(target));
+        return stamps;
+    }
+
+    /// <summary>The real files whose size or last write time is not what the stamps hold, read side by side.</summary>
+    public static IReadOnlyList<string> Changed(IReadOnlyDictionary<string, (long Size, DateTime Written)> stamps)
+    {
+        ArgumentNullException.ThrowIfNull(stamps);
+        var changed = new System.Collections.Concurrent.ConcurrentBag<string>();
+        Parallel.ForEach(stamps, stamp =>
+        {
+            if (Stamp(stamp.Key) != stamp.Value)
+            {
+                changed.Add(stamp.Key);
+            }
+        });
+        return [.. changed.Order(StringComparer.Ordinal)];
+    }
+
+    // a file gone reads as no size at no time
+    private static (long, DateTime) Stamp(string path)
+    {
+        var info = new FileInfo(path);
+        return info.Exists ? (info.Length, info.LastWriteTimeUtc) : (-1, DateTime.MinValue);
+    }
+
     /// <summary>Takes out every file a run wrote into the folder, putting back a link it wrote over, and removes folders it left empty.</summary>
     /// <returns>The files, by their path in the data folder.</returns>
     public IReadOnlyDictionary<string, byte[]> Restore()
@@ -53,7 +82,7 @@ public sealed class LinkedData
             var path = Path.GetRelativePath(Folder, file).Replace('\\', '/');
             written[path] = File.ReadAllBytes(file);
             File.Delete(file);
-            Link(path);
+            _ = Link(path);
         }
         foreach (var folder in Directory.EnumerateDirectories(Folder, "*", SearchOption.AllDirectories).OrderByDescending(f => f.Length).ToList())
         {
@@ -71,16 +100,18 @@ public sealed class LinkedData
         ShouldIncludePredicate = (ref entry) => !entry.IsDirectory && (entry.Attributes & FileAttributes.ReparsePoint) == 0,
     };
 
-    // a link to the winning loose copy of the data path; none for a file only an archive holds, as archives are among the links
-    private void Link(string path)
+    // a link to the winning loose copy of the data path, returning the file it points at; none for a file only an archive holds, as archives are
+    // among the links
+    private string? Link(string path)
     {
         if (_data.LoosePath(path) is not { } real)
         {
-            return;
+            return null;
         }
         var link = Path.Combine(Folder, path.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(link)!);
         File.CreateSymbolicLink(link, real);
+        return real;
     }
 
     // a folder is named after the app that made it, and one whose app has ended is left over

@@ -5,6 +5,7 @@ using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
+using PatchStudio.Resources;
 using PatchStudio.Synthesis;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
@@ -22,6 +23,7 @@ public sealed class SynthesisRunnerTests
         using var game = new SkyrimMo2();
         var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass");
         (cuirass.Name, cuirass.Weight) = ("Cuirass", 10);
+        game.Files("Armory", "textures/cuirass.dds", "dds");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
         project.SynthesisCache = game.Tree.Path("synthesis");
@@ -41,12 +43,31 @@ public sealed class SynthesisRunnerTests
         {
             asked = context.Input;
             context.Input.Text.ShouldContain(seen);
-            context.Input.Text = System.Text.RegularExpressions.Regex.Replace(context.Input.Text, "\"Factor\": [0-9.]+", $"\"Factor\": {factor}");
+            context.Input.Text = System.Text.RegularExpressions.Regex.Replace(context.Input.Text, "\"Factor\": [0-9.]+", $"\"Factor\": {factor}")
+                .Replace("\"Touch\": \"\"", "\"Touch\": \"textures/cuirass.dds\"", StringComparison.Ordinal);
             context.Input.Check().ShouldBeTrue();
             context.SetOutput(true);
         });
+        List<NoticeList> notices = [];
+        using var noticing = project.ShowNotice.RegisterHandler(context =>
+        {
+            notices.Add(context.Input);
+            context.SetOutput(System.Reactive.Unit.Default);
+        });
+        var trusted = false;
+        List<string> warned = [];
+        using var warning = project.AskSynthesisWrites.RegisterHandler(context =>
+        {
+            warned.Add(context.Input.Text);
+            context.SetOutput(trusted);
+        });
         project.Layers.OffersSynthesis.ShouldBeTrue();
 
+        await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
+
+        warned.ShouldBe([Formats.Format(Formats.SynthesisWritesIntro, "SynthesisFixture")]);
+        project.Session!.Project.Layers.Count.ShouldBe(1);
+        trusted = true;
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
 
         picked.ShouldNotBeNull().HasRegistry.ShouldBeFalse();
@@ -58,6 +79,11 @@ public sealed class SynthesisRunnerTests
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
         await Ui.Until(() => Row() is { Reruns: true }, "the layer's row").ConfigureAwait(true);
         Row()!.RerunsChanged.ShouldBeFalse();
+        Row()!.Made.ShouldBe(Formats.Format(Formats.LayersRunFromWrites, layer.Run.Generator, layer.Run.Version));
+        var touched = Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"));
+        var notice = notices.ShouldHaveSingleItem();
+        (notice.Title, notice.Intro).ShouldBe((Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, "SynthesisFixture", 1)));
+        notice.Lines.ShouldBe([touched]);
 
         (seen, factor) = ("\"Factor\": 3.0", "5.0");
         asked = null;

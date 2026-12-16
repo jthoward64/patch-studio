@@ -74,6 +74,12 @@ public sealed class PatcherAssembly : IDisposable
 
     public void Dispose() => _context.Unload();
 
+    /// <summary>Whether an assembly of the name is the host's own, which a patcher is handed rather than shipping its own copy.</summary>
+    public static bool IsHost(string name) => Host.Contains(name) || AssemblyLoadContext.Default.Assemblies.Any(a => a.GetName().Name == name);
+
+    private static readonly HashSet<string> Host = [.. ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? "").Split(Path.PathSeparator)
+        .Select(Path.GetFileNameWithoutExtension).OfType<string>()];
+
     private static Lazy<T> Settled<T>(object value) => new(() => (T)value);
 
     // a type that does not load is left out, as Synthesis's own lookup does
@@ -92,12 +98,9 @@ public sealed class PatcherAssembly : IDisposable
     // the host's assemblies come from the host, so the state it hands over is of the types the patcher expects
     private sealed class Context(string folder) : AssemblyLoadContext(isCollectible: true)
     {
-        private static readonly HashSet<string> Host = [.. ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? "").Split(Path.PathSeparator)
-            .Select(Path.GetFileNameWithoutExtension).OfType<string>()];
-
         protected override Assembly? Load(AssemblyName assemblyName)
         {
-            if (assemblyName.Name is { } name && (Host.Contains(name) || Default.Assemblies.Any(a => a.GetName().Name == name)))
+            if (assemblyName.Name is { } name && IsHost(name))
             {
                 return null;
             }

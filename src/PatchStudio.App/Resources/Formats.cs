@@ -241,6 +241,10 @@ internal static class Formats
 
     public static readonly CompositeFormat SynthesisFailed = CompositeFormat.Parse(Strings.SynthesisFailed);
 
+    public static readonly CompositeFormat SynthesisWritesIntro = CompositeFormat.Parse(Strings.SynthesisWritesIntro);
+
+    public static readonly CompositeFormat SynthesisChangedFiles = CompositeFormat.Parse(Strings.SynthesisChangedFiles);
+
     public static readonly CompositeFormat ImportLayersTitle = CompositeFormat.Parse(Strings.ImportLayersTitle);
 
     public static readonly CompositeFormat ImportLayersGap = CompositeFormat.Parse(Strings.ImportLayersGap);
@@ -248,6 +252,8 @@ internal static class Formats
     public static readonly CompositeFormat LayersRunDetail = CompositeFormat.Parse(Strings.LayersRunDetail);
 
     public static readonly CompositeFormat LayersRunFrom = CompositeFormat.Parse(Strings.LayersRunFrom);
+
+    public static readonly CompositeFormat LayersRunFromWrites = CompositeFormat.Parse(Strings.LayersRunFromWrites);
 
     public static readonly CompositeFormat ProblemGeneratedRetype = CompositeFormat.Parse(Strings.ProblemGeneratedRetype);
 

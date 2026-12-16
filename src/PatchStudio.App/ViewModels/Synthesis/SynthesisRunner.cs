@@ -20,6 +20,8 @@ namespace PatchStudio.ViewModels.Synthesis;
 /// <param name="registry">Reads Synthesis's registry; none when it cannot.</param>
 /// <param name="askPatcher">Asks which patcher.</param>
 /// <param name="askSettings">Asks for its settings.</param>
+/// <param name="askWrites">Asks whether to run one that can write to disk itself.</param>
+/// <param name="notice">Tells of the modlist's own files a run changed.</param>
 /// <param name="problems">Shows what went wrong.</param>
 /// <param name="cache">Where checkouts, builds and runs are kept.</param>
 internal sealed class SynthesisRunner(
@@ -30,6 +32,8 @@ internal sealed class SynthesisRunner(
     Func<CancellationToken, Task<IReadOnlyList<RegistryPatcher>>> registry,
     Interaction<SynthesisPickerViewModel, bool> askPatcher,
     Interaction<SynthesisSettingsViewModel, bool> askSettings,
+    Interaction<Confirmation, bool> askWrites,
+    Interaction<NoticeList, System.Reactive.Unit> notice,
     Action<string[]> problems,
     Func<string> cache)
 {
@@ -79,11 +83,21 @@ internal sealed class SynthesisRunner(
             {
                 return;
             }
+            if (patcher.WritesToDisk
+                && !await askWrites.AskAsync(new Confirmation(Strings.SynthesisWritesTitle, Formats.Format(Formats.SynthesisWritesIntro, source.Name), Strings.SynthesisWritesConfirm))
+                    .ConfigureAwait(true))
+            {
+                return;
+            }
             working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisRunning, source.Name), null, stop));
             var ran = patcher;
-            var step = await Task.Run(() => layers.Run(ran, asked.Text, again, cancel.Token), cancel.Token).ConfigureAwait(true);
+            var (step, changed) = await Task.Run(() => layers.Run(ran, asked.Text, again, cancel.Token), cancel.Token).ConfigureAwait(true);
             working.OnNext(null);
             await (again is null ? generate(step) : change((s, p) => s.Rerun(again, step, null, p))).ConfigureAwait(true);
+            if (changed.Count > 0)
+            {
+                await notice.Handle(new NoticeList(Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, source.Name, changed.Count), changed)).ConfigureAwait(true);
+            }
         }
         catch (OperationCanceledException)
         {

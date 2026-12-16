@@ -4353,4 +4353,22 @@
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>{0} を再実行できません: 作成したレシピがインストールされていません。</value>
   </data>
+  <data name="LayersRunFromWrites" xml:space="preserve">
+    <value>*ディスクに直接書き込む* {0}（バージョン {1}）で作成</value>
+  </data>
+  <data name="SynthesisWritesTitle" xml:space="preserve">
+    <value>ディスクに書き込むパッチャーの実行</value>
+  </data>
+  <data name="SynthesisWritesIntro" xml:space="preserve">
+    <value>{0} は modlist の mod のファイルを含め、ディスク上のファイルを自分で書き込み・移動・削除できます。信頼できる場合のみ実行してください。</value>
+  </data>
+  <data name="SynthesisWritesConfirm" xml:space="preserve">
+    <value>このまま実行(_R)</value>
+  </data>
+  <data name="SynthesisChangedFiles" xml:space="preserve">
+    <value>{0} がディスク上の modlist のファイルを {1} 個変更しました。確認するか、その mod を再インストールしてください:</value>
+  </data>
+  <data name="SynthesisChangedTitle" xml:space="preserve">
+    <value>ディスク上の mod ファイルが変更されました</value>
+  </data>
 </root>

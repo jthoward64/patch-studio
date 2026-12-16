@@ -84,7 +84,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
         _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems);
         _synthesis = new Synthesis.SynthesisRunner(
-            () => Session, GenerateAsync, ChangeAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, ShowProblems, () => SynthesisCache);
+            () => Session, GenerateAsync, ChangeAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, ShowNotice, ShowProblems, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
@@ -368,6 +368,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks for a Synthesis patcher's settings.</summary>
     public Interaction<Synthesis.SynthesisSettingsViewModel, bool> AskSynthesisSettings { get; } = new();
+
+    /// <summary>Asks whether to run a Synthesis patcher that can write to disk itself.</summary>
+    public Interaction<Confirmation, bool> AskSynthesisWrites { get; } = new();
 
     /// <summary>Where Synthesis keeps checkouts, builds and runs; for tests to keep their own.</summary>
     internal string SynthesisCache { get; set; } = Synthesis.SynthesisRunner.DefaultCache;

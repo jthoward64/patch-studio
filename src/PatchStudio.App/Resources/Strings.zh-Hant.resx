@@ -4353,4 +4353,22 @@
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>無法再次執行 {0}：建立它的配方未安裝。</value>
   </data>
+  <data name="LayersRunFromWrites" xml:space="preserve">
+    <value>*直接寫入磁碟* 由 {0}（版本 {1}）產生</value>
+  </data>
+  <data name="SynthesisWritesTitle" xml:space="preserve">
+    <value>執行會寫入磁碟的補丁器</value>
+  </data>
+  <data name="SynthesisWritesIntro" xml:space="preserve">
+    <value>{0} 可以自行寫入、移動或刪除磁碟上的檔案，包括 modlist 中 mod 的檔案。僅在信任它時執行。</value>
+  </data>
+  <data name="SynthesisWritesConfirm" xml:space="preserve">
+    <value>仍然執行(_R)</value>
+  </data>
+  <data name="SynthesisChangedFiles" xml:space="preserve">
+    <value>{0} 變更了磁碟上 modlist 自己的 {1} 個檔案；請檢查它們或重新安裝其 mod：</value>
+  </data>
+  <data name="SynthesisChangedTitle" xml:space="preserve">
+    <value>磁碟上的 mod 檔案已變更</value>
+  </data>
 </root>

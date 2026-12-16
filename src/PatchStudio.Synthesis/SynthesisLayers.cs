@@ -25,10 +25,16 @@ public sealed record PatcherSource(string? Repository, string? Folder, string Pr
 /// <param name="Source">Its source.</param>
 /// <param name="Assembly">It, loaded.</param>
 /// <param name="Version">The commit it was built from, or for a folder the build's own key.</param>
-public sealed record PreparedPatcher(PatcherSource Source, PatcherAssembly Assembly, string Version) : IDisposable
+/// <param name="WritesToDisk">Whether it can write, move or delete files itself, as <see cref="PatcherScan"/> finds.</param>
+public sealed record PreparedPatcher(PatcherSource Source, PatcherAssembly Assembly, string Version, bool WritesToDisk = false) : IDisposable
 {
     public void Dispose() => Assembly.Dispose();
 }
+
+/// <summary>What a patcher's run gave, and the modlist's own files it changed on disk through the data folder's links.</summary>
+/// <param name="Step">What goes into the layer.</param>
+/// <param name="Changed">The real files the run changed, by their path on disk.</param>
+public sealed record SynthesisStep(GeneratedStep Step, IReadOnlyList<string> Changed);
 
 /// <summary>Runs Synthesis patchers on a project as generated layers.</summary>
 /// <param name="session">The project.</param>
@@ -36,6 +42,16 @@ public sealed record PreparedPatcher(PatcherSource Source, PatcherAssembly Assem
 public sealed class SynthesisLayers(ProjectSession session, string cache)
 {
     private static readonly JsonSerializerSettings Json = Settings();
+
+    // the run setting marking a layer whose patcher can write to disk itself
+    private const string WritesToDisk = "writesToDisk";
+
+    /// <summary>Whether the patcher that made the layer's run could write, move or delete files itself.</summary>
+    public static bool Writes(LayerRun run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        return run.Settings.GetValueOrDefault(WritesToDisk) is "true";
+    }
 
     /// <summary>Whether patchers can be built here: a .NET SDK is on the path.</summary>
     public static bool Available => PatcherBuild.Sdk() is not null;
@@ -55,7 +71,8 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
         {
             version = Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(built))!);
         }
-        return new PreparedPatcher(source with { Commit = source.Repository is null ? null : version }, PatcherAssembly.Load(built), version);
+        return new PreparedPatcher(
+            source with { Commit = source.Repository is null ? null : version }, PatcherAssembly.Load(built), version, PatcherScan.WritesToDisk(built, PatcherAssembly.IsHost));
     }
 
     /// <summary>The patcher's settings as JSON, its defaults when given none, as Synthesis writes them.</summary>
@@ -73,7 +90,7 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
     /// <param name="again">The layer it ran into before, whose records keep their FormKeys; null for a first run.</param>
     /// <param name="cancel">Handed to the patcher.</param>
     /// <exception cref="JsonException">The settings do not read as the patcher's settings.</exception>
-    public GeneratedStep Run(PreparedPatcher patcher, string settings, string? again = null, CancellationToken cancel = default)
+    public SynthesisStep Run(PreparedPatcher patcher, string settings, string? again = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(patcher);
         patcher.Assembly.Settle(type => Read(type, settings));
@@ -94,8 +111,12 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
                 ["project"] = source.Project,
                 ["settings"] = settings,
             };
+            if (patcher.WritesToDisk)
+            {
+                remembered[WritesToDisk] = "true";
+            }
             var run = new LayerRun(source.Generator, patcher.Version, remembered, DateTimeOffset.Now) { Inputs = inputs };
-            return new GeneratedStep(source.Name, EspWriter.Id, run, actions) { Carried = stored, Files = output.Written };
+            return new SynthesisStep(new GeneratedStep(source.Name, EspWriter.Id, run, actions) { Carried = stored, Files = output.Written }, output.Changed);
         }
         finally
         {

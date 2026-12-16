@@ -141,8 +141,8 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
         }
     }
 
-    /// <summary>The records the actions create as last made, a new object whenever they are made again.</summary>
-    public object CreatedVersion => _made;
+    /// <summary>The records the actions create as last made, by FormKey, a new object whenever they are made again.</summary>
+    public IReadOnlyDictionary<FormKey, IRecordContext> CreatedNow => _made.Contexts;
 
     /// <summary>The records the actions create, as last made.</summary>
     public IReadOnlySet<FormKey> Created => _made.Records.Keys.ToHashSet();

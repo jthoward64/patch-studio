@@ -67,7 +67,7 @@ internal sealed class SessionFrameworks
     /// <param name="created">The records the project creates, as a new object whenever they change; null when it creates none.</param>
     public static SessionFrameworks Open(
         IEnumerable<IPatcher> patchers, ModlistContext modlist, IReadOnlySet<string>? quiet, IProgress<RuntimeWork?>? working,
-        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, AppliedEdit>> edits, bool pluginsOnly = false, Func<object?>? created = null)
+        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, AppliedEdit>> edits, bool pluginsOnly = false, Func<IReadOnlyDictionary<FormKey, IRecordContext>?>? created = null)
     {
         var sources = new Sources([.. patchers], modlist, quiet, working, recordsOf, edits, created);
         return Opened(sources, sources.View(pluginsOnly));
@@ -258,7 +258,7 @@ internal sealed class SessionFrameworks
     // Read: the view the patchers were opened over, one of View's
     private sealed record Sources(
         IReadOnlyList<IPatcher> Patchers, ModlistContext Modlist, IReadOnlySet<string>? Quiet, IProgress<RuntimeWork?>? Working,
-        Func<string, IReadOnlyList<IRecordContext>> RecordsOf, Func<ILookup<FormKey, AppliedEdit>> Edits, Func<object?>? Created)
+        Func<string, IReadOnlyList<IRecordContext>> RecordsOf, Func<ILookup<FormKey, AppliedEdit>> Edits, Func<IReadOnlyDictionary<FormKey, IRecordContext>?>? Created)
     {
         private readonly Lazy<RuleFilesHidden> _pluginsOnly = new(() => new RuleFilesHidden(Modlist, [.. PatcherSessions.Places(Patchers).Values]));
 

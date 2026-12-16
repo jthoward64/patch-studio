@@ -66,6 +66,32 @@ public sealed class RuntimeRunsTests
         (expanded[cuirass.FormKey], expanded[gem.FormKey]).ShouldBe((2, 1));
     }
 
+    [Fact]
+    public void AFrameworkReadingOtherRecordsRunsAgainOnlyWhenTheProjectCreatesOrEditsARecordOfATypeItReads()
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var cuirass = armory.Armors.AddNew("Cuirass");
+        cuirass.Name = "Cuirass";
+        armory.Weapons.AddNew("Sword").Name = "Sword";
+        var expanded = new ConcurrentDictionary<FormKey, int>();
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Swords(expanded)]);
+        var armor = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
+        var (gem, blade) = (new FormKey(ProjectRecords.Plugin, 0x800), new FormKey(ProjectRecords.Plugin, 0x801));
+        string? Named() => session.Effective([armor], TestContext.Current.CancellationToken).Single().Name;
+
+        Named().ShouldBe("Cuirass of Sword");
+        session.Do([new CreateRecord("MiscItem", gem, "PS_Gem"), new AddRule(new Edit(gem, new SetName("Gem")))]);
+        Named().ShouldBe("Cuirass of Sword");
+        session.Do([new AddRule(new Edit(gem, new SetName("Jewel")))]);
+        Named().ShouldBe("Cuirass of Sword");
+        expanded[cuirass.FormKey].ShouldBe(1);
+
+        session.Do([new CreateRecord("Weapon", blade, "PS_Blade"), new AddRule(new Edit(blade, new SetName("Blade")))]);
+        Named().ShouldBe("Cuirass of Sword,Blade");
+        expanded[cuirass.FormKey].ShouldBe(2);
+    }
+
     // a framework counting the records it runs on, and a Recipe looking up another armor by its form
     private sealed class Looking(FormKey other, ConcurrentDictionary<FormKey, int> expanded) : IPatcher
     {

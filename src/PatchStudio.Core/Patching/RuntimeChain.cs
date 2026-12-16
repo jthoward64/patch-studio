@@ -14,7 +14,7 @@ public sealed class RuntimeChain
     private readonly IModlistContext _modlist;
     private readonly Func<string, string?> _modOf;
     private readonly Func<ILookup<FormKey, AppliedEdit>> _edits;
-    private readonly Func<object?> _created;
+    private readonly Func<IReadOnlyDictionary<FormKey, IRecordContext>?> _created;
     private readonly Func<RuntimeOrigin, Edit, EditOrigin> _origin;
     private readonly int[] _readers;
     private readonly Earlier[] _read;
@@ -48,7 +48,7 @@ public sealed class RuntimeChain
     public RuntimeChain(
         IReadOnlyList<IRuntimeLayer> layers, IModlistContext modlist, Func<string, string?> modOf, Func<string, IReadOnlyList<IRecordContext>> recordsOf,
         Func<ILookup<FormKey, AppliedEdit>> edits, IProgress<RuntimeWork?>? working = null, Func<RuntimeOrigin, Edit, EditOrigin>? origin = null, RuntimeChain? before = null,
-        Func<object?>? created = null)
+        Func<IReadOnlyDictionary<FormKey, IRecordContext>?>? created = null)
     {
         (Layers, _modlist, _modOf, _edits, _origin, _created) = (layers, modlist, modOf, edits, origin ?? ((line, _) => line), created ?? (static () => null));
         if (before is not null && before.Layers.Count == layers.Count && layers.Zip(before.Layers).All(p => p.First.Info.Name == p.Second.Info.Name))
@@ -372,7 +372,7 @@ public sealed class RuntimeChain
     {
         private readonly Lock _gate = new();
         private ILookup<FormKey, AppliedEdit>? _seen;
-        private object? _seenCreated;
+        private IReadOnlyDictionary<FormKey, IRecordContext>? _seenCreated;
         private (long Version, Dictionary<string, Dictionary<FormKey, IRecordContext>> Records)? _byForm;
         // a version of its own for each lookup other than the current Edits, so reading those leaves what was read of the current ones be
         private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ILookup<FormKey, AppliedEdit>, System.Runtime.CompilerServices.StrongBox<long>> _aside = [];
@@ -394,25 +394,39 @@ public sealed class RuntimeChain
 
         // whether a record of a type it reads has other Edits in the one than in the other: of the records with Edits in either, where both lookups
         // keep each record's list, else of every record of those types
-        private bool Differ(ILookup<FormKey, AppliedEdit> seen, ILookup<FormKey, AppliedEdit> all)
+        private bool Differ(ILookup<FormKey, AppliedEdit> seen, ILookup<FormKey, AppliedEdit> all, IReadOnlyDictionary<FormKey, IRecordContext>? created)
         {
             if (seen is EditsByRecord { Lists: var before } && all is EditsByRecord { Lists: var after })
             {
                 foreach (var (key, list) in after)
                 {
-                    if (!(before.TryGetValue(key, out var was) && (ReferenceEquals(was, list) || Same(was, list))) && Read(key))
+                    if (!(before.TryGetValue(key, out var was) && (ReferenceEquals(was, list) || Same(was, list))) && Read(key, created))
                     {
                         return true;
                     }
                 }
-                return before.Keys.Any(k => !after.ContainsKey(k) && Read(k));
+                return before.Keys.Any(k => !after.ContainsKey(k) && Read(k, created));
             }
             return reads.Any(t => recordsOf(t).Any(r => !Same(seen[r.FormKey], all[r.FormKey])));
         }
 
-        // a record whose type cannot be told, or one the project creates, counts as read
-        private bool Read(FormKey record) =>
-            record.ModKey == ProjectRecords.Plugin || reads.Any(t => chain._modlist.IsRecordType(record, t) != false);
+        // a record the project creates by the type it is made as; one whose type cannot be told, or one the project no longer makes, counts as read
+        private bool Read(FormKey record, IReadOnlyDictionary<FormKey, IRecordContext>? created) =>
+            record.ModKey == ProjectRecords.Plugin
+                ? created?.GetValueOrDefault(record) is not { } made || reads.Contains(made.RecordType)
+                : reads.Any(t => chain._modlist.IsRecordType(record, t) != false);
+
+        // whether the records the project creates of the types it reads are made alike in both
+        private bool MadeAlike(IReadOnlyDictionary<FormKey, IRecordContext>? before, IReadOnlyDictionary<FormKey, IRecordContext>? now)
+        {
+            if (ReferenceEquals(before, now))
+            {
+                return true;
+            }
+            IEnumerable<(FormKey Key, string Type, string? EditorId)> Read(IReadOnlyDictionary<FormKey, IRecordContext>? made) =>
+                (made ?? new Dictionary<FormKey, IRecordContext>()).Values.Where(r => reads.Contains(r.RecordType)).Select(r => (r.FormKey, r.RecordType, r.EditorId));
+            return Read(before).ToHashSet().SetEquals(Read(now));
+        }
 
         private static bool Same(IEnumerable<AppliedEdit> first, IEnumerable<AppliedEdit> second) => first.Select(e => e.Edit).SequenceEqual(second.Select(e => e.Edit));
 
@@ -432,7 +446,7 @@ public sealed class RuntimeChain
                 }
                 else if (!ReferenceEquals(all, _seen) || !ReferenceEquals(created, _seenCreated))
                 {
-                    if (!ReferenceEquals(created, _seenCreated) || Differ(_seen, all))
+                    if (!MadeAlike(_seenCreated, created) || Differ(_seen, all, created))
                     {
                         _version = Interlocked.Increment(ref _lastVersion);
                     }

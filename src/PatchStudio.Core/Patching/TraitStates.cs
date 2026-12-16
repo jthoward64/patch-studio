@@ -114,38 +114,61 @@ public static class TraitStates
         {
             bool Applied(IRecordContext r) => replay.Traits.TryGetValue(r.FormKey, out var on) && on.ContainsKey(trait.QualifiedName);
             // a gate says where a Trait may be added; a record having it already keeps it in view to be taken off
-            List<int> at = [];
-            for (var i = 0; i < effective.Count; i++)
+            var at = System.Buffers.ArrayPool<int>.Shared.Rent(effective.Count);
+            try
             {
-                if (Untrusted.Holds(static (t, r) => t.AppliesTo(r) || t.IsPresent(r), trait.Trait, effective[i]) || Applied(effective[i]))
+                var count = 0;
+                for (var i = 0; i < effective.Count; i++)
                 {
-                    at.Add(i);
+                    if (Untrusted.Holds(static (t, r) => t.AppliesTo(r) || t.IsPresent(r), trait.Trait, effective[i]) || Applied(effective[i]))
+                    {
+                        at[count++] = i;
+                    }
                 }
+                if (count == 0)
+                {
+                    return null;
+                }
+                HashSet<FormKey> present = [], applied = [], given = [];
+                HashSet<string> types = [];
+                foreach (var i in at.AsSpan(0, count))
+                {
+                    var record = effective[i];
+                    var on = Applied(record);
+                    if (on)
+                    {
+                        applied.Add(record.FormKey);
+                    }
+                    if (on || Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, record))
+                    {
+                        present.Add(record.FormKey);
+                    }
+                    if (Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, records[i]))
+                    {
+                        given.Add(record.FormKey);
+                    }
+                    types.Add(record.RecordType);
+                }
+                var usedOn = Untrusted.Try(() => trait.Trait.UsedOn);
+                // a runtime rule gives it where its own Edits are among the frameworks'
+                var givenBy = present.Where(r => !applied.Contains(r) && !given.Contains(r)).Select(r => original[r])
+                    .SelectMany(r => Untrusted.Try(() => trait.Trait.Expand(r).ToHashSet()) is { } edits
+                        ? baseline(r).Where(b => edits.Contains(b.Edit)).Select(b => b.Origin).OfType<RuntimeOrigin>()
+                        : [])
+                    .Distinct().ToList();
+                List<AppliedRule> appliedBy =
+                [
+                    .. applied.SelectMany(r => replay.EditsOn[r]).Select(e => e.Origin.Own()).Where(o => o?.Trait == trait.QualifiedName)
+                        .Select(o => AppliedRule.Of(o!.Rule, trait.QualifiedName)).OfType<RuleReason>().Distinct().Select(b => new AppliedRule(b, modOf?.Invoke(b.Rule.Path))),
+                ];
+                // every Trait shares one list of the records
+                IReadOnlyList<FormKey> list = count == selected.Length ? selected : new RecordSubset(selected, at.AsSpan(0, count).ToArray());
+                return new TraitState(trait, list, applied, present, given, usedOn, types, givenBy, appliedBy);
             }
-            if (at.Count == 0)
+            finally
             {
-                return null;
+                System.Buffers.ArrayPool<int>.Shared.Return(at);
             }
-            var applicable = at.ConvertAll(i => effective[i]);
-            var present = applicable.Where(r => Applied(r) || Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, r)).Select(r => r.FormKey).ToHashSet();
-            var applied = applicable.Where(Applied).Select(r => r.FormKey).ToHashSet();
-            var given = applicable.Select(r => original[r.FormKey]).Where(r => Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, r)).Select(r => r.FormKey).ToHashSet();
-            var usedOn = Untrusted.Try(() => trait.Trait.UsedOn);
-            // a runtime rule gives it where its own Edits are among the frameworks'
-            var givenBy = present.Where(r => !applied.Contains(r) && !given.Contains(r)).Select(r => original[r])
-                .SelectMany(r => Untrusted.Try(() => trait.Trait.Expand(r).ToHashSet()) is { } edits
-                    ? baseline(r).Where(b => edits.Contains(b.Edit)).Select(b => b.Origin).OfType<RuntimeOrigin>()
-                    : [])
-                .Distinct().ToList();
-            List<AppliedRule> appliedBy =
-            [
-                .. applied.SelectMany(r => replay.EditsOn[r]).Select(e => e.Origin.Own()).Where(o => o?.Trait == trait.QualifiedName)
-                    .Select(o => AppliedRule.Of(o!.Rule, trait.QualifiedName)).OfType<RuleReason>().Distinct().Select(b => new AppliedRule(b, modOf?.Invoke(b.Rule.Path))),
-            ];
-            // every Trait shares one list of the records
-            IReadOnlyList<FormKey> on = at.Count == selected.Length ? selected : new RecordSubset(selected, [.. at]);
-            return new TraitState(
-                trait, on, applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet(), givenBy, appliedBy);
         }
 
     }

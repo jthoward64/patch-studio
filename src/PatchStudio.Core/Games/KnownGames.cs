@@ -18,7 +18,8 @@ internal static class KnownGames
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, IGame> ByType = [];
 
-    public static IGame Of(IMajorRecordGetter record) =>
-        ByType.TryGetValue(record.GetType(), out var game) ? game
-            : ByType[record.GetType()] = All.FirstOrDefault(g => g.Owns(record)) ?? throw new NotSupportedException($"Unsupported record: {record.GetType().Name}");
+    public static IGame Of(IMajorRecordGetter record) => ByType.TryGetValue(record.GetType(), out var game) ? game : Found(record);
+
+    private static IGame Found(IMajorRecordGetter record) =>
+        ByType[record.GetType()] = All.FirstOrDefault(g => g.Owns(record)) ?? throw new NotSupportedException($"Unsupported record: {record.GetType().Name}");
 }

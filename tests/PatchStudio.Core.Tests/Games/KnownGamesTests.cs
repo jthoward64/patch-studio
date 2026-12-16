@@ -25,6 +25,21 @@ public sealed class KnownGamesTests
     }
 
     [Fact]
+    public void ARecordsGameIsFoundWithoutAllocatingOnceItsTypeWasSeen()
+    {
+        var armor = new Fallout4.Armor(Key, Fallout4.Fallout4Release.Fallout4);
+        KnownGames.Of(armor);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+
+        for (var i = 0; i < 1000; i++)
+        {
+            KnownGames.Of(armor);
+        }
+
+        (GC.GetAllocatedBytesForCurrentThread() - before).ShouldBe(0);
+    }
+
+    [Fact]
     public void OnlySkyrimRecordsAreFollowedToTheirEffects()
     {
         var effects = new EffectKeywords(_ => null);

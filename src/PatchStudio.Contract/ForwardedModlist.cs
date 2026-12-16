@@ -93,6 +93,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual Stream? OpenFile(string path) => modlist.OpenFile(path);
 
     /// <inheritdoc/>
+    public virtual InstalledFile? Installed(string path) => modlist.Installed(path);
+
+    /// <inheritdoc/>
     public virtual IEnumerable<string> FilesUnder(string folder, bool nested = true) => modlist.FilesUnder(folder, nested);
 
     /// <inheritdoc/>

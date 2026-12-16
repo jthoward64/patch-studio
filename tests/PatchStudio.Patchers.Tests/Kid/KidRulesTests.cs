@@ -43,6 +43,24 @@ public sealed class KidRulesTests
         })];
 
     [Fact]
+    public void AnInstalledFileIsReadOnceWhileItStaysAsItIsAndAgainOnceItChangesAndAFileNotInstalledEachTime()
+    {
+        _modlist.Installs = true;
+        _modlist.Files["a_KID.ini"] = "Keyword = MagicDamageFire|Armor";
+        Contract.Rules.Rule Read() => Layer().Rules.ShouldHaveSingleItem();
+        var first = Read();
+
+        Read().ShouldBeSameAs(first);
+        _modlist.Files["a_KID.ini"] = "Keyword = MagicDamageFrost|Armor";
+        var changed = Read();
+        changed.ShouldNotBeSameAs(first);
+        changed.Changes.ShouldBe([new AddKeyword(new KeywordForm(_frost.FormKey))]);
+        _modlist.Installs = false;
+        Read().ShouldNotBeSameAs(Read());
+        Added().ShouldBe(["MagicDamageFrost"]);
+    }
+
+    [Fact]
     public void FilesNeedKidInTheirNameInCapitalsALowercaseIniExtensionAndMustBeLoose()
     {
         _modlist.Files["a_kid.ini"] = "Keyword = PS_Lower|Armor";

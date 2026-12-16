@@ -146,6 +146,9 @@ public sealed class ModlistContext : IModlistContext
 
     public Stream? OpenFile(string path) => Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;
 
+    public InstalledFile? Installed(string path) =>
+        Data.Stamp(path) is ({ } from, { } stamp) && Data.TryGet(path, out var file) ? new InstalledFile(Data, $"{from}|{file.Path}|{stamp.Length}|{stamp.Ticks}") : null;
+
     public bool IsLoose(string path) => Data.LoosePath(path) is not null;
 
     public IEnumerable<string> FilesUnder(string folder, bool nested = true) => Data.FilesUnder(folder, nested);

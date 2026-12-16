@@ -53,6 +53,7 @@ internal sealed class KidRules
             }
         }
         rules.Created = created;
+        var createdKey = KidEditorIds.KeyOf(created);
         // an item's editor ID exists in game only through po3 Tweaks; races keep theirs
         var tweaks = modlist.FileExists(Po3Tweaks.Path);
         foreach (var (source, key, value) in entries)
@@ -63,51 +64,57 @@ internal sealed class KidRules
             }
             else
             {
-                rules.ReadLine(source, value, modlist, created, tweaks);
+                rules.ReadLine(source, value, modlist, created, createdKey, tweaks);
             }
         }
         return rules;
     }
 
+    // a line of an installed file is read once while the keywords KID creates and po3 Tweaks stay as they are
+    private void ReadLine(RuleSource source, string value, IModlistContext modlist, IReadOnlyDictionary<string, string> created, string createdKey, bool tweaks)
+    {
+        var parsed = InstalledReads.Of(modlist, source.Path, "kid line", $"{source.Line}\n{tweaks}\n{value}\n{createdKey}", () => Parse(source, value, modlist, created, tweaks));
+        if (parsed.Line is { } line)
+        {
+            _lines.Add(line);
+        }
+        foreach (var problem in parsed.Problems)
+        {
+            _problems.Add(problem, source.ToString());
+        }
+    }
+
+    private sealed record Parsed(KidLine? Line, IReadOnlyList<string> Problems);
+
     // keyword|Type|filters|traits|chance, fields untrimmed
-    private void ReadLine(RuleSource source, string value, IModlistContext modlist, IReadOnlyDictionary<string, string> created, bool tweaks)
+    private static Parsed Parse(RuleSource source, string value, IModlistContext modlist, IReadOnlyDictionary<string, string> created, bool tweaks)
     {
         var fields = value.Split('|');
         if (fields.Length < 2 || KidTypes.RecordType(fields[1]) is not { } recordType)
         {
-            return;
+            return new Parsed(null, []);
         }
         if (Keyword(fields[0], modlist, created) is not { } keyword)
         {
-            _problems.Add(
-                KidReference.Parse(fields[0], modlist) is KidReference.RuntimeId
-                    ? Strings.RuntimeKeyword
-                    : Strings.UnknownKeyword,
-                source.ToString());
-            return;
+            return new Parsed(null, [KidReference.Parse(fields[0], modlist) is KidReference.RuntimeId ? Strings.RuntimeKeyword : Strings.UnknownKeyword]);
         }
         var filters = new KidFilterField(modlist, created, recordType, tweaks || recordType == "Race");
         try
         {
             if (filters.Read(Field(fields, 2)) is { } skipped)
             {
-                _problems.Add(skipped, source.ToString());
-                return;
+                return new Parsed(null, [skipped]);
             }
             var traits = KidTraitField.Read(Field(fields, 3), recordType);
             var rule = new Rule(
                 new AllOf([new RecordTypeIs(recordType), .. Chance(Field(fields, 4)), .. traits, .. filters.Filter is { } filter ? [filter] : Array.Empty<RuleFilter>()]),
                 [new AddKeyword(keyword.Ref)],
                 source);
-            _lines.Add(new KidLine(rule, keyword, recordType, filters.Required, filters.References, filters.Partials, filters.Needles));
-            foreach (var problem in RuleProblems.Of(rule))
-            {
-                _problems.Add(problem, source.ToString());
-            }
+            return new Parsed(new KidLine(rule, keyword, recordType, filters.Required, filters.References, filters.Partials, filters.Needles), [.. RuleProblems.Of(rule)]);
         }
         catch (FormatException)
         {
-            _problems.Add(Strings.UnparsableValue, source.ToString());
+            return new Parsed(null, [Strings.UnparsableValue]);
         }
     }
 

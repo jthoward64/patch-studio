@@ -62,6 +62,11 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public bool FileExists(string path) => Files.ContainsKey(Normalize(path)) || Binary.ContainsKey(Normalize(path));
 
+    /// <summary>Whether its text files count as installed, each by its path and content, so what is read from them is kept.</summary>
+    public bool Installs { get; set; }
+
+    public InstalledFile? Installed(string path) => Installs && Files.TryGetValue(Normalize(path), out var text) ? new InstalledFile(this, $"{Normalize(path)}|{text}") : null;
+
     /// <summary>Paths of files that sit in an archive; every other file is loose.</summary>
     public HashSet<string> Archived { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 

@@ -32,13 +32,24 @@ internal sealed class KidEditorIds
 
     public static KidEditorIds None { get; } = new([]);
 
-    public static KidEditorIds Of(IModlistContext modlist, IReadOnlyDictionary<string, string> created) => new(
-    [
-        .. modlist.Keywords.Select(k => (EditorId: AsciiText.Lower(modlist.KeywordEditorId(k) ?? ""), Keyword: new KidKeyword(k, null)))
-            .Concat(created.Select(c => (EditorId: c.Key, Keyword: new KidKeyword(null, c.Value))))
-            .Where(e => e.EditorId.Length > 0)
-            .OrderBy(e => e.EditorId, StringComparer.Ordinal),
-    ]);
+    /// <summary>The modlist's keywords and those created, made once for each set of keywords and keywords created.</summary>
+    public static KidEditorIds Of(IModlistContext modlist, IReadOnlyDictionary<string, string> created) =>
+        Kept.GetValue(modlist.Keywords, static _ => new(StringComparer.Ordinal))
+            .GetOrAdd(KeyOf(created), _ => new(
+            [
+                .. modlist.Keywords.Select(k => (EditorId: AsciiText.Lower(modlist.KeywordEditorId(k) ?? ""), Keyword: new KidKeyword(k, null)))
+                    .Concat(created.Select(c => (EditorId: c.Key, Keyword: new KidKeyword(null, c.Value))))
+                    .Where(e => e.EditorId.Length > 0)
+                    .OrderBy(e => e.EditorId, StringComparer.Ordinal),
+            ]));
+
+    /// <summary>A short key for the keywords created, equal for equal sets.</summary>
+    public static string KeyOf(IReadOnlyDictionary<string, string> created) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+            string.Join('\n', created.OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => $"{c.Key}={c.Value}")))));
+
+    // by the modlist's keywords, each set of keywords created's
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IEnumerable<Mutagen.Bethesda.Plugins.FormKey>, ConcurrentDictionary<string, KidEditorIds>> Kept = [];
 
     /// <summary>The keyword of the first editor ID holding the lowercase needle; null when none does.</summary>
     public KidKeyword? FirstHolding(string needle) => _found.GetOrAdd(needle, n =>

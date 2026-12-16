@@ -61,11 +61,26 @@ internal sealed class SkyPatcherRules
             ? rule.Filter
             : null;
 
+    // an installed file is read once while po3 Tweaks stays as it is
     private void ReadFile(IModlistContext modlist, SkyPatcherFolder folder, string path, bool editorIds, List<Rule> read)
+    {
+        var file = InstalledReads.Of(modlist, path, "skypatcher file", $"{folder.Name}\n{editorIds}", () => Parse(modlist, folder, path, editorIds));
+        read.AddRange(file.Rules);
+        foreach (var (problem, source) in file.Problems)
+        {
+            _problems.Add(problem, source);
+        }
+    }
+
+    private sealed record Parsed(IReadOnlyList<Rule> Rules, IReadOnlyList<(string Problem, string Source)> Problems);
+
+    private static Parsed Parse(IModlistContext modlist, SkyPatcherFolder folder, string path, bool editorIds)
     {
         using var stream = modlist.OpenFile(path)!;
         using var reader = new StreamReader(stream, Encoding.Latin1, detectEncodingFromByteOrderMarks: false);
         var lines = reader.ReadToEnd().Split('\n');
+        List<Rule> rules = [];
+        List<(string, string)> problems = [];
         for (var i = 0; i < lines.Length; i++)
         {
             if (SkyPatcherText.Parse(lines[i]) is not { } text)
@@ -75,12 +90,10 @@ internal sealed class SkyPatcherRules
             var source = new RuleSource(path, i + 1);
             foreach (var rule in folder.Read(new SkyPatcherLineReader(text, modlist, editorIds)))
             {
-                read.Add(rule with { Source = source });
-                foreach (var problem in RuleProblems.Of(rule))
-                {
-                    _problems.Add(problem, source.ToString());
-                }
+                rules.Add(rule with { Source = source });
+                problems.AddRange(RuleProblems.Of(rule).Select(p => (p, source.ToString())));
             }
         }
+        return new Parsed(rules, problems);
     }
 }

@@ -17,7 +17,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
     private readonly ILookup<KidKeyword, KidKeyword> _excluding;
     private readonly HashSet<(KidKeyword, KidKeyword)> _exclusions;
     private readonly Lock _changesGate = new();
-    private (KidRuntimeLayer Before, Dictionary<string, KidIndex?> ByType)? _changes;
+    private (KidRuntimeLayer Before, Lazy<Dictionary<string, KidIndex?>> ByType)? _changes;
     private readonly bool _tweaks;
 
     internal KidRuntimeLayer(IModlistContext modlist, KidRules rules)
@@ -118,22 +118,29 @@ public sealed class KidRuntimeLayer : RuleRunLayer
     // the type may run otherwise; a type missing ran alike
     private Dictionary<string, KidIndex?> ChangesFrom(KidRuntimeLayer earlier)
     {
+        Lazy<Dictionary<string, KidIndex?>> changes;
         lock (_changesGate)
         {
-            if (_changes is { } known && ReferenceEquals(known.Before, earlier))
+            if (_changes is not { } known || !ReferenceEquals(known.Before, earlier))
             {
-                return known.ByType;
+                _changes = known = (earlier, new Lazy<Dictionary<string, KidIndex?>>(() => Diff(earlier)));
             }
+            changes = known.ByType;
         }
+        return changes.Value;
+    }
+
+    private Dictionary<string, KidIndex?> Diff(KidRuntimeLayer earlier)
+    {
         var byType = new Dictionary<string, KidIndex?>(StringComparer.Ordinal);
         foreach (var type in _byType.Keys.Union(earlier._byType.Keys))
         {
             IReadOnlyList<KidLine> mine = _byType.TryGetValue(type, out var own) ? [.. own.Nodes.SelectMany(n => n.Lines)] : [];
             IReadOnlyList<KidLine> theirs = earlier._byType.TryGetValue(type, out var other) ? [.. other.Nodes.SelectMany(n => n.Lines)] : [];
-            var kept = mine.Select(l => l.Rule).ToHashSet();
+            var kept = mine.Select(l => l.Rule).ToHashSet(RuleContent.Instance);
             kept.IntersectWith(theirs.Select(l => l.Rule));
             List<KidLine> changed = [.. mine.Concat(theirs).Where(l => !kept.Contains(l.Rule))];
-            var reordered = !mine.Select(l => l.Rule).Where(kept.Contains).SequenceEqual(theirs.Select(l => l.Rule).Where(kept.Contains));
+            var reordered = !mine.Select(l => l.Rule).Where(kept.Contains).SequenceEqual(theirs.Select(l => l.Rule).Where(kept.Contains), RuleContent.Instance);
             if (reordered)
             {
                 byType[type] = null;
@@ -143,10 +150,6 @@ public sealed class KidRuntimeLayer : RuleRunLayer
                 var index = new KidIndex([.. changed.GroupBy(l => l.Keyword).Select(g => new KidNode(g.Key, [.. g]))], _modlist);
                 byType[type] = index.Scans ? null : index;
             }
-        }
-        lock (_changesGate)
-        {
-            _changes = (earlier, byType);
         }
         return byType;
     }

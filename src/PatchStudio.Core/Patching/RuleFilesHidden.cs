@@ -16,6 +16,8 @@ internal sealed class RuleFilesHidden(IModlistContext modlist, IReadOnlyCollecti
 
     public override Stream? OpenFile(string path) => Hidden(path) ? null : Inner.OpenFile(path);
 
+    public override InstalledFile? Installed(string path) => Hidden(path) ? null : Inner.Installed(path);
+
     public override IEnumerable<string> FilesUnder(string folder, bool nested = true) => Inner.FilesUnder(folder, nested).Where(p => !Hidden(p));
 
     /// <summary>Whether the file sits where a framework reads rule files: under one of its roots, or where its name alone places it.</summary>

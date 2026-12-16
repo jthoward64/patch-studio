@@ -50,6 +50,11 @@ public interface IModlistContext
     /// <returns>The winning loose or archived file; null when there is none.</returns>
     Stream? OpenFile(string path);
 
+    /// <summary>The installed file at the path, to key what is read from it; null when the modlist installs none there, as for a file a project's
+    /// layer gives.</summary>
+    /// <param name="path">Relative to the data folder, either separator, any case.</param>
+    InstalledFile? Installed(string path) => null;
+
     /// <summary>Paths of the files under a folder of the data folder; an empty folder is the data folder.</summary>
     /// <param name="folder">Relative to the data folder, either separator, any case.</param>
     /// <param name="nested">Whether files in the folders under it count too, at any depth.</param>

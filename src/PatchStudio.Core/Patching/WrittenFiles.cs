@@ -20,6 +20,8 @@ internal sealed class WrittenFiles(IModlistContext modlist, IReadOnlyDictionary<
     public override Stream? OpenFile(string path) =>
         _files.TryGetValue(DataPath.Normalize(path), out var content) ? new MemoryStream(content, writable: false) : Inner.OpenFile(path);
 
+    public override InstalledFile? Installed(string path) => _files.ContainsKey(DataPath.Normalize(path)) ? null : Inner.Installed(path);
+
     public override IEnumerable<string> FilesUnder(string folder, bool nested = true) =>
         Inner.FilesUnder(folder, nested).Concat(_files.Keys.Where(p => DataPath.IsUnder(p, folder, nested))).Distinct(StringComparer.OrdinalIgnoreCase);
 }

@@ -56,6 +56,12 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
         return Inner.OpenFile(path);
     }
 
+    public override InstalledFile? Installed(string path)
+    {
+        Read.File(path);
+        return Inner.Installed(path);
+    }
+
     public override IEnumerable<string> FilesUnder(string folder, bool nested = true)
     {
         Read.Listing(folder);

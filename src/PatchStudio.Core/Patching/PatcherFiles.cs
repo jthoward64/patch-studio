@@ -36,6 +36,12 @@ internal sealed class PatcherFiles(IModlistContext modlist, ILogger log) : Forwa
         return opened;
     }
 
+    public override InstalledFile? Installed(string path)
+    {
+        Read.File(path);
+        return Inner.Installed(path);
+    }
+
     public override IEnumerable<string> FilesUnder(string folder, bool nested = true)
     {
         Read.Listing(folder);

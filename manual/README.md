@@ -19,8 +19,12 @@ The site is written to `manual/_site`. Add `--serve` to read it at <http://local
 manual/shots.sh FOLDER [SHOT...]
 ```
 
-It builds `Shots/`, opens the app's main window over a made-up modlist in a virtual KWin and writes one PNG per shot.
-It needs `kwin_wayland`, `dbus-run-session` and a systemd user session. `Shots/Shot.cs` lists the shots.
+It builds `Shots/`, opens the app's main window over a made-up modlist in a virtual KWin and writes one lossless
+WebP per shot. It needs `kwin_wayland`, `dbus-run-session`, `ffmpeg` and a systemd user session. `Shots/Shot.cs` lists
+the shots.
 
-The sample outfit's meshes are those of `tests/assets/`, which may be redistributed as test data only, so images showing
-them are not to be published.
+Menus and flyouts open inside the window, so that a shot of it includes them. Two runs on one machine give the same
+pixels; another machine's fonts may not.
+
+A shot can outline controls, number them and crop to them (`stage.Marks`). It marks the controls themselves, wherever the
+layout puts them, and fails when one does not show.

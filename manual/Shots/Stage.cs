@@ -3,13 +3,16 @@
 
 using System.Diagnostics;
 using System.Reactive.Linq;
+using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering.Composition;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using PatchStudio.Core.Patchers;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views;
+using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Manual.Shots;
 
@@ -32,6 +35,9 @@ internal sealed class Stage : IDisposable
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
         _window = new MainWindow { ViewModel = main, Width = 1400, Height = 900, RequestedThemeVariant = ThemeVariant.Dark };
     }
+
+    /// <summary>What to draw over the picture once it is taken.</summary>
+    public Marks Marks { get; } = new();
 
     public ProjectViewModel Project => _window.ViewModel!.Project!;
 
@@ -63,6 +69,7 @@ internal sealed class Stage : IDisposable
         var records = Project.Records!;
         records.Kind ??= records.Kinds.Single(k => k.Name == "Armor");
         await Until(() => records is { Status: null, ListSettled: true, Rows.Count: > 0 }, "the records").ConfigureAwait(true);
+        await Until(() => _window.GetVisualDescendants().OfType<DataGridRow>().Any(r => r is { IsLoaded: true, IsEffectivelyVisible: true } && r.FindAncestorOfType<RecordListView>() is not null), "the record list").ConfigureAwait(true);
     }
 
     /// <summary>Selects a record by name, as a click in the list does.</summary>
@@ -78,6 +85,41 @@ internal sealed class Stage : IDisposable
     /// <summary>Brings a panel to the front, as the View menu does.</summary>
     public void ShowPanel(string id) => Project.ShowPanel.Execute(id).Subscribe();
 
+    /// <summary>Opens a menu of the menu bar, and the submenus within it, by what they are called.</summary>
+    public async Task OpenMenu(params IReadOnlyList<string> headers)
+    {
+        ItemsControl menu = _window.GetVisualDescendants().OfType<Menu>().First();
+        foreach (var header in headers)
+        {
+            var item = menu.Items.OfType<MenuItem>().Single(i => Equals(i.Header, header));
+            // a submenu opens beside its item, once that has a place
+            await Until(() => item is { IsLoaded: true, IsArrangeValid: true }, $"the menu item {header}").ConfigureAwait(true);
+            item.Open();
+            menu = item;
+        }
+    }
+
+    /// <summary>Opens the flyout of a button of the record list.</summary>
+    public void OpenRecordsFlyout(string button)
+    {
+        var target = Records.FindControl<Button>(button)!;
+        target.Flyout!.ShowAt(target);
+    }
+
+    /// <summary>Opens the menu of the selected record's row, under its name.</summary>
+    public void OpenRowMenu()
+    {
+        var name = Project.Records!.Selected!.Name;
+        var grid = Records.FindControl<DataGrid>("Records")!;
+        var menu = (MenuFlyout)grid.ContextFlyout!;
+        // there is no pointer to open it at
+        menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
+        menu.ShowAt(grid.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == name && t.IsEffectivelyVisible));
+    }
+
+    /// <summary>The record list's panel.</summary>
+    public RecordListView Records => _window.GetVisualDescendants().OfType<RecordListView>().Single();
+
     public static async Task Until(Func<bool> condition, string what)
     {
         var waited = Stopwatch.StartNew();
@@ -91,7 +133,7 @@ internal sealed class Stage : IDisposable
         }
     }
 
-    /// <summary>Saves the window once it has stopped changing.</summary>
+    /// <summary>Saves the window as a lossless WebP once it has stopped changing, with its marks.</summary>
     public async Task Save(string path)
     {
         byte[] last = [];
@@ -107,7 +149,7 @@ internal sealed class Stage : IDisposable
                 throw new TimeoutException($"the window was still changing after {Patience.TotalSeconds} seconds");
             }
         }
-        await File.WriteAllBytesAsync(path, last).ConfigureAwait(true);
+        await WriteWebP(path, Marks.Apply(last)).ConfigureAwait(true);
     }
 
     // the compositor's own picture, which unlike a render target holds what OpenGL controls drew
@@ -118,6 +160,26 @@ internal sealed class Stage : IDisposable
         using var png = new MemoryStream();
         shot.Save(png, PngBitmapEncoderOptions.Default);
         return png.ToArray();
+    }
+
+    // Skia's own encoder has no setting for the compression level, and its lossless files are nearly twice the size
+    private static async Task WriteWebP(string path, byte[] png)
+    {
+        // of a lossless picture, the quality is how hard to look for a smaller file
+        var start = new ProcessStartInfo("ffmpeg", ["-v", "error", "-f", "png_pipe", "-i", "-", "-c:v", "libwebp", "-lossless", "1", "-compression_level", "6", "-quality", "100", "-f", "webp", "-y", path])
+        {
+            RedirectStandardInput = true,
+        };
+        using var ffmpeg = Process.Start(start)!;
+        await using (var input = ffmpeg.StandardInput.BaseStream.ConfigureAwait(true))
+        {
+            await ffmpeg.StandardInput.BaseStream.WriteAsync(png).ConfigureAwait(true);
+        }
+        await ffmpeg.WaitForExitAsync().ConfigureAwait(true);
+        if (ffmpeg.ExitCode != 0)
+        {
+            throw new InvalidOperationException($"ffmpeg ended with {ffmpeg.ExitCode} writing {path}");
+        }
     }
 
     public void Dispose()

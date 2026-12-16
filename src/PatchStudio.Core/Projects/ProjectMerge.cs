@@ -26,7 +26,7 @@ public static class ProjectMerge
         return
         [
             .. source.Layers.Where(l => chosen.Contains(l.Id))
-                .Select(l => new MergeGap(l.Name, FormRemap.Named(l).Count(left.Contains)))
+                .Select(l => new MergeGap(l.Name, FormRemap.Named(l).Concat(l.Carried.SelectMany(r => r.EnumerateFormLinks().Select(k => k.FormKey))).Distinct().Count(left.Contains)))
                 .Where(g => g.Records > 0),
         ];
     }
@@ -83,7 +83,7 @@ public static class ProjectMerge
         return project with { Flags = flags, Dismissals = dismissals };
     }
 
-    // the layer under its new ID, every form it names and every record it stores as they are here
+    // the layer under its new ID, every form it names, every record it stores and every record its run was asked about as they are here
     private static RulesLayer Moved(RulesLayer layer, string id, Dictionary<FormKey, FormKey> forms)
     {
         List<IMajorRecordGetter> carried = [];
@@ -93,6 +93,13 @@ public static class ProjectMerge
             copy.RemapLinks(forms);
             carried.Add(copy);
         }
-        return FormRemap.Layer(layer, f => forms.GetValueOrDefault(f, f)) with { Id = id, Carried = carried };
+        return FormRemap.Layer(layer, f => forms.GetValueOrDefault(f, f)) with
+        {
+            Id = id,
+            Carried = carried,
+            Run = layer.Run is { } run
+                ? run with { Inputs = run.Inputs with { Asked = run.Inputs.Asked.ToDictionary(a => forms.GetValueOrDefault(a.Key, a.Key), a => a.Value) } }
+                : null,
+        };
     }
 }

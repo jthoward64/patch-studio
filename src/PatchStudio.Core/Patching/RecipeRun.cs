@@ -12,7 +12,8 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Removed">Replaced Traits the project applied that were not suggested again, each with its record.</param>
 /// <param name="Unkeyworded">Keywords a record's plugin or a runtime framework gives for replaced Traits that were not suggested again.</param>
 /// <param name="Restored">Keywords a record's plugin or a runtime framework gives for replaced Traits picked again, which the project's own rules took off.</param>
-/// <param name="Made">The Edits Recipes made on records themselves, as the user's own, each in place of the user's Edit to the same part.</param>
+/// <param name="Made">When running: the records the run creates, then the Edits Recipes made on the records asked about and on records the run
+/// made, for a generated layer of their own.</param>
 public sealed record RecipeRun(
     IReadOnlyList<SuggestionState> Suggestions, IReadOnlyList<(string Trait, FormKey Record)> Removed, IReadOnlyList<(KeywordRef Keyword, FormKey Record)> Unkeyworded,
     IReadOnlyList<(KeywordRef Keyword, FormKey Record)> Restored, IReadOnlyList<ProjectAction> Made)

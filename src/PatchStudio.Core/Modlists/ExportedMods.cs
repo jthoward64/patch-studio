@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PatchStudio.Core.Modlists;
 
-/// <summary>Folders PatchStudio exports into carry a marker listing what it wrote; a mod folder with one is never read as part of a modlist.</summary>
+/// <summary>Folders PatchStudio exports into carry a marker listing what it wrote, so a later export replaces and removes only those files.</summary>
 /// <remarks>Only listed files are ever removed, and paths compare without case, so a file just written is never taken for a stale one.</remarks>
 public static partial class ExportedMods
 {

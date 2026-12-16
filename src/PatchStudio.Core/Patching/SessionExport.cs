@@ -8,6 +8,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Patching;
@@ -21,6 +22,7 @@ internal sealed class SessionExport
     private readonly Func<SessionState> _state;
     private readonly EspWriter _plugin;
     private readonly GameRelease _release;
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<RulesLayer, Dictionary<FormKey, IMajorRecordGetter>> _carried = [];
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="resolver">Finds the load order's records.</param>
@@ -78,10 +80,11 @@ internal sealed class SessionExport
     }
 
     // the record as the last layer carrying the field onto it stores it
-    private static IMajorRecordGetter? Carrier(SessionState state, FormKey record, string field) =>
+    private IMajorRecordGetter? Carrier(SessionState state, FormKey record, string field) =>
         state.Replay.AllOn[record].LastOrDefault(e => e.Edit.Change is CarryField carry && carry.Field == field)?.Origin.Own()?.Layer is { } layer
-            ? state.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Carried.FirstOrDefault(r => r.FormKey == record)
-            : null;
+            && state.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } held
+                ? _carried.GetValue(held, static l => l.Carried.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey)).GetValueOrDefault(record)
+                : null;
 
     private static bool IsPlugin(IWriter writer) => writer.Info.Id is EspWriter.Id or SpriggitWriter.Id;
 

@@ -54,6 +54,32 @@ public sealed class ProjectMergeTests
         ProjectMerge.Gaps(source, new HashSet<string> { "1", "2" }).ShouldBeEmpty();
     }
 
+    [Fact]
+    public void ARunLayerBroughtInKeepsTheRecordsItWasAskedAboutUnderTheirIdsHereAndLinksInItsStoredRecordsCountAsGaps()
+    {
+        var stored = new Armor(Cuirass, SkyrimRelease.SkyrimSE) { EditorID = "Cuirass", Keywords = [new FormLink<IKeywordGetter>(Made)] };
+        RulesLayer[] layers =
+        [
+            new RulesLayer("1", "Makes", EspWriter.Id, [], [new CreateRecord("Keyword", Made, "PS_Made")]),
+            new RulesLayer("2", "Carries", EspWriter.Id, [new Rule(new FormIs(Cuirass), [new CarryField("Keywords")])], [])
+            {
+                Carried = [stored],
+                Run = new LayerRun("making", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch)
+                {
+                    Inputs = RunInputs.None with { Asked = new Dictionary<FormKey, string> { [Made] = "made", [Cuirass] = "cuirass" } },
+                },
+            },
+        ];
+        var source = new Project("Source", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "1");
+
+        var merged = ProjectMerge.Merge(Project.Of([new CreateRecord("Keyword", Here, "PS_Here")], "Target"), source, new HashSet<string> { "1", "2" }, GameRelease.SkyrimSE);
+
+        var moved = new FormKey(ProjectRecords.Plugin, ProjectRecords.First(GameRelease.SkyrimSE, null));
+        merged.Layers.Single(l => l.Name == "Carries").Run!.Inputs.Asked.ShouldBe(new Dictionary<FormKey, string> { [moved] = "made", [Cuirass] = "cuirass" }, ignoreOrder: true);
+        ProjectMerge.Gaps(source, new HashSet<string> { "2" }).ShouldBe([new MergeGap("Carries", 1)]);
+        ProjectMerge.Gaps(source, new HashSet<string> { "1", "2" }).ShouldBeEmpty();
+    }
+
     // a rule naming the form in nested filters, a form list pair and a condition
     private static Rule Linking(FormKey form) => new(
         new AllOf([new HasKeyword(new KeywordForm(form)), new Negated(new LinksTo(RecordLink.Location, form))]),

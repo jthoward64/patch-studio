@@ -62,7 +62,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
                     await act.Execute(masks);
                 }
             },
-            this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.Made.Origin.Own() is not null)));
+            this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.Made.Origin.Own()?.Layer is not null)));
         Edit = ReactiveCommand.CreateFromTask(() => EditAsync(SelectedRows), this.WhenAnyValue(e => e.SelectedRows).Select(rows => Shared(rows) is not null));
         _type = ReactiveCommand.CreateFromTask<(EditRowViewModel Row, string Text)>(typed => TypeAsync([typed.Row], typed.Text));
         _flip = ReactiveCommand.CreateFromTask<EditRowViewModel>(row => ChangeAsync([row], InlineEdits.Flipping((SetRecordFlag)row.Made.Edit.Change)));

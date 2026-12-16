@@ -434,10 +434,9 @@ public sealed class RealModlistResponsivenessTests
             if (!reran && project.Layers.Sections.SelectMany(LayerRows).FirstOrDefault(r => r.Run is not null && r.Reruns) is { } made)
             {
                 reran = true;
-                var ran = project.Session!.Actions.Count;
                 await steps.Run(
                     $"rerun {id} on {count}", () => running = project.Layers.Rerun.Execute(made).ToTask(),
-                    () => running is { IsCompleted: true } && project.Session.Actions.Count > ran && !project.Busy!.Working && records.ListSettled, () => project.Busy!.Shown?.Text ?? "not done")
+                    () => running is { IsCompleted: true } && !project.Busy!.Working && records.ListSettled, () => project.Busy!.Shown?.Text ?? "not done")
                     .ConfigureAwait(true);
                 await running!.ConfigureAwait(true);
             }

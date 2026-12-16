@@ -26,7 +26,8 @@ internal sealed class PanelViews : IDataTemplate
         {
             RecordsPanel records => new RecordListView(records),
             LayersPanel => new LayersView(),
-            TraitsPanel or KeptTraitsPanel => new TraitsDocumentView(),
+            TraitsPanel => new TraitsDocumentView(),
+            KeptTraitsPanel => new TraitsDocumentView { Classes = { "kept" } },
             InspectorPanel => new InspectorView(),
             PreviewsPanel => new PreviewsView(),
             ModelPanel => new ModelView(),

@@ -249,6 +249,9 @@
   <data name="RecordsKeepTraits" xml:space="preserve">
     <value>Ouvrir dans un nouvel onglet de l'Éditeur</value>
   </data>
+  <data name="KeptTabTip" xml:space="preserve">
+    <value>Épinglé : ne suit pas la sélection</value>
+  </data>
   <data name="EditsLayer" xml:space="preserve">
     <value>Modifications</value>
   </data>

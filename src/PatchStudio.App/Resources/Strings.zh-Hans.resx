@@ -261,6 +261,9 @@
   <data name="RecordsKeepTraits" xml:space="preserve">
     <value>在新的编辑器标签页中打开</value>
   </data>
+  <data name="KeptTabTip" xml:space="preserve">
+    <value>已固定：不跟随所选内容</value>
+  </data>
   <data name="EditsLayer" xml:space="preserve">
     <value>修改项</value>
   </data>

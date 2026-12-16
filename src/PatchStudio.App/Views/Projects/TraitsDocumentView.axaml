@@ -10,43 +10,55 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:t="using:PatchStudio.Views.Traits"
              x:Class="PatchStudio.Views.Projects.TraitsDocumentView"
              x:DataType="vm:TraitsDocumentViewModel">
-  <DockPanel Margin="{StaticResource EditorPadding}">
-    <DockPanel DockPanel.Dock="Top" Margin="{StaticResource EditorBarMargin}">
-      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
-        <ToggleButton Content="{x:Static res:Strings.TraitsTitle}" IsChecked="{Binding ShowsTraits}" ToolTip.Tip="{x:Static res:Strings.TraitsViewTip}" />
-        <ToggleButton Content="{x:Static res:Strings.EditsView}" IsChecked="{Binding ShowsEdits}" ToolTip.Tip="{x:Static res:Strings.EditsViewTip}" />
-        <ToggleButton Content="{x:Static res:Strings.RulesView}" IsChecked="{Binding ShowsRules}" ToolTip.Tip="{x:Static res:Strings.RulesViewTip}" />
-        <ToggleButton Content="{x:Static res:Strings.OutfitView}" IsChecked="{Binding ShowsOutfit}" ToolTip.Tip="{x:Static res:Strings.OutfitViewTip}" IsVisible="{Binding OffersOutfit}" />
-      </StackPanel>
-      <ItemsControl Classes="segments" ItemsSource="{Binding Flags.Choices}" IsVisible="{Binding Flags.HasRecords}" HorizontalAlignment="Left" VerticalAlignment="Center">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:FlagChoice">
-            <ToggleButton IsChecked="{Binding IsChosen}" Classes.partial="{Binding IsPartial}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
-              <Viewbox Width="14" Height="14">
-                <Path Classes="glyph" Data="{Binding Flag, Converter={x:Static p:FlagIcons.Glyph}}" Fill="{Binding Flag, Converter={x:Static p:FlagIcons.Brush}}" />
-              </Viewbox>
-            </ToggleButton>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </DockPanel>
-    <Grid>
-      <t:TraitsView DataContext="{Binding Traits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsTraits}" />
-      <p:EditsView DataContext="{Binding Edits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsEdits}" />
-      <p:RulesView DataContext="{Binding Rules}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsRules}" />
-      <DockPanel IsVisible="{Binding ShowsOutfit}">
-        <DockPanel DockPanel.Dock="Top" Margin="{StaticResource SectionMargin}">
-          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.OutfitReset}" Command="{Binding Traits.Outfit.Reset}" ToolTip.Tip="{x:Static res:Strings.OutfitResetTip}"
-                  Margin="4,0,0,0" />
-          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.OutfitAuto}" Command="{Binding Traits.Outfit.TakeSuggested}" ToolTip.Tip="{x:Static res:Strings.OutfitAutoTip}"
-                  Margin="4,0,0,0" IsVisible="{Binding Traits.Outfit.Suggested, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <t:PresetsBar DataContext="{Binding Traits.Presets}" />
-        </DockPanel>
-        <t:OutfitView DataContext="{Binding Traits.Outfit}" />
+  <UserControl.Styles>
+    <Style Selector="Border#Frame">
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <!-- a kept tab, which does not follow the selection -->
+    <Style Selector="p|TraitsDocumentView.kept Border#Frame">
+      <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
+    </Style>
+  </UserControl.Styles>
+  <Border x:Name="Frame">
+    <DockPanel Margin="{StaticResource EditorPadding}">
+      <DockPanel DockPanel.Dock="Top" Margin="{StaticResource EditorBarMargin}">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
+          <ToggleButton Content="{x:Static res:Strings.TraitsTitle}" IsChecked="{Binding ShowsTraits}" ToolTip.Tip="{x:Static res:Strings.TraitsViewTip}" />
+          <ToggleButton Content="{x:Static res:Strings.EditsView}" IsChecked="{Binding ShowsEdits}" ToolTip.Tip="{x:Static res:Strings.EditsViewTip}" />
+          <ToggleButton Content="{x:Static res:Strings.RulesView}" IsChecked="{Binding ShowsRules}" ToolTip.Tip="{x:Static res:Strings.RulesViewTip}" />
+          <ToggleButton Content="{x:Static res:Strings.OutfitView}" IsChecked="{Binding ShowsOutfit}" ToolTip.Tip="{x:Static res:Strings.OutfitViewTip}" IsVisible="{Binding OffersOutfit}" />
+        </StackPanel>
+        <ItemsControl Classes="segments" ItemsSource="{Binding Flags.Choices}" IsVisible="{Binding Flags.HasRecords}" HorizontalAlignment="Left" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FlagChoice">
+              <ToggleButton IsChecked="{Binding IsChosen}" Classes.partial="{Binding IsPartial}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                <Viewbox Width="14" Height="14">
+                  <Path Classes="glyph" Data="{Binding Flag, Converter={x:Static p:FlagIcons.Glyph}}" Fill="{Binding Flag, Converter={x:Static p:FlagIcons.Brush}}" />
+                </Viewbox>
+              </ToggleButton>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </DockPanel>
-    </Grid>
-  </DockPanel>
+      <Grid>
+        <t:TraitsView DataContext="{Binding Traits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsTraits}" />
+        <p:EditsView DataContext="{Binding Edits}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsEdits}" />
+        <p:RulesView DataContext="{Binding Rules}" IsVisible="{Binding $parent[p:TraitsDocumentView].((vm:TraitsDocumentViewModel)DataContext).ShowsRules}" />
+        <DockPanel IsVisible="{Binding ShowsOutfit}">
+          <DockPanel DockPanel.Dock="Top" Margin="{StaticResource SectionMargin}">
+            <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.OutfitReset}" Command="{Binding Traits.Outfit.Reset}" ToolTip.Tip="{x:Static res:Strings.OutfitResetTip}"
+                    Margin="4,0,0,0" />
+            <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.OutfitAuto}" Command="{Binding Traits.Outfit.TakeSuggested}" ToolTip.Tip="{x:Static res:Strings.OutfitAutoTip}"
+                    Margin="4,0,0,0" IsVisible="{Binding Traits.Outfit.Suggested, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <t:PresetsBar DataContext="{Binding Traits.Presets}" />
+          </DockPanel>
+          <t:OutfitView DataContext="{Binding Traits.Outfit}" />
+        </DockPanel>
+      </Grid>
+    </DockPanel>
+  </Border>
 </UserControl>

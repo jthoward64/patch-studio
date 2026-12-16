@@ -261,6 +261,9 @@
   <data name="RecordsKeepTraits" xml:space="preserve">
     <value>Abrir en una pestaña nueva del Editor</value>
   </data>
+  <data name="KeptTabTip" xml:space="preserve">
+    <value>Fijada: no sigue la selección</value>
+  </data>
   <data name="EditsLayer" xml:space="preserve">
     <value>Ediciones</value>
   </data>

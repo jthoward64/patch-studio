@@ -10,6 +10,13 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:res="using:PatchStudio.Resources"
              x:Class="PatchStudio.Views.Projects.ProjectView"
              x:DataType="vm:ProjectViewModel">
+  <UserControl.Styles>
+    <Style Selector="dock|DocumentControl">
+      <Setter Property="IconTemplate">
+        <panels:TabIcons />
+      </Setter>
+    </Style>
+  </UserControl.Styles>
   <Border Padding="{StaticResource PanelPadding}">
     <DockPanel>
       <StackPanel DockPanel.Dock="Top">

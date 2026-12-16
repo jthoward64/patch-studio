@@ -4,6 +4,9 @@
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
+using Avalonia.VisualTree;
 using Dock.Avalonia.Controls;
 using Dock.Model.Controls;
 using PatchStudio.Contract.Edits;
@@ -87,6 +90,43 @@ public sealed class KeptTraitsTests
         Documents(dock).VisibleDockables!.ShouldHaveSingleItem().ShouldBeOfType<TraitsPanel>();
         window.Close();
     });
+
+    [Fact]
+    public Task AKeptTabCarriesAPinAndFramesItsPanelWhileTheSelectionsTabDoesNeither() => Headless.Run(async () =>
+    {
+        using var game = Game();
+        using var project = await Opened(game).ConfigureAwait(true);
+        var view = new ProjectView { DataContext = project };
+        var window = new Window { Width = 1200, Height = 800, Content = view };
+        window.Show();
+        var dock = view.GetLogicalDescendants().OfType<DockControl>().Single();
+
+        await Keep(project, Row(project, "Plate Cuirass"), 1).ConfigureAwait(true);
+        await Ui.Until(() => Frame(view, kept: true) is not null, "the kept tab's panel").ConfigureAwait(true);
+
+        Pins(view, typeof(KeptTraitsPanel)).ShouldHaveSingleItem();
+        Pins(view, typeof(TraitsPanel)).ShouldBeEmpty();
+        var accent = window.TryFindResource("SemiColorPrimary", window.ActualThemeVariant, out var brush) ? brush : null;
+        Frame(view, kept: true)!.BorderBrush.ShouldBeSameAs(accent);
+
+        dock.Factory!.SetActiveDockable(Documents(dock).VisibleDockables!.OfType<TraitsPanel>().Single());
+        await Ui.Until(() => Frame(view, kept: false) is not null, "the selection's panel").ConfigureAwait(true);
+        Frame(view, kept: false)!.BorderBrush.ShouldBeOfType<ImmutableSolidColorBrush>().Color.ShouldBe(Colors.Transparent);
+        window.Close();
+    });
+
+    // the pins on the tabs of panels of a type, each with its tooltip
+    private static List<Viewbox> Pins(ProjectView view, Type panel) =>
+    [
+        .. view.GetVisualDescendants().OfType<DocumentTabStripItem>().Where(t => t.DataContext?.GetType() == panel)
+            .SelectMany(t => t.GetVisualDescendants().OfType<Viewbox>())
+            .Where(v => (ToolTip.GetTip(v) as string) == Resources.Strings.KeptTabTip),
+    ];
+
+    // the frame of the Traits panel in view, a kept tab's or the selection's
+    private static Border? Frame(ProjectView view, bool kept) =>
+        view.GetVisualDescendants().OfType<PatchStudio.Views.Projects.TraitsDocumentView>().Where(v => v.IsEffectivelyVisible && v.Classes.Contains("kept") == kept)
+            .SelectMany(v => v.GetVisualDescendants().OfType<Border>()).FirstOrDefault(b => b.Name == "Frame");
 
     private static IDocumentDock Documents(DockControl dock) => ProjectDockFactory.Dockables(dock.Layout!).OfType<IDocumentDock>().Single();
 

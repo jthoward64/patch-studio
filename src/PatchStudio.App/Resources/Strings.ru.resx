@@ -258,6 +258,9 @@
   <data name="RecordsKeepTraits" xml:space="preserve">
     <value>Открыть в новой вкладке редактора</value>
   </data>
+  <data name="KeptTabTip" xml:space="preserve">
+    <value>Закреплена: не следует за выделением</value>
+  </data>
   <data name="EditsLayer" xml:space="preserve">
     <value>Правки</value>
   </data>

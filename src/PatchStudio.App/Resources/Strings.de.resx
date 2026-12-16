@@ -240,6 +240,9 @@
   <data name="RecordsKeepTraits" xml:space="preserve">
     <value>In neuem Editor-Tab öffnen</value>
   </data>
+  <data name="KeptTabTip" xml:space="preserve">
+    <value>Behalten: folgt nicht der Auswahl</value>
+  </data>
   <data name="ProjectProblems" xml:space="preserve">
     <value>{0} Probleme</value>
   </data>

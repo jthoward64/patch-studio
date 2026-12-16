@@ -18,22 +18,22 @@ internal sealed record EditsSource(bool HasRecords, Func<ProjectSession, Cancell
         {
             return [];
         }
-        var hand = session.Hand;
-        var made = hand.Replay.EditsOn;
+        var now = session.Now;
+        var made = now.Replay.EditsOn;
         List<(RecordSummary, string, IReadOnlyList<AppliedEdit>)> edits = [];
         foreach (var (row, record) in target.Rows.Zip(session.Contexts(kind, target.Rows.Select(r => r.Record))))
         {
             cancel.ThrowIfCancellationRequested();
-            edits.Add((row.Record, row.Name, [.. made[record.FormKey], .. session.Baseline(record)]));
+            edits.Add((row.Record, row.Name, [.. made[record.FormKey], .. now.Baseline(record)]));
         }
-        return Rows(session, hand, edits.GroupBy(_ => kind));
+        return Rows(session, now, edits.GroupBy(_ => kind));
     });
 
     /// <summary>The Edits one layer makes, on records of every type.</summary>
     public static EditsSource Layer(string id) => new(true, (session, cancel) =>
     {
-        var hand = session.Hand;
-        var byRecord = hand.Replay.ByLayer[id].GroupBy(e => e.Edit.Target).ToList();
+        var now = session.Now;
+        var byRecord = now.Replay.ByLayer[id].GroupBy(e => e.Edit.Target).ToList();
         var kinds = FormKinds.Of(session, [.. byRecord.Select(g => g.Key)]);
         List<(RecordKind Kind, (RecordSummary, string, IReadOnlyList<AppliedEdit>) Record)> edits = [];
         foreach (var record in byRecord)
@@ -44,17 +44,17 @@ internal sealed record EditsSource(bool HasRecords, Func<ProjectSession, Cancell
                 edits.Add((kind, (summary, Traits.LinkChoice.Of(summary), [.. record])));
             }
         }
-        return Rows(session, hand, edits.OrderBy(e => e.Record.Item2, StringComparer.CurrentCulture).GroupBy(e => e.Kind, e => e.Record));
+        return Rows(session, now, edits.OrderBy(e => e.Record.Item2, StringComparer.CurrentCulture).GroupBy(e => e.Kind, e => e.Record));
     });
 
-    private static List<EditRowViewModel> Rows(ProjectSession session, HandEdits hand, IEnumerable<IGrouping<RecordKind, (RecordSummary, string, IReadOnlyList<AppliedEdit> Edits)>> byKind)
+    private static List<EditRowViewModel> Rows(ProjectSession session, SessionSnapshot now, IEnumerable<IGrouping<RecordKind, (RecordSummary, string, IReadOnlyList<AppliedEdit> Edits)>> byKind)
     {
         List<IGrouping<RecordKind, (RecordSummary, string, IReadOnlyList<AppliedEdit> Edits)>> groups = [.. byKind];
         var forms = groups.SelectMany(g => g).SelectMany(r => r.Edits).Select(e => e.Edit.Change).ToList();
         var formName = FormNames.Of(session, Resources.ChangeText.Forms(forms));
-        return [.. groups.SelectMany(g => EditRows.Of(g.Key, g, formName, session.Patchers.TraitName, session.Modlist.ModOf, hand, HandLayer))];
+        return [.. groups.SelectMany(g => EditRows.Of(g.Key, g, formName, session.Patchers.TraitName, session.Modlist.ModOf, now.Hand, HandLayer))];
 
         string? HandLayer(AppliedEdit edit) =>
-            edit.Origin.Own() is { ByHand: true, Layer: { } id } && session.Project.Layers.FirstOrDefault(l => l.Id == id) is { Run: null } layer ? layer.Name : null;
+            edit.Origin.Own() is { ByHand: true, Layer: { } id } && now.Project.Layers.FirstOrDefault(l => l.Id == id) is { Run: null } layer ? layer.Name : null;
     }
 }

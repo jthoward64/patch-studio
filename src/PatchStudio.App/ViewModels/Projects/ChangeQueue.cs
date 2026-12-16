@@ -22,10 +22,10 @@ internal sealed class ChangeQueue : IDisposable
     /// <param name="session">The project.</param>
     /// <param name="change">The change.</param>
     /// <param name="shown">
-    /// Shows what the change left, told whether it changed the records the project created; runs on the UI thread before the next change
-    /// starts, and not once the queue is disposed.
+    /// Shows what the change left, given the session as the change left it and whether it changed the records the project created; runs on the UI
+    /// thread before the next change starts, and not once the queue is disposed.
     /// </param>
-    public Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action<ReplayResult, bool> shown)
+    public Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action<ReplayResult, SessionSnapshot, bool> shown)
     {
         _asked++;
         _changing.OnNext(new BusyWork(Strings.UpdatingProject, null));
@@ -51,10 +51,11 @@ internal sealed class ChangeQueue : IDisposable
         }
     }
 
-    private async Task RunAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action<ReplayResult, bool> shown)
+    private async Task RunAsync(
+        ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action<ReplayResult, SessionSnapshot, bool> shown)
     {
         var created = session.Created;
-        ReplayResult replay;
+        (ReplayResult Replay, SessionSnapshot Now) changed;
         var running = true;
         var progress = new Progress<ChangeProgress>(p =>
         {
@@ -65,7 +66,7 @@ internal sealed class ChangeQueue : IDisposable
         });
         try
         {
-            replay = await Task.Run(() => change(session, progress)).ConfigureAwait(true);
+            changed = await Task.Run(() => (change(session, progress), session.Now)).ConfigureAwait(true);
         }
         finally
         {
@@ -75,7 +76,7 @@ internal sealed class ChangeQueue : IDisposable
         {
             return;
         }
-        shown(replay, !created.SetEquals(session.Created));
+        shown(changed.Replay, changed.Now, !created.SetEquals(session.Created));
     }
 
     private static BusyWork Work(ChangeProgress progress) => new(

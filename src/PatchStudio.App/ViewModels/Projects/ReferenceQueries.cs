@@ -24,10 +24,11 @@ internal sealed class ReferenceQueries(Task<ProjectSession> session)
         return await Task.Run(() =>
         {
             var cells = open.Records.Catalog(open.Records.Kind("Cell"));
+            var now = open.Now;
             // the base the last runtime framework to swap it gives each reference, such as Base Object Swapper
             var swapped = references.GroupBy(r => r.Kind)
                 .SelectMany(g => open.Contexts(open.Records.PlacedKind(g.Key), g.Select(r => r.Summary)))
-                .Select(c => (c.FormKey, Base: open.Baseline(c).Select(e => e.Edit.Change).OfType<Contract.Edits.SetLink>()
+                .Select(c => (c.FormKey, Base: now.Baseline(c).Select(e => e.Edit.Change).OfType<Contract.Edits.SetLink>()
                     .LastOrDefault(s => s.Link == Contract.Edits.RecordLink.BaseObject)?.Value))
                 .Where(c => c.Base is not null)
                 .ToDictionary(c => c.FormKey, c => c.Base!.Value);

@@ -25,10 +25,11 @@ public static class Outfits
             return [];
         }
         var reader = RecordReaders.For(session.Records.Data.Source.Release);
-        var given = session.Replay.EditsOn;
+        var now = session.Now;
+        var given = now.Replay.EditsOn;
         // an item given out to an outfit joins it, the only change outfits take
         IEnumerable<FormKey> Given(IRecordContext outfit) =>
-            given[outfit.FormKey].Concat(session.Baseline(outfit)).Select(e => e.Edit.Change).OfType<DistributeItem>().Select(d => d.Item);
+            given[outfit.FormKey].Concat(now.Baseline(outfit)).Select(e => e.Edit.Change).OfType<DistributeItem>().Select(d => d.Item);
         return
         [
             .. session.Contexts(kind, session.Records.Catalog(kind).Records).AsParallel()

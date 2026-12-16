@@ -298,8 +298,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         {
             return;
         }
-        var missing = session.Replay.Problems.OfType<Core.Patching.RecordGone>().Count();
-        var untargeted = session.Project.Layers.Count(l => session.Writers.All(w => w.Info.Id != l.Target));
+        var now = session.Now;
+        var missing = now.Replay.Problems.OfType<Core.Patching.RecordGone>().Count();
+        var untargeted = now.Project.Layers.Count(l => session.Writers.All(w => w.Info.Id != l.Target));
         await ShowNotice.Handle(new NoticeList(
             Strings.RebindTitle, Formats.Format(Formats.RebindSummary, ModlistName, missing, untargeted), [])).ConfigureAwait(true);
     }
@@ -603,7 +604,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             Layers.Refresh();
             Records?.Offer([Core.Records.RecordKinds.All(Strings.RecordTypesAll), .. Session.Records.Kinds]);
             Records?.OfferFrameworks(Session.Frameworks);
-            Refresh(Session.Replay);
+            Refresh(Session.Now);
             _ = _leftOff.RestoreAsync(Session);
         }
         catch (Exception e)
@@ -655,10 +656,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         {
             return false;
         }
-        var before = session.Replay;
-        await ChangeAsync((s, p) => s.Rerun(layer, step, p)).ConfigureAwait(true);
-        var after = session.Replay;
-        if (ReferenceEquals(before, after) || session.LatestStep is not { } rerun)
+        ReplayResult? before = null, after = null;
+        await ChangeAsync((s, p) =>
+        {
+            before = s.Replay;
+            return after = s.Rerun(layer, step, p);
+        }).ConfigureAwait(true);
+        if (before is null || after is null || ReferenceEquals(before, after) || session.LatestStep is not { } rerun)
         {
             return false;
         }
@@ -755,9 +759,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     // what a change left is shown before the panels hear of it, applied between
     private Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null) =>
-        _changes.ApplyAsync(session, change, (replay, createdChanged) =>
+        _changes.ApplyAsync(session, change, (replay, now, createdChanged) =>
         {
-            Refresh(replay);
+            Refresh(now);
             if (createdChanged)
             {
                 Records?.Reload();
@@ -914,14 +918,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         ]);
     }
 
-    private void Refresh(ReplayResult replay)
+    private void Refresh(SessionSnapshot now)
     {
-        var session = Session!;
-        IsDirty = !session.SameAs(Saved);
-        CanUndo = session.CanUndo;
-        CanRedo = session.CanRedo;
+        var (session, replay) = (Session!, now.Replay);
+        IsDirty = !now.Project.SameAs(Saved);
+        CanUndo = now.CanUndo;
+        CanRedo = now.CanRedo;
         ShowAllProblems(session, replay);
-        var flags = session.Project.Flags;
+        var flags = now.Project.Flags;
         Records?.Mark(
             record => (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0) || replay.AllOn[record].Any(e => e.Origin.Own() is { ByHand: true }),
             record => flags.GetValueOrDefault(record),

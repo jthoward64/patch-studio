@@ -558,14 +558,10 @@ public sealed class ProjectSession
     public ReplayResult Replay => _history.State.Replay;
 
     /// <summary>The project's Edits, with those of the active layer a step into it can change, from one state.</summary>
-    public HandEdits Hand
-    {
-        get
-        {
-            var state = _history.State;
-            return HandEdits.Into(state.Replay, state.Project.Active);
-        }
-    }
+    public HandEdits Hand => Now.Hand;
+
+    /// <summary>The project, its Edits and what frameworks make of them as they stand, for reading several of them from one state.</summary>
+    public SessionSnapshot Now => new(_history.State);
 
     /// <summary>Counts each change to <see cref="Replay"/> and to what the frameworks make of it, for what is worked out from the project's Edits to
     /// know it is out of date.</summary>
@@ -839,7 +835,7 @@ public sealed class ProjectSession
     /// <summary>What a plugin export would need of its plugins; null when the Plugin target writes nothing.</summary>
     public PluginShape? PluginShape() => _export.PluginShape();
 
-    private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
+    internal static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
         state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);
 
     /// <summary>The Traits that apply to any of the records, as <see cref="Patching.TraitStates.For(PatcherSessions, ReplayResult, IReadOnlyList{IRecordContext}, IModlistContext, Func{IRecordContext, IEnumerable{AppliedEdit}}, Func{string, string?}?, CancellationToken)"/>

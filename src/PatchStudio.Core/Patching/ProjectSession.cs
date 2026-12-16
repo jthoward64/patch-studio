@@ -349,11 +349,27 @@ public sealed class ProjectSession
     }
 
     // whether a framework reading across records reads one whose Edits below differ from its live ones
-    private bool ReadersDiffer(SessionState state, LayersBelow below) => _readersDiffer.GetValue(below, b => new(() =>
+    private bool ReadersDiffer(SessionState state, LayersBelow below)
     {
-        HashSet<string> read = [.. state.Frameworks.Runtime.Layers.SelectMany(l => l.Info.Reads ?? Enumerable.Empty<string>())];
-        return read.Count > 0 && b.Differing.Any(k => read.Any(t => Modlist.IsRecordType(k, t) != false));
-    })).Value;
+        var differ = _readersDiffer.GetValue(below, b => new(() =>
+        {
+            HashSet<string> read = [.. state.Frameworks.Runtime.Layers.SelectMany(l => l.Info.Reads ?? Enumerable.Empty<string>())];
+            return read.Count > 0 && b.Differing.Any(k => read.Any(t => Modlist.IsRecordType(k, t) != false));
+        }));
+        try
+        {
+            return differ.Value;
+        }
+        catch
+        {
+            // a failure is not kept, so the next ask works it out again
+            if (_readersDiffer.TryGetValue(below, out var kept) && ReferenceEquals(kept, differ))
+            {
+                _readersDiffer.Remove(below);
+            }
+            throw;
+        }
+    }
 
     // the layers a run counts: those below the layer run again, or for a new run those through the active one
     private LayersBelow Counting(SessionState state, string? again) => _history.Below(state, LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order));

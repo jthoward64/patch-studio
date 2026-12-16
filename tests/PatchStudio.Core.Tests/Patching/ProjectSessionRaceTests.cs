@@ -56,4 +56,47 @@ public sealed class ProjectSessionRaceTests
         session.Replay.Traits.Keys.ShouldBe([cuirass, boots], ignoreOrder: true);
         session.EditVersion.ShouldBe(version + 2);
     }
+
+    [Fact]
+    public async Task ReadingTheProjectsRecordsNeverWaitsForWorkHoldingTheRecordsLock()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass").FormKey;
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), []);
+        session.Do([new AddRule(Contract.Rules.Rule.For(new Edit(cuirass, new SetName("Plate"))))]);
+        var records = typeof(ProjectSession).GetField("_records", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(session)!;
+        var gate = (Lock)records.GetType().GetField("_creating", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(records)!;
+
+        var armor = session.Records.FindKind("Armor")!;
+        var summary = session.Catalog(armor).Records.Single(r => r.FormKey == cuirass);
+
+        // as making the records the project creates holds it
+        using var held = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = new Thread(() =>
+        {
+            gate.Enter();
+            held.Set();
+            release.Wait(Limit);
+            gate.Exit();
+        });
+        holder.Start();
+        held.Wait(Limit, TestContext.Current.CancellationToken).ShouldBeTrue();
+        try
+        {
+            var reading = Task.Run(() => (session.Created.Count, session.Contexts(armor, [summary]).Single().FormKey), TestContext.Current.CancellationToken);
+            (await Task.WhenAny(reading, Task.Delay(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken)).ConfigureAwait(true)).ShouldBeSameAs(reading);
+            (await reading.ConfigureAwait(true)).ShouldBe((0, cuirass));
+        }
+        finally
+        {
+            release.Set();
+            holder.Join();
+        }
+    }
 }

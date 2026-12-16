@@ -283,7 +283,7 @@ public sealed class RealModlistResponsivenessTests
             await ProjectSteps.EveryRecord(project, records, steps, trait).ConfigureAwait(true);
             await ProjectSteps.LayerPanel(project, records, steps).ConfigureAwait(true);
             await ProjectSteps.Save(main, project, records, steps, config, trait).ConfigureAwait(true);
-            await ProjectSteps.Preview(steps, async () =>
+            await ProjectSteps.Preview(project, records, steps, trait, async () =>
             {
                 (closeExport, shown) = (new TaskCompletionSource(), new TaskCompletionSource<ExportViewModel>());
                 main.Export.Execute().Subscribe();

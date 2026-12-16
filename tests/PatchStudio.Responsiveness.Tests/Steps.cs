@@ -18,6 +18,7 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
     private readonly StallWatch _watch = new(threshold);
     private readonly List<StepTime> _done = [];
     private readonly List<string> _missed = [];
+    private readonly List<string> _blocking = [];
 
     /// <summary>The steps that went over their budget in every attempt, each saying what each attempt took.</summary>
     public IReadOnlyList<string> Missed => _missed;
@@ -68,6 +69,7 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
         var step = new StepName(_watch.Step.Number + 1, name);
         _watch.Step = step;
         Mark();
+        var blocking = GC.GetGCMemoryInfo(GCKind.FullBlocking).Index;
         var (paused, full, cpu, allocated) = (GC.GetTotalPauseDuration(), GC.CollectionCount(2), ThreadSchedule.Read().Cpu, GC.GetAllocatedBytesForCurrentThread());
         var clock = Stopwatch.StartNew();
         act();
@@ -82,10 +84,24 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
         var shown = clock.Elapsed;
         var settling = Stopwatch.StartNew();
         await Ui.Until(() => settling.Elapsed > settle, "the step to settle").ConfigureAwait(true);
+        if (GC.GetGCMemoryInfo(GCKind.FullBlocking) is { } last && last.Index != blocking)
+        {
+            _blocking.Add(Blocking(name, last));
+        }
         _done.Add(new StepTime(
             step, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full, ThreadSchedule.Read().Cpu - cpu, GC.GetAllocatedBytesForCurrentThread() - allocated,
             heap ? Live() : null));
         return shown;
+    }
+
+    // the last full blocking collection a step ran: what it collected, how long it paused, and how full the heap and memory were
+    private static string Blocking(string step, GCMemoryInfo info)
+    {
+        static long Mb(long bytes) => bytes / (1024 * 1024);
+        var pause = info.PauseDurations.ToArray().Aggregate(TimeSpan.Zero, (sum, p) => sum + p);
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"  {step}: gen {info.Generation}, {(info.Compacted ? "compacting" : "sweeping")}, paused {pause.TotalMilliseconds:F0} ms, heap {Mb(info.HeapSizeBytes)} MB, promoted {Mb(info.PromotedBytes)} MB, fragmented {Mb(info.FragmentedBytes)} MB, memory load {Mb(info.MemoryLoadBytes)} of {Mb(info.TotalAvailableMemoryBytes)} MB (high {Mb(info.HighMemoryLoadThresholdBytes)} MB), committed {Mb(info.TotalCommittedBytes)} MB");
     }
 
     private static long Live()
@@ -101,7 +117,17 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
     public string Report(string modlist, string? failure)
     {
         using var self = Process.GetCurrentProcess();
-        return ResponsivenessReport.Of(modlist, failure, _missed, self.PeakWorkingSet64, _done, _watch.Stalls());
+        return ResponsivenessReport.Of(modlist, failure, _missed, self.PeakWorkingSet64, _done, _watch.Stalls()) + Blockings();
+    }
+
+    private string Blockings()
+    {
+        var text = new System.Text.StringBuilder("\nfull blocking collections, the last of each step that ran one:\n");
+        foreach (var line in _blocking)
+        {
+            text.Append(line).Append('\n');
+        }
+        return text.ToString();
     }
 
     public void Dispose() => _watch.Dispose();

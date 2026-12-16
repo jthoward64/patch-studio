@@ -123,16 +123,24 @@ internal static class ProjectSteps
         await UndoBack(project, records, steps, undos, project.Session.Project.Layers.Count).ConfigureAwait(true);
     }
 
-    /// <summary>The export dialog opened again and its preview shown.</summary>
+    /// <summary>A Trait applied to 100 records, the export dialog opened again and its preview shown, then the Trait undone.</summary>
+    /// <param name="project">The project.</param>
+    /// <param name="records">Its record list.</param>
     /// <param name="steps">Times them.</param>
+    /// <param name="trait">The Trait applied.</param>
     /// <param name="open">Opens the dialog, returning it once shown.</param>
-    public static async Task Preview(Steps steps, Func<Task<ExportViewModel>> open)
+    public static async Task Preview(ProjectViewModel project, RecordListViewModel records, Steps steps, string trait, Func<Task<ExportViewModel>> open)
     {
+        var undos = project.Session!.Actions.Count;
+        var hundred = records.Rows.Take(100).Select(r => r.Record.FormKey).ToList();
+        await steps.Run("apply a Trait to 100 to preview", () => project.Act.Execute([new ApplyTrait(trait, hundred)]).Subscribe(),
+            () => project.Session.Actions.Count > undos && Settled(project, records)).ConfigureAwait(true);
         Task<ExportViewModel>? opening = null;
         await steps.Run("export dialog", () => opening = open(), () => opening is { IsCompleted: true } && opening.Result.Plan.Lines.Count > 0).ConfigureAwait(true);
         var export = await opening!.ConfigureAwait(true);
         await steps.Run("export preview shown", () => export.ShowPreview = true, () => !export.Working && (export.Output.Count > 0 || export.Result is not null)).ConfigureAwait(true);
         export.ShowPreview = false;
+        await UndoBack(project, records, steps, undos, project.Session.Project.Layers.Count).ConfigureAwait(true);
     }
 
     // undoes back to as many undo steps and layers as there were

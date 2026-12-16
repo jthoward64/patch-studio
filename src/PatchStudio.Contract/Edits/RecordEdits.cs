@@ -27,33 +27,60 @@ internal enum RecordPart
     Items,
 }
 
-/// <summary>A record's keywords, name, fields and slots as changes leave them, changed in place one change at a time.</summary>
+/// <summary>
+/// A record's keywords, name, fields and slots as changes leave them, changed in place one change at a time; each part is read from the record until
+/// a change first touches it, then copied.
+/// </summary>
 internal sealed partial class RecordEdits(IRecordContext record)
 {
-    private readonly List<string> _prefixes = [];
-    private readonly List<string> _suffixes = [];
+    private static readonly Dictionary<RecordField, double> NoFields = [];
+    private static readonly Dictionary<RecordLink, FormKey?> NoLinks = [];
+    private static readonly Dictionary<RecordFlagKind, bool> NoFlags = [];
+    private static readonly Dictionary<RecordList, HashSet<FormKey>> NoEntries = [];
+
+    private List<string>? _prefixes;
+    private List<string>? _suffixes;
 
     // fields changes left without a value
-    private readonly HashSet<RecordField> _cleared = [];
+    private HashSet<RecordField>? _cleared;
 
-    public HashSet<KeywordRef> Keywords { get; } = Of(record);
+    private HashSet<KeywordRef>? _keywords;
+
+    // a record as the load order leaves it as keyword refs, made once when read
+    private HashSet<KeywordRef>? _heldKeywords;
+    private Dictionary<RecordField, double>? _fields;
+    private Dictionary<RecordLink, FormKey?>? _links;
+    private Dictionary<RecordFlagKind, bool>? _flags;
+    private HashSet<int>? _bipedSlots;
+    private HashSet<FormKey>? _attachParentSlots;
+    private List<ObjectModProperty>? _objectModProperties;
+    private List<AddNamingRuleEntry>? _namingRuleEntries;
+    private Dictionary<RecordList, HashSet<FormKey>>? _entries;
+
+    /// <summary>Whether a change has touched the keywords.</summary>
+    public bool KeywordsChanged => _keywords is not null;
+
+    /// <summary>Whether the keywords may hold one only made at runtime: a record as the load order leaves it holds none until a change adds one.</summary>
+    public bool MayHoldRuntime => _keywords is not null || !ReferenceEquals(record.Base, record);
+
+    public IReadOnlySet<KeywordRef> Keywords => _keywords ?? (ReferenceEquals(record.Base, record) ? _heldKeywords ??= Held(record) : record.KeywordRefs);
 
     /// <summary>The fields changes set, with their last values.</summary>
-    public Dictionary<RecordField, double> Fields { get; } = [];
+    public IReadOnlyDictionary<RecordField, double> Fields => _fields ?? NoFields;
 
     /// <summary>The links changes set, with their last forms.</summary>
-    public Dictionary<RecordLink, FormKey?> Links { get; } = [];
+    public IReadOnlyDictionary<RecordLink, FormKey?> Links => _links ?? NoLinks;
 
     /// <summary>The flags changes set, with their last states.</summary>
-    public Dictionary<RecordFlagKind, bool> Flags { get; } = [];
+    public IReadOnlyDictionary<RecordFlagKind, bool> Flags => _flags ?? NoFlags;
 
-    public HashSet<int>? BipedSlots { get; } = record.BipedSlots?.ToHashSet();
+    public IReadOnlySet<int>? BipedSlots => _bipedSlots ?? record.BipedSlots;
 
-    public HashSet<FormKey>? AttachParentSlots { get; } = record.AttachParentSlots?.ToHashSet();
+    public IReadOnlySet<FormKey>? AttachParentSlots => _attachParentSlots ?? record.AttachParentSlots;
 
-    public List<ObjectModProperty>? ObjectModProperties { get; } = record.ObjectModProperties?.ToList();
+    public IReadOnlyList<ObjectModProperty>? ObjectModProperties => _objectModProperties ?? record.ObjectModProperties;
 
-    public List<AddNamingRuleEntry> NamingRuleEntries { get; } = [.. record.NamingRuleEntries];
+    public IReadOnlyList<AddNamingRuleEntry> NamingRuleEntries => _namingRuleEntries ?? record.NamingRuleEntries;
 
     /// <summary>The effects as changes leave them, copied from the record when first touched; null for a record without them.</summary>
     public IReadOnlyList<RecordEffect>? Effects => _effects ?? record.Effects;
@@ -84,51 +111,59 @@ internal sealed partial class RecordEdits(IRecordContext record)
     private List<RecordItem>? _items;
 
     /// <summary>The lists changes touched, as they leave them.</summary>
-    public Dictionary<RecordList, HashSet<FormKey>> Entries { get; } = [];
+    public IReadOnlyDictionary<RecordList, HashSet<FormKey>> Entries => _entries ?? NoEntries;
 
     public IReadOnlySet<FormKey>? EntriesOf(RecordList list) =>
         list == RecordList.Effects && _effects is { } effects ? _effectForms ??= [.. effects.Select(e => e.Effect).OfType<FormKey>()]
-        : Entries.TryGetValue(list, out var entries) ? entries
+        : _entries is { } entries && entries.TryGetValue(list, out var touched) ? touched
         : record.Entries(list);
 
     // the list as changes leave it, copied from the record when first touched; null for a record without it
     private HashSet<FormKey>? Touched(RecordList list)
     {
-        if (!Entries.TryGetValue(list, out var entries) && record.Entries(list) is { } before)
+        var entries = _entries ??= [];
+        if (!entries.TryGetValue(list, out var touched) && record.Entries(list) is { } before)
         {
-            Entries[list] = entries = [.. before];
+            entries[list] = touched = [.. before];
         }
-        return entries;
+        return touched;
     }
+
+    private HashSet<KeywordRef> WrittenKeywords => _keywords ??= Copied(Keywords);
+
+    private Dictionary<RecordField, double> WrittenFields => _fields ??= [];
+
+    private Dictionary<RecordLink, FormKey?> WrittenLinks => _links ??= [];
+
+    private Dictionary<RecordFlagKind, bool> WrittenFlags => _flags ??= [];
+
+    private HashSet<int>? WrittenBipedSlots => _bipedSlots ??= record.BipedSlots?.ToHashSet();
+
+    private HashSet<FormKey>? WrittenAttachParentSlots => _attachParentSlots ??= record.AttachParentSlots?.ToHashSet();
+
+    private List<ObjectModProperty>? WrittenObjectModProperties => _objectModProperties ??= record.ObjectModProperties?.ToList();
 
     private string? BaseName { get; set; } = record.Name;
 
-    public string? Name => NameTags.Compose(BaseName, _prefixes, _suffixes);
+    public string? Name => _prefixes is null && _suffixes is null ? BaseName : NameTags.Compose(BaseName, _prefixes ?? [], _suffixes ?? []);
 
     /// <summary>The description a change set; null when none did.</summary>
     public string? Description { get; private set; }
 
-    public double? Field(RecordField field) => Fields.TryGetValue(field, out var value) ? value : _cleared.Contains(field) ? null : record.Field(field);
+    public double? Field(RecordField field) =>
+        _fields is { } fields && fields.TryGetValue(field, out var value) ? value : _cleared?.Contains(field) == true ? null : record.Field(field);
 
-    public FormKey? Link(RecordLink link) => Links.TryGetValue(link, out var value) ? value : record.Link(link);
+    public FormKey? Link(RecordLink link) => _links is { } links && links.TryGetValue(link, out var value) ? value : record.Link(link);
 
     public bool? Flag(RecordFlagKind flag) =>
         flag == RecordFlagKind.PcLevelMult && Fields.ContainsKey(RecordField.LevelMult) ? true
         : flag == RecordFlagKind.PcLevelMult && Fields.ContainsKey(RecordField.Level) ? false
-        : Flags.TryGetValue(flag, out var on) ? on : record.Flag(flag);
+        : _flags is { } flags && flags.TryGetValue(flag, out var on) ? on : record.Flag(flag);
 
-    // room for what a layer typically adds without growing
     // a record as the load order leaves it holds only loaded keywords, read without making its refs
-    private static HashSet<KeywordRef> Of(IRecordContext record)
+    private static HashSet<KeywordRef> Held(IRecordContext record)
     {
-        if (!ReferenceEquals(record.Base, record))
-        {
-            var held = record.KeywordRefs;
-            var copied = new HashSet<KeywordRef>(held.Count + 16);
-            copied.UnionWith(held);
-            return copied;
-        }
-        var refs = new HashSet<KeywordRef>(record.Keywords.Count + 16);
+        var refs = new HashSet<KeywordRef>(record.Keywords.Count);
         foreach (var keyword in record.Keywords)
         {
             refs.Add(new KeywordForm(keyword));
@@ -136,31 +171,41 @@ internal sealed partial class RecordEdits(IRecordContext record)
         return refs;
     }
 
+    // room for what a layer typically adds without growing
+    private static HashSet<KeywordRef> Copied(IReadOnlySet<KeywordRef> held)
+    {
+        var copied = new HashSet<KeywordRef>(held.Count + 16);
+        copied.UnionWith(held);
+        return copied;
+    }
+
     public RecordPart Apply(Change change) => Remapped(change) switch
     {
-        AddKeyword add => Keywords.Add(add.Keyword) ? RecordPart.Keywords : RecordPart.None,
-        RemoveKeyword remove => Keywords.Remove(remove.Keyword) ? RecordPart.Keywords : RecordPart.None,
+        AddKeyword add => !Keywords.Contains(add.Keyword) && WrittenKeywords.Add(add.Keyword) ? RecordPart.Keywords : RecordPart.None,
+        RemoveKeyword remove => Keywords.Contains(remove.Keyword) && WrittenKeywords.Remove(remove.Keyword) ? RecordPart.Keywords : RecordPart.None,
         SetName set => Rename(set.Name),
         SetDescription set => Describe(set.Text),
-        AddNameTag { Position: NameTagPosition.Prefix } tag => Tag(_prefixes, tag.Text),
-        AddNameTag tag => Tag(_suffixes, tag.Text),
+        AddNameTag { Position: NameTagPosition.Prefix } tag => Tag(_prefixes ??= [], tag.Text),
+        AddNameTag tag => Tag(_suffixes ??= [], tag.Text),
         SetField { Field: RecordField.Level or RecordField.LevelMult } set when Flag(RecordFlagKind.PcLevelMult) is not null => Level(set.Field, set.Value),
-        SetField set => Put(Fields, set.Field, set.Value, RecordPart.Field),
-        AddToField add when Field(add.Field) is { } value => Put(Fields, add.Field, value + add.Amount, RecordPart.Field),
-        MultiplyField multiply when Field(multiply.Field) is { } value => Put(Fields, multiply.Field, value * multiply.Factor, RecordPart.Field),
+        SetField set => Put(WrittenFields, set.Field, set.Value, RecordPart.Field),
+        AddToField add when Field(add.Field) is { } value => Put(WrittenFields, add.Field, value + add.Amount, RecordPart.Field),
+        MultiplyField multiply when Field(multiply.Field) is { } value => Put(WrittenFields, multiply.Field, value * multiply.Factor, RecordPart.Field),
         AddToField or MultiplyField => RecordPart.None,
-        SetLink set => Put(Links, set.Link, set.Value, RecordPart.Link),
+        SetLink set => Put(WrittenLinks, set.Link, set.Value, RecordPart.Link),
         SetRecordFlag { Flag: RecordFlagKind.PcLevelMult } set when Flag(set.Flag) is not null => FollowPlayer(set.On),
-        SetRecordFlag set => Put(Flags, set.Flag, set.On, RecordPart.Flag),
-        AddBipedSlot add => BipedSlots?.Add(add.Slot) == true ? RecordPart.BipedSlots : RecordPart.None,
-        RemoveBipedSlot remove => BipedSlots?.Remove(remove.Slot) == true ? RecordPart.BipedSlots : RecordPart.None,
-        AddAttachParentSlot add => AttachParentSlots?.Add(add.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None,
-        RemoveAttachParentSlot remove => AttachParentSlots?.Remove(remove.Slot) == true ? RecordPart.AttachParentSlots : RecordPart.None,
-        AddObjectModProperty add when ObjectModProperties is { } properties => Append(properties, add.Property),
+        SetRecordFlag set => Put(WrittenFlags, set.Flag, set.On, RecordPart.Flag),
+        AddBipedSlot add => BipedSlots?.Contains(add.Slot) == false && WrittenBipedSlots!.Add(add.Slot) ? RecordPart.BipedSlots : RecordPart.None,
+        RemoveBipedSlot remove => BipedSlots?.Contains(remove.Slot) == true && WrittenBipedSlots!.Remove(remove.Slot) ? RecordPart.BipedSlots : RecordPart.None,
+        AddAttachParentSlot add => AttachParentSlots?.Contains(add.Slot) == false && WrittenAttachParentSlots!.Add(add.Slot) ? RecordPart.AttachParentSlots : RecordPart.None,
+        RemoveAttachParentSlot remove => AttachParentSlots?.Contains(remove.Slot) == true && WrittenAttachParentSlots!.Remove(remove.Slot)
+            ? RecordPart.AttachParentSlots : RecordPart.None,
+        AddObjectModProperty add when ObjectModProperties is not null => Append(WrittenObjectModProperties!, add.Property),
         AddObjectModProperty => RecordPart.None,
-        RemoveObjectModProperty remove => ObjectModProperties?.Remove(remove.Property) == true ? RecordPart.ObjectModProperties : RecordPart.None,
-        SwapObjectModPropertyForm swap => ObjectModProperties is { } swapped && Swap(swapped, swap) ? RecordPart.ObjectModProperties : RecordPart.None,
-        DropObjectModProperties drop when ObjectModProperties is { } held => Drop(held, drop),
+        RemoveObjectModProperty remove => ObjectModProperties?.Contains(remove.Property) == true && WrittenObjectModProperties!.Remove(remove.Property)
+            ? RecordPart.ObjectModProperties : RecordPart.None,
+        SwapObjectModPropertyForm swap => ObjectModProperties?.Any(swap.Swaps) == true && Swap(WrittenObjectModProperties!, swap) ? RecordPart.ObjectModProperties : RecordPart.None,
+        DropObjectModProperties drop when ObjectModProperties is not null => Drop(drop),
         DropObjectModProperties => RecordPart.None,
         AddEntry add => Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None,
         RemoveEntry remove => Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None,
@@ -207,11 +252,12 @@ internal sealed partial class RecordEdits(IRecordContext record)
     private RecordPart Level(RecordField field, double value)
     {
         var other = field == RecordField.Level ? RecordField.LevelMult : RecordField.Level;
-        Fields[field] = value;
-        Fields.Remove(other);
-        _cleared.Remove(field);
-        _cleared.Add(other);
-        Flags.Remove(RecordFlagKind.PcLevelMult);
+        WrittenFields[field] = value;
+        WrittenFields.Remove(other);
+        var cleared = _cleared ??= [];
+        cleared.Remove(field);
+        cleared.Add(other);
+        _flags?.Remove(RecordFlagKind.PcLevelMult);
         return RecordPart.Field;
     }
 
@@ -315,10 +361,10 @@ internal sealed partial class RecordEdits(IRecordContext record)
     }
 
     // an object mod's keywords are its Keywords properties adding them
-    private RecordPart Drop(List<ObjectModProperty> properties, DropObjectModProperties drop)
+    private RecordPart Drop(DropObjectModProperties drop)
     {
-        var dropped = properties.RemoveAll(drop.Drops) > 0;
-        var unkeyworded = Keywords.RemoveWhere(drop.DropsKeyword) > 0;
+        var dropped = ObjectModProperties!.Any(drop.Drops) && WrittenObjectModProperties!.RemoveAll(drop.Drops) > 0;
+        var unkeyworded = Keywords.Any(drop.DropsKeyword) && WrittenKeywords.RemoveWhere(drop.DropsKeyword) > 0;
         return dropped ? RecordPart.ObjectModProperties : unkeyworded ? RecordPart.Keywords : RecordPart.None;
     }
 
@@ -367,7 +413,7 @@ internal sealed partial class RecordEdits(IRecordContext record)
         {
             return RecordPart.None;
         }
-        NamingRuleEntries.Add(entry);
+        (_namingRuleEntries ??= [.. record.NamingRuleEntries]).Add(entry);
         return RecordPart.NamingRuleEntries;
     }
 

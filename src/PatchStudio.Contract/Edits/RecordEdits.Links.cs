@@ -9,12 +9,14 @@ namespace PatchStudio.Contract.Edits;
 internal sealed partial class RecordEdits
 {
     // each form replaced, with the form it ends up as; never a form a replacement puts in, so mapping twice maps once
-    private readonly Dictionary<FormKey, FormKey> _replaced = [];
+    private Dictionary<FormKey, FormKey>? _replaced;
+
+    private static readonly Dictionary<FormKey, FormKey> NoneReplaced = [];
 
     /// <summary>Each form replaced, with the form linked to in its place.</summary>
-    public IReadOnlyDictionary<FormKey, FormKey> Replaced => _replaced;
+    public IReadOnlyDictionary<FormKey, FormKey> Replaced => _replaced ?? NoneReplaced;
 
-    private FormKey Mapped(FormKey form) => _replaced.GetValueOrDefault(form, form);
+    private FormKey Mapped(FormKey form) => _replaced is { } replaced ? replaced.GetValueOrDefault(form, form) : form;
 
     private FormKey? Mapped(FormKey? form) => form is { } set ? Mapped(set) : null;
 
@@ -22,7 +24,7 @@ internal sealed partial class RecordEdits
         condition with { Parameter = Mapped(condition.Parameter), Global = Mapped(condition.Global), Reference = Mapped(condition.Reference) };
 
     // a later change naming a replaced form names its replacement instead
-    public Change Remapped(Change change) => _replaced.Count == 0 ? change : change switch
+    public Change Remapped(Change change) => _replaced is null ? change : change switch
     {
         AddKeyword { Keyword: KeywordForm form } add => add with { Keyword = new KeywordForm(Mapped(form.FormKey)) },
         RemoveKeyword { Keyword: KeywordForm form } remove => remove with { Keyword = new KeywordForm(Mapped(form.FormKey)) },
@@ -47,22 +49,23 @@ internal sealed partial class RecordEdits
         {
             return RecordPart.None;
         }
-        _replaced.Remove(to);
-        foreach (var replaced in _replaced.Where(r => r.Value == from).Select(r => r.Key).ToList())
+        var all = _replaced ??= [];
+        all.Remove(to);
+        foreach (var replaced in all.Where(r => r.Value == from).Select(r => r.Key).ToList())
         {
-            _replaced[replaced] = to;
+            all[replaced] = to;
         }
-        _replaced[from] = to;
+        all[from] = to;
 
-        var keywords = Keywords.Remove(new KeywordForm(from));
+        var keywords = Keywords.Contains(new KeywordForm(from)) && WrittenKeywords.Remove(new KeywordForm(from));
         if (keywords)
         {
-            Keywords.Add(new KeywordForm(to));
+            WrittenKeywords.Add(new KeywordForm(to));
         }
         var other = false;
         foreach (var link in Enum.GetValues<RecordLink>().Where(l => Link(l) == from))
         {
-            Links[link] = to;
+            WrittenLinks[link] = to;
             other = true;
         }
         foreach (var list in Enum.GetValues<RecordList>().Where(l => l != RecordList.Effects && EntriesOf(l)?.Contains(from) == true))
@@ -72,12 +75,12 @@ internal sealed partial class RecordEdits
             entries.Add(to);
             other = true;
         }
-        if (AttachParentSlots?.Remove(from) == true)
+        if (AttachParentSlots?.Contains(from) == true && WrittenAttachParentSlots!.Remove(from))
         {
-            AttachParentSlots.Add(to);
+            WrittenAttachParentSlots.Add(to);
             other = true;
         }
-        if (ObjectModProperties is { } properties)
+        if (ObjectModProperties?.Any(p => p.Form == from) == true && WrittenObjectModProperties is { } properties)
         {
             for (var i = 0; i < properties.Count; i++)
             {

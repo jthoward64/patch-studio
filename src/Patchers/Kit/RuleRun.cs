@@ -12,13 +12,13 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="modlist">Resolves keywords' editor IDs.</param>
 public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
 {
-    // the last change to touch a part decides it, whether it adds or removes
-    private readonly Dictionary<ChangePart, RuleSource> _decided = [with(capacity: 16)];
+    // the last change to touch a part decides it, whether it adds or removes; each made once a rule applies
+    private Dictionary<ChangePart, RuleSource>? _decided;
 
     // the rank the last addition gave each list entry
-    private readonly Dictionary<(RecordList List, FormKey Form), short> _ranks = [];
-    private readonly HashSet<RecordList> _lists = [];
-    private readonly List<RuntimeEdit> _listed = [];
+    private Dictionary<(RecordList List, FormKey Form), short>? _ranks;
+    private HashSet<RecordList>? _lists;
+    private List<RuntimeEdit>? _listed;
     private readonly List<RuleMatch> _matches = [];
 
     /// <summary>The record as the rules so far leave it.</summary>
@@ -68,6 +68,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         {
             _matches.Add(new RuleMatch(source, [.. changes.Select(c => new MatchedChange(c))]));
         }
+        var decided = _decided ??= [with(capacity: 16)];
         foreach (var change in changes)
         {
             if (change is SwapObjectModPropertyForm swap && Current.ObjectModProperties is { } properties)
@@ -75,38 +76,38 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                 // the properties it rewrites are decided by this rule, as they were and as it leaves them
                 foreach (var swapped in properties.Where(swap.Swaps))
                 {
-                    _decided[new ChangePart(ChangePartKind.ObjectModProperty, swapped)] = source;
-                    _decided[new ChangePart(ChangePartKind.ObjectModProperty, swapped with { Form = swap.To })] = source;
+                    decided[new ChangePart(ChangePartKind.ObjectModProperty, swapped)] = source;
+                    decided[new ChangePart(ChangePartKind.ObjectModProperty, swapped with { Form = swap.To })] = source;
                 }
             }
             if (change is DropObjectModProperties drop && Current.ObjectModProperties is { } held)
             {
                 foreach (var dropped in held.Where(drop.Drops))
                 {
-                    _decided[new ChangePart(ChangePartKind.ObjectModProperty, dropped)] = source;
+                    decided[new ChangePart(ChangePartKind.ObjectModProperty, dropped)] = source;
                 }
                 foreach (var keyword in Current.KeywordRefs.Where(drop.DropsKeyword))
                 {
-                    _decided[new ChangePart(ChangePartKind.Keyword, keyword)] = source;
+                    decided[new ChangePart(ChangePartKind.Keyword, keyword)] = source;
                 }
             }
             var touched = Current.Apply(change);
             if (ChangeParts.Of(change) is { } part)
             {
-                _decided[part] = source;
+                decided[part] = source;
             }
             switch (change)
             {
                 case AddEntry add:
-                    _ranks[(add.List, add.Form)] = add.Rank;
-                    _lists.Add(add.List);
+                    (_ranks ??= [])[(add.List, add.Form)] = add.Rank;
+                    (_lists ??= []).Add(add.List);
                     break;
                 case RemoveEntry remove:
-                    _lists.Add(remove.List);
+                    (_lists ??= []).Add(remove.List);
                     break;
                 case DistributeItem or RemoveItem or ClearItems or AddToFormList or RemoveFromFormList:
                 case AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues when touched:
-                    _listed.Add(new RuntimeEdit(new Edit(record.FormKey, change), source));
+                    (_listed ??= []).Add(new RuntimeEdit(new Edit(record.FormKey, change), source));
                     break;
                 default:
                     break;
@@ -118,7 +119,9 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     /// What the rules change, each with the rule that last decided it; field arithmetic as the value it leaves, changes to effects that touched them as made,
     /// and no <see cref="FrameworkAction"/>, which is not simulated.
     /// </summary>
-    public IEnumerable<RuntimeEdit> Edits()
+    public IEnumerable<RuntimeEdit> Edits() => Current.Changes == 0 ? [] : Made();
+
+    private IEnumerable<RuntimeEdit> Made()
     {
         var (keywords, held) = (Current.KeywordRefs, record.KeywordRefs);
         foreach (var keyword in keywords.Where(k => !held.Contains(k)))
@@ -149,7 +152,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         {
             yield return Make(new SetRecordFlag(flag, on));
         }
-        foreach (var list in _lists)
+        foreach (var list in _lists ?? [])
         {
             if (Current.Entries(list) is not { } entries || record.Entries(list) is not { } entriesBefore)
             {
@@ -157,7 +160,7 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
             }
             foreach (var form in entries.Except(entriesBefore))
             {
-                yield return Make(new AddEntry(list, form, _ranks[(list, form)]));
+                yield return Make(new AddEntry(list, form, _ranks![(list, form)]));
             }
             foreach (var form in entriesBefore.Except(entries))
             {
@@ -199,12 +202,12 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
                 yield return Make(new RemoveBipedSlot(slot));
             }
         }
-        foreach (var listed in _listed)
+        foreach (var listed in _listed ?? [])
         {
             yield return listed;
         }
     }
 
     // the rule that last changed the part the change decides
-    private RuntimeEdit Make(Change change) => new(new Edit(record.FormKey, change), _decided[ChangeParts.Of(change)!.Value]);
+    private RuntimeEdit Make(Change change) => new(new Edit(record.FormKey, change), _decided![ChangeParts.Of(change)!.Value]);
 }

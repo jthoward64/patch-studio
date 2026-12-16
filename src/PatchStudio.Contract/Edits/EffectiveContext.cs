@@ -8,7 +8,8 @@ using PatchStudio.Contract.Rules;
 namespace PatchStudio.Contract.Edits;
 
 /// <summary>A record's context as changes leave it: their keywords, name, fields and slots in place of the load order's, changed in place.</summary>
-/// <remarks>Reading from several threads is safe while no change applies.</remarks>
+/// <remarks>Reading from several threads is safe while no change applies. Each part reads through to the record it is made over until a change
+/// first touches it, so that record must not change while this one is in use.</remarks>
 /// <param name="record">The record as the load order leaves it.</param>
 /// <param name="modlist">Resolves keywords named by editor ID; one the load order lacks is left out of <see cref="Keywords"/>.</param>
 public sealed class EffectiveContext(IRecordContext record, IModlistContext modlist) : IRecordContext
@@ -17,7 +18,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     private static readonly string Absent = new('\0', 1);
 
     private readonly RecordEdits _edits = new(record);
-    private readonly HashSet<FormKey> _keywords = Presized(record.Keywords);
+
+    // null until a change touches the keywords
+    private HashSet<FormKey>? _keywords;
 
     // null until read, and again once a keyword goes other than by adding a loaded one
     private List<string>? _loweredKeywordEditorIds;
@@ -55,7 +58,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
             case RecordPart.Keywords:
                 if (change is AddKeyword { Keyword: KeywordForm added })
                 {
-                    if (_keywords.Add(added.FormKey) && _loweredKeywordEditorIds is { } lowered && modlist.KeywordEditorId(added.FormKey) is { } editorId)
+                    if ((_keywords ??= Presized(record.Keywords)).Add(added.FormKey) && _loweredKeywordEditorIds is { } lowered && modlist.KeywordEditorId(added.FormKey) is { } editorId)
                     {
                         lowered.Add(AsciiText.Lower(editorId));
                     }
@@ -107,6 +110,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     /// <summary>The lists changes touched, each as <see cref="Entries"/> now gives it.</summary>
     public IEnumerable<RecordList> ChangedLists => _edits.Entries.Keys;
 
+    // the effective record this one reads through to, whose read caches hold for this one while its own parts are unchanged
+    private EffectiveContext? Below => record as EffectiveContext;
+
     /// <inheritdoc/>
     public IRecordContext Base => record.Base;
 
@@ -126,7 +132,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     public string? Name { get; private set; } = record.Name;
 
     /// <inheritdoc/>
-    public IReadOnlySet<FormKey> Keywords => _keywords;
+    public IReadOnlySet<FormKey> Keywords => _keywords ?? record.Keywords;
 
     /// <inheritdoc/>
     public int Changes { get; private set; }
@@ -189,6 +195,10 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
         {
             return description;
         }
+        if (Below is { } below)
+        {
+            return below.Trait(trait);
+        }
         // no other change touches a trait, so each is read from the record once
         var traits = _traits ??= new string?[Enum.GetValues<RecordTrait>().Length];
         return Known(traits[(int)trait] ??= record.Trait(trait) ?? Absent);
@@ -205,19 +215,34 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <summary>The editor IDs of the keywords it carries, loaded ones first.</summary>
     public IEnumerable<string> KeywordEditorIds => Keywords.Select(modlist.KeywordEditorId).OfType<string>()
-        .Concat(_edits.Keywords.OfType<RuntimeKeyword>().Select(k => k.EditorId));
+        .Concat(_edits.MayHoldRuntime ? _edits.Keywords.OfType<RuntimeKeyword>().Select(k => k.EditorId) : []);
 
     /// <summary>Whether it carries a keyword named by editor ID, given the loaded keyword that editor ID names, if any.</summary>
     internal bool HasKeyword(RuntimeKeyword keyword, FormKey? loaded) =>
-        _edits.Keywords.Contains(keyword) || (loaded is { } form && Keywords.Contains(form));
+        (_edits.MayHoldRuntime && _edits.Keywords.Contains(keyword)) || (loaded is { } form && Keywords.Contains(form));
 
     /// <summary>Whether it carries any of the loaded keywords.</summary>
     internal bool HasAnyKeyword(HashSet<FormKey> keywords)
     {
-        var (small, large) = keywords.Count < _keywords.Count ? (keywords, _keywords) : (_keywords, keywords);
-        foreach (var keyword in small)
+        if (_keywords is null && Below is { } below)
         {
-            if (large.Contains(keyword))
+            return below.HasAnyKeyword(keywords);
+        }
+        if (Keywords is HashSet<FormKey> held && held.Count < keywords.Count)
+        {
+            foreach (var keyword in held)
+            {
+                if (keywords.Contains(keyword))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        var reading = Keywords;
+        foreach (var keyword in keywords)
+        {
+            if (reading.Contains(keyword))
             {
                 return true;
             }
@@ -226,29 +251,34 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     }
 
     /// <summary>Its editor ID with A to Z lowered, as C's <c>tolower</c> lowers bytes; null when it has none.</summary>
-    public string? LoweredEditorId => Known(field ??= EditorId is { } editorId ? AsciiText.Lower(editorId) : Absent);
+    public string? LoweredEditorId => Below is { } below ? below.LoweredEditorId : Known(field ??= EditorId is { } editorId ? AsciiText.Lower(editorId) : Absent);
 
     /// <summary>Its name with A to Z lowered; null when it has none.</summary>
     public string? LoweredName
     {
-        get => Known(field ??= Name is { } name ? AsciiText.Lower(name) : Absent);
+        get => Below is { } below && ReferenceEquals(Name, below.Name) ? below.LoweredName : Known(field ??= Name is { } name ? AsciiText.Lower(name) : Absent);
         private set;
     }
 
     /// <summary>The editor IDs of the keywords it carries with A to Z lowered.</summary>
     public IReadOnlyList<string> LoweredKeywordEditorIds => LoweredKeywordEditorIdList;
 
-    internal List<string> LoweredKeywordEditorIdList => _loweredKeywordEditorIds ??= LowerKeywordEditorIds();
+    internal List<string> LoweredKeywordEditorIdList =>
+        _keywords is null && !_edits.KeywordsChanged && Below is { } below ? below.LoweredKeywordEditorIdList : _loweredKeywordEditorIds ??= LowerKeywordEditorIds();
 
     private List<string> LowerKeywordEditorIds()
     {
-        var lowered = new List<string>(_edits.Keywords.Count);
-        foreach (var keyword in _keywords)
+        var lowered = new List<string>(Keywords.Count);
+        foreach (var keyword in Keywords)
         {
             if (modlist.KeywordEditorId(keyword) is { } editorId)
             {
                 lowered.Add(AsciiText.Lower(editorId));
             }
+        }
+        if (!_edits.MayHoldRuntime)
+        {
+            return lowered;
         }
         foreach (var keyword in _edits.Keywords)
         {
@@ -262,16 +292,17 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     private void Resolve()
     {
-        _keywords.Clear();
+        var keywords = _keywords ??= [with(capacity: _edits.Keywords.Count + 16)];
+        keywords.Clear();
         foreach (var keyword in _edits.Keywords)
         {
             switch (keyword)
             {
                 case KeywordForm form:
-                    _keywords.Add(form.FormKey);
+                    keywords.Add(form.FormKey);
                     break;
                 case RuntimeKeyword runtime when modlist.FindKeyword(runtime.EditorId) is { } loaded:
-                    _keywords.Add(loaded);
+                    keywords.Add(loaded);
                     break;
                 case RuntimeKeyword:
                     break;

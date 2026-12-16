@@ -175,7 +175,7 @@
     <value>Workbench keyword for the recipe. The recipe is listed only at workbenches with this keyword.</value>
   </data>
   <data name="HelpSkyrimWeightClass" xml:space="preserve">
-    <value>Used by Juggernaut and Agile Defender (armor rating of Heavy and Light pieces), Well Fitted, Custom Fit, Conditioning and Unhindered. Oakflesh and other flesh spells work only when neither Heavy nor Light is worn. Clothing and Jewelry are unused by the base game. The trained skill depends on armor type, not this keyword.</value>
+    <value>Used by Juggernaut and Agile Defender (armor rating of Heavy and Light pieces), Well Fitted, Custom Fit, Conditioning and Unhindered. Mage Armor boosts flesh spells only when neither Heavy nor Light is worn. Clothing and Jewelry are unused by the base game. The trained skill depends on armor type, not this keyword.</value>
   </data>
   <data name="HelpSkyrimSlot" xml:space="preserve">
     <value>Body part of the piece. Determines available enchantments (for example, Fortify Carry Weight only on gauntlets, boots, rings and necklaces). Well Fitted and Custom Fit require a cuirass, helmet, gauntlets and boots. NPCs comment on nudity when nothing worn has Armor Cuirass or Clothing Body.</value>
@@ -202,7 +202,7 @@
     <value>Survival Mode treats Warm items as warmer and Cold items as colder.</value>
   </data>
   <data name="HelpSkyrimVendor" xml:space="preserve">
-    <value>Merchants buy only items with a vendor keyword on their list.</value>
+    <value>Many merchants buy only items with a vendor keyword on their list.</value>
   </data>
   <data name="HelpSkyrimLocation" xml:space="preserve">
     <value>Used by quests, random encounters and dialogue to select locations, such as cleared dungeons for radiant quests or inns for bards. A wrong keyword can send quests to the wrong place.</value>

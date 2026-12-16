@@ -4416,4 +4416,7 @@
   <data name="EditsInOtherLayer" xml:space="preserve">
     <value>Faite dans {0} : rendez-le actif pour la modifier</value>
   </data>
+  <data name="RerunKeepIntroFilesStay" xml:space="preserve">
+    <value>Relancer {0} a ajouté {1} enregistrements, en a retiré {2} et en a modifié {3}. Annuler remet ce que le calque contenait avant ; les fichiers de mods que le patcher a modifiés sur le disque restent modifiés.</value>
+  </data>
 </root>

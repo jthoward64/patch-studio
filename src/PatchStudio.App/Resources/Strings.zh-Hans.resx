@@ -4416,4 +4416,7 @@
   <data name="EditsInOtherLayer" xml:space="preserve">
     <value>在 {0} 中做出：设为活动后才能更改</value>
   </data>
+  <data name="RerunKeepIntroFilesStay" xml:space="preserve">
+    <value>再次运行 {0} 新增 {1} 条记录，失去 {2} 条，更改 {3} 条。取消会恢复图层之前的内容；patcher 在磁盘上更改的 mod 文件仍保持更改。</value>
+  </data>
 </root>

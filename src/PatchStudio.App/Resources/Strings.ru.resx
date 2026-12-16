@@ -4416,4 +4416,7 @@
   <data name="EditsInOtherLayer" xml:space="preserve">
     <value>Сделана в {0}: сделайте слой активным, чтобы изменить</value>
   </data>
+  <data name="RerunKeepIntroFilesStay" xml:space="preserve">
+    <value>Повторный запуск {0}: добавлено записей {1}, потеряно {2}, изменено {3}. «Отмена» возвращает прежнее содержимое слоя; файлы модов, изменённые патчером на диске, останутся изменёнными.</value>
+  </data>
 </root>

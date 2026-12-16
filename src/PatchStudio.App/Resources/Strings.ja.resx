@@ -4416,4 +4416,7 @@
   <data name="EditsInOtherLayer" xml:space="preserve">
     <value>{0} で作成: 変更するにはアクティブにする</value>
   </data>
+  <data name="RerunKeepIntroFilesStay" xml:space="preserve">
+    <value>{0} の再実行で、レコードが {1} 件増え、{2} 件減り、{3} 件変わりました。キャンセルするとレイヤーは以前の内容に戻りますが、patcher がディスク上で変更した mod ファイルは変更されたままです。</value>
+  </data>
 </root>

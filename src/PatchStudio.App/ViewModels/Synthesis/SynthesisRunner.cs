@@ -15,7 +15,8 @@ namespace PatchStudio.ViewModels.Synthesis;
 /// <summary>Runs Synthesis patchers on a project: picks one, asks for its settings, runs it into a new layer or again into its own.</summary>
 /// <param name="session">The open project; null while it opens.</param>
 /// <param name="generate">Puts what a patcher gave into a new generated layer.</param>
-/// <param name="rerun">Puts what a run gave in place of a generated layer's content, by its ID; false when the user did not keep it.</param>
+/// <param name="rerun">Puts what a run gave in place of a generated layer's content, by its ID, saying whether the run changed files on disk; false
+/// when the user did not keep it.</param>
 /// <param name="working">Where the work reports how far it is, and null once it ends.</param>
 /// <param name="registry">Reads Synthesis's registry; none when it cannot.</param>
 /// <param name="askPatcher">Asks which patcher.</param>
@@ -27,7 +28,7 @@ namespace PatchStudio.ViewModels.Synthesis;
 internal sealed class SynthesisRunner(
     Func<ProjectSession?> session,
     Func<GeneratedStep, Task> generate,
-    Func<string, GeneratedStep, Task<bool>> rerun,
+    Func<string, GeneratedStep, bool, Task<bool>> rerun,
     IObserver<BusyWork?> working,
     Func<CancellationToken, Task<IReadOnlyList<RegistryPatcher>>> registry,
     Interaction<SynthesisPickerViewModel, bool> askPatcher,
@@ -94,13 +95,16 @@ internal sealed class SynthesisRunner(
             var ran = patcher;
             var step = await Task.Run(() => layers.Run(ran, asked.Text, again, c => changed = c, cancel.Token), cancel.Token).ConfigureAwait(true);
             working.OnNext(null);
+            var filesChanged = changed.Count > 0;
+            await ShowChangedAsync(source, changed).ConfigureAwait(true);
+            changed = [];
             if (again is null)
             {
                 await generate(step).ConfigureAwait(true);
             }
             else
             {
-                await rerun(again, step).ConfigureAwait(true);
+                await rerun(again, step, filesChanged).ConfigureAwait(true);
             }
         }
         catch (OperationCanceledException)
@@ -114,10 +118,16 @@ internal sealed class SynthesisRunner(
         {
             working.OnNext(null);
             patcher?.Dispose();
-            if (changed.Count > 0)
-            {
-                await notice.Handle(new NoticeList(Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, source.Name, changed.Count), changed)).ConfigureAwait(true);
-            }
+            await ShowChangedAsync(source, changed).ConfigureAwait(true);
+        }
+    }
+
+    // before the layer takes the output, so a rerun's keep question comes after it
+    private async Task ShowChangedAsync(PatcherSource source, IReadOnlyList<string> changed)
+    {
+        if (changed.Count > 0)
+        {
+            await notice.Handle(new NoticeList(Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, source.Name, changed.Count), changed)).ConfigureAwait(true);
         }
     }
 

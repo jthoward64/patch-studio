@@ -4416,4 +4416,7 @@
   <data name="EditsInOtherLayer" xml:space="preserve">
     <value>Hecha en {0}: hazla activa para cambiarla</value>
   </data>
+  <data name="RerunKeepIntroFilesStay" xml:space="preserve">
+    <value>Al ejecutar {0} de nuevo se ganaron {1} registros, se perdieron {2} y cambiaron {3}. Cancelar devuelve lo que la capa tenía antes; los archivos de mods que el patcher cambió en disco siguen cambiados.</value>
+  </data>
 </root>

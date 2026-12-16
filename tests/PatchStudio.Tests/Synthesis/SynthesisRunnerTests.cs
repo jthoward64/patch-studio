@@ -94,6 +94,56 @@ public sealed class SynthesisRunnerTests
     });
 
     [Fact]
+    public Task RunningAgainAPatcherThatChangesAModFileSaysSoBeforeAskingToKeepAndTheQuestionSaysTheFilesStayChanged() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass");
+        (cuirass.Name, cuirass.Weight) = ("Cuirass", 10);
+        game.Files("Armory", "textures/cuirass.dds", "dds");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
+        project.SynthesisCache = game.Tree.Path("synthesis");
+        var factor = "3.0";
+        using var picking = project.AskSynthesisPatcher.RegisterHandler(context =>
+        {
+            context.Input.FromFolder = true;
+            context.Input.Folder = Fixture();
+            context.SetOutput(true);
+        });
+        using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
+        {
+            context.Input.Text = System.Text.RegularExpressions.Regex.Replace(context.Input.Text, "\"Factor\": [0-9.]+", $"\"Factor\": {factor}")
+                .Replace("\"Touch\": \"\"", "\"Touch\": \"textures/cuirass.dds\"", StringComparison.Ordinal);
+            context.SetOutput(true);
+        });
+        using var warning = project.AskSynthesisWrites.RegisterHandler(context => context.SetOutput(true));
+        List<string> asked = [];
+        using var noticing = project.ShowNotice.RegisterHandler(context =>
+        {
+            asked.Add(context.Input.Title);
+            context.SetOutput(System.Reactive.Unit.Default);
+        });
+        using var keeping = project.AskRerunKeep.RegisterHandler(context =>
+        {
+            asked.Add(context.Input.Text);
+            context.SetOutput(false);
+        });
+        await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        var session = project.Session!;
+        var layer = session.Project.Active.ShouldNotBeNull();
+        LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
+        await Ui.Until(() => Row() is { Reruns: true }, "the layer's row").ConfigureAwait(true);
+        asked.Clear();
+        factor = "5.0";
+
+        await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
+
+        asked.ShouldBe([Strings.SynthesisChangedTitle, Formats.Format(Formats.RerunKeepIntroFilesStay, layer.Name, 0, 0, 1)]);
+        session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 30));
+    });
+
+    [Fact]
     public Task APatcherThatChangesAModFileAndThenFailsLeavesNoLayerAndStillSaysWhichFilesItChanged() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

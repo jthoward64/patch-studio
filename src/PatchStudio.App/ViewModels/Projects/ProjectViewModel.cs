@@ -88,7 +88,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
-        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, RerunIntoAsync, _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems);
+        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, (layer, step) => RerunIntoAsync(layer, step), _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems);
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, GenerateAsync, RerunIntoAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, ShowNotice, ShowProblems, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
@@ -646,8 +646,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// step back unless the user keeps it, or a step was done since.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="step">What the run gave.</param>
+    /// <param name="filesChanged">Whether the run changed files on disk, which taking the step back leaves changed.</param>
     /// <returns>Whether the new content was kept.</returns>
-    private async Task<bool> RerunIntoAsync(string layer, GeneratedStep step)
+    private async Task<bool> RerunIntoAsync(string layer, GeneratedStep step, bool filesChanged = false)
     {
         if (Session is not { } session)
         {
@@ -662,8 +663,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         var change = LayerChange.Of(before, after, layer);
         var name = session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Name ?? layer;
+        var intro = filesChanged ? Formats.RerunKeepIntroFilesStay : Formats.RerunKeepIntro;
         if (change.None || await AskRerunKeep.AskAsync(new Confirmation(
-                Strings.RerunKeepTitle, Formats.Format(Formats.RerunKeepIntro, name, change.Gained.Count, change.Lost.Count, change.Changed.Count), Strings.RerunKeepConfirm))
+                Strings.RerunKeepTitle, Formats.Format(intro, name, change.Gained.Count, change.Lost.Count, change.Changed.Count), Strings.RerunKeepConfirm))
             .ConfigureAwait(true))
         {
             return true;

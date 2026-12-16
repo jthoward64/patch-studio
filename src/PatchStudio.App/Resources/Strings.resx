@@ -4470,4 +4470,7 @@
   <data name="EditsInOtherLayer" xml:space="preserve">
     <value>Made in {0}: make it active to change this</value>
   </data>
+  <data name="RerunKeepIntroFilesStay" xml:space="preserve">
+    <value>Running {0} again gained {1} records, lost {2} and changed {3}. Cancel puts back what the layer held before; the mod files the patcher changed on disk stay changed.</value>
+  </data>
 </root>

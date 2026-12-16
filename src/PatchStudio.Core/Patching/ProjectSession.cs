@@ -364,6 +364,10 @@ public sealed class ProjectSession
     private IEnumerable<AppliedEdit> InstalledBelow(SessionState state, LayersBelow below, IRecordContext record)
     {
         var runtime = state.Frameworks.Runtime;
+        if (runtime.Layers.Count == 0)
+        {
+            return [];
+        }
         var apart = !below.Whole && (below.Differing.Contains(record.FormKey) || ReadersDiffer(state, below));
         return runtime.Effects(record, runtime.Layers.Count, apart ? below.EditsOn : state.Replay.EditsOn).Where(e => e.Origin is not LayerOrigin);
     }

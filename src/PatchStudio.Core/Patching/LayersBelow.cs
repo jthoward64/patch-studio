@@ -53,6 +53,7 @@ internal sealed class LayersBelow
         {
             _ = _again.Value;
             _ = _live.AllOn;
+            _ = Differing;
         }
     }
 

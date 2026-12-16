@@ -6,6 +6,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -34,6 +35,35 @@ public sealed class RuntimeRunsTests
 
         expanded[other.FormKey].ShouldBe(1);
         session.Modlist.Record(other.FormKey, "Armor").ShouldBeSameAs(session.Modlist.Record(other.FormKey, "Armor"));
+    }
+
+    [Fact]
+    public void BelowALayerEditingWhatAFrameworkReadsOnlyRecordsOfTypesItCanChangeRunAgainAndTheyReadTheRecordsAsBelow()
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var cuirass = armory.Armors.AddNew("Cuirass");
+        cuirass.Name = "Cuirass";
+        var sword = armory.Weapons.AddNew("Sword");
+        sword.Name = "Sword";
+        var gem = armory.MiscItems.AddNew("Gem");
+        gem.Name = "Gem";
+        var expanded = new ConcurrentDictionary<FormKey, int>();
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Swords(expanded)]);
+        session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
+        session.Edit(p => LayerOperations.Activate(p, "top"));
+        session.Do([new AddRule(new Edit(sword.FormKey, new SetName("Blade")))]);
+        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        IRecordContext Context(string type, FormKey record) =>
+            session.Contexts(session.Records.Kind(type), session.Records.Catalog(session.Records.Kind(type)).Records.Where(r => r.FormKey == record)).Single();
+        var (armor, misc) = (Context("Armor", cuirass.FormKey), Context("MiscItem", gem.FormKey));
+        session.Effective([armor, misc], TestContext.Current.CancellationToken).Select(r => r.Name).ShouldBe(["Cuirass of Blade", "Gem of Blade"]);
+
+        var run = session.RunRecipes([armor, misc], new SuggestionAsk([.. session.Patchers.Recipes], Running: true), TestContext.Current.CancellationToken);
+
+        run.Made.OfType<AddRule>().ShouldBe(
+            [new AddRule(new Edit(cuirass.FormKey, new SetName("As Cuirass of Sword"))), new AddRule(new Edit(gem.FormKey, new SetName("As Gem of Blade")))], ignoreOrder: true);
+        (expanded[cuirass.FormKey], expanded[gem.FormKey]).ShouldBe((2, 1));
     }
 
     // a framework counting the records it runs on, and a Recipe looking up another armor by its form
@@ -77,6 +107,57 @@ public sealed class RuntimeRunsTests
 
             public IEnumerable<Edit> Edits(IRecordContext record, RecipeAsk ask) =>
                 [new Edit(record.FormKey, new SetName($"Beside {ask.Modlist.Record(other, "Armor")?.Name}"))];
+        }
+    }
+
+    // names armors after every sword, as TNG reads armor addons to change armors, gives every misc item the name the first sword has, and a Recipe
+    // naming each record as the records below leave it
+    private sealed class Swords(ConcurrentDictionary<FormKey, int> expanded) : IPatcher
+    {
+        public PatcherManifest Manifest { get; } = new("swords", "Swords", new Version(1, 0), HostContract.Version);
+
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(expanded));
+
+        private sealed class Session(ConcurrentDictionary<FormKey, int> expanded) : IPatcherSession
+        {
+            public IReadOnlyList<ITrait> Traits => [];
+
+            public IReadOnlyList<IRecipe> Recipes { get; } = [new Recipe()];
+
+            public IReadOnlyList<IRuntimeLayer> RuntimeLayers { get; } = [new Naming(expanded)];
+        }
+
+        private sealed class Naming(ConcurrentDictionary<FormKey, int> expanded) : IRuntimeLayer
+        {
+            private IRuntimeRecords? _records;
+
+            public RuntimeLayerInfo Info { get; } = new(
+                "swords", new HashSet<Type> { typeof(SetName) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "swords.dll"), Reads: new HashSet<string> { "Weapon" },
+                ReadsChange: new HashSet<string> { "Armor" }, Types: new HashSet<string> { "Armor", "MiscItem" });
+
+            public IReadOnlyList<string> Problems => [];
+
+            public void Connect(IRuntimeRecords records) => _records = records;
+
+            public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
+            {
+                expanded.AddOrUpdate(record.FormKey, 1, (_, n) => n + 1);
+                var swords = record.RecordType == "Armor" ? string.Join(',', _records!.All("Weapon").Select(w => w.Name)) : "Blade";
+                return [new RuntimeEdit(new Edit(record.FormKey, new SetName($"{record.Name} of {swords}")), new RuleSource("swords.ini", 1))];
+            }
+        }
+
+        private sealed class Recipe : IRecipe
+        {
+            IReadOnlySet<string> IRecipe.Traits { get; } = new HashSet<string>();
+
+            public RecipeInfo Info { get; } = new("names", "Names");
+
+            public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string> { "Armor", "MiscItem" };
+
+            public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) => [];
+
+            public IEnumerable<Edit> Edits(IRecordContext record, RecipeAsk ask) => [new Edit(record.FormKey, new SetName($"As {record.Name}"))];
         }
     }
 }

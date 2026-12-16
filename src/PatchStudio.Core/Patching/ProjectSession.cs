@@ -28,8 +28,8 @@ public sealed class ProjectSession
     // null when the session has no coverage
     private readonly Lazy<SessionCoverage>? _coverage;
     private readonly Caching.RecordTypesCache _recordTypes;
-    // whether a framework reading across records reads one the layers below leave otherwise than the live replay, by the layers below
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, Lazy<bool>> _readersDiffer = [];
+    // which record types frameworks reading across records may leave otherwise below than live, by the layers below
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, ReadersApart> _readersApart = [];
     private readonly ReadBack _readBack = new();
     private readonly SynthesisGenerator _synthesis;
 
@@ -337,39 +337,20 @@ public sealed class ProjectSession
     private LayerView ViewOf(SessionState state, LayersBelow below) => new(Modlist, below, _records.Known, r => InstalledBelow(state, below, r));
 
     // what installed frameworks do to the record as the layers below leave every record: as the live replay leaves them for a record whose Edits
-    // below are its live ones, unless a framework reads records across that differ
+    // below are its live ones, unless a framework reading records across that differ can change it
     private IEnumerable<AppliedEdit> InstalledBelow(SessionState state, LayersBelow below, IRecordContext record)
     {
         if (state.Frameworks.Runtime.Layers.Count == 0)
         {
             return [];
         }
-        var apart = !below.Whole && (below.Differing.Contains(record.FormKey) || ReadersDiffer(state, below));
+        var apart = !below.Whole && (below.Differing.Contains(record.FormKey) || _readersApart.GetValue(below, b => new(state.Frameworks, b, MayBe)).Of(record.RecordType));
         return state.Frameworks.Installed(record, apart ? below.EditsOn : state.Replay.EditsOn);
     }
 
-    // whether a framework reading across records reads one whose Edits below differ from its live ones
-    private bool ReadersDiffer(SessionState state, LayersBelow below)
-    {
-        var differ = _readersDiffer.GetValue(below, b => new(() =>
-        {
-            HashSet<string> read = [.. state.Frameworks.Runtime.Layers.SelectMany(l => l.Info.Reads ?? Enumerable.Empty<string>())];
-            return read.Count > 0 && b.Differing.Any(k => read.Any(t => Modlist.IsRecordType(k, t) != false));
-        }));
-        try
-        {
-            return differ.Value;
-        }
-        catch
-        {
-            // a failure is not kept, so the next ask works it out again
-            if (_readersDiffer.TryGetValue(below, out var kept) && ReferenceEquals(kept, differ))
-            {
-                _readersDiffer.Remove(below);
-            }
-            throw;
-        }
-    }
+    // a record the project creates by the type it is made as, any type when it is not made now
+    private bool MayBe(FormKey record, string recordType) =>
+        record.ModKey == ProjectRecords.Plugin ? _records.Known(record)?.RecordType is not { } type || type == recordType : Modlist.IsRecordType(record, recordType) != false;
 
     // the layers a run counts: those below the layer run again, or for a new run those through the active one
     private LayersBelow Counting(SessionState state, string? again) => _history.Below(state, LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order));

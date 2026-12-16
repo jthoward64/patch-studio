@@ -26,12 +26,15 @@ internal sealed class SkyrimMaterials(string patcher, IReadOnlyList<KeywordTrait
             ? []
             : record.Record switch
             {
-                IArmorGetter armor => Material(_armorMaterials, name, armor.BodyTemplate?.ArmorType) is { } found ? [found] : [],
+                IArmorGetter armor => Material(_armorMaterials, name, Weight(record) ?? armor.BodyTemplate?.ArmorType) is { } found ? [found] : [],
                 IWeaponGetter => Material(_weaponMaterials, name, null) is { } found ? [found] : [],
                 _ => [],
             };
 
-    // the longest material named in the name, as a whole phrase; a DLC material's light or heavy variant must match the armor type
+    private static ArmorType? Weight(IRecordContext record) =>
+        record.HasKeyword("ArmorHeavy") ? ArmorType.HeavyArmor : record.HasKeyword("ArmorLight") ? ArmorType.LightArmor : null;
+
+    // the longest material named in the name, as a whole phrase; a DLC material's light or heavy variant must match the armor's weight
     private static (string EditorId, string Reason)? Material(IReadOnlyList<(KeywordTrait Trait, Regex Named)> materials, string name, ArmorType? type)
     {
         var upper = name.ToUpperInvariant();

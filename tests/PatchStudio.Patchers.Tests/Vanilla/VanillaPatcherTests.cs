@@ -462,6 +462,25 @@ public sealed class VanillaPatcherTests
     }
 
     [Fact]
+    public void PicksAMaterialsLightOrHeavyVariantByTheWeightKeywordAsEditedElseTheArmorType()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "ArmorHeavy", "ArmorLight", "DLC2ArmorMaterialStalhrimLight", "DLC2ArmorMaterialStalhrimHeavy" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        var cuirass = master.Armors.AddNew("Cuirass");
+        cuirass.Name = "Stalhrim Cuirass";
+        cuirass.BodyTemplate = new Skyrim.BodyTemplate { ArmorType = Skyrim.ArmorType.LightArmor, FirstPersonFlags = Skyrim.BipedObjectFlag.Body };
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var material = BuiltPatchers.Open("vanilla", modlist).Recipes.Single(r => r.Info.Name == "material");
+        var heavy = new Edit(cuirass.FormKey, new AddKeyword(new KeywordForm(master.Keywords.Single(k => k.EditorID == "ArmorHeavy").FormKey)));
+
+        material.Suggest(modlist.Context(cuirass), RecipeAsks.Run()).Select(s => s.Trait).ShouldBe(["vanilla:DLC2ArmorMaterialStalhrimLight"]);
+        material.Suggest(EffectiveContext.Of(modlist.Context(cuirass), [heavy], modlist), RecipeAsks.Run()).Select(s => s.Trait).ShouldBe(["vanilla:DLC2ArmorMaterialStalhrimHeavy"]);
+    }
+
+    [Fact]
     public void SuggestsJewelryAndItsWeightClassOnlyWhenNoArmorPieceSlotIsCovered()
     {
         var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);

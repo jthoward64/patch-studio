@@ -18,9 +18,9 @@ internal sealed class InstalledRuleFiles
     /// <param name="modlist">The modlist, for the files' fingerprints.</param>
     public InstalledRuleFiles(PatcherSessions sessions, IModlistContext read, ModlistContext modlist)
     {
-        foreach (var (_, session) in sessions.Sessions)
+        foreach (var (patcher, session) in sessions.Sessions)
         {
-            if (session.RuleFilePlaces is not { } places)
+            if (sessions.PlacesOf(patcher.Id) is not { } places)
             {
                 continue;
             }

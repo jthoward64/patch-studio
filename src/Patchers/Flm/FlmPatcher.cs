@@ -11,6 +11,8 @@ namespace PatchStudio.Patchers.Flm;
 /// <summary>FormList Manipulator: adds forms to form lists at runtime from <c>_FLM.ini</c> files.</summary>
 public sealed class FlmPatcher() : GamePatcher(FlmFramework.Identity, GameCategory.Skyrim)
 {
+    public override RuleFilePlaces? RuleFilePlaces => FlmFiles.Places;
+
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
-        PatcherOpening.Opened(new PatcherSession([], writers: [new FlmWriter()], runtimeLayers: () => [new FlmRuntimeLayer(FlmConfig.Read(modlist), modlist)], ruleFilePlaces: FlmFiles.Places));
+        PatcherOpening.Opened(new PatcherSession([], writers: [new FlmWriter()], runtimeLayers: () => [new FlmRuntimeLayer(FlmConfig.Read(modlist), modlist)]));
 }

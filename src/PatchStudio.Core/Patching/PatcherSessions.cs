@@ -16,11 +16,13 @@ public sealed class PatcherSessions
     private readonly Lazy<IReadOnlySet<string>> _runtimeWriters;
 
     private readonly IReadOnlySet<string> _quiet;
+    private readonly IReadOnlyDictionary<string, RuleFilePlaces> _places;
 
     private PatcherSessions(
         IReadOnlyList<(PatcherManifest Patcher, IPatcherSession Session)> sessions, IReadOnlyList<SessionFailure> failures, IReadOnlyList<(PatcherManifest Patcher, string Reason)> closed,
-        IReadOnlySet<string> quiet)
+        IReadOnlySet<string> quiet, IReadOnlyDictionary<string, RuleFilePlaces> places)
     {
+        _places = places;
         Sessions = sessions;
         Failures = failures;
         Closed = closed;
@@ -130,7 +132,7 @@ public sealed class PatcherSessions
                 closed.Add((patcher.Manifest, opening.Reason!));
             }
         }
-        return new PatcherSessions(sessions, failures, closed, quiet ?? new HashSet<string>());
+        return new PatcherSessions(sessions, failures, closed, quiet ?? new HashSet<string>(), Places(all));
 
         (IPatcher, PatcherOpening?, Problem?, Since) Opened(IPatcher patcher)
         {
@@ -141,6 +143,15 @@ public sealed class PatcherSessions
                 : (patcher, null, error, started);
         }
     }
+
+    /// <summary>Where each patcher's runtime layers read rule files, by patcher ID, as the patchers say without being opened.</summary>
+    public static IReadOnlyDictionary<string, RuleFilePlaces> Places(IEnumerable<IPatcher> patchers) =>
+        patchers.Select(p => (p.Manifest.Id, Places: Untrusted.Try(() => p.RuleFilePlaces))).Where(p => p.Places is not null)
+            .ToDictionary(p => p.Id, p => p.Places!, StringComparer.Ordinal);
+
+    /// <summary>Where an open patcher's runtime layers read rule files; null when it reads none a user could pick or is not open.</summary>
+    /// <param name="patcher">The patcher's ID.</param>
+    public RuleFilePlaces? PlacesOf(string patcher) => Sessions.Any(s => s.Patcher.Id == patcher) ? _places.GetValueOrDefault(patcher) : null;
 
     // everything a session offers but its runtime layers, asked once so a session that cannot answer fails as one that cannot open
     private static int Offered(IPatcherSession session, string id, Since started, ILogger log)
@@ -162,7 +173,8 @@ public sealed class PatcherSessions
             [.. read.Where(r => r.Error is null).Select(r => r.Session)],
             [.. Failures, .. read.Where(r => r.Error is not null).Select(r => new SessionFailure(r.Session.Patcher, r.Error!))],
             Closed,
-            _quiet);
+            _quiet,
+            _places);
     }
 
     private static Problem? LayersOf(string id, IPatcherSession session, ILogger log)

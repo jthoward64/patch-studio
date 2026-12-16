@@ -559,6 +559,8 @@ public sealed class FrameworkLayerTests
     {
         public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
 
+        public RuleFilePlaces? RuleFilePlaces { get; } = new(["Lines"], []);
+
         public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(id, modlist, keyword));
 
         private sealed class Session(string id, IModlistContext modlist, FormKey keyword) : IPatcherSession, IWriter
@@ -568,8 +570,6 @@ public sealed class FrameworkLayerTests
             public IReadOnlyList<IWriter> Writers => [this];
 
             public IReadOnlyList<ITrait> Traits { get; } = [new Tag(keyword)];
-
-            public RuleFilePlaces? RuleFilePlaces { get; } = new(["Lines"], []);
 
             public IReadOnlyList<IRuntimeLayer> RuntimeLayers => field ??= [new Layer(id, Read())];
 

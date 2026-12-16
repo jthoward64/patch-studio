@@ -53,29 +53,28 @@ internal sealed class SessionFrameworks
     /// <param name="pluginsOnly">Whether the rule files installed where frameworks read them are left unread.</param>
     public static SessionFrameworks Open(
         IEnumerable<IPatcher> patchers, ModlistContext modlist, IReadOnlySet<string>? quiet, IProgress<RuntimeWork?>? working,
-        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, AppliedEdit>> edits, bool pluginsOnly = false) =>
-        Opened(new Sources([.. patchers], modlist, quiet, working, recordsOf, edits), pluginsOnly);
-
-    private static SessionFrameworks Opened(Sources sources, bool pluginsOnly)
+        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, AppliedEdit>> edits, bool pluginsOnly = false)
     {
-        PatcherSessions? placing = null;
-        IModlistContext read = pluginsOnly
-            ? new RuleFilesHidden(sources.Modlist, () => placing is null ? null : [.. placing.Sessions.Select(s => s.Session.RuleFilePlaces).OfType<RuleFilePlaces>()])
-            : sources.Modlist;
-        placing = PatcherSessions.Open(sources.Patchers, read, sources.Quiet);
-        var sessions = placing.WithLayersRead();
-        var opened = new SessionFrameworks(sources with { Read = read, PluginsOnly = pluginsOnly }, sessions, [.. sessions.Sessions.Select(s => (s.Patcher, LayersOf(s.Session)))], FrameworkLayers.None);
+        var sources = new Sources([.. patchers], modlist, quiet, working, recordsOf, edits);
+        return Opened(sources, sources.View(pluginsOnly));
+    }
+
+    private static SessionFrameworks Opened(Sources sources, IModlistContext read)
+    {
+        var sessions = PatcherSessions.Open(sources.Patchers, read, sources.Quiet).WithLayersRead();
+        var opened = new SessionFrameworks(sources with { Read = read }, sessions, [.. sessions.Sessions.Select(s => (s.Patcher, LayersOf(s.Session)))], FrameworkLayers.None);
         opened.LogOpened();
         return opened;
     }
 
-    /// <summary>Whether the rule files installed where frameworks read them are left unread.</summary>
-    public bool PluginsOnly => _sources.PluginsOnly;
+    /// <summary>The modlist as the frameworks read it: the installed rule files hidden when the project reads only plugins.</summary>
+    public IModlistContext Read => _sources.Read;
 
-    /// <summary>The patchers opened again reading the installed rule files or leaving them unread, with the project's framework layers as these read them.</summary>
+    /// <summary>These frameworks when they already read the modlist so, else the patchers opened again over it with the project's framework layers.</summary>
     /// <param name="pluginsOnly">Whether the installed rule files are left unread.</param>
     /// <param name="cancel">Stops between patchers.</param>
-    public SessionFrameworks Reading(bool pluginsOnly, CancellationToken cancel = default) => Opened(_sources, pluginsOnly).With(Layers, cancel);
+    public SessionFrameworks Reading(bool pluginsOnly, CancellationToken cancel = default) =>
+        _sources.View(pluginsOnly) is var read && ReferenceEquals(read, _sources.Read) ? this : Opened(_sources, read).With(Layers, cancel);
 
     /// <summary>These frameworks reading the project's framework layers: each patcher whose files changed opened again with them installed.</summary>
     /// <param name="layers">The layers as written.</param>
@@ -165,7 +164,7 @@ internal sealed class SessionFrameworks
 
     /// <summary>Where a patcher's frameworks read rule files; null when it reads none a user could pick or is not open.</summary>
     public RuleFilePlaces? RuleFilePlaces(string patcher) =>
-        Patchers.Sessions.FirstOrDefault(s => s.Patcher.Id == patcher).Session?.RuleFilePlaces;
+        Patchers.PlacesOf(patcher);
 
     /// <summary>How many runtime layers to run for what a record list shows: up to the last that can change a name, or slots where the type has them.</summary>
     // slots need the layers up to the last that can change them, since a slot change can depend on what earlier layers did
@@ -237,13 +236,16 @@ internal sealed class SessionFrameworks
         return null;
     }
 
-    // Read: the modlist as the patchers read it, the installed rule files hidden with PluginsOnly
+    // Read: the view the patchers were opened over, one of View's
     private sealed record Sources(
         IReadOnlyList<IPatcher> Patchers, ModlistContext Modlist, IReadOnlySet<string>? Quiet, IProgress<RuntimeWork?>? Working,
         Func<string, IReadOnlyList<IRecordContext>> RecordsOf, Func<ILookup<FormKey, AppliedEdit>> Edits)
     {
+        private readonly Lazy<RuleFilesHidden> _pluginsOnly = new(() => new RuleFilesHidden(Modlist, [.. PatcherSessions.Places(Patchers).Values]));
+
         public IModlistContext Read { get; init; } = Modlist;
 
-        public bool PluginsOnly { get; init; }
+        // the modlist as a project reading only plugins or every file sees it, the same object each time
+        public IModlistContext View(bool pluginsOnly) => pluginsOnly ? _pluginsOnly.Value : Modlist;
     }
 }

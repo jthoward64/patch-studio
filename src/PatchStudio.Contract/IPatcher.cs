@@ -11,6 +11,9 @@ public interface IPatcher
     /// <summary>Identity and compatibility of this patcher.</summary>
     PatcherManifest Manifest { get; }
 
+    /// <summary>Where its runtime layers read rule files, known without opening it; null when it reads none a user could pick.</summary>
+    RuleFilePlaces? RuleFilePlaces => null;
+
     /// <summary>What the patcher offers for one modlist.</summary>
     /// <param name="modlist">The modlist.</param>
     /// <param name="log">Where the patcher logs, under its own category.</param>

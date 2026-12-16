@@ -24,9 +24,6 @@ public interface IPatcherSession
     /// <summary>Whether it offers runtime layers, told without reading the files they read.</summary>
     bool HasRuntimeLayers => RuntimeLayers.Count > 0;
 
-    /// <summary>Where its runtime layers read rule files; null when it reads none a user could pick.</summary>
-    RuleFilePlaces? RuleFilePlaces => null;
-
     /// <summary>How mods will show records in game.</summary>
     IReadOnlyList<IRecordPreview> Previews => [];
 

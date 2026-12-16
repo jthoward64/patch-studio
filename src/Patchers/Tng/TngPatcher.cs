@@ -12,6 +12,8 @@ namespace PatchStudio.Patchers.Tng;
 /// <summary>The New Gentleman: whether armors cover or reveal, as its keywords, its ini lines and its runtime check of armors.</summary>
 public sealed class TngPatcher() : GamePatcher(TngFramework.Identity, GameCategory.Skyrim)
 {
+    public override RuleFilePlaces? RuleFilePlaces => TngFramework.Places;
+
     private const string Group = "TNG";
 
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log)
@@ -28,7 +30,6 @@ public sealed class TngPatcher() : GamePatcher(TngFramework.Identity, GameCatego
                 ItemTypes.Armor,
                 [.. TngStatus.All.Where(o => o != s).Select(o => (KeywordRef)new KeywordForm(o.Keyword(plugin)))])),
         ];
-        return PatcherOpening.Opened(new PatcherSession(traits, writers: [new TngWriter(plugin)], runtimeLayers: () => [new TngRuntimeLayer(modlist, plugin, TngInis.Read(modlist))],
-            ruleFilePlaces: TngFramework.Places, layout: KeywordLayout.Build(traits, help: (_, section) => section is null ? Strings.Help : null)));
+        return PatcherOpening.Opened(new PatcherSession(traits, writers: [new TngWriter(plugin)], runtimeLayers: () => [new TngRuntimeLayer(modlist, plugin, TngInis.Read(modlist))], layout: KeywordLayout.Build(traits, help: (_, section) => section is null ? Strings.Help : null)));
     }
 }

@@ -264,7 +264,7 @@ internal sealed class SessionHistory
         var edits = s.Replay.ByLayer;
         return
         [
-            .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run?.Generator == "import:rules").Select(l => (Layer: l, Files: StillInstalled(l)))
+            .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run?.Generator == "import:rules").Select(l => (Layer: l, Files: StillInstalled(l, s.Frameworks.Read)))
                 .Where(l => l.Files.Count > 0)
                 .Select(l => new OriginalsStillActive(l.Layer.Name, l.Files, edits[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())),
             .. s.Project.Enabled(s.Frameworks.Order).Select(l => (Layer: l, Writer: writers.FirstOrDefault(w => w.Info.Id == l.Target)))
@@ -274,10 +274,10 @@ internal sealed class SessionHistory
         ];
     });
 
-    // the files a rule-file import took in that the modlist still installs
-    private List<string> StillInstalled(RulesLayer layer) =>
+    // the files a rule-file import took in that the frameworks still read
+    private static List<string> StillInstalled(RulesLayer layer, Contract.IModlistContext read) =>
         layer.Run?.Settings.GetValueOrDefault("files") is IReadOnlyList<Contract.TableRow> files
-            ? [.. files.Select(f => f.Cells[0]).Where(_modlist.FileExists)]
+            ? [.. files.Select(f => f.Cells[0]).Where(read.FileExists)]
             : [];
 
     // whether the writer can express the Edit on its record
@@ -377,10 +377,9 @@ internal sealed class SessionHistory
     {
         var started = Since.Now();
         var project = _history.Current;
-        var frameworks = before.Frameworks;
-        if (frameworks.PluginsOnly != project.PluginsOnly)
+        var frameworks = before.Frameworks.Reading(project.PluginsOnly);
+        if (frameworks != before.Frameworks)
         {
-            frameworks = frameworks.Reading(project.PluginsOnly);
             _replay.Forget();
         }
         var actions = project.Actions(frameworks.Order);

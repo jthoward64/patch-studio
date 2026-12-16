@@ -60,6 +60,27 @@ public sealed class RuleImportTests
     }
 
     [Fact]
+    public void WithPluginsOnlyTheFrameworkNoLongerReadsTheImportedFileAndItIsNotNamedAsStillActive()
+    {
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");
+        var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
+        var leather = game.Mod("Armory").Armors.AddNew("Leather");
+        leather.Keywords = [new FormLink<IKeywordGetter>(light)];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("Tweaks", Armor, $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n");
+        var session = SkyrimMo2.Open(game.Write(), Project.Of([]));
+        var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
+        session.Import([.. session.RuleFiles()]);
+        session.LayerProblems.OfType<OriginalsStillActive>().ShouldHaveSingleItem();
+
+        session.Edit(p => p with { PluginsOnly = true });
+
+        session.LayerProblems.OfType<OriginalsStillActive>().ShouldBeEmpty();
+        session.Baseline(context).Where(e => e.Origin is RuntimeOrigin).ShouldBeEmpty();
+        session.Replay.All.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, new AddKeyword(new KeywordForm(vendor)))]);
+    }
+
+    [Fact]
     public void TakingInOnlyTheKeywordsLeavesTheFileRunningInTheEditorForTheRestWithoutAddingTheTakenKeywordAgain()
     {
         using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor", "TweaksOwnKeyword");

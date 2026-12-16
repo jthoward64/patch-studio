@@ -25,6 +25,9 @@ public abstract class GamePatcher(string id, string name, params GameCategory[] 
     public PatcherManifest Manifest { get; } = new(id, name, new Version(1, 0), HostContract.Version);
 
     /// <inheritdoc/>
+    public virtual RuleFilePlaces? RuleFilePlaces => null;
+
+    /// <inheritdoc/>
     public PatcherOpening Open(IModlistContext modlist, ILogger log)
     {
         ArgumentNullException.ThrowIfNull(modlist);

@@ -29,7 +29,7 @@ internal sealed class SessionFrameworks
         (_sources, Patchers, _read, Layers) = (sources, patchers, read, layers);
         Runtime = new RuntimeChain(
             [.. read.SelectMany(r => r.Layers).OrderBy(l => l.Info.Stage, RuntimeStage.GameOrder)], sources.Modlist, sources.Modlist.ModOf, sources.RecordsOf, sources.Edits,
-            sources.Working, layers.Origin, before);
+            sources.Working, layers.Origin, before, sources.Created);
     }
 
     public PatcherSessions Patchers { get; }
@@ -64,11 +64,12 @@ internal sealed class SessionFrameworks
     /// <param name="recordsOf">Every record of a type, for runtime layers that read across records.</param>
     /// <param name="edits">The project's Edits by record.</param>
     /// <param name="pluginsOnly">Whether the rule files installed where frameworks read them are left unread.</param>
+    /// <param name="created">The records the project creates, as a new object whenever they change; null when it creates none.</param>
     public static SessionFrameworks Open(
         IEnumerable<IPatcher> patchers, ModlistContext modlist, IReadOnlySet<string>? quiet, IProgress<RuntimeWork?>? working,
-        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, AppliedEdit>> edits, bool pluginsOnly = false)
+        Func<string, IReadOnlyList<IRecordContext>> recordsOf, Func<ILookup<FormKey, AppliedEdit>> edits, bool pluginsOnly = false, Func<object?>? created = null)
     {
-        var sources = new Sources([.. patchers], modlist, quiet, working, recordsOf, edits);
+        var sources = new Sources([.. patchers], modlist, quiet, working, recordsOf, edits, created);
         return Opened(sources, sources.View(pluginsOnly));
     }
 
@@ -257,7 +258,7 @@ internal sealed class SessionFrameworks
     // Read: the view the patchers were opened over, one of View's
     private sealed record Sources(
         IReadOnlyList<IPatcher> Patchers, ModlistContext Modlist, IReadOnlySet<string>? Quiet, IProgress<RuntimeWork?>? Working,
-        Func<string, IReadOnlyList<IRecordContext>> RecordsOf, Func<ILookup<FormKey, AppliedEdit>> Edits)
+        Func<string, IReadOnlyList<IRecordContext>> RecordsOf, Func<ILookup<FormKey, AppliedEdit>> Edits, Func<object?>? Created)
     {
         private readonly Lazy<RuleFilesHidden> _pluginsOnly = new(() => new RuleFilesHidden(Modlist, [.. PatcherSessions.Places(Patchers).Values]));
 

@@ -14,6 +14,7 @@ public sealed class RuntimeChain
     private readonly IModlistContext _modlist;
     private readonly Func<string, string?> _modOf;
     private readonly Func<ILookup<FormKey, AppliedEdit>> _edits;
+    private readonly Func<object?> _created;
     private readonly Func<RuntimeOrigin, Edit, EditOrigin> _origin;
     private readonly int[] _readers;
     private readonly Earlier[] _read;
@@ -40,11 +41,13 @@ public sealed class RuntimeChain
     /// <param name="working">Told the work a layer reading across records does; null to tell nothing.</param>
     /// <param name="origin">Where an Edit a layer makes comes from, given the line that decides it; null for that line.</param>
     /// <param name="before">The chain this one replaces, with the same frameworks in the same order, some of them over other rule files; null for none.</param>
+    /// <param name="created">The records the project creates, as a new object whenever they change, a record with no Edits among them; null when it creates none.</param>
     public RuntimeChain(
         IReadOnlyList<IRuntimeLayer> layers, IModlistContext modlist, Func<string, string?> modOf, Func<string, IReadOnlyList<IRecordContext>> recordsOf,
-        Func<ILookup<FormKey, AppliedEdit>> edits, IProgress<RuntimeWork?>? working = null, Func<RuntimeOrigin, Edit, EditOrigin>? origin = null, RuntimeChain? before = null)
+        Func<ILookup<FormKey, AppliedEdit>> edits, IProgress<RuntimeWork?>? working = null, Func<RuntimeOrigin, Edit, EditOrigin>? origin = null, RuntimeChain? before = null,
+        Func<object?>? created = null)
     {
-        (Layers, _modlist, _modOf, _edits, _origin) = (layers, modlist, modOf, edits, origin ?? ((line, _) => line));
+        (Layers, _modlist, _modOf, _edits, _origin, _created) = (layers, modlist, modOf, edits, origin ?? ((line, _) => line), created ?? (static () => null));
         if (before is not null && before.Layers.Count == layers.Count && layers.Zip(before.Layers).All(p => p.First.Info.Name == p.Second.Info.Name))
         {
             (_before, before._before) = (before, null);
@@ -343,6 +346,7 @@ public sealed class RuntimeChain
     {
         private readonly Lock _gate = new();
         private ILookup<FormKey, AppliedEdit>? _seen;
+        private object? _seenCreated;
         private (long Version, Dictionary<string, Dictionary<FormKey, IRecordContext>> Records)? _byForm;
         // a version of its own for each lookup other than the current Edits, so reading those leaves what was read of the current ones be
         private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ILookup<FormKey, AppliedEdit>, System.Runtime.CompilerServices.StrongBox<long>> _aside = [];
@@ -356,7 +360,7 @@ public sealed class RuntimeChain
             lock (before._gate)
             {
                 // each type's records are only read once looked up; which types were looked up is each chain's own
-                (_seen, _version, _byForm) = (before._seen, before._version, before._byForm is { } known ? (known.Version, new(known.Records)) : null);
+                (_seen, _seenCreated, _version, _byForm) = (before._seen, before._seenCreated, before._version, before._byForm is { } known ? (known.Version, new(known.Records)) : null);
             }
         }
 
@@ -393,19 +397,20 @@ public sealed class RuntimeChain
             {
                 return _aside.GetValue(all, static _ => new System.Runtime.CompilerServices.StrongBox<long>(Interlocked.Increment(ref _lastVersion))).Value;
             }
+            var created = chain._created();
             lock (_gate)
             {
                 if (_seen is null)
                 {
-                    (_seen, _version) = (all, Interlocked.Increment(ref _lastVersion));
+                    (_seen, _seenCreated, _version) = (all, created, Interlocked.Increment(ref _lastVersion));
                 }
-                else if (!ReferenceEquals(all, _seen))
+                else if (!ReferenceEquals(all, _seen) || !ReferenceEquals(created, _seenCreated))
                 {
-                    if (Differ(_seen, all))
+                    if (!ReferenceEquals(created, _seenCreated) || Differ(_seen, all))
                     {
                         _version = Interlocked.Increment(ref _lastVersion);
                     }
-                    _seen = all;
+                    (_seen, _seenCreated) = (all, created);
                 }
                 return _version;
             }

@@ -123,6 +123,31 @@ public sealed class RuntimeChainTests
     }
 
     [Fact]
+    public void ARecordTheProjectCreatesWithoutEditsOrTakesBackIsFoundOrNotByAReaderThatReadItsTypeBeforeAndByOneKeptAfterAFrameworkLayerEdit()
+    {
+        List<IRuntimeRecords> handed = [];
+        var reader = new Layer(_ => [], typeof(SetName)) { Reads = new HashSet<string> { "Weapon" }, Connected = handed.Add };
+        var made = _master.Weapons.AddNew("Made");
+        List<IRecordContext> weapons = [_modlist.Context(_sword)];
+        var created = new object();
+        RuntimeChain Made(RuntimeChain? before) =>
+            new([reader, new Layer(_ => [], typeof(SetName))], _modlist, path => $"Mod of {path}", type => type == "Weapon" ? [.. weapons] : [], () => _edits, before: before,
+                created: () => created);
+        var before = Made(null);
+        handed[^1].Record(made.FormKey, "Weapon").ShouldBeNull();
+
+        weapons.Add(_modlist.Context(made));
+        (created, _edits) = (new object(), Array.Empty<AppliedEdit>().ToLookup(e => e.Edit.Target));
+        handed[^1].Record(made.FormKey, "Weapon").ShouldNotBeNull();
+        _ = Made(before);
+        handed[^1].Record(made.FormKey, "Weapon").ShouldNotBeNull();
+
+        weapons.RemoveAt(1);
+        (created, _edits) = (new object(), Array.Empty<AppliedEdit>().ToLookup(e => e.Edit.Target));
+        handed[^1].Record(made.FormKey, "Weapon").ShouldBeNull();
+    }
+
+    [Fact]
     public void ARecordsRunIsKeptWhileItsEditsAreTheSameAndALayerReadingOtherRecordsRunsAgainWhenTheirEditsChange()
     {
         var (plain, reading) = (0, 0);

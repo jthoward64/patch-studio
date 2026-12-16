@@ -140,6 +140,10 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         {
             yield return Make(new SetDescription(description));
         }
+        foreach (var ((text, index), value) in Current.ChangedTexts.Where(t => t.Value != record.Text(t.Key.Text, t.Key.Index)))
+        {
+            yield return Make(new SetText(text, value, index));
+        }
         foreach (var (field, value) in Current.ChangedFields)
         {
             yield return Make(new SetField(field, value));

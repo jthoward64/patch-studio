@@ -141,6 +141,45 @@
   <data name="DroppedPluginsHeader" xml:space="preserve">
     <value>Plugins the exclusions take out of the load order: {0}</value>
   </data>
+  <data name="TextActivate" xml:space="preserve">
+    <value>Activation text</value>
+  </data>
+  <data name="TextBook" xml:space="preserve">
+    <value>Book text</value>
+  </data>
+  <data name="TextButton" xml:space="preserve">
+    <value>Button {0} text</value>
+  </data>
+  <data name="TextChoiceLabel" xml:space="preserve">
+    <value>Activation choice {0} label</value>
+  </data>
+  <data name="TextMapName" xml:space="preserve">
+    <value>Map name</value>
+  </data>
+  <data name="TextMarkerName" xml:space="preserve">
+    <value>Map marker name</value>
+  </data>
+  <data name="TextObjective" xml:space="preserve">
+    <value>Objective {0}</value>
+  </data>
+  <data name="TextPerkEntry" xml:space="preserve">
+    <value>Text entry point {0}</value>
+  </data>
+  <data name="TextPrompt" xml:space="preserve">
+    <value>Prompt</value>
+  </data>
+  <data name="TextResponse" xml:space="preserve">
+    <value>Response {0}</value>
+  </data>
+  <data name="TextSetting" xml:space="preserve">
+    <value>Setting value</value>
+  </data>
+  <data name="TextShortName" xml:space="preserve">
+    <value>Short name</value>
+  </data>
+  <data name="TextWordTranslation" xml:space="preserve">
+    <value>Word translation</value>
+  </data>
   <data name="UnknownGame" xml:space="preserve">
     <value>Unknown game</value>
   </data>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Names, descriptions and other texts from installed DSD JSON files</value>
+  </data>
+  <data name="ProblemByteOrderMark" xml:space="preserve">
+    <value>a file starting with a byte order mark, which is not known to read in DSD; left out</value>
+  </data>
+  <data name="ProblemDebugInfo" xml:space="preserve">
+    <value>EnableDebugInfo puts each string's runtime form ID before it, which depends on load order; every line is left out</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>a form_id DSD cannot read a number from; DSD fails on it, so the line is left out</value>
+  </data>
+  <data name="ProblemIndex" xml:space="preserve">
+    <value>an index too large for any text to have; left out</value>
+  </data>
+  <data name="ProblemMerged" xml:space="preserve">
+    <value>a form of a plugin not loaded, which MergeMapper may move to a merge; left out</value>
+  </data>
+  <data name="ProblemQuestLog" xml:space="preserve">
+    <value>a quest log entry, which DSD matches by the quest's current stage in game; left out</value>
+  </data>
+  <data name="ProblemUnordered" xml:space="preserve">
+    <value>lines DSD keeps together for one text and applies in no set order, as one written with an index its type does not use; undecided</value>
+  </data>
+  <data name="ProblemUnreadable" xml:space="preserve">
+    <value>a file that is not the JSON DSD reads ({0}); DSD skips it</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>A DSD JSON file in its overwrite folder with the names, descriptions and other texts DSD gives in game</value>
+  </data>
+  <data name="WriterShadowed" xml:space="preserve">
+    <value>{0}: an installed overwrite file DSD reads first keeps its own string ({1})</value>
+  </data>
+</root>

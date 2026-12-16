@@ -117,6 +117,45 @@
   <data name="DroppedPluginsHeader" xml:space="preserve">
     <value>Plugins, die die Ausschlüsse aus der Ladereihenfolge entfernen: {0}</value>
   </data>
+  <data name="TextActivate" xml:space="preserve">
+    <value>Aktivierungstext</value>
+  </data>
+  <data name="TextBook" xml:space="preserve">
+    <value>Buchtext</value>
+  </data>
+  <data name="TextButton" xml:space="preserve">
+    <value>Text von Schaltfläche {0}</value>
+  </data>
+  <data name="TextChoiceLabel" xml:space="preserve">
+    <value>Beschriftung der Aktivierungsoption {0}</value>
+  </data>
+  <data name="TextMapName" xml:space="preserve">
+    <value>Name auf der Karte</value>
+  </data>
+  <data name="TextMarkerName" xml:space="preserve">
+    <value>Name der Kartenmarkierung</value>
+  </data>
+  <data name="TextObjective" xml:space="preserve">
+    <value>Ziel {0}</value>
+  </data>
+  <data name="TextPerkEntry" xml:space="preserve">
+    <value>Text-Einstiegspunkt {0}</value>
+  </data>
+  <data name="TextPrompt" xml:space="preserve">
+    <value>Spielerzeile</value>
+  </data>
+  <data name="TextResponse" xml:space="preserve">
+    <value>Antwort {0}</value>
+  </data>
+  <data name="TextSetting" xml:space="preserve">
+    <value>Wert der Einstellung</value>
+  </data>
+  <data name="TextShortName" xml:space="preserve">
+    <value>Kurzname</value>
+  </data>
+  <data name="TextWordTranslation" xml:space="preserve">
+    <value>Übersetzung des Worts</value>
+  </data>
   <data name="UnknownGame" xml:space="preserve">
     <value>Unbekanntes Spiel</value>
   </data>

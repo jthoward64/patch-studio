@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>インストールされた DSD の JSON ファイルによる名前、説明、その他のテキスト</value>
+  </data>
+  <data name="ProblemByteOrderMark" xml:space="preserve">
+    <value>バイト順マークで始まるファイル。DSD が読むかは不明のため除外</value>
+  </data>
+  <data name="ProblemDebugInfo" xml:space="preserve">
+    <value>EnableDebugInfo は各文字列の前に実行時の FormID を付け、それはロード順に左右されるため、すべての行を除外</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>DSD が数値を読めない form_id。DSD はこれで失敗するため、行を除外</value>
+  </data>
+  <data name="ProblemIndex" xml:space="preserve">
+    <value>どのテキストにも大きすぎるインデックスのため除外</value>
+  </data>
+  <data name="ProblemMerged" xml:space="preserve">
+    <value>読み込まれていない plugin のフォーム。MergeMapper がマージ先に移す可能性があるため除外</value>
+  </data>
+  <data name="ProblemQuestLog" xml:space="preserve">
+    <value>クエストログの項目。DSD はゲーム内のクエストの現在のステージで照合するため除外</value>
+  </data>
+  <data name="ProblemUnordered" xml:space="preserve">
+    <value>DSD が一つのテキストに対して併せて保持し、順序を定めずに適用する行。型が使わないインデックス付きで書かれた行など。未確定</value>
+  </data>
+  <data name="ProblemUnreadable" xml:space="preserve">
+    <value>DSD が読む JSON ではないファイル ({0})。DSD は読み飛ばす</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>DSD がゲーム内で与える名前、説明、その他のテキストを含む、overwrite フォルダーの DSD JSON ファイル</value>
+  </data>
+  <data name="WriterShadowed" xml:space="preserve">
+    <value>{0}: DSD が先に読むインストール済みの overwrite ファイルが自身の文字列を保つ ({1})</value>
+  </data>
+</root>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>已安装的 DSD JSON 文件给出的名称、描述和其他文本</value>
+  </data>
+  <data name="ProblemByteOrderMark" xml:space="preserve">
+    <value>以字节顺序标记开头的文件，不知 DSD 是否读取；已略过</value>
+  </data>
+  <data name="ProblemDebugInfo" xml:space="preserve">
+    <value>EnableDebugInfo 会在每段文本前加上运行时 FormID，这取决于加载顺序；所有行均被略过</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>DSD 无法从中读出数字的 form_id；DSD 会因此出错，故略过该行</value>
+  </data>
+  <data name="ProblemIndex" xml:space="preserve">
+    <value>索引过大，任何文本都不会有；已略过</value>
+  </data>
+  <data name="ProblemMerged" xml:space="preserve">
+    <value>未加载 plugin 的表单，MergeMapper 可能将其移入合并文件；已略过</value>
+  </data>
+  <data name="ProblemQuestLog" xml:space="preserve">
+    <value>任务日志条目，DSD 在游戏中按任务当前阶段匹配；已略过</value>
+  </data>
+  <data name="ProblemUnordered" xml:space="preserve">
+    <value>DSD 为同一文本一并保留并以不定顺序应用的行，例如写有其类型不用的索引的行；未定</value>
+  </data>
+  <data name="ProblemUnreadable" xml:space="preserve">
+    <value>不是 DSD 所读 JSON 的文件（{0}）；DSD 会跳过它</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>位于 overwrite 文件夹中的 DSD JSON 文件，含 DSD 在游戏中给出的名称、描述和其他文本</value>
+  </data>
+  <data name="WriterShadowed" xml:space="preserve">
+    <value>{0}：DSD 先读取的已安装 overwrite 文件保留其自身的文本（{1}）</value>
+  </data>
+</root>

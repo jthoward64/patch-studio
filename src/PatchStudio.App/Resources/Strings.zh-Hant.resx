@@ -126,6 +126,45 @@
   <data name="DroppedPluginsHeader" xml:space="preserve">
     <value>排除項目從載入順序中移除的 plugin：{0}</value>
   </data>
+  <data name="TextActivate" xml:space="preserve">
+    <value>啟動文字</value>
+  </data>
+  <data name="TextBook" xml:space="preserve">
+    <value>書籍內文</value>
+  </data>
+  <data name="TextButton" xml:space="preserve">
+    <value>按鈕 {0} 文字</value>
+  </data>
+  <data name="TextChoiceLabel" xml:space="preserve">
+    <value>啟動選項 {0} 標籤</value>
+  </data>
+  <data name="TextMapName" xml:space="preserve">
+    <value>地圖名稱</value>
+  </data>
+  <data name="TextMarkerName" xml:space="preserve">
+    <value>地圖標記名稱</value>
+  </data>
+  <data name="TextObjective" xml:space="preserve">
+    <value>目標 {0}</value>
+  </data>
+  <data name="TextPerkEntry" xml:space="preserve">
+    <value>文字進入點 {0}</value>
+  </data>
+  <data name="TextPrompt" xml:space="preserve">
+    <value>玩家選項</value>
+  </data>
+  <data name="TextResponse" xml:space="preserve">
+    <value>回應 {0}</value>
+  </data>
+  <data name="TextSetting" xml:space="preserve">
+    <value>設定值</value>
+  </data>
+  <data name="TextShortName" xml:space="preserve">
+    <value>簡稱</value>
+  </data>
+  <data name="TextWordTranslation" xml:space="preserve">
+    <value>龍語譯文</value>
+  </data>
   <data name="UnknownGame" xml:space="preserve">
     <value>未知的遊戲</value>
   </data>

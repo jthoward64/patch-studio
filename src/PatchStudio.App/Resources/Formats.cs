@@ -114,6 +114,11 @@ internal static class Formats
     public static readonly CompositeFormat ChangeEffectFactor = CompositeFormat.Parse(Strings.ChangeEffectFactor);
     public static readonly CompositeFormat ChangePhrase = CompositeFormat.Parse(Strings.ChangePhrase);
     public static readonly CompositeFormat ChangeEntryRank = CompositeFormat.Parse(Strings.ChangeEntryRank);
+    public static readonly CompositeFormat TextButton = CompositeFormat.Parse(Strings.TextButton);
+    public static readonly CompositeFormat TextChoiceLabel = CompositeFormat.Parse(Strings.TextChoiceLabel);
+    public static readonly CompositeFormat TextPerkEntry = CompositeFormat.Parse(Strings.TextPerkEntry);
+    public static readonly CompositeFormat TextObjective = CompositeFormat.Parse(Strings.TextObjective);
+    public static readonly CompositeFormat TextResponse = CompositeFormat.Parse(Strings.TextResponse);
     public static readonly CompositeFormat ChangeNotSimulated = CompositeFormat.Parse(Strings.ChangeNotSimulated);
     public static readonly CompositeFormat ChangeItemCount = CompositeFormat.Parse(Strings.ChangeItemCount);
     public static readonly CompositeFormat ChangeConditionOr = CompositeFormat.Parse(Strings.ChangeConditionOr);

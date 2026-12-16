@@ -75,6 +75,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
                 break;
             case RecordPart.None:
             case RecordPart.Description:
+            case RecordPart.Text:
             case RecordPart.Field:
             case RecordPart.Link:
             case RecordPart.Flag:
@@ -106,6 +107,12 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <summary>The flags changes set, with their last states.</summary>
     public IReadOnlyDictionary<RecordFlagKind, bool> ChangedFlags => _edits.Flags;
+
+    /// <summary>The texts changes set here, with their last values; those of an effective record this one reads through to are not among them.</summary>
+    public IReadOnlyDictionary<(RecordText Text, int? Index), string> ChangedTexts => _edits.Texts;
+
+    /// <inheritdoc/>
+    public string? Text(RecordText text, int? index) => _edits.Texts.TryGetValue((text, index), out var value) ? value : record.Text(text, index);
 
     /// <summary>The lists changes touched, each as <see cref="Entries"/> now gives it.</summary>
     public IEnumerable<RecordList> ChangedLists => _edits.Entries.Keys;

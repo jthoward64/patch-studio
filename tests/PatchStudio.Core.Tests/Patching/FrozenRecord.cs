@@ -19,6 +19,10 @@ internal sealed class FrozenRecord(IRecordContext record, IEnumerable<string> ed
     private readonly Dictionary<RecordFlagKind, bool?> _flags = Enum.GetValues<RecordFlagKind>().ToDictionary(f => f, record.Flag);
     private readonly Dictionary<RecordList, IReadOnlySet<FormKey>?> _entries = Enum.GetValues<RecordList>().ToDictionary(l => l, l => (IReadOnlySet<FormKey>?)Copy(record.Entries(l)));
     private readonly Dictionary<RecordTrait, string?> _traits = Enum.GetValues<RecordTrait>().ToDictionary(t => t, record.Trait);
+
+    // each text at no index and the first few, as the samples give them
+    private readonly Dictionary<(RecordText, int?), string?> _texts = Enum.GetValues<RecordText>()
+        .SelectMany(t => new int?[] { null, 0, 1 }.Select(i => (t, i))).ToDictionary(k => k, k => record.Text(k.t, k.i));
     private readonly Dictionary<string, bool> _hasKeyword = editorIds.Distinct().ToDictionary(id => id, record.HasKeyword);
 
     public FormKey FormKey { get; } = record.FormKey;
@@ -70,6 +74,8 @@ internal sealed class FrozenRecord(IRecordContext record, IEnumerable<string> ed
     public IReadOnlySet<FormKey>? Entries(RecordList list) => _entries[list];
 
     public string? Trait(RecordTrait trait) => _traits[trait];
+
+    public string? Text(RecordText text, int? index) => _texts.GetValueOrDefault((text, index));
 
     public bool HasKeyword(string editorId) => _hasKeyword[editorId];
 

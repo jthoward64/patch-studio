@@ -38,6 +38,12 @@ internal interface IRecordMutator
 
     void SetDescription(IMajorRecord record, string text);
 
+    /// <summary>Whether the record keeps the text, and the one of several the index names.</summary>
+    bool HasText(IMajorRecordGetter record, Contract.Edits.RecordText text, int? index) => false;
+
+    void SetText(IMajorRecord record, Contract.Edits.RecordText text, int? index, string value) =>
+        throw new NotSupportedException($"{record.GetType().Name} keeps no {text}");
+
     /// <summary>Gives the record these effects, each of its own kept with its conditions.</summary>
     void SetEffects(IMajorRecord record, IReadOnlyList<Contract.RecordEffect> effects);
 

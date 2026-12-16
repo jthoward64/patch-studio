@@ -15,6 +15,9 @@ public enum ChangePartKind
     /// <summary>Its description.</summary>
     Description,
 
+    /// <summary>Another text the game shows for it.</summary>
+    Text,
+
     /// <summary>A numeric field.</summary>
     Field,
 

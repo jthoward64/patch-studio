@@ -72,6 +72,24 @@ internal static class RecordLabels
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 
+    public static string Text(RecordText text, int? index) => text switch
+    {
+        RecordText.ActivateText => Strings.TextActivate,
+        RecordText.ShortName => Strings.TextShortName,
+        RecordText.WordTranslation => Strings.TextWordTranslation,
+        RecordText.MapName => Strings.TextMapName,
+        RecordText.BookText => Strings.TextBook,
+        RecordText.ButtonText => Formats.Format(Formats.TextButton, index),
+        RecordText.ChoiceLabel => Formats.Format(Formats.TextChoiceLabel, index),
+        RecordText.PerkText => Formats.Format(Formats.TextPerkEntry, index),
+        RecordText.ObjectiveText => Formats.Format(Formats.TextObjective, index),
+        RecordText.ResponseText => Formats.Format(Formats.TextResponse, index),
+        RecordText.Prompt => Strings.TextPrompt,
+        RecordText.MarkerName => Strings.TextMarkerName,
+        RecordText.SettingText => Strings.TextSetting,
+        _ => text.ToString(),
+    };
+
     public static string Link(RecordLink value) => value switch
     {
         RecordLink.Location => Strings.EditLocation,

@@ -40,6 +40,8 @@ internal sealed class SamplePools(IReadOnlyList<FormKey> keywords, IReadOnlyList
     public RecordCondition Condition(Lcg random) =>
         new("GetGlobalValue", random.Next(2) == 0 ? Form(random) : null, "EqualTo", random.Next(3), random.Next(3) == 0 ? Form(random) : null);
 
+    private int _lastDraws;
+
     public Change Change(Lcg random) => random.Next(41) switch
     {
         0 => new AddKeyword(Keyword(random)),
@@ -82,7 +84,9 @@ internal sealed class SamplePools(IReadOnlyList<FormKey> keywords, IReadOnlyList
         37 => new HasTrait("patcher:Trait"),
         38 => new NotTrait("patcher:Trait"),
         39 => new RenameObjectTemplates("From", "To"),
-        _ => new CarryField("Field"),
+        // every other one a text, chosen without drawing so a seed's draws do not depend on it
+        _ => _lastDraws++ % 2 == 0 ? new CarryField("Field")
+            : new SetText((RecordText)(_lastDraws % Enum.GetValues<RecordText>().Length), $"text {_lastDraws % 3}", _lastDraws % 4 == 0 ? null : _lastDraws % 2),
     };
 
     private static T One<T>(Lcg random)

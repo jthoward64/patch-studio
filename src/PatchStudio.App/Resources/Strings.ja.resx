@@ -126,6 +126,45 @@
   <data name="DroppedPluginsHeader" xml:space="preserve">
     <value>除外によりロード順から外れるplugin：{0}</value>
   </data>
+  <data name="TextActivate" xml:space="preserve">
+    <value>起動テキスト</value>
+  </data>
+  <data name="TextBook" xml:space="preserve">
+    <value>本文</value>
+  </data>
+  <data name="TextButton" xml:space="preserve">
+    <value>ボタン {0} のテキスト</value>
+  </data>
+  <data name="TextChoiceLabel" xml:space="preserve">
+    <value>起動の選択肢 {0} のラベル</value>
+  </data>
+  <data name="TextMapName" xml:space="preserve">
+    <value>地図上の名前</value>
+  </data>
+  <data name="TextMarkerName" xml:space="preserve">
+    <value>マップマーカーの名前</value>
+  </data>
+  <data name="TextObjective" xml:space="preserve">
+    <value>目標 {0}</value>
+  </data>
+  <data name="TextPerkEntry" xml:space="preserve">
+    <value>テキストのエントリーポイント {0}</value>
+  </data>
+  <data name="TextPrompt" xml:space="preserve">
+    <value>プレイヤーの選択肢</value>
+  </data>
+  <data name="TextResponse" xml:space="preserve">
+    <value>応答 {0}</value>
+  </data>
+  <data name="TextSetting" xml:space="preserve">
+    <value>設定値</value>
+  </data>
+  <data name="TextShortName" xml:space="preserve">
+    <value>短い名前</value>
+  </data>
+  <data name="TextWordTranslation" xml:space="preserve">
+    <value>言葉の訳</value>
+  </data>
   <data name="UnknownGame" xml:space="preserve">
     <value>不明なゲーム</value>
   </data>

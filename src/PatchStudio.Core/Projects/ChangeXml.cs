@@ -21,6 +21,8 @@ internal static class ChangeXml
         RenameObjectTemplates c => Element("renameObjectTemplates", ("from", c.From), ("to", c.To)),
         SetName c => Element("setName", ("name", c.Name)),
         SetDescription c => Element("setDescription", ("text", c.Text)),
+        SetText c => Element(
+            "setText", [("text", c.Text.ToString()), ("value", c.Value), .. c.Index is { } index ? [("index", index.ToString(CultureInfo.InvariantCulture))] : Array.Empty<(string, string)>()]),
         AddNameTag c => Element("addNameTag", ("position", c.Position.ToString()), ("text", c.Text)),
         SetField c => Element("setField", ("field", c.Field.ToString()), ("value", c.Value.ToString("R", CultureInfo.InvariantCulture))),
         DistributeItem c => Element(
@@ -89,6 +91,7 @@ internal static class ChangeXml
         "addNamingRuleEntry" => NamingRuleEntryOf(e),
         "setName" when Text(e, "name") is { } name => new SetName(name),
         "setDescription" when Text(e, "text") is { } description => new SetDescription(description),
+        "setText" when Enum.TryParse<RecordText>(Text(e, "text"), out var text) && Text(e, "value") is { } value => TextOf(e, text, value),
         "addNameTag" when Enum.TryParse<NameTagPosition>(Text(e, "position"), out var position) && Text(e, "text") is { } text =>
             new AddNameTag(position, text),
         "setField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field)
@@ -184,6 +187,13 @@ internal static class ChangeXml
         int.TryParse(Text(e, "slot"), CultureInfo.InvariantCulture, out var slot) && slot is >= BipedSlotFlags.First and <= BipedSlotFlags.Last ? slot : null;
 
     private static string Number(short value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static SetText? TextOf(XElement e, RecordText text, string value) => Text(e, "index") switch
+    {
+        null => new SetText(text, value),
+        var index when int.TryParse(index, NumberStyles.Integer, CultureInfo.InvariantCulture, out var at) => new SetText(text, value, at),
+        _ => null,
+    };
 
     private static string Real(float value) => value.ToString("R", CultureInfo.InvariantCulture);
 

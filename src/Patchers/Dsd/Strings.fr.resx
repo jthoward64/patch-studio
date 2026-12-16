@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Noms, descriptions et autres textes des fichiers JSON de DSD installés</value>
+  </data>
+  <data name="ProblemByteOrderMark" xml:space="preserve">
+    <value>un fichier commençant par une marque d'ordre des octets, dont on ne sait pas si DSD le lit ; ignoré</value>
+  </data>
+  <data name="ProblemDebugInfo" xml:space="preserve">
+    <value>EnableDebugInfo place devant chaque texte son FormID d'exécution, qui dépend de l'ordre de chargement ; toutes les lignes sont ignorées</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>un form_id dont DSD ne peut lire aucun nombre ; DSD échoue dessus, la ligne est donc ignorée</value>
+  </data>
+  <data name="ProblemIndex" xml:space="preserve">
+    <value>un index trop grand pour tout texte ; ignoré</value>
+  </data>
+  <data name="ProblemMerged" xml:space="preserve">
+    <value>une forme d'un plugin non chargé, que MergeMapper peut déplacer vers une fusion ; ignorée</value>
+  </data>
+  <data name="ProblemQuestLog" xml:space="preserve">
+    <value>une entrée de journal de quête, que DSD associe à l'étape actuelle de la quête en jeu ; ignorée</value>
+  </data>
+  <data name="ProblemUnordered" xml:space="preserve">
+    <value>lignes que DSD garde ensemble pour un même texte et applique sans ordre fixe, comme une écrite avec un index que son type n'utilise pas ; indécis</value>
+  </data>
+  <data name="ProblemUnreadable" xml:space="preserve">
+    <value>un fichier qui n'est pas le JSON que lit DSD ({0}) ; DSD l'ignore</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Un fichier JSON de DSD dans son dossier overwrite avec les noms, descriptions et autres textes que DSD donne en jeu</value>
+  </data>
+  <data name="WriterShadowed" xml:space="preserve">
+    <value>{0} : un fichier overwrite installé que DSD lit avant garde son propre texte ({1})</value>
+  </data>
+</root>

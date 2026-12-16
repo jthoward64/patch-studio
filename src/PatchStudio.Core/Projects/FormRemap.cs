@@ -71,7 +71,7 @@ internal static class FormRemap
         RemoveObjectModProperty c => new RemoveObjectModProperty(Property(c.Property, map)),
         SwapObjectModPropertyForm c => new SwapObjectModPropertyForm(map(c.From), map(c.To)),
         DropObjectModProperties c => c with { Form = c.Form is { } form ? map(form) : null },
-        AddBipedSlot or RemoveBipedSlot or SetName or AddNameTag or SetDescription or SetField or AddToField or MultiplyField or SetRecordFlag
+        AddBipedSlot or RemoveBipedSlot or SetName or AddNameTag or SetDescription or SetText or SetField or AddToField or MultiplyField or SetRecordFlag
             or RenameObjectTemplates or ClearItems or ClearEffects or FrameworkAction or HasTrait or NotTrait or CarryField => change,
     };
 

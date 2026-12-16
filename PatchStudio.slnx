@@ -21,6 +21,7 @@
     <Project Path="src/Patchers/Aaf/Aaf.csproj" />
     <Project Path="src/Patchers/Ier/Ier.csproj" />
     <Project Path="src/Patchers/Df/Df.csproj" />
+    <Project Path="src/Patchers/Dsd/Dsd.csproj" />
     <Project Path="src/Patchers/ReBalancer/ReBalancer.csproj" />
     <Project Path="src/Patchers/ReEvaluator/ReEvaluator.csproj" />
     <Project Path="src/Patchers/RobCo/RobCo.csproj" />

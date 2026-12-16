@@ -66,6 +66,8 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public string? Trait(RecordTrait trait) => RecordReaders.Of(record).Trait(record, trait);
 
+    public string? Text(Contract.Edits.RecordText text, int? index) => RecordReaders.Of(record).Text(record, text, index);
+
     public IReadOnlySet<FormKey>? EffectKeywords => _effectKeywords.Value;
 
     public IMajorRecordGetter Record => record;

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Имена, описания и другие тексты из установленных JSON-файлов DSD</value>
+  </data>
+  <data name="ProblemByteOrderMark" xml:space="preserve">
+    <value>файл, начинающийся с метки порядка байтов, о котором неизвестно, читает ли его DSD; пропущен</value>
+  </data>
+  <data name="ProblemDebugInfo" xml:space="preserve">
+    <value>EnableDebugInfo ставит перед каждым текстом его FormID во время игры, зависящий от порядка загрузки; все строки пропущены</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>form_id, из которого DSD не может прочитать число; DSD на нём падает, поэтому строка пропущена</value>
+  </data>
+  <data name="ProblemIndex" xml:space="preserve">
+    <value>индекс, слишком большой для любого текста; пропущен</value>
+  </data>
+  <data name="ProblemMerged" xml:space="preserve">
+    <value>форма незагруженного плагина, которую MergeMapper может перенести в слияние; пропущена</value>
+  </data>
+  <data name="ProblemQuestLog" xml:space="preserve">
+    <value>запись журнала задания, которую DSD сопоставляет по текущей стадии задания в игре; пропущена</value>
+  </data>
+  <data name="ProblemUnordered" xml:space="preserve">
+    <value>строки, которые DSD хранит вместе для одного текста и применяет в произвольном порядке, например записанная с индексом, который её тип не использует; не определено</value>
+  </data>
+  <data name="ProblemUnreadable" xml:space="preserve">
+    <value>файл не в том JSON, который читает DSD ({0}); DSD его пропускает</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>JSON-файл DSD в его папке overwrite с именами, описаниями и другими текстами, которые DSD задаёт в игре</value>
+  </data>
+  <data name="WriterShadowed" xml:space="preserve">
+    <value>{0}: установленный файл overwrite, который DSD читает раньше, оставляет свой текст ({1})</value>
+  </data>
+</root>

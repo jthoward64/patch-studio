@@ -64,7 +64,7 @@ public sealed class EffectiveContextReadThroughTests
             $"naming sets {List(context.NamingRuleSets?.Select(s => List(s.Select(n => $"{n.Text} {List(n.Keywords)}"))))}",
             $"form list {List(context.FormListItems)} items {List(context.Items)} effects {List(context.Effects)}",
             $"changed fields {Map(context.ChangedFields)} links {Map(context.ChangedLinks)} flags {Map(context.ChangedFlags)}",
-            $"changed lists {List(context.ChangedLists.Order())} replaced {Map(context.Replaced)}",
+            $"changed lists {List(context.ChangedLists.Order())} replaced {Map(context.Replaced)} texts {Map(context.ChangedTexts)}",
             $"editor IDs {Set(context.KeywordEditorIds)} lowered {List(context.LoweredKeywordEditorIds)}",
             $"lowered {context.LoweredEditorId} {context.LoweredName}",
         ];
@@ -73,6 +73,7 @@ public sealed class EffectiveContextReadThroughTests
         read.AddRange(Enum.GetValues<RecordFlagKind>().Select(f => $"{f} {context.Flag(f)}"));
         read.AddRange(Enum.GetValues<RecordList>().Select(l => $"{l} {Set(context.Entries(l))}"));
         read.AddRange(Enum.GetValues<RecordTrait>().Select(t => $"{t} {context.Trait(t)}"));
+        read.AddRange(Enum.GetValues<RecordText>().SelectMany(t => new int?[] { null, 0, 1 }.Select(i => $"{t} {i} {context.Text(t, i)}")));
         read.AddRange(Pools.EditorIds.Select(id => $"has {id} {context.HasKeyword(id)}"));
         read.AddRange(Pools.Keywords.Select((k, i) =>
             $"any of {i} {new AnyOf([new HasKeyword(new KeywordForm(k)), new HasKeyword(new KeywordForm(Pools.Keywords[(i + 1) % Pools.Keywords.Count]))]).Compile(Modlist)(context)}"));

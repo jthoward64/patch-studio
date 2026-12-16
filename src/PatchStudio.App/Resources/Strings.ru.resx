@@ -126,6 +126,45 @@
   <data name="DroppedPluginsHeader" xml:space="preserve">
     <value>Plugin, которые исключения убирают из порядка загрузки: {0}</value>
   </data>
+  <data name="TextActivate" xml:space="preserve">
+    <value>Текст активации</value>
+  </data>
+  <data name="TextBook" xml:space="preserve">
+    <value>Текст книги</value>
+  </data>
+  <data name="TextButton" xml:space="preserve">
+    <value>Текст кнопки {0}</value>
+  </data>
+  <data name="TextChoiceLabel" xml:space="preserve">
+    <value>Подпись варианта активации {0}</value>
+  </data>
+  <data name="TextMapName" xml:space="preserve">
+    <value>Название на карте</value>
+  </data>
+  <data name="TextMarkerName" xml:space="preserve">
+    <value>Название метки на карте</value>
+  </data>
+  <data name="TextObjective" xml:space="preserve">
+    <value>Задача {0}</value>
+  </data>
+  <data name="TextPerkEntry" xml:space="preserve">
+    <value>Текстовая точка входа {0}</value>
+  </data>
+  <data name="TextPrompt" xml:space="preserve">
+    <value>Реплика игрока</value>
+  </data>
+  <data name="TextResponse" xml:space="preserve">
+    <value>Реплика {0}</value>
+  </data>
+  <data name="TextSetting" xml:space="preserve">
+    <value>Значение настройки</value>
+  </data>
+  <data name="TextShortName" xml:space="preserve">
+    <value>Краткое имя</value>
+  </data>
+  <data name="TextWordTranslation" xml:space="preserve">
+    <value>Перевод слова</value>
+  </data>
   <data name="UnknownGame" xml:space="preserve">
     <value>Неизвестная игра</value>
   </data>

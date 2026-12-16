@@ -126,6 +126,45 @@
   <data name="DroppedPluginsHeader" xml:space="preserve">
     <value>排除项使以下 plugin 退出加载顺序：{0}</value>
   </data>
+  <data name="TextActivate" xml:space="preserve">
+    <value>激活文本</value>
+  </data>
+  <data name="TextBook" xml:space="preserve">
+    <value>书籍正文</value>
+  </data>
+  <data name="TextButton" xml:space="preserve">
+    <value>按钮 {0} 文本</value>
+  </data>
+  <data name="TextChoiceLabel" xml:space="preserve">
+    <value>激活选项 {0} 标签</value>
+  </data>
+  <data name="TextMapName" xml:space="preserve">
+    <value>地图名称</value>
+  </data>
+  <data name="TextMarkerName" xml:space="preserve">
+    <value>地图标记名称</value>
+  </data>
+  <data name="TextObjective" xml:space="preserve">
+    <value>目标 {0}</value>
+  </data>
+  <data name="TextPerkEntry" xml:space="preserve">
+    <value>文本入口点 {0}</value>
+  </data>
+  <data name="TextPrompt" xml:space="preserve">
+    <value>玩家选项</value>
+  </data>
+  <data name="TextResponse" xml:space="preserve">
+    <value>回应 {0}</value>
+  </data>
+  <data name="TextSetting" xml:space="preserve">
+    <value>设置值</value>
+  </data>
+  <data name="TextShortName" xml:space="preserve">
+    <value>简称</value>
+  </data>
+  <data name="TextWordTranslation" xml:space="preserve">
+    <value>龙语译文</value>
+  </data>
   <data name="UnknownGame" xml:space="preserve">
     <value>未知游戏</value>
   </data>

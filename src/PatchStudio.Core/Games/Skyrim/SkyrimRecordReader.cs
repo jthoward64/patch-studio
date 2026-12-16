@@ -57,6 +57,8 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     public IReadOnlyList<Contract.RecordIngredient>? Ingredients(IMajorRecordGetter record) => SkyrimRecipes.Ingredients(record);
 
+    public string? Text(IMajorRecordGetter record, Contract.Edits.RecordText text, int? index) => SkyrimTexts.Of(record, text, index);
+
     public string? Trait(IMajorRecordGetter record, Contract.RecordTrait trait) => (record, trait) switch
     {
         (_, Contract.RecordTrait.Description) => SkyrimDescriptions.Of(record),

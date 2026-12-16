@@ -22,6 +22,7 @@ internal sealed class RecordPatcher(
         AddKeyword or RemoveKeyword => RecordKeywords.Of(target.Record) is not null,
         SetName or AddNameTag => mutator.CanName(target.Record),
         SetDescription => mutator.HasDescription(target.Record),
+        SetText set => mutator.HasText(target.Record, set.Text, set.Index),
         SetField set => mutator.CanSet(target.Record, set.Field),
         AddToField add => mutator.CanSet(target.Record, add.Field),
         MultiplyField multiply => mutator.CanSet(target.Record, multiply.Field),
@@ -110,6 +111,10 @@ internal sealed class RecordPatcher(
         if (effective.Trait(RecordTrait.Description) is { } description && description != target.Trait(RecordTrait.Description))
         {
             mutator.SetDescription(record, description);
+        }
+        foreach (var ((text, index), value) in effective.ChangedTexts.Where(t => t.Value != target.Text(t.Key.Text, t.Key.Index)))
+        {
+            mutator.SetText(record, text, index, value);
         }
         if (effective.BipedSlots is { } slots && !slots.SetEquals(target.BipedSlots ?? new HashSet<int>()))
         {

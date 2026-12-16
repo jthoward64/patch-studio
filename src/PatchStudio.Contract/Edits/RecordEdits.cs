@@ -12,6 +12,7 @@ internal enum RecordPart
     Keywords,
     Name,
     Description,
+    Text,
     Field,
     Link,
     Flag,
@@ -37,6 +38,7 @@ internal sealed partial class RecordEdits(IRecordContext record)
     private static readonly Dictionary<RecordLink, FormKey?> NoLinks = [];
     private static readonly Dictionary<RecordFlagKind, bool> NoFlags = [];
     private static readonly Dictionary<RecordList, HashSet<FormKey>> NoEntries = [];
+    private static readonly Dictionary<(RecordText, int?), string> NoTexts = [];
 
     private List<string>? _prefixes;
     private List<string>? _suffixes;
@@ -150,6 +152,11 @@ internal sealed partial class RecordEdits(IRecordContext record)
     /// <summary>The description a change set; null when none did.</summary>
     public string? Description { get; private set; }
 
+    /// <summary>The texts changes set, with their last values.</summary>
+    public IReadOnlyDictionary<(RecordText Text, int? Index), string> Texts => _texts ?? NoTexts;
+
+    private Dictionary<(RecordText Text, int? Index), string>? _texts;
+
     public double? Field(RecordField field) =>
         _fields is { } fields && fields.TryGetValue(field, out var value) ? value : _cleared?.Contains(field) == true ? null : record.Field(field);
 
@@ -185,6 +192,7 @@ internal sealed partial class RecordEdits(IRecordContext record)
         RemoveKeyword remove => Keywords.Contains(remove.Keyword) && WrittenKeywords.Remove(remove.Keyword) ? RecordPart.Keywords : RecordPart.None,
         SetName set => Rename(set.Name),
         SetDescription set => Describe(set.Text),
+        SetText set => Put(_texts ??= [], (set.Text, set.Index), set.Value, RecordPart.Text),
         AddNameTag { Position: NameTagPosition.Prefix } tag => Tag(_prefixes ??= [], tag.Text),
         AddNameTag tag => Tag(_suffixes ??= [], tag.Text),
         SetField { Field: RecordField.Level or RecordField.LevelMult } set when Flag(RecordFlagKind.PcLevelMult) is not null => Level(set.Field, set.Value),

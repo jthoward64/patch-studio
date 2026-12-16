@@ -9,7 +9,8 @@ namespace PatchStudio.Core.Games.Skyrim;
 /// <summary>The description Skyrim shows for the records that keep one.</summary>
 internal static class SkyrimDescriptions
 {
-    public static bool Has(IMajorRecordGetter record) => record is IArmorGetter or IWeaponGetter or IBookGetter or IMagicEffectGetter or IPerkGetter or IAmmunitionGetter or ISpellGetter or IScrollGetter or IIngestibleGetter or IShoutGetter or IClassGetter or IRaceGetter;
+    public static bool Has(IMajorRecordGetter record) => record is IArmorGetter or IWeaponGetter or IBookGetter or IMagicEffectGetter or IPerkGetter or IAmmunitionGetter or ISpellGetter or IScrollGetter or IIngestibleGetter or IShoutGetter or IClassGetter or IRaceGetter
+        or IMessageGetter or ILoadScreenGetter or IActorValueInformationGetter;
 
     public static string? Of(IMajorRecordGetter record) => record switch
     {
@@ -25,6 +26,9 @@ internal static class SkyrimDescriptions
         IShoutGetter r => r.Description?.String,
         IClassGetter r => r.Description?.String,
         IRaceGetter r => r.Description?.String,
+        IMessageGetter r => r.Description?.String,
+        ILoadScreenGetter r => r.Description?.String,
+        IActorValueInformationGetter r => r.Description?.String,
         _ => null,
     };
 
@@ -42,6 +46,9 @@ internal static class SkyrimDescriptions
         IShout r => r.Description = text,
         IClass r => r.Description = text,
         IRace r => r.Description = text,
+        IMessage r => r.Description = text,
+        ILoadScreen r => r.Description = text,
+        IActorValueInformation r => r.Description = text,
         _ => throw new NotSupportedException($"{record.GetType().Name} keeps no description"),
     };
 }

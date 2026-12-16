@@ -68,6 +68,7 @@ internal static class ChangeText
             DropObjectModProperties drop => Act(Strings.ChangeDropProperties, drop.Name ?? formName(drop.Form!.Value)),
             SetName set => Set(Strings.EditName, set.Name),
             SetDescription set => Set(Strings.EditDescription, set.Text),
+            SetText set => Set(RecordLabels.Text(set.Text, set.Index), set.Value),
             AddNameTag tag => Set(tag.Position == NameTagPosition.Prefix ? Strings.EditPrefix : Strings.EditSuffix, tag.Text),
             AddBipedSlot add => Act(Strings.ChangeAddSlot, add.Slot.ToString(System.Globalization.CultureInfo.CurrentCulture)),
             RemoveBipedSlot remove => Act(Strings.ChangeRemoveSlot, remove.Slot.ToString(System.Globalization.CultureInfo.CurrentCulture)),

@@ -312,6 +312,8 @@ public sealed class ProjectFolderTests
                 new RemoveKeyword(new RuntimeKeyword("SLA_Bra")),
                 new SetName("Plate"),
                 new SetDescription("Worn by \"the\" <guard>\nof Whiterun"),
+                new SetText(RecordText.ActivateText, "<font face='$Iconographia'>G</font> Mine"),
+                new SetText(RecordText.ResponseText, "Hello\nthere", 2),
                 new AddNameTag(NameTagPosition.Prefix, "[H]"),
                 new SetField(RecordField.Weight, 1.5),
                 new AddToField(RecordField.Value, -3),

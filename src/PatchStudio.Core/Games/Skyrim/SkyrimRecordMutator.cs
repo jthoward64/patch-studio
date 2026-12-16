@@ -47,6 +47,10 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
 
     public void SetDescription(IMajorRecord record, string text) => SkyrimDescriptions.Set(record, text);
 
+    public bool HasText(IMajorRecordGetter record, RecordText text, int? index) => SkyrimTexts.Has(record, text, index);
+
+    public void SetText(IMajorRecord record, RecordText text, int? index, string value) => SkyrimTexts.Set(record, text, index, value);
+
     public void SetEffects(IMajorRecord record, IReadOnlyList<Contract.RecordEffect> effects) => SkyrimEffectLists.Set(record, effects);
 
     public bool IsRecipe(IMajorRecordGetter record) => record is IConstructibleObjectGetter;

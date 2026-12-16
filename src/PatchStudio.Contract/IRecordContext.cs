@@ -86,6 +86,12 @@ public interface IRecordContext
     /// <summary>A fact about the record only its game's record shape holds; null for a record without it.</summary>
     string? Trait(RecordTrait trait);
 
+    /// <summary>A text the game shows for the record beyond its name and description.</summary>
+    /// <param name="text">Which text.</param>
+    /// <param name="index">Which of several, as <see cref="Edits.SetText.Index"/> counts them; null for a text there is one of.</param>
+    /// <returns>Null for a record without it, and where the host cannot tell.</returns>
+    string? Text(Edits.RecordText text, int? index) => null;
+
     /// <summary>The winning record itself, for fields this view does not lift out.</summary>
     IMajorRecordGetter Record { get; }
 

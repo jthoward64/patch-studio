@@ -43,6 +43,18 @@ public sealed class ProjectDockTests
         return Task.CompletedTask;
     });
 
+    [Fact]
+    public Task AKeptTraitsTabsPinSaysWhatItMeansToTheScreenReaderAsItsTooltipDoes() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.SelectionTraits is not null, "the Traits tab").ConfigureAwait(true);
+
+        var pin = new PatchStudio.Views.Projects.Panels.TabIcons().Build(new PatchStudio.Views.Projects.Panels.KeptTraitsPanel(project.SelectionTraits!)).ShouldNotBeNull();
+
+        (Avalonia.Automation.AutomationProperties.GetName(pin), Avalonia.Controls.ToolTip.GetTip(pin)).ShouldBe((Resources.Strings.KeptTabTip, Resources.Strings.KeptTabTip));
+    });
+
     [Theory]
     [MemberData(nameof(Layouts))]
     public Task TraitsIsTheOnlyDocumentAndCanNotBeClosedOrMoved(string layout) => Headless.Run(() =>

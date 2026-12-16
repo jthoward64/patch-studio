@@ -24,6 +24,7 @@ internal sealed class TabIcons : IDataTemplate
         pin.Bind(Avalonia.Controls.Shapes.Path.DataProperty, pin.GetResourceObservable("PinIcon", v => v as Geometry));
         var icon = new Viewbox { Width = 12, Height = 12, VerticalAlignment = VerticalAlignment.Center, Child = pin };
         ToolTip.SetTip(icon, Strings.KeptTabTip);
+        Avalonia.Automation.AutomationProperties.SetName(icon, Strings.KeptTabTip);
         return icon;
     }
 }

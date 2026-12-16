@@ -43,6 +43,26 @@ public sealed class LeveledListExportTests
     }
 
     [Fact]
+    public void ALeveledListEntryAddedWithANegativeLevelAndCountReadsInTheEditorAsTheExportedPluginReadsBack()
+    {
+        using var tree = new TempTree();
+        var master = new Sk.SkyrimMod(ModKey.FromFileName("Base.esm"), Sk.SkyrimRelease.SkyrimSE);
+        var sword = master.Weapons.AddNew("Sword");
+        var list = master.LeveledItems.AddNew("LItem");
+        Edit[] edits = [new Edit(list.FormKey, new DistributeItem(sword.FormKey, Level: -1, Count: -2))];
+
+        using var patch = Export(tree, master, GameRelease.SkyrimSE, edits);
+
+        var exported = ((Sk.ISkyrimModGetter)patch).LeveledItems.ShouldHaveSingleItem();
+        var data = GameData.Load(DataSource.FromGameData(GameRelease.SkyrimSE, tree.Path("game"), tree.Path("plugins.txt")));
+        var modlist = new ModlistContext(data, new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE)).Catalog(RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == "Keyword")));
+        var kind = RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == "LeveledItem");
+        var read = modlist.ContextOf(exported, kind, patch.ModKey).Items.ShouldNotBeNull();
+        read.ShouldBe([new RecordItem(sword.FormKey, 65535, 65534)]);
+        EffectiveContext.Of(modlist.ContextOf(list, kind, master.ModKey), [.. edits], modlist).Items.ShouldBe(read);
+    }
+
+    [Fact]
     public void AddsToFallout4LeveledNpcLists()
     {
         using var tree = new TempTree();

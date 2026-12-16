@@ -237,10 +237,11 @@ internal sealed partial class RecordEdits(IRecordContext record)
             ? items.Where(e => e.Item == item).Aggregate(0, (sum, e) => unchecked(sum + e.Count!.Value)) != 0
             : items.Any(e => e.Item == item));
 
-    // shaped as the list's entries are: a leveled list's with level and count, a container's or NPC's with a count, an outfit's with neither
+    // shaped as the list's entries are: a leveled list's with level and count, held unsigned as the game reads them, a container's or NPC's with a
+    // count, an outfit's with neither
     private RecordItem Entry(DistributeItem item) => record.RecordType switch
     {
-        "LeveledItem" or "LeveledNpc" or "LeveledSpell" => new RecordItem(item.Item, item.Level, item.Count),
+        "LeveledItem" or "LeveledNpc" or "LeveledSpell" => new RecordItem(item.Item, unchecked((ushort)item.Level), unchecked((ushort)item.Count)),
         "Outfit" => new RecordItem(item.Item, null, null),
         _ => new RecordItem(item.Item, null, item.Count),
     };

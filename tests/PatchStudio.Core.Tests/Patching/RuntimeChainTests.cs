@@ -99,6 +99,30 @@ public sealed class RuntimeChainTests
     }
 
     [Fact]
+    public async Task AReaderKeptByTheChainReplacingItAndTheOneBeforeLookUpRecordsAtOnceWithoutSharingWhatEachLookedUp()
+    {
+        var types = Enumerable.Range(0, 400).Select(i => $"Type{i}").ToList();
+        for (var round = 0; round < 40; round++)
+        {
+            List<IRuntimeRecords> handed = [];
+            var reader = new Layer(_ => [], typeof(SetName)) { Reads = types.ToHashSet(), Connected = handed.Add };
+            var before = Chain(_ => [], reader, new Layer(_ => [], typeof(SetName)));
+            handed[0].Record(_sword.FormKey, types[0]);
+            _ = new RuntimeChain([reader, new Layer(_ => [], typeof(SetName))], _modlist, path => $"Mod of {path}", _ => [], () => _edits, before: before);
+            using var start = new Barrier(2);
+
+            await Task.WhenAll(handed.Select((records, side) => Task.Run(() =>
+            {
+                start.SignalAndWait(TestContext.Current.CancellationToken);
+                foreach (var type in types.Skip(1 + side).Where((_, i) => i % 2 == 0).Concat(types))
+                {
+                    records.Record(_sword.FormKey, type).ShouldBeNull();
+                }
+            }, TestContext.Current.CancellationToken))).WaitAsync(TimeSpan.FromMinutes(1), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        }
+    }
+
+    [Fact]
     public void ARecordsRunIsKeptWhileItsEditsAreTheSameAndALayerReadingOtherRecordsRunsAgainWhenTheirEditsChange()
     {
         var (plain, reading) = (0, 0);

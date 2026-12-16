@@ -355,7 +355,8 @@ public sealed class RuntimeChain
         {
             lock (before._gate)
             {
-                (_seen, _version, _byForm) = (before._seen, before._version, before._byForm);
+                // each type's records are only read once looked up; which types were looked up is each chain's own
+                (_seen, _version, _byForm) = (before._seen, before._version, before._byForm is { } known ? (known.Version, new(known.Records)) : null);
             }
         }
 

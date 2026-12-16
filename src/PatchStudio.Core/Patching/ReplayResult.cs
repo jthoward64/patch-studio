@@ -16,14 +16,12 @@ public sealed class ReplayResult
     private readonly Lazy<ILookup<FormKey, AppliedEdit>> _allOn;
     private readonly Lazy<ILookup<string, AppliedEdit>> _byLayer;
     private readonly Lazy<IReadOnlyDictionary<Rule, IReadOnlyList<FormKey>>> _matched;
-    // each step's position when the result was made
-    private readonly IReadOnlyDictionary<ReplayStep, int> _positions;
 
     internal ReplayResult(
         ReplayState state, IReadOnlyList<Rule> rules, IReadOnlyList<Problem> problems, IReadOnlyDictionary<FormKey, FlagKind> flags, IReadOnlySet<FormKey>? changed,
         IReadOnlyDictionary<ReplayStep, int> positions, IReadOnlyDictionary<FormKey, IReadOnlySet<string>>? dismissed = null)
     {
-        (State, Rules, Problems, Flags, Changed, _positions) = (state, rules, problems, flags, changed, positions);
+        (State, Rules, Problems, Flags, Changed, Positions) = (state, rules, problems, flags, changed, positions);
         Dismissed = dismissed ?? new Dictionary<FormKey, IReadOnlySet<string>>();
         _edits = new(() => [.. state.Ordered(positions).SelectMany(o => o.Edits)]);
         _written = new(() => [.. state.Ordered(positions).SelectMany(o => o.Written)]);
@@ -78,6 +76,9 @@ public sealed class ReplayResult
 
     internal ReplayState State { get; }
 
+    /// <summary>Each step's position when the result was made.</summary>
+    internal IReadOnlyDictionary<ReplayStep, int> Positions { get; }
+
     /// <summary>What each layer's steps assert on records, printed by layer and record type.</summary>
     internal LayerPrints LayerPrints => State.Prints.Value;
 
@@ -85,16 +86,16 @@ public sealed class ReplayResult
     public IReadOnlySet<string> DismissedFor(FormKey record) => Dismissed.GetValueOrDefault(record) ?? new HashSet<string>();
 
     /// <summary>This result with any record possibly changed.</summary>
-    internal ReplayResult Everywhere() => Changed is null ? this : new(State, Rules, Problems, Flags, null, _positions, Dismissed);
+    internal ReplayResult Everywhere() => Changed is null ? this : new(State, Rules, Problems, Flags, null, Positions, Dismissed);
 
     /// <summary>This result with more problems after its own.</summary>
-    internal ReplayResult With(IReadOnlyList<Problem> problems) => problems.Count == 0 ? this : new(State, Rules, [.. Problems, .. problems], Flags, Changed, _positions, Dismissed);
+    internal ReplayResult With(IReadOnlyList<Problem> problems) => problems.Count == 0 ? this : new(State, Rules, [.. Problems, .. problems], Flags, Changed, Positions, Dismissed);
 
     /// <summary>This result with the project's dismissals, the records whose dismissals differ from the result before among those changed.</summary>
     internal ReplayResult With(IReadOnlyDictionary<FormKey, IReadOnlySet<string>> dismissed, ReplayResult before) => new(
         State, Rules, Problems, Flags,
         Changed?.Union(dismissed.Keys.Union(before.Dismissed.Keys).Where(k => !before.DismissedFor(k).SetEquals(dismissed.GetValueOrDefault(k) ?? new HashSet<string>()))).ToHashSet(),
-        _positions, dismissed);
+        Positions, dismissed);
 
     private static Dictionary<Rule, IReadOnlyList<FormKey>> Matches(ReplayState state, IReadOnlyDictionary<ReplayStep, int> positions)
     {

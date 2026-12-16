@@ -14,10 +14,11 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
     // runtime: the step's layer when a framework applies it in game, null when a plugin holds it
     private readonly List<(int Position, AppliedEdit Edit, RuleLayer? Runtime)> _changes = [];
     // a Trait whose patcher is not installed stays in force by name, expanding to nothing
-    private readonly List<(string Name, SessionTrait? Trait, string? Recipe, Rule Rule, int Position, RuleLayer? Runtime, string? Layer)> _traits = [];
+    private readonly List<InForce> _traits = [];
     private readonly List<ReplayStep> _applied = [];
     private readonly List<LayerOp> _ops = [];
     private readonly List<Problem> _problems = [];
+    private readonly List<(string? Lower, string? Upper)> _crossings = [];
 
     // the record as the steps so far leave it, built when a filter first needs it and again after the Traits in force change
     private EffectiveContext? _view;
@@ -64,6 +65,8 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
             [.. edits.Where(e => e.Runtime is not null).Select(e => (e.Runtime!, e.Edit))], _applied, _problems)
         {
             Ops = _ops,
+            TraitLayers = _traits.Count == 0 ? NoLayers : _traits.ToDictionary(t => t.Name, t => t.Layer, StringComparer.Ordinal),
+            Crossings = Crossings(),
         };
     }
 
@@ -81,7 +84,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
                 Assert(has.Trait, trait, has.Recipe, rule, position, Runtime(step), step.Layer?.Id);
                 break;
             case NotTrait not:
-                if (_traits.RemoveAll(t => t.Name == not.Trait) > 0)
+                if (Displace(t => t.Name == not.Trait, step.Layer?.Id) > 0)
                 {
                     _view = null;
                 }
@@ -101,10 +104,32 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
     private void Assert(string name, SessionTrait? trait, string? recipe, Rule rule, int position, RuleLayer? runtime, string? layer)
     {
         var group = trait?.Trait.Info.ExclusiveGroup;
-        _traits.RemoveAll(t => t.Name == name || (group is not null && t.Trait?.Trait.Info.ExclusiveGroup == group));
-        _traits.Add((name, trait, recipe, rule, position, runtime, layer));
+        Displace(t => t.Name == name || (group is not null && t.Trait?.Trait.Info.ExclusiveGroup == group), layer);
+        _traits.Add(new InForce(name, trait, recipe, rule, position, runtime, layer));
         _view = null;
     }
+
+    // takes Traits out of force, noting those another layer's step takes out
+    private int Displace(Predicate<InForce> taken, string? layer)
+    {
+        _crossings.AddRange(_traits.Where(t => taken(t) && t.Layer != layer).Select(t => (t.Layer, layer)));
+        return _traits.RemoveAll(taken);
+    }
+
+    // the layers a cut between which leaves the Traits in force below it other than this outcome's own: one whose Traits a later one took out, and
+    // two whose Traits of one patcher expand together
+    private List<(string? Lower, string? Upper)> Crossings()
+    {
+        List<(string? Lower, string? Upper)> crossings = [.. _crossings];
+        foreach (var group in _traits.Where(t => t.Trait is { } trait && sessions.ExpandsTogether(trait.Patcher.Id)).GroupBy(t => t.Trait!.Patcher.Id, StringComparer.Ordinal))
+        {
+            List<string?> layers = [.. group.Select(t => t.Layer).Distinct()];
+            crossings.AddRange(layers.SelectMany((lower, i) => layers.Skip(i + 1).Select(upper => (lower, upper))));
+        }
+        return crossings;
+    }
+
+    private static readonly IReadOnlyDictionary<string, string?> NoLayers = new Dictionary<string, string?>();
 
     private RuleLayer? Runtime(ReplayStep step) => step.Layer is { Framework: { } framework } layer && sessions.AppliesAtRuntime(framework) ? layer : null;
 
@@ -126,4 +151,6 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
                 : default);
         return [.. expanded.Concat(_changes.Select(c => (c.Position, Kind: 1, c.Edit, c.Runtime))).OrderBy(e => e.Position).ThenBy(e => e.Kind).Select(e => (e.Edit, e.Runtime))];
     }
+
+    private readonly record struct InForce(string Name, SessionTrait? Trait, string? Recipe, Rule Rule, int Position, RuleLayer? Runtime, string? Layer);
 }

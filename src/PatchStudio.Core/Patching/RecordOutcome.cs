@@ -19,6 +19,13 @@ internal sealed record RecordOutcome(
 {
     /// <summary>What each layer's steps that applied asserted on the record, in order, its mask's parts among them.</summary>
     public IReadOnlyList<LayerOp> Ops { get; init; } = [];
+
+    /// <summary>The layer of the step that last applied each Trait of <see cref="Traits"/>.</summary>
+    public IReadOnlyDictionary<string, string?> TraitLayers { get; init; } = new Dictionary<string, string?>();
+
+    /// <summary>Pairs of layers, the lower first, such that the layers up to the lower one leave the record other than the Edits and Traits here of those
+    /// layers: Traits the lower one applied the upper one took out, or Traits of both expand together.</summary>
+    public IReadOnlyList<(string? Lower, string? Upper)> Crossings { get; init; } = [];
 }
 
 /// <summary>A change a layer's step applied to a record, or the parts of the record its mask leaves out.</summary>

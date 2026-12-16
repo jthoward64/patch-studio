@@ -105,7 +105,8 @@ public static class LayerOperations
     /// <summary>The project with the given layer and every layer above it in game order switched off, what the layers below it make.</summary>
     public static Project Below(Project project, string layer, LayerOrder order) => Keeping(project, project.Enabled(order).Select(l => l.Id).TakeWhile(l => l != layer));
 
-    private static Project Keeping(Project project, IEnumerable<string> layers)
+    /// <summary>The project with every layer but those given switched off.</summary>
+    public static Project Keeping(Project project, IEnumerable<string> layers)
     {
         var kept = layers.ToHashSet(StringComparer.Ordinal);
         StackItem Off(StackItem item) => item switch

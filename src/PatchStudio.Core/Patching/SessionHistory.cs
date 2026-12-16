@@ -20,6 +20,8 @@ internal sealed class SessionHistory
     // every writer, the built-in ones first
     private readonly Func<IReadOnlyList<Contract.IWriter>> _writers;
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionState, IReadOnlyList<Contract.Problem>> _layerProblems = [];
+    // by the layers kept, one per replay
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ReplayResult, System.Collections.Concurrent.ConcurrentDictionary<string, LayersBelow>> _below = [];
     // counts the rebuilds of the frameworks started; only the latest publishes
     private long _rebuild;
     // cancels the latest rebuild once it runs; called and cleared only under the lock
@@ -425,7 +427,7 @@ internal sealed class SessionHistory
         ];
     }
 
-    /// <summary>The mask entries of the layer that leave nothing out now: the layer's rules give nothing they name.</summary>
+    /// <summary>The mask entries of the layer that leave nothing out now: the layer's rules give nothing they name over the layers below it.</summary>
     public IReadOnlyList<MaskEntry> UnusedMask(string layer)
     {
         var state = State;
@@ -434,9 +436,7 @@ internal sealed class SessionHistory
             return [];
         }
         var bare = state.Project with { Layers = [.. state.Project.Layers.Select(l => l.Id == layer ? l with { Mask = [] } : l)] };
-        var records = masked.Mask.Select(m => m.Record).ToHashSet();
-        _records.Resolve(records);
-        var trial = _replay.Trial(bare.Actions(state.Frameworks.Order), state.Frameworks.Patchers, records, LayerMasks.Of(bare));
+        var trial = Below(state, LayerOperations.Through(state.Project, layer, state.Frameworks.Order)).Masked(masked.Mask.Select(m => m.Record).ToHashSet(), LayerMasks.Of(bare));
         var given = trial.ByLayer[layer].ToLookup(e => e.Edit.Target);
         var traits = masked.Rules.SelectMany(r => r.Changes.OfType<Contract.Edits.HasTrait>()).Select(t => t.Trait).ToHashSet(StringComparer.Ordinal);
         bool Used(MaskEntry entry) => entry.Part is not { } part
@@ -444,6 +444,28 @@ internal sealed class SessionHistory
             : given[entry.Record].Any(e => Contract.Edits.ChangeParts.Of(e.Edit.Change) == part)
               || (part.Kind == Contract.Edits.ChangePartKind.Trait && (trial.Traits.GetValueOrDefault(entry.Record)?.ContainsKey((string)part.Key!) ?? false));
         return [.. masked.Mask.Where(m => !Used(m))];
+    }
+
+    /// <summary>The records as the state's enabled layers a project keeps leave them, as <see cref="LayerOperations.Through"/> or
+    /// <see cref="LayerOperations.Below"/> keeps them.</summary>
+    /// <param name="state">The state whose replay is read.</param>
+    /// <param name="kept">The project with only the lowest enabled layers in game order still enabled.</param>
+    public LayersBelow Below(SessionState state, Project kept)
+    {
+        var order = state.Frameworks.Order;
+        var enabled = state.Project.Enabled(order);
+        var layers = kept.Enabled(order).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        return _below.GetOrCreateValue(state.Replay).GetOrAdd(string.Join('\n', enabled.Where(l => layers.Contains(l.Id)).Select(l => l.Id)), _ =>
+        {
+            var made = enabled.Where(l => layers.Contains(l.Id)).SelectMany(l => l.Created).Select(c => c.Record).ToHashSet();
+            var gone = enabled.Where(l => !layers.Contains(l.Id)).SelectMany(l => l.Created).Select(c => c.Record).Where(r => !made.Contains(r)).ToHashSet();
+            var actions = kept.Actions(order);
+            return new LayersBelow(state.Replay, enabled.All(l => layers.Contains(l.Id)) ? null : layers, gone, made, (records, masks) =>
+            {
+                _records.Resolve(records);
+                return _replay.Trial(actions, state.Frameworks.Patchers, records, masks);
+            });
+        });
     }
 
     internal ReplayResult Trial(IReadOnlyList<ProjectAction> actions, IReadOnlySet<FormKey> records)

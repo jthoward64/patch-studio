@@ -39,4 +39,7 @@ public interface IPatcherSession
     /// <returns>Edits attributed to Traits in <paramref name="applied"/>; others are dropped.</returns>
     IEnumerable<TraitEdit> Expand(IRecordContext record, IReadOnlyList<ITrait> applied) =>
         applied.SelectMany(t => t.Expand(record).Select(e => new TraitEdit(t, e)));
+
+    /// <summary>Whether <see cref="Expand"/> makes one applied Trait's Edits depend on the others applied with it; false when each Trait's are its own.</summary>
+    bool ExpandsTogether => false;
 }

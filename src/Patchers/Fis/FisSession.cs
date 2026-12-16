@@ -51,6 +51,8 @@ internal sealed class FisSession : IPatcherSession
 
     public TraitNode Layout => _layout.Value;
 
+    public bool ExpandsTogether => true;
+
     public IEnumerable<TraitEdit> Expand(IRecordContext record, IReadOnlyList<ITrait> applied)
     {
         var slots = applied.OfType<FisSlotTrait>().ToList();

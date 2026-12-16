@@ -22,6 +22,8 @@ public sealed class FakePatcher(
     public IEnumerable<TraitEdit> Expand(IRecordContext record, IReadOnlyList<ITrait> applied) =>
         expand?.Invoke(record, applied) ?? applied.SelectMany(t => t.Expand(record).Select(e => new TraitEdit(t, e)));
 
+    public bool ExpandsTogether => expand is not null;
+
     public IReadOnlyList<ITrait> Traits => traits;
 
     public TraitNode Layout => layout ?? TraitLayouts.ByCategory(traits);

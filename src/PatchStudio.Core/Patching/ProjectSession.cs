@@ -225,14 +225,14 @@ public sealed class ProjectSession
         var reads = recorder.Reads.Values.ToList();
         var counted = Counted(state.Project, state.Frameworks.Order, again);
         var types = Types(reads.SelectMany(r => r.Types), again is null ? null : state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Below);
-        var layers = counted.ToHashSet(StringComparer.Ordinal);
+        var counting = Counting(state, again);
         return run with
         {
             Inputs = new RunInputs(
                 BelowOf(state, counted, types),
                 reads.SelectMany(r => r.Files).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, f => InputFingerprints.File(Modlist, f), StringComparer.OrdinalIgnoreCase),
                 reads.SelectMany(r => r.Listings).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, f => InputFingerprints.Listing(Modlist, f), StringComparer.OrdinalIgnoreCase),
-                records.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => AskedPrint(state, layers, r))),
+                records.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => AskedPrint(counting, r))),
         };
     }
 
@@ -240,18 +240,13 @@ public sealed class ProjectSession
     private static HashSet<string>? Types(IEnumerable<string> read, BelowInputs? before) =>
         before is { Types: null } ? null : new HashSet<string>(before?.Types is { } was ? read.Concat(was) : read, StringComparer.Ordinal);
 
-    // the enabled layers a run counts, in game order: those below the layer run again, or for a new run those through the active one
-    private static List<string> Counted(Project project, LayerOrder order, string? again) =>
-        again is not null ? [.. LayerOperations.Below(project, again, order).Enabled(order).Select(l => l.Id)]
-        : project.ActiveLayer is { } active ? [.. LayerOperations.Through(project, active, order).Enabled(order).Select(l => l.Id)]
-        : [];
+    // the enabled layers a run counts, in game order, as Kept keeps them
+    private static List<string> Counted(Project project, LayerOrder order, string? again) => [.. Kept(project, order, again).Enabled(order).Select(l => l.Id)];
 
     private BelowInputs BelowOf(SessionState state, IReadOnlyList<string> layers, IReadOnlySet<string>? types) =>
         new(types, InputFingerprints.Plugins(Modlist.Data), state.Frameworks.RuleFilesPrint(types), state.Replay.LayerPrints.Below(layers, types));
 
-    private string AskedPrint(SessionState state, HashSet<string> layers, IRecordContext? record) =>
-        InputFingerprints.Asked(
-            record, Modlist.Data, record is null ? [] : state.Replay.AllOn[record.FormKey].Where(e => e.Origin.Own()?.Layer is { } layer && layers.Contains(layer)));
+    private string AskedPrint(LayersBelow below, IRecordContext? record) => InputFingerprints.Asked(record, Modlist.Data, record is null ? [] : below.On(record.FormKey));
 
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
     public IReadOnlyList<RecordRule> InstalledRules() => _history.State.Frameworks.InstalledRules();
@@ -350,21 +345,26 @@ public sealed class ProjectSession
         {
             return [.. asked.Keys];
         }
-        var layers = Counted(state.Project, state.Frameworks.Order, layer).ToHashSet(StringComparer.Ordinal);
+        var below = Counting(state, layer);
         _records.Resolve(asked.Keys);
-        List<FormKey> changed = [.. asked.Where(a => AskedPrint(state, layers, _records.Known(a.Key)) != a.Value).Select(a => a.Key)];
+        List<FormKey> changed = [.. asked.Where(a => AskedPrint(below, _records.Known(a.Key)) != a.Value).Select(a => a.Key)];
         return changed.Count > 0 ? changed : [.. asked.Keys];
     }
 
-    // the project as the layers below one run again leave the records asked about and every record those layers reach, with the project's dismissals;
-    // any other record read has no Edits from them
+    // the project as the layers below one run again leave the records asked about and every record read, with the project's dismissals
     private (ReplayResult Replay, Func<FormKey, IEnumerable<AppliedEdit>> Linked) Below(SessionState state, string again, IReadOnlyList<IRecordContext> records)
     {
-        var below = LayerOperations.Below(state.Project, again, state.Frameworks.Order);
-        HashSet<FormKey> covered = [.. records.Select(r => r.FormKey), .. below.Enabled(state.Frameworks.Order).SelectMany(l => state.Replay.ByLayer[l.Id]).Select(e => e.Edit.Target)];
-        var replay = _history.Trial(below.Actions(state.Frameworks.Order), covered).With(state.Replay.Dismissed, state.Replay);
-        return (replay, f => covered.Contains(f) ? replay.AllOn[f] : []);
+        var below = _history.Below(state, LayerOperations.Below(state.Project, again, state.Frameworks.Order));
+        return (below.Of(records.Select(r => r.FormKey)), below.On);
     }
+
+    // the layers a run counts: those below the layer run again, or for a new run those through the active one
+    private LayersBelow Counting(SessionState state, string? again) => _history.Below(state, Kept(state.Project, state.Frameworks.Order, again));
+
+    private static Project Kept(Project project, LayerOrder order, string? again) =>
+        again is not null ? LayerOperations.Below(project, again, order)
+        : project.ActiveLayer is { } active ? LayerOperations.Through(project, active, order)
+        : LayerOperations.Keeping(project, []);
 
     /// <summary>What made a generated layer's run.</summary>
     public IGenerator GeneratorOf(LayerRun run)
@@ -596,13 +596,12 @@ public sealed class ProjectSession
     public (ReplayResult Replay, Func<IRecordContext, IReadOnlyList<AppliedEdit>> Baseline) ThroughActive(IReadOnlyList<IRecordContext> records)
     {
         var state = _history.State;
-        var project = state.Project;
-        if (project.ActiveLayer is not { } active || (project.Enabled(state.Frameworks.Order) is [.., var top] && top.Id == active))
+        var below = state.Project.ActiveLayer is null ? null : Counting(state, null);
+        if (below is null or { Whole: true })
         {
             return (state.Replay, Baseline);
         }
-        _records.Resolve(records.Select(r => r.FormKey));
-        var replay = _history.Trial(LayerOperations.Through(project, active, state.Frameworks.Order).Actions(state.Frameworks.Order), records.Select(r => r.FormKey).ToHashSet());
+        var replay = below.Of(records.Select(r => r.FormKey));
         var runtime = state.Frameworks.Runtime;
         return (replay, record => runtime.Effects(record, runtime.Layers.Count, replay.EditsOn));
     }

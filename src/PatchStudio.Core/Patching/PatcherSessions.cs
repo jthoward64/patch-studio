@@ -14,6 +14,8 @@ public sealed class PatcherSessions
     private readonly Dictionary<string, SessionRecipe> _recipes = [with(StringComparer.Ordinal)];
     private readonly Lazy<IReadOnlyList<(PatcherManifest Patcher, Contract.Layout.TraitNode Layout)>> _layouts;
     private readonly Lazy<IReadOnlySet<string>> _runtimeWriters;
+    // a session that fails to say counts as expanding together
+    private readonly Lazy<IReadOnlySet<string>> _together;
 
     private readonly IReadOnlySet<string> _quiet;
     private readonly IReadOnlyDictionary<string, RuleFilePlaces> _places;
@@ -35,6 +37,7 @@ public sealed class PatcherSessions
         ]);
         _runtimeWriters = new(() => sessions.Where(s => (Untrusted.Try(() => s.Session.RuntimeLayers) ?? []).Count > 0)
             .SelectMany(s => s.Session.Writers.Select(w => w.Info.Id)).ToHashSet(StringComparer.Ordinal));
+        _together = new(() => sessions.Where(s => !Untrusted.Run(() => s.Session.ExpandsTogether).TryGet(out var together, out _) || together).Select(s => s.Patcher.Id).ToHashSet(StringComparer.Ordinal));
         foreach (var (patcher, session) in sessions)
         {
             foreach (var trait in session.Traits)
@@ -194,6 +197,10 @@ public sealed class PatcherSessions
     }
 
     public SessionTrait? FindTrait(string qualifiedName) => _traits.GetValueOrDefault(qualifiedName);
+
+    /// <summary>Whether the patcher's Traits applied to one record make Edits that depend on each other, as <see cref="IPatcherSession.ExpandsTogether"/>.</summary>
+    /// <param name="patcher">The patcher's ID.</param>
+    public bool ExpandsTogether(string patcher) => _together.Value.Contains(patcher);
 
     public SessionRecipe? FindRecipe(string qualifiedName) => _recipes.GetValueOrDefault(qualifiedName);
 

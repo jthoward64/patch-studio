@@ -21,6 +21,9 @@ internal sealed record ReplayState(
     /// <summary>What each layer's steps assert on records, printed by layer and record type.</summary>
     public PendingPrints Prints { get; private init; } = PendingPrints.None;
 
+    /// <summary>The records whose outcomes have <see cref="RecordOutcome.Crossings"/>.</summary>
+    public ImmutableHashSet<FormKey> Crossing { get; private init; } = [];
+
     /// <summary>The outcomes in their order.</summary>
     /// <param name="positions">Each step's position now.</param>
     public IEnumerable<RecordOutcome> Ordered(IReadOnlyDictionary<ReplayStep, int> positions) => Outcomes.Values.OrderBy(o => o.Order, RecordOrder.By(positions));
@@ -33,7 +36,7 @@ internal sealed record ReplayState(
     public (ReplayState State, IReadOnlySet<FormKey> Changed) With(
         IReadOnlyDictionary<FormKey, RecordOutcome?> changes, IReadOnlyDictionary<ReplayStep, int> positions, Func<FormKey, string?> typeOf)
     {
-        var (outcomes, traits, troubled, sources) = (Outcomes.ToBuilder(), Traits.ToBuilder(), Troubled.ToBuilder(), Sources.ToBuilder());
+        var (outcomes, traits, troubled, sources, crossing) = (Outcomes.ToBuilder(), Traits.ToBuilder(), Troubled.ToBuilder(), Sources.ToBuilder(), Crossing.ToBuilder());
         var targets = new HashSet<FormKey>();
         foreach (var (key, outcome) in changes)
         {
@@ -59,6 +62,14 @@ internal sealed record ReplayState(
             {
                 troubled.Remove(key);
             }
+            if (outcome is { Crossings.Count: > 0 })
+            {
+                crossing.Add(key);
+            }
+            else
+            {
+                crossing.Remove(key);
+            }
         }
         var lists = EditsOn.Lists.ToBuilder();
         foreach (var target in targets)
@@ -80,6 +91,7 @@ internal sealed record ReplayState(
             new ReplayState(after, new EditsByRecord(lists.ToImmutable()), traits.ToImmutable(), troubled.ToImmutable(), sources.ToImmutable())
             {
                 Prints = Prints.Then(Outcomes, after, [.. changes.Keys], typeOf),
+                Crossing = crossing.ToImmutable(),
             },
             targets);
 

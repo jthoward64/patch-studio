@@ -33,6 +33,9 @@ internal interface IGame
     /// <summary>The getters of the records built for races through armor addons.</summary>
     IReadOnlySet<Type> Raced { get; }
 
+    /// <summary>The getters of the records flagged playable or not, as <see cref="Playable"/> reads them.</summary>
+    IReadOnlySet<Type> PlayableFlagged { get; }
+
     /// <summary>The getters of the records with a type, as <see cref="IRecordReader.Type"/> gives it.</summary>
     IReadOnlySet<Type> Typed { get; }
 
@@ -53,6 +56,9 @@ internal interface IGame
 
     /// <summary>The biped slots a record takes, as a flag per slot from 30; null for a record without them.</summary>
     uint? BipedSlotFlags(IMajorRecordGetter record);
+
+    /// <summary>Whether a record is playable: not when its header or its own data says otherwise; null for a record without the flag.</summary>
+    bool? Playable(IMajorRecordGetter record);
 
     /// <summary>A copy of the record without the records nested in it.</summary>
     IMajorRecordGetter WithoutChildren(IMajorRecordGetter record);

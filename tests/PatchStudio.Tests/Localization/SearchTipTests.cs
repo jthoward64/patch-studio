@@ -36,7 +36,7 @@ public sealed partial class SearchTipTests
             var armor = RecordKinds.For(GameRelease.SkyrimSE).Single(k => k.Name == "Armor");
             var scope = new FilterScope(RecordCatalog.Read(GameData.Load(game.Write().Open().Source), armor), 0, 0, true, []);
             var facets = FilterFacets.For(StubLookups.With(), SlotNames.For(release), BipedSlotGroups.For(release));
-            var read = await Task.WhenAll(new[] { FilterKinds.Uses, FilterKinds.UsesOnly, FilterKinds.Flag, FilterKinds.Changed, FilterKinds.Named }.Select(k => facets[k].Read(scope)));
+            var read = await Task.WhenAll(new[] { FilterKinds.Uses, FilterKinds.UsesOnly, FilterKinds.Flag, FilterKinds.Changed, FilterKinds.Named, FilterKinds.Playable }.Select(k => facets[k].Read(scope)));
             FilterOffer[] offers =
             [
                 .. read.SelectMany(f => f.Offers),

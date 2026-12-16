@@ -349,6 +349,33 @@ public sealed class RecordListViewModelTests
     });
 
     [Fact]
+    public Task ThePlayableFilterKeepsRecordsFlaggedNonPlayableOrTheRest() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Plain");
+        armory.Armors.AddNew("Hidden").MajorFlags |= Mutagen.Bethesda.Skyrim.Armor.MajorFlag.NonPlayable;
+        armory.Armors.AddNew("Skin").MajorFlags |= Mutagen.Bethesda.Skyrim.Armor.MajorFlag.NonPlayable;
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors").ConfigureAwait(true);
+        var playable = await Chips.Offered(records, FilterKinds.Playable, "").ConfigureAwait(true);
+        Task Shows(string what, params string[] editorIds) =>
+            Ui.Until(() => records.Rows.Select(r => r.EditorId).Order().SequenceEqual(editorIds), what, () => string.Join(", ", records.Rows.Select(r => r.EditorId)));
+
+        records.Search = "-playable:";
+        await records.SubmitSearch().ConfigureAwait(true);
+        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Not Playable");
+        await Shows("the armors flagged non-playable", "Hidden", "Skin").ConfigureAwait(true);
+        await Ui.Until(() => records.Filters.CountOf(playable) == 1, "one armor counted playable").ConfigureAwait(true);
+
+        records.Filters.Cycle(playable);
+        records.Filters.Chips.ShouldBeEmpty();
+        records.Filters.Cycle(playable);
+        await Shows("the playable armor", "Plain").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task RowsWithoutAValueSortLastEitherWay() => Headless.Run(async () =>
     {
         using var game = Armory(out _);

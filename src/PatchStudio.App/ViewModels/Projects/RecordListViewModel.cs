@@ -648,6 +648,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             {
                 row.BipedSlots = effective.BipedSlots;
             }
+            if (effective is not null && row.Kind.Playable)
+            {
+                row.Playable = RecordPlayable.Of(effective.Record);
+            }
         }
         _marks.OnNext(_marks.Value + 1);
     }

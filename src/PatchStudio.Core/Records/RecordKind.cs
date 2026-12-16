@@ -40,4 +40,7 @@ public sealed record RecordKind(Type Getter, string Name, string? Signature, Typ
 
     /// <summary>Its records carry biped slots.</summary>
     public bool Slotted => BipedSlotMask.On(Getter);
+
+    /// <summary>Its records are flagged playable or not.</summary>
+    public bool Playable => RecordPlayable.On(Getter);
 }

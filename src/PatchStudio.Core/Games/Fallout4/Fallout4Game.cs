@@ -25,6 +25,11 @@ internal sealed class Fallout4Game : IGame
 
     public IReadOnlySet<Type> Raced => Slotted;
 
+    public IReadOnlySet<Type> PlayableFlagged { get; } = new HashSet<Type>
+    {
+        typeof(IAmmunitionGetter), typeof(IArmorGetter), typeof(IColorRecordGetter), typeof(IHeadPartGetter), typeof(IPerkGetter), typeof(IRaceGetter), typeof(IWeaponGetter),
+    };
+
     public IReadOnlySet<Type> Typed { get; } = new HashSet<Type> { typeof(IWeaponGetter) };
 
     public IReadOnlyDictionary<string, Type> Holds { get; } = new Dictionary<string, Type>(StringComparer.Ordinal)
@@ -58,6 +63,18 @@ internal sealed class Fallout4Game : IGame
     {
         IArmorGetter armor => (uint)(armor.BipedBodyTemplate?.FirstPersonFlags ?? 0),
         IArmorAddonGetter addon => (uint)(addon.BodyTemplate?.FirstPersonFlags ?? 0),
+        _ => null,
+    };
+
+    public bool? Playable(IMajorRecordGetter record) => record switch
+    {
+        IAmmunitionGetter ammo => !ammo.MajorFlags.HasFlag(Ammunition.MajorFlag.NonPlayable) && !ammo.Flags.HasFlag(Ammunition.Flag.NonPlayable),
+        IArmorGetter armor => !armor.MajorFlags.HasFlag(Mutagen.Bethesda.Fallout4.Armor.MajorFlag.NonPlayable),
+        IColorRecordGetter color => !color.MajorFlags.HasFlag(ColorRecord.MajorFlag.NonPlayable) && color.Flags.HasFlag(ColorRecord.Flag.Playable),
+        IHeadPartGetter part => !part.MajorFlags.HasFlag(HeadPart.MajorFlag.NonPlayable) && part.Flags.HasFlag(HeadPart.Flag.Playable),
+        IPerkGetter perk => !perk.MajorFlags.HasFlag(Perk.MajorFlag.NonPlayable) && perk.Playable,
+        IRaceGetter race => race.Flags.HasFlag(Race.Flag.Playable),
+        IWeaponGetter weapon => !weapon.MajorFlags.HasFlag(Weapon.MajorFlag.NonPlayable),
         _ => null,
     };
 

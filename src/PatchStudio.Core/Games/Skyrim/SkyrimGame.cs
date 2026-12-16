@@ -25,6 +25,12 @@ internal sealed class SkyrimGame : IGame
 
     public IReadOnlySet<Type> Raced => Slotted;
 
+    public IReadOnlySet<Type> PlayableFlagged { get; } = new HashSet<Type>
+    {
+        typeof(IAmmunitionGetter), typeof(IArmorGetter), typeof(IColorRecordGetter), typeof(IEyesGetter), typeof(IHeadPartGetter),
+        typeof(IKeyGetter), typeof(IMiscItemGetter), typeof(IPerkGetter), typeof(IRaceGetter), typeof(IWeaponGetter),
+    };
+
     public IReadOnlySet<Type> Typed { get; } = new HashSet<Type> { typeof(IArmorGetter), typeof(IWeaponGetter) };
 
     public IReadOnlyDictionary<string, Type> Holds { get; } = new Dictionary<string, Type>(StringComparer.Ordinal)
@@ -59,6 +65,22 @@ internal sealed class SkyrimGame : IGame
     {
         IArmorGetter armor => (uint)(armor.BodyTemplate?.FirstPersonFlags ?? 0),
         IArmorAddonGetter addon => (uint)(addon.BodyTemplate?.FirstPersonFlags ?? 0),
+        _ => null,
+    };
+
+    public bool? Playable(IMajorRecordGetter record) => record switch
+    {
+        IAmmunitionGetter ammo => !ammo.MajorFlags.HasFlag(Ammunition.MajorFlag.NonPlayable) && !ammo.Flags.HasFlag(Ammunition.Flag.NonPlayable),
+        IArmorGetter armor => !armor.MajorFlags.HasFlag(Mutagen.Bethesda.Skyrim.Armor.MajorFlag.NonPlayable)
+            && !(armor.BodyTemplate?.Flags.HasFlag(BodyTemplate.Flag.NonPlayable) ?? false),
+        IColorRecordGetter color => color.Playable,
+        IEyesGetter eyes => !eyes.MajorFlags.HasFlag(Eyes.MajorFlag.NonPlayable) && eyes.Flags.HasFlag(Eyes.Flag.Playable),
+        IHeadPartGetter part => !part.MajorFlags.HasFlag(HeadPart.MajorFlag.NonPlayable) && part.Flags.HasFlag(HeadPart.Flag.Playable),
+        IKeyGetter key => !key.MajorFlags.HasFlag(Key.MajorFlag.NonPlayable),
+        IMiscItemGetter misc => !misc.MajorFlags.HasFlag(MiscItem.MajorFlag.NonPlayable),
+        IPerkGetter perk => !perk.MajorFlags.HasFlag(Perk.MajorFlag.NonPlayable) && perk.Playable,
+        IRaceGetter race => race.Flags.HasFlag(Race.Flag.Playable),
+        IWeaponGetter weapon => !weapon.MajorFlags.HasFlag(Weapon.MajorFlag.NonPlayable) && !(weapon.Data?.Flags.HasFlag(WeaponData.Flag.NonPlayable) ?? false),
         _ => null,
     };
 

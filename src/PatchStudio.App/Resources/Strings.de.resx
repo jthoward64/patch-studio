@@ -3010,7 +3010,7 @@
     <value>Ansichtsoptionen</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Geben Sie einen Filter ein und drücken Sie Eingabe, etwa in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:gliedmaßen, only:körper, kw:ArmorHeavy, trait:SAKR, flag:erledigt, named: oder edited:. Beginnen Sie mit - für die Records ohne es, etwa -kw:ArmorHeavy oder -named:</value>
+    <value>Geben Sie einen Filter ein und drücken Sie Eingabe, etwa in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:gliedmaßen, only:körper, kw:ArmorHeavy, trait:SAKR, flag:erledigt, named:, playable: oder edited:. Beginnen Sie mit - für die Records ohne es, etwa -kw:ArmorHeavy oder -named:</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Bedeckt</value>
@@ -3281,6 +3281,12 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>Ohne Namen</value>
+  </data>
+  <data name="ChipPlayable" xml:space="preserve">
+    <value>Spielbar</value>
+  </data>
+  <data name="ChipNotPlayable" xml:space="preserve">
+    <value>Nicht spielbar</value>
   </data>
   <data name="Qualified" xml:space="preserve">
     <value>{0} ({1})</value>

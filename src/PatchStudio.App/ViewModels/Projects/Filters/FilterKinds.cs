@@ -28,6 +28,8 @@ internal static class FilterKinds
 
     public static readonly FilterKind Named = new("named", ["named"], () => Strings.ChipNamed, () => Strings.ChipNotNamed, k => k.Named, title: () => Strings.FacetName);
 
+    public static readonly FilterKind Playable = new("playable", ["playable"], () => Strings.ChipPlayable, () => Strings.ChipNotPlayable, k => k.Playable);
+
     public static readonly FilterKind Flag = new("flag", ["flag"], () => Strings.ChipFlag, null, _ => true);
 
     public static readonly FilterKind Changed = new("changed", ["edited", "changed"], () => Strings.ChipChanged, null, _ => true);
@@ -39,5 +41,5 @@ internal static class FilterKinds
     /// <returns>The kind with that ID; null for none.</returns>
     public static FilterKind? ById(string id) => All.FirstOrDefault(k => k.Id == id);
 
-    public static IReadOnlyList<FilterKind> All { get; } = [Plugin, Framework, Outfit, Race, Uses, UsesOnly, Keyword, Traits, Trait, Named, Flag, Changed, SameMeshes, Layer];
+    public static IReadOnlyList<FilterKind> All { get; } = [Plugin, Framework, Outfit, Race, Uses, UsesOnly, Keyword, Traits, Trait, Named, Playable, Flag, Changed, SameMeshes, Layer];
 }

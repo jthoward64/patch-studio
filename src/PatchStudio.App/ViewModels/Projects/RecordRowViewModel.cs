@@ -72,6 +72,9 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Whether it is flagged playable; null until read, or for a record without the flag.</summary>
+    public bool? Playable { get; set; }
+
     /// <summary>Its biped slots as runtime frameworks and the project leave them; null until read, or for a record without them.</summary>
     public IReadOnlySet<int>? BipedSlots
     {

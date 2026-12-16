@@ -3049,7 +3049,7 @@
     <value>Параметры вида</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Введите фильтр и нажмите Enter, например in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:конечности, only:тело, kw:ArmorHeavy, trait:SAKR, flag:готово, named: или edited:. Начните с -, чтобы показать записи без него, например -kw:ArmorHeavy или -named:</value>
+    <value>Введите фильтр и нажмите Enter, например in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:конечности, only:тело, kw:ArmorHeavy, trait:SAKR, flag:готово, named:, playable: или edited:. Начните с -, чтобы показать записи без него, например -kw:ArmorHeavy или -named:</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Закрыто</value>
@@ -3320,6 +3320,12 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>Без названия</value>
+  </data>
+  <data name="ChipPlayable" xml:space="preserve">
+    <value>Доступно игроку</value>
+  </data>
+  <data name="ChipNotPlayable" xml:space="preserve">
+    <value>Недоступно игроку</value>
   </data>
   <data name="Qualified" xml:space="preserve">
     <value>{0} ({1})</value>

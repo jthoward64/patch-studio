@@ -3055,7 +3055,7 @@
     <value>视图选项</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>输入筛选条件并按 Enter 添加，例如 in:Skyrim.esm、game:KID、outfit:GuardOutfit、race:nord、slot:32、slot:limbs、only:body、kw:ArmorHeavy、trait:SAKR、flag:done、named: 或 edited:。以 - 开头则显示不具有它的记录，例如 -kw:ArmorHeavy 或 -named:</value>
+    <value>输入筛选条件并按 Enter 添加，例如 in:Skyrim.esm、game:KID、outfit:GuardOutfit、race:nord、slot:32、slot:limbs、only:body、kw:ArmorHeavy、trait:SAKR、flag:done、named:、playable: 或 edited:。以 - 开头则显示不具有它的记录，例如 -kw:ArmorHeavy 或 -named:</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>已覆盖</value>
@@ -3326,6 +3326,12 @@
   </data>
   <data name="ChipNotNamed" xml:space="preserve">
     <value>无名称</value>
+  </data>
+  <data name="ChipPlayable" xml:space="preserve">
+    <value>可玩</value>
+  </data>
+  <data name="ChipNotPlayable" xml:space="preserve">
+    <value>不可玩</value>
   </data>
   <data name="Qualified" xml:space="preserve">
     <value>{0}（{1}）</value>

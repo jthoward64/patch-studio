@@ -38,6 +38,7 @@ internal static class FilterFacets
             [FilterKinds.Flag] = FromRows(row => Flags[row.Flag], f => [.. Enum.GetValues<FlagKind>().Where(k => k != FlagKind.None).Append(FlagKind.None)
                 .Select(k => (Flag: k, Name: k == FlagKind.None ? Strings.FlagUnflagged : FlagNames.Of(k)))
                 .Select(k => new FilterOffer(FilterKinds.Flag, k.Name, k.Flag, new FacetTest(f, k.Flag), terms: Terms(k.Name)))]),
+            [FilterKinds.Playable] = FromRows(row => row.Playable == true ? Yes : [], f => [new FilterOffer(FilterKinds.Playable, "", true, new FacetTest(f, true))]),
             [FilterKinds.Changed] = FromRows(row => row.Edited ? Yes : [], f => [new FilterOffer(FilterKinds.Changed, "", true, new FacetTest(f, true))]),
         };
     }

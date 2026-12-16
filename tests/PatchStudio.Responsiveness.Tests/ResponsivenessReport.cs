@@ -11,10 +11,11 @@ internal static class ResponsivenessReport
     /// <returns>Each step's time to ready and its stalls, then every stall in order.</returns>
     /// <param name="modlist">What was worked through.</param>
     /// <param name="failure">Why the run stopped early; null when every step ran.</param>
+    /// <param name="missed">The steps over their budget in every attempt.</param>
     /// <param name="peak">The process's largest working set, in bytes.</param>
     /// <param name="steps">The steps run, in order.</param>
     /// <param name="stalls">Every stall, in order.</param>
-    public static string Of(string modlist, string? failure, long peak, IReadOnlyList<StepTime> steps, IReadOnlyList<Stall> stalls)
+    public static string Of(string modlist, string? failure, IReadOnlyList<string> missed, long peak, IReadOnlyList<StepTime> steps, IReadOnlyList<Stall> stalls)
     {
         var text = new StringBuilder();
         Line(text, $"{modlist}");
@@ -22,6 +23,10 @@ internal static class ResponsivenessReport
         if (failure is not null)
         {
             Line(text, $"stopped early: {failure}");
+        }
+        foreach (var step in missed)
+        {
+            Line(text, $"over budget: {step}");
         }
         Line(text, "");
         Line(text, $"{"step",-32} {"ready",9} {"stalls",7} {"longest",9} {"stalled",9} {"gc paused",10} {"gen2",5} {"ui cpu",9} {"ui alloc",9}");

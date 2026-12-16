@@ -13,6 +13,10 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
 {
     private readonly StallWatch _watch = new(threshold);
     private readonly List<StepTime> _done = [];
+    private readonly List<string> _missed = [];
+
+    /// <summary>The steps that went over their budget in every attempt, each saying what each attempt took.</summary>
+    public IReadOnlyList<string> Missed => _missed;
 
     /// <summary>The step running, or the last one run.</summary>
     public string Current => _watch.Step.Name;
@@ -26,7 +30,7 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
 
     /// <summary>
     /// Does it up to <paramref name="tries"/> times until one attempt shows within <paramref name="budget"/>, each
-    /// attempt its own row in the report; when every attempt is over it, fails the run.
+    /// attempt its own row in the report; when every attempt is over it, notes it in <see cref="Missed"/> and goes on.
     /// </summary>
     /// <param name="name">What the user does, for the report.</param>
     /// <param name="act">Doing it.</param>
@@ -50,9 +54,9 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
                 return;
             }
         }
-        throw new TimeoutException(string.Create(
+        _missed.Add(string.Create(
             CultureInfo.InvariantCulture,
-            $"took {string.Join(", ", taken.Select(t => $"{t.TotalMilliseconds:F0}"))} ms to show in {tries} tries, each over its {budget.TotalMilliseconds:F0} ms"));
+            $"{name}: took {string.Join(", ", taken.Select(t => $"{t.TotalMilliseconds:F0}"))} ms to show in {tries} tries, each over its {budget.TotalMilliseconds:F0} ms"));
     }
 
     private async Task<TimeSpan> Time(string name, Action act, Func<bool> ready, Func<string>? state, bool closely)
@@ -84,7 +88,7 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
     public string Report(string modlist, string? failure)
     {
         using var self = Process.GetCurrentProcess();
-        return ResponsivenessReport.Of(modlist, failure, self.PeakWorkingSet64, _done, _watch.Stalls());
+        return ResponsivenessReport.Of(modlist, failure, _missed, self.PeakWorkingSet64, _done, _watch.Stalls());
     }
 
     public void Dispose() => _watch.Dispose();

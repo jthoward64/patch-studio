@@ -29,7 +29,8 @@ namespace PatchStudio.Responsiveness.Tests;
 /// long each step takes to show its result and every time the UI thread stops answering for longer than
 /// <see cref="Threshold"/>. Runs only when <c>PATCHSTUDIO_RESPONSIVENESS_MODLIST</c> names the modlist and
 /// <c>PATCHSTUDIO_RESPONSIVENESS</c> a folder for its report; <c>PATCHSTUDIO_RESPONSIVENESS_PROJECT</c> names a project
-/// file to open, a copy of it, instead of a new project; <c>PATCHSTUDIO_RESPONSIVENESS_COVERAGE</c> set to 1 measures armor coverage, as the
+/// file to open, a copy of it, instead of a new project; <c>PATCHSTUDIO_RESPONSIVENESS_ALLTYPES</c> set to 0 leaves out listing all types;
+/// <c>PATCHSTUDIO_RESPONSIVENESS_COVERAGE</c> set to 1 measures armor coverage, as the
 /// setting does. Reads, never writes the modlist or the project.
 /// </summary>
 public sealed class RealModlistResponsivenessTests
@@ -59,6 +60,10 @@ public sealed class RealModlistResponsivenessTests
         try
         {
             await WorkThrough(modlist, project, steps).ConfigureAwait(true);
+            if (steps.Missed.Count > 0)
+            {
+                throw new TimeoutException(string.Join("; ", steps.Missed));
+            }
         }
         catch (Exception e)
         {
@@ -183,11 +188,13 @@ public sealed class RealModlistResponsivenessTests
             main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(copy));
             ExportViewModel? export = null;
             var closeExport = new TaskCompletionSource();
+            var shown = new TaskCompletionSource<ExportViewModel>();
             main.ShowExport.RegisterHandler(async context =>
             {
                 var dialog = new ExportWindow { ViewModel = context.Input };
                 export = context.Input;
                 dialog.Show(window);
+                shown.TrySetResult(context.Input);
                 await closeExport.Task.ConfigureAwait(true);
                 dialog.Close();
                 context.SetOutput(Unit.Default);
@@ -239,7 +246,10 @@ public sealed class RealModlistResponsivenessTests
                 .ConfigureAwait(true);
             await steps.Run("clear every filter", () => records.Filters.ClearAll.Execute().Subscribe(), () => records.Rows.Count == all).ConfigureAwait(true);
             records.FiltersOpen = false;
-            await AllTypesFilters(records, steps).ConfigureAwait(true);
+            if (Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS_ALLTYPES") != "0")
+            {
+                await AllTypesFilters(records, steps).ConfigureAwait(true);
+            }
             await steps.Run("armor again", () => records.Kind = armor, () => records is { Status: null } && records.Rows.Count == all).ConfigureAwait(true);
             await steps.Run("search", () => records.Search = "iron", () => records.Rows.Count < all).ConfigureAwait(true);
             await steps.Run("clear search", () => records.Search = "", () => records.Rows.Count == all).ConfigureAwait(true);
@@ -267,7 +277,18 @@ public sealed class RealModlistResponsivenessTests
                 Toggle, ToggleTries).ConfigureAwait(true);
 
             await KidEdits(project, records, steps).ConfigureAwait(true);
+            await ProjectSteps.FrameworkEdits(project, records, steps).ConfigureAwait(true);
             await Recipes(project, records, steps).ConfigureAwait(true);
+            await ProjectSteps.EveryRecord(project, records, steps, trait).ConfigureAwait(true);
+            await ProjectSteps.LayerPanel(project, records, steps).ConfigureAwait(true);
+            await ProjectSteps.Save(main, project, records, steps, config, trait).ConfigureAwait(true);
+            await ProjectSteps.Preview(steps, async () =>
+            {
+                (closeExport, shown) = (new TaskCompletionSource(), new TaskCompletionSource<ExportViewModel>());
+                main.Export.Execute().Subscribe();
+                return await shown.Task.ConfigureAwait(true);
+            }).ConfigureAwait(true);
+            closeExport.SetResult();
 
             var weapon = records.Kinds.Single(k => k.Name == "Weapon");
             await steps.Run("switch to weapons", () => records.Kind = weapon, () => records is { Status: null, Rows.Count: > 0 } && records.Rows[0].Record.FormKey != hundred[0]).ConfigureAwait(true);
@@ -398,7 +419,9 @@ public sealed class RealModlistResponsivenessTests
         using var notices = project.ShowNotice.RegisterHandler(context => context.SetOutput(Unit.Default));
         var count = Math.Min(RecipeRows, records.Rows.Count);
         List<RecordRowViewModel> spread = [.. Enumerable.Range(0, count).Select(i => records.Rows[i * records.Rows.Count / count])];
-        foreach (var id in RecipeRunType.Of(project.Session!.Patchers).Where(t => t.AppliesTo("Armor")).Select(t => t.Id))
+        var ids = RecipeRunType.Of(project.Session!.Patchers).Where(t => t.AppliesTo("Armor")).Select(t => t.Id).ToList();
+        var first = ids.FirstOrDefault(i => i != RecipeRunType.SuggestionsId) ?? ids.FirstOrDefault();
+        foreach (var id in ids)
         {
             type = id;
             var before = project.Session!.Actions.Count;
@@ -407,6 +430,15 @@ public sealed class RealModlistResponsivenessTests
                 $"run {id} on {count}", () => running = project.RunRecipesFor.Execute(spread).ToTask(),
                 () => running is { IsCompleted: true } && !project.Busy!.Working && records.ListSettled, () => project.Busy!.Shown?.Text ?? "not done").ConfigureAwait(true);
             await running!.ConfigureAwait(true);
+            if (id == first && project.Layers.Sections.SelectMany(LayerRows).FirstOrDefault(r => r.Run is not null && r.Reruns) is { } made)
+            {
+                var ran = project.Session!.Actions.Count;
+                await steps.Run(
+                    $"rerun {id} on {count}", () => running = project.Layers.Rerun.Execute(made).ToTask(),
+                    () => running is { IsCompleted: true } && project.Session.Actions.Count > ran && !project.Busy!.Working && records.ListSettled, () => project.Busy!.Shown?.Text ?? "not done")
+                    .ConfigureAwait(true);
+                await running!.ConfigureAwait(true);
+            }
             while (project.Session!.Actions.Count > before)
             {
                 var left = project.Session.Actions.Count;
@@ -414,6 +446,8 @@ public sealed class RealModlistResponsivenessTests
             }
         }
     }
+
+    private static IEnumerable<LayerRow> LayerRows(LayerTreeRow row) => row is LayerRow layer ? [layer] : row.Children.SelectMany(LayerRows);
 
     private static void Select(RecordListViewModel records, IEnumerable<RecordRowViewModel> rows)
     {

@@ -18,6 +18,22 @@ public sealed class RecordTypesCacheTests : IDisposable
     public void Dispose() => _root.Delete(recursive: true);
 
     [Fact]
+    public void TypesAWriteFailedToKeepAreWrittenOnTheNextKeep()
+    {
+        var blocked = Path.Combine(_root.FullName, "blocked");
+        File.WriteAllText(blocked, "a file where the cache's folder goes");
+        var path = Path.Combine(blocked, "record-types.bin");
+        var cache = new RecordTypesCache(path);
+        var types = new Dictionary<FormKey, string> { [Cuirass] = "Armor" };
+
+        cache.Keep(types);
+        File.Delete(blocked);
+        cache.Keep(types);
+
+        new RecordTypesCache(path).Read().ShouldBe(types);
+    }
+
+    [Fact]
     public void KeepingFromManyThreadsAtOnceKeepsEveryType()
     {
         var path = Path.Combine(_root.FullName, "record-types.bin");

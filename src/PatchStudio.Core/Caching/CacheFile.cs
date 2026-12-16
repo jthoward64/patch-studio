@@ -49,7 +49,8 @@ public static class CacheFile
     /// <param name="path">The file.</param>
     /// <param name="header">What it is written for.</param>
     /// <param name="write">Writes the payload.</param>
-    public static void Write(string path, string header, Action<BinaryWriter> write) => Untrusted.Try(() =>
+    /// <returns>Whether the file was written.</returns>
+    public static bool Write(string path, string header, Action<BinaryWriter> write) => Untrusted.Try(() =>
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temporary = $"{path}.{Environment.ProcessId}.tmp";
@@ -79,7 +80,7 @@ public static class CacheFile
             File.Delete(temporary);
         }
         return path;
-    });
+    }) is not null;
 
     // the file open after its header, with where its payload starts and how long it is, once the payload's hash matches; null otherwise
     private static FileStream? Verified(string path, string header, out long start, out long length)

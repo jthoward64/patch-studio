@@ -48,7 +48,7 @@ internal sealed class RecordTypesCache(string? path)
         {
             kept[record] = type;
         }
-        CacheFile.Write(path, Header, writer =>
+        var written = CacheFile.Write(path, Header, writer =>
         {
             writer.Write(kept.Count);
             foreach (var (record, type) in kept)
@@ -58,7 +58,10 @@ internal sealed class RecordTypesCache(string? path)
                 writer.Write(type);
             }
         });
-        _known = kept;
+        if (written)
+        {
+            _known = kept;
+        }
     }
 
     private static Dictionary<FormKey, string> ReadTypes(BinaryReader reader)

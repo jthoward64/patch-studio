@@ -558,6 +558,22 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public async Task ALayerWhoseFrameworkSkipsWhatTheRecordAlreadyHoldsIsNotCountedAsReadOtherwise()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, skipsHeld: true));
+        var tag = new AddKeyword(new KeywordForm(game.Keyword));
+
+        session.Do([new AddRule(new Edit(game.Hood, tag)), new AddRule(new Edit(game.Boots, tag))]);
+        session.Edit(p => LayerOperations.Activate(p, "p"));
+        session.Do([new AddRule(new Edit(game.Hood, tag))]);
+        await session.Settled();
+
+        session.Baseline(session.Resolved([game.Hood])[0]).ShouldBeEmpty();
+        session.Unused(["p", "f"], CancellationToken.None).ShouldBe([("p", 0, 0, 0), ("f", 0, 0, 0)]);
+    }
+
+    [Fact]
     public void AnEditALaterLayerDecidesAgainIsOverriddenAndEachLayerShowsInTheRecordsLayersByName()
     {
         using var game = new Game();
@@ -622,16 +638,16 @@ public sealed class FrameworkLayerTests
     }
 
     // writes each keyword it is given as a line of a file under Lines/, but none for the record it leaves out, and in game gives each record the
-    // keywords those files name, one session per opening
-    private sealed class LineFramework(string id, FormKey keyword, FormKey? leftOut = null) : IPatcher
+    // keywords those files name, if skipping held ones only those it lacks, one session per opening
+    private sealed class LineFramework(string id, FormKey keyword, FormKey? leftOut = null, bool skipsHeld = false) : IPatcher
     {
         public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
 
         public RuleFilePlaces? RuleFilePlaces { get; } = new(["Lines"], []);
 
-        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(id, modlist, keyword, leftOut));
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(id, modlist, keyword, leftOut, skipsHeld));
 
-        private sealed class Session(string id, IModlistContext modlist, FormKey keyword, FormKey? leftOut) : IPatcherSession, IWriter
+        private sealed class Session(string id, IModlistContext modlist, FormKey keyword, FormKey? leftOut, bool skipsHeld) : IPatcherSession, IWriter
         {
             public WriterInfo Info { get; } = new(id, id);
 
@@ -639,7 +655,7 @@ public sealed class FrameworkLayerTests
 
             public IReadOnlyList<ITrait> Traits { get; } = [new Tag(keyword)];
 
-            public IReadOnlyList<IRuntimeLayer> RuntimeLayers => field ??= [new Layer(id, Read())];
+            public IReadOnlyList<IRuntimeLayer> RuntimeLayers => field ??= [new Layer(id, Read(), skipsHeld)];
 
             public bool CanExpress(Edit edit, IRecordContext target) => edit.Change is AddKeyword { Keyword: KeywordForm };
 
@@ -665,14 +681,14 @@ public sealed class FrameworkLayerTests
             ];
         }
 
-        private sealed class Layer(string id, List<(FormKey Record, FormKey Keyword, RuleSource Source)> lines) : IRuntimeLayer
+        private sealed class Layer(string id, List<(FormKey Record, FormKey Keyword, RuleSource Source)> lines, bool skipsHeld) : IRuntimeLayer
         {
             public RuntimeLayerInfo Info { get; } = new(id, new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, id, null));
 
             public IReadOnlyList<string> Problems => [];
 
             public IEnumerable<RuntimeEdit> Expand(IRecordContext record) =>
-                lines.Where(l => l.Record == record.FormKey).Select(l => new RuntimeEdit(new Edit(record.FormKey, new AddKeyword(new KeywordForm(l.Keyword))), l.Source));
+                lines.Where(l => l.Record == record.FormKey && !(skipsHeld && record.Keywords.Contains(l.Keyword))).Select(l => new RuntimeEdit(new Edit(record.FormKey, new AddKeyword(new KeywordForm(l.Keyword))), l.Source));
         }
 
         private sealed class Tag(FormKey keyword) : ITrait

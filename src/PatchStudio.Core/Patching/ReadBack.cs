@@ -35,10 +35,11 @@ internal static class ReadBack
             {
                 continue;
             }
-            var read = frameworks.Runtime.Effects(context, frameworks.Runtime.Layers.Count, replay.EditsOn).ToLookup(e => frameworks.Layers.WriterOf(e.Origin), e => e.Edit);
+            var effects = frameworks.Runtime.Effects(context, frameworks.Runtime.Layers.Count, replay.EditsOn);
+            List<Edit> own = [.. replay.EditsOn[record].Select(e => e.Edit)];
             foreach (var framework in written.GroupBy(w => w.Layer.Framework, StringComparer.Ordinal))
             {
-                if (Same(context, [.. framework.Select(w => w.Edit.Edit)], [.. read[framework.Key]], modlist, keywords))
+                if (Same(context, own, effects, framework.Key, [.. framework.Select(w => w.Edit.Edit)], frameworks.Layers, modlist, keywords))
                 {
                     continue;
                 }
@@ -51,11 +52,35 @@ internal static class ReadBack
         return found.ToDictionary(f => f.Key, f => (IReadOnlySet<FormKey>)f.Value, StringComparer.Ordinal);
     }
 
-    // the same Edits, else the record as each set leaves it, field by field, as a line may leave out what changes nothing
-    private static bool Same(IRecordContext record, IReadOnlyList<Edit> meant, IReadOnlyList<Edit> read, IModlistContext modlist, PreviewKeywords keywords) =>
-        (meant.Count == read.Count && meant.CountBy(e => e).All(c => read.Count(e => e == c.Key) == c.Value))
-        || !RecordInspection.Compare([RecordFields.Read(EditPreview.Of(record, meant, modlist, keywords)), RecordFields.Read(EditPreview.Of(record, read, modlist, keywords))])
+    // the same Edits, else the record as everything leaves it, field by field, against the same with the framework's Edits put back as meant, as a
+    // framework gives nothing a record already holds and a line may leave out what changes nothing
+    private static bool Same(
+        IRecordContext record, List<Edit> own, IReadOnlyList<AppliedEdit> effects, string? framework, IReadOnlyList<Edit> meant, FrameworkLayers layers,
+        IModlistContext modlist, PreviewKeywords keywords)
+    {
+        List<Edit> read = [], others = [];
+        var at = -1;
+        foreach (var effect in effects)
+        {
+            if (layers.WriterOf(effect.Origin) == framework)
+            {
+                read.Add(effect.Edit);
+                at = at < 0 ? others.Count : at;
+            }
+            else
+            {
+                others.Add(effect.Edit);
+            }
+        }
+        if (meant.Count == read.Count && meant.CountBy(e => e).All(c => read.Count(e => e == c.Key) == c.Value))
+        {
+            return true;
+        }
+        others.InsertRange(at < 0 ? others.Count : at, meant);
+        return !RecordInspection.Compare(
+            [RecordFields.Read(EditPreview.Of(record, [.. own, .. others], modlist, keywords)), RecordFields.Read(EditPreview.Of(record, [.. own, .. effects.Select(e => e.Edit)], modlist, keywords))])
             .Any(Differs);
+    }
 
     private static bool Differs(InspectedField field) => field.Changed || field.Children.Any(Differs);
 }

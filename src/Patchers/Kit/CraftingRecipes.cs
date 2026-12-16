@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.Kit;
 
 /// <summary>
 /// The recipes made at some workbenches, by the item each makes: found as the load order leaves them on first use, each given as the
-/// modlist gives it then.
+/// modlist gives it then, and the project's own while a run asks.
 /// </summary>
 /// <param name="modlist">The load order.</param>
 /// <param name="benches">The workbench keywords' editor IDs, matching case.</param>
@@ -26,9 +26,10 @@ public sealed class CraftingRecipes(IModlistContext modlist, IReadOnlySet<string
     /// <summary>The types of item a recipe makes or takes that carry a value.</summary>
     public static IReadOnlyList<string> ItemTypes { get; } = ["MiscItem", "Ingredient", "Ingestible", "Weapon", "Armor", "Ammunition", "SoulGem", "Book", "Scroll", "Key"];
 
-    /// <summary>The recipe that makes the item at one of the benches; the one latest in the load order where several do.</summary>
+    /// <summary>The recipe that makes the item at one of the benches: the project's own last made, else the one latest in the load order.</summary>
     public IRecordContext? For(FormKey item) =>
-        _byItem.Value[item].Reverse().Select(f => modlist.Record(f, Recipe)).OfType<IRecordContext>().FirstOrDefault(r => MadeAt(modlist, r, benches));
+        modlist.Made(Recipe).Reverse().Concat(_byItem.Value[item].Reverse()).Select(f => modlist.Record(f, Recipe)).OfType<IRecordContext>()
+            .FirstOrDefault(r => r.Link(RecordLink.CreatedObject) == item && MadeAt(modlist, r, benches));
 
     /// <summary>An item a recipe takes, as the load order leaves it; null for one of another type.</summary>
     public IRecordContext? ItemOf(FormKey item) =>

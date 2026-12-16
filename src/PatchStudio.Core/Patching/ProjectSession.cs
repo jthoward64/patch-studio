@@ -220,7 +220,8 @@ public sealed class ProjectSession
         {
             var (replay, linked) = again is null ? (state.Replay, null) : Below(state, again, records);
             run = RecipeRuns.Run(
-                state.Frameworks.Patchers, replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, again) : null, linked, cancel);
+                state.Frameworks.Patchers, replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, again) : null, linked,
+                [.. _records.Created.Select(_records.Known).OfType<IRecordContext>()], cancel);
         }
         var read = recorder.Reads.Values.SelectMany(r => r.Forms).ToHashSet();
         _records.Resolve(read);

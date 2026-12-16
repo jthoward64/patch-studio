@@ -129,6 +129,10 @@ public interface IModlistContext
     /// <summary>The load order's winning records of a type, before any Edit or runtime layer; null for a type the game does not list, and where the host cannot tell.</summary>
     IReadOnlyList<FormKey>? FormsOf(string recordType) => null;
 
+    /// <summary>The records of a type the project makes itself, while a Recipe run asks about a record; none otherwise.</summary>
+    /// <remarks><see cref="Record"/> gives each as that run sees it.</remarks>
+    IReadOnlyList<FormKey> Made(string recordType) => [];
+
     /// <summary>The name of a Fallout 4 object mod property by the game's id.</summary>
     /// <returns>Null for an id the mod type does not have, and where the host cannot tell.</returns>
     string? ObjectModPropertyName(string recordType, int id) => null;

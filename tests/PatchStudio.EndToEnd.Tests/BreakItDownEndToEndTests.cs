@@ -77,4 +77,30 @@ public sealed class BreakItDownEndToEndTests
         ]).Problems.ShouldBeEmpty();
         Gives().ShouldBe(iron.FormKey);
     }
+
+    [Fact]
+    public void ARunBreaksDownAnItemByARecipeTheProjectMade()
+    {
+        using var game = new SkyrimMo2();
+        var forge = game.Master.Keywords.AddNew("CraftingSmithingForge");
+        game.Master.Keywords.Add(new Keyword(new FormKey(game.Master.ModKey, 0x0A5CCE), SkyrimRelease.SkyrimSE) { EditorID = "CraftingSmelter" });
+        var steel = game.Master.MiscItems.AddNew("IngotSteel");
+        var cuirass = game.Mod("Arms").Armors.AddNew("SteelCuirass");
+        var session = SkyrimMo2.Open(game.Write(), Project.New("P", null));
+        var armor = session.Records.Kind("Armor");
+        var ask = new SuggestionAsk([.. session.Patchers.Recipes.Where(r => r.Patcher.Id == "breakitdown")], Running: true);
+        List<ProjectAction> Made() => [.. session.RunRecipes(session.Contexts(armor, session.Records.Catalog(armor).Records), ask, TestContext.Current.CancellationToken).Made];
+        var recipe = ProjectRecords.Next([]);
+
+        Made().ShouldBeEmpty();
+        session.Do(
+        [
+            new CreateRecord("ConstructibleObject", recipe, "RecipeSteelCuirass"),
+            new AddRule(new Contract.Edits.Edit(recipe, new Contract.Edits.SetLink(Contract.Edits.RecordLink.CreatedObject, cuirass.FormKey))),
+            new AddRule(new Contract.Edits.Edit(recipe, new Contract.Edits.SetLink(Contract.Edits.RecordLink.WorkbenchKeyword, forge.FormKey))),
+            new AddRule(new Contract.Edits.Edit(recipe, new Contract.Edits.SetIngredient(steel.FormKey, 3))),
+        ]).Problems.ShouldBeEmpty();
+        Made().OfType<AddRule>().SelectMany(a => a.Rule.Changes).OfType<Contract.Edits.SetLink>()
+            .Single(l => l.Link == Contract.Edits.RecordLink.CreatedObject).Value.ShouldBe(steel.FormKey);
+    }
 }

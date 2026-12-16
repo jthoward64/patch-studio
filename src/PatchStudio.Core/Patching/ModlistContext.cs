@@ -101,6 +101,8 @@ public sealed class ModlistContext : IModlistContext
 
     public IReadOnlyList<FormKey>? FormsOf(string recordType) => _formsOf?.Invoke(recordType);
 
+    public IReadOnlyList<FormKey> Made(string recordType) => RunView.Made(recordType);
+
     public int? ObjectModPropertyId(string recordType, string name) => ObjectModPropertyIds.Id(recordType, name);
 
     public string? ObjectModPropertyName(string recordType, int id) => ObjectModPropertyIds.Name(recordType, id);
@@ -108,7 +110,7 @@ public sealed class ModlistContext : IModlistContext
     public IRecordContext? Record(FormKey form, string recordType)
     {
         InputRecorder.Current?.Form(form);
-        return _record?.Invoke(form, recordType) is { } found ? RunView.Seen(found) : null;
+        return (_record?.Invoke(form, recordType) ?? RunView.Own(form, recordType)) is { } found ? RunView.Seen(found) : null;
     }
 
     public ReferencePlacement? Placement(FormKey reference) => _placement?.Invoke(reference);

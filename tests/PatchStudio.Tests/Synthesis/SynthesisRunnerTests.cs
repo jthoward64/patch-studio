@@ -93,6 +93,43 @@ public sealed class SynthesisRunnerTests
         session.Project.Layers.Count.ShouldBe(2);
     });
 
+    [Fact]
+    public Task APatcherThatChangesAModFileAndThenFailsLeavesNoLayerAndStillSaysWhichFilesItChanged() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        game.Files("Armory", "textures/cuirass.dds", "dds");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
+        project.SynthesisCache = game.Tree.Path("synthesis");
+        using var picking = project.AskSynthesisPatcher.RegisterHandler(context =>
+        {
+            context.Input.FromFolder = true;
+            context.Input.Folder = Fixture();
+            context.SetOutput(true);
+        });
+        using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
+        {
+            context.Input.Text = context.Input.Text.Replace("\"Touch\": \"\"", "\"Touch\": \"textures/cuirass.dds\"", StringComparison.Ordinal)
+                .Replace("\"Fail\": false", "\"Fail\": true", StringComparison.Ordinal);
+            context.SetOutput(true);
+        });
+        using var warning = project.AskSynthesisWrites.RegisterHandler(context => context.SetOutput(true));
+        List<NoticeList> notices = [];
+        using var noticing = project.ShowNotice.RegisterHandler(context =>
+        {
+            notices.Add(context.Input);
+            context.SetOutput(System.Reactive.Unit.Default);
+        });
+
+        await Should.ThrowAsync<InvalidOperationException>(() => project.Layers.AddSynthesis.Execute().ToTask()).ConfigureAwait(true);
+
+        var notice = notices.ShouldHaveSingleItem();
+        (notice.Title, notice.Intro).ShouldBe((Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, "SynthesisFixture", 1)));
+        notice.Lines.ShouldBe([Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"))]);
+        project.Session!.Project.Layers.Count.ShouldBe(1);
+    });
+
     private static string Fixture()
     {
         var at = new DirectoryInfo(AppContext.BaseDirectory);

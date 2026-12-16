@@ -31,11 +31,6 @@ public sealed record PreparedPatcher(PatcherSource Source, PatcherAssembly Assem
     public void Dispose() => Assembly.Dispose();
 }
 
-/// <summary>What a patcher's run gave, and the modlist's own files it changed on disk through the data folder's links.</summary>
-/// <param name="Step">What goes into the layer.</param>
-/// <param name="Changed">The real files the run changed, by their path on disk.</param>
-public sealed record SynthesisStep(GeneratedStep Step, IReadOnlyList<string> Changed);
-
 /// <summary>Runs Synthesis patchers on a project as generated layers.</summary>
 /// <param name="session">The project.</param>
 /// <param name="cache">Where checkouts, builds and runs are kept.</param>
@@ -88,9 +83,11 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
     /// <param name="patcher">The patcher.</param>
     /// <param name="settings">Its settings as JSON; its defaults when empty.</param>
     /// <param name="again">The layer it ran into before, whose records keep their FormKeys; null for a first run.</param>
+    /// <param name="changed">Told the modlist's own files the run changed on disk through the data folder's links, by their path on disk, once the
+    /// patcher stops, whether it ran to the end or not.</param>
     /// <param name="cancel">Handed to the patcher.</param>
     /// <exception cref="JsonException">The settings do not read as the patcher's settings.</exception>
-    public SynthesisStep Run(PreparedPatcher patcher, string settings, string? again = null, CancellationToken cancel = default)
+    public GeneratedStep Run(PreparedPatcher patcher, string settings, string? again = null, Action<IReadOnlyList<string>>? changed = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(patcher);
         patcher.Assembly.Settle(type => Read(type, settings));
@@ -102,7 +99,7 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
             project, session.Modlist.Release, again, below.Plugin.EnumerateMajorRecords().Select(r => r.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID));
         try
         {
-            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, LinkedData.For(session.Records.Data, cache), folder, allocator, below, cancel);
+            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, LinkedData.For(session.Records.Data, cache), folder, allocator, below, changed, cancel);
             var (actions, stored) = SynthesisContent.Of(output, session.Records.Data.Source.Release);
             var source = patcher.Source;
             Dictionary<string, object> remembered = new(StringComparer.Ordinal)
@@ -116,7 +113,7 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
                 remembered[WritesToDisk] = "true";
             }
             var run = new LayerRun(source.Generator, patcher.Version, remembered, DateTimeOffset.Now) { Inputs = inputs };
-            return new SynthesisStep(new GeneratedStep(source.Name, EspWriter.Id, run, actions) { Carried = stored, Files = output.Written }, output.Changed);
+            return new GeneratedStep(source.Name, EspWriter.Id, run, actions) { Carried = stored, Files = output.Written };
         }
         finally
         {

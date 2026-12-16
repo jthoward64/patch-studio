@@ -73,6 +73,7 @@ internal sealed class SynthesisRunner(
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var layers = new SynthesisLayers(open, cache());
         PreparedPatcher? patcher = null;
+        IReadOnlyList<string> changed = [];
         try
         {
             working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisBuilding, source.Name), null, stop));
@@ -91,13 +92,9 @@ internal sealed class SynthesisRunner(
             }
             working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisRunning, source.Name), null, stop));
             var ran = patcher;
-            var (step, changed) = await Task.Run(() => layers.Run(ran, asked.Text, again, cancel.Token), cancel.Token).ConfigureAwait(true);
+            var step = await Task.Run(() => layers.Run(ran, asked.Text, again, c => changed = c, cancel.Token), cancel.Token).ConfigureAwait(true);
             working.OnNext(null);
             await (again is null ? generate(step) : change((s, p) => s.Rerun(again, step, p))).ConfigureAwait(true);
-            if (changed.Count > 0)
-            {
-                await notice.Handle(new NoticeList(Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, source.Name, changed.Count), changed)).ConfigureAwait(true);
-            }
         }
         catch (OperationCanceledException)
         {
@@ -110,6 +107,10 @@ internal sealed class SynthesisRunner(
         {
             working.OnNext(null);
             patcher?.Dispose();
+            if (changed.Count > 0)
+            {
+                await notice.Handle(new NoticeList(Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, source.Name, changed.Count), changed)).ConfigureAwait(true);
+            }
         }
     }
 

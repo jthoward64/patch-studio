@@ -36,9 +36,6 @@ public sealed class SynthesisOutput(
     /// <summary>The keywords the plugin it started from defines that no plugin does, by FormKey, with their editor IDs.</summary>
     public IReadOnlyDictionary<FormKey, string> Defined => defined;
 
-    /// <summary>The modlist's own files whose size or time changed while it ran, by their path on disk.</summary>
-    public IReadOnlyList<string> Changed { get; internal set; } = [];
-
     /// <summary>The files besides records it wrote into the data folder, by their path there.</summary>
     public IReadOnlyDictionary<string, byte[]> Written { get; internal set; } = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 
@@ -57,29 +54,38 @@ public static class SynthesisRun
     /// <param name="folder">An empty folder for the run's own files; the caller removes it.</param>
     /// <param name="allocator">Gives the records it creates FormKeys of the project's, those the last run created the same again.</param>
     /// <param name="below">The plugin the patcher starts from, which it then holds; an empty one when null.</param>
+    /// <param name="changed">Told the modlist's own files whose size or time changed while it ran, by their path on disk, whether it ran to the end
+    /// or not.</param>
     /// <param name="cancel">Handed to the patcher.</param>
     public static SynthesisOutput Run(
-        PatcherAssembly patcher, GameData data, LinkedData links, string folder, StableAllocator allocator, PluginBelow? below = null, CancellationToken cancel = default)
+        PatcherAssembly patcher, GameData data, LinkedData links, string folder, StableAllocator allocator, PluginBelow? below = null,
+        Action<IReadOnlyList<string>>? changed = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(patcher);
         ArgumentNullException.ThrowIfNull(links);
         var run = typeof(SynthesisRun).GetMethod(nameof(Typed), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(patcher.ModSetter, patcher.ModGetter);
         using var turn = links.Gate.EnterScope();
         var stamps = links.Stamps();
-        SynthesisOutput output;
         try
         {
-            output = (SynthesisOutput)run.Invoke(null, [patcher, data, folder, links.Folder, allocator, below, cancel])!;
+            SynthesisOutput output;
+            try
+            {
+                output = (SynthesisOutput)run.Invoke(null, [patcher, data, folder, links.Folder, allocator, below, cancel])!;
+            }
+            catch (TargetInvocationException thrown) when (thrown.InnerException is { } inner)
+            {
+                links.Restore();
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(inner);
+                throw;
+            }
+            output.Written = links.Restore();
+            return output;
         }
-        catch (TargetInvocationException thrown) when (thrown.InnerException is { } inner)
+        finally
         {
-            links.Restore();
-            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(inner);
-            throw;
+            changed?.Invoke(LinkedData.Changed(stamps));
         }
-        output.Written = links.Restore();
-        output.Changed = LinkedData.Changed(stamps);
-        return output;
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the output owns the state and disposes it")]

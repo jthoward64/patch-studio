@@ -18,7 +18,8 @@ public static class Program
             .SetTypicalOpen(GameRelease.SkyrimSE, "Fixture.esp")
             .Run(args);
 
-    // doubles every armor's weight, sets its enchantment amount, adds a keyword of its own, writes a file into the data folder, and appends to the data file named in its settings
+    // doubles every armor's weight, sets its enchantment amount, adds a keyword of its own, writes a file into the data folder, appends to the data file named in its
+    // settings, and then fails when told to
     public static void RunPatch(IPatcherState<ISkyrimMod, ISkyrimModGetter> state)
     {
         foreach (var armor in state.LoadOrder.PriorityOrder.Armor().WinningOverrides())
@@ -35,6 +36,10 @@ public static class Program
         {
             File.AppendAllText(Path.Combine(state.DataFolderPath, _settings.Value.Touch), "touched");
         }
+        if (_settings.Value.Fail)
+        {
+            throw new InvalidOperationException("Told to fail");
+        }
     }
 }
 
@@ -45,4 +50,6 @@ public sealed class Settings
     public string Keyword { get; set; } = "FixtureKeyword";
 
     public string Touch { get; set; } = "";
+
+    public bool Fail { get; set; }
 }

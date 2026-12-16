@@ -97,7 +97,7 @@ public sealed class SynthesisRunTests
             patcher.Version.Length.ShouldBe(40);
             var defaults = SynthesisLayers.SettingsOf(patcher);
             defaults.ShouldContain("\"Factor\": 2.0");
-            var step = layers.Run(patcher, defaults.Replace("2.0", "4.0", StringComparison.Ordinal), cancel: TestContext.Current.CancellationToken).Step;
+            var step = layers.Run(patcher, defaults.Replace("2.0", "4.0", StringComparison.Ordinal), cancel: TestContext.Current.CancellationToken);
             step.Actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new SetField(RecordField.Weight, 40));
             session.Generate("s", step);
         }
@@ -109,7 +109,7 @@ public sealed class SynthesisRunTests
         {
             var settings = SynthesisLayers.SettingsOf(patcher, (string)layer.Run!.Settings["settings"]);
             settings.ShouldContain("\"Factor\": 4.0");
-            session.Rerun("s", layers.Run(patcher, settings.Replace("4.0", "5.0", StringComparison.Ordinal), "s", TestContext.Current.CancellationToken).Step);
+            session.Rerun("s", layers.Run(patcher, settings.Replace("4.0", "5.0", StringComparison.Ordinal), "s", cancel: TestContext.Current.CancellationToken));
         }
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 50));
         session.Project.Layers.Single(l => l.Id == "s").Created.ShouldHaveSingleItem().Record.ShouldBe(layer.Created.Single().Record);
@@ -144,7 +144,8 @@ public sealed class SynthesisRunTests
         {
             patcher.WritesToDisk.ShouldBeTrue();
             var settings = SynthesisLayers.SettingsOf(patcher).Replace("\"Touch\": \"\"", "\"Touch\": \"textures/base.dds\"", StringComparison.Ordinal);
-            var (step, changed) = layers.Run(patcher, settings, cancel: TestContext.Current.CancellationToken);
+            IReadOnlyList<string> changed = [];
+            var step = layers.Run(patcher, settings, changed: c => changed = c, cancel: TestContext.Current.CancellationToken);
             changed.ShouldBe([Path.GetFullPath(tree.Path($"{mods}/Base/textures/base.dds"))]);
             SynthesisLayers.Writes(step.Run).ShouldBeTrue();
             var changes = step.Actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ToList();

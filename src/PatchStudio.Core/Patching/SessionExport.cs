@@ -54,7 +54,7 @@ internal sealed class SessionExport
     public PluginShape? PluginShape()
     {
         var edits = Plan().Assignments.Where(a => a.Writer.Info.Id == EspWriter.Id).SelectMany(a => a.Edits).Select(e => e.Edit).ToList();
-        return edits.Count == 0 ? null : _plugin.Shape(new WriteRequest(edits, _records.KnownRecords(), _modlist, new MemoryFiles(), "Shape"));
+        return edits.Count == 0 ? null : _plugin.Shape(new WriteRequest(edits, _records.KnownNow(), _modlist, new MemoryFiles(), "Shape"));
     }
 
     /// <summary>Writes each target in use to a file under its output name, and the files enabled generated layers hold, a later layer's over an earlier
@@ -66,7 +66,7 @@ internal sealed class SessionExport
     {
         var state = _state();
         var written = new MemoryFiles();
-        var result = Exporter.Export(Plan(state, layout ?? PluginLayout.One), _records.KnownRecords(), _modlist, written, w => state.Project.OutputName(w.Info.Id));
+        var result = Exporter.Export(Plan(state, layout ?? PluginLayout.One), _records.KnownNow(), _modlist, written, w => state.Project.OutputName(w.Info.Id));
         if (format == ExportFormat.Spriggit)
         {
             result = SpriggitText.Convert(result, written, _release, SpriggitCli.Find());

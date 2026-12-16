@@ -143,6 +143,85 @@ public sealed class FlmCollectionTests
     }
 
     // records as the frameworks before FLM leave them: the plugins' with the Edits given
+    [Fact]
+    public void AFrameworkOpenedAgainWithTheSameCollectionsMatchesNoRecordItMatchedBefore()
+    {
+        var a = _master.Keywords.AddNew("KwA");
+        var onlyA = Armor("OnlyA", a);
+        var bare = Armor("Bare");
+        var sword = _master.Weapons.AddNew("Sword");
+        var list = _master.FormLists.AddNew("L1");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        const string Lines = "Collection = OnlyA|Armor|KwA\nFormList = L1|#OnlyA";
+        modlist.Files["A_FLM.ini"] = Lines;
+        var records = new Stable(modlist, [onlyA, bare]);
+        IRuntimeLayer Opened()
+        {
+            var layer = BuiltPatchers.Open("flm", modlist).RuntimeLayers.ShouldHaveSingleItem();
+            layer.Connect(records);
+            return layer;
+        }
+        var first = Opened();
+        first.ExpandDeclared(modlist.Context(list)).Select(e => ((AddToFormList)e.Change).Item).ShouldBe([onlyA.FormKey]);
+        var read = records.KeywordReads;
+
+        modlist.Files["A_FLM.ini"] = $"{Lines}\nFormList = L1|0x{sword.FormKey.ID:X}~Skyrim.esm";
+        var second = Opened();
+
+        second.ExpandDeclared(modlist.Context(list)).Select(e => ((AddToFormList)e.Change).Item).ShouldBe([onlyA.FormKey, sword.FormKey]);
+        records.KeywordReads.ShouldBe(read);
+        read.ShouldBeGreaterThan(0);
+        GC.KeepAlive(first);
+    }
+
+    // the same record objects every time, as the host hands them while nothing changes them, counting reads of their keywords
+    private sealed class Stable(TestModlist modlist, IReadOnlyList<IMajorRecordGetter> records) : IRuntimeRecords
+    {
+        private readonly Dictionary<string, IReadOnlyList<IRecordContext>> _all = [];
+        private int _reads;
+
+        public int KeywordReads => _reads;
+
+        public long Version => 0;
+
+        public IProgress<RuntimeWork?> Progress { get; } = new Progress<RuntimeWork?>();
+
+        public IReadOnlyList<IRecordContext> All(string recordType)
+        {
+            if (!_all.TryGetValue(recordType, out var listed))
+            {
+                _all[recordType] = listed = [.. records.Where(r => r.GetType().Name == recordType).Select(r => Counting.Of(modlist.Context(r), () => Interlocked.Increment(ref _reads)))];
+            }
+            return listed;
+        }
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "DispatchProxy.Create makes it by reflection")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1852", Justification = "DispatchProxy derives the proxy from it, so it cannot be sealed")]
+    internal class Counting : System.Reflection.DispatchProxy
+    {
+        private IRecordContext _record = null!;
+        private Action _read = null!;
+
+        public static IRecordContext Of(IRecordContext record, Action read)
+        {
+            var proxy = Create<IRecordContext, Counting>();
+            ((Counting)(object)proxy)._record = record;
+            ((Counting)(object)proxy)._read = read;
+            return proxy;
+        }
+
+        protected override object? Invoke(System.Reflection.MethodInfo? targetMethod, object?[]? args)
+        {
+            if (targetMethod!.Name.Contains("Keyword", StringComparison.Ordinal))
+            {
+                _read();
+            }
+            return targetMethod.Invoke(_record, args);
+        }
+    }
+
     private sealed class Records(TestModlist modlist, IReadOnlyList<IMajorRecordGetter> records) : IRuntimeRecords
     {
         public Dictionary<FormKey, IReadOnlyList<Edit>> Edits { get; } = [];

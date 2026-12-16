@@ -62,6 +62,6 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
     private static (FlmMembership, IReadOnlyList<Rule>) Resolve(FlmConfig config, IModlistContext modlist)
     {
         var collections = FlmCollections.Resolve(config.Collections, modlist);
-        return (new FlmMembership(collections), FlmRules.Resolve(config, collections, modlist));
+        return (FlmMembership.For(modlist, collections), FlmRules.Resolve(config, collections, modlist));
     }
 }

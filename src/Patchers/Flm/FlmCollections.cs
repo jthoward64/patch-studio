@@ -62,6 +62,9 @@ internal sealed class FlmCollections
 
     private string Written(KeywordRef keyword) => Kit.FormRefs.KeywordText(_modlist, keyword);
 
+    /// <summary>Equal for collections that scan the same types and match every record alike.</summary>
+    public string Key => string.Join('\n', [string.Join(',', Scanned), .. _keywords.Select(k => $"{k.Key}|{string.Join(',', k.Value.Required)}|{string.Join(',', k.Value.Excluded)}")]);
+
     /// <summary>The names of the stored collections, in the order <see cref="Match"/> gives their indexes.</summary>
     public IReadOnlyList<string> Names => [.. _keywords.Keys];
 

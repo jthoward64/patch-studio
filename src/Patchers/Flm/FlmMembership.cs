@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Runtime.CompilerServices;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Flm;
 
@@ -11,10 +13,19 @@ namespace PatchStudio.Patchers.Flm;
 /// <param name="collections">The collections.</param>
 internal sealed class FlmMembership(FlmCollections collections)
 {
+    // by the modlist's keywords, then the collections' key: one membership for layers opened again with the same collections
+    private static readonly ConditionalWeakTable<IEnumerable<FormKey>, HeldMemo<string>> Shared = [];
+
+    /// <summary>The membership of layers with these collections, shared while a layer holds it, so one opened again matches only records it has
+    /// not met.</summary>
+    public static FlmMembership For(IModlistContext modlist, FlmCollections collections) =>
+        Shared.GetValue(modlist.Keywords, static _ => new()).Of(collections.Key, () => new FlmMembership(collections));
+
     private static readonly string Work = Strings.WorkingOutCollections;
     private const int ReportEvery = 2000;
 
-    private Dictionary<IRecordContext, int[]> _matched = [with(ReferenceEqualityComparer.Instance)];
+    // replaced whole, never changed once set, so layers sharing the membership read it from any thread
+    private volatile Dictionary<IRecordContext, int[]> _matched = [with(ReferenceEqualityComparer.Instance)];
 
     /// <summary>Each stored collection's members among every record of the scanned types, in FLM's order.</summary>
     /// <param name="records">The records as the frameworks before FLM leave them.</param>

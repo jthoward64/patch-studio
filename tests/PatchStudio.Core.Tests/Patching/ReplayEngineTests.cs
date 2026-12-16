@@ -62,13 +62,14 @@ public sealed class ReplayEngineTests
     {
         var random = new Lcg(seed);
         var sessions = Sessions();
-        // two layers, so edits land in either and the stack is reordered and a layer switched off and on between them
+        // two layers, the second one a framework applies, so edits land in either and the stack is reordered and a layer switched off and on between them
         var history = new ProjectHistory(new Project(
-            "P", null, [new RulesLayer("1", "One", EspWriter.Id), new RulesLayer("2", "Two", EspWriter.Id)], [new LayerItem("1"), new LayerItem("2")], "1"));
+            "P", null, [new RulesLayer("1", "One", EspWriter.Id), new RulesLayer("2", "Two", Lines.Id)], [new LayerItem("1"), new LayerItem("2")], "1"));
         var engine = new ReplayEngine(Find, null, OfType);
         var previous = engine.Apply([], sessions, []);
         var (undos, redos, recreations, partial, failures, recoveries) = (0, 0, 0, 0, 0, 0);
         var afterFailure = false;
+        var writing = 0;
         for (var n = 0; n < 400; n++)
         {
             IReadOnlyCollection<FormKey> recreated = [];
@@ -149,9 +150,11 @@ public sealed class ReplayEngineTests
                 Pairs(trial.Traits.GetValueOrDefault(record)).ShouldBe(Pairs(fresh.Traits.GetValueOrDefault(record)), $"seed {seed} step {n} trial {record}");
             }
             previous = result;
+            writing += result.Written.Count > 0 && result.Edits.Count > 0 ? 1 : 0;
         }
 
         _lateFound.ShouldBeTrue();
+        writing.ShouldBeGreaterThan(100);
         (undos, redos, recreations).ShouldSatisfyAllConditions(() => undos.ShouldBeGreaterThan(40), () => redos.ShouldBeGreaterThan(10), () => recreations.ShouldBeGreaterThan(20));
         failures.ShouldBeGreaterThan(5);
         partial.ShouldBe(400 - failures - recoveries);
@@ -330,6 +333,7 @@ public sealed class ReplayEngineTests
                 new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Prefix, "[T]"))]),
                 new FakeTrait("list", r => [new Edit(_list.FormKey, new AddToFormList(r.FormKey)), new Edit(r.FormKey, new SetName("Listed"))]),
             ]),
+            new FakePatcher("lines", [], layers: [new Lines()], writers: [new Lines()]),
         ],
         null!);
 
@@ -381,6 +385,38 @@ public sealed class ReplayEngineTests
         }
         kept.Problems.ShouldBe(fresh.Problems, at);
         kept.Flags.ShouldBe(fresh.Flags, ignoreOrder: true, at);
+        kept.Written.ShouldBe(fresh.Written, at);
+        var written = kept.Written.ToLookup(w => w.Edit.Edit.Target);
+        kept.WrittenOn.Keys.ShouldBe(written.Select(g => g.Key), ignoreOrder: true, at);
+        foreach (var on in written)
+        {
+            kept.WrittenOn[on.Key].ToList().ShouldBe([.. on], at);
+        }
+        var all = kept.All.ToLookup(e => e.Edit.Target);
+        kept.AllOn.Select(g => g.Key).ShouldBe(all.Select(g => g.Key), ignoreOrder: true, at);
+        foreach (var on in all)
+        {
+            kept.AllOn[on.Key].ShouldBe(on, at);
+            kept.AllOn.Contains(on.Key).ShouldBeTrue(at);
+        }
+    }
+
+    // a framework applying in game what its writer writes, here nothing of its own
+    private sealed class Lines : IRuntimeLayer, IWriter
+    {
+        public const string Id = "lines";
+
+        public RuntimeLayerInfo Info => new(Id, new HashSet<Type>(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "lines.dll"));
+
+        WriterInfo IWriter.Info => new(Id, Id);
+
+        public IReadOnlyList<string> Problems => [];
+
+        public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => [];
+
+        public bool CanExpress(Edit edit, IRecordContext target) => true;
+
+        public WriteResult Write(WriteRequest request) => new([], []);
     }
 
     // each layer's prints as replaying from nothing gives them

@@ -216,7 +216,8 @@ internal sealed class SessionHistory
         }
         var made = added.Count == 0
             ? []
-            : state.Replay.ByLayer[layer.Id].Where(e => added.Contains(e.Origin.Own()!.Rule) && !before.AllOn[e.Edit.Target].Any(b => b.Edit == e.Edit)).Select(e => e.Edit).Distinct().ToList();
+            : Touched(state.Replay).Where(e => e.Origin.Own() is { } own && own.Layer == layer.Id && added.Contains(own.Rule) && !before.AllOn[e.Edit.Target].Any(b => b.Edit == e.Edit))
+                .Select(e => e.Edit).Distinct().ToList();
         var writers = _writers();
         bool HoldsAll(Contract.IWriter writer, IEnumerable<Contract.Edits.Edit> edits) => (!creates || writer.Info.CreatesRecords) && edits.All(e => Holds(writer, e));
         var own = writers.FirstOrDefault(w => w.Info.Id == layer.Target);
@@ -226,6 +227,19 @@ internal sealed class SessionHistory
         {
             throw new InexpressibleStepException(layer.Id, refused, refusesCreating, [.. writers.Where(w => w.Info.Id != layer.Target && HoldsAll(w, made)).Select(w => w.Info.Id)]);
         }
+    }
+
+    // the Edits on the records the change touched, by the order of their own outcomes; every Edit when it may have touched any
+    private static IEnumerable<AppliedEdit> Touched(ReplayResult replay)
+    {
+        if (replay.Changed is not { } changed)
+        {
+            return replay.All;
+        }
+        var outcomes = replay.State.Outcomes;
+        return changed.Where(outcomes.ContainsKey).OrderBy(k => outcomes[k].Order, RecordOrder.By(replay.Positions))
+            .Concat(changed.Where(k => !outcomes.ContainsKey(k)))
+            .SelectMany(k => replay.AllOn[k]);
     }
 
     /// <summary>Makes the project what the change leaves, as one undo step: a layer operation of <see cref="LayerOperations"/>, say.</summary>
@@ -366,12 +380,11 @@ internal sealed class SessionHistory
         var rebuild = ++_rebuild;
         _cancelRebuild?.Invoke();
         _cancelRebuild = null;
-        if (state.Frameworks.Layers.Edits.Count == 0 && state.Project.Enabled(state.Frameworks.Order).All(l => l.Framework is null))
+        if (state.Frameworks.Layers.IsEmpty && state.Project.Enabled(state.Frameworks.Order).All(l => l.Framework is null))
         {
             return;
         }
-        var written = state.Replay.Written;
-        if (state.Frameworks.Layers.WrittenFrom(written))
+        if (state.Frameworks.Layers.WrittenFrom(state.Replay.WrittenOn))
         {
             return;
         }
@@ -402,7 +415,7 @@ internal sealed class SessionHistory
                     }
                     State = State with { Frameworks = frameworks, FrameworksPending = false, EditVersion = State.EditVersion + 1 };
                 }
-                Log.For("Replay").FrameworksRebuilt(written.Count, started);
+                Log.For("Replay").FrameworksRebuilt(state.Replay.Written.Count, started);
                 Rebuilt?.Invoke(this, EventArgs.Empty);
             }
             catch (OperationCanceledException)
@@ -466,14 +479,14 @@ internal sealed class SessionHistory
         }
         var replay = Trial(actions, records.ToHashSet());
         var (runtime, layers) = (state.Frameworks.Runtime, state.Frameworks.Layers);
-        var written = replay.Written.ToLookup(w => w.Edit.Edit.Target, w => w.Edit);
+        var written = replay.WrittenOn;
         return
         [
             .. records.Select(_records.Known).OfType<Contract.IRecordContext>().SelectMany(record =>
             {
                 // the framework layers as the actions leave them, not as the frameworks last read them
                 var edits = replay.EditsOn[record.FormKey].Concat(runtime.Effects(record, runtime.Layers.Count, replay.EditsOn).Where(e => !layers.Wrote(e.Origin)))
-                    .Concat(written[record.FormKey]);
+                    .Concat((written.GetValueOrDefault(record.FormKey) ?? []).Select(w => w.Edit));
                 return TraitKeywords.Given(found, Contract.Edits.EffectiveContext.Of(record, edits.Select(e => e.Edit), _modlist)).Select(k => (k, record.FormKey));
             }),
         ];

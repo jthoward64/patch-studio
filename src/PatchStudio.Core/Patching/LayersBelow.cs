@@ -86,9 +86,12 @@ internal sealed class LayersBelow
     {
         var again = ReplayedNow();
         HashSet<FormKey> differing = [.. _gone, .. _crossing, .. again?.Sources.Keys ?? []];
-        foreach (var layer in _live.ByLayer.Where(l => !Keeps(l.Key)))
+        foreach (var on in _live.AllOn)
         {
-            differing.UnionWith(layer.Select(e => e.Edit.Target));
+            if (on.Any(e => e.Origin.Own()?.Layer is { } layer && !Keeps(layer)))
+            {
+                differing.Add(on.Key);
+            }
         }
         return differing;
     }

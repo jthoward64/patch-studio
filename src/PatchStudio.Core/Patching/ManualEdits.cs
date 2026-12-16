@@ -212,7 +212,7 @@ public static class ManualEdits
 
     /// <summary>Takes back every manual Edit on the records.</summary>
     public static IReadOnlyList<ProjectAction> Clear(ReplayResult replay, IReadOnlySet<FormKey> records) =>
-        [.. TakeBack(replay.All.Where(e => records.Contains(e.Edit.Target)))];
+        [.. TakeBack(records.SelectMany(r => replay.AllOn[r]))];
 
     /// <summary>Takes back Edits made by hand: a rule of one record loses them, and goes once it has none; a rule over more records stays, for
     /// a newer one to override. Edits not made by hand are left be.</summary>

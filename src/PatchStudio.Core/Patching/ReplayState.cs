@@ -11,7 +11,7 @@ namespace PatchStudio.Core.Patching;
 /// <param name="EditsOn">The Edits on each record: those of the outcomes targeting it, in the outcomes' order.</param>
 /// <param name="Traits">The Traits in force on each record with any.</param>
 /// <param name="Troubled">The records whose outcomes have problems.</param>
-/// <param name="Sources">The records whose Edits target another record, by that record.</param>
+/// <param name="Sources">The records whose Edits or written Edits target another record, by that record.</param>
 internal sealed record ReplayState(
     ImmutableDictionary<FormKey, RecordOutcome> Outcomes, EditsByRecord EditsOn, ImmutableDictionary<FormKey, IReadOnlyDictionary<string, string?>> Traits,
     ImmutableHashSet<FormKey> Troubled, ImmutableDictionary<FormKey, ImmutableHashSet<FormKey>> Sources)
@@ -20,6 +20,9 @@ internal sealed record ReplayState(
 
     /// <summary>What each layer's steps assert on records, printed by layer and record type.</summary>
     public PendingPrints Prints { get; private init; } = PendingPrints.None;
+
+    /// <summary>The written Edits on each record: those of <see cref="RecordOutcome.Written"/> targeting it, in the outcomes' order.</summary>
+    public ImmutableDictionary<FormKey, IReadOnlyList<(Projects.RuleLayer Layer, AppliedEdit Edit)>> WrittenOn { get; private init; } = [];
 
     /// <summary>The records whose outcomes have <see cref="RecordOutcome.Crossings"/>.</summary>
     public ImmutableHashSet<FormKey> Crossing { get; private init; } = [];
@@ -71,7 +74,8 @@ internal sealed record ReplayState(
                 crossing.Remove(key);
             }
         }
-        var lists = EditsOn.Lists.ToBuilder();
+        var (lists, written) = (EditsOn.Lists.ToBuilder(), WrittenOn.ToBuilder());
+        var writtenChanged = false;
         foreach (var target in targets)
         {
             var from = sources.GetValueOrDefault(target);
@@ -80,10 +84,17 @@ internal sealed record ReplayState(
                 sources.Remove(target);
                 from = null;
             }
-            var list = from is null
-                ? outcomes.GetValueOrDefault(target) is { } own ? Own(own) : null
-                : [.. from.Add(target).Select(outcomes.GetValueOrDefault).OfType<RecordOutcome>().OrderBy(o => o.Order, RecordOrder.By(positions)).SelectMany(o => o.Edits.Where(e => e.Edit.Target == target))];
+            List<RecordOutcome> on = from is null
+                ? outcomes.GetValueOrDefault(target) is { } own ? [own] : []
+                : [.. from.Add(target).Select(outcomes.GetValueOrDefault).OfType<RecordOutcome>().OrderBy(o => o.Order, RecordOrder.By(positions))];
+            var list = from is null ? on is [var only] ? Own(only) : null : [.. on.SelectMany(o => o.Edits.Where(e => e.Edit.Target == target))];
             Set(lists, target, list is { Count: > 0 } ? list : null);
+            List<(Projects.RuleLayer Layer, AppliedEdit Edit)> writes = [.. on.SelectMany(o => o.Written.Where(w => w.Edit.Edit.Target == target))];
+            if (writes.Count > 0 || written.ContainsKey(target))
+            {
+                Set(written, target, writes.Count > 0 ? writes : null);
+                writtenChanged = true;
+            }
         }
         targets.UnionWith(changes.Keys);
         var after = outcomes.ToImmutable();
@@ -92,6 +103,7 @@ internal sealed record ReplayState(
             {
                 Prints = Prints.Then(Outcomes, after, [.. changes.Keys], typeOf),
                 Crossing = crossing.ToImmutable(),
+                WrittenOn = writtenChanged ? written.ToImmutable() : WrittenOn,
             },
             targets);
 
@@ -99,7 +111,7 @@ internal sealed record ReplayState(
         {
             var key = outcome.Record.FormKey;
             targets.Add(key);
-            foreach (var target in outcome.Edits.Select(e => e.Edit.Target).Where(t => t != key).Distinct())
+            foreach (var target in outcome.Edits.Concat(outcome.Written.Select(w => w.Edit)).Select(e => e.Edit.Target).Where(t => t != key).Distinct())
             {
                 targets.Add(target);
                 other(target, key);

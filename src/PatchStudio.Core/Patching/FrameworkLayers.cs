@@ -17,21 +17,22 @@ internal sealed class FrameworkLayers
     private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, byte[]>> _files;
     // the framework writer ID that wrote each file, by data path
     private readonly Dictionary<string, string> _writerOf;
-    private readonly ILookup<FormKey, (RuleLayer Layer, AppliedEdit Edit)> _written;
+    // the Edits written on each record, as the replay gave them
+    private readonly IReadOnlyDictionary<FormKey, IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)>> _written;
     private readonly IModlistContext? _modlist;
 
     private FrameworkLayers(
-        IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)> edits, IReadOnlyDictionary<string, IReadOnlyDictionary<string, byte[]>> files, IModlistContext? modlist)
+        IReadOnlyDictionary<FormKey, IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)>> written, IReadOnlyDictionary<string, IReadOnlyDictionary<string, byte[]>> files,
+        IModlistContext? modlist)
     {
-        (Edits, _files, _modlist) = (edits, files, modlist);
+        (_written, _files, _modlist) = (written, files, modlist);
         _writerOf = files.SelectMany(f => f.Value.Keys.Select(path => (Path: path, Writer: f.Key))).ToDictionary(f => f.Path, f => f.Writer, StringComparer.OrdinalIgnoreCase);
-        _written = edits.ToLookup(e => e.Edit.Edit.Target);
     }
 
-    public static FrameworkLayers None { get; } = new([], new Dictionary<string, IReadOnlyDictionary<string, byte[]>>(), null);
+    public static FrameworkLayers None { get; } = new(new Dictionary<FormKey, IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)>>(), new Dictionary<string, IReadOnlyDictionary<string, byte[]>>(), null);
 
-    /// <summary>The Edits written, as the replay gave them.</summary>
-    public IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)> Edits { get; }
+    /// <summary>Whether no Edits were written.</summary>
+    public bool IsEmpty => _written.Count == 0;
 
     /// <summary>Writes each framework's Edits of the replay with its writer, into memory.</summary>
     /// <param name="replay">The replay.</param>
@@ -58,12 +59,14 @@ internal sealed class FrameworkLayers
             var plan = RuleExports.Lift(ExportPlan.For([(writer, [.. framework.Select(w => w.Edit)])], records), replay.Matched, ofType, modlist, before);
             files[framework.Key] = Export(plan, records, modlist, project.OutputName(framework.Key));
         }
-        return new(replay.Written, files, modlist);
+        return new(replay.WrittenOn, files, modlist);
     }
 
-    /// <summary>Whether the Edits are those these were written from.</summary>
-    public bool WrittenFrom(IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)> edits) =>
-        edits.Count == Edits.Count && edits.Zip(Edits).All(p => p.First.Layer == p.Second.Layer && Same(p.First.Edit, p.Second.Edit));
+    /// <summary>Whether each record's written Edits are those these were written from.</summary>
+    public bool WrittenFrom(IReadOnlyDictionary<FormKey, IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)>> written) =>
+        ReferenceEquals(written, _written)
+        || (written.Count == _written.Count && written.All(w => _written.TryGetValue(w.Key, out var was) && w.Value.Count == was.Count
+            && w.Value.Zip(was).All(p => p.First.Layer == p.Second.Layer && Same(p.First.Edit, p.Second.Edit))));
 
     /// <summary>The data paths of the files the framework's layers are written to; none when it has none.</summary>
     public IReadOnlyCollection<string> FilesOf(string framework) => _files.TryGetValue(framework, out var files) ? [.. files.Keys] : [];
@@ -91,7 +94,7 @@ internal sealed class FrameworkLayers
             return runtime;
         }
         var change = Canonical(edit.Change);
-        var applied = _written[edit.Target].LastOrDefault(w => w.Layer.Framework == framework && Canonical(w.Edit.Edit.Change) == change).Edit;
+        var applied = (_written.GetValueOrDefault(edit.Target) ?? []).LastOrDefault(w => w.Layer.Framework == framework && Canonical(w.Edit.Edit.Change) == change).Edit;
         return applied?.Origin is ProjectOrigin project ? new LayerOrigin(project, runtime) : runtime;
     }
 

@@ -36,7 +36,9 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         Action<string[]> problems)
     {
         (_session, _act) = (session, act);
-        var wanted = targets.CombineLatest(shown).Where(t => t.Second).Select(t => t.First);
+        // a target is read once, when first in sight, so coming back into sight with nothing changed reads nothing
+        var wanted = targets.Select((target, given) => (Target: target, Given: given)).CombineLatest(shown).Where(t => t.Second).Select(t => t.First)
+            .DistinctUntilChanged(t => t.Given).Select(t => t.Target);
         _subscriptions.Add(wanted.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Status = Strings.EditsWorking));
         _subscriptions.Add(wanted.Latest((target, cancel) => RowsAsync(session, target, cancel))
             .ObserveOn(RxSchedulers.MainThreadScheduler)

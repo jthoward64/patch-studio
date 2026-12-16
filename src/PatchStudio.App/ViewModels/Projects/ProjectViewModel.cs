@@ -165,7 +165,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 Act.Run([.. rows.Select(r => r.Record.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Distinct().Select(k => new RemoveRecord(k))])));
             _subscriptions.Add(Records.ClearEdits.Subscribe(rows => ClearEditsIn.Run(rows)));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
-                .Merge(_changed.Select(_ => Records.Selected))
+                .Merge(_changed.Where(Touches).Select(_ => Records.Selected))
                 .WhereNotNull()
                 .Subscribe(row =>
                 {
@@ -676,6 +676,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             applied?.Invoke();
             _changed.OnNext(replay);
         });
+
+    // whether the change may show the focused record otherwise
+    private bool Touches(ReplayResult? replay) =>
+        replay?.Changed is not { } changed || Records?.Selected is not { } row || changed.Contains(row.Record.FormKey);
 
     // a change reads again only the listed records it may show otherwise, and the outfits only when it may have changed one
     private void Relist(ReplayResult? replay)

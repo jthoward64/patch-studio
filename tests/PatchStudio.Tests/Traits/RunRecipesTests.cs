@@ -297,9 +297,14 @@ public sealed class RunRecipesTests
         Row().Detail.ShouldBe(Formats.Format(Formats.LayersRunDetail, made.Run!.Ran.LocalDateTime, 1, 1));
         Row().Made.ShouldBe(Formats.Format(Formats.LayersRunFrom, "r:marks", made.Run.Version));
         Row().IsStale.ShouldBeFalse();
+        // out of view, staleness is left until the panel shows
+        project.Layers.IsShown = false;
         session.Edit(p => LayerOperations.Activate(p, hand));
         await project.Act.Execute([new AddRule(new Edit(fixture.Armor, new SetName("Changed")))]).ToTask().ConfigureAwait(true);
         project.Layers.Refresh();
+        await Task.Delay(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        Row().IsStale.ShouldBeFalse();
+        project.Layers.IsShown = true;
         await Ui.Until(() => Row().IsStale, "the run's layer stale").ConfigureAwait(true);
         Row().Stale.ShouldBe(Strings.StaleRecords);
 

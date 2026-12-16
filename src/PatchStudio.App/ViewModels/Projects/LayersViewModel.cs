@@ -3,6 +3,7 @@
 
 using System.Reactive;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -163,6 +164,15 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private readonly Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> _change;
     private readonly IDisposable _refresh;
     private readonly LayerExpansion _expansion = new();
+    private readonly Subject<Unit> _staleRequests = new();
+    private readonly IDisposable _stale;
+    // the session the installed files were read for, and what is installed around each section by target with its rows
+    private ProjectSession? _installedFor;
+    private Dictionary<string, InstalledAround> _installed = [];
+    // whether staleness was asked for while out of view
+    private bool _staleWanted;
+    // each generated layer's staleness as last worked out, shown on its rows until worked out again
+    private readonly Dictionary<string, string?> _staleness = [with(StringComparer.Ordinal)];
 
     /// <param name="session">The open project; null until it opens, or when no modlist is bound.</param>
     /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
@@ -190,6 +200,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         Rerun = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id) ?? Task.CompletedTask);
         (_session, _project, _change) = (session, project, change);
         _refresh = changed.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Refresh());
+        // a run of changes asks once, after the last
+        _stale = _staleRequests.Throttle(TimeSpan.FromMilliseconds(250)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Stale());
         Add = ReactiveCommand.CreateFromTask<LayerTarget>(t => Edit(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), t.Name, t.Target))));
         Activate = ReactiveCommand.CreateFromTask<LayerRow>(r => Edit(p => LayerOperations.Activate(p, r.Id)));
         Delete = ReactiveCommand.CreateFromTask<LayerRow>(r => Edit(p => LayerOperations.Delete(p, r.Id)));
@@ -299,7 +311,21 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Whether the layer can be dropped on the row: the row is a layer or folder of the same section.</summary>
     public bool CanDrop(string layer, string onto) => Sections.FirstOrDefault(s => Contains(s, layer)) is { } section && Contains(section, onto) && layer != onto;
 
-    public void Dispose() => _refresh.Dispose();
+    public void Dispose()
+    {
+        _refresh.Dispose();
+        _stale.Dispose();
+        _staleRequests.Dispose();
+    }
+
+    private void Stale()
+    {
+        _staleWanted = !IsShown;
+        if (IsShown && _session() is { } session)
+        {
+            _ = StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)]);
+        }
+    }
 
     private async Task RetypeAsync((LayerRow Layer, LayerTarget Target) retype)
     {
@@ -321,16 +347,17 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private static IEnumerable<LayerRow> Rows(LayerTreeRow row) => row is LayerRow layer ? [layer] : row.Children.SelectMany(Rows);
 
     // staleness reads files and replays nothing, but reads every input a run kept, so it is worked out off the UI thread
-    private static async Task StaleAsync(ProjectSession session, IReadOnlyList<LayerRow> rows)
+    private async Task StaleAsync(ProjectSession session, IReadOnlyList<LayerRow> rows)
     {
         if (rows.Count == 0)
         {
             return;
         }
         var found = await Task.Run(() => rows.Select(r => (Row: r, Staleness: session.StalenessOf(r.Id))).ToList()).ConfigureAwait(true);
-        foreach (var (row, staleness) in found.Where(f => f.Staleness.Stale))
+        foreach (var (row, staleness) in found)
         {
-            row.Stale = Punctuation.List(staleness.Reasons.Select(Reason));
+            row.Stale = staleness.Stale ? Punctuation.List(staleness.Reasons.Select(Reason)) : null;
+            _staleness[row.Id] = row.Stale;
         }
     }
 
@@ -367,6 +394,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 new LayerRow(layer.Id, layer.Name, layer.Target, project.ActiveLayer == layer.Id, l.Enabled, (id, on) => _ = Edit(p => LayerOperations.SetEnabled(p, id, on)))
                 {
                     Run = layer.Run,
+                    Stale = layer.Run is null ? null : _staleness.GetValueOrDefault(layer.Id),
                     Generator = layer.Run is { } made ? session?.GeneratorOf(made) : null,
                     Detail = layer.Run is { } run && session?.ContentOf(layer.Id) is var (records, edits)
                         ? Formats.Format(Formats.LayersRunDetail, run.Ran.LocalDateTime, records.Count, edits)
@@ -388,46 +416,90 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             ];
             return;
         }
-        IReadOnlyList<string> plugins = [.. session.Records.Data.LoadOrder.Active.Select(p => p.ModKey.FileName.String)];
+        if (!ReferenceEquals(_installedFor, session))
+        {
+            (_installedFor, _installed) = (session, []);
+        }
         Sections =
         [
-            .. sections.Select(s => new LayerSectionRow(
+            .. sections.Select(s => WithInstalled(new LayerSectionRow(
                 s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Writer is { } w ? WriterText.Name(w) : s.Target, Targets.FirstOrDefault(t => t.Target == s.Target))
             {
                 Children = [.. s.Items.Reverse().Select(Row)],
                 Expansion = _expansion,
-            }),
+            }, session, s)),
         ];
-        _ = Task.Run(() => sections.Select(s => (s, session.InstalledAround(s))).ToList()).ContinueWith(
+        _ = Task.Run(() => sections.Select(s => (s.Target, Found: session.InstalledAround(s))).ToList()).ContinueWith(
             t =>
             {
-                if (t.IsCompletedSuccessfully && ReferenceEquals(_session(), session))
+                if (t.IsCompletedSuccessfully && ReferenceEquals(_installedFor, session) && t.Result.Any(f => !Same(_installed.GetValueOrDefault(f.Target)?.Files, f.Found)))
                 {
-                    Sections = [.. Sections.Zip(t.Result, (row, found) => WithInstalled(row, found.s, found.Item2, plugins))];
+                    foreach (var (target, found) in t.Result)
+                    {
+                        _installed[target] = new(found, Installed(session, sections.First(s => s.Target == target), found));
+                    }
+                    Sections = [.. Sections.Zip(sections, (row, section) => WithInstalled(row, session, section))];
                 }
             },
             TaskScheduler.FromCurrentSynchronizationContext());
-        _ = StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)]);
+        _staleRequests.OnNext(Unit.Default);
     }
 
-    // the section with its installed files around its layers, the top of the list the last read
-    private LayerSectionRow WithInstalled(
-        LayerSectionRow row, LayerSection section, (IReadOnlyList<Core.Import.RuleFile> Below, IReadOnlyList<Core.Import.RuleFile> Above) installed, IReadOnlyList<string> plugins)
+    /// <summary>Whether the panel is in view; which generated layers are stale is worked out only then.</summary>
+    public bool IsShown
+    {
+        get;
+        set
+        {
+            if (value != field)
+            {
+                field = value;
+                if (value && _staleWanted)
+                {
+                    _staleRequests.OnNext(Unit.Default);
+                }
+            }
+        }
+    } = true;
+
+    // the section with its installed files around its layers, the top of the list the last read; the plugins' section with the load order at once
+    private LayerSectionRow WithInstalled(LayerSectionRow row, ProjectSession session, LayerSection section)
+    {
+        if (!_installed.TryGetValue(section.Target, out var known))
+        {
+            if (section.Target != EspWriter.Id)
+            {
+                return row;
+            }
+            _installed[section.Target] = known = new(([], []), Installed(session, section, ([], [])));
+        }
+        return new LayerSectionRow(row.Target, row.Name, row.Adds)
+        {
+            Children = [.. known.Rows.Above, .. row.Children.Where(c => c is not InstalledRow), .. known.Rows.Below],
+            Expansion = _expansion,
+        };
+    }
+
+    // the rows of the installed files around a section's layers, kept while what is installed stays the same
+    private (LayerTreeRow[] Above, LayerTreeRow[] Below) Installed(
+        ProjectSession session, LayerSection section, (IReadOnlyList<Core.Import.RuleFile> Below, IReadOnlyList<Core.Import.RuleFile> Above) installed)
     {
         static IReadOnlyList<LayerTreeRow> Files(IEnumerable<string> files) => [.. files.Select(f => new InstalledFileRow(f))];
         static IEnumerable<string> Named(IEnumerable<Core.Import.RuleFile> files) => files.Select(f => f.Mod is { } mod ? Punctuation.Labeled(mod, f.Path) : f.Path);
         InstalledRow Installed(string name, string where, IReadOnlyList<LayerTreeRow> files) =>
             new(name, $"{section.Target}/{where}") { Children = files, Expansion = _expansion };
         LayerTreeRow[] above = installed.Above.Count > 0 ? [Installed(Strings.LayersInstalledAfter, "after", Files(Named(installed.Above)))] : [];
-        LayerTreeRow[] below = section.Target == EspWriter.Id ? [Installed(Strings.LayersLoadOrder, "before", Files(plugins.Reverse()))]
+        LayerTreeRow[] below = section.Target == EspWriter.Id
+            ? [Installed(Strings.LayersLoadOrder, "before", Files(session.Records.Data.LoadOrder.Active.Select(p => p.ModKey.FileName.String).Reverse()))]
             : installed.Below.Count > 0 ? [Installed(installed.Above.Count > 0 ? Strings.LayersInstalledBefore : Strings.LayersInstalled, "before", Files(Named(installed.Below)))]
             : [];
-        return new LayerSectionRow(row.Target, row.Name, row.Adds)
-        {
-            Children = [.. above, .. row.Children.Where(c => c is not InstalledRow), .. below],
-            Expansion = _expansion,
-        };
+        return (above, below);
     }
+
+    private static bool Same(
+        (IReadOnlyList<Core.Import.RuleFile> Below, IReadOnlyList<Core.Import.RuleFile> Above)? known,
+        (IReadOnlyList<Core.Import.RuleFile> Below, IReadOnlyList<Core.Import.RuleFile> Above) found) =>
+        known is { } was && was.Below.SequenceEqual(found.Below) && was.Above.SequenceEqual(found.Above);
 
     private static string NameOf(ProjectSession session, string target) =>
         target == EspWriter.Id ? Strings.WriterPlugin : session.Patchers.Writers.FirstOrDefault(w => w.Info.Id == target) is { } w ? WriterText.Name(w.Info) : target;
@@ -435,6 +507,10 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private static bool Contains(LayerTreeRow row, string id) =>
         row.Children.Any(c => (c is LayerRow l && l.Id == id) || (c is FolderRow f && (f.Id == id || Contains(f, id))));
 }
+
+/// <summary>What is installed around a section's layers, and its rows.</summary>
+internal sealed record InstalledAround(
+    (IReadOnlyList<Core.Import.RuleFile> Below, IReadOnlyList<Core.Import.RuleFile> Above) Files, (LayerTreeRow[] Above, LayerTreeRow[] Below) Rows);
 
 /// <summary>Where a dragged layer goes relative to the row it is dropped on.</summary>
 internal enum LayerDrop

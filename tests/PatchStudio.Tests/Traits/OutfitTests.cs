@@ -165,7 +165,10 @@ public sealed class OutfitTests
             new FactKeywords([new FactIs("sex", "male"), new FactIs("bra", "bra")], ["p:BraM"]),
         ]);
         var menNothing = true;
-        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(null), _ => Task.FromResult(false), MenWearNothing: _ => Task.FromResult(menNothing)));
+        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups((_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(null), _ => Task.FromResult(false), MenWearNothing: _ => Task.FromResult(menNothing)))
+        {
+            IsShown = true,
+        };
         outfit.ForMen = true;
 
         outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = Held("Bra", new FormKey(ModKey.FromFileName("Armory.esp"), 1)), ["p:BraM"] = Held("BraM", new FormKey(ModKey.FromFileName("Armory.esp"), 1)) });
@@ -178,6 +181,29 @@ public sealed class OutfitTests
         outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = Held("Bra", new FormKey(ModKey.FromFileName("Armory.esp"), 2)), ["p:BraM"] = Held("BraM", new FormKey(ModKey.FromFileName("Armory.esp"), 2)) });
         await Ui.Until(() => outfit.CanMen && outfit.Sync, "men asked again, synced as their keywords match").ConfigureAwait(true);
         outfit.MenTip.ShouldBe(Strings.OutfitMenTip);
+    });
+
+    [Fact]
+    public Task OutOfSightARecordsMeshesAreReadOnlyOnceTheOutfitViewIsShown() => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap([new FactKeywords([new FactIs("piece", "armorBody", "clothingBody")], ["p:Chest"])]);
+        var reads = 0;
+        using var outfit = new OutfitViewModel(_ => { }, Lookups() with
+        {
+            SexesDiffer = _ => Task.FromResult(Interlocked.Increment(ref reads) > 0),
+            MenWearNothing = _ => Task.FromResult(Interlocked.Increment(ref reads) < 0),
+            Piece = _ => Task.FromResult<string?>(Interlocked.Increment(ref reads) > 0 ? "armorBody" : null),
+        });
+
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Chest"] = State("Chest") });
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Chest"] = State("Chest", of: 2) });
+        await Pump().ConfigureAwait(true);
+        reads.ShouldBe(0);
+        outfit.IsShown = true;
+
+        await Ui.Until(() => reads == 3, "the meshes read once in sight", () => $"{reads} reads").ConfigureAwait(true);
+        await Pump().ConfigureAwait(true);
+        reads.ShouldBe(3);
     });
 
     [Theory]
@@ -199,6 +225,8 @@ public sealed class OutfitTests
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
 
         ProjectSetup.Select(project, project.Records!.Rows.Single());
+        await Ui.Until(() => project.Document!.OffersOutfit, "the Outfit view offered").ConfigureAwait(true);
+        project.Document!.ShowsOutfit = true;
         await Ui.Until(() => project.Traits!.Outfit.CanMen == canMen, $"men asked: {canMen}").ConfigureAwait(true);
         await Pump().ConfigureAwait(true);
 
@@ -411,7 +439,7 @@ public sealed class OutfitTests
             new FactKeywords([new FactIs("sex", "female", "both"), new FactIs("bra", "bra")], ["p:Bra"]),
             new FactKeywords([new FactIs("piece", "armorBody")], ["p:Cuirass"]),
         ]);
-        using var outfit = new OutfitViewModel(_ => { }, Lookups(sexesDiffer: meshesDiffer));
+        using var outfit = new OutfitViewModel(_ => { }, Lookups(sexesDiffer: meshesDiffer)) { IsShown = true };
 
         // a keyword of no sex says nothing of whether the sexes differ
         outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra"), ["p:Cuirass"] = State("Cuirass", presentOn: 1) });
@@ -799,7 +827,7 @@ public sealed class OutfitTests
         var states = new Dictionary<string, TraitState> { ["p:Chest"] = State("Chest"), ["p:Head"] = State("Head"), ["p:Top"] = State("Top") };
         List<IReadOnlyList<ProjectAction>> planned = [];
         var slots = "armorBody";
-        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups() with { Piece = _ => Task.FromResult<string?>(slots) });
+        using var outfit = new OutfitViewModel(change => planned.Add(change(states)), Lookups() with { Piece = _ => Task.FromResult<string?>(slots) }) { IsShown = true };
 
         outfit.Show(map, states);
         await Ui.Until(() => Question(outfit, "top").IsShown, "the body asked").ConfigureAwait(true);

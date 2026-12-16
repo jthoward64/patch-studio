@@ -32,6 +32,9 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private readonly OutfitLookups _lookups;
     private IReadOnlyList<FormKey> _records = [];
     private CancellationTokenSource? _syncing;
+    // whether the records' meshes are still to be read for men and the slot piece, and whether the sexes' meshes differ, once in sight
+    private bool _heldReads;
+    private bool _heldDiffer;
     // why the outfit Recipes suggest each Trait they suggest for the records shown, on the side shown; null while they say nothing
     private IReadOnlyDictionary<string, string>? _said;
     private bool _sync;
@@ -176,6 +179,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             if (value != field)
             {
                 field = value;
+                ReadHeld();
                 Suggest();
             }
         }
@@ -205,8 +209,28 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         }
     }
 
+    // the reads of the records held back while out of sight, read once in sight
+    private void ReadHeld()
+    {
+        if (!IsShown)
+        {
+            return;
+        }
+        if (_heldReads)
+        {
+            _heldReads = false;
+            AskMen();
+            ReadPiece();
+        }
+        if (_heldDiffer)
+        {
+            _heldDiffer = false;
+            ReadDiffer();
+        }
+    }
+
     // sync as the records' keywords say, or their meshes where they say nothing
-    private async void DefaultSync()
+    private void DefaultSync()
     {
         CancelSyncing();
         var (_, alike, said) = _all.ReadBoth(_states);
@@ -215,6 +239,18 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         {
             return;
         }
+        if (IsShown)
+        {
+            ReadDiffer();
+        }
+        else
+        {
+            _heldDiffer = true;
+        }
+    }
+
+    private async void ReadDiffer()
+    {
         var cancel = _syncing = new CancellationTokenSource();
         try
         {
@@ -237,6 +273,12 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     {
         _piecing?.Cancel();
         _piecing?.Dispose();
+        _piecing = null;
+        if (!IsShown)
+        {
+            _heldReads = true;
+            return;
+        }
         var cancel = _piecing = new CancellationTokenSource();
         try
         {
@@ -257,6 +299,12 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     {
         _asking?.Cancel();
         _asking?.Dispose();
+        _asking = null;
+        if (!IsShown)
+        {
+            _heldReads = true;
+            return;
+        }
         var cancel = _asking = new CancellationTokenSource();
         try
         {
@@ -306,6 +354,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 
     private void CancelSyncing()
     {
+        _heldDiffer = false;
         _syncing?.Cancel();
         _syncing?.Dispose();
         _syncing = null;

@@ -44,7 +44,10 @@ internal sealed class SessionExport
     }
 
     /// <summary>The built-in plugin writer, then those the patchers contribute.</summary>
-    public IReadOnlyList<IWriter> Writers => WritersOf(_state().Frameworks.Patchers, PluginLayout.One);
+    public IReadOnlyList<IWriter> Writers => WritersIn(_state());
+
+    /// <summary>The writers as the session's state has them.</summary>
+    internal IReadOnlyList<IWriter> WritersIn(SessionState state) => WritersOf(state.Frameworks.Patchers, PluginLayout.One);
 
     private IReadOnlyList<IWriter> OneLayout { get; }
 

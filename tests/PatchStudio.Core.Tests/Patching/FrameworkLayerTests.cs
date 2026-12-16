@@ -565,6 +565,23 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public async Task ASnapshotKeepsReadingTheStateItWasTakenFromOnceAChangeAndTheFrameworksRebuildPublish()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"));
+        var hood = session.Resolved([game.Hood])[0];
+        var now = session.Now;
+
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        await session.Settled();
+
+        session.Baseline(hood).ShouldHaveSingleItem();
+        now.Baseline(hood).ShouldBeEmpty();
+        now.Hand.On(game.Hood).ShouldBeEmpty();
+        now.Writers.Select(w => w.Info.Id).ShouldBe(session.Writers.Select(w => w.Info.Id));
+    }
+
+    [Fact]
     public async Task TheFrameworksReadOnlyTheFilesAWriterSaysItWrote()
     {
         using var game = new Game();

@@ -157,16 +157,16 @@ internal sealed class TraitsTab : IDisposable
         {
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
             var now = session.Now;
-            var manual = ManualEdits.State(records, now.Hand, session.Modlist, session.Writers);
+            var manual = ManualEdits.State(records, now.Hand, session.Modlist, now.Writers);
             IReadOnlyList<(FormKey, FlagKind)> flags = [.. records.Select(r => (r.FormKey, now.Project.Flags.GetValueOrDefault(r.FormKey)))];
             return (new TraitSelection(
-                session.TraitStates(records, cancel), session.Patchers.Layouts, records, manual,
+                session.TraitStates(now, records, cancel), session.Patchers.Layouts, records, manual,
                 manual.Links.Keys.ToDictionary(l => l, l => LinkChoices.Of(LinkTargets.Of(session, l, records))),
                 manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kind("Keyword")).Records.Where(k => k.Type == "AttachPoint")],
                 PropertyForms(session, manual),
                 manual.ObjectModRecords == 0 ? [] : session.Records.Kinds,
                 EntriesSelections.Of(session, records),
-                DistributeStates.Of(session, kind, records),
+                DistributeStates.Of(session, now, kind, records),
                 session.Patchers.Facts), flags);
         }, cancel).ConfigureAwait(false);
     }
@@ -307,7 +307,11 @@ internal sealed class TraitsTab : IDisposable
             return new ManualEditStep([], []);
         }
         var session = await _session.ConfigureAwait(true);
-        var step = await Task.Run(() => change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Hand, session.Baseline, session.Modlist, session.Writers))
+        var step = await Task.Run(() =>
+            {
+                var now = session.Now;
+                return change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), now.Hand, now.Baseline, session.Modlist, now.Writers);
+            })
             .ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {

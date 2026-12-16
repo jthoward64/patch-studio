@@ -218,7 +218,11 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     private async Task ChangeAsync(List<EditRowViewModel> rows, ManualChange change)
     {
         var session = await _session.ConfigureAwait(true);
-        var step = await Task.Run(() => change(Contexts(session, rows), session.Hand, session.Modlist, session.Writers)).ConfigureAwait(true);
+        var step = await Task.Run(() =>
+        {
+            var now = session.Now;
+            return change(Contexts(session, rows), now.Hand, session.Modlist, now.Writers);
+        }).ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {
             await _act.Execute(step.Actions);

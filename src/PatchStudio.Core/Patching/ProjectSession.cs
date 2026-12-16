@@ -561,7 +561,7 @@ public sealed class ProjectSession
     public HandEdits Hand => Now.Hand;
 
     /// <summary>The project, its Edits and what frameworks make of them as they stand, for reading several of them from one state.</summary>
-    public SessionSnapshot Now => new(_history.State);
+    public SessionSnapshot Now => new(_history.State, _export.WritersIn);
 
     /// <summary>Counts each change to <see cref="Replay"/> and to what the frameworks make of it, for what is worked out from the project's Edits to
     /// know it is out of date.</summary>
@@ -840,9 +840,13 @@ public sealed class ProjectSession
 
     /// <summary>The Traits that apply to any of the records, as <see cref="Patching.TraitStates.For(PatcherSessions, ReplayResult, IReadOnlyList{IRecordContext}, IModlistContext, Func{IRecordContext, IEnumerable{AppliedEdit}}, Func{string, string?}?, CancellationToken)"/>
     /// gives them for the project as it stands.</summary>
-    public IReadOnlyList<TraitState> TraitStates(IReadOnlyList<IRecordContext> records, CancellationToken cancel = default)
+    public IReadOnlyList<TraitState> TraitStates(IReadOnlyList<IRecordContext> records, CancellationToken cancel = default) => TraitStates(Now, records, cancel);
+
+    /// <summary>The Traits that apply to any of the records, for the project as the snapshot has it.</summary>
+    public IReadOnlyList<TraitState> TraitStates(SessionSnapshot now, IReadOnlyList<IRecordContext> records, CancellationToken cancel = default)
     {
-        var state = _history.State;
+        ArgumentNullException.ThrowIfNull(now);
+        var state = now.State;
         return Patching.TraitStates.For(state.Frameworks.Patchers, state.Replay, records, Effective(state, records, cancel), r => RuntimeEffects(state, r), Modlist.ModOf, cancel);
     }
 

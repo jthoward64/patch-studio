@@ -13,7 +13,7 @@ namespace PatchStudio.ViewModels.Traits;
 internal static class DistributeStates
 {
     /// <summary>Where the records are given by the project's rules and where records of their type can go.</summary>
-    public static DistributeState Of(ProjectSession session, RecordKind kind, IReadOnlyList<IRecordContext> records)
+    public static DistributeState Of(ProjectSession session, SessionSnapshot now, RecordKind kind, IReadOnlyList<IRecordContext> records)
     {
         var places = Distributables.Places(session.Modlist.Release, kind);
         if (places.Count == 0)
@@ -21,7 +21,7 @@ internal static class DistributeStates
             return DistributeState.None;
         }
         var keys = records.Select(r => r.FormKey).ToList();
-        var given = Distributions.Of(session.Replay.Rules, keys.ToHashSet());
+        var given = Distributions.Of(now.Replay.Rules, keys.ToHashSet());
         var forms = given.Select(g => g.Target.Group?.Form ?? g.Target.Into!.Value).Distinct().ToList();
         var names = FormNames.Of(session, forms);
         var types = FormKinds.Of(session, forms).ToDictionary(r => r.Key, r => r.Value.Name);

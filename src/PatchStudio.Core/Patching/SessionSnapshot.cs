@@ -10,29 +10,35 @@ namespace PatchStudio.Core.Patching;
 /// of two changes.</summary>
 public sealed class SessionSnapshot
 {
-    private readonly SessionState _state;
+    private readonly Lazy<IReadOnlyList<IWriter>> _writers;
 
-    internal SessionSnapshot(SessionState state) => _state = state;
+    internal SessionSnapshot(SessionState state, Func<SessionState, IReadOnlyList<IWriter>> writers) =>
+        (State, _writers) = (state, new(() => writers(state)));
+
+    internal SessionState State { get; }
 
     /// <summary>The project's Edits as the actions produce them.</summary>
-    public ReplayResult Replay => _state.Replay;
+    public ReplayResult Replay => State.Replay;
 
     /// <summary>Counts each change to <see cref="Replay"/> and to what the frameworks make of it.</summary>
-    public long EditVersion => _state.EditVersion;
+    public long EditVersion => State.EditVersion;
 
     /// <summary>The project, as it is saved.</summary>
-    public Project Project => _state.Project;
+    public Project Project => State.Project;
 
     /// <summary>The project's Edits, with those of the active layer a step into it can change.</summary>
-    public HandEdits Hand => HandEdits.Into(_state.Replay, _state.Project, _state.Frameworks.Order);
+    public HandEdits Hand => HandEdits.Into(State.Replay, State.Project, State.Frameworks.Order);
 
     /// <summary>Whether the frameworks still read the framework layers as an earlier change left them, their rebuild running.</summary>
-    public bool FrameworksPending => _state.FrameworksPending;
+    public bool FrameworksPending => State.FrameworksPending;
 
-    public bool CanUndo => _state.CanUndo;
+    /// <summary>The built-in plugin writer, then those the patchers contribute.</summary>
+    public IReadOnlyList<IWriter> Writers => _writers.Value;
 
-    public bool CanRedo => _state.CanRedo;
+    public bool CanUndo => State.CanUndo;
+
+    public bool CanRedo => State.CanRedo;
 
     /// <summary>What runtime frameworks do to the record.</summary>
-    public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => ProjectSession.RuntimeEffects(_state, record);
+    public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => ProjectSession.RuntimeEffects(State, record);
 }

@@ -222,6 +222,9 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>_Exécuter les recettes…</value>
   </data>
+  <data name="MenuRerunStale" xml:space="preserve">
+    <value>Relancer les calques _périmés…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>E_xporter…</value>
   </data>

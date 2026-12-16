@@ -249,6 +249,9 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>Run Re_cipes…</value>
   </data>
+  <data name="MenuRerunStale" xml:space="preserve">
+    <value>Run _Stale Layers Again…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Export…</value>
   </data>

@@ -234,6 +234,9 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>レシピを実行(_C)…</value>
   </data>
+  <data name="MenuRerunStale" xml:space="preserve">
+    <value>古いレイヤーを再実行(_S)…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>エクスポート(_E)…</value>
   </data>

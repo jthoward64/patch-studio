@@ -361,6 +361,62 @@ public sealed class RunRecipesTests
     });
 
     [Fact]
+    public Task RunningStaleLayersAgainRunsEachLowestFirstAndStopsAtOneTheUserLeavesStale() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var fixture = Fixture.Add(game);
+        using var project = await Opened(game, fixture).ConfigureAwait(true);
+        var session = project.Session!;
+        var hand = session.Project.ActiveLayer!;
+        var type = "p:guess";
+        List<string> opened = [];
+        var go = true;
+        using var asked = project.AskRunRecipes.RegisterHandler(context =>
+        {
+            if (context.Input.Types.Count > 1)
+            {
+                context.Input.Selected = context.Input.Types.Single(t => t.Id == type);
+            }
+            opened.Add(context.Input.Selected.Id);
+            context.Input.Selected.Settings.OfType<ToggleSettingViewModel>().SingleOrDefault()?.IsOn = true;
+            foreach (var group in context.Input.Selected.Groups)
+            {
+                group.Selected = TraitGroupChoiceViewModel.Options.Single(o => o.Choice == GroupChoice.Replace);
+            }
+            context.SetOutput(go);
+        });
+        await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+        type = "r:marks";
+        await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => session.Project.Layers.Count == 3, "both runs' layers").ConfigureAwait(true);
+        List<string> runs = [.. session.Project.Enabled(session.LayerOrder).Where(l => l.Run is not null).Select(l => l.Id)];
+        async Task Stale(string name)
+        {
+            session.Edit(p => LayerOperations.Activate(p, hand));
+            await project.Act.Execute([new AddRule(new Edit(fixture.Armor, new SetName(name)))]).ToTask().ConfigureAwait(true);
+            runs.ShouldAllBe(l => session.StalenessOf(l).Stale);
+        }
+        await Stale("Changed").ConfigureAwait(true);
+        opened.Clear();
+
+        await project.RerunStale.Execute().ToTask().ConfigureAwait(true);
+
+        opened.ShouldBe(["p:guess", "r:marks"]);
+        runs.ShouldAllBe(l => !session.StalenessOf(l).Stale);
+        var ran = runs.Select(l => session.Project.Layers.Single(x => x.Id == l).Run!.Ran).ToList();
+        ran[0].ShouldBeLessThanOrEqualTo(ran[1]);
+
+        await Stale("Changed again").ConfigureAwait(true);
+        opened.Clear();
+        go = false;
+
+        await project.RerunStale.Execute().ToTask().ConfigureAwait(true);
+
+        opened.ShouldBe(["p:guess"]);
+        runs.ShouldAllBe(l => session.StalenessOf(l).Stale);
+    });
+
+    [Fact]
     public Task ARunThatPicksNothingStillShowsItsResultAndMakesNoLayer() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

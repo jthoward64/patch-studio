@@ -93,12 +93,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             () => Session, GenerateAsync, RerunIntoAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, ShowNotice, ShowProblems, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
+        RerunStale = ReactiveCommand.CreateFromTask(RerunStaleAsync, canStart);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
         ReplaceEverywhere = ReactiveCommand.CreateFromTask<RecordRowViewModel?>(Links.EverywhereAsync, canStart);
         ClearEditsIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ClearEditsAsync, canStart);
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
-                RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions, ClearEditsIn.ThrownExceptions)
+                RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, RerunStale.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions, ClearEditsIn.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
@@ -358,6 +359,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>As <see cref="RunRecipesFor"/>, on every record of each listed type the picked run type suggests for.</summary>
     public ReactiveCommand<Unit, Unit> RunRecipes { get; }
 
+    /// <summary>Runs every stale generated layer again, lowest in game order first, each once, stopping at one left stale.</summary>
+    public ReactiveCommand<Unit, Unit> RerunStale { get; }
+
     /// <summary>Asks which Recipes to run and how: true to run them.</summary>
     public Interaction<RunRecipesViewModel, bool> AskRunRecipes { get; } = new();
 
@@ -368,6 +372,24 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Session is { } session && session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Run is { } run && session.GeneratorOf(run).Kind == GeneratorKind.Synthesis
             ? _synthesis.RerunAsync(layer)
             : _recipes.RerunAsync(layer);
+
+    // a layer below another can leave it stale, so staleness is worked out again after each rerun
+    private async Task RerunStaleAsync()
+    {
+        HashSet<string> done = [with(StringComparer.Ordinal)];
+        while (!_disposed && Session is { } session && await Task.Run(() => LowestStale(session, done)).ConfigureAwait(true) is { } layer)
+        {
+            done.Add(layer);
+            await RerunAsync(layer).ConfigureAwait(true);
+            if (!_disposed && await Task.Run(() => session.StalenessOf(layer).Stale).ConfigureAwait(true))
+            {
+                return;
+            }
+        }
+    }
+
+    private static string? LowestStale(ProjectSession session, HashSet<string> done) =>
+        session.Project.Enabled(session.LayerOrder).Where(l => l.Run is not null && !done.Contains(l.Id)).Select(l => l.Id).FirstOrDefault(l => session.StalenessOf(l).Stale);
 
     // read again after each change while shown, so the list follows the layer
     private async Task ShowEditsAsync(string layer, string name)

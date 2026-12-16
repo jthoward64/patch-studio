@@ -216,6 +216,9 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>Rezepte _ausführen…</value>
   </data>
+  <data name="MenuRerunStale" xml:space="preserve">
+    <value>_Veraltete Ebenen erneut ausführen…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Exportieren…</value>
   </data>

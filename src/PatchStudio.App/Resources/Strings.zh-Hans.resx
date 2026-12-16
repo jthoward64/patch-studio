@@ -234,6 +234,9 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>运行配方(_C)…</value>
   </data>
+  <data name="MenuRerunStale" xml:space="preserve">
+    <value>重新运行过时的图层(_S)…</value>
+  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>导出(_E)…</value>
   </data>

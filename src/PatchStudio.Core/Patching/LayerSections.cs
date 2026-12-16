@@ -30,21 +30,25 @@ public static class LayerSections
         var frameworks = patchers is null || installed is null ? []
             : patchers.Sessions.Where(s => Reads(s.Session) && s.Session.RuntimeLayers.Any(l => installed(l.Info.Stage.Path))).SelectMany(s => s.Session.Writers.Select(w => w.Info.Id));
         var targets = project.Layers.Select(LayerOperations.SectionOf).Concat(frameworks).Prepend(EspWriter.Id).Distinct(StringComparer.Ordinal);
-        var sections = targets.Select(target =>
-        {
-            var (patcher, session) = target == EspWriter.Id || patchers is null ? default
-                : patchers.Sessions.FirstOrDefault(s => s.Session.Writers.Any(w => w.Info.Id == target) && Reads(s.Session));
-            var stage = session?.RuntimeLayers.Select(l => l.Info.Stage).Min(RuntimeStage.GameOrder);
-            var items = Within(project.Stack, id => byId.TryGetValue(id, out var layer) && LayerOperations.SectionOf(layer) == target);
-            return (Section: new LayerSection(target, writers.FirstOrDefault(w => w.Info.Id == target)?.Info, patcher?.Id, items), Stage: stage);
-        }).ToList();
         return
         [
-            .. sections.Where(s => s.Section.Target == EspWriter.Id).Select(s => s.Section),
-            .. sections.Where(s => s.Stage is not null).OrderBy(s => s.Stage!, RuntimeStage.GameOrder).Select(s => s.Section),
-            .. sections.Where(s => s.Section.Target != EspWriter.Id && s.Stage is null).OrderBy(s => s.Section.Target, StringComparer.Ordinal).Select(s => s.Section),
+            .. targets.Order(Order(patchers)).Select(target =>
+            {
+                var patcher = target == EspWriter.Id || patchers is null ? null
+                    : patchers.Sessions.FirstOrDefault(s => s.Session.Writers.Any(w => w.Info.Id == target) && Reads(s.Session)).Patcher;
+                var items = Within(project.Stack, id => byId.TryGetValue(id, out var layer) && LayerOperations.SectionOf(layer) == target);
+                return new LayerSection(target, writers.FirstOrDefault(w => w.Info.Id == target)?.Info, patcher?.Id, items);
+            }),
         ];
     }
+
+    /// <summary>The order the game applies the sections in, by the stage each framework the patchers apply in the editor patches at.</summary>
+    /// <param name="patchers">The installed patchers; null when they are not open, every framework section then in target order.</param>
+    public static LayerOrder Order(PatcherSessions? patchers) => new(
+        patchers is null ? []
+        : patchers.Sessions.Where(s => Reads(s.Session))
+            .SelectMany(s => s.Session.Writers.Select(w => (w.Info.Id, Stage: s.Session.RuntimeLayers.Select(l => l.Info.Stage).Min(RuntimeStage.GameOrder)!)))
+            .OrderBy(w => w.Stage, RuntimeStage.GameOrder).Select(w => w.Id).Distinct(StringComparer.Ordinal));
 
     // a framework PatchStudio applies in the editor
     private static bool Reads(IPatcherSession session) => (Untrusted.Try(() => session.RuntimeLayers) ?? []).Count > 0;

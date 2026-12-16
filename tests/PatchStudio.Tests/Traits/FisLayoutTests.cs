@@ -42,7 +42,7 @@ public sealed class FisLayoutTests
         group.Selected = group.Options.Single(o => o.Label == "Armor");
         await Ui.Until(() => project.IsDirty, "the group's tag to be applied").ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBe([Actions.Applied("fis:Armor", project.Records.Rows.Single().Record.FormKey)], Actions.Comparer);
+        project.Project.Actions(TestOrder.Plain).ShouldBe([Actions.Applied("fis:Armor", project.Records.Rows.Single().Record.FormKey)], Actions.Comparer);
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldContain(new Edit(project.Records.Rows.Single().Record.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Armor]")));
         await Ui.Until(() => Picked(project, "Tab") == "Apparel" && Picked(project, "Group") == "Armor", "the picks to show the record's tag").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
@@ -64,7 +64,7 @@ public sealed class FisLayoutTests
         await Ui.Until(() => project.IsDirty && TraitTree.Select(project.Traits!, "[Pistol]")?.Selected?.Label == "[Pistol]", "the tab's one tag to be applied and shown").ConfigureAwait(true);
 
         var record = project.Records.Rows.Single().Record.FormKey;
-        project.Project.Actions.ShouldBe([Actions.Applied("fis:Pistol", record)], Actions.Comparer);
+        project.Project.Actions(TestOrder.Plain).ShouldBe([Actions.Applied("fis:Pistol", record)], Actions.Comparer);
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldContain(new Edit(record, new AddNameTag(NameTagPosition.Prefix, "[Pistol]")));
         TraitTree.Choice(project.Traits!, "Group").ShouldBeNull();
         var tag = TraitTree.Select(project.Traits!, "[Pistol]")!;

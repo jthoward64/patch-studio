@@ -45,20 +45,18 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     public static Project Of(IReadOnlyList<ProjectAction> actions, string name = "Project", ModlistIdentity? modlist = null) =>
         LayerEdits.Apply(new(name, modlist, [new RulesLayer(FirstLayer, name, EspWriter.Id)], [new LayerItem(FirstLayer)], FirstLayer), FirstLayer, actions);
 
-    /// <summary>The enabled layers in game order, lowest first: those plugins hold, then those frameworks apply, each in stack order.</summary>
-    public IReadOnlyList<RulesLayer> Enabled
+    /// <summary>The enabled layers in game order, lowest first, those of one section in stack order.</summary>
+    public IReadOnlyList<RulesLayer> Enabled(LayerOrder order)
     {
-        get
-        {
-            var byId = Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
-            return [.. StackOrder.Layers(Stack).Where(l => l.Enabled).Select(l => byId.GetValueOrDefault(l.Layer)).OfType<RulesLayer>().OrderBy(l => l.Framework is null ? 0 : 1)];
-        }
+        ArgumentNullException.ThrowIfNull(order);
+        var byId = Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
+        return [.. order.Of(StackOrder.Layers(Stack).Where(l => l.Enabled).Select(l => byId.GetValueOrDefault(l.Layer)).OfType<RulesLayer>())];
     }
 
     /// <summary>The project as actions replaying to it: each enabled layer's created records and rules in game order, then the flags.</summary>
-    public IReadOnlyList<ProjectAction> Actions =>
+    public IReadOnlyList<ProjectAction> Actions(LayerOrder order) =>
     [
-        .. Enabled.SelectMany(l => l.Created.Concat<ProjectAction>(l.Rules.Select(r => new AddRule(r) { Layer = new(l.Id, l.Framework) }))),
+        .. Enabled(order).SelectMany(l => l.Created.Concat<ProjectAction>(l.Rules.Select(r => new AddRule(r) { Layer = new(l.Id, l.Framework) }))),
         .. Flags.GroupBy(f => f.Value).OrderBy(g => g.Key).Select(g => new SetFlag(g.Key, [.. g.Select(f => f.Key).OrderBy(k => k.ToString(), StringComparer.Ordinal)])),
     ];
 

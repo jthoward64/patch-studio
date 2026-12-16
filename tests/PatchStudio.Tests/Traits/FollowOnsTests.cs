@@ -75,7 +75,7 @@ public sealed class FollowOnsTests
 
         await RunChain(project).ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         project.Session.Project.Layers.Count.ShouldBe(layers);
     });
 

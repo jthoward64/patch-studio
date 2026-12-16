@@ -34,14 +34,14 @@ public sealed class ProjectViewModelTests
         await Ui.Until(() => project.IsDirty, "the project to change").ConfigureAwait(true);
 
         project.CanUndo.ShouldBeTrue();
-        project.Project.Actions.ShouldBe([Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Actions.Comparer);
+        project.Project.Actions(TestOrder.Plain).ShouldBe([Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Actions.Comparer);
         project.Session!.Replay.Edits.Select(e => e.Edit.Target).Distinct().ShouldBe([plate.FormKey]);
         await Shows(project, "Heavy", ticked: true).ConfigureAwait(true);
         await Shows(project, "Light", ticked: false).ConfigureAwait(true);
 
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the change to be undone").ConfigureAwait(true);
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         await Shows(project, "Light", ticked: true).ConfigureAwait(true);
     });
 
@@ -104,13 +104,13 @@ public sealed class ProjectViewModelTests
         var reading = project.Act.Execute([new ApplyTrait(GatedTraitPatcher.Trait, [plate.FormKey])]).ToTask();
         var flagging = project.Act.Execute([new SetFlag(FlagKind.Suspect, [plate.FormKey])]).ToTask();
         await Ui.Until(() => busy.Shown is not null, "the window to be shaded").ConfigureAwait(true);
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         flagging.IsCompleted.ShouldBeFalse();
         gated.Release();
         await Task.WhenAll(reading, flagging).ConfigureAwait(true);
         await Ui.Until(() => !busy.Working, "the hold to lift").ConfigureAwait(true);
 
-        project.Project.Actions.Select(a => a.GetType()).ShouldBe([typeof(AddRule), typeof(SetFlag)]);
+        project.Project.Actions(TestOrder.Plain).Select(a => a.GetType()).ShouldBe([typeof(AddRule), typeof(SetFlag)]);
         project.Session!.Replay.Flags.Keys.ShouldBe([plate.FormKey]);
         project.Session.Replay.Traits[plate.FormKey].Keys.ShouldBe([GatedTraitPatcher.Trait]);
         lifted.ShouldBe(1);
@@ -140,7 +140,7 @@ public sealed class ProjectViewModelTests
         });
         await Ui.Until(() => busy.Shown is { Done: 0.5 }, "the share done to be shown").ConfigureAwait(true);
         halfway.SetResult();
-        await Ui.Until(() => project.Project.Actions.Count == 1, "the change to apply").ConfigureAwait(true);
+        await Ui.Until(() => project.Project.Actions(TestOrder.Plain).Count == 1, "the change to apply").ConfigureAwait(true);
         canUndo.ShouldBeFalse();
         applied.SetResult();
         await working.ConfigureAwait(true);

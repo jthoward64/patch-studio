@@ -78,7 +78,7 @@ public sealed class RecordListViewModelTests
         records.Flag(FlagKind.Done, records.ActedOn(null));
         await Ui.Until(() => done.All(r => r.Flag == FlagKind.Done), "the rows to show their flag").ConfigureAwait(true);
 
-        project.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<SetFlag>().Records.ShouldBe([.. done.Select(r => r.Record.FormKey)], ignoreOrder: true);
+        project.Project.Actions(TestOrder.Plain).ShouldHaveSingleItem().ShouldBeOfType<SetFlag>().Records.ShouldBe([.. done.Select(r => r.Record.FormKey)], ignoreOrder: true);
         var flag = await Chips.Add(records, FilterKinds.Flag, FlagNames.Of(FlagKind.Done)).ConfigureAwait(true);
         await Chips.Shows(project, "the flag chip", "Iron Helmet", "Plate Cuirass").ConfigureAwait(true);
         await Chips.Or(records, flag, Resources.Strings.FlagUnflagged).ConfigureAwait(true);
@@ -87,7 +87,7 @@ public sealed class RecordListViewModelTests
 
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => records.Rows.Count == 0, "undone flags to fall out of the flag chip").ConfigureAwait(true);
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 
     [Fact]
@@ -418,8 +418,8 @@ public sealed class RecordListViewModelTests
         records.SelectedRows.ShouldBe([lead, tough]);
         records.Lines(records.SelectedRows, r => r.Name).Split(Environment.NewLine).ShouldBe(["Plate Cuirass", "A Tough Cuirass"]);
         records.Flag(FlagKind.Done, records.ActedOn(null));
-        await Ui.Until(() => project.Project.Actions.Count == 1, "the flag recorded").ConfigureAwait(true);
-        project.Project.Actions.Single().ShouldBeOfType<SetFlag>().Records.ShouldBe([lead.Record.FormKey, tough.Record.FormKey], ignoreOrder: true);
+        await Ui.Until(() => project.Project.Actions(TestOrder.Plain).Count == 1, "the flag recorded").ConfigureAwait(true);
+        project.Project.Actions(TestOrder.Plain).Single().ShouldBeOfType<SetFlag>().Records.ShouldBe([lead.Record.FormKey, tough.Record.FormKey], ignoreOrder: true);
 
         records.StackSameMeshes = false;
         await Ui.Until(() => records.Rows.Count == 3, "the cuirasses unstacked").ConfigureAwait(true);

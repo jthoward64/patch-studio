@@ -223,7 +223,7 @@ public sealed class ProjectSession
                 [.. _records.Created.Select(_records.Known).OfType<IRecordContext>()], cancel);
         }
         var reads = recorder.Reads.Values.ToList();
-        var counted = Counted(state.Project, again);
+        var counted = Counted(state.Project, state.Frameworks.Order, again);
         var types = Types(reads.SelectMany(r => r.Types), again is null ? null : state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Below);
         var layers = counted.ToHashSet(StringComparer.Ordinal);
         return run with
@@ -240,10 +240,10 @@ public sealed class ProjectSession
     private static HashSet<string>? Types(IEnumerable<string> read, BelowInputs? before) =>
         before is { Types: null } ? null : new HashSet<string>(before?.Types is { } was ? read.Concat(was) : read, StringComparer.Ordinal);
 
-    // the enabled layers a run counts, in stack order: those below the layer run again, or for a new run those through the active one
-    private static List<string> Counted(Project project, string? again) =>
-        again is not null ? [.. LayerOperations.Below(project, again).Enabled.Select(l => l.Id)]
-        : project.ActiveLayer is { } active ? [.. LayerOperations.Through(project, active).Enabled.Select(l => l.Id)]
+    // the enabled layers a run counts, in game order: those below the layer run again, or for a new run those through the active one
+    private static List<string> Counted(Project project, LayerOrder order, string? again) =>
+        again is not null ? [.. LayerOperations.Below(project, again, order).Enabled(order).Select(l => l.Id)]
+        : project.ActiveLayer is { } active ? [.. LayerOperations.Through(project, active, order).Enabled(order).Select(l => l.Id)]
         : [];
 
     private BelowInputs BelowOf(SessionState state, IReadOnlyList<string> layers, IReadOnlySet<string>? types) =>
@@ -316,7 +316,7 @@ public sealed class ProjectSession
         [
             .. GeneratorVersion(run.Generator) != run.Version ? [StaleReason.Generator] : Array.Empty<StaleReason>(),
             .. below is not null && InputFingerprints.Plugins(Modlist.Data) != below.Plugins ? [StaleReason.LoadOrder] : Array.Empty<StaleReason>(),
-            .. below is not null && state.Replay.LayerPrints.Below(Counted(state.Project, layer), below.Types) != below.Layers ? [StaleReason.Records] : Array.Empty<StaleReason>(),
+            .. below is not null && state.Replay.LayerPrints.Below(Counted(state.Project, state.Frameworks.Order, layer), below.Types) != below.Layers ? [StaleReason.Records] : Array.Empty<StaleReason>(),
             .. frameworks || files ? [StaleReason.Files] : Array.Empty<StaleReason>(),
         ];
         return new Staleness(reasons);
@@ -337,7 +337,7 @@ public sealed class ProjectSession
         {
             return [.. asked.Keys];
         }
-        var layers = Counted(state.Project, layer).ToHashSet(StringComparer.Ordinal);
+        var layers = Counted(state.Project, state.Frameworks.Order, layer).ToHashSet(StringComparer.Ordinal);
         _records.Resolve(asked.Keys);
         List<FormKey> changed = [.. asked.Where(a => AskedPrint(state, layers, _records.Known(a.Key)) != a.Value).Select(a => a.Key)];
         return changed.Count > 0 ? changed : [.. asked.Keys];
@@ -347,9 +347,9 @@ public sealed class ProjectSession
     // any other record read has no Edits from them
     private (ReplayResult Replay, Func<FormKey, IEnumerable<AppliedEdit>> Linked) Below(SessionState state, string again, IReadOnlyList<IRecordContext> records)
     {
-        var below = LayerOperations.Below(state.Project, again);
-        HashSet<FormKey> covered = [.. records.Select(r => r.FormKey), .. below.Enabled.SelectMany(l => state.Replay.ByLayer[l.Id]).Select(e => e.Edit.Target)];
-        var replay = _history.Trial(below.Actions, covered).With(state.Replay.Dismissed, state.Replay);
+        var below = LayerOperations.Below(state.Project, again, state.Frameworks.Order);
+        HashSet<FormKey> covered = [.. records.Select(r => r.FormKey), .. below.Enabled(state.Frameworks.Order).SelectMany(l => state.Replay.ByLayer[l.Id]).Select(e => e.Edit.Target)];
+        var replay = _history.Trial(below.Actions(state.Frameworks.Order), covered).With(state.Replay.Dismissed, state.Replay);
         return (replay, f => covered.Contains(f) ? replay.AllOn[f] : []);
     }
 
@@ -394,7 +394,7 @@ public sealed class ProjectSession
     public RunInputs NewLayerInputs()
     {
         var state = _history.State;
-        return RunInputs.None with { Below = BelowOf(state, Counted(state.Project, null), null) };
+        return RunInputs.None with { Below = BelowOf(state, Counted(state.Project, state.Frameworks.Order, null), null) };
     }
 
     /// <summary>Inputs of reading only these files, as their mods and stamps stand now.</summary>
@@ -499,6 +499,9 @@ public sealed class ProjectSession
     }
 
     /// <summary>The layer stack by section, in the order the game applies them.</summary>
+    /// <summary>The order the game applies the project's sections in.</summary>
+    public LayerOrder LayerOrder => _history.State.Frameworks.Order;
+
     public IReadOnlyList<LayerSection> LayerSections() => Patching.LayerSections.Of(_history.State.Project, Patchers, Writers, path => Records.Data.TryGet(path, out _));
 
     /// <summary>The installed files the section's framework reads before the project's own and those it reads after; none for one no framework reads.</summary>
@@ -579,12 +582,12 @@ public sealed class ProjectSession
     {
         var state = _history.State;
         var project = state.Project;
-        if (project.ActiveLayer is not { } active || (project.Enabled is [.., var top] && top.Id == active))
+        if (project.ActiveLayer is not { } active || (project.Enabled(state.Frameworks.Order) is [.., var top] && top.Id == active))
         {
             return (state.Replay, Baseline);
         }
         _records.Resolve(records.Select(r => r.FormKey));
-        var replay = _history.Trial(LayerOperations.Through(project, active).Actions, records.Select(r => r.FormKey).ToHashSet());
+        var replay = _history.Trial(LayerOperations.Through(project, active, state.Frameworks.Order).Actions(state.Frameworks.Order), records.Select(r => r.FormKey).ToHashSet());
         var runtime = state.Frameworks.Runtime;
         return (replay, record => runtime.Effects(record, runtime.Layers.Count, replay.EditsOn));
     }

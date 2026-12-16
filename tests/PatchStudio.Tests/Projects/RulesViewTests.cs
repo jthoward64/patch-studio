@@ -173,7 +173,7 @@ public sealed class RulesViewTests
         };
         await rules.NewRule.Execute().ToTask().ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBe([new Core.Projects.AddRule(written)]);
+        project.Project.Actions(TestOrder.Plain).ShouldBe([new Core.Projects.AddRule(written)]);
         await Ui.Until(() => rules.Rows.Any(r => r.Own == written), "the new rule's row", () => string.Join(" / ", rules.Rows)).ConfigureAwait(true);
         rules.Rows.Single(r => r.Own == written).Records.ShouldBe("1 of 2 records");
 
@@ -187,14 +187,14 @@ public sealed class RulesViewTests
         };
         await rules.EditRule.Execute().ToTask().ConfigureAwait(true);
         var edited = written with { Changes = [new AddKeyword(vendor), new AddKeyword(cuirass)] };
-        project.Project.Actions.ShouldBe([new Core.Projects.AddRule(edited)]);
+        project.Project.Actions(TestOrder.Plain).ShouldBe([new Core.Projects.AddRule(edited)]);
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(plate.FormKey, new AddKeyword(vendor)), new Edit(plate.FormKey, new AddKeyword(cuirass))]);
 
         await Ui.Until(() => rules.Rows.Any(r => r.Own == edited), "the edited rule's row").ConfigureAwait(true);
         rules.Selected = rules.Rows.Single(r => r.Own == edited);
         await rules.DeleteRule.Execute().ToTask().ConfigureAwait(true);
         project.Session.Replay.Edits.ShouldBeEmpty();
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 
     [Fact]
@@ -249,7 +249,7 @@ public sealed class RulesViewTests
         };
         await rules.NewRule.Execute().ToTask().ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBe([new Core.Projects.AddRule(written)]);
+        project.Project.Actions(TestOrder.Plain).ShouldBe([new Core.Projects.AddRule(written)]);
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(plate.FormKey, new AddKeyword(new RuntimeKeyword("PS_Heavy")))]);
         await Ui.Until(() => rules.Rows.Any(r => r.Own == written), "the new rule's row").ConfigureAwait(true);
         rules.Selected = rules.Rows.Single(r => r.Own == written);
@@ -262,7 +262,7 @@ public sealed class RulesViewTests
             return Task.CompletedTask;
         };
         await rules.EditRule.Execute().ToTask().ConfigureAwait(true);
-        project.Project.Actions.ShouldBe([new Core.Projects.AddRule(written)]);
+        project.Project.Actions(TestOrder.Plain).ShouldBe([new Core.Projects.AddRule(written)]);
     });
 
     // as the window does: picked from the search over what is left
@@ -281,7 +281,7 @@ public sealed class RulesViewTests
 
         await rules.NewRule.Execute().ToTask().ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         project.Problems.ShouldBeEmpty();
     });
 

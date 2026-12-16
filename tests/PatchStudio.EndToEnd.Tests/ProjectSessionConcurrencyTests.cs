@@ -104,7 +104,7 @@ public sealed class ProjectSessionConcurrencyTests
             .. ListingStrides.Select(stride => Worker(stride, n => session.Contexts(kind, Some(n)))),
         ]).ConfigureAwait(true);
 
-        session.Project.Actions.Count.ShouldBeGreaterThan(0);
+        session.Project.Actions(TestOrder.Plain).Count.ShouldBeGreaterThan(0);
         var fresh = SkyrimMo2.Open(modlist, session.Project);
         fresh.Replay.Edits.ShouldBe(session.Replay.Edits);
     }

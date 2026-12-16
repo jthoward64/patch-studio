@@ -108,7 +108,7 @@ public sealed class ProjectSessionTests
         session.CanRedo.ShouldBeTrue();
         session.Layers(cuirass.FormKey, "Edits").Layers.ShouldBeEmpty();
         session.Redo().Edits.Count.ShouldBe(2);
-        session.Project.Actions.ShouldHaveSingleItem();
+        session.Project.Actions(TestOrder.Plain).ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -492,7 +492,7 @@ public sealed class ProjectSessionTests
         SuggestionStates.For(session.Patchers, session.Replay, [ListedRecord.Of(session, cuirass.FormKey)], session.Modlist, TestContext.Current.CancellationToken).ShouldBeEmpty();
 
         session.Undo().Edits.ShouldBeEmpty();
-        session.Project.Actions.ShouldBeEmpty();
+        session.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     }
 
     [Fact]
@@ -512,7 +512,7 @@ public sealed class ProjectSessionTests
         contexts.ShouldAllBe(c => session.Rules(c).Any(r => r.Changes.Single().Change == new HasTrait("t:tag", null)));
 
         session.Do([new RemoveTrait("t:tag", [boots.FormKey])]).Traits.Keys.ShouldBe([cuirass.FormKey]);
-        session.Project.Actions.ShouldBe([new AddRule(every), new AddRule(new Rule(new FormIs(boots.FormKey), [new NotTrait("t:tag")]))]);
+        session.Project.Actions(TestOrder.Plain).ShouldBe([new AddRule(every), new AddRule(new Rule(new FormIs(boots.FormKey), [new NotTrait("t:tag")]))]);
         session.Undo().Traits.Keys.ShouldBe([cuirass.FormKey, boots.FormKey], ignoreOrder: true);
     }
 
@@ -529,7 +529,7 @@ public sealed class ProjectSessionTests
 
         session.Do([new RemoveTrait("t:tag", [armors[3]])]).Traits.Keys.ShouldNotContain(armors[3]);
 
-        session.Project.Actions.ShouldBe([new AddRule(many), new AddRule(new Rule(new FormIs(armors[3]), [new NotTrait("t:tag")]))]);
+        session.Project.Actions(TestOrder.Plain).ShouldBe([new AddRule(many), new AddRule(new Rule(new FormIs(armors[3]), [new NotTrait("t:tag")]))]);
         session.Replay.Traits.Count.ShouldBe(39);
     }
 
@@ -551,7 +551,7 @@ public sealed class ProjectSessionTests
 
         session.Do([new RemoveTrait("t:hood", [robe.FormKey])]);
 
-        session.Project.Actions.ShouldBe([new AddRule(new Rule(new FormIs(robe.FormKey), [new RemoveKeyword(keyword)]))]);
+        session.Project.Actions(TestOrder.Plain).ShouldBe([new AddRule(new Rule(new FormIs(robe.FormKey), [new RemoveKeyword(keyword)]))]);
         Hooded().ShouldBeFalse();
         session.Undo();
         Hooded().ShouldBeTrue();

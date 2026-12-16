@@ -77,11 +77,11 @@ public sealed class ProjectFolderTests
         loaded.Project.SameAs(project with { Layers = loaded.Project.Layers }).ShouldBeTrue();
         loaded.Project.Layers.Select(l => (l.Id, l.Name, l.Target, string.Join('|', l.Rules.Select(Describe)), string.Join('|', l.Created)))
             .ShouldBe(layers.Select(l => (l.Id, l.Name, l.Target, string.Join('|', l.Rules.Select(Describe)), string.Join('|', l.Created))), ignoreOrder: true);
-        loaded.Project.Actions.Select(Describe).ShouldBe(project.Actions.Select(Describe));
+        loaded.Project.Actions(TestOrder.Plain).Select(Describe).ShouldBe(project.Actions(TestOrder.Plain).Select(Describe));
         loaded.Project.Flags.ShouldBe(new Dictionary<FormKey, FlagKind> { [Cuirass] = FlagKind.Suspect });
         loaded.Project.Dismissals.Keys.ShouldBe([Cuirass, Boots], ignoreOrder: true);
         loaded.Project.Dismissals[Boots].ShouldBe(["outfit:AND_Thong"]);
-        loaded.Project.Enabled.Select(l => l.Id).ShouldBe(["a1", "k2"]);
+        loaded.Project.Enabled(TestOrder.Plain).Select(l => l.Id).ShouldBe(["a1", "k2"]);
         loaded.Project.Active.ShouldNotBeNull().Target.ShouldBe("kid");
         Project[] different =
         [

@@ -73,7 +73,7 @@ internal sealed class SessionExport
         var writers = WritersOf(state.Frameworks.Patchers, layout);
         IWriter? WriterOf(string target) =>
             writers.FirstOrDefault(w => w.Info.Id == (target == EspWriter.Id && format == ExportFormat.Spriggit ? SpriggitWriter.Id : target));
-        var targets = state.Project.Enabled.GroupBy(l => l.Target).Select(t => (WriterOf(t.Key), (IReadOnlyList<AppliedEdit>)[.. t.SelectMany(l => edits[l.Id])]));
+        var targets = state.Project.Enabled(state.Frameworks.Order).GroupBy(l => l.Target).Select(t => (WriterOf(t.Key), (IReadOnlyList<AppliedEdit>)[.. t.SelectMany(l => edits[l.Id])]));
         return RuleExports.Lift(ExportPlan.For(targets, _records.KnownRecords()), state.Replay.Matched, _records.Of, _modlist);
     }
 

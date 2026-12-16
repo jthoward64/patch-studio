@@ -113,7 +113,7 @@ public sealed class ReplayEngineTests
             ReplayResult result;
             try
             {
-                result = engine.Apply(history.Current.Actions, sessions, recreated);
+                result = engine.Apply(history.Current.Actions(TestOrder.Plain), sessions, recreated);
             }
             catch (InvalidOperationException e) when (e.Message == "unreadable keywords")
             {
@@ -124,7 +124,7 @@ public sealed class ReplayEngineTests
                 continue;
             }
             _failing = false;
-            var fresh = new ReplayEngine(Find, null, OfType).Apply(history.Current.Actions, sessions, []);
+            var fresh = new ReplayEngine(Find, null, OfType).Apply(history.Current.Actions(TestOrder.Plain), sessions, []);
 
             Same(result, fresh, $"seed {seed} step {n}");
             // after runs of changes long enough that some are worked out on the way
@@ -132,7 +132,7 @@ public sealed class ReplayEngineTests
             {
                 SamePrints(result, fresh, $"seed {seed} step {n}");
             }
-            result.Rules.ShouldBe(ProjectReplay.Rules(history.Current.Actions), $"seed {seed} step {n}");
+            result.Rules.ShouldBe(ProjectReplay.Rules(history.Current.Actions(TestOrder.Plain)), $"seed {seed} step {n}");
             // after a failure the engine replays from nothing
             (result.Changed is null).ShouldBe(afterFailure, $"seed {seed} step {n}");
             recoveries += afterFailure ? 1 : 0;
@@ -143,7 +143,7 @@ public sealed class ReplayEngineTests
             }
             afterFailure = false;
             var some = _armors.Concat(_weapons).Where(_ => random.Next(3) == 0).Select(a => a.FormKey).ToHashSet();
-            var trial = engine.Trial(history.Current.Actions, sessions, some);
+            var trial = engine.Trial(history.Current.Actions(TestOrder.Plain), sessions, some);
             foreach (var record in some)
             {
                 Pairs(trial.Traits.GetValueOrDefault(record)).ShouldBe(Pairs(fresh.Traits.GetValueOrDefault(record)), $"seed {seed} step {n} trial {record}");
@@ -209,13 +209,13 @@ public sealed class ReplayEngineTests
             ],
             [new LayerItem("one"), new LayerItem("two"), new LayerItem("three")], "one");
         var engine = new ReplayEngine(Find, null, OfType);
-        engine.Apply(project.Actions, sessions, []);
+        engine.Apply(project.Actions(TestOrder.Plain), sessions, []);
         HashSet<FormKey> Replayed(Project changed)
         {
             replayed.Clear();
-            var result = engine.Apply(changed.Actions, sessions, []);
+            var result = engine.Apply(changed.Actions(TestOrder.Plain), sessions, []);
             HashSet<FormKey> counted = [.. replayed];
-            Same(result, new ReplayEngine(Find, null, OfType).Apply(changed.Actions, sessions, []), "the change");
+            Same(result, new ReplayEngine(Find, null, OfType).Apply(changed.Actions(TestOrder.Plain), sessions, []), "the change");
             return counted;
         }
 

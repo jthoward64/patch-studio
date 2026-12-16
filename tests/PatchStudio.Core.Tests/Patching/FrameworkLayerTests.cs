@@ -160,6 +160,23 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public void ALayerOfAFrameworkTheGameAppliesLaterIsAboveOneOfAnEarlierFrameworkWhateverTheirStackOrder()
+    {
+        using var game = new Game();
+        var tag = new AddKeyword(new KeywordForm(game.Keyword));
+        var project = new Project(
+            "P", null,
+            [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("fa", "A", "a"), new RulesLayer("fb", "B", "b", [Rule.For(new Edit(game.Boots, tag))], [])],
+            [new LayerItem("p"), new LayerItem("fb"), new LayerItem("fa")], "fa");
+        var session = game.Open(project, new LineFramework("a", game.Keyword), new LineFramework("b", game.Keyword));
+
+        var (through, _) = session.ThroughActive([Game.Context(session, game.Boots)]);
+
+        session.Replay.Written.Select(w => w.Layer.Id).ShouldBe(["fb"]);
+        through.Written.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void AnEditNamingARecordTheProjectCreatesIsRefusedInAFrameworkLayerAndTheEditorSaysSoWhereTheExportLeavesItOut()
     {
         using var game = new Game();

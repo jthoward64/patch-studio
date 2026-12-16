@@ -111,7 +111,7 @@ public sealed class ProjectHoldingTests
         await accepting.ConfigureAwait(true);
         await Ui.Until(() => !busy.Working, "the work to end").ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         window.Close();
     });
 

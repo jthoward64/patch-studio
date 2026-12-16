@@ -26,8 +26,8 @@ public sealed class ProjectLayersTests
             [new LayerItem("a"), new FolderItem("f", "F", [new LayerItem("b"), new LayerItem("c", Enabled: false), new FolderItem("f", "G", [new LayerItem("d")])]), new LayerItem("gone")],
             "b");
 
-        project.Enabled.Select(l => l.Id).ShouldBe(["a", "b", "d"]);
-        project.Actions.Cast<AddRule>().Select(a => ((SetName)a.Rule.Changes[0]).Name).ShouldBe(["a", "b", "d"]);
+        project.Enabled(TestOrder.Plain).Select(l => l.Id).ShouldBe(["a", "b", "d"]);
+        project.Actions(TestOrder.Plain).Cast<AddRule>().Select(a => ((SetName)a.Rule.Changes[0]).Name).ShouldBe(["a", "b", "d"]);
         project.Active.ShouldNotBeNull().Id.ShouldBe("b");
         (project with { ActiveLayer = "gone" }).Active.ShouldBeNull();
     }

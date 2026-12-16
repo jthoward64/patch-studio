@@ -36,7 +36,7 @@ public sealed class SuggestionTests
         await project.Traits!.AcceptAll.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => Suggested(project).Count == 0, "the rest to be accepted").ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBe(
+        project.Project.Actions(TestOrder.Plain).ShouldBe(
         [
             Actions.Applied("vanilla:ArmorCuirass", cuirass.FormKey, "vanilla:suggest"),
             Actions.Applied("vanilla:ArmorHeavy", cuirass.FormKey, "vanilla:suggest"),
@@ -107,7 +107,7 @@ public sealed class SuggestionTests
         await Ui.Until(() => Suggested(project).Count == 0 && !project.Traits.Working, "nothing left suggested", () => string.Join(", ", Suggested(project))).ConfigureAwait(true);
         project.Session!.Replay.Traits[cuirass].Keys.Order().ShouldBe(SturdyCuirasses.Accepted);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         project.CanUndo.ShouldBeFalse();
     });
 

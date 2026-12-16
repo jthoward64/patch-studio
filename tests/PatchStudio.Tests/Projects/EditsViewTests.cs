@@ -250,11 +250,11 @@ public sealed class EditsViewTests
         var edits = project.Document!.Edits;
         project.Document.ShowsEdits = true;
         await Ui.Until(() => edits.Rows is [{ Value: "40", IsTyped: true }], "the hand-made weight", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
-        var before = project.Project.Actions;
+        var before = project.Project.Actions(TestOrder.Plain);
 
         await edits.TypeAsync(edits.Rows[0], "40").ConfigureAwait(true);
         await edits.TypeAsync(edits.Rows[0], " 40 ").ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBe(before);
+        project.Project.Actions(TestOrder.Plain).ShouldBe(before);
     });
 }

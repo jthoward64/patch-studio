@@ -291,7 +291,7 @@ public sealed class MainWindowViewModelTests
         await Ui.Until(() => !ReferenceEquals(main.Project, saved) && main.Project?.Session is not null, "the saved project to open").ConfigureAwait(true);
         main.Project!.Path.ShouldBe(file);
         main.Project.ModlistName.ShouldBe(ModlistNames.Of(modlist));
-        main.Project.Project.Actions.ShouldBe([Projects.Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Projects.Actions.Comparer);
+        main.Project.Project.Actions(TestOrder.Plain).ShouldBe([Projects.Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Projects.Actions.Comparer);
         main.Project.Dispose();
     });
 
@@ -325,7 +325,7 @@ public sealed class MainWindowViewModelTests
         canSave.ShouldBe(false);
         canAct.ShouldBe(false);
         await main.Project.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
-        main.Project.Project.Actions.ShouldBeEmpty();
+        main.Project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         main.Project.Problems.Select(p => p.Text).ShouldContain(Resources.Strings.ProjectReadOnly);
         main.Project.Dispose();
     });
@@ -369,7 +369,7 @@ public sealed class MainWindowViewModelTests
         await reopened.ReopenLast.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => reopened.Project?.Session is not null, "the last project to reopen").ConfigureAwait(true);
         reopened.Project!.Path.ShouldBe(file);
-        reopened.Project.Project.Actions.ShouldBe([Projects.Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Projects.Actions.Comparer);
+        reopened.Project.Project.Actions(TestOrder.Plain).ShouldBe([Projects.Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Projects.Actions.Comparer);
         reopened.Project.Dispose();
 
         var off = GuiSettings.Load(data.Gui);
@@ -581,13 +581,13 @@ public sealed class MainWindowViewModelTests
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
 
         offered.ShouldBe([main.Project!.Session!.Patchers.FindTrait("vanilla:VendorItemArmor")!.Group]);
-        var actions = main.Project.Project.Actions;
+        var actions = main.Project.Project.Actions(TestOrder.Plain);
         actions.OfType<AddRule>().ShouldHaveSingleItem().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
         actions.ShouldHaveSingleItem();
         main.Status.ShouldBe(new StatusMessage(Formats.Format(Formats.NewProjectTookIn, 1, 1, "Tweaks", 1), StatusTone.Done));
         main.Project.Session!.RuleFiles().Select(f => Path.GetFileName(f.Path)).ShouldBe(["vendor.ini", "Chance_KID.ini"], ignoreOrder: true);
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
-        main.Project.Project.Actions.ShouldBeEmpty();
+        main.Project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 
     [Fact]
@@ -609,7 +609,7 @@ public sealed class MainWindowViewModelTests
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
 
-        main.Project!.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<AddRule>().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
+        main.Project!.Project.Actions(TestOrder.Plain).ShouldHaveSingleItem().ShouldBeOfType<AddRule>().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
         main.Status.ShouldBe(new StatusMessage(Formats.Format(Formats.NewProjectTookIn, 1, 1, "", 1), StatusTone.Done));
         main.Project.Session!.RuleFiles().ShouldHaveSingleItem().Path.ShouldEndWith("vendor.ini");
     });
@@ -628,7 +628,7 @@ public sealed class MainWindowViewModelTests
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
 
-        main.Project!.Project.Actions.ShouldBeEmpty();
+        main.Project!.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         main.Project.IsDirty.ShouldBeFalse();
     });
 
@@ -651,11 +651,11 @@ public sealed class MainWindowViewModelTests
 
         await main.ImportSources.Single(s => s.Label == Strings.ImportRuleFolder).Open.Execute().ToTask().ConfigureAwait(true);
 
-        main.Project!.Project.Actions.ShouldHaveSingleItem().ShouldBeOfType<AddRule>().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
+        main.Project!.Project.Actions(TestOrder.Plain).ShouldHaveSingleItem().ShouldBeOfType<AddRule>().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor")]);
         var done = new StatusMessage(Formats.Format(Formats.ImportUnmatched, Formats.Format(Formats.FolderTookIn, 1, 1, "Armor Patch", 0), 1), StatusTone.Done);
         main.Status.ShouldBe(done);
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
-        main.Project.Project.Actions.ShouldBeEmpty();
+        main.Project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         await Ui.Until(() => main.Status == done with { Tone = StatusTone.Plain }, "the finished import to read as plain", limit: MainWindowViewModel.DoneShown * 3).ConfigureAwait(true);
     });
 
@@ -739,7 +739,7 @@ public sealed class MainWindowViewModelTests
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
 
         main.Project.ShouldBeNull();
-        closed.ShouldNotBeNull().Project.Actions.ShouldBeEmpty();
+        closed.ShouldNotBeNull().Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 
     // a SkyPatcher file adding a keyword a Trait stands for and one none does
@@ -773,7 +773,7 @@ public sealed class MainWindowViewModelTests
 
         await Ui.Until(() => ready, "New Project to be ready again", limit: TimeSpan.FromSeconds(5)).ConfigureAwait(true);
         main.Project!.Session.ShouldBeNull();
-        main.Project.Project.Actions.ShouldBeEmpty();
+        main.Project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         main.Project.Dispose();
     });
 

@@ -46,8 +46,8 @@ public sealed class ImportViewModelTests
         await import.Import.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.IsDirty, "the imported changes").ConfigureAwait(true);
 
-        project.Project.Actions.OfType<CreateRecord>().ShouldHaveSingleItem().EditorId.ShouldBe("PatchOwnKeyword");
-        project.Project.Actions.OfType<AddRule>().Select(a => a.Rule).ShouldBe(
+        project.Project.Actions(TestOrder.Plain).OfType<CreateRecord>().ShouldHaveSingleItem().EditorId.ShouldBe("PatchOwnKeyword");
+        project.Project.Actions(TestOrder.Plain).OfType<AddRule>().Select(a => a.Rule).ShouldBe(
         new Edit[]
         {
             new(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("ArmorHeavy")))),
@@ -59,6 +59,6 @@ public sealed class ImportViewModelTests
         import.HasCarried.ShouldBeTrue();
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the import to be undone").ConfigureAwait(true);
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 }

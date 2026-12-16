@@ -69,7 +69,7 @@ public sealed class RecordFieldsTests
         await Ui.Until(() => record.Message is not null, "the refusal's message").ConfigureAwait(true);
         record.Message.ShouldNotBeNull().ShouldContain(Resources.Strings.EditWeight);
         weight.Text.ShouldBe("heavy");
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         ProjectSetup.Select(project, project.Records.Rows[1]);
         await Ui.Until(() => record.Message is null, "the message to go with the selection").ConfigureAwait(true);
     });

@@ -37,8 +37,8 @@ public sealed class LayerOperationsTests
     {
         var mixed = LayerOperations.Add(Stacked, new RulesLayer("k", "K", "kid")) with { Stack = [new LayerItem("k"), .. Stacked.Stack] };
 
-        mixed.Enabled.Select(l => l.Id).ShouldBe(["a", "b", "d", "k"]);
-        Order(LayerOperations.Through(mixed, "b")).ShouldBe("(k),a,b,(c),(d)");
+        mixed.Enabled(TestOrder.Plain).Select(l => l.Id).ShouldBe(["a", "b", "d", "k"]);
+        Order(LayerOperations.Through(mixed, "b", TestOrder.Plain)).ShouldBe("(k),a,b,(c),(d)");
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class LayerOperationsTests
         Order(LayerOperations.SetEnabled(Stacked, "c", true)).ShouldBe("a,b,c,d");
         LayerOperations.Rename(Stacked, "d", "Top").Layers.Single(l => l.Id == "d").Name.ShouldBe("Top");
         LayerOperations.Activate(Stacked, "d").ActiveLayer.ShouldBe("d");
-        Order(LayerOperations.Through(Stacked, "b")).ShouldBe("a,b,(c),(d)");
+        Order(LayerOperations.Through(Stacked, "b", TestOrder.Plain)).ShouldBe("a,b,(c),(d)");
         LayerOperations.NewId(Stacked).ShouldBe("5");
         LayerOperations.NewId(Stacked with { Layers = [new RulesLayer("1", "1", EspWriter.Id)] }).ShouldBe("2");
     }

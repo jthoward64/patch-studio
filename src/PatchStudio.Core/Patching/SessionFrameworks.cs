@@ -7,6 +7,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Patching;
@@ -32,6 +33,9 @@ internal sealed class SessionFrameworks
     }
 
     public PatcherSessions Patchers { get; }
+
+    /// <summary>The order the game applies the project's sections in.</summary>
+    public LayerOrder Order => field ??= LayerSections.Order(Patchers);
 
     /// <summary>The runtime frameworks over the modlist as installed, with the project's framework layers.</summary>
     public RuntimeChain Runtime { get; }

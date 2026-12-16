@@ -40,9 +40,9 @@ public sealed class RunRecipesTests
             () => project.Session!.Replay.Traits.GetValueOrDefault(fixture.Armor)?.ContainsKey("p:fresh") == true, "the run's Trait",
             () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
         project.Session!.Replay.Traits[fixture.Armor].Keys.ShouldBe(["p:fresh"]);
-        project.Project.Actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new RemoveKeyword(new KeywordForm(fixture.Old)));
+        project.Project.Actions(TestOrder.Plain).OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new RemoveKeyword(new KeywordForm(fixture.Old)));
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class RunRecipesTests
         await project.RunRecipesFor.Execute([.. project.Records.Rows]).ToTask().ConfigureAwait(true);
 
         shown.Count.ShouldBe(2);
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         fixture.Asked.ShouldBe(0);
         var second = new RunRecipesViewModel(project.Session!.Patchers, new Dictionary<string, int> { ["Armor"] = 1 });
         second.Types.Select(t => (t.Id, t.Name)).ShouldBe(

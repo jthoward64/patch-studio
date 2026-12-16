@@ -158,7 +158,7 @@ public sealed class RuleImportViewModelTests
         await import.Import.Execute().ToTask().ConfigureAwait(true);
 
         import.Result.ShouldBe(Formats.Format(Formats.ImportUnmatched, Formats.Format(Formats.RuleImportDone, 2, 2), 1));
-        project.Project.Actions.OfType<AddRule>().Select(a => a.Rule.Source!.Path)
+        project.Project.Actions(TestOrder.Plain).OfType<AddRule>().Select(a => a.Rule.Source!.Path)
             .ShouldBe(["SKSE/Plugins/SkyPatcher/armor/AND Female/Missing.esp.ini", "SKSE/Plugins/SkyPatcher/armor/extra.ini"], ignoreOrder: true);
     });
 

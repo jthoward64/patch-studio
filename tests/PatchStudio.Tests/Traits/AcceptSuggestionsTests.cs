@@ -34,7 +34,7 @@ public sealed class AcceptSuggestionsTests
             .ConfigureAwait(true);
         cuirasses.ShouldAllBe(c => project.Session!.Replay.Traits[c].Keys.Order().SequenceEqual(SturdyCuirasses.Accepted));
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class AcceptSuggestionsTests
 
         await ProjectSetup.ApplySuggestions(project, [.. project.Records!.Rows]).ConfigureAwait(true);
 
-        project.Project.Actions.ShouldNotContain(a => a is SetFlag);
+        project.Project.Actions(TestOrder.Plain).ShouldNotContain(a => a is SetFlag);
         project.Records.Rows.Single().Flag.ShouldBe(FlagKind.None);
         project.Problems.ShouldBeEmpty();
     });
@@ -119,7 +119,7 @@ public sealed class AcceptSuggestionsTests
         release.Set();
         await applying.ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         await Ui.Until(() => project.Busy!.Shown is null, "the work to stop showing").ConfigureAwait(true);
     });
 
@@ -206,7 +206,7 @@ public sealed class AcceptSuggestionsTests
         release.Set();
         await applying.ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 
     [Fact]
@@ -220,7 +220,7 @@ public sealed class AcceptSuggestionsTests
 
         await project.Act.Execute([new SetFlag(FlagKind.Done, [held])]).ToTask().ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 
     private static FakePatcher Clashing() =>
@@ -262,7 +262,7 @@ public sealed class AcceptSuggestionsTests
         await ProjectSetup.ApplySuggestions(project, [.. project.Records!.Rows]).ConfigureAwait(true);
 
         shown.ShouldBe([Punctuation.Labeled("Broken", ProblemText.Of(new UnreadableFile("Meshes/test/broken.nif", FileKind.Nif, FileFault.DoesNotParse)))]);
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, int armors, FakePatcher? patcher = null, SessionOptions? options = null)

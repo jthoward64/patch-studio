@@ -89,7 +89,7 @@ internal sealed class SessionHistory
                 {
                     throw new InexpressibleStepException(active.Id, [], false, [active.Target]) { Generated = true };
                 }
-                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, active.Id, resolved).Actions;
+                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, active.Id, resolved).Actions(State.Frameworks.Order);
                 var resolved = TraitGestures.Resolve(
                     step, active.Rules, (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                 _history.Do(LayerEdits.Apply(project, active.Id, resolved));
@@ -119,7 +119,7 @@ internal sealed class SessionHistory
             () =>
             {
                 var project = LayerOperations.Add(_history.Current, made);
-                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, id, resolved).Actions;
+                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, id, resolved).Actions(State.Frameworks.Order);
                 var resolved = TraitGestures.Resolve(
                     step, [], (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                 var filled = LayerEdits.Apply(project, id, resolved);
@@ -167,7 +167,7 @@ internal sealed class SessionHistory
                 var project = LayerOperations.Rerun(current, id, kept, only is null ? [] : old.Created, run) is var emptied
                     ? emptied with { Layers = [.. emptied.Layers.Select(l => l.Id == id ? l with { Run = null } : l)] }
                     : current;
-                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, id, resolved).Actions;
+                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, id, resolved).Actions(State.Frameworks.Order);
                 var resolved = TraitGestures.Resolve(
                     step, kept, (soFar, records) => Trial(With(soFar), records), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                 var filled = LayerEdits.Apply(project, id, resolved);
@@ -264,10 +264,10 @@ internal sealed class SessionHistory
         var edits = s.Replay.ByLayer;
         return
         [
-            .. s.Project.Enabled.Where(l => l.Run?.Generator == "import:rules").Select(l => (Layer: l, Files: StillInstalled(l)))
+            .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run?.Generator == "import:rules").Select(l => (Layer: l, Files: StillInstalled(l)))
                 .Where(l => l.Files.Count > 0)
                 .Select(l => new OriginalsStillActive(l.Layer.Name, l.Files, edits[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())),
-            .. s.Project.Enabled.Select(l => (Layer: l, Writer: writers.FirstOrDefault(w => w.Info.Id == l.Target)))
+            .. s.Project.Enabled(s.Frameworks.Order).Select(l => (Layer: l, Writer: writers.FirstOrDefault(w => w.Info.Id == l.Target)))
                 .Select(l => (l.Layer, Edits: edits[l.Layer.Id].Select(e => e.Edit).Distinct().Where(e => l.Writer is null || !Holds(l.Writer, e)).ToList()))
                 .Where(l => l.Edits.Count > 0)
                 .Select(l => new LayerCannotExpress(l.Layer.Name, writers.FirstOrDefault(w => w.Info.Id == l.Layer.Target)?.Info ?? new Contract.WriterInfo(l.Layer.Target, l.Layer.Target), l.Edits)),
@@ -301,7 +301,7 @@ internal sealed class SessionHistory
             catch
             {
                 _history.Restore(mark);
-                _records.Create(_history.Current.Actions);
+                _records.Create(_history.Current.Actions(State.Frameworks.Order));
                 _replay.Forget();
                 throw;
             }
@@ -317,7 +317,7 @@ internal sealed class SessionHistory
         var rebuild = ++_rebuild;
         _cancelRebuild?.Invoke();
         _cancelRebuild = null;
-        if (state.Frameworks.Layers.Edits.Count == 0 && state.Project.Enabled.All(l => l.Framework is null))
+        if (state.Frameworks.Layers.Edits.Count == 0 && state.Project.Enabled(state.Frameworks.Order).All(l => l.Framework is null))
         {
             return;
         }
@@ -377,13 +377,13 @@ internal sealed class SessionHistory
     {
         var started = Since.Now();
         var project = _history.Current;
-        var actions = project.Actions;
         var frameworks = before.Frameworks;
         if (frameworks.PluginsOnly != project.PluginsOnly)
         {
             frameworks = frameworks.Reading(project.PluginsOnly);
             _replay.Forget();
         }
+        var actions = project.Actions(frameworks.Order);
         var (createProblems, recreated) = _records.Create(actions);
         _records.Resolve(actions.Skip(Shared(before.Actions, actions)).SelectMany(ActionTargets.Of));
         var replay = _replay.Apply(actions, frameworks.Patchers, recreated, progress, LayerMasks.Of(project)).With(createProblems).With(project.Dismissals, before.Replay);
@@ -442,7 +442,7 @@ internal sealed class SessionHistory
         var bare = state.Project with { Layers = [.. state.Project.Layers.Select(l => l.Id == layer ? l with { Mask = [] } : l)] };
         var records = masked.Mask.Select(m => m.Record).ToHashSet();
         _records.Resolve(records);
-        var trial = _replay.Trial(bare.Actions, state.Frameworks.Patchers, records, LayerMasks.Of(bare));
+        var trial = _replay.Trial(bare.Actions(state.Frameworks.Order), state.Frameworks.Patchers, records, LayerMasks.Of(bare));
         var given = trial.ByLayer[layer].ToLookup(e => e.Edit.Target);
         var traits = masked.Rules.SelectMany(r => r.Changes.OfType<Contract.Edits.HasTrait>()).Select(t => t.Trait).ToHashSet(StringComparer.Ordinal);
         bool Used(MaskEntry entry) => entry.Part is not { } part

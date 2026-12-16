@@ -135,7 +135,7 @@ public sealed class NewRecordTests
 
         await Ui.Until(() => records.Selected?.Record.EditorId == "PS_New", "the new record listed and selected", () => records.Selected?.Record.EditorId ?? "none").ConfigureAwait(true);
         var created = project.Project.Active!.Created.Single().Record;
-        project.Project.Actions[0].ShouldBe(new CreateRecord(type, created, "PS_New"));
+        project.Project.Actions(TestOrder.Plain)[0].ShouldBe(new CreateRecord(type, created, "PS_New"));
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe(records.Kind!.Named ? [new Edit(created, new SetName("Fresh"))] : []);
     });
 

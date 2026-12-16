@@ -20,8 +20,9 @@ internal sealed class LayerOfferViewModel : ReactiveObject
 {
     /// <param name="refused">The refusal.</param>
     /// <param name="project">The project.</param>
+    /// <param name="order">The order the game applies the project's sections in.</param>
     /// <param name="writers">Every writer.</param>
-    public LayerOfferViewModel(InexpressibleStepException refused, Project project, IReadOnlyList<IWriter> writers)
+    public LayerOfferViewModel(InexpressibleStepException refused, Project project, LayerOrder order, IReadOnlyList<IWriter> writers)
     {
         var info = writers.Select(w => w.Info).ToDictionary(w => w.Id, StringComparer.Ordinal);
         var active = project.Layers.FirstOrDefault(l => l.Id == refused.Layer);
@@ -33,7 +34,7 @@ internal sealed class LayerOfferViewModel : ReactiveObject
         var targets = refused.Targets.Where(info.ContainsKey).ToList();
         List<LayerOption> existing =
         [
-            .. project.Enabled.Where(l => l.Run is null && targets.Contains(l.Target)).OrderBy(l => targets.IndexOf(l.Target))
+            .. project.Enabled(order).Where(l => l.Run is null && targets.Contains(l.Target)).OrderBy(l => targets.IndexOf(l.Target))
                 .Select(l => new LayerOption(Punctuation.Labeled(l.Name, WriterText.Name(info[l.Target])), l.Id, null)),
         ];
         List<LayerOption> made = [.. targets.Select(t => new LayerOption(Formats.Format(Formats.LayerOfferNew, WriterText.Name(info[t])), null, info[t]))];

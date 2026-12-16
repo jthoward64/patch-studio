@@ -592,7 +592,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         catch (InexpressibleStepException refused) when (refused.NewLayer)
         {
-            var offer = new LayerOfferViewModel(refused, session.Project, session.Writers);
+            var offer = new LayerOfferViewModel(refused, session.Project, session.LayerOrder, session.Writers);
             if (offer.Options.Count == 0)
             {
                 throw;
@@ -614,7 +614,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         catch (InexpressibleStepException refused)
         {
-            var offer = new LayerOfferViewModel(refused, session.Project, session.Writers);
+            var offer = new LayerOfferViewModel(refused, session.Project, session.LayerOrder, session.Writers);
             if (offer.Options.Count == 0)
             {
                 throw;

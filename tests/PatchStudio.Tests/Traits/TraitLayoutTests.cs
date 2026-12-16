@@ -37,11 +37,11 @@ public sealed class TraitLayoutTests
         await Ui.Until(() => project.IsDirty, "the pick to change the project").ConfigureAwait(true);
         await Shows(project, "Heavy").ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBe([Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Actions.Comparer);
+        project.Project.Actions(TestOrder.Plain).ShouldBe([Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Actions.Comparer);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the change to be undone").ConfigureAwait(true);
         await Shows(project, "Light").ConfigureAwait(true);
-        project.Project.Actions.ShouldBeEmpty();
+        project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
     });
 
     [Fact]

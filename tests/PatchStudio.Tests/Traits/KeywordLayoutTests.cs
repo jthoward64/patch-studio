@@ -48,7 +48,7 @@ public sealed class KeywordLayoutTests
         await vendor.Toggles.Single().Toggle.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => TraitTree.SelectNamed(project.Traits!, "Vendor")!.Toggles.Single().IsChecked == true, "the toggle to show on").ConfigureAwait(true);
 
-        project.Project.Actions.ShouldBe([Actions.Applied("vanilla:VendorNoSale", plate.FormKey)], Actions.Comparer);
+        project.Project.Actions(TestOrder.Plain).ShouldBe([Actions.Applied("vanilla:VendorNoSale", plate.FormKey)], Actions.Comparer);
         TraitTree.SelectNamed(project.Traits!, "Vendor")!.Dropdown.Selected!.Key.ShouldBe("vanilla:VendorItemArmor");
     });
 
@@ -70,7 +70,7 @@ public sealed class KeywordLayoutTests
 
         List(project)!.Adding = List(project)!.Choices.Single(c => c.Key == "vanilla:LocTypeFarm");
         await Ui.Until(() => Chips(project).Contains("vanilla:LocTypeFarm"), "the added type to become a chip").ConfigureAwait(true);
-        project.Project.Actions.ShouldBe([Actions.Applied("vanilla:LocTypeFarm", town.FormKey)], Actions.Comparer);
+        project.Project.Actions(TestOrder.Plain).ShouldBe([Actions.Applied("vanilla:LocTypeFarm", town.FormKey)], Actions.Comparer);
         List(project)!.Choices.Count.ShouldBe(7);
 
         await List(project)!.Chips.Single(c => c.State.Trait.QualifiedName == "vanilla:LocTypeFarm").Toggle.Execute().ToTask().ConfigureAwait(true);

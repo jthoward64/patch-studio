@@ -20,6 +20,6 @@ public sealed class BipedSlotProjectFileTests
 
         ProjectFolder.Save(path, Project.Of(actions));
 
-        ProjectFolder.Load(path).Unwrap().Project.Actions.ShouldBe(actions);
+        ProjectFolder.Load(path).Unwrap().Project.Actions(TestOrder.Plain).ShouldBe(actions);
     }
 }

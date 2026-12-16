@@ -35,14 +35,14 @@ public sealed class DistributeTests
         distribute.Given.Adding = distribute.Given.Choices.First(c => c.Label == Punctuation.Qualified("BanditFaction", Strings.DistributeFaction));
         await Ui.Until(() => distribute.Given.Chips.Count == 1, "the faction given the helmet").ConfigureAwait(true);
 
-        var rule = ProjectReplay.Rules(project.Session!.Project.Actions).ShouldHaveSingleItem();
+        var rule = ProjectReplay.Rules(project.Session!.Project.Actions(TestOrder.Plain)).ShouldHaveSingleItem();
         rule.ShouldBe(new Rule(new AllOf([new RecordTypeIs("Npc"), new InList(RecordList.Factions, bandits.FormKey)]), [new DistributeItem(helmet.FormKey, Count: 2)]));
         var chip = distribute.Given.Chips.Single();
         chip.Label.ShouldBe(Formats.Format(Formats.DistributeTimes, Punctuation.Qualified("BanditFaction", Strings.DistributeFaction), 2));
         chip.IsPartial.ShouldBeFalse();
         await distribute.Given.Change.Execute(chip.Remove).ToTask().ConfigureAwait(true);
         await Ui.Until(() => distribute.Given.Chips.Count == 0, "the faction's rule taken back").ConfigureAwait(true);
-        ProjectReplay.Rules(project.Session.Project.Actions).ShouldBeEmpty();
+        ProjectReplay.Rules(project.Session.Project.Actions(TestOrder.Plain)).ShouldBeEmpty();
     });
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class DistributeTests
         distribute.Given.Adding = distribute.Given.Choices.Single();
         await Ui.Until(() => distribute.Given.Chips.Count == 1, "the list given the helmet").ConfigureAwait(true);
 
-        ProjectReplay.Rules(project.Session!.Project.Actions).ShouldBe([Rule.For(new Edit(list.FormKey, new DistributeItem(helmet.FormKey, 5, 2)))]);
+        ProjectReplay.Rules(project.Session!.Project.Actions(TestOrder.Plain)).ShouldBe([Rule.For(new Edit(list.FormKey, new DistributeItem(helmet.FormKey, 5, 2)))]);
         distribute.Message.ShouldBeNull();
         distribute.Given.Chips.Single().Label.ShouldBe(Formats.Format(Formats.DistributeTimes,
             Formats.Format(Formats.DistributeAtLevel, Punctuation.Qualified("LItemHelmets", Strings.DistributeLeveledList), 5), 2));
@@ -139,7 +139,7 @@ public sealed class DistributeTests
         await distribute.Given.Change.Execute(distribute.Given.Chips.Single().Fill).ToTask().ConfigureAwait(true);
         await Ui.Until(() => distribute.Given.Chips.SingleOrDefault() is { IsPartial: false }, "the faction given both perks").ConfigureAwait(true);
 
-        ProjectReplay.Rules(project.Session!.Project.Actions).ShouldBe(
+        ProjectReplay.Rules(project.Session!.Project.Actions(TestOrder.Plain)).ShouldBe(
             [.. new[] { armsman, agile }.Select(p => new Rule(new AllOf([new RecordTypeIs("Npc"), new InList(RecordList.Factions, bandits.FormKey)]), [new AddEntry(RecordList.Perks, p.FormKey, 1)]))],
             ignoreOrder: true);
     });
@@ -211,7 +211,7 @@ public sealed class DistributeTests
         await Ui.Until(() => distribute.Given.Chips.Count == 1, "the form list given the helmet").ConfigureAwait(true);
 
         var list = project.Session!.Project.Active!.Created.Single(c => c.EditorId == "PS_Helmets").Record;
-        ProjectReplay.Rules(project.Session!.Project.Actions).ShouldBe([new Rule(new FormIs(list), [new AddToFormList(helmet.FormKey)])]);
+        ProjectReplay.Rules(project.Session!.Project.Actions(TestOrder.Plain)).ShouldBe([new Rule(new FormIs(list), [new AddToFormList(helmet.FormKey)])]);
         distribute.Given.Chips.Single().Label.ShouldBe(Punctuation.Qualified("PS_Helmets", Strings.DistributeFormList));
         var output = Path.Combine(game.Tree.Root, "out");
         project.Session.ExportAs(Core.Export.ExportFormat.Plugin, output, "Out").Problems.ShouldBeEmpty();

@@ -57,10 +57,10 @@ public sealed class DistributionEndToEndTests
 
         session.IntoNewLayer("spid");
 
-        session.Do(Distributions.Give(group, [sword.FormKey], "Weapon", ProjectReplay.Rules(session.Project.Actions))).Problems.ShouldBeEmpty();
+        session.Do(Distributions.Give(group, [sword.FormKey], "Weapon", ProjectReplay.Rules(session.Project.Actions(TestOrder.Plain)))).Problems.ShouldBeEmpty();
         var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
-        Distributions.Of(ProjectReplay.Rules(session.Project.Actions), new HashSet<FormKey> { sword.FormKey }).ShouldHaveSingleItem().Target.ShouldBe(group);
+        Distributions.Of(ProjectReplay.Rules(session.Project.Actions(TestOrder.Plain)), new HashSet<FormKey> { sword.FormKey }).ShouldHaveSingleItem().Target.ShouldBe(group);
         game.Tree.Lines("out/Out_DISTR.ini").ShouldContain("Item = 0x800~Goods.esp|ActorTypeNPC|NONE|NONE|NONE|2");
         game.Files("Out", "Out_DISTR.ini", File.ReadAllText(game.Tree.Path("out/Out_DISTR.ini")));
         var recruit = game.Mod("Later").Npcs.AddNew("Recruit");

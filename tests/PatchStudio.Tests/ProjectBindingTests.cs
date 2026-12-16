@@ -109,7 +109,7 @@ public sealed class ProjectBindingTests
         await unbound.Rebind.Execute().ToTask().ConfigureAwait(true);
 
         var rebound = unbound.Project!;
-        rebound.Session.ShouldNotBeNull().Project.Actions.Count.ShouldBe(1);
+        rebound.Session.ShouldNotBeNull().Project.Actions(TestOrder.Plain).Count.ShouldBe(1);
         rebound.ReadOnly.ShouldBeFalse();
         rebound.Session.Replay.Problems.ShouldBeEmpty();
         notice.ShouldNotBeNull().Intro.ShouldBe(Formats.Format(Formats.RebindSummary, ModlistNames.Of(modlist), 0, 0));

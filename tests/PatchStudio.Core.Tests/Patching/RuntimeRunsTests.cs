@@ -114,6 +114,39 @@ public sealed class RuntimeRunsTests
         expanded[cuirass.FormKey].ShouldBe(2);
     }
 
+    [Fact]
+    public async Task RunAgainBelowALayerAFrameworkThatReadsOtherRecordsOnlyOnceItsLayerIsRebuiltReadsThemAsBelow()
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var cuirass = armory.Armors.AddNew("Cuirass");
+        cuirass.Name = "Cuirass";
+        var sword = armory.Weapons.AddNew("Sword");
+        sword.Name = "Sword";
+        var hood = armory.Armors.AddNew("Hood");
+        var keyword = armory.Keywords.AddNew("Kw");
+        var project = new Project(
+            "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Lines.Id), new RulesLayer("top", "Top", EspWriter.Id)],
+            [new LayerItem("p"), new LayerItem("f"), new LayerItem("top")], "top");
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), project, [new Lines()]);
+        session.Do([new AddRule(new Edit(sword.FormKey, new SetName("Blade")))]);
+        await session.Settled();
+        session.Edit(p => LayerOperations.Activate(p, "f"));
+        using var hold = new ManualResetEventSlim();
+        session.Rebuilding = () => hold.Wait(TestContext.Current.CancellationToken);
+        session.Do([new AddRule(new Edit(hood.FormKey, new AddKeyword(new KeywordForm(keyword.FormKey))))]);
+        var armor = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records.Where(r => r.FormKey == cuirass.FormKey)).Single();
+        var ask = new SuggestionAsk([.. session.Patchers.Recipes], Running: true);
+        Named(session.RunRecipes([armor], ask, null, "top", TestContext.Current.CancellationToken)).ShouldBe(["As Cuirass"]);
+
+        hold.Set();
+        await session.Settled();
+
+        Named(session.RunRecipes([armor], ask, null, "top", TestContext.Current.CancellationToken)).ShouldBe(["As Cuirass of Sword"]);
+    }
+
+    private static List<string> Named(RecipeRun run) => [.. run.Made.OfType<AddRule>().SelectMany(a => a.Rule.Changes).OfType<SetName>().Select(n => n.Name)];
+
     // a framework counting the records it runs on, and a Recipe looking up another armor by its form
     private sealed class Looking(FormKey other, ConcurrentDictionary<FormKey, int> expanded) : IPatcher
     {
@@ -202,6 +235,71 @@ public sealed class RuntimeRunsTests
             public RecipeInfo Info { get; } = new("names", "Names");
 
             public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string> { "Armor", "MiscItem" };
+
+            public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) => [];
+
+            public IEnumerable<Edit> Edits(IRecordContext record, RecipeAsk ask) => [new Edit(record.FormKey, new SetName($"As {record.Name}"))];
+        }
+    }
+
+    // writes each keyword it is given as a line of a file under Lines/, and in game, once any such line is installed, names armors after every sword,
+    // and a Recipe naming each record as the records below leave it
+    private sealed class Lines : IPatcher
+    {
+        public const string Id = "lines";
+
+        public PatcherManifest Manifest { get; } = new(Id, Id, new Version(1, 0), HostContract.Version);
+
+        public RuleFilePlaces? RuleFilePlaces { get; } = new(["Lines"], []);
+
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) =>
+            PatcherOpening.Opened(new Session(modlist.FilesUnder("Lines").Any(p => p.EndsWith("_lines.txt", StringComparison.OrdinalIgnoreCase))));
+
+        private sealed class Session(bool lined) : IPatcherSession, IWriter
+        {
+            public WriterInfo Info { get; } = new(Id, Id);
+
+            public IReadOnlyList<IWriter> Writers => [this];
+
+            public IReadOnlyList<ITrait> Traits => [];
+
+            public IReadOnlyList<IRecipe> Recipes { get; } = [new Naming()];
+
+            public IReadOnlyList<IRuntimeLayer> RuntimeLayers { get; } = [new Layer(lined)];
+
+            public bool CanExpress(Edit edit, IRecordContext target) => edit.Change is AddKeyword { Keyword: KeywordForm };
+
+            public WriteResult Write(WriteRequest request)
+            {
+                var path = $"Lines/{request.Name}_lines.txt";
+                request.Output.WriteLines(path, request.Edits.Select(e => $"{e.Target} {((KeywordForm)((AddKeyword)e.Change).Keyword).FormKey}"));
+                return new([path], []);
+            }
+        }
+
+        private sealed class Layer(bool lined) : IRuntimeLayer
+        {
+            private IRuntimeRecords? _records;
+
+            public RuntimeLayerInfo Info { get; } = new(
+                Id, new HashSet<Type> { typeof(SetName) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "lines.dll"), Reads: lined ? new HashSet<string> { "Weapon" } : null,
+                ReadsChange: new HashSet<string> { "Armor" }, Types: new HashSet<string> { "Armor" });
+
+            public IReadOnlyList<string> Problems => [];
+
+            public void Connect(IRuntimeRecords records) => _records = records;
+
+            public IEnumerable<RuntimeEdit> Expand(IRecordContext record) =>
+                lined ? [new RuntimeEdit(new Edit(record.FormKey, new SetName($"{record.Name} of {string.Join(',', _records!.All("Weapon").Select(w => w.Name))}")), new RuleSource("lines.dll", 1))] : [];
+        }
+
+        private sealed class Naming : IRecipe
+        {
+            IReadOnlySet<string> IRecipe.Traits { get; } = new HashSet<string>();
+
+            public RecipeInfo Info { get; } = new("names", "Names");
+
+            public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string> { "Armor" };
 
             public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) => [];
 

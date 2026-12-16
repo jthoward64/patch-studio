@@ -29,7 +29,7 @@ public sealed class ProjectSession
     private readonly Lazy<SessionCoverage>? _coverage;
     private readonly Caching.RecordTypesCache _recordTypes;
     // which record types frameworks reading across records may leave otherwise below than live, by the layers below
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, ReadersApart> _readersApart = [];
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionFrameworks, System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, ReadersApart>> _readersApart = [];
     private readonly ReadBack _readBack = new();
     private readonly SynthesisGenerator _synthesis;
 
@@ -344,7 +344,7 @@ public sealed class ProjectSession
         {
             return [];
         }
-        var apart = !below.Whole && (below.Differing.Contains(record.FormKey) || _readersApart.GetValue(below, b => new(state.Frameworks, b, MayBe)).Of(record.RecordType));
+        var apart = !below.Whole && (below.Differing.Contains(record.FormKey) || _readersApart.GetValue(state.Frameworks, _ => []).GetValue(below, b => new(state.Frameworks, b, MayBe)).Of(record.RecordType));
         return state.Frameworks.Installed(record, apart ? below.EditsOn : state.Replay.EditsOn);
     }
 

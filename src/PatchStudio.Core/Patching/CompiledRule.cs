@@ -12,8 +12,14 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Match">The compiled filter; null when it only names forms.</param>
 /// <param name="Forms">The records it is limited to, in order; null when it names none.</param>
 /// <param name="Types">The record types it is limited to when it names no records; null when it names neither.</param>
-internal sealed record CompiledRule(RecordMatch? Match, IReadOnlyList<FormKey>? Forms, IReadOnlyList<string>? Types)
+internal sealed class CompiledRule(RecordMatch? Match, IReadOnlyList<FormKey>? Forms, IReadOnlyList<string>? Types)
 {
+    public RecordMatch? Match { get; } = Match;
+
+    public IReadOnlyList<FormKey>? Forms { get; } = Forms;
+
+    public IReadOnlyList<string>? Types { get; } = Types;
+
     private const int Scanned = 16;
 
     private Dictionary<FormKey, int>? _places;

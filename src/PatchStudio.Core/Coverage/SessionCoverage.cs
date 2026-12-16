@@ -35,6 +35,9 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     // a measure's name, or null for one that cannot be named whole
     private static readonly ConditionalWeakTable<object, string?> MeasureKeys = [];
 
+    // a list of checks' key, by the list; a list asked for again is keyed once
+    private static readonly ConditionalWeakTable<IReadOnlyList<CoverageCheck>, string> ChecksKeys = [];
+
     private readonly ByteGenerations<string, Lazy<Cast>> _results = new(generation, StringComparer.Ordinal);
     // counted, not sized: a body grows as its checks' rays are kept
     private readonly ByteGenerations<string, Lazy<NakedBody>> _bodies = new(bodies, StringComparer.Ordinal);
@@ -81,6 +84,18 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     /// <summary>Writes the measured values to their file now rather than shortly after the last was added.</summary>
     public void SaveValues() => _values.Save();
 
+    // checks are records, whose text names every value, so equal checks give equal keys
+    private static string ChecksKey(IReadOnlyList<CoverageCheck> checks)
+    {
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        foreach (var check in checks)
+        {
+            hash.AppendData(System.Text.Encoding.UTF8.GetBytes(check.ToString()));
+            hash.AppendData("\n"u8);
+        }
+        return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
     private static string? Named(object measure)
     {
         try
@@ -108,8 +123,7 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     // the key the checks' cast is cached under, kept as asked for the record and wearer
     private string Ask(IRecordContext record, MaleFemaleGender sex, Worn wearer, IReadOnlyList<CoverageCheck> checks)
     {
-        // checks are records, whose text names every value, so equal checks give equal keys
-        var key = string.Join("\n", [wearer.Meshes, .. checks.Select(c => c.ToString())]);
+        var key = $"{wearer.Meshes}\n{ChecksKeys.GetValue(checks, ChecksKey)}";
         var askedKey = (record.FormKey, sex, session.EditVersion);
         if (!_asked.TryGet(askedKey, out var asked))
         {

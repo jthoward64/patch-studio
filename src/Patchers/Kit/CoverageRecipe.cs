@@ -17,6 +17,10 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
 {
     private readonly IReadOnlyList<CoverageRule> _rules = learned?.Over(written) ?? written;
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(Mutagen.Bethesda.Plugins.Records.MaleFemaleGender, bool, string), (IReadOnlyList<CoverageMeasure>, IReadOnlyList<CoverageCheck>, bool)> _asked = new();
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<LearnedReading, LearnedReading> _readings = new();
+
     public RecipeInfo Info => info;
 
     public RecipeType Type => RecipeTypes.Coverage;
@@ -73,18 +77,15 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
     private (List<RuleOutcome> Outcomes, Dictionary<string, double>? Features)? Weigh(IRecordContext record, IGrouping<Mutagen.Bethesda.Plugins.Records.MaleFemaleGender, CoverageRule> sexRules, bool features)
     {
         var gated = sexRules.Where(r => r.Requires?.Holds(record) == false).ToHashSet();
-        // measures are records, so the same measure in different rules is one
-        List<CoverageMeasure> asked = [.. sexRules.Where(r => !gated.Contains(r)).SelectMany(r => r.Terms.Concat(r.Reported ?? [])).Select(t => t.Measure).Distinct()];
         var wearer = sexRules.Key;
-        var learns = asked.OfType<LearnedLikelihood>().Any();
+        var (asked, checks, learns) = Asked(wearer, sexRules, gated, features);
         var about = learns ? string.Join(",", CoverageFeatures.About(record, modlist).Keys.Order(StringComparer.Ordinal)) : "";
         // a likelihood is asked for by what it depends on, and the cloth readings behind it only when they are wanted themselves
         List<object> passed =
         [
-            .. asked.Select(m => m is LearnedLikelihood l ? new LearnedReading(l.Head, learned!.Model.Id, wearer, about) : (object)m),
+            .. asked.Select(m => m is LearnedLikelihood l ? Reading(new LearnedReading(l.Head, learned!.Model.Id, wearer, about)) : (object)m),
             .. features ? CoverageFeatures.Raw.Select(r => r.Measure) : [],
         ];
-        var checks = asked.Concat(learns || features ? CoverageFeatures.Raw.Select(r => r.Measure) : []).SelectMany(m => m.Checks).Distinct().ToList();
         if (coverage.Measure(record, wearer, checks, passed, results =>
         {
             var byCheck = checks.Zip(results).ToDictionary(p => p.First, p => p.Second);
@@ -115,6 +116,25 @@ public sealed class CoverageRecipe(RecipeInfo info, ICoverage coverage, IReadOnl
                 : new RuleOutcome(rule, false, [.. rule.Terms.Select(t => (t, values[t.Measure]))], [.. (rule.Reported ?? []).Select(t => (t, values[t.Measure]))])),
         ];
         return (OnePerGroup(Outranked(outcomes)), read);
+    }
+
+    // one instance for equal readings, so the host names each once
+    private LearnedReading Reading(LearnedReading reading) => _readings.GetOrAdd(reading, reading);
+
+    // the measures the rules not gated ask for, and the checks behind them and, when wanted, the cloth readings'; once per wearer and set of rules gated
+    private (IReadOnlyList<CoverageMeasure> Asked, IReadOnlyList<CoverageCheck> Checks, bool Learns) Asked(
+        Mutagen.Bethesda.Plugins.Records.MaleFemaleGender wearer, IEnumerable<CoverageRule> rules, HashSet<CoverageRule> gated, bool features)
+    {
+        var key = (wearer, features, string.Join(',', _rules.Select((r, i) => gated.Contains(r) ? i : -1).Where(i => i >= 0)));
+        if (_asked.TryGetValue(key, out var known))
+        {
+            return known;
+        }
+        // measures are records, so the same measure in different rules is one
+        List<CoverageMeasure> asked = [.. rules.Where(r => !gated.Contains(r)).SelectMany(r => r.Terms.Concat(r.Reported ?? [])).Select(t => t.Measure).Distinct()];
+        var learns = asked.OfType<LearnedLikelihood>().Any();
+        List<CoverageCheck> checks = [.. asked.Concat(learns || features ? CoverageFeatures.Raw.Select(r => r.Measure) : []).SelectMany(m => m.Checks).Distinct()];
+        return _asked.GetOrAdd(key, (asked, checks, learns));
     }
 
     // of the keywords holding for a wearer in one group, only the likeliest holds; one the model does not decide gives way

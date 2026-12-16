@@ -114,11 +114,19 @@ public static class TraitStates
         {
             bool Applied(IRecordContext r) => replay.Traits.TryGetValue(r.FormKey, out var on) && on.ContainsKey(trait.QualifiedName);
             // a gate says where a Trait may be added; a record having it already keeps it in view to be taken off
-            var applicable = effective.Where(r => Untrusted.Holds(static (t, r) => t.AppliesTo(r) || t.IsPresent(r), trait.Trait, r) || Applied(r)).ToList();
-            if (applicable.Count == 0)
+            List<int> at = [];
+            for (var i = 0; i < effective.Count; i++)
+            {
+                if (Untrusted.Holds(static (t, r) => t.AppliesTo(r) || t.IsPresent(r), trait.Trait, effective[i]) || Applied(effective[i]))
+                {
+                    at.Add(i);
+                }
+            }
+            if (at.Count == 0)
             {
                 return null;
             }
+            var applicable = at.ConvertAll(i => effective[i]);
             var present = applicable.Where(r => Applied(r) || Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, r)).Select(r => r.FormKey).ToHashSet();
             var applied = applicable.Where(Applied).Select(r => r.FormKey).ToHashSet();
             var given = applicable.Select(r => original[r.FormKey]).Where(r => Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, r)).Select(r => r.FormKey).ToHashSet();
@@ -134,13 +142,12 @@ public static class TraitStates
                 .. applied.SelectMany(r => replay.EditsOn[r]).Select(e => e.Origin.Own()).Where(o => o?.Trait == trait.QualifiedName)
                     .Select(o => AppliedRule.Of(o!.Rule, trait.QualifiedName)).OfType<RuleReason>().Distinct().Select(b => new AppliedRule(b, modOf?.Invoke(b.Rule.Path))),
             ];
-            // every Trait applying to all the records shares one list of them
-            var on = applicable.Count == selected.Length ? selected : Keys(applicable);
+            // every Trait shares one list of the records
+            IReadOnlyList<FormKey> on = at.Count == selected.Length ? selected : new RecordSubset(selected, [.. at]);
             return new TraitState(
                 trait, on, applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet(), givenBy, appliedBy);
         }
 
-        static FormKey[] Keys(List<IRecordContext> records) => [.. records.Select(r => r.FormKey)];
     }
 
     /// <summary>The records as runtime frameworks and then the project's Edits leave them.</summary>

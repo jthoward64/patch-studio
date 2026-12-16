@@ -31,7 +31,7 @@ public sealed class TraitStatesTests
     }
 
     [Fact]
-    public void TraitsApplyingToEveryRecordShareOneListOfThemAndOthersHoldOnlyTheirOwn()
+    public void TraitStatesShareOneListOfTheRecordsEachReadingItsOwnThroughIt()
     {
         var keyword = FakeRecords.Keyword("StatesShared");
         var a = FakeRecords.Armor("SharedA", "A");
@@ -44,7 +44,7 @@ public sealed class TraitStatesTests
         states["p:one"].Records.ShouldBe([a.FormKey, b.FormKey]);
         states["p:two"].Records.ShouldBeSameAs(states["p:one"].Records);
         states["p:one"].Records.ShouldBeOfType<FormKey[]>();
-        states["p:gated"].Records.ShouldBeOfType<FormKey[]>().ShouldBe([b.FormKey]);
+        states["p:gated"].Records.ShouldBeOfType<RecordSubset>().ShouldBe([b.FormKey]);
     }
 
     [Fact]

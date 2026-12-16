@@ -164,6 +164,15 @@ internal sealed partial class RecordEdits(IRecordContext record)
         DropObjectModProperties => RecordPart.None,
         AddEntry add => Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None,
         RemoveEntry remove => Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None,
+        AddNamingRuleEntry add => AddNamingEntry(add),
+        (AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues or ReplaceLinks or SetIngredient or RemoveIngredient or AddCondition or RemoveCondition
+            or AddToFormList or RemoveFromFormList or DistributeItem or RemoveItem or ClearItems or FrameworkAction or HasTrait or NotTrait or RenameObjectTemplates or CarryField) and var listed
+            => ChangeList(listed),
+    };
+
+    // the changes worked through a list of the record's, apart so that Apply makes no closure for the others
+    private RecordPart ChangeList(Change change) => change switch
+    {
         AddEffect add => ChangeEffects(e => e.Insert(add.First ? 0 : e.Count, new RecordEffect(add.Effect, add.Magnitude, add.Area, add.Duration, null))),
         RemoveEffect remove => ChangeEffects(e => e.RemoveAll(x => x.Effect == remove.Effect) > 0),
         ClearEffects => ChangeEffects(e =>
@@ -184,7 +193,6 @@ internal sealed partial class RecordEdits(IRecordContext record)
             return true;
         }),
         RemoveCondition remove => ChangeConditions(c => c.RemoveAll(x => x.Unplaced == remove.Condition.Unplaced) > 0),
-        AddNamingRuleEntry add => AddNamingEntry(add),
         AddToFormList add => ChangeFormList(l => Added(l, add.Item)),
         RemoveFromFormList remove => ChangeFormList(l => l.RemoveAll(f => f == remove.Item) > 0),
         DistributeItem item when !(item.Once && Holds(item.Item)) => ChangeItems(i => Added(i, Entry(item))),
@@ -192,6 +200,7 @@ internal sealed partial class RecordEdits(IRecordContext record)
         RemoveItem remove => ChangeItems(i => i.RemoveAll(e => remove.Takes(e.Item, e.Level, e.Count)) > 0),
         ClearItems => ChangeItems(i => i.RemoveAll(_ => true) > 0),
         DistributeItem or FrameworkAction or HasTrait or NotTrait or RenameObjectTemplates or CarryField => RecordPart.None,
+        _ => throw new System.Diagnostics.UnreachableException($"{change.GetType().Name} is applied by Apply"),
     };
 
     // an NPC keeps one number for a fixed level and thousandths of the player's; which of the two is set tells the flag

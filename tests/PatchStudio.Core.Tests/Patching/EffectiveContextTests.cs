@@ -39,6 +39,28 @@ public sealed class EffectiveContextTests
     }
 
     [Fact]
+    public void AKeywordOrFieldChangeAppliesWithoutAllocating()
+    {
+        var record = FakeRecords.Armor("Applied", "Applied");
+        var effective = EffectiveContext.Of(record, [], new TestModlist(GameRelease.SkyrimSE));
+        Change[] changes = [new AddKeyword(new RuntimeKeyword("AppliedTag")), new SetField(RecordField.Weight, 2)];
+        foreach (var change in changes)
+        {
+            effective.Apply(change);
+        }
+        var before = GC.GetAllocatedBytesForCurrentThread();
+
+        for (var i = 0; i < 1000; i++)
+        {
+            effective.Apply(changes[i % 2]);
+        }
+
+        // a few bytes once, never per change
+        (GC.GetAllocatedBytesForCurrentThread() - before).ShouldBeLessThan(1000);
+        (effective.HasKeyword("AppliedTag"), effective.Field(RecordField.Weight)).ShouldBe((true, 2));
+    }
+
+    [Fact]
     public void EditsApplyInOrderOnTopOfTheLoadOrder()
     {
         var old = FakeRecords.Keyword("Old");

@@ -22,6 +22,8 @@ internal sealed class ReplayEngine(
 
     private readonly Func<Contract.Rules.Rule, CompiledRule> _compile = CompiledRule.Cache(modlist);
     private readonly TypeRecords _types = new(ofType);
+    // the records of each type as each replay listed them
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ReplayResult, TypeRecords.Listing> _listings = [];
     // the records each step applied to
     private readonly Dictionary<ReplayStep, HashSet<FormKey>> _reached = [];
     private PatcherSessions? _sessions;
@@ -50,6 +52,7 @@ internal sealed class ReplayEngine(
         {
             _types.Forget();
         }
+        var types = _types.Current;
         var fresh = _index is null;
         var index = _index ??= new StepIndex(_compile, records, _types.Typed);
         var (removed, steps, foundAgain, flagsBefore) = index.Update(actions, recreated);
@@ -70,11 +73,11 @@ internal sealed class ReplayEngine(
             affected.UnionWith(step.Forms!.Where(f => index.NamedRecord(f) is not null));
         }
         affected.UnionWith(foundAgain);
-        affected.UnionWith(masked.Where(f => Context(index, f) is not null));
+        affected.UnionWith(masked.Where(f => Context(index, types, f) is not null));
 
         // a record of a type that steps were added for changes only from the first added step that matches it
         var addedOf = index.Types.ToDictionary(t => t, t => index.OfType(t).Where(p => added.Contains(index.Steps[p])).ToList(), StringComparer.Ordinal);
-        var probed = addedOf.Where(a => a.Value.Count > 0).SelectMany(a => _types.Of(a.Key).Keys).Where(k => !affected.Contains(k)).ToHashSet();
+        var probed = addedOf.Where(a => a.Value.Count > 0).SelectMany(a => types.Of(a.Key).Keys).Where(k => !affected.Contains(k)).ToHashSet();
 
         // a record's outcome depends only on it and the steps, so records are replayed side by side once every type is listed
         List<FormKey> keys = [.. probed, .. affected];
@@ -82,7 +85,7 @@ internal sealed class ReplayEngine(
         {
             foreach (var type in index.Types)
             {
-                _types.Of(type);
+                types.Of(type);
             }
         }
         var found = new (bool Changed, RecordOutcome? Outcome)[keys.Count];
@@ -93,7 +96,7 @@ internal sealed class ReplayEngine(
             {
                 progress?.Report((double)(replayed - 1) / keys.Count);
             }
-            found[i] = i < probed.Count ? Probed(keys[i]) : (true, Context(index, keys[i]) is { } record ? Run(index, record, sessions) : null);
+            found[i] = i < probed.Count ? Probed(keys[i]) : (true, Context(index, types, keys[i]) is { } record ? Run(index, types, record, sessions) : null);
         }));
         var changes = new Dictionary<FormKey, RecordOutcome?>();
         for (var i = 0; i < keys.Count; i++)
@@ -105,7 +108,7 @@ internal sealed class ReplayEngine(
         }
         if (recreated.Count > 0)
         {
-            Reorder(changes);
+            Reorder(changes, types);
         }
 
         foreach (var (key, outcome) in changes)
@@ -125,14 +128,16 @@ internal sealed class ReplayEngine(
         }
         (_state, var touched) = _state.With(changes, index.Positions, TypeOf);
         var flagged = flagsBefore.Keys.Union(index.Flags.Keys).Where(k => flagsBefore.GetValueOrDefault(k) != index.Flags.GetValueOrDefault(k));
-        return new ReplayResult(_state, index.Rules, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet(), index.Positions);
+        var result = new ReplayResult(_state, index.Rules, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet(), index.Positions);
+        _listings.AddOrUpdate(result, types);
+        return result;
 
         (bool Changed, RecordOutcome? Outcome) Probed(FormKey key)
         {
-            var listed = ListedUnder(index, key).ToList();
-            var (record, _) = _types.Of(listed[0])[key];
+            var listed = ListedUnder(index, types, key).ToList();
+            var (record, _) = types.Of(listed[0])[key];
             var positions = listed.Aggregate((IEnumerable<int>)[], (merged, type) => StepIndex.Merge(merged, addedOf[type]));
-            return Probe(index, record, sessions, positions, listed, added);
+            return Probe(index, types, record, sessions, positions, listed, added);
         }
 
     }
@@ -150,12 +155,14 @@ internal sealed class ReplayEngine(
     /// <param name="sessions">The installed patchers, opened for the modlist.</param>
     /// <param name="only">The records to replay.</param>
     /// <param name="masks">What each layer leaves out.</param>
-    public ReplayResult Trial(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlySet<FormKey> only, LayerMasks masks)
+    /// <param name="of">The replay whose records the actions are tried on, records of a type listed as they were for it; the latest when null.</param>
+    public ReplayResult Trial(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlySet<FormKey> only, LayerMasks masks, ReplayResult? of = null)
     {
+        var types = of is not null && _listings.TryGetValue(of, out var listing) ? listing : _types.Current;
         var index = new StepIndex(_compile, records, _types.Typed, only);
         index.Update(actions, []);
         var (state, _) = ReplayState.None.With(
-            only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions, masks) : null), index.Positions, TypeOf);
+            only.ToDictionary(k => k, k => Context(index, types, k) is { } record ? Run(index, types, record, sessions, masks) : null), index.Positions, TypeOf);
         return new ReplayResult(state, index.Rules, Problems(index, state), index.Flags, null, index.Positions);
     }
 
@@ -176,7 +183,7 @@ internal sealed class ReplayEngine(
 
     // walks the steps that applied before and those added, until an added one matches; from there every step that may apply runs
     private (bool Changed, RecordOutcome? Outcome) Probe(
-        StepIndex index, IRecordContext record, PatcherSessions sessions, IEnumerable<int> positions, IReadOnlyList<string> listed, HashSet<ReplayStep> added)
+        StepIndex index, TypeRecords.Listing types, IRecordContext record, PatcherSessions sessions, IEnumerable<int> positions, IReadOnlyList<string> listed, HashSet<ReplayStep> added)
     {
         var replay = new RecordReplay(record, sessions, modlist!, _masks);
         var applied = _state.Outcomes.GetValueOrDefault(record.FormKey)?.Applied.Select(index.PositionOf) ?? [];
@@ -189,51 +196,51 @@ internal sealed class ReplayEngine(
             }
             else if (replay.Matches(step))
             {
-                return (true, From(index, replay, record.FormKey, listed, position));
+                return (true, From(index, types, replay, record.FormKey, listed, position));
             }
         }
         return (false, null);
     }
 
     // every step that may apply from a position on, where the record changes first
-    private RecordOutcome? From(StepIndex index, RecordReplay replay, FormKey record, IReadOnlyList<string> listed, int first)
+    private static RecordOutcome? From(StepIndex index, TypeRecords.Listing types, RecordReplay replay, FormKey record, IReadOnlyList<string> listed, int first)
     {
         foreach (var next in index.StepsFor(record, listed).Where(p => p >= first))
         {
             replay.Run(index.Steps[next], next);
         }
-        return replay.Outcome(s => Order(s, record));
+        return replay.Outcome(s => Order(types, s, record));
     }
 
     // a kept record found by type sits where its types now list it, each type's records counted before the next type's
-    private void Reorder(Dictionary<FormKey, RecordOutcome?> changes)
+    private void Reorder(Dictionary<FormKey, RecordOutcome?> changes, TypeRecords.Listing types)
     {
         foreach (var (key, kept) in _state.Outcomes)
         {
-            if (kept.Applied[0].Types is not null && !changes.ContainsKey(key) && Order(kept.Applied[0], key) is var order && order != kept.Order)
+            if (kept.Applied[0].Types is not null && !changes.ContainsKey(key) && Order(types, kept.Applied[0], key) is var order && order != kept.Order)
             {
                 changes[key] = kept with { Order = order };
             }
         }
     }
 
-    private RecordOutcome? Run(StepIndex index, IRecordContext record, PatcherSessions sessions, LayerMasks? masks = null)
+    private RecordOutcome? Run(StepIndex index, TypeRecords.Listing types, IRecordContext record, PatcherSessions sessions, LayerMasks? masks = null)
     {
         var replay = new RecordReplay(record, sessions, modlist!, masks ?? _masks);
-        foreach (var position in index.StepsFor(record.FormKey, ListedUnder(index, record.FormKey)))
+        foreach (var position in index.StepsFor(record.FormKey, ListedUnder(index, types, record.FormKey)))
         {
             replay.Run(index.Steps[position], position);
         }
-        return replay.Outcome(s => Order(s, record.FormKey));
+        return replay.Outcome(s => Order(types, s, record.FormKey));
     }
 
     // the record as the steps name it, else as its type lists it
-    private IRecordContext? Context(StepIndex index, FormKey key) =>
-        index.NamedRecord(key) ?? index.Types.Select(t => _types.Of(t).GetValueOrDefault(key).Record).FirstOrDefault(r => r is not null);
+    private static IRecordContext? Context(StepIndex index, TypeRecords.Listing types, FormKey key) =>
+        index.NamedRecord(key) ?? index.Types.Select(t => types.Of(t).GetValueOrDefault(key).Record).FirstOrDefault(r => r is not null);
 
-    private IEnumerable<string> ListedUnder(StepIndex index, FormKey key) => index.Types.Where(t => _types.Of(t).ContainsKey(key));
+    private static IEnumerable<string> ListedUnder(StepIndex index, TypeRecords.Listing types, FormKey key) => index.Types.Where(t => types.Of(t).ContainsKey(key));
 
-    private RecordOrder Order(ReplayStep step, FormKey key)
+    private static RecordOrder Order(TypeRecords.Listing types, ReplayStep step, FormKey key)
     {
         if (step.Forms is not null)
         {
@@ -242,7 +249,7 @@ internal sealed class ReplayEngine(
         var offset = 0;
         foreach (var type in step.Types!)
         {
-            var listed = _types.Of(type);
+            var listed = types.Of(type);
             if (listed.TryGetValue(key, out var found))
             {
                 return new RecordOrder(step, offset + found.Index);

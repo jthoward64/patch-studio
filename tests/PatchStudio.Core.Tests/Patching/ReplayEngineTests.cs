@@ -176,6 +176,23 @@ public sealed class ReplayEngineTests
     }
 
     [Fact]
+    public void ATrialOfAnEarlierReplayListsRecordsByTypeAsTheyWereForIt()
+    {
+        var sessions = Sessions();
+        var engine = new ReplayEngine(Find, null, OfType);
+        var tagged = new Rule(new RecordTypeIs("Armor"), [new HasTrait("p:tag")]);
+        _madeExists = true;
+        var earlier = engine.Apply([new AddRule(tagged)], sessions, [_made.FormKey]);
+        _madeExists = false;
+        engine.Apply([new AddRule(tagged)], sessions, [_made.FormKey]);
+
+        var trial = engine.Trial([new AddRule(tagged)], sessions, new HashSet<FormKey> { _made.FormKey }, LayerMasks.None, earlier);
+
+        trial.State.Outcomes.ShouldContainKey(_made.FormKey);
+        trial.State.Outcomes[_made.FormKey].Order.Ordinal.ShouldBe(earlier.State.Outcomes[_made.FormKey].Order.Ordinal);
+    }
+
+    [Fact]
     public void ARuleNamingManyRecordsOrdersTheirEditsAndProblemsAsItNamesThem()
     {
         List<Core.Records.RecordContext> armors = [.. Enumerable.Range(0, 40).Select(i => FakeRecords.Armor($"EngineMany{i}", $"Many {i}"))];

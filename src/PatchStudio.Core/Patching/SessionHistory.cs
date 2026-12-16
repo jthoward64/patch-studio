@@ -532,7 +532,7 @@ internal sealed class SessionHistory
             return new LayersBelow(state.Replay, enabled.All(l => layers.Contains(l.Id)) ? null : layers, gone, made, (records, masks) =>
             {
                 _records.Resolve(records);
-                return _replay.Trial(actions, state.Frameworks.Patchers, records, masks ?? own);
+                return _replay.Trial(actions, state.Frameworks.Patchers, records, masks ?? own, state.Replay);
             }, before);
         })).Value;
     }

@@ -74,17 +74,29 @@ public sealed class ReplayResult
     /// <summary>Each step's position when the result was made.</summary>
     internal IReadOnlyDictionary<ReplayStep, int> Positions { get; }
 
+    /// <summary>The records of each type as they were listed for this result; null for one no replay made.</summary>
+    internal TypeRecords.Listing? Listing { get; init; }
+
     /// <summary>What each layer's steps assert on records, printed by layer and record type.</summary>
     internal LayerPrints LayerPrints => State.Prints.Value;
 
     /// <summary>This result with any record possibly changed.</summary>
-    internal ReplayResult Everywhere() => Changed is null ? this : new(State, Rules, Problems, null, Positions);
+    internal ReplayResult Everywhere() => Changed is null ? this : new(State, Rules, Problems, null, Positions) { Listing = Listing };
 
     /// <summary>This result with more problems after its own.</summary>
-    internal ReplayResult With(IReadOnlyList<Problem> problems) => problems.Count == 0 ? this : new(State, Rules, [.. Problems, .. problems], Changed, Positions);
+    internal ReplayResult With(IReadOnlyList<Problem> problems) =>
+        problems.Count == 0 ? this : new(State, Rules, [.. Problems, .. problems], Changed, Positions) { Listing = Listing };
 
     /// <summary>This result with more records among those changed.</summary>
-    internal ReplayResult Touching(IEnumerable<FormKey> records) => Changed is null ? this : new(State, Rules, Problems, Changed.Union(records).ToHashSet(), Positions);
+    internal ReplayResult Touching(IEnumerable<FormKey> records)
+    {
+        if (Changed is null)
+        {
+            return this;
+        }
+        HashSet<FormKey> touched = [.. Changed, .. records];
+        return touched.Count == Changed.Count ? this : new(State, Rules, Problems, touched, Positions) { Listing = Listing };
+    }
 
     private static Dictionary<Rule, IReadOnlyList<FormKey>> Matches(ReplayState state, IReadOnlyDictionary<ReplayStep, int> positions)
     {

@@ -23,7 +23,6 @@ internal sealed class ReplayEngine(
     private readonly Func<Contract.Rules.Rule, CompiledRule> _compile = CompiledRule.Cache(modlist);
     private readonly TypeRecords _types = new(ofType);
     // the records of each type as each replay listed them
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ReplayResult, TypeRecords.Listing> _listings = [];
     // the records each step applied to
     private readonly Dictionary<ReplayStep, HashSet<FormKey>> _reached = [];
     private PatcherSessions? _sessions;
@@ -127,9 +126,7 @@ internal sealed class ReplayEngine(
             }
         }
         (_state, var touched) = _state.With(changes, index.Positions, TypeOf);
-        var result = new ReplayResult(_state, index.Rules, Problems(index, _state), fresh ? null : touched.ToHashSet(), index.Positions);
-        _listings.AddOrUpdate(result, types);
-        return result;
+        return new ReplayResult(_state, index.Rules, Problems(index, _state), fresh ? null : touched.ToHashSet(), index.Positions) { Listing = types };
 
         (bool Changed, RecordOutcome? Outcome) Probed(FormKey key)
         {
@@ -157,7 +154,7 @@ internal sealed class ReplayEngine(
     /// <param name="of">The replay whose records the actions are tried on, records of a type listed as they were for it; the latest when null.</param>
     public ReplayResult Trial(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlySet<FormKey> only, LayerMasks masks, ReplayResult? of = null)
     {
-        var types = of is not null && _listings.TryGetValue(of, out var listing) ? listing : _types.Current;
+        var types = of?.Listing ?? _types.Current;
         var index = new StepIndex(_compile, records, _types.Typed, only);
         index.Update(actions, []);
         var (state, _) = ReplayState.None.With(

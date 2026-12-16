@@ -80,7 +80,8 @@ public interface IModlistContext
     /// <summary>What of the body armor covers; null where the host offers no coverage.</summary>
     Coverage.ICoverage? Coverage => null;
 
-    /// <summary>The value of a mesh's float extra data of a name, in any case, attached to any of its nodes, as the game reads it.</summary>
+    /// <summary>The value of a mesh's float extra data of a name, in any case, on the first node below its root that carries one, its root's
+    /// children and theirs depth first, as HHS reads its height.</summary>
     /// <param name="mesh">Relative to the data folder.</param>
     /// <param name="name">The extra data's name, such as <c>HHS</c>.</param>
     /// <returns>Null when the mesh has none, is missing or does not parse, and where the host cannot tell.</returns>

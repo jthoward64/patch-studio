@@ -113,6 +113,16 @@ public sealed class FisHolotapeTests
         recipe.Suggest(modlist.Context(log), Ask(modlist, on: true)).Single().Trait.ShouldBe("fis:Settings");
     }
 
+    [Fact]
+    public void ATapeAlreadyTaggedSettingsIsRetaggedLoreWhenARunReplacesTheTag()
+    {
+        var log = Tape("Gear_PatrolLog", "[Settings] Patrol Log", Terminal("Gear_PatrolTerm", body: true));
+        var modlist = Modlist();
+        var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
+
+        recipe.Suggest(modlist.Context(log), Ask(modlist, on: true) with { Replacing = new HashSet<string> { "fis:Settings" } }).Select(s => s.Trait).ShouldBe(["fis:HolotapeT"]);
+    }
+
     private static RecipeAsk Ask(TestModlist modlist, bool on) => RecipeAsks.Run(modlist) with { Settings = new Dictionary<string, object> { ["lore-holotapes"] = on } };
 
     private Holotape Tape(string editorId, string name, Terminal? terminal)

@@ -24,10 +24,13 @@ internal sealed record DsdLine(string FormId, string Type, string Text, string? 
         Next(ref reader);
         Expect(reader, JsonTokenType.StartArray, json);
         var lines = new List<DsdLine>();
+        var (counted, at) = (0, 1);
         while (Next(ref reader) != JsonTokenType.EndArray)
         {
             Expect(reader, JsonTokenType.StartObject, json);
-            var line = LineOf(json, (int)reader.TokenStartIndex);
+            at += json.AsSpan(counted, (int)reader.TokenStartIndex - counted).Count((byte)'\n');
+            counted = (int)reader.TokenStartIndex;
+            var line = at;
             var (formId, type, text, original, index, editorId) = ("", "", "", (string?)null, (uint?)null, (string?)null);
             while (Next(ref reader) != JsonTokenType.EndObject)
             {

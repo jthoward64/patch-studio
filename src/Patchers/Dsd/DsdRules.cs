@@ -150,13 +150,13 @@ internal sealed class DsdRules
             }
             return;
         }
-        if (line.Index > int.MaxValue)
+        if (line.Index > int.MaxValue && (type.Indexed || type.Name == "INFO NAM1"))
         {
             _problems.Add(Strings.ProblemIndex, source.ToString());
             return;
         }
         var form = new FormKey(key, raw & (key.Type == ModType.Light ? 0xFFFu : 0xFFFFFFu));
-        var read = new LineRead(line, type, form, (int?)line.Index, source, folder, _read.Count);
+        var read = new LineRead(line, type, form, line.Index, source, folder, _read.Count);
         _read.Add(read);
         if (type.Store == DsdStore.Legacy)
         {
@@ -183,7 +183,7 @@ internal sealed class DsdRules
     {
         DsdStore.Const => ((read.Form, read.Type.Kind, read.Type.Indexed ? read.Index : null), (read.Form, read.Type.Kind, read.Index)),
         DsdStore.Runtime1 => ((read.Form, 1), (read.Form, 1)),
-        _ => Same((read.Form, 2, read.Type.Name is "INFO NAM1" or "QUST CNAM" ? read.Index ?? 0 : 0)),
+        _ => Same((read.Form, 2, read.Type.Name is "INFO NAM1" or "QUST CNAM" ? read.Index ?? 0 : 0u)),
     };
 
     private static (object, object) Same(object key) => (key, key);
@@ -197,14 +197,15 @@ internal sealed class DsdRules
             : read.Line.EditorId is { } name ? settings.TryGetValue(name, out var known) ? known : settings[name] = Setting(modlist, name)
             : null;
         DsdEntry? Entry(LineRead read) =>
-            read.Type.Store != DsdStore.Legacy && read.Type.Change(read.Line.Text, read.Index) is { } change && Target(read) is { } form
+            read.Type.Store != DsdStore.Legacy && read.Type.Change(read.Line.Text, read.Index is <= int.MaxValue and var index ? (int)index : null) is { } change && Target(read) is { } form
                 ? new DsdEntry(form, read.Type, change, read.Source, read.Folder)
                 : null;
         static IOrderedEnumerable<LineRead> Applied(IEnumerable<LineRead> reads) => reads.OrderBy(r => r.Type.Phase).ThenByDescending(r => r.Order);
 
         var kept = _read.Where(r => r.KeptBy is null).ToList();
-        // the const store keeps every line of a kind without an index that was written with an index, applying them in no set order
-        var unordered = kept.Where(r => r.Type.Store == DsdStore.Const && !r.Type.Indexed).GroupBy(r => (r.Form, r.Type.Kind))
+        // the const store keeps every line of a kind without an index that was written with an index, and game setting lines of other forms naming one
+        // setting, applying them in no set order
+        var unordered = kept.Where(r => r.Type.Store == DsdStore.Const && !r.Type.Indexed).GroupBy(r => (Form: Target(r) ?? r.Form, r.Type.Kind))
             .Where(g => g.Select(r => r.Line.Text).Distinct(StringComparer.Ordinal).Count() > 1).SelectMany(g => g).ToHashSet();
         foreach (var read in Applied(unordered))
         {
@@ -240,7 +241,7 @@ internal sealed class DsdRules
         modlist.IsLoose(DsdFramework.Ini) && SimpleIniBool.Read(IniValues.Open(modlist, DsdFramework.Ini)?.Get("Debug", "EnableDebugInfo"), fallback: false);
 
     // a line read, in the order read, and the line read before it that took its key
-    private sealed record LineRead(DsdLine Line, DsdType Type, FormKey Form, int? Index, RuleSource Source, string Folder, int Order)
+    private sealed record LineRead(DsdLine Line, DsdType Type, FormKey Form, uint? Index, RuleSource Source, string Folder, int Order)
     {
         public LineRead? KeptBy { get; set; }
     }

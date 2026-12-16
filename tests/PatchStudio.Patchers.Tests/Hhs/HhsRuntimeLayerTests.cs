@@ -153,6 +153,28 @@ public sealed class HhsRuntimeLayerTests
         writer.CanExpress(new Edit(heels.FormKey, new SetField(RecordField.Weight, 3)), modlist.Context(heels)).ShouldBeFalse();
     }
 
+    [Fact]
+    public void JsonFilesAreReadInLowercaseNameOrderTheFirstEntryForAMeshWinning()
+    {
+        var (shoes, _) = Armor("Shoes", "Shoes\\Json.nif");
+        var modlist = Modlist();
+        modlist.Files[$"{Folder}/HHSb.json"] = """{"Shoes": [{"key": "Shoes\\Json.nif", "value": 6}]}""";
+        modlist.Files[$"{Folder}/HHS_a.json"] = """{"Shoes": [{"key": "Shoes\\Json.nif", "value": 5}]}""";
+
+        Heights(modlist, shoes).ShouldBe([(5, $"{Folder}/HHS_a.json#Shoes:1")]);
+    }
+
+    [Fact]
+    public void HeightsFromJsonAndTextAreReadAtTheSamePrecisionSoEqualOnesAgree()
+    {
+        var (shoes, _) = Armor("Shoes", "Shoes\\Male.nif", "Shoes\\Female.nif");
+        var modlist = Modlist();
+        modlist.Files[$"{Folder}/a.json"] = """{"Shoes": [{"key": "Shoes\\Male.nif", "value": 0.1}]}""";
+        modlist.Files["Meshes/Shoes/Female.txt"] = "Height=0.1";
+
+        Heights(modlist, shoes).ShouldBe([(0.1, "Meshes/Shoes/Female.txt:1")]);
+    }
+
     // an armor and its addon with these world models, the first a man's and the second a woman's
     private (Armor Armor, ArmorAddon Addon) Armor(string editorId, string? male = null, string? female = null)
     {

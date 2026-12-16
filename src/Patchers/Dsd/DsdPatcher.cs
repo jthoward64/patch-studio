@@ -13,8 +13,13 @@ public sealed class DsdPatcher() : GamePatcher(DsdFramework.Identity, GameCatego
 {
     public override RuleFilePlaces? RuleFilePlaces => DsdRules.Places;
 
-    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
-        modlist.FileExists($"SKSE/Plugins/{DsdFramework.Dll}")
-            ? PatcherOpening.Opened(new PatcherSession([], writers: [new DsdWriter(modlist)], runtimeLayers: () => [new DsdRuntimeLayer(modlist, DsdRules.Read(modlist))]))
-            : Openings.Needs(Manifest.Name);
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log)
+    {
+        if (!modlist.FileExists($"SKSE/Plugins/{DsdFramework.Dll}"))
+        {
+            return Openings.Needs(Manifest.Name);
+        }
+        var rules = new Lazy<DsdRules>(() => DsdRules.Read(modlist));
+        return PatcherOpening.Opened(new PatcherSession([], writers: [new DsdWriter(rules)], runtimeLayers: () => [new DsdRuntimeLayer(modlist, rules.Value)]));
+    }
 }

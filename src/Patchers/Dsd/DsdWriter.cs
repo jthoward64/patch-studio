@@ -10,11 +10,10 @@ using PatchStudio.Contract.Edits;
 namespace PatchStudio.Patchers.Dsd;
 
 /// <summary>Writes names, descriptions and other texts as one DSD JSON file in its <c>overwrite</c> folder, which DSD reads before every plugin's.</summary>
-internal sealed class DsdWriter(IModlistContext modlist) : IWriter
+/// <param name="installed">The installed files as DSD reads them, read once for the writer and the runtime layer.</param>
+internal sealed class DsdWriter(Lazy<DsdRules> installed) : IWriter
 {
     private static readonly JsonWriterOptions Options = new() { Indented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-
-    private readonly Lazy<DsdRules> _installed = new(() => DsdRules.Read(modlist));
 
     public WriterInfo Info { get; } = DsdFramework.Identity.Writer(Strings.WriterDescription);
 
@@ -60,7 +59,7 @@ internal sealed class DsdWriter(IModlistContext modlist) : IWriter
     private IEnumerable<Problem> Shadowed(WriteRequest request, IEnumerable<(Edit Edit, DsdType Type)> lines)
     {
         var name = request.Name + ".json";
-        var before = _installed.Value.Entries
+        var before = installed.Value.Entries
             .Where(e => e.Folder.Equals(DsdFramework.Overwrite, StringComparison.OrdinalIgnoreCase) && string.CompareOrdinal(Path.GetFileName(e.Source.Path), name) > 0)
             .ToLookup(e => (e.Form, e.Type.Kind, Index(e.Change)));
         foreach (var (edit, type) in lines)

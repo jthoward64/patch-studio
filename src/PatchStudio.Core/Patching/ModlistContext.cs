@@ -89,9 +89,7 @@ public sealed class ModlistContext : IModlistContext
     {
         try
         {
-            return Assets.NifCache.Use(this, mesh, file => file.Blocks.OfType<NiflySharp.Blocks.NiAVObject>()
-                .SelectMany(o => o.ExtraDataList?.GetBlocks(file) ?? []).OfType<NiflySharp.Blocks.NiFloatExtraData>()
-                .Where(e => string.Equals(e.Name?.String, name, StringComparison.OrdinalIgnoreCase)).Select(e => (float?)e.FloatData).FirstOrDefault());
+            return Assets.NifCache.Use(this, mesh, file => Assets.MeshFloats.Below(file, name));
         }
         catch (ProblemException e) when (e.Problem is Assets.UnreadableFile)
         {

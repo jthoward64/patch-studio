@@ -249,6 +249,32 @@ public sealed class DsdRuntimeLayerTests
             [(new SetText(RecordText.ActivateText, "A"), 2), (new SetText(RecordText.ActivateText, "B"), 7)]);
     }
 
+    [Fact]
+    public void TwoGameSettingLinesOfDifferentFormsNamingOneSettingAreUndecided()
+    {
+        var setting = new GameSettingString(_master) { EditorID = "sTake" };
+        _master.GameSettings.Add(setting);
+        var sword = _master.Weapons.AddNew("Sword");
+        var modlist = Modlist();
+        modlist.Files[$"{Folder}/Skyrim.esm/a.json"] = Json(Line(setting, "GMST DATA", "Take", editorId: "sTake"), Line(sword, "GMST DATA", "Grab", editorId: "STAKE"));
+        var layer = Layer(modlist);
+
+        Changes(modlist, setting).ShouldBeEmpty();
+        layer.Matches(modlist.Context(setting)).Select(m => m.Decided).ShouldBe([false, false]);
+        layer.Problems.ShouldHaveSingleItem().ShouldContain("no set order");
+    }
+
+    [Fact]
+    public void AnIndexPastAWholeNumberIsIgnoredByATypeWithoutOne()
+    {
+        var sword = _master.Weapons.AddNew("Sword");
+        var modlist = Modlist();
+        modlist.Files[$"{Folder}/Skyrim.esm/a.json"] = Json(Line(sword, "WEAP FULL", "Blade").Replace("\"type\"", "\"index\": 4294967295, \"type\"", StringComparison.Ordinal));
+
+        Changes(modlist, sword).ShouldBe([new SetName("Blade")]);
+        Layer(modlist).Problems.ShouldBeEmpty();
+    }
+
     private TestModlist Modlist()
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master, _mod);

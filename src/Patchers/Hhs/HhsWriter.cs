@@ -24,7 +24,8 @@ internal sealed class HhsWriter(IModlistContext modlist) : IWriter
 
     // a height HHS reads as one, on an armor with meshes no JSON entry or extra data decides first
     public bool CanExpress(Edit edit, IRecordContext target) =>
-        edit.Change is SetField { Field: RecordField.HeelHeight, Value: var height } && height != 0 && double.IsFinite(height) && Text(height).All(c => char.IsAsciiDigit(c) || c is '.' or '-')
+        edit.Change is SetField { Field: RecordField.HeelHeight, Value: var height } && height != 0 && double.IsFinite(height) && HhsHeight.Of((float)height) == height
+        && Text(height).All(c => char.IsAsciiDigit(c) || c is '.' or '-')
         && target.RecordType == "Armor" && Meshes(target) is { Count: > 0 } meshes && meshes.All(_installed.Value.TextDecides);
 
     public WriteResult Write(WriteRequest request)

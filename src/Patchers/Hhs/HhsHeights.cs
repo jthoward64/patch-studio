@@ -15,7 +15,11 @@ namespace PatchStudio.Patchers.Hhs;
 /// <summary>A height HHS gives a mesh, and the file it reads it from.</summary>
 /// <param name="Value">How far it raises the wearer; 0 for none.</param>
 /// <param name="Source">The file, and the line for a JSON entry; the mesh itself for its extra data.</param>
-internal sealed record HhsHeight(double Value, RuleSource Source);
+internal sealed record HhsHeight(double Value, RuleSource Source)
+{
+    /// <summary>A height as HHS holds it, a float, as the shortest number that reads back as that float.</summary>
+    public static double Of(float height) => double.Parse(height.ToString("R", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+}
 
 /// <summary>
 /// The heights HHS 1.9.1 gives meshes (cache.cpp Map::Find): an entry of a JSON file in <see cref="HhsFramework.Folder"/>, read first as the
@@ -62,7 +66,7 @@ internal sealed partial class HhsHeights
         }
         if (_settings.ExtraData && _modlist.MeshFloat(mesh, "HHS") is { } lift and not 0)
         {
-            return new HhsHeight(lift, new RuleSource(mesh, 1));
+            return new HhsHeight(HhsHeight.Of(lift), new RuleSource(mesh, 1));
         }
         return _settings.Text ? Text(HhsPaths.Beside(mesh)) ?? Text(HhsPaths.Named(mesh)) : null;
     }
@@ -77,9 +81,9 @@ internal sealed partial class HhsHeights
         using var reader = new StreamReader(stream);
         var text = reader.ReadToEnd();
         var match = HeightLine().Match(text);
-        return match.Success && double.TryParse(match.Groups[1].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var height)
+        return match.Success && float.TryParse(match.Groups[1].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var height)
             && height != 0
-            ? new HhsHeight(height, new RuleSource(path, 1 + text.AsSpan(0, match.Index).Count('\n')))
+            ? new HhsHeight(HhsHeight.Of(height), new RuleSource(path, 1 + text.AsSpan(0, match.Index).Count('\n')))
             : null;
     }
 
@@ -92,7 +96,7 @@ internal sealed partial class HhsHeights
     private void ReadJson()
     {
         var files = _modlist.FilesUnder(HhsFramework.Folder, nested: false).Where(f => f.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
-            .Order(StringComparer.OrdinalIgnoreCase);
+            .Order(Comparer<string>.Create((a, b) => string.CompareOrdinal(Contract.Rules.AsciiText.Lower(a), Contract.Rules.AsciiText.Lower(b))));
         foreach (var file in files)
         {
             using var stream = _modlist.OpenFile(file);
@@ -152,7 +156,7 @@ internal sealed partial class HhsHeights
         !entry.TryGetProperty("value", out var value) ? 0
         : value.ValueKind switch
         {
-            JsonValueKind.Number => (float)value.GetDouble(),
+            JsonValueKind.Number => HhsHeight.Of((float)value.GetDouble()),
             JsonValueKind.Null => 0,
             JsonValueKind.True => 1,
             JsonValueKind.False => 0,

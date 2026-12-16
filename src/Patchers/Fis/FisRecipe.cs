@@ -73,7 +73,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
 
     private bool Lore(IRecordContext record, string tag, CsSource source, IModlistContext seen) =>
         tag == FisHolotapes.Settings && source.Ident == FisHolotapes.ModIdent && config.Tags.Get(FisHolotapes.Lore) is not null
-        && !FisHolotapes.HoldsSettings(record, seen);
+        && !FisHolotapes.HoldsSettings(record, seen, record.Name is { } name ? config.Parse(name).Rest : null);
 
     private (string Tag, string Reason, RuleSource? Rule)? Guessed(IRecordContext record, Rules rules) =>
         rules.Own && Guess(record) is { } hit && hit.Tags.FirstOrDefault(t => config.Tags.Get(t) is not null) is { } tag ? (tag, hit.Reason, null) : null;

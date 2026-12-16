@@ -28,9 +28,10 @@ internal static class FisHolotapes
     /// <summary>Whether the holotape holds settings rather than lore.</summary>
     /// <param name="record">The holotape.</param>
     /// <param name="seen">The modlist its terminal is read through.</param>
-    public static bool HoldsSettings(IRecordContext record, IModlistContext seen) =>
+    /// <param name="name">Its name without the tags it shows.</param>
+    public static bool HoldsSettings(IRecordContext record, IModlistContext seen, string? name) =>
         record.Record is not IHolotapeGetter tape
-        || Worded(record.Name) || Worded(record.EditorId)
+        || Worded(name) || Worded(record.EditorId)
         || tape.Data is not IHolotapeTerminalGetter terminal
         || seen.Record(terminal.Terminal.FormKey, "Terminal")?.Record is not ITerminalGetter top
         || ((top.BodyTexts?.Count ?? 0) == 0 && (top.MenuItems?.Count ?? 0) == 0)

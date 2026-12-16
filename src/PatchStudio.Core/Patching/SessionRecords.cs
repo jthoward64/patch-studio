@@ -81,6 +81,22 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
     /// <summary>As <see cref="KnownRecords"/>, copied as they stand.</summary>
     public IReadOnlyDictionary<FormKey, IRecordContext> KnownNow() => KnownRecords().ToDictionary();
 
+    /// <summary>The load order's record of the type, the same object each time; null when the load order has none of that type.</summary>
+    public IRecordContext? LoadOrder(FormKey record, RecordKind kind)
+    {
+        if (_contexts.GetValueOrDefault(record) is { } known)
+        {
+            return known.RecordType == kind.Name ? known : null;
+        }
+        // a record not found as this type is not remembered, as it may still be found as another
+        if (resolver.ResolveAmong([record], [kind]).GetValueOrDefault(record) is not { } found)
+        {
+            return null;
+        }
+        var context = modlist.ContextOf(found.Record, found.Kind, found.Plugin);
+        return _contexts.AddOrUpdate(record, context, (_, kept) => kept ?? context);
+    }
+
     /// <summary>The record, read first if it was not yet; null when it is not found.</summary>
     public IRecordContext? Resolved(FormKey record)
     {

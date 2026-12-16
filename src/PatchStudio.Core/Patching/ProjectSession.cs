@@ -863,8 +863,5 @@ public sealed class ProjectSession
     private ReferencePlacement? Placement(FormKey reference) =>
         Records.ReferencesAsync().Result is var index && index.Find(reference) is { } found ? new ReferencePlacement(found.Cell, index.WorldspaceOf(found.Cell)) : null;
 
-    private RecordContext? LoadOrderRecord(FormKey form, string recordType) =>
-        Records.FindKind(recordType) is { } kind && Records.ResolveAmong([form], [kind]).GetValueOrDefault(form) is { } found
-            ? Modlist.ContextOf(found.Record, found.Kind, found.Plugin)
-            : null;
+    private IRecordContext? LoadOrderRecord(FormKey form, string recordType) => Records.FindKind(recordType) is { } kind ? _records.LoadOrder(form, kind) : null;
 }

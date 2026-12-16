@@ -110,6 +110,39 @@ public sealed class SessionRecordsTests
         differed.ShouldBe(0);
     }
 
+    [Fact]
+    public void TheModlistGivesARecordOfATypeAsOneObjectAndNoneAsAnotherType()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var iron = master.Armors.AddNew("Iron");
+        var session = Open(tree, master);
+
+        var found = session.Modlist.Record(iron.FormKey, "Armor").ShouldNotBeNull();
+
+        session.Modlist.Record(iron.FormKey, "Armor").ShouldBeSameAs(found);
+        session.Modlist.Record(iron.FormKey, "Weapon").ShouldBeNull();
+        session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).ShouldHaveSingleItem().ShouldBeSameAs(found);
+    }
+
+    [Fact]
+    public void ANamingRulesSetsAreReadOnce()
+    {
+        var master = new Mutagen.Bethesda.Fallout4.Fallout4Mod(ModKey.FromFileName("Base.esm"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
+        var scope = master.Keywords.AddNew("Scope");
+        var naming = master.InstanceNamingRules.AddNew("dn_CommonGun");
+        naming.RuleSets.Add(new Mutagen.Bethesda.Fallout4.InstanceNamingRuleSet
+        {
+            Names = [new Mutagen.Bethesda.Fallout4.InstanceNamingRule { Name = "Scoped", Keywords = [scope.ToLink()] }],
+        });
+        var context = new Core.Records.RecordContext(naming, "InstanceNamingRules", master.ModKey, _ => null);
+
+        var sets = context.NamingRuleSets.ShouldNotBeNull();
+
+        sets.ShouldHaveSingleItem().ShouldHaveSingleItem().Text.ShouldBe("Scoped");
+        context.NamingRuleSets.ShouldBeSameAs(sets);
+    }
+
     private static ProjectSession Open(TempTree tree, SkyrimMod master)
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";

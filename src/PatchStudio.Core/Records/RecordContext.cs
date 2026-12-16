@@ -51,7 +51,7 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public IReadOnlySet<FormKey>? Entries(RecordList list) => RecordReaders.Of(record).Entries(record, list);
 
-    public IReadOnlyList<IReadOnlyList<NamingRuleName>>? NamingRuleSets => RecordReaders.Of(record).NamingRuleSets(record);
+    public IReadOnlyList<IReadOnlyList<NamingRuleName>>? NamingRuleSets => field ??= RecordReaders.Of(record).NamingRuleSets(record);
 
     public IReadOnlyList<FormKey>? FormListItems => recordType == "FormList" ? RecordReaders.Of(record).FormListItems(record) : null;
 

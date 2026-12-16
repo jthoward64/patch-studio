@@ -45,7 +45,7 @@ public sealed class KidRuntimeLayerTests
         Added(layer, modlist.Context(bikini)).ShouldBe(["PS_Swim"]);
         layer.Expand(modlist.Context(bikini)).ShouldHaveSingleItem().Source.ShouldBe(new RuleSource("A_KID.ini", 6));
         Added(layer, modlist.Context(leather)).ShouldBeEmpty();
-        layer.Problems.ShouldHaveSingleItem().ShouldStartWith("a chance roll");
+        layer.Problems.ShouldHaveSingleItem().ShouldStartWith("chance roll");
         marker.FormKey.ShouldNotBe(heavy.FormKey);
         layer.Info.Types.ShouldNotBeNull().ShouldContain("Armor");
         layer.Info.Types.ShouldNotContain("Weapon");

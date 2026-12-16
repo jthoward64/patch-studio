@@ -505,7 +505,7 @@ public sealed class RobCoRulesTests
 
         layer.ExpandDeclared(_modlist.Context(gun)).Select(e => e.Change).ShouldBe([Adds(_a)]);
         layer.ExpandDeclared(_modlist.Context(vest)).ShouldBeEmpty();
-        layer.Problems.ShouldContain(p => p.Contains("weapon/a.ini:2", StringComparison.Ordinal) && p.Contains("stops", StringComparison.Ordinal));
+        layer.Problems.ShouldContain(p => p.Contains("weapon/a.ini:2", StringComparison.Ordinal) && p.Contains("no later line or folder applies", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -209,7 +209,7 @@ public sealed class InjectorPreviewTests
 
         var description = Preview(modlist).Info.Description!;
 
-        description.ShouldContain("First.json: does not parse");
+        description.ShouldContain("First.json: cannot be parsed");
         description.ShouldContain("Not applied (no active plugin with these names): Inactive.json");
     }
 

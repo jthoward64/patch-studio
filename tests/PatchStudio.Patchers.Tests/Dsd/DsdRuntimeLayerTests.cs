@@ -202,10 +202,10 @@ public sealed class DsdRuntimeLayerTests
         Changes(modlist, lever).ShouldBeEmpty();
         Changes(modlist, quest).ShouldBeEmpty();
         layer.Problems.Count.ShouldBe(5, string.Join("\n", layer.Problems));
-        layer.Problems.ShouldContain(p => p.StartsWith("a quest log entry", StringComparison.Ordinal) && p.Contains("a.json:2", StringComparison.Ordinal));
-        layer.Problems.ShouldContain(p => p.StartsWith("a form_id DSD cannot read", StringComparison.Ordinal) && p.Contains("a.json:8", StringComparison.Ordinal));
-        layer.Problems.ShouldContain(p => p.StartsWith("a file starting with a byte order mark", StringComparison.Ordinal));
-        layer.Problems.Count(p => p.StartsWith("a file that is not the JSON DSD reads", StringComparison.Ordinal)).ShouldBe(2);
+        layer.Problems.ShouldContain(p => p.StartsWith("quest log entry", StringComparison.Ordinal) && p.Contains("a.json:2", StringComparison.Ordinal));
+        layer.Problems.ShouldContain(p => p.StartsWith("invalid form_id", StringComparison.Ordinal) && p.Contains("a.json:8", StringComparison.Ordinal));
+        layer.Problems.ShouldContain(p => p.StartsWith("file starts with a byte order mark", StringComparison.Ordinal));
+        layer.Problems.Count(p => p.StartsWith("invalid DSD JSON", StringComparison.Ordinal)).ShouldBe(2);
         layer.ProblemFiles.ShouldBe([$"{Folder}/Skyrim.esm/a.json", $"{Folder}/Skyrim.esm/b.json", $"{Folder}/Skyrim.esm/c.json", $"{Folder}/Skyrim.esm/d.json"], ignoreOrder: true);
     }
 
@@ -235,7 +235,7 @@ public sealed class DsdRuntimeLayerTests
 
         Layer(modlist).Problems.ShouldBeEmpty();
         modlist.Binary["SKSE/Plugins/MergeMapper.dll"] = [];
-        Layer(modlist).Problems.ShouldHaveSingleItem().ShouldStartWith("a form of a plugin not loaded");
+        Layer(modlist).Problems.ShouldHaveSingleItem().ShouldStartWith("form from an unloaded plugin");
     }
 
     [Fact]

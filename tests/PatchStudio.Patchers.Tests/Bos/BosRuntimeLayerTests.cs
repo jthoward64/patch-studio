@@ -63,7 +63,7 @@ public sealed class BosRuntimeLayerTests
         Changes(namedChair).ShouldBe([new SetLink(RecordLink.BaseObject, stool.FormKey), new SetField(RecordField.Scale, 2)], ignoreOrder: true);
         Changes(fieldChair).ShouldBe([new SetLink(RecordLink.BaseObject, bench.FormKey), new SetField(RecordField.Scale, 1.5)], ignoreOrder: true);
         Changes(luckyChair).ShouldBeEmpty();
-        layer.Problems.ShouldHaveSingleItem().ShouldStartWith("a chance roll");
+        layer.Problems.ShouldHaveSingleItem().ShouldStartWith("chance roll");
         layer.Rules.Select(r => r.Source!.Line).ShouldBe([2, 4, 5, 7, 9, 10]);
         // BOS applies one swap and one set of properties, so the lines it passes over give way whole to the one it applies
         layer.Matches(modlist.Context(innChair)).ShouldBe(

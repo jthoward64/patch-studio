@@ -49,7 +49,7 @@ public sealed class IerPatcherTests
         var complex = traits[^1];
         complex.Info.Description.ShouldBe(
             "Equipping restricted to: level 10 or higher and the player or not with ActorTypeVampire or at 50 or higher in Smithing (Item Equip Restrictor); "
-            + "the player still can, and gets DebuffPerk (RestrictEquip:Level(10)+Player,!ActorTypeVampire,Smithing(50):DebuffPerk)");
+            + "the player is not blocked but receives DebuffPerk (RestrictEquip:Level(10)+Player,!ActorTypeVampire,Smithing(50):DebuffPerk)");
         complex.Info.ExclusiveGroup.ShouldBeNull();
         notFemale.AppliesTo(modlist.Context(armor)).ShouldBeTrue();
         notFemale.AppliesTo(modlist.Context(book)).ShouldBeFalse();

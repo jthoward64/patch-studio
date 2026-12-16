@@ -4,6 +4,7 @@
 using System.Runtime.CompilerServices;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Flm;
@@ -24,8 +25,10 @@ internal sealed class FlmMembership(FlmCollections collections)
     private static readonly string Work = Strings.WorkingOutCollections;
     private const int ReportEvery = 2000;
 
-    // replaced whole, never changed once set, so layers sharing the membership read it from any thread
+    // replaced whole, never changed once set, so layers sharing the membership read it from any thread; by object, then by form and keywords, since
+    // a chain made again hands records as new objects
     private volatile Dictionary<IRecordContext, int[]> _matched = [with(ReferenceEqualityComparer.Instance)];
+    private volatile Dictionary<(FormKey Form, KeywordSet Keywords), int[]> _byKeywords = [];
 
     /// <summary>Each stored collection's members among every record of the scanned types, in FLM's order.</summary>
     /// <param name="records">The records as the frameworks before FLM leave them.</param>
@@ -34,6 +37,7 @@ internal sealed class FlmMembership(FlmCollections collections)
         var names = collections.Names;
         var members = names.Select(_ => new List<FormKey>()).ToArray();
         Dictionary<IRecordContext, int[]> matched = [with(_matched.Count, ReferenceEqualityComparer.Instance)];
+        Dictionary<(FormKey Form, KeywordSet Keywords), int[]> byKeywords = [with(_byKeywords.Count)];
         var lists = collections.Scanned.Select(records.All).ToList();
         var total = Math.Max(1, lists.Sum(l => l.Count));
         var read = 0;
@@ -47,7 +51,12 @@ internal sealed class FlmMembership(FlmCollections collections)
                 }
                 if (!matched.TryGetValue(record, out var hits) && !_matched.TryGetValue(record, out hits))
                 {
-                    hits = collections.Match(record);
+                    var key = (record.FormKey, new KeywordSet(record.KeywordRefs));
+                    if (!byKeywords.TryGetValue(key, out hits) && !_byKeywords.TryGetValue(key, out hits))
+                    {
+                        hits = collections.Match(record);
+                    }
+                    byKeywords[key] = hits;
                 }
                 matched[record] = hits;
                 foreach (var hit in hits)
@@ -60,7 +69,27 @@ internal sealed class FlmMembership(FlmCollections collections)
         {
             records.Progress.Report(null);
         }
-        _matched = matched;
+        (_matched, _byKeywords) = (matched, byKeywords);
         return names.Select((n, i) => (n, i)).ToDictionary(p => p.n, IReadOnlyList<FormKey> (p) => members[p.i], StringComparer.Ordinal);
+    }
+
+    // a record's keywords, equal for the same keywords in any order
+    private sealed class KeywordSet : IEquatable<KeywordSet>
+    {
+        private readonly KeywordRef[] _keywords;
+        private readonly int _hash;
+
+        public KeywordSet(IEnumerable<KeywordRef> keywords)
+        {
+            _keywords = [.. keywords.Distinct().OrderBy(k => k.GetHashCode())];
+            _hash = _keywords.Aggregate(_keywords.Length, (sum, k) => sum + k.GetHashCode());
+        }
+
+        // keywords whose hashes tie may sort apart, so two equal sets can read as different: only a match worked out again
+        public bool Equals(KeywordSet? other) => other is not null && _hash == other._hash && _keywords.AsSpan().SequenceEqual(other._keywords);
+
+        public override bool Equals(object? obj) => Equals(obj as KeywordSet);
+
+        public override int GetHashCode() => _hash;
     }
 }

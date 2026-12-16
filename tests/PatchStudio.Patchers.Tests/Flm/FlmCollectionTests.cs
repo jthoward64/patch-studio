@@ -175,6 +175,30 @@ public sealed class FlmCollectionTests
         GC.KeepAlive(first);
     }
 
+    [Fact]
+    public void RecordsHandedAgainAsNewObjectsWithTheKeywordsTheyHadAreNotMatchedAgain()
+    {
+        var a = _master.Keywords.AddNew("KwA");
+        var onlyA = Armor("OnlyA", a);
+        var bare = Armor("Bare");
+        var list = _master.FormLists.AddNew("L1");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_FLM.ini"] = "Collection = OnlyA|Armor|KwA\nFormList = L1|#OnlyA";
+        var first = new Stable(modlist, [onlyA, bare]);
+        var layer = BuiltPatchers.Open("flm", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(first);
+        layer.ExpandDeclared(modlist.Context(list)).Select(e => ((AddToFormList)e.Change).Item).ShouldBe([onlyA.FormKey]);
+
+        // as a chain made again after an edit hands every record as a new object
+        var again = new Stable(modlist, [onlyA, bare]) { Version = 1 };
+        layer.Connect(again);
+
+        layer.ExpandDeclared(modlist.Context(list)).Select(e => ((AddToFormList)e.Change).Item).ShouldBe([onlyA.FormKey]);
+        again.KeywordReads.ShouldBe(0);
+        first.KeywordReads.ShouldBeGreaterThan(0);
+    }
+
     // the same record objects every time, as the host hands them while nothing changes them, counting reads of their keywords
     private sealed class Stable(TestModlist modlist, IReadOnlyList<IMajorRecordGetter> records) : IRuntimeRecords
     {
@@ -183,7 +207,7 @@ public sealed class FlmCollectionTests
 
         public int KeywordReads => _reads;
 
-        public long Version => 0;
+        public long Version { get; init; }
 
         public IProgress<RuntimeWork?> Progress { get; } = new Progress<RuntimeWork?>();
 
@@ -214,7 +238,7 @@ public sealed class FlmCollectionTests
 
         protected override object? Invoke(System.Reflection.MethodInfo? targetMethod, object?[]? args)
         {
-            if (targetMethod!.Name.Contains("Keyword", StringComparison.Ordinal))
+            if (targetMethod!.Name is "get_Keywords" or "HasKeyword")
             {
                 _read();
             }

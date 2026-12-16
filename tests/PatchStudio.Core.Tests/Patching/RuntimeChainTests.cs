@@ -353,6 +353,31 @@ public sealed class RuntimeChainTests
         replaced.Effects(misc, 3, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Gem by Cuirass of Sword?")]);
     }
 
+    [Fact]
+    public void ARecordsRunHoldsNoEditsOfEveryRecordItWasRunWith()
+    {
+        var chain = Chain(new Layer(r => [new Edit(r.FormKey, new SetName(r.Name + "!"))], typeof(SetName)));
+        var old = Ran(chain);
+        _edits = new[] { AppliedEdit.Manual(new Edit(_sword.FormKey, new SetName("Blade"))) }.ToLookup(e => e.Edit.Target);
+
+        chain.Effects(_modlist.Context(_sword), 1, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Blade!")]);
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+
+        old.TryGetTarget(out _).ShouldBeFalse();
+        chain.Effects(_modlist.Context(_cuirass), 1, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Cuirass!")]);
+    }
+
+    // the cuirass run with Edits of its own, and those Edits of every record let go of here
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private WeakReference<ILookup<FormKey, AppliedEdit>> Ran(RuntimeChain chain)
+    {
+        var edits = new[] { AppliedEdit.Manual(new Edit(_cuirass.FormKey, new SetName("Plate"))) }.ToLookup(e => e.Edit.Target);
+        _edits = edits;
+        chain.Effects(_modlist.Context(_cuirass), 1, edits);
+        return new(edits);
+    }
+
     private RuntimeChain Chain(params IRuntimeLayer[] layers) => Chain(type => type == "Weapon" ? [_modlist.Context(_sword)] : [], layers);
 
     private RuntimeChain Chain(Func<string, IReadOnlyList<IRecordContext>> recordsOf, params IRuntimeLayer[] layers) =>

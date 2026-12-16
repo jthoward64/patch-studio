@@ -30,6 +30,9 @@ public sealed class RuntimeChain
     private readonly bool[] _readsAsBefore;
     // versions of what readers read, unique across chains so a layer's cache from another chain never passes for current
     private static long _lastVersion;
+    // a number for each lookup of every record's Edits, so a run tells the Edits it was last run with without holding them
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ILookup<FormKey, AppliedEdit>, System.Runtime.CompilerServices.StrongBox<long>> Stamps = [];
+    private static long _lastStamp;
     private (ILookup<FormKey, AppliedEdit> All, long[] Versions)? _versions;
 
     // the Edits the call in progress on this flow was handed, which a layer reading across records reads the other records with
@@ -102,11 +105,11 @@ public sealed class RuntimeChain
     /// when any of them changes, which is how such a layer is run again.</param>
     public IReadOnlyList<AppliedEdit> Effects(IRecordContext record, int count, ILookup<FormKey, AppliedEdit> all)
     {
-        var run = RunOf(record, all);
-        var outputs = Bring(run, record, all, count);
+        var (run, stamp) = (RunOf(record, all), StampOf(all));
+        var outputs = Bring(run, record, all, stamp, count);
         lock (run)
         {
-            if (!Keeps(run, all, count))
+            if (!Keeps(run, stamp, count))
             {
                 return [.. outputs.SelectMany(o => o)];
             }
@@ -140,11 +143,11 @@ public sealed class RuntimeChain
     // the record as its Edits and the first count layers leave it; the same object while none of that changes
     private EffectiveContext Handed(IRecordContext record, int count, ILookup<FormKey, AppliedEdit> all)
     {
-        var run = RunOf(record, all);
-        var outputs = Bring(run, record, all, count);
+        var (run, stamp) = (RunOf(record, all), StampOf(all));
+        var outputs = Bring(run, record, all, stamp, count);
         lock (run)
         {
-            if (!Keeps(run, all, count))
+            if (!Keeps(run, stamp, count))
             {
                 return Leaving(run.Project, record, outputs);
             }
@@ -157,7 +160,10 @@ public sealed class RuntimeChain
     }
 
     // whether the run holds the first count layers' Edits for these Edits of every record; the caller holds the run
-    private static bool Keeps(Run run, ILookup<FormKey, AppliedEdit> all, int count) => ReferenceEquals(run.Edits, all) && run.Outputs.Count >= count;
+    private static bool Keeps(Run run, long stamp, int count) => run.Edits == stamp && run.Outputs.Count >= count;
+
+    private static long StampOf(ILookup<FormKey, AppliedEdit> all) =>
+        Stamps.GetValue(all, static _ => new System.Runtime.CompilerServices.StrongBox<long>(Interlocked.Increment(ref _lastStamp))).Value;
 
     // the record's run, kept while its Edits are the same
     private Run RunOf(IRecordContext record, ILookup<FormKey, AppliedEdit> all)
@@ -213,7 +219,7 @@ public sealed class RuntimeChain
         {
             run.Handed[count] = handed;
         }
-        (run.Edits, run.Versions) = (all, VersionsOf(all));
+        (run.Edits, run.Versions) = (StampOf(all), VersionsOf(all));
     }
 
     private static RuntimeOrigin RuntimeOf(EditOrigin origin) => origin switch
@@ -243,7 +249,7 @@ public sealed class RuntimeChain
 
     // what the first count layers do to the record, kept on its run while it is asked with the same Edits of every record
     // the run is locked only between layers, never while one runs, so a layer reading other records, this one among them, waits on no other's
-    private List<IReadOnlyList<AppliedEdit>> Bring(Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all, int count)
+    private List<IReadOnlyList<AppliedEdit>> Bring(Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all, long stamp, int count)
     {
         var outputs = new List<IReadOnlyList<AppliedEdit>>();
         while (true)
@@ -251,7 +257,7 @@ public sealed class RuntimeChain
             EffectiveContext handed;
             lock (run)
             {
-                Align(run, record.RecordType, all);
+                Align(run, record.RecordType, all, stamp);
                 outputs.AddRange(run.Outputs.Skip(outputs.Count).Take(count - outputs.Count));
                 RunsFor(all)[record.FormKey] = run;
                 if (outputs.Count >= count)
@@ -269,7 +275,7 @@ public sealed class RuntimeChain
             lock (run)
             {
                 // another asker may have run the layer meanwhile, or asked with other Edits
-                if (ReferenceEquals(run.Edits, all) && run.Outputs.Count == outputs.Count)
+                if (run.Edits == stamp && run.Outputs.Count == outputs.Count)
                 {
                     run.Outputs.Add(output);
                 }
@@ -279,9 +285,9 @@ public sealed class RuntimeChain
     }
 
     // drops what layers did that other Edits of every record may change for a record of the type; the caller holds the run
-    private void Align(Run run, string recordType, ILookup<FormKey, AppliedEdit> all)
+    private void Align(Run run, string recordType, ILookup<FormKey, AppliedEdit> all, long stamp)
     {
-        if (ReferenceEquals(run.Edits, all))
+        if (run.Edits == stamp)
         {
             return;
         }
@@ -299,7 +305,7 @@ public sealed class RuntimeChain
                 run.Effects.Remove(stale);
             }
         }
-        (run.Edits, run.Versions) = (all, now);
+        (run.Edits, run.Versions) = (stamp, now);
     }
 
     private bool IsCurrent(ILookup<FormKey, AppliedEdit> all) => ReferenceEquals(all, _edits());
@@ -352,7 +358,8 @@ public sealed class RuntimeChain
         // the record read from the load order, so one read again starts a run of its own
         public IRecordContext Base => @base;
 
-        public ILookup<FormKey, AppliedEdit>? Edits { get; set; }
+        // the stamp of every record's Edits when last run, 0 for none
+        public long Edits { get; set; }
 
         // each reading layer's version when the outputs were last aligned
         public long[]? Versions { get; set; }

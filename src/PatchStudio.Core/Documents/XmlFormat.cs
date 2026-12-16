@@ -89,9 +89,23 @@ public sealed class XmlFormat(XName root, XmlSchemaSet schema)
         {
             throw new ProblemException(new WrittenByNewer(path));
         }
+        Write(path, Bytes(content));
+    }
+
+    /// <summary>The file's bytes as <see cref="Save"/> writes them.</summary>
+    internal static byte[] Bytes(XElement content)
+    {
         content.SetAttributeValue(VersionAttribute, CurrentVersion);
         XmlEscapes.EscapeAll(content);
-        AtomicFile.Write(path, new XDocument(content).Save);
+        using var bytes = new MemoryStream();
+        new XDocument(content).Save(bytes);
+        return bytes.ToArray();
+    }
+
+    /// <summary>Writes bytes <see cref="Bytes"/> gave, whatever version wrote the file on disk.</summary>
+    internal static void Write(string path, byte[] bytes)
+    {
+        AtomicFile.Write(path, stream => stream.Write(bytes));
         Log.For("Files").DocumentWritten(path);
     }
 

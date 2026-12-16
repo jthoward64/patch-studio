@@ -295,11 +295,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             Strings.RebindTitle, Formats.Format(Formats.RebindSummary, ModlistName, missing, untargeted), [])).ConfigureAwait(true);
     }
 
-    /// <summary>Records that the project as it stands is what the file holds.</summary>
-    public void MarkSaved()
+    /// <summary>Records that the project as it was saved is what the file holds; still unsaved when it changed since.</summary>
+    public void MarkSaved(Project saved)
     {
-        Saved = Project;
-        IsDirty = false;
+        Saved = saved;
+        IsDirty = Session is { } session ? !session.SameAs(saved) : !ReferenceEquals(Project, saved);
         this.RaisePropertyChanged(nameof(DisplayName));
     }
 

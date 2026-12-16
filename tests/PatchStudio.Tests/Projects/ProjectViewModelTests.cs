@@ -25,7 +25,7 @@ public sealed class ProjectViewModelTests
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         var den = new FormKey(Core.Patching.ProjectRecords.Plugin, 0x800);
         await project.Act.Execute([new CreateRecord("Location", den, "PS_Den"), new AddRule(new Contract.Edits.Edit(den, new Contract.Edits.SetName("Den")))]).ToTask().ConfigureAwait(true);
-        project.MarkSaved();
+        project.MarkSaved(project.Project);
         project.IsDirty.ShouldBeFalse();
 
         var result = await Task.Run(() => Core.Export.ExportRun.Write(project.Session!, Core.Export.ExportFormat.Plugin, Path.Combine(game.Tree.Root, "out"), "Out", zip: false))

@@ -82,7 +82,13 @@ public static class ProjectFolder
             {
                 return new UnreadablePart(file, DocumentPart.ProjectAction);
             }
-            layers.Add(LayerXml.ContentOf(loaded.Root) is { } held ? layer with { Files = LayerFiles.Read(FilesPath(RunPath(folder, held))) } : layer);
+            var whole = LayerXml.ContentOf(loaded.Root) is { } held ? layer with { Files = LayerFiles.Read(FilesPath(RunPath(folder, held))) } : layer;
+            if (LayerXml.ContentOf(loaded.Root) is { } name)
+            {
+                LayerXml.Named(whole, name);
+            }
+            Kept(file, whole, loaded.FromNewerVersion);
+            layers.Add(whole);
         }
         var registry = IdRegistry.Empty;
         var ids = Path.Combine(folder, IdsFile);
@@ -94,6 +100,7 @@ public static class ProjectFolder
             }
             newer |= loaded.FromNewerVersion;
             registry = IdsXml.FromXml(loaded.Root);
+            Kept(ids, registry, loaded.FromNewerVersion);
         }
         IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind> flags = new Dictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind>();
         var annotations = Path.Combine(folder, AnnotationsFile);
@@ -105,6 +112,7 @@ public static class ProjectFolder
             }
             newer |= loaded.FromNewerVersion;
             flags = AnnotationsXml.FromXml(loaded.Root);
+            Kept(annotations, flags, loaded.FromNewerVersion);
         }
         IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>> dismissals = new Dictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>>();
         var dismissed = Path.Combine(folder, DismissalsFile);
@@ -116,61 +124,102 @@ public static class ProjectFolder
             }
             newer |= loaded.FromNewerVersion;
             dismissals = DismissalsXml.FromXml(loaded.Root);
+            Kept(dismissed, dismissals, loaded.FromNewerVersion);
         }
         return Result.Ok(new LoadedProject(project with { Layers = layers, Ids = registry, Flags = flags, Dismissals = dismissals }, newer));
     }
 
-    /// <summary>Writes the project into the folder, creating it, and removes the files of layers it no longer holds and run content no layer
-    /// names; a generated layer's content is written once, under its hash.</summary>
-    /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: a file in the folder was written by a newer version; nothing is written.</exception>
+    /// <summary>Writes into the folder, creating it, what changed since the project was last read from or written to it in this process, and removes
+    /// the files of layers it no longer holds and run content no layer names; a generated layer's content is written once, under its hash. Each file is
+    /// replaced whole.</summary>
+    /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: a file the save would write or remove was written by a newer version; nothing
+    /// is written.</exception>
     public static void Save(string folder, Project project)
     {
-        var layers = Path.Combine(folder, LayersFolder);
-        var stale = Directory.Exists(layers)
-            ? Directory.EnumerateFiles(layers, "*.xml").Where(f => project.Layers.All(l => !string.Equals(LayerPath(folder, l.Id), f, StringComparison.Ordinal))).ToList()
-            : [];
-        var contents = project.Layers.Where(l => l.Run is not null).Select(l => (Layer: l, Path: RunPath(folder, LayerXml.ContentHash(l))))
-            .DistinctBy(c => c.Path, StringComparer.Ordinal).ToList();
+        folder = Path.GetFullPath(folder);
         var runs = Path.Combine(folder, RunsFolder);
-        var unused = Directory.Exists(runs)
-            ? Directory.EnumerateFiles(runs, "*.xml").Where(f => contents.All(c => !string.Equals(c.Path, f, StringComparison.Ordinal))).ToList()
-            : [];
-        stale.AddRange(unused);
-        var unusedRecords = Directory.Exists(runs)
-            ? Directory.EnumerateDirectories(runs).Where(d => contents.All(c => !string.Equals(Path.ChangeExtension(c.Path, null), d, StringComparison.Ordinal))).ToList()
-            : [];
-        string[] written = [Path.Combine(folder, ManifestFile), Path.Combine(folder, IdsFile), Path.Combine(folder, AnnotationsFile), Path.Combine(folder, DismissalsFile), .. project.Layers.Select(l => LayerPath(folder, l.Id)), .. stale];
-        if (written.FirstOrDefault(XmlFormat.FromNewer) is { } newer)
+        List<RunContents.Staged> staged = [];
+        try
         {
-            throw new ProblemException(new WrittenByNewer(newer));
+            Dictionary<RulesLayer, string> names = [with(ReferenceEqualityComparer.Instance)];
+            foreach (var layer in project.Layers.Where(l => l.Run is not null))
+            {
+                if (LayerXml.ContentHash(layer) is { } known && File.Exists(RunPath(folder, known)))
+                {
+                    names[layer] = known;
+                    continue;
+                }
+                Directory.CreateDirectory(runs);
+                var content = RunContents.Stage(runs, layer);
+                staged.Add(content);
+                names[layer] = content.Name;
+            }
+            HashSet<string> named = [.. names.Values];
+            var layers = Path.Combine(folder, LayersFolder);
+            List<string> stale =
+            [
+                .. Directory.Exists(layers) ? Directory.EnumerateFiles(layers, "*.xml").Where(f => project.Layers.All(l => LayerPath(folder, l.Id) != f)) : [],
+                .. Directory.Exists(runs) ? Directory.EnumerateFiles(runs, "*.xml").Where(f => !named.Contains(Path.GetFileNameWithoutExtension(f))) : [],
+            ];
+            List<string> unusedRecords =
+                Directory.Exists(runs) ? [.. Directory.EnumerateDirectories(runs).Where(d => !named.Contains(Path.GetFileName(d)) && !staged.Any(s => s.Folder == d))] : [];
+            List<(string Path, object Part, Func<XElement> Xml)> parts =
+            [
+                .. project.Layers.Select(l => (LayerPath(folder, l.Id), (object)l, (Func<XElement>)(() => LayerXml.ToXml(l)))),
+                (Path.Combine(folder, IdsFile), project.Ids, () => IdsXml.ToXml(project.Ids)),
+                (Path.Combine(folder, AnnotationsFile), project.Flags, () => AnnotationsXml.ToXml(project.Flags)),
+                (Path.Combine(folder, DismissalsFile), project.Dismissals, () => DismissalsXml.ToXml(project.Dismissals)),
+            ];
+            var changed = parts.Where(p => !SavedFiles.Holds(p.Path, p.Part)).ToList();
+            var manifestPath = Path.Combine(folder, ManifestFile);
+            var manifest = XmlFormat.Bytes(ManifestXml.ToXml(project));
+            var manifestChanged = !File.Exists(manifestPath) || !File.ReadAllBytes(manifestPath).AsSpan().SequenceEqual(manifest);
+            if (changed.Select(p => p.Path).Concat(manifestChanged ? [manifestPath] : []).Concat(stale).FirstOrDefault(XmlFormat.FromNewer) is { } newer)
+            {
+                throw new ProblemException(new WrittenByNewer(newer));
+            }
+            foreach (var content in staged)
+            {
+                RunContents.Place(runs, content);
+            }
+            foreach (var (layer, name) in names)
+            {
+                LayerXml.Named(layer, name);
+            }
+            foreach (var (path, part, xml) in changed)
+            {
+                XmlFormat.Write(path, XmlFormat.Bytes(xml()));
+                SavedFiles.Keep(path, part);
+            }
+            if (manifestChanged)
+            {
+                XmlFormat.Write(manifestPath, manifest);
+            }
+            foreach (var file in stale)
+            {
+                File.Delete(file);
+                SavedFiles.Forget(file);
+            }
+            foreach (var records in unusedRecords)
+            {
+                Directory.Delete(records, recursive: true);
+            }
         }
-        foreach (var (layer, path) in contents.Where(c => !File.Exists(c.Path)))
+        finally
         {
-            XmlFormat.Save(path, LayerXml.RunContentXml(layer));
+            foreach (var content in staged.Where(s => s.Folder is not null && Directory.Exists(s.Folder)))
+            {
+                Directory.Delete(content.Folder!, recursive: true);
+            }
         }
-        foreach (var (layer, path) in contents.Where(c => c.Layer.Carried.Count > 0 && !Directory.Exists(Path.ChangeExtension(c.Path, null))))
+    }
+
+    // what a newer version wrote is written again on the next save, which refuses it
+    private static void Kept(string path, object part, bool newer)
+    {
+        if (!newer)
         {
-            StoredRecords.Write(layer.Carried, Path.ChangeExtension(path, null));
-        }
-        foreach (var (layer, path) in contents.Where(c => c.Layer.Files.Count > 0 && !Directory.Exists(FilesPath(c.Path))))
-        {
-            LayerFiles.Write(layer.Files, FilesPath(path));
-        }
-        foreach (var layer in project.Layers)
-        {
-            XmlFormat.Save(LayerPath(folder, layer.Id), LayerXml.ToXml(layer));
-        }
-        XmlFormat.Save(Path.Combine(folder, IdsFile), IdsXml.ToXml(project.Ids));
-        XmlFormat.Save(Path.Combine(folder, AnnotationsFile), AnnotationsXml.ToXml(project.Flags));
-        XmlFormat.Save(Path.Combine(folder, DismissalsFile), DismissalsXml.ToXml(project.Dismissals));
-        XmlFormat.Save(Path.Combine(folder, ManifestFile), ManifestXml.ToXml(project));
-        foreach (var file in stale)
-        {
-            File.Delete(file);
-        }
-        foreach (var records in unusedRecords)
-        {
-            Directory.Delete(records, recursive: true);
+            SavedFiles.Keep(Path.GetFullPath(path), part);
         }
     }
 

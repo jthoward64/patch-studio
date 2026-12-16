@@ -9,13 +9,13 @@ namespace PatchStudio.Core.Projects;
 
 internal static class LayerXml
 {
-    /// <summary>The layer's file: for a generated layer its run and the name of its content, else its content too.</summary>
+    /// <summary>The layer's file: for a generated layer its run and the name of its content, which must have one, else its content too.</summary>
     public static XElement ToXml(RulesLayer layer) => new(
         Name("layer"),
         new XAttribute("id", layer.Id),
         new XAttribute("name", layer.Name),
         new XAttribute("target", layer.Target),
-        layer.Run is { } run ? RunElement(run, ContentHash(layer)) : Content(layer),
+        layer.Run is { } run ? RunElement(run, ContentHash(layer) ?? throw new InvalidOperationException($"Layer {layer.Id}'s content has no name yet")) : Content(layer),
         layer.Mask.Count == 0
             ? null
             : new XElement(Name("mask"), layer.Mask.Select(m => new XElement(
@@ -24,39 +24,14 @@ internal static class LayerXml
     /// <summary>A generated layer's content, as <c>runs/&lt;hash&gt;.xml</c> holds it.</summary>
     public static XElement RunContentXml(RulesLayer layer) => new(Name("content"), Content(layer), layer.Run is { } run ? RunInputsXml.ToXml(run.Inputs) : null);
 
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RulesLayer, string> Hashes = [];
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RulesLayer, string> Names = [];
 
-    /// <summary>The name a generated layer's content is kept under: a hash of the content, its stored records and files included, so a run giving the same
-    /// content shares it; worked out once per layer.</summary>
-    public static string ContentHash(RulesLayer layer) => Hashes.GetValue(layer, static l =>
-    {
-        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
-        hash.AppendData(System.Text.Encoding.UTF8.GetBytes(RunContentXml(l).ToString(SaveOptions.DisableFormatting)));
-        if (l.Carried.Count > 0)
-        {
-            var folder = Directory.CreateTempSubdirectory("patchstudio-carried-").FullName;
-            try
-            {
-                var written = Path.Combine(folder, "records");
-                StoredRecords.Write(l.Carried, written);
-                foreach (var file in Directory.EnumerateFiles(written, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
-                {
-                    hash.AppendData(System.Text.Encoding.UTF8.GetBytes(Path.GetRelativePath(written, file)));
-                    hash.AppendData(File.ReadAllBytes(file));
-                }
-            }
-            finally
-            {
-                Directory.Delete(folder, recursive: true);
-            }
-        }
-        foreach (var (path, bytes) in l.Files.OrderBy(f => f.Key, StringComparer.Ordinal))
-        {
-            hash.AppendData(System.Text.Encoding.UTF8.GetBytes(path));
-            hash.AppendData(bytes);
-        }
-        return Convert.ToHexStringLower(hash.GetHashAndReset())[..32];
-    });
+    /// <summary>The name a generated layer's content is kept under, a hash of what it holds, once it was read from or written to a project folder;
+    /// null before.</summary>
+    public static string? ContentHash(RulesLayer layer) => Names.TryGetValue(layer, out var name) ? name : null;
+
+    /// <summary>Notes the name the layer's content is kept under.</summary>
+    public static void Named(RulesLayer layer, string name) => Names.AddOrUpdate(layer, name);
 
     /// <summary>The content hash a generated layer's file names; null for a layer made by hand.</summary>
     public static string? ContentOf(XElement element) => (string?)element.Element(Name("run"))?.Attribute("content");

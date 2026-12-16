@@ -548,14 +548,19 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             Writable(path);
             // a project never saved takes the name it is first saved under
-            if (project.Path is null && project.Session is { } session)
+            if (project.Path is null && project.Session is { } named)
             {
-                session.Rename(Path.GetFileName(Path.TrimEndingDirectorySeparator(path)));
+                named.Rename(Path.GetFileName(Path.TrimEndingDirectorySeparator(path)));
             }
-            ProjectFolder.Save(path, project.Project);
-            project.Session?.KeepRecordTypes();
+            var saving = project.Project;
+            var session = project.Session;
+            await project.WorkAsync(Strings.SavingProject, _ => Task.Run(() =>
+            {
+                ProjectFolder.Save(path, saving);
+                session?.KeepRecordTypes();
+            })).ConfigureAwait(true);
             project.Path = path;
-            project.MarkSaved();
+            project.MarkSaved(saving);
             Log.For(ProjectLog.Category).Saved(path);
         }
     }

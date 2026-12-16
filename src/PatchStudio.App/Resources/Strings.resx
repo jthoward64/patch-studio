@@ -4434,4 +4434,7 @@
   <data name="SynthesisChangedTitle" xml:space="preserve">
     <value>Mod Files Changed on Disk</value>
   </data>
+  <data name="SavingProject" xml:space="preserve">
+    <value>Saving the project…</value>
+  </data>
 </root>

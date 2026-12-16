@@ -11,13 +11,16 @@ internal sealed class RecordTypesCache(string? path)
 {
     private const string Header = "patchstudio-record-types-1";
 
-    /// <summary>The types kept; none when the file is missing or does not read.</summary>
-    public IReadOnlyDictionary<FormKey, string> Read() => (path is null ? null : CacheFile.Read(path, Header, ReadTypes)) ?? [];
+    // what the file held when last read or written here
+    private Dictionary<FormKey, string> _known = [];
 
-    /// <summary>Adds the types to those kept, a record's latest type replacing an earlier one.</summary>
+    /// <summary>The types kept; none when the file is missing or does not read.</summary>
+    public IReadOnlyDictionary<FormKey, string> Read() => _known = (path is null ? null : CacheFile.Read(path, Header, ReadTypes)) ?? [];
+
+    /// <summary>Adds the types to those kept, a record's latest type replacing an earlier one; the file is written only when that changes what it holds.</summary>
     public void Keep(IReadOnlyDictionary<FormKey, string> types)
     {
-        if (path is null || types.Count == 0)
+        if (path is null || types.All(t => _known.TryGetValue(t.Key, out var known) && known == t.Value))
         {
             return;
         }
@@ -36,6 +39,7 @@ internal sealed class RecordTypesCache(string? path)
                 writer.Write(type);
             }
         });
+        _known = kept;
     }
 
     private static Dictionary<FormKey, string> ReadTypes(BinaryReader reader)

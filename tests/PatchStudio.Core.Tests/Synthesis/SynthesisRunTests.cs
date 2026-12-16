@@ -223,7 +223,7 @@ public sealed class SynthesisRunTests
         var built = PatcherBuild.Build(Fixture("SynthesisCleanFixture"), "SynthesisCleanFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken);
 
         PatcherScan.WritesToDisk(built, PatcherAssembly.IsHost).ShouldBeFalse();
-        File.ReadAllText(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(built))!, "writes-to-disk")).ShouldBe("false");
+        File.ReadAllText(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(built))!, "writes-to-disk")).ShouldStartWith("false\n");
         PatcherScan.Writes(typeof(SynthesisRunTests).Assembly.Location).ShouldBeTrue();
     }
 

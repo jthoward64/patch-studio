@@ -188,7 +188,7 @@ public sealed class ProjectSession
                 plain.Add(record);
             }
         }
-        var facts = RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, full), Modlist, r => RuntimeEffects(state, r), cancel);
+        var facts = RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, full), Modlist, r => RuntimeEffects(state, r), r => EffectiveOf(state, r), cancel);
         if (plain.Count == 0)
         {
             return facts;
@@ -690,7 +690,7 @@ public sealed class ProjectSession
         Dictionary<RecordKind, bool> changing = [];
         bool Changed(RecordKind own) => changing.TryGetValue(own, out var known) ? known : changing[own] = state.Frameworks.ListedChange(own, kind.Slotted);
         List<RecordSummary> wanted = [.. records.Where(r => kind.Slotted || state.Replay.AllOn.Contains(r.FormKey) || (layers > 0 && Changed(all?.KindOf(r) ?? kind)))];
-        return wanted.Count == 0 ? [] : TraitStates.Effective(state.Replay, Contexts(kind, wanted), Modlist, r => state.Frameworks.Runtime.Effects(r, layers, state.Replay.EditsOn));
+        return wanted.Count == 0 ? [] : [.. Contexts(kind, wanted).AsParallel().AsOrdered().Select(r => state.Frameworks.Runtime.Effective(r, layers, state.Replay.EditsOn))];
     }
 
     /// <summary>The records whose name or slots <see cref="Listed"/> gives may differ after a change.</summary>
@@ -761,8 +761,8 @@ public sealed class ProjectSession
         {
             return null;
         }
-        var applied = Applied(_history.State, context);
-        return new RecordOverview(EffectiveContext.Of(context, [.. applied.Select(e => e.Edit)], Modlist), KeywordSources.Of(context, applied, Modlist));
+        var state = _history.State;
+        return new RecordOverview(EffectiveOf(state, context), KeywordSources.Of(context, Applied(state, context), Modlist));
     }
 
     public ExportPlan Plan(ExportFormat format) => _export.Plan(format);
@@ -778,6 +778,25 @@ public sealed class ProjectSession
 
     private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
         state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);
+
+    /// <summary>The Traits that apply to any of the records, as <see cref="Patching.TraitStates.For(PatcherSessions, ReplayResult, IReadOnlyList{IRecordContext}, IModlistContext, Func{IRecordContext, IEnumerable{AppliedEdit}}, Func{string, string?}?, CancellationToken)"/>
+    /// gives them for the project as it stands.</summary>
+    public IReadOnlyList<TraitState> TraitStates(IReadOnlyList<IRecordContext> records, CancellationToken cancel = default)
+    {
+        var state = _history.State;
+        return Patching.TraitStates.For(state.Frameworks.Patchers, state.Replay, records, Effective(state, records, cancel), r => RuntimeEffects(state, r), Modlist.ModOf, cancel);
+    }
+
+    /// <summary>The records as runtime frameworks and then the project's Edits leave them, each the same object while neither changes; callers only
+    /// read them.</summary>
+    public IReadOnlyList<IRecordContext> Effective(IReadOnlyList<IRecordContext> records, CancellationToken cancel = default) => Effective(_history.State, records, cancel);
+
+    // runtime layers evaluate each record on its own, so large selections spread across cores
+    private static IReadOnlyList<IRecordContext> Effective(SessionState state, IReadOnlyList<IRecordContext> records, CancellationToken cancel) =>
+        [.. records.AsParallel().AsOrdered().WithCancellation(cancel).Select(r => EffectiveOf(state, r))];
+
+    private static IRecordContext EffectiveOf(SessionState state, IRecordContext record) =>
+        state.Frameworks.Runtime.Effective(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);
 
     // what the game does to the record, whether or not the panels show the baseline
     private static List<AppliedEdit> Applied(SessionState state, IRecordContext record) => [.. state.Replay.EditsOn[record.FormKey], .. RuntimeEffects(state, record)];

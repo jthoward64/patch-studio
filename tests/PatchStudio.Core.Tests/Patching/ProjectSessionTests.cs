@@ -727,6 +727,30 @@ public sealed class ProjectSessionTests
         session.Project.Ids.Records.Keys.ShouldBe([0x800u]);
     }
 
+    [Fact]
+    public void ARecordIsHandedOutAsTheSameEffectiveRecordUntilItsOwnEditsChange()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var (cuirass, boots) = (master.Armors.AddNew("Cuirass"), master.Armors.AddNew("Boots"));
+        var session = Open(tree, master, new FakePatcher("t", [new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Prefix, "[T]"))])]));
+        var records = session.Resolved([cuirass.FormKey, boots.FormKey]);
+        var cancel = TestContext.Current.CancellationToken;
+        var first = session.Effective(records, cancel);
+
+        session.Effective(records, cancel).ShouldBe(first);
+        session.Do([new AddRule(new Edit(boots.FormKey, new SetName("Greaves")))]);
+        var after = session.Effective(records, cancel);
+
+        after[0].ShouldBeSameAs(first[0]);
+        after[1].ShouldNotBeSameAs(first[1]);
+        after[1].Name.ShouldBe("Greaves");
+        static IEnumerable<string> Shown(IEnumerable<TraitState> states) =>
+            states.Select(s => $"{s.Trait.QualifiedName} {string.Join(',', s.Records)} {string.Join(',', s.PresentOn.Order())}");
+        Shown(session.TraitStates(records, cancel)).ShouldBe(Shown(TraitStates.For(session.Patchers, session.Replay, records, session.Modlist, session.Baseline, cancel)));
+        session.TraitStates(records, cancel).ShouldNotBeEmpty();
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

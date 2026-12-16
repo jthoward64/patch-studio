@@ -91,9 +91,21 @@ public static class TraitStates
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static IReadOnlyList<TraitState> For(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
-        Func<string, string?>? modOf, CancellationToken cancel = default)
+        Func<string, string?>? modOf, CancellationToken cancel = default) =>
+        For(sessions, replay, records, Effective(replay, records, modlist, baseline, cancel), baseline, modOf, cancel);
+
+    /// <summary>As the other overloads, with the records as runtime frameworks and then the project's Edits already leave them.</summary>
+    /// <param name="sessions">The installed patchers.</param>
+    /// <param name="replay">The project's Edits and applied Traits.</param>
+    /// <param name="records">The selected records, as the load order leaves them.</param>
+    /// <param name="effective">The same records, in the same order, as runtime frameworks and then the project's Edits leave them.</param>
+    /// <param name="baseline">What runtime frameworks do to a record, before the project's Edits.</param>
+    /// <param name="modOf">The mod installing a file; null to name none.</param>
+    /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
+    public static IReadOnlyList<TraitState> For(
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IReadOnlyList<IRecordContext> effective,
+        Func<IRecordContext, IEnumerable<AppliedEdit>> baseline, Func<string, string?>? modOf, CancellationToken cancel = default)
     {
-        var effective = Effective(replay, records, modlist, baseline, cancel);
         var original = records.ToDictionary(r => r.FormKey);
         return [.. sessions.Traits.AsParallel().AsOrdered().WithCancellation(cancel).Select(State).OfType<TraitState>()];
 

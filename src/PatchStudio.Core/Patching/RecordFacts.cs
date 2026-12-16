@@ -29,11 +29,12 @@ public sealed record RecordFacts(
     /// <param name="records">The records as the load order leaves them.</param>
     /// <param name="modlist">Names keywords.</param>
     /// <param name="runtime">What runtime frameworks do to a record.</param>
+    /// <param name="effectiveOf">The record as runtime frameworks and then the project's Edits leave it.</param>
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     /// <remarks>A Trait that throws counts as neither applying nor present.</remarks>
     public static RecordFacts Of(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IReadOnlyList<AppliedEdit>> runtime,
-        CancellationToken cancel = default)
+        Func<IRecordContext, IRecordContext> effectiveOf, CancellationToken cancel = default)
     {
         List<SessionTrait> traits = [.. sessions.Traits];
         // each type asks only the Traits that can apply to it
@@ -41,20 +42,19 @@ public sealed record RecordFacts(
         int[] Asked(string type) => forType.GetOrAdd(type, t => [.. Enumerable.Range(0, traits.Count).Where(i => traits[i].Trait.RecordTypes is not { } types || types.Contains(t))]);
         var found = records.AsParallel().AsOrdered().WithCancellation(cancel).Select(record =>
         {
-            var effects = runtime(record);
-            var effective = EffectiveContext.Of(record, replay.EditsOn[record.FormKey].Concat(effects).Select(e => e.Edit), modlist);
+            var (effective, effects) = (effectiveOf(record), runtime(record));
             replay.Traits.TryGetValue(record.FormKey, out var applied);
             var applies = new List<int>();
             var present = new HashSet<string>(StringComparer.Ordinal);
             foreach (var i in Asked(record.RecordType))
             {
                 var trait = traits[i];
-                if (!Untrusted.Holds(static (t, r) => t.AppliesTo(r), trait.Trait, (IRecordContext)effective))
+                if (!Untrusted.Holds(static (t, r) => t.AppliesTo(r), trait.Trait, effective))
                 {
                     continue;
                 }
                 applies.Add(i);
-                if ((applied?.ContainsKey(trait.QualifiedName) ?? false) || Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, (IRecordContext)effective))
+                if ((applied?.ContainsKey(trait.QualifiedName) ?? false) || Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, effective))
                 {
                     present.Add(trait.QualifiedName);
                 }

@@ -93,6 +93,13 @@ public sealed class RuntimeChain
             .Select(m => new RecordRule(layer.Info.Name, _modOf(m.Source.Path), m.Source, m.Changes, m.Decided))),
     ];
 
+    /// <summary>The record as its Edits and the first <paramref name="count"/> layers leave it: the same object while none of that changes, so what
+    /// patchers keep by record holds; callers only read it.</summary>
+    /// <param name="record">The record as the load order leaves it.</param>
+    /// <param name="count">How many layers to run, from the first.</param>
+    /// <param name="all">As for <see cref="Effects"/>.</param>
+    public IRecordContext Effective(IRecordContext record, int count, ILookup<FormKey, AppliedEdit> all) => Handed(record, count, all);
+
     // the Edits a layer reading across records reads the others with: those of the call in progress, else the latest
     private ILookup<FormKey, AppliedEdit> Current => _calling.Value ?? _edits();
 
@@ -123,12 +130,13 @@ public sealed class RuntimeChain
     {
         var project = all[record.FormKey].Select(e => e.Edit);
         var runs = RunsFor(all);
-        if (runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project))
+        if (runs.TryGetValue(record.FormKey, out var cached) && ReferenceEquals(cached.Base, record.Base) && cached.Project.SequenceEqual(project))
         {
             return cached;
         }
-        var run = new Run([.. project]);
-        if (ReferenceEquals(runs, _runs) && _before is { } before && before._runs.GetValueOrDefault(record.FormKey) is { } old && old.Project.SequenceEqual(run.Project))
+        var run = new Run([.. project], record.Base);
+        if (ReferenceEquals(runs, _runs) && _before is { } before && before._runs.GetValueOrDefault(record.FormKey) is { } old && ReferenceEquals(old.Base, record.Base)
+            && old.Project.SequenceEqual(run.Project))
         {
             Carry(before, old, run, record, all);
         }
@@ -303,9 +311,12 @@ public sealed class RuntimeChain
     }
 
     // a record's run: the Edits it was handed before any layer, every record's Edits when last run, and each layer's Edits as far as it has gone
-    private sealed class Run(IReadOnlyList<Edit> project)
+    private sealed class Run(IReadOnlyList<Edit> project, IRecordContext @base)
     {
         public IReadOnlyList<Edit> Project => project;
+
+        // the record read from the load order, so one read again starts a run of its own
+        public IRecordContext Base => @base;
 
         public ILookup<FormKey, AppliedEdit>? Edits { get; set; }
 

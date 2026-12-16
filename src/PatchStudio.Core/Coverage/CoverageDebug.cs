@@ -21,7 +21,7 @@ public static class CoverageDebug
         {
             return [];
         }
-        var effective = TraitStates.Effective(session.Replay, [record], session.Modlist, session.Baseline).Single();
+        var effective = session.Effective([record]).Single();
         var ask = RecipeAsk.Shown(session.Modlist) with { Running = true, Sex = sex };
         foreach (var recipe in session.Patchers.Recipes)
         {

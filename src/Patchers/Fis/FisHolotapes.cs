@@ -20,7 +20,7 @@ internal static class FisHolotapes
 
     public const string Lore = "HolotapeT";
 
-    private static readonly string[] ConfigWords = ["config", "setting", "debug", "cheat", "settlement"];
+    private static readonly string[] ConfigWords = ["config", "setting", "debug", "cheat", "settlement", "help", "tracker"];
 
     // items that open, return from or redraw a terminal, across the terminal and its submenus
     private const int MenuItems = 2;

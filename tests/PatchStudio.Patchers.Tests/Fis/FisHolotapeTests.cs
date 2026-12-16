@@ -79,6 +79,8 @@ public sealed class FisHolotapeTests
             Tape("Gear_Cheats", "Cheater's Tape", Terminal("Gear_CheatTerm", body: true)),
             Tape("Gear_SettlementCommand", "Command", Terminal("Gear_CommandTerm", body: true)),
             Tape("Gear_Options", "Options and SETTINGS", Terminal("Gear_OptionsTerm", body: true)),
+            Tape("Gear_Guide", "-= Mod Help =-", Terminal("Gear_HelpTerm", body: true)),
+            Tape("Gear_FigurineTrackerHolotape", "Holotape: Figurines", Terminal("Gear_TrackerTerm", body: true)),
         };
         var lore = Tape("Gear_Texts", "Texts", text);
         var modlist = Modlist();

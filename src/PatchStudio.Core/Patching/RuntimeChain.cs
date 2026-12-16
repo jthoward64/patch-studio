@@ -170,11 +170,25 @@ public sealed class RuntimeChain
     {
         var project = all[record.FormKey].Select(e => e.Edit);
         var runs = RunsFor(all);
-        if (runs.TryGetValue(record.FormKey, out var cached) && ReferenceEquals(cached.Base, record.Base) && cached.Project.SequenceEqual(project))
+        var cached = runs.GetValueOrDefault(record.FormKey);
+        if (cached is not null && cached.Holds(record, project))
         {
             return cached;
         }
         var run = new Run([.. project], record.Base);
+        if (cached is not null)
+        {
+            // the run it displaces is kept one deep, so taking a change back finds the record's run as it was
+            lock (cached)
+            {
+                if (cached.Previous is { } previous && previous.Holds(record, run.Project))
+                {
+                    (previous.Previous, cached.Previous) = (cached, null);
+                    return previous;
+                }
+                (run.Previous, cached.Previous) = (cached, null);
+            }
+        }
         if (ReferenceEquals(runs, _runs) && _before is { } before && before._runs.GetValueOrDefault(record.FormKey) is { } old && ReferenceEquals(old.Base, record.Base)
             && old.Project.SequenceEqual(run.Project))
         {
@@ -354,6 +368,12 @@ public sealed class RuntimeChain
     private sealed class Run(IReadOnlyList<Edit> project, IRecordContext @base)
     {
         public IReadOnlyList<Edit> Project => project;
+
+        // the run this one displaced for the record, itself holding none
+        public Run? Previous { get; set; }
+
+        // whether the run is the record's with these Edits of its own
+        public bool Holds(IRecordContext record, IEnumerable<Edit> edits) => ReferenceEquals(Base, record.Base) && Project.SequenceEqual(edits);
 
         // the record read from the load order, so one read again starts a run of its own
         public IRecordContext Base => @base;

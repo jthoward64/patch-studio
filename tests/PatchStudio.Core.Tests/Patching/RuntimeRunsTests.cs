@@ -38,6 +38,28 @@ public sealed class RuntimeRunsTests
     }
 
     [Fact]
+    public void TakingAChangeBackAndDoingItAgainRunsNoFrameworkAgain()
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var cuirass = armory.Armors.AddNew("Cuirass");
+        var expanded = new ConcurrentDictionary<FormKey, int>();
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Looking(cuirass.FormKey, expanded)]);
+        var armor = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
+        string? Named() => session.Effective([armor], TestContext.Current.CancellationToken).Single().Name;
+        Named();
+
+        session.Do([new AddRule(new Edit(cuirass.FormKey, new SetName("Plate")))]);
+        Named().ShouldBe("Plate");
+        session.Undo();
+        Named().ShouldBeNull();
+        session.Redo();
+        Named().ShouldBe("Plate");
+
+        expanded[cuirass.FormKey].ShouldBe(2);
+    }
+
+    [Fact]
     public void BelowALayerEditingWhatAFrameworkReadsOnlyRecordsOfTypesItCanChangeRunAgainAndTheyReadTheRecordsAsBelow()
     {
         using var game = new SkyrimMo2();

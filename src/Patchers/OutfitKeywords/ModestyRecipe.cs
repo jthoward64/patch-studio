@@ -38,7 +38,7 @@ internal sealed class ModestyRecipe : IRecipe
     {
         if (!ask.Running || record.RecordType != "Armor" || record.BipedSlots is not { } slots
             || AnddCoverage.Of(record.Keywords.Select(k => _named.GetValueOrDefault(k)).OfType<string>()) is not { } wanted
-            || ModestyCoverage.For(slots, ModestyCoverage.Body.Any(record.Keywords.Contains), wanted, _offered) is not { } given)
+            || ModestyCoverage.For(slots, ModestyCoverage.Body.Any(record.Keywords.Contains), wanted, _offered, Held(record)) is not { } given)
         {
             return [];
         }
@@ -51,4 +51,7 @@ internal sealed class ModestyRecipe : IRecipe
         };
         return [.. given.Select(k => _traits[k]).Where(t => !ask.Dismissed.Contains(t)).Select(t => new Suggestion(t, reason))];
     }
+
+    private HashSet<string> Held(IRecordContext record) =>
+        [with(StringComparer.Ordinal), .. record.Keywords.Select(k => _named.GetValueOrDefault(k)).OfType<string>().Where(ModestyCoverage.Keywords.Contains)];
 }

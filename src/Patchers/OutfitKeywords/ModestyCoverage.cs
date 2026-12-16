@@ -42,15 +42,22 @@ internal static class ModestyCoverage
         return (top, bottom);
     }
 
-    /// <returns>The fewest of the keywords offered making the piece count as covering what is wanted, its own for slots first; null for none.</returns>
+    /// <returns>
+    /// The fewest of the keywords offered that, with those the piece holds, make it count as covering what is wanted, its own for slots
+    /// first; empty when what it holds already does; null when no addition does.
+    /// </returns>
     /// <param name="slots">Its biped slots, by number from 30.</param>
     /// <param name="body">Whether it has a vanilla body keyword.</param>
     /// <param name="wanted">Whether it should count as covering the top, and the bottom.</param>
     /// <param name="offered">The keywords that can be given, by editor ID.</param>
-    public static IReadOnlySet<string>? For(IReadOnlySet<int> slots, bool body, (bool Top, bool Bottom) wanted, IReadOnlyList<string> offered) =>
-        Enumerable.Range(0, 1 << offered.Count)
-            .Select(mask => offered.Where((_, i) => (mask & (1 << i)) != 0).ToHashSet(StringComparer.Ordinal))
+    /// <param name="held">Its DFFMA keywords, by editor ID.</param>
+    public static IReadOnlySet<string>? For(IReadOnlySet<int> slots, bool body, (bool Top, bool Bottom) wanted, IReadOnlyList<string> offered, IReadOnlySet<string> held)
+    {
+        List<string> free = [.. offered.Where(k => !held.Contains(k))];
+        return Enumerable.Range(0, 1 << free.Count)
+            .Select(mask => free.Where((_, i) => (mask & (1 << i)) != 0).ToHashSet(StringComparer.Ordinal))
             .OrderBy(set => set.Count)
             .ThenBy(set => set.Count(k => k is Top or Bottom or All))
-            .FirstOrDefault(set => Of(slots, body, set) == wanted);
+            .FirstOrDefault(set => Of(slots, body, set.Union(held).ToHashSet(StringComparer.Ordinal)) == wanted);
+    }
 }

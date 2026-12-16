@@ -6,6 +6,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.OutfitKeywords;
@@ -89,6 +90,22 @@ public sealed class ModestyRecipeTests
         var traits = BuiltPatchers.Open("outfit", modlist).Traits.Where(t => Dffma.Contains(t.Info.Name)).ToList();
 
         traits.Where(t => t.AppliesTo(modlist.Context(piece))).Select(t => t.Info.Name).ShouldBe(offered, ignoreOrder: true);
+    }
+
+    [Fact]
+    public void BuildsOnModestyKeywordsAnEarlierLayerSetAndNeverContradictsThem()
+    {
+        var bikini = Piece("Bikini", [32], body: true, "AND_Bra", "AND_Thong");
+        var (modlist, recipe) = Recipe();
+        List<string> Holding(string keyword) =>
+        [
+            .. recipe.Suggest(
+                EffectiveContext.Of(modlist.Context(bikini), [new Edit(bikini.FormKey, new AddKeyword(new KeywordForm(_dffma.Keywords.Single(k => k.EditorID == keyword).FormKey)))], modlist),
+                RecipeAsks.Run()).Select(s => s.Trait["outfit:".Length..]),
+        ];
+
+        Holding("NoModesty").ShouldBeEmpty();
+        Holding("Modesty").ShouldBe(["NoModestyAll"]);
     }
 
     [Fact]

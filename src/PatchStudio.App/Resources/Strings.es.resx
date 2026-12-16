@@ -235,7 +235,7 @@
     <value>_Ejecutar recetas…</value>
   </data>
   <data name="MenuRerunStale" xml:space="preserve">
-    <value>Volver a ejecutar las capas _desfasadas…</value>
+    <value>_Volver a ejecutar las capas desfasadas…</value>
   </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Exportar…</value>

@@ -31,8 +31,9 @@ internal sealed partial class HhsHeights
     private readonly IModlistContext _modlist;
     private readonly HhsSettings _settings;
     private readonly ProblemLog _problems = new();
-    private readonly Dictionary<string, HhsHeight> _json = [with(StringComparer.OrdinalIgnoreCase)];
-    private readonly ConcurrentDictionary<string, HhsHeight?> _meshes = new(StringComparer.OrdinalIgnoreCase);
+    // by HhsPaths.Key
+    private readonly Dictionary<string, HhsHeight> _json = [with(StringComparer.Ordinal)];
+    private readonly ConcurrentDictionary<string, HhsHeight?> _meshes = new(StringComparer.Ordinal);
 
     public HhsHeights(IModlistContext modlist)
     {
@@ -49,26 +50,24 @@ internal sealed partial class HhsHeights
 
     /// <summary>The height HHS gives a mesh; null when it gives none.</summary>
     /// <param name="mesh">The mesh as a record's model names it, relative to <c>Meshes</c> or the data folder.</param>
-    public HhsHeight? Of(string mesh) => _meshes.GetOrAdd(HhsPaths.Mesh(mesh), Find) is { Value: not 0 } height ? height : null;
+    public HhsHeight? Of(string mesh) => _meshes.GetOrAdd(HhsPaths.Key(mesh), (_, model) => Find(model), mesh) is { Value: not 0 } height ? height : null;
 
     /// <summary>Whether a <c>.txt</c> beside the mesh would be read, no JSON entry or extra data deciding it first.</summary>
-    public bool TextDecides(string mesh)
-    {
-        var path = HhsPaths.Mesh(mesh);
-        return _settings.Text && !_json.ContainsKey(path) && (!_settings.ExtraData || _modlist.MeshFloat(path, "HHS") is null or 0);
-    }
+    public bool TextDecides(string mesh) =>
+        _settings.Text && !_json.ContainsKey(HhsPaths.Key(mesh)) && (!_settings.ExtraData || _modlist.MeshFloat(HhsPaths.Mesh(mesh), "HHS") is null or 0);
 
     private HhsHeight? Find(string mesh)
     {
-        if (_json.TryGetValue(mesh, out var json))
+        if (_json.TryGetValue(HhsPaths.Key(mesh), out var json))
         {
             return json;
         }
-        if (_settings.ExtraData && _modlist.MeshFloat(mesh, "HHS") is { } lift and not 0)
+        var path = HhsPaths.Mesh(mesh);
+        if (_settings.ExtraData && _modlist.MeshFloat(path, "HHS") is { } lift and not 0)
         {
-            return new HhsHeight(HhsHeight.Of(lift), new RuleSource(mesh, 1));
+            return new HhsHeight(HhsHeight.Of(lift), new RuleSource(path, 1));
         }
-        return _settings.Text ? Text(HhsPaths.Beside(mesh)) ?? Text(HhsPaths.Named(mesh)) : null;
+        return _settings.Text ? Text(HhsPaths.Beside(path)) ?? Text(HhsPaths.Named(path)) : null;
     }
 
     private HhsHeight? Text(string path)
@@ -132,7 +131,7 @@ internal sealed partial class HhsHeights
         }
         if (entry.TryGetProperty("key", out var key) && key.ValueKind == JsonValueKind.String && key.GetString() is { Length: > 0 } mesh)
         {
-            _json.TryAdd(HhsPaths.Mesh(mesh), new HhsHeight(value, source));
+            _json.TryAdd(HhsPaths.Key(mesh), new HhsHeight(value, source));
             return;
         }
         var gender = entry.TryGetProperty("gender", out var g) && g.ValueKind == JsonValueKind.Number && g.TryGetInt32(out var number) ? number : 0;
@@ -147,7 +146,7 @@ internal sealed partial class HhsHeights
         }
         foreach (var model in new[] { gender is 0 or 2 ? addon.WorldModel?.Male?.File : null, gender is 1 or 2 ? addon.WorldModel?.Female?.File : null }.OfType<string>())
         {
-            _json.TryAdd(HhsPaths.Mesh(model), new HhsHeight(value, source));
+            _json.TryAdd(HhsPaths.Key(model), new HhsHeight(value, source));
         }
     }
 
@@ -179,7 +178,7 @@ internal sealed partial class HhsHeights
     /// before a file decides is not among them.</summary>
     /// <param name="meshes">The meshes to look for.</param>
     public IEnumerable<(string Mesh, HhsHeight Height)> FromFolder(IEnumerable<string> meshes) =>
-        meshes.Select(HhsPaths.Mesh).Distinct(StringComparer.OrdinalIgnoreCase)
+        meshes.DistinctBy(HhsPaths.Key, StringComparer.Ordinal)
             .Select(m => (Mesh: m, Height: Of(m)))
             .Where(m => m.Height is { } h && h.Source.Path.StartsWith(HhsFramework.Folder + "/", StringComparison.OrdinalIgnoreCase))
             .Select(m => (m.Mesh, m.Height!));
@@ -189,6 +188,6 @@ internal sealed partial class HhsHeights
         .Where(f => f.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)).Select(Path.GetFileNameWithoutExtension).OfType<string>()
         .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The meshes JSON entries name.</summary>
+    /// <summary>The meshes JSON entries name, as <see cref="HhsPaths.Key"/> gives them.</summary>
     public IEnumerable<string> JsonMeshes => _json.Keys;
 }

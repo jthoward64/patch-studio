@@ -26,7 +26,7 @@ internal sealed class HhsWriter(IModlistContext modlist) : IWriter
     public bool CanExpress(Edit edit, IRecordContext target) =>
         edit.Change is SetField { Field: RecordField.HeelHeight, Value: var height } && height != 0 && double.IsFinite(height) && HhsHeight.Of((float)height) == height
         && Text(height).All(c => char.IsAsciiDigit(c) || c is '.' or '-')
-        && target.RecordType == "Armor" && Meshes(target) is { Count: > 0 } meshes && meshes.All(_installed.Value.TextDecides);
+        && target.RecordType == "Armor" && Meshes(target) is { Count: > 0 } meshes && HhsArmors.Addons(target, modlist).SelectMany(a => a.Meshes).All(_installed.Value.TextDecides);
 
     public WriteResult Write(WriteRequest request)
     {
@@ -60,14 +60,14 @@ internal sealed class HhsWriter(IModlistContext modlist) : IWriter
     // as the shortest text that reads back as the same number, which HHS's pattern takes only without an exponent
     private static string Text(double height) => height.ToString("R", CultureInfo.InvariantCulture);
 
-    private List<string> Meshes(IRecordContext armor) => [.. HhsArmors.Addons(armor, modlist).SelectMany(a => a.Meshes).Distinct(StringComparer.OrdinalIgnoreCase)];
+    private List<string> Meshes(IRecordContext armor) => [.. HhsArmors.Addons(armor, modlist).SelectMany(a => a.Meshes).Select(HhsPaths.Mesh).Distinct(StringComparer.OrdinalIgnoreCase)];
 
     private static ILookup<string, FormKey> Users(IModlistContext modlist)
     {
         var meshes = (modlist.FormsOf("ArmorAddon") ?? [])
             .Select(f => (Form: f, Record: modlist.Record(f, "ArmorAddon")?.Record as IArmorAddonGetter))
             .Where(a => a.Record is not null)
-            .ToDictionary(a => a.Form, a => HhsArmors.Meshes(a.Record!).ToList());
+            .ToDictionary(a => a.Form, a => HhsArmors.Meshes(a.Record!).Select(HhsPaths.Mesh).ToList());
         return (modlist.FormsOf("Armor") ?? [])
             .Select(f => modlist.Record(f, "Armor")?.Record as IArmorGetter).OfType<IArmorGetter>()
             .SelectMany(a => a.Armatures.SelectMany(x => meshes.GetValueOrDefault(x.ArmorAddon.FormKey) ?? []).Select(m => (Mesh: m, Armor: a.FormKey)))

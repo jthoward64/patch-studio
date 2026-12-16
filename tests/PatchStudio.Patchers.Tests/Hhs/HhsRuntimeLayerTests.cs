@@ -36,7 +36,7 @@ public sealed class HhsRuntimeLayerTests
         modlist.Files[$"{Folder}/None.txt"] = "Height = 0";
         modlist.MeshFloats[("Meshes/Shoes/Json.nif", "HHS")] = 3;
         modlist.MeshFloats[("Meshes/Shoes/Data.nif", "hhs")] = 4.5f;
-        modlist.Files[$"{Folder}/heights.json"] = """{"Shoes": [{"key": "Data\\Meshes\\Shoes\\Json.nif", "value": 5}]}""";
+        modlist.Files[$"{Folder}/heights.json"] = """{"Shoes": [{"key": "Data\\meshes\\Shoes\\Json.nif", "value": 5}]}""";
 
         Heights(modlist, json).ShouldBe([(5, $"{Folder}/heights.json#Shoes:1")]);
         Heights(modlist, data).ShouldBe([(4.5, "Meshes/Shoes/Data.nif:1")]);
@@ -173,6 +173,29 @@ public sealed class HhsRuntimeLayerTests
         modlist.Files["Meshes/Shoes/Female.txt"] = "Height=0.1";
 
         Heights(modlist, shoes).ShouldBe([(0.1, "Meshes/Shoes/Female.txt:1")]);
+    }
+
+    [Fact]
+    public void AJsonKeyGivesAHeightOnlyWhereItIsTheModelsKeyExactlyAsHhsCachesIt()
+    {
+        var (exact, _) = Armor("Exact", "Shoes\\X.nif");
+        var (prefixed, _) = Armor("Prefixed", "Shoes\\Y.nif");
+        var (cased, _) = Armor("Cased", "Shoes\\Z.nif");
+        var (lower, _) = Armor("Lower", "Shoes\\W.nif");
+        var modlist = Modlist();
+        modlist.Files[$"{Folder}/a.json"] = """
+            {"Shoes": [
+              {"key": "Shoes/X.nif", "value": 1},
+              {"key": "Meshes\\Shoes\\Y.nif", "value": 2},
+              {"key": "shoes\\z.nif", "value": 3},
+              {"key": "meshes\\Shoes\\W.nif", "value": 4}
+            ]}
+            """;
+
+        Heights(modlist, exact).ShouldBe([(1, $"{Folder}/a.json#Shoes:1")]);
+        Heights(modlist, prefixed).ShouldBeEmpty();
+        Heights(modlist, cased).ShouldBeEmpty();
+        Heights(modlist, lower).ShouldBe([(4, $"{Folder}/a.json#Shoes:4")]);
     }
 
     // an armor and its addon with these world models, the first a man's and the second a woman's

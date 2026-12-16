@@ -19,6 +19,6 @@ internal static class HhsArmors
             .Select(a => (a.Addon, (IReadOnlyList<string>)[.. Meshes(a.Record!)]));
 
     public static IEnumerable<string> Meshes(IArmorAddonGetter addon) =>
-        new[] { addon.WorldModel?.Male?.File, addon.WorldModel?.Female?.File }.OfType<string>().Where(m => m.Length > 0).Select(HhsPaths.Mesh)
-            .Distinct(StringComparer.OrdinalIgnoreCase);
+        new[] { addon.WorldModel?.Male?.File, addon.WorldModel?.Female?.File }.OfType<string>().Where(m => m.Length > 0)
+            .DistinctBy(HhsPaths.Key, StringComparer.Ordinal);
 }

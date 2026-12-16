@@ -60,12 +60,12 @@ internal sealed class HhsRuntimeLayer(IModlistContext modlist, HhsHeights height
         {
             yield break;
         }
-        var json = heights.JsonMeshes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var json = heights.JsonMeshes.ToHashSet(StringComparer.Ordinal);
         var addons = (modlist.FormsOf("ArmorAddon") ?? [])
             .Select(f => (Form: f, Record: modlist.Record(f, "ArmorAddon")?.Record as IArmorAddonGetter))
             .Where(a => a.Record is not null)
             .SelectMany(a => HhsArmors.Meshes(a.Record!).Select(m => (a.Form, Mesh: m)))
-            .Where(a => heights.FolderNames.Contains(Path.GetFileNameWithoutExtension(a.Mesh)) || json.Contains(a.Mesh))
+            .Where(a => heights.FolderNames.Contains(Path.GetFileNameWithoutExtension(HhsPaths.Mesh(a.Mesh))) || json.Contains(HhsPaths.Key(a.Mesh)))
             .ToLookup(a => a.Mesh, a => a.Form, StringComparer.OrdinalIgnoreCase);
         foreach (var group in heights.FromFolder(addons.Select(a => a.Key)).GroupBy(m => (m.Height.Value, m.Height.Source)))
         {

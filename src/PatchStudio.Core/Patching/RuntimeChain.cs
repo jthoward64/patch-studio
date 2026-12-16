@@ -347,6 +347,30 @@ public sealed class RuntimeChain
 
         public long Version => VersionOf(chain.Current);
 
+        // whether a record of a type it reads has other Edits in the one than in the other: of the records with Edits in either, where both lookups
+        // keep each record's list, else of every record of those types
+        private bool Differ(ILookup<FormKey, AppliedEdit> seen, ILookup<FormKey, AppliedEdit> all)
+        {
+            if (seen is EditsByRecord { Lists: var before } && all is EditsByRecord { Lists: var after })
+            {
+                foreach (var (key, list) in after)
+                {
+                    if (!(before.TryGetValue(key, out var was) && (ReferenceEquals(was, list) || Same(was, list))) && Read(key))
+                    {
+                        return true;
+                    }
+                }
+                return before.Keys.Any(k => !after.ContainsKey(k) && Read(k));
+            }
+            return reads.Any(t => recordsOf(t).Any(r => !Same(seen[r.FormKey], all[r.FormKey])));
+        }
+
+        // a record whose type cannot be told, or one the project creates, counts as read
+        private bool Read(FormKey record) =>
+            record.ModKey == ProjectRecords.Plugin || reads.Any(t => chain._modlist.IsRecordType(record, t) != false);
+
+        private static bool Same(IEnumerable<AppliedEdit> first, IEnumerable<AppliedEdit> second) => first.Select(e => e.Edit).SequenceEqual(second.Select(e => e.Edit));
+
         // a new version only once the Edits of a record of a type the layer reads differ, so a change to other records leaves what it read be
         public long VersionOf(ILookup<FormKey, AppliedEdit> all)
         {
@@ -362,8 +386,7 @@ public sealed class RuntimeChain
                 }
                 else if (!ReferenceEquals(all, _seen))
                 {
-                    var seen = _seen;
-                    if (reads.Any(t => recordsOf(t).Any(r => !seen[r.FormKey].Select(e => e.Edit).SequenceEqual(all[r.FormKey].Select(e => e.Edit)))))
+                    if (Differ(_seen, all))
                     {
                         _version = Interlocked.Increment(ref _lastVersion);
                     }

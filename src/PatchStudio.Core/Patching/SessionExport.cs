@@ -23,6 +23,8 @@ internal sealed class SessionExport
     private readonly EspWriter _plugin;
     private readonly GameRelease _release;
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<RulesLayer, Dictionary<FormKey, IMajorRecordGetter>> _carried = [];
+    // each state's plans by format and layout, worked out once while the state is current
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionState, System.Collections.Concurrent.ConcurrentDictionary<(ExportFormat, PluginLayout), Lazy<ExportPlan>>> _plans = [];
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="resolver">Finds the load order's records.</param>
@@ -84,7 +86,10 @@ internal sealed class SessionExport
     }
 
     // each target's layers written by its writer alone, the Plugin target's as the format and layout say
-    private ExportPlan Plan(ExportFormat format, SessionState state, PluginLayout layout)
+    private ExportPlan Plan(ExportFormat format, SessionState state, PluginLayout layout) =>
+        _plans.GetValue(state, static _ => []).GetOrAdd((format, layout), k => new(() => Planned(k.Item1, state, k.Item2), LazyThreadSafetyMode.PublicationOnly)).Value;
+
+    private ExportPlan Planned(ExportFormat format, SessionState state, PluginLayout layout)
     {
         var edits = state.Replay.ByLayer;
         var writers = WritersOf(state.Frameworks.Patchers, layout);

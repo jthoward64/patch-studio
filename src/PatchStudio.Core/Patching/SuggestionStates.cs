@@ -147,6 +147,7 @@ public static class SuggestionStates
         {
             var before = found.Count;
             var guessed = found.Where(f => assumed.Contains(f.Trait.QualifiedName) && !Yields(f, found)).Select(f => f.Trait.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            var asked = recipeAsk with { Assumed = context.Keywords.Except(record.Keywords).ToHashSet() };
             for (var i = 0; i < recipes.Count; i++)
             {
                 cancel.ThrowIfCancellationRequested();
@@ -154,7 +155,6 @@ public static class SuggestionStates
                 {
                     continue;
                 }
-                var asked = recipeAsk with { Assumed = context.Keywords.Except(record.Keywords).ToHashSet() };
                 var suggested = Untrusted.Try(() => recipes[i].Recipe.Suggest(context, asked).ToList()) ?? [];
                 foreach (var suggestion in suggested)
                 {

@@ -24,11 +24,11 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
     // one Create at a time; readers never take it
     private readonly Lock _creating = new();
 
-    // null for a record looked for and not found
+    // the load order's records; null for a record looked for and not found
     private readonly ConcurrentDictionary<FormKey, IRecordContext?> _contexts = new();
 
-    // the records the actions create as last made, replaced whole
-    private volatile Made _made = new([], new Dictionary<FormKey, ResolvedRecord>(), []);
+    // the records the actions create as last made, with their contexts, replaced whole
+    private volatile Made _made = new([], new Dictionary<FormKey, ResolvedRecord>(), new Dictionary<FormKey, IRecordContext>(), []);
 
     /// <summary>Every record of a type: the load order's, then those the project creates, named as the project names them.</summary>
     public RecordCatalog Catalog(RecordKind kind)
@@ -50,7 +50,7 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
     {
         var summaries = records.ToList();
         var plugins = new Dictionary<FormKey, ModKey>();
-        // created records keep the contexts they were made with
+        var made = _made;
         foreach (var summary in summaries.Where(s => s.Plugin != ProjectRecords.Plugin && _contexts.GetValueOrDefault(s.FormKey) is null))
         {
             plugins.TryAdd(summary.FormKey, summary.Plugin);
@@ -62,7 +62,7 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
             var context = modlist.ContextOf(record, kind, plugins[key]);
             _contexts.AddOrUpdate(key, context, (_, kept) => kept ?? context);
         }
-        return [.. summaries.Select(s => _contexts.GetValueOrDefault(s.FormKey)).OfType<IRecordContext>()];
+        return [.. summaries.Select(s => Known(made, s.FormKey)).OfType<IRecordContext>()];
     }
 
     /// <summary>Every record of a type, the project's own included; none for a type the game does not list.</summary>
@@ -70,10 +70,16 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
         resolver.FindKind(recordType) is { } kind ? Contexts(kind, Catalog(kind).Records) : [];
 
     /// <summary>A record read earlier through <see cref="Contexts"/> or <see cref="Resolve"/>; null when it was not, or was not found.</summary>
-    public IRecordContext? Known(FormKey record) => _contexts.GetValueOrDefault(record);
+    public IRecordContext? Known(FormKey record) => Known(_made, record);
 
-    /// <summary>Every record read and found so far, and those read from now on: a live view, not a copy.</summary>
-    public IReadOnlyDictionary<FormKey, IRecordContext> KnownRecords() => new KnownView(_contexts);
+    private IRecordContext? Known(Made made, FormKey record) => made.Contexts.GetValueOrDefault(record) ?? _contexts.GetValueOrDefault(record);
+
+    /// <summary>The records the project creates as now, then the load order's records read and found so far and those read from now on: a view, not a
+    /// copy, which a record read later can join while it is read.</summary>
+    public IReadOnlyDictionary<FormKey, IRecordContext> KnownRecords() => new KnownView(_made.Contexts, _contexts);
+
+    /// <summary>As <see cref="KnownRecords"/>, copied as they stand.</summary>
+    public IReadOnlyDictionary<FormKey, IRecordContext> KnownNow() => KnownRecords().ToDictionary();
 
     /// <summary>The record, read first if it was not yet; null when it is not found.</summary>
     public IRecordContext? Resolved(FormKey record)
@@ -86,7 +92,8 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
     /// once; the first to finish keeps it.</summary>
     public void Resolve(IEnumerable<FormKey> records)
     {
-        var missing = records.Where(k => !_contexts.ContainsKey(k)).ToHashSet();
+        var made = _made;
+        var missing = records.Where(k => !made.Contexts.ContainsKey(k) && !_contexts.ContainsKey(k)).ToHashSet();
         if (missing.Count == 0)
         {
             return;
@@ -110,20 +117,11 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
             {
                 return (made.Problems, []);
             }
-            var recreated = made.Records.Keys.ToHashSet();
             var problems = new List<Problem>();
             var records = ProjectRecords.Build(resolver.Data.Source.Release, resolver.Kinds, creates, problems);
-            foreach (var gone in recreated.Where(k => !records.ContainsKey(k)))
-            {
-                _contexts.TryRemove(gone, out _);
-            }
-            foreach (var (key, record) in records)
-            {
-                _contexts[key] = modlist.ContextOf(record.Record, record.Kind, record.Plugin);
-                recreated.Add(key);
-            }
-            _made = new Made(creates, records, problems);
-            return (problems, recreated);
+            var contexts = records.ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
+            _made = new Made(creates, records, contexts, problems);
+            return (problems, made.Records.Keys.Union(records.Keys).ToHashSet());
         }
     }
 
@@ -133,37 +131,35 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
     /// <summary>The records the actions create, as last made.</summary>
     public IReadOnlySet<FormKey> Created => _made.Records.Keys.ToHashSet();
 
-    /// <summary>The type each record looked up so far was found as; those the project creates are left out.</summary>
-    public Dictionary<FormKey, string> FoundTypes()
-    {
-        var created = _made.Records;
-        return _contexts.Where(c => c.Value is not null && !created.ContainsKey(c.Key)).ToDictionary(c => c.Key, c => c.Value!.RecordType);
-    }
+    /// <summary>The type each record of the load order looked up so far was found as.</summary>
+    public Dictionary<FormKey, string> FoundTypes() =>
+        _contexts.Where(c => c.Value is not null).ToDictionary(c => c.Key, c => c.Value!.RecordType);
 
-    // the records the actions create, the actions that create them and what could not be made
-    private sealed record Made(IReadOnlyList<CreateRecord> Creates, IReadOnlyDictionary<FormKey, ResolvedRecord> Records, List<Problem> Problems);
+    // the records the actions create, the actions that create them, their contexts and what could not be made
+    private sealed record Made(
+        IReadOnlyList<CreateRecord> Creates, IReadOnlyDictionary<FormKey, ResolvedRecord> Records, IReadOnlyDictionary<FormKey, IRecordContext> Contexts, List<Problem> Problems);
 
-    // the records found so far, read through as they are added
-    private sealed class KnownView(ConcurrentDictionary<FormKey, IRecordContext?> contexts) : IReadOnlyDictionary<FormKey, IRecordContext>
+    // the records created, then the load order's found so far, read through as they are added
+    private sealed class KnownView(IReadOnlyDictionary<FormKey, IRecordContext> made, ConcurrentDictionary<FormKey, IRecordContext?> contexts) : IReadOnlyDictionary<FormKey, IRecordContext>
     {
-        public IRecordContext this[FormKey key] => contexts.GetValueOrDefault(key) ?? throw new KeyNotFoundException(key.ToString());
+        public IRecordContext this[FormKey key] => TryGetValue(key, out var found) ? found : throw new KeyNotFoundException(key.ToString());
 
         public IEnumerable<FormKey> Keys => this.Select(p => p.Key);
 
         public IEnumerable<IRecordContext> Values => this.Select(p => p.Value);
 
-        public int Count => contexts.Count(c => c.Value is not null);
+        public int Count => made.Count + contexts.Count(c => c.Value is not null && !made.ContainsKey(c.Key));
 
-        public bool ContainsKey(FormKey key) => contexts.GetValueOrDefault(key) is not null;
+        public bool ContainsKey(FormKey key) => TryGetValue(key, out _);
 
         public bool TryGetValue(FormKey key, [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out IRecordContext value)
         {
-            value = contexts.GetValueOrDefault(key);
+            value = made.GetValueOrDefault(key) ?? contexts.GetValueOrDefault(key);
             return value is not null;
         }
 
         public IEnumerator<KeyValuePair<FormKey, IRecordContext>> GetEnumerator() =>
-            contexts.Where(c => c.Value is not null).Select(c => new KeyValuePair<FormKey, IRecordContext>(c.Key, c.Value!)).GetEnumerator();
+            made.Concat(contexts.Where(c => c.Value is not null && !made.ContainsKey(c.Key)).Select(c => new KeyValuePair<FormKey, IRecordContext>(c.Key, c.Value!))).GetEnumerator();
 
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }

@@ -40,6 +40,76 @@ public sealed class SessionRecordsTests
         }
     }
 
+    [Fact]
+    public async Task ARecordTheProjectCreatesIsNeverAmongThoseFoundOnTheModlistWhileItIsMadeAndTakenBack()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var iron = master.Armors.AddNew("Iron");
+        var session = Open(tree, master);
+        var records = new SessionRecords(session.Records, session.Modlist, new Dictionary<FormKey, string>(), () => session.Replay);
+        records.Resolve([iron.FormKey]);
+        var made = new FormKey(ProjectRecords.Plugin, 0x800);
+        IReadOnlyList<ProjectAction> creating = [new CreateRecord("Armor", made, "Made")];
+        var done = false;
+
+        var toggling = Task.Run(() =>
+        {
+            for (var i = 0; i < 3000; i++)
+            {
+                records.Create(creating);
+                records.Create([]);
+            }
+            done = true;
+        }, TestContext.Current.CancellationToken);
+        var found = 0;
+        while (!Volatile.Read(ref done))
+        {
+            var types = records.FoundTypes();
+            types.ShouldContainKey(iron.FormKey);
+            found += types.ContainsKey(made) ? 1 : 0;
+        }
+        await toggling.WaitAsync(TimeSpan.FromMinutes(1), TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+        found.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task TheRecordsKnownHoldTheRecordsTheProjectCreatesAsWhenAskedWhileTheyAreMadeAgain()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var iron = master.Armors.AddNew("Iron");
+        var session = Open(tree, master);
+        var records = new SessionRecords(session.Records, session.Modlist, new Dictionary<FormKey, string>(), () => session.Replay);
+        records.Resolve([iron.FormKey]);
+        var made = new FormKey(ProjectRecords.Plugin, 0x800);
+        IReadOnlyList<ProjectAction> creating = [new CreateRecord("Armor", made, "Made")];
+        records.Create(creating);
+        var known = records.KnownRecords();
+        var context = known[made];
+        var done = false;
+
+        var toggling = Task.Run(() =>
+        {
+            for (var i = 0; i < 2000; i++)
+            {
+                records.Create([]);
+                records.Create(creating);
+            }
+            done = true;
+        }, TestContext.Current.CancellationToken);
+        var differed = 0;
+        while (!Volatile.Read(ref done))
+        {
+            differed += known.TryGetValue(made, out var now) && ReferenceEquals(now, context) && known.Values.Count(r => r.Plugin == ProjectRecords.Plugin) == 1
+                && known.ContainsKey(iron.FormKey) ? 0 : 1;
+        }
+        await toggling.WaitAsync(TimeSpan.FromMinutes(1), TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+        differed.ShouldBe(0);
+    }
+
     private static ProjectSession Open(TempTree tree, SkyrimMod master)
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";

@@ -332,6 +332,8 @@ internal sealed class SessionHistory
                 _replay.Forget();
                 throw;
             }
+            // only the replay just before is followed on from, so the one before that is let go
+            _previous.Remove(State.Replay);
             if (state.Replay.Changed is not null)
             {
                 _previous.AddOrUpdate(state.Replay, State.Replay);

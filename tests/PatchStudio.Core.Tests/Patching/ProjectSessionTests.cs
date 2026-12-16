@@ -727,6 +727,47 @@ public sealed class ProjectSessionTests
         session.Project.Ids.Records.Keys.ShouldBe([0x800u]);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AReplayFromSeveralEditsAgoIsLetGoWhileTheLayersBelowAreRead(bool activeOnTop)
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("Cuirass");
+        var project = Project.Of([]);
+        project = project with
+        {
+            Layers = [.. project.Layers, new RulesLayer("2", "Top", EspWriter.Id)],
+            Stack = [new LayerItem(Project.FirstLayer), new LayerItem("2")],
+            ActiveLayer = activeOnTop ? "2" : Project.FirstLayer,
+        };
+        var session = Open(tree, master, project, new FakePatcher("t", []));
+
+        var first = Edited(session, cuirass.FormKey, "Name 0");
+        for (var i = 1; i < 6; i++)
+        {
+            Edited(session, cuirass.FormKey, $"Name {i}");
+        }
+        await session.Settled();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        first.IsAlive.ShouldBeFalse();
+        session.Undo();
+        session.ThroughActive([session.Resolved([cuirass.FormKey])[0]]).EditsOn[cuirass.FormKey].Select(e => e.Edit.Change).Last().ShouldBe(new SetName("Name 4"));
+    }
+
+    // the replay an edit in the active layer leaves, after the layers below it are read as suggestions read them
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference Edited(ProjectSession session, FormKey record, string name)
+    {
+        var replay = session.Do([new AddRule(new Edit(record, new SetName(name)))]);
+        session.ThroughActive(session.Resolved([record]));
+        return new WeakReference(replay);
+    }
+
     [Fact]
     public void ARecordMadeByHandNeverTakesTheIdOfOneADisabledLayerCreates()
     {

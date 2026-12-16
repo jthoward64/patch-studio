@@ -24,6 +24,8 @@ internal sealed class LayersBelow
     // the same layers below for the replay before, whose crossing records' outcomes are kept where the change did not touch them, waited for if still
     // being worked out; dropped once read
     private LayersBelow? _before;
+    // set once the crossing records' outcomes are being worked out, after which nothing here holds the layers below before
+    private volatile bool _started;
 
     /// <param name="live">The replay of every enabled layer.</param>
     /// <param name="layers">The enabled layers kept, the lowest in game order; null for all of them.</param>
@@ -42,7 +44,8 @@ internal sealed class LayersBelow
         _crossing = layers is null ? []
             : follows ? before!._crossing.Except(live.Changed!).Union(live.Changed!.Where(Crosses))
             : [.. live.State.Crossing.Where(Crosses)];
-        _before = follows ? before : null;
+        // one whose outcomes were never asked for is not followed on from, so a run of them is not held one by the next
+        _before = follows && before!._started ? before : null;
         _again = new(Replayed);
     }
 
@@ -199,6 +202,7 @@ internal sealed class LayersBelow
     // the crossing records' outcomes kept from before where the change did not touch them, the others replayed
     private Again? Replayed()
     {
+        _started = true;
         var before = Interlocked.Exchange(ref _before, null)?._again.Value;
         var (outcomes, sources) = before is null ? (ImmutableDictionary<FormKey, RecordOutcome?>.Empty, ImmutableDictionary<FormKey, ImmutableHashSet<FormKey>>.Empty) : (before.Outcomes, before.Sources);
         // the records whose outcomes before no longer hold: those the change touched and those no longer crossing, which only it can have touched

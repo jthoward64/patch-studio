@@ -106,11 +106,14 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
 
     public bool IsStale => Stale is not null;
 
-    /// <summary>Whether it is a Recipe run's layer, which can be run again.</summary>
-    public bool Reruns => Run is { } run && !run.Generator.StartsWith("import:", StringComparison.Ordinal);
+    /// <summary>What made the layer, for a generated one.</summary>
+    public IGenerator? Generator { get; init; }
 
-    /// <summary>Whether it can run again on the changed records alone: a Recipe run's, not a Synthesis patcher's, which runs whole.</summary>
-    public bool RerunsChanged => Reruns && !Run!.Generator.StartsWith("synthesis:", StringComparison.Ordinal);
+    /// <summary>Whether it can be run again.</summary>
+    public bool Reruns => Generator?.Reruns ?? false;
+
+    /// <summary>Whether it can run again on the changed records alone.</summary>
+    public bool RerunsChanged => Generator?.RerunsChanged ?? false;
 
     public bool IsEnabled
     {
@@ -369,6 +372,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 new LayerRow(layer.Id, layer.Name, layer.Target, project.ActiveLayer == layer.Id, l.Enabled, (id, on) => _ = Edit(p => LayerOperations.SetEnabled(p, id, on)))
                 {
                     Run = layer.Run,
+                    Generator = layer.Run is { } made ? session?.GeneratorOf(made) : null,
                     Detail = layer.Run is { } run && session?.ContentOf(layer.Id) is var (records, edits)
                         ? Formats.Format(Formats.LayersRunDetail, run.Ran.LocalDateTime, records.Count, edits)
                         : null,

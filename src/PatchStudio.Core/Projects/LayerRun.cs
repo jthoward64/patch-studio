@@ -21,11 +21,14 @@ public sealed record LayerRun(string Generator, string Version, IReadOnlyDiction
     /// <summary>Trait groups the run did not follow on into (<see cref="Patching.SuggestionAsk.Unfollow"/>).</summary>
     public IReadOnlySet<string> Unfollowed { get; init; } = new HashSet<string>(StringComparer.Ordinal);
 
+    /// <summary>The version PatchStudio's own importers run at.</summary>
+    public static string ImporterVersion { get; } = typeof(LayerRun).Assembly.GetName().Version?.ToString() ?? "0";
+
     /// <summary>A run of one of PatchStudio's own importers, now, at this version.</summary>
     /// <param name="generator">The importer, such as <c>import:plugin</c>.</param>
     /// <param name="settings">What it was given.</param>
     public static LayerRun Imported(string generator, IReadOnlyDictionary<string, object> settings) =>
-        new(generator, typeof(LayerRun).Assembly.GetName().Version?.ToString() ?? "0", settings, DateTimeOffset.Now);
+        new(generator, ImporterVersion, settings, DateTimeOffset.Now);
 
     /// <summary>Settings as a run keeps them: a table's rows as they are, a switch as <c>true</c> or <c>false</c>, a number in full, anything else
     /// as its text.</summary>

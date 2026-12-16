@@ -52,6 +52,6 @@ internal sealed class EditsImporter(IModlistContext modlist) : IImporter
                 }
             }
         }
-        return new ImportedEdits(edits, skipped);
+        return new ImportedEdits(edits, skipped) { Files = [EditsFile.Path] };
     }
 }

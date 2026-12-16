@@ -361,7 +361,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     // a Synthesis patcher's layer runs again whole; a Recipe run's on every record or the changed ones
     private Task RerunAsync(string layer, bool changedOnly) =>
-        Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Run?.Generator.StartsWith("synthesis:", StringComparison.Ordinal) == true
+        Session is { } session && session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Run is { } run && session.GeneratorOf(run).Kind == GeneratorKind.Synthesis
             ? _synthesis.RerunAsync(layer)
             : _recipes.RerunAsync(layer, changedOnly);
 
@@ -574,9 +574,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     public Task EditAsync(Func<Project, Project> change) => ChangeAsync((s, p) => s.Edit(change, p));
 
     /// <summary>Puts what a run or an import gave into a new generated layer, of another type the user picks when its own cannot hold it.</summary>
-    public async Task GenerateAsync(GeneratedStep step)
+    public Task GenerateAsync(GeneratedStep step) => GenerateAsync([step]);
+
+    /// <summary>Puts what runs or imports gave into new generated layers as one undo step, each of another type the user picks when its own cannot
+    /// hold it.</summary>
+    public async Task GenerateAsync(IReadOnlyList<GeneratedStep> steps)
     {
-        if (_disposed)
+        if (_disposed || steps.Count == 0)
         {
             return;
         }
@@ -586,22 +590,29 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             return;
         }
         var session = Session!;
-        try
+        List<GeneratedStep> going = [.. steps];
+        while (true)
         {
-            await ApplyAsync(session, (s, p) => s.Generate(LayerOperations.NewId(s.Project), step, p)).ConfigureAwait(true);
-        }
-        catch (InexpressibleStepException refused) when (refused.NewLayer)
-        {
-            var offer = new LayerOfferViewModel(refused, session.Project, session.LayerOrder, session.Writers);
-            if (offer.Options.Count == 0)
+            List<string> ids = [];
+            try
             {
-                throw;
-            }
-            if (!await AskLayer.Handle(offer).ConfigureAwait(true) || offer.Selected?.Target is not { } other)
-            {
+                await ApplyAsync(session, (s, p) => s.Generate([.. (ids = [.. LayerOperations.NewIds(s.Project, going.Count)]).Zip(going)], p)).ConfigureAwait(true);
                 return;
             }
-            await ApplyAsync(session, (s, p) => s.Generate(LayerOperations.NewId(s.Project), step with { Target = other.Id }, p)).ConfigureAwait(true);
+            catch (InexpressibleStepException refused) when (refused.NewLayer && ids.Contains(refused.Layer))
+            {
+                var offer = new LayerOfferViewModel(refused, session.Project, session.LayerOrder, session.Writers);
+                if (offer.Options.Count == 0)
+                {
+                    throw;
+                }
+                if (!await AskLayer.Handle(offer).ConfigureAwait(true) || offer.Selected?.Target is not { } other)
+                {
+                    return;
+                }
+                var at = ids.IndexOf(refused.Layer);
+                going[at] = going[at] with { Target = other.Id };
+            }
         }
     }
 

@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Import;
@@ -57,6 +58,7 @@ public sealed class ImportViewModelTests
         import.Result.ShouldNotBeNull();
         import.Carried.ShouldBe(["Container changed entries: 1 records"]);
         import.HasCarried.ShouldBeTrue();
+        project.Session!.LayerProblems.OfType<OriginalsStillActive>().ShouldHaveSingleItem().Files.ShouldBe([patch.ModKey.FileName.String]);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the import to be undone").ConfigureAwait(true);
         project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();

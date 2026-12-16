@@ -34,8 +34,7 @@ internal sealed class ImportViewModel : ImportDialogViewModel
             if (result.Actions.Count > 0)
             {
                 var settings = new Dictionary<string, object>(StringComparer.Ordinal) { ["plugin"] = plugin.FileName.String };
-                var run = LayerRun.Imported("import:plugin", settings) with { Inputs = session.FileInputs([plugin.FileName.String]) };
-                await generate(new GeneratedStep(plugin.FileName, Core.Export.EspWriter.Id, run, result.Actions) { Carried = result.Stored }).ConfigureAwait(true);
+                await generate(session.ImportStep(plugin.FileName, PluginImportGenerator.Id, Core.Export.EspWriter.Id, result, settings)).ConfigureAwait(true);
             }
             Result = Formats.Format(Formats.ImportDone, result.Actions.Count);
             Carried = [.. result.Carried.Select(c => ProblemText.Of(c))];

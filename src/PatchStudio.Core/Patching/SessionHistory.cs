@@ -98,43 +98,43 @@ internal sealed class SessionHistory
             state => Refuse(layer!, before, state));
     }
 
-    /// <summary>Puts what a run gave into a new generated layer of the target, placed as <see cref="LayerOperations.Add"/> places it and made
-    /// active, the Traits panel's gestures among the actions resolved into its rules; one undo step, which takes the layer away.</summary>
-    /// <param name="id">The new layer's ID.</param>
-    /// <param name="name">The new layer's name.</param>
-    /// <param name="target">The new layer's target.</param>
-    /// <param name="run">What made it.</param>
-    /// <param name="step">What the run gave, as actions.</param>
+    /// <summary>Puts what runs gave into new generated layers of their targets, each placed as <see cref="LayerOperations.Add"/> places it and made
+    /// active in turn, the Traits panel's gestures among the actions resolved into its rules; one undo step, which takes the layers away.</summary>
+    /// <param name="steps">Each new layer's ID with what made it.</param>
     /// <param name="progress">Told how far the change is.</param>
-    /// <exception cref="InexpressibleStepException">With <see cref="InexpressibleStepException.NewLayer"/>: the target's writer cannot express what
-    /// the run makes; its targets are those that can.</exception>
-    /// <param name="carried">The records the layer stores, whose fields its carried Edits copy.</param>
-    public ReplayResult Generate(
-        string id, string name, string target, LayerRun run, IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null,
-        IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null)
+    /// <exception cref="InexpressibleStepException">With <see cref="InexpressibleStepException.NewLayer"/>: a target's writer cannot express what
+    /// its run makes; its targets are those that can.</exception>
+    public ReplayResult Generate(IReadOnlyList<(string Id, GeneratedStep Step)> steps, IProgress<ChangeProgress>? progress = null)
     {
-        var made = new RulesLayer(id, name, target);
         var before = State.Replay;
         return Change(
             () =>
             {
-                var project = LayerOperations.Add(_history.Current, made);
-                IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, id, resolved).Actions(State.Frameworks.Order);
-                var resolved = TraitGestures.Resolve(
-                    step, [], (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
-                var filled = LayerEdits.Apply(project, id, resolved);
-                _history.Do(filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = run, Carried = carried ?? [] } : l)] });
+                var project = _history.Current;
+                foreach (var (id, step) in steps)
+                {
+                    var into = LayerOperations.Add(project, new RulesLayer(id, step.Name, step.Target));
+                    IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(into, id, resolved).Actions(State.Frameworks.Order);
+                    var resolved = TraitGestures.Resolve(
+                        step.Actions, [], (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
+                    var filled = LayerEdits.Apply(into, id, resolved);
+                    project = filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = step.Run, Carried = step.Carried } : l)] };
+                }
+                _history.Do(project);
             },
             progress,
             state =>
             {
-                try
+                foreach (var (id, step) in steps)
                 {
-                    Refuse(made, before, state);
-                }
-                catch (InexpressibleStepException refused)
-                {
-                    throw new InexpressibleStepException(refused.Layer, refused.Edits, refused.Creates, refused.Targets) { NewLayer = true };
+                    try
+                    {
+                        Refuse(new RulesLayer(id, step.Name, step.Target), before, state);
+                    }
+                    catch (InexpressibleStepException refused)
+                    {
+                        throw new InexpressibleStepException(refused.Layer, refused.Edits, refused.Creates, refused.Targets) { NewLayer = true };
+                    }
                 }
             });
     }
@@ -264,7 +264,8 @@ internal sealed class SessionHistory
         var edits = s.Replay.ByLayer;
         return
         [
-            .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run?.Generator == "import:rules").Select(l => (Layer: l, Files: StillInstalled(l, s.Frameworks.Read)))
+            .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run is not null)
+                .Select(l => (Layer: l, Files: Generators.Of(l.Run!.Generator, s.Frameworks.Patchers).StillActive(l.Run, s.Frameworks.Read)))
                 .Where(l => l.Files.Count > 0)
                 .Select(l => new OriginalsStillActive(l.Layer.Name, l.Files, edits[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())),
             .. s.Project.Enabled(s.Frameworks.Order).Select(l => (Layer: l, Writer: writers.FirstOrDefault(w => w.Info.Id == l.Target)))
@@ -273,12 +274,6 @@ internal sealed class SessionHistory
                 .Select(l => new LayerCannotExpress(l.Layer.Name, writers.FirstOrDefault(w => w.Info.Id == l.Layer.Target)?.Info ?? new Contract.WriterInfo(l.Layer.Target, l.Layer.Target), l.Edits)),
         ];
     });
-
-    // the files a rule-file import took in that the frameworks still read
-    private static List<string> StillInstalled(RulesLayer layer, Contract.IModlistContext read) =>
-        layer.Run?.Settings.GetValueOrDefault("files") is IReadOnlyList<Contract.TableRow> files
-            ? [.. files.Select(f => f.Cells[0]).Where(read.FileExists)]
-            : [];
 
     // whether the writer can express the Edit on its record
     private bool Holds(Contract.IWriter writer, Contract.Edits.Edit edit) =>

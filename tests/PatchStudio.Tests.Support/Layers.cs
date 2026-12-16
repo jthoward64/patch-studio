@@ -18,10 +18,7 @@ public static class Layers
     /// <returns>The replay once every layer is in.</returns>
     public static ReplayResult Import(this ProjectSession session, IReadOnlyList<Core.Import.RuleFile> files)
     {
-        foreach (var step in session.ImportSteps(files))
-        {
-            session.Generate(LayerOperations.NewId(session.Project), step);
-        }
-        return session.Replay;
+        var steps = session.ImportSteps(files);
+        return session.Generate([.. LayerOperations.NewIds(session.Project, steps.Count).Zip(steps)]);
     }
 }

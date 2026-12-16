@@ -78,6 +78,7 @@ public sealed class EditsFileTests
             new Edit(top.FormKey, new RemoveKeyword(new KeywordForm(old.FormKey))),
         ]);
         imported.Skipped.ShouldBe([$"{Key(top.FormKey)}: Armors.esp|0xFFF is no keyword loaded", "Other.esp|0x900: an armor in no plugin loaded"]);
+        imported.Files.ShouldBe([Path]);
     }
 
     [Theory]

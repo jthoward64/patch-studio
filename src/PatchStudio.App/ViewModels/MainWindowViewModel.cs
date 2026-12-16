@@ -470,7 +470,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         if (await project.Opened.ConfigureAwait(true) is { } session)
         {
-            await TakeInAsync(project, session, Strings.TakingInRules, "import:rules", () => session.RuleFiles(), taken => Formats.Format(Formats.NewProjectTookIn,
+            await TakeInAsync(project, session, Strings.TakingInRules, ImportGenerator.Rules, () => session.RuleFiles(), taken => Formats.Format(Formats.NewProjectTookIn,
                 taken.Rules, taken.Files, Punctuation.List(taken.Whole.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)), taken.Left)).ConfigureAwait(true);
         }
     }
@@ -493,7 +493,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
-        await TakeInAsync(project, session, Formats.Format(Formats.ReadingRuleFolder, name), "import:folder", () => session.RuleFilesIn(folder),
+        await TakeInAsync(project, session, Formats.Format(Formats.ReadingRuleFolder, name), ImportGenerator.Folder, () => session.RuleFilesIn(folder),
             taken => Formats.Format(Formats.FolderTookIn, taken.Rules, taken.Files, name, taken.Left)).ConfigureAwait(true);
     }
 
@@ -520,10 +520,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         bool Keep(Contract.Edits.Change change) => chosen.Contains(ImportGroups.Of(change, session.Patchers));
-        foreach (var step in session.StepsOf(promoted, generator, Keep))
-        {
-            await project.GenerateAsync(step).ConfigureAwait(true);
-        }
+        await project.GenerateAsync(session.StepsOf(promoted, generator, Keep)).ConfigureAwait(true);
         var whole = promoted.Where(f => f.Rules.All(r => r.Changes.All(Keep))).ToList();
         Status = new(ImportText.WithUnmatched(said(new TakenIn(
             promoted.Sum(f => f.Rules.Count(r => r.Changes.Any(Keep))), promoted.Count(f => f.Rules.Any(r => r.Changes.Any(Keep))), whole, files.Count - whole.Count)),
@@ -536,7 +533,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var session = project.Session!;
         var (patcher, owner) = session.Patchers.Sessions.FirstOrDefault(s => s.Session.Importers.Contains(importer));
         var target = owner?.Writers is [var writer, ..] ? writer.Info.Id : Core.Export.EspWriter.Id;
-        await ShowPatcherImport.Handle(new PatcherImportViewModel(importer, $"import:{patcher?.Id ?? importer.Info.Name}", target, project.GenerateAsync)).ConfigureAwait(true);
+        var generator = ImportGenerator.Of(patcher?.Id ?? importer.Info.Name);
+        await ShowPatcherImport.Handle(new PatcherImportViewModel(importer, imported => session.ImportStep(importer.Info.Name, generator, target, imported), project.GenerateAsync))
+            .ConfigureAwait(true);
     }
 
     private async Task SaveAsync(bool saveAs)

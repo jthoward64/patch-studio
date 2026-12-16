@@ -591,6 +591,26 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task ANewProjectTakingInTwoFrameworksRulesMakesALayerEachAsOneUndoStep() => Headless.Run(async () =>
+    {
+        using var game = TwoGroupGame();
+        game.Files("Tags", "Tags_KID.ini", $"Keyword = VendorItemArmor|Armor|0x{game.Keyword("ArmorLight").ID:X}~Skyrim.esm\n");
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context =>
+        {
+            context.Input.ImportFromGame = true;
+            context.SetOutput(context.Input.Choices.Single().Modlist);
+        });
+        main.ChooseRuleGroups.RegisterHandler(context => context.SetOutput(context.Input.Choose.Execute().Wait()));
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+
+        main.Project!.Project.Layers.Where(l => l.Run is not null).Select(l => l.Target).ShouldBe(["kid", "skypatcher"], ignoreOrder: true);
+        await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
+        main.Project.Project.Layers.ShouldAllBe(l => l.Run == null);
+    });
+
+    [Fact]
     public Task ANewProjectLeavingAGroupUntickedTakesTheRestInAndKeepsTheFileRunning() => Headless.Run(async () =>
     {
         using var game = TwoGroupGame();

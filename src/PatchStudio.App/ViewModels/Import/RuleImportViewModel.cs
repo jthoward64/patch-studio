@@ -35,8 +35,8 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
     /// <param name="session">The project.</param>
     /// <param name="patcher">The patcher whose files these are.</param>
     /// <param name="files">Its installed rule files, read from <see cref="ProjectSession.RuleFiles"/>.</param>
-    /// <param name="generate">Puts what the files give into a new generated layer.</param>
-    public RuleImportViewModel(ProjectSession session, PatcherManifest patcher, IReadOnlyList<RuleFile> files, Func<GeneratedStep, Task> generate)
+    /// <param name="generate">Puts what the files give into new generated layers as one undo step.</param>
+    public RuleImportViewModel(ProjectSession session, PatcherManifest patcher, IReadOnlyList<RuleFile> files, Func<IReadOnlyList<GeneratedStep>, Task> generate)
     {
         (_session, _patcher, _places) = (session, patcher, session.RuleFilePlaces(patcher.Id));
         Title = Formats.Format(Formats.RuleImportTitle, patcher.Name);
@@ -57,10 +57,7 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
         Imports(async () =>
         {
             var files = Files.Where(f => f.Picked).Select(f => f.File).ToList();
-            foreach (var step in await Task.Run(() => session.ImportSteps(files)).ConfigureAwait(true))
-            {
-                await generate(step).ConfigureAwait(true);
-            }
+            await generate(await Task.Run(() => session.ImportSteps(files)).ConfigureAwait(true)).ConfigureAwait(true);
             Result = ImportText.WithUnmatched(Formats.Format(Formats.RuleImportDone, files.Sum(f => f.Rules.Count), files.Count), files.Sum(f => f.Unmatched));
             foreach (var row in Files.Where(f => f.Picked).ToList())
             {

@@ -86,6 +86,18 @@ public static class LayerOperations
         return next.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    /// <summary>Layer IDs for that many new layers, none the project holds and each told apart.</summary>
+    public static IReadOnlyList<string> NewIds(Project project, int count)
+    {
+        List<string> ids = [];
+        for (var i = 0; i < count; i++)
+        {
+            ids.Add(NewId(project));
+            project = project with { Layers = [.. project.Layers, new RulesLayer(ids[^1], "", "")] };
+        }
+        return ids;
+    }
+
     /// <summary>The project with every layer above the given one in game order switched off, what the project is through that layer.</summary>
     public static Project Through(Project project, string layer, LayerOrder order) =>
         Keeping(project, [.. project.Enabled(order).Select(l => l.Id).TakeWhile(l => l != layer), layer]);

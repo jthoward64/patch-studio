@@ -22,7 +22,7 @@ public sealed class PatcherImportViewModelTests
     {
         Edit[] edits = [new(Plate, new SetField(RecordField.Weight, 45)), new(Plate, new SetField(RecordField.Value, 90))];
         List<IReadOnlyList<ProjectAction>> steps = [];
-        var import = new PatcherImportViewModel(new Importer(() => new ImportedEdits(edits, ["no slot for the cape"])), "import:x", Core.Export.EspWriter.Id, step =>
+        var import = new PatcherImportViewModel(new Importer(() => new ImportedEdits(edits, ["no slot for the cape"])), Step, step =>
         {
             steps.Add(step.Actions);
             return Task.CompletedTask;
@@ -40,7 +40,7 @@ public sealed class PatcherImportViewModelTests
     public Task AnImporterThatFailsSaysWhyAndBringsNothingIn() => Headless.Run(async () =>
     {
         List<IReadOnlyList<ProjectAction>> steps = [];
-        var import = new PatcherImportViewModel(new Importer(() => throw new InvalidOperationException("the mod's file is gone")), "import:x", Core.Export.EspWriter.Id, step =>
+        var import = new PatcherImportViewModel(new Importer(() => throw new InvalidOperationException("the mod's file is gone")), Step, step =>
         {
             steps.Add(step.Actions);
             return Task.CompletedTask;
@@ -57,7 +57,7 @@ public sealed class PatcherImportViewModelTests
     public Task AStepThatFailsSaysWhyAndLeavesNoSkippedListFromBefore() => Headless.Run(async () =>
     {
         var fail = false;
-        var import = new PatcherImportViewModel(new Importer(() => new ImportedEdits([new(Plate, new SetField(RecordField.Weight, 45))], ["no slot for the cape"])), "import:x", Core.Export.EspWriter.Id,
+        var import = new PatcherImportViewModel(new Importer(() => new ImportedEdits([new(Plate, new SetField(RecordField.Weight, 45))], ["no slot for the cape"])), Step,
             _ => fail ? Task.FromException(new InvalidOperationException("the project is read-only")) : Task.CompletedTask);
         await import.Import.Execute().ToTask().ConfigureAwait(true);
         import.Skipped.ShouldNotBeEmpty();
@@ -69,6 +69,9 @@ public sealed class PatcherImportViewModelTests
         import.Skipped.ShouldBeEmpty();
         await Ui.Until(() => !import.Working, "the import to end").ConfigureAwait(true);
     });
+
+    private static GeneratedStep Step(Core.Import.ImportResult imported) =>
+        new("Capes", Core.Export.EspWriter.Id, LayerRun.Imported("import:x", new Dictionary<string, object>()), imported.Actions);
 
     private sealed class Importer(Func<ImportedEdits> import) : IImporter
     {

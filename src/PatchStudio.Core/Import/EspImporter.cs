@@ -18,6 +18,9 @@ public sealed record ImportResult(IReadOnlyList<ProjectAction> Actions, IReadOnl
 {
     /// <summary>The plugin's versions of the records whose fields no Edit covers, which the actions' carried Edits copy those fields from.</summary>
     public IReadOnlyList<IMajorRecordGetter> Stored { get; init; } = [];
+
+    /// <summary>The data paths of the files the import read.</summary>
+    public IReadOnlyList<string> Files { get; init; } = [];
 }
 
 public static class EspImporter
@@ -105,6 +108,7 @@ public static class EspImporter
         ], unreadable)
         {
             Stored = content.Stored,
+            Files = [plugin.FileName.String],
         };
     }
 }

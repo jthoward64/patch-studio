@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract;
+using PatchStudio.Core.Projects;
+
+namespace PatchStudio.Core.Patching;
+
+/// <summary>PatchStudio's importers of files: rule files, a folder of them, a patcher's importer. Their layers are taken in once and not run again.</summary>
+public sealed class ImportGenerator : IGenerator
+{
+    private const string Prefix = "import:";
+
+    public static ImportGenerator Instance { get; } = new();
+
+    /// <summary>Installed rule files taken in.</summary>
+    public static string Rules { get; } = Of("rules");
+
+    /// <summary>Rule files taken in from a folder.</summary>
+    public static string Folder { get; } = Of("folder");
+
+    public GeneratorKind Kind => GeneratorKind.Import;
+
+    public bool Reruns => false;
+
+    public bool RerunsChanged => false;
+
+    /// <summary>The generator an import from the source is named by, such as a patcher's ID.</summary>
+    public static string Of(string source) => Prefix + source;
+
+    /// <summary>Whether an importer made runs named so.</summary>
+    public static bool Makes(string generator) => generator.StartsWith(Prefix, StringComparison.Ordinal);
+
+    public string? Version(LayerRun run) => LayerRun.ImporterVersion;
+
+    public IReadOnlyList<string> StillActive(LayerRun run, IModlistContext read)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        ArgumentNullException.ThrowIfNull(read);
+        return [.. run.Inputs.Files.Keys.Where(read.FileExists)];
+    }
+}

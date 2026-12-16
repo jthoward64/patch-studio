@@ -277,17 +277,30 @@ public sealed class ProjectSession
     /// <param name="patcher">The patcher's ID.</param>
     public Contract.RuleFilePlaces? RuleFilePlaces(string patcher) => _history.State.Frameworks.RuleFilePlaces(patcher);
 
+    /// <summary>What an import gave, as a new generated layer reading the files the import read.</summary>
+    /// <param name="name">The layer's name.</param>
+    /// <param name="generator">The importer, as <see cref="ImportGenerator.Of"/> or <see cref="PluginImportGenerator.Id"/> names it.</param>
+    /// <param name="target">The writer whose layer it goes into.</param>
+    /// <param name="imported">What the import gave.</param>
+    /// <param name="settings">What the importer was given.</param>
+    public GeneratedStep ImportStep(string name, string generator, string target, Import.ImportResult imported, IReadOnlyDictionary<string, object>? settings = null)
+    {
+        ArgumentNullException.ThrowIfNull(imported);
+        var run = LayerRun.Imported(generator, settings ?? new Dictionary<string, object>(StringComparer.Ordinal)) with { Inputs = FileInputs(imported.Files) };
+        return new GeneratedStep(name, target, run, imported.Actions) { Carried = imported.Stored };
+    }
+
     /// <summary>The files with an added keyword that a Trait adds alone on every record its rule matches become that Trait.</summary>
     /// <param name="files">Files <see cref="RuleFiles"/> listed, in its order.</param>
     /// <param name="progress">The share of the rules worked out so far.</param>
     public IReadOnlyList<Import.RuleFile> Promote(IReadOnlyList<Import.RuleFile> files, IProgress<double>? progress = null) => _intake.Promote(files, progress);
 
     /// <summary>The files taken in whole, their rules promoted, as a new generated layer per framework.</summary>
-    public IReadOnlyList<GeneratedStep> ImportSteps(IReadOnlyList<Import.RuleFile> files) => StepsOf(Promote(files), "import:rules");
+    public IReadOnlyList<GeneratedStep> ImportSteps(IReadOnlyList<Import.RuleFile> files) => StepsOf(Promote(files), ImportGenerator.Rules);
 
     /// <summary>Files whose rules are promoted taken in as a new generated layer per framework, each reading its files.</summary>
     /// <param name="promoted">The files, as <see cref="Promote"/> leaves them.</param>
-    /// <param name="generator">What took them in, such as <c>import:rules</c>.</param>
+    /// <param name="generator">What took them in, such as <see cref="ImportGenerator.Rules"/>.</param>
     /// <param name="keep">Whether a change is taken in; every one when null.</param>
     public IReadOnlyList<GeneratedStep> StepsOf(IReadOnlyList<Import.RuleFile> promoted, string generator, Func<Contract.Edits.Change, bool>? keep = null) =>
     [
@@ -314,7 +327,7 @@ public sealed class ProjectSession
         var files = inputs.Files.Any(f => InputFingerprints.File(Modlist, f.Key) != f.Value) || inputs.Listings.Any(f => InputFingerprints.Listing(Modlist, f.Key) != f.Value);
         List<StaleReason> reasons =
         [
-            .. GeneratorVersion(run.Generator) != run.Version ? [StaleReason.Generator] : Array.Empty<StaleReason>(),
+            .. GeneratorOf(run).Version(run) != run.Version ? [StaleReason.Generator] : Array.Empty<StaleReason>(),
             .. below is not null && InputFingerprints.Plugins(Modlist.Data) != below.Plugins ? [StaleReason.LoadOrder] : Array.Empty<StaleReason>(),
             .. below is not null && state.Replay.LayerPrints.Below(Counted(state.Project, state.Frameworks.Order, layer), below.Types) != below.Layers ? [StaleReason.Records] : Array.Empty<StaleReason>(),
             .. frameworks || files ? [StaleReason.Files] : Array.Empty<StaleReason>(),
@@ -353,13 +366,12 @@ public sealed class ProjectSession
         return (replay, f => covered.Contains(f) ? replay.AllOn[f] : []);
     }
 
-    // the version a generator would run at now; null when it is gone
-    private string? GeneratorVersion(string generator) =>
-        generator.StartsWith("import:", StringComparison.Ordinal)
-            ? LayerRun.Imported(generator, new Dictionary<string, object>()).Version
-            : generator.StartsWith("synthesis:", StringComparison.Ordinal)
-            ? _history.State.Project.Layers.FirstOrDefault(l => l.Run?.Generator == generator)?.Run?.Version
-            : RecipeRunType.Of(Patchers).FirstOrDefault(t => t.Id == generator)?.Version;
+    /// <summary>What made a generated layer's run.</summary>
+    public IGenerator GeneratorOf(LayerRun run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        return Generators.Of(run.Generator, Patchers);
+    }
 
     /// <summary>Records read and found, wherever they are.</summary>
     public IReadOnlyList<IRecordContext> Resolved(IEnumerable<FormKey> records)
@@ -574,7 +586,10 @@ public sealed class ProjectSession
     /// <param name="step">What goes in, and into a layer of which name and target.</param>
     /// <param name="progress">Told how far the change is.</param>
     public ReplayResult Generate(string id, GeneratedStep step, IProgress<ChangeProgress>? progress = null) =>
-        _history.Generate(id, step.Name, step.Target, step.Run, step.Actions, progress, step.Carried);
+        _history.Generate([(id, step)], progress);
+
+    /// <summary>Puts what runs gave into new generated layers as one undo step, as <see cref="SessionHistory.Generate"/> does.</summary>
+    public ReplayResult Generate(IReadOnlyList<(string Id, GeneratedStep Step)> steps, IProgress<ChangeProgress>? progress = null) => _history.Generate(steps, progress);
 
     /// <summary>The project through its active layer for some records, the layers above it left out, as suggestions for that layer see it: the replay,
     /// and what runtime frameworks then do to each record.</summary>

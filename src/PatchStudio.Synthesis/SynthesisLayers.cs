@@ -18,7 +18,7 @@ namespace PatchStudio.Synthesis;
 public sealed record PatcherSource(string? Repository, string? Folder, string Project, string? Commit, string Name)
 {
     /// <summary>What a generated layer names the generator by.</summary>
-    public string Generator => $"synthesis:{Repository ?? Folder}|{Project}";
+    public string Generator => SynthesisGenerator.Of(Repository ?? Folder, Project);
 }
 
 /// <summary>A patcher ready to run: built, loaded, and what it was built from.</summary>
@@ -105,7 +105,7 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
     public static PatcherSource? SourceOf(RulesLayer layer)
     {
         ArgumentNullException.ThrowIfNull(layer);
-        if (layer.Run is not { } run || !run.Generator.StartsWith("synthesis:", StringComparison.Ordinal) || run.Settings.GetValueOrDefault("project") is not string project)
+        if (layer.Run is not { } run || !SynthesisGenerator.Makes(run.Generator) || run.Settings.GetValueOrDefault("project") is not string project)
         {
             return null;
         }

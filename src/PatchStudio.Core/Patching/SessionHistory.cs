@@ -280,6 +280,16 @@ internal sealed class SessionHistory
         }
     }
 
+    /// <summary>Makes the steps done since the one given one undo step; the project stays as it is.</summary>
+    /// <param name="since">A step <see cref="LatestStep"/> gave; null for every step done.</param>
+    public void Join(object? since)
+    {
+        lock (_lock)
+        {
+            _history.Join(since);
+        }
+    }
+
     /// <summary>Undoes the step while it is still the latest done; otherwise changes nothing.</summary>
     /// <param name="step">A step <see cref="LatestStep"/> gave.</param>
     /// <param name="progress">Told how far the change is.</param>

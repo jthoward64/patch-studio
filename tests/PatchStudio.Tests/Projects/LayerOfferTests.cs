@@ -70,5 +70,11 @@ public sealed class LayerOfferTests
         session.Project.Active!.Run.ShouldBeNull();
         session.Project.Layers.Single(l => l.Id == "run").Rules.ShouldBeEmpty();
         session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(cuirass.FormKey, new SetName("Plate"))]);
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+
+        session.Project.Layers.Select(l => l.Id).ShouldBe([Project.FirstLayer, "run"], ignoreOrder: true);
+        session.Project.ActiveLayer.ShouldBe("run");
+        session.Replay.Edits.ShouldBeEmpty();
     });
 }

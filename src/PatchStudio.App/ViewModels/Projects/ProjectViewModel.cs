@@ -746,8 +746,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             {
                 return;
             }
+            var before = session.LatestStep;
             await ApplyAsync(session, (s, p) => s.Edit(offer.Apply, p)).ConfigureAwait(true);
             await ApplyAsync(session, change).ConfigureAwait(true);
+            session.Join(before);
         }
     }
 

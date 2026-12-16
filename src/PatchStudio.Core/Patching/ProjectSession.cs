@@ -657,6 +657,9 @@ public sealed class ProjectSession
     /// <inheritdoc cref="SessionHistory.LatestStep"/>
     public object? LatestStep => _history.LatestStep;
 
+    /// <inheritdoc cref="SessionHistory.Join"/>
+    public void Join(object? since) => _history.Join(since);
+
     /// <inheritdoc cref="SessionHistory.UndoStep"/>
     public bool UndoStep(object step, IProgress<ChangeProgress>? progress = null) => _history.UndoStep(step, progress);
 

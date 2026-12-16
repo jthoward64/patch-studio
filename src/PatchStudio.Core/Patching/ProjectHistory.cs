@@ -49,6 +49,27 @@ internal sealed class ProjectHistory(Project opened, int limit = ProjectHistory.
         _undone.Push(step);
     }
 
+    /// <summary>Makes the steps done since the one given one step; nothing when that step is no longer done.</summary>
+    /// <param name="since">The step <see cref="Latest"/> gave before them; null for every step done.</param>
+    public void Join(object? since)
+    {
+        var joined = new List<ProjectDiff>();
+        for (var node = _done.Last; node is not null && !ReferenceEquals(node.Value, since); node = node.Previous)
+        {
+            joined.Add(node.Value);
+        }
+        if (joined.Count < 2 || (since is not null && joined.Count == _done.Count))
+        {
+            return;
+        }
+        var before = joined.Aggregate(Current, (project, step) => step.Undo(project));
+        foreach (var _ in joined)
+        {
+            _done.RemoveLast();
+        }
+        _done.AddLast(ProjectDiff.Between(before, Current));
+    }
+
     public void Redo()
     {
         var step = _undone.Pop();

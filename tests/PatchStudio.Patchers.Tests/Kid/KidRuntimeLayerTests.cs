@@ -94,6 +94,36 @@ public sealed class KidRuntimeLayerTests
     }
 
     [Fact]
+    public void WorkingOutWhichLinesChangedFailingOnceIsWorkedOutAgainNextTime()
+    {
+        var heavy = _master.Keywords.AddNew("ArmorHeavy");
+        var iron = Armor("IronHelmet", "Iron Helmet", ArmorType.HeavyArmor);
+        var files = new TestModlist(GameRelease.SkyrimSE, _master);
+        var modlist = new FailingKeywordNames(files);
+        files.Files["A_KID.ini"] = "Keyword = PS_Swim|Armor|*bikini";
+        var before = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        files.Files["A_KID.ini"] = "Keyword = PS_Swim|Armor|*bikini\nKeyword = ArmorHeavy|Armor|*iron";
+        var after = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        var context = files.Context(iron);
+        IReadOnlyList<RuntimeEdit> expanded = [.. before.Expand(context)];
+
+        modlist.Fails = true;
+        Should.Throw<IOException>(() => after.ExpandsAsBefore(before, context, expanded));
+        modlist.Fails = false;
+
+        after.ExpandsAsBefore(before, context, expanded).ShouldBeFalse();
+        heavy.FormKey.IsNull.ShouldBeFalse();
+    }
+
+    // a modlist whose keyword names fail to read while told to
+    private sealed class FailingKeywordNames(IModlistContext modlist) : ForwardedModlist(modlist), IModlistContext
+    {
+        public bool Fails { get; set; }
+
+        public new string? KeywordEditorId(FormKey keyword) => Fails ? throw new IOException("keyword names unreadable") : Inner.KeywordEditorId(keyword);
+    }
+
+    [Fact]
     public void ALineWhoseOnlyEntryNamesAPluginNotLoadedIsSkippedAndTheRestStillApply()
     {
         var helmet = Armor("Helmet", "Helmet", ArmorType.LightArmor);

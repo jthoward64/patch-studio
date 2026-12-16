@@ -25,6 +25,9 @@ internal sealed class SkyPatcherRules
 
     private readonly ProblemLog _problems = new();
 
+    // the installed files as read, held so a framework opened again while these rules live shares them
+    private readonly List<Parsed> _read = [];
+
     private SkyPatcherRules(IReadOnlyList<(SkyPatcherFolder Folder, IReadOnlyList<Rule> Rules)> folders) => ByFolder = folders;
 
     /// <summary>Each switched-on folder with its rules.</summary>
@@ -65,6 +68,7 @@ internal sealed class SkyPatcherRules
     private void ReadFile(IModlistContext modlist, SkyPatcherFolder folder, string path, bool editorIds, List<Rule> read)
     {
         var file = InstalledReads.Of(modlist, path, "skypatcher file", $"{folder.Name}\n{editorIds}", () => Parse(modlist, folder, path, editorIds));
+        _read.Add(file);
         read.AddRange(file.Rules);
         foreach (var (problem, source) in file.Problems)
         {

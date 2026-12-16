@@ -20,6 +20,9 @@ internal sealed class KidRules
     private readonly Dictionary<string, HashSet<KidKeyword>> _groups = [with(StringComparer.Ordinal)];
     private readonly ProblemLog _problems = new();
 
+    // the installed lines as read, held so a framework opened again while these rules live shares them
+    private readonly List<Parsed> _read = [];
+
     /// <summary>The distribution lines in the order KID meets them.</summary>
     public IReadOnlyList<KidLine> Lines => _lines;
 
@@ -74,6 +77,7 @@ internal sealed class KidRules
     private void ReadLine(RuleSource source, string value, IModlistContext modlist, IReadOnlyDictionary<string, string> created, string createdKey, bool tweaks)
     {
         var parsed = InstalledReads.Of(modlist, source.Path, "kid line", $"{source.Line}\n{tweaks}\n{value}\n{createdKey}", () => Parse(source, value, modlist, created, tweaks));
+        _read.Add(parsed);
         if (parsed.Line is { } line)
         {
             _lines.Add(line);

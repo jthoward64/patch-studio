@@ -4,6 +4,7 @@
 using System.Collections.Concurrent;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Kid;
 
@@ -32,10 +33,10 @@ internal sealed class KidEditorIds
 
     public static KidEditorIds None { get; } = new([]);
 
-    /// <summary>The modlist's keywords and those created, made once for each set of keywords and keywords created.</summary>
+    /// <summary>The modlist's keywords and those created, shared for each set of keywords and keywords created while a layer holds it.</summary>
     public static KidEditorIds Of(IModlistContext modlist, IReadOnlyDictionary<string, string> created) =>
-        Kept.GetValue(modlist.Keywords, static _ => new(StringComparer.Ordinal))
-            .GetOrAdd(KeyOf(created), _ => new(
+        Kept.GetValue(modlist.Keywords, static _ => new())
+            .Of(KeyOf(created), () => new KidEditorIds(
             [
                 .. modlist.Keywords.Select(k => (EditorId: AsciiText.Lower(modlist.KeywordEditorId(k) ?? ""), Keyword: new KidKeyword(k, null)))
                     .Concat(created.Select(c => (EditorId: c.Key, Keyword: new KidKeyword(null, c.Value))))
@@ -49,7 +50,7 @@ internal sealed class KidEditorIds
             string.Join('\n', created.OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => $"{c.Key}={c.Value}")))));
 
     // by the modlist's keywords, each set of keywords created's
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IEnumerable<Mutagen.Bethesda.Plugins.FormKey>, ConcurrentDictionary<string, KidEditorIds>> Kept = [];
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IEnumerable<Mutagen.Bethesda.Plugins.FormKey>, HeldMemo<string>> Kept = [];
 
     /// <summary>The keyword of the first editor ID holding the lowercase needle; null when none does.</summary>
     public KidKeyword? FirstHolding(string needle) => _found.GetOrAdd(needle, n =>

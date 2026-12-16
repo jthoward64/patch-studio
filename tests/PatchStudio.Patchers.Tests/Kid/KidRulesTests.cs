@@ -47,7 +47,13 @@ public sealed class KidRulesTests
     {
         _modlist.Installs = true;
         _modlist.Files["a_KID.ini"] = "Keyword = MagicDamageFire|Armor";
-        Contract.Rules.Rule Read() => Layer().Rules.ShouldHaveSingleItem();
+        // the layers read, as a session holds its frameworks while it opens them again
+        List<IRuntimeLayer> held = [];
+        Contract.Rules.Rule Read()
+        {
+            held.Add(Layer());
+            return held[^1].Rules.ShouldHaveSingleItem();
+        }
         var first = Read();
 
         Read().ShouldBeSameAs(first);
@@ -58,6 +64,7 @@ public sealed class KidRulesTests
         _modlist.Installs = false;
         Read().ShouldNotBeSameAs(Read());
         Added().ShouldBe(["MagicDamageFrost"]);
+        held.Count.ShouldBe(5);
     }
 
     [Fact]

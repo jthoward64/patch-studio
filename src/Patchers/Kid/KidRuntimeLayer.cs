@@ -19,15 +19,17 @@ public sealed class KidRuntimeLayer : RuleRunLayer
     private readonly Lock _changesGate = new();
     private (KidRuntimeLayer Before, Lazy<Dictionary<string, KidIndex?>> ByType)? _changes;
     private readonly bool _tweaks;
+    // held so a layer opened again while this one lives shares it
+    private readonly KidEditorIds _editorIds;
 
     internal KidRuntimeLayer(IModlistContext modlist, KidRules rules)
     {
         _modlist = modlist;
         _rules = rules;
         _tweaks = modlist.FileExists(Po3Tweaks.Path);
-        var editorIds = rules.Lines.Any(l => l.Partials.Count > 0) ? KidEditorIds.Of(modlist, rules.Created) : KidEditorIds.None;
+        _editorIds = rules.Lines.Any(l => l.Partials.Count > 0) ? KidEditorIds.Of(modlist, rules.Created) : KidEditorIds.None;
         _byType = rules.Lines.GroupBy(l => l.RecordType, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => new KidIndex(KidOrder.Of([.. g], editorIds), modlist), StringComparer.Ordinal);
+            .ToDictionary(g => g.Key, g => new KidIndex(KidOrder.Of([.. g], _editorIds), modlist), StringComparer.Ordinal);
         _excluding = rules.ExclusiveGroups.SelectMany(g => g.SelectMany(k => g.Where(o => o != k).Select(o => (Keyword: k, Other: o))))
             .Distinct().ToLookup(p => p.Keyword, p => p.Other);
         _exclusions = [.. _excluding.SelectMany(g => g.Select(o => (g.Key, o)))];
@@ -127,7 +129,22 @@ public sealed class KidRuntimeLayer : RuleRunLayer
             }
             changes = known.ByType;
         }
-        return changes.Value;
+        try
+        {
+            return changes.Value;
+        }
+        catch
+        {
+            // a failure is not kept: the next record works it out again
+            lock (_changesGate)
+            {
+                if (_changes is { } failed && ReferenceEquals(failed.ByType, changes))
+                {
+                    _changes = null;
+                }
+            }
+            throw;
+        }
     }
 
     private Dictionary<string, KidIndex?> Diff(KidRuntimeLayer earlier)

@@ -32,6 +32,8 @@ namespace PatchStudio.Responsiveness.Tests;
 /// file to open, a copy of it, instead of a new project; <c>PATCHSTUDIO_RESPONSIVENESS_ALLTYPES</c> set to 0 leaves out listing all types;
 /// <c>PATCHSTUDIO_RESPONSIVENESS_HEAP</c> set to 1 reads the live heap after each step, collecting fully, so its times are not comparable, and
 /// with it <c>PATCHSTUDIO_RESPONSIVENESS_GCDUMPS</c> names steps after which <c>PATCHSTUDIO_GCDUMP_TOOL</c> (dotnet-gcdump) writes a gcdump;
+/// <c>PATCHSTUDIO_RESPONSIVENESS_SPLIT</c> set to 1 ends the run after selecting one record again with what the heap gives back as parts of the
+/// project are let go, in <c>heap-split.txt</c>;
 /// <c>PATCHSTUDIO_RESPONSIVENESS_COVERAGE</c> set to 1 measures armor coverage, as the
 /// setting does. Reads, never writes the modlist or the project.
 /// </summary>
@@ -222,6 +224,12 @@ public sealed class RealModlistResponsivenessTests
             }
             await steps.Run($"select all {all}", () => Select(records, records.Rows), () => Shows(traits.Summary, all)).ConfigureAwait(true);
             await steps.Run("select 1 again", () => Select(records, records.Rows.Skip(all / 2).Take(1)), () => Shows(traits.Summary, 1)).ConfigureAwait(true);
+            if (Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS_SPLIT") == "1")
+            {
+                await File.WriteAllTextAsync(Path.Combine(Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS")!, "heap-split.txt"), HeapSplit.Of(project), CancellationToken.None)
+                    .ConfigureAwait(true);
+                return;
+            }
 
             var biggest = records.Rows.GroupBy(r => r.Record.Origin).MaxBy(g => g.Count())!.Key;
             var session = project.Session!;

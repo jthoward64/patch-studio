@@ -613,6 +613,22 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public async Task ALayerWhoseFrameworkGivesNothingIsNotReadOtherwiseWhereALaterFrameworkTakesTheSameKeywordOff()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, skipsHeld: true), new Remover(game.Keyword));
+        var tag = new AddKeyword(new KeywordForm(game.Keyword));
+
+        session.Do([new AddRule(new Edit(game.Hood, tag))]);
+        session.Edit(p => LayerOperations.Activate(p, "p"));
+        session.Do([new AddRule(new Edit(game.Hood, tag))]);
+        await session.Settled();
+
+        session.Baseline(session.Resolved([game.Hood])[0]).Select(e => e.Edit.Change).ShouldBe([new RemoveKeyword(new KeywordForm(game.Keyword))]);
+        session.Unused(["p", "f"], CancellationToken.None).ShouldBe([("p", 0, 0, 0), ("f", 0, 0, 0)]);
+    }
+
+    [Fact]
     public async Task ALayerWhoseFrameworkSkipsWhatTheRecordAlreadyHoldsIsNotCountedAsReadOtherwise()
     {
         using var game = new Game();
@@ -690,6 +706,27 @@ public sealed class FrameworkLayerTests
         }
 
         public void Dispose() => _tree.Dispose();
+    }
+
+    // a runtime framework applying after the Lines one that takes the keyword off every record holding it
+    private sealed class Remover(FormKey keyword) : IPatcher, IPatcherSession, IRuntimeLayer
+    {
+        public PatcherManifest Manifest { get; } = new("remover", "Remover", new Version(1, 0), HostContract.Version);
+
+        public RuntimeLayerInfo Info { get; } = new("Remover", new HashSet<Type> { typeof(RemoveKeyword) }, new RuntimeStage(ExtenderMessage.SkseActorLoad, "Remover.dll"));
+
+        public IReadOnlyList<ITrait> Traits => [];
+
+        public bool HasRuntimeLayers => true;
+
+        public IReadOnlyList<IRuntimeLayer> RuntimeLayers => [this];
+
+        public IReadOnlyList<string> Problems => [];
+
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(this);
+
+        public IEnumerable<RuntimeEdit> Expand(IRecordContext record) =>
+            record.Keywords.Contains(keyword) ? [new RuntimeEdit(new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(keyword))), new RuleSource("Remover.dll", 1))] : [];
     }
 
     // writes each keyword it is given as a line of a file under Lines/, but none for the record it leaves out, and in game gives each record the

@@ -34,6 +34,7 @@ internal sealed class ReadBack
         var keywords = new Lazy<PreviewKeywords>(() => new PreviewKeywords(modlist));
         var found = new Dictionary<string, HashSet<FormKey>>(StringComparer.Ordinal);
         var (last, next) = (_last, new Dictionary<FormKey, Verdict>());
+        var order = new Order(frameworks);
         foreach (var (record, written) in replay.WrittenOn)
         {
             cancel.ThrowIfCancellationRequested();
@@ -48,7 +49,7 @@ internal sealed class ReadBack
                 List<Edit> plain = [.. own.Select(e => e.Edit)];
                 verdict = new Verdict(effects, written, own, [
                     .. written.GroupBy(w => w.Layer.Framework, StringComparer.Ordinal)
-                        .Where(f => !Same(context, plain, effects, f.Key, [.. f.Select(w => w.Edit.Edit)], frameworks.Layers, modlist, keywords.Value))
+                        .Where(f => !Same(context, plain, effects, f.Key, [.. f.Select(w => w.Edit.Edit)], frameworks.Layers, order, modlist, keywords.Value))
                         .SelectMany(f => f.Select(w => w.Layer.Id))
                         .Distinct(StringComparer.Ordinal),
                 ]);
@@ -63,14 +64,14 @@ internal sealed class ReadBack
         return found.ToDictionary(f => f.Key, f => (IReadOnlySet<FormKey>)f.Value, StringComparer.Ordinal);
     }
 
-    // the same Edits, else the record as everything leaves it, field by field, against the same with the framework's Edits put back as meant, as a
-    // framework gives nothing a record already holds and a line may leave out what changes nothing
+    // the same Edits, else the record as everything leaves it, field by field, against the same with the framework's Edits put back as meant where it
+    // applies them, as a framework gives nothing a record already holds and a line may leave out what changes nothing
     private static bool Same(
-        IRecordContext record, List<Edit> own, IReadOnlyList<AppliedEdit> effects, string? framework, IReadOnlyList<Edit> meant, FrameworkLayers layers,
+        IRecordContext record, List<Edit> own, IReadOnlyList<AppliedEdit> effects, string? framework, IReadOnlyList<Edit> meant, FrameworkLayers layers, Order order,
         IModlistContext modlist, PreviewKeywords keywords)
     {
         List<Edit> read = [], others = [];
-        var at = -1;
+        var (at, place) = (-1, order.Of(framework));
         foreach (var effect in effects)
         {
             if (layers.WriterOf(effect.Origin) == framework)
@@ -80,6 +81,7 @@ internal sealed class ReadBack
             }
             else
             {
+                at = at < 0 && order.Of(effect.Origin) > place ? others.Count : at;
                 others.Add(effect.Edit);
             }
         }
@@ -94,6 +96,42 @@ internal sealed class ReadBack
     }
 
     private static bool Differs(InspectedField field) => field.Changed || field.Children.Any(Differs);
+
+    /// <summary>Where each runtime framework applies in game, by its place among the runtime layers.</summary>
+    private sealed class Order(SessionFrameworks frameworks)
+    {
+        private readonly Dictionary<string, int> _layers = frameworks.Runtime.Layers.Select((l, i) => (l.Info.Name, i)).DistinctBy(l => l.Name)
+            .ToDictionary(l => l.Name, l => l.i, StringComparer.Ordinal);
+
+        private readonly Dictionary<string, int> _writers = [with(StringComparer.Ordinal)];
+
+        /// <summary>The place of the last runtime layer of the patcher writing the framework's files; last of all for one with none.</summary>
+        public int Of(string? framework)
+        {
+            if (framework is null)
+            {
+                return int.MaxValue;
+            }
+            if (!_writers.TryGetValue(framework, out var place))
+            {
+                _writers[framework] = place = frameworks.Patchers.Sessions
+                    .Where(s => (Untrusted.Try(() => s.Session.Writers) ?? []).Any(w => w.Info.Id == framework))
+                    .SelectMany(s => Untrusted.Try(() => s.Session.RuntimeLayers) ?? [])
+                    .Select(l => _layers.GetValueOrDefault(l.Info.Name, -1))
+                    .DefaultIfEmpty(int.MaxValue)
+                    .Max();
+            }
+            return place;
+        }
+
+        /// <summary>The place of the runtime layer giving the Edit.</summary>
+        public int Of(EditOrigin origin) => origin switch
+        {
+            RuntimeOrigin runtime => _layers.GetValueOrDefault(runtime.Framework, -1),
+            LayerOrigin layer => _layers.GetValueOrDefault(layer.Runtime.Framework, -1),
+            _ => -1,
+        };
+    }
 
     /// <param name="Effects">What the frameworks gave the record.</param>
     /// <param name="Written">The framework layers' Edits on it.</param>

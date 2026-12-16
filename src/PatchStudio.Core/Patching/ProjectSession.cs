@@ -30,6 +30,7 @@ public sealed class ProjectSession
     private readonly Caching.RecordTypesCache _recordTypes;
     // whether a framework reading across records reads one the layers below leave otherwise than the live replay, by the layers below
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, System.Runtime.CompilerServices.StrongBox<bool>> _readersDiffer = [];
+    private readonly ReadBack _readBack = new();
     private readonly SynthesisGenerator _synthesis;
 
     /// <summary>Loads the modlist's data and opens the project on it.</summary>
@@ -401,7 +402,7 @@ public sealed class ProjectSession
     public IReadOnlyList<(string Layer, int Overridden, int UnusedMask, int ReadOtherwise)> Unused(IReadOnlyList<string> layers, CancellationToken cancel)
     {
         var state = _history.State;
-        var readBack = ReadBack.Otherwise(state, _records.Known, Modlist, cancel);
+        var readBack = _readBack.Otherwise(state, _records.Known, Modlist, cancel);
         var unused = new List<(string, int, int, int)>();
         foreach (var layer in layers)
         {

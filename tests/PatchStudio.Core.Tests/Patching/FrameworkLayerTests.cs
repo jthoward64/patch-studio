@@ -558,6 +558,24 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public async Task ARecordReadBackOtherwiseIsCountedAgainOnceAChangeReachesIt()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, leftOut: game.Boots));
+        var tag = new AddRule(new Edit(game.Boots, new AddKeyword(new KeywordForm(game.Keyword))));
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword)))), tag]);
+        await session.Settled();
+        session.Unused(["f"], CancellationToken.None).ShouldBe([("f", 0, 0, 1)]);
+
+        session.Do([new RemoveRule(tag.Rule)]);
+        await session.Settled();
+        session.Unused(["f"], CancellationToken.None).ShouldBe([("f", 0, 0, 0)]);
+        session.Do([tag]);
+        await session.Settled();
+        session.Unused(["f"], CancellationToken.None).ShouldBe([("f", 0, 0, 1)]);
+    }
+
+    [Fact]
     public async Task ALayerWhoseFrameworkSkipsWhatTheRecordAlreadyHoldsIsNotCountedAsReadOtherwise()
     {
         using var game = new Game();

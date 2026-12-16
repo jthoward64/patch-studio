@@ -18,6 +18,18 @@ public sealed class ProjectSaveTests
     private static readonly FormKey Boots = FormKey.Factory("000802:Base.esm");
 
     [Fact]
+    public void AStagingThatFailsPartwayIsTakenAwayAndLeavesNothingHeld()
+    {
+        using var tree = new TempTree();
+        var runs = tree.Dir("runs");
+        var layer = new RulesLayer("g", "G", EspWriter.Id) { Files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase) { ["a"] = [1], ["a/b"] = [2] } };
+
+        Should.Throw<IOException>(() => RunContents.Stage(runs, layer));
+
+        Directory.GetDirectories(runs).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void SavingAgainWritesNothingAndAfterAnEditOnlyTheEditedLayersFileAndAfterARenameOnlyTheManifest()
     {
         using var tree = new TempTree();

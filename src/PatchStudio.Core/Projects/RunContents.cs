@@ -31,13 +31,21 @@ internal static class RunContents
         var xml = XmlFormat.Bytes(LayerXml.RunContentXml(layer));
         var staged = Path.Combine(runs, $"{Staging}{Environment.ProcessId}-{Guid.NewGuid():N}");
         Running[staged] = 0;
-        if (layer.Carried.Count > 0)
+        try
         {
-            StoredRecords.Write(layer.Carried, staged);
+            if (layer.Carried.Count > 0)
+            {
+                StoredRecords.Write(layer.Carried, staged);
+            }
+            if (layer.Files.Count > 0)
+            {
+                LayerFiles.Write(layer.Files, Path.Combine(staged, "files"));
+            }
         }
-        if (layer.Files.Count > 0)
+        catch
         {
-            LayerFiles.Write(layer.Files, Path.Combine(staged, "files"));
+            Done(staged);
+            throw;
         }
         var folder = Directory.Exists(staged) ? staged : null;
         if (folder is null)

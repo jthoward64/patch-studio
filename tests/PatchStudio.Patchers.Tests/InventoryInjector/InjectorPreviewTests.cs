@@ -137,6 +137,29 @@ public sealed class InjectorPreviewTests
     }
 
     [Fact]
+    public void ATraitWithOtherTestsReadsARecordAgainOnceItChangesInPlace()
+    {
+        _first.Keywords.AddNew("ClothingTagged");
+        _first.Keywords.AddNew("ClothingOther");
+        var vendor = _first.Keywords.AddNew("VendorItemClothing");
+        var modlist = Modlist();
+        modlist.Files["SKSE/Plugins/InventoryInjector/First.json"] = /*lang=json*/ """
+            { "rules": [
+              { "match": { "formType": "Armor", "keywords": ["ClothingTagged"], "weightClass": "Clothing" }, "assign": { "materialDisplay": "Cloth" } },
+              { "match": { "formType": "Armor", "keywords": ["ClothingOther"], "weightClass": "Clothing" }, "assign": { "materialDisplay": "Other cloth" } }
+            ] }
+            """;
+        var robe = _first.Armors.AddNew("Robe");
+        var traits = BuiltPatchers.Open("inventoryinjector", modlist).Traits.ToDictionary(t => t.Info.Name);
+        var changing = new EffectiveContext(modlist.Context(robe), modlist);
+
+        (traits["ClothingTagged"].AppliesTo(changing), traits["ClothingOther"].AppliesTo(changing)).ShouldBe((false, false));
+        changing.Apply(new AddKeyword(new KeywordForm(vendor.FormKey)));
+
+        (traits["ClothingTagged"].AppliesTo(changing), traits["ClothingOther"].AppliesTo(changing)).ShouldBe((true, true));
+    }
+
+    [Fact]
     public void ATraitForArmorAndWeaponsKnowsWhichTheLoadOrderUsesItsKeywordOn()
     {
         var iron = _first.Keywords.AddNew("WeapMaterialIron");

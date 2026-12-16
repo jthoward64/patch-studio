@@ -5,7 +5,6 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Layout;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
-using PatchStudio.Patchers.SkyUIEntry;
 
 namespace PatchStudio.Patchers.InventoryInjector;
 
@@ -27,17 +26,23 @@ internal static class RuleTraits
     /// A Trait for each keyword a rule matches on, alone or as one of an <c>anyOf</c>'s, applying where the rule's other tests hold; a keyword several
     /// rules match on applies where any of them would, named as the first that shows something.
     /// </returns>
-    public static IReadOnlyList<ITrait> Build(IReadOnlyList<InjectorRule> rules, IModlistContext modlist, string? missing) =>
-    [
-        .. rules.SelectMany(rule => Keywords(rule).Select(keyword => (Keyword: keyword, Rule: rule, Types: Types(rule))))
+    public static IReadOnlyList<ITrait> Build(IReadOnlyList<InjectorRule> rules, IModlistContext modlist, string? missing)
+    {
+        var entries = new InventoryEntries(modlist);
+        return
+        [
+            .. rules.SelectMany(rule => Keywords(rule).Select(keyword => (Keyword: keyword, Rule: rule, Types: Types(rule))))
             .Where(r => r.Types.Count > 0)
             .GroupBy(r => r.Keyword, StringComparer.Ordinal)
             .Select(g => (Keyword: g.Key, Form: modlist.FindKeyword(g.Key), Rules: g.ToList()))
             .Where(g => g.Form is not null)
-            .Select(g => Trait(g.Keyword, g.Form!.Value, g.Rules, modlist, missing)),
-    ];
+            .Select(g => Trait(g.Keyword, g.Form!.Value, g.Rules, modlist, entries, missing)),
+        ];
+    }
 
-    private static KeywordTrait Trait(string keyword, Mutagen.Bethesda.Plugins.FormKey form, List<(string Keyword, InjectorRule Rule, HashSet<string> Types)> rules, IModlistContext modlist, string? missing)
+    private static KeywordTrait Trait(
+        string keyword, Mutagen.Bethesda.Plugins.FormKey form, List<(string Keyword, InjectorRule Rule, HashSet<string> Types)> rules, IModlistContext modlist, InventoryEntries entries,
+        string? missing)
     {
         var named = rules.FirstOrDefault(r => Shows(r.Rule).Value is not null, rules[0]).Rule;
         var (category, shows) = Shows(named);
@@ -45,7 +50,7 @@ internal static class RuleTraits
         var tests = rules.Select(r => Others(r.Rule)).ToList();
         var only = tests.Any(t => t.Count == 0)
             ? null
-            : new RecordTest(named.Name, record => InventoryEntry.Of(EffectiveContext.From(record, modlist)) is { } entry
+            : new RecordTest(named.Name, record => entries.Of(record) is { } entry
                 && tests.Any(t => t.All(m => m.Value.Match(entry, m.Key))));
         return new KeywordTrait(info, new KeywordForm(form), rules.SelectMany(r => r.Types).ToHashSet(StringComparer.Ordinal), [], modlist, only: only);
     }

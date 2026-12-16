@@ -11,6 +11,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
 using Shouldly;
 
@@ -210,6 +211,52 @@ public sealed class RunRecipesTests
         (again.Rules.Count, again.Run!.Settings["mark"], session.Project.Layers.Count).ShouldBe((0, "false", 2));
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         session.Replay.Traits[fixture.Armor].Keys.ShouldBe(["r:marked"]);
+    });
+
+    [Fact]
+    public Task RunningALayerAgainSaysWhatItGainedLostAndChangedAndPutsBackTheOldContentUnlessKept() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var fixture = Fixture.Add(game);
+        using var project = await Opened(game, fixture).ConfigureAwait(true);
+        var session = project.Session!;
+        var on = true;
+        using var asked = project.AskRunRecipes.RegisterHandler(context =>
+        {
+            context.Input.Selected = context.Input.Types.Single(t => t.Id == "r:marks");
+            context.Input.Selected.Settings.OfType<ToggleSettingViewModel>().Single().IsOn = on;
+            context.SetOutput(true);
+        });
+        List<Confirmation> keeps = [];
+        var keep = false;
+        using var kept = project.AskRerunKeep.RegisterHandler(context =>
+        {
+            keeps.Add(context.Input);
+            context.SetOutput(keep);
+        });
+        await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => session.Replay.Traits.ContainsKey(fixture.Armor), "the run's Trait").ConfigureAwait(true);
+        var made = session.Project.Active!;
+        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.Reruns), "the run's row").ConfigureAwait(true);
+        var row = project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.Id == made.Id);
+        var before = session.Project;
+
+        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+
+        keeps.ShouldBeEmpty();
+        on = false;
+        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+
+        keeps.ShouldHaveSingleItem().Text.ShouldBe(Formats.Format(Formats.RerunKeepIntro, made.Name, 0, 1, 0));
+        session.Replay.Traits[fixture.Armor].Keys.ShouldBe(["r:marked"]);
+        session.Project.Layers.Single(l => l.Id == made.Id).Run!.Settings["mark"].ShouldBe("true");
+
+        keep = true;
+        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+
+        keeps.Count.ShouldBe(2);
+        session.Replay.Traits.ContainsKey(fixture.Armor).ShouldBeFalse();
+        session.Project.SameAs(before).ShouldBeFalse();
     });
 
     [Fact]

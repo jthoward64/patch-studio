@@ -44,6 +44,7 @@ internal static class ProjectSetup
             () => MaleFemaleGender.Male);
         project.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
         project.AskFollowOns.RegisterHandler(context => context.SetOutput(true));
+        project.AskRerunKeep.RegisterHandler(context => context.SetOutput(true));
         if (kind is not null)
         {
             PickKind(project, kind);

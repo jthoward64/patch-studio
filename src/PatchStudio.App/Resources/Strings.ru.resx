@@ -4257,6 +4257,15 @@
   <data name="LayersShowEdits" xml:space="preserve">
     <value>Показать его правки</value>
   </data>
+  <data name="RerunKeepTitle" xml:space="preserve">
+    <value>Сохранить новое содержимое</value>
+  </data>
+  <data name="RerunKeepIntro" xml:space="preserve">
+    <value>Повторный запуск {0}: добавлено записей {1}, потеряно {2}, изменено {3}. «Отмена» возвращает прежнее содержимое.</value>
+  </data>
+  <data name="RerunKeepConfirm" xml:space="preserve">
+    <value>_Сохранить</value>
+  </data>
   <data name="LayerEditsTitle" xml:space="preserve">
     <value>Правки в {0}</value>
   </data>

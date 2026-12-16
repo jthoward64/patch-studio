@@ -15,7 +15,7 @@ namespace PatchStudio.ViewModels.Synthesis;
 /// <summary>Runs Synthesis patchers on a project: picks one, asks for its settings, runs it into a new layer or again into its own.</summary>
 /// <param name="session">The open project; null while it opens.</param>
 /// <param name="generate">Puts what a patcher gave into a new generated layer.</param>
-/// <param name="change">Applies a change to the project after those asked before it.</param>
+/// <param name="rerun">Puts what a run gave in place of a generated layer's content, by its ID; false when the user did not keep it.</param>
 /// <param name="working">Where the work reports how far it is, and null once it ends.</param>
 /// <param name="registry">Reads Synthesis's registry; none when it cannot.</param>
 /// <param name="askPatcher">Asks which patcher.</param>
@@ -27,7 +27,7 @@ namespace PatchStudio.ViewModels.Synthesis;
 internal sealed class SynthesisRunner(
     Func<ProjectSession?> session,
     Func<GeneratedStep, Task> generate,
-    Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
+    Func<string, GeneratedStep, Task<bool>> rerun,
     IObserver<BusyWork?> working,
     Func<CancellationToken, Task<IReadOnlyList<RegistryPatcher>>> registry,
     Interaction<SynthesisPickerViewModel, bool> askPatcher,
@@ -94,7 +94,14 @@ internal sealed class SynthesisRunner(
             var ran = patcher;
             var step = await Task.Run(() => layers.Run(ran, asked.Text, again, c => changed = c, cancel.Token), cancel.Token).ConfigureAwait(true);
             working.OnNext(null);
-            await (again is null ? generate(step) : change((s, p) => s.Rerun(again, step, p))).ConfigureAwait(true);
+            if (again is null)
+            {
+                await generate(step).ConfigureAwait(true);
+            }
+            else
+            {
+                await rerun(again, step).ConfigureAwait(true);
+            }
         }
         catch (OperationCanceledException)
         {

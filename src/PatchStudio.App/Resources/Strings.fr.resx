@@ -4257,6 +4257,15 @@
   <data name="LayersShowEdits" xml:space="preserve">
     <value>Afficher ses modifications</value>
   </data>
+  <data name="RerunKeepTitle" xml:space="preserve">
+    <value>Garder le nouveau contenu</value>
+  </data>
+  <data name="RerunKeepIntro" xml:space="preserve">
+    <value>Relancer {0} a ajouté {1} enregistrements, en a retiré {2} et en a modifié {3}. Annuler remet ce qu'il contenait avant.</value>
+  </data>
+  <data name="RerunKeepConfirm" xml:space="preserve">
+    <value>_Garder</value>
+  </data>
   <data name="LayerEditsTitle" xml:space="preserve">
     <value>Modifications de {0}</value>
   </data>

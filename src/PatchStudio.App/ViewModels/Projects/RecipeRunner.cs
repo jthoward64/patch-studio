@@ -17,6 +17,7 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="session">The open project; null while it opens.</param>
 /// <param name="change">Applies a change to the project after those asked before it.</param>
 /// <param name="generate">Puts what a run gave into a new generated layer.</param>
+/// <param name="rerun">Puts what a run gave in place of a generated layer's content, by its ID; false when the user did not keep it.</param>
 /// <param name="working">Where the run reports how far it is, and null once it ends.</param>
 /// <param name="disposed">Whether the project has closed, so nothing more is shown.</param>
 /// <param name="askRunRecipes">Asks which Recipes to run and how.</param>
@@ -28,6 +29,7 @@ internal sealed class RecipeRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
     Func<GeneratedStep, Task> generate,
+    Func<string, GeneratedStep, Task<bool>> rerun,
     IObserver<BusyWork?> working,
     Func<bool> disposed,
     Interaction<RunRecipesViewModel, bool> askRunRecipes,
@@ -49,7 +51,7 @@ internal sealed class RecipeRunner(
             var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
             await RunAsync(
                 rows.Count, s => [.. rows.GroupBy(r => r.Kind).SelectMany(g => s.Contexts(g.Key, g.Select(r => r.Record)))], r => names.GetValueOrDefault(r), asked, null,
-                generate, false, None).ConfigureAwait(true);
+                Generated, false, None).ConfigureAwait(true);
         }
     }
 
@@ -70,7 +72,7 @@ internal sealed class RecipeRunner(
         if (await AskAsync(asked).ConfigureAwait(true))
         {
             var type = asked.Selected.Type;
-            await RunAsync(asked.Selected.Records, s => s.EveryRecord(type), _ => null, asked, null, generate, true, None).ConfigureAwait(true);
+            await RunAsync(asked.Selected.Records, s => s.EveryRecord(type), _ => null, asked, null, Generated, true, None).ConfigureAwait(true);
         }
     }
 
@@ -124,11 +126,17 @@ internal sealed class RecipeRunner(
         {
             return;
         }
-        await RunAsync(records.Count, _ => records, _ => null, asked, layer, step => change((s, p) => s.Rerun(layer, step, p)), made.AllRecords, made.Unfollowed)
+        await RunAsync(records.Count, _ => records, _ => null, asked, layer, step => rerun(layer, step), made.AllRecords, made.Unfollowed)
             .ConfigureAwait(true);
     }
 
     private static readonly IReadOnlySet<string> None = new HashSet<string>();
+
+    private async Task<bool> Generated(GeneratedStep step)
+    {
+        await generate(step).ConfigureAwait(true);
+        return true;
+    }
 
     /// <summary>
     /// Runs Recipes on the records, asks pass by pass which Trait groups to follow on into, running again without those left unticked, and
@@ -139,12 +147,12 @@ internal sealed class RecipeRunner(
     /// <param name="named">What a record is called in what the run says; its own name when null.</param>
     /// <param name="asked">The run as the dialog leaves it.</param>
     /// <param name="again">The generated layer run again; null for a new run.</param>
-    /// <param name="into">Puts what the run gave into its layer.</param>
+    /// <param name="into">Puts what the run gave into its layer; false when the user did not keep it.</param>
     /// <param name="allRecords">Whether <paramref name="read"/> gives every record of the types the run suggests for.</param>
     /// <param name="unticked">Trait groups that start unticked when asked about.</param>
     private async Task RunAsync(
         int count, Func<ProjectSession, IReadOnlyList<IRecordContext>> read, Func<FormKey, string?> named, RunRecipesViewModel asked, string? again,
-        Func<GeneratedStep, Task> into, bool allRecords, IReadOnlySet<string> unticked)
+        Func<GeneratedStep, Task<bool>> into, bool allRecords, IReadOnlySet<string> unticked)
     {
         var open = session()!;
         var type = asked.Selected;
@@ -193,8 +201,11 @@ internal sealed class RecipeRunner(
         string Named(FormKey record) => named(record) ?? (seen.TryGetValue(record, out var own) ? own.Name : record.ToString());
         if (RecipeRuns.Actions([run]) is var accepting && (accepting.Count > 0 || again is not null))
         {
-            await into(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now) { Inputs = run.Inputs, AllRecords = allRecords, Unfollowed = unfollowed }, accepting))
-                .ConfigureAwait(true);
+            if (!await into(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now) { Inputs = run.Inputs, AllRecords = allRecords, Unfollowed = unfollowed }, accepting))
+                .ConfigureAwait(true))
+            {
+                return;
+            }
         }
         var clashing = run.Suggestions.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
             .SelectMany(s => s.Records.Select(r => (Record: r, Line: Formats.Format(Formats.SuggestionsLeftClashing, Named(r), s.Trait.Trait.Info.DisplayName,

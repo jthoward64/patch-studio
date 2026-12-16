@@ -4257,6 +4257,15 @@
   <data name="LayersShowEdits" xml:space="preserve">
     <value>Seine Edits anzeigen</value>
   </data>
+  <data name="RerunKeepTitle" xml:space="preserve">
+    <value>Neuen Inhalt behalten</value>
+  </data>
+  <data name="RerunKeepIntro" xml:space="preserve">
+    <value>Der erneute Lauf von {0} hat {1} Records hinzugewonnen, {2} verloren und {3} geändert. Abbrechen stellt den vorherigen Inhalt wieder her.</value>
+  </data>
+  <data name="RerunKeepConfirm" xml:space="preserve">
+    <value>_Behalten</value>
+  </data>
   <data name="LayerEditsTitle" xml:space="preserve">
     <value>Edits in {0}</value>
   </data>

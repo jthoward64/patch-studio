@@ -4311,6 +4311,15 @@
   <data name="LayersShowEdits" xml:space="preserve">
     <value>Show Its Edits</value>
   </data>
+  <data name="RerunKeepTitle" xml:space="preserve">
+    <value>Keep New Content</value>
+  </data>
+  <data name="RerunKeepIntro" xml:space="preserve">
+    <value>Running {0} again gained {1} records, lost {2} and changed {3}. Cancel puts back what it held before.</value>
+  </data>
+  <data name="RerunKeepConfirm" xml:space="preserve">
+    <value>_Keep</value>
+  </data>
   <data name="LayerEditsTitle" xml:space="preserve">
     <value>Edits in {0}</value>
   </data>

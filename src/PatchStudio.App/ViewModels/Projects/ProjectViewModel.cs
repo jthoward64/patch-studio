@@ -88,9 +88,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
-        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems);
+        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, RerunIntoAsync, _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems);
         _synthesis = new Synthesis.SynthesisRunner(
-            () => Session, GenerateAsync, ChangeAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, ShowNotice, ShowProblems, () => SynthesisCache);
+            () => Session, GenerateAsync, RerunIntoAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, ShowNotice, ShowProblems, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
@@ -619,6 +619,37 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         return OfferingAsync(Session!, change);
     }
+
+    /// <summary>Puts what a run gave in place of a generated layer's content, then shows which records that gained, lost and changed and takes it back
+    /// unless the user keeps it.</summary>
+    /// <returns>Whether the new content was kept.</returns>
+    private async Task<bool> RerunIntoAsync(string layer, GeneratedStep step)
+    {
+        if (Session is not { } session)
+        {
+            return false;
+        }
+        var before = session.Replay;
+        await ChangeAsync((s, p) => s.Rerun(layer, step, p)).ConfigureAwait(true);
+        var after = session.Replay;
+        if (ReferenceEquals(before, after))
+        {
+            return false;
+        }
+        var change = LayerChange.Of(before, after, layer);
+        var name = session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Name ?? layer;
+        if (change.None || await AskRerunKeep.AskAsync(new Confirmation(
+                Strings.RerunKeepTitle, Formats.Format(Formats.RerunKeepIntro, name, change.Gained.Count, change.Lost.Count, change.Changed.Count), Strings.RerunKeepConfirm))
+            .ConfigureAwait(true))
+        {
+            return true;
+        }
+        await ChangeAsync((s, p) => s.Undo(p)).ConfigureAwait(true);
+        return false;
+    }
+
+    /// <summary>Asks whether to keep what running a layer again put in it.</summary>
+    public Interaction<Confirmation, bool> AskRerunKeep { get; } = new();
 
     /// <summary>Makes the project what the change leaves, as one undo step.</summary>
     public Task EditAsync(Func<Project, Project> change) => ChangeAsync((s, p) => s.Edit(change, p));

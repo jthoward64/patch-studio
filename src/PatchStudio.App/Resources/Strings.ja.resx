@@ -4257,6 +4257,15 @@
   <data name="LayersShowEdits" xml:space="preserve">
     <value>その編集を表示</value>
   </data>
+  <data name="RerunKeepTitle" xml:space="preserve">
+    <value>新しい内容を保持</value>
+  </data>
+  <data name="RerunKeepIntro" xml:space="preserve">
+    <value>{0} の再実行で、レコードが {1} 件増え、{2} 件減り、{3} 件変わりました。キャンセルすると以前の内容に戻ります。</value>
+  </data>
+  <data name="RerunKeepConfirm" xml:space="preserve">
+    <value>保持(_K)</value>
+  </data>
   <data name="LayerEditsTitle" xml:space="preserve">
     <value>{0} の編集</value>
   </data>

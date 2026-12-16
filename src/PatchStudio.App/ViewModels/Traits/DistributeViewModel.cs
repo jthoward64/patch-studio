@@ -17,6 +17,8 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
     private readonly IDisposable _choosing;
     // the type and place whose choices to show, asked again whenever either changes
     private readonly System.Reactive.Subjects.Subject<(string Type, DistributionPlace? Place)> _wanted = new();
+    // the record type the places shown are for
+    private string? _shownType;
     private DistributeState _state = DistributeState.None;
     private IReadOnlyList<(DistributePick Pick, string Label)> _choices = [];
 
@@ -63,8 +65,15 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
         get;
         set
         {
+            var before = field?.Place;
             this.RaiseAndSetIfChanged(ref field, value);
             Message = null;
+            // another place's targets are not offered while its own are read
+            if (before != value?.Place)
+            {
+                _choices = [];
+                ShowChips();
+            }
             _wanted.OnNext((_state.RecordType, value?.Place));
             TakesLevel = value?.Place is DistributionPlace.LeveledList or DistributionPlace.Worn;
             TakesCount = value is not null && value.Place != DistributionPlace.FormList && !(value.Place == DistributionPlace.Npcs && _state.Joins);
@@ -120,9 +129,15 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
         }
         if (retyped)
         {
-            _choices = [];
+            // a place picked that the records can still go to stays picked, with its choices
+            var kept = state.RecordType == _shownType ? Place?.Place : null;
+            if (kept is null)
+            {
+                _choices = [];
+            }
             Places = [.. state.Places.Select(p => new DistributePlaceChoice(p, DistributeText.Place(p)))];
-            Place = Places.Count > 0 ? Places[0] : null;
+            Place = Places.FirstOrDefault(p => p.Place == kept) ?? (Places.Count > 0 ? Places[0] : null);
+            _shownType = state.RecordType;
         }
         ShowChips();
     }

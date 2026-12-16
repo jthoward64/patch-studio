@@ -24,7 +24,7 @@ public sealed class SessionSnapshot
     public Project Project => _state.Project;
 
     /// <summary>The project's Edits, with those of the active layer a step into it can change.</summary>
-    public HandEdits Hand => HandEdits.Into(_state.Replay, _state.Project.Active);
+    public HandEdits Hand => HandEdits.Into(_state.Replay, _state.Project, _state.Frameworks.Order);
 
     /// <summary>Whether the frameworks still read the framework layers as an earlier change left them, their rebuild running.</summary>
     public bool FrameworksPending => _state.FrameworksPending;

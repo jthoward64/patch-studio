@@ -204,7 +204,7 @@ public static class ManualEdits
         Func<Edit, bool> same, Func<IRecordContext, IReadOnlyList<AppliedEdit>, bool> asAsked, Change change)
     {
         Edit? Make(IRecordContext record) =>
-            asAsked(record, [.. hand.Replay.AllOn[record.FormKey].Where(e => !(hand.Changeable(e) && same(e.Edit)))])
+            asAsked(record, [.. hand.Through(record.FormKey).Where(e => !(hand.Changeable(e) && same(e.Edit)))])
                 ? null
                 : new Edit(record.FormKey, change);
         return Replace([.. records], hand, same, Make, writers);
@@ -220,7 +220,7 @@ public static class ManualEdits
 
     private static IEnumerable<ProjectAction> TakeBackEach(HandEdits hand, IEnumerable<AppliedEdit> edits)
     {
-        foreach (var made in edits.Where(hand.Changeable).GroupBy(e => e.Origin.Own()!.Rule))
+        foreach (var made in edits.Where(hand.Changeable).GroupBy<AppliedEdit, Rule>(e => e.Origin.Own()!.Rule, ReferenceEqualityComparer.Instance))
         {
             var rule = made.Key;
             if (RuleScope.Forms(rule.Filter) is not { Count: 1 })

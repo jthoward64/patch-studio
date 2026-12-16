@@ -66,6 +66,33 @@ public sealed class ManualEditsTests
     }
 
     [Fact]
+    public void ClearingTakesBackEachOfTwoEqualRulesOfTheRecord()
+    {
+        var armor = FakeRecords.Armor("ManualTwice", "Cuirass");
+        var first = new Rule(new FormIs(armor.FormKey), [new SetName("Plate")]);
+        var second = new Rule(new FormIs(armor.FormKey), [new SetName("Plate")]);
+        var replay = ProjectReplay.Replay([new AddRule(first), new AddRule(second)], PatcherSessions.Open([], null!), _ => armor);
+
+        var cleared = ManualEdits.Clear(new(replay), new HashSet<Mutagen.Bethesda.Plugins.FormKey> { armor.FormKey });
+
+        cleared.Count.ShouldBe(2);
+        cleared.ShouldAllBe(a => a is RemoveRule);
+    }
+
+    [Fact]
+    public void SettingAFieldGoesByTheLayersThroughTheOneTheStepGoesInto()
+    {
+        var armor = FakeRecords.Armor("ManualThrough", "Cuirass");
+        var replay = ProjectReplay.Replay(
+            [new AddRule(new Edit(armor.FormKey, new SetName("High"))) { Layer = new RuleLayer("high", null) }], PatcherSessions.Open([], null!), _ => armor);
+        var low = new HandEdits(replay, "low") { Above = new HashSet<string>(StringComparer.Ordinal) { "high" } };
+
+        ManualEdits.SetName([armor], low, "High", [Writer]).Actions.ShouldBe([new AddRule(new Edit(armor.FormKey, new SetName("High")))]);
+        ManualEdits.SetName([armor], new HandEdits(replay, "high"), "High", [Writer]).Actions.ShouldBe(
+            [new RemoveRule(new Edit(armor.FormKey, new SetName("High"))), new AddRule(new Edit(armor.FormKey, new SetName("High")))]);
+    }
+
+    [Fact]
     public void AFieldShowsWhatEveryEditLeavesItArithmeticIncluded()
     {
         var plate = FakeRecords.Armor("ManualArithmeticPlate", "Plate");

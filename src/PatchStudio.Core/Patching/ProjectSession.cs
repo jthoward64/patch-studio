@@ -697,8 +697,14 @@ public sealed class ProjectSession
     /// <param name="kind">The records' type.</param>
     /// <param name="replay">What the change replayed to.</param>
     /// <returns>Those the change touched; null when any may differ.</returns>
-    public IReadOnlySet<FormKey>? Relisted(RecordKind kind, ReplayResult replay) =>
-        replay.Changed is { } changed && !_history.State.Frameworks.ListedLayersRead(kind.IsAll ? null : kind.Name, kind.Slotted, type => changed.Any(k => Modlist.IsRecordType(k, type) != false)) ? changed : null;
+    public IReadOnlySet<FormKey>? Relisted(RecordKind kind, ReplayResult replay) => Relisted(kind, replay.Changed);
+
+    /// <summary>The records whose name or slots <see cref="Listed"/> gives may differ once changes touched some records.</summary>
+    /// <param name="kind">The records' type.</param>
+    /// <param name="touched">The records the changes touched; null for any.</param>
+    /// <returns>Those touched; null when any may differ.</returns>
+    public IReadOnlySet<FormKey>? Relisted(RecordKind kind, IReadOnlySet<FormKey>? touched) =>
+        touched is { } changed && !_history.State.Frameworks.ListedLayersRead(kind.IsAll ? null : kind.Name, kind.Slotted, type => changed.Any(k => Modlist.IsRecordType(k, type) != false)) ? changed : null;
 
     /// <summary>The record after the plugins: with each runtime framework that changes it in turn, then with the project's Edits.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>

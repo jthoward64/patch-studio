@@ -35,6 +35,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private bool _disposed;
     // what a change replayed to; null once the frameworks read the framework layers again, when any record may show otherwise
     private readonly Subject<ReplayResult?> _changed = new();
+    // the records each framework rebuild may show otherwise, null for any
+    private readonly Subject<IReadOnlySet<FormKey>?> _rebuilt = new();
+    // the records the changes since the frameworks last read the project's layers touched, null for any
+    private HashSet<FormKey>? _awaitingFrameworks;
+    // the frameworks' problems as last shown
+    private IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> _baselineShown = [];
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly ChangeQueue _changes = new();
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
@@ -143,6 +149,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             });
             SelectionTraits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
+                .Merge(_rebuilt.Where(t => Holds(t, Records.SelectedRows)).Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
                 .Select(TraitsTarget.Of), Act, Plan, icons, ShowProblems, _folds, presets, syncsOn);
             _presets = presets;
@@ -155,7 +162,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(References.Show));
             _subscriptions.Add(Records.KeepTraits.Subscribe(rows => Keep(new TraitsTarget(rows))));
-            _subscriptions.Add(_changed.Subscribe(Relist));
+            _subscriptions.Add(_changed.Select(r => r?.Changed).Merge(_rebuilt).Subscribe(Relist));
             _subscriptions.Add(Records.NewRecord.Subscribe(kind => CreateRecord.Run(new NewRecordRequest(kind, []))));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => CreateRecord.Run(new NewRecordRequest(Session!.Records.Kind(RecordLinks.Takes(RecordLink.Location)!), rows))));
             _subscriptions.Add(Records.RunRecipes.Subscribe(rows => RunRecipesFor.Run(rows)));
@@ -165,7 +172,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 Act.Run([.. rows.Select(r => r.Record.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Distinct().Select(k => new RemoveRecord(k))])));
             _subscriptions.Add(Records.ClearEdits.Subscribe(rows => ClearEditsIn.Run(rows)));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
-                .Merge(_changed.Where(Touches).Select(_ => Records.Selected))
+                .Merge(_changed.Select(r => r?.Changed).Merge(_rebuilt).Where(Touches).Select(_ => Records.Selected))
                 .WhereNotNull()
                 .Subscribe(row =>
                 {
@@ -514,6 +521,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _disposed = true;
         _subscriptions.Dispose();
         _changed.Dispose();
+        _rebuilt.Dispose();
         _runtimeWork.Dispose();
         _changes.Dispose();
         _working.Dispose();
@@ -544,6 +552,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         Session = opened.Result;
         var session = Session;
+        _awaitingFrameworks = session.FrameworksPending ? null : [];
         _subscriptions.Add(Observable.FromEventPattern(h => session.Rebuilt += h, h => session.Rebuilt -= h)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ => Rebuilt(session)));
@@ -674,21 +683,41 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 Records?.Reload();
             }
             applied?.Invoke();
+            AwaitFrameworks(session, replay);
             _changed.OnNext(replay);
         });
 
+    // what a change touched is read again once the frameworks read the project's layers as it left them
+    private void AwaitFrameworks(ProjectSession session, ReplayResult replay)
+    {
+        if (session.FrameworksPending && _awaitingFrameworks is { } awaiting)
+        {
+            if (replay.Changed is { } changed)
+            {
+                awaiting.UnionWith(changed);
+            }
+            else
+            {
+                _awaitingFrameworks = null;
+            }
+        }
+    }
+
     // whether the change may show the focused record otherwise
-    private bool Touches(ReplayResult? replay) =>
-        replay?.Changed is not { } changed || Records?.Selected is not { } row || changed.Contains(row.Record.FormKey);
+    private bool Touches(IReadOnlySet<FormKey>? touched) => Records?.Selected is not { } row || Holds(touched, [row]);
+
+    // whether the records a change touched, null for any, take in any of the rows
+    private static bool Holds(IReadOnlySet<FormKey>? touched, IReadOnlyList<RecordRowViewModel> rows) =>
+        touched is null || rows.Any(r => touched.Contains(r.Record.FormKey));
 
     // a change reads again only the listed records it may show otherwise, and the outfits only when it may have changed one
-    private void Relist(ReplayResult? replay)
+    private void Relist(IReadOnlySet<FormKey>? touched)
     {
-        if (Records is not { } records || Session is not { } session)
+        if (Records is not { } records || Session is not { } session || touched is { Count: 0 })
         {
             return;
         }
-        var changed = records.Kind is { } kind && replay is not null ? session.Relisted(kind, replay) : null;
+        var changed = records.Kind is { } kind ? session.Relisted(kind, touched) : null;
         records.RefreshListed(changed, changed is null || changed.Any(k => session.Modlist.IsRecordType(k, "Outfit") == true));
     }
 
@@ -728,7 +757,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var title = target.Rows is [var row]
             ? Session?.Records.PlacedKinds.Contains(row.Kind) == true ? row.Record.FormKey.ToString() : row.Name
             : Formats.Format(Formats.TraitsSelection, target.Rows.Count);
-        var tab = new TraitsTab(title, _session!, _changed.Select(_ => target).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!, _syncsOn);
+        var tab = new TraitsTab(title, _session!, _changed.Select(_ => target).Merge(_rebuilt.Where(t => Holds(t, target.Rows)).Select(_ => target)).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!, _syncsOn);
         _kept.Add(tab);
         return tab;
     }
@@ -780,8 +809,28 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         {
             return;
         }
-        Refresh(session.Replay);
-        _changed.OnNext(null);
+        var touched = _awaitingFrameworks;
+        _awaitingFrameworks = [];
+        if (!Same(session.BaselineProblems, _baselineShown))
+        {
+            ShowAllProblems(session, session.Replay);
+        }
+        _rebuilt.OnNext(touched);
+    }
+
+    private static bool Same(IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> first, IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> second) =>
+        first.Count == second.Count && first.Zip(second).All(p => p.First.Layer == p.Second.Layer && p.First.Problems.SequenceEqual(p.Second.Problems));
+
+    private void ShowAllProblems(ProjectSession session, ReplayResult replay)
+    {
+        var lines = new RuleLines(session.Modlist);
+        _baselineShown = session.BaselineProblems;
+        ShowProblems(
+        [
+            .. session.Patchers.Failures.Select(f => new ProblemRowViewModel(Formats.Format(Formats.PatchersFailed, f.Patcher.Name, ProblemText.Of(f.Error)))),
+            .. _baselineShown.SelectMany(p => p.Problems.Select(line => new ProblemRowViewModel(Punctuation.Labeled(p.Layer, line)))),
+            .. session.OutputProblems.Concat(session.LayerProblems).Concat(replay.Problems).Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
+        ]);
     }
 
     private void Refresh(ReplayResult replay)
@@ -790,13 +839,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         IsDirty = !session.SameAs(Saved);
         CanUndo = session.CanUndo;
         CanRedo = session.CanRedo;
-        var lines = new RuleLines(session.Modlist);
-        ShowProblems(
-        [
-            .. session.Patchers.Failures.Select(f => new ProblemRowViewModel(Formats.Format(Formats.PatchersFailed, f.Patcher.Name, ProblemText.Of(f.Error)))),
-            .. session.BaselineProblems.SelectMany(p => p.Problems.Select(line => new ProblemRowViewModel(Punctuation.Labeled(p.Layer, line)))),
-            .. session.OutputProblems.Concat(session.LayerProblems).Concat(replay.Problems).Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
-        ]);
+        ShowAllProblems(session, replay);
         Records?.Mark(
             record => (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0) || replay.AllOn[record].Any(e => e.Origin.Own() is { ByHand: true }),
             record => replay.Flags.GetValueOrDefault(record),

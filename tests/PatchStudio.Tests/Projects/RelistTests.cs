@@ -37,6 +37,28 @@ public sealed class RelistTests
     });
 
     [Fact]
+    public Task AFrameworkLayerEditReadsAgainOnlyTheRecordsItTouchedOnceTheFrameworksReadIt() => Headless.Run(async () =>
+    {
+        var (project, plate, hood) = await Opened([.. BuiltPatchers.All]).ConfigureAwait(true);
+        using var _ = project;
+        var session = project.Session!;
+        await project.Session!.Settled().ConfigureAwait(true);
+        var keyword = session.Modlist.FindKeyword("RelistShiny")!.Value;
+        session.Edit(p => LayerOperations.Activate(LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), "Keywords", "kid")), p.Layers[^1].Id));
+        session.Edit(p => LayerOperations.Activate(p, p.Layers[^1].Id));
+        hood.Name = "stale";
+
+        await project.Act.Execute([new AddRule(new Edit(plate.Record.FormKey, new AddKeyword(new KeywordForm(keyword))))]).ToTask().ConfigureAwait(true);
+        await session.Settled().ConfigureAwait(true);
+        await Ui.Until(() => !session.FrameworksPending && project.Records!.ListSettled, "the frameworks to read the layer").ConfigureAwait(true);
+        await Pump().ConfigureAwait(true);
+
+        session.Replay.Written.ShouldHaveSingleItem().Edit.Edit.Target.ShouldBe(plate.Record.FormKey);
+        session.Baseline(session.Resolved([plate.Record.FormKey])[0]).Select(e => e.Edit.Change).ShouldContain(new AddKeyword(new KeywordForm(keyword)));
+        hood.Name.ShouldBe("stale");
+    });
+
+    [Fact]
     public Task WithAListedRuntimeLayerReadingOtherRecordsAChangeReadsEveryListedRecordAgain() => Headless.Run(async () =>
     {
         var (project, plate, hood) = await Opened([new ReadingLayerPatcher()]).ConfigureAwait(true);
@@ -112,6 +134,7 @@ public sealed class RelistTests
         var armory = game.Mod("Armory");
         armory.Armors.AddNew("Plate").Name = "Plate";
         armory.Armors.AddNew("Hood").Name = "Hood";
+        armory.Keywords.AddNew("RelistShiny");
         var project = ProjectSetup.Open(game.Write(), patchers: patchers);
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
         var rows = project.Records!.Rows;

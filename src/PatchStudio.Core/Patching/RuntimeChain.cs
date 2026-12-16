@@ -171,6 +171,7 @@ public sealed class RuntimeChain
     {
         var project = all[record.FormKey].Select(e => e.Edit);
         var runs = RunsFor(all);
+        Run? run = null;
         while (true)
         {
             var cached = runs.GetValueOrDefault(record.FormKey);
@@ -190,17 +191,24 @@ public sealed class RuntimeChain
                     }
                 }
             }
-            var run = new Run([.. project], record.Base);
-            if (ReferenceEquals(runs, _runs) && _before is { } before && before._runs.GetValueOrDefault(record.FormKey) is { } old && ReferenceEquals(old.Base, record.Base)
-                && old.Project.SequenceEqual(run.Project))
-            {
-                Carry(before, old, run, record, all);
-            }
+            // made once, however many times another asker publishes first
+            run ??= Made(record, project, all, runs);
             if (cached is null ? runs.TryAdd(record.FormKey, run) : Displaces(runs, record.FormKey, run, cached))
             {
                 return run;
             }
         }
+    }
+
+    private Run Made(IRecordContext record, IEnumerable<Edit> project, ILookup<FormKey, AppliedEdit> all, ConcurrentDictionary<FormKey, Run> runs)
+    {
+        var run = new Run([.. project], record.Base);
+        if (ReferenceEquals(runs, _runs) && _before is { } before && before._runs.GetValueOrDefault(record.FormKey) is { } old && ReferenceEquals(old.Base, record.Base)
+            && old.Project.SequenceEqual(run.Project))
+        {
+            Carry(before, old, run, record, all);
+        }
+        return run;
     }
 
     private static bool Displaces(ConcurrentDictionary<FormKey, Run> runs, FormKey record, Run run, Run cached)

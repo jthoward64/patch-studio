@@ -12,6 +12,33 @@ namespace PatchStudio.Core.Tests.Patching;
 public sealed class EffectiveContextTests
 {
     [Fact]
+    public void AKeywordNamedByEditorIdIsFoundOnAddedOrLoadedKeywordsWithoutAllocating()
+    {
+        var loaded = FakeRecords.Keyword("LoadedTag");
+        var record = FakeRecords.Armor("Asked", "Asked", loaded);
+        var modlist = new TestModlist(GameRelease.SkyrimSE);
+        var effective = EffectiveContext.Of(record, [new Edit(record.FormKey, new AddKeyword(new RuntimeKeyword("AddedTag")))], modlist);
+        (effective.HasKeyword("AddedTag"), effective.HasKeyword("Missing")).ShouldBe((true, false));
+        // what the test modlist's own lookup allocates is left out
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1000; i++)
+        {
+            modlist.FindKeyword("AddedTag");
+            modlist.FindKeyword("Missing");
+        }
+        var looking = GC.GetAllocatedBytesForCurrentThread() - before;
+        before = GC.GetAllocatedBytesForCurrentThread();
+
+        for (var i = 0; i < 1000; i++)
+        {
+            effective.HasKeyword("AddedTag");
+            effective.HasKeyword("Missing");
+        }
+
+        (GC.GetAllocatedBytesForCurrentThread() - before).ShouldBe(looking);
+    }
+
+    [Fact]
     public void EditsApplyInOrderOnTopOfTheLoadOrder()
     {
         var old = FakeRecords.Keyword("Old");

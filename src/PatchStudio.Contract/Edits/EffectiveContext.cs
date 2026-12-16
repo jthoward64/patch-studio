@@ -198,7 +198,10 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     public IMajorRecordGetter Record => record.Record;
 
     /// <inheritdoc/>
-    public bool HasKeyword(string editorId) => HasKeyword(new RuntimeKeyword(editorId), modlist.FindKeyword(editorId));
+    public bool HasKeyword(string editorId) => HasKeyword(Named.GetOrAdd(editorId, static id => new RuntimeKeyword(id)), modlist.FindKeyword(editorId));
+
+    // the runtime keywords asked for by editor ID, each made once
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, RuntimeKeyword> Named = new(StringComparer.Ordinal);
 
     /// <summary>The editor IDs of the keywords it carries, loaded ones first.</summary>
     public IEnumerable<string> KeywordEditorIds => Keywords.Select(modlist.KeywordEditorId).OfType<string>()

@@ -173,6 +173,19 @@ public sealed class ReplayEngineTests
     }
 
     [Fact]
+    public void ARuleNamingManyRecordsOrdersTheirEditsAndProblemsAsItNamesThem()
+    {
+        List<Core.Records.RecordContext> armors = [.. Enumerable.Range(0, 40).Select(i => FakeRecords.Armor($"EngineMany{i}", $"Many {i}"))];
+        List<FormKey> named = [.. Enumerable.Range(0, 80).Select(i => i * 37 % 80).Select(i => i < 40 ? armors[i].FormKey : new FormKey(FakeRecords.Mod.ModKey, 0xFFFF00 + (uint)i))];
+        var engine = new ReplayEngine(k => armors.Find(a => a.FormKey == k), null, t => t == "Armor" ? armors : []);
+
+        var result = engine.Apply([new AddRule(new Rule(new AnyOf([.. named.Select(f => new FormIs(f))]), [new SetName("Many")]))], Sessions(), []);
+
+        result.Edits.Select(e => e.Edit.Target).ShouldBe(named.Where(f => armors.Exists(a => a.FormKey == f)));
+        result.Problems.OfType<RecordGone>().Select(p => p.Record).ShouldBe(named.Where(f => !armors.Exists(a => a.FormKey == f)));
+    }
+
+    [Fact]
     public void ARuleAddedForATypeRunsEachRecordOnlyFromTheFirstStepThatChangesIt()
     {
         var sessions = Sessions();

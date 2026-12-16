@@ -143,7 +143,7 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
         ((Dictionary<ReplayStep, int>)Positions)[step] = position;
         if (step.Forms is { } forms)
         {
-            if (only is not null && !RuleForms.Of(step.Rule.Filter)!.Overlaps(only))
+            if (only is not null && !Shared(RuleForms.Of(step.Rule.Filter)!, only))
             {
                 return;
             }
@@ -193,8 +193,12 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
         return record;
     }
 
+    // whether the sets have a form in common, looking up the larger one
+    private static bool Shared(IReadOnlySet<FormKey> first, IReadOnlySet<FormKey> second) =>
+        first.Count <= second.Count ? first.Any(second.Contains) : second.Any(first.Contains);
+
     // the form's place among those its step names, ordering a step's problems as the step names them
-    private int Order(int position, FormKey form) => _steps[position].Forms!.Index().First(f => f.Item == form).Index;
+    private int Order(int position, FormKey form) => _steps[position].PlaceOf(form);
 
     private sealed record Naming(IRecordContext Record, List<int> Positions);
 }

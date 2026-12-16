@@ -235,9 +235,9 @@ internal sealed class ReplayEngine(
 
     private RecordOrder Order(ReplayStep step, FormKey key)
     {
-        if (step.Forms is { } forms)
+        if (step.Forms is not null)
         {
-            return new RecordOrder(step, forms.Index().First(f => f.Item == key).Index);
+            return new RecordOrder(step, step.PlaceOf(key));
         }
         var offset = 0;
         foreach (var type in step.Types!)

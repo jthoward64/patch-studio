@@ -22,6 +22,9 @@ internal sealed class ReplayStep(Rule rule, CompiledRule compiled, Projects.Rule
     /// <summary>The only records it can apply to, in the order the filter names them; null when it names none.</summary>
     public IReadOnlyList<FormKey>? Forms => compiled.Forms;
 
+    /// <summary>As <see cref="CompiledRule.PlaceOf"/>.</summary>
+    public int PlaceOf(FormKey form) => compiled.PlaceOf(form);
+
     /// <summary>The record types it is limited to when it names no records; null when it names neither.</summary>
     public IReadOnlyList<string>? Types => compiled.Types;
 }

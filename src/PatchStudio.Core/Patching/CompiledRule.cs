@@ -14,6 +14,32 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Types">The record types it is limited to when it names no records; null when it names neither.</param>
 internal sealed record CompiledRule(RecordMatch? Match, IReadOnlyList<FormKey>? Forms, IReadOnlyList<string>? Types)
 {
+    private const int Scanned = 16;
+
+    private Dictionary<FormKey, int>? _places;
+
+    /// <summary>The form's place among <see cref="Forms"/>.</summary>
+    /// <exception cref="InvalidOperationException">The rule names no forms, or not this one.</exception>
+    public int PlaceOf(FormKey form)
+    {
+        var forms = Forms ?? throw new InvalidOperationException("The rule names no forms");
+        if (forms.Count <= Scanned)
+        {
+            for (var i = 0; i < forms.Count; i++)
+            {
+                if (forms[i] == form)
+                {
+                    return i;
+                }
+            }
+        }
+        else if (LazyInitializer.EnsureInitialized(ref _places, () => forms.Index().ToDictionary(f => f.Item, f => f.Index)).TryGetValue(form, out var place))
+        {
+            return place;
+        }
+        throw new InvalidOperationException($"The rule does not name {form}");
+    }
+
     /// <summary>Compiles each rule instance once, for one modlist.</summary>
     /// <param name="modlist">Resolves the keywords filters name; null when no rule filters on more than forms and record types.</param>
     public static Func<Rule, CompiledRule> Cache(IModlistContext? modlist)

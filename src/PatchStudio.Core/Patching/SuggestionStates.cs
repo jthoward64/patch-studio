@@ -59,13 +59,7 @@ public static class SuggestionStates
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static IReadOnlyList<SuggestionState> For(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, IProgress<int>? done,
-        CancellationToken cancel = default) =>
-        For(sessions, replay, records, modlist, ask, done, null, cancel);
-
-    // recorder: gathers what the Recipes read through the modlist each ask hands them
-    internal static IReadOnlyList<SuggestionState> For(
-        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, IProgress<int>? done,
-        InputRecorder? recorder, CancellationToken cancel)
+        CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(ask);
         var recipes = ask.Recipes;
@@ -74,7 +68,7 @@ public static class SuggestionStates
         // a suggestion from the women's meshes and one from the men's are separate rows
         var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, int Pass, string? Clash), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
         var finished = 0;
-        foreach (var (record, found) in RecordsInParallel.Of(records, cancel).Select(r => (r, Finished(Suggest(sessions, groups, skipped, replay, ask, r, modlist, recorder, cancel)))))
+        foreach (var (record, found) in RecordsInParallel.Of(records, cancel).Select(r => (r, Finished(Suggest(sessions, groups, skipped, replay, ask, r, modlist, cancel)))))
         {
             foreach (var f in found)
             {
@@ -126,14 +120,14 @@ public static class SuggestionStates
     // record by record, so the coverage one record's Recipes share is still cached when the next Recipe asks
     private static List<Found> Suggest(
         PatcherSessions sessions, ILookup<string, SessionTrait> groups, ILookup<string, SessionTrait> skipped, ReplayResult replay, SuggestionAsk ask,
-        IRecordContext record, IModlistContext modlist, InputRecorder? recorder, CancellationToken cancel)
+        IRecordContext record, IModlistContext modlist, CancellationToken cancel)
     {
         var recipes = ask.Recipes;
         var applied = (replay.Traits.GetValueOrDefault(record.FormKey)?.Keys ?? []).Where(t => !ask.Replaced.Contains(t)).ToHashSet(StringComparer.Ordinal);
         var appliedGroups = applied.Select(a => sessions.FindTrait(a)?.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
         // judged on the record as it stands, so one Recipe's suggestions do not skip another's
         var had = skipped.Where(g => g.Any(t => applied.Contains(t.QualifiedName) || Present(t, record))).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
-        var recipeAsk = new RecipeAsk(recorder?.Asking(record, modlist) ?? modlist, replay.DismissedFor(record.FormKey), ask.Running, ask.Sex)
+        var recipeAsk = new RecipeAsk(modlist, replay.DismissedFor(record.FormKey), ask.Running, ask.Sex)
         {
             Settings = ask.Picked,
             Replacing = ask.Replaced,

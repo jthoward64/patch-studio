@@ -30,18 +30,12 @@ public static class RecipeRuns
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static RecipeRun Run(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
-        SuggestionAsk ask, IProgress<int>? done, RunRecords? made, CancellationToken cancel = default) =>
-        Run(sessions, replay, records, modlist, baseline, ask, done, made, null, cancel);
-
-    // recorder: gathers what the Recipes read through the modlist each ask hands them
-    internal static RecipeRun Run(
-        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
-        SuggestionAsk ask, IProgress<int>? done, RunRecords? made, InputRecorder? recorder, CancellationToken cancel)
+        SuggestionAsk ask, IProgress<int>? done, RunRecords? made, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(ask);
         List<SessionTrait> replaced = [.. ask.Replaced.Select(sessions.FindTrait).OfType<SessionTrait>()];
         var stripped = RecordsInParallel.Of(records, cancel).Select(r => Strip(sessions, r, replaced, replay, modlist, baseline)).ToList();
-        var suggestions = SuggestionStates.For(sessions, replay, [.. stripped.Select(s => s.Context)], modlist, ask, done, recorder, cancel);
+        var suggestions = SuggestionStates.For(sessions, replay, [.. stripped.Select(s => s.Context)], modlist, ask, done, cancel);
         var again = suggestions.SelectMany(s => s.Records.Select(r => (s.Trait.QualifiedName, r))).ToHashSet();
         // a Trait the plugin or a framework gives counts as had where its keywords are on the record or only the project's own rules for records took them off
         var had = stripped.SelectMany(s => s.Applied.Concat(s.Given.Where(g => g.Off is not null).Select(g => g.Trait)).Select(t => (t, s.Context.FormKey))).ToHashSet();
@@ -50,19 +44,18 @@ public static class RecipeRuns
             [.. stripped.SelectMany(s => s.Applied.Where(t => !again.Contains((t, s.Context.FormKey))).Select(t => (t, s.Context.FormKey)))],
             [.. stripped.SelectMany(s => s.Given.Where(g => !again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.On).Distinct().Select(k => (k, s.Context.FormKey)))],
             [.. stripped.SelectMany(s => s.Given.Where(g => again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.Off ?? []).Distinct().Select(k => (k, s.Context.FormKey)))],
-            ask.Running ? Made(replay, [.. stripped.Select(s => s.Context)], modlist, ask, made, recorder, cancel) : []);
+            ask.Running ? Made(replay, [.. stripped.Select(s => s.Context)], modlist, ask, made, cancel) : []);
     }
 
     // the records made first, then each record's Edits on itself and on records made
     private static List<ProjectAction> Made(
-        ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, RunRecords? made, InputRecorder? recorder, CancellationToken cancel)
+        ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, RunRecords? made, CancellationToken cancel)
     {
         List<ProjectAction> edits =
         [
             .. RecordsInParallel.Of(records, cancel).SelectMany(record =>
             {
-                var seen = recorder?.Asking(record, modlist) ?? modlist;
-                var recipeAsk = new RecipeAsk(seen, replay.DismissedFor(record.FormKey), true, ask.Sex) { Settings = ask.Picked, Replacing = ask.Replaced, Records = made };
+                var recipeAsk = new RecipeAsk(modlist, replay.DismissedFor(record.FormKey), true, ask.Sex) { Settings = ask.Picked, Replacing = ask.Replaced, Records = made };
                 List<Edit> found =
                 [
                     .. ask.Recipes.Where(r => Untrusted.Holds(static (r, t) => r.RecordTypes.Contains(t), r.Recipe, record.RecordType))

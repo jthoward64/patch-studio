@@ -102,8 +102,10 @@ public sealed class LayersBelowTests
                 {
                     below.On(record).ShouldBe(fresh.AllOn[record], $"{at} {record}");
                     of.EditsOn[record].ShouldBe(fresh.EditsOn[record], $"{at} {record}");
+                    below.EditsOn[record].ShouldBe(fresh.EditsOn[record], $"{at} {record}");
                     Pairs(of.Traits.GetValueOrDefault(record)).ShouldBe(Pairs(fresh.Traits.GetValueOrDefault(record)), $"{at} {record}");
                 }
+                below.All().ShouldBe(fresh.All, at);
                 calls.ShouldBeLessThanOrEqualTo(1, at);
                 (cuts, replayed) = (cuts + 1, replayed + calls);
                 crossed += live.State.Crossing.Count > 0 && k < enabled.Count ? 1 : 0;

@@ -69,11 +69,31 @@ internal sealed class LayersBelow
     public bool Keeps(string? layer) => _layers is null || (layer is not null && _layers.Contains(layer));
 
     /// <summary>The Edits on the record, a plugin's before those frameworks apply, as <see cref="ReplayResult.AllOn"/> has them.</summary>
-    public IEnumerable<AppliedEdit> On(FormKey record)
+    public IEnumerable<AppliedEdit> On(FormKey record) => On(record, written: true);
+
+    /// <summary>The Edits a plugin makes on each record, as <see cref="ReplayResult.EditsOn"/> has them: the same lookup each time, which frameworks
+    /// reading records run on.</summary>
+    public ILookup<FormKey, AppliedEdit> EditsOn => _layers is null ? _live.EditsOn : field ??= new PluginEdits(this);
+
+    /// <summary>The records whose plugin Edits below differ from the live replay's, and those only layers above make.</summary>
+    public IReadOnlySet<FormKey> Differing => field ??= _layers is null ? [] : Differs();
+
+    private HashSet<FormKey> Differs()
+    {
+        var again = _again.Value;
+        HashSet<FormKey> differing = [.. _gone, .. _crossing, .. again?.Sources.Keys ?? []];
+        foreach (var layer in _live.ByLayer.Where(l => !Keeps(l.Key)))
+        {
+            differing.UnionWith(layer.Select(e => e.Edit.Target));
+        }
+        return differing;
+    }
+
+    private IEnumerable<AppliedEdit> On(FormKey record, bool written)
     {
         if (_layers is null)
         {
-            return _live.AllOn[record];
+            return written ? _live.AllOn[record] : _live.EditsOn[record];
         }
         if (_gone.Contains(record))
         {
@@ -84,13 +104,47 @@ internal sealed class LayersBelow
             && !(_live.State.Sources.GetValueOrDefault(record) is { } sources && sources.Any(s => _crossing.Contains(s) || _gone.Contains(s)));
         if (exact)
         {
-            return _live.AllOn[record].Where(e => Keeps(e.Origin.Own()?.Layer));
+            return (written ? _live.AllOn[record] : _live.EditsOn[record]).Where(e => Keeps(e.Origin.Own()?.Layer));
         }
         List<RecordOutcome> outcomes =
         [
             .. Sources(record, again).Select(s => Outcome(s, again)).OfType<RecordOutcome>().OrderBy(o => o.Order, RecordOrder.By(_live.Positions)),
         ];
-        return outcomes.SelectMany(o => o.Edits).Concat(outcomes.SelectMany(o => o.Written.Select(w => w.Edit))).Where(e => e.Edit.Target == record);
+        return outcomes.SelectMany(o => o.Edits).Concat(written ? outcomes.SelectMany(o => o.Written.Select(w => w.Edit)) : []).Where(e => e.Edit.Target == record);
+    }
+
+    // the plugin Edits below by record, worked out as each record is asked for
+    private sealed class PluginEdits(LayersBelow below) : ILookup<FormKey, AppliedEdit>
+    {
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<FormKey, IReadOnlyList<AppliedEdit>> _on = new();
+
+        public IEnumerable<AppliedEdit> this[FormKey key] => _on.GetOrAdd(key, k => [.. below.On(k, written: false)]);
+
+        public int Count => Keys().Count();
+
+        public bool Contains(FormKey key) => this[key].Any();
+
+        // every record with plugin Edits below: those the live replay has, and those only a record replayed again reaches
+        public IEnumerator<IGrouping<FormKey, AppliedEdit>> GetEnumerator() => Keys().SelectMany(k => this[k].GroupBy(_ => k)).GetEnumerator();
+
+        private IEnumerable<FormKey> Keys() =>
+            below._live.EditsOn.Select(g => g.Key).Concat(below._again.Value?.Sources.Keys ?? []).Concat(below._again.Value?.Outcomes.Keys ?? []).Distinct().Where(k => this[k].Any());
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    /// <summary>Every Edit the layers kept make, record by record in the live replay's order, a plugin's before those frameworks apply, as
+    /// <see cref="ReplayResult.All"/> has them.</summary>
+    public IEnumerable<AppliedEdit> All()
+    {
+        if (_layers is null)
+        {
+            return _live.All;
+        }
+        var again = _again.Value;
+        List<RecordOutcome> outcomes =
+            [.. _live.State.Ordered(_live.Positions).Where(o => !_gone.Contains(o.Record.FormKey)).Select(o => Outcome(o.Record.FormKey, again)).OfType<RecordOutcome>()];
+        return outcomes.SelectMany(o => o.Edits).Concat(outcomes.SelectMany(o => o.Written.Select(w => w.Edit)));
     }
 
     /// <summary>The replay as the layers kept leave the records, with the live replay's rules, flags and dismissals; other records' Edits are left

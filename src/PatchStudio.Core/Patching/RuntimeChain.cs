@@ -18,6 +18,8 @@ public sealed class RuntimeChain
     private readonly int[] _readers;
     private readonly Earlier[] _read;
     private readonly ConcurrentDictionary<FormKey, Run> _runs = [];
+    // the runs for Edits other than the current ones, such as those of the layers below one, kept apart so they never displace the current runs
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ILookup<FormKey, AppliedEdit>, ConcurrentDictionary<FormKey, Run>> _aside = [];
     private readonly Lock _versionsGate = new();
     // the chain this one replaces, whose runs it takes over as far as they hold; null for none, and the chain before that is let go
     private RuntimeChain? _before;
@@ -120,12 +122,13 @@ public sealed class RuntimeChain
     private Run RunOf(IRecordContext record, ILookup<FormKey, AppliedEdit> all)
     {
         var project = all[record.FormKey].Select(e => e.Edit);
-        if (_runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project))
+        var runs = RunsFor(all);
+        if (runs.TryGetValue(record.FormKey, out var cached) && cached.Project.SequenceEqual(project))
         {
             return cached;
         }
         var run = new Run([.. project]);
-        if (_before is { } before && before._runs.GetValueOrDefault(record.FormKey) is { } old && old.Project.SequenceEqual(run.Project))
+        if (ReferenceEquals(runs, _runs) && _before is { } before && before._runs.GetValueOrDefault(record.FormKey) is { } old && old.Project.SequenceEqual(run.Project))
         {
             Carry(before, old, run, record, all);
         }
@@ -208,7 +211,7 @@ public sealed class RuntimeChain
             {
                 Align(run, record.RecordType, all);
                 outputs.AddRange(run.Outputs.Skip(outputs.Count).Take(count - outputs.Count));
-                _runs[record.FormKey] = run;
+                RunsFor(all)[record.FormKey] = run;
                 if (outputs.Count >= count)
                 {
                     return outputs;
@@ -257,9 +260,17 @@ public sealed class RuntimeChain
         (run.Edits, run.Versions) = (all, now);
     }
 
+    private bool IsCurrent(ILookup<FormKey, AppliedEdit> all) => ReferenceEquals(all, _edits());
+
+    private ConcurrentDictionary<FormKey, Run> RunsFor(ILookup<FormKey, AppliedEdit> all) => IsCurrent(all) ? _runs : _aside.GetValue(all, static _ => []);
+
     // each reading layer's version of what it reads for the Edits, worked out once per Edits
     private long[] VersionsOf(ILookup<FormKey, AppliedEdit> all)
     {
+        if (!IsCurrent(all))
+        {
+            return [.. _read.Select(r => r.VersionOf(all))];
+        }
         lock (_versionsGate)
         {
             if (_versions is not { } known || !ReferenceEquals(known.All, all))
@@ -316,6 +327,8 @@ public sealed class RuntimeChain
     {
         private readonly Lock _gate = new();
         private ILookup<FormKey, AppliedEdit>? _seen;
+        // a version of its own for each lookup other than the current Edits, so reading those leaves what was read of the current ones be
+        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ILookup<FormKey, AppliedEdit>, System.Runtime.CompilerServices.StrongBox<long>> _aside = [];
         private long _version;
 
         public IProgress<RuntimeWork?> Progress => progress;
@@ -325,6 +338,10 @@ public sealed class RuntimeChain
         // a new version only once the Edits of a record of a type the layer reads differ, so a change to other records leaves what it read be
         public long VersionOf(ILookup<FormKey, AppliedEdit> all)
         {
+            if (!chain.IsCurrent(all) && !ReferenceEquals(all, _seen))
+            {
+                return _aside.GetValue(all, static _ => new System.Runtime.CompilerServices.StrongBox<long>(Interlocked.Increment(ref _lastVersion))).Value;
+            }
             lock (_gate)
             {
                 if (_seen is null)

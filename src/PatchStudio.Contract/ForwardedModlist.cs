@@ -66,7 +66,7 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => modlist.LinkValues(recordType, link);
 
     /// <inheritdoc/>
-    public IReadOnlyList<FormKey>? FormsOf(string recordType) => modlist.FormsOf(recordType);
+    public virtual IReadOnlyList<FormKey>? FormsOf(string recordType) => modlist.FormsOf(recordType);
 
     /// <inheritdoc/>
     public virtual IReadOnlyList<FormKey> Made(string recordType) => modlist.Made(recordType);

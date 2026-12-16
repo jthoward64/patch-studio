@@ -28,6 +28,8 @@ public sealed class ProjectSession
     // null when the session has no coverage
     private readonly Lazy<SessionCoverage>? _coverage;
     private readonly Caching.RecordTypesCache _recordTypes;
+    // whether a framework reading across records reads one the layers below leave otherwise than the live replay, by the layers below
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, System.Runtime.CompilerServices.StrongBox<bool>> _readersDiffer = [];
     private readonly SynthesisGenerator _synthesis;
 
     /// <summary>Loads the modlist's data and opens the project on it.</summary>
@@ -215,16 +217,19 @@ public sealed class ProjectSession
     public RecipeRun RunRecipes(IReadOnlyList<IRecordContext> records, SuggestionAsk ask, IProgress<int>? done, string? again = null, CancellationToken cancel = default)
     {
         var state = _history.State;
-        var recorder = new InputRecorder();
         var view = ViewOf(state, Counting(state, again));
+        var recorder = new InputRecorder(view);
+        foreach (var type in records.Select(r => r.RecordType).Distinct(StringComparer.Ordinal))
+        {
+            recorder.Type(type);
+        }
         var run = RecipeRuns.Run(
-            state.Frameworks.Patchers, view.Below.Of(records.Select(r => r.FormKey)), records, view, r => InstalledEffects(state, r), ask, done,
-            ask.Running ? new RunRecords(state.Project, Modlist.Release, again) : null, recorder, cancel);
+            state.Frameworks.Patchers, view.Below.Of(records.Select(r => r.FormKey)), records, recorder, view.Baseline, ask, done,
+            ask.Running ? new RunRecords(state.Project, Modlist.Release, again) : null, cancel);
         // a patcher reads files through its own modlist whenever it likes, so every file the run's patchers have read counts
-        List<FileReads> files = [.. recorder.Reads.Values.Select(r => r.Read), .. ask.Recipes.Select(r => r.Patcher.Id).Distinct().Select(state.Frameworks.Patchers.ReadBy).OfType<FileReads>()];
-        var reads = recorder.Reads.Values.ToList();
+        List<FileReads> files = [recorder.Read, .. ask.Recipes.Select(r => r.Patcher.Id).Distinct().Select(state.Frameworks.Patchers.ReadBy).OfType<FileReads>()];
         var counted = Counted(state.Project, state.Frameworks.Order, again);
-        var types = Types(reads.SelectMany(r => r.Types), again is null ? null : state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Below);
+        var types = Types(recorder.Types, again is null ? null : state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Below);
         var counting = Counting(state, again);
         return run with
         {
@@ -352,7 +357,23 @@ public sealed class ProjectSession
     }
 
     // the modlist as Recipes asked about records below a point see it
-    private LayerView ViewOf(SessionState state, LayersBelow below) => new(Modlist, below, _records.Known, r => InstalledEffects(state, r));
+    private LayerView ViewOf(SessionState state, LayersBelow below) => new(Modlist, below, _records.Known, r => InstalledBelow(state, below, r));
+
+    // what installed frameworks do to the record as the layers below leave every record: as the live replay leaves them for a record whose Edits
+    // below are its live ones, unless a framework reads records across that differ
+    private IEnumerable<AppliedEdit> InstalledBelow(SessionState state, LayersBelow below, IRecordContext record)
+    {
+        var runtime = state.Frameworks.Runtime;
+        var apart = !below.Whole && (below.Differing.Contains(record.FormKey) || ReadersDiffer(state, below));
+        return runtime.Effects(record, runtime.Layers.Count, apart ? below.EditsOn : state.Replay.EditsOn).Where(e => e.Origin is not LayerOrigin);
+    }
+
+    // whether a framework reading across records reads one whose Edits below differ from its live ones
+    private bool ReadersDiffer(SessionState state, LayersBelow below) => _readersDiffer.GetValue(below, b =>
+    {
+        HashSet<string> read = [.. state.Frameworks.Runtime.Layers.SelectMany(l => l.Info.Reads ?? Enumerable.Empty<string>())];
+        return new(read.Count > 0 && b.Differing.Any(k => read.Any(t => Modlist.IsRecordType(k, t) != false)));
+    }).Value;
 
     // the layers a run counts: those below the layer run again, or for a new run those through the active one
     private LayersBelow Counting(SessionState state, string? again) => _history.Below(state, LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order));
@@ -407,8 +428,10 @@ public sealed class ProjectSession
     {
         var state = _history.State;
         var layers = Counted(state.Project, state.Frameworks.Order, again).Select(id => state.Project.Layers.First(l => l.Id == id)).Where(l => l.Framework is null).ToList();
+        var plugin = layers.Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
         return _export.PluginOf(
-            [.. layers.SelectMany(l => state.Replay.ByLayer[l.Id]).Select(e => e.Edit)], layers.SelectMany(l => l.Created).Select(c => c.Record).ToHashSet());
+            [.. Counting(state, again).All().Where(e => e.Origin.Own()?.Layer is { } layer && plugin.Contains(layer)).Select(e => e.Edit)],
+            layers.SelectMany(l => l.Created).Select(c => c.Record).ToHashSet());
     }
 
     /// <summary>Inputs of reading only these files, as their mods and stamps stand now.</summary>
@@ -778,10 +801,6 @@ public sealed class ProjectSession
 
     private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
         state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);
-
-    // what installed frameworks do to the record; the project's own framework layers reach a run through the project's Edits instead
-    private static IEnumerable<AppliedEdit> InstalledEffects(SessionState state, IRecordContext record) =>
-        RuntimeEffects(state, record).Where(e => e.Origin is not LayerOrigin);
 
     // what the game does to the record, whether or not the panels show the baseline
     private static List<AppliedEdit> Applied(SessionState state, IRecordContext record) => [.. state.Replay.EditsOn[record.FormKey], .. RuntimeEffects(state, record)];

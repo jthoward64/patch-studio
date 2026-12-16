@@ -46,11 +46,16 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         LayerEdits.Apply(new(name, modlist, [new RulesLayer(FirstLayer, name, EspWriter.Id)], [new LayerItem(FirstLayer)], FirstLayer), FirstLayer, actions);
 
     /// <summary>The enabled layers in game order, lowest first, those of one section in stack order.</summary>
-    public IReadOnlyList<RulesLayer> Enabled(LayerOrder order)
+    public IReadOnlyList<RulesLayer> Enabled(LayerOrder order) => InOrder(order, l => l.Enabled);
+
+    /// <summary>Every layer, enabled or not, in game order, lowest first, those of one section in stack order.</summary>
+    public IReadOnlyList<RulesLayer> InGameOrder(LayerOrder order) => InOrder(order, _ => true);
+
+    private List<RulesLayer> InOrder(LayerOrder order, Func<LayerItem, bool> keep)
     {
         ArgumentNullException.ThrowIfNull(order);
         var byId = Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
-        return [.. order.Of(StackOrder.Layers(Stack).Where(l => l.Enabled).Select(l => byId.GetValueOrDefault(l.Layer)).OfType<RulesLayer>())];
+        return [.. order.Of(StackOrder.Layers(Stack).Where(keep).Select(l => byId.GetValueOrDefault(l.Layer)).OfType<RulesLayer>())];
     }
 
     /// <summary>The project as actions replaying to it: each enabled layer's created records and rules in game order, then the flags.</summary>

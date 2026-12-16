@@ -100,10 +100,10 @@ public static class LayerOperations
 
     /// <summary>The project with every layer above the given one in game order switched off, what the project is through that layer.</summary>
     public static Project Through(Project project, string layer, LayerOrder order) =>
-        Keeping(project, [.. project.Enabled(order).Select(l => l.Id).TakeWhile(l => l != layer), layer]);
+        Keeping(project, [.. project.InGameOrder(order).Select(l => l.Id).TakeWhile(l => l != layer), layer]);
 
     /// <summary>The project with the given layer and every layer above it in game order switched off, what the layers below it make.</summary>
-    public static Project Below(Project project, string layer, LayerOrder order) => Keeping(project, project.Enabled(order).Select(l => l.Id).TakeWhile(l => l != layer));
+    public static Project Below(Project project, string layer, LayerOrder order) => Keeping(project, project.InGameOrder(order).Select(l => l.Id).TakeWhile(l => l != layer));
 
     /// <summary>The project as a run reads it: the layers below the layer run again, or for a new run those through the active one; none without an
     /// active layer.</summary>

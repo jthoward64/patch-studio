@@ -101,6 +101,28 @@ public sealed class RerunTests
         again.Made.OfType<CreateRecord>().Single().Record.ShouldBe(own);
     }
 
+    [Fact]
+    public void ARecipeAskedSeesTheRecordsAndKeywordsTheLayersBelowAddAmongEachTypesAndItsRunCountsThoseTypesRead()
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var cuirass = armory.Armors.AddNew("UsedCuirass").FormKey;
+        var boots = armory.Armors.AddNew("UsedBoots").FormKey;
+        var tag = armory.Keywords.AddNew("UsedTag").FormKey;
+        var listing = new Listing();
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [listing]);
+        var made = new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, 0x900), "PS_Listed");
+        session.Do([made, new AddRule(new Edit(cuirass, new AddKeyword(new KeywordForm(tag))))]);
+
+        var run = session.RunRecipes(session.Resolved([cuirass, boots]), new SuggestionAsk([.. session.Patchers.Recipes], Running: true), TestContext.Current.CancellationToken);
+
+        listing.Forms.ShouldContain(made.Record);
+        listing.Used.ShouldContain(tag);
+        run.Inputs.Below.ShouldNotBeNull().Types.ShouldBe(["Armor", "Keyword", "MiscItem"], ignoreOrder: true);
+        // one modlist for every ask of the run, so what a patcher keeps by it lasts the run
+        listing.Asked.Distinct().ShouldHaveSingleItem();
+    }
+
     private static List<(string, FormKey)> Suggested(RecipeRun run) =>
         [.. run.Suggestions.SelectMany(s => s.Records.Select(r => (s.Trait.QualifiedName, r))).Order()];
 
@@ -196,6 +218,37 @@ public sealed class RerunTests
                 }
                 return [new Edit(record.FormKey, new AddKeyword(new KeywordForm(ask.Records!.Make("Keyword", "PS_Own"))))];
             }
+        }
+    }
+
+    // notes the keywords its ask lists, the keywords used on armor, and asks for the misc items the layers below make
+    private sealed class Listing : IPatcher, IPatcherSession, IRecipe
+    {
+        public PatcherManifest Manifest { get; } = new("listing", "Listing", new Version(1, 0), HostContract.Version);
+
+        public IReadOnlyList<FormKey> Forms { get; private set; } = [];
+
+        public IReadOnlyCollection<FormKey> Used { get; private set; } = [];
+
+        public System.Collections.Concurrent.ConcurrentBag<IModlistContext> Asked { get; } = [];
+
+        public IReadOnlyList<IRecipe> Recipes => [this];
+
+        IReadOnlySet<string> IRecipe.Traits { get; } = new HashSet<string>();
+
+        public RecipeInfo Info { get; } = new("lists", "Lists");
+
+        public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string> { "Armor" };
+
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(this);
+
+        public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask)
+        {
+            Asked.Add(ask.Modlist);
+            Forms = ask.Modlist.FormsOf("Keyword") ?? [];
+            Used = [.. ask.Modlist.KeywordsUsedOn("Armor")?.Keys ?? []];
+            _ = ask.Modlist.Made("MiscItem");
+            return [];
         }
     }
 }

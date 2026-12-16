@@ -1365,6 +1365,86 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
+    public void SuggestionsWithTheActiveLayerSwitchedOffSeeOnlyTheLayersBelowItInTheStack()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var project = new Project(
+            "P", null,
+            [
+                new RulesLayer("low", "Low", EspWriter.Id, [Rule.For(new Edit(hood.FormKey, new SetName("Low")))], []),
+                new RulesLayer("off", "Off", EspWriter.Id),
+                new RulesLayer("high", "High", EspWriter.Id, [Rule.For(new Edit(hood.FormKey, new SetName("High")))], []),
+            ],
+            [new LayerItem("low"), new LayerItem("off", Enabled: false), new LayerItem("high")], "off");
+        var session = Open(tree, master, project, new FakePatcher("p", []));
+        var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
+
+        session.ThroughActive([context]).EditsOn[hood.FormKey].Select(e => e.Edit.Change).ShouldBe([new SetName("Low")]);
+    }
+
+    [Fact]
+    public void SuggestionsBelowTheTopSeeWhatFrameworksDoToTheRecordsAsTheLayersBelowLeaveThemAcrossRecordsToo()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var (hood, boots) = (master.Armors.AddNew("Hood"), master.Armors.AddNew("Boots"));
+        var (x, y, z) = (master.Keywords.AddNew("FwX").FormKey, master.Keywords.AddNew("FwY").FormKey, master.Keywords.AddNew("FwZ").FormKey);
+        var marks = new FakeLayer(r => r.Keywords.Contains(x) ? [new Edit(r.FormKey, new AddKeyword(new KeywordForm(y)))] : [], typeof(AddKeyword)) { Dll = "Marks.dll" };
+        FakeLayer? across = null;
+        across = new FakeLayer(
+            r => r.FormKey == boots.FormKey && across!.Records!.All("Armor").Any(a => a.Keywords.Contains(x)) ? [new Edit(r.FormKey, new AddKeyword(new KeywordForm(z)))] : [],
+            typeof(AddKeyword))
+        {
+            Dll = "Across.dll",
+            After = "Marks.dll",
+            Reads = new HashSet<string> { "Armor" },
+        };
+        var (sawY, sawZ) = (master.Keywords.AddNew("FwSawY").FormKey, master.Keywords.AddNew("FwSawZ").FormKey);
+        var seen = new FakeRecipe("seen", r => [.. r.Keywords.Contains(y) ? ["t:y"] : Array.Empty<string>(), .. r.Keywords.Contains(z) ? ["t:z"] : Array.Empty<string>()]);
+        var patcher = new FakePatcher("t", [new FakeKeywordTrait("y", sawY), new FakeKeywordTrait("z", sawZ)], [seen], layers: [marks, across]);
+        var project = new Project(
+            "P", null,
+            [new RulesLayer("low", "Low", EspWriter.Id), new RulesLayer("high", "High", EspWriter.Id, [Rule.For(new Edit(hood.FormKey, new AddKeyword(new KeywordForm(x))))], [])],
+            [new LayerItem("low"), new LayerItem("high")], "high");
+        var session = Open(tree, master, project, patcher);
+        var armors = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records);
+        List<(string, FormKey)> Shown() =>
+            [.. armors.SelectMany(a => session.Suggest([a], TestContext.Current.CancellationToken)).SelectMany(s => s.Records.Select(r => (s.Trait.QualifiedName, r))).Order()];
+        Shown().ShouldBe([("t:y", hood.FormKey), ("t:z", boots.FormKey)]);
+
+        session.Edit(p => LayerOperations.Activate(p, "low"));
+
+        Shown().ShouldBeEmpty();
+        session.Edit(p => LayerOperations.Activate(p, "high"));
+        Shown().ShouldBe([("t:y", hood.FormKey), ("t:z", boots.FormKey)]);
+    }
+
+    [Fact]
+    public void ASynthesisLayerStartsFromThePluginLayersBelowItEvenWhereALayerAboveAppliesATraitOfTheSameGroupAgain()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var hood = master.Armors.AddNew("Hood");
+        var (heavy, light) = (master.Keywords.AddNew("SynHeavy").FormKey, master.Keywords.AddNew("SynLight").FormKey);
+        var patcher = new FakePatcher("p", [new FakeKeywordTrait("heavy", heavy, "weight"), new FakeKeywordTrait("light", light, "weight")]);
+        var project = new Project(
+            "P", null,
+            [
+                new RulesLayer("low", "Low", EspWriter.Id, [Rule.For(new Edit(hood.FormKey, new HasTrait("p:heavy")))], []),
+                new RulesLayer("syn", "Synthesis", EspWriter.Id),
+                new RulesLayer("high", "High", EspWriter.Id, [Rule.For(new Edit(hood.FormKey, new HasTrait("p:light")))], []),
+            ],
+            [new LayerItem("low"), new LayerItem("syn"), new LayerItem("high")], "high");
+        var session = Open(tree, master, project, patcher);
+
+        var below = session.PluginBelow("syn").Plugin;
+
+        ((Mutagen.Bethesda.Skyrim.ISkyrimModGetter)below).Armors.Single().Keywords!.Select(k => k.FormKey).ShouldBe([heavy]);
+    }
+
+    [Fact]
     public void LayerOperationsAreUndoStepsTheReplayFollowsAndSuggestionsSeeOnlyThroughTheActiveLayer()
     {
         using var tree = new TempTree();

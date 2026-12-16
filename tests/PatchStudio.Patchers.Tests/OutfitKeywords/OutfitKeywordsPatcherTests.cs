@@ -172,8 +172,10 @@ public sealed class OutfitKeywordsPatcherTests
         var modlist = Modlist();
         var sessions = PatcherSessions.Open(BuiltPatchers.All, modlist);
         var context = modlist.Context(bikini);
-        IReadOnlyList<SuggestionState> Suggested(params ProjectAction[] actions) =>
-            SuggestionStates.For(sessions, GestureReplay.Replay(actions, sessions, _ => context), [context], modlist, TestContext.Current.CancellationToken);
+        IReadOnlyList<SuggestionState> Suggested(params DismissSuggestion[] dismissed) =>
+            SuggestionStates.For(
+                sessions, GestureReplay.Replay([], sessions, _ => context), [context], modlist,
+                SuggestionAsk.Shown(sessions) with { Dismissed = Project.Of(dismissed).Dismissals }, TestContext.Current.CancellationToken);
 
         var suggested = Suggested();
 

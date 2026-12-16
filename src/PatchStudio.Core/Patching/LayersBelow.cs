@@ -165,7 +165,7 @@ internal sealed class LayersBelow
         var again = ReplayedNow();
         var sources = records.SelectMany(r => Sources(r, again)).ToHashSet();
         var (state, _) = ReplayState.None.With(sources.ToDictionary(s => s, s => Outcome(s, again)), _live.Positions, _ => null);
-        return new ReplayResult(state, _live.Rules, [], _live.Flags, null, _live.Positions, _live.Dismissed);
+        return new ReplayResult(state, _live.Rules, [], null, _live.Positions);
     }
 
     /// <summary>What the layers kept do to some records with other masks, replayed.</summary>

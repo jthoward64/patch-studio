@@ -87,15 +87,13 @@ public sealed class ProjectReplayTests
     }
 
     [Fact]
-    public void ARecordKeepsItsLastFlagAndNoneClearsIt()
+    public void ARecordKeepsItsLastFlagAndNoneClearsItInTheProjectWhileTheReplayMakesNothingOfFlags()
     {
-        var result = Replay(
-            new SetFlag(FlagKind.Suspect, [_cuirass.FormKey, _robe.FormKey]),
-            new SetFlag(FlagKind.Done, [_cuirass.FormKey]),
-            new SetFlag(FlagKind.None, [_robe.FormKey]));
+        SetFlag[] flags = [new(FlagKind.Suspect, [_cuirass.FormKey, _robe.FormKey]), new(FlagKind.Done, [_cuirass.FormKey]), new(FlagKind.None, [_robe.FormKey])];
+        var project = Project.Of([]);
 
-        result.Flags.ShouldBe(new Dictionary<FormKey, FlagKind> { [_cuirass.FormKey] = FlagKind.Done });
-        result.Edits.ShouldBeEmpty();
+        LayerEdits.Apply(project, project.Layers.Single().Id, flags).Flags.ShouldBe(new Dictionary<FormKey, FlagKind> { [_cuirass.FormKey] = FlagKind.Done });
+        Replay(flags).Edits.ShouldBeEmpty();
     }
 
     [Fact]

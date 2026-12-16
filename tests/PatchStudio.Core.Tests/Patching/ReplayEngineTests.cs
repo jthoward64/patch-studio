@@ -401,7 +401,6 @@ public sealed class ReplayEngineTests
             kept.Matched[rule].ShouldBe(records, at);
         }
         kept.Problems.ShouldBe(fresh.Problems, at);
-        kept.Flags.ShouldBe(fresh.Flags, ignoreOrder: true, at);
         kept.Written.ShouldBe(fresh.Written, at);
         var written = kept.Written.ToLookup(w => w.Edit.Edit.Target);
         kept.WrittenOn.Keys.ShouldBe(written.Select(g => g.Key), ignoreOrder: true, at);
@@ -446,12 +445,11 @@ public sealed class ReplayEngineTests
         kept.LayerPrints.Below(["1", "2"], null).ShouldBe(fresh.LayerPrints.Below(["1", "2"], null), at);
     }
 
-    // the records whose Edits, Traits or flags differ between two results
+    // the records whose Edits or Traits differ between two results
     private static IEnumerable<FormKey> Differing(ReplayResult before, ReplayResult after) =>
         before.EditsOn.Select(g => g.Key).Union(after.EditsOn.Select(g => g.Key))
             .Where(k => !before.EditsOn[k].SequenceEqual(after.EditsOn[k]))
-            .Union(before.Traits.Keys.Union(after.Traits.Keys).Where(k => !Pairs(before.Traits.GetValueOrDefault(k)).SequenceEqual(Pairs(after.Traits.GetValueOrDefault(k)))))
-            .Union(before.Flags.Keys.Union(after.Flags.Keys).Where(k => before.Flags.GetValueOrDefault(k) != after.Flags.GetValueOrDefault(k)));
+            .Union(before.Traits.Keys.Union(after.Traits.Keys).Where(k => !Pairs(before.Traits.GetValueOrDefault(k)).SequenceEqual(Pairs(after.Traits.GetValueOrDefault(k)))));
 
     private static List<string> Pairs(IReadOnlyDictionary<string, string?>? traits) => [.. (traits ?? new Dictionary<string, string?>()).Select(t => $"{t.Key}={t.Value}")];
 

@@ -224,7 +224,7 @@ public sealed class ProjectSession
             recorder.Type(type);
         }
         var run = RecipeRuns.Run(
-            state.Frameworks.Patchers, view.Below.Of(records.Select(r => r.FormKey)), records, recorder, view.Baseline, ask, done,
+            state.Frameworks.Patchers, view.Below.Of(records.Select(r => r.FormKey)), records, recorder, view.Baseline, ask with { Dismissed = state.Project.Dismissals }, done,
             ask.Running ? new RunRecords(state.Project, Modlist.Release, again) : null, cancel);
         // a patcher reads files through its own modlist whenever it likes, so every file the run's patchers have read counts
         List<FileReads> files = [recorder.Read, .. ask.Recipes.Select(r => r.Patcher.Id).Distinct().Select(state.Frameworks.Patchers.ReadBy).OfType<FileReads>()];
@@ -644,7 +644,7 @@ public sealed class ProjectSession
         // runtime layers evaluate each record on its own, so large selections spread across cores
         IReadOnlyList<IRecordContext> effective = [.. records.AsParallel().AsOrdered().WithCancellation(cancel).Select(view.Of)];
         return SuggestionStates.Shared(
-            SuggestionStates.For(state.Frameworks.Patchers, replay, effective, view, SuggestionAsk.Shown(state.Frameworks.Patchers), cancel), replay, effective);
+            SuggestionStates.For(state.Frameworks.Patchers, replay, effective, view, SuggestionAsk.Shown(state.Frameworks.Patchers) with { Dismissed = state.Project.Dismissals }, cancel), replay, effective);
     }
 
     /// <summary>Renames the project; not a step undo takes back.</summary>

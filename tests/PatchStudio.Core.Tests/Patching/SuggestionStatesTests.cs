@@ -49,9 +49,10 @@ public sealed class SuggestionStatesTests
     {
         var chain = Chain.Open();
         var cuirass = FakeRecords.Armor("DismissCuirass", "Heavy Cuirass");
-        var replay = GestureReplay.Replay([new DismissSuggestion("p:byName", "p:heavy", [cuirass.FormKey])], chain.Sessions, _ => cuirass);
+        var replay = GestureReplay.Replay([], chain.Sessions, _ => cuirass);
+        var ask = SuggestionAsk.Shown(chain.Sessions) with { Dismissed = Project.Of([new DismissSuggestion("p:byName", "p:heavy", [cuirass.FormKey])]).Dismissals };
 
-        SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, TestContext.Current.CancellationToken).ShouldBeEmpty();
+        SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, ask, TestContext.Current.CancellationToken).ShouldBeEmpty();
     }
 
     [Fact]
@@ -169,12 +170,10 @@ public sealed class SuggestionStatesTests
         var tag = new FakeTrait("tag", _ => []);
         var byName = new FakeRecipe("byName", r => r.Name!.Contains("Iron", StringComparison.Ordinal) ? ["p:heavy", "p:tag", "gone:trait"] : []);
         var sessions = PatcherSessions.Open([new FakePatcher("p", [heavy, light, tag], [byName])], null!);
-        var replay = GestureReplay.Replay(
-            [new ApplyTrait("p:light", [steel.FormKey]), new DismissSuggestion("p:byName", "p:tag", [iron.FormKey])],
-            sessions,
-            r => r == iron.FormKey ? iron : steel);
+        var replay = GestureReplay.Replay([new ApplyTrait("p:light", [steel.FormKey])], sessions, r => r == iron.FormKey ? iron : steel);
+        var ask = SuggestionAsk.Shown(sessions) with { Dismissed = Project.Of([new DismissSuggestion("p:byName", "p:tag", [iron.FormKey])]).Dismissals };
 
-        var states = SuggestionStates.For(sessions, replay, [iron, steel], Modlist, TestContext.Current.CancellationToken);
+        var states = SuggestionStates.For(sessions, replay, [iron, steel], Modlist, ask, TestContext.Current.CancellationToken);
 
         states.Select(s => (s.Trait.QualifiedName, string.Join(',', s.Records))).ShouldBe(
         [

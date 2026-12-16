@@ -159,7 +159,7 @@ internal sealed class TraitsTab : IDisposable
             var hand = session.Hand;
             var replay = hand.Replay;
             var manual = ManualEdits.State(records, hand, session.Modlist, session.Writers);
-            IReadOnlyList<(FormKey, FlagKind)> flags = [.. records.Select(r => (r.FormKey, replay.Flags.GetValueOrDefault(r.FormKey)))];
+            IReadOnlyList<(FormKey, FlagKind)> flags = [.. records.Select(r => (r.FormKey, session.Project.Flags.GetValueOrDefault(r.FormKey)))];
             return (new TraitSelection(
                 session.TraitStates(records, cancel), session.Patchers.Layouts, records, manual,
                 manual.Links.Keys.ToDictionary(l => l, l => LinkChoices.Of(LinkTargets.Of(session, l, records))),

@@ -34,8 +34,7 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
     /// <param name="recreated">The records the project creates that were made again or are gone, looked for again.</param>
     public StepChanges Update(IEnumerable<ProjectAction> actions, IReadOnlyCollection<FormKey> recreated)
     {
-        var flags = new Dictionary<FormKey, FlagKind>();
-        var all = ProjectReplay.Steps(actions, flags).ToList();
+        var all = ProjectReplay.Steps(actions).ToList();
         List<Rule> listed = [.. all.Select(s => s.Rule)];
         var kept = StepMatch.Kept(_steps, listed, [.. all.Select(s => s.Layer)]);
         var keeping = kept.OfType<ReplayStep>().ToHashSet();
@@ -65,9 +64,7 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
             Index(step);
         }
         Types = [.. _byType.Keys.Order(StringComparer.Ordinal)];
-        var flagsBefore = Flags;
-        Flags = flags;
-        return new StepChanges(removed, added, [.. found.Where(f => !ReferenceEquals(f.Value, NamedRecord(f.Key))).Select(f => f.Key)], flagsBefore);
+        return new StepChanges(removed, added, [.. found.Where(f => !ReferenceEquals(f.Value, NamedRecord(f.Key))).Select(f => f.Key)]);
     }
 
     /// <summary>Each step's position, a new dictionary at each update.</summary>
@@ -87,9 +84,6 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
             .ThenBy(p => p.Form)
             .Select(p => p.Problem),
     ];
-
-    /// <summary>Each record's last flag.</summary>
-    public IReadOnlyDictionary<FormKey, FlagKind> Flags { get; private set; } = new Dictionary<FormKey, FlagKind>();
 
     /// <summary>The record types rules are limited to, in ordinal order.</summary>
     public IReadOnlyList<string> Types { get; private set; } = [];
@@ -207,5 +201,4 @@ internal sealed class StepIndex(Func<Rule, CompiledRule> compile, Func<FormKey, 
 /// <param name="Removed">The steps it took out, those indexed again among them.</param>
 /// <param name="Added">The steps it indexed, those indexed again among them.</param>
 /// <param name="Found">The forms steps name found otherwise than before: newly named or no longer, found or no longer, or found as another record.</param>
-/// <param name="FlagsBefore">The flags before.</param>
-internal sealed record StepChanges(IReadOnlyList<ReplayStep> Removed, IReadOnlyList<ReplayStep> Added, IReadOnlyList<FormKey> Found, IReadOnlyDictionary<FormKey, FlagKind> FlagsBefore);
+internal sealed record StepChanges(IReadOnlyList<ReplayStep> Removed, IReadOnlyList<ReplayStep> Added, IReadOnlyList<FormKey> Found);

@@ -58,11 +58,10 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         return [.. order.Of(StackOrder.Layers(Stack).Where(keep).Select(l => byId.GetValueOrDefault(l.Layer)).OfType<RulesLayer>())];
     }
 
-    /// <summary>The project as actions replaying to it: each enabled layer's created records and rules in game order, then the flags.</summary>
+    /// <summary>The project as actions replaying to it: each enabled layer's created records and rules in game order.</summary>
     public IReadOnlyList<ProjectAction> Actions(LayerOrder order) =>
     [
         .. Enabled(order).SelectMany(l => l.Created.Concat<ProjectAction>(l.Rules.Select(r => new AddRule(r) { Layer = new(l.Id, l.Framework) }))),
-        .. Flags.GroupBy(f => f.Value).OrderBy(g => g.Key).Select(g => new SetFlag(g.Key, [.. g.Select(f => f.Key).OrderBy(k => k.ToString(), StringComparer.Ordinal)])),
     ];
 
     /// <summary>The name a target writes its file under, without extension.</summary>

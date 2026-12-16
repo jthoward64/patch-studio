@@ -26,17 +26,16 @@ public static class ProjectReplay
         var engine = new ReplayEngine(records, modlist, ofType);
         List<ProjectAction> all = [.. actions];
         var replay = only is null ? engine.Apply(all, sessions, []) : engine.Trial(all, sessions, only, LayerMasks.None);
-        return replay.With(Project.Of([.. all.OfType<DismissSuggestion>()]).Dismissals, ReplayResult.None);
+        return replay;
     }
 
     /// <summary>The project's own rules in order, as its actions leave them.</summary>
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
-    public static IReadOnlyList<Rule> Rules(IEnumerable<ProjectAction> actions) => [.. Steps(actions, []).Select(s => s.Rule)];
+    public static IReadOnlyList<Rule> Rules(IEnumerable<ProjectAction> actions) => [.. Steps(actions).Select(s => s.Rule)];
 
     /// <summary>The ordered rules the actions leave, each with its place.</summary>
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
-    /// <param name="flags">Given each record's last flag.</param>
-    internal static IEnumerable<(Rule Rule, IReadOnlyList<int> Place, RuleLayer? Layer)> Steps(IEnumerable<ProjectAction> actions, Dictionary<FormKey, FlagKind> flags)
+    internal static IEnumerable<(Rule Rule, IReadOnlyList<int> Place, RuleLayer? Layer)> Steps(IEnumerable<ProjectAction> actions)
     {
         var steps = new ReplaySteps();
         foreach (var action in actions)
@@ -52,22 +51,7 @@ public static class ProjectReplay
                 case ReplaceRule replace:
                     steps.Replace(replace.Old, replace.New);
                     break;
-                case CreateRecord:
-                    break;
-                case SetFlag flag:
-                    foreach (var record in flag.Records)
-                    {
-                        if (flag.Flag == FlagKind.None)
-                        {
-                            flags.Remove(record);
-                        }
-                        else
-                        {
-                            flags[record] = flag.Flag;
-                        }
-                    }
-                    break;
-                case DismissSuggestion:
+                case CreateRecord or SetFlag or DismissSuggestion:
                     break;
                 case ApplyTrait or RemoveTrait:
                     throw new ArgumentException($"{action} is a gesture ProjectSession.Do records as rules", nameof(actions));

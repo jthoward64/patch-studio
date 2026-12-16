@@ -130,8 +130,8 @@ public sealed class ProjectViewModelTests
         await Task.WhenAll(reading, flagging).ConfigureAwait(true);
         await Ui.Until(() => !busy.Working, "the hold to lift").ConfigureAwait(true);
 
-        project.Project.Actions(TestOrder.Plain).Select(a => a.GetType()).ShouldBe([typeof(AddRule), typeof(SetFlag)]);
-        project.Session!.Replay.Flags.Keys.ShouldBe([plate.FormKey]);
+        project.Project.Actions(TestOrder.Plain).Select(a => a.GetType()).ShouldBe([typeof(AddRule)]);
+        project.Session!.Project.Flags.Keys.ShouldBe([plate.FormKey]);
         project.Session.Replay.Traits[plate.FormKey].Keys.ShouldBe([GatedTraitPatcher.Trait]);
         lifted.ShouldBe(1);
     });

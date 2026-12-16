@@ -81,5 +81,5 @@ public sealed class FlagStripTests
     private static FlagChoice Choice(FlagStripViewModel strip, FlagKind flag) => strip.Choices.Single(c => c.Flag == flag);
 
     private static FlagKind[] Flags(ProjectViewModel project, params RecordRowViewModel[] rows) =>
-        [.. rows.Select(r => project.Session!.Replay.Flags.GetValueOrDefault(r.Record.FormKey))];
+        [.. rows.Select(r => project.Session!.Project.Flags.GetValueOrDefault(r.Record.FormKey))];
 }

@@ -1406,9 +1406,8 @@ public sealed class ProjectSessionTests
 
         session.Project.Layers.ShouldHaveSingleItem().Rules.ShouldBeEmpty();
         session.Project.Dismissals[hood.FormKey].ShouldBe(["p:tag"]);
-        replay.DismissedFor(hood.FormKey).ShouldBe(["p:tag"]);
         session.Relisted(armor, replay).ShouldBe([hood.FormKey]);
-        session.Undo().DismissedFor(hood.FormKey).ShouldBeEmpty();
+        session.Relisted(armor, session.Undo()).ShouldBe([hood.FormKey]);
         session.Project.Dismissals.ShouldBeEmpty();
     }
 
@@ -1564,7 +1563,8 @@ public sealed class ProjectSessionTests
         session.SameAs(opened).ShouldBeTrue();
         session.Do([new SetFlag(FlagKind.Suspect, [hood.FormKey])]);
         session.SameAs(opened).ShouldBeFalse();
-        session.Actions.Count.ShouldBe(2);
+        session.Actions.ShouldBe([named]);
+        session.Project.Flags.Keys.ShouldBe([hood.FormKey]);
         session.Replay.Rules.ShouldBe([named.Rule]);
         session.Undo();
         session.SameAs(opened).ShouldBeTrue();

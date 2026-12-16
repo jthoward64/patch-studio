@@ -919,9 +919,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         CanUndo = session.CanUndo;
         CanRedo = session.CanRedo;
         ShowAllProblems(session, replay);
+        var flags = session.Project.Flags;
         Records?.Mark(
             record => (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0) || replay.AllOn[record].Any(e => e.Origin.Own() is { ByHand: true }),
-            record => replay.Flags.GetValueOrDefault(record),
+            record => flags.GetValueOrDefault(record),
             replay.Changed);
     }
 

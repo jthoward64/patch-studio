@@ -61,7 +61,7 @@ public sealed class SkyrimExportTests
         loaded.Project.SameAs(session.Project with { Layers = loaded.Project.Layers }).ShouldBeTrue();
         reopened.Replay.Problems.ShouldBeEmpty();
         reopened.Replay.Edits.ShouldBe(session.Replay.Edits);
-        reopened.Replay.Flags.ShouldBe(session.Replay.Flags);
+        reopened.Project.Flags.ShouldBe(session.Project.Flags);
         ProjectFolder.Save(path + ".again", reopened.Project);
         foreach (var file in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
         {

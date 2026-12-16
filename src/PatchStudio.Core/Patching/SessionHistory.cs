@@ -480,11 +480,21 @@ internal sealed class SessionHistory
         var actions = project.Actions(frameworks.Order);
         var (createProblems, recreated) = _records.Create(actions);
         _records.Resolve(actions.Skip(Shared(before.Actions, actions)).SelectMany(ActionTargets.Of));
-        var replay = _replay.Apply(actions, frameworks.Patchers, recreated, progress, LayerMasks.Of(project)).With(createProblems).With(project.Dismissals, before.Replay);
+        var replay = _replay.Apply(actions, frameworks.Patchers, recreated, progress, LayerMasks.Of(project)).With(createProblems).Touching(Annotated(before.Project, project));
         _records.Resolve(replay.Changed ?? replay.EditsOn.Select(e => e.Key));
         Log.For("Replay").Replayed(actions.Count, replay.EditsOn.Count, replay.Changed?.Count ?? replay.EditsOn.Count, replay.Problems.Count, started);
         return new SessionState(replay, before.EditVersion + 1, frameworks, project, actions, _history.CanUndo, _history.CanRedo);
     }
+
+    // the records whose flag or dismissed suggestions differ between the projects
+    private static IEnumerable<Mutagen.Bethesda.Plugins.FormKey> Annotated(Project before, Project after) =>
+    [
+        .. before.Flags.Keys.Union(after.Flags.Keys).Where(k => before.Flags.GetValueOrDefault(k) != after.Flags.GetValueOrDefault(k)),
+        .. before.Dismissals.Keys.Union(after.Dismissals.Keys)
+            .Where(k => !(before.Dismissals.GetValueOrDefault(k) ?? Undismissed).SetEquals(after.Dismissals.GetValueOrDefault(k) ?? Undismissed)),
+    ];
+
+    private static readonly IReadOnlySet<string> Undismissed = new HashSet<string>();
 
     // how many actions lead both lists; the records those name were resolved for the first, as resolved records stay resolved
     private static int Shared(IReadOnlyList<ProjectAction> first, IReadOnlyList<ProjectAction> second)

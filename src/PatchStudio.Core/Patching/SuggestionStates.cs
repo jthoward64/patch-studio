@@ -132,7 +132,7 @@ public static class SuggestionStates
         var appliedGroups = applied.Select(a => sessions.FindTrait(a)?.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
         // judged on the record as it stands, so one Recipe's suggestions do not skip another's
         var had = skipped.Where(g => g.Any(t => applied.Contains(t.QualifiedName) || Present(t, record))).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
-        var recipeAsk = new RecipeAsk(modlist, replay.DismissedFor(record.FormKey), ask.Running, ask.Sex)
+        var recipeAsk = new RecipeAsk(modlist, ask.DismissedFor(record.FormKey), ask.Running, ask.Sex)
         {
             Settings = ask.Picked,
             Replacing = ask.Replaced,

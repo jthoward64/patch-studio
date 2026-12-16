@@ -29,6 +29,12 @@ public sealed record SuggestionAsk(
     /// <summary>Trait groups not followed on into.</summary>
     public IReadOnlySet<string> Unfollowed => Unfollow ?? Empty;
 
+    /// <summary>The suggested Traits the user dismissed, per record; none are suggested for it.</summary>
+    public IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>> Dismissed { get; init; } = new Dictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>>();
+
+    /// <summary>The Traits dismissed for a record.</summary>
+    public IReadOnlySet<string> DismissedFor(Mutagen.Bethesda.Plugins.FormKey record) => Dismissed.GetValueOrDefault(record) ?? Empty;
+
     /// <summary>The values picked for settings.</summary>
     public IReadOnlyDictionary<string, object> Picked => Settings ?? NoValues;
 

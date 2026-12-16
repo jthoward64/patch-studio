@@ -44,18 +44,18 @@ public static class RecipeRuns
             [.. stripped.SelectMany(s => s.Applied.Where(t => !again.Contains((t, s.Context.FormKey))).Select(t => (t, s.Context.FormKey)))],
             [.. stripped.SelectMany(s => s.Given.Where(g => !again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.On).Distinct().Select(k => (k, s.Context.FormKey)))],
             [.. stripped.SelectMany(s => s.Given.Where(g => again.Contains((g.Trait, s.Context.FormKey))).SelectMany(g => g.Off ?? []).Distinct().Select(k => (k, s.Context.FormKey)))],
-            ask.Running ? Made(replay, [.. stripped.Select(s => s.Context)], modlist, ask, made, cancel) : []);
+            ask.Running ? Made([.. stripped.Select(s => s.Context)], modlist, ask, made, cancel) : []);
     }
 
     // the records made first, then each record's Edits on itself and on records made
     private static List<ProjectAction> Made(
-        ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, RunRecords? made, CancellationToken cancel)
+        IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, RunRecords? made, CancellationToken cancel)
     {
         List<ProjectAction> edits =
         [
             .. RecordsInParallel.Of(records, cancel).SelectMany(record =>
             {
-                var recipeAsk = new RecipeAsk(modlist, replay.DismissedFor(record.FormKey), true, ask.Sex) { Settings = ask.Picked, Replacing = ask.Replaced, Records = made };
+                var recipeAsk = new RecipeAsk(modlist, ask.DismissedFor(record.FormKey), true, ask.Sex) { Settings = ask.Picked, Replacing = ask.Replaced, Records = made };
                 List<Edit> found =
                 [
                     .. ask.Recipes.Where(r => Untrusted.Holds(static (r, t) => r.RecordTypes.Contains(t), r.Recipe, record.RecordType))

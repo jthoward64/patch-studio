@@ -55,7 +55,7 @@ internal sealed class ReplayEngine(
         var types = _types.Current;
         var fresh = _index is null;
         var index = _index ??= new StepIndex(_compile, records, _types.Typed);
-        var (removed, steps, foundAgain, flagsBefore) = index.Update(actions, recreated);
+        var (removed, steps, foundAgain) = index.Update(actions, recreated);
         // a step indexed again in the same place is neither taken out nor added
         var added = steps.Except(removed).ToHashSet();
 
@@ -127,8 +127,7 @@ internal sealed class ReplayEngine(
             }
         }
         (_state, var touched) = _state.With(changes, index.Positions, TypeOf);
-        var flagged = flagsBefore.Keys.Union(index.Flags.Keys).Where(k => flagsBefore.GetValueOrDefault(k) != index.Flags.GetValueOrDefault(k));
-        var result = new ReplayResult(_state, index.Rules, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet(), index.Positions);
+        var result = new ReplayResult(_state, index.Rules, Problems(index, _state), fresh ? null : touched.ToHashSet(), index.Positions);
         _listings.AddOrUpdate(result, types);
         return result;
 
@@ -163,7 +162,7 @@ internal sealed class ReplayEngine(
         index.Update(actions, []);
         var (state, _) = ReplayState.None.With(
             only.ToDictionary(k => k, k => Context(index, types, k) is { } record ? Run(index, types, record, sessions, masks) : null), index.Positions, TypeOf);
-        return new ReplayResult(state, index.Rules, Problems(index, state), index.Flags, null, index.Positions);
+        return new ReplayResult(state, index.Rules, Problems(index, state), null, index.Positions);
     }
 
     private string? TypeOf(FormKey form) => typeOf is null ? records(form)?.RecordType : typeOf(form);

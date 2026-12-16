@@ -493,9 +493,13 @@ internal sealed class SessionHistory
     }
 
     /// <summary>The mask entries of the layer that leave nothing out now: the layer's rules give nothing they name over the layers below it.</summary>
-    public IReadOnlyList<MaskEntry> UnusedMask(string layer)
+    public IReadOnlyList<MaskEntry> UnusedMask(string layer) => UnusedMask(State, layer);
+
+    /// <inheritdoc cref="UnusedMask(string)"/>
+    /// <param name="state">The state whose replay is read.</param>
+    /// <param name="layer">The layer's ID.</param>
+    public IReadOnlyList<MaskEntry> UnusedMask(SessionState state, string layer)
     {
-        var state = State;
         if (state.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Mask.Count: > 0 } masked)
         {
             return [];

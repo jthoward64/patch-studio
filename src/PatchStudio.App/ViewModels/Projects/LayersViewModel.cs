@@ -190,6 +190,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     // each generated layer's staleness, and each layer's unused part, as last worked out, shown on its rows until worked out again
     private readonly Dictionary<string, string?> _staleness = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, string?> _unused = [with(StringComparer.Ordinal)];
+    // the latest pass of each kind; a pass started since cancels it, so an older pass never lands over a newer one
+    private CancellationTokenSource _stalePass = new();
+    private CancellationTokenSource _unusedPass = new();
 
     /// <param name="session">The open project; null until it opens, or when no modlist is bound.</param>
     /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
@@ -338,6 +341,10 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         _refresh.Dispose();
         _stale.Dispose();
         _staleRequests.Dispose();
+        _stalePass.Cancel();
+        _stalePass.Dispose();
+        _unusedPass.Cancel();
+        _unusedPass.Dispose();
     }
 
     private void Stale()
@@ -345,8 +352,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         _staleWanted = !IsShown;
         if (IsShown && _session() is { } session)
         {
-            _ = StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)]);
-            _ = UnusedAsync(session, [.. Sections.SelectMany(Rows)]);
+            _ = StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)], Restart(ref _stalePass));
+            _ = UnusedAsync(session, [.. Sections.SelectMany(Rows)], Restart(ref _unusedPass));
         }
     }
 
@@ -370,13 +377,26 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private static IEnumerable<LayerRow> Rows(LayerTreeRow row) => row is LayerRow layer ? [layer] : row.Children.SelectMany(Rows);
 
     // staleness reads files and replays nothing, but reads every input a run kept, so it is worked out off the UI thread
-    private async Task StaleAsync(ProjectSession session, IReadOnlyList<LayerRow> rows)
+    // cancels the pass before; the caller is on the UI thread, as each pass is when it lands
+    private static CancellationToken Restart(ref CancellationTokenSource pass)
+    {
+        pass.Cancel();
+        pass.Dispose();
+        pass = new CancellationTokenSource();
+        return pass.Token;
+    }
+
+    private async Task StaleAsync(ProjectSession session, IReadOnlyList<LayerRow> rows, CancellationToken cancel)
     {
         if (rows.Count == 0)
         {
             return;
         }
-        var found = await Task.Run(() => rows.Select(r => (Row: r, Staleness: session.StalenessOf(r.Id))).ToList()).ConfigureAwait(true);
+        var found = await Task.Run(() => rows.Select(r => (Row: r, Staleness: session.StalenessOf(r.Id))).ToList(), CancellationToken.None).ConfigureAwait(true);
+        if (cancel.IsCancellationRequested)
+        {
+            return;
+        }
         foreach (var (row, staleness) in found)
         {
             row.Stale = staleness.Stale ? Punctuation.List(staleness.Reasons.Select(Reason)) : null;
@@ -385,14 +405,26 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     }
 
     // a masked layer's unused entries take a replay of the layers below it, so this too is worked out off the UI thread
-    private async Task UnusedAsync(ProjectSession session, IReadOnlyList<LayerRow> rows)
+    private async Task UnusedAsync(ProjectSession session, IReadOnlyList<LayerRow> rows, CancellationToken cancel)
     {
         if (rows.Count == 0)
         {
             return;
         }
-        var found = await Task.Run(() => rows.Select(r => (Row: r, Edits: session.OverriddenEdits(r.Id).Count, Mask: session.UnusedMask(r.Id).Count)).ToList()).ConfigureAwait(true);
-        foreach (var (row, edits, mask) in found)
+        IReadOnlyList<(string Layer, int Overridden, int UnusedMask)> found;
+        try
+        {
+            found = await Task.Run(() => session.Unused([.. rows.Select(r => r.Id)], cancel), CancellationToken.None).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        if (cancel.IsCancellationRequested)
+        {
+            return;
+        }
+        foreach (var (row, (_, edits, mask)) in rows.Zip(found))
         {
             List<string> parts = [];
             if (edits > 0)

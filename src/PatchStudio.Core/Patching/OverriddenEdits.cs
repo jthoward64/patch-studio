@@ -11,23 +11,32 @@ public static class OverriddenEdits
     public static IReadOnlyList<AppliedEdit> Of(ReplayResult replay, string layer)
     {
         List<AppliedEdit> found = [];
-        foreach (var edits in replay.ByLayer[layer].GroupBy(e => e.Edit.Target))
+        foreach (var record in replay.ByLayer[layer].Select(e => e.Edit.Target).Distinct())
         {
-            List<AppliedEdit> on = [.. replay.EditsOn[edits.Key]];
-            foreach (var edit in edits)
+            var on = replay.EditsOn[record].ToList();
+            // the parts layers other than this one decide again, from the last Edit back
+            HashSet<ChangePart> decided = [];
+            var start = found.Count;
+            for (var i = on.Count - 1; i >= 0; i--)
             {
-                var at = on.IndexOf(edit);
-                if (at >= 0 && ChangeParts.Of(edit.Edit.Change) is { } part && on.Skip(at + 1).Any(later => later.Origin.Own()?.Layer != layer && Decides(later.Edit.Change, part)))
+                var part = ChangeParts.Of(on[i].Edit.Change);
+                if (on[i].Origin.Own()?.Layer != layer)
                 {
-                    found.Add(edit);
+                    if (part is { } given && !BuildsOn(on[i].Edit.Change))
+                    {
+                        decided.Add(given);
+                    }
+                }
+                else if (part is { } own && decided.Contains(own))
+                {
+                    found.Add(on[i]);
                 }
             }
+            found.Reverse(start, found.Count - start);
         }
         return found;
     }
 
     /// <summary>Whether the change builds on the value before it, so leaves the change that gave that value counting.</summary>
     public static bool BuildsOn(Change change) => change is AddToField or MultiplyField or AddNameTag;
-
-    private static bool Decides(Change change, ChangePart part) => !BuildsOn(change) && ChangeParts.Of(change) == part;
 }

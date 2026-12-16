@@ -556,6 +556,7 @@ public sealed class FrameworkLayerTests
 
         session.OverriddenEdits("a").Select(e => e.Edit).ShouldBe([new Edit(game.Hood, new SetName("Low"))]);
         session.OverriddenEdits("b").ShouldBeEmpty();
+        session.Unused(["a", "b"], CancellationToken.None).ShouldBe([("a", 1, 0), ("b", 0, 0)]);
         session.Records.Read([(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records)]);
         session.Layers(game.Hood, "Edits").Layers.Select(l => l.Name).ShouldBe(["Low", "High"]);
         session.Layers(game.Hood, "Edits").Layers[0].Record.ShouldBeAssignableTo<IArmorGetter>()!.Name!.String.ShouldBe("Low");

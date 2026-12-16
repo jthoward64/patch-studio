@@ -392,8 +392,24 @@ public sealed class ProjectSession
     /// <inheritdoc cref="Patching.OverriddenEdits"/>
     public IReadOnlyList<AppliedEdit> OverriddenEdits(string layer) => Patching.OverriddenEdits.Of(_history.State.Replay, layer);
 
-    /// <inheritdoc cref="SessionHistory.UnusedMask"/>
+    /// <inheritdoc cref="SessionHistory.UnusedMask(string)"/>
     public IReadOnlyList<MaskEntry> UnusedMask(string layer) => _history.UnusedMask(layer);
+
+    /// <summary>For each layer, how many of its Edits a layer above decides again and how many of its mask entries leave nothing out, all from one
+    /// state of the project.</summary>
+    /// <param name="layers">The layers' IDs.</param>
+    /// <param name="cancel">Stops between layers.</param>
+    public IReadOnlyList<(string Layer, int Overridden, int UnusedMask)> Unused(IReadOnlyList<string> layers, CancellationToken cancel)
+    {
+        var state = _history.State;
+        var unused = new List<(string, int, int)>();
+        foreach (var layer in layers)
+        {
+            cancel.ThrowIfCancellationRequested();
+            unused.Add((layer, Patching.OverriddenEdits.Of(state.Replay, layer).Count, _history.UnusedMask(state, layer).Count));
+        }
+        return unused;
+    }
 
     /// <summary>Inputs of a layer reading every record as the modlist and the layers below it leave them, as they stand now, such as a Synthesis
     /// patcher's.</summary>

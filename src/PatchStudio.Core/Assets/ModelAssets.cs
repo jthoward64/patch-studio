@@ -27,13 +27,13 @@ public static class ModelAssets
     /// <param name="session">The project.</param>
     /// <param name="record">The item, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
     public static IReadOnlyList<ModelFile> Files(ProjectSession session, Contract.IRecordContext record) =>
-        ModelFiles.WornFirst(record.Record, key => Find(session, key), Wearer(session, record));
+        ModelFiles.WornFirst(record.Record, Linked(session, record), Wearer(session, record));
 
     /// <summary>The meshes an armor puts on whoever wears it, as <see cref="Wearer"/> picks them.</summary>
     /// <param name="session">The project.</param>
     /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
     public static IReadOnlyList<ModelFile> Worn(ProjectSession session, Contract.IRecordContext record) =>
-        Wearer(session, record) is { } wearer ? ModelFiles.Of(record.Record, key => Find(session, key), wearer) : [];
+        Wearer(session, record) is { } wearer ? ModelFiles.Of(record.Record, Linked(session, record), wearer) : [];
 
     // the games' default player races: Skyrim's Nord, Fallout 4's human
     private static readonly FormKey SkyrimWearer = FormKey.Factory("013746:Skyrim.esm");
@@ -50,15 +50,15 @@ public static class ModelAssets
     {
         var (player, own, first) = record.Record switch
         {
-            Skyrim.IArmorGetter armor => (SkyrimWearer, armor.Race.FormKey, armor.Armature.Select(a => Find(session, a.FormKey)).OfType<Skyrim.IArmorAddonGetter>().FirstOrDefault()?.Race.FormKey),
-            Fallout4.IArmorGetter armor => (Fallout4Wearer, armor.Race.FormKey, armor.Armatures.Select(a => Find(session, a.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>().FirstOrDefault()?.Race.FormKey),
+            Skyrim.IArmorGetter armor => (SkyrimWearer, armor.Race.FormKey, armor.Armature.Select(a => Linked(session, record)(a.FormKey)).OfType<Skyrim.IArmorAddonGetter>().FirstOrDefault()?.Race.FormKey),
+            Fallout4.IArmorGetter armor => (Fallout4Wearer, armor.Race.FormKey, armor.Armatures.Select(a => Linked(session, record)(a.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>().FirstOrDefault()?.Race.FormKey),
             _ => (FormKey.Null, FormKey.Null, null),
         };
         if (player.IsNull)
         {
             return null;
         }
-        return new[] { player, own }.FirstOrDefault(race => ModelFiles.Of(record.Record, key => Find(session, key), race).Count > 0) is { IsNull: false } found ? found : first;
+        return new[] { player, own }.FirstOrDefault(race => ModelFiles.Of(record.Record, Linked(session, record), race).Count > 0) is { IsNull: false } found ? found : first;
     }
 
     // slots only jewellery fills, so an armor in nothing else covers nothing worth measuring; rings are left in, as some
@@ -74,7 +74,7 @@ public static class ModelAssets
     /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
     public static bool WornByPeople(ProjectSession session, Contract.IRecordContext record)
     {
-        bool Playable(FormKey race) => Find(session, race) switch
+        bool Playable(FormKey race) => Linked(session, record)(race) switch
         {
             Skyrim.IRaceGetter r => r.Flags.HasFlag(Skyrim.Race.Flag.Playable),
             Fallout4.IRaceGetter r => r.Flags.HasFlag(Fallout4.Race.Flag.Playable),
@@ -83,9 +83,9 @@ public static class ModelAssets
         return record.Record switch
         {
             Skyrim.IArmorGetter armor => (armor.BodyTemplate?.FirstPersonFlags ?? 0) is var slots && (slots & ~SkyrimJewellery) != 0
-                && armor.Armature.Select(a => Find(session, a.FormKey)).OfType<Skyrim.IArmorAddonGetter>().Any(a => a.AdditionalRaces.Select(r => r.FormKey).Prepend(a.Race.FormKey).Any(Playable)),
+                && armor.Armature.Select(a => Linked(session, record)(a.FormKey)).OfType<Skyrim.IArmorAddonGetter>().Any(a => a.AdditionalRaces.Select(r => r.FormKey).Prepend(a.Race.FormKey).Any(Playable)),
             Fallout4.IArmorGetter armor => (armor.BipedBodyTemplate?.FirstPersonFlags ?? 0) is var slots && (slots & ~Fallout4Jewellery) != 0 && !record.HasKeyword("ArmorTypePower")
-                && armor.Armatures.Select(a => Find(session, a.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>().Any(a => a.AdditionalRaces.Select(r => r.FormKey).Prepend(a.Race.FormKey).Any(Playable)),
+                && armor.Armatures.Select(a => Linked(session, record)(a.ArmorAddon.FormKey)).OfType<Fallout4.IArmorAddonGetter>().Any(a => a.AdditionalRaces.Select(r => r.FormKey).Prepend(a.Race.FormKey).Any(Playable)),
             _ => false,
         };
     }
@@ -203,6 +203,10 @@ public static class ModelAssets
 
     // the record types a model's files are found through, for each game's list of types
     private static readonly ConditionalWeakTable<IReadOnlyList<RecordKind>, List<RecordKind>> ModelKinds = [];
+
+    // a link the project's Edits point elsewhere resolved where they point it, as the exported plugin has it
+    private static Func<FormKey, IMajorRecordGetter?> Linked(ProjectSession session, Contract.IRecordContext record) =>
+        record is Contract.Edits.EffectiveContext { Replaced.Count: > 0 } edited ? key => Find(session, edited.Replaced.GetValueOrDefault(key, key)) : key => Find(session, key);
 
     private static IMajorRecordGetter? Find(ProjectSession session, FormKey key)
     {

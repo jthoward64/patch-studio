@@ -16,7 +16,7 @@ SPDX-License-Identifier: GPL-3.0-only
               SelectionChanged="SelectionChanged" KeyDown="RowsKeyDown" DoubleTapped="RowDoubleTapped" BeginningEdit="RowBeginningEdit" CellEditEnding="RowCellEditEnding">
       <DataGrid.Styles>
         <Style Selector="DataGridRow" x:DataType="vm:EditRowViewModel">
-          <Setter Property="ToolTip.Tip" Value="{Binding Reason}" />
+          <Setter Property="ToolTip.Tip" Value="{Binding Tip}" />
         </Style>
       </DataGrid.Styles>
       <DataGrid.ContextFlyout>

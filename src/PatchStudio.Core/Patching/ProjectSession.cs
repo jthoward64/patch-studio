@@ -540,6 +540,16 @@ public sealed class ProjectSession
     /// <summary>The project's Edits as the current actions produce them.</summary>
     public ReplayResult Replay => _history.State.Replay;
 
+    /// <summary>The project's Edits, with those of the active layer a step into it can change, from one state.</summary>
+    public HandEdits Hand
+    {
+        get
+        {
+            var state = _history.State;
+            return HandEdits.Into(state.Replay, state.Project.Active);
+        }
+    }
+
     /// <summary>Counts each change to <see cref="Replay"/> and to what the frameworks make of it, for what is worked out from the project's Edits to
     /// know it is out of date.</summary>
     public long EditVersion => _history.State.EditVersion;

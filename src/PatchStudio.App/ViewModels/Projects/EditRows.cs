@@ -16,15 +16,22 @@ internal static class EditRows
     /// <param name="formName">A form's name or editor ID.</param>
     /// <param name="traitName">A Trait's name from its qualified name.</param>
     /// <param name="modOf">The mod installing a file.</param>
+    /// <param name="hand">Which Edits made by hand can be changed here.</param>
+    /// <param name="handLayer">The name of the rules layer holding an Edit made by hand; null when no rules layer holds it.</param>
     public static IReadOnlyList<EditRowViewModel> Of(
         RecordKind kind, IEnumerable<(RecordSummary Record, string Name, IReadOnlyList<AppliedEdit> Edits)> edits, Func<FormKey, string> formName, Func<string, string> traitName,
-        Func<string, string?> modOf) =>
+        Func<string, string?> modOf, HandEdits hand, Func<AppliedEdit, string?> handLayer) =>
     [
         .. edits.SelectMany(r => r.Edits.Select(edit =>
         {
             var words = ChangeText.Words(edit.Edit.Change, formName);
             var (from, mod, file) = OriginText.Of(edit.Origin, traitName, modOf);
-            return new EditRowViewModel(r.Name, words.What, words.Value, from, mod, file, edit, kind, r.Record) { Reason = OriginText.Reason(edit.Origin) };
+            return new EditRowViewModel(r.Name, words.What, words.Value, from, mod, file, edit, kind, r.Record)
+            {
+                Reason = OriginText.Reason(edit.Origin),
+                IsManual = hand.Changeable(edit),
+                Locked = !hand.Changeable(edit) && handLayer(edit) is { } layer ? Formats.Format(Formats.EditsInOtherLayer, layer) : null,
+            };
         })),
     ];
 }

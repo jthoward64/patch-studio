@@ -21,8 +21,14 @@ internal sealed record EditRowViewModel(string Record, string Change, string Val
     /// <summary>Why the Recipe suggestion applying the Trait that made it was made, by the installed rule that decided it; null for none.</summary>
     public string? Reason { get; init; }
 
-    /// <summary>Whether it was made by hand, so can be changed or taken back here.</summary>
-    public bool IsManual => Made.Origin.Own() is { ByHand: true };
+    /// <summary>Whether it was made by hand in the active rules layer, so can be changed or taken back here.</summary>
+    public bool IsManual { get; init; }
+
+    /// <summary>Why it cannot be changed here though made by hand, naming the layer to make active; null otherwise.</summary>
+    public string? Locked { get; init; }
+
+    /// <summary>What the row's tooltip says: the reason a suggestion was made, or why it cannot be changed here.</summary>
+    public string? Tip => Reason ?? Locked;
 
     /// <summary>The qualified name of the Trait that made it; null for one made otherwise.</summary>
     public string? Trait => Made.Origin.Own() is { Trait: { } trait } ? trait : null;

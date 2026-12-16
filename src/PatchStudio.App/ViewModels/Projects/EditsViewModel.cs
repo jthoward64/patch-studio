@@ -49,7 +49,14 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
                 Status = ProblemText.Optional(a.Error) ?? (Rows.Count > 0 ? null : !a.Request.HasRecords ? Strings.EditsNoRecords : Strings.EditsNone);
             }));
         var manual = this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.IsManual));
-        Remove = ReactiveCommand.CreateFromObservable(() => act.Execute(ManualEdits.TakeBack(SelectedRows.Where(r => r.IsManual).Select(r => r.Made))), manual);
+        Remove = ReactiveCommand.CreateFromTask(
+            async () =>
+            {
+                var rows = SelectedRows.Where(r => r.IsManual).Select(r => r.Made).ToList();
+                var open = await session.ConfigureAwait(true);
+                await act.Execute(ManualEdits.TakeBack(open.Hand, rows));
+            },
+            manual);
         RemoveFromLayer = ReactiveCommand.CreateFromTask(
             async () =>
             {
@@ -74,7 +81,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             .Subscribe(e => problems([ProblemText.Of(e)])));
         ShowTrait = ReactiveCommand.Create(
             () => ShowTraitOf(SelectedRows.First(r => r.Trait is not null)),
-            this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.Trait is not null)));
+            this.WhenAnyValue(e => e.SelectedRows).Select(rows => OffersTraits && rows.Any(r => r.Trait is not null)));
     }
 
     /// <summary>Whether the list can show the Trait that made an Edit, as a Traits tab's can.</summary>
@@ -86,10 +93,10 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     /// <summary>The Traits, by qualified name, asked to be shown.</summary>
     public IObservable<string> TraitAsked => _traitAsked;
 
-    /// <summary>Asks for the Trait that made the row to be shown; nothing for a row no Trait made.</summary>
+    /// <summary>Asks for the Trait that made the row to be shown; nothing for a row no Trait made, or where the list does not offer Traits.</summary>
     public void ShowTraitOf(EditRowViewModel row)
     {
-        if (row.Trait is { } trait)
+        if (OffersTraits && row.Trait is { } trait)
         {
             _traitAsked.OnNext(trait);
         }
@@ -211,7 +218,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     private async Task ChangeAsync(List<EditRowViewModel> rows, ManualChange change)
     {
         var session = await _session.ConfigureAwait(true);
-        var step = await Task.Run(() => change(Contexts(session, rows), session.Replay, session.Modlist, session.Writers)).ConfigureAwait(true);
+        var step = await Task.Run(() => change(Contexts(session, rows), session.Hand, session.Modlist, session.Writers)).ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {
             await _act.Execute(step.Actions);

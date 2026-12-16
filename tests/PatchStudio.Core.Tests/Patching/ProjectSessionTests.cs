@@ -600,7 +600,7 @@ public sealed class ProjectSessionTests
         var cellKind = session.Records.Kind("Cell");
         var cells = session.Contexts(cellKind, session.Catalog(cellKind).Records);
 
-        var step = NewLocations.Plan(session.Project, session.Modlist.Release, "PS_Inn", "The Inn", new Dictionary<RecordLink, FormKey> { [RecordLink.ParentLocation] = hold.FormKey }, cells, session.Replay, session.Writers);
+        var step = NewLocations.Plan(session.Project, session.Modlist.Release, "PS_Inn", "The Inn", new Dictionary<RecordLink, FormKey> { [RecordLink.ParentLocation] = hold.FormKey }, cells, session.Hand, session.Writers);
         session.Do(step.Actions).Problems.ShouldBeEmpty();
 
         step.Skipped.ShouldBeEmpty();

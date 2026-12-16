@@ -4413,4 +4413,7 @@
   <data name="SavingProject" xml:space="preserve">
     <value>正在儲存專案…</value>
   </data>
+  <data name="EditsInOtherLayer" xml:space="preserve">
+    <value>在 {0} 中做出：設為作用中後才能變更</value>
+  </data>
 </root>

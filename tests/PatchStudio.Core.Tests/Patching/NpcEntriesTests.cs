@@ -89,13 +89,13 @@ public sealed class NpcEntriesTests
             new AppliedEdit(new Edit(npc.Guard.FormKey, new DistributeItem(npc.Bread)), Spid));
         var replay = Replay(npc.Guard);
 
-        ManualEdits.SetEntry([npc.Guard], replay, baseline, RecordList.Spells, npc.Ward, held: false, Skyrim, [Writer]).Actions
+        ManualEdits.SetEntry([npc.Guard], new(replay), baseline, RecordList.Spells, npc.Ward, held: false, Skyrim, [Writer]).Actions
             .ShouldBe([new AddRule(new Edit(npc.Guard.FormKey, new RemoveEntry(RecordList.Spells, npc.Ward)))]);
-        ManualEdits.SetEntry([npc.Guard], replay, baseline, RecordList.Spells, npc.Ward, held: true, Skyrim, [Writer]).Actions.ShouldBeEmpty();
-        ManualEdits.SetItem([npc.Guard], replay, baseline, npc.Bread, held: true, 1, [Writer]).Actions.ShouldBeEmpty();
-        ManualEdits.SetItem([npc.Guard], replay, baseline, npc.Bread, held: false, 1, [Writer]).Actions
+        ManualEdits.SetEntry([npc.Guard], new(replay), baseline, RecordList.Spells, npc.Ward, held: true, Skyrim, [Writer]).Actions.ShouldBeEmpty();
+        ManualEdits.SetItem([npc.Guard], new(replay), baseline, npc.Bread, held: true, 1, [Writer]).Actions.ShouldBeEmpty();
+        ManualEdits.SetItem([npc.Guard], new(replay), baseline, npc.Bread, held: false, 1, [Writer]).Actions
             .ShouldBe([new AddRule(new Edit(npc.Guard.FormKey, new RemoveItem(npc.Bread)))]);
-        var armor = ManualEdits.SetEntry([FakeRecords.Armor("EntriesManualArmor", "Cuirass")], replay, baseline, RecordList.Spells, npc.Ward, held: true, Skyrim, [Writer]);
+        var armor = ManualEdits.SetEntry([FakeRecords.Armor("EntriesManualArmor", "Cuirass")], new(replay), baseline, RecordList.Spells, npc.Ward, held: true, Skyrim, [Writer]);
         (armor.Actions.Count, armor.Skipped.Count).ShouldBe((0, 0));
     }
 
@@ -109,12 +109,12 @@ public sealed class NpcEntriesTests
         var replay = Replay(npc.Guard, gave, tookFaction, tookGold);
         var none = Baseline(npc.Guard);
 
-        ManualEdits.SetItem([npc.Guard], replay, none, npc.Bread, held: false, 1, [Writer]).Actions.ShouldBe([new RemoveRule(gave)]);
-        ManualEdits.SetItem([npc.Guard], replay, none, npc.Gold, held: true, 5, [Writer]).Actions.ShouldBe([new RemoveRule(tookGold)]);
-        ManualEdits.SetEntry([npc.Guard], replay, none, RecordList.Factions, npc.Town, held: true, Skyrim, [Writer]).Actions.ShouldBe([new RemoveRule(tookFaction)]);
-        ManualEdits.SetEntry([npc.Guard], replay, none, RecordList.Factions, npc.Watch, held: true, Skyrim, [Writer]).Actions
+        ManualEdits.SetItem([npc.Guard], new(replay), none, npc.Bread, held: false, 1, [Writer]).Actions.ShouldBe([new RemoveRule(gave)]);
+        ManualEdits.SetItem([npc.Guard], new(replay), none, npc.Gold, held: true, 5, [Writer]).Actions.ShouldBe([new RemoveRule(tookGold)]);
+        ManualEdits.SetEntry([npc.Guard], new(replay), none, RecordList.Factions, npc.Town, held: true, Skyrim, [Writer]).Actions.ShouldBe([new RemoveRule(tookFaction)]);
+        ManualEdits.SetEntry([npc.Guard], new(replay), none, RecordList.Factions, npc.Watch, held: true, Skyrim, [Writer]).Actions
             .ShouldBe([new AddRule(new Edit(npc.Guard.FormKey, new AddEntry(RecordList.Factions, npc.Watch)))]);
-        ManualEdits.SetItem([npc.Guard], replay, none, npc.Bread, held: true, 2, [Writer]).Actions.ShouldBe(
+        ManualEdits.SetItem([npc.Guard], new(replay), none, npc.Bread, held: true, 2, [Writer]).Actions.ShouldBe(
             [new RemoveRule(gave), new AddRule(new Edit(npc.Guard.FormKey, new DistributeItem(npc.Bread, Count: 2)))]);
     }
 

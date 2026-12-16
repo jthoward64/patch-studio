@@ -4413,4 +4413,7 @@
   <data name="SavingProject" xml:space="preserve">
     <value>プロジェクトを保存しています…</value>
   </data>
+  <data name="EditsInOtherLayer" xml:space="preserve">
+    <value>{0} で作成: 変更するにはアクティブにする</value>
+  </data>
 </root>

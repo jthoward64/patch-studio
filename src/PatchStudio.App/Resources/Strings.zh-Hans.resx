@@ -4413,4 +4413,7 @@
   <data name="SavingProject" xml:space="preserve">
     <value>正在保存项目…</value>
   </data>
+  <data name="EditsInOtherLayer" xml:space="preserve">
+    <value>在 {0} 中做出：设为活动后才能更改</value>
+  </data>
 </root>

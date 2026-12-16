@@ -156,8 +156,9 @@ internal sealed class TraitsTab : IDisposable
         return await Task.Run(() =>
         {
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
-            var replay = session.Replay;
-            var manual = ManualEdits.State(records, replay, session.Modlist, session.Writers);
+            var hand = session.Hand;
+            var replay = hand.Replay;
+            var manual = ManualEdits.State(records, hand, session.Modlist, session.Writers);
             IReadOnlyList<(FormKey, FlagKind)> flags = [.. records.Select(r => (r.FormKey, replay.Flags.GetValueOrDefault(r.FormKey)))];
             return (new TraitSelection(
                 session.TraitStates(records, cancel), session.Patchers.Layouts, records, manual,
@@ -307,7 +308,7 @@ internal sealed class TraitsTab : IDisposable
             return new ManualEditStep([], []);
         }
         var session = await _session.ConfigureAwait(true);
-        var step = await Task.Run(() => change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Replay, session.Baseline, session.Modlist, session.Writers))
+        var step = await Task.Run(() => change(session.Contexts(kind, shown.Rows.Select(r => r.Record)), session.Hand, session.Baseline, session.Modlist, session.Writers))
             .ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {
@@ -329,6 +330,6 @@ internal sealed class TraitsTab : IDisposable
     private async Task ClearEditsAsync()
     {
         var session = await _session.ConfigureAwait(true);
-        await _act.Execute(ManualEdits.Clear(session.Replay, _shown.Rows.Select(r => r.Record.FormKey).ToHashSet()));
+        await _act.Execute(ManualEdits.Clear(session.Hand, _shown.Rows.Select(r => r.Record.FormKey).ToHashSet()));
     }
 }

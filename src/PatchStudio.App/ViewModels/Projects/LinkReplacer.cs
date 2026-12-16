@@ -74,7 +74,7 @@ internal sealed class LinkReplacer(Func<ProjectSession?> session, Func<IReadOnly
             return;
         }
         var step = await Task.Run(() => open.Records.ResolveAmong([to], kinds).TryGetValue(to, out var replacement)
-            ? ManualEdits.ReplaceLinks(records, open.Replay, from, replacement.Record, open.Writers)
+            ? ManualEdits.ReplaceLinks(records, open.Hand, from, replacement.Record, open.Writers)
             : new ManualEditStep([], [.. records.Select(r => r.FormKey)])).ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {

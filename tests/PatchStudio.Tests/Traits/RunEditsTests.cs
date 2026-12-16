@@ -37,7 +37,7 @@ public sealed class RunEditsTests
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
         var open = project.Session!;
         var records = open.Contexts(project.Records!.Kind!, [.. project.Records.Rows.Select(r => r.Record)]);
-        await project.Act.Execute(ManualEdits.SetField(records, open.Replay, RecordField.ArmorRating, 3, open.Writers).Actions).ToTask().ConfigureAwait(true);
+        await project.Act.Execute(ManualEdits.SetField(records, open.Hand, RecordField.ArmorRating, 3, open.Writers).Actions).ToTask().ConfigureAwait(true);
         var first = new RunRecipesViewModel(open.Patchers, new Dictionary<string, int> { ["Armor"] = 2 }, runs.Of).Types.Single(t => t.Id == "x:rate").Settings.OfType<TableSettingViewModel>().Single();
         first.Rows.Select(r => r.Row).ShouldBe(Rules.Default);
         using var asked = project.AskRunRecipes.RegisterHandler(context =>

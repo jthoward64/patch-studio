@@ -4413,4 +4413,7 @@
   <data name="SavingProject" xml:space="preserve">
     <value>Сохранение проекта…</value>
   </data>
+  <data name="EditsInOtherLayer" xml:space="preserve">
+    <value>Сделана в {0}: сделайте слой активным, чтобы изменить</value>
+  </data>
 </root>

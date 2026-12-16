@@ -798,7 +798,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         {
             IReadOnlyList<Contract.IRecordContext> records = [.. references.GroupBy(r => r.Kind)
                 .SelectMany(g => session.Contexts(session.Records.PlacedKind(g.Key), g.Select(r => r.Summary)))];
-            return change(records, session.Replay, session.Modlist, session.Writers);
+            return change(records, session.Hand, session.Modlist, session.Writers);
         }).ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {
@@ -853,7 +853,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         await ChangeAsync((s, p) =>
         {
             step = request.Cells is [var cell, ..]
-                ? NewLocations.Plan(s.Project, s.Modlist.Release, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks, s.Contexts(cell.Kind, request.Cells.Select(r => r.Record)), s.Replay, s.Writers)
+                ? NewLocations.Plan(s.Project, s.Modlist.Release, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks, s.Contexts(cell.Kind, request.Cells.Select(r => r.Record)), s.Hand, s.Writers)
                 : new ManualEditStep(NewRecords.Plan(s.Project, s.Modlist.Release, kind.Name, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks).Actions, []);
             created = step.Actions.OfType<CreateRecord>().First().Record;
             return s.Do(step.Actions, p);

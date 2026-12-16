@@ -397,7 +397,7 @@ public sealed class SkyrimExportTests
         var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var cells = session.Records.Kind("Cell");
         var innContext = session.Contexts(cells, session.Records.Catalog(cells).Records.Where(r => r.FormKey == inn.FormKey));
-        var located = NewLocations.Plan(session.Project, session.Modlist.Release, "PS_Hamlet", "Hamlet", new Dictionary<RecordLink, FormKey> { [RecordLink.ParentLocation] = hold.FormKey }, innContext, session.Replay, session.Writers).Actions;
+        var located = NewLocations.Plan(session.Project, session.Modlist.Release, "PS_Hamlet", "Hamlet", new Dictionary<RecordLink, FormKey> { [RecordLink.ParentLocation] = hold.FormKey }, innContext, session.Hand, session.Writers).Actions;
         session.IntoNewLayer("skypatcher");
 
         var refused = Should.Throw<InexpressibleStepException>(() => session.Do(located));

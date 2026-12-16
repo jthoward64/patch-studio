@@ -53,6 +53,7 @@ internal static class Formats
     public static readonly CompositeFormat TraitsMissing = CompositeFormat.Parse(Strings.TraitsMissing);
     public static readonly CompositeFormat PanelCopy = CompositeFormat.Parse(Strings.PanelCopy);
     public static readonly CompositeFormat LayerEditsTitle = CompositeFormat.Parse(Strings.LayerEditsTitle);
+    public static readonly CompositeFormat EditsInOtherLayer = CompositeFormat.Parse(Strings.EditsInOtherLayer);
     public static readonly CompositeFormat RerunKeepIntro = CompositeFormat.Parse(Strings.RerunKeepIntro);
     public static readonly CompositeFormat LayersOverriddenEdits = CompositeFormat.Parse(Strings.LayersOverriddenEdits);
     public static readonly CompositeFormat LayersUnusedMask = CompositeFormat.Parse(Strings.LayersUnusedMask);

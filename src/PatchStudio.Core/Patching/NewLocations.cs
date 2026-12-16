@@ -17,14 +17,14 @@ public static class NewLocations
     /// <param name="name">Its name; null for none.</param>
     /// <param name="links">What it links to, such as its parent location.</param>
     /// <param name="cells">The cells to put in it, in place of their manual location.</param>
-    /// <param name="replay">The project's Edits.</param>
+    /// <param name="hand">The project's Edits, and those of the layer a step goes into.</param>
     /// <param name="writers">The installed writers; a cell none can express its new location on keeps its old one.</param>
     public static ManualEditStep Plan(
         Project project, Mutagen.Bethesda.GameRelease release, string editorId, string? name, IReadOnlyDictionary<RecordLink, FormKey> links, IReadOnlyList<IRecordContext> cells,
-        ReplayResult replay, IReadOnlyList<IWriter> writers)
+        HandEdits hand, IReadOnlyList<IWriter> writers)
     {
         var (location, created) = NewRecords.Plan(project, release, RecordLinks.Takes(RecordLink.Location)!, editorId, name, links);
-        var assign = ManualEdits.SetLink(cells, replay, RecordLink.Location, location, writers);
+        var assign = ManualEdits.SetLink(cells, hand, RecordLink.Location, location, writers);
         return new ManualEditStep([.. created, .. assign.Actions], assign.Skipped);
     }
 }

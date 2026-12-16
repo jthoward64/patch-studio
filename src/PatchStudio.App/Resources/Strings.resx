@@ -4467,4 +4467,7 @@
   <data name="SavingProject" xml:space="preserve">
     <value>Saving the project…</value>
   </data>
+  <data name="EditsInOtherLayer" xml:space="preserve">
+    <value>Made in {0}: make it active to change this</value>
+  </data>
 </root>

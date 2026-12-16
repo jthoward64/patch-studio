@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -9,6 +10,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Projects;
@@ -87,6 +89,63 @@ public sealed class LayerEditsTests
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => !Row(project, hand.Id).HasUnused, "nothing left unused").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AHandEditInALayerNotActiveIsReadOnlyThereNamingTheLayerAndShowTraitDoesNotRunInALayersList() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = Armor(game.Mod("Armory"), "Plate");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count > 0, "the records listed").ConfigureAwait(true);
+        var hand = project.Session!.Project.Layers.Single();
+        await Rename(project, plate, "Plate").ConfigureAwait(true);
+        await project.Layers.Add.Execute(project.Layers.Targets[0]).ToTask().ConfigureAwait(true);
+
+        LayerEditsWindow? window = null;
+        var closed = new TaskCompletionSource();
+        using var handler = project.ShowLayerEdits.RegisterHandler(async context =>
+        {
+            window = new LayerEditsWindow(context.Input);
+            window.Show();
+            await closed.Task.ConfigureAwait(true);
+            window.Close();
+            context.SetOutput(Unit.Default);
+        });
+        var shown = project.Layers.ShowEdits.Execute(Row(project, hand.Id)).ToTask();
+        await Ui.Until(() => window is not null && Values(Edits(window)) == "Plate Edited", "the hand layer's Edit").ConfigureAwait(true);
+        var list = Edits(window!);
+        var row = list.Rows.Single();
+
+        (row.IsManual, row.IsTyped, row.Tip).ShouldBe((false, false, Formats.Format(Formats.EditsInOtherLayer, hand.Name)));
+        list.SelectedRows = [row];
+        (await list.Remove.CanExecute.FirstAsync()).ShouldBeFalse();
+        (await list.Edit.CanExecute.FirstAsync()).ShouldBeFalse();
+        (await list.ShowTrait.CanExecute.FirstAsync()).ShouldBeFalse();
+
+        closed.SetResult();
+        await shown.ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task SettingAValueOnARecordWithAHandEditInALayerBelowAddsItToTheActiveLayerAndLeavesTheOneBelow() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = Armor(game.Mod("Armory"), "Plate");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count > 0, "the records listed").ConfigureAwait(true);
+        var hand = project.Session!.Project.Layers.Single();
+        await Rename(project, plate, "Low").ConfigureAwait(true);
+        await project.Layers.Add.Execute(project.Layers.Targets[0]).ToTask().ConfigureAwait(true);
+        var session = project.Session!;
+        var above = session.Project.ActiveLayer!;
+
+        var step = ManualEdits.SetName(session.Contexts(session.Records.Kind("Armor"), [project.Records!.Rows.Single().Record]), session.Hand, "High", session.Writers);
+        await project.Act.Execute(step.Actions).ToTask().ConfigureAwait(true);
+
+        session.Project.Layers.Single(l => l.Id == hand.Id).Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("Low Edited")]);
+        session.Project.Layers.Single(l => l.Id == above).Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("High")]);
+        ManualEdits.Clear(session.Hand, new HashSet<FormKey> { plate }).ShouldBe([new RemoveRule(session.Project.Layers.Single(l => l.Id == above).Rules.Single())]);
     });
 
     private static EditsViewModel Edits(LayerEditsWindow window) => (EditsViewModel)window.GetVisualDescendants().OfType<EditsView>().Single().DataContext!;

@@ -216,7 +216,7 @@ public sealed class ProjectSession
     {
         var state = _history.State;
         var recorder = new InputRecorder();
-        var view = ViewOf(state, _history.Below(state, again is null ? state.Project : LayerOperations.Below(state.Project, again, state.Frameworks.Order)));
+        var view = ViewOf(state, Counting(state, again));
         var run = RecipeRuns.Run(
             state.Frameworks.Patchers, view.Below.Of(records.Select(r => r.FormKey)), records, view, r => InstalledEffects(state, r), ask, done,
             ask.Running ? new RunRecords(state.Project, Modlist.Release, again) : null, recorder, cancel);
@@ -603,19 +603,20 @@ public sealed class ProjectSession
     /// <summary>Puts what runs gave into new generated layers as one undo step, as <see cref="SessionHistory.Generate"/> does.</summary>
     public ReplayResult Generate(IReadOnlyList<(string Id, GeneratedStep Step)> steps, IProgress<ChangeProgress>? progress = null) => _history.Generate(steps, progress);
 
-    /// <summary>The project through its active layer for some records, the layers above it left out, as suggestions for that layer see it: the replay,
-    /// and what runtime frameworks then do to each record.</summary>
-    public (ReplayResult Replay, Func<IRecordContext, IReadOnlyList<AppliedEdit>> Baseline) ThroughActive(IReadOnlyList<IRecordContext> records)
+    /// <summary>The project through its active layer for some records, the layers above it left out, as suggestions and a new run read it.</summary>
+    public ReplayResult ThroughActive(IReadOnlyList<IRecordContext> records) => Counting(_history.State, null).Of(records.Select(r => r.FormKey));
+
+    /// <summary>What the always-on Recipes suggest for the records and the user has neither accepted nor dismissed, as <see cref="SuggestionStates.Shared"/>
+    /// keeps them, read as a new run reads them: through the active layer.</summary>
+    public IReadOnlyList<SuggestionState> Suggest(IReadOnlyList<IRecordContext> records, CancellationToken cancel = default)
     {
         var state = _history.State;
-        var below = state.Project.ActiveLayer is null ? null : Counting(state, null);
-        if (below is null or { Whole: true })
-        {
-            return (state.Replay, Baseline);
-        }
-        var replay = below.Of(records.Select(r => r.FormKey));
-        var runtime = state.Frameworks.Runtime;
-        return (replay, record => runtime.Effects(record, runtime.Layers.Count, replay.EditsOn));
+        var view = ViewOf(state, Counting(state, null));
+        var replay = view.Below.Of(records.Select(r => r.FormKey));
+        // runtime layers evaluate each record on its own, so large selections spread across cores
+        IReadOnlyList<IRecordContext> effective = [.. records.AsParallel().AsOrdered().WithCancellation(cancel).Select(view.Of)];
+        return SuggestionStates.Shared(
+            SuggestionStates.For(state.Frameworks.Patchers, replay, effective, view, SuggestionAsk.Shown(state.Frameworks.Patchers), cancel), replay, effective);
     }
 
     /// <summary>Renames the project; not a step undo takes back.</summary>

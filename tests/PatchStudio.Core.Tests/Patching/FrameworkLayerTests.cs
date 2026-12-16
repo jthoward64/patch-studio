@@ -170,7 +170,7 @@ public sealed class FrameworkLayerTests
             [new LayerItem("p"), new LayerItem("fb"), new LayerItem("fa")], "fa");
         var session = game.Open(project, new LineFramework("a", game.Keyword), new LineFramework("b", game.Keyword));
 
-        var (through, _) = session.ThroughActive([Game.Context(session, game.Boots)]);
+        var through = session.ThroughActive([Game.Context(session, game.Boots)]);
 
         session.Replay.Written.Select(w => w.Layer.Id).ShouldBe(["fb"]);
         through.Written.ShouldBeEmpty();

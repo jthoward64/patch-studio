@@ -1380,9 +1380,9 @@ public sealed class ProjectSessionTests
         Name().ShouldBe("High [X]");
         session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
 
-        var (through, _) = session.ThroughActive([context]);
+        var through = session.ThroughActive([context]);
         through.Traits.GetValueOrDefault(hood.FormKey).ShouldBeNull();
-        session.ThroughActive([context]).Replay.EditsOn[hood.FormKey].Select(e => e.Edit.Change).ShouldBe([new SetName("Low")]);
+        session.ThroughActive([context]).EditsOn[hood.FormKey].Select(e => e.Edit.Change).ShouldBe([new SetName("Low")]);
         session.Edit(p => LayerOperations.MoveToBottom(p, "top"));
         Name().ShouldBe("Low [X]");
         session.Edit(p => LayerOperations.SetEnabled(p, Project.FirstLayer, false));

@@ -44,6 +44,39 @@ public sealed class RerunTests
     }
 
     [Fact]
+    public void ANewRunReadsTheRecordsItIsAskedAboutAndThoseTheyLinkToThroughTheActiveLayerAndNotTheLayersAboveIt()
+    {
+        using var setup = new Setup();
+        setup.Session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
+        setup.Session.Do([new AddRule(new Edit(setup.Boots, new AddKeyword(new KeywordForm(setup.Seen))))]);
+        Suggested(setup.Run(null, setup.Cuirass)).ShouldBe([("linking:copied", setup.Cuirass)]);
+
+        setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+
+        Suggested(setup.Run(null, setup.Cuirass)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void SuggestionsInTheEditorReadLinkedRecordsAsANewRunDoesThroughTheActiveLayer()
+    {
+        using var setup = new Setup();
+        var cuirass = setup.Session.Resolved([setup.Cuirass]);
+        List<(string, FormKey)> Shown() =>
+            [.. setup.Session.Suggest(cuirass, TestContext.Current.CancellationToken).SelectMany(s => s.Records.Select(r => (s.Trait.QualifiedName, r))).Order()];
+        Shown().ShouldBeEmpty();
+
+        setup.Session.Do([new AddRule(new Edit(setup.Boots, new AddKeyword(new KeywordForm(setup.Seen))))]);
+
+        Shown().ShouldBe([("linking:copied", setup.Cuirass)]);
+        Shown().ShouldBe(Suggested(setup.Run(null, setup.Cuirass)));
+        setup.Session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
+        setup.Session.Do([new AddRule(new Edit(setup.Boots, new RemoveKeyword(new KeywordForm(setup.Seen))))]);
+        Shown().ShouldBeEmpty();
+        setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        Shown().ShouldBe([("linking:copied", setup.Cuirass)]);
+    }
+
+    [Fact]
     public void ARerunSeesOnlyTheRecordsTheLayersBelowItCreateAndItsOwnKeepTheirFormKeys()
     {
         using var game = new SkyrimMo2();

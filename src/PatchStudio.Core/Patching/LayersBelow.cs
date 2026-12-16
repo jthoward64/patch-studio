@@ -60,7 +60,15 @@ internal sealed class LayersBelow
         var again = _again.Value;
         var exact = !_crossing.Contains(record) && (again is null || !again.State.Sources.ContainsKey(record))
             && !(_live.State.Sources.GetValueOrDefault(record) is { } sources && sources.Any(s => _crossing.Contains(s) || _gone.Contains(s)));
-        return exact ? _live.AllOn[record].Where(e => Keeps(e.Origin.Own()?.Layer)) : Of([record]).AllOn[record];
+        if (exact)
+        {
+            return _live.AllOn[record].Where(e => Keeps(e.Origin.Own()?.Layer));
+        }
+        List<RecordOutcome> outcomes =
+        [
+            .. Sources(record, again).Select(s => Outcome(s, again)).OfType<RecordOutcome>().OrderBy(o => o.Order, RecordOrder.By(_live.Positions)),
+        ];
+        return outcomes.SelectMany(o => o.Edits).Concat(outcomes.SelectMany(o => o.Written.Select(w => w.Edit))).Where(e => e.Edit.Target == record);
     }
 
     /// <summary>The replay as the layers kept leave the records, with the live replay's rules, flags and dismissals; other records' Edits are left
@@ -72,19 +80,20 @@ internal sealed class LayersBelow
             return _live;
         }
         var again = _again.Value;
-        var sources = new HashSet<FormKey>();
-        foreach (var record in records.Where(r => !_gone.Contains(r)))
-        {
-            sources.Add(record);
-            sources.UnionWith(_live.State.Sources.GetValueOrDefault(record) ?? []);
-            sources.UnionWith(again?.State.Sources.GetValueOrDefault(record) ?? []);
-        }
-        var (state, _) = ReplayState.None.With(sources.Where(s => !_gone.Contains(s)).ToDictionary(s => s, s => Outcome(s, again)), _live.Positions, _ => null);
+        var sources = records.SelectMany(r => Sources(r, again)).ToHashSet();
+        var (state, _) = ReplayState.None.With(sources.ToDictionary(s => s, s => Outcome(s, again)), _live.Positions, _ => null);
         return new ReplayResult(state, _live.Rules, [], _live.Flags, null, _live.Positions, _live.Dismissed);
     }
 
     /// <summary>What the layers kept do to some records with other masks, replayed.</summary>
     public ReplayResult Masked(IReadOnlySet<FormKey> records, LayerMasks masks) => _replay(records, masks);
+
+    // the records whose outcomes may hold Edits on the record, itself among them
+    private IEnumerable<FormKey> Sources(FormKey record, ReplayResult? again) =>
+        _gone.Contains(record)
+            ? []
+            : new[] { record }.Concat(_live.State.Sources.GetValueOrDefault(record) ?? []).Concat(again?.State.Sources.GetValueOrDefault(record) ?? [])
+                .Where(s => !_gone.Contains(s)).Distinct();
 
     private RecordOutcome? Outcome(FormKey record, ReplayResult? again)
     {

@@ -149,8 +149,9 @@ internal static class ProjectSteps
         var session = project.Session!;
         while (session.Actions.Count > undos || session.Project.Layers.Count > layers)
         {
-            var left = (session.Actions.Count, session.Project.Layers.Count);
-            await steps.Run("  undo them", () => project.Undo.Execute().Subscribe(), () => (session.Actions.Count, session.Project.Layers.Count) != left && Settled(project, records))
+            // undoing a Trait taken off where the load order gave it leaves as many actions
+            var replay = session.Replay;
+            await steps.Run("  undo them", () => project.Undo.Execute().Subscribe(), () => !ReferenceEquals(session.Replay, replay) && Settled(project, records))
                 .ConfigureAwait(true);
         }
     }

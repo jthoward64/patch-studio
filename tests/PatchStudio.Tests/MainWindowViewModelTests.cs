@@ -462,6 +462,33 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task TakingOffATraitTheLoadOrderGaveAndSavingCanBeUndone() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        plate.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorHeavy"))];
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armory")));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        var project = main.Project!;
+        bool? canUndo = null;
+        using var watch = project.Undo.CanExecute.Subscribe(c => canUndo = c);
+        await project.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
+        await project.Act.Execute([new RemoveTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => canUndo == true, "Undo to be enabled", () => $"can undo {project.CanUndo}, working {project.Busy!.Working}, dirty {project.IsDirty}").ConfigureAwait(true);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+
+        project.Session!.Project.Actions(TestOrder.Plain).ShouldBe([Projects.Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Projects.Actions.Comparer);
+        project.IsDirty.ShouldBeTrue();
+        project.Dispose();
+    });
+
+    [Fact]
     public Task ClosingAnUnchangedProjectAsksNothing() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

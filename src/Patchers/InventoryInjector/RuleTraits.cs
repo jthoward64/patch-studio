@@ -45,7 +45,7 @@ internal static class RuleTraits
         var tests = rules.Select(r => Others(r.Rule)).ToList();
         var only = tests.Any(t => t.Count == 0)
             ? null
-            : new RecordTest(named.Name, record => InventoryEntry.Of(record as EffectiveContext ?? new EffectiveContext(record, modlist)) is { } entry
+            : new RecordTest(named.Name, record => InventoryEntry.Of(EffectiveContext.From(record, modlist)) is { } entry
                 && tests.Any(t => t.All(m => m.Value.Match(entry, m.Key))));
         return new KeywordTrait(info, new KeywordForm(form), rules.SelectMany(r => r.Types).ToHashSet(StringComparer.Ordinal), [], modlist, only: only);
     }

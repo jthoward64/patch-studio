@@ -120,13 +120,12 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     /// </summary>
     public IEnumerable<RuntimeEdit> Edits()
     {
-        var keywords = Current.KeywordRefs;
-        bool Before(KeywordRef keyword) => keyword is KeywordForm form && record.Keywords.Contains(form.FormKey);
-        foreach (var keyword in keywords.Where(k => !Before(k)))
+        var (keywords, held) = (Current.KeywordRefs, record.KeywordRefs);
+        foreach (var keyword in keywords.Where(k => !held.Contains(k)))
         {
             yield return Make(new AddKeyword(keyword));
         }
-        foreach (var keyword in record.Keywords.Select(k => new KeywordForm(k)).Where(k => !keywords.Contains(k)))
+        foreach (var keyword in held.Where(k => !keywords.Contains(k)))
         {
             yield return Make(new RemoveKeyword(keyword));
         }

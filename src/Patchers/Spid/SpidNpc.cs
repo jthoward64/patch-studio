@@ -105,9 +105,8 @@ internal sealed class SpidNpc
         return entries;
     }
 
-    private IEnumerable<string> KeywordIds(IRecordContext record) => record is EffectiveContext effective
-        ? effective.KeywordEditorIds
-        : record.Keywords.Select(_matcher.Modlist.KeywordEditorId).OfType<string>();
+    private IEnumerable<string> KeywordIds(IRecordContext record) =>
+        record.Keywords.Select(_matcher.Modlist.KeywordEditorId).OfType<string>().Concat(record.KeywordRefs.OfType<RuntimeKeyword>().Select(k => k.EditorId));
 
     // the base's name and the editor IDs of its "IDs": itself and its template
     private List<string> Names()

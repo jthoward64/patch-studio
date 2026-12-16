@@ -92,7 +92,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
         return part != RecordPart.None;
     }
 
-    /// <summary>The keywords as changes leave them, those named by an editor ID the load order lacks included.</summary>
+    /// <inheritdoc/>
     public IReadOnlySet<KeywordRef> KeywordRefs => _edits.Keywords;
 
     /// <summary>The fields changes set, with their last values.</summary>
@@ -107,8 +107,8 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     /// <summary>The lists changes touched, each as <see cref="Entries"/> now gives it.</summary>
     public IEnumerable<RecordList> ChangedLists => _edits.Entries.Keys;
 
-    /// <summary>The record before any change.</summary>
-    public IRecordContext Base => record;
+    /// <inheritdoc/>
+    public IRecordContext Base => record.Base;
 
     /// <inheritdoc/>
     public FormKey FormKey => record.FormKey;

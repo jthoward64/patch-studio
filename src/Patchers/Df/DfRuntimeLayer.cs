@@ -24,7 +24,7 @@ internal sealed class DfRuntimeLayer(IModlistContext modlist, DfRules rules) : R
     // alike when the entries the record can take, its own and its keywords', are the same
     public override bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) =>
         before is DfRuntimeLayer earlier && Same(earlier, record.FormKey)
-        && (record as EffectiveContext ?? new RuleRun(record, modlist).Current).Keywords.All(k => Same(earlier, k));
+        && record.Keywords.All(k => Same(earlier, k));
 
     private bool Same(DfRuntimeLayer earlier, Mutagen.Bethesda.Plugins.FormKey form) =>
         Equals(rules.Standing.GetValueOrDefault(form), earlier.Read.Standing.GetValueOrDefault(form));

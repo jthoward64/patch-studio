@@ -48,7 +48,7 @@ internal sealed class CsRecord(IRecordContext context, string signature, CsLinks
 
     /// <summary>Its keywords' editor IDs, those Edits add that no plugin defines included.</summary>
     public IReadOnlySet<string> Keywords => field ??= (KeywordList.Resolve(this)?.EditorIds ?? [])
-        .Concat(context is EffectiveContext effective ? effective.KeywordRefs.OfType<RuntimeKeyword>().Select(k => k.EditorId) : [])
+        .Concat(context.KeywordRefs.OfType<RuntimeKeyword>().Select(k => k.EditorId))
         .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Its keywords as <c>plugin file:editor ID</c>, each by the plugin whose version of the keyword wins.</summary>

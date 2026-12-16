@@ -88,7 +88,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         {
             return true;
         }
-        if (changed is null || changed.For(record as EffectiveContext ?? new RuleRun(record, _modlist).Current, _tweaks || record.RecordType == "Race").Count > 0)
+        if (changed is null || changed.For(EffectiveContext.From(record, _modlist), _tweaks || record.RecordType == "Race").Count > 0)
         {
             return false;
         }

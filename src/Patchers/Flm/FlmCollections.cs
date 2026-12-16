@@ -69,7 +69,7 @@ internal sealed class FlmCollections
     public int[] Match(IRecordContext record)
     {
         // a record without keywords is never a member, even of a collection that only excludes
-        if (record.Keywords.Count == 0 && (record is not EffectiveContext effective || effective.KeywordRefs.Count == 0))
+        if (record.KeywordRefs.Count == 0)
         {
             return [];
         }

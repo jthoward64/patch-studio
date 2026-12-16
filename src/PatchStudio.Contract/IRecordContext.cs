@@ -28,6 +28,12 @@ public interface IRecordContext
     /// <summary>The keywords the winning record carries.</summary>
     IReadOnlySet<FormKey> Keywords { get; }
 
+    /// <summary>Its keywords, those Edits name by an editor ID the load order lacks included; <see cref="Keywords"/> where none do.</summary>
+    IReadOnlySet<KeywordRef> KeywordRefs => Keywords.Select(k => (KeywordRef)new KeywordForm(k)).ToHashSet();
+
+    /// <summary>The record before any Edit or runtime layer; itself for one as the load order leaves it.</summary>
+    IRecordContext Base => this;
+
     /// <summary>The biped slots it takes, by number from 30; null for a record without them.</summary>
     IReadOnlySet<int>? BipedSlots { get; }
 

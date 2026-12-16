@@ -36,7 +36,7 @@ internal sealed partial class RecordEdits(IRecordContext record)
     // fields changes left without a value
     private readonly HashSet<RecordField> _cleared = [];
 
-    public HashSet<KeywordRef> Keywords { get; } = Of(record.Keywords);
+    public HashSet<KeywordRef> Keywords { get; } = Of(record);
 
     /// <summary>The fields changes set, with their last values.</summary>
     public Dictionary<RecordField, double> Fields { get; } = [];
@@ -118,10 +118,18 @@ internal sealed partial class RecordEdits(IRecordContext record)
         : Flags.TryGetValue(flag, out var on) ? on : record.Flag(flag);
 
     // room for what a layer typically adds without growing
-    private static HashSet<KeywordRef> Of(IReadOnlySet<FormKey> keywords)
+    // a record as the load order leaves it holds only loaded keywords, read without making its refs
+    private static HashSet<KeywordRef> Of(IRecordContext record)
     {
-        var refs = new HashSet<KeywordRef>(keywords.Count + 16);
-        foreach (var keyword in keywords)
+        if (!ReferenceEquals(record.Base, record))
+        {
+            var held = record.KeywordRefs;
+            var copied = new HashSet<KeywordRef>(held.Count + 16);
+            copied.UnionWith(held);
+            return copied;
+        }
+        var refs = new HashSet<KeywordRef>(record.Keywords.Count + 16);
+        foreach (var keyword in record.Keywords)
         {
             refs.Add(new KeywordForm(keyword));
         }

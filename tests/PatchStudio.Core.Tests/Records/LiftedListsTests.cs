@@ -51,6 +51,26 @@ public sealed class LiftedListsTests
         modlist.Context(forms).Items.ShouldBeNull();
     }
 
+    [Fact]
+    public void AnyRecordGivesItsKeywordsWithThoseNamedOnlyByEditorIdAndTheRecordAsTheLoadOrderLeavesIt()
+    {
+        var known = _mod.Keywords.AddNew("KnownWord").FormKey;
+        var armor = _mod.Armors.AddNew("Worded");
+        armor.Keywords = [new FormLink<IKeywordGetter>(known)];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _mod);
+        var plain = AsAny(modlist.Context(armor));
+        var edited = EffectiveContext.Of(plain, [new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("NotLoaded")))], modlist);
+        var again = EffectiveContext.Of(edited, [new Edit(armor.FormKey, new SetName("Again"))], modlist);
+
+        plain.KeywordRefs.ShouldBe([new KeywordForm(known)]);
+        plain.Base.ShouldBeSameAs(plain);
+        again.KeywordRefs.ShouldBe([new KeywordForm(known), new RuntimeKeyword("NotLoaded")], ignoreOrder: true);
+        again.Base.ShouldBeSameAs(plain);
+    }
+
+    // the record as a patcher holding any record sees it
+    private static IRecordContext AsAny(IRecordContext record) => record;
+
     private static LeveledItemEntry Entry(FormKey item, short level, short count) =>
         new() { Data = new LeveledItemEntryData { Reference = new FormLink<IItemGetter>(item), Level = level, Count = count } };
 }

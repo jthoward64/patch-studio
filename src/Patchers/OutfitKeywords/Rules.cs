@@ -11,11 +11,13 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <summary>Shorthands for writing coverage rules.</summary>
 internal static class Rules
 {
+    private const int Body = 32;
+
     /// <summary>Keywords a body piece carries: Advanced Nudity Detection takes one as covering everything unless told otherwise, and the body outfit keywords go on them alone.</summary>
     public static RecordTest BodyPieces { get; } = RecordTest.AnyKeyword("ArmorCuirass", "ClothingBody");
 
     /// <summary>Worn in the body slot, which Advanced Nudity Detection takes as covering everything when nothing worn has its keywords.</summary>
-    public static RecordTest InBodySlot { get; } = new(Strings.InBodySlot, r => r.Record is Mutagen.Bethesda.Skyrim.IArmorGetter { BodyTemplate: { } t } && t.FirstPersonFlags.HasFlag(Mutagen.Bethesda.Skyrim.BipedObjectFlag.Body));
+    public static RecordTest InBodySlot { get; } = new(Strings.InBodySlot, r => r.Record is Mutagen.Bethesda.Skyrim.IArmorGetter && r.BipedSlots?.Contains(Body) == true);
 
     /// <summary>A body piece in the body slot, so not a pauldron or a belt its author gave a body keyword.</summary>
     public static RecordTest BodySlot { get; } = new(Strings.BodySlot, r => BodyPieces.Holds(r) && InBodySlot.Holds(r));

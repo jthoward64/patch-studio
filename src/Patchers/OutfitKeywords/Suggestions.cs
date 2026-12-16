@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
 
@@ -74,7 +75,7 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
                 Add(linked, Strings.FormatAlreadyHas(keyword.EditorId, reason));
             }
         }
-        var rating = (record.Record as IArmorGetter)?.ArmorRating ?? 0;
+        var rating = record.Record is IArmorGetter ? (float)(record.Field(RecordField.ArmorRating) ?? 0) : 0;
         var small = new Lazy<bool>(() => JewellerySized(record));
         foreach (var (add, reason) in TypeRules(current, rating, small))
         {

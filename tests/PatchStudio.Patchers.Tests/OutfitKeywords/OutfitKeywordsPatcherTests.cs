@@ -67,8 +67,13 @@ public sealed class OutfitKeywordsPatcherTests
         {
             var trait = traits.Single(t => t.Info.Name == name);
             new[] { harness, corset, choker, unslotted }.Select(a => trait.AppliesTo(modlist.Context(a))).ShouldBe([true, true, false, false], name);
+            trait.AppliesTo(Slotted(choker, new AddBipedSlot(32))).ShouldBeTrue(name);
+            trait.AppliesTo(Slotted(harness, new RemoveBipedSlot(32))).ShouldBeFalse(name);
         }
         traits.Single(t => t.Info.Name == "AND_Bra").AppliesTo(modlist.Context(choker)).ShouldBeTrue();
+
+        // the armor as an earlier layer's slot change leaves it
+        EffectiveContext Slotted(Armor armor, Change change) => EffectiveContext.Of(modlist.Context(armor), [new Edit(armor.FormKey, change)], modlist);
     }
 
     [Fact]
@@ -195,6 +200,24 @@ public sealed class OutfitKeywordsPatcherTests
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "suggest");
 
         recipe.Suggest(modlist.Context(item), RecipeAsks.Shown()).Select(s => s.Trait).Contains("outfit:AND_Ignore").ShouldBe(ignored);
+    }
+
+    [Fact]
+    public void SuggestsSturdyByTheArmorRatingAnEarlierLayerLeaves()
+    {
+        var skyrim = Plugin("Skyrim.esm", (0x6BBD2, "ArmorHeavy"), (0x6C0EC, "ArmorCuirass"));
+        var orf = Plugin("Outfit Recognition Framework.esp", (0x817, "ORF_Sturdy"));
+        var cuirass = Worn("HeavyCuirass", BipedObjectFlag.Body);
+        cuirass.BodyTemplate!.ArmorType = ArmorType.HeavyArmor;
+        cuirass.ArmorRating = 30;
+        cuirass.Keywords = [.. skyrim.Keywords.Select(k => k.ToLink())];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, skyrim, _update, _andd, _caekd, orf, _armors);
+        var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "suggest");
+        List<string> Rated(double rating) =>
+            [.. recipe.Suggest(EffectiveContext.Of(modlist.Context(cuirass), [new Edit(cuirass.FormKey, new SetField(RecordField.ArmorRating, rating))], modlist), RecipeAsks.Shown()).Select(s => s.Trait)];
+
+        Rated(30).ShouldNotContain("outfit:ORF_Sturdy");
+        Rated(45).ShouldContain("outfit:ORF_Sturdy");
     }
 
     private Armor Worn(string editorId, BipedObjectFlag slots)

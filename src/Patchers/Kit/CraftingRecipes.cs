@@ -11,36 +11,43 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>The load order's recipes made at some workbenches, by the item each makes; read on first use.</summary>
+/// <summary>
+/// The recipes made at some workbenches, by the item each makes: found as the load order leaves them on first use, each given as the
+/// modlist gives it then.
+/// </summary>
 /// <param name="modlist">The load order.</param>
 /// <param name="benches">The workbench keywords' editor IDs, matching case.</param>
 public sealed class CraftingRecipes(IModlistContext modlist, IReadOnlySet<string> benches)
 {
     private const string Recipe = "ConstructibleObject";
 
-    private readonly Lazy<ILookup<FormKey, IRecordContext>> _byItem = new(() => Read(modlist, benches));
+    private readonly Lazy<ILookup<FormKey, FormKey>> _byItem = new(() => Read(modlist, benches));
 
     /// <summary>The types of item a recipe makes or takes that carry a value.</summary>
     public static IReadOnlyList<string> ItemTypes { get; } = ["MiscItem", "Ingredient", "Ingestible", "Weapon", "Armor", "Ammunition", "SoulGem", "Book", "Scroll", "Key"];
 
     /// <summary>The recipe that makes the item at one of the benches; the one latest in the load order where several do.</summary>
-    public IRecordContext? For(FormKey item) => _byItem.Value[item].LastOrDefault();
+    public IRecordContext? For(FormKey item) =>
+        _byItem.Value[item].Reverse().Select(f => modlist.Record(f, Recipe)).OfType<IRecordContext>().FirstOrDefault(r => MadeAt(modlist, r, benches));
 
     /// <summary>An item a recipe takes, as the load order leaves it; null for one of another type.</summary>
     public IRecordContext? ItemOf(FormKey item) =>
         ItemTypes.FirstOrDefault(t => modlist.IsRecordType(item, t) == true) is { } type ? modlist.Record(item, type) : null;
 
     // each recipe's place in the load order is its winning plugin's, then its form ID
-    private static ILookup<FormKey, IRecordContext> Read(IModlistContext modlist, IReadOnlySet<string> benches)
+    private static ILookup<FormKey, FormKey> Read(IModlistContext modlist, IReadOnlySet<string> benches)
     {
         var order = modlist.LoadOrder.Select((p, i) => (p, i)).ToDictionary(x => x.p, x => x.i);
         return (modlist.FormsOf(Recipe) ?? [])
             .Select(f => modlist.Record(f, Recipe))
             .OfType<IRecordContext>()
-            .Where(r => r.Link(RecordLink.WorkbenchKeyword) is { } bench && modlist.KeywordEditorId(bench) is { } name && benches.Contains(name)
-                && r.Link(RecordLink.CreatedObject) is not null)
+            .Select(LoadOrderRecords.Of)
+            .Where(r => MadeAt(modlist, r, benches) && r.Link(RecordLink.CreatedObject) is not null)
             .OrderBy(r => order.GetValueOrDefault(r.Plugin, -1))
             .ThenBy(r => r.FormKey.ID)
-            .ToLookup(r => r.Link(RecordLink.CreatedObject)!.Value);
+            .ToLookup(r => r.Link(RecordLink.CreatedObject)!.Value, r => r.FormKey);
     }
+
+    private static bool MadeAt(IModlistContext modlist, IRecordContext recipe, IReadOnlySet<string> benches) =>
+        recipe.Link(RecordLink.WorkbenchKeyword) is { } bench && modlist.KeywordEditorId(bench) is { } name && benches.Contains(name);
 }

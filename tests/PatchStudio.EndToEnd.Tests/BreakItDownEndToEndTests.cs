@@ -47,4 +47,34 @@ public sealed class BreakItDownEndToEndTests
         var made = session.Project.Layers.Single(l => l.Id == "b").Created.ShouldHaveSingleItem();
         Run("b").Made.OfType<CreateRecord>().ShouldHaveSingleItem().Record.ShouldBe(made.Record);
     }
+
+    [Fact]
+    public void ARunBreaksAnItemDownIntoWhatItsRecipeTakesAsTheProjectLeavesIt()
+    {
+        using var game = new SkyrimMo2();
+        var forge = game.Master.Keywords.AddNew("CraftingSmithingForge");
+        game.Master.Keywords.Add(new Keyword(new FormKey(game.Master.ModKey, 0x0A5CCE), SkyrimRelease.SkyrimSE) { EditorID = "CraftingSmelter" });
+        var steel = game.Master.MiscItems.AddNew("IngotSteel");
+        var iron = game.Master.MiscItems.AddNew("IngotIron");
+        var arms = game.Mod("Arms");
+        var cuirass = arms.Armors.AddNew("SteelCuirass");
+        var forged = arms.ConstructibleObjects.AddNew("RecipeSteelCuirass");
+        forged.CreatedObject.SetTo(cuirass);
+        forged.WorkbenchKeyword.SetTo(forge);
+        forged.Items = [new ContainerEntry { Item = new ContainerItem { Item = steel.ToLink<IItemGetter>(), Count = 3 } }];
+        var session = SkyrimMo2.Open(game.Write(), Project.New("P", null));
+        var armor = session.Records.Kind("Armor");
+        var ask = new SuggestionAsk([.. session.Patchers.Recipes.Where(r => r.Patcher.Id == "breakitdown")], Running: true);
+        FormKey? Gives() => session.RunRecipes(session.Contexts(armor, session.Records.Catalog(armor).Records), ask, TestContext.Current.CancellationToken).Made
+            .OfType<AddRule>().SelectMany(a => a.Rule.Changes).OfType<Contract.Edits.SetLink>()
+            .SingleOrDefault(l => l.Link == Contract.Edits.RecordLink.CreatedObject)?.Value;
+
+        Gives().ShouldBe(steel.FormKey);
+        session.Do(
+        [
+            new AddRule(new Contract.Edits.Edit(forged.FormKey, new Contract.Edits.RemoveIngredient(steel.FormKey))),
+            new AddRule(new Contract.Edits.Edit(forged.FormKey, new Contract.Edits.SetIngredient(iron.FormKey, 3))),
+        ]).Problems.ShouldBeEmpty();
+        Gives().ShouldBe(iron.FormKey);
+    }
 }

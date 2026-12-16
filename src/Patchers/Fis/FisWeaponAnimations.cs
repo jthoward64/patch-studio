@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Fis;
 
@@ -16,7 +17,7 @@ internal sealed class FisWeaponAnimations(IModlistContext modlist)
         var byRule = new Dictionary<FormKey, string>();
         foreach (var form in modlist.FormsOf("Weapon") ?? [])
         {
-            if (modlist.Record(form, "Weapon") is { Record: IWeaponGetter weapon } record && record.Link(RecordLink.InstanceNamingRule) is { } rule)
+            if (modlist.Record(form, "Weapon") is { Record: IWeaponGetter weapon } found && LoadOrderRecords.Of(found).Link(RecordLink.InstanceNamingRule) is { } rule)
             {
                 byRule.TryAdd(rule, weapon.AnimationType.ToString());
             }

@@ -4,6 +4,7 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.KeywordPacks;
 
@@ -21,13 +22,14 @@ internal sealed class EcoAmmoFramework(IModlistContext modlist)
 
     private readonly Lazy<ILookup<FormKey, RecordCondition>> _conditions = new(() =>
         (modlist.FormsOf("ConstructibleObject") ?? []).Where(f => f.ModKey == Eco).Select(f => modlist.Record(f, "ConstructibleObject")).OfType<IRecordContext>()
+            .Select(LoadOrderRecords.Of)
             .Where(r => r.Link(RecordLink.CreatedObject) is not null)
             .SelectMany(r => (r.Conditions ?? []).Select(c => (Created: r.Link(RecordLink.CreatedObject)!.Value, Condition: c)))
             .ToLookup(c => c.Created, c => c.Condition));
 
     // each ammunition's list, by the load order's weapons that fire it
     private readonly Lazy<Dictionary<FormKey, FormKey>> _npcLists = new(() =>
-        (modlist.FormsOf("Weapon") ?? []).Select(f => modlist.Record(f, "Weapon")).OfType<IRecordContext>()
+        (modlist.FormsOf("Weapon") ?? []).Select(f => modlist.Record(f, "Weapon")).OfType<IRecordContext>().Select(LoadOrderRecords.Of)
             .Select(w => (Ammo: w.Link(RecordLink.Ammo), List: w.Link(RecordLink.NpcAmmoList)))
             .Where(w => w.Ammo is not null && w.List is not null)
             .GroupBy(w => w.Ammo!.Value)

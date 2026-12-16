@@ -23,7 +23,7 @@ public sealed class FisComplexSorterTests
     private readonly Fallout4Mod _mod = new(ModKey.FromFileName("Gear.esp"), Fallout4Release.Fallout4);
 
     [Fact]
-    public void APackRuleSuggestsItsTagAndTakingItWritesTheTag()
+    public void APackRuleSuggestsItsTagWithItsIdentSectionAndLineAndTakingItWritesTheTag()
     {
         var bra = Armor("Gear_Bra", [36]);
         var modlist = Modlist();
@@ -32,7 +32,7 @@ public sealed class FisComplexSorterTests
 
         var suggestion = session.Recipes.Single().Suggest(modlist.Context(bra), RecipeAsk.Shown(modlist)).ShouldHaveSingleItem();
 
-        suggestion.ShouldBe(new Suggestion("fis:Bra", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini"));
+        suggestion.ShouldBe(new Suggestion("fis:Bra", "Complex Sorter rule bra in [Rules.ARMO]", Rule: new RuleSource(PackFile, 6)));
         session.Traits.Single(t => t.Info.Name == "Bra").Expand(modlist.Context(bra)).ShouldBe(
         [
             new Edit(bra.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Bra]")),
@@ -56,8 +56,8 @@ public sealed class FisComplexSorterTests
         recipe.RecordTypes.ShouldContain("Message");
         recipe.RecordTypes.ShouldContain("Activator");
         session.Traits.Single(t => t.Info.Name == "Radio").AppliesTo(modlist.Context(station)).ShouldBeTrue();
-        recipe.Suggest(modlist.Context(station), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Radio", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
-        recipe.Suggest(modlist.Context(beacon), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Recruit", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
+        recipe.Suggest(modlist.Context(station), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Radio", "Complex Sorter rule radio in [Rules.MESG]", Rule: new RuleSource(PackFile, 6))]);
+        recipe.Suggest(modlist.Context(beacon), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Recruit", "Complex Sorter rule recruit in [Rules.ACTI]", Rule: new RuleSource(PackFile, 8))]);
         recipe.Suggest(modlist.Context(note), RecipeAsk.Shown(modlist)).ShouldBeEmpty();
         session.Traits.Single(t => t.Info.Name == "Radio").Expand(modlist.Context(station)).ShouldBe(
         [
@@ -88,7 +88,7 @@ public sealed class FisComplexSorterTests
     }
 
     [Fact]
-    public void AnAfterMatchRuleChangesTheTagFoundAndAPrefilterIgnoreLeavesThePackOut()
+    public void AnAfterMatchRuleChangesTheTagFoundAndGivesItsLineAndAPrefilterIgnoreLeavesThePackOut()
     {
         var ring = Armor("Gear_Ring", [51]);
         var hidden = Armor("Gear_Hidden", [51]);
@@ -100,7 +100,7 @@ public sealed class FisComplexSorterTests
             + TagSet;
         var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
 
-        recipe.Suggest(modlist.Context(ring), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Ring", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
+        recipe.Suggest(modlist.Context(ring), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Ring", "Complex Sorter rule ring in [Rules.ARMO.afterMatch]", Rule: new RuleSource(PackFile, 11))]);
         recipe.Suggest(modlist.Context(hidden), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Ring", "Takes slots 51")]);
     }
 

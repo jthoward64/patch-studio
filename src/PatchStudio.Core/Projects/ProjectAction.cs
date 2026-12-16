@@ -14,7 +14,8 @@ public closed record ProjectAction;
 /// <param name="Trait">The Trait's qualified name.</param>
 /// <param name="Records">The records to apply it to.</param>
 /// <param name="Recipe">The Recipe whose suggestion the user accepted, if any.</param>
-public sealed record ApplyTrait(string Trait, IReadOnlyList<FormKey> Records, string? Recipe = null) : ProjectAction;
+/// <param name="Because">The installed rule that decided the Recipe's suggestion, if one did.</param>
+public sealed record ApplyTrait(string Trait, IReadOnlyList<FormKey> Records, string? Recipe = null, Contract.Edits.RuleReason? Because = null) : ProjectAction;
 
 /// <summary>A gesture taking a Trait off, which <see cref="Patching.ProjectSession.Do"/> records as rules; never stored.</summary>
 /// <param name="Trait">The Trait's qualified name.</param>

@@ -315,6 +315,15 @@
   <data name="TraitsGivenByMany" xml:space="preserve">
     <value>Im Spiel gegeben von {0} Regeln</value>
   </data>
+  <data name="TraitsAppliedBy" xml:space="preserve">
+    <value>Angewendet durch {0}, {1}</value>
+  </data>
+  <data name="TraitsAppliedByMod" xml:space="preserve">
+    <value>Angewendet durch {0}, {1}, aus {2}</value>
+  </data>
+  <data name="TraitsAppliedByMany" xml:space="preserve">
+    <value>Angewendet durch {0} Regeln</value>
+  </data>
   <data name="ExportChoice" xml:space="preserve">
     <value>{0} auf {1} ({2})</value>
   </data>
@@ -629,6 +638,9 @@
   </data>
   <data name="SuggestionClash" xml:space="preserve">
     <value>Widerspricht {0}; einen davon annehmen</value>
+  </data>
+  <data name="SuggestionRule" xml:space="preserve">
+    <value>{0}, {1}</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>Frauenmodell</value>

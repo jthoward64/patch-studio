@@ -339,6 +339,15 @@
   <data name="TraitsGivenByMany" xml:space="preserve">
     <value>Даётся в игре правилами: {0}</value>
   </data>
+  <data name="TraitsAppliedBy" xml:space="preserve">
+    <value>Применено: {0}, {1}</value>
+  </data>
+  <data name="TraitsAppliedByMod" xml:space="preserve">
+    <value>Применено: {0}, {1}, из {2}</value>
+  </data>
+  <data name="TraitsAppliedByMany" xml:space="preserve">
+    <value>Применено правилами: {0}</value>
+  </data>
   <data name="ExportChoice" xml:space="preserve">
     <value>{0} в {1} ({2})</value>
   </data>
@@ -653,6 +662,9 @@
   </data>
   <data name="SuggestionClash" xml:space="preserve">
     <value>Конфликтует с {0}; примите одно из них</value>
+  </data>
+  <data name="SuggestionRule" xml:space="preserve">
+    <value>{0}, {1}</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>Женская модель</value>

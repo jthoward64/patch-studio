@@ -342,6 +342,15 @@
   <data name="TraitsGivenByMany" xml:space="preserve">
     <value>遊戲中由 {0} 條規則賦予</value>
   </data>
+  <data name="TraitsAppliedBy" xml:space="preserve">
+    <value>由 {0}、{1} 套用</value>
+  </data>
+  <data name="TraitsAppliedByMod" xml:space="preserve">
+    <value>由 {0}、{1} 套用，來自 {2}</value>
+  </data>
+  <data name="TraitsAppliedByMany" xml:space="preserve">
+    <value>由 {0} 條規則套用</value>
+  </data>
   <data name="ExportChoice" xml:space="preserve">
     <value>{0}，位於 {1}（{2}）</value>
   </data>
@@ -656,6 +665,9 @@
   </data>
   <data name="SuggestionClash" xml:space="preserve">
     <value>與 {0} 衝突；接受其中之一</value>
+  </data>
+  <data name="SuggestionRule" xml:space="preserve">
+    <value>{0}、{1}</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>女性模型</value>

@@ -16,9 +16,14 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Sex">Whose meshes it was measured on; null when it does not depend on them.</param>
 /// <param name="Pass">Which time Recipes were asked when it was suggested: 0 for the record as it stands, later for following from other suggestions.</param>
 /// <param name="Clash">The qualified name of another suggested Trait of its exclusive group; null when none.</param>
+/// <param name="Rule">The installed rule line that decided it, the same for each of the records; null when none did.</param>
 public sealed record SuggestionState(
-    SessionRecipe Recipe, SessionTrait Trait, IReadOnlyList<FormKey> Records, string Reason, MaleFemaleGender? Sex = null, int Pass = 0, string? Clash = null)
+    SessionRecipe Recipe, SessionTrait Trait, IReadOnlyList<FormKey> Records, string Reason, MaleFemaleGender? Sex = null, int Pass = 0, string? Clash = null,
+    RuleSource? Rule = null)
 {
+    /// <summary>The installed rule that decided it with its reason; null when none did.</summary>
+    public RuleReason? Because => Rule is { } rule ? new RuleReason(rule, Reason) : null;
+
     /// <summary>Whether it is suggested by the record as it stands, rather than following from other suggestions.</summary>
     public bool Guess => Pass == 0;
 }
@@ -65,14 +70,14 @@ public static class SuggestionStates
         var recipes = ask.Recipes;
         var groups = sessions.Traits.Where(t => t.Trait.Info.ExclusiveGroup is not null).ToLookup(t => t.Trait.Info.ExclusiveGroup!, StringComparer.Ordinal);
         var skipped = sessions.Traits.Where(t => ask.Skipped.Contains(t.Group)).ToLookup(t => t.Group, StringComparer.Ordinal);
-        // a suggestion from the women's meshes and one from the men's are separate rows
-        var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, int Pass, string? Clash), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
+        // a suggestion from the women's meshes and one from the men's are separate rows, as are those of different rule lines
+        var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, int Pass, string? Clash, RuleSource? Rule), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
         var finished = 0;
         foreach (var (record, found) in RecordsInParallel.Of(records, cancel).Select(r => (r, Finished(Suggest(sessions, groups, skipped, replay, ask, r, modlist, cancel)))))
         {
             foreach (var f in found)
             {
-                var key = (f.Suggestion.Trait, f.Suggestion.Sex, f.Pass, f.Clash);
+                var key = (f.Suggestion.Trait, f.Suggestion.Sex, f.Pass, f.Clash, f.Suggestion.Rule);
                 if (!byTrait[f.Recipe].TryGetValue(key, out var entry))
                 {
                     byTrait[f.Recipe][key] = entry = (f.Trait, [], f.Suggestion.Reason);
@@ -80,7 +85,7 @@ public static class SuggestionStates
                 entry.Records.Add(record.FormKey);
             }
         }
-        return [.. recipes.SelectMany((recipe, i) => byTrait[i].Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex, e.Key.Pass, e.Key.Clash)))];
+        return [.. recipes.SelectMany((recipe, i) => byTrait[i].Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex, e.Key.Pass, e.Key.Clash, e.Key.Rule)))];
 
         List<Found> Finished(List<Found> found)
         {
@@ -108,13 +113,13 @@ public static class SuggestionStates
             suggested.Contains(r.FormKey) || (replay.Traits.GetValueOrDefault(r.FormKey)?.ContainsKey(trait.QualifiedName) ?? false) || Present(trait, r));
     }
 
-    /// <summary>Accepts the suggestions but those that clash: one action per Recipe and Trait, for every record either is suggested for.</summary>
+    /// <summary>Accepts the suggestions but those that clash: one action per Recipe, Trait and rule line deciding it, for every record any is suggested for.</summary>
     /// <param name="states">Suggestions, such as those for several batches of records.</param>
     public static IReadOnlyList<ApplyTrait> Accepting(IEnumerable<SuggestionState> states) =>
         [
             .. states.Where(s => s.Clash is null)
-                .GroupBy(s => (Recipe: s.Recipe.QualifiedName, Trait: s.Trait.QualifiedName))
-                .Select(g => new ApplyTrait(g.Key.Trait, [.. g.SelectMany(s => s.Records).Distinct()], g.Key.Recipe)),
+                .GroupBy(s => (Recipe: s.Recipe.QualifiedName, Trait: s.Trait.QualifiedName, s.Because))
+                .Select(g => new ApplyTrait(g.Key.Trait, [.. g.SelectMany(s => s.Records).Distinct()], g.Key.Recipe, g.Key.Because)),
         ];
 
     // record by record, so the coverage one record's Recipes share is still cached when the next Recipe asks

@@ -54,6 +54,9 @@
   <data name="ReasonComplexSorter" xml:space="preserve">
     <value>Règle de Complex Sorter dans {0}</value>
   </data>
+  <data name="ReasonComplexSorterRule" xml:space="preserve">
+    <value>Règle de Complex Sorter {0} dans [{1}]</value>
+  </data>
   <data name="ReasonHandsOut" xml:space="preserve">
     <value>Donne {0}</value>
   </data>

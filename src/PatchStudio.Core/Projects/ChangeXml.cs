@@ -70,7 +70,12 @@ internal static class ChangeXml
         SetEffectValues c => Element("setEffectValues", [.. Optional(("effect", c.Effect?.ToString())), .. EffectValues(c.Magnitude, c.Area, c.Duration), .. Optional(("magnitudeFactor", c.MagnitudeFactor is { } f ? Real(f) : null))]),
         AddToEffectValues c => Element("addToEffectValues", [("effect", c.Effect.ToString()), .. EffectValues(c.Magnitude, c.Area, c.Duration)]),
         FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
-        HasTrait c => Element("hasTrait", [("trait", c.Trait), .. c.Recipe is { } recipe ? [("recipe", recipe)] : Array.Empty<(string, string)>()]),
+        HasTrait c => Element(
+            "hasTrait",
+            [
+                ("trait", c.Trait), .. Optional(("recipe", c.Recipe)), .. Optional(("source", c.Because?.Rule.Path)), .. Optional(("line", c.Because is { } b ? Whole(b.Rule.Line) : null)),
+                .. Optional(("reason", c.Because?.Reason)),
+            ]),
         NotTrait c => Element("notTrait", ("trait", c.Trait)),
         CarryField c => Element("carryField", ("field", c.Field)),
     };
@@ -134,7 +139,7 @@ internal static class ChangeXml
         "addToEffectValues" when Form(e, "effect") is { } effect => new AddToEffectValues(effect, RealOf(e, "magnitude"), WholeOf(e, "area"), WholeOf(e, "duration")),
         "frameworkAction" when Text(e, "framework") is { } framework && Text(e, "key") is { } key && Text(e, "value") is { } value =>
             new FrameworkAction(framework, key, value),
-        "hasTrait" when Text(e, "trait") is { } trait => new HasTrait(trait, Text(e, "recipe")),
+        "hasTrait" when Text(e, "trait") is { } trait => new HasTrait(trait, Text(e, "recipe"), Because(e)),
         "notTrait" when Text(e, "trait") is { } trait => new NotTrait(trait),
         "carryField" when Text(e, "field") is { } field => new CarryField(field),
         _ => null,
@@ -202,6 +207,9 @@ internal static class ChangeXml
         : null;
 
     private static string Whole(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static RuleReason? Because(XElement e) =>
+        Text(e, "source") is { } source && WholeOf(e, "line") is { } line && Text(e, "reason") is { } reason ? new RuleReason(new RuleSource(source, line), reason) : null;
 
     private static float? RealOf(XElement e, string attribute) => float.TryParse(Text(e, attribute), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
 

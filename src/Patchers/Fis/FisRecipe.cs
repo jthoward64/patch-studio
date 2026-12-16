@@ -56,22 +56,22 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
             return [];
         }
         var rules = new Rules(books.For(TagSet is { } tagSet && ask.Value(tagSet) is { Length: > 0 } picked ? picked : null), ask.Value(OwnRules), ask.Settings, ask.Modlist);
-        return (Packed(record, rules) ?? Guessed(record, rules) ?? Listed(record, 0, rules)) is var (keyword, reason)
+        return (Packed(record, rules) ?? Guessed(record, rules) ?? Listed(record, 0, rules)) is var (keyword, reason, rule)
             && keyword != config.Parse(name).First && !ask.Dismissed.Contains(Qualified(keyword))
-            ? [new Suggestion(Qualified(keyword), reason)]
+            ? [new Suggestion(Qualified(keyword), reason, Rule: rule)]
             : [];
     }
 
-    private (string Tag, string Reason)? Packed(IRecordContext record, Rules rules) =>
-        rules.Book is { } book && book.Tag(record, rules.Settings, rules.Seen) is var (tag, file) && config.Tags.Get(tag) is not null
-            ? (tag, Strings.FormatReasonComplexSorter(file))
+    private (string Tag, string Reason, RuleSource? Rule)? Packed(IRecordContext record, Rules rules) =>
+        rules.Book is { } book && book.Tag(record, rules.Settings, rules.Seen) is var (tag, source) && config.Tags.Get(tag) is not null
+            ? (tag, Strings.FormatReasonComplexSorterRule(source.Ident, source.Section), new RuleSource(source.File, source.Line))
             : null;
 
-    private (string Tag, string Reason)? Guessed(IRecordContext record, Rules rules) =>
-        rules.Own && Guess(record) is { } hit && hit.Tags.FirstOrDefault(t => config.Tags.Get(t) is not null) is { } tag ? (tag, hit.Reason) : null;
+    private (string Tag, string Reason, RuleSource? Rule)? Guessed(IRecordContext record, Rules rules) =>
+        rules.Own && Guess(record) is { } hit && hit.Tags.FirstOrDefault(t => config.Tags.Get(t) is not null) is { } tag ? (tag, hit.Reason, null) : null;
 
     // a named leveled list names what it hands out: the tag of the first entry that shows one or would be suggested one
-    private (string Tag, string Reason)? Listed(IRecordContext record, int depth, Rules rules)
+    private (string Tag, string Reason, RuleSource? Rule)? Listed(IRecordContext record, int depth, Rules rules)
     {
         if (record.Record is not ILeveledItemGetter list || depth > ListDepth)
         {
@@ -95,7 +95,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
             var tag = names.Through(rules.Seen).Visible(item) is { } shown && config.Parse(shown).First is { } own ? own : (Packed(item, rules) ?? Guessed(item, rules))?.Tag;
             if (tag is not null)
             {
-                return (tag, Strings.FormatReasonHandsOut(item.Name ?? item.EditorId ?? form.ToString()));
+                return (tag, Strings.FormatReasonHandsOut(item.Name ?? item.EditorId ?? form.ToString()), null);
             }
         }
         return null;

@@ -18,6 +18,22 @@ internal static class TraitTree
             _ => [],
         }).FirstOrDefault(r => r.DisplayName == label);
 
+    /// <returns>The tooltips of the Trait with that qualified name as a row, chip or entry, anywhere in the panel's layouts.</returns>
+    public static IEnumerable<string?> Tips(TraitsViewModel traits, string qualified) =>
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).SelectMany(n => n switch
+        {
+            TraitChecksViewModel checks => checks.Rows.Where(r => r.State.Trait.QualifiedName == qualified).Select(r => r.Tip),
+            TraitSelectViewModel select => [
+                .. select.Toggles.Where(r => r.State.Trait.QualifiedName == qualified).Select(r => r.Tip),
+                .. select.Dropdown.Options.Where(o => o.Key == qualified).Select(o => o.Tip),
+            ],
+            TraitListViewModel list => [
+                .. list.Chips.Where(r => r.State.Trait.QualifiedName == qualified).Select(r => r.Tip),
+                .. list.Choices.Where(o => o.Key == qualified).Select(o => o.Tip),
+            ],
+            _ => [],
+        });
+
     /// <returns>The group of checkboxes or radios holding the Trait with that name, anywhere in the panel's layouts.</returns>
     public static TraitChecksViewModel? Checks(TraitsViewModel traits, string trait) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitChecksViewModel>().FirstOrDefault(c => c.Rows.Any(r => r.State.Trait.Trait.Info.Name == trait));

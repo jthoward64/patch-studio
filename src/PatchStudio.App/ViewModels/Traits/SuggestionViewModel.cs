@@ -28,7 +28,7 @@ internal sealed class SuggestionViewModel(IReadOnlyList<SuggestionState> states,
     /// <summary>Why, whose meshes, whether it follows from other suggestions, what it clashes with, and how many records.</summary>
     public string Tip => string.Join('\n', ((IEnumerable<string?>)
     [
-        .. states.Select(s => s.Reason).Distinct(),
+        .. states.Select(s => s.Rule is { } rule ? Formats.Format(Formats.SuggestionRule, s.Reason, rule) : s.Reason).Distinct(),
         Sex,
         states.All(s => !s.Guess) ? Strings.SuggestionFollowsOn : null,
         ClashWarning,
@@ -38,7 +38,7 @@ internal sealed class SuggestionViewModel(IReadOnlyList<SuggestionState> states,
     public string? ClashWarning => clash is null ? null : Formats.Format(Formats.SuggestionClash, clash);
 
     public ReactiveCommand<Unit, Unit> Accept { get; } = ReactiveCommand.Create(() => act(
-        [.. states.GroupBy(s => s.Recipe.QualifiedName).Select(g => new ApplyTrait(g.First().Trait.QualifiedName, [.. g.SelectMany(s => s.Records).Distinct()], g.Key))]));
+        [.. states.GroupBy(s => (Recipe: s.Recipe.QualifiedName, s.Because)).Select(g => new ApplyTrait(g.First().Trait.QualifiedName, [.. g.SelectMany(s => s.Records).Distinct()], g.Key.Recipe, g.Key.Because))]));
 
     public ReactiveCommand<Unit, Unit> Dismiss { get; } = ReactiveCommand.Create(() => act(
         [.. states.GroupBy(s => s.Recipe.QualifiedName).Select(g => new DismissSuggestion(g.Key, g.First().Trait.QualifiedName, [.. g.SelectMany(s => s.Records).Distinct()]))]));

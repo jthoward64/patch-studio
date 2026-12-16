@@ -117,7 +117,7 @@ internal sealed class CsPlugin
             }
             else if (CsSectionKey.Of(name, plugin.Task, priority, order) is { } key)
             {
-                plugin._sets.TryAdd(key, CsRuleSet.Read(file, plugin.Id, lines, new CsReading(key.RecordType, settings), ref skipped));
+                plugin._sets.TryAdd(key, CsRuleSet.Read(file, plugin.Id, ini, name, new CsReading(key.RecordType, settings), ref skipped));
             }
         }
         plugin.Skipped = skipped;

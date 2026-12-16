@@ -15,14 +15,16 @@ internal static class EditRows
     /// <param name="edits">Each record with its name and its Edits in that order.</param>
     /// <param name="formName">A form's name or editor ID.</param>
     /// <param name="traitName">A Trait's name from its qualified name.</param>
+    /// <param name="modOf">The mod installing a file.</param>
     public static IReadOnlyList<EditRowViewModel> Of(
-        RecordKind kind, IEnumerable<(RecordSummary Record, string Name, IReadOnlyList<AppliedEdit> Edits)> edits, Func<FormKey, string> formName, Func<string, string> traitName) =>
+        RecordKind kind, IEnumerable<(RecordSummary Record, string Name, IReadOnlyList<AppliedEdit> Edits)> edits, Func<FormKey, string> formName, Func<string, string> traitName,
+        Func<string, string?> modOf) =>
     [
         .. edits.SelectMany(r => r.Edits.Select(edit =>
         {
             var words = ChangeText.Words(edit.Edit.Change, formName);
-            var (from, mod, file) = OriginText.Of(edit.Origin, traitName);
-            return new EditRowViewModel(r.Name, words.What, words.Value, from, mod, file, edit, kind, r.Record);
+            var (from, mod, file) = OriginText.Of(edit.Origin, traitName, modOf);
+            return new EditRowViewModel(r.Name, words.What, words.Value, from, mod, file, edit, kind, r.Record) { Reason = OriginText.Reason(edit.Origin) };
         })),
     ];
 }

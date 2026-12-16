@@ -4,6 +4,7 @@
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Resources;
 using Shouldly;
@@ -98,6 +99,29 @@ public sealed class EditsViewTests
         traits.Search.ShouldBeEmpty();
         traits.Layouts.Where(l => l.Revealed).ShouldHaveSingleItem().Title.ShouldBe(project.Session!.Patchers.Sessions.Single(s => s.Patcher.Id == "vanilla").Patcher.Name);
         await Ui.Until(() => traits.Layouts.All(l => !l.Revealed), "the mark to go").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AnEditOfATraitARecipesRuleAppliedNamesTheRuleAndItsModAndTheTraitsTipSaysSo() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        plate.Name = "Plate Cuirass";
+        game.Files("Sorting Rules", "Sorter/Rules.ini", "[Rules]\nheavy = yes\n");
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the plate to be listed").ConfigureAwait(true);
+        var because = new RuleReason(new RuleSource("Sorter/Rules.ini", 2), "Rule heavy in [Rules]");
+        await project.Act.Execute([new Core.Projects.ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey], "vanilla:sorted", because)]).ToTask().ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        var (document, traits) = (project.Document!, project.Traits!);
+        var applied = Formats.Format(Formats.TraitsAppliedByMod, because.Reason, because.Rule, "Sorting Rules");
+
+        await Ui.Until(() => Traits.TraitTree.Tips(traits, "vanilla:ArmorHeavy").Any(t => t?.Split('\n').Contains(applied) == true), "the Trait's tip naming the rule",
+            () => string.Join(" / ", Traits.TraitTree.Tips(traits, "vanilla:ArmorHeavy"))).ConfigureAwait(true);
+        document.ShowsEdits = true;
+        var edits = document.Edits;
+        await Ui.Until(() => edits.Rows.Any(r => r.Trait is not null), "the Trait's Edit", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        edits.Rows.Where(r => r.Trait is not null).Select(r => (r.Mod, r.File, r.Reason)).Distinct().ShouldBe([("Sorting Rules", "Sorter/Rules.ini:2", because.Reason)]);
     });
 
     [Fact]

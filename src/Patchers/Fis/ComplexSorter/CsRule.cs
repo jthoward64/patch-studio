@@ -11,6 +11,9 @@ internal sealed record CsRule(IReadOnlyList<CsCondition> Conditions, string Iden
 {
     private const string Special = "SPECIAL:";
 
+    /// <summary>Its line in its file, from 1; 0 when not known.</summary>
+    public int Line { get; init; }
+
     /// <param name="conditions">The conditions as written.</param>
     /// <param name="ident">The tag ident or the actions as written.</param>
     /// <param name="reading">The section it is in.</param>

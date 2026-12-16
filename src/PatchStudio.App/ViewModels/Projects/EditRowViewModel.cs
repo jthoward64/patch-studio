@@ -18,6 +18,9 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Summary">The record.</param>
 internal sealed record EditRowViewModel(string Record, string Change, string Value, string From, string Mod, string File, AppliedEdit Made, RecordKind Kind, RecordSummary Summary)
 {
+    /// <summary>Why the Recipe suggestion applying the Trait that made it was made, by the installed rule that decided it; null for none.</summary>
+    public string? Reason { get; init; }
+
     /// <summary>Whether it was made by hand, so can be changed or taken back here.</summary>
     public bool IsManual => Made.Origin.Own() is { ByHand: true };
 

@@ -28,6 +28,7 @@ internal static class Formats
     public static readonly CompositeFormat PluginMasterNotLoaded = CompositeFormat.Parse(Strings.PluginMasterNotLoaded);
     public static readonly CompositeFormat SuggestionRecords = CompositeFormat.Parse(Strings.SuggestionRecords);
     public static readonly CompositeFormat SuggestionClash = CompositeFormat.Parse(Strings.SuggestionClash);
+    public static readonly CompositeFormat SuggestionRule = CompositeFormat.Parse(Strings.SuggestionRule);
     public static readonly CompositeFormat ApplyingSuggestions = CompositeFormat.Parse(Strings.ApplyingSuggestions);
     public static readonly CompositeFormat TimeLeft = CompositeFormat.Parse(Strings.TimeLeft);
     public static readonly CompositeFormat SuggestionsLeftClashing = CompositeFormat.Parse(Strings.SuggestionsLeftClashing);
@@ -278,6 +279,9 @@ internal static class Formats
     public static readonly CompositeFormat TraitsGivenBy = CompositeFormat.Parse(Strings.TraitsGivenBy);
     public static readonly CompositeFormat TraitsGivenByMod = CompositeFormat.Parse(Strings.TraitsGivenByMod);
     public static readonly CompositeFormat TraitsGivenByMany = CompositeFormat.Parse(Strings.TraitsGivenByMany);
+    public static readonly CompositeFormat TraitsAppliedBy = CompositeFormat.Parse(Strings.TraitsAppliedBy);
+    public static readonly CompositeFormat TraitsAppliedByMod = CompositeFormat.Parse(Strings.TraitsAppliedByMod);
+    public static readonly CompositeFormat TraitsAppliedByMany = CompositeFormat.Parse(Strings.TraitsAppliedByMany);
     public static readonly CompositeFormat ExportNeedsPlugins = CompositeFormat.Parse(Strings.ExportNeedsPlugins);
     public static readonly CompositeFormat ExportTooManyNew = CompositeFormat.Parse(Strings.ExportTooManyNew);
     public static readonly CompositeFormat PatchersFailed = CompositeFormat.Parse(Strings.PatchersFailed);

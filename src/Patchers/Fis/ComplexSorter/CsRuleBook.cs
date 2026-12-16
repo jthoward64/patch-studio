@@ -179,13 +179,13 @@ internal sealed class CsRuleBook
         return new CsRuleBook(modlist, unread, new CsTargets(modlist), active, activation.Runnable, CsTagSet.Build(name, active, tags), name, sets);
     }
 
-    /// <summary>The tag item sorting gives a record of any type, and the file of the rule that decided it; null for none.</summary>
+    /// <summary>The tag item sorting gives a record of any type, and the rule that decided it; null for none.</summary>
     /// <param name="record">The record.</param>
     /// <param name="settings">The run's setting values by id; a plugin setting not among them takes its default.</param>
     /// <param name="seen">The modlist the record's links are read through, as <see cref="RecipeAsk.Modlist"/>.</param>
-    public (string Tag, string File)? Tag(IRecordContext record, IReadOnlyDictionary<string, object> settings, IModlistContext seen)
+    public (string Tag, CsSource Source)? Tag(IRecordContext record, IReadOnlyDictionary<string, object> settings, IModlistContext seen)
     {
-        if (Links(seen).For(record) is not { } item || Run(item, CsNames.ItemSorterTags, settings, ("", _active), null) is not var (ident, file) || ident is "" or "IGNORE")
+        if (Links(seen).For(record) is not { } item || Run(item, CsNames.ItemSorterTags, settings, ("", _active), null) is not ({ } ident and not ("" or "IGNORE"), { } source))
         {
             return null;
         }
@@ -193,7 +193,7 @@ internal sealed class CsRuleBook
         {
             ident += variant;
         }
-        return _tags.Resolve(ident) is { } tag ? (tag, file) : null;
+        return _tags.Resolve(ident) is { } tag ? (tag, source) : null;
     }
 
     /// <summary>
@@ -227,38 +227,41 @@ internal sealed class CsRuleBook
 
     // the task's prefilters keep the record, the first set giving an ident decides, and after-match sets may change it; without Complex
     // Sorter's own item sorting plugin, item sorting keeps a record no prefilter decides, as that plugin would
-    private (string Ident, string File)? Run(
+    // the ident with the rule giving it, null for none; the ident the shown tag stands for has no rule
+    private (string Ident, CsSource? Source)? Run(
         CsRecord item, string task, IReadOnlyDictionary<string, object> settings, (string Key, List<CsPlugin> Plugins) running, List<(CsEdit, CsRuleSet)>? applied,
         string? shown = null)
     {
         var state = new CsState("", settings, Section);
-        var decided = Sets(item, task, running, prefilter: true).Select(s => s.Decide(item, state)).FirstOrDefault(d => d is "IGNORE" or "KEEP");
+        var decided = Sets(item, task, running, prefilter: true).Select(s => s.Decide(item, state)?.Ident).FirstOrDefault(d => d is "IGNORE" or "KEEP");
         if (task == CsNames.ItemSorterTags && !running.Plugins.Any(p => p.Id.Equals(Core, StringComparison.OrdinalIgnoreCase)) ? decided == "IGNORE" : decided != "KEEP")
         {
             return null;
         }
-        var (ident, file) = ("", "");
+        var (ident, source) = ("", (CsSource?)null);
         foreach (var set in Sets(item, task, running, prefilter: false))
         {
-            if (set.Decide(item, state, applied) is { } found)
+            if (set.Decide(item, state, applied) is var (found, rule))
             {
-                (ident, file) = (found, set.File);
+                (ident, source) = (found, Source(found, set, rule));
                 break;
             }
         }
         if (shown is not null && _tags.Resolve(ident) != shown && _tags.Direct(shown) is { } picked)
         {
-            ident = picked;
+            (ident, source) = (picked, null);
         }
         foreach (var set in Sets(item, task, running, prefilter: false, afterMatch: true))
         {
-            if (set.Decide(item, state with { Ident = ident is "IGNORE" ? "" : ident }, applied) is { } found)
+            if (set.Decide(item, state with { Ident = ident is "IGNORE" ? "" : ident }, applied) is var (found, rule))
             {
-                (ident, file) = (found, set.File);
+                (ident, source) = (found, Source(found, set, rule));
             }
         }
-        return (ident, file);
+        return (ident, source);
     }
+
+    private static CsSource Source(string ident, CsRuleSet set, CsRule rule) => new(ident, set.File, set.Section, rule.Line);
 
     // a group's sets as CustomRuleSets.getProccessingRuleSetsArray orders them: by priority, then priority(N), the highest first, then the
     // order they were read in, later plugins first; a plugin's sections for one mod and the rule files for one mod only for that mod's records
@@ -295,13 +298,17 @@ internal sealed class CsRuleBook
             var sets = new List<CsRuleSet>();
             foreach (var wanted in new[] { key.Type, CsPath.AnyType })
             {
-                foreach (var (name, lines) in RuleFile(key.Path)?.Sections ?? [])
+                if (RuleFile(key.Path) is not { } ini)
+                {
+                    continue;
+                }
+                foreach (var (name, _) in ini.Sections)
                 {
                     if (CsNames.Typed([.. name.Split(':')]) is var (named, isPrefilter, sectionType)
                         && (named ?? CsNames.ItemSorterTags).Equals(key.Task, StringComparison.OrdinalIgnoreCase) && isPrefilter == key.Prefilter && sectionType == wanted)
                     {
                         var skipped = 0;
-                        sets.Add(CsRuleSet.Read(key.Path, "", lines, new CsReading(wanted, null), ref skipped));
+                        sets.Add(CsRuleSet.Read(key.Path, "", ini, name, new CsReading(wanted, null), ref skipped));
                     }
                 }
             }

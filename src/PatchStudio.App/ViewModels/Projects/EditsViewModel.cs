@@ -243,7 +243,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
                 edits.Add((row.Record, row.Name, [.. made[record.FormKey], .. session.Baseline(record)]));
             }
             var forms = edits.SelectMany(e => e.Item3).Select(e => e.Edit.Change).ToList();
-            return EditRows.Of(kind, edits, FormNames.Of(session, ChangeText.Forms(forms)), session.Patchers.TraitName);
+            return EditRows.Of(kind, edits, FormNames.Of(session, ChangeText.Forms(forms)), session.Patchers.TraitName, session.Modlist.ModOf);
         }, cancel).ConfigureAwait(false);
     }
 }

@@ -342,6 +342,15 @@
   <data name="TraitsGivenByMany" xml:space="preserve">
     <value>ゲーム内で{0}件のルールにより付与</value>
   </data>
+  <data name="TraitsAppliedBy" xml:space="preserve">
+    <value>{0}、{1}により適用</value>
+  </data>
+  <data name="TraitsAppliedByMod" xml:space="preserve">
+    <value>{0}、{1}により適用（{2}より）</value>
+  </data>
+  <data name="TraitsAppliedByMany" xml:space="preserve">
+    <value>{0}件のルールにより適用</value>
+  </data>
   <data name="ExportChoice" xml:space="preserve">
     <value>{1}の{0}（{2}）</value>
   </data>
@@ -656,6 +665,9 @@
   </data>
   <data name="SuggestionClash" xml:space="preserve">
     <value>{0}と競合します。どちらかを承認します</value>
+  </data>
+  <data name="SuggestionRule" xml:space="preserve">
+    <value>{0}、{1}</value>
   </data>
   <data name="SuggestionFemale" xml:space="preserve">
     <value>女性モデル</value>

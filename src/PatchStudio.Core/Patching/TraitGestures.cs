@@ -40,10 +40,10 @@ public static class TraitGestures
             switch (step[i])
             {
                 case ApplyTrait apply:
-                    Set(apply.Trait, apply.Records, on: true, apply.Recipe);
+                    Set(apply.Trait, apply.Records, on: true, apply.Recipe, apply.Because);
                     break;
                 case RemoveTrait remove:
-                    Set(remove.Trait, remove.Records, on: false, null);
+                    Set(remove.Trait, remove.Records, on: false, null, null);
                     break;
                 case RestoreKeyword restore:
                     foreach (var taken in TakeBack(Live(), restore.Records, c => c is RemoveKeyword removed && removed.Keyword == restore.Keyword).ToList())
@@ -58,7 +58,7 @@ public static class TraitGestures
         }
         return resolved;
 
-        void Set(string trait, IReadOnlyList<FormKey> records, bool on, string? recipe)
+        void Set(string trait, IReadOnlyList<FormKey> records, bool on, string? recipe, RuleReason? because)
         {
             if (records.Count == 0)
             {
@@ -73,7 +73,7 @@ public static class TraitGestures
             var left = records.Where(r => (after.Traits.GetValueOrDefault(r)?.ContainsKey(trait) ?? false) != on).ToList();
             if (left.Count > 0)
             {
-                Resolved(new AddRule(new Rule(FormSets.Filter(left), [on ? new HasTrait(trait, recipe) : new NotTrait(trait)])));
+                Resolved(new AddRule(new Rule(FormSets.Filter(left), [on ? new HasTrait(trait, recipe, because) : new NotTrait(trait)])));
             }
             foreach (var kept in on ? [] : (given?.Invoke(trait, records, resolved) ?? []).GroupBy(k => k.Keyword))
             {

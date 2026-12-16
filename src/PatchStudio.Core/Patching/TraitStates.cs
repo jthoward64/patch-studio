@@ -16,6 +16,7 @@ namespace PatchStudio.Core.Patching;
 /// <param name="UsedOn">The Trait's <see cref="Contract.ITrait.UsedOn"/>.</param>
 /// <param name="RecordTypes">The types of <paramref name="Records"/>.</param>
 /// <param name="GivenBy">The runtime rules that give it where it is present, not applied and not from the load order.</param>
+/// <param name="AppliedBy">The installed rules that decided the Recipe suggestions applying it where it is applied, each once.</param>
 public sealed record TraitState(
     SessionTrait Trait,
     IReadOnlyList<FormKey> Records,
@@ -24,7 +25,8 @@ public sealed record TraitState(
     IReadOnlySet<FormKey> OriginalOn,
     IReadOnlySet<string>? UsedOn = null,
     IReadOnlySet<string>? RecordTypes = null,
-    IReadOnlyList<RuntimeOrigin>? GivenBy = null)
+    IReadOnlyList<RuntimeOrigin>? GivenBy = null,
+    IReadOnlyList<AppliedRule>? AppliedBy = null)
 {
     /// <summary>How the record types the load order uses it on match the records' types.</summary>
     public TraitFit Fit =>
@@ -66,7 +68,20 @@ public static class TraitStates
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static IReadOnlyList<TraitState> For(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
-        CancellationToken cancel = default)
+        CancellationToken cancel = default) =>
+        For(sessions, replay, records, modlist, baseline, null, cancel);
+
+    /// <summary>The Traits that apply to any of the records, with how many have each and the mods installing the rules that applied them; a Trait that throws is left out.</summary>
+    /// <param name="sessions">The installed patchers.</param>
+    /// <param name="replay">The project's Edits and applied Traits.</param>
+    /// <param name="records">The selected records, as the load order leaves them.</param>
+    /// <param name="modlist">Resolves keywords named by editor ID.</param>
+    /// <param name="baseline">What runtime frameworks do to a record, before the project's Edits.</param>
+    /// <param name="modOf">The mod installing a file; null to name none.</param>
+    /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
+    public static IReadOnlyList<TraitState> For(
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
+        Func<string, string?>? modOf, CancellationToken cancel = default)
     {
         var effective = Effective(replay, records, modlist, baseline, cancel);
         var original = records.ToDictionary(r => r.FormKey);
@@ -91,8 +106,13 @@ public static class TraitStates
                     ? baseline(r).Where(b => edits.Contains(b.Edit)).Select(b => b.Origin).OfType<RuntimeOrigin>()
                     : [])
                 .Distinct().ToList();
+            List<AppliedRule> appliedBy =
+            [
+                .. applied.SelectMany(r => replay.EditsOn[r]).Select(e => e.Origin.Own()).Where(o => o?.Trait == trait.QualifiedName)
+                    .Select(o => AppliedRule.Of(o!.Rule, trait.QualifiedName)).OfType<RuleReason>().Distinct().Select(b => new AppliedRule(b, modOf?.Invoke(b.Rule.Path))),
+            ];
             return new TraitState(
-                trait, [.. applicable.Select(r => r.FormKey)], applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet(), givenBy);
+                trait, [.. applicable.Select(r => r.FormKey)], applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet(), givenBy, appliedBy);
         }
     }
 

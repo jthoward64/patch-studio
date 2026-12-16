@@ -160,7 +160,7 @@ internal sealed class TraitsTab : IDisposable
             var manual = ManualEdits.State(records, replay, session.Modlist, session.Writers);
             IReadOnlyList<(FormKey, FlagKind)> flags = [.. records.Select(r => (r.FormKey, replay.Flags.GetValueOrDefault(r.FormKey)))];
             return (new TraitSelection(
-                TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, cancel), session.Patchers.Layouts, records, manual,
+                TraitStates.For(session.Patchers, replay, records, session.Modlist, session.Baseline, session.Modlist.ModOf, cancel), session.Patchers.Layouts, records, manual,
                 manual.Links.Keys.ToDictionary(l => l, l => LinkChoices.Of(LinkTargets.Of(session, l, records))),
                 manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kind("Keyword")).Records.Where(k => k.Type == "AttachPoint")],
                 PropertyForms(session, manual),

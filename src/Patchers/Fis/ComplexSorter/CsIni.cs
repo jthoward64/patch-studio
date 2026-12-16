@@ -10,6 +10,7 @@ namespace PatchStudio.Patchers.Fis.ComplexSorter;
 internal sealed class CsIni
 {
     private readonly List<(string Name, List<(string Key, string Value)> Lines)> _sections = [];
+    private readonly Dictionary<string, List<int>> _numbers = [with(StringComparer.OrdinalIgnoreCase)];
 
     public IEnumerable<(string Name, IReadOnlyList<(string Key, string Value)> Lines)> Sections =>
         _sections.Select(s => (s.Name, (IReadOnlyList<(string, string)>)s.Lines));
@@ -18,6 +19,9 @@ internal sealed class CsIni
     public IReadOnlyList<(string Key, string Value)> Section(string name) =>
         _sections.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)).Lines ?? [];
 
+    /// <summary>The file line, from 1, of each of a section's lines; empty when there is none.</summary>
+    public IReadOnlyList<int> Numbers(string name) => _numbers.GetValueOrDefault(name) ?? [];
+
     public string? Get(string section, string key) =>
         Section(section).FirstOrDefault(l => string.Equals(l.Key, key, StringComparison.OrdinalIgnoreCase)) is { Key: not null } line ? line.Value : null;
 
@@ -25,10 +29,13 @@ internal sealed class CsIni
     {
         var ini = new CsIni();
         List<(string, string)>? lines = null;
+        List<int>? numbers = null;
+        var number = 0;
         Dictionary<string, string> firsts = [with(StringComparer.OrdinalIgnoreCase)];
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         while (reader.ReadLine() is { } raw)
         {
+            number++;
             var line = raw.Trim().TrimStart('﻿');
             if (line.Length == 0 || line[0] == ';')
             {
@@ -37,11 +44,14 @@ internal sealed class CsIni
             if (line[0] == '[' && line.IndexOf(']', StringComparison.Ordinal) is > 0 and var close)
             {
                 var name = line[1..close].Trim();
-                lines = seen.Add(name) ? [] : null;
+                (lines, numbers) = (null, null);
                 firsts = [with(StringComparer.OrdinalIgnoreCase)];
-                if (lines is not null)
+                if (seen.Add(name))
                 {
+                    lines = [];
+                    numbers = [];
                     ini._sections.Add((name, lines));
+                    ini._numbers[name] = numbers;
                 }
                 continue;
             }
@@ -50,6 +60,7 @@ internal sealed class CsIni
                 var key = line[..equals].Trim();
                 var value = Unquoted(line[(equals + 1)..].Trim());
                 lines.Add((key, firsts.TryAdd(key, value) ? value : firsts[key]));
+                numbers!.Add(number);
             }
         }
         return ini;

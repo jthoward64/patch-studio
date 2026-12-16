@@ -91,8 +91,8 @@ internal sealed class FrameworkLayers
             return runtime;
         }
         var change = Canonical(edit.Change);
-        var (layer, applied) = _written[edit.Target].LastOrDefault(w => w.Layer.Framework == framework && Canonical(w.Edit.Edit.Change) == change);
-        return applied?.Origin is ProjectOrigin project ? new LayerOrigin(layer.Id, project, runtime) : runtime;
+        var applied = _written[edit.Target].LastOrDefault(w => w.Layer.Framework == framework && Canonical(w.Edit.Edit.Change) == change).Edit;
+        return applied?.Origin is ProjectOrigin project ? new LayerOrigin(project, runtime) : runtime;
     }
 
     private static Dictionary<string, byte[]> Export(
@@ -120,7 +120,7 @@ internal sealed class FrameworkLayers
 
     private static bool Same(AppliedEdit first, AppliedEdit second) =>
         first.Edit == second.Edit
-        && first.Origin is ProjectOrigin a && second.Origin is ProjectOrigin b && ReferenceEquals(a.Rule, b.Rule) && a.Trait == b.Trait && a.Recipe == b.Recipe;
+        && first.Origin is ProjectOrigin a && second.Origin is ProjectOrigin b && ReferenceEquals(a.Rule, b.Rule) && a.Trait == b.Trait && a.Recipe == b.Recipe && a.Layer == b.Layer;
 
     private static bool SameFiles(IReadOnlyDictionary<string, byte[]> first, IReadOnlyDictionary<string, byte[]> second) =>
         first.Count == second.Count && first.All(f => second.TryGetValue(f.Key, out var other) && f.Value.AsSpan().SequenceEqual(other));

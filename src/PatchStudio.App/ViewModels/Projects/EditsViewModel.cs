@@ -50,11 +50,9 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         RemoveFromLayer = ReactiveCommand.CreateFromTask(
             async () =>
             {
-                var open = await _session.ConfigureAwait(true);
                 List<ProjectAction> masks =
                 [
-                    .. SelectedRows.Where(r => r.Made.Origin.Own() is not null)
-                        .Select(r => (Layer: open.LayerOf(r.Made.Origin.Own()!.Rule), Entry: new MaskEntry(r.Made.Edit.Target, r.Made.Edit.Change)))
+                    .. SelectedRows.Select(r => (r.Made.Origin.Own()?.Layer, Entry: new MaskEntry(r.Made.Edit.Target, r.Made.Edit.Change)))
                         .Where(m => m.Layer is not null)
                         .GroupBy(m => m.Layer!, StringComparer.Ordinal)
                         .Select(g => new MaskEdits(g.Key, [.. g.Select(m => m.Entry)])),

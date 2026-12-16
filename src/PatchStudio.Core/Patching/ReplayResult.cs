@@ -14,6 +14,7 @@ public sealed class ReplayResult
     private readonly Lazy<IReadOnlyList<AppliedEdit>> _edits;
     private readonly Lazy<IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)>> _written;
     private readonly Lazy<ILookup<FormKey, AppliedEdit>> _allOn;
+    private readonly Lazy<ILookup<string, AppliedEdit>> _byLayer;
     private readonly Lazy<IReadOnlyDictionary<Rule, IReadOnlyList<FormKey>>> _matched;
     // each step's position when the result was made
     private readonly IReadOnlyDictionary<ReplayStep, int> _positions;
@@ -27,6 +28,7 @@ public sealed class ReplayResult
         _edits = new(() => [.. state.Ordered(positions).SelectMany(o => o.Edits)]);
         _written = new(() => [.. state.Ordered(positions).SelectMany(o => o.Written)]);
         _allOn = new(() => Written.Count == 0 ? EditsOn : All.ToLookup(e => e.Edit.Target));
+        _byLayer = new(() => All.Where(e => e.Origin.Own()?.Layer is not null).ToLookup(e => e.Origin.Own()!.Layer!, StringComparer.Ordinal));
         _matched = new(() => Matches(state, positions));
     }
 
@@ -51,6 +53,9 @@ public sealed class ReplayResult
 
     /// <summary>The Edits of <see cref="All"/> on each record, a plugin's before those frameworks apply.</summary>
     public ILookup<FormKey, AppliedEdit> AllOn => _allOn.Value;
+
+    /// <summary>The Edits of <see cref="All"/> by the ID of the layer whose rule makes them.</summary>
+    public ILookup<string, AppliedEdit> ByLayer => _byLayer.Value;
 
     /// <summary>The Traits applied to each record, by qualified name, with the Recipe that applied each.</summary>
     public IReadOnlyDictionary<FormKey, IReadOnlyDictionary<string, string?>> Traits => State.Traits;

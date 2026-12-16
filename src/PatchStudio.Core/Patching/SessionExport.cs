@@ -94,7 +94,7 @@ internal sealed class SessionExport
     // each target's layers written by its writer alone, the Plugin target's as the format and layout say
     private ExportPlan Plan(ExportFormat format, SessionState state, PluginLayout layout)
     {
-        var edits = LayerContent.EditsByLayer(state.Project, state.Replay);
+        var edits = state.Replay.ByLayer;
         var writers = WritersOf(state.Frameworks.Patchers, layout);
         IWriter? WriterOf(string target) =>
             writers.FirstOrDefault(w => w.Info.Id == (target == EspWriter.Id && format == ExportFormat.Spriggit ? SpriggitWriter.Id : target));

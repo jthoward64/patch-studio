@@ -75,7 +75,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
                 }
                 break;
             default:
-                _changes.Add((position, new AppliedEdit(new Edit(record.FormKey, change), new ProjectOrigin(rule)), Runtime(step)));
+                _changes.Add((position, new AppliedEdit(new Edit(record.FormKey, change), new ProjectOrigin(rule, Layer: step.Layer?.Id)), Runtime(step)));
                 // a framework applies its Edits in game after every plugin's, so the steps' filters do not see them
                 if (Runtime(step) is null)
                 {
@@ -110,7 +110,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
         var expanded = sessions.Expand(record, installed.Select(t => t.Trait!))
             .Where(e => masks.For(placed[e.Trait.QualifiedName].Layer, record.FormKey)?.Leaves(e.Edit.Change) != true)
             .Select(e => placed[e.Trait.QualifiedName] is var by
-                ? (by.Position, Kind: 0, Edit: new AppliedEdit(e.Edit, new ProjectOrigin(by.Rule, e.Trait.QualifiedName, by.Recipe)), by.Runtime)
+                ? (by.Position, Kind: 0, Edit: new AppliedEdit(e.Edit, new ProjectOrigin(by.Rule, e.Trait.QualifiedName, by.Recipe, by.Layer)), by.Runtime)
                 : default);
         return [.. expanded.Concat(_changes.Select(c => (c.Position, Kind: 1, c.Edit, c.Runtime))).OrderBy(e => e.Position).ThenBy(e => e.Kind).Select(e => (e.Edit, e.Runtime))];
     }

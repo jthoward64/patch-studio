@@ -35,7 +35,7 @@ public sealed class FrameworkLayerTests
         var applied = session.Baseline(Game.Context(session, game.Hood)).ShouldHaveSingleItem();
         applied.Edit.ShouldBe(written.Edit);
         var origin = applied.Origin.ShouldBeOfType<LayerOrigin>();
-        (origin.Layer, origin.Project, origin.Runtime.Framework, origin.Runtime.Rule.Line).ShouldBe(("f", written.Origin, Framework, 1));
+        (origin.Layer!, origin.Project, origin.Runtime.Framework, origin.Runtime.Rule.Line).ShouldBe(("f", written.Origin, Framework, 1));
         origin.Own()!.ByHand.ShouldBeTrue();
         session.Baseline(Game.Context(session, game.Boots)).ShouldBeEmpty();
         session.Plan(ExportFormat.Plugin).Assignments.SelectMany(a => a.Edits).Select(e => e.Edit).ShouldBe([written.Edit]);
@@ -428,6 +428,23 @@ public sealed class FrameworkLayerTests
         using var tree = new TempTree();
         ProjectFolder.Save(tree.Path("P"), session.Project);
         ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single(l => l.Id == "g").Mask.ShouldBe(session.Project.Layers.Single(l => l.Id == "g").Mask);
+    }
+
+    [Fact]
+    public void ARuleTwoLayersHoldIsEachLayersOwnInBoth()
+    {
+        using var game = new Game();
+        var rule = Rule.For(new Edit(game.Hood, new SetName("Hood")));
+        var project = Layered(active: "p") with
+        {
+            Layers = [new RulesLayer("p", "Plugin", EspWriter.Id, [rule], []) { Mask = [new MaskEntry(game.Hood)] }, new RulesLayer("g", "Other", EspWriter.Id, [rule], [])],
+            Stack = [new LayerItem("p"), new LayerItem("g")],
+        };
+        var session = game.Open(project);
+
+        session.ContentOf("g").Edits.ShouldBe(1);
+        session.ContentOf("p").Edits.ShouldBe(0);
+        session.Replay.Edits.Select(e => e.Origin.Own()!.Layer).ShouldBe(["g"]);
     }
 
     [Fact]

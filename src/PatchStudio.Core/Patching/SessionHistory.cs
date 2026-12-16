@@ -197,7 +197,7 @@ internal sealed class SessionHistory
         }
         var made = added.Count == 0
             ? []
-            : state.Replay.All.Where(e => e.Origin.Own() is { } own && added.Contains(own.Rule) && !before.AllOn[e.Edit.Target].Any(b => b.Edit == e.Edit)).Select(e => e.Edit).Distinct().ToList();
+            : state.Replay.ByLayer[layer.Id].Where(e => added.Contains(e.Origin.Own()!.Rule) && !before.AllOn[e.Edit.Target].Any(b => b.Edit == e.Edit)).Select(e => e.Edit).Distinct().ToList();
         var writers = _writers();
         bool HoldsAll(Contract.IWriter writer, IEnumerable<Contract.Edits.Edit> edits) => (!creates || writer.Info.CreatesRecords) && edits.All(e => Holds(writer, e));
         var own = writers.FirstOrDefault(w => w.Info.Id == layer.Target);
@@ -236,7 +236,7 @@ internal sealed class SessionHistory
     {
         var project = _history.Current;
         var writers = _writers();
-        var retyped = LayerRetype.Retype(project, layers, target, LayerContent.EditsByLayer(project, State.Replay), writers, Holds);
+        var retyped = LayerRetype.Retype(project, layers, target, State.Replay.ByLayer, writers, Holds);
         var moved = retyped.Layers.Count > project.Layers.Count;
         if (moved && project.Layers.FirstOrDefault(l => layers.Contains(l.Id) && l.Run is not null) is { } generated)
         {
@@ -251,7 +251,7 @@ internal sealed class SessionHistory
     {
         var state = State;
         var project = state.Project;
-        var retyped = LayerRetype.Retype(project, layers, target, LayerContent.EditsByLayer(project, state.Replay), _writers(), Holds);
+        var retyped = LayerRetype.Retype(project, layers, target, state.Replay.ByLayer, _writers(), Holds);
         var made = retyped.Layers.Where(l => !project.Layers.Any(o => o.Id == l.Id)).ToList();
         return (made.Sum(l => l.Rules.Count), made.Sum(l => l.Created.Count), made.FirstOrDefault()?.Target);
     }
@@ -260,7 +260,7 @@ internal sealed class SessionHistory
     public IReadOnlyList<Contract.Problem> LayerProblems(SessionState state) => _layerProblems.GetValue(state, s =>
     {
         var writers = _writers();
-        var edits = LayerContent.EditsByLayer(s.Project, s.Replay);
+        var edits = s.Replay.ByLayer;
         return
         [
             .. s.Project.Enabled.Where(l => l.Run?.Generator == "import:rules").Select(l => (Layer: l, Files: StillInstalled(l)))
@@ -442,8 +442,7 @@ internal sealed class SessionHistory
         var records = masked.Mask.Select(m => m.Record).ToHashSet();
         _records.Resolve(records);
         var trial = _replay.Trial(bare.Actions, state.Frameworks.Patchers, records, LayerMasks.Of(bare));
-        var own = masked.Rules.ToHashSet(ReferenceEqualityComparer.Instance);
-        var given = trial.All.Where(e => e.Origin.Own() is { } o && own.Contains(o.Rule)).ToLookup(e => e.Edit.Target);
+        var given = trial.ByLayer[layer].ToLookup(e => e.Edit.Target);
         var traits = masked.Rules.SelectMany(r => r.Changes.OfType<Contract.Edits.HasTrait>()).Select(t => t.Trait).ToHashSet(StringComparer.Ordinal);
         bool Used(MaskEntry entry) => entry.Part is not { } part
             ? given[entry.Record].Any() || (trial.Traits.GetValueOrDefault(entry.Record)?.Keys.Any(traits.Contains) ?? false)

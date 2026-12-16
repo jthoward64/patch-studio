@@ -19,7 +19,8 @@ public closed record EditOrigin
 /// <param name="Rule">The rule; for a Trait, the one that last applied it.</param>
 /// <param name="Trait">The Trait's qualified name; null for an Edit the rule makes itself, such as one the user made directly on a record.</param>
 /// <param name="Recipe">The Recipe that applied the Trait, if one did.</param>
-public sealed record ProjectOrigin(Contract.Rules.Rule Rule, string? Trait = null, string? Recipe = null) : EditOrigin
+/// <param name="Layer">The ID of the layer holding the rule; null for a rule replayed outside any layer.</param>
+public sealed record ProjectOrigin(Contract.Rules.Rule Rule, string? Trait = null, string? Recipe = null, string? Layer = null) : EditOrigin
 {
     /// <summary>Whether the rule makes the Edit itself rather than through a Trait.</summary>
     public bool ByHand => Trait is null;
@@ -32,10 +33,13 @@ public sealed record ProjectOrigin(Contract.Rules.Rule Rule, string? Trait = nul
 public sealed record RuntimeOrigin(string Framework, Contract.RuleSource Rule, string? Mod) : EditOrigin;
 
 /// <summary>An Edit a framework applies in game from a layer of the project's it reads as written.</summary>
-/// <param name="Layer">The layer's ID.</param>
 /// <param name="Project">The rule of the layer's that makes it.</param>
 /// <param name="Runtime">The line of the written layer the framework applies it from.</param>
-public sealed record LayerOrigin(string Layer, ProjectOrigin Project, RuntimeOrigin Runtime) : EditOrigin;
+public sealed record LayerOrigin(ProjectOrigin Project, RuntimeOrigin Runtime) : EditOrigin
+{
+    /// <summary>The layer's ID.</summary>
+    public string? Layer => Project.Layer;
+}
 
 /// <param name="Edit">The Edit.</param>
 /// <param name="Origin">What produced it.</param>

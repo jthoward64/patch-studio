@@ -334,7 +334,7 @@ public sealed class ProjectSession
     {
         var state = _history.State;
         var replay = counted.Enabled.Count == state.Project.Enabled.Count ? state.Replay : _history.Trial(counted.Actions, records);
-        return LayerContent.EditsByLayer(counted, replay).SelectMany(l => l).ToLookup(e => e.Edit.Target);
+        return replay.ByLayer.SelectMany(l => l).ToLookup(e => e.Edit.Target);
     }
 
     // the version a generator would run at now; null when it is gone
@@ -366,12 +366,9 @@ public sealed class ProjectSession
     public (IReadOnlySet<FormKey> Records, int Edits) ContentOf(string layer)
     {
         var state = _history.State;
-        var edits = LayerContent.EditsByLayer(state.Project, state.Replay)[layer].ToList();
+        var edits = state.Replay.ByLayer[layer].ToList();
         return (edits.Select(e => e.Edit.Target).ToHashSet(), edits.Count);
     }
-
-    /// <summary>The enabled layer holding the rule; null when none does.</summary>
-    public string? LayerOf(Contract.Rules.Rule rule) => _history.State.Project.Enabled.FirstOrDefault(l => l.Rules.Contains(rule, ReferenceEqualityComparer.Instance))?.Id;
 
     /// <inheritdoc cref="SessionHistory.UnusedMask"/>
     public IReadOnlyList<MaskEntry> UnusedMask(string layer) => _history.UnusedMask(layer);

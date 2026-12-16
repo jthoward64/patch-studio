@@ -103,7 +103,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
-            Synthesis.SynthesisRunner.Available ? _synthesis.AddAsync : null, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync);
+            Synthesis.SynthesisRunner.Available ? _synthesis.AddAsync : null, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
+            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning));
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;

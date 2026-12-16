@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda;
@@ -403,6 +404,7 @@ public sealed class RunRecipesTests
         var hand = session.Project.ActiveLayer!;
         var type = "p:guess";
         List<string> opened = [];
+        List<bool> rowRerunOffered = [];
         var go = true;
         using var asked = project.AskRunRecipes.RegisterHandler(context =>
         {
@@ -411,6 +413,7 @@ public sealed class RunRecipesTests
                 context.Input.Selected = context.Input.Types.Single(t => t.Id == type);
             }
             opened.Add(context.Input.Selected.Id);
+            rowRerunOffered.Add(project.Layers.Rerun.CanExecute.FirstAsync().Wait());
             context.Input.Selected.Settings.OfType<ToggleSettingViewModel>().SingleOrDefault()?.IsOn = true;
             foreach (var group in context.Input.Selected.Groups)
             {
@@ -435,6 +438,7 @@ public sealed class RunRecipesTests
         await project.RerunStale.Execute().ToTask().ConfigureAwait(true);
 
         opened.ShouldBe(["p:guess", "r:marks"]);
+        rowRerunOffered.TakeLast(2).ShouldBe([false, false]);
         runs.ShouldAllBe(l => !session.StalenessOf(l).Stale);
         var ran = runs.Select(l => session.Project.Layers.Single(x => x.Id == l).Run!.Ran).ToList();
         ran[0].ShouldBeLessThanOrEqualTo(ran[1]);

@@ -203,10 +203,11 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="addSynthesis">Runs a Synthesis patcher into a new layer; null where patchers cannot be built.</param>
     /// <param name="filter">Narrows the record list to a layer's records, by its ID and name.</param>
     /// <param name="showEdits">Shows a layer's Edits, by its ID and name.</param>
+    /// <param name="canRerun">Whether a layer can be run again now, such as while no other work runs; always when null.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed,
         Func<string, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
-        Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null)
+        Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null)
     {
         OffersSynthesis = addSynthesis is not null;
         AddSynthesis = ReactiveCommand.CreateFromTask(() => addSynthesis?.Invoke() ?? Task.CompletedTask);
@@ -219,7 +220,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         });
         FilterRecords = ReactiveCommand.Create<LayerRow>(r => filter?.Invoke(r.Id, r.Name));
         ShowEdits = ReactiveCommand.CreateFromTask<LayerRow>(r => showEdits?.Invoke(r.Id, r.Name) ?? Task.CompletedTask);
-        Rerun = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id) ?? Task.CompletedTask);
+        Rerun = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id) ?? Task.CompletedTask, canRerun);
         (_session, _project, _change) = (session, project, change);
         _refresh = changed.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Refresh());
         // a run of changes asks once, after the last

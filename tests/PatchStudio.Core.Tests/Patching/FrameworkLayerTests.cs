@@ -610,6 +610,20 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public async Task AWriterThatFailsPartwayIsTheLayersOneProblemRatherThanTheFilesItLeftBehind()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, fails: true));
+
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        await session.Settled();
+
+        session.Baseline(session.Resolved([game.Hood])[0]).ShouldBeEmpty();
+        var failed = session.LayerProblems.ShouldHaveSingleItem().ShouldBeOfType<WriterFailed>();
+        failed.Writer.Id.ShouldBe(Framework);
+    }
+
+    [Fact]
     public async Task ARecordReadBackOtherwiseIsCountedAgainOnceAChangeReachesIt()
     {
         using var game = new Game();
@@ -746,16 +760,16 @@ public sealed class FrameworkLayerTests
 
     // writes each keyword it is given as a line of a file under Lines/, but none for the record it leaves out, and in game gives each record the
     // keywords those files name, if skipping held ones only those it lacks, one session per opening; a stray record gets a line in a file it does not
-    // say it wrote, and a phantom file is said to be written but is not
-    private sealed class LineFramework(string id, FormKey keyword, FormKey? leftOut = null, bool skipsHeld = false, FormKey? stray = null, bool phantom = false) : IPatcher
+    // say it wrote, a phantom file is said to be written but is not, and a failing one throws once its file is written
+    private sealed class LineFramework(string id, FormKey keyword, FormKey? leftOut = null, bool skipsHeld = false, FormKey? stray = null, bool phantom = false, bool fails = false) : IPatcher
     {
         public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
 
         public RuleFilePlaces? RuleFilePlaces { get; } = new(["Lines"], []);
 
-        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(id, modlist, keyword, leftOut, skipsHeld, stray, phantom));
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(id, modlist, keyword, leftOut, skipsHeld, stray, phantom, fails));
 
-        private sealed class Session(string id, IModlistContext modlist, FormKey keyword, FormKey? leftOut, bool skipsHeld, FormKey? stray, bool phantom) : IPatcherSession, IWriter
+        private sealed class Session(string id, IModlistContext modlist, FormKey keyword, FormKey? leftOut, bool skipsHeld, FormKey? stray, bool phantom, bool fails) : IPatcherSession, IWriter
         {
             public WriterInfo Info { get; } = new(id, id);
 
@@ -775,7 +789,7 @@ public sealed class FrameworkLayerTests
                 {
                     request.Output.WriteLines($"Lines/stray_{id}.txt", [$"{unsaid} {keyword}"]);
                 }
-                return new(phantom ? [path, "Lines/phantom.txt"] : [path], []);
+                return fails ? throw new IOException("disk full") : new(phantom ? [path, "Lines/phantom.txt"] : [path], []);
             }
 
             private List<(FormKey Record, FormKey Keyword, RuleSource Source)> Read() =>

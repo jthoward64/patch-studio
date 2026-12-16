@@ -4219,7 +4219,7 @@
     <value>所選類型的圖層無法容納此次執行的內容。將執行放入：</value>
   </data>
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
-    <value>圖層 {0}：其寫入器寫入了未回報的檔案，或回報了未寫入的檔案，因此框架會略過它們：{1}</value>
+    <value>圖層 {0}：框架會略過其寫入器誤報的檔案：{1}</value>
   </data>
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>圖層 {0} 匯入的檔案在 modlist 中仍處於啟用狀態，遊戲會在 {1} 筆記錄上再次套用它們。請在模組管理器中關閉：{2}</value>

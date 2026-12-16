@@ -4219,7 +4219,7 @@
     <value>Eine Ebene des gewählten Typs kann nicht aufnehmen, was dieser Lauf erzeugt. Den Lauf ablegen in:</value>
   </data>
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
-    <value>Ebene {0}: ihr Writer hat Dateien geschrieben, die er nicht gemeldet hat, oder Dateien gemeldet, die er nicht geschrieben hat, daher lassen die Frameworks sie aus: {1}</value>
+    <value>Ebene {0}: Die Frameworks überspringen Dateien, die ihr Writer falsch gemeldet hat: {1}</value>
   </data>
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Ebene {0} hat Dateien übernommen, die in der Modliste noch aktiv sind, daher wendet das Spiel sie auf {1} Records erneut an. Schalten Sie sie im Mod-Manager ab: {2}</value>

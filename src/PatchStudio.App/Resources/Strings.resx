@@ -4270,7 +4270,7 @@
     <value>A layer of the type picked cannot hold what this run makes. Put the run into:</value>
   </data>
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
-    <value>Layer {0}: its writer wrote files it did not report, or reported files it did not write, so the frameworks leave them out: {1}</value>
+    <value>Layer {0}: the frameworks skip files its writer misreported: {1}</value>
   </data>
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Layer {0} took in files the modlist still has active, so the game applies them again on {1} records. Turn them off in the mod manager: {2}</value>

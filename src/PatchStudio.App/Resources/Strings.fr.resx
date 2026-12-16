@@ -4219,7 +4219,7 @@
     <value>Un calque du type choisi ne peut pas contenir ce que fait cette exécution. La placer dans :</value>
   </data>
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
-    <value>Calque {0} : son rédacteur a écrit des fichiers qu’il n’a pas signalés, ou signalé des fichiers qu’il n’a pas écrits, donc les frameworks les ignorent : {1}</value>
+    <value>Calque {0} : les frameworks ignorent les fichiers mal signalés par son rédacteur : {1}</value>
   </data>
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Le calque {0} a repris des fichiers que la liste de mods a encore actifs, donc le jeu les applique de nouveau sur {1} enregistrements. Désactivez-les dans le gestionnaire de mods : {2}</value>

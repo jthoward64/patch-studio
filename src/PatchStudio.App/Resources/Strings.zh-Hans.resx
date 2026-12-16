@@ -4219,7 +4219,7 @@
     <value>所选类型的图层无法容纳此次运行的内容。将运行放入：</value>
   </data>
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
-    <value>图层 {0}：其写入器写入了未报告的文件，或报告了未写入的文件，因此框架会忽略它们：{1}</value>
+    <value>图层 {0}：框架会忽略其写入器误报的文件：{1}</value>
   </data>
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>图层 {0} 导入的文件在 modlist 中仍处于启用状态，游戏会在 {1} 条记录上再次应用它们。请在模组管理器中关闭：{2}</value>

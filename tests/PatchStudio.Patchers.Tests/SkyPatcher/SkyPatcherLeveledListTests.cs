@@ -27,7 +27,7 @@ public sealed class SkyPatcherLeveledListTests
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Bandits")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Bandits")).Problems.ShouldBeEmpty();
 
         const string File = $"{Folder}/Bandits/Skyrim.esm.ini";
         output.Lines(File).Skip(1).ShouldBe([$"filterByLLNPCs={Pipe(list.FormKey)}:addToLLs={Pipe(bandit.FormKey)}~5~2"]);
@@ -101,7 +101,7 @@ public sealed class SkyPatcherLeveledListTests
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Loot")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Loot")).Problems.ShouldBeEmpty();
 
         const string File = $"{Folder}/Loot/Skyrim.esm.ini";
         modlist.Files[File] = string.Join('\n', output.Lines(File));
@@ -177,7 +177,7 @@ public sealed class SkyPatcherLeveledListTests
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(list.FormKey, new DistributeItem(sword.FormKey, ChanceNone: 5)), records[list.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(list.FormKey, new RemoveItem(sword.FormKey)), records[list.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Loot")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Loot")).Problems.ShouldBeEmpty();
 
         const string File = $"{Folder}/Loot/Skyrim.esm.ini";
         output.Lines(File).Skip(1).ShouldBe([$"filterByLLs={Pipe(list.FormKey)}:addOnceToLLs={Pipe(sword.FormKey)}~2~1:addToLLs={Pipe(axe.FormKey)}~3~1"]);

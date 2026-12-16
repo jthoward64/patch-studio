@@ -219,7 +219,7 @@ public sealed class TngPatcherTests
         writer.CanExpress(new Edit(settled.FormKey, new AddKeyword(new KeywordForm(Status(0xFFF)))), records[settled.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(covering.FormKey, new RemoveKeyword(new KeywordForm(Status(0xFFD)))), records[covering.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(covering.FormKey, new AddKeyword(new KeywordForm(Status(0xFFE)))), records[covering.FormKey]).ShouldBeFalse();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out"));
 
         result.Problems.ShouldBeEmpty();
         result.Files.ShouldBe(["SKSE/Plugins/TNG/Out_TNG.ini"]);

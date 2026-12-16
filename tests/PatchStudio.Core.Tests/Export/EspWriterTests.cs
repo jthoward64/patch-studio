@@ -47,7 +47,7 @@ public sealed class EspWriterTests
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source));
 
         var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
-        var result = Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Studio");
+        var result = ExportedTo.Folder(plan, records, modlist, tree.Path("out"), _ => "Studio");
 
         plan.Unexpressed.Select(e => e.Edit).ShouldBe([edits[9], edits[10]]);
         result.Files.ShouldBe(["Studio.esp"]);

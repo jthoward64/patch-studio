@@ -95,9 +95,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         foreach (var (path, (type, lines)) in paths)
         {
             var folder = type.Folder;
-            var full = Path.Combine(request.OutputDirectory, path);
-            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-            File.WriteAllLines(full, [$"{format.Comment} {WrittenConfigs.Header}", .. lines]);
+            request.Output.WriteLines(path, [$"{format.Comment} {WrittenConfigs.Header}", .. lines]);
             files.Add(path);
             if (!RuleFormat.Enabled(settings, type.Switch))
             {

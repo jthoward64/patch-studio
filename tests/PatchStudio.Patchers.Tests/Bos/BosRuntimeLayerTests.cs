@@ -129,7 +129,7 @@ public sealed class BosRuntimeLayerTests
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out"));
 
         output.Lines("Out_SWAP.ini").ShouldContain($"0x{turned.FormKey.ID:X}~Skyrim.esm|rot(0,0,90)");
         var reread = new TestModlist(GameRelease.SkyrimSE, _master);
@@ -158,7 +158,7 @@ public sealed class BosRuntimeLayerTests
         ];
         using var output = new TempTree();
 
-        var result = writer.Write(new WriteRequest(edits, new[] { kept }.ToDictionary(r => r.FormKey, modlist.Context), modlist, output.Root, "Out"));
+        var result = writer.Write(new WriteRequest(edits, new[] { kept }.ToDictionary(r => r.FormKey, modlist.Context), modlist, new FolderFiles(output.Root), "Out"));
 
         result.Problems.ShouldBe([new NotWritable(lost.FormKey)]);
         output.Lines("Out_SWAP.ini").ShouldBe(["; Written by PatchStudio", "[Forms]", "Chair|Stool", "[References]", $"0x{kept.FormKey.ID:X}~Skyrim.esm|0x{stool.FormKey.ID:X}~Skyrim.esm"]);

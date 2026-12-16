@@ -5,51 +5,37 @@ using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
 
-/// <summary>What an export would write, without writing it anywhere the user keeps files or keeping the places it gives forms.</summary>
+/// <summary>What an export would write, without writing it anywhere or keeping the places it gives forms.</summary>
 public static class ExportPreview
 {
     private const int MaxText = 512 * 1024;
 
-    /// <summary>Exports into a temporary folder, reads back what was written, and removes the folder.</summary>
+    /// <summary>Exports into memory.</summary>
     /// <returns>The files in path order, and what the export reported.</returns>
     /// <param name="session">The project.</param>
     /// <param name="format">How the Plugin target is written.</param>
     /// <param name="layout">As <see cref="ExportRun.Write"/> takes it.</param>
     public static (IReadOnlyList<OutputFile> Files, ExportResult Result) Of(ProjectSession session, ExportFormat format, PluginLayout? layout = null)
     {
-        var folder = Directory.CreateTempSubdirectory("patchstudio-preview-").FullName;
-        try
-        {
-            var result = ExportRun.Unkept(session, format, folder, "Preview", zip: false, layout);
-            IReadOnlyList<OutputFile> files =
-            [
-                .. result.Files.Order(StringComparer.OrdinalIgnoreCase).Select(path =>
-                {
-                    var full = Path.Combine(folder, path);
-                    var size = new FileInfo(full).Length;
-                    return new OutputFile(path, size, IsText(path) ? Read(full, size) : null);
-                }),
-            ];
-            return (files, result);
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
+        var (result, output) = ExportRun.InMemory(session, format, layout, meta: true);
+        IReadOnlyList<OutputFile> files =
+        [
+            .. result.Files.Order(StringComparer.OrdinalIgnoreCase).Select(path =>
+            {
+                var content = output.Read(path)!;
+                return new OutputFile(path, content.LongLength, IsText(path) ? Text(content) : null);
+            }),
+        ];
+        return (files, result);
     }
 
     private static bool IsText(string path) =>
         Path.GetExtension(path).ToUpperInvariant() is ".INI" or ".TXT" or ".JSON" or ".YAML" or ".YML" or ".XML" or ".CSV";
 
-    private static string Read(string path, long size)
+    // the first part of a long file, as UTF-8 with or without a byte order mark
+    private static string Text(byte[] content)
     {
-        if (size <= MaxText)
-        {
-            return File.ReadAllText(path);
-        }
-        using var reader = new StreamReader(path);
-        var buffer = new char[MaxText];
-        var read = reader.ReadBlock(buffer, 0, MaxText);
-        return new string(buffer, 0, read) + "\n…";
+        var text = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetString(content).TrimStart('\uFEFF');
+        return text.Length <= MaxText ? text : text[..MaxText] + "\n…";
     }
 }

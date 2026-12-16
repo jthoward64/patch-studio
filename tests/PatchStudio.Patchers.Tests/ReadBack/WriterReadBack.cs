@@ -39,8 +39,8 @@ internal sealed class WriterReadBack(string patcher, Func<TestModlist> modlist)
         var files = new List<string>();
         foreach (var request in new[]
         {
-            new WriteRequest([.. edits.Select(e => new Edit(e.Record.FormKey, e.Change))], records, before, output.Root, Group),
-            new WriteRequest([], records, before, output.Root, "Rules", rules),
+            new WriteRequest([.. edits.Select(e => new Edit(e.Record.FormKey, e.Change))], records, before, new FolderFiles(output.Root), Group),
+            new WriteRequest([], records, before, new FolderFiles(output.Root), "Rules", rules),
         }.Where(r => r.Edits.Count > 0 || r.Rules is { Count: > 0 }))
         {
             var result = writer.Write(request);

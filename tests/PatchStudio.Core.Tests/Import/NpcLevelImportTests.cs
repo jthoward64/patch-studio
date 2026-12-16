@@ -16,6 +16,8 @@ using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using Shouldly;
 
+using PatchStudio.Core.Tests.Export;
+
 namespace PatchStudio.Core.Tests.Import;
 
 public sealed class NpcLevelImportTests
@@ -51,7 +53,7 @@ public sealed class NpcLevelImportTests
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var plan = ExportPlan.For([(new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source)), [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, exporting.Path("out"), _ => "Levels").Problems.ShouldBeEmpty();
+        ExportedTo.Folder(plan, records, modlist, exporting.Path("out"), _ => "Levels").Problems.ShouldBeEmpty();
 
         using var patch = SkyrimMod.CreateFromBinaryOverlay(exporting.Path("out/Levels.esp"), SkyrimRelease.SkyrimSE);
         patch.Npcs.ToDictionary(n => n.FormKey, n => ((INpcLevelGetter)n.Configuration.Level).Level)

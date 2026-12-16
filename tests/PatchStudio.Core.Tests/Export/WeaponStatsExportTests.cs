@@ -104,7 +104,7 @@ public sealed class WeaponStatsExportTests
         var writer = new EspWriter(release, data.LoadOrder, GameLanguage.Of(data.Source));
         var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Stats").Problems.ShouldBeEmpty();
+        ExportedTo.Folder(plan, records, modlist, tree.Path("out"), _ => "Stats").Problems.ShouldBeEmpty();
         return (records, tree.Path("out/Stats.esp"));
     }
 }

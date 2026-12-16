@@ -239,9 +239,7 @@ public sealed class ExportRunTests
         {
             foreach (var name in Names)
             {
-                var path = Path.Combine(request.OutputDirectory, name);
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllText(path, Contents);
+                request.Output.WriteText(name, Contents);
             }
             return Fails ? throw new IOException("disk full") : new WriteResult([.. Names, .. Unwritten], []);
         }

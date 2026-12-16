@@ -70,7 +70,7 @@ public sealed class SkyPatcherMagicItemTests
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, _modlist, output.Root, "Costs")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, _modlist, new FolderFiles(output.Root), "Costs")).Problems.ShouldBeEmpty();
 
         foreach (var folder in new[] { "spell", "enchantment" })
         {

@@ -25,19 +25,19 @@ public interface IWriter
     /// <returns>Null when the format cannot write the rule as one.</returns>
     Rules.RuleFilter? AsRead(WrittenRule rule) => null;
 
-    /// <summary>Writes the Edits into the output folder.</summary>
+    /// <summary>Writes the Edits into the request's output.</summary>
     WriteResult Write(WriteRequest request);
 }
 
 /// <param name="Edits">Only Edits the writer said it can express.</param>
 /// <param name="Records">The records the Edits target, as the load order leaves them.</param>
 /// <param name="Modlist">The modlist exported from.</param>
-/// <param name="OutputDirectory">The folder the files go in, laid out like the data folder.</param>
+/// <param name="Output">Where the files go, by their path in the data folder.</param>
 /// <param name="Name">Base name for the files written, such as the plugin's.</param>
 /// <param name="Rules">Rules to write as rules, only those the writer said it can write; with them the Edits may be empty.</param>
 public sealed record WriteRequest(
     IReadOnlyList<Edit> Edits, IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, IRecordContext> Records,
-    IModlistContext Modlist, string OutputDirectory, string Name, IReadOnlyList<WrittenRule>? Rules = null);
+    IModlistContext Modlist, IWrittenFiles Output, string Name, IReadOnlyList<WrittenRule>? Rules = null);
 
 /// <summary>A rule of the project's own to write as a rule: the changes for every record of the type the filter matches in game.</summary>
 /// <param name="Filter">Which records, as the game leaves them once plugins load.</param>
@@ -52,6 +52,6 @@ public sealed record WrittenRule(Rules.RuleFilter Filter, string RecordType, IRe
     public override int GetHashCode() => HashCode.Combine(Filter, RecordType, Changes.Count);
 }
 
-/// <param name="Files">Paths written, relative to the output folder.</param>
+/// <param name="Files">Paths written, relative to the data folder.</param>
 /// <param name="Problems">Edits not written and why.</param>
 public sealed record WriteResult(IReadOnlyList<string> Files, IReadOnlyList<Problem> Problems);

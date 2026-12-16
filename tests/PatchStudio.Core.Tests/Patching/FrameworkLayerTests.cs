@@ -628,9 +628,7 @@ public sealed class FrameworkLayerTests
             public WriteResult Write(WriteRequest request)
             {
                 var path = $"Lines/{request.Name}_{id}.txt";
-                var full = Path.Combine(request.OutputDirectory, path);
-                Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-                File.WriteAllLines(full, request.Edits.Select(e => $"{e.Target} {((KeywordForm)((AddKeyword)e.Change).Keyword).FormKey}"));
+                request.Output.WriteLines(path, request.Edits.Select(e => $"{e.Target} {((KeywordForm)((AddKeyword)e.Change).Keyword).FormKey}"));
                 return new([path], []);
             }
 

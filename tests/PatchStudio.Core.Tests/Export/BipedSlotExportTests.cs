@@ -34,7 +34,7 @@ public sealed class BipedSlotExportTests
         var (writer, records, modlist) = Open(tree, master, GameRelease.SkyrimSE, [plate.FormKey, dress.FormKey]);
 
         var result = writer.Write(new WriteRequest(
-            [new Edit(plate.FormKey, new AddBipedSlot(52)), new Edit(plate.FormKey, new RemoveBipedSlot(32)), new Edit(dress.FormKey, new AddBipedSlot(49))], records, modlist, tree.Path("out"), "Studio"));
+            [new Edit(plate.FormKey, new AddBipedSlot(52)), new Edit(plate.FormKey, new RemoveBipedSlot(32)), new Edit(dress.FormKey, new AddBipedSlot(49))], records, modlist, new FolderFiles(tree.Path("out")), "Studio"));
 
         result.Problems.ShouldBeEmpty();
         using var patch = Skyrim.SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Studio.esp"), Skyrim.SkyrimRelease.SkyrimSE);
@@ -57,7 +57,7 @@ public sealed class BipedSlotExportTests
         vest.Armatures.Add(new Fallout4.ArmorAddonModel { ArmorAddon = new FormLinkNullable<Fallout4.IArmorAddonGetter>(addon.FormKey) });
         var (writer, records, modlist) = Open(tree, master, GameRelease.Fallout4, [vest.FormKey]);
 
-        writer.Write(new WriteRequest([new Edit(vest.FormKey, new AddBipedSlot(41))], records, modlist, tree.Path("out"), "Studio")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest([new Edit(vest.FormKey, new AddBipedSlot(41))], records, modlist, new FolderFiles(tree.Path("out")), "Studio")).Problems.ShouldBeEmpty();
 
         using var patch = Fallout4.Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Studio.esp"), Fallout4.Fallout4Release.Fallout4);
         BipedSlotMask.Of(patch.Armors.ShouldHaveSingleItem())!.Order().ShouldBe([33, 41]);

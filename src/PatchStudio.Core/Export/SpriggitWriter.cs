@@ -28,26 +28,28 @@ public sealed class SpriggitWriter(EspWriter plugin, GameRelease release, Func<S
         {
             return (new WriteResult([], [new SpriggitMissing()]), IdRegistry.Empty);
         }
-        // beside the output, so the text moves into place on the same filesystem
-        var staging = Directory.CreateDirectory(Path.Combine(request.OutputDirectory, $".patchstudio-spriggit-{Guid.NewGuid():N}")).FullName;
+        var written = new MemoryFiles();
+        var (plugins, placed) = plugin.Place(request with { Output = written });
+        // the CLI reads and writes files, so it alone works in a temporary folder
+        var staging = Directory.CreateTempSubdirectory("patchstudio-spriggit-").FullName;
         try
         {
-            var (written, placed) = plugin.Place(request with { OutputDirectory = staging });
             var files = new List<string>();
-            var problems = new List<Problem>(written.Problems);
-            // serialize into a fresh folder, then move it into place
-            foreach (var file in written.Files)
+            var problems = new List<Problem>(plugins.Problems);
+            foreach (var file in plugins.Files)
             {
-                var text = Path.Combine(staging, "text", file);
-                if (spriggit.Serialize(Path.Combine(staging, file), text, release) is { } failed)
+                var (binary, text) = (Path.Combine(staging, file), Path.Combine(staging, "text", file));
+                File.WriteAllBytes(binary, written.Read(file)!);
+                if (spriggit.Serialize(binary, text, release) is { } failed)
                 {
                     problems.Add(failed);
+                    continue;
                 }
-                else
+                foreach (var (path, bytes) in Projects.LayerFiles.Read(text))
                 {
-                    var folder = Path.Combine(request.OutputDirectory, file);
-                    Directory.Move(text, folder);
-                    files.AddRange(Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(request.OutputDirectory, f)));
+                    var at = file + "/" + path;
+                    request.Output.Write(at, bytes);
+                    files.Add(at);
                 }
             }
             return (new WriteResult(files, problems), placed);

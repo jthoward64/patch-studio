@@ -15,6 +15,8 @@ using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using Shouldly;
 
+using PatchStudio.Core.Tests.Export;
+
 namespace PatchStudio.Core.Tests.Patching;
 
 public sealed class ProjectSessionTests
@@ -97,7 +99,7 @@ public sealed class ProjectSessionTests
         inspected.Layers.ShouldBe(["Base.esm", "Project"]);
         inspected.Fields.Single(f => f.Name == "Name").SetBy.ShouldBe(1);
         session.Rename("Out");
-        var result = session.Export(ExportFormat.Plugin, tree.Path("out"));
+        var result = ExportedTo.Folder(session, ExportFormat.Plugin, tree.Path("out"));
         result.Problems.ShouldBeEmpty();
         using (var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE))
         {

@@ -54,7 +54,7 @@ public sealed class ExportPlanTests
         var working = new FakeWriter("y", _ => true);
         var plan = new ExportPlan([new WriterAssignment(throwing, [edit]), new WriterAssignment(working, [edit])], []);
 
-        var result = Exporter.Export(plan, records, null!, "out", _ => "Studio");
+        var result = Exporter.Export(plan, records, null!, new MemoryFiles(), _ => "Studio");
 
         result.Files.ShouldBe(["y.txt"]);
         result.Problems.ShouldBe([new WriterFailed(throwing.Info, new Failed("disk full"))]);
@@ -76,7 +76,7 @@ public sealed class ExportPlanTests
         AppliedEdit[] edits = [AppliedEdit.Manual(new Edit(armor.FormKey, new SetName("One"))), AppliedEdit.Manual(new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("K"))))];
         var plan = new ExportPlan([new WriterAssignment(kid, edits), new WriterAssignment(plugin, edits[..1])], []);
 
-        var result = Exporter.Export(plan, records, null!, "out", w => w.Info.Id == "kid" ? "Keywords" : "Patch");
+        var result = Exporter.Export(plan, records, null!, new MemoryFiles(), w => w.Info.Id == "kid" ? "Keywords" : "Patch");
 
         requests.ShouldBe([("Keywords", 2), ("Patch", 1)]);
         result.Files.ShouldBe(["Keywords.txt", "Patch.txt"]);

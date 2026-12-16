@@ -135,7 +135,7 @@ public sealed class RuleExportsTests
         });
         var plan = Lift([new AddRule(HeavyGets(new HasTrait("t:sturdy")))], writer);
 
-        var result = Exporter.Export(plan, Records(), null!, "out", _ => "Mine");
+        var result = Exporter.Export(plan, Records(), null!, new MemoryFiles(), _ => "Mine");
 
         result.Files.ShouldBe(["kid.ini"]);
         var request = requests.ShouldHaveSingleItem();

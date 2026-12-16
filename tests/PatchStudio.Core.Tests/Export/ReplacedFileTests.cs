@@ -15,7 +15,8 @@ public sealed class ReplacedFileTests
         using var tree = new TempTree();
         var target = tree.File("out/Out.esp", "the last good copy");
 
-        Should.Throw<IOException>(() => ReplacedFile.Write(new FailingPartWay(Encoding.UTF8.GetBytes("half of the new copy")), target));
+        using var failing = new FailingPartWay(Encoding.UTF8.GetBytes("half of the new copy"));
+        Should.Throw<IOException>(() => ReplacedFile.Write(target, failing.CopyTo));
 
         File.ReadAllText(target).ShouldBe("the last good copy");
         Directory.GetFileSystemEntries(tree.Path("out")).Select(Path.GetFileName).ShouldBe(["Out.esp"]);
@@ -29,7 +30,7 @@ public sealed class ReplacedFileTests
 
         using (var source = new MemoryStream(Encoding.UTF8.GetBytes("new")))
         {
-            ReplacedFile.Write(source, target);
+            ReplacedFile.Write(target, source.CopyTo);
         }
 
         File.ReadAllText(target).ShouldBe("new");

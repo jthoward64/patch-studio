@@ -36,7 +36,7 @@ public sealed class SpidWriterTests
         writer.CanExpress(new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("PS_Cursed"))), records[a.FormKey]).ShouldBeTrue();
         writer.CanExpress(new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("Two Words"))), records[a.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("0x800"))), records[a.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out")).Files.ShouldBe(["Out_DISTR.ini"]);
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out")).Files.ShouldBe(["Out_DISTR.ini"]);
 
         output.Lines("Out_DISTR.ini").ShouldBe(
         [
@@ -87,7 +87,7 @@ public sealed class SpidWriterTests
         writer.CanExpress(new Edit(guard.FormKey, new RemoveEntry(RecordList.Spells, flames.FormKey)), records[guard.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(guard.FormKey, new SetLink(RecordLink.Race, race.FormKey)), records[guard.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(hermit.FormKey, new SetLink(RecordLink.DefaultOutfit, fancy.FormKey)), records[hermit.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out"));
 
         output.Lines("Out_DISTR.ini").ShouldContain("DeathItem = Gold001|NONE");
         var reread = new TestModlist(GameRelease.SkyrimSE, master);
@@ -112,7 +112,7 @@ public sealed class SpidWriterTests
 
         writer.CanExpress(new Edit(npc.FormKey, new AddKeyword(new RuntimeKeyword("Other.esque"))), records[npc.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(npc.FormKey, new AddKeyword(new RuntimeKeyword("Other-001"))), records[npc.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest([.. changes.Select(c => new Edit(npc.FormKey, c))], records, modlist, output.Root, "Out"));
+        writer.Write(new WriteRequest([.. changes.Select(c => new Edit(npc.FormKey, c))], records, modlist, new FolderFiles(output.Root), "Out"));
 
         var lines = output.Lines("Out_DISTR.ini");
         lines.ShouldContain($"Keyword = Plain|NONE|0x{npc.FormKey.ID:X}~Skyrim.esm");
@@ -138,7 +138,7 @@ public sealed class SpidWriterTests
         Edit[] edits = [new(kept.FormKey, adds), new(lost.FormKey, adds), new(lost.FormKey, new AddKeyword(new RuntimeKeyword("PS_Cursed")))];
         using var output = new TempTree();
 
-        var result = writer.Write(new WriteRequest(edits, new IRecordContext[] { modlist.Context(kept) }.ToDictionary(r => r.FormKey), modlist, output.Root, "Out"));
+        var result = writer.Write(new WriteRequest(edits, new IRecordContext[] { modlist.Context(kept) }.ToDictionary(r => r.FormKey), modlist, new FolderFiles(output.Root), "Out"));
 
         result.Problems.ShouldBe([new NotWritable(lost.FormKey)]);
         output.Lines("Out_DISTR.ini").ShouldBe(["; Written by PatchStudio", $"Keyword = ActorTypeUndead|NONE|0x{kept.FormKey.ID:X}~Skyrim.esm"]);

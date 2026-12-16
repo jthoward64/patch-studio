@@ -57,11 +57,11 @@ public sealed class EspWriter(
     {
         var built = Build(request);
         var (parts, released) = Parts(built, KeyOf(request.Name));
-        Directory.CreateDirectory(request.OutputDirectory);
         var order = new MastersListOrderingByLoadOrder(loadOrder.Active.Select(p => p.ModKey).Concat(parts.Select(p => p.ModKey)).Distinct());
         foreach (var part in parts)
         {
-            part.WriteToBinary(Path.Combine(request.OutputDirectory, part.ModKey.FileName), new BinaryWriteParameters
+            using var written = new MemoryStream();
+            part.WriteToBinary(written, new BinaryWriteParameters
             {
                 MastersListContent = MastersListContentOption.NoCheck,
                 MastersListOrdering = order,
@@ -69,6 +69,7 @@ public sealed class EspWriter(
                 MinimumFormID = ids?.LowerRange() is { } lower ? new ForceLowerFormIdRangeOption { ForceLowerRangeSetting = lower } : new AutomaticLowerFormIdRangeOption(),
                 LowerRangeDisallowedHandler = new AddPlaceholderMasterIfLowerRangeDisallowed { ModKey = loadOrder.Active.FirstOrDefault()?.ModKey },
             });
+            request.Output.Write(part.ModKey.FileName, written.ToArray());
         }
         return (new WriteResult([.. parts.Select(p => p.ModKey.FileName.String)], built.Problems), released);
     }

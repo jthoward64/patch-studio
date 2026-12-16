@@ -39,25 +39,29 @@ public static class ExportRun
             return new ExportResult([], [new ForeignFolder(folder)], Complete: false);
         }
         ExportedMods.Sweep(folder);
-        var staging = Directory.CreateTempSubdirectory("patchstudio-export-").FullName;
-        try
+        var (result, output) = InMemory(session, format, layout, meta: zip || !File.Exists(Path.Combine(folder, ModMeta.FileName)));
+        return zip ? Zipped(result, output, folder, name) : Placed(result, output, folder);
+    }
+
+    /// <summary>What the export writes, written into memory, keeping none of the places it gives forms.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="format">How the Plugin target is written.</param>
+    /// <param name="layout">As <see cref="Write"/> takes it.</param>
+    /// <param name="meta">Whether a <c>meta.ini</c> goes with the files.</param>
+    internal static (ExportResult Result, MemoryFiles Files) InMemory(ProjectSession session, ExportFormat format, PluginLayout? layout, bool meta)
+    {
+        var output = new MemoryFiles();
+        var result = session.Export(format, output, layout);
+        if (result.Files.Count > 0 && meta)
         {
-            var result = session.Export(format, staging, layout);
-            if (result.Files.Count > 0 && (zip || !File.Exists(Path.Combine(folder, ModMeta.FileName))))
-            {
-                ModMeta.Write(staging, session.Modlist.Release, DateOnly.FromDateTime(DateTime.Now));
-                result = result with { Files = [.. result.Files, ModMeta.FileName] };
-            }
-            return zip ? Zipped(result, staging, folder, name) : Placed(result, staging, folder);
+            ModMeta.Write(output, session.Modlist.Release, DateOnly.FromDateTime(DateTime.Now));
+            result = result with { Files = [.. result.Files, ModMeta.FileName] };
         }
-        finally
-        {
-            Directory.Delete(staging, recursive: true);
-        }
+        return (result, output);
     }
 
     // the files the writers wrote over what earlier exports wrote, the rest refused; what is placed is listed even when placing fails
-    private static ExportResult Placed(ExportResult result, string staging, string folder)
+    private static ExportResult Placed(ExportResult result, MemoryFiles output, string folder)
     {
         var refused = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var placed = new List<string>();
@@ -72,7 +76,8 @@ public static class ExportRun
                 }
                 var target = Path.Combine(folder, file);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                ReplacedFile.Write(Path.Combine(staging, file), target);
+                var content = output.Read(file) ?? throw new FileNotFoundException("A writer reported the file written but did not write it", file);
+                ReplacedFile.Write(target, stream => stream.Write(content));
                 placed.Add(file);
             }
         }
@@ -94,7 +99,7 @@ public static class ExportRun
     // a mod manager edits the meta.ini once it is there, so no export lists it to replace or remove
     private static IEnumerable<string> Listed(IEnumerable<string> placed) => placed.Where(f => !ModMeta.Is(f));
 
-    // what the writers say they wrote, never what a failed one left in staging
+    // what the writers say they wrote, never what a failed one left behind
     private static IEnumerable<string> Written(ExportResult result) => result.Files.Select(Slashed).Distinct(StringComparer.OrdinalIgnoreCase);
 
     // the path, and any file standing where a folder above it goes; a file an export wrote there is left for the copy to replace
@@ -113,7 +118,7 @@ public static class ExportRun
     }
 
     // listed beside what earlier exports to the folder wrote, which stays; the last archive stays until the new one is whole
-    private static ExportResult Zipped(ExportResult result, string staging, string folder, string name)
+    private static ExportResult Zipped(ExportResult result, MemoryFiles output, string folder, string name)
     {
         var archive = name + ".zip";
         if (!Clear(folder, archive))
@@ -128,7 +133,8 @@ public static class ExportRun
                 using var zipped = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);
                 foreach (var file in Written(result))
                 {
-                    zipped.CreateEntryFromFile(Path.Combine(staging, file), file);
+                    using var entry = zipped.CreateEntry(file).Open();
+                    entry.Write(output.Read(file) ?? throw new FileNotFoundException("A writer reported the file written but did not write it", file));
                 }
             });
         }

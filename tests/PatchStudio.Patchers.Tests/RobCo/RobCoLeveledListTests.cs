@@ -105,7 +105,7 @@ public sealed class RobCoLeveledListTests
 
         writer.CanExpress(edits[0], records[list.FormKey]).ShouldBeTrue();
         writer.CanExpress(new Edit(list.FormKey, new DistributeItem(gun.FormKey, Once: true)), records[list.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, _modlist, output.Root, "Loot")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, _modlist, new FolderFiles(output.Root), "Loot")).Problems.ShouldBeEmpty();
 
         const string File = $"{Folder}/Loot/Fallout4.esm.ini";
         output.Lines(File).Skip(1).ShouldBe([$"filterByLLs={Pipe(list)}:addToLLs={Pipe(gun)}~3~1~40"]);

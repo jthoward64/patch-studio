@@ -37,7 +37,7 @@ public sealed class RuleNumbersCultureTests
         static string Pipe(FormKey key) => $"Fallout4.esm|{key.ID:X}";
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "SAKR"));
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "SAKR"));
 
         const string Root = "F4SE/Plugins/RobCo_Patcher";
         output.Lines($"{Root}/leveledList/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe(
@@ -69,7 +69,7 @@ public sealed class RuleNumbersCultureTests
         static string Pipe(FormKey k) => $"Skyrim.esm|{k.ID:X}";
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "SLA"));
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "SLA"));
 
         const string Root = "SKSE/Plugins/SkyPatcher";
         output.Lines($"{Root}/leveledList/SLA/Skyrim.esm.ini").Skip(1).ShouldBe([$"filterByLLs={Pipe(list.FormKey)}:addToLLs={Pipe(helmet.FormKey)}~-3~-1"]);
@@ -90,7 +90,7 @@ public sealed class RuleNumbersCultureTests
         static string Tilde(FormKey k) => $"0x{k.ID:X}~Skyrim.esm";
 
         writer.CanExpress(edits[0], records[a.FormKey]).ShouldBeTrue();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out"));
 
         output.Lines("Out_DISTR.ini").Skip(1).ShouldBe([$"Item = {Tilde(sword.FormKey)}|NONE|{Tilde(a.FormKey)}|NONE|NONE|-2"]);
     });

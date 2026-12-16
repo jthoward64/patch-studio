@@ -101,16 +101,9 @@ internal sealed class FrameworkLayers
     private static Dictionary<string, byte[]> Export(
         ExportPlan plan, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, string name)
     {
-        var folder = Directory.CreateTempSubdirectory("patchstudio-layers-").FullName;
-        try
-        {
-            var written = Exporter.Export(plan, records, modlist, folder, _ => name);
-            return written.Files.ToDictionary(DataPath.Normalize, f => File.ReadAllBytes(Path.Combine(folder, f)), StringComparer.OrdinalIgnoreCase);
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
+        var output = new MemoryFiles();
+        Exporter.Export(plan, records, modlist, output, _ => name);
+        return output.Files.ToDictionary(f => DataPath.Normalize(f.Key), f => f.Value, StringComparer.OrdinalIgnoreCase);
     }
 
     // a keyword named by editor ID as the form it names, as a framework reading the file finds it

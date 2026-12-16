@@ -45,7 +45,7 @@ public sealed class DescriptionExportTests
         EffectiveContext.Of(records[armor.FormKey], [edits[0]], modlist).Trait(RecordTrait.Description).ShouldBe("Lighter");
         var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Described").Problems.ShouldBeEmpty();
+        ExportedTo.Folder(plan, records, modlist, tree.Path("out"), _ => "Described").Problems.ShouldBeEmpty();
 
         using var patch = Skyrim.SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Described.esp"), Skyrim.SkyrimRelease.SkyrimSE);
         patch.Armors.ShouldHaveSingleItem().Description?.String.ShouldBe("Lighter");

@@ -42,7 +42,7 @@ public sealed class EditsFileTests
         using var output = new TempTree();
         var records = new Dictionary<FormKey, IRecordContext> { [top.FormKey] = modlist.Context(top) };
         Edit[] edits = [new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("PS_X"))), new Edit(top.FormKey, new RemoveKeyword(new KeywordForm(bra.FormKey)))];
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out"));
 
         result.Files.ShouldBe([Path]);
         result.Problems.ShouldHaveSingleItem().ShouldBeOfType<PatcherText>().Text.ShouldContain("2 armors");
@@ -97,7 +97,7 @@ public sealed class EditsFileTests
         using var output = new TempTree();
         var records = new Dictionary<FormKey, IRecordContext> { [top.FormKey] = modlist.Context(top) };
 
-        var result = session.Writers.ShouldHaveSingleItem().Write(new WriteRequest([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("PS_X")))], records, modlist, output.Root, "Out"));
+        var result = session.Writers.ShouldHaveSingleItem().Write(new WriteRequest([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("PS_X")))], records, modlist, new FolderFiles(output.Root), "Out"));
 
         result.Files.ShouldBeEmpty();
         result.Problems.ShouldBe([new PatcherText("Neither the installed Edits.json nor its backup can be read, so nothing is written that would replace them")]);
@@ -117,7 +117,7 @@ public sealed class EditsFileTests
         using var output = new TempTree();
         var records = new Dictionary<FormKey, IRecordContext> { [top.FormKey] = modlist.Context(top) };
 
-        var result = session.Writers.ShouldHaveSingleItem().Write(new WriteRequest([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("PS_X")))], records, modlist, output.Root, "Out"));
+        var result = session.Writers.ShouldHaveSingleItem().Write(new WriteRequest([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("PS_X")))], records, modlist, new FolderFiles(output.Root), "Out"));
 
         result.Files.ShouldBe([Path]);
         result.Problems.ShouldBeEmpty();

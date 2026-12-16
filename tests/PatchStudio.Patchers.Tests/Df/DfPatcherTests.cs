@@ -125,7 +125,7 @@ public sealed class DfPatcherTests
         writer.CanExpress(new Edit(coin.FormKey, new SetDescription("a|b")), records[coin.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(coin.FormKey, new SetDescription("")), records[coin.FormKey]).ShouldBeFalse();
         writer.CanExpress(edits[1], records[coin.FormKey]).ShouldBeTrue();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out"));
 
         result.Files.ShouldBe(["Out_DESC.ini"]);
         output.Lines("Out_DESC.ini").ShouldBe(

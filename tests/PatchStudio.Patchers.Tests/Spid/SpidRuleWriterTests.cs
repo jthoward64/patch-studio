@@ -63,7 +63,7 @@ public sealed class SpidRuleWriterTests
         using var output = new TempTree();
 
         var asRead = writer.AsRead(rule).ShouldNotBeNull();
-        writer.Write(new WriteRequest([], new Dictionary<FormKey, IRecordContext>(), modlist, output.Root, "Out") { Rules = [rule] });
+        writer.Write(new WriteRequest([], new Dictionary<FormKey, IRecordContext>(), modlist, new FolderFiles(output.Root), "Out") { Rules = [rule] });
 
         output.Lines("Out_DISTR.ini").ShouldBe(
         [

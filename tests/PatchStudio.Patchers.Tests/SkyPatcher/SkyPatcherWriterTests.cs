@@ -40,7 +40,7 @@ public sealed class SkyPatcherWriterTests
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(helmet.FormKey, new SetName("Helm: Steel")), records[helmet.FormKey]).ShouldBeFalse();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "SLA"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "SLA"));
 
         const string Root = "SKSE/Plugins/SkyPatcher";
         result.Files.ShouldBe([$"{Root}/armor/SLA/Skyrim.esm.ini", $"{Root}/leveledList/SLA/Skyrim.esm.ini", $"{Root}/outfit/SLA/Skyrim.esm.ini"]);
@@ -70,7 +70,7 @@ public sealed class SkyPatcherWriterTests
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Heights")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Heights")).Problems.ShouldBeEmpty();
 
         const string File = "SKSE/Plugins/SkyPatcher/npc/Heights/Skyrim.esm.ini";
         modlist.Files[File] = string.Join('\n', [.. output.Lines(File), $"filterByNpcs=Skyrim.esm|{hermit.FormKey.ID:X}:height=tall"]);
@@ -97,7 +97,7 @@ public sealed class SkyPatcherWriterTests
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Homes")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Homes")).Problems.ShouldBeEmpty();
 
         const string File = "SKSE/Plugins/SkyPatcher/location/Homes/Skyrim.esm.ini";
         output.Lines(File).Skip(1).ShouldBe(
@@ -133,7 +133,7 @@ public sealed class SkyPatcherWriterTests
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(cave.FormKey, new SetRecordFlag(RecordFlagKind.SunlightShadows, true)), records[cave.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Caves")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Caves")).Problems.ShouldBeEmpty();
 
         const string File = "SKSE/Plugins/SkyPatcher/cell/Caves/Skyrim.esm.ini";
         modlist.Files[File] = string.Join('\n', output.Lines(File));
@@ -168,7 +168,7 @@ public sealed class SkyPatcherWriterTests
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(seat.FormKey, new SetLink(RecordLink.BaseObject, guard.FormKey)), records[seat.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(seat.FormKey, new SetRecordFlag(RecordFlagKind.InitiallyDisabled, false)), records[seat.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Refs")).Problems
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Refs")).Problems
             .ShouldBe([new PatcherText("reference: [Features] iUpdateRefs is not on in SKSE/Plugins/SkyPatcher.ini, so SkyPatcher does not apply this folder")]);
 
         const string File = "SKSE/Plugins/SkyPatcher/reference/Refs/Skyrim.esm.ini";
@@ -202,7 +202,7 @@ public sealed class SkyPatcherWriterTests
         using var output = new TempTree();
 
         writer.CanExpress(edits[0], records[recipe.FormKey]).ShouldBeTrue();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Benches")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Benches")).Problems.ShouldBeEmpty();
 
         const string File = "SKSE/Plugins/SkyPatcher/constructibleObject/Benches/Skyrim.esm.ini";
         modlist.Files[File] = string.Join('\n', output.Lines(File));
@@ -233,7 +233,7 @@ public sealed class SkyPatcherWriterTests
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(sword.FormKey, new SetField(RecordField.ActionPointCost, 2)), records[sword.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Blades")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Blades")).Problems.ShouldBeEmpty();
 
         const string File = "SKSE/Plugins/SkyPatcher/weapon/Blades/Skyrim.esm.ini";
         modlist.Files[File] = string.Join('\n', output.Lines(File));
@@ -258,7 +258,7 @@ public sealed class SkyPatcherWriterTests
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(town.FormKey, new SetLink(RecordLink.Location, hold.FormKey)), records[town.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Places")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Places")).Problems.ShouldBeEmpty();
 
         const string File = "SKSE/Plugins/SkyPatcher/location/Places/Skyrim.esm.ini";
         output.Lines(File).Skip(1).ShouldBe(
@@ -295,7 +295,7 @@ public sealed class SkyPatcherWriterTests
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(field.FormKey, new SetLink(RecordLink.Location, town.FormKey)), records[field.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(home.FormKey, new SetLink(RecordLink.Location, FormKey.Factory("000800:PatchStudioProject.esp"))), records[home.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Homes")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Homes")).Problems.ShouldBeEmpty();
 
         const string File = "SKSE/Plugins/SkyPatcher/cell/Homes/Skyrim.esm.ini";
         output.Lines(File).Skip(1).ShouldBe(
@@ -327,7 +327,7 @@ public sealed class SkyPatcherWriterTests
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
         writer.CanExpress(new Edit(sword.FormKey, new AddBipedSlot(52)), records[sword.FormKey]).ShouldBeFalse();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Slots")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Slots")).Problems.ShouldBeEmpty();
 
         output.Lines("SKSE/Plugins/SkyPatcher/armor/Slots/Skyrim.esm.ini").Skip(1).ShouldBe(
             [$"filterByArmors=Skyrim.esm|{cuirass.FormKey.ID:X}:bipedSlotsToAdd=22:bipedSlotsToRemove=2"]);

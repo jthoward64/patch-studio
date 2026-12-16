@@ -96,7 +96,7 @@ public sealed class FlmCollectionTests
         using var output = new TempTree();
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[list.FormKey]));
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out"));
 
         var target = $"0x{list.FormKey.ID:X}~Skyrim.esm";
         output.Lines("Out_FLM.ini").ShouldBe(

@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using Mutagen.Bethesda;
+using PatchStudio.Contract;
 using PatchStudio.Core.Modlists.ModManagers;
 
 namespace PatchStudio.Core.Export;
@@ -12,7 +13,7 @@ internal static class ModMeta
 {
     public const string FileName = MetaIni.FileName;
 
-    public static void Write(string folder, GameRelease release, DateOnly made)
+    public static void Write(IWrittenFiles output, GameRelease release, DateOnly made)
     {
         List<string> lines = ["[General]"];
         if (GameName(release) is { } game)
@@ -22,7 +23,7 @@ internal static class ModMeta
         lines.Add("modid=0");
         lines.Add("version=" + made.ToString("yyyy.MM.dd", CultureInfo.InvariantCulture));
         lines.Add("comments=Made with PatchStudio");
-        File.WriteAllLines(Path.Combine(folder, FileName), lines);
+        output.WriteLines(FileName, lines);
     }
 
     // Mod Organizer 2's short names; it fills in the rest on install

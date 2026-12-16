@@ -827,9 +827,9 @@ public sealed class ProjectSession
 
     /// <summary>Writes each target in use to a file under its output name; the places it gives forms are kept only through <see cref="Keep"/>.</summary>
     /// <param name="format">How the Plugin target is written.</param>
-    /// <param name="outputDirectory">Laid out like the data folder.</param>
+    /// <param name="output">Where the files go.</param>
     /// <param name="layout">How the Plugin target lays its records out; null for one full plugin.</param>
-    public ExportResult Export(ExportFormat format, string outputDirectory, PluginLayout? layout = null) => _export.Export(format, outputDirectory, layout);
+    public ExportResult Export(ExportFormat format, IWrittenFiles output, PluginLayout? layout = null) => _export.Export(format, output, layout);
 
     /// <summary>What a plugin export in the format would need of its plugins; null when the Plugin target writes nothing.</summary>
     public PluginShape? PluginShape(ExportFormat format) => _export.PluginShape(format);

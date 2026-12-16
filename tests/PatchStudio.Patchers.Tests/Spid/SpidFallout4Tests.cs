@@ -127,7 +127,7 @@ public sealed class SpidFallout4Tests
 
         writer.CanExpress(new Edit(piper.FormKey, outfit), records[piper.FormKey]).ShouldBeTrue();
         var asRead = writer.AsRead(rule).ShouldNotBeNull();
-        writer.Write(new WriteRequest([new Edit(piper.FormKey, outfit)], records, modlist, output.Root, "Out") { Rules = [rule] });
+        writer.Write(new WriteRequest([new Edit(piper.FormKey, outfit)], records, modlist, new FolderFiles(output.Root), "Out") { Rules = [rule] });
 
         output.Lines("Out_DISTR.ini").ShouldBe(
         [

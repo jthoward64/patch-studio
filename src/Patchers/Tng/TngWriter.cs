@@ -31,9 +31,7 @@ internal sealed class TngWriter(ModKey plugin) : IWriter
             .OrderBy(l => TngStatus.All.Index().First(s => s.Item == l.Status).Index).ThenBy(l => l.Armor, StringComparer.Ordinal)
             .Select(l => $"{l.Status.RecordKey} = {l.Armor}");
         var path = $"{TngFramework.Folder}/{request.Name}_{TngFramework.IniEnding}";
-        var full = Path.Combine(request.OutputDirectory, path);
-        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-        File.WriteAllLines(full, [$"; {WrittenConfigs.Header}", "[Armor]", .. lines]);
+        request.Output.WriteLines(path, [$"; {WrittenConfigs.Header}", "[Armor]", .. lines]);
         return new WriteResult([path], []);
     }
 }

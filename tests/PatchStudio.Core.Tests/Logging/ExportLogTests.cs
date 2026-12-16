@@ -5,6 +5,7 @@ using PatchStudio.Contract;
 using PatchStudio.Core.Export;
 using Shouldly;
 
+
 namespace PatchStudio.Core.Tests.Logging;
 
 [Collection(GlobalLog.Name)]
@@ -15,7 +16,7 @@ public sealed class ExportLogTests
     {
         static string Exported(int problems) => GlobalLog.Capture(() => Exporter.Export(
             new ExportPlan([], []) { Notes = [.. Enumerable.Range(1, problems).Select(i => new PatcherText($"note {i}"))] },
-            new Dictionary<Mutagen.Bethesda.Plugins.FormKey, IRecordContext>(), null!, "out", _ => "Mine")).Logged;
+            new Dictionary<Mutagen.Bethesda.Plugins.FormKey, IRecordContext>(), null!, new MemoryFiles(), _ => "Mine")).Logged;
 
         var few = Exported(2);
         few.Split('\n').Count(l => l.Contains("Export problem: PatcherText", StringComparison.Ordinal)).ShouldBe(2);

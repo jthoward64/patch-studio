@@ -36,7 +36,7 @@ public sealed class KidWriterTests
         writer.CanExpress(edits[0], modlist.Context(heavy)).ShouldBeFalse();
         writer.CanExpress(new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("0xBEE"))), records[a.FormKey]).ShouldBeFalse();
         writer.CanExpress(new Edit(a.FormKey, new AddKeyword(new RuntimeKeyword("Bee"))), records[a.FormKey]).ShouldBeTrue();
-        var result = writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+        var result = writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out"));
 
         result.Problems.ShouldBeEmpty();
         result.Files.ShouldBe(["Out_KID.ini"]);
@@ -62,7 +62,7 @@ public sealed class KidWriterTests
         var records = new IRecordContext[] { modlist.Context(armor) }.ToDictionary(r => r.FormKey);
         using var output = new TempTree();
 
-        writer.Write(new WriteRequest([new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("PS_Dup")))], records, modlist, output.Root, "Out"));
+        writer.Write(new WriteRequest([new Edit(armor.FormKey, new AddKeyword(new RuntimeKeyword("PS_Dup")))], records, modlist, new FolderFiles(output.Root), "Out"));
 
         // the editor ID finds the later plugin's keyword, as the load order's lookup does
         modlist.FindKeyword("PS_Dup").ShouldBe(new FormKey(later.ModKey, 0x800));
@@ -82,7 +82,7 @@ public sealed class KidWriterTests
         using var output = new TempTree();
         Change[] changes = [.. keywords.Select(k => new AddKeyword(new KeywordForm(k.FormKey)))];
 
-        writer.Write(new WriteRequest([.. changes.Select(c => new Edit(armor.FormKey, c))], records, modlist, output.Root, "Out")).Problems.ShouldBeEmpty();
+        writer.Write(new WriteRequest([.. changes.Select(c => new Edit(armor.FormKey, c))], records, modlist, new FolderFiles(output.Root), "Out")).Problems.ShouldBeEmpty();
 
         var lines = output.Lines("Out_KID.ini");
         lines.ShouldContain($"Keyword = Plain|Armor|0x{armor.FormKey.ID:X}~Skyrim.esm|NONE|100");

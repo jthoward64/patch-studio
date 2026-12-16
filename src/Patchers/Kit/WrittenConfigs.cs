@@ -23,8 +23,7 @@ public static class WrittenConfigs
     {
         ArgumentNullException.ThrowIfNull(request);
         var fileName = request.Name + tag + ".ini";
-        Directory.CreateDirectory(request.OutputDirectory);
-        File.WriteAllLines(Path.Combine(request.OutputDirectory, fileName), [$"; {Header}", .. lines]);
+        request.Output.WriteLines(fileName, [$"; {Header}", .. lines]);
         return new WriteResult([fileName], problems ?? []);
     }
 }

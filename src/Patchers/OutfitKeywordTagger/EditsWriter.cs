@@ -59,9 +59,7 @@ internal sealed class EditsWriter(IModlistContext modlist) : IWriter
             armors[key] = entry;
         }
 
-        var full = Path.Combine(request.OutputDirectory, EditsFile.Path);
-        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-        File.WriteAllText(full, root.ToJsonString(Indented) + "\n");
+        request.Output.WriteText(EditsFile.Path, root.ToJsonString(Indented) + "\n");
         return new WriteResult([EditsFile.Path], existing > 0 ? [new PatcherText(Strings.FormatMerged(existing))] : []);
     }
 }

@@ -26,7 +26,7 @@ public sealed class FlmWriterTests
         using var output = new TempTree();
 
         writer.CanExpress(edits[0], records[list.FormKey]).ShouldBeTrue();
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out")).Files.ShouldBe(["Out_FLM.ini"]);
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out")).Files.ShouldBe(["Out_FLM.ini"]);
 
         output.Lines("Out_FLM.ini").ShouldBe(
         [
@@ -55,7 +55,7 @@ public sealed class FlmWriterTests
         var records = new[] { seeds, plants, other }.ToDictionary(l => l.FormKey, modlist.Context);
         using var output = new TempTree();
 
-        writer.Write(new WriteRequest(edits, records, modlist, output.Root, "Out"));
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out"));
 
         output.Lines("Out_FLM.ini").ShouldBe(
         [

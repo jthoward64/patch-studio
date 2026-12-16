@@ -147,7 +147,7 @@ public sealed class PluginLayoutTests
         var records = resolver.Resolve(armors, [])
             .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
         var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source), ids: ids);
-        return new Setting(writer, armors, name => new WriteRequest(edits, records, modlist, tree.Path("out"), name));
+        return new Setting(writer, armors, name => new WriteRequest(edits, records, modlist, new FolderFiles(tree.Path("out")), name));
     }
 
     private static ISkyrimModDisposableGetter Read(TempTree tree, string file) =>

@@ -317,7 +317,7 @@ public sealed class AttachExportTests
         var writer = new EspWriter(release, data.LoadOrder, GameLanguage.Of(data.Source));
         var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         plan.Unexpressed.ShouldBeEmpty();
-        Exporter.Export(plan, records, modlist, tree.Path("out"), _ => "Attach").Problems.ShouldBeEmpty();
+        ExportedTo.Folder(plan, records, modlist, tree.Path("out"), _ => "Attach").Problems.ShouldBeEmpty();
         return (records, tree.Path("out/Attach.esp"));
     }
 }

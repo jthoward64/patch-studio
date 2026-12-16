@@ -46,7 +46,7 @@ public sealed class UnreadableImportTests
         tree.File("plugins.txt", "*Base.esm\n*Mine.esp\n");
         var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
 
-        var result = EspImporter.Import(new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4)), mine.ModKey);
+        var result = EspImporter.Import(new RecordResolver(data, RecordKinds.For(GameRelease.Fallout4)), mine.ModKey, Project.Of([]));
 
         result.Actions.ShouldBe([new AddRule(new Edit(hat.FormKey, new SetName("Cap")))]);
         result.Unreadable.ShouldBe([new UnreadableRecord(suit.FormKey, "Jumpsuit")]);

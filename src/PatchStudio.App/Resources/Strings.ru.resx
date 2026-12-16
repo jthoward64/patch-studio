@@ -2397,9 +2397,6 @@
   <data name="ProblemCannotCreate" xml:space="preserve">
     <value>{0}: записи {1} нельзя создать в plugin, поэтому она не создаётся</value>
   </data>
-  <data name="CarriedNewRecords" xml:space="preserve">
-    <value>Новые записи: {0}</value>
-  </data>
   <data name="CarriedField" xml:space="preserve">
     <value>{0} {1}: записей {2}</value>
   </data>

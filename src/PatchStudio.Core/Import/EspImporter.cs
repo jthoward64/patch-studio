@@ -4,17 +4,16 @@
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Exceptions;
 using Mutagen.Bethesda.Plugins.Records;
-using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists.Reading;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Import;
 
-/// <param name="Actions">A manual Edit per change the plugin makes that an Edit kind covers.</param>
+/// <param name="Actions">A manual Edit per change the plugin makes that an Edit kind covers, and the records it creates.</param>
 /// <param name="Carried">What it found but could not bring in, such as changes no Edit covers, kept as written and not editable.</param>
-/// <param name="Unreadable">The records it overrides that Mutagen cannot read in full, left out.</param>
+/// <param name="Unreadable">The records it makes that Mutagen cannot read in full, left out.</param>
 public sealed record ImportResult(IReadOnlyList<ProjectAction> Actions, IReadOnlyList<Contract.Problem> Carried, IReadOnlyList<UnreadableRecord> Unreadable)
 {
     /// <summary>The plugin's versions of the records whose fields no Edit covers, which the actions' carried Edits copy those fields from.</summary>
@@ -23,25 +22,24 @@ public sealed record ImportResult(IReadOnlyList<ProjectAction> Actions, IReadOnl
 
 public static class EspImporter
 {
-    /// <summary>Diffs each record the plugin overrides against the version before it in the load order.</summary>
+    /// <summary>Diffs each record the plugin overrides against the version before it in the load order, and brings in the records it creates at IDs
+    /// free in the project with every reference to them following.</summary>
     /// <param name="records">The modlist's records.</param>
     /// <param name="plugin">An active plugin.</param>
-    public static ImportResult Import(RecordResolver records, ModKey plugin)
+    /// <param name="project">The project the created records take free IDs in.</param>
+    public static ImportResult Import(RecordResolver records, ModKey plugin, Project project)
     {
         var reader = new PluginReader(records.Data);
-        var fields = RecordReaders.For(records.Data.Source.Release);
-        var mutator = RecordMutators.For(records.Data.Source.Release);
-        var actions = new List<ProjectAction>();
-        var carried = new Dictionary<(string? RecordType, CarriedChange Change), int>();
+        var content = new PluginContent(records.Data.Source.Release);
+        var allocator = StableAllocator.For(project, null);
         var unreadable = new List<UnreadableRecord>();
-        var stored = new List<IMajorRecordGetter>();
-        void Carry(string? recordType, CarriedChange change) => carried[(recordType, change)] = carried.GetValueOrDefault((recordType, change)) + 1;
 
         using var mod = reader.Open(plugin);
-        var overrides = new List<(RecordKind Kind, IMajorRecordGetter After, ModKey Before)>();
+        var created = new List<IMajorRecord>();
+        var overrides = new List<(RecordKind Kind, IMajorRecord After, ModKey Before)>();
         foreach (var kind in records.Kinds)
         {
-            var mine = new List<IMajorRecordGetter>();
+            var mine = new List<IMajorRecord>();
             foreach (var record in kind.In(mod))
             {
                 try
@@ -62,16 +60,22 @@ public static class EspImporter
             {
                 var chain = chains.GetValueOrDefault(record.FormKey) ?? [];
                 var at = chain.ToList().IndexOf(plugin);
-                var before = at > 0 ? chain[at - 1] : (ModKey?)null;
-                if (record.FormKey.ModKey == plugin || before is not { } earlier)
+                if (record.FormKey.ModKey == plugin || at <= 0)
                 {
-                    Carry(null, new CarriedChange(CarriedKind.NewRecords));
+                    created.Add(record);
                     continue;
                 }
-                overrides.Add((kind, record, earlier));
+                overrides.Add((kind, record, chain[at - 1]));
             }
         }
 
+        var forms = created.ToDictionary(r => r.FormKey, r => allocator.GetNextFormKey(r.EditorID));
+        foreach (var record in created)
+        {
+            var made = record.Duplicate(forms[record.FormKey]);
+            made.RemapLinks(forms);
+            content.Add(made, null);
+        }
         // open each earlier plugin once
         foreach (var group in overrides.GroupBy(o => o.Before))
         {
@@ -81,38 +85,26 @@ public static class EspImporter
                 var wanted = kindGroup.ToDictionary(o => o.After.FormKey, o => o.After);
                 foreach (var before in kindGroup.Key.In(earlier).Where(r => wanted.ContainsKey(r.FormKey)))
                 {
-                    IReadOnlyList<Edit> edits;
-                    IReadOnlyList<CarriedChange> notCovered;
+                    var after = wanted[before.FormKey];
+                    after.RemapLinks(forms);
                     try
                     {
-                        edits = RecordDiff.Of(before, wanted[before.FormKey], fields, mutator, out notCovered);
+                        content.Add(after, before);
                     }
                     catch (RecordException)
                     {
                         unreadable.Add(new UnreadableRecord(before.FormKey, before.EditorID));
-                        continue;
-                    }
-                    actions.AddRange(edits.Select(e => new AddRule(e)));
-                    var uncovered = notCovered.Where(c => c.Kind == CarriedKind.Field && c.Field is not null).Select(c => c.Field!).ToList();
-                    if (uncovered.Count > 0)
-                    {
-                        actions.Add(new AddRule(new Contract.Rules.Rule(new Contract.Rules.FormIs(before.FormKey), [.. uncovered.Select(f => new CarryField(f))])));
-                        stored.Add(wanted[before.FormKey]);
-                    }
-                    foreach (var field in notCovered.Where(c => c.Kind != CarriedKind.Field))
-                    {
-                        Carry(kindGroup.Key.Name, field);
                     }
                 }
             }
         }
-        return new ImportResult(actions,
+        return new ImportResult(content.Actions,
         [
-            .. carried.OrderBy(c => c.Key.RecordType, StringComparer.Ordinal).ThenBy(c => c.Key.Change.Kind).ThenBy(c => c.Key.Change.Field, StringComparer.Ordinal)
+            .. content.Uncovered.CountBy(c => c).OrderBy(c => c.Key.RecordType, StringComparer.Ordinal).ThenBy(c => c.Key.Change.Kind).ThenBy(c => c.Key.Change.Field, StringComparer.Ordinal)
                 .Select(c => new Carried(c.Key.RecordType, c.Key.Change, c.Value)),
         ], unreadable)
         {
-            Stored = stored,
+            Stored = content.Stored,
         };
     }
 }

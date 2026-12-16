@@ -8,6 +8,7 @@ using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using Shouldly;
@@ -58,9 +59,10 @@ public sealed class EspImporterTests
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Mine\n+Earlier\n+Base\n"));
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
 
-        var result = EspImporter.Import(resolver, mine.ModKey);
+        var result = EspImporter.Import(resolver, mine.ModKey, Project.Of([]));
 
-        result.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(
+        result.Actions.OfType<CreateRecord>().ShouldBe([new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, ProjectRecords.FirstId), "NewKeyword")]);
+        result.Actions.OfType<AddRule>().Select(a => a.Rule).ShouldBe(
         new Edit[]
         {
             new(cuirass.FormKey, new AddKeyword(new KeywordForm(light.FormKey))),
@@ -72,7 +74,6 @@ public sealed class EspImporterTests
         }.Select(Rule.For).Append(new Rule(new FormIs(cuirass.FormKey), [new CarryField("EnchantmentAmount")])), ignoreOrder: true);
         result.Carried.ShouldBe(
         [
-            new Carried(null, new CarriedChange(CarriedKind.NewRecords), 1),
             new Carried("Container", new CarriedChange(CarriedKind.ChangedEntries), 1),
         ]);
         result.Stored.ShouldHaveSingleItem().ShouldBeAssignableTo<IArmorGetter>().ShouldNotBeNull().EnchantmentAmount.ShouldBe((ushort)5);
@@ -94,7 +95,7 @@ public sealed class EspImporterTests
         var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
         RecordReaders.For(GameRelease.SkyrimSE).Get(resolver.Resolve([club.FormKey], [])[club.FormKey].Record, RecordField.Weight).ShouldBe(4);
 
-        var result = EspImporter.Import(resolver, mine.ModKey);
+        var result = EspImporter.Import(resolver, mine.ModKey, Project.Of([]));
 
         result.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(
         new Edit[]

@@ -2403,9 +2403,6 @@
   <data name="ProblemCannotCreate" xml:space="preserve">
     <value>{0}：无法在 plugin 中创建 {1} 记录，因此未创建</value>
   </data>
-  <data name="CarriedNewRecords" xml:space="preserve">
-    <value>新记录：{0} 条记录</value>
-  </data>
   <data name="CarriedField" xml:space="preserve">
     <value>{0} {1}：{2} 条记录</value>
   </data>

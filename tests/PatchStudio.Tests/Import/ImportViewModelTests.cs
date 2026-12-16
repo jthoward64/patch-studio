@@ -20,14 +20,18 @@ public sealed class ImportViewModelTests
     public Task ImportingAPatchPluginAddsItsChangesAsOneUndoStepAndSaysWhatItCarried() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
-        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var armory = game.Mod("Armory");
+        var plate = armory.Armors.AddNew("PlateCuirass");
         plate.Name = "Plate Cuirass";
         plate.Weight = 30;
         plate.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))];
+        var chest = armory.Containers.AddNew("Chest");
+        chest.Items = [new ContainerEntry { Item = new ContainerItem { Item = plate.ToLink<IItemGetter>(), Count = 1 } }];
         var patch = game.Mod("Patch");
         var over = patch.Armors.GetOrAddAsOverride(plate);
         over.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorHeavy"))];
         over.Weight = 45;
+        patch.Containers.GetOrAddAsOverride(chest).Items![0].Item.Count = 5;
         patch.Keywords.AddNew("PatchOwnKeyword");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
@@ -42,7 +46,8 @@ public sealed class ImportViewModelTests
         await import.Import.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.IsDirty, "the imported changes").ConfigureAwait(true);
 
-        project.Project.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(
+        project.Project.Actions.OfType<CreateRecord>().ShouldHaveSingleItem().EditorId.ShouldBe("PatchOwnKeyword");
+        project.Project.Actions.OfType<AddRule>().Select(a => a.Rule).ShouldBe(
         new Edit[]
         {
             new(plate.FormKey, new AddKeyword(new KeywordForm(game.Keyword("ArmorHeavy")))),
@@ -50,7 +55,7 @@ public sealed class ImportViewModelTests
             new(plate.FormKey, new SetField(RecordField.Weight, 45)),
         }.Select(Rule.For), ignoreOrder: true);
         import.Result.ShouldNotBeNull();
-        import.Carried.ShouldBe(["New records: 1 records"]);
+        import.Carried.ShouldBe(["Container changed entries: 1 records"]);
         import.HasCarried.ShouldBeTrue();
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the import to be undone").ConfigureAwait(true);

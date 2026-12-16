@@ -2484,9 +2484,6 @@
   <data name="ProblemCannotCreate" xml:space="preserve">
     <value>{0}: {1} records cannot be created in a plugin, so it is not created</value>
   </data>
-  <data name="CarriedNewRecords" xml:space="preserve">
-    <value>New records: {0} records</value>
-  </data>
   <data name="CarriedField" xml:space="preserve">
     <value>{0} {1}: {2} records</value>
   </data>

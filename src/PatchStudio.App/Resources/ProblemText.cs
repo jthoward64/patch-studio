@@ -170,7 +170,6 @@ internal static class ProblemText
 
     private static string Carried(Carried carried) => carried.Change.Kind switch
     {
-        CarriedKind.NewRecords => Formats.Format(Formats.CarriedNewRecords, carried.Count),
         CarriedKind.Field => Formats.Format(Formats.CarriedField, carried.RecordType, carried.Change.Field, carried.Count),
         CarriedKind.ChangedEntries => Formats.Format(Formats.CarriedChangedEntries, carried.RecordType, carried.Count),
         CarriedKind.RemovedEntries => Formats.Format(Formats.CarriedRemovedEntries, carried.RecordType, carried.Count),

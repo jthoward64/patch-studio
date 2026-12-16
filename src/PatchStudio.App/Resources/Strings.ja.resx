@@ -2418,9 +2418,6 @@
   <data name="ProblemCannotCreate" xml:space="preserve">
     <value>{0}：{1}レコードはpluginでは作成できないため、作成されません</value>
   </data>
-  <data name="CarriedNewRecords" xml:space="preserve">
-    <value>新規レコード：{0}件</value>
-  </data>
   <data name="CarriedField" xml:space="preserve">
     <value>{0} {1}：{2}件のレコード</value>
   </data>

@@ -143,7 +143,7 @@ public sealed class SkyrimEditExportTests
         File.Copy(game.Tree.Path("out/Out.esp"), game.Tree.Path("game/Data/Out.esp"));
         File.AppendAllText(game.Tree.Path("MO2/profiles/P/plugins.txt"), "*Out.esp\n");
 
-        var imported = EspImporter.Import(SkyrimMo2.Open(modlist, Project.Of([])).Records, ModKey.FromFileName("Out.esp"));
+        var imported = EspImporter.Import(SkyrimMo2.Open(modlist, Project.Of([])).Records, ModKey.FromFileName("Out.esp"), Project.Of([]));
 
         imported.Carried.ShouldBeEmpty();
         imported.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(edits.Select(Rule.For), ignoreOrder: true);
@@ -199,7 +199,7 @@ public sealed class SkyrimEditExportTests
         File.Copy(game.Tree.Path("out/Out.esp"), game.Tree.Path("game/Data/Out.esp"));
         File.AppendAllText(game.Tree.Path("MO2/profiles/P/plugins.txt"), "*Out.esp\n");
 
-        var imported = EspImporter.Import(SkyrimMo2.Open(modlist, Project.Of([])).Records, ModKey.FromFileName("Out.esp"));
+        var imported = EspImporter.Import(SkyrimMo2.Open(modlist, Project.Of([])).Records, ModKey.FromFileName("Out.esp"), Project.Of([]));
 
         imported.Carried.ShouldBeEmpty();
         imported.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(edits.Select(Rule.For), ignoreOrder: true);

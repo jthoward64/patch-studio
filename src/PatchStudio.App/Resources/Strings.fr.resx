@@ -2388,9 +2388,6 @@
   <data name="ProblemCannotCreate" xml:space="preserve">
     <value>{0} : les enregistrements {1} ne peuvent pas être créés dans un plugin, il n'est donc pas créé</value>
   </data>
-  <data name="CarriedNewRecords" xml:space="preserve">
-    <value>Nouveaux enregistrements : {0} enregistrements</value>
-  </data>
   <data name="CarriedField" xml:space="preserve">
     <value>{0} {1} : {2} enregistrements</value>
   </data>

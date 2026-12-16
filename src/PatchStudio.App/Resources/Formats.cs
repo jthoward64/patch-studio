@@ -261,7 +261,6 @@ internal static class Formats
     public static readonly CompositeFormat LayerOfferNew = CompositeFormat.Parse(Strings.LayerOfferNew);
     public static readonly CompositeFormat ProblemRecordGone = CompositeFormat.Parse(Strings.ProblemRecordGone);
     public static readonly CompositeFormat ProblemCannotCreate = CompositeFormat.Parse(Strings.ProblemCannotCreate);
-    public static readonly CompositeFormat CarriedNewRecords = CompositeFormat.Parse(Strings.CarriedNewRecords);
     public static readonly CompositeFormat CarriedField = CompositeFormat.Parse(Strings.CarriedField);
     public static readonly CompositeFormat CarriedChangedEntries = CompositeFormat.Parse(Strings.CarriedChangedEntries);
     public static readonly CompositeFormat CarriedRemovedEntries = CompositeFormat.Parse(Strings.CarriedRemovedEntries);

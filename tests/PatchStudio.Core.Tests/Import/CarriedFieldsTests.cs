@@ -27,7 +27,7 @@ public sealed class CarriedFieldsTests
         using var tree = new TempTree();
         var (data, cuirass, over) = Modlist(tree);
         var session = new ProjectSession(data, Project.New("P", null), []);
-        var imported = EspImporter.Import(session.Records, Mine);
+        var imported = EspImporter.Import(session.Records, Mine, session.Project);
         var run = LayerRun.Imported("import:plugin", new Dictionary<string, object>());
 
         session.Generate("i", new GeneratedStep("Mine.esp", EspWriter.Id, run, imported.Actions) { Carried = imported.Stored });
@@ -63,7 +63,7 @@ public sealed class CarriedFieldsTests
         using var tree = new TempTree();
         var (data, cuirass, _) = Modlist(tree);
         var session = new ProjectSession(data, Project.New("P", null), []);
-        var imported = EspImporter.Import(session.Records, Mine);
+        var imported = EspImporter.Import(session.Records, Mine, session.Project);
         var run = LayerRun.Imported("import:plugin", new Dictionary<string, object>());
 
         session.Generate("i", new GeneratedStep("Mine.esp", EspWriter.Id, run, imported.Actions) { Carried = imported.Stored });
@@ -118,6 +118,47 @@ public sealed class CarriedFieldsTests
         var made = written.Armors.Single(a => a.EditorID == "PS_Made");
         (made.Name?.String, made.Weight, made.TemplateArmor.FormKey).ShouldBe(("Made", 12f, cuirass.FormKey));
         written.Armors.Single(a => a.EditorID == "PS_Here").Weight.ShouldBe(0f);
+    }
+
+    [Fact]
+    public void AnImportedPluginsNewRecordsComeInAsTheProjectsWithEveryReferenceToThemFollowingIntoTheExport()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("IronCuirass");
+        (cuirass.Name, cuirass.Weight) = ("Iron Cuirass", 30);
+        tree.Dir($"{mods}/Base");
+        tree.Dir($"{mods}/Mine");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        var mine = new SkyrimMod(Mine, SkyrimRelease.SkyrimSE);
+        var tag = mine.Keywords.AddNew("MineTag");
+        var hood = mine.Armors.AddNew("MineHood");
+        (hood.Name, hood.Weight, hood.Keywords, hood.TemplateArmor) = ("Mine Hood", 2, [tag.ToLink()], cuirass.ToNullableLink());
+        mine.Armors.GetOrAddAsOverride(cuirass).Keywords = [tag.ToLink()];
+        mine.WriteToBinary(tree.Path($"{mods}/Mine/Mine.esp"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Mine.esp\n");
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Mine\n+Base\n")), Project.New("P", null), []);
+
+        var imported = EspImporter.Import(session.Records, Mine, session.Project);
+        session.Generate("i", new GeneratedStep("Mine.esp", EspWriter.Id, LayerRun.Imported("import:plugin", new Dictionary<string, object>()), imported.Actions) { Carried = imported.Stored });
+
+        imported.Carried.ShouldBeEmpty();
+        var created = session.Project.Layers.Single(l => l.Id == "i").Created;
+        created.Select(c => (c.RecordType, c.EditorId, c.Record.ModKey)).ShouldBe([("Keyword", "MineTag", ProjectRecords.Plugin), ("Armor", "MineHood", ProjectRecords.Plugin)], ignoreOrder: true);
+        var madeTag = created.Single(c => c.EditorId == "MineTag").Record;
+        session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldBe([new AddKeyword(new KeywordForm(madeTag))]);
+        ProjectFolder.Save(tree.Path("project"), session.Project);
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var without = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), ProjectFolder.Load(tree.Path("project")).Unwrap().Project, []);
+        without.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
+        using var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
+        var writtenTag = written.Keywords.Single(k => k.EditorID == "MineTag").FormKey;
+        writtenTag.ModKey.ShouldBe(ModKey.FromFileName("Out.esp"));
+        var writtenHood = written.Armors.Single(a => a.EditorID == "MineHood");
+        (writtenHood.Name?.String, writtenHood.Weight, writtenHood.TemplateArmor.FormKey).ShouldBe(("Mine Hood", 2f, cuirass.FormKey));
+        writtenHood.Keywords!.Select(k => k.FormKey).ShouldBe([writtenTag]);
+        written.Armors.Single(a => a.FormKey == cuirass.FormKey).Keywords!.Select(k => k.FormKey).ShouldBe([writtenTag]);
     }
 
     // Base.esm with an iron cuirass, and Mine.esp overriding it with fields no Edit says

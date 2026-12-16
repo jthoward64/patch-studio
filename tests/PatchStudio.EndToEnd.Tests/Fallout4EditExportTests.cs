@@ -131,7 +131,7 @@ public sealed class Fallout4EditExportTests
         Export(tree, session, edits).Dispose();
         File.Copy(tree.Path("out/Out.esp"), tree.Path("game/Data/Out.esp"));
 
-        var imported = EspImporter.Import(Session(tree, "Goods.esp", "Out.esp").Records, ModKey.FromFileName("Out.esp"));
+        var imported = EspImporter.Import(Session(tree, "Goods.esp", "Out.esp").Records, ModKey.FromFileName("Out.esp"), Project.Of([]));
 
         imported.Carried.ShouldBeEmpty();
         imported.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(edits.Select(Rule.For), ignoreOrder: true);
@@ -175,7 +175,7 @@ public sealed class Fallout4EditExportTests
         }
         File.Copy(tree.Path("out/Out.esp"), tree.Path("game/Data/Out.esp"));
 
-        var imported = EspImporter.Import(Session(tree, "Goods.esp", "Out.esp").Records, ModKey.FromFileName("Out.esp"));
+        var imported = EspImporter.Import(Session(tree, "Goods.esp", "Out.esp").Records, ModKey.FromFileName("Out.esp"), Project.Of([]));
 
         imported.Carried.ShouldBeEmpty();
         imported.Actions.Cast<AddRule>().Select(a => a.Rule).ShouldBe(edits.Select(Rule.For), ignoreOrder: true);

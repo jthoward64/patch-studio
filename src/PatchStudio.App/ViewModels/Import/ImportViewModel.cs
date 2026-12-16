@@ -26,7 +26,7 @@ internal sealed class ImportViewModel : ImportDialogViewModel
         Imports(async () =>
         {
             var plugin = Selected!.Value;
-            await ApplyAsync(plugin, await Task.Run(() => EspImporter.Import(session.Records, plugin)).ConfigureAwait(true)).ConfigureAwait(true);
+            await ApplyAsync(plugin, await Task.Run(() => EspImporter.Import(session.Records, plugin, session.Project)).ConfigureAwait(true)).ConfigureAwait(true);
         }, this.WhenAnyValue(i => i.Selected).Select(s => s is not null));
 
         async Task ApplyAsync(ModKey plugin, ImportResult result)

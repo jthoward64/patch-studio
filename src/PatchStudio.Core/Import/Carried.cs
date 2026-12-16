@@ -7,7 +7,6 @@ namespace PatchStudio.Core.Import;
 
 public enum CarriedKind
 {
-    NewRecords,
     Field,
     ChangedEntries,
     RemovedEntries,
@@ -20,7 +19,7 @@ public enum CarriedKind
 public sealed record CarriedChange(CarriedKind Kind, string? Field = null);
 
 /// <summary>A change a plugin makes that no Edit covers, kept as written and not editable.</summary>
-/// <param name="RecordType">The records' type; null for <see cref="CarriedKind.NewRecords"/>.</param>
+/// <param name="RecordType">The records' type.</param>
 /// <param name="Change">What changed.</param>
 /// <param name="Count">How many records make it.</param>
-public sealed record Carried(string? RecordType, CarriedChange Change, int Count) : Problem;
+public sealed record Carried(string RecordType, CarriedChange Change, int Count) : Problem;

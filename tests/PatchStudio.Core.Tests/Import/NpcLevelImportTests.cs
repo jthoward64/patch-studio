@@ -37,7 +37,7 @@ public sealed class NpcLevelImportTests
         Write(importing, master, $"{mods}/Base/Base.esm");
         Write(importing, mine, $"{mods}/Mine/Mine.esp");
         importing.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Mine.esp\n");
-        var imported = EspImporter.Import(new RecordResolver(GameData.Load(TestAmethyst.Profile(importing, "+Mine\n+Base\n")), RecordKinds.For(GameRelease.SkyrimSE)), mine.ModKey);
+        var imported = EspImporter.Import(new RecordResolver(GameData.Load(TestAmethyst.Profile(importing, "+Mine\n+Base\n")), RecordKinds.For(GameRelease.SkyrimSE)), mine.ModKey, Project.Of([]));
         Edit[] edits = [.. imported.Actions.Cast<AddRule>().Select(a => new Edit(((FormIs)a.Rule.Filter).Form, a.Rule.Changes.Single()))];
         edits.ShouldBe([new Edit(bandit.FormKey, new SetField(RecordField.Level, 20)), new Edit(guard.FormKey, new SetField(RecordField.Level, 30))], ignoreOrder: true);
 

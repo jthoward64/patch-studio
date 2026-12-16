@@ -96,7 +96,7 @@ public static class EspImporter
                     var uncovered = notCovered.Where(c => c.Kind == CarriedKind.Field && c.Field is not null).Select(c => c.Field!).ToList();
                     if (uncovered.Count > 0)
                     {
-                        actions.Add(new AddRule(new Contract.Rules.Rule(new Contract.Rules.FormIs(before.FormKey), [.. uncovered.Select(f => new CarryField("", f))])));
+                        actions.Add(new AddRule(new Contract.Rules.Rule(new Contract.Rules.FormIs(before.FormKey), [.. uncovered.Select(f => new CarryField(f))])));
                         stored.Add(wanted[before.FormKey]);
                     }
                     foreach (var field in notCovered.Where(c => c.Kind != CarriedKind.Field))

@@ -69,7 +69,7 @@ public sealed class EspImporterTests
             new(forms.FormKey, new RemoveFromFormList(heavy.FormKey)),
             new(forms.FormKey, new AddToFormList(cuirass.FormKey)),
             new(list.FormKey, new DistributeItem(cuirass.FormKey, 4, 1)),
-        }.Select(Rule.For).Append(new Rule(new FormIs(cuirass.FormKey), [new CarryField("", "EnchantmentAmount")])), ignoreOrder: true);
+        }.Select(Rule.For).Append(new Rule(new FormIs(cuirass.FormKey), [new CarryField("EnchantmentAmount")])), ignoreOrder: true);
         result.Carried.ShouldBe(
         [
             new Carried(null, new CarriedChange(CarriedKind.NewRecords), 1),

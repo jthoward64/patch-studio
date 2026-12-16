@@ -52,7 +52,7 @@ public sealed class SynthesisRunTests
         var created = actions.OfType<CreateRecord>().ShouldHaveSingleItem();
         (created.RecordType, created.EditorId, created.Record.ModKey).ShouldBe(("Keyword", "FixtureKeyword", ProjectRecords.Plugin));
         actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new SetField(RecordField.Weight, 30));
-        actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new CarryField("", "EnchantmentAmount"));
+        actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new CarryField("EnchantmentAmount"));
         stored.Select(r => r.FormKey).ShouldContain(cuirass.FormKey);
         var run = new LayerRun("synthesis:fixture", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
         session.Generate("s", new GeneratedStep("Fixture", EspWriter.Id, run, actions) { Carried = stored });

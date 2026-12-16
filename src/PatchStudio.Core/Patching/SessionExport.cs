@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
@@ -37,7 +40,7 @@ internal sealed class SessionExport
         _release = data.Source.Release;
         _plugin = new EspWriter(_release, data.LoadOrder, data.Language, keys => resolver.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open,
             new PluginIds(() => Ids, () => _state().Project.LowerRange, Release), project: () => _state().Project.Id,
-            stored: (layer, record) => _state().Project.Layers.FirstOrDefault(l => l.Id == layer)?.Carried.FirstOrDefault(r => r.FormKey == record));
+            stored: (record, field) => Carrier(_state(), record, field));
         OneLayout = BuiltIn(_plugin);
     }
 
@@ -101,6 +104,12 @@ internal sealed class SessionExport
         var targets = state.Project.Enabled.GroupBy(l => l.Target).Select(t => (WriterOf(t.Key), (IReadOnlyList<AppliedEdit>)[.. t.SelectMany(l => edits[l.Id])]));
         return RuleExports.Lift(ExportPlan.For(targets, _records.KnownRecords()), state.Replay.Matched, _records.Of, _modlist);
     }
+
+    // the record as the last layer carrying the field onto it stores it
+    private static IMajorRecordGetter? Carrier(SessionState state, FormKey record, string field) =>
+        state.Replay.AllOn[record].LastOrDefault(e => e.Edit.Change is CarryField carry && carry.Field == field)?.Origin.Own()?.Layer is { } layer
+            ? state.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Carried.FirstOrDefault(r => r.FormKey == record)
+            : null;
 
     private static bool IsPlugin(IWriter writer) => writer.Info.Id is EspWriter.Id or SpriggitWriter.Id;
 

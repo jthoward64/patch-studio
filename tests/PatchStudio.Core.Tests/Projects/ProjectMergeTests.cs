@@ -24,9 +24,9 @@ public sealed class ProjectMergeTests
         var stored = new Keyword(Made, SkyrimRelease.SkyrimSE) { EditorID = "PS_Made" };
         RulesLayer[] layers =
         [
-            new RulesLayer("1", "Makes", EspWriter.Id, [Rule.For(new Edit(Made, new SetName("Made"))), new Rule(new FormIs(Made), [new CarryField("1", "EditorID")])],
+            new RulesLayer("1", "Makes", EspWriter.Id, [Rule.For(new Edit(Made, new SetName("Made"))), new Rule(new FormIs(Made), [new CarryField("EditorID")])],
                 [new CreateRecord("Keyword", Made, "PS_Made")]) { Carried = [stored], Mask = [new MaskEntry(Made, new SetName("x"))] },
-            new RulesLayer("2", "Uses", "kid", [Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(Made))))], []),
+            new RulesLayer("2", "Uses", "kid", [Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(Made)))), Linking(Made)], []),
             new RulesLayer("3", "Left", EspWriter.Id, [Rule.For(new Edit(Cuirass, new SetName("Left")))], []),
         ];
         var source = new Project("Source", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "1")
@@ -42,9 +42,9 @@ public sealed class ProjectMergeTests
         var makes = merged.Layers.Single(l => l.Name == "Makes");
         makes.Created.ShouldHaveSingleItem().Record.ShouldBe(moved);
         makes.Rules.Select(r => r.Filter).ShouldAllBe(f => f == new FormIs(moved));
-        makes.Rules[1].Changes.ShouldBe([new CarryField(makes.Id, "EditorID")]);
+        makes.Rules[1].Changes.ShouldBe([new CarryField("EditorID")]);
         (makes.Mask.Single().Record, makes.Carried.Single().FormKey).ShouldBe((moved, moved));
-        merged.Layers.Single(l => l.Name == "Uses").Rules.Single().Changes.ShouldBe([new AddKeyword(new KeywordForm(moved))]);
+        merged.Layers.Single(l => l.Name == "Uses").Rules.ShouldBe([Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(moved)))), Linking(moved)]);
         var folders = merged.Stack.OfType<FolderItem>().ToList();
         folders.Select(f => (f.Name, string.Join(',', f.Items.OfType<LayerItem>().Select(i => i.Layer)))).ShouldBe([("Source", makes.Id), ("Source", "3")]);
         merged.Flags.ShouldBe(new Dictionary<FormKey, FlagKind> { [moved] = FlagKind.Suspect });
@@ -52,4 +52,9 @@ public sealed class ProjectMergeTests
         ProjectMerge.Gaps(source, new HashSet<string> { "2", "3" }).ShouldBe([new MergeGap("Uses", 1)]);
         ProjectMerge.Gaps(source, new HashSet<string> { "1", "2" }).ShouldBeEmpty();
     }
+
+    // a rule naming the form in nested filters, a form list pair and a condition
+    private static Rule Linking(FormKey form) => new(
+        new AllOf([new HasKeyword(new KeywordForm(form)), new Negated(new LinksTo(RecordLink.Location, form))]),
+        [new AddToFormList(Cuirass, new FormListEntry(form, form)), new AddCondition(new PatchStudio.Contract.RecordCondition("HasKeyword", form, "Equal", 1))]);
 }

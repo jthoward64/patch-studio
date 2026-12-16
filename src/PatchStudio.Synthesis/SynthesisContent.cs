@@ -48,7 +48,7 @@ public static class SynthesisContent
             }
             if (fields.Count > 0)
             {
-                actions.Add(new AddRule(new Rule(new FormIs(record.FormKey), [.. fields.Select(f => new CarryField("", f))])));
+                actions.Add(new AddRule(new Rule(new FormIs(record.FormKey), [.. fields.Select(f => new CarryField(f))])));
                 stored.Add(record.DeepCopy());
             }
         }

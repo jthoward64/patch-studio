@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Xml.Linq;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Patching;
@@ -22,11 +21,11 @@ public static class ProjectMerge
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(chosen);
-        var left = source.Layers.Where(l => !chosen.Contains(l.Id)).SelectMany(l => l.Created).Select(c => c.Record.ToString()).ToHashSet(StringComparer.Ordinal);
+        var left = source.Layers.Where(l => !chosen.Contains(l.Id)).SelectMany(l => l.Created).Select(c => c.Record).ToHashSet();
         return
         [
             .. source.Layers.Where(l => chosen.Contains(l.Id))
-                .Select(l => new MergeGap(l.Name, Values(LayerXml.ToXml(l with { Run = null })).Where(left.Contains).Distinct(StringComparer.Ordinal).Count()))
+                .Select(l => new MergeGap(l.Name, FormRemap.Named(l).Count(left.Contains)))
                 .Where(g => g.Records > 0),
         ];
     }
@@ -60,7 +59,7 @@ public static class ProjectMerge
             ids[item.Layer] = LayerOperations.NewId(project);
             project = project with { Layers = [.. project.Layers, new RulesLayer(ids[item.Layer], "", "")] };
         }
-        List<RulesLayer> moved = [.. source.Layers.Where(l => chosen.Contains(l.Id)).Select(l => Moved(l, ids[l.Id], forms, ids))];
+        List<RulesLayer> moved = [.. source.Layers.Where(l => chosen.Contains(l.Id)).Select(l => Moved(l, ids[l.Id], forms))];
         List<StackItem> folders = [];
         foreach (var section in moved.GroupBy(l => l.Target, StringComparer.Ordinal))
         {
@@ -88,27 +87,9 @@ public static class ProjectMerge
         return project with { Flags = flags, Dismissals = dismissals };
     }
 
-    // the layer under its new ID, every form and layer it names as they are here
-    private static RulesLayer Moved(RulesLayer layer, string id, Dictionary<FormKey, FormKey> forms, Dictionary<string, string> layers)
+    // the layer under its new ID, every form it names and every record it stores as they are here
+    private static RulesLayer Moved(RulesLayer layer, string id, Dictionary<FormKey, FormKey> forms)
     {
-        var written = LayerXml.ToXml(layer with { Run = null });
-        var named = forms.ToDictionary(f => f.Key.ToString(), f => f.Value.ToString(), StringComparer.Ordinal);
-        foreach (var attribute in written.DescendantsAndSelf().Attributes())
-        {
-            if (named.TryGetValue(attribute.Value, out var form))
-            {
-                attribute.Value = form;
-            }
-            else if (attribute.Name.LocalName == "layer" && attribute.Parent?.Name.LocalName == "carryField" && layers.TryGetValue(attribute.Value, out var into))
-            {
-                attribute.Value = into;
-            }
-        }
-        foreach (var text in written.DescendantNodes().OfType<XText>().Where(t => named.ContainsKey(t.Value)))
-        {
-            text.Value = named[text.Value];
-        }
-        var read = LayerXml.FromXml(written, lenient: false) ?? throw new InvalidOperationException($"Layer {layer.Name} did not read back");
         List<IMajorRecordGetter> carried = [];
         foreach (var record in layer.Carried)
         {
@@ -116,10 +97,6 @@ public static class ProjectMerge
             copy.RemapLinks(forms);
             carried.Add(copy);
         }
-        return read with { Id = id, Run = layer.Run, Carried = carried };
+        return FormRemap.Layer(layer, f => forms.GetValueOrDefault(f, f)) with { Id = id, Carried = carried };
     }
-
-    // every attribute value and text the layer's file holds
-    private static IEnumerable<string> Values(XElement written) =>
-        written.DescendantsAndSelf().Attributes().Select(a => a.Value).Concat(written.DescendantNodes().OfType<XText>().Select(t => t.Value));
 }

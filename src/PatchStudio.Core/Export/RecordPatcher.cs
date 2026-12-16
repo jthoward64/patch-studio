@@ -12,9 +12,9 @@ namespace PatchStudio.Core.Export;
 /// <param name="mutator">Changes records of the game.</param>
 /// <param name="keywords">Resolves keywords to forms.</param>
 /// <param name="modlist">The modlist.</param>
-/// <param name="stored">A record as a generated layer stores it, by the layer's ID; null when it stores none.</param>
+/// <param name="stored">The stored record a carried field of a record is copied from, by the record and the field; null when none is.</param>
 internal sealed class RecordPatcher(
-    IRecordMutator mutator, KeywordResolver keywords, IModlistContext modlist, Func<string, Mutagen.Bethesda.Plugins.FormKey, IMajorRecordGetter?>? stored = null)
+    IRecordMutator mutator, KeywordResolver keywords, IModlistContext modlist, Func<Mutagen.Bethesda.Plugins.FormKey, string, IMajorRecordGetter?>? stored = null)
 {
     /// <summary>Whether a plugin overriding the record can carry the Edit.</summary>
     public static bool CanCarry(IRecordMutator mutator, Edit edit, IRecordContext target) => edit.Change switch
@@ -72,11 +72,11 @@ internal sealed class RecordPatcher(
     /// <remarks>Carried fields go first, so the Edits after them change them as they change any field.</remarks>
     public void Apply(IMajorRecord record, IRecordContext target, IReadOnlyList<Edit> edits)
     {
-        foreach (var carried in edits.Select(e => e.Change).OfType<CarryField>().GroupBy(c => c.Layer, StringComparer.Ordinal))
+        foreach (var field in edits.Select(e => e.Change).OfType<CarryField>().Select(c => c.Field).Distinct(StringComparer.Ordinal))
         {
-            if (stored?.Invoke(carried.Key, target.FormKey) is { } source)
+            if (stored?.Invoke(target.FormKey, field) is { } source)
             {
-                FieldCopy.CopyIn(record, source, carried.Select(c => c.Field));
+                FieldCopy.CopyIn(record, source, [field]);
             }
         }
         var effective = EffectiveContext.Of(target, edits, modlist);

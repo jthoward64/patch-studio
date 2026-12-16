@@ -113,7 +113,6 @@ internal sealed class SessionHistory
         string id, string name, string target, LayerRun run, IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null,
         IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null)
     {
-        step = Carrying(step, id);
         var made = new RulesLayer(id, name, target);
         var before = State.Replay;
         return Change(
@@ -170,20 +169,12 @@ internal sealed class SessionHistory
                     : current;
                 IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, id, resolved).Actions;
                 var resolved = TraitGestures.Resolve(
-                    Carrying(step, id), kept, (soFar, records) => Trial(With(soFar), records), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
+                    step, kept, (soFar, records) => Trial(With(soFar), records), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                 var filled = LayerEdits.Apply(project, id, resolved);
                 var stored = only is null ? carried ?? [] : [.. old.Carried.Where(r => !only.Contains(r.FormKey)), .. carried ?? []];
                 _history.Do(filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = run, Carried = stored } : l)] });
             },
             progress);
-
-    // the step with each carried field naming no layer naming this one
-    private static IReadOnlyList<ProjectAction> Carrying(IReadOnlyList<ProjectAction> step, string layer) =>
-    [
-        .. step.Select(a => a is AddRule { Rule: var rule } add && rule.Changes.Any(c => c is Contract.Edits.CarryField { Layer: "" })
-            ? add with { Rule = rule with { Changes = [.. rule.Changes.Select(c => c is Contract.Edits.CarryField { Layer: "" } carry ? carry with { Layer = layer } : c)] } }
-            : a),
-    ];
 
     // what the change makes in the layer that its writer cannot express, Edits the layer already made aside
     private void Refuse(RulesLayer layer, ReplayResult before, SessionState state)

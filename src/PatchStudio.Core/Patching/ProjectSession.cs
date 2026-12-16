@@ -706,6 +706,13 @@ public sealed class ProjectSession
     public IReadOnlySet<FormKey>? Relisted(RecordKind kind, IReadOnlySet<FormKey>? touched) =>
         touched is { } changed && !_history.State.Frameworks.ListedLayersRead(kind.IsAll ? null : kind.Name, kind.Slotted, type => changed.Any(k => Modlist.IsRecordType(k, type) != false)) ? changed : null;
 
+    /// <summary>Whether what the runtime frameworks give records of the type may differ for records changes did not touch: a framework reads records of
+    /// a type they touched.</summary>
+    /// <param name="kind">The records' type.</param>
+    /// <param name="touched">The records the changes touched; null for any.</param>
+    public bool FrameworksRead(RecordKind kind, IReadOnlySet<FormKey>? touched) =>
+        touched is not { } changed || _history.State.Frameworks.LayersRead(kind.IsAll ? null : kind.Name, type => changed.Any(k => Modlist.IsRecordType(k, type) != false));
+
     /// <summary>The record after the plugins: with each runtime framework that changes it in turn, then with the project's Edits.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
     /// <param name="editsName">The name of the Edits layer.</param>

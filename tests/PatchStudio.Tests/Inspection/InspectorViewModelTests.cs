@@ -3,9 +3,13 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using System.Reactive.Threading.Tasks;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using Mutagen.Bethesda;
 using PatchStudio.Core.Inspection;
+using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
@@ -170,6 +174,33 @@ public sealed class InspectorViewModelTests
         rows.ShouldContain(("", $"ArmorHeavy ({game.Keyword("ArmorHeavy")})", "Armory.esp", false, false));
         rows.Single(r => r.Value.StartsWith("Shiny (", StringComparison.Ordinal)).SetBy.ShouldBe("Keyword Item Distributor (KID)");
         rows.ShouldNotContain(r => r.Name == "Major record flags raw");
+    });
+
+    [Fact]
+    public Task AnEditToARecordAFrameworkReadsShowsAgainWhatTheFrameworkGivesTheFocusedRecord() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var people = game.Mod("People");
+        var tagged = people.Keywords.AddNew("RaceTagged");
+        var race = people.Races.AddNew("NordRace");
+        var guard = people.Npcs.AddNew("Guard");
+        guard.Race.SetTo(race);
+        game.Files("Rules", "A_DISTR.ini", "Keyword = PS_Tagged|RaceTagged\n");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Kinds.Count > 0, "the project").ConfigureAwait(true);
+        var records = project.Records!;
+        records.Kind = records.Kinds.Single(k => k.Name == "Npc");
+        await Ui.Until(() => records.Rows.Count == 1, "the guard to be listed").ConfigureAwait(true);
+        var inspector = project.Inspector!;
+        (inspector.IsShown, inspector.ChangedOnly) = (true, false);
+        ProjectSetup.Select(project, records.Rows.Single());
+        await Ui.Until(() => inspector.Rows.Count > 0, "the guard's fields").ConfigureAwait(true);
+        inspector.Rows.ShouldNotContain(r => r.Value.StartsWith("PS_Tagged", StringComparison.Ordinal));
+
+        await project.Act.Execute([new AddRule(new Rule(new FormIs(race.FormKey), [new AddKeyword(new KeywordForm(tagged.FormKey))]))]).ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => inspector.Rows.Any(r => r.Value.StartsWith("PS_Tagged", StringComparison.Ordinal)), "SPID's keyword on the guard", () => string.Join(" / ", Shown(inspector)))
+            .ConfigureAwait(true);
     });
 
     private static InspectedField Field(string name, string?[] values, int setBy) => new(name, values, [.. values.Select(_ => (Problem?)null)], setBy, []);

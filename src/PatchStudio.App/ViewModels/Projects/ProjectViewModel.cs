@@ -719,8 +719,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
     }
 
-    // whether the change may show the focused record otherwise
-    private bool Touches(IReadOnlySet<FormKey>? touched) => Records?.Selected is not { } row || Holds(touched, [row]);
+    // whether the change may show the focused record otherwise: it touched the record, or a record a framework reads for the record's type
+    private bool Touches(IReadOnlySet<FormKey>? touched) =>
+        Records?.Selected is not { } row || Holds(touched, [row]) || Session?.FrameworksRead(row.Kind, touched) != false;
 
     // whether the records a change touched, null for any, take in any of the rows
     private static bool Holds(IReadOnlySet<FormKey>? touched, IReadOnlyList<RecordRowViewModel> rows) =>

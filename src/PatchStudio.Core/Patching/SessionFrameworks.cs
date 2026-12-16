@@ -186,11 +186,16 @@ internal sealed class SessionFrameworks
     /// <param name="shown">The type the list shows; null for every type.</param>
     /// <param name="slotted">Whether the list shows slots.</param>
     /// <param name="touched">Whether the change touched records of the type.</param>
-    public bool ListedLayersRead(string? shown, bool slotted, Func<string, bool> touched)
-    {
-        List<IRuntimeLayer> layers = [.. Runtime.Layers.Take(ListedLayers(slotted))];
-        return layers.Select((l, i) => (Layer: l, Index: i)).Any(l => l.Layer.Info.Reads is { } reads && reads.Any(touched) && Reaches(layers, l.Index, shown));
-    }
+    public bool ListedLayersRead(string? shown, bool slotted, Func<string, bool> touched) => AnyReads([.. Runtime.Layers.Take(ListedLayers(slotted))], shown, touched);
+
+    /// <summary>Whether a runtime layer reads records of a type a change touched, and what it reads can change what the frameworks give records of the
+    /// type, so the change may change that for every one.</summary>
+    /// <param name="type">The records' type; null for every type.</param>
+    /// <param name="touched">Whether the change touched records of the type.</param>
+    public bool LayersRead(string? type, Func<string, bool> touched) => AnyReads([.. Runtime.Layers], type, touched);
+
+    private static bool AnyReads(List<IRuntimeLayer> layers, string? shown, Func<string, bool> touched) =>
+        layers.Select((l, i) => (Layer: l, Index: i)).Any(l => l.Layer.Info.Reads is { } reads && reads.Any(touched) && Reaches(layers, l.Index, shown));
 
     // whether what the layer reads can change records of the type shown, on them or through a later layer reading the records it changes
     private static bool Reaches(List<IRuntimeLayer> layers, int layer, string? shown) =>

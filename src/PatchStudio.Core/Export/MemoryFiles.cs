@@ -10,8 +10,8 @@ public sealed class MemoryFiles : IWrittenFiles
 {
     private readonly Dictionary<string, (string Path, byte[] Content)> _files = [with(StringComparer.OrdinalIgnoreCase)];
 
-    /// <summary>Each file's content by the path it was last written under.</summary>
-    public IReadOnlyDictionary<string, byte[]> Files => _files.Values.ToDictionary(f => f.Path, f => f.Content, StringComparer.OrdinalIgnoreCase);
+    /// <summary>Each file's content by the path it was last written under, with forward slashes.</summary>
+    public IReadOnlyDictionary<string, byte[]> Files => _files.Values.ToDictionary(f => Key(f.Path), f => f.Content, StringComparer.OrdinalIgnoreCase);
 
     /// <exception cref="ArgumentException">The path is rooted or leads out of the data folder.</exception>
     public void Write(string path, byte[] content)
@@ -30,11 +30,11 @@ public sealed class MemoryFiles : IWrittenFiles
     /// <summary>Forgets the file at the path.</summary>
     public void Remove(string path) => _files.Remove(Key(path));
 
-    /// <summary>Whether the path names a file inside the data folder: relative, and no part of it leading back out.</summary>
+    /// <summary>Whether the path names a file inside the data folder: relative on every system, and no part of it leading back out.</summary>
     public static bool Inside(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        if (path.Length == 0 || Path.IsPathRooted(path))
+        if (path.Length == 0 || Path.IsPathRooted(path) || path[0] is '/' or '\\' || path.Contains(':', StringComparison.Ordinal))
         {
             return false;
         }

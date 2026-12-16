@@ -25,13 +25,15 @@ public sealed class MemoryFilesTests
 
         files.Read("SKSE/Plugins/lines.ini").ShouldBe(File.ReadAllBytes(tree.Path("lines.ini")));
         files.Read("text.json").ShouldBe(File.ReadAllBytes(tree.Path("text.json")));
-        files.Files.Keys.ShouldBe(["skse\\plugins\\LINES.ini", "text.json"], ignoreOrder: true);
+        files.Files.Keys.ShouldBe(["skse/plugins/LINES.ini", "text.json"], ignoreOrder: true);
     }
 
     [Theory]
     [InlineData("../Other.ini")]
     [InlineData("SKSE/../../Other.ini")]
     [InlineData("/etc/Other.ini")]
+    [InlineData("C:\\Other.ini")]
+    [InlineData("C:Other.ini")]
     [InlineData("")]
     public void APathLeadingOutOfTheDataFolderIsRefused(string path) =>
         Should.Throw<ArgumentException>(() => new MemoryFiles().Write(path, [1]));

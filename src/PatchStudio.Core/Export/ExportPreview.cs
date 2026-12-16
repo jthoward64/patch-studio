@@ -35,7 +35,13 @@ public static class ExportPreview
     // the first part of a long file, as UTF-8 with or without a byte order mark
     private static string Text(byte[] content)
     {
-        var text = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetString(content).TrimStart('\uFEFF');
-        return text.Length <= MaxText ? text : text[..MaxText] + "\n…";
+        var length = Math.Min(content.Length, MaxText);
+        // back to the start of a character the cut would split
+        while (length < content.Length && length > 0 && (content[length] & 0xC0) == 0x80)
+        {
+            length--;
+        }
+        var text = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetString(content, 0, length).TrimStart('\uFEFF');
+        return length == content.Length ? text : text + "\n…";
     }
 }

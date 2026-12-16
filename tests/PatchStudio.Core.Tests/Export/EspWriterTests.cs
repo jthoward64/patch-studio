@@ -69,6 +69,31 @@ public sealed class EspWriterTests
         patch.FormLists.ShouldHaveSingleItem().Items.Select(i => i.FormKey).ShouldContain(cuirass);
     }
 
+    [Fact]
+    public void KeywordsNoPluginDefinesTakeTheSameFormIdsInEditorIdOrderWhateverOrderTheyAreAddedIn()
+    {
+        using var tree = new TempTree();
+        var (data, ids) = Modlist(tree);
+        var resolver = new RecordResolver(data, RecordKinds.For(GameRelease.SkyrimSE));
+        var modlist = new ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword")));
+        var records = resolver.Resolve([ids.Cuirass], [])
+            .ToDictionary(r => r.Key, r => (IRecordContext)modlist.ContextOf(r.Value.Record, r.Value.Kind, r.Value.Plugin));
+        var writer = new EspWriter(GameRelease.SkyrimSE, data.LoadOrder, GameLanguage.Of(data.Source));
+        Dictionary<string, FormKey> Exported(string folder, params string[] added)
+        {
+            Edit[] edits = [.. added.Select(k => new Edit(ids.Cuirass, new AddKeyword(new RuntimeKeyword(k))))];
+            ExportedTo.Folder(ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records), records, modlist, tree.Path(folder), _ => "Studio");
+            using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path($"{folder}/Studio.esp"), SkyrimRelease.SkyrimSE);
+            return patch.Keywords.ToDictionary(k => k.EditorID!, k => k.FormKey);
+        }
+
+        var first = Exported("one", "PS_Gamma", "PS_Alpha", "PS_Beta");
+        var second = Exported("two", "PS_Beta", "PS_Gamma", "PS_Alpha");
+
+        second.ShouldBe(first, ignoreOrder: true);
+        first.OrderBy(k => k.Value.ID).Select(k => k.Key).ShouldBe(["PS_Alpha", "PS_Beta", "PS_Gamma"]);
+    }
+
     private sealed record Ids(FormKey Cuirass, FormKey Heavy, FormKey Light, FormKey LateKeyword, FormKey List, FormKey Chest, FormKey FormList);
 
     private static (GameData Data, Ids Ids) Modlist(TempTree tree)

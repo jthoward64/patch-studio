@@ -926,7 +926,7 @@ public sealed class ProjectSessionTests
 
         second["PS_Zed"].ShouldBe(first["PS_Zed"]);
         second["PS_Able"].ShouldNotBe(first["PS_Zed"]);
-        session.Project.Ids.Keywords.ToDictionary(k => k.Key, k => k.Value.Id).ShouldBe(second);
+        session.Project.Ids.Keywords.ToDictionary(k => k.Key, k => k.Value.Id).ShouldBe(second, ignoreOrder: true);
         third.ShouldBe(new Dictionary<string, uint> { ["PS_Able"] = second["PS_Able"] });
     }
 

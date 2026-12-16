@@ -149,7 +149,28 @@ public sealed class EspWriter(
         HashSet<FormKey> unwritten = [.. Links(patch).Where(k => k.ModKey == ProjectRecords.Plugin && !created.ContainsKey(k))];
         problems.AddRange(unwritten.Select(k => new LinkCleared(k)));
         patch.RemapLinks(created.Concat(unwritten.Select(k => KeyValuePair.Create(k, FormKey.Null))).ToDictionary());
-        return new Built(patch, winners, problems, created, defined);
+        return new Built(patch, winners, problems, created, InEditorIdOrder(patch, defined));
+    }
+
+    // the keywords the export defines, each moved to the place its editor ID takes among theirs in ordinal order, whatever order the Edits named them in
+    private static Dictionary<string, FormKey> InEditorIdOrder(IMod patch, Dictionary<string, FormKey> defined)
+    {
+        List<string> names = [.. defined.Keys.Order(StringComparer.Ordinal)];
+        List<FormKey> places = [.. defined.Values.OrderBy(k => k.ID)];
+        var records = patch.EnumerateMajorRecords().Where(r => defined.ContainsValue(r.FormKey)).ToDictionary(r => r.FormKey);
+        var ordered = new Dictionary<string, FormKey>(StringComparer.OrdinalIgnoreCase);
+        var moved = new Dictionary<FormKey, FormKey>();
+        for (var i = 0; i < names.Count; i++)
+        {
+            records[places[i]].EditorID = names[i];
+            ordered[names[i]] = places[i];
+            if (defined[names[i]] != places[i])
+            {
+                moved[defined[names[i]]] = places[i];
+            }
+        }
+        patch.RemapLinks(moved);
+        return ordered;
     }
 
     private static Func<int, ModKey> KeyOf(string name) => i => ModKey.FromFileName(i == 0 ? $"{name}.esp" : $"{name} {i + 1}.esp");

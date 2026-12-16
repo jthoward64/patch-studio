@@ -642,8 +642,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         return OfferingAsync(Session!, change);
     }
 
-    /// <summary>Puts what a run gave in place of a generated layer's content, then shows which records that gained, lost and changed and takes it back
-    /// unless the user keeps it.</summary>
+    /// <summary>Puts what a run gave in place of a generated layer's content, then shows which records that gained, lost and changed and takes that
+    /// step back unless the user keeps it, or a step was done since.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="step">What the run gave.</param>
     /// <returns>Whether the new content was kept.</returns>
     private async Task<bool> RerunIntoAsync(string layer, GeneratedStep step)
     {
@@ -654,7 +656,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var before = session.Replay;
         await ChangeAsync((s, p) => s.Rerun(layer, step, p)).ConfigureAwait(true);
         var after = session.Replay;
-        if (ReferenceEquals(before, after))
+        if (ReferenceEquals(before, after) || session.LatestStep is not { } rerun)
         {
             return false;
         }
@@ -666,7 +668,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         {
             return true;
         }
-        await ChangeAsync((s, p) => s.Undo(p)).ConfigureAwait(true);
+        await ChangeAsync((s, p) =>
+        {
+            s.UndoStep(rerun, p);
+            return s.Replay;
+        }).ConfigureAwait(true);
         return false;
     }
 

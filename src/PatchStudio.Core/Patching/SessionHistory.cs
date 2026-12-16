@@ -268,6 +268,39 @@ internal sealed class SessionHistory
         return Change(_history.Undo, progress);
     }
 
+    /// <summary>The latest step done, for <see cref="UndoStep"/>; null when there is none.</summary>
+    public object? LatestStep
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _history.Latest;
+            }
+        }
+    }
+
+    /// <summary>Undoes the step while it is still the latest done; otherwise changes nothing.</summary>
+    /// <param name="step">A step <see cref="LatestStep"/> gave.</param>
+    /// <param name="progress">Told how far the change is.</param>
+    /// <returns>Whether the step was undone.</returns>
+    public bool UndoStep(object step, IProgress<ChangeProgress>? progress = null)
+    {
+        var undone = false;
+        Change(
+            () =>
+            {
+                if (ReferenceEquals(_history.Latest, step))
+                {
+                    Log.For("Project").Undoing();
+                    _history.Undo();
+                    undone = true;
+                }
+            },
+            progress);
+        return undone;
+    }
+
     public ReplayResult Redo(IProgress<ChangeProgress>? progress = null)
     {
         Log.For("Project").Redoing();

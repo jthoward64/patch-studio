@@ -654,6 +654,12 @@ public sealed class ProjectSession
 
     public ReplayResult Redo(IProgress<ChangeProgress>? progress = null) => _history.Redo(progress);
 
+    /// <inheritdoc cref="SessionHistory.LatestStep"/>
+    public object? LatestStep => _history.LatestStep;
+
+    /// <inheritdoc cref="SessionHistory.UndoStep"/>
+    public bool UndoStep(object step, IProgress<ChangeProgress>? progress = null) => _history.UndoStep(step, progress);
+
     /// <summary>Every record of a type: the load order's, then those the project creates, named as the project names them.</summary>
     /// <remarks>For <see cref="RecordKind.IsAll"/>, every type's records at once, each keeping its type.</remarks>
     public RecordCatalog Catalog(RecordKind kind)

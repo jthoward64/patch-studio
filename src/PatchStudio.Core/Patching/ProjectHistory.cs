@@ -22,6 +22,9 @@ internal sealed class ProjectHistory(Project opened, int limit = ProjectHistory.
 
     public bool CanRedo => _undone.Count > 0;
 
+    /// <summary>The latest step done, to tell it from one done since; null when there is none.</summary>
+    public object? Latest => _done.Last?.Value;
+
     /// <summary>Makes the project the current one, as one step.</summary>
     public void Do(Project next)
     {

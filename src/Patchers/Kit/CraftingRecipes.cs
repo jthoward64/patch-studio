@@ -21,6 +21,9 @@ public sealed class CraftingRecipes(IModlistContext modlist, IReadOnlySet<string
 
     private readonly Lazy<ILookup<FormKey, FormKey>> _byItem = new(() => Read(modlist, benches));
 
+    // the recipes the layers below make, by the item each makes, for each modlist a Recipe is asked through
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<IModlistContext, ILookup<FormKey, FormKey>> _made = [];
+
     /// <summary>The types of item a recipe makes or takes that carry a value.</summary>
     public static IReadOnlyList<string> ItemTypes { get; } = ["MiscItem", "Ingredient", "Ingestible", "Weapon", "Armor", "Ammunition", "SoulGem", "Book", "Scroll", "Key"];
 
@@ -28,12 +31,16 @@ public sealed class CraftingRecipes(IModlistContext modlist, IReadOnlySet<string
     /// <param name="item">The item.</param>
     /// <param name="seen">The modlist as the Recipe asking sees it, as <see cref="RecipeAsk.Modlist"/>.</param>
     public IRecordContext? For(FormKey item, IModlistContext seen) =>
-        seen.Made(Recipe).Reverse().Concat(_byItem.Value[item].Reverse()).Select(f => seen.Record(f, Recipe)).OfType<IRecordContext>()
+        _made.GetValue(seen, Made)[item].Reverse().Concat(_byItem.Value[item].Reverse()).Select(f => seen.Record(f, Recipe)).OfType<IRecordContext>()
             .FirstOrDefault(r => r.Link(RecordLink.CreatedObject) == item && MadeAt(seen, r, benches));
 
     /// <summary>An item a recipe takes, as the modlist the Recipe asking sees gives it; null for one of another type.</summary>
     public static IRecordContext? ItemOf(FormKey item, IModlistContext seen) =>
         ItemTypes.FirstOrDefault(t => seen.IsRecordType(item, t) == true) is { } type ? seen.Record(item, type) : null;
+
+    private static ILookup<FormKey, FormKey> Made(IModlistContext seen) =>
+        seen.Made(Recipe).Select(f => seen.Record(f, Recipe)).OfType<IRecordContext>().Where(r => r.Link(RecordLink.CreatedObject) is not null)
+            .ToLookup(r => r.Link(RecordLink.CreatedObject)!.Value, r => r.FormKey);
 
     // each recipe's place in the load order is its winning plugin's, then its form ID
     private static ILookup<FormKey, FormKey> Read(IModlistContext modlist, IReadOnlySet<string> benches)

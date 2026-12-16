@@ -22,7 +22,7 @@ public sealed class RecipeTypesTests
         var outfit = BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE, andd) { Coverage = new FakeCoverage() }).Recipes.Single(r => r.Info.Name == "coverage");
         var skimpy = BuiltPatchers.Open("sakr", new TestModlist(GameRelease.Fallout4, sakr) { Coverage = new FakeCoverage() }).Recipes.ShouldHaveSingleItem();
 
-        outfit.Type.ShouldBe(new RecipeType(RecipeType.Coverage, "Coverage", "Keywords for what an armor's meshes cover, measured on the body"));
+        outfit.Type.ShouldBe(new RecipeType(RecipeType.Coverage, "Coverage", "Coverage keywords measured from armor meshes on the body"));
         skimpy.Type.ShouldBe(outfit.Type);
         outfit.RecordTypes.ShouldBe(["Armor"]);
         skimpy.RecordTypes.ShouldBe(["Armor"]);

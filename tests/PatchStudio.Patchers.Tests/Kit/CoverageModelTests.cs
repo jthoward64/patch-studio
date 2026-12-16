@@ -93,7 +93,7 @@ public sealed class CoverageModelTests
         var suggestions = Recipe(new FakeCoverage { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain]).Suggest(Armor(), RecipeAsks.Run()).ToList();
 
         suggestions.ShouldHaveSingleItem().Trait.ShouldBe("test:Curtain");
-        suggestions[0].Reason.ShouldBe("learned from tagged outfits: 69% likely");
+        suggestions[0].Reason.ShouldBe("69% likely based on tagged outfits");
         Recipe(new FakeCoverage { [PelvisFront] = 0.1, [Low] = 1 }, [Curtain]).Suggest(Armor(), RecipeAsks.Run()).ShouldBeEmpty();
     }
 

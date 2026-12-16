@@ -44,7 +44,7 @@ public sealed class WheelerPreviewTests
         var row = preview.Show(Effective(modlist, modlist.Context(plain), "weaptypesword", "WeapMaterialIron", "Archived", "WeapTypeDagger", "WeapTypeMace")).ShouldHaveSingleItem();
         row.Value.ShouldBe("KWD_WeapMaterialIron.svg");
         row.Icon.ShouldBe(new PreviewIcon("SKSE/Plugins/Wheeler/resources/icons_custom/KWD_WeapMaterialIron.svg"));
-        preview.Show(Effective(modlist, modlist.Context(bare), "Archived", "WeapTypeDagger")).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's own icon for its type");
+        preview.Show(Effective(modlist, modlist.Context(bare), "Archived", "WeapTypeDagger")).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's default icon for the type");
     }
 
     [Fact]
@@ -61,8 +61,8 @@ public sealed class WheelerPreviewTests
 
         var preview = BuiltPatchers.Open("wheeler", modlist).Previews.ShouldHaveSingleItem();
 
-        preview.Show(Effective(modlist, modlist.Context(sword))).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's own icon for its type");
-        preview.Show(Effective(modlist, modlist.Context(dagger))).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's own icon for its type");
+        preview.Show(Effective(modlist, modlist.Context(sword))).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's default icon for the type");
+        preview.Show(Effective(modlist, modlist.Context(dagger))).ShouldHaveSingleItem().Value.ShouldBe("Wheeler's default icon for the type");
     }
 
     [Fact]

@@ -85,10 +85,10 @@ public sealed class ChangeTextTests
             words[new DropObjectModProperties("Ammo")].ShouldBe("Remove properties Ammo");
             words[new DropObjectModProperties(null, Sword)].ShouldBe("Remove properties Iron Sword");
             words[new ClearEffects()].ShouldBe("Remove every effect");
-            ChangeText.Of(new AddNamingRuleEntry(1, "[Ranged]", []), _ => "").ShouldBe("Add naming entry [Ranged] for every item, in added rule set 2");
-            ChangeText.Of(new AddNamingRuleEntry(0, "[Sniper]", [new RuntimeKeyword("A"), new RuntimeKeyword("B")]), _ => "").ShouldBe("Add naming entry [Sniper] for items with A, B, in added rule set 1");
+            ChangeText.Of(new AddNamingRuleEntry(1, "[Ranged]", []), _ => "").ShouldBe("Add naming entry [Ranged] (all items, added rule set 2)");
+            ChangeText.Of(new AddNamingRuleEntry(0, "[Sniper]", [new RuntimeKeyword("A"), new RuntimeKeyword("B")]), _ => "").ShouldBe("Add naming entry [Sniper] (items with A, B, added rule set 1)");
             words[new RenameObjectTemplates("Unique", "[Pistol] Unique")].ShouldBe("Object templates named Unique: [Pistol] Unique");
-            words[new AddNamingRuleEntry(0, "[Pistol]", [new RuntimeKeyword("FIS_Tag_Pistol")])].ShouldBe("Add naming entry [Pistol] for items with FIS_Tag_Pistol, in added rule set 1");
+            words[new AddNamingRuleEntry(0, "[Pistol]", [new RuntimeKeyword("FIS_Tag_Pistol")])].ShouldBe("Add naming entry [Pistol] (items with FIS_Tag_Pistol, added rule set 1)");
             words[new SetEffectValues(null, null, 10, null, 1.5f)].ShouldBe("First effect: area 10, magnitude × 1.5");
             words[new AddToEffectValues(Sword, 1, null, null)].ShouldBe("Add to effect Iron Sword: magnitude 1");
             words[new HasTrait("sakr:Heavy", "sakr:Armor")].ShouldBe($"{Strings.ChangeApplyTrait} sakr:Heavy");

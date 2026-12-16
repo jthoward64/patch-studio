@@ -65,9 +65,9 @@ public sealed class ProblemTextTests
         static string Name(FormKey form) => form == Sword ? "Iron Sword" : "Thieves Guild";
 
         ProblemText.Of(new FromWriter(Kid, new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)), UnexpressedCause.NotByFormat)), Name)
-            .ShouldBe($"KID: Iron Sword: {ChangeText.Of(new AddEntry(RecordList.Factions, Guild, 1), Name)}: the format for this kind of change cannot write this one; choose another format for the kind if one can");
-        ProblemText.Of(new RecordGone(Sword)).ShouldBe($"Record {Sword}: no longer in the modlist, so the project's changes to it are skipped");
-        ProblemText.Of(new CannotCreate(Sword, "PS_Den", "Location")).ShouldBe("PS_Den: Location records cannot be created in a plugin, so it is not created");
+            .ShouldBe($"KID: Iron Sword: {ChangeText.Of(new AddEntry(RecordList.Factions, Guild, 1), Name)}: not supported by the selected format; choose another format for this kind of change if available");
+        ProblemText.Of(new RecordGone(Sword)).ShouldBe($"Record {Sword}: no longer in the modlist; project changes to it are skipped");
+        ProblemText.Of(new CannotCreate(Sword, "PS_Den", "Location")).ShouldBe("PS_Den: not created; Location records cannot be created in a plugin");
     }
 
     [Fact]
@@ -90,8 +90,8 @@ public sealed class ProblemTextTests
                     [new DefinedIn("Dawnguard.esm", TextCase.Exact)]),
                 form => form == Guild ? "GuildKeyword" : "?")
             .ShouldBe(
-                "Rule over 3 records: KID reads it differently, so it matches the same records now but may not match records added later; "
-                + "in game it also tests: has keyword GuildKeyword, name is \"Guard\"; in game it does not test: defined in Dawnguard.esm, matching case");
+                "Rule over 3 records: KID reads it differently; current matches are the same, but records added later may not match; "
+                + "also tested in game: has keyword GuildKeyword, name is \"Guard\"; not tested in game: defined in Dawnguard.esm, matching case");
 
     [Fact]
     public void ATestOnALinkedRecordNamesTheLink() =>

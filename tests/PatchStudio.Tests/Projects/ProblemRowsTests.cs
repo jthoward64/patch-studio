@@ -25,7 +25,7 @@ public sealed class ProblemRowsTests
         var row = ProblemRows.Of(new RecordGone(Gone) { Rule = rule }, s => s == Source ? "filterByNpcs=Skyrim.esm|0300521B" : "", p => p == Source.Path ? "/data/Armory.ini" : null);
 
         row.ShouldBe(new ProblemRowViewModel(
-            $"Record {Gone}: no longer in the modlist, so the project's changes to it are skipped", rule, "SKSE/Plugins/SkyPatcher/npc/Armory.ini:33", "filterByNpcs=Skyrim.esm|0300521B", "/data/Armory.ini"));
+            $"Record {Gone}: no longer in the modlist; project changes to it are skipped", rule, "SKSE/Plugins/SkyPatcher/npc/Armory.ini:33", "filterByNpcs=Skyrim.esm|0300521B", "/data/Armory.ini"));
         row.Removing.ShouldBe([new RemoveRule(rule)]);
     }
 
@@ -36,7 +36,7 @@ public sealed class ProblemRowsTests
 
         var row = ProblemRows.Of(new RecordGone(Gone) { Rule = rule }, _ => throw new InvalidOperationException("no line to read"), _ => throw new InvalidOperationException("no file"));
 
-        row.ShouldBe(new ProblemRowViewModel($"Record {Gone}: no longer in the modlist, so the project's changes to it are skipped", rule));
+        row.ShouldBe(new ProblemRowViewModel($"Record {Gone}: no longer in the modlist; project changes to it are skipped", rule));
         row.Removing.ShouldBe([new RemoveRule(rule)]);
     }
 

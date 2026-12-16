@@ -63,7 +63,7 @@ public sealed class KeywordPacksPatcherTests
         var trait = BuiltPatchers.Open("packs", modlist).Traits.ShouldHaveSingleItem();
 
         (trait.Info.DisplayName, trait.Info.Category, trait.Info.Section).ShouldBe(("Enchanted", "Object Categorization Framework", "Other"));
-        trait.Info.Description.ShouldBe("Armor or a weapon that carries an enchantment; OCF gives it to every enchanted one (OCF_HasEnchantmentT)");
+        trait.Info.Description.ShouldBe("Enchanted armor or weapon; OCF adds this to every enchanted item (OCF_HasEnchantmentT)");
         trait.AppliesTo(modlist.Context(potion)).ShouldBeFalse();
     }
 

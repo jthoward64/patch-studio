@@ -142,7 +142,7 @@ public sealed class FisComplexSorterActionTests
             ignoreOrder: true);
         eco.Settings.Cast<ToggleSetting>().Select(t => (t.Id, t.Default)).ShouldBe(
             [("eco-armor-entry", true), ("eco-armor-naming", false), ("eco-weapon-entry", true), ("eco-weapon-naming", true)]);
-        eco.Settings[0].Description.ShouldBe("The keyword and attach parent slot that ECO's equipment mods attach to");
+        eco.Settings[0].Description.ShouldBe("Keyword and attach parent slot used by ECO equipment mods");
         session.Recipes.ShouldNotContain(r => r.Type!.Id.StartsWith("fis:cs:", StringComparison.Ordinal));
         session.Traits.ShouldNotContain(t => t.Info.Name == "ComplexSorter.Keyword.ECO_HasEntryPoint" || t.Info.Name == "ComplexSorter.AttachParentSlot.ap_any_ECO_EE");
         BuiltPatchers.Open("packs", modlist).Traits.ShouldContain(t => $"packs:{t.Info.Name}" == EntryPoint);
@@ -195,8 +195,8 @@ public sealed class FisComplexSorterActionTests
         var modlist = Modlist();
         var move = BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == RecipeType.MoveRecipes);
 
-        (move.Type!.DisplayName, move.Info.Description).ShouldBe(("Move Recipes to Workbenches", "Crafting recipes moved from the Chem Station to Equipment and Crafting Overhaul's workbenches"));
-        Choice(move).ShouldBe(("move-target", "Workbenches", "eco", "Whose workbenches the recipes move to", "eco=Equipment and Crafting Overhaul"));
+        (move.Type!.DisplayName, move.Info.Description).ShouldBe(("Move Recipes to Workbenches", "Move crafting recipes from the Chem Station to Equipment and Crafting Overhaul workbenches"));
+        Choice(move).ShouldBe(("move-target", "Workbenches", "eco", "Destination workbenches for moved recipes", "eco=Equipment and Crafting Overhaul"));
         move.Settings.Select(t => t.Id).ShouldBe(
             ["move-target", "move-ammo", "move-armor", "move-weapons", "move-explosives", "move-aid", "move-misc", "move-notes", "move-ignore-vanilla", "move-chem-only"]);
         move.RecordTypes.ShouldBe(["ConstructibleObject"]);
@@ -348,7 +348,7 @@ public sealed class FisComplexSorterActionTests
         Run(bread).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatGeneric_Keyword"]);
         Run(bread, ("animate-food", false)).ShouldBeEmpty();
         Run(animated).ShouldBeEmpty();
-        Choice(angel).ShouldBe(("animation-rules", "Rules", "AngelALCHEnhandIAF", "Which Complex Sorter plugin's rules choose the animations",
+        Choice(angel).ShouldBe(("animation-rules", "Rules", "AngelALCHEnhandIAF", "Complex Sorter plugin whose rules select the animations",
             "AngelALCHEnhandIAF=Angel's ALCH Enhancements and IAF"));
         angel.Settings.OfType<ToggleSetting>().Select(t => (t.Id, t.Default)).ShouldBe(
             [("animate-food", true), ("animate-drink", false), ("animate-aid", false), ("animate-chems", false), ("animate-vanilla", false)]);
@@ -406,9 +406,9 @@ public sealed class FisComplexSorterActionTests
         var move = BuiltPatchers.Open("fis", both).Recipes.Single(r => r.Type?.Id == RecipeType.MoveRecipes);
         const string Reason = "Complex Sorter rule in M8r Complex Item Sorter/Plugins/AWKCR Workbenches.ini";
 
-        Choice(move).ShouldBe(("move-target", "Workbenches", "eco", "Whose workbenches the recipes move to",
+        Choice(move).ShouldBe(("move-target", "Workbenches", "eco", "Destination workbenches for moved recipes",
             "eco=Equipment and Crafting Overhaul|awkcr=Armor and Weapon Keywords Community Resource"));
-        move.Info.Description.ShouldBe("Crafting recipes moved from the Chem Station to the workbenches of Equipment and Crafting Overhaul or of the Armor and Weapon Keywords Community Resource");
+        move.Info.Description.ShouldBe("Move crafting recipes from the Chem Station to Equipment and Crafting Overhaul or Armor and Weapon Keywords Community Resource workbenches");
         move.Traits.ShouldContain("fis:ComplexSorter.WorkbenchKeyword.AEC_ck_AmmunitionCraftingKey");
         Suggested(move, both, ammoRecipe).Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo"]);
         Suggested(move, both, ammoRecipe, ("move-target", "awkcr")).ShouldBe([new Suggestion("fis:ComplexSorter.WorkbenchKeyword.AEC_ck_AmmunitionCraftingKey", Reason)]);
@@ -420,7 +420,7 @@ public sealed class FisComplexSorterActionTests
         var alone = Loaded(awkcr);
         var awkcrOnly = BuiltPatchers.Open("fis", alone).Recipes.Single(r => r.Type?.Id == RecipeType.MoveRecipes);
         Choice(awkcrOnly).Item5.ShouldBe("awkcr=Armor and Weapon Keywords Community Resource");
-        awkcrOnly.Info.Description.ShouldBe("Crafting recipes moved from the Chem Station to the workbenches of the Armor and Weapon Keywords Community Resource");
+        awkcrOnly.Info.Description.ShouldBe("Move crafting recipes from the Chem Station to Armor and Weapon Keywords Community Resource workbenches");
         Suggested(awkcrOnly, alone, ammoRecipe).Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.AEC_ck_AmmunitionCraftingKey"]);
 
         both.EditScripts["M8r Complex Item Sorter/Rules (User)/settings.ini"] = "[Settings]\nplugin.cpp_awkcrWorkbenches.active=1\nplugin.cpp_ecoPatcher.bMoveRecipe=0\n";
@@ -483,7 +483,7 @@ public sealed class FisComplexSorterActionTests
             [.. animations.Suggest(modlist.Context(food), RecipeAsks.Run(modlist) with { Settings = settings.ToDictionary(s => s.Item1, s => s.Item2) }).Select(s => s.Trait)];
 
         (animations.Type!.DisplayName, animations.RecordTypes.Single()).ShouldBe(("Animations", "Ingestible"));
-        Choice(animations).ShouldBe(("animation-rules", "Rules", "cpp_immAniFwPatcher", "Which Complex Sorter plugin's rules choose the animations",
+        Choice(animations).ShouldBe(("animation-rules", "Rules", "cpp_immAniFwPatcher", "Complex Sorter plugin whose rules select the animations",
             "cpp_immAniFwPatcher=Immersive Animation Fr. Patcher|AngelALCHEnhandIAF=Angel's ALCH Enhancements and IAF"));
         animations.Settings.OfType<ToggleSetting>().Select(t => (t.Id, t.Default)).ShouldBe(
             [("animate-food", true), ("animate-drink", true), ("animate-aid", true), ("animate-chems", true), ("animate-vanilla", false)]);

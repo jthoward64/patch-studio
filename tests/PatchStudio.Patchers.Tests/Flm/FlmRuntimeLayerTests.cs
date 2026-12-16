@@ -140,9 +140,9 @@ public sealed class FlmRuntimeLayerTests
 
         layer.Problems.Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
-            "a form by runtime form ID past the game's masters; it depends on load order, so it is kept as written, not simulated",
-            "an ID FLM cannot read; FLM fails on it, so the line is left out",
-            "additions made only when another mod sends the event; kept as written, not simulated",
+            "runtime form ID outside the game's masters; depends on load order, not simulated",
+            "ID cannot be read by FLM; line excluded",
+            "added only when another mod sends the event; not simulated",
         ], ignoreOrder: true);
         modlist.EditorIdLookups.ShouldBe(0);
         layer.Expand(modlist.Context(armor)).ShouldBeEmpty();

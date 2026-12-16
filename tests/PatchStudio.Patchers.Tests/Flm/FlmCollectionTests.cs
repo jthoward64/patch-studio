@@ -63,7 +63,7 @@ public sealed class FlmCollectionTests
         Added(lists[5]).ShouldBe([onlyB.FormKey]);
         layer.Expand(modlist.Context(lists[5])).Single().Source.ShouldBe(new RuleSource("A_FLM.ini", 12));
         records.Reported.ShouldNotBeEmpty();
-        records.Reported[0].ShouldNotBeNull().What.ShouldBe("Working out FormList Manipulator collections");
+        records.Reported[0].ShouldNotBeNull().What.ShouldBe("Resolving FormList Manipulator collections");
         records.Reported[0]!.Timed.ShouldBeTrue();
         records.Reported[^1].ShouldBeNull();
 

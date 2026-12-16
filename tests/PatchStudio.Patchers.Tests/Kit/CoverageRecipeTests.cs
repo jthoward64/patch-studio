@@ -122,7 +122,7 @@ public sealed class CoverageRecipeTests
 
         var suggestions = Recipe(new FakeCoverage { [Front] = 1, [Back] = 0.75, [Low] = 0.25 }, [rule]).Suggest(Armor(), RecipeAsks.Run()).ToList();
 
-        suggestions.ShouldBe([new Suggestion("test:Skirt", "leg 50% of the way down covered", MaleFemaleGender.Female)]);
+        suggestions.ShouldBe([new Suggestion("test:Skirt", "leg covered 50% of the way down", MaleFemaleGender.Female)]);
     }
 
     [Fact]

@@ -62,9 +62,9 @@ public sealed class SpidRuntimeLayerTests
         layer.Expand(modlist.Context(player)).ShouldBeEmpty();
         layer.Problems.Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
-            "a chance roll, made per actor in game, so not simulated",
-            "a count range, rolled per actor in game, so not simulated",
-            "a linked or death distribution, kept as written and not simulated",
+            "per-actor chance roll, not simulated",
+            "per-actor count range, not simulated",
+            "linked or death distribution, not simulated",
         ], ignoreOrder: true);
         h.EditorID.ShouldBe("SPID_H");
     }

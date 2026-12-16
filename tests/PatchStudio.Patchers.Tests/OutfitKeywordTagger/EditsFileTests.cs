@@ -77,7 +77,7 @@ public sealed class EditsFileTests
             new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("Nobody"))),
             new Edit(top.FormKey, new RemoveKeyword(new KeywordForm(old.FormKey))),
         ]);
-        imported.Skipped.ShouldBe([$"{Key(top.FormKey)}: Armors.esp|0xFFF is no keyword loaded", "Other.esp|0x900: an armor in no plugin loaded"]);
+        imported.Skipped.ShouldBe([$"{Key(top.FormKey)}: keyword Armors.esp|0xFFF not found in loaded plugins", "Other.esp|0x900: armor not found in loaded plugins"]);
         imported.Files.ShouldBe([Path]);
     }
 
@@ -100,11 +100,11 @@ public sealed class EditsFileTests
         var result = session.Writers.ShouldHaveSingleItem().Write(new WriteRequest([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("PS_X")))], records, modlist, new FolderFiles(output.Root), "Out"));
 
         result.Files.ShouldBeEmpty();
-        result.Problems.ShouldBe([new PatcherText("Neither the installed Edits.json nor its backup can be read, so nothing is written that would replace them")]);
+        result.Problems.ShouldBe([new PatcherText("Cannot read the installed Edits.json or its backup; nothing written to avoid replacing them")]);
         File.Exists(output.Path(Path)).ShouldBeFalse();
         var imported = session.Importers.ShouldHaveSingleItem().Import();
         imported.Edits.ShouldBeEmpty();
-        imported.Skipped.ShouldBe(["Neither the installed Edits.json nor its backup can be read"]);
+        imported.Skipped.ShouldBe(["Cannot read the installed Edits.json or its backup"]);
     }
 
     [Fact]

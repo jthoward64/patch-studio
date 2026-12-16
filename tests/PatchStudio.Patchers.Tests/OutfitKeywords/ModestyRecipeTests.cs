@@ -35,7 +35,7 @@ public sealed class ModestyRecipeTests
         var plain = Piece("Plain", [32], body: true);
         var (modlist, recipe) = Recipe();
 
-        recipe.Info.DisplayName.ShouldBe("Infer Dynamic Female Modesty Traits from Advanced Nudity Detection");
+        recipe.Info.DisplayName.ShouldBe("Infer dynamic female modesty traits from Advanced Nudity Detection");
         recipe.Type.ShouldNotBeNull().Id.ShouldBe("outfit:modesty");
         recipe.RecordTypes.ShouldBe(["Armor"]);
         recipe.Traits.ShouldBe(["outfit:Modesty", "outfit:NoModesty", "outfit:NoModestyTop", "outfit:NoModestyBottom", "outfit:NoModestyAll"], ignoreOrder: true);

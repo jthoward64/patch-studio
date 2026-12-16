@@ -47,7 +47,7 @@ public sealed class FisLoadTests
         var opening = BuiltPatchers.Get("fis").Open(modlist, new FakeLogger());
 
         opening.Session.ShouldBeNull();
-        opening.Reason.ShouldBe($"Cannot read {MainPath}: it is malformed at line 3, column 3");
+        opening.Reason.ShouldBe($"Cannot read {MainPath}: malformed at line 3, column 3");
     }
 
     [Fact]

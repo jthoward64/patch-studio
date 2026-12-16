@@ -41,7 +41,7 @@ public sealed class CraftingPreviewTests
         rows = Preview(modlist).Show(Effective(modlist, modlist.Context(cuirass), steel.FormKey, heavy.FormKey));
 
         rows.Select(r => (r.Label, r.Value)).ShouldBe([("Section", "Armour"), ("Category", "Steel"), ("Priority", "5")]);
-        rows[0].Source.ShouldBe("armorheavy; $ARMOR translated by First_english.txt, the first plugin's file to define it");
+        rows[0].Source.ShouldBe("armorheavy; $ARMOR translation from First_english.txt (first plugin file defining it)");
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public sealed class CraftingPreviewTests
         var description = Preview(modlist).Info.Description!;
 
         description.ShouldContain("First.json does not parse");
-        description.ShouldContain("Not applied, since no active plugin has their names: Inactive.json");
+        description.ShouldContain("Not applied (no active plugin with these names): Inactive.json");
     }
 
     private static EffectiveContext Effective(TestModlist modlist, IRecordContext record, params FormKey[] keywords) =>

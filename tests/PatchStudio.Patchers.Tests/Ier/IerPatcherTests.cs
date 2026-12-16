@@ -37,18 +37,18 @@ public sealed class IerPatcherTests
         string[] sections = ["Female", "Male", "Player", "NPC", "In combat"];
         string[] flags = ["Female", "Male", "Player", "NPC", "Combat"];
         LayoutText.Of(session.Layout.ShouldBeOfType<TraitSection>().Children[0]).ShouldBe(
-            $"Card(Who can equip it)[{string.Join(" ", sections.Zip(flags, (s, f) => $"Select({s}:RestrictEquip:{f},RestrictEquip:!{f})"))} "
+            $"Card(Equip restrictions)[{string.Join(" ", sections.Zip(flags, (s, f) => $"Select({s}:RestrictEquip:{f},RestrictEquip:!{f})"))} "
             + "Checks(:RestrictEquip:Level(10)+Player,!ActorTypeVampire,Smithing(50):DebuffPerk)]");
         var notFemale = traits.Single(t => t.Info.Name == "RestrictEquip:!Female");
         notFemale.Info.DisplayName.ShouldBe("not female");
-        notFemale.Info.Description.ShouldBe("Item Equip Restrictor lets only an actor that is not female equip it (RestrictEquip:!Female)");
+        notFemale.Info.Description.ShouldBe("Equipping restricted to: not female (Item Equip Restrictor) (RestrictEquip:!Female)");
         notFemale.Info.ExclusiveGroup.ShouldBe("RestrictEquip:Female");
         notFemale.Expand(modlist.Context(armor)).Select(e => e.Change).ShouldBe(
             [new RemoveKeyword(new KeywordForm(female.FormKey)), new AddKeyword(new RuntimeKeyword("RestrictEquip:!Female"))]);
         traits.Single(t => t.Info.Name == "RestrictEquip:Female").IsPresent(modlist.Context(armor)).ShouldBeTrue();
         var complex = traits[^1];
         complex.Info.Description.ShouldBe(
-            "Item Equip Restrictor lets only an actor that is level 10 or higher and the player or not with ActorTypeVampire or at 50 or higher in Smithing equip it; "
+            "Equipping restricted to: level 10 or higher and the player or not with ActorTypeVampire or at 50 or higher in Smithing (Item Equip Restrictor); "
             + "the player still can, and gets DebuffPerk (RestrictEquip:Level(10)+Player,!ActorTypeVampire,Smithing(50):DebuffPerk)");
         complex.Info.ExclusiveGroup.ShouldBeNull();
         notFemale.AppliesTo(modlist.Context(armor)).ShouldBeTrue();

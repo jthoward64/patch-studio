@@ -87,9 +87,9 @@ public sealed class SpidFallout4Tests
         layer.Expand(modlist.Context(player)).ShouldBeEmpty();
         layer.Problems.Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
-            "a chance roll, made per actor in game, so not simulated",
-            "actor value filters, read from the NPC in game, so not simulated",
-            "a linked or death distribution, kept as written and not simulated",
+            "per-actor chance roll, not simulated",
+            "actor value filters, not simulated",
+            "linked or death distribution, not simulated",
         ], ignoreOrder: true);
         layer.ProblemFiles.ShouldBe(["A_DISTR.ini"]);
     }

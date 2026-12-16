@@ -576,7 +576,7 @@ public sealed class RobCoRulesTests
             new SetLink(RecordLink.Class, soldier.FormKey),
         ], ignoreOrder: true);
         layer.ExpandDeclared(_modlist.Context(hermit)).Select(e => e.Change).ShouldBe([new SetLink(RecordLink.DeathItem, loot.FormKey)]);
-        layer.Problems.ShouldBe([$"actions PatchStudio does not apply (factionsToAdd): 1 lines, such as {Root}/npc/a.ini:2"]);
+        layer.Problems.ShouldBe([$"unsupported actions (factionsToAdd); not applied: 1 lines, such as {Root}/npc/a.ini:2"]);
     }
 
     [Fact]

@@ -45,8 +45,7 @@ internal sealed class SpidPlan
 
     public static SpidPlan Make(SpidConfig config, IModlistContext modlist)
     {
-        var resolved = config.Entries
-            .Select(e => SpidResolved.Resolve(e, modlist, config.Game))
+        var resolved = config.Resolved(modlist)
             .OfType<SpidResolved>()
             .Select((r, i) => (Resolved: r, Index: i))
             .OrderBy(r => config.Game.Rank(r.Resolved.Type))

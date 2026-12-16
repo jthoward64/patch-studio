@@ -75,8 +75,11 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
     /// <summary>Paths, of the data folder or Edit Scripts, whose reading fails as a damaged archive entry does.</summary>
     public HashSet<string> Broken { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 
+    /// <summary>How many times each file was opened, by its normalised path.</summary>
+    public System.Collections.Concurrent.ConcurrentDictionary<string, int> Opened { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     public Stream? OpenFile(string path) =>
-        Broken.Contains(Normalize(path)) ? throw new IOException($"Cannot read {path}")
+        Opened.AddOrUpdate(Normalize(path), 1, (_, n) => n + 1) > 0 && Broken.Contains(Normalize(path)) ? throw new IOException($"Cannot read {path}")
         : Binary.TryGetValue(Normalize(path), out var bytes) ? new MemoryStream(bytes)
         : Files.TryGetValue(Normalize(path), out var text) ? new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text))
         : null;

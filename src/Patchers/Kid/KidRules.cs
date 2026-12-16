@@ -22,6 +22,7 @@ internal sealed class KidRules
 
     // the installed lines as read, held so a framework opened again while these rules live shares them
     private readonly List<Parsed> _read = [];
+    private readonly List<object> _files = [];
 
     /// <summary>The distribution lines in the order KID meets them.</summary>
     public IReadOnlyList<KidLine> Lines => _lines;
@@ -41,7 +42,7 @@ internal sealed class KidRules
     {
         var rules = new KidRules();
         var entries = RootConfigs.List(modlist, Tag)
-            .SelectMany(p => SimpleIni.Read(modlist, p))
+            .SelectMany(p => rules.Held(InstalledReads.Of(modlist, p, "kid file", "", () => SimpleIni.Read(modlist, p).ToList())))
             .ToList();
         var distribution = entries.Where(e => e.Key != GroupKey).ToList();
         var created = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -89,6 +90,13 @@ internal sealed class KidRules
     }
 
     private sealed record Parsed(KidLine? Line, IReadOnlyList<string> Problems);
+
+    // an installed file's entries, held while these rules live
+    private List<(RuleSource Source, string Key, string Value)> Held(List<(RuleSource Source, string Key, string Value)> file)
+    {
+        _files.Add(file);
+        return file;
+    }
 
     // keyword|Type|filters|traits|chance, fields untrimmed
     private static Parsed Parse(RuleSource source, string value, IModlistContext modlist, IReadOnlyDictionary<string, string> created, bool tweaks)

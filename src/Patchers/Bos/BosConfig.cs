@@ -19,20 +19,41 @@ internal sealed class BosConfig
 
     public IReadOnlySet<string> ProblemFiles => _problems.Files;
 
+    // the installed files as read, held so a framework opened again while this config lives shares them
+    private readonly List<FileLines> _read = [];
+
     public static BosConfig Read(IModlistContext modlist)
     {
         var config = new BosConfig();
         foreach (var path in BosFiles.List(modlist))
         {
-            foreach (var section in BosIni.Read(modlist, path))
+            var file = InstalledReads.Of(modlist, path, "bos file", "", () => FileLines.Of(modlist, path));
+            config._read.Add(file);
+            config._lines.AddRange(file.Lines);
+            foreach (var (problem, source) in file.Problems)
             {
-                config.Add(path, section);
+                config._problems.Add(problem, source);
             }
         }
         return config;
     }
 
-    private void Add(string path, BosIniSection section)
+    // a file's lines BOS keeps, with why some are not reproduced
+    private sealed record FileLines(IReadOnlyList<BosLine> Lines, IReadOnlyList<(string Problem, string Source)> Problems)
+    {
+        public static FileLines Of(IModlistContext modlist, string path)
+        {
+            List<BosLine> lines = [];
+            List<(string, string)> problems = [];
+            foreach (var section in BosIni.Read(modlist, path))
+            {
+                Add(path, section, lines, problems);
+            }
+            return new FileLines(lines, problems);
+        }
+    }
+
+    private static void Add(string path, BosIniSection section, List<BosLine> lines, List<(string Problem, string Source)> problems)
     {
         var bar = section.Name.IndexOf('|', StringComparison.Ordinal);
         var kind = bar >= 0
@@ -52,13 +73,13 @@ internal sealed class BosConfig
             var line = new BosLine(source, kind, group, conditions, section.Name, text);
             if (Problem(line) is { } problem)
             {
-                _problems.Add(problem.Text, source.ToString());
+                problems.Add((problem.Text, source.ToString()));
                 if (problem.LeftOut)
                 {
                     continue;
                 }
             }
-            _lines.Add(line);
+            lines.Add(line);
         }
     }
 

@@ -131,7 +131,13 @@ internal sealed partial class RecordEdits(IRecordContext record)
         return touched;
     }
 
-    private HashSet<KeywordRef> WrittenKeywords => _keywords ??= Copied(Keywords);
+    private HashSet<KeywordRef> WrittenKeywords => _keywords ??= FromLoadOrder ? Copied(record.Keywords) : Copied(Keywords);
+
+    // a record read from the load order whose keywords no change has touched or read as refs, which hold loaded keywords only
+    private bool FromLoadOrder => _keywords is null && _heldKeywords is null && ReferenceEquals(record.Base, record);
+
+    // whether the keywords hold one, without making the refs of a record read from the load order
+    private bool HoldsKeyword(KeywordRef keyword) => FromLoadOrder ? keyword is KeywordForm form && record.Keywords.Contains(form.FormKey) : Keywords.Contains(keyword);
 
     private Dictionary<RecordField, double> WrittenFields => _fields ??= [];
 
@@ -179,6 +185,16 @@ internal sealed partial class RecordEdits(IRecordContext record)
     }
 
     // room for what a layer typically adds without growing
+    private static HashSet<KeywordRef> Copied(IReadOnlySet<FormKey> loaded)
+    {
+        var copied = new HashSet<KeywordRef>(loaded.Count + 16);
+        foreach (var keyword in loaded)
+        {
+            copied.Add(new KeywordForm(keyword));
+        }
+        return copied;
+    }
+
     private static HashSet<KeywordRef> Copied(IReadOnlySet<KeywordRef> held)
     {
         var copied = new HashSet<KeywordRef>(held.Count + 16);
@@ -188,8 +204,8 @@ internal sealed partial class RecordEdits(IRecordContext record)
 
     public RecordPart Apply(Change change) => Remapped(change) switch
     {
-        AddKeyword add => !Keywords.Contains(add.Keyword) && WrittenKeywords.Add(add.Keyword) ? RecordPart.Keywords : RecordPart.None,
-        RemoveKeyword remove => Keywords.Contains(remove.Keyword) && WrittenKeywords.Remove(remove.Keyword) ? RecordPart.Keywords : RecordPart.None,
+        AddKeyword add => !HoldsKeyword(add.Keyword) && WrittenKeywords.Add(add.Keyword) ? RecordPart.Keywords : RecordPart.None,
+        RemoveKeyword remove => HoldsKeyword(remove.Keyword) && WrittenKeywords.Remove(remove.Keyword) ? RecordPart.Keywords : RecordPart.None,
         SetName set => Rename(set.Name),
         SetDescription set => Describe(set.Text),
         SetText set => Put(_texts ??= [], (set.Text, set.Index), set.Value, RecordPart.Text),

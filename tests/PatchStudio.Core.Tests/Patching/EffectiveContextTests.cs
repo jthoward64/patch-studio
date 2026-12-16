@@ -39,6 +39,41 @@ public sealed class EffectiveContextTests
     }
 
     [Fact]
+    public void AKeywordAddedToARecordFromTheLoadOrderCopiesItsKeywordsOnce()
+    {
+        FormKey[] held = [.. Enumerable.Range(0, 40).Select(i => FakeRecords.Keyword($"Held{i}"))];
+        var added = new AddKeyword(new KeywordForm(FakeRecords.Keyword("Added")));
+        var modlist = new TestModlist(GameRelease.SkyrimSE);
+        var warm = new EffectiveContext(FakeRecords.Armor("Warm", "Warm", held), modlist);
+        warm.Apply(added);
+        var record = FakeRecords.Armor("Copied", "Copied", held);
+        var effective = new EffectiveContext(record, modlist);
+        // the record's own keywords, read once and kept with it, are not a copy
+        var copies = Copies(record.Keywords);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        effective.Apply(added);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        effective.KeywordRefs.Count.ShouldBe(41);
+        allocated.ShouldBeLessThan(copies + 256);
+    }
+
+    // what one copy each of the keywords as refs and as forms takes, with room to grow
+    private static long Copies(IReadOnlySet<FormKey> keywords)
+    {
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var refs = new HashSet<KeywordRef>(keywords.Count + 16);
+        foreach (var keyword in keywords)
+        {
+            refs.Add(new KeywordForm(keyword));
+        }
+        var forms = new HashSet<FormKey>(keywords.Count + 16);
+        forms.UnionWith(keywords);
+        return GC.GetAllocatedBytesForCurrentThread() - before;
+    }
+
+    [Fact]
     public void AKeywordOrFieldChangeAppliesWithoutAllocating()
     {
         var record = FakeRecords.Armor("Applied", "Applied");

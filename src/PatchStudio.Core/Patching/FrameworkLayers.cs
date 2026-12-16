@@ -110,8 +110,9 @@ internal sealed class FrameworkLayers
         ExportPlan plan, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, string name)
     {
         var output = new MemoryFiles();
-        Exporter.Export(plan, records, modlist, output, _ => name);
-        return output.Files.ToDictionary(f => DataPath.Normalize(f.Key), f => f.Value, StringComparer.OrdinalIgnoreCase);
+        var written = Exporter.Export(plan, records, modlist, output, _ => name);
+        return written.Files.Select(f => (Path: DataPath.Normalize(f), Content: output.Read(f))).Where(f => f.Content is not null)
+            .DistinctBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(f => f.Path, f => f.Content!, StringComparer.OrdinalIgnoreCase);
     }
 
     // a keyword named by editor ID as the form it names, as a framework reading the file finds it

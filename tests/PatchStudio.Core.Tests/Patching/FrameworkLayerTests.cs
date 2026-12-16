@@ -558,6 +558,19 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public async Task TheFrameworksReadOnlyTheFilesAWriterSaysItWrote()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, stray: game.Boots));
+
+        session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
+        await session.Settled();
+
+        session.Baseline(session.Resolved([game.Hood])[0]).ShouldHaveSingleItem();
+        session.Baseline(session.Resolved([game.Boots])[0]).ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task ARecordReadBackOtherwiseIsCountedAgainOnceAChangeReachesIt()
     {
         using var game = new Game();
@@ -656,16 +669,17 @@ public sealed class FrameworkLayerTests
     }
 
     // writes each keyword it is given as a line of a file under Lines/, but none for the record it leaves out, and in game gives each record the
-    // keywords those files name, if skipping held ones only those it lacks, one session per opening
-    private sealed class LineFramework(string id, FormKey keyword, FormKey? leftOut = null, bool skipsHeld = false) : IPatcher
+    // keywords those files name, if skipping held ones only those it lacks, one session per opening; a stray record gets a line in a file it does not
+    // say it wrote
+    private sealed class LineFramework(string id, FormKey keyword, FormKey? leftOut = null, bool skipsHeld = false, FormKey? stray = null) : IPatcher
     {
         public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
 
         public RuleFilePlaces? RuleFilePlaces { get; } = new(["Lines"], []);
 
-        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(id, modlist, keyword, leftOut, skipsHeld));
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(id, modlist, keyword, leftOut, skipsHeld, stray));
 
-        private sealed class Session(string id, IModlistContext modlist, FormKey keyword, FormKey? leftOut, bool skipsHeld) : IPatcherSession, IWriter
+        private sealed class Session(string id, IModlistContext modlist, FormKey keyword, FormKey? leftOut, bool skipsHeld, FormKey? stray) : IPatcherSession, IWriter
         {
             public WriterInfo Info { get; } = new(id, id);
 
@@ -681,6 +695,10 @@ public sealed class FrameworkLayerTests
             {
                 var path = $"Lines/{request.Name}_{id}.txt";
                 request.Output.WriteLines(path, request.Edits.Where(e => e.Target != leftOut).Select(e => $"{e.Target} {((KeywordForm)((AddKeyword)e.Change).Keyword).FormKey}"));
+                if (stray is { } unsaid)
+                {
+                    request.Output.WriteLines($"Lines/stray_{id}.txt", [$"{unsaid} {keyword}"]);
+                }
                 return new([path], []);
             }
 

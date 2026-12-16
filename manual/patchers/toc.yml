@@ -1,0 +1,54 @@
+- name: Patchers
+  href: index.md
+- name: Advanced Animation Framework (AAF)
+  href: aaf.md
+- name: Base Object Swapper (BOS)
+  href: bos.md
+- name: Break It Down
+  href: breakitdown.md
+- name: CCOR Compatibility
+  href: ccorcompatibility.md
+- name: CraftingCategories
+  href: craftingcategories.md
+- name: Description Framework
+  href: df.md
+- name: Dynamic String Distributor (DSD)
+  href: dsd.md
+- name: FallUI Item Sorter (FIS)
+  href: fis.md
+- name: FormList Manipulator (FLM)
+  href: flm.md
+- name: High Heels System (HHS)
+  href: hhs.md
+- name: InventoryInjector
+  href: inventoryinjector.md
+- name: Item Equip Restrictor
+  href: ier.md
+- name: Keyword packs
+  href: packs.md
+- name: Keyword Item Distributor (KID)
+  href: kid.md
+- name: Outfit Keyword Tagger
+  href: okt.md
+- name: Outfit keywords
+  href: outfit.md
+- name: Re-Balancer
+  href: rebalancer.md
+- name: Re-Evaluator
+  href: reevaluator.md
+- name: RobCo Patcher
+  href: robco.md
+- name: Skimpy Armor Keyword Resource
+  href: sakr.md
+- name: SkyPatcher
+  href: skypatcher.md
+- name: SkyUI
+  href: skyui.md
+- name: Spell Perk Item Distributor (SPID)
+  href: spid.md
+- name: The New Gentleman (TNG)
+  href: tng.md
+- name: Vanilla
+  href: vanilla.md
+- name: Wheeler
+  href: wheeler.md

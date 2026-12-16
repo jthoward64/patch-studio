@@ -1,0 +1,26 @@
+- name: Reference
+  href: index.md
+- name: Panels
+  items:
+  - name: Records
+    href: records.md
+  - name: Layers
+    href: layers.md
+  - name: Editor
+    href: editor.md
+  - name: Inspector
+    href: inspector.md
+  - name: Previews
+    href: previews.md
+  - name: References
+    href: references.md
+- name: Dialogs
+  items:
+  - name: Modlists
+    href: modlists.md
+  - name: Export
+    href: export.md
+  - name: Settings
+    href: settings.md
+- name: Glossary
+  href: glossary.md

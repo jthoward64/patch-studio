@@ -1,0 +1,20 @@
+- name: How-To
+  href: index.md
+- name: Add a Modlist
+  href: add-a-modlist.md
+- name: Find Records
+  href: find-records.md
+- name: Apply Traits
+  href: apply-traits.md
+- name: Run Recipes
+  href: run-recipes.md
+- name: Organize Changes in Layers
+  href: use-layers.md
+- name: Preview Models and Textures
+  href: preview-models.md
+- name: Import Changes
+  href: import-changes.md
+- name: Export a Patch
+  href: export-a-patch.md
+- name: Troubleshoot Problems
+  href: troubleshoot.md

@@ -1,0 +1,6 @@
+- name: What Is PatchStudio
+  href: index.md
+- name: Install PatchStudio
+  href: install.md
+- name: Make Your First Patch
+  href: first-patch.md

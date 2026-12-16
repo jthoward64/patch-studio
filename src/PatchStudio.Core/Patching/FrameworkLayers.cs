@@ -86,6 +86,14 @@ internal sealed class FrameworkLayers
     /// <summary>Whether a framework gives the Edit from a line of these files, whether or not the line was matched to the layer's Edit.</summary>
     public bool Gives(EditOrigin origin) => origin is LayerOrigin || (origin is RuntimeOrigin runtime && Holds(runtime.Rule));
 
+    /// <summary>The writer ID of the framework whose file of these gives the Edit; null for an Edit no line of these gives.</summary>
+    public string? WriterOf(EditOrigin origin) => origin switch
+    {
+        LayerOrigin layer => _writerOf.GetValueOrDefault(DataPath.Normalize(layer.Runtime.Rule.Path)),
+        RuntimeOrigin runtime => _writerOf.GetValueOrDefault(DataPath.Normalize(runtime.Rule.Path)),
+        _ => null,
+    };
+
     /// <summary>Where a framework's Edit comes from: the layer whose Edit it applies when it read it from these files, else its own line.</summary>
     public EditOrigin Origin(RuntimeOrigin runtime, Edit edit)
     {

@@ -80,6 +80,8 @@ SPDX-License-Identifier: GPL-3.0-only
                        VerticalAlignment="Center" ToolTip.Tip="{Binding Stale}" />
             <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{x:Static res:Strings.LayersUnused}" IsVisible="{Binding HasUnused}" Margin="6,0,0,0"
                        VerticalAlignment="Center" ToolTip.Tip="{Binding Unused}" />
+            <TextBlock DockPanel.Dock="Right" Classes="warning" Text="{x:Static res:Strings.LayersMisread}" IsVisible="{Binding IsMisread}" Margin="6,0,0,0"
+                       VerticalAlignment="Center" ToolTip.Tip="{Binding Misread}" />
             <StackPanel VerticalAlignment="Center" ToolTip.Tip="{Binding Made}">
               <TextBlock Text="{Binding Name}" FontWeight="{Binding IsActive, Converter={x:Static vm:LayerRowWeight.Instance}}" TextTrimming="CharacterEllipsis" />
               <TextBlock Classes="hint" Text="{Binding Detail}" IsVisible="{Binding Detail, Converter={x:Static ObjectConverters.IsNotNull}}"

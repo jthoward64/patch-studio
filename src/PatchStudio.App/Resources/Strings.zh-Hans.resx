@@ -4419,4 +4419,10 @@
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>再次运行 {0} 新增 {1} 条记录，失去 {2} 条，更改 {3} 条。取消会恢复图层之前的内容；patcher 在磁盘上更改的 mod 文件仍保持更改。</value>
   </data>
+  <data name="LayersReadOtherwise" xml:space="preserve">
+    <value>{0} 条记录被其 framework 从写出的文件中读回，结果与修改项的本意不同</value>
+  </data>
+  <data name="LayersMisread" xml:space="preserve">
+    <value>读回有误</value>
+  </data>
 </root>

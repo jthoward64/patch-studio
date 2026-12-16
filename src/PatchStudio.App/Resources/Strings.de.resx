@@ -4419,4 +4419,10 @@
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>Der erneute Lauf von {0} hat {1} Records hinzugewonnen, {2} verloren und {3} geändert. Abbrechen stellt den vorherigen Inhalt der Ebene wieder her; die Mod-Dateien, die der Patcher auf der Festplatte geändert hat, bleiben geändert.</value>
   </data>
+  <data name="LayersReadOtherwise" xml:space="preserve">
+    <value>{0} Records, die ihr Framework aus der geschriebenen Datei anders liest, als ihre Edits es meinen</value>
+  </data>
+  <data name="LayersMisread" xml:space="preserve">
+    <value>Falsch gelesen</value>
+  </data>
 </root>

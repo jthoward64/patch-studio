@@ -541,6 +541,23 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public async Task ALayerItsFrameworkReadsBackOtherwiseThanItsEditsMeanCountsTheRecordsOnceTheFrameworkReadIt()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, leftOut: game.Boots));
+        var tag = new AddKeyword(new KeywordForm(game.Keyword));
+
+        session.Do([new AddRule(new Edit(game.Hood, tag)), new AddRule(new Edit(game.Boots, tag))]);
+        await session.Settled();
+
+        session.Unused(["p", "f"], CancellationToken.None).ShouldBe([("p", 0, 0, 0), ("f", 0, 0, 1)]);
+        var written = game.Open(Layered(active: "f"));
+        written.Do([new AddRule(new Edit(game.Hood, tag)), new AddRule(new Edit(game.Boots, tag))]);
+        await written.Settled();
+        written.Unused(["f"], CancellationToken.None).ShouldBe([("f", 0, 0, 0)]);
+    }
+
+    [Fact]
     public void AnEditALaterLayerDecidesAgainIsOverriddenAndEachLayerShowsInTheRecordsLayersByName()
     {
         using var game = new Game();
@@ -556,7 +573,7 @@ public sealed class FrameworkLayerTests
 
         session.OverriddenEdits("a").Select(e => e.Edit).ShouldBe([new Edit(game.Hood, new SetName("Low"))]);
         session.OverriddenEdits("b").ShouldBeEmpty();
-        session.Unused(["a", "b"], CancellationToken.None).ShouldBe([("a", 1, 0), ("b", 0, 0)]);
+        session.Unused(["a", "b"], CancellationToken.None).ShouldBe([("a", 1, 0, 0), ("b", 0, 0, 0)]);
         session.Records.Read([(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records)]);
         session.Layers(game.Hood, "Edits").Layers.Select(l => l.Name).ShouldBe(["Low", "High"]);
         session.Layers(game.Hood, "Edits").Layers[0].Record.ShouldBeAssignableTo<IArmorGetter>()!.Name!.String.ShouldBe("Low");
@@ -604,16 +621,17 @@ public sealed class FrameworkLayerTests
         public void Dispose() => _tree.Dispose();
     }
 
-    // writes each keyword it is given as a line of a file under Lines/, and in game gives each record the keywords those files name, one session per opening
-    private sealed class LineFramework(string id, FormKey keyword) : IPatcher
+    // writes each keyword it is given as a line of a file under Lines/, but none for the record it leaves out, and in game gives each record the
+    // keywords those files name, one session per opening
+    private sealed class LineFramework(string id, FormKey keyword, FormKey? leftOut = null) : IPatcher
     {
         public PatcherManifest Manifest { get; } = new(id, id, new Version(1, 0), HostContract.Version);
 
         public RuleFilePlaces? RuleFilePlaces { get; } = new(["Lines"], []);
 
-        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(id, modlist, keyword));
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(id, modlist, keyword, leftOut));
 
-        private sealed class Session(string id, IModlistContext modlist, FormKey keyword) : IPatcherSession, IWriter
+        private sealed class Session(string id, IModlistContext modlist, FormKey keyword, FormKey? leftOut) : IPatcherSession, IWriter
         {
             public WriterInfo Info { get; } = new(id, id);
 
@@ -628,7 +646,7 @@ public sealed class FrameworkLayerTests
             public WriteResult Write(WriteRequest request)
             {
                 var path = $"Lines/{request.Name}_{id}.txt";
-                request.Output.WriteLines(path, request.Edits.Select(e => $"{e.Target} {((KeywordForm)((AddKeyword)e.Change).Keyword).FormKey}"));
+                request.Output.WriteLines(path, request.Edits.Where(e => e.Target != leftOut).Select(e => $"{e.Target} {((KeywordForm)((AddKeyword)e.Change).Keyword).FormKey}"));
                 return new([path], []);
             }
 

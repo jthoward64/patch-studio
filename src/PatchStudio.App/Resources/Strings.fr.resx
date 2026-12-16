@@ -4419,4 +4419,10 @@
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>Relancer {0} a ajouté {1} enregistrements, en a retiré {2} et en a modifié {3}. Annuler remet ce que le calque contenait avant ; les fichiers de mods que le patcher a modifiés sur le disque restent modifiés.</value>
   </data>
+  <data name="LayersReadOtherwise" xml:space="preserve">
+    <value>{0} enregistrements que son framework relit dans le fichier écrit autrement que ce que disent ses modifications</value>
+  </data>
+  <data name="LayersMisread" xml:space="preserve">
+    <value>Mal relu</value>
+  </data>
 </root>

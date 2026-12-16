@@ -58,6 +58,7 @@ internal static class Formats
     public static readonly CompositeFormat RerunKeepIntroFilesStay = CompositeFormat.Parse(Strings.RerunKeepIntroFilesStay);
     public static readonly CompositeFormat LayersOverriddenEdits = CompositeFormat.Parse(Strings.LayersOverriddenEdits);
     public static readonly CompositeFormat LayersUnusedMask = CompositeFormat.Parse(Strings.LayersUnusedMask);
+    public static readonly CompositeFormat LayersReadOtherwise = CompositeFormat.Parse(Strings.LayersReadOtherwise);
     public static readonly CompositeFormat PatcherInactive = CompositeFormat.Parse(Strings.PatcherInactive);
     public static readonly CompositeFormat ExportMissingMasters = CompositeFormat.Parse(Strings.ExportMissingMasters);
     public static readonly CompositeFormat EditSkippedMore = CompositeFormat.Parse(Strings.EditSkippedMore);

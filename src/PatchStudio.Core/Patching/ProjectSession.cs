@@ -394,18 +394,19 @@ public sealed class ProjectSession
     /// <inheritdoc cref="SessionHistory.UnusedMask(string)"/>
     public IReadOnlyList<MaskEntry> UnusedMask(string layer) => _history.UnusedMask(layer);
 
-    /// <summary>For each layer, how many of its Edits a layer above decides again and how many of its mask entries leave nothing out, all from one
-    /// state of the project.</summary>
+    /// <summary>For each layer, how many of its Edits a layer above decides again, how many of its mask entries leave nothing out, and on how many
+    /// records its framework reads it back from the written file otherwise than its Edits mean, all from one state of the project.</summary>
     /// <param name="layers">The layers' IDs.</param>
-    /// <param name="cancel">Stops between layers.</param>
-    public IReadOnlyList<(string Layer, int Overridden, int UnusedMask)> Unused(IReadOnlyList<string> layers, CancellationToken cancel)
+    /// <param name="cancel">Stops between layers and records.</param>
+    public IReadOnlyList<(string Layer, int Overridden, int UnusedMask, int ReadOtherwise)> Unused(IReadOnlyList<string> layers, CancellationToken cancel)
     {
         var state = _history.State;
-        var unused = new List<(string, int, int)>();
+        var readBack = ReadBack.Otherwise(state, _records.Known, Modlist, cancel);
+        var unused = new List<(string, int, int, int)>();
         foreach (var layer in layers)
         {
             cancel.ThrowIfCancellationRequested();
-            unused.Add((layer, Patching.OverriddenEdits.Of(state.Replay, layer).Count, _history.UnusedMask(state, layer).Count));
+            unused.Add((layer, Patching.OverriddenEdits.Of(state.Replay, layer).Count, _history.UnusedMask(state, layer).Count, readBack?.GetValueOrDefault(layer)?.Count ?? 0));
         }
         return unused;
     }

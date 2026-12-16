@@ -4419,4 +4419,10 @@
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>Al ejecutar {0} de nuevo se ganaron {1} registros, se perdieron {2} y cambiaron {3}. Cancelar devuelve lo que la capa tenía antes; los archivos de mods que el patcher cambió en disco siguen cambiados.</value>
   </data>
+  <data name="LayersReadOtherwise" xml:space="preserve">
+    <value>{0} registros que su framework lee del archivo escrito de otra forma que lo que dicen sus ediciones</value>
+  </data>
+  <data name="LayersMisread" xml:space="preserve">
+    <value>Mal leída</value>
+  </data>
 </root>

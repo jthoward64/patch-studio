@@ -4470,4 +4470,10 @@
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>Running {0} again gained {1} records, lost {2} and changed {3}. Cancel puts back what the layer held before; the mod files the patcher changed on disk stay changed.</value>
   </data>
+  <data name="LayersReadOtherwise" xml:space="preserve">
+    <value>{0} records its framework reads back from the written file otherwise than its Edits mean</value>
+  </data>
+  <data name="LayersMisread" xml:space="preserve">
+    <value>Misread</value>
+  </data>
 </root>

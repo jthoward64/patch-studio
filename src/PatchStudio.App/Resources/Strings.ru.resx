@@ -4419,4 +4419,10 @@
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>Повторный запуск {0}: добавлено записей {1}, потеряно {2}, изменено {3}. «Отмена» возвращает прежнее содержимое слоя; файлы модов, изменённые патчером на диске, останутся изменёнными.</value>
   </data>
+  <data name="LayersReadOtherwise" xml:space="preserve">
+    <value>записей, которые её framework читает из записанного файла не так, как задумано правками: {0}</value>
+  </data>
+  <data name="LayersMisread" xml:space="preserve">
+    <value>Прочитан иначе</value>
+  </data>
 </root>

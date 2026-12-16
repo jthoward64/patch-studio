@@ -123,6 +123,20 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
 
     public bool HasUnused => Unused is not null;
 
+    /// <summary>On how many records the layer's framework reads it back from the written file otherwise than its Edits mean; null when none, or not
+    /// yet worked out.</summary>
+    public string? Misread
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsMisread));
+        }
+    }
+
+    public bool IsMisread => Misread is not null;
+
     /// <summary>What made the layer, for a generated one.</summary>
     public IGenerator? Generator { get; init; }
 
@@ -190,6 +204,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     // each generated layer's staleness, and each layer's unused part, as last worked out, shown on its rows until worked out again
     private readonly Dictionary<string, string?> _staleness = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, string?> _unused = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, string?> _misread = [with(StringComparer.Ordinal)];
     // the latest pass of each kind; a pass started since cancels it, so an older pass never lands over a newer one
     private CancellationTokenSource _stalePass = new();
     private CancellationTokenSource _unusedPass = new();
@@ -412,7 +427,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             return;
         }
-        IReadOnlyList<(string Layer, int Overridden, int UnusedMask)> found;
+        IReadOnlyList<(string Layer, int Overridden, int UnusedMask, int ReadOtherwise)> found;
         try
         {
             found = await Task.Run(() => session.Unused([.. rows.Select(r => r.Id)], cancel), CancellationToken.None).ConfigureAwait(true);
@@ -425,7 +440,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             return;
         }
-        foreach (var (row, (_, edits, mask)) in rows.Zip(found))
+        foreach (var (row, (_, edits, mask, otherwise)) in rows.Zip(found))
         {
             List<string> parts = [];
             if (edits > 0)
@@ -438,6 +453,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             }
             row.Unused = parts.Count > 0 ? Punctuation.List(parts) : null;
             _unused[row.Id] = row.Unused;
+            row.Misread = otherwise > 0 ? Formats.Format(Formats.LayersReadOtherwise, otherwise) : null;
+            _misread[row.Id] = row.Misread;
         }
     }
 
@@ -476,6 +493,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                     Run = layer.Run,
                     Stale = layer.Run is null ? null : _staleness.GetValueOrDefault(layer.Id),
                     Unused = _unused.GetValueOrDefault(layer.Id),
+                    Misread = _misread.GetValueOrDefault(layer.Id),
                     Generator = layer.Run is { } made ? session?.GeneratorOf(made) : null,
                     Detail = layer.Run is { } run && session?.ContentOf(layer.Id) is var (records, edits)
                         ? Formats.Format(Formats.LayersRunDetail, run.Ran.LocalDateTime, records.Count, edits)

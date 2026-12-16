@@ -4419,4 +4419,10 @@
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>{0} の再実行で、レコードが {1} 件増え、{2} 件減り、{3} 件変わりました。キャンセルするとレイヤーは以前の内容に戻りますが、patcher がディスク上で変更した mod ファイルは変更されたままです。</value>
   </data>
+  <data name="LayersReadOtherwise" xml:space="preserve">
+    <value>framework が書き出したファイルから編集の意図と違って読み戻すレコード {0} 件</value>
+  </data>
+  <data name="LayersMisread" xml:space="preserve">
+    <value>読み違い</value>
+  </data>
 </root>

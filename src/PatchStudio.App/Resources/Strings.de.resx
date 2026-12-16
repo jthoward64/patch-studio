@@ -4254,6 +4254,12 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Seine Records auswählen</value>
   </data>
+  <data name="LayersShowEdits" xml:space="preserve">
+    <value>Seine Edits anzeigen</value>
+  </data>
+  <data name="LayerEditsTitle" xml:space="preserve">
+    <value>Edits in {0}</value>
+  </data>
   <data name="LayersFilterRecords" xml:space="preserve">
     <value>Auf seine Records filtern</value>
   </data>

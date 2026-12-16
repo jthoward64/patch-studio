@@ -4254,6 +4254,12 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>選取其記錄</value>
   </data>
+  <data name="LayersShowEdits" xml:space="preserve">
+    <value>顯示其修改項</value>
+  </data>
+  <data name="LayerEditsTitle" xml:space="preserve">
+    <value>{0} 中的修改項</value>
+  </data>
   <data name="LayersFilterRecords" xml:space="preserve">
     <value>篩選為其記錄</value>
   </data>

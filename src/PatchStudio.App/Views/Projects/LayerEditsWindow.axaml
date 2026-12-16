@@ -1,0 +1,18 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:p="using:PatchStudio.Views.Projects"
+        x:Class="PatchStudio.Views.Projects.LayerEditsWindow"
+        Width="900" Height="560"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button Content="{x:Static res:Strings.ExportClose}" Click="Dismiss" IsDefault="True" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <p:EditsView x:Name="List" />
+  </DockPanel>
+</Window>

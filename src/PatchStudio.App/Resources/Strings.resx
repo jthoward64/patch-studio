@@ -4308,6 +4308,12 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Select Its Records</value>
   </data>
+  <data name="LayersShowEdits" xml:space="preserve">
+    <value>Show Its Edits</value>
+  </data>
+  <data name="LayerEditsTitle" xml:space="preserve">
+    <value>Edits in {0}</value>
+  </data>
   <data name="LayersFilterRecords" xml:space="preserve">
     <value>Filter to Its Records</value>
   </data>

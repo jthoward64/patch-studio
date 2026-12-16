@@ -5,17 +5,18 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
-using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Traits;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <summary>A tab's records' Edits: the project's own, those made by hand to change or take back here, and those frameworks make in game.</summary>
+/// <summary>A list of Edits, such as a tab's records' or a layer's: the project's own, those made by hand to change or take back here, and those
+/// frameworks make in game.</summary>
 internal sealed class EditsViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
@@ -27,25 +28,25 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     private readonly System.Reactive.Subjects.Subject<string> _traitAsked = new();
 
     /// <param name="session">The project, once open.</param>
-    /// <param name="targets">The tab's records, each time they or the project change.</param>
+    /// <param name="sources">The Edits to show, each time they or the project change.</param>
     /// <param name="shown">Whether the view is in sight; Edits are read only then.</param>
     /// <param name="act">Records project actions as one undo step.</param>
     /// <param name="problems">Shows failures.</param>
     public EditsViewModel(
-        Task<ProjectSession> session, IObservable<TraitsTarget> targets, IObservable<bool> shown, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
+        Task<ProjectSession> session, IObservable<EditsSource> sources, IObservable<bool> shown, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
         Action<string[]> problems)
     {
         (_session, _act) = (session, act);
-        // a target is read once, when first in sight, so coming back into sight with nothing changed reads nothing
-        var wanted = targets.Select((target, given) => (Target: target, Given: given)).CombineLatest(shown).Where(t => t.Second).Select(t => t.First)
+        // a source is read once, when first in sight, so coming back into sight with nothing changed reads nothing
+        var wanted = sources.Select((source, given) => (Target: source, Given: given)).CombineLatest(shown).Where(t => t.Second).Select(t => t.First)
             .DistinctUntilChanged(t => t.Given).Select(t => t.Target);
         _subscriptions.Add(wanted.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Status = Strings.EditsWorking));
-        _subscriptions.Add(wanted.Latest((target, cancel) => RowsAsync(session, target, cancel))
+        _subscriptions.Add(wanted.Latest((source, cancel) => RowsAsync(session, source, cancel))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
                 (Rows, SelectedRows, Message) = (a.Result ?? [], [], null);
-                Status = ProblemText.Optional(a.Error) ?? (Rows.Count > 0 ? null : a.Request.Rows.Count == 0 ? Strings.EditsNoRecords : Strings.EditsNone);
+                Status = ProblemText.Optional(a.Error) ?? (Rows.Count > 0 ? null : !a.Request.HasRecords ? Strings.EditsNoRecords : Strings.EditsNone);
             }));
         var manual = this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.IsManual));
         Remove = ReactiveCommand.CreateFromObservable(() => act.Execute(ManualEdits.TakeBack(SelectedRows.Where(r => r.IsManual).Select(r => r.Made))), manual);
@@ -75,6 +76,9 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             () => ShowTraitOf(SelectedRows.First(r => r.Trait is not null)),
             this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.Trait is not null)));
     }
+
+    /// <summary>Whether the list can show the Trait that made an Edit, as a Traits tab's can.</summary>
+    public bool OffersTraits { get; init; } = true;
 
     /// <summary>Asks for the Trait that made the first selected Edit that a Trait made to be shown.</summary>
     public ReactiveCommand<Unit, Unit> ShowTrait { get; }
@@ -184,7 +188,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
 
     private static async Task<EditValueViewModel> LinkAsync(ProjectSession session, List<EditRowViewModel> rows, SetLink set)
     {
-        var choices = await Task.Run(() => (IReadOnlyList<LinkChoice>)[.. LinkTargets.Of(session, set.Link, session.Contexts(rows[0].Kind, rows.Select(r => r.Summary)))
+        var choices = await Task.Run(() => (IReadOnlyList<LinkChoice>)[.. LinkTargets.Of(session, set.Link, Contexts(session, rows))
             .Select(r => new LinkChoice(r.FormKey, LinkChoice.Of(r)))]).ConfigureAwait(true);
         var forms = rows.Select(r => ((SetLink)r.Made.Edit.Change).Value).Distinct().ToList();
         return new EditValueViewModel(rows[0].Change, EditValueKind.Link, choices) { Picked = forms is [var only] ? choices.FirstOrDefault(c => c.Form == only) : null };
@@ -207,13 +211,17 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     private async Task ChangeAsync(List<EditRowViewModel> rows, ManualChange change)
     {
         var session = await _session.ConfigureAwait(true);
-        var step = await Task.Run(() => change(session.Contexts(rows[0].Kind, rows.Select(r => r.Summary)), session.Replay, session.Modlist, session.Writers)).ConfigureAwait(true);
+        var step = await Task.Run(() => change(Contexts(session, rows), session.Replay, session.Modlist, session.Writers)).ConfigureAwait(true);
         if (step.Actions.Count > 0)
         {
             await _act.Execute(step.Actions);
         }
         Message = step.Skipped.Count > 0 ? Formats.Format(Formats.EditSkipped, step.Skipped.Count) : null;
     }
+
+    // a list can hold records of several types
+    private static List<IRecordContext> Contexts(ProjectSession session, IEnumerable<EditRowViewModel> rows) =>
+        [.. rows.GroupBy(r => r.Kind).SelectMany(g => session.Contexts(g.Key, g.Select(r => r.Summary)))];
 
     public void Dispose()
     {
@@ -227,25 +235,9 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         _editRow.Dispose();
     }
 
-    private static async Task<IReadOnlyList<EditRowViewModel>> RowsAsync(Task<ProjectSession> sessionTask, TraitsTarget target, CancellationToken cancel)
+    private static async Task<IReadOnlyList<EditRowViewModel>> RowsAsync(Task<ProjectSession> sessionTask, EditsSource source, CancellationToken cancel)
     {
-        if (target is not { Kind: { } kind, Rows.Count: > 0 })
-        {
-            return [];
-        }
         var session = await sessionTask.ConfigureAwait(false);
-        return await Task.Run(() =>
-        {
-            var replay = session.Replay;
-            var made = replay.EditsOn;
-            List<(RecordSummary, string, IReadOnlyList<AppliedEdit>)> edits = [];
-            foreach (var (row, record) in target.Rows.Zip(session.Contexts(kind, target.Rows.Select(r => r.Record))))
-            {
-                cancel.ThrowIfCancellationRequested();
-                edits.Add((row.Record, row.Name, [.. made[record.FormKey], .. session.Baseline(record)]));
-            }
-            var forms = edits.SelectMany(e => e.Item3).Select(e => e.Edit.Change).ToList();
-            return EditRows.Of(kind, edits, FormNames.Of(session, ChangeText.Forms(forms)), session.Patchers.TraitName, session.Modlist.ModOf);
-        }, cancel).ConfigureAwait(false);
+        return await Task.Run(() => source.Read(session, cancel), cancel).ConfigureAwait(false);
     }
 }

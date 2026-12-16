@@ -247,7 +247,7 @@ public sealed class EditsViewTests
         List<string[]> shown = [];
         using var edits = new ViewModels.Projects.EditsViewModel(
             Task.FromException<Core.Patching.ProjectSession>(new InvalidOperationException("the project would not open")),
-            Observable.Never<ViewModels.Projects.TraitsTarget>(), Observable.Return(false), project.Act, shown.Add);
+            Observable.Never<ViewModels.Projects.EditsSource>(), Observable.Return(false), project.Act, shown.Add);
 
         await edits.TypeAsync(typed, "35").ConfigureAwait(true);
         await edits.FlipAsync(flipped).ConfigureAwait(true);

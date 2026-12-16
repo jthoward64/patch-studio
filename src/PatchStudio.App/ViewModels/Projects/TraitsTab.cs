@@ -58,7 +58,7 @@ internal sealed class TraitsTab : IDisposable
         _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
         Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(SuggestedFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit, MenWearNothingAsync, SlotPieceAsync));
         Document = new TraitsDocumentViewModel(
-            Traits, shown => new EditsViewModel(session, _shownTargets, shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
+            Traits, shown => new EditsViewModel(session, _shownTargets.Select(EditsSource.Of), shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
             new FlagStripViewModel(actions => act.Run(actions)));
         var shared = _requests.Requests.Select((target, index) => (Target: target, Number: index + 1)).Publish();
         _subscriptions.Add(shared.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(t =>

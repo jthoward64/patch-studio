@@ -44,7 +44,7 @@ public sealed class DetachedViewTests
     public Task TheEditsViewAnswersItsListsQuestionsOnlyWhileInAWindow() => Headless.Run(async () =>
     {
         using var act = ReactiveCommand.Create<IReadOnlyList<ProjectAction>>(_ => { });
-        using var edits = new EditsViewModel(new TaskCompletionSource<ProjectSession>().Task, Observable.Never<TraitsTarget>(), Observable.Return(false), act, _ => { });
+        using var edits = new EditsViewModel(new TaskCompletionSource<ProjectSession>().Task, Observable.Never<EditsSource>(), Observable.Return(false), act, _ => { });
         var view = new EditsView { DataContext = edits };
         var window = new Window { Width = 800, Height = 400, Content = view };
         window.Show();

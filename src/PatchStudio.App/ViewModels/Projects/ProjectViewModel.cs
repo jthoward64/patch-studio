@@ -102,7 +102,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
-            Synthesis.SynthesisRunner.Available ? _synthesis.AddAsync : null, (id, name) => Records?.FilterToLayer(id, name));
+            Synthesis.SynthesisRunner.Available ? _synthesis.AddAsync : null, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync);
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -369,6 +369,19 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             ? _synthesis.RerunAsync(layer)
             : _recipes.RerunAsync(layer);
 
+    // read again after each change while shown, so the list follows the layer
+    private async Task ShowEditsAsync(string layer, string name)
+    {
+        if (_session is null)
+        {
+            return;
+        }
+        var source = EditsSource.Layer(layer);
+        var sources = _changed.Select(_ => source).Merge(_rebuilt.Select(_ => source)).StartWith(source);
+        using var edits = new EditsViewModel(_session, sources, Observable.Return(true), Act, ShowProblems) { OffersTraits = false };
+        await ShowLayerEdits.Handle(new LayerEdits(name, edits)).ConfigureAwait(true);
+    }
+
     /// <summary>Asks which Synthesis patcher to run.</summary>
     public Interaction<Synthesis.SynthesisPickerViewModel, bool> AskSynthesisPatcher { get; } = new();
 
@@ -405,6 +418,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks which layer a change the active layer cannot hold goes into: true to go on.</summary>
     public Interaction<LayerOfferViewModel, bool> AskLayer { get; } = new();
+
+    /// <summary>Shows the Edits one layer makes until closed.</summary>
+    public Interaction<LayerEdits, Unit> ShowLayerEdits { get; } = new();
 
     /// <summary>Shows what a Recipe run did; true to flag the records whose suggestions clashed Suspect.</summary>
     public Interaction<RecipeRunResult, bool> ShowRunResult { get; } = new();

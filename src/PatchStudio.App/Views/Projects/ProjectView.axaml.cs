@@ -142,6 +142,14 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new PickRecordWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.Links.AskScope.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ReplaceScopeWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.ShowLayerEdits.RegisterHandler(async context =>
+            {
+                if (TopLevel.GetTopLevel(this) is Window owner)
+                {
+                    await new LayerEditsWindow(context.Input).ShowDialog(owner).ConfigureAwait(true);
+                }
+                context.SetOutput(Unit.Default);
+            }),
             project.ShowRunResult.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new RecipeRunResultWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskRunRecipes.RegisterHandler(async context =>

@@ -4254,6 +4254,12 @@
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Выбрать его записи</value>
   </data>
+  <data name="LayersShowEdits" xml:space="preserve">
+    <value>Показать его правки</value>
+  </data>
+  <data name="LayerEditsTitle" xml:space="preserve">
+    <value>Правки в {0}</value>
+  </data>
   <data name="LayersFilterRecords" xml:space="preserve">
     <value>Отфильтровать его записи</value>
   </data>

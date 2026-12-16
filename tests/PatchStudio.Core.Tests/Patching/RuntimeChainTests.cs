@@ -354,6 +354,40 @@ public sealed class RuntimeChainTests
     }
 
     [Fact]
+    public void WhatALayerKeepsFromRecordsAnEarlierReaderChangesIsWorkedOutAgainOnceWhatTheEarlierOneReadsChanges()
+    {
+        var gem = _master.MiscItems.AddNew("Gem");
+        gem.Name = "Gem";
+        var (cuirass, sword, misc) = (_modlist.Context(_cuirass), _modlist.Context(_sword), _modlist.Context(gem));
+        IRuntimeRecords? weapons = null;
+        IRuntimeRecords? armors = null;
+        (long Version, string Names)? kept = null;
+        // names armors after the swords, as FLM reads armors to change form lists
+        var swords = new Layer(r => [new Edit(r.FormKey, new SetName(r.Name + " of " + string.Join(',', weapons!.All("Weapon").Select(w => w.Name))))], typeof(SetName))
+        { Reads = new HashSet<string> { "Weapon" }, ReadsChange = new HashSet<string> { "Armor" }, Types = new HashSet<string> { "Armor" }, Connected = r => weapons = r };
+        // names misc items after the armors, keeping the names while the armors' version holds, as SPID keeps what it reads of form lists
+        var tallies = new Layer(r =>
+        {
+            if (kept is not { } known || known.Version != armors!.Version)
+            {
+                kept = known = (armors!.Version, string.Join(',', armors.All("Armor").Select(a => a.Name)));
+            }
+            return [new Edit(r.FormKey, new SetName(r.Name + " by " + known.Names))];
+        }, typeof(SetName))
+        { Reads = new HashSet<string> { "Armor" }, ReadsChange = new HashSet<string> { "MiscItem" }, Types = new HashSet<string> { "MiscItem" }, Connected = r => armors = r };
+        var chain = Chain(type => type switch { "Weapon" => [sword], "Armor" => [cuirass], _ => [] }, swords, tallies);
+        chain.Effects(misc, 2, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Gem by Cuirass of Sword")]);
+
+        _edits = new[] { AppliedEdit.Manual(new Edit(_sword.FormKey, new SetName("Blade"))) }.ToLookup(e => e.Edit.Target);
+
+        chain.Effects(misc, 2, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Gem by Cuirass of Blade")]);
+        var version = armors!.Version;
+        _edits = new[] { AppliedEdit.Manual(new Edit(_sword.FormKey, new SetName("Blade"))), AppliedEdit.Manual(new Edit(gem.FormKey, new SetName("Ruby"))) }
+            .ToLookup(e => e.Edit.Target);
+        armors.Version.ShouldBe(version);
+    }
+
+    [Fact]
     public void ARecordsRunHoldsNoEditsOfEveryRecordItWasRunWith()
     {
         var chain = Chain(new Layer(r => [new Edit(r.FormKey, new SetName(r.Name + "!"))], typeof(SetName)));

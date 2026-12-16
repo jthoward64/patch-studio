@@ -404,6 +404,11 @@ public sealed class RuntimeChain
         // a version of its own for each lookup other than the current Edits, so reading those leaves what was read of the current ones be
         private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ILookup<FormKey, AppliedEdit>, System.Runtime.CompilerServices.StrongBox<long>> _aside = [];
         private long _version;
+        // the version of the Edits of the records it reads alone
+        private long _raw;
+        // the earlier readers whose changes can reach a type it reads, and their versions as last seen
+        private Earlier[]? _upstream;
+        private long[] _upstreamSeen = [];
 
         public IProgress<RuntimeWork?> Progress => progress;
 
@@ -413,7 +418,8 @@ public sealed class RuntimeChain
             lock (before._gate)
             {
                 // each type's records are only read once looked up; which types were looked up is each chain's own
-                (_seen, _seenCreated, _version, _byForm) = (before._seen, before._seenCreated, before._version, before._byForm is { } known ? (known.Version, new(known.Records)) : null);
+                (_seen, _seenCreated, _version, _raw, _upstreamSeen) = (before._seen, before._seenCreated, before._version, before._raw, [.. before._upstreamSeen]);
+                _byForm = before._byForm is { } known ? (known.Version, new(known.Records)) : null;
             }
         }
 
@@ -457,7 +463,15 @@ public sealed class RuntimeChain
 
         private static bool Same(IEnumerable<AppliedEdit> first, IEnumerable<AppliedEdit> second) => first.Select(e => e.Edit).SequenceEqual(second.Select(e => e.Edit));
 
-        // a new version only once the Edits of a record of a type the layer reads differ, so a change to other records leaves what it read be
+        private Earlier[] Upstream() => _upstream ??=
+        [
+            .. chain._read.Where(r => r.Index < layer && (chain.Layers[r.Index].Info.ReadsChange is not { } changes || changes.Overlaps(reads))),
+        ];
+
+        private int Index => layer;
+
+        // a new version only once the Edits of a record of a type the layer reads differ, or an earlier reader changing such a type has a new one, so a
+        // change to other records leaves what it read be
         public long VersionOf(ILookup<FormKey, AppliedEdit> all)
         {
             if (!chain.IsCurrent(all) && !ReferenceEquals(all, _seen))
@@ -465,19 +479,37 @@ public sealed class RuntimeChain
                 return _aside.GetValue(all, static _ => new System.Runtime.CompilerServices.StrongBox<long>(Interlocked.Increment(ref _lastVersion))).Value;
             }
             var created = chain._created();
+            var upstream = Upstream();
             lock (_gate)
             {
+                var changed = false;
                 if (_seen is null)
                 {
-                    (_seen, _seenCreated, _version) = (all, created, Interlocked.Increment(ref _lastVersion));
+                    (_seen, _seenCreated, _raw, changed) = (all, created, Interlocked.Increment(ref _lastVersion), true);
                 }
                 else if (!ReferenceEquals(all, _seen) || !ReferenceEquals(created, _seenCreated))
                 {
                     if (!MadeAlike(_seenCreated, created) || Differ(_seen, all, created))
                     {
-                        _version = Interlocked.Increment(ref _lastVersion);
+                        (_raw, changed) = (Interlocked.Increment(ref _lastVersion), true);
                     }
                     (_seen, _seenCreated) = (all, created);
+                }
+                if (_upstreamSeen.Length != upstream.Length)
+                {
+                    _upstreamSeen = new long[upstream.Length];
+                }
+                // earlier readers only, so the gates are always taken in the same order
+                for (var i = 0; i < upstream.Length; i++)
+                {
+                    if (upstream[i].VersionOf(all) is var seen && seen != _upstreamSeen[i])
+                    {
+                        (_upstreamSeen[i], changed) = (seen, true);
+                    }
+                }
+                if (changed)
+                {
+                    _version = Interlocked.Increment(ref _lastVersion);
                 }
                 return _version;
             }
@@ -488,15 +520,15 @@ public sealed class RuntimeChain
                 ? throw new ArgumentException($"The layer does not name {recordType} among the types it reads", nameof(recordType))
                 : ByForm(recordType).GetValueOrDefault(form) is { } found ? chain.Handed(found, layer, chain.Current) : null;
 
-        // the type's records by form, read again once what the layer reads changes
+        // the type's records by form, read again once the Edits of the records the layer reads change
         private Dictionary<FormKey, IRecordContext> ByForm(string recordType)
         {
-            var version = Version;
+            _ = Version;
             lock (_gate)
             {
-                if (_byForm is not { } known || known.Version != version)
+                if (_byForm is not { } known || known.Version != _raw)
                 {
-                    _byForm = known = (version, []);
+                    _byForm = known = (_raw, []);
                 }
                 if (!known.Records.TryGetValue(recordType, out var byForm))
                 {

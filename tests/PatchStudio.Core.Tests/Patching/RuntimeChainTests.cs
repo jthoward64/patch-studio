@@ -56,6 +56,25 @@ public sealed class RuntimeChainTests
     }
 
     [Fact]
+    public void ALayerAfterOnesThatGaveTheRecordNothingIsHandedTheRecordTheyWereHandedRatherThanOneWorkedOutAgain()
+    {
+        var handed = new List<IRecordContext>();
+        Layer Seeing() => new(r =>
+        {
+            handed.Add(r);
+            return [];
+        }, typeof(SetName));
+        var chain = Chain(Seeing(), new Layer(_ => throw new InvalidOperationException("not run"), typeof(SetName)) { Types = new HashSet<string> { "Weapon" } }, Seeing());
+        _edits = new[] { AppliedEdit.Manual(new Edit(_cuirass.FormKey, new SetName("Plate"))) }.ToLookup(e => e.Edit.Target);
+
+        chain.Effects(_modlist.Context(_cuirass), 3, _edits).ShouldBeEmpty();
+
+        handed.Count.ShouldBe(2);
+        handed[1].ShouldBeSameAs(handed[0]);
+        handed[1].Name.ShouldBe("Plate");
+    }
+
+    [Fact]
     public void ALayersEditsOfKindsItDidNotDeclareAreLeftOutAndOneThatThrowsDoesNothing()
     {
         var chain = Chain(

@@ -153,7 +153,8 @@ public sealed class RuntimeChain
             }
             if (!run.Handed.TryGetValue(count, out var handed))
             {
-                run.Handed[count] = handed = Leaving(run.Project, record, run.Outputs.Take(count));
+                var earlier = run.Handed.Keys.Where(k => k < count).DefaultIfEmpty(-1).Max();
+                run.Handed[count] = handed = Leaving(run.Project, record, run.Outputs.GetRange(0, count), earlier < 0 ? null : (run.Handed[earlier], earlier));
             }
             return handed;
         }
@@ -279,14 +280,34 @@ public sealed class RuntimeChain
     private EffectiveContext Leaving(IReadOnlyList<Edit> project, IRecordContext record, IEnumerable<IReadOnlyList<AppliedEdit>> outputs) =>
         EffectiveContext.Of(record, [.. project, .. outputs.SelectMany(o => o).Select(e => e.Edit)], _modlist);
 
+    // as above, the one handed at an earlier layer again while no layer since gave Edits
+    private EffectiveContext Leaving(IReadOnlyList<Edit> project, IRecordContext record, List<IReadOnlyList<AppliedEdit>> outputs, (EffectiveContext Context, int At)? last)
+    {
+        if (last is { } earlier)
+        {
+            var unchanged = true;
+            for (var i = earlier.At; i < outputs.Count && unchanged; i++)
+            {
+                unchanged = outputs[i].Count == 0;
+            }
+            if (unchanged)
+            {
+                return earlier.Context;
+            }
+        }
+        return Leaving(project, record, outputs);
+    }
+
     // what the first count layers do to the record, kept on its run while it is asked with the same Edits of every record
     // the run is locked only between layers, never while one runs, so a layer reading other records, this one among them, waits on no other's
     private List<IReadOnlyList<AppliedEdit>> Bring(Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all, long stamp, int count)
     {
         var outputs = new List<IReadOnlyList<AppliedEdit>>();
+        (EffectiveContext Context, int At)? last = null;
         while (true)
         {
-            EffectiveContext handed;
+            EffectiveContext? handed = null;
+            IRuntimeLayer layer;
             lock (run)
             {
                 Align(run, record.RecordType, all, stamp);
@@ -295,11 +316,15 @@ public sealed class RuntimeChain
                 {
                     return outputs;
                 }
-                // kept only when a layer reading across records asks for it, as one for every layer of every record listed adds up
-                handed = (run.Outputs.Count == outputs.Count ? run.Handed.GetValueOrDefault(outputs.Count) : null) ?? Leaving(run.Project, record, outputs);
+                layer = Layers[outputs.Count];
+                if (layer.Info.Types is not { } types || types.Contains(record.RecordType))
+                {
+                    // kept only when a layer reading across records asks for it, as one for every layer of every record listed adds up
+                    handed = (run.Outputs.Count == outputs.Count ? run.Handed.GetValueOrDefault(outputs.Count) : null) ?? Leaving(run.Project, record, outputs, last);
+                    last = (handed, outputs.Count);
+                }
             }
-            var layer = Layers[outputs.Count];
-            var output = layer.Info.Types is { } types && !types.Contains(record.RecordType) ? [] : Untrusted.Try(() => Calling(all, () => layer.Expand(handed)
+            var output = handed is null ? [] : Untrusted.Try(() => Calling(all, () => layer.Expand(handed)
                 .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
                 .Select(e => new AppliedEdit(e.Edit, _origin(new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path)), e.Edit)))
                 .ToList())) ?? [];

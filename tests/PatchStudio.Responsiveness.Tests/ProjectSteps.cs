@@ -67,13 +67,24 @@ internal static class ProjectSteps
             .ConfigureAwait(true);
     }
 
-    /// <summary>The layers panel: a layer added, moved down and up, switched off and on, made active, then deleted, each until the project shows it.</summary>
+    /// <summary>The layers panel in view: an edit and its undo, then a layer added, moved down and up, switched off and on, made active, then deleted,
+    /// each until the project shows it.</summary>
     public static async Task LayerPanel(ProjectViewModel project, RecordListViewModel records, Steps steps)
     {
         var panel = project.Layers;
         var session = project.Session!;
         var (undos, layers) = (session.Actions.Count, session.Project.Layers.Count);
         var target = panel.Targets.First(t => t.Target == "esp");
+        panel.IsShown = true;
+        if (records.Rows.FirstOrDefault(r => !r.Edited) is { } row && session.Patchers.Traits.FirstOrDefault(t => t.Patcher.Id == "vanilla") is { } trait)
+        {
+            var before = session.Actions.Count;
+            await steps.Run("edit with the Layers panel shown", () => project.Act.Execute([new ApplyTrait(trait.QualifiedName, [row.Record.FormKey])]).Subscribe(),
+                () => session.Actions.Count > before && Settled(project, records)).ConfigureAwait(true);
+            var replay = session.Replay;
+            await steps.Run("undo with the Layers panel shown", () => project.Undo.Execute().Subscribe(), () => !ReferenceEquals(session.Replay, replay) && Settled(project, records))
+                .ConfigureAwait(true);
+        }
         Task? doing = null;
         bool Done() => doing is { IsCompleted: true } && Settled(project, records);
         await steps.Run("layers: add a layer", () => doing = panel.Add.Execute(target).ToTask(), Done).ConfigureAwait(true);
@@ -88,6 +99,7 @@ internal static class ProjectSteps
             .ConfigureAwait(true);
         await steps.Run("layers: delete the layer", () => doing = panel.Delete.Execute(Row()).ToTask(), Done).ConfigureAwait(true);
         await UndoBack(project, records, steps, undos, layers).ConfigureAwait(true);
+        panel.IsShown = false;
     }
 
     /// <summary>A Trait applied to one record and the project saved into a new folder, saved again unchanged, then saved after the Trait is taken off

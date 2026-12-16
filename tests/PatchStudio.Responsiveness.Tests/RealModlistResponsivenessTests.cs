@@ -431,6 +431,8 @@ public sealed class RealModlistResponsivenessTests
                 $"run {id} on {count}", () => running = project.RunRecipesFor.Execute(spread).ToTask(),
                 () => running is { IsCompleted: true } && !project.Busy!.Working && records.ListSettled, () => project.Busy!.Shown?.Text ?? "not done").ConfigureAwait(true);
             await running!.ConfigureAwait(true);
+            // undo steps to take back: the run's, and the rerun's, which replaces the layer's content without adding actions
+            var taken = project.Session!.Actions.Count > before ? 1 : 0;
             if (!reran && project.Layers.Sections.SelectMany(LayerRows).FirstOrDefault(r => r.Run is not null && r.Reruns) is { } made)
             {
                 reran = true;
@@ -439,11 +441,13 @@ public sealed class RealModlistResponsivenessTests
                     () => running is { IsCompleted: true } && !project.Busy!.Working && records.ListSettled, () => project.Busy!.Shown?.Text ?? "not done")
                     .ConfigureAwait(true);
                 await running!.ConfigureAwait(true);
+                taken++;
             }
-            while (project.Session!.Actions.Count > before)
+            for (var i = 0; i < taken; i++)
             {
-                var left = project.Session.Actions.Count;
-                await steps.Run("  undo them", () => project.Undo.Execute().Subscribe(), () => project.Session.Actions.Count < left && !project.Busy!.Working && records.ListSettled).ConfigureAwait(true);
+                var replay = project.Session!.Replay;
+                await steps.Run("  undo them", () => project.Undo.Execute().Subscribe(), () => !ReferenceEquals(project.Session.Replay, replay) && !project.Busy!.Working && records.ListSettled)
+                    .ConfigureAwait(true);
             }
         }
     }

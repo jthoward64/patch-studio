@@ -219,7 +219,7 @@ public sealed class ProjectSession
         {
             var (replay, linked) = again is null ? (state.Replay, null) : Below(state, again, records);
             run = RecipeRuns.Run(
-                state.Frameworks.Patchers, replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, again) : null, linked,
+                state.Frameworks.Patchers, replay, records, Modlist, r => InstalledEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, again) : null, linked,
                 [.. _records.Created.Select(_records.Known).OfType<IRecordContext>()], cancel);
         }
         var reads = recorder.Reads.Values.ToList();
@@ -737,6 +737,10 @@ public sealed class ProjectSession
 
     private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
         state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);
+
+    // what installed frameworks do to the record; the project's own framework layers reach a run through the project's Edits instead
+    private static IEnumerable<AppliedEdit> InstalledEffects(SessionState state, IRecordContext record) =>
+        RuntimeEffects(state, record).Where(e => e.Origin is not LayerOrigin);
 
     // what the game does to the record, whether or not the panels show the baseline
     private static List<AppliedEdit> Applied(SessionState state, IRecordContext record) => [.. state.Replay.EditsOn[record.FormKey], .. RuntimeEffects(state, record)];

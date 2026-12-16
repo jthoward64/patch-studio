@@ -14,6 +14,8 @@ public sealed class LinkedData : IDisposable
 {
     private const string Held = ".held";
 
+    private const string Sweeping = ".sweep";
+
     private static readonly ConditionalWeakTable<GameData, Lazy<LinkedData>> Built = [];
     // every folder this app built, with the data it is for, so one for data no longer in use is removed
     private static readonly List<(WeakReference<GameData> Data, LinkedData Links)> Open = [];
@@ -24,11 +26,10 @@ public sealed class LinkedData : IDisposable
     // held open while the folder is in use, so a sweep from another app leaves it
     private readonly FileStream _held;
 
-    private LinkedData(GameData data, string folder)
+    // held: the folder's held file, which it closes should building the links fail
+    private LinkedData(GameData data, string folder, FileStream held)
     {
-        Folder = folder;
-        Directory.CreateDirectory(folder);
-        _held = new FileStream(Path.Combine(folder, Held), FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+        (Folder, _held) = (folder, held);
         _targets = data.FilesUnder("").Select(p => (Path: p, Real: data.LoosePath(p))).Where(p => p.Real is not null)
             .ToDictionary(p => p.Path, p => p.Real!, StringComparer.Ordinal);
         foreach (var (path, real) in _targets)
@@ -50,22 +51,71 @@ public sealed class LinkedData : IDisposable
     public static LinkedData For(GameData data, string cache)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return Built.GetValue(data, d => new Lazy<LinkedData>(() =>
+        var built = Built.GetValue(data, d => new Lazy<LinkedData>(() => Build(d, cache)));
+        try
         {
-            var root = Path.Combine(cache, "data");
-            lock (OpenLock)
+            return built.Value;
+        }
+        catch when (Built.TryGetValue(data, out var cached) && ReferenceEquals(cached, built))
+        {
+            Built.Remove(data);
+            throw;
+        }
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the links own the held file and close it, or it is closed when building them fails")]
+    private static LinkedData Build(GameData data, string cache)
+    {
+        var root = Path.Combine(cache, "data");
+        lock (OpenLock)
+        {
+            foreach (var gone in Open.Where(o => !o.Data.TryGetTarget(out _)).ToList())
             {
-                foreach (var gone in Open.Where(o => !o.Data.TryGetTarget(out _)).ToList())
+                Open.Remove(gone);
+                gone.Links.Dispose();
+            }
+            var folder = Path.Combine(root, Guid.NewGuid().ToString("N"));
+            FileStream? held = null;
+            try
+            {
+                Directory.CreateDirectory(root);
+                using (Exclusive(Path.Combine(root, Sweeping)))
                 {
-                    Open.Remove(gone);
-                    gone.Links.Dispose();
+                    Sweep(root);
+                    Directory.CreateDirectory(folder);
+                    held = new FileStream(Path.Combine(folder, Held), FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
                 }
-                Sweep(root);
-                var links = new LinkedData(d, Path.Combine(root, Guid.NewGuid().ToString("N")));
-                Open.Add((new WeakReference<GameData>(d), links));
+                var links = new LinkedData(data, folder, held);
+                Open.Add((new WeakReference<GameData>(data), links));
                 return links;
             }
-        })).Value;
+            catch
+            {
+                held?.Dispose();
+                if (Directory.Exists(folder))
+                {
+                    Directory.Delete(folder, recursive: true);
+                }
+                throw;
+            }
+        }
+    }
+
+    // taken by every app while it sweeps the folders or makes one, so none sweeps a folder another is making
+    private static FileStream Exclusive(string path)
+    {
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            try
+            {
+                return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (IOException) when (waited.Elapsed < TimeSpan.FromSeconds(30))
+            {
+                Thread.Sleep(50);
+            }
+        }
     }
 
     /// <summary>The size and last write time of every real file a link points at, read side by side.</summary>

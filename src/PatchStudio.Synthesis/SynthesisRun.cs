@@ -12,24 +12,35 @@ using Mutagen.Bethesda.Plugins.Order;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Synthesis;
 using Mutagen.Bethesda.Synthesis.CLI;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Synthesis;
 
 /// <summary>What a patcher made, with the records as it found them; the load order stays open until disposed.</summary>
-/// <param name="patch">Its patch: the overrides and new records it wrote.</param>
+/// <param name="patch">Its patch: the plugin it started from, with the overrides and new records it wrote.</param>
 /// <param name="before">Resolves a record of a getter type as the load order gave it to the patcher.</param>
 /// <param name="state">The state the patcher was handed, which holds the load order open.</param>
-public sealed class SynthesisOutput(IModGetter patch, Func<FormKey, Type, IMajorRecordGetter?> before, IDisposable state) : IDisposable
+/// <param name="below">The plugin it started from, as it was then, by FormKey.</param>
+/// <param name="defined">The keywords that plugin defines that no plugin does, by FormKey, with their editor IDs.</param>
+public sealed class SynthesisOutput(
+    IModGetter patch, Func<FormKey, Type, IMajorRecordGetter?> before, IDisposable state, IReadOnlyDictionary<FormKey, IMajorRecordGetter> below,
+    IReadOnlyDictionary<FormKey, string> defined) : IDisposable
 {
     public IModGetter Patch => patch;
 
     /// <summary>The state the patcher is handed.</summary>
     public object State => state;
 
-    /// <summary>The record as the load order gave it to the patcher; null when it gave none.</summary>
-    public IMajorRecordGetter? Before(FormKey form, Type getter) => before(form, getter);
+    /// <summary>The keywords the plugin it started from defines that no plugin does, by FormKey, with their editor IDs.</summary>
+    public IReadOnlyDictionary<FormKey, string> Defined => defined;
+
+    /// <summary>The files besides records it wrote into the data folder, by their path there.</summary>
+    public IReadOnlyDictionary<string, byte[]> Written { get; internal set; } = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The record as the plugin it started from or else the load order gave it to the patcher; null when neither did.</summary>
+    public IMajorRecordGetter? Before(FormKey form, Type getter) => below.TryGetValue(form, out var held) ? held : before(form, getter);
 
     public void Dispose() => state.Dispose();
 }
@@ -39,54 +50,47 @@ public static class SynthesisRun
 {
     /// <param name="patcher">The patcher.</param>
     /// <param name="data">The modlist's data.</param>
-    /// <param name="folder">An empty folder for the run's data folder and files; the caller removes it.</param>
+    /// <param name="links">The modlist's files as a folder of links, which the run leaves as it found them.</param>
+    /// <param name="folder">An empty folder for the run's own files; the caller removes it.</param>
     /// <param name="allocator">Gives the records it creates FormKeys of the project's, those the last run created the same again.</param>
+    /// <param name="below">The plugin the patcher starts from, which it then holds; an empty one when null.</param>
     /// <param name="cancel">Handed to the patcher.</param>
-    public static SynthesisOutput Run(PatcherAssembly patcher, GameData data, string folder, StableAllocator allocator, CancellationToken cancel = default)
+    public static SynthesisOutput Run(
+        PatcherAssembly patcher, GameData data, LinkedData links, string folder, StableAllocator allocator, PluginBelow? below = null, CancellationToken cancel = default)
     {
-        var dataFolder = Path.Combine(folder, "Data");
-        Link(data, dataFolder);
+        ArgumentNullException.ThrowIfNull(patcher);
+        ArgumentNullException.ThrowIfNull(links);
         var run = typeof(SynthesisRun).GetMethod(nameof(Typed), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(patcher.ModSetter, patcher.ModGetter);
+        SynthesisOutput output;
         try
         {
-            return (SynthesisOutput)run.Invoke(null, [patcher, data, folder, dataFolder, allocator, cancel])!;
+            output = (SynthesisOutput)run.Invoke(null, [patcher, data, folder, links.Folder, allocator, below, cancel])!;
         }
         catch (TargetInvocationException thrown) when (thrown.InnerException is { } inner)
         {
+            links.Restore();
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(inner);
             throw;
         }
-    }
-
-    // the modlist's files, each its winning copy, as one folder of links; archives are among them
-    private static void Link(GameData data, string dataFolder)
-    {
-        Directory.CreateDirectory(dataFolder);
-        foreach (var path in data.FilesUnder(""))
-        {
-            if (data.LoosePath(path) is not { } real)
-            {
-                continue;
-            }
-            var link = Path.Combine(dataFolder, path.Replace('/', Path.DirectorySeparatorChar));
-            Directory.CreateDirectory(Path.GetDirectoryName(link)!);
-            File.CreateSymbolicLink(link, real);
-        }
+        output.Written = links.Restore();
+        return output;
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the output owns the state and disposes it")]
     private static SynthesisOutput Typed<TModSetter, TModGetter>(
-        PatcherAssembly patcher, GameData data, string folder, string dataFolder, IFormKeyAllocator allocator, CancellationToken cancel)
+        PatcherAssembly patcher, GameData data, string folder, string dataFolder, IFormKeyAllocator allocator, PluginBelow? below, CancellationToken cancel)
         where TModSetter : class, IContextMod<TModSetter, TModGetter>, TModGetter
         where TModGetter : class, IContextGetterMod<TModSetter, TModGetter>
     {
         var release = data.Source.Release;
+        Directory.CreateDirectory(folder);
         List<LoadOrderListing> listings = [.. data.LoadOrder.Active.Select(p => new LoadOrderListing(p.ModKey, enabled: true))];
         var plugins = Path.Combine(folder, "plugins.txt");
         File.WriteAllLines(plugins, listings.Select(l => "*" + l.ModKey.FileName));
         var loadOrder = LoadOrder.Import<TModGetter>(dataFolder, listings, release);
         var before = loadOrder.ToImmutableLinkCache<TModSetter, TModGetter>();
-        var patch = (TModSetter)ModFactory.Activator(ProjectRecords.Plugin, release);
+        var patch = (TModSetter)(below?.Plugin ?? ModFactory.Activator(ProjectRecords.Plugin, release));
+        var held = patch.EnumerateMajorRecords().ToDictionary(r => r.FormKey, r => (IMajorRecordGetter)r.DeepCopy());
         patch.SetAllocator(allocator);
         var cache = loadOrder.ToMutableLinkCache(patch);
         loadOrder.Add(new ModListing<TModGetter>(patch, enabled: true));
@@ -105,7 +109,8 @@ public static class SynthesisRun
         var output = new SynthesisOutput(
             patch, (form, type) => before.TryResolve(form, type, out var found) ? found : null,
             new SynthesisState<TModSetter, TModGetter>(
-                arguments, listings, loadOrder, cache, new DataDirectoryAssetProvider(fileSystem, new DataDirectoryInjection(dataFolder)), patch, extra, null, null, cancel, allocator));
+                arguments, listings, loadOrder, cache, new DataDirectoryAssetProvider(fileSystem, new DataDirectoryInjection(dataFolder)), patch, extra, null, null, cancel, allocator),
+            held, below?.Defined ?? new Dictionary<FormKey, string>());
 #pragma warning restore CS0618
         try
         {

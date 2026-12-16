@@ -12,4 +12,7 @@ public sealed record GeneratedStep(string Name, string Target, LayerRun Run, IRe
 {
     /// <summary>The records the layer stores, whose fields its carried Edits copy.</summary>
     public IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter> Carried { get; init; } = [];
+
+    /// <summary>The files besides records the run wrote, by their path in the data folder.</summary>
+    public IReadOnlyDictionary<string, byte[]> Files { get; init; } = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 }

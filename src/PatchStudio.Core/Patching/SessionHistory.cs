@@ -120,7 +120,7 @@ internal sealed class SessionHistory
                     var resolved = TraitGestures.Resolve(
                         step.Actions, [], (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                     var filled = LayerEdits.Apply(into, id, resolved);
-                    project = filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = step.Run, Carried = step.Carried } : l)] };
+                    project = filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = step.Run, Carried = step.Carried, Files = step.Files } : l)] };
                 }
                 _history.Do(project);
             },
@@ -148,9 +148,10 @@ internal sealed class SessionHistory
     /// <param name="only">The records run again, the layer's other rules kept for the rest; null to replace all its content.</param>
     /// <param name="progress">Told how far the change is.</param>
     /// <param name="carried">The records the run stores; with <paramref name="only"/>, those of the records run again, the others kept.</param>
+    /// <param name="files">The files the run wrote; with <paramref name="only"/>, the layer's own are kept.</param>
     public ReplayResult Rerun(
         string id, LayerRun run, IReadOnlyList<ProjectAction> step, IReadOnlySet<FormKey>? only, IProgress<ChangeProgress>? progress = null,
-        IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null) =>
+        IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null, IReadOnlyDictionary<string, byte[]>? files = null) =>
         Change(
             () =>
             {
@@ -174,7 +175,7 @@ internal sealed class SessionHistory
                     step, kept, (soFar, records) => Trial(With(soFar), records), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                 var filled = LayerEdits.Apply(project, id, resolved);
                 var stored = only is null ? carried ?? [] : [.. old.Carried.Where(r => !only.Contains(r.FormKey)), .. carried ?? []];
-                _history.Do(filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = run, Carried = stored } : l)] });
+                _history.Do(filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = run, Carried = stored, Files = only is null ? files ?? new Dictionary<string, byte[]>() : old.Files } : l)] });
             },
             progress);
 

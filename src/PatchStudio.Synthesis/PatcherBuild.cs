@@ -87,6 +87,9 @@ public static class PatcherBuild
         return patchers is [var patcher] ? patcher : throw new PatcherBuildException($"{Path.GetFileName(source)} holds {projects.Count} projects; name the patcher's", "");
     }
 
+    /// <summary>The version a folder's patcher builds as: its files as they stand and the host's versions.</summary>
+    public static string Version(string source, string project) => Key(source, project);
+
     // the source's files as they stand and the versions, so a change to either builds again
     private static string Key(string source, string project)
     {

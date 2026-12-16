@@ -19,7 +19,7 @@ public static class GitCheckout
     /// <exception cref="PatcherBuildException">Git is missing or failed, with what it printed.</exception>
     public static (string Folder, string Commit) Fetch(string repository, string? commit, string cache, CancellationToken cancel = default)
     {
-        var folder = Path.Combine(cache, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(repository)))[..16]);
+        var folder = Folder(repository, cache);
         if (!Directory.Exists(Path.Combine(folder, ".git")))
         {
             Directory.CreateDirectory(cache);
@@ -32,6 +32,32 @@ public static class GitCheckout
         Git(folder, cancel, "checkout", "--quiet", "--force", commit ?? "origin/HEAD");
         return (folder, Git(folder, cancel, "rev-parse", "HEAD").Trim());
     }
+
+    /// <summary>The commit the kept checkout of the repository last fetched as the default branch's newest, read without running git; null when
+    /// there is no checkout or it cannot be read.</summary>
+    /// <param name="repository">The repository, as <see cref="Fetch"/> was given it.</param>
+    /// <param name="cache">Where checkouts are kept.</param>
+    public static string? Fetched(string repository, string cache)
+    {
+        var git = Path.Combine(Folder(repository, cache), ".git");
+        var head = Path.Combine(git, "refs", "remotes", "origin", "HEAD");
+        if (!File.Exists(head) || File.ReadAllText(head).Trim() is not { } pointer || !pointer.StartsWith("ref: ", StringComparison.Ordinal))
+        {
+            return null;
+        }
+        var name = pointer["ref: ".Length..];
+        var loose = Path.Combine(git, name.Replace('/', Path.DirectorySeparatorChar));
+        if (File.Exists(loose))
+        {
+            return File.ReadAllText(loose).Trim();
+        }
+        var packed = Path.Combine(git, "packed-refs");
+        return File.Exists(packed)
+            ? File.ReadLines(packed).Select(l => l.Split(' ', 2)).FirstOrDefault(p => p is [_, var at] && at == name)?[0]
+            : null;
+    }
+
+    private static string Folder(string repository, string cache) => Path.Combine(cache, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(repository)))[..16]);
 
     private static string Git(string folder, CancellationToken cancel, params string[] arguments)
     {

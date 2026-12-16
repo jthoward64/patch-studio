@@ -28,6 +28,7 @@ public sealed class ProjectSession
     // null when the session has no coverage
     private readonly Lazy<SessionCoverage>? _coverage;
     private readonly Caching.RecordTypesCache _recordTypes;
+    private readonly SynthesisGenerator _synthesis;
 
     /// <summary>Loads the modlist's data and opens the project on it.</summary>
     /// <param name="source">The modlist's data folder.</param>
@@ -67,6 +68,7 @@ public sealed class ProjectSession
     {
         Installed = output;
         options ??= SessionOptions.Default;
+        _synthesis = new SynthesisGenerator(options.SynthesisVersion);
         progress?.Report(OpenStage.ReadingRecordTypes);
         // kept for the modlist the project is bound to, which a project without one has not
         var caches = options.Caches is { } root && options.Modlist != Guid.Empty ? Path.Combine(root, options.Modlist.ToString("N")) : null;
@@ -362,7 +364,7 @@ public sealed class ProjectSession
     public IGenerator GeneratorOf(LayerRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return Generators.Of(run.Generator, Patchers);
+        return Generators.Of(run.Generator, Patchers, _synthesis);
     }
 
     /// <summary>Records read and found, wherever they are.</summary>
@@ -380,7 +382,7 @@ public sealed class ProjectSession
     /// <param name="only">The records run again; null when the whole layer was.</param>
     /// <param name="progress">Told how far the change is.</param>
     public ReplayResult Rerun(string layer, GeneratedStep step, IReadOnlySet<FormKey>? only = null, IProgress<ChangeProgress>? progress = null) =>
-        _history.Rerun(layer, step.Run, step.Actions, only, progress, step.Carried);
+        _history.Rerun(layer, step.Run, step.Actions, only, progress, step.Carried, step.Files);
 
     /// <summary>The records the layer's Edits reach now, and how many Edits it makes.</summary>
     public (IReadOnlySet<FormKey> Records, int Edits) ContentOf(string layer)
@@ -393,12 +395,23 @@ public sealed class ProjectSession
     /// <inheritdoc cref="SessionHistory.UnusedMask"/>
     public IReadOnlyList<MaskEntry> UnusedMask(string layer) => _history.UnusedMask(layer);
 
-    /// <summary>Inputs of a new layer reading every record as the modlist and the layers through the active one leave them, as they stand now, such as
-    /// a Synthesis patcher's.</summary>
-    public RunInputs NewLayerInputs()
+    /// <summary>Inputs of a layer reading every record as the modlist and the layers below it leave them, as they stand now, such as a Synthesis
+    /// patcher's.</summary>
+    /// <param name="again">The layer run again; null for a new layer, which reads the layers through the active one.</param>
+    public RunInputs NewLayerInputs(string? again = null)
     {
         var state = _history.State;
-        return RunInputs.None with { Below = BelowOf(state, Counted(state.Project, state.Frameworks.Order, null), null) };
+        return RunInputs.None with { Below = BelowOf(state, Counted(state.Project, state.Frameworks.Order, again), null) };
+    }
+
+    /// <summary>The enabled Plugin layers a layer reads, written in memory as one plugin, as a Synthesis patcher starts from them.</summary>
+    /// <param name="again">The layer run again, which reads those below it; null for a new layer, which reads those through the active one.</param>
+    public PluginBelow PluginBelow(string? again = null)
+    {
+        var state = _history.State;
+        var layers = Counted(state.Project, state.Frameworks.Order, again).Select(id => state.Project.Layers.First(l => l.Id == id)).Where(l => l.Framework is null).ToList();
+        return _export.PluginOf(
+            [.. layers.SelectMany(l => state.Replay.ByLayer[l.Id]).Select(e => e.Edit)], layers.SelectMany(l => l.Created).Select(c => c.Record).ToHashSet());
     }
 
     /// <summary>Inputs of reading only these files, as their mods and stamps stand now.</summary>

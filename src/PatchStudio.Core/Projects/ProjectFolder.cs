@@ -82,7 +82,7 @@ public static class ProjectFolder
             {
                 return new UnreadablePart(file, DocumentPart.ProjectAction);
             }
-            layers.Add(layer);
+            layers.Add(LayerXml.ContentOf(loaded.Root) is { } held ? layer with { Files = LayerFiles.Read(FilesPath(RunPath(folder, held))) } : layer);
         }
         var registry = IdRegistry.Empty;
         var ids = Path.Combine(folder, IdsFile);
@@ -152,6 +152,10 @@ public static class ProjectFolder
         {
             StoredRecords.Write(layer.Carried, Path.ChangeExtension(path, null));
         }
+        foreach (var (layer, path) in contents.Where(c => c.Layer.Files.Count > 0 && !Directory.Exists(FilesPath(c.Path))))
+        {
+            LayerFiles.Write(layer.Files, FilesPath(path));
+        }
         foreach (var layer in project.Layers)
         {
             XmlFormat.Save(LayerPath(folder, layer.Id), LayerXml.ToXml(layer));
@@ -173,6 +177,9 @@ public static class ProjectFolder
     private static string LayerPath(string folder, string id) => Path.Combine(folder, LayersFolder, id + ".xml");
 
     private static string RunPath(string folder, string hash) => Path.Combine(folder, RunsFolder, hash + ".xml");
+
+    // beside a run's stored records
+    private static string FilesPath(string run) => Path.Combine(Path.ChangeExtension(run, null), "files");
 
     private static string RecordsPath(string folder, string hash) => Path.Combine(folder, RunsFolder, hash);
 

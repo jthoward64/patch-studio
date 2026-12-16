@@ -7,7 +7,8 @@ using PatchStudio.Core.Projects;
 namespace PatchStudio.Core.Patching;
 
 /// <summary>A Synthesis patcher, run again whole.</summary>
-public sealed class SynthesisGenerator : IGenerator
+/// <param name="current">The version a run's patcher would run at now; null, or a null answer, leaves the run at its own.</param>
+public sealed class SynthesisGenerator(Func<LayerRun, string?>? current = null) : IGenerator
 {
     private const string Prefix = "synthesis:";
 
@@ -30,7 +31,7 @@ public sealed class SynthesisGenerator : IGenerator
     public string? Version(LayerRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return run.Version;
+        return current?.Invoke(run) ?? run.Version;
     }
 
     public IReadOnlyList<string> StillActive(LayerRun run, IModlistContext read) => [];

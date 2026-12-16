@@ -73,6 +73,14 @@ public sealed class EspWriter(
         return (new WriteResult([.. parts.Select(p => p.ModKey.FileName.String)], built.Problems), released);
     }
 
+    /// <summary>The request's Edits as one plugin in memory under <see cref="ProjectRecords.Plugin"/>, the project's own records at their own FormKeys.</summary>
+    public PluginBelow InMemory(WriteRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var built = Build(request with { Name = Path.GetFileNameWithoutExtension(ProjectRecords.Plugin.FileName.String) });
+        return new PluginBelow(built.Patch, built.Defined.ToDictionary(d => d.Value, d => d.Key));
+    }
+
     /// <summary>What the plugins written from the request would need, for choosing how to lay them out.</summary>
     public PluginShape Shape(WriteRequest request)
     {

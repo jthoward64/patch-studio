@@ -43,7 +43,8 @@ public sealed class SynthesisRunTests
                 type.GetProperty("Factor")!.SetValue(settings, 3f);
                 return settings;
             });
-            using var output = SynthesisRun.Run(patcher, data, tree.Path(folder), new StableAllocator(kept, new HashSet<uint>(), 0x800), TestContext.Current.CancellationToken);
+            using var output = SynthesisRun.Run(
+                patcher, data, LinkedData.For(data, tree.Path("cache")), tree.Path(folder), new StableAllocator(kept, new HashSet<uint>(), 0x800), cancel: TestContext.Current.CancellationToken);
             return SynthesisContent.Of(output, GameRelease.SkyrimSE);
         }
 
@@ -101,6 +102,7 @@ public sealed class SynthesisRunTests
             session.Generate("s", step);
         }
         var layer = session.Project.Layers.Single(l => l.Id == "s");
+        SynthesisLayers.CurrentVersion(layer.Run!, tree.Path("cache")).ShouldBe(layer.Run!.Version);
         var again = SynthesisLayers.SourceOf(layer).ShouldNotBeNull();
         (again.Repository, again.Project, again.Name).ShouldBe((repository, "SynthesisFixture.csproj", "Fixture"));
         using (var patcher = layers.Prepare(again, TestContext.Current.CancellationToken))
@@ -111,6 +113,65 @@ public sealed class SynthesisRunTests
         }
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 50));
         session.Project.Layers.Single(l => l.Id == "s").Created.ShouldHaveSingleItem().Record.ShouldBe(layer.Created.Single().Record);
+    }
+
+    [Fact]
+    public void ALayerAPatcherMakesStartsFromThePluginLayersBelowTakesNoneOfTheirEditsAgainKeepsTheFilesItWritesAndGoesStaleOnAnEditBelowOrANewSource()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        var cuirass = master.Armors.AddNew("IronCuirass");
+        (cuirass.Name, cuirass.Weight) = ("Iron Cuirass", 10);
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{mods}/Base/textures/base.dds", "base");
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var cache = tree.Path("cache");
+        var hand = Project.Of(
+        [
+            new AddRule(new Edit(cuirass.FormKey, new SetName("Hand Cuirass"))),
+            new AddRule(new Edit(cuirass.FormKey, new SetField(RecordField.Weight, 20))),
+            new AddRule(new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Hand")))),
+        ]);
+        var session = new ProjectSession(
+            GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), hand, [], options: SessionOptions.Default with { SynthesisVersion = r => SynthesisLayers.CurrentVersion(r, cache) });
+        var source = tree.Path("patcher");
+        CopyFolder(Fixture(), source);
+        var layers = new SynthesisLayers(session, cache);
+
+        using (var patcher = layers.Prepare(new PatcherSource(null, source, "SynthesisFixture.csproj", null, "Fixture"), TestContext.Current.CancellationToken))
+        {
+            var step = layers.Run(patcher, SynthesisLayers.SettingsOf(patcher), cancel: TestContext.Current.CancellationToken);
+            var changes = step.Actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ToList();
+            changes.ShouldContain(new SetField(RecordField.Weight, 40));
+            changes.ShouldNotContain(new SetName("Hand Cuirass"));
+            changes.ShouldNotContain(c => c is AddKeyword);
+            step.Actions.OfType<CreateRecord>().Select(c => c.EditorId).ShouldBe(["FixtureKeyword"]);
+            System.Text.Encoding.UTF8.GetString(step.Files.ShouldHaveSingleItem().Value).ShouldBe("Factor 2");
+            session.Generate("s", step);
+        }
+        Directory.EnumerateFiles(LinkedData.For(session.Records.Data, cache).Folder, "*", SearchOption.AllDirectories).Select(f => new FileInfo(f).LinkTarget).ShouldAllBe(t => t != null);
+
+        session.StalenessOf("s").Stale.ShouldBeFalse();
+        session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out").Problems.ShouldBeEmpty();
+        File.ReadAllText(tree.Path("out/PatchStudioFixture/written.txt")).ShouldBe("Factor 2");
+        using (var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE))
+        {
+            var armor = written.Armors.Single();
+            (armor.Weight, armor.Name?.String).ShouldBe((40f, "Hand Cuirass"));
+            armor.Keywords!.Select(k => written.Keywords.Single(w => w.FormKey == k.FormKey).EditorID).ShouldBe(["PS_Hand"]);
+        }
+        ProjectFolder.Save(tree.Path("p.patchstudio"), session.Project);
+        var reloaded = ProjectFolder.Load(tree.Path("p.patchstudio")).Unwrap().Project.Layers.Single(l => l.Id == "s");
+        reloaded.Files.Keys.ShouldBe(["PatchStudioFixture/written.txt"]);
+        reloaded.Carried.Count.ShouldBe(session.Project.Layers.Single(l => l.Id == "s").Carried.Count);
+
+        File.AppendAllText(Path.Combine(source, "Program.cs"), "\n");
+        session.StalenessOf("s").Reasons.ShouldBe([StaleReason.Generator]);
+        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        session.Do([new AddRule(new Edit(cuirass.FormKey, new SetField(RecordField.Weight, 25)))]);
+        session.StalenessOf("s").Reasons.ShouldBe([StaleReason.Generator, StaleReason.Records]);
     }
 
     [Fact]

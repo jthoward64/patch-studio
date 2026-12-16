@@ -65,7 +65,9 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
         return patcher.Assembly.SettingsTypes is [var type, ..] ? JsonConvert.SerializeObject(Read(type, json), Formatting.Indented, Json) : "";
     }
 
-    /// <summary>Runs the patcher with the settings, as content for a new generated layer of the Plugin, or for the layer it ran into before.</summary>
+    /// <summary>Runs the patcher with the settings, as content for a new generated layer of the Plugin, or for the layer it ran into before: it starts
+    /// from the enabled Plugin layers below written as its patch, over the modlist's files linked as its data folder, and the files it writes there go
+    /// with the layer.</summary>
     /// <param name="patcher">The patcher.</param>
     /// <param name="settings">Its settings as JSON; its defaults when empty.</param>
     /// <param name="again">The layer it ran into before, whose records keep their FormKeys; null for a first run.</param>
@@ -77,9 +79,13 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
         patcher.Assembly.Settle(type => Read(type, settings));
         var project = session.Project;
         var folder = Path.Combine(cache, "runs", Guid.NewGuid().ToString("N"));
+        var below = session.PluginBelow(again);
+        var inputs = session.NewLayerInputs(again);
+        var allocator = StableAllocator.For(
+            project, session.Modlist.Release, again, below.Plugin.EnumerateMajorRecords().Select(r => r.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID));
         try
         {
-            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, folder, StableAllocator.For(project, session.Modlist.Release, again), cancel);
+            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, LinkedData.For(session.Records.Data, cache), folder, allocator, below, cancel);
             var (actions, stored) = SynthesisContent.Of(output, session.Records.Data.Source.Release);
             var source = patcher.Source;
             Dictionary<string, object> remembered = new(StringComparer.Ordinal)
@@ -88,8 +94,8 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
                 ["project"] = source.Project,
                 ["settings"] = settings,
             };
-            var run = new LayerRun(source.Generator, patcher.Version, remembered, DateTimeOffset.Now) { Inputs = session.NewLayerInputs() };
-            return new GeneratedStep(source.Name, EspWriter.Id, run, actions) { Carried = stored };
+            var run = new LayerRun(source.Generator, patcher.Version, remembered, DateTimeOffset.Now) { Inputs = inputs };
+            return new GeneratedStep(source.Name, EspWriter.Id, run, actions) { Carried = stored, Files = output.Written };
         }
         finally
         {
@@ -98,6 +104,22 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
                 Directory.Delete(folder, recursive: true);
             }
         }
+    }
+
+    /// <summary>The version a layer's patcher would run at now: for a repository, the commit its kept checkout last fetched; for a folder, its files
+    /// as they stand. Null when that cannot be told, such as before the repository was ever checked out here.</summary>
+    /// <param name="run">The layer's run.</param>
+    /// <param name="cache">Where checkouts are kept.</param>
+    public static string? CurrentVersion(LayerRun run, string cache)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        if (!SynthesisGenerator.Makes(run.Generator) || run.Settings.GetValueOrDefault("project") is not string project)
+        {
+            return null;
+        }
+        return run.Settings.GetValueOrDefault("repository") is string repository ? GitCheckout.Fetched(repository, Path.Combine(cache, "git"))
+            : run.Settings.GetValueOrDefault("folder") is string folder && Directory.Exists(folder) ? PatcherBuild.Version(folder, project)
+            : null;
     }
 
     /// <summary>Where a layer a patcher made came from, read back from its run's settings.</summary>

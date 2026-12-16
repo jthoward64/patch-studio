@@ -18,7 +18,7 @@ public static class Program
             .SetTypicalOpen(GameRelease.SkyrimSE, "Fixture.esp")
             .Run(args);
 
-    // doubles every armor's weight, sets its enchantment amount, and adds a keyword of its own
+    // doubles every armor's weight, sets its enchantment amount, adds a keyword of its own, and writes a file into the data folder
     public static void RunPatch(IPatcherState<ISkyrimMod, ISkyrimModGetter> state)
     {
         foreach (var armor in state.LoadOrder.PriorityOrder.Armor().WinningOverrides())
@@ -28,6 +28,9 @@ public static class Program
             copy.EnchantmentAmount = 9;
         }
         state.PatchMod.Keywords.AddNew(_settings.Value.Keyword);
+        var written = Path.Combine(state.DataFolderPath, "PatchStudioFixture", "written.txt");
+        Directory.CreateDirectory(Path.GetDirectoryName(written)!);
+        File.WriteAllText(written, $"Factor {_settings.Value.Factor}");
     }
 }
 

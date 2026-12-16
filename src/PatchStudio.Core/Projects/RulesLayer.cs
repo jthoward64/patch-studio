@@ -26,6 +26,10 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <summary>The records a generated layer stores, whose fields its <see cref="Contract.Edits.CarryField"/> Edits carry; none for most layers.</summary>
     public IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter> Carried { get; init; } = [];
 
+    /// <summary>The files besides records a generated layer's run wrote, by their path in the data folder, which export writes beside the plugin; none
+    /// for most layers.</summary>
+    public IReadOnlyDictionary<string, byte[]> Files { get; init; } = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>What the layer leaves out of what its rules do, kept through reruns.</summary>
     public IReadOnlyList<MaskEntry> Mask { get; init; } = [];
 
@@ -36,7 +40,8 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
         && Equals(Run, other.Run) && Mask.SequenceEqual(other.Mask)
-        && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second));
+        && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second))
+        && Files.Count == other.Files.Count && Files.All(f => other.Files.TryGetValue(f.Key, out var bytes) && bytes.AsSpan().SequenceEqual(f.Value));
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Id, Name, Target, Rules.Count, Created.Count);

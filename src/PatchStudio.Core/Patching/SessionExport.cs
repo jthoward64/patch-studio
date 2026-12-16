@@ -57,15 +57,30 @@ internal sealed class SessionExport
         return edits.Count == 0 ? null : _plugin.Shape(new WriteRequest(edits, _records.KnownRecords(), _modlist, "", "Shape"));
     }
 
-    /// <summary>Writes each target in use to a file under its output name; the places it gives forms are not kept.</summary>
+    /// <summary>Writes each target in use to a file under its output name, and the files enabled generated layers hold, a later layer's over an earlier
+    /// one's; the places it gives forms are not kept.</summary>
     /// <param name="format">How the Plugin target is written.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="layout">How the Plugin target lays its records out; null for one full plugin.</param>
     public ExportResult Export(ExportFormat format, string outputDirectory, PluginLayout? layout = null)
     {
         var state = _state();
-        return Exporter.Export(
+        var result = Exporter.Export(
             Plan(format, state, layout ?? PluginLayout.One), _records.KnownRecords(), _modlist, outputDirectory, w => state.Project.OutputName(IsPlugin(w) ? EspWriter.Id : w.Info.Id));
+        var files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (path, bytes) in state.Project.Enabled(state.Frameworks.Order).SelectMany(l => l.Files))
+        {
+            files[path] = bytes;
+        }
+        return files.Count == 0 ? result : result with { Files = [.. result.Files, .. LayerFiles.Write(files, outputDirectory).Except(result.Files, StringComparer.OrdinalIgnoreCase)] };
+    }
+
+    /// <summary>The Edits written in memory as one plugin under <see cref="ProjectRecords.Plugin"/>, the project's own records among them at their own
+    /// FormKeys, those named in <paramref name="created"/> alone.</summary>
+    public PluginBelow PluginOf(IReadOnlyList<Edit> edits, IReadOnlySet<FormKey> created)
+    {
+        var records = _records.KnownRecords().Where(r => r.Key.ModKey != ProjectRecords.Plugin || created.Contains(r.Key)).ToDictionary();
+        return _plugin.InMemory(new WriteRequest(edits, records, _modlist, "", ""));
     }
 
     // each target's layers written by its writer alone, the Plugin target's as the format and layout say

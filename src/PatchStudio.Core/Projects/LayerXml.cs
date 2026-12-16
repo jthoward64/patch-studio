@@ -26,7 +26,7 @@ internal static class LayerXml
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RulesLayer, string> Hashes = [];
 
-    /// <summary>The name a generated layer's content is kept under: a hash of the content, its stored records included, so a run giving the same
+    /// <summary>The name a generated layer's content is kept under: a hash of the content, its stored records and files included, so a run giving the same
     /// content shares it; worked out once per layer.</summary>
     public static string ContentHash(RulesLayer layer) => Hashes.GetValue(layer, static l =>
     {
@@ -49,6 +49,11 @@ internal static class LayerXml
             {
                 Directory.Delete(folder, recursive: true);
             }
+        }
+        foreach (var (path, bytes) in l.Files.OrderBy(f => f.Key, StringComparer.Ordinal))
+        {
+            hash.AppendData(System.Text.Encoding.UTF8.GetBytes(path));
+            hash.AppendData(bytes);
         }
         return Convert.ToHexStringLower(hash.GetHashAndReset())[..32];
     });

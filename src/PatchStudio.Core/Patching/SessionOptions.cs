@@ -17,4 +17,7 @@ public sealed record SessionOptions(
 {
     /// <summary>No coverage, every patcher suggesting and no missing mods' Traits, as the settings start out.</summary>
     public static SessionOptions Default { get; } = new(false, new HashSet<string>());
+
+    /// <summary>The version a Synthesis layer's patcher would run at now, from its source as last fetched; null leaves each at the version it ran at.</summary>
+    public Func<Projects.LayerRun, string?>? SynthesisVersion { get; init; }
 }

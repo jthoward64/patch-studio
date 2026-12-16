@@ -33,7 +33,8 @@ public sealed class PluginContent(GameRelease release)
     /// <summary>The changes neither an Edit nor a carried field brings in, each with its record's type.</summary>
     public IReadOnlyList<(string RecordType, CarriedChange Change)> Uncovered => _uncovered;
 
-    /// <summary>A record the plugin makes; one under <see cref="ProjectRecords.Plugin"/> is created, others are diffed against <paramref name="before"/>.</summary>
+    /// <summary>A record the plugin makes; one under <see cref="ProjectRecords.Plugin"/> with nothing before it is created, others are diffed against
+    /// <paramref name="before"/>.</summary>
     /// <param name="after">The plugin's record.</param>
     /// <param name="before">The record as it was before the plugin; null for one it creates.</param>
     /// <exception cref="Mutagen.Bethesda.Plugins.Exceptions.RecordException">Either record cannot be read in full.</exception>
@@ -42,7 +43,7 @@ public sealed class PluginContent(GameRelease release)
         ArgumentNullException.ThrowIfNull(after);
         var type = LoquiRegistration.GetRegister(after.GetType())!.ClassType;
         IReadOnlyList<string> fields;
-        if (after.FormKey.ModKey == ProjectRecords.Plugin)
+        if (after.FormKey.ModKey == ProjectRecords.Plugin && before is null)
         {
             _actions.Add(new CreateRecord(type.Name, after.FormKey, after.EditorID ?? ""));
             fields = [.. FieldCopy.Differing(Blank(type, after.FormKey), after).Where(f => f != "EditorID")];

@@ -3,9 +3,11 @@
 
 using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
+using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.Views.Projects;
 using Shouldly;
@@ -56,6 +58,41 @@ public sealed class RecordGridSelectionTests
         var raised = 0;
         grid.SelectionChanged += (_, _) => raised++;
         await Shows([.. rows.Where((_, i) => i % 2 == 0)], rows[40], "every other row selected").ConfigureAwait(true);
+        raised.ShouldBe(1);
+        window.Close();
+    });
+
+    [Fact]
+    public Task InvertSelectionSelectsEveryOtherListedRowWithTheGridsSelectionChangeRaisedOnce() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        for (var i = 0; i < 300; i++)
+        {
+            armory.Armors.AddNew("Armor" + i.ToString("000", CultureInfo.InvariantCulture));
+        }
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 300, "the armors listed").ConfigureAwait(true);
+        var list = project.Records!;
+        var view = new RecordListView { DataContext = list };
+        var window = new Window { Width = 1000, Height = 400, Content = view };
+        window.Show();
+        var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
+        Dispatcher.UIThread.RunJobs();
+        var rows = list.Rows.ToList();
+        list.Selected = rows[0];
+        list.SelectedRows = [.. rows.Where((_, i) => i % 3 == 0)];
+        await Ui.Until(() => grid.SelectedItems.Count == 100, "every third row selected").ConfigureAwait(true);
+        var raised = 0;
+        grid.SelectionChanged += (_, _) => raised++;
+
+        ((MenuFlyout)view.Resources["RowMenu"]!).Items.OfType<MenuItem>().Single(m => Equals(m.Header, Strings.RecordsInvertSelection))
+            .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        List<ViewModels.Projects.RecordRowViewModel> others = [.. rows.Where((_, i) => i % 3 != 0)];
+        grid.SelectedItems.OfType<ViewModels.Projects.RecordRowViewModel>().ShouldBe(others, ignoreOrder: true);
+        list.SelectedRows.ShouldBe(others, ignoreOrder: true);
         raised.ShouldBe(1);
         window.Close();
     });

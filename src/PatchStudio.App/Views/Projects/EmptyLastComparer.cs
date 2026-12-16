@@ -27,6 +27,22 @@ internal sealed class EmptyLastComparer(DataGrid grid, Func<object, IComparable?
 
     private IComparable? Value(object? row) => row is null || value(row) is not { } v || v is "" ? null : v;
 
-    private bool Descending => grid.CollectionView?.SortDescriptions.OfType<DataGridComparerSortDescription>()
-        .FirstOrDefault(d => d.SourceComparer == this)?.Direction == ListSortDirection.Descending;
+    // asked per comparison, so walked without allocating
+    private bool Descending
+    {
+        get
+        {
+            if (grid.CollectionView?.SortDescriptions is { } sorts)
+            {
+                foreach (var sort in sorts)
+                {
+                    if (sort is DataGridComparerSortDescription mine && mine.SourceComparer == this)
+                    {
+                        return mine.Direction == ListSortDirection.Descending;
+                    }
+                }
+            }
+            return false;
+        }
+    }
 }

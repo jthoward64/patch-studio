@@ -52,6 +52,23 @@ public sealed class TraitRowViewModelTests
         return Task.CompletedTask;
     });
 
+    [Fact]
+    public Task AStateHoldingTheSameRaisesNothingAndAnotherRaisesTheStateAndTip() => Headless.Run(() =>
+    {
+        var row = Row([], []);
+        List<string?> raised = [];
+        row.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        row.State = new TraitState(Trait, [Record], new HashSet<FormKey>(), new HashSet<FormKey>(), new HashSet<FormKey>(), GivenBy: []);
+        raised.ShouldBeEmpty();
+        row.State = new TraitState(Trait, [Record], new HashSet<FormKey> { Record }, new HashSet<FormKey> { Record }, new HashSet<FormKey>());
+
+        raised.ShouldContain(nameof(TraitRowViewModel.State));
+        raised.ShouldContain(nameof(TraitRowViewModel.Tip));
+        row.IsChecked.ShouldBe(true);
+        return Task.CompletedTask;
+    });
+
     private static readonly FormKey Record = FormKey.Factory("000800:Test.esp");
 
     private static TraitRowViewModel Row(params RuntimeOrigin[] givenBy) => Row([], [], givenBy);

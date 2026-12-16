@@ -17,6 +17,8 @@ internal sealed class FacetSection : ReactiveObject
     private IReadOnlyList<FilterOffer> _offers = [];
     // how many of its values filtered when last shown
     private int _active;
+    // whether the values shown are left from before, put in order only once it is open
+    private bool _stale;
 
     /// <param name="kind">Its kind.</param>
     /// <param name="section">The section of its kind, such as a Trait group; null for the whole kind.</param>
@@ -39,6 +41,10 @@ internal sealed class FacetSection : ReactiveObject
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
+            if (value && _stale)
+            {
+                Refresh();
+            }
             _filters.SectionToggled();
         }
     }
@@ -123,25 +129,32 @@ internal sealed class FacetSection : ReactiveObject
     private void Refresh()
     {
         List<FacetValue> values =
-        [
-            .. _offers.Select(o => new FacetValue(o, _filters.CountOf(o), _filters.StateOf(o), _filters.Cycle))
-                .Where(v => v.Count > 0 || v.State != FacetState.Off)
-                .OrderByDescending(v => v.State != FacetState.Off)
-                .ThenByDescending(v => v.Count)
-                .ThenBy(v => v.Label, StringComparer.CurrentCultureIgnoreCase),
-        ];
+            [.. _offers.Select(o => new FacetValue(o, _filters.CountOf(o), _filters.StateOf(o), _filters.Cycle)).Where(v => v.Count > 0 || v.State != FacetState.Off)];
         var active = values.Count(v => v.State != FacetState.Off);
         Header = active > 0 ? Punctuation.Qualified(Title, active) : Title;
         HasValues = Pending || values.Count > 0;
         Searchable = values.Count > Shown;
-        List<FacetValue> matching = [.. values.Where(v => Search.Length == 0 || v.Offer.Terms.Any(t => t.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase)))];
+        // a section opens when one of its values starts to filter, as from a typed filter or a chip
+        var opens = active > 0 && _active == 0;
+        _active = active;
+        if (!IsExpanded || opens)
+        {
+            _stale = true;
+            if (opens)
+            {
+                IsExpanded = true;
+            }
+            return;
+        }
+        _stale = false;
+        List<FacetValue> matching =
+        [
+            .. values.Where(v => Search.Length == 0 || v.Offer.Terms.Any(t => t.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+                .OrderByDescending(v => v.State != FacetState.Off)
+                .ThenByDescending(v => v.Count)
+                .ThenBy(v => v.Label, StringComparer.CurrentCultureIgnoreCase),
+        ];
         Values = ShowAll ? matching : [.. matching.Take(Shown)];
         MoreText = matching.Count <= Shown ? null : ShowAll ? Strings.FacetShowFewer : Formats.Format(Formats.FacetShowMore, matching.Count - Shown);
-        // a section opens when one of its values starts to filter, as from a typed filter or a chip
-        if (active > 0 && _active == 0)
-        {
-            IsExpanded = true;
-        }
-        _active = active;
     }
 }

@@ -34,6 +34,10 @@ internal sealed partial class RecordListView : UserControl
     private bool _picking;
     private IDisposable? _scrolling;
     private IDisposable? _scrolled;
+    // the grid's realized rows, from its template
+    private DataGridRowsPresenter? _rows;
+    // whether a KeepTop is posted and not yet run, so a burst of scroll ticks runs it once
+    private bool _keepingTop;
     private INotifyCollectionChanged? _sorts;
     private RecordRowViewModel? _menuRow;
     private RecordListViewModel? _list;
@@ -85,8 +89,8 @@ internal sealed partial class RecordListView : UserControl
         Records.TemplateApplied += (_, e) =>
         {
             _scrolled?.Dispose();
-            _scrolled = e.NameScope.Find<ScrollBar>("PART_VerticalScrollbar")?.GetObservable(RangeBase.ValueProperty)
-                .Subscribe(_ => Dispatcher.UIThread.Post(KeepTop, DispatcherPriority.Background));
+            _rows = e.NameScope.Find<DataGridRowsPresenter>("PART_RowsPresenter");
+            _scrolled = e.NameScope.Find<ScrollBar>("PART_VerticalScrollbar")?.GetObservable(RangeBase.ValueProperty).Subscribe(_ => KeepTopSoon());
         };
         AttachedToVisualTree += (_, _) =>
         {
@@ -299,6 +303,19 @@ internal sealed partial class RecordListView : UserControl
         }
     }
 
+    private void KeepTopSoon()
+    {
+        if (!_keepingTop)
+        {
+            _keepingTop = true;
+            Dispatcher.UIThread.Post(() =>
+            {
+                _keepingTop = false;
+                KeepTop();
+            }, DispatcherPriority.Background);
+        }
+    }
+
     private void KeepTop()
     {
         if (_list is { ScrollWaiting: false } && this.IsAttachedToVisualTree() && TopRow() is { } top)
@@ -309,7 +326,7 @@ internal sealed partial class RecordListView : UserControl
 
     // the first row at least half in sight
     private RecordRowViewModel? TopRow() =>
-        Records.GetVisualDescendants().OfType<DataGridRow>()
+        ((IEnumerable<Visual>?)_rows?.Children ?? Records.GetVisualDescendants()).OfType<DataGridRow>()
             .Where(r => r.IsVisible && r.Bounds.Bottom > r.Bounds.Height / 2)
             .OrderBy(r => r.Bounds.Top)
             .Select(r => r.DataContext)
@@ -521,15 +538,12 @@ internal sealed partial class RecordListView : UserControl
         {
             return;
         }
-        var rows = list.Unselected();
+        List<RecordRowViewModel> rows = [.. list.Unselected()];
+        List<RecordRowViewModel> shown = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
         _replacingSelection = true;
         try
         {
-            Records.SelectedItems.Clear();
-            foreach (var row in rows)
-            {
-                Records.SelectedItems.Add(row);
-            }
+            GridSelectionHold.While(Records, () => Replace([.. list.Rows], rows, shown, null));
         }
         finally
         {

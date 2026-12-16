@@ -25,6 +25,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private readonly SourceList<RecordRowViewModel> _rows = new();
     // refilters after changes are marked; refreshing the rows instead would replace them, losing the grid's selection
     private readonly BehaviorSubject<int> _marks = new(0);
+    // the rows as filters last read them, the same list until a row or what a filter reads of one changes, so what is read of them is kept
+    private IReadOnlyList<RecordRowViewModel>? _marked;
+    // the outfit changes the filters last read the rows with
+    private long _scopedOutfits;
     private readonly Subject<ListRequest> _listRequests = new();
     private readonly Subject<Unit> _stackRequests = new();
     private readonly Subject<Unit> _reloads = new();
@@ -94,7 +98,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             this.RaisePropertyChanged(nameof(Working));
         }));
         // the rows are filtered again whenever something a filter reads of them is marked
-        var scopes = _marks.CombineLatest(this.WhenAnyValue(l => l.MatchTextures), (_, textures) => _listed is { } shown ? new FilterScope(shown, _changes, _outfitChanges, textures, [.. _rows.Items]) : null);
+        var scopes = _marks.CombineLatest(this.WhenAnyValue(l => l.MatchTextures), (_, textures) => _listed is { } shown ? new FilterScope(shown, _changes, _scopedOutfits = _outfitChanges, textures, _marked ??= [.. _rows.Items]) : null);
         // a filter being typed is no search; only typing waits for a pause
         var searches = this.WhenAnyValue(l => l.Search).Select(s => FilterQuery.Prefixed(s) ? "" : s);
         var filters = searches.Take(1).Concat(searches.Skip(1).Throttle(TimeSpan.FromMilliseconds(250)))
@@ -514,8 +518,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _changes++;
         foreach (var row in _rows.Items.Where(r => records?.Contains(r.Record.FormKey) ?? true))
         {
-            row.Edited = edited(row.Record.FormKey);
-            row.Flag = flags(row.Record.FormKey);
+            var (now, flag) = (edited(row.Record.FormKey), flags(row.Record.FormKey));
+            if (row.Edited != now || row.Flag != flag)
+            {
+                (row.Edited, row.Flag, _marked) = (now, flag, null);
+            }
         }
         _marks.OnNext(_marks.Value + 1);
     }
@@ -612,6 +619,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             }
         }
         SelectedRows = [.. _picked.Where(r => r.StackedUnder is null)];
+        _marked = null;
         _marks.OnNext(_marks.Value + 1);
     }
 
@@ -639,22 +647,34 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             return;
         }
         var byKey = found.ToDictionary(r => r.FormKey);
+        var before = _marked;
         foreach (var row in _rows.Items.Where(r => request.Records?.Contains(r.Record.FormKey) ?? true))
         {
             // a record left out is as the plugins have it
             var effective = byKey.GetValueOrDefault(row.Record.FormKey);
-            row.Name = effective?.Name ?? row.Record.Name ?? "";
-            if (effective is not null && row.Kind.Slotted)
+            var name = effective?.Name ?? row.Record.Name ?? "";
+            if (row.Name != name)
             {
-                row.BipedSlots = effective.BipedSlots;
+                (row.Name, _marked) = (name, null);
             }
-            if (effective is not null && row.Kind.Playable)
+            if (effective is not null && row.Kind.Slotted && !Same(row.BipedSlots, effective.BipedSlots))
             {
-                row.Playable = RecordPlayable.Of(effective.Record);
+                (row.BipedSlots, _marked) = (effective.BipedSlots, null);
+            }
+            if (effective is not null && row.Kind.Playable && RecordPlayable.Of(effective.Record) is var playable && row.Playable != playable)
+            {
+                (row.Playable, _marked) = (playable, null);
             }
         }
-        _marks.OnNext(_marks.Value + 1);
+        // the filters read nothing else a relist changes
+        if (before is null || _marked is null || _outfitChanges != _scopedOutfits)
+        {
+            _marks.OnNext(_marks.Value + 1);
+        }
     }
+
+    private static bool Same(IReadOnlySet<int>? first, IReadOnlySet<int>? second) =>
+        ReferenceEquals(first, second) || (first is not null && second is not null && first.SetEquals(second));
 
     // the records to list again, every one when null
     private sealed record ListRequest(int Number, IReadOnlySet<FormKey>? Records);
@@ -667,6 +687,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
         _listed = catalog;
         Unreadable = catalog is { Unreadable.Count: > 0 } ? Formats.Format(Formats.UnreadablePlugins, catalog.Unreadable.Count) : null;
         Filters.Show(catalog);
+        _marked = null;
         _rows.Edit(rows =>
         {
             rows.Clear();

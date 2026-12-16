@@ -133,7 +133,8 @@ public sealed class RecordListFilterTests
         var keywords = await Section(flyout, Strings.ChipKeyword).ConfigureAwait(true);
         await Ui.Until(() => keywords.IsEffectivelyVisible, "the keywords shown").ConfigureAwait(true);
 
-        records.Filters.Set(Chips.Offer(records, FilterKinds.Plugin, "Wardrobe.esp")!, FacetState.Include);
+        // the keywords show as waiting to be read before any value is counted
+        records.Filters.Set(await Chips.Offered(records, FilterKinds.Plugin, "Wardrobe.esp").ConfigureAwait(true), FacetState.Include);
         await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Boots"]), "the plugin included").ConfigureAwait(true);
         await Ui.Until(() => !keywords.IsVisible, "the keywords hidden").ConfigureAwait(true);
         ((FacetSection)keywords.DataContext!).Values.ShouldBeEmpty();

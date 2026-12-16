@@ -49,6 +49,16 @@ public sealed record TraitState(
     /// <summary>Whether a record's plugin gave it and the project's Edits have taken it away there.</summary>
     public bool Replaced => OriginalOn.Any(r => !PresentOn.Contains(r));
 
+    /// <summary>Whether the other state holds the same: the same Trait over the same records, each set and list alike.</summary>
+    public bool SameAs(TraitState other) =>
+        ReferenceEquals(this, other)
+        || (other is not null && ReferenceEquals(Trait, other.Trait) && Records.SequenceEqual(other.Records) && AppliedOn.SetEquals(other.AppliedOn)
+            && PresentOn.SetEquals(other.PresentOn) && OriginalOn.SetEquals(other.OriginalOn) && Alike(UsedOn, other.UsedOn) && Alike(RecordTypes, other.RecordTypes)
+            && (GivenBy ?? []).SequenceEqual(other.GivenBy ?? []) && (AppliedBy ?? []).SequenceEqual(other.AppliedBy ?? []));
+
+    private static bool Alike(IReadOnlySet<string>? first, IReadOnlySet<string>? second) =>
+        first is null ? second is null : second is not null && first.SetEquals(second);
+
     /// <summary>What toggling the Trait records: remove it where the project applied it when every record has it, else apply it.</summary>
     /// <returns>Null when every record has it from the load order alone, which the project cannot take away.</returns>
     public ProjectAction? Toggle() =>

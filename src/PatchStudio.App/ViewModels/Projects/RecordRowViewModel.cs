@@ -29,8 +29,11 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
         get;
         set
         {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(NameBefore));
+            if (field != value)
+            {
+                this.RaiseAndSetIfChanged(ref field, value);
+                this.RaisePropertyChanged(nameof(NameBefore));
+            }
         }
     } = record.Name ?? "";
 
@@ -58,8 +61,11 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
         get;
         set
         {
-            this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(Shade));
+            if (field != value)
+            {
+                this.RaiseAndSetIfChanged(ref field, value);
+                this.RaisePropertyChanged(nameof(Shade));
+            }
         }
     }
 
@@ -81,6 +87,11 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
         get;
         set
         {
+            if (field == value || (field is not null && value is not null && field.SetEquals(value)))
+            {
+                return;
+            }
+            Slots = value is { Count: > 0 } slots ? Punctuation.List(slots.Order().Select(s => s.ToString(CultureInfo.CurrentCulture))) : null;
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(Slots));
             this.RaisePropertyChanged(nameof(SlotNames));
@@ -110,7 +121,7 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
 
 
     /// <summary>Its slot numbers in order; every slot has two digits, so these sort as text.</summary>
-    public string? Slots => BipedSlots is { Count: > 0 } slots ? Punctuation.List(slots.Order().Select(s => s.ToString(CultureInfo.CurrentCulture))) : null;
+    public string? Slots { get; private set; }
 
     /// <summary>Each slot with what it is for, a line each.</summary>
     public string? SlotNames => BipedSlots is { Count: > 0 } slots

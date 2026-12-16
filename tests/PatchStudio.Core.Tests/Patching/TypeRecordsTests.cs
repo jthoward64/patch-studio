@@ -27,4 +27,17 @@ public sealed class TypeRecordsTests
 
         counts.ShouldAllBe(c => c == armors.Count);
     }
+
+    [Fact]
+    public void AListingThatFailsOnceIsListedAgainNextTime()
+    {
+        var armor = FakeRecords.Armor("TypesFailing", "Failing");
+        var failing = true;
+        var types = new TypeRecords(_ => failing ? throw new OperationCanceledException() : [armor]);
+
+        Should.Throw<OperationCanceledException>(() => types.Of("Armor"));
+        failing = false;
+
+        types.Of("Armor").Keys.ShouldBe([armor.FormKey]);
+    }
 }

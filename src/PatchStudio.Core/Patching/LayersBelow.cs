@@ -20,7 +20,7 @@ internal sealed class LayersBelow
     private readonly ImmutableHashSet<FormKey> _crossing;
     private readonly Func<IReadOnlySet<FormKey>, LayerMasks?, ReplayResult> _replay;
     // the crossing records' outcomes below; null when there are none
-    private readonly Lazy<Again?> _again;
+    private Lazy<Again?> _again;
     // the same layers below for the replay before, whose crossing records' outcomes are kept where the change did not touch them, waited for if still
     // being worked out; dropped once read
     private LayersBelow? _before;
@@ -54,7 +54,7 @@ internal sealed class LayersBelow
     {
         if (_layers is not null)
         {
-            _ = _again.Value;
+            _ = ReplayedNow();
             _ = _live.AllOn;
             _ = Differing;
         }
@@ -84,7 +84,7 @@ internal sealed class LayersBelow
 
     private HashSet<FormKey> Differs()
     {
-        var again = _again.Value;
+        var again = ReplayedNow();
         HashSet<FormKey> differing = [.. _gone, .. _crossing, .. again?.Sources.Keys ?? []];
         foreach (var layer in _live.ByLayer.Where(l => !Keeps(l.Key)))
         {
@@ -103,7 +103,7 @@ internal sealed class LayersBelow
         {
             return [];
         }
-        var again = _again.Value;
+        var again = ReplayedNow();
         var exact = !_crossing.Contains(record) && (again is null || !again.Sources.ContainsKey(record))
             && !(_live.State.Sources.GetValueOrDefault(record) is { } sources && sources.Any(s => _crossing.Contains(s) || _gone.Contains(s)));
         if (exact)
@@ -132,7 +132,7 @@ internal sealed class LayersBelow
         public IEnumerator<IGrouping<FormKey, AppliedEdit>> GetEnumerator() => Keys().SelectMany(k => this[k].GroupBy(_ => k)).GetEnumerator();
 
         private IEnumerable<FormKey> Keys() =>
-            below._live.EditsOn.Select(g => g.Key).Concat(below._again.Value?.Sources.Keys ?? []).Concat(below._again.Value?.Outcomes.Keys ?? []).Distinct().Where(k => this[k].Any());
+            below._live.EditsOn.Select(g => g.Key).Concat(below.ReplayedNow()?.Sources.Keys ?? []).Concat(below.ReplayedNow()?.Outcomes.Keys ?? []).Distinct().Where(k => this[k].Any());
 
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
@@ -145,7 +145,7 @@ internal sealed class LayersBelow
         {
             return _live.All;
         }
-        var again = _again.Value;
+        var again = ReplayedNow();
         List<RecordOutcome> outcomes =
             [.. _live.State.Ordered(_live.Positions).Where(o => !_gone.Contains(o.Record.FormKey)).Select(o => Outcome(o.Record.FormKey, again)).OfType<RecordOutcome>()];
         return outcomes.SelectMany(o => o.Edits).Concat(outcomes.SelectMany(o => o.Written.Select(w => w.Edit)));
@@ -159,7 +159,7 @@ internal sealed class LayersBelow
         {
             return _live;
         }
-        var again = _again.Value;
+        var again = ReplayedNow();
         var sources = records.SelectMany(r => Sources(r, again)).ToHashSet();
         var (state, _) = ReplayState.None.With(sources.ToDictionary(s => s, s => Outcome(s, again)), _live.Positions, _ => null);
         return new ReplayResult(state, _live.Rules, [], _live.Flags, null, _live.Positions, _live.Dismissed);
@@ -199,11 +199,26 @@ internal sealed class LayersBelow
     private bool Crosses(FormKey record) =>
         !_gone.Contains(record) && _live.State.Outcomes.GetValueOrDefault(record) is { Crossings.Count: > 0 } outcome && outcome.Crossings.Any(c => Keeps(c.Lower) && !Keeps(c.Upper));
 
+    // the crossing records' outcomes below, worked out again when asked after a failure
+    private Again? ReplayedNow()
+    {
+        var again = Volatile.Read(ref _again);
+        try
+        {
+            return again.Value;
+        }
+        catch (Exception)
+        {
+            Interlocked.CompareExchange(ref _again, new(Replayed), again);
+            throw;
+        }
+    }
+
     // the crossing records' outcomes kept from before where the change did not touch them, the others replayed
     private Again? Replayed()
     {
         _started = true;
-        var before = Interlocked.Exchange(ref _before, null)?._again.Value;
+        var before = Interlocked.Exchange(ref _before, null)?.ReplayedNow();
         var (outcomes, sources) = before is null ? (ImmutableDictionary<FormKey, RecordOutcome?>.Empty, ImmutableDictionary<FormKey, ImmutableHashSet<FormKey>>.Empty) : (before.Outcomes, before.Sources);
         // the records whose outcomes before no longer hold: those the change touched and those no longer crossing, which only it can have touched
         var stale = before is null ? [] : _live.Changed!.Where(outcomes.ContainsKey).ToList();

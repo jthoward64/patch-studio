@@ -149,8 +149,8 @@ internal sealed class ReplayEngine(
     /// <param name="actions">Actions not yet recorded, oldest first, with no gestures.</param>
     /// <param name="sessions">The installed patchers, opened for the modlist.</param>
     /// <param name="only">The records to replay.</param>
-    /// <param name="masks">What each layer leaves out; the replay's own when null.</param>
-    public ReplayResult Trial(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlySet<FormKey> only, LayerMasks? masks = null)
+    /// <param name="masks">What each layer leaves out.</param>
+    public ReplayResult Trial(IReadOnlyList<ProjectAction> actions, PatcherSessions sessions, IReadOnlySet<FormKey> only, LayerMasks masks)
     {
         var index = new StepIndex(_compile, records, _types.Typed, only);
         index.Update(actions, []);

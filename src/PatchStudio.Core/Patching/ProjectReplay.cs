@@ -25,7 +25,7 @@ public static class ProjectReplay
     {
         var engine = new ReplayEngine(records, modlist, ofType);
         List<ProjectAction> all = [.. actions];
-        var replay = only is null ? engine.Apply(all, sessions, []) : engine.Trial(all, sessions, only);
+        var replay = only is null ? engine.Apply(all, sessions, []) : engine.Trial(all, sessions, only, LayerMasks.None);
         return replay.With(Project.Of([.. all.OfType<DismissSuggestion>()]).Dismissals, ReplayResult.None);
     }
 

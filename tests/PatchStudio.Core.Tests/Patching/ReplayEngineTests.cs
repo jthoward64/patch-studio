@@ -143,7 +143,7 @@ public sealed class ReplayEngineTests
             }
             afterFailure = false;
             var some = _armors.Concat(_weapons).Where(_ => random.Next(3) == 0).Select(a => a.FormKey).ToHashSet();
-            var trial = engine.Trial(history.Current.Actions(TestOrder.Plain), sessions, some);
+            var trial = engine.Trial(history.Current.Actions(TestOrder.Plain), sessions, some, LayerMasks.None);
             foreach (var record in some)
             {
                 Pairs(trial.Traits.GetValueOrDefault(record)).ShouldBe(Pairs(fresh.Traits.GetValueOrDefault(record)), $"seed {seed} step {n} trial {record}");

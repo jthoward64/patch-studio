@@ -93,7 +93,7 @@ public sealed class LayersBelowTests
                     {
                         calls++;
                         replayedRecords += records.Count;
-                        return engine.Trial(kept.Actions(TestOrder.Plain), sessions, records, masks);
+                        return engine.Trial(kept.Actions(TestOrder.Plain), sessions, records, masks ?? LayerMasks.Of(project));
                     }, before.GetValueOrDefault(key));
                 var at = $"seed {seed} step {n} through {k}";
                 var all = Records().ToList();
@@ -121,6 +121,27 @@ public sealed class LayersBelowTests
         crossed.ShouldBeGreaterThan(replayed - 1);
         // and a change replays again only the crossing records it touched
         replayedRecords.ShouldBeLessThan(crossingRecords * 3 / 4);
+    }
+
+    [Fact]
+    public void AFailedReplayOfTheRecordsCrossingTheCutIsTriedAgainWhenNextAsked()
+    {
+        var sessions = Sessions();
+        var cuirass = _armors[0].FormKey;
+        var project = new Project("P", null, [new RulesLayer("1", "1", EspWriter.Id), new RulesLayer("2", "2", EspWriter.Id)], [new LayerItem("1"), new LayerItem("2")], "1");
+        project = LayerEdits.Apply(project, "1", [new AddRule(new Rule(new FormIs(cuirass), [new HasTrait("p:heavy")]))]);
+        project = LayerEdits.Apply(project, "2", [new AddRule(new Rule(new FormIs(cuirass), [new NotTrait("p:heavy")]))]);
+        var engine = new ReplayEngine(Find, null, OfType);
+        var live = engine.Apply(project.Actions(TestOrder.Plain), sessions, [], masks: LayerMasks.Of(project));
+        var kept = LayerOperations.Keeping(project, ["1"]);
+        var failing = true;
+        var below = new LayersBelow(live, new HashSet<string>(StringComparer.Ordinal) { "1" }, new HashSet<FormKey>(), new HashSet<FormKey>(), (records, masks) =>
+            failing ? throw new InvalidOperationException("unreadable") : engine.Trial(kept.Actions(TestOrder.Plain), sessions, records, masks ?? LayerMasks.Of(project)));
+
+        Should.Throw<InvalidOperationException>(() => below.Of([cuirass]));
+        failing = false;
+
+        below.Of([cuirass]).Traits[cuirass].Keys.ShouldBe(["p:heavy"]);
     }
 
     private IEnumerable<FormKey> Records() => _armors.Concat(_weapons).Append(_list).Select(r => r.FormKey);

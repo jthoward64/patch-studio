@@ -515,11 +515,11 @@ internal sealed class SessionHistory
                 : null;
             var made = enabled.Where(l => layers.Contains(l.Id)).SelectMany(l => l.Created).Select(c => c.Record).ToHashSet();
             var gone = enabled.Where(l => !layers.Contains(l.Id)).SelectMany(l => l.Created).Select(c => c.Record).Where(r => !made.Contains(r)).ToHashSet();
-            var actions = kept.Actions(order);
+            var (actions, own) = (kept.Actions(order), LayerMasks.Of(state.Project));
             return new LayersBelow(state.Replay, enabled.All(l => layers.Contains(l.Id)) ? null : layers, gone, made, (records, masks) =>
             {
                 _records.Resolve(records);
-                return _replay.Trial(actions, state.Frameworks.Patchers, records, masks);
+                return _replay.Trial(actions, state.Frameworks.Patchers, records, masks ?? own);
             }, before);
         })).Value;
     }
@@ -527,6 +527,6 @@ internal sealed class SessionHistory
     internal ReplayResult Trial(IReadOnlyList<ProjectAction> actions, IReadOnlySet<FormKey> records)
     {
         _records.Resolve(records);
-        return _replay.Trial(actions, State.Frameworks.Patchers, records);
+        return _replay.Trial(actions, State.Frameworks.Patchers, records, LayerMasks.Of(State.Project));
     }
 }

@@ -750,9 +750,13 @@ public sealed class ProjectSessionTests
             Edited(session, cuirass.FormKey, $"Name {i}");
         }
         await session.Settled();
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
+        // work in the background after an edit holds its own replay until it ends
+        for (var tries = 0; first.IsAlive && tries < 100; tries++)
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
 
         first.IsAlive.ShouldBeFalse();
         session.Undo();

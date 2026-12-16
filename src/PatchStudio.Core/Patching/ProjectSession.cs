@@ -29,7 +29,7 @@ public sealed class ProjectSession
     private readonly Lazy<SessionCoverage>? _coverage;
     private readonly Caching.RecordTypesCache _recordTypes;
     // whether a framework reading across records reads one the layers below leave otherwise than the live replay, by the layers below
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, System.Runtime.CompilerServices.StrongBox<bool>> _readersDiffer = [];
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, Lazy<bool>> _readersDiffer = [];
     private readonly ReadBack _readBack = new();
     private readonly SynthesisGenerator _synthesis;
 
@@ -349,11 +349,11 @@ public sealed class ProjectSession
     }
 
     // whether a framework reading across records reads one whose Edits below differ from its live ones
-    private bool ReadersDiffer(SessionState state, LayersBelow below) => _readersDiffer.GetValue(below, b =>
+    private bool ReadersDiffer(SessionState state, LayersBelow below) => _readersDiffer.GetValue(below, b => new(() =>
     {
         HashSet<string> read = [.. state.Frameworks.Runtime.Layers.SelectMany(l => l.Info.Reads ?? Enumerable.Empty<string>())];
-        return new(read.Count > 0 && b.Differing.Any(k => read.Any(t => Modlist.IsRecordType(k, t) != false)));
-    }).Value;
+        return read.Count > 0 && b.Differing.Any(k => read.Any(t => Modlist.IsRecordType(k, t) != false));
+    })).Value;
 
     // the layers a run counts: those below the layer run again, or for a new run those through the active one
     private LayersBelow Counting(SessionState state, string? again) => _history.Below(state, LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order));

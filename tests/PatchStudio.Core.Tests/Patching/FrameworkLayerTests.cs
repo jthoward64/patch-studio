@@ -160,6 +160,32 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public void AnEditNamingARecordTheProjectCreatesIsRefusedInAFrameworkLayerAndTheEditorSaysSoWhereTheExportLeavesItOut()
+    {
+        using var game = new Game();
+        var made = ProjectRecords.Next([]);
+        var create = new CreateRecord("Keyword", made, "MadeKw");
+        var tag = new Edit(game.Hood, new AddKeyword(new KeywordForm(made)));
+        Project Holding(IReadOnlyList<Rule> rules) => Layered(active: "f") with
+        {
+            Layers = [new RulesLayer("p", "Plugin", EspWriter.Id, [], [create]), new RulesLayer("f", "Lines", Framework, rules, [])],
+        };
+        var session = game.Open(Holding([]));
+
+        var refused = Should.Throw<InexpressibleStepException>(() => session.Do([new AddRule(tag)]));
+
+        (refused.Layer, refused.Creates).ShouldBe(("f", false));
+        refused.Edits.ShouldBe([tag]);
+        refused.Targets.ShouldContain(EspWriter.Id);
+        refused.Targets.ShouldNotContain(Framework);
+        session.Project.Active!.Rules.ShouldBeEmpty();
+
+        var held = game.Open(Holding([Rule.For(tag)]));
+        held.Plan(ExportFormat.Plugin).Unexpressed.Select(e => e.Edit).ShouldBe([tag]);
+        held.LayerProblems.OfType<LayerCannotExpress>().ShouldHaveSingleItem().Edits.ShouldBe([tag]);
+    }
+
+    [Fact]
     public async Task RetypingALayerKeepsWhatTheNewTargetExpressesAndMovesTheRestIntoALayerOfItsOldTargetAsOneUndoStep()
     {
         using var game = new Game();

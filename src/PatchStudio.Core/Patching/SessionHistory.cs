@@ -272,7 +272,7 @@ internal sealed class SessionHistory
 
     // whether the writer can express the Edit on its record
     private bool Holds(Contract.IWriter writer, Contract.Edits.Edit edit) =>
-        _records.Known(edit.Target) is { } record && Untrusted.Holds(static (w, p) => w.CanExpress(p.Edit, p.Record), writer, (Edit: edit, Record: record));
+        _records.Known(edit.Target) is { } record && Export.Expressibility.Expressible(writer, edit, record);
 
     // check: refuses the state the change leaves by throwing, before it is published
     private ReplayResult Change(Action change, IProgress<ChangeProgress>? progress = null, Action<SessionState>? check = null)

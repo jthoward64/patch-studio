@@ -264,5 +264,5 @@ public static class ManualEdits
     }
 
     private static bool Expressible(Edit edit, IRecordContext record, IReadOnlyList<IWriter> writers) =>
-        writers.Any(w => Untrusted.Try(() => w.CanExpress(edit, record) ? w : null) is not null);
+        writers.Any(w => Export.Expressibility.Expressible(w, edit, record));
 }

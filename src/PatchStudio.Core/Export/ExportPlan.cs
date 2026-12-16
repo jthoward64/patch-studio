@@ -51,7 +51,7 @@ public sealed record ExportPlan(IReadOnlyList<WriterAssignment> Assignments, IRe
             {
                 UnexpressedCause? cause = !records.TryGetValue(edit.Edit.Target, out var record) ? UnexpressedCause.RecordMissing
                     : writer is null ? UnexpressedCause.NoFormat
-                    : !Can(writer, edit, record) ? UnexpressedCause.NotByFormat
+                    : !Expressibility.Expressible(writer, edit.Edit, record) ? UnexpressedCause.NotByFormat
                     : null;
                 if (cause is { } why)
                 {
@@ -70,8 +70,4 @@ public sealed record ExportPlan(IReadOnlyList<WriterAssignment> Assignments, IRe
         }
         return new ExportPlan(assignments, unexpressed) { Causes = causes };
     }
-
-    // a record the project creates exists only in a plugin a writer creates it in
-    private static bool Can(IWriter writer, AppliedEdit edit, IRecordContext record) =>
-        (writer.Info.CreatesRecords || !ProjectRecords.Names(edit.Edit)) && Untrusted.Try(() => writer.CanExpress(edit.Edit, record) ? writer : null) is not null;
 }

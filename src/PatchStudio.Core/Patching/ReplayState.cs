@@ -18,6 +18,9 @@ internal sealed record ReplayState(
 {
     public static readonly ReplayState None = new([], EditsByRecord.None, [], [], []);
 
+    /// <summary>What each layer's steps assert on records, printed by layer and record type.</summary>
+    public PendingPrints Prints { get; private init; } = PendingPrints.None;
+
     /// <summary>The outcomes in their order.</summary>
     /// <param name="positions">Each step's position now.</param>
     public IEnumerable<RecordOutcome> Ordered(IReadOnlyDictionary<ReplayStep, int> positions) => Outcomes.Values.OrderBy(o => o.Order, RecordOrder.By(positions));
@@ -25,8 +28,10 @@ internal sealed record ReplayState(
     /// <summary>This state with records' outcomes replaced.</summary>
     /// <param name="changes">The records' new outcomes; null for one no step applies to any more.</param>
     /// <param name="positions">Each step's position now.</param>
+    /// <param name="typeOf">The type of a record that Edits target; null when it cannot be told.</param>
     /// <returns>The new state, and the records whose outcome or Edits changed.</returns>
-    public (ReplayState State, IReadOnlySet<FormKey> Changed) With(IReadOnlyDictionary<FormKey, RecordOutcome?> changes, IReadOnlyDictionary<ReplayStep, int> positions)
+    public (ReplayState State, IReadOnlySet<FormKey> Changed) With(
+        IReadOnlyDictionary<FormKey, RecordOutcome?> changes, IReadOnlyDictionary<ReplayStep, int> positions, Func<FormKey, string?> typeOf)
     {
         var (outcomes, traits, troubled, sources) = (Outcomes.ToBuilder(), Traits.ToBuilder(), Troubled.ToBuilder(), Sources.ToBuilder());
         var targets = new HashSet<FormKey>();
@@ -70,7 +75,13 @@ internal sealed record ReplayState(
             Set(lists, target, list is { Count: > 0 } ? list : null);
         }
         targets.UnionWith(changes.Keys);
-        return (new ReplayState(outcomes.ToImmutable(), new EditsByRecord(lists.ToImmutable()), traits.ToImmutable(), troubled.ToImmutable(), sources.ToImmutable()), targets);
+        var after = outcomes.ToImmutable();
+        return (
+            new ReplayState(after, new EditsByRecord(lists.ToImmutable()), traits.ToImmutable(), troubled.ToImmutable(), sources.ToImmutable())
+            {
+                Prints = Prints.Then(Outcomes, after, [.. changes.Keys], typeOf),
+            },
+            targets);
 
         void Target(RecordOutcome outcome, Action<FormKey, FormKey> other)
         {

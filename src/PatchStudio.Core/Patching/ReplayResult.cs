@@ -78,6 +78,9 @@ public sealed class ReplayResult
 
     internal ReplayState State { get; }
 
+    /// <summary>What each layer's steps assert on records, printed by layer and record type.</summary>
+    internal LayerPrints LayerPrints => State.Prints.Value;
+
     /// <summary>The Traits dismissed for a record.</summary>
     public IReadOnlySet<string> DismissedFor(FormKey record) => Dismissed.GetValueOrDefault(record) ?? new HashSet<string>();
 

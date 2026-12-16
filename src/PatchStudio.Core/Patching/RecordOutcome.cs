@@ -15,4 +15,14 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Problems">The Traits the steps applied that no installed patcher has.</param>
 internal sealed record RecordOutcome(
     IRecordContext Record, RecordOrder Order, IReadOnlyList<AppliedEdit> Edits, IReadOnlyDictionary<string, string?> Traits, IReadOnlyList<(Projects.RuleLayer Layer, AppliedEdit Edit)> Written,
-    IReadOnlyList<ReplayStep> Applied, IReadOnlyList<Problem> Problems);
+    IReadOnlyList<ReplayStep> Applied, IReadOnlyList<Problem> Problems)
+{
+    /// <summary>What each layer's steps that applied asserted on the record, in order, its mask's parts among them.</summary>
+    public IReadOnlyList<LayerOp> Ops { get; init; } = [];
+}
+
+/// <summary>A change a layer's step applied to a record, or the parts of the record its mask leaves out.</summary>
+/// <param name="Layer">The layer's ID.</param>
+/// <param name="Change">The change; null for the mask's parts.</param>
+/// <param name="Masked">The parts the layer's mask leaves out; null for a change.</param>
+internal readonly record struct LayerOp(string Layer, Contract.Edits.Change? Change, IReadOnlyCollection<Contract.Edits.ChangePart>? Masked);

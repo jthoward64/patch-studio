@@ -27,15 +27,15 @@ internal sealed class InputRecorder
     }
 
     /// <summary>Counts what is read from here on as read for the record, while a run records, until disposed.</summary>
-    public static IDisposable Asked(FormKey record)
+    public static IDisposable Asked(Contract.IRecordContext record)
     {
         if (Running.Value is not { } run)
         {
             return Restore.Nothing;
         }
         var before = Asking.Value;
-        var reads = run._reads.GetOrAdd(record, r => new RecordReads(r));
-        reads.Form(record);
+        var reads = run._reads.GetOrAdd(record.FormKey, r => new RecordReads(r));
+        reads.Type(record.RecordType);
         Asking.Value = reads;
         return new Restore(() => Asking.Value = before);
     }
@@ -51,28 +51,24 @@ internal sealed class InputRecorder
     }
 }
 
-/// <summary>What was read while asked about one record: forms, files, folder listings, and whether anything of the whole load order.</summary>
+/// <summary>What was read while asked about one record: the types of the records read, files and folder listings.</summary>
 internal sealed class RecordReads(FormKey record)
 {
-    private readonly ConcurrentDictionary<FormKey, byte> _forms = new();
+    private readonly ConcurrentDictionary<string, byte> _types = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, byte> _files = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, byte> _listings = new(StringComparer.OrdinalIgnoreCase);
 
     public FormKey Record => record;
 
-    public IEnumerable<FormKey> Forms => _forms.Keys;
+    public IEnumerable<string> Types => _types.Keys;
 
     public IEnumerable<string> Files => _files.Keys;
 
     public IEnumerable<string> Listings => _listings.Keys;
 
-    public bool LoadOrder { get; private set; }
-
-    public void Form(FormKey form) => _forms.TryAdd(form, 0);
+    public void Type(string recordType) => _types.TryAdd(recordType, 0);
 
     public void File(string path) => _files.TryAdd(Modlists.DataPath.Normalize(path), 0);
 
     public void Listing(string folder) => _listings.TryAdd(Modlists.DataPath.Normalize(folder), 0);
-
-    public void WholeLoadOrder() => LoadOrder = true;
 }

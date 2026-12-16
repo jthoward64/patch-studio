@@ -133,7 +133,7 @@ internal sealed class RecipeRunner(
         {
             return (every is null ? open.Resolved(made.Inputs.Asked.Keys) : open.EveryRecord(every), null);
         }
-        var stale = open.StalenessOf(layer).Records.ToHashSet();
+        var stale = open.StaleRecords(layer).ToHashSet();
         var records = every is null ? open.Resolved(stale) : open.EveryRecord(every, r => stale.Contains(r) || !made.Inputs.Asked.ContainsKey(r));
         return (records, (HashSet<FormKey>)[.. stale, .. records.Select(r => r.FormKey)]);
     }
@@ -171,7 +171,7 @@ internal sealed class RecipeRunner(
             return records;
         }
         HashSet<string> unfollowed = [with(StringComparer.Ordinal)], decided = [with(StringComparer.Ordinal)];
-        if (await RunOnceAsync(open, count, Records, ask, again, allRecords).ConfigureAwait(true) is not { } run)
+        if (await RunOnceAsync(open, count, Records, ask, again).ConfigureAwait(true) is not { } run)
         {
             return;
         }
@@ -189,7 +189,7 @@ internal sealed class RecipeRunner(
             if (followOns.Unticked.Any())
             {
                 unfollowed.UnionWith(followOns.Unticked);
-                if (await RunOnceAsync(open, count, Records, ask with { Unfollow = unfollowed }, again, allRecords).ConfigureAwait(true) is not { } rerun)
+                if (await RunOnceAsync(open, count, Records, ask with { Unfollow = unfollowed }, again).ConfigureAwait(true) is not { } rerun)
                 {
                     return;
                 }
@@ -226,7 +226,7 @@ internal sealed class RecipeRunner(
 
     // one run, showing how far it is with a way to stop it; null when stopped or the project closed
     private async Task<RecipeRun?> RunOnceAsync(
-        ProjectSession open, int count, Func<IReadOnlyList<IRecordContext>> records, SuggestionAsk ask, string? again, bool allRecords)
+        ProjectSession open, int count, Func<IReadOnlyList<IRecordContext>> records, SuggestionAsk ask, string? again)
     {
         using var cancel = new CancellationTokenSource();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
@@ -245,11 +245,7 @@ internal sealed class RecipeRunner(
         var progress = new Progress<int>(Show);
         try
         {
-            var run = await Task.Run(() =>
-            {
-                var run = open.RunRecipes(records(), ask, progress, again, cancel.Token);
-                return allRecords ? run with { Inputs = run.Inputs with { LoadOrder = open.LoadOrderInputs().LoadOrder } } : run;
-            }, cancel.Token).ConfigureAwait(true);
+            var run = await Task.Run(() => open.RunRecipes(records(), ask, progress, again, cancel.Token), cancel.Token).ConfigureAwait(true);
             return disposed() ? null : run;
         }
         catch (OperationCanceledException)

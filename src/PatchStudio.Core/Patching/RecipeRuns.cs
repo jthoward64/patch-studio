@@ -58,7 +58,7 @@ public static class RecipeRuns
         [
             .. RecordsInParallel.Of(records, cancel).SelectMany(record =>
             {
-                using var recording = InputRecorder.Asked(record.FormKey);
+                using var recording = InputRecorder.Asked(record);
                 var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), true, ask.Sex) { Settings = ask.Picked, Replacing = ask.Replaced, Records = made };
                 List<Edit> found =
                 [

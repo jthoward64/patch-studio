@@ -16,6 +16,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
     // a Trait whose patcher is not installed stays in force by name, expanding to nothing
     private readonly List<(string Name, SessionTrait? Trait, string? Recipe, Rule Rule, int Position, RuleLayer? Runtime, string? Layer)> _traits = [];
     private readonly List<ReplayStep> _applied = [];
+    private readonly List<LayerOp> _ops = [];
     private readonly List<Problem> _problems = [];
 
     // the record as the steps so far leave it, built when a filter first needs it and again after the Traits in force change
@@ -35,9 +36,17 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
         }
         _applied.Add(step);
         var mask = masks.For(step.Layer?.Id, record.FormKey);
+        if (step.Layer is { } masking && mask is not null)
+        {
+            _ops.Add(new LayerOp(masking.Id, null, mask.Parts));
+        }
         foreach (var change in step.Rule.Changes.Where(c => mask?.Leaves(c) != true))
         {
             Apply(change, step, position);
+            if (step.Layer is { } layer)
+            {
+                _ops.Add(new LayerOp(layer.Id, change, null));
+            }
         }
     }
 
@@ -52,7 +61,10 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
         var edits = Edits();
         return new RecordOutcome(
             record, order(_applied[0]), [.. edits.Where(e => e.Runtime is null).Select(e => e.Edit)], _traits.ToDictionary(t => t.Name, t => t.Recipe, StringComparer.Ordinal),
-            [.. edits.Where(e => e.Runtime is not null).Select(e => (e.Runtime!, e.Edit))], _applied, _problems);
+            [.. edits.Where(e => e.Runtime is not null).Select(e => (e.Runtime!, e.Edit))], _applied, _problems)
+        {
+            Ops = _ops,
+        };
     }
 
     private void Apply(Change change, ReplayStep step, int position)

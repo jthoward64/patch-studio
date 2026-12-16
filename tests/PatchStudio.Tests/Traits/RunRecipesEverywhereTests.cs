@@ -50,7 +50,7 @@ public sealed class RunRecipesEverywhereTests
     });
 
     [Fact]
-    public Task ALayerRunOnEveryRecordGoesStaleWithTheLoadOrderAndRerunningChangedAsksTheRecordsItNeverAskedAboutAndRerunningAsksEveryRecordAgain() => Headless.Run(async () =>
+    public Task ALayerRunOnEveryRecordGoesStaleWithTheLoadOrderAndRerunningChangedAsksEveryRecordWithThoseItNeverAskedAboutAndRerunningAsksEveryRecordAgain() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var fixture = Fixture.Add(game);
@@ -82,7 +82,7 @@ public sealed class RunRecipesEverywhereTests
         await project.Layers.RerunChanged.Execute(Row()).ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => session.Replay.Traits.ContainsKey(made), "the new armor marked", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
-        fixture.TakeAsked().ShouldBe([made]);
+        fixture.TakeAsked().ShouldBe([fixture.Plain, fixture.Other, made], ignoreOrder: true);
         session.Replay.Traits[fixture.Plain].Keys.ShouldBe(["a:marked"]);
 
         await project.Layers.Rerun.Execute(Row()).ToTask().ConfigureAwait(true);

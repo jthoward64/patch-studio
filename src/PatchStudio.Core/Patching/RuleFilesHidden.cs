@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
-using PatchStudio.Core.Modlists;
 
 namespace PatchStudio.Core.Patching;
 
@@ -23,16 +22,5 @@ internal sealed class RuleFilesHidden(IModlistContext modlist, Func<IReadOnlyLis
     public override IEnumerable<string> FilesUnder(string folder, bool nested = true) => Inner.FilesUnder(folder, nested).Where(p => !Hidden(p));
 
     /// <summary>Whether the file sits where a framework reads rule files: under one of its roots, or where its name alone places it.</summary>
-    public bool Hidden(string path)
-    {
-        var normalized = DataPath.Normalize(path);
-        var name = normalized[(normalized.LastIndexOf('/', StringComparison.Ordinal) + 1)..];
-        if ((_places ??= places()) is not { } known)
-        {
-            return false;
-        }
-        return known.Any(p =>
-            p.Roots.Any(r => normalized.StartsWith(DataPath.Normalize(r) + "/", StringComparison.OrdinalIgnoreCase))
-            || (p.ByName?.Invoke(name) is { } placed && string.Equals(DataPath.Normalize(placed), normalized, StringComparison.OrdinalIgnoreCase)));
-    }
+    public bool Hidden(string path) => (_places ??= places()) is { } known && known.Any(p => RuleFileSpots.Holds(p, path));
 }

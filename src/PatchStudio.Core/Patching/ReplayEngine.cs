@@ -13,7 +13,9 @@ namespace PatchStudio.Core.Patching;
 /// <param name="records">Looks up a record as the load order leaves it; null when it no longer exists.</param>
 /// <param name="modlist">Resolves the keywords the project's rules name; null when no rule filters on more than forms and record types.</param>
 /// <param name="ofType">The records of a type, for a rule limited to types rather than forms; null when no rule needs it.</param>
-internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModlistContext? modlist, Func<string, IEnumerable<IRecordContext>>? ofType)
+/// <param name="typeOf">The type of a record an Edit targets, found if need be; <paramref name="records"/>' when null.</param>
+internal sealed class ReplayEngine(
+    Func<FormKey, IRecordContext?> records, IModlistContext? modlist, Func<string, IEnumerable<IRecordContext>>? ofType, Func<FormKey, string?>? typeOf = null)
 {
     // records replayed between progress reports
     private const int ReportEvery = 64;
@@ -121,7 +123,7 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
                 reached.Add(key);
             }
         }
-        (_state, var touched) = _state.With(changes, index.Positions);
+        (_state, var touched) = _state.With(changes, index.Positions, TypeOf);
         var flagged = flagsBefore.Keys.Union(index.Flags.Keys).Where(k => flagsBefore.GetValueOrDefault(k) != index.Flags.GetValueOrDefault(k));
         return new ReplayResult(_state, index.Rules, Problems(index, _state), index.Flags, fresh ? null : touched.Union(flagged).ToHashSet(), index.Positions);
 
@@ -153,9 +155,11 @@ internal sealed class ReplayEngine(Func<FormKey, IRecordContext?> records, IModl
         var index = new StepIndex(_compile, records, _types.Typed, only);
         index.Update(actions, []);
         var (state, _) = ReplayState.None.With(
-            only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions, masks) : null), index.Positions);
+            only.ToDictionary(k => k, k => Context(index, k) is { } record ? Run(index, record, sessions, masks) : null), index.Positions, TypeOf);
         return new ReplayResult(state, index.Rules, Problems(index, state), index.Flags, null, index.Positions);
     }
+
+    private string? TypeOf(FormKey form) => typeOf is null ? records(form)?.RecordType : typeOf(form);
 
     // a record that fails fails the change as it would replayed alone, not wrapped with the others' failures
     private static void Replayed(Action replay)

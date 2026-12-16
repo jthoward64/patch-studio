@@ -38,7 +38,7 @@ internal sealed class SessionHistory
     {
         _writers = writers ?? (() => [.. State.Frameworks.Patchers.Writers]);
         _history = new ProjectHistory(project, undoLimit);
-        (_records, _replay, _modlist) = (records, new ReplayEngine(records.Known, modlist, records.Of), modlist);
+        (_records, _replay, _modlist) = (records, new ReplayEngine(records.Known, modlist, records.Of, f => records.Resolved(f)?.RecordType), modlist);
         State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), project, [], CanUndo: false, CanRedo: false);
     }
 

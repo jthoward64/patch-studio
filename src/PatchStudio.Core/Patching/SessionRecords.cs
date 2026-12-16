@@ -95,6 +95,13 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
         }
     }
 
+    /// <summary>The record, read first if it was not yet; null when it is not found.</summary>
+    public IRecordContext? Resolved(FormKey record)
+    {
+        Resolve([record]);
+        return Known(record);
+    }
+
     /// <summary>Reads the records not read yet, wherever they are; one not found is remembered as such.</summary>
     public void Resolve(IEnumerable<FormKey> records)
     {

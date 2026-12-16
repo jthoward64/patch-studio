@@ -125,15 +125,9 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:attribute name="allRecords" type="xs:boolean" default="false"/>
   </xs:complexType>
 
-  <!-- what a run read: each input's fingerprint when it ran, then what asking about each record read -->
+  <!-- what a run read: the modlist and the layers below as a whole for the types it read, files, folders and each record asked about -->
   <xs:complexType name="Inputs">
     <xs:sequence>
-      <xs:element name="form" minOccurs="0" maxOccurs="unbounded">
-        <xs:complexType>
-          <xs:attribute name="key" type="p:Form" use="required"/>
-          <xs:attribute name="print" type="xs:string" use="required"/>
-        </xs:complexType>
-      </xs:element>
       <xs:element name="file" minOccurs="0" maxOccurs="unbounded">
         <xs:complexType>
           <xs:attribute name="path" type="xs:string" use="required"/>
@@ -148,21 +142,15 @@ SPDX-License-Identifier: GPL-3.0-only
       </xs:element>
       <xs:element name="asked" minOccurs="0" maxOccurs="unbounded">
         <xs:complexType>
-          <xs:sequence>
-            <xs:element name="reads" minOccurs="0" maxOccurs="unbounded">
-              <xs:complexType>
-                <xs:attribute name="form" type="p:Form"/>
-                <xs:attribute name="file" type="xs:string"/>
-                <xs:attribute name="listing" type="xs:string"/>
-              </xs:complexType>
-            </xs:element>
-          </xs:sequence>
           <xs:attribute name="record" type="p:Form" use="required"/>
-          <xs:attribute name="loadOrder" type="xs:boolean"/>
+          <xs:attribute name="print" type="xs:string" use="required"/>
         </xs:complexType>
       </xs:element>
     </xs:sequence>
-    <xs:attribute name="loadOrder" type="xs:string"/>
+    <xs:attribute name="types" type="xs:string"/>
+    <xs:attribute name="plugins" type="xs:string"/>
+    <xs:attribute name="frameworks" type="xs:string"/>
+    <xs:attribute name="below" type="xs:string"/>
   </xs:complexType>
 
   <xs:simpleType name="ContentHash">

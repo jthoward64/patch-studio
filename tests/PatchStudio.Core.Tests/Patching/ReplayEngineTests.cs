@@ -127,6 +127,11 @@ public sealed class ReplayEngineTests
             var fresh = new ReplayEngine(Find, null, OfType).Apply(history.Current.Actions, sessions, []);
 
             Same(result, fresh, $"seed {seed} step {n}");
+            // after runs of changes long enough that some are worked out on the way
+            if (n % 37 == 36)
+            {
+                SamePrints(result, fresh, $"seed {seed} step {n}");
+            }
             result.Rules.ShouldBe(ProjectReplay.Rules(history.Current.Actions), $"seed {seed} step {n}");
             // after a failure the engine replays from nothing
             (result.Changed is null).ShouldBe(afterFailure, $"seed {seed} step {n}");
@@ -363,6 +368,16 @@ public sealed class ReplayEngineTests
         }
         kept.Problems.ShouldBe(fresh.Problems, at);
         kept.Flags.ShouldBe(fresh.Flags, ignoreOrder: true, at);
+    }
+
+    // each layer's prints as replaying from nothing gives them
+    private static void SamePrints(ReplayResult kept, ReplayResult fresh, string at)
+    {
+        foreach (var layer in new[] { "1", "2" })
+        {
+            kept.LayerPrints.Of(layer).ShouldBe(fresh.LayerPrints.Of(layer), ignoreOrder: true, at);
+        }
+        kept.LayerPrints.Below(["1", "2"], null).ShouldBe(fresh.LayerPrints.Below(["1", "2"], null), at);
     }
 
     // the records whose Edits, Traits or flags differ between two results

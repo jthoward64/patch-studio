@@ -14,6 +14,9 @@ namespace PatchStudio.Core.Patching;
 /// <summary>The patchers opened for a session's modlist and the runtime frameworks the editor runs with them; a change makes a new one.</summary>
 internal sealed class SessionFrameworks
 {
+    // the installed rule files, by the modlist as the frameworks read it
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IModlistContext, InstalledRuleFiles> InstalledFiles = [];
+
     private readonly Sources _sources;
     // each patcher's runtime layers as the chain runs them
     private readonly IReadOnlyList<(PatcherManifest Patcher, IReadOnlyList<IRuntimeLayer> Layers)> _read;
@@ -86,6 +89,11 @@ internal sealed class SessionFrameworks
         }
         return new SessionFrameworks(_sources, Patchers, read, layers, Runtime);
     }
+
+    /// <summary>A print of the rule files installed for the runtime frameworks that change records of the types, as the frameworks read the modlist.</summary>
+    /// <param name="types">The record types; every type when null.</param>
+    public string RuleFilesPrint(IReadOnlySet<string>? types) =>
+        InstalledFiles.GetValue(_sources.Read, read => new InstalledRuleFiles(Patchers, read, _sources.Modlist)).Print(types);
 
     /// <summary>The patchers offering runtime layers, found without reading their files.</summary>
     public IReadOnlyList<PatcherManifest> RuleSources =>

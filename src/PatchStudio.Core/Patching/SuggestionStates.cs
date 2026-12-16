@@ -122,7 +122,7 @@ public static class SuggestionStates
         PatcherSessions sessions, ILookup<string, SessionTrait> groups, ILookup<string, SessionTrait> skipped, ReplayResult replay, SuggestionAsk ask,
         IRecordContext record, IModlistContext modlist, CancellationToken cancel)
     {
-        using var recording = InputRecorder.Asked(record.FormKey);
+        using var recording = InputRecorder.Asked(record);
         var recipes = ask.Recipes;
         var applied = (replay.Traits.GetValueOrDefault(record.FormKey)?.Keys ?? []).Where(t => !ask.Replaced.Contains(t)).ToHashSet(StringComparer.Ordinal);
         var appliedGroups = applied.Select(a => sessions.FindTrait(a)?.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);

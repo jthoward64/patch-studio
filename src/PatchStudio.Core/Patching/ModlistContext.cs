@@ -89,7 +89,7 @@ public sealed class ModlistContext : IModlistContext
 
     public IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType)
     {
-        InputRecorder.Current?.WholeLoadOrder();
+        InputRecorder.Current?.Type(recordType);
         return _keywordsUsedOn?.Invoke(recordType);
     }
 
@@ -109,7 +109,7 @@ public sealed class ModlistContext : IModlistContext
 
     public IRecordContext? Record(FormKey form, string recordType)
     {
-        InputRecorder.Current?.Form(form);
+        InputRecorder.Current?.Type(recordType);
         return (_record?.Invoke(form, recordType) ?? RunView.Own(form, recordType)) is { } found ? RunView.Seen(found) : null;
     }
 
@@ -119,14 +119,7 @@ public sealed class ModlistContext : IModlistContext
 
     public GameData Data { get; }
 
-    public IReadOnlyList<ModKey> LoadOrder
-    {
-        get
-        {
-            InputRecorder.Current?.WholeLoadOrder();
-            return field;
-        }
-    }
+    public IReadOnlyList<ModKey> LoadOrder { get; }
 
     public string Language { get; }
 
@@ -140,14 +133,7 @@ public sealed class ModlistContext : IModlistContext
 
     public string? KeywordType(FormKey keyword) => _keywordTypes.GetValueOrDefault(keyword);
 
-    public IEnumerable<FormKey> Keywords
-    {
-        get
-        {
-            InputRecorder.Current?.WholeLoadOrder();
-            return _keywordIds.Keys;
-        }
-    }
+    public IEnumerable<FormKey> Keywords => _keywordIds.Keys;
 
     public bool FileExists(string path)
     {

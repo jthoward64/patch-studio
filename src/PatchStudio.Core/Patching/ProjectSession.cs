@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
@@ -223,15 +222,36 @@ public sealed class ProjectSession
                 state.Frameworks.Patchers, replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, again) : null, linked,
                 [.. _records.Created.Select(_records.Known).OfType<IRecordContext>()], cancel);
         }
-        var read = recorder.Reads.Values.SelectMany(r => r.Forms).ToHashSet();
-        _records.Resolve(read);
-        var project = state.Project;
-        var counted = again is not null
-            ? LayerOperations.Below(project, again)
-            : project.ActiveLayer is { } active ? LayerOperations.Through(project, active) : project with { Stack = [] };
-        var edits = EditsThrough(counted, read);
-        return run with { Inputs = new InputFingerprints(Modlist, _records.Known, f => edits[f]).Of(recorder) };
+        var reads = recorder.Reads.Values.ToList();
+        var counted = Counted(state.Project, again);
+        var types = Types(reads.SelectMany(r => r.Types), again is null ? null : state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Below);
+        var layers = counted.ToHashSet(StringComparer.Ordinal);
+        return run with
+        {
+            Inputs = new RunInputs(
+                BelowOf(state, counted, types),
+                reads.SelectMany(r => r.Files).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, f => InputFingerprints.File(Modlist, f), StringComparer.OrdinalIgnoreCase),
+                reads.SelectMany(r => r.Listings).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, f => InputFingerprints.Listing(Modlist, f), StringComparer.OrdinalIgnoreCase),
+                records.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => AskedPrint(state, layers, r))),
+        };
     }
+
+    // the types a run read, with those its layer's last run read when it is run again; every type when that one read every type
+    private static HashSet<string>? Types(IEnumerable<string> read, BelowInputs? before) =>
+        before is { Types: null } ? null : new HashSet<string>(before?.Types is { } was ? read.Concat(was) : read, StringComparer.Ordinal);
+
+    // the enabled layers a run counts, in stack order: those below the layer run again, or for a new run those through the active one
+    private static List<string> Counted(Project project, string? again) =>
+        again is not null ? [.. LayerOperations.Below(project, again).Enabled.Select(l => l.Id)]
+        : project.ActiveLayer is { } active ? [.. LayerOperations.Through(project, active).Enabled.Select(l => l.Id)]
+        : [];
+
+    private BelowInputs BelowOf(SessionState state, IReadOnlyList<string> layers, IReadOnlySet<string>? types) =>
+        new(types, InputFingerprints.Plugins(Modlist.Data), state.Frameworks.RuleFilesPrint(types), state.Replay.LayerPrints.Below(layers, types));
+
+    private string AskedPrint(SessionState state, HashSet<string> layers, IRecordContext? record) =>
+        InputFingerprints.Asked(
+            record, Modlist.Data, record is null ? [] : state.Replay.AllOn[record.FormKey].Where(e => e.Origin.Own()?.Layer is { } layer && layers.Contains(layer)));
 
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
     public IReadOnlyList<RecordRule> InstalledRules() => _history.State.Frameworks.InstalledRules();
@@ -283,58 +303,54 @@ public sealed class ProjectSession
     public Staleness StalenessOf(string layer)
     {
         var state = _history.State;
-        if (state.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Run: { } run })
-        {
-            return Staleness.Fresh;
-        }
+        return state.Project.Layers.FirstOrDefault(l => l.Id == layer) is { Run: { } run } ? StalenessOf(state, layer, run) : Staleness.Fresh;
+    }
+
+    private Staleness StalenessOf(SessionState state, string layer, LayerRun run)
+    {
         var inputs = run.Inputs;
-        _records.Resolve([.. inputs.Forms.Keys]);
-        var edits = EditsThrough(LayerOperations.Below(state.Project, layer), inputs.Forms.Keys.ToHashSet());
-        var now = new InputFingerprints(Modlist, _records.Known, f => edits[f]);
-        var forms = inputs.Forms.Where(f => now.Form(f.Key) != f.Value).Select(f => f.Key).ToHashSet();
-        var files = inputs.Files.Where(f => now.File(f.Key) != f.Value).Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var listings = inputs.Listings.Where(f => now.Listing(f.Key) != f.Value).Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var order = inputs.LoadOrder is { } was && now.LoadOrder() != was;
-        var generator = GeneratorVersion(run.Generator) != run.Version;
+        var below = inputs.Below;
+        var frameworks = below is not null && state.Frameworks.RuleFilesPrint(below.Types) != below.Frameworks;
+        var files = inputs.Files.Any(f => InputFingerprints.File(Modlist, f.Key) != f.Value) || inputs.Listings.Any(f => InputFingerprints.Listing(Modlist, f.Key) != f.Value);
         List<StaleReason> reasons =
         [
-            .. generator ? [StaleReason.Generator] : Array.Empty<StaleReason>(),
-            .. order ? [StaleReason.LoadOrder] : Array.Empty<StaleReason>(),
-            .. forms.Count > 0 ? [StaleReason.Records] : Array.Empty<StaleReason>(),
-            .. files.Count > 0 || listings.Count > 0 ? [StaleReason.Files] : Array.Empty<StaleReason>(),
+            .. GeneratorVersion(run.Generator) != run.Version ? [StaleReason.Generator] : Array.Empty<StaleReason>(),
+            .. below is not null && InputFingerprints.Plugins(Modlist.Data) != below.Plugins ? [StaleReason.LoadOrder] : Array.Empty<StaleReason>(),
+            .. below is not null && state.Replay.LayerPrints.Below(Counted(state.Project, layer), below.Types) != below.Layers ? [StaleReason.Records] : Array.Empty<StaleReason>(),
+            .. frameworks || files ? [StaleReason.Files] : Array.Empty<StaleReason>(),
         ];
-        return new Staleness(
-            reasons,
-            [
-                .. inputs.Asked.Where(a => generator || (order && a.Value.LoadOrder) || a.Value.Forms.Any(forms.Contains) || a.Value.Files.Any(files.Contains)
-                    || a.Value.Listings.Any(listings.Contains)).Select(a => a.Key),
-            ]);
+        return new Staleness(reasons);
     }
 
-    // the project as the layers below one run again leave the records asked about and those its last run read, with the project's dismissals;
-    // any other record read is replayed so on its own
-    private (ReplayResult Replay, Func<FormKey, IEnumerable<AppliedEdit>> Linked) Below(SessionState state, string again, IReadOnlyList<IRecordContext> records)
-    {
-        var actions = LayerOperations.Below(state.Project, again).Actions;
-        HashSet<FormKey> covered = [.. records.Select(r => r.FormKey), .. state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Forms.Keys ?? []];
-        var replay = _history.Trial(actions, covered).With(state.Replay.Dismissed, state.Replay);
-        var alone = new ConcurrentDictionary<FormKey, IReadOnlyList<AppliedEdit>>();
-        var trialing = new Lock();
-        return (replay, f => covered.Contains(f) ? replay.AllOn[f] : alone.GetOrAdd(f, k =>
-        {
-            lock (trialing)
-            {
-                return [.. _history.Trial(actions, new HashSet<FormKey> { k }).AllOn[k]];
-            }
-        }));
-    }
-
-    // the project's Edits on the records as the layers enabled in counted leave them, by record
-    private ILookup<FormKey, AppliedEdit> EditsThrough(Project counted, IReadOnlySet<FormKey> records)
+    /// <summary>The records a generated layer's run was asked about that read differently now: those whose own fingerprint changed when only the layers
+    /// below changed and some did, otherwise every one; none when the layer is not stale.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    public IReadOnlyList<FormKey> StaleRecords(string layer)
     {
         var state = _history.State;
-        var replay = counted.Enabled.Count == state.Project.Enabled.Count ? state.Replay : _history.Trial(counted.Actions, records);
-        return replay.ByLayer.SelectMany(l => l).ToLookup(e => e.Edit.Target);
+        if (state.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Run: { } run } || StalenessOf(state, layer, run) is not { Stale: true } staleness)
+        {
+            return [];
+        }
+        var asked = run.Inputs.Asked;
+        if (staleness.Reasons is not [StaleReason.Records])
+        {
+            return [.. asked.Keys];
+        }
+        var layers = Counted(state.Project, layer).ToHashSet(StringComparer.Ordinal);
+        _records.Resolve(asked.Keys);
+        List<FormKey> changed = [.. asked.Where(a => AskedPrint(state, layers, _records.Known(a.Key)) != a.Value).Select(a => a.Key)];
+        return changed.Count > 0 ? changed : [.. asked.Keys];
+    }
+
+    // the project as the layers below one run again leave the records asked about and every record those layers reach, with the project's dismissals;
+    // any other record read has no Edits from them
+    private (ReplayResult Replay, Func<FormKey, IEnumerable<AppliedEdit>> Linked) Below(SessionState state, string again, IReadOnlyList<IRecordContext> records)
+    {
+        var below = LayerOperations.Below(state.Project, again);
+        HashSet<FormKey> covered = [.. records.Select(r => r.FormKey), .. below.Enabled.SelectMany(l => state.Replay.ByLayer[l.Id]).Select(e => e.Edit.Target)];
+        var replay = _history.Trial(below.Actions, covered).With(state.Replay.Dismissed, state.Replay);
+        return (replay, f => covered.Contains(f) ? replay.AllOn[f] : []);
     }
 
     // the version a generator would run at now; null when it is gone
@@ -373,11 +389,16 @@ public sealed class ProjectSession
     /// <inheritdoc cref="SessionHistory.UnusedMask"/>
     public IReadOnlyList<MaskEntry> UnusedMask(string layer) => _history.UnusedMask(layer);
 
-    /// <summary>Inputs of reading the load order as a whole, as it stands now, such as a Synthesis patcher's.</summary>
-    public RunInputs LoadOrderInputs() => RunInputs.None with { LoadOrder = new InputFingerprints(Modlist, _records.Known, _ => []).LoadOrder() };
+    /// <summary>Inputs of a new layer reading every record as the modlist and the layers through the active one leave them, as they stand now, such as
+    /// a Synthesis patcher's.</summary>
+    public RunInputs NewLayerInputs()
+    {
+        var state = _history.State;
+        return RunInputs.None with { Below = BelowOf(state, Counted(state.Project, null), null) };
+    }
 
     /// <summary>Inputs of reading only these files, as their mods and stamps stand now.</summary>
-    public RunInputs FileInputs(IEnumerable<string> paths) => new InputFingerprints(Modlist, _records.Known, _ => []).OfFiles(paths);
+    public RunInputs FileInputs(IEnumerable<string> paths) => InputFingerprints.OfFiles(Modlist, paths);
 
     /// <summary>How many records the rule matches as the load order leaves them.</summary>
     public int Matching(Contract.Rules.Rule rule) => _intake.Matching(rule);

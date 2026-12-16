@@ -88,7 +88,7 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
                 ["project"] = source.Project,
                 ["settings"] = settings,
             };
-            var run = new LayerRun(source.Generator, patcher.Version, remembered, DateTimeOffset.Now) { Inputs = session.LoadOrderInputs() };
+            var run = new LayerRun(source.Generator, patcher.Version, remembered, DateTimeOffset.Now) { Inputs = session.NewLayerInputs() };
             return new GeneratedStep(source.Name, EspWriter.Id, run, actions) { Carried = stored };
         }
         finally

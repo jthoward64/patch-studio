@@ -58,7 +58,9 @@ internal sealed class SessionRecords(RecordResolver resolver, ModlistContext mod
         var found = resolver.Records(kind, summaries.Where(s => plugins.ContainsKey(s.FormKey)).DistinctBy(s => s.FormKey));
         foreach (var (key, record) in found)
         {
-            _contexts[key] = modlist.ContextOf(record, kind, plugins[key]);
+            // one read at the same time keeps its context; one remembered as not found is replaced
+            var context = modlist.ContextOf(record, kind, plugins[key]);
+            _contexts.AddOrUpdate(key, context, (_, kept) => kept ?? context);
         }
         return [.. summaries.Select(s => _contexts.GetValueOrDefault(s.FormKey)).OfType<IRecordContext>()];
     }

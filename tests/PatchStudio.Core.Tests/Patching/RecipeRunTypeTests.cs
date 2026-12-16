@@ -186,7 +186,7 @@ public sealed class RecipeRunTypeTests
     [Fact]
     public void AValueOfAnotherKindThanTheSettingsGivesItsDefault()
     {
-        var ask = new RecipeAsk(new HashSet<string>()) { Settings = new Dictionary<string, object> { ["strict"] = "yes", ["depth"] = 4.0 } };
+        var ask = new RecipeAsk(new TestModlist(Mutagen.Bethesda.GameRelease.SkyrimSE), new HashSet<string>()) { Settings = new Dictionary<string, object> { ["strict"] = "yes", ["depth"] = 4.0 } };
 
         ask.Value(Strict).ShouldBeFalse();
         ask.Value(new NumberSetting("depth", "Depth", 2, 0, 9)).ShouldBe(4.0);

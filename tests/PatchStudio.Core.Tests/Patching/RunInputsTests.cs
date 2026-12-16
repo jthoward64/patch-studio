@@ -78,6 +78,19 @@ public sealed class RunInputsTests
     }
 
     [Fact]
+    public void WhatAPatcherReadsThroughItsOwnModlistWhileAskedCountsForNoRecordAndSeesTheLoadOrder()
+    {
+        using var setup = new Setup();
+        setup.Session.Do([new AddRule(new Edit(setup.Recipe, new SetLink(RecordLink.WorkbenchKeyword, setup.Bench)))]);
+        setup.Reading.Indexing = true;
+
+        var inputs = setup.Run(null, setup.Cuirass).Inputs;
+
+        inputs.Below.ShouldNotBeNull().Types.ShouldBe(["Armor"]);
+        setup.Reading.Indexed.ShouldNotBeNull().Link(RecordLink.WorkbenchKeyword).ShouldNotBe(setup.Bench);
+    }
+
+    [Fact]
     public void AWeaponEditedBelowLeavesARunThatReadOnlyArmorFreshAndACraftingRecipeEditedBelowStalesOnlyTheRunThatReadOne()
     {
         using var setup = new Setup();
@@ -267,6 +280,11 @@ public sealed class RunInputsTests
 
         public bool Crafting { get; set; }
 
+        // whether the Recipe reads the crafting recipe through the patcher's own modlist, as a session-wide index would
+        public bool Indexing { get; set; }
+
+        public IRecordContext? Indexed { get; private set; }
+
         public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(modlist, this));
 
         private sealed class Session(IModlistContext modlist, Reading reading) : IPatcherSession
@@ -286,13 +304,17 @@ public sealed class RunInputsTests
 
             public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask)
             {
-                _ = modlist.Record(reading.Other, "Armor");
+                _ = ask.Modlist.Record(reading.Other, "Armor");
                 if (reading.Crafting)
                 {
-                    _ = modlist.Record(reading.CraftingRecipe, "ConstructibleObject");
+                    _ = ask.Modlist.Record(reading.CraftingRecipe, "ConstructibleObject");
                 }
-                _ = modlist.FileExists($"meshes/armory/{record.EditorId}.nif");
-                _ = modlist.FilesUnder("textures/armory").ToList();
+                _ = ask.Modlist.FileExists($"meshes/armory/{record.EditorId}.nif");
+                _ = ask.Modlist.FilesUnder("textures/armory").ToList();
+                if (reading.Indexing)
+                {
+                    reading.Indexed = modlist.Record(reading.CraftingRecipe, "ConstructibleObject");
+                }
                 return [];
             }
         }

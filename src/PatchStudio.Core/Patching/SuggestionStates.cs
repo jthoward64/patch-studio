@@ -53,13 +53,19 @@ public static class SuggestionStates
     /// <param name="sessions">The installed patchers.</param>
     /// <param name="replay">The Traits applied and suggestions dismissed.</param>
     /// <param name="records">The selected records, with runtime frameworks and the project's Edits applied, less any replaced.</param>
-    /// <param name="modlist">Resolves the keywords suggested Traits add.</param>
+    /// <param name="modlist">The modlist as the Recipes see it, on <see cref="RecipeAsk.Modlist"/>; resolves the keywords suggested Traits add.</param>
     /// <param name="ask">Which Recipes, and how.</param>
     /// <param name="done">Told how many records are done each time one is, from the thread that did it.</param>
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static IReadOnlyList<SuggestionState> For(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, IProgress<int>? done,
-        CancellationToken cancel = default)
+        CancellationToken cancel = default) =>
+        For(sessions, replay, records, modlist, ask, done, null, cancel);
+
+    // recorder: gathers what the Recipes read through the modlist each ask hands them
+    internal static IReadOnlyList<SuggestionState> For(
+        PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, SuggestionAsk ask, IProgress<int>? done,
+        InputRecorder? recorder, CancellationToken cancel)
     {
         ArgumentNullException.ThrowIfNull(ask);
         var recipes = ask.Recipes;
@@ -68,7 +74,7 @@ public static class SuggestionStates
         // a suggestion from the women's meshes and one from the men's are separate rows
         var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, int Pass, string? Clash), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
         var finished = 0;
-        foreach (var (record, found) in RecordsInParallel.Of(records, cancel).Select(r => (r, Finished(Suggest(sessions, groups, skipped, replay, ask, r, modlist, cancel)))))
+        foreach (var (record, found) in RecordsInParallel.Of(records, cancel).Select(r => (r, Finished(Suggest(sessions, groups, skipped, replay, ask, r, modlist, recorder, cancel)))))
         {
             foreach (var f in found)
             {
@@ -120,15 +126,18 @@ public static class SuggestionStates
     // record by record, so the coverage one record's Recipes share is still cached when the next Recipe asks
     private static List<Found> Suggest(
         PatcherSessions sessions, ILookup<string, SessionTrait> groups, ILookup<string, SessionTrait> skipped, ReplayResult replay, SuggestionAsk ask,
-        IRecordContext record, IModlistContext modlist, CancellationToken cancel)
+        IRecordContext record, IModlistContext modlist, InputRecorder? recorder, CancellationToken cancel)
     {
-        using var recording = InputRecorder.Asked(record);
         var recipes = ask.Recipes;
         var applied = (replay.Traits.GetValueOrDefault(record.FormKey)?.Keys ?? []).Where(t => !ask.Replaced.Contains(t)).ToHashSet(StringComparer.Ordinal);
         var appliedGroups = applied.Select(a => sessions.FindTrait(a)?.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
         // judged on the record as it stands, so one Recipe's suggestions do not skip another's
         var had = skipped.Where(g => g.Any(t => applied.Contains(t.QualifiedName) || Present(t, record))).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
-        var recipeAsk = new RecipeAsk(replay.DismissedFor(record.FormKey), ask.Running, ask.Sex) { Settings = ask.Picked, Replacing = ask.Replaced };
+        var recipeAsk = new RecipeAsk(recorder?.Asking(record, modlist) ?? modlist, replay.DismissedFor(record.FormKey), ask.Running, ask.Sex)
+        {
+            Settings = ask.Picked,
+            Replacing = ask.Replaced,
+        };
         var asks = recipes.Select(r => Untrusted.Holds(static (r, t) => r.RecordTypes.Contains(t), r.Recipe, record.RecordType)).ToList();
         List<Found> found = [];
         var context = record;

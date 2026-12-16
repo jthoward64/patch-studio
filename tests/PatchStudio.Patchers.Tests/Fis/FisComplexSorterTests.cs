@@ -30,7 +30,7 @@ public sealed class FisComplexSorterTests
         modlist.Files[PackFile] = Header + "[Rules.ARMO]\nEDID equals Gear_Bra = bra\n" + TagSet;
         var session = BuiltPatchers.Open("fis", modlist);
 
-        var suggestion = session.Recipes.Single().Suggest(modlist.Context(bra), RecipeAsk.Shown).ShouldHaveSingleItem();
+        var suggestion = session.Recipes.Single().Suggest(modlist.Context(bra), RecipeAsk.Shown(modlist)).ShouldHaveSingleItem();
 
         suggestion.ShouldBe(new Suggestion("fis:Bra", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini"));
         session.Traits.Single(t => t.Info.Name == "Bra").Expand(modlist.Context(bra)).ShouldBe(
@@ -56,9 +56,9 @@ public sealed class FisComplexSorterTests
         recipe.RecordTypes.ShouldContain("Message");
         recipe.RecordTypes.ShouldContain("Activator");
         session.Traits.Single(t => t.Info.Name == "Radio").AppliesTo(modlist.Context(station)).ShouldBeTrue();
-        recipe.Suggest(modlist.Context(station), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:Radio", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
-        recipe.Suggest(modlist.Context(beacon), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:Recruit", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
-        recipe.Suggest(modlist.Context(note), RecipeAsk.Shown).ShouldBeEmpty();
+        recipe.Suggest(modlist.Context(station), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Radio", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
+        recipe.Suggest(modlist.Context(beacon), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Recruit", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
+        recipe.Suggest(modlist.Context(note), RecipeAsk.Shown(modlist)).ShouldBeEmpty();
         session.Traits.Single(t => t.Info.Name == "Radio").Expand(modlist.Context(station)).ShouldBe(
         [
             new Edit(station.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Radio]")),
@@ -100,8 +100,8 @@ public sealed class FisComplexSorterTests
             + TagSet;
         var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
 
-        recipe.Suggest(modlist.Context(ring), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:Ring", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
-        recipe.Suggest(modlist.Context(hidden), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:Ring", "Takes slots 51")]);
+        recipe.Suggest(modlist.Context(ring), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Ring", "Complex Sorter rule in Complex Sorter/Plugins/Pack.ini")]);
+        recipe.Suggest(modlist.Context(hidden), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Ring", "Takes slots 51")]);
     }
 
     [Theory]
@@ -153,7 +153,7 @@ public sealed class FisComplexSorterTests
 
         var recipe = BuiltPatchers.Get("fis").Open(modlist, log).Session.ShouldNotBeNull().Recipes.Single();
 
-        recipe.Suggest(modlist.Context(item), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Hit");
+        recipe.Suggest(modlist.Context(item), RecipeAsk.Shown(modlist)).Single().Trait.ShouldBe("fis:Hit");
         log.Lines.ShouldHaveSingleItem().ShouldContain("Left out 6 Complex Sorter rules", Case.Sensitive);
     }
 
@@ -210,8 +210,8 @@ public sealed class FisComplexSorterTests
         modlist.Files[PackFile] = Header + "[Rules.WEAP]\n\"DNAM - Data\\Animation Type\" equals Grenade = ring\nINRD:link:EDID equals dn_Test = hit\n" + TagSet;
         var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
 
-        recipe.Suggest(modlist.Context(grenade), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Ring");
-        recipe.Suggest(modlist.Context(gun), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Hit");
+        recipe.Suggest(modlist.Context(grenade), RecipeAsk.Shown(modlist)).Single().Trait.ShouldBe("fis:Ring");
+        recipe.Suggest(modlist.Context(gun), RecipeAsk.Shown(modlist)).Single().Trait.ShouldBe("fis:Hit");
     }
 
     [Fact]
@@ -245,10 +245,10 @@ public sealed class FisComplexSorterTests
             new AddNamingRuleEntry(0, "[Hit]", [new KeywordForm(grip.FormKey), new KeywordForm(laser.FormKey)], Order: 1),
             new AddNamingRuleEntry(0, "[Clothes]", [], Order: 1),
         ]);
-        session.Recipes.Single().Suggest(context, RecipeAsk.Shown).ShouldBe([new Suggestion("fis:configuration", "Complex Sorter rules for dn_CommonGun")]);
+        session.Recipes.Single().Suggest(context, RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:configuration", "Complex Sorter rules for dn_CommonGun")]);
         var configured = EffectiveContext.Of(context, trait.Expand(context), modlist);
         trait.IsPresent(configured).ShouldBeTrue();
-        session.Recipes.Single().Suggest(configured, RecipeAsk.Shown).ShouldBeEmpty();
+        session.Recipes.Single().Suggest(configured, RecipeAsk.Shown(modlist)).ShouldBeEmpty();
         log.Lines.ShouldHaveSingleItem().ShouldContain("Left out 1 Complex Sorter rules", Case.Sensitive);
     }
 
@@ -266,7 +266,7 @@ public sealed class FisComplexSorterTests
         trait.Expand(modlist.Context(other)).Select(e => e.Change).ShouldBe([new AddNamingRuleEntry(0, "[Clothes]", [], Order: 1)]);
         trait.IsPresent(modlist.Context(held)).ShouldBeTrue();
         trait.IsPresent(modlist.Context(other)).ShouldBeFalse();
-        session.Recipes.Single().Suggest(modlist.Context(held), RecipeAsk.Shown).ShouldBeEmpty();
+        session.Recipes.Single().Suggest(modlist.Context(held), RecipeAsk.Shown(modlist)).ShouldBeEmpty();
     }
 
     [Fact]
@@ -310,7 +310,7 @@ public sealed class FisComplexSorterTests
         Suggested(bra, new() { ["own-rules"] = false }).ShouldBe(["fis:Bra"]);
 
         List<string> Suggested(Armor armor, Dictionary<string, object> settings) =>
-            [.. recipe.Suggest(modlist.Context(armor), RecipeAsks.Run() with { Settings = settings }).Select(s => s.Trait)];
+            [.. recipe.Suggest(modlist.Context(armor), RecipeAsks.Run(modlist) with { Settings = settings }).Select(s => s.Trait)];
     }
 
     [Fact]
@@ -323,9 +323,9 @@ public sealed class FisComplexSorterTests
         var modlist = Modlist();
         modlist.Files[PackFile] = Header + "[Rules.ARMO]\n* = bra\n" + TagSet;
         var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
-        var replacing = RecipeAsks.Run() with { Replacing = new HashSet<string> { "fis:Hat", "fis:Bra" } };
+        var replacing = RecipeAsks.Run(modlist) with { Replacing = new HashSet<string> { "fis:Hat", "fis:Bra" } };
 
-        recipe.Suggest(modlist.Context(bra), RecipeAsks.Run()).ShouldBeEmpty();
+        recipe.Suggest(modlist.Context(bra), RecipeAsks.Run(modlist)).ShouldBeEmpty();
         recipe.Suggest(modlist.Context(bra), replacing).Select(s => s.Trait).ShouldBe(["fis:Bra"]);
         recipe.Suggest(modlist.Context(hat), replacing).ShouldBeEmpty();
     }
@@ -351,7 +351,7 @@ public sealed class FisComplexSorterTests
     }
 
     private static string? Tag(TestModlist modlist, Armor item) =>
-        BuiltPatchers.Open("fis", modlist).Recipes.Single().Suggest(modlist.Context(item), RecipeAsk.Shown).SingleOrDefault()?.Trait["fis:".Length..];
+        BuiltPatchers.Open("fis", modlist).Recipes.Single().Suggest(modlist.Context(item), RecipeAsk.Shown(modlist)).SingleOrDefault()?.Trait["fis:".Length..];
 
     private Armor Armor(string editorId, int[] slots, int rating = 0, params string[] keywords)
     {

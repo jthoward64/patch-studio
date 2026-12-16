@@ -9,10 +9,15 @@ namespace PatchStudio.Patchers.Fis;
 
 /// <summary>An item's name as its instance naming rule builds it from the item's own keywords, and the tag keywords it carries.</summary>
 /// <remarks>Each rule set gives its first entry whose keywords the item has all of, before the name; keywords attached mods add in game are not known.</remarks>
+/// <param name="modlist">The modlist naming rules are read through.</param>
 internal sealed class FisInstanceNames(IModlistContext modlist)
 {
     // each record read once while its context lives, as a run asks every slot Trait of it and the Traits panel every record of each slot Trait
     private readonly ConditionalWeakTable<IRecordContext, Reading> _seen = [];
+    private readonly ConditionalWeakTable<IModlistContext, FisInstanceNames> _through = [];
+
+    /// <summary>The names as read through another modlist, such as <see cref="RecipeAsk.Modlist"/>.</summary>
+    public FisInstanceNames Through(IModlistContext seen) => ReferenceEquals(seen, modlist) ? this : _through.GetValue(seen, static m => new FisInstanceNames(m));
 
     /// <summary>Whether the item has a naming rule, which its FIS tags then go through.</summary>
     public bool Named(IRecordContext record) => Of(record).Named;

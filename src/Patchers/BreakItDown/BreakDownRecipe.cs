@@ -62,11 +62,11 @@ internal sealed class BreakDownRecipe(IModlistContext modlist) : IRecipe
     {
         ArgumentNullException.ThrowIfNull(record);
         ArgumentNullException.ThrowIfNull(ask);
-        if (ask.Records is not { } maker || string.IsNullOrEmpty(record.EditorId) || _recipes.For(record.FormKey) is not { } recipe
+        if (ask.Records is not { } maker || string.IsNullOrEmpty(record.EditorId) || _recipes.For(record.FormKey, ask.Modlist) is not { } recipe
             || (!ask.Value(_enchanted) && Enchanted(record))
-            || (!ask.Value(_daedric) && Uses(recipe, Daedric))
-            || (!ask.Value(_chitin) && Uses(recipe, Chitin))
-            || Breakdown.Of(recipe, _recipes, ask.Value(_strips)) is not { } breakdown)
+            || (!ask.Value(_daedric) && Uses(recipe, Daedric, ask.Modlist))
+            || (!ask.Value(_chitin) && Uses(recipe, Chitin, ask.Modlist))
+            || Breakdown.Of(recipe, ask.Modlist, ask.Value(_strips)) is not { } breakdown)
         {
             return [];
         }
@@ -94,8 +94,8 @@ internal sealed class BreakDownRecipe(IModlistContext modlist) : IRecipe
         return [.. changes.Select(c => new Edit(made, c))];
     }
 
-    private bool Uses(IRecordContext recipe, string[] editorIds) =>
-        (recipe.Ingredients ?? []).Any(i => _recipes.ItemOf(i.Item)?.EditorId is { } id && editorIds.Contains(id, StringComparer.Ordinal));
+    private static bool Uses(IRecordContext recipe, string[] editorIds, IModlistContext seen) =>
+        (recipe.Ingredients ?? []).Any(i => CraftingRecipes.ItemOf(i.Item, seen)?.EditorId is { } id && editorIds.Contains(id, StringComparer.Ordinal));
 
     private static bool Enchanted(IRecordContext record) => record.Record switch
     {

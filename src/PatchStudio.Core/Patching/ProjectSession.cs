@@ -214,14 +214,10 @@ public sealed class ProjectSession
     {
         var state = _history.State;
         var recorder = new InputRecorder();
-        RecipeRun run;
-        using (recorder.Recording())
-        {
-            var (replay, linked) = again is null ? (state.Replay, null) : Below(state, again, records);
-            run = RecipeRuns.Run(
-                state.Frameworks.Patchers, replay, records, Modlist, r => InstalledEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, Modlist.Release, again) : null, linked,
-                [.. _records.Created.Select(_records.Known).OfType<IRecordContext>()], cancel);
-        }
+        var view = ViewOf(state, _history.Below(state, again is null ? state.Project : LayerOperations.Below(state.Project, again, state.Frameworks.Order)));
+        var run = RecipeRuns.Run(
+            state.Frameworks.Patchers, view.Below.Of(records.Select(r => r.FormKey)), records, view, r => InstalledEffects(state, r), ask, done,
+            ask.Running ? new RunRecords(state.Project, Modlist.Release, again) : null, recorder, cancel);
         var reads = recorder.Reads.Values.ToList();
         var counted = Counted(state.Project, state.Frameworks.Order, again);
         var types = Types(reads.SelectMany(r => r.Types), again is null ? null : state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Below);
@@ -351,12 +347,8 @@ public sealed class ProjectSession
         return changed.Count > 0 ? changed : [.. asked.Keys];
     }
 
-    // the project as the layers below one run again leave the records asked about and every record read, with the project's dismissals
-    private (ReplayResult Replay, Func<FormKey, IEnumerable<AppliedEdit>> Linked) Below(SessionState state, string again, IReadOnlyList<IRecordContext> records)
-    {
-        var below = _history.Below(state, LayerOperations.Below(state.Project, again, state.Frameworks.Order));
-        return (below.Of(records.Select(r => r.FormKey)), below.On);
-    }
+    // the modlist as Recipes asked about records below a point see it
+    private LayerView ViewOf(SessionState state, LayersBelow below) => new(Modlist, below, _records.Known, r => InstalledEffects(state, r));
 
     // the layers a run counts: those below the layer run again, or for a new run those through the active one
     private LayersBelow Counting(SessionState state, string? again) => _history.Below(state, Kept(state.Project, state.Frameworks.Order, again));

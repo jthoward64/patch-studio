@@ -48,10 +48,12 @@ public interface IRecipe
     IEnumerable<Edit> Edits(IRecordContext record, RecipeAsk ask) => [];
 }
 
+/// <param name="Modlist">The modlist as the record asked about sees it: each record another links to as the layers below the run leave it, with what
+/// installed frameworks do to it, and the records those layers create; what is read through it counts as the run's input.</param>
 /// <param name="Dismissed">Qualified names the user dismissed for the record; not offered, and suggesting nothing in turn.</param>
 /// <param name="Running">Whether the user runs the Recipe, so it also suggests what it is less sure of; otherwise only what is shown always.</param>
 /// <param name="Sex">Whose meshes to measure; null for both.</param>
-public sealed record RecipeAsk(IReadOnlySet<string> Dismissed, bool Running = false, MaleFemaleGender? Sex = null)
+public sealed record RecipeAsk(IModlistContext Modlist, IReadOnlySet<string> Dismissed, bool Running = false, MaleFemaleGender? Sex = null)
 {
     /// <summary>The keywords the record carries only because other suggestions are assumed taken, to see what follows from them.</summary>
     public IReadOnlySet<FormKey> Assumed { get; init; } = new HashSet<FormKey>();
@@ -72,8 +74,8 @@ public sealed record RecipeAsk(IReadOnlySet<string> Dismissed, bool Running = fa
         where T : notnull =>
         Settings.TryGetValue((setting ?? throw new ArgumentNullException(nameof(setting))).Id, out var value) && value is T picked ? picked : setting.Default;
 
-    /// <summary>Always-on suggestions with nothing dismissed.</summary>
-    public static RecipeAsk Shown { get; } = new(new HashSet<string>());
+    /// <summary>Always-on suggestions with nothing dismissed, reading the modlist given.</summary>
+    public static RecipeAsk Shown(IModlistContext modlist) => new(modlist, new HashSet<string>());
 }
 
 /// <param name="Trait">The suggested Trait's qualified name.</param>

@@ -27,15 +27,15 @@ internal sealed record Breakdown(FormKey Bench, FormKey Gives, int Count)
     /// rack; null where it would give nothing.
     /// </summary>
     /// <param name="recipe">The recipe making the item.</param>
-    /// <param name="recipes">Reads its ingredients.</param>
+    /// <param name="seen">The modlist its ingredients are read through, as <see cref="RecipeAsk.Modlist"/>.</param>
     /// <param name="strips">When to give leather strips: <see cref="Strips"/>.</param>
-    public static Breakdown? Of(IRecordContext recipe, CraftingRecipes recipes, string strips)
+    public static Breakdown? Of(IRecordContext recipe, IModlistContext seen, string strips)
     {
         List<(FormKey Item, int Count)> smelted = [];
         var leather = 0;
         foreach (var ingredient in recipe.Ingredients ?? [])
         {
-            var editorId = recipes.ItemOf(ingredient.Item)?.EditorId ?? "";
+            var editorId = CraftingRecipes.ItemOf(ingredient.Item, seen)?.EditorId ?? "";
             if (editorId == "LeatherStrips")
             {
                 continue;

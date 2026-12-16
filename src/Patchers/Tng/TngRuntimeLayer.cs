@@ -103,7 +103,7 @@ internal sealed class TngRuntimeLayer(IModlistContext modlist, ModKey plugin, Tn
 
     // the plugin's own record gives it, rather than a framework or the project
     private bool PluginGivesSos(IRecordContext record) =>
-        EffectiveContext.From(record, modlist).Base.Keywords.Select(modlist.KeywordEditorId).OfType<string>().Any(IsSos);
+        modlist.Record(record.FormKey, record.RecordType) is { } own && own.Keywords.Select(modlist.KeywordEditorId).OfType<string>().Any(IsSos);
 
     private static bool IsSos(string editorId) => string.Equals(editorId, SosRevealing, StringComparison.OrdinalIgnoreCase);
 

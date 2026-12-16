@@ -20,24 +20,24 @@ internal static class ReEvaluateRules
 
     /// <param name="item">The item the recipe makes.</param>
     /// <param name="recipe">The recipe.</param>
-    /// <param name="recipes">Reads the recipe's ingredients and conditions.</param>
+    /// <param name="seen">The modlist the recipe's ingredients and conditions are read through, as <see cref="RecipeAsk.Modlist"/>.</param>
     /// <param name="rules">Condition, text, multiplier and else, per row.</param>
-    public static int Value(IRecordContext item, IRecordContext recipe, ForgeRecipes recipes, IReadOnlyList<TableRow> rules)
+    public static int Value(IRecordContext item, IRecordContext recipe, IModlistContext seen, IReadOnlyList<TableRow> rules)
     {
-        double value = recipes.Worth(recipe);
+        double value = ForgeRecipes.Worth(recipe, seen);
         ElseRows.Apply(
             // the script leaves out a row without text or multiplier before reading any
             rules.Where(r => r.Cells.Count == 4 && r.Cells[1].Length > 0 && r.Cells[2].Trim().Length > 0),
             r => r.Cells[3] == "true",
-            r => Matches(item, recipe, recipes, r.Cells[0], r.Cells[1]) && Scale(r.Cells[2], ref value));
+            r => Matches(item, recipe, seen, r.Cells[0], r.Cells[1]) && Scale(r.Cells[2], ref value));
         // Delphi turns a float into an integer with banker's rounding
         return (int)Math.Clamp(Math.Round(value, MidpointRounding.ToEven), 0, int.MaxValue);
     }
 
-    private static bool Matches(IRecordContext item, IRecordContext recipe, ForgeRecipes recipes, string condition, string text) => text.Length > 0 && condition switch
+    private static bool Matches(IRecordContext item, IRecordContext recipe, IModlistContext seen, string condition, string text) => text.Length > 0 && condition switch
     {
-        HasItem => recipes.HasItem(recipe, text),
-        HasPerkCondition => recipes.HasPerkCondition(recipe, text),
+        HasItem => ForgeRecipes.HasItem(recipe, text, seen),
+        HasPerkCondition => ForgeRecipes.HasPerkCondition(recipe, text, seen),
         HasKeyword => item.HasKeyword(text),
         NameContains => item.Name?.Contains(text, StringComparison.Ordinal) == true,
         EditorIdContains => item.EditorId?.Contains(text, StringComparison.Ordinal) == true,

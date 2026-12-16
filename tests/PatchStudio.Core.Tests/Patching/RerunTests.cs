@@ -43,6 +43,31 @@ public sealed class RerunTests
         Suggested(setup.Run("run", setup.Cuirass)).ShouldBe([("linking:copied", setup.Cuirass)]);
     }
 
+    [Fact]
+    public void ARerunSeesOnlyTheRecordsTheLayersBelowItCreateAndItsOwnKeepTheirFormKeys()
+    {
+        using var game = new SkyrimMo2();
+        var cuirass = game.Mod("Armory").Armors.AddNew("MadeCuirass").FormKey;
+        var making = new Making();
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [making]);
+        var low = new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, 0x900), "PS_Low");
+        session.Do([low]);
+        RecipeRun Run(string? again) =>
+            session.RunRecipes(session.Resolved([cuirass]), new SuggestionAsk([.. session.Patchers.Recipes], Running: true), null, again, TestContext.Current.CancellationToken);
+        var first = Run(null);
+        session.Generate("run", new GeneratedStep(
+            "Run", EspWriter.Id, new LayerRun(RecipeRunType.SuggestionsId, "x", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch), RecipeRuns.Actions([first])));
+        var own = first.Made.OfType<CreateRecord>().Single().Record;
+        session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
+        session.Do([new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, 0x901), "PS_High")]);
+        making.Seen.Clear();
+
+        var again = Run("run");
+
+        making.Seen.ShouldBe([low.Record]);
+        again.Made.OfType<CreateRecord>().Single().Record.ShouldBe(own);
+    }
+
     private static List<(string, FormKey)> Suggested(RecipeRun run) =>
         [.. run.Suggestions.SelectMany(s => s.Records.Select(r => (s.Trait.QualifiedName, r))).Order()];
 
@@ -82,16 +107,16 @@ public sealed class RerunTests
     {
         public PatcherManifest Manifest { get; } = new("linking", "Linking", new Version(1, 0), HostContract.Version);
 
-        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(modlist, boots, tag, copy, seen));
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(boots, tag, copy, seen));
 
-        private sealed class Session(IModlistContext modlist, FormKey boots, FormKey tag, FormKey copy, FormKey seen) : IPatcherSession
+        private sealed class Session(FormKey boots, FormKey tag, FormKey copy, FormKey seen) : IPatcherSession
         {
             public IReadOnlyList<ITrait> Traits { get; } = [new FakeKeywordTrait("tagged", tag), new FakeKeywordTrait("copied", copy)];
 
-            public IReadOnlyList<IRecipe> Recipes { get; } = [new Recipe(modlist, boots, tag, seen)];
+            public IReadOnlyList<IRecipe> Recipes { get; } = [new Recipe(boots, tag, seen)];
         }
 
-        private sealed class Recipe(IModlistContext modlist, FormKey boots, FormKey tag, FormKey seen) : IRecipe
+        private sealed class Recipe(FormKey boots, FormKey tag, FormKey seen) : IRecipe
         {
             IReadOnlySet<string> IRecipe.Traits { get; } = new HashSet<string> { "linking:tagged", "linking:copied" };
 
@@ -101,8 +126,43 @@ public sealed class RerunTests
 
             public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) =>
                 record.FormKey == boots ? [new Suggestion("linking:tagged", "boots")]
-                : modlist.Record(boots, "Armor") is { } linked && (linked.Keywords.Contains(tag) || linked.Keywords.Contains(seen)) ? [new Suggestion("linking:copied", "linked")]
+                : ask.Modlist.Record(boots, "Armor") is { } linked && (linked.Keywords.Contains(tag) || linked.Keywords.Contains(seen)) ? [new Suggestion("linking:copied", "linked")]
                 : [];
+        }
+    }
+
+    // makes a keyword of its own for each record, noting the project's keywords it sees
+    private sealed class Making : IPatcher
+    {
+        public PatcherManifest Manifest { get; } = new("making", "Making", new Version(1, 0), HostContract.Version);
+
+        public System.Collections.Concurrent.ConcurrentBag<FormKey> Seen { get; } = [];
+
+        public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(new Session(new Recipe(Seen)));
+
+        private sealed class Session(IRecipe recipe) : IPatcherSession
+        {
+            public IReadOnlyList<IRecipe> Recipes { get; } = [recipe];
+        }
+
+        private sealed class Recipe(System.Collections.Concurrent.ConcurrentBag<FormKey> seen) : IRecipe
+        {
+            IReadOnlySet<string> IRecipe.Traits { get; } = new HashSet<string>();
+
+            public RecipeInfo Info { get; } = new("makes", "Makes");
+
+            public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string> { "Armor" };
+
+            public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) => [];
+
+            public IEnumerable<Edit> Edits(IRecordContext record, RecipeAsk ask)
+            {
+                foreach (var form in ask.Modlist.Made("Keyword"))
+                {
+                    seen.Add(form);
+                }
+                return [new Edit(record.FormKey, new AddKeyword(new KeywordForm(ask.Records!.Make("Keyword", "PS_Own"))))];
+            }
         }
     }
 }

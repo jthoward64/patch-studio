@@ -78,6 +78,6 @@ internal sealed class FisAnimationsRecipe : IRecipe
             return [];
         }
         var shown = record.Name is { } name ? _config.Parse(name).First : null;
-        return FisClaim.Suggested(rules.Actions(record, [.. _kinds.Select(k => (k.Name, (object)ask.Value(k.Setting))), (VanillaName, ask.Value(_vanilla))], shown), ask);
+        return FisClaim.Suggested(rules.Actions(record, ask.Modlist, [.. _kinds.Select(k => (k.Name, (object)ask.Value(k.Setting))), (VanillaName, ask.Value(_vanilla))], shown), ask);
     }
 }

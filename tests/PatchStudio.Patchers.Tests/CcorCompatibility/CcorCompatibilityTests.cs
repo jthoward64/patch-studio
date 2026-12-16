@@ -176,6 +176,6 @@ public sealed class CcorCompatibilityTests
     private static List<Edit> Edits(IMajorRecordGetter recipe, TestModlist modlist)
     {
         var made = BuiltPatchers.Open("ccorcompatibility", modlist).Recipes.Single();
-        return [.. made.Edits(modlist.Context(recipe), new RecipeAsk(new HashSet<string>(), Running: true))];
+        return [.. made.Edits(modlist.Context(recipe), new RecipeAsk(modlist, new HashSet<string>(), Running: true))];
     }
 }

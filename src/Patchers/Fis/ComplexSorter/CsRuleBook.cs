@@ -26,7 +26,8 @@ internal sealed class CsRuleBook
 
     private readonly IModlistContext _modlist;
     private readonly Action<string, Exception> _unread;
-    private readonly CsLinks _links;
+    // by the modlist a Recipe reads through
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<IModlistContext, CsLinks> _links = [];
     private readonly List<CsPlugin> _active;
     private readonly List<CsPlugin> _runnable;
     private readonly ConcurrentDictionary<string, CsIni?> _ruleFiles = new(StringComparer.OrdinalIgnoreCase);
@@ -44,7 +45,6 @@ internal sealed class CsRuleBook
         IModlistContext modlist, Action<string, Exception> unread, CsTargets targets, List<CsPlugin> active, List<CsPlugin> runnable, CsTagSet tags, string tagSet, IReadOnlyList<string> tagSets)
     {
         (_modlist, _unread, Targets, _active, _runnable, _tags, TagSet, TagSets) = (modlist, unread, targets, active, runnable, tags, tagSet, tagSets);
-        _links = new CsLinks(modlist);
         _namingRules = new(NamingRegistry);
     }
 
@@ -182,9 +182,10 @@ internal sealed class CsRuleBook
     /// <summary>The tag item sorting gives a record of any type, and the file of the rule that decided it; null for none.</summary>
     /// <param name="record">The record.</param>
     /// <param name="settings">The run's setting values by id; a plugin setting not among them takes its default.</param>
-    public (string Tag, string File)? Tag(IRecordContext record, IReadOnlyDictionary<string, object> settings)
+    /// <param name="seen">The modlist the record's links are read through, as <see cref="RecipeAsk.Modlist"/>.</param>
+    public (string Tag, string File)? Tag(IRecordContext record, IReadOnlyDictionary<string, object> settings, IModlistContext seen)
     {
-        if (_links.For(record) is not { } item || Run(item, CsNames.ItemSorterTags, settings, ("", _active), null) is not var (ident, file) || ident is "" or "IGNORE")
+        if (Links(seen).For(record) is not { } item || Run(item, CsNames.ItemSorterTags, settings, ("", _active), null) is not var (ident, file) || ident is "" or "IGNORE")
         {
             return null;
         }
@@ -203,12 +204,14 @@ internal sealed class CsRuleBook
     /// <param name="record">The record.</param>
     /// <param name="plugin">The plugin, one of <see cref="Plugins"/>.</param>
     /// <param name="settings">The run's setting values by id; a plugin setting not among them takes its default.</param>
+    /// <param name="seen">The modlist the record's links are read through, as <see cref="RecipeAsk.Modlist"/>.</param>
     /// <param name="shown">The tag the item shows, without its brackets; item sorting goes on from an ident the tag set gives it, unless the
     /// ident its rules find already resolves to it.</param>
-    public IReadOnlyList<(string Trait, string File)> Actions(IRecordContext record, CsPlugin plugin, IReadOnlyDictionary<string, object> settings, string? shown = null)
+    public IReadOnlyList<(string Trait, string File)> Actions(
+        IRecordContext record, CsPlugin plugin, IReadOnlyDictionary<string, object> settings, IModlistContext seen, string? shown = null)
     {
         var applied = new List<(CsEdit Edit, CsRuleSet Set)>();
-        if (_links.For(record) is { } item)
+        if (Links(seen).For(record) is { } item)
         {
             List<CsPlugin> running = [.. _runnable.Where(p => p == plugin || _active.Contains(p))];
             // a task its own rules change nothing of the record's type in needs no run
@@ -219,6 +222,8 @@ internal sealed class CsRuleBook
         }
         return [.. applied.Where(a => a.Set.Plugin == plugin.Id && Targets.Of(a.Edit) is not null).Select(a => (a.Edit.Trait, a.Set.File))];
     }
+
+    private CsLinks Links(IModlistContext seen) => _links.GetValue(seen, static m => new CsLinks(m));
 
     // the task's prefilters keep the record, the first set giving an ident decides, and after-match sets may change it; without Complex
     // Sorter's own item sorting plugin, item sorting keeps a record no prefilter decides, as that plugin would

@@ -3,51 +3,57 @@
 
 using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>What one run read of the modlist while asking Recipes about each record, gathered as the session's modlist answers.</summary>
-/// <remarks>The run and the record being asked about are ambient, flowing into the work a Recipe starts, so patchers report nothing themselves.</remarks>
+/// <summary>What one run read of the modlist while asking Recipes about each record, gathered through the modlist each ask hands them.</summary>
 internal sealed class InputRecorder
 {
-    private static readonly AsyncLocal<InputRecorder?> Running = new();
-    private static readonly AsyncLocal<RecordReads?> Asking = new();
-
     private readonly ConcurrentDictionary<FormKey, RecordReads> _reads = new();
 
     /// <summary>What was read while asked about each record, by the record.</summary>
     public IReadOnlyDictionary<FormKey, RecordReads> Reads => _reads;
 
-    /// <summary>Records what is read from here on, on this flow of work, until disposed.</summary>
-    public IDisposable Recording()
+    /// <summary>The modlist as Recipes asked about the record read it, what is read through it counted as read for the record.</summary>
+    public IModlistContext Asking(IRecordContext record, IModlistContext modlist)
     {
-        var before = Running.Value;
-        Running.Value = this;
-        return new Restore(() => Running.Value = before);
-    }
-
-    /// <summary>Counts what is read from here on as read for the record, while a run records, until disposed.</summary>
-    public static IDisposable Asked(Contract.IRecordContext record)
-    {
-        if (Running.Value is not { } run)
-        {
-            return Restore.Nothing;
-        }
-        var before = Asking.Value;
-        var reads = run._reads.GetOrAdd(record.FormKey, r => new RecordReads(r));
+        var reads = _reads.GetOrAdd(record.FormKey, r => new RecordReads(r));
         reads.Type(record.RecordType);
-        Asking.Value = reads;
-        return new Restore(() => Asking.Value = before);
+        return new Recorded(modlist, reads);
     }
 
-    /// <summary>Where the modlist reports a read; null when nothing records.</summary>
-    public static RecordReads? Current => Asking.Value;
-
-    private sealed class Restore(Action undo) : IDisposable
+    private sealed class Recorded(IModlistContext modlist, RecordReads reads) : ForwardedModlist(modlist)
     {
-        public static readonly IDisposable Nothing = new Restore(() => { });
+        public override IRecordContext? Record(FormKey form, string recordType)
+        {
+            reads.Type(recordType);
+            return Inner.Record(form, recordType);
+        }
 
-        public void Dispose() => undo();
+        public override IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType)
+        {
+            reads.Type(recordType);
+            return Inner.KeywordsUsedOn(recordType);
+        }
+
+        public override bool FileExists(string path)
+        {
+            reads.File(path);
+            return Inner.FileExists(path);
+        }
+
+        public override Stream? OpenFile(string path)
+        {
+            reads.File(path);
+            return Inner.OpenFile(path);
+        }
+
+        public override IEnumerable<string> FilesUnder(string folder, bool nested = true)
+        {
+            reads.Listing(folder);
+            return Inner.FilesUnder(folder, nested);
+        }
     }
 }
 

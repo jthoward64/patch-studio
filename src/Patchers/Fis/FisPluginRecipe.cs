@@ -29,7 +29,7 @@ internal sealed class FisPluginRecipe(CsPlugin plugin, CsRuleBook book) : IRecip
 
     public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) =>
         ask.Running
-            ? book.Actions(record, plugin, ask.Settings).DistinctBy(a => a.Trait).Where(a => !ask.Dismissed.Contains(Qualified(a.Trait)))
+            ? book.Actions(record, plugin, ask.Settings, ask.Modlist).DistinctBy(a => a.Trait).Where(a => !ask.Dismissed.Contains(Qualified(a.Trait)))
                 .Select(a => new Suggestion(Qualified(a.Trait), Strings.FormatReasonComplexSorter(a.File)))
             : [];
 

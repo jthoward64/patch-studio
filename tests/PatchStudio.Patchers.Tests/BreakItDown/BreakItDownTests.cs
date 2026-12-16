@@ -157,7 +157,7 @@ public sealed class BreakItDownTests
     {
         var recipe = BuiltPatchers.Open("breakitdown", modlist).Recipes.Single();
         var maker = new Maker();
-        var ask = new RecipeAsk(new HashSet<string>(), Running: true) { Settings = settings, Records = maker };
+        var ask = new RecipeAsk(modlist, new HashSet<string>(), Running: true) { Settings = settings, Records = maker };
         var edits = records.SelectMany(r => recipe.Edits(modlist.Context(r), ask)).ToList();
         return maker.Made.ToDictionary(m => m.Key, m => edits.Where(e => e.Target == m.Value).Select(e => e.Change).ToList());
     }

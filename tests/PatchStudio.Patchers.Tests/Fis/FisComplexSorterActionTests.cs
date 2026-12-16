@@ -123,7 +123,7 @@ public sealed class FisComplexSorterActionTests
         Suggested(eco, modlist, suit, ("eco-armor-entry", false)).Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.InstanceNamingRule.dn_CommonArmor"]);
         Suggested(eco, modlist, suit, ("eco-armor-entry", false), ("eco-armor-naming", false)).ShouldBeEmpty();
         Suggested(eco, modlist, suit, ("eco-weapon-entry", false), ("eco-weapon-naming", false)).Count.ShouldBe(2);
-        eco.Suggest(modlist.Context(suit), RecipeAsk.Shown).ShouldBeEmpty();
+        eco.Suggest(modlist.Context(suit), RecipeAsk.Shown(modlist)).ShouldBeEmpty();
         eco.Suggest(modlist.Context(suit), RecipeAsks.Run(EntryPoint)).Select(s => s.Trait).ShouldNotContain(EntryPoint);
     }
 
@@ -341,7 +341,7 @@ public sealed class FisComplexSorterActionTests
         var recipes = BuiltPatchers.Open("fis", modlist).Recipes;
         var angel = recipes.Single(r => r.Type?.Id == "fis:animations");
         List<string> Run(Ingestible food, params (string, object)[] settings) =>
-            [.. angel.Suggest(modlist.Context(food), RecipeAsks.Run() with { Settings = settings.ToDictionary(s => s.Item1, s => s.Item2) }).Select(s => s.Trait)];
+            [.. angel.Suggest(modlist.Context(food), RecipeAsks.Run(modlist) with { Settings = settings.ToDictionary(s => s.Item1, s => s.Item2) }).Select(s => s.Trait)];
 
         Run(stew).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword", "fis:ComplexSorter.Keyword.HC_SustenanceType_QuenchesThirst"]);
         Run(bowl).ShouldBe(["fis:ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword"]);
@@ -353,7 +353,7 @@ public sealed class FisComplexSorterActionTests
         angel.Settings.OfType<ToggleSetting>().Select(t => (t.Id, t.Default)).ShouldBe(
             [("animate-food", true), ("animate-drink", false), ("animate-aid", false), ("animate-chems", false), ("animate-vanilla", false)]);
         recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:AngelALCHEnhandIAF");
-        recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting).Suggest(modlist.Context(stew), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Soup");
+        recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting).Suggest(modlist.Context(stew), RecipeAsk.Shown(modlist)).Single().Trait.ShouldBe("fis:Soup");
         recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:tagger");
         DeclaredTypes.ShouldCover(BuiltPatchers.Open("fis", modlist).Traits.Single(t => t.Info.Name == "ComplexSorter.Keyword.IAF_EatSoupBowl_Keyword"), modlist, _game, iaf, _mod);
     }
@@ -480,7 +480,7 @@ public sealed class FisComplexSorterActionTests
             """;
         var animations = BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == "fis:animations");
         List<string> Run(Ingestible food, params (string, object)[] settings) =>
-            [.. animations.Suggest(modlist.Context(food), RecipeAsks.Run() with { Settings = settings.ToDictionary(s => s.Item1, s => s.Item2) }).Select(s => s.Trait)];
+            [.. animations.Suggest(modlist.Context(food), RecipeAsks.Run(modlist) with { Settings = settings.ToDictionary(s => s.Item1, s => s.Item2) }).Select(s => s.Trait)];
 
         (animations.Type!.DisplayName, animations.RecordTypes.Single()).ShouldBe(("Animations", "Ingestible"));
         Choice(animations).ShouldBe(("animation-rules", "Rules", "cpp_immAniFwPatcher", "Which Complex Sorter plugin's rules choose the animations",
@@ -500,7 +500,7 @@ public sealed class FisComplexSorterActionTests
 
         // the item as a layer that tagged it by hand leaves it
         List<string> Shown(Ingestible food, string name) =>
-            [.. animations.Suggest(EffectiveContext.Of(modlist.Context(food), [new Edit(food.FormKey, new SetName(name))], modlist), RecipeAsks.Run()).Select(s => s.Trait)];
+            [.. animations.Suggest(EffectiveContext.Of(modlist.Context(food), [new Edit(food.FormKey, new SetName(name))], modlist), RecipeAsks.Run(modlist)).Select(s => s.Trait)];
     }
 
     [Theory]
@@ -513,7 +513,7 @@ public sealed class FisComplexSorterActionTests
         var modlist = Modlist();
         modlist.Files[EcoFile] = $"[Plugin]\nid = test\nactiveDefault = true\ntask = Test\n[Rules.ARMO.prefilter]\n* = KEEP\n[Rules.ARMO]\n{condition} = SPECIAL:AddKeyword:ArmorTypePower\n";
 
-        BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == "fis:cs:test").Suggest(modlist.Context(suit), RecipeAsks.Run()).Count().ShouldBe(holds ? 1 : 0);
+        BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == "fis:cs:test").Suggest(modlist.Context(suit), RecipeAsks.Run(modlist)).Count().ShouldBe(holds ? 1 : 0);
     }
 
     [Fact]
@@ -524,7 +524,7 @@ public sealed class FisComplexSorterActionTests
         modlist.Files[EcoFile] = "[Plugin]\nid = test\nactiveDefault = true\ntask = Test\n[Rules.ARMO.prefilter]\n* = KEEP\n[Rules.ARMO]\n"
             + "FULL exists = SPECIAL:AddKeyword:ArmorTypePower\nfull exists = SPECIAL:AddKeyword:ECO_HasEntryPoint\n";
 
-        BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == "fis:cs:test").Suggest(modlist.Context(suit), RecipeAsks.Run())
+        BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == "fis:cs:test").Suggest(modlist.Context(suit), RecipeAsks.Run(modlist))
             .Select(s => s.Trait).ShouldBe(["fis:ComplexSorter.Keyword.ArmorTypePower"]);
     }
 
@@ -550,7 +550,7 @@ public sealed class FisComplexSorterActionTests
     private static IRecipe Eco(TestModlist modlist) => BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == EcoType);
 
     private static List<Suggestion> Suggested(IRecipe recipe, TestModlist modlist, IMajorRecordGetter record, params (string Name, object Value)[] picked) =>
-        [.. recipe.Suggest(modlist.Context(record), RecipeAsks.Run() with { Settings = picked.ToDictionary(p => p.Name, p => p.Value) })];
+        [.. recipe.Suggest(modlist.Context(record), RecipeAsks.Run(modlist) with { Settings = picked.ToDictionary(p => p.Name, p => p.Value) })];
 
     // the record as Edits of an earlier layer leave it
     private static List<string> Traits(IRecipe recipe, TestModlist modlist, IMajorRecordGetter record, params Change[] changes) => Traits(recipe, modlist, record, [], changes);
@@ -558,7 +558,7 @@ public sealed class FisComplexSorterActionTests
     private static List<string> Traits(IRecipe recipe, TestModlist modlist, IMajorRecordGetter record, (string Name, object Value)[] picked, params Change[] changes) =>
         [.. recipe.Suggest(
             EffectiveContext.Of(modlist.Context(record), changes.Select(c => new Edit(record.FormKey, c)), modlist),
-            RecipeAsks.Run() with { Settings = picked.ToDictionary(p => p.Name, p => p.Value) }).Select(s => s.Trait)];
+            RecipeAsks.Run(modlist) with { Settings = picked.ToDictionary(p => p.Name, p => p.Value) }).Select(s => s.Trait)];
 
     private Armor Suit(string editorId)
     {

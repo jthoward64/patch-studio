@@ -123,7 +123,7 @@ public sealed class ReEvaluatorTests
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, _game, _mod, _later);
         var recipe = BuiltPatchers.Open("reevaluator", modlist).Recipes.Single();
-        var ask = new RecipeAsk(new HashSet<string>(), Running: true) { Settings = settings ?? new Dictionary<string, object>() };
+        var ask = new RecipeAsk(modlist, new HashSet<string>(), Running: true) { Settings = settings ?? new Dictionary<string, object>() };
         return [.. records.SelectMany(r => recipe.Edits(modlist.Context(r), ask))];
     }
 }

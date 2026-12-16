@@ -51,7 +51,7 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public string? KeywordType(FormKey keyword) => modlist.KeywordType(keyword);
 
     /// <inheritdoc/>
-    public IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => modlist.KeywordsUsedOn(recordType);
+    public virtual IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => modlist.KeywordsUsedOn(recordType);
 
     /// <inheritdoc/>
     public bool? IsRecordType(FormKey form, string recordType) => modlist.IsRecordType(form, recordType);
@@ -69,7 +69,7 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public IReadOnlyList<FormKey>? FormsOf(string recordType) => modlist.FormsOf(recordType);
 
     /// <inheritdoc/>
-    public IReadOnlyList<FormKey> Made(string recordType) => modlist.Made(recordType);
+    public virtual IReadOnlyList<FormKey> Made(string recordType) => modlist.Made(recordType);
 
     /// <inheritdoc/>
     public int? ObjectModPropertyId(string recordType, string name) => modlist.ObjectModPropertyId(recordType, name);

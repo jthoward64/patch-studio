@@ -53,7 +53,7 @@ internal sealed class FisEcoRecipe : IRecipe
 
     public IEnumerable<Suggestion> Suggest(IRecordContext record, RecipeAsk ask) =>
         ask.Running && RecordTypes.Contains(record.RecordType)
-            ? FisClaim.Suggested(_claim.Actions(record, _toggles.Select(t => (t.Name, (object)ask.Value(t.Setting)))).Select(a => (Shared(a.Trait), a.File)), ask)
+            ? FisClaim.Suggested(_claim.Actions(record, ask.Modlist, _toggles.Select(t => (t.Name, (object)ask.Value(t.Setting)))).Select(a => (Shared(a.Trait), a.File)), ask)
             : [];
 
     private static string Shared(string trait) =>

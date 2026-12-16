@@ -28,9 +28,9 @@ public sealed class FisComplexSorterToolTests
         modlist.Files["Complex Sorter/Plugins/Replaced.ini"] = "[Plugin]\nid = replaced\nname = New\ntype = pluginRecordModifier\ntask = Other\n";
         var recipes = BuiltPatchers.Open("fis", modlist).Recipes;
 
-        recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting).Suggest(modlist.Context(bra), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Bra");
+        recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting).Suggest(modlist.Context(bra), RecipeAsk.Shown(modlist)).Single().Trait.ShouldBe("fis:Bra");
         var marker = recipes.Single(r => r.Type?.Id == "fis:cs:marker");
-        marker.Suggest(modlist.Context(bra), RecipeAsks.Run()).ShouldBe(
+        marker.Suggest(modlist.Context(bra), RecipeAsks.Run(modlist)).ShouldBe(
             [new Suggestion("fis:ComplexSorter.Keyword.Kw_Added", "Complex Sorter rule in M8r Complex Item Sorter/Plugins/Marker.ini")]);
         recipes.ShouldNotContain(r => r.Type!.Id == "fis:cs:replaced");
     }
@@ -52,11 +52,11 @@ public sealed class FisComplexSorterToolTests
         var sorting = recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting);
         var marker = recipes.Single(r => r.Type?.Id == "fis:cs:marker");
 
-        sorting.Suggest(modlist.Context(bra), RecipeAsk.Shown).Single().Trait.ShouldBe("fis:Bra");
+        sorting.Suggest(modlist.Context(bra), RecipeAsk.Shown(modlist)).Single().Trait.ShouldBe("fis:Bra");
         sorting.Settings.OfType<ChoiceSetting>().Single().Choices[0].Label.ShouldBe("As set in Complex Sorter (Mine)");
         marker.Settings.ShouldBe([new ToggleSetting("marker:bMark", "Mark", false), new NumberSetting("marker:fLevel", "Level", 12, int.MinValue, int.MaxValue)]);
-        marker.Suggest(modlist.Context(bra), RecipeAsks.Run()).ShouldBeEmpty();
-        marker.Suggest(modlist.Context(bra), RecipeAsks.Run() with { Settings = new Dictionary<string, object> { ["marker:bMark"] = true } }).Single().Trait.ShouldBe("fis:ComplexSorter.Keyword.Kw_Added");
+        marker.Suggest(modlist.Context(bra), RecipeAsks.Run(modlist)).ShouldBeEmpty();
+        marker.Suggest(modlist.Context(bra), RecipeAsks.Run(modlist) with { Settings = new Dictionary<string, object> { ["marker:bMark"] = true } }).Single().Trait.ShouldBe("fis:ComplexSorter.Keyword.Kw_Added");
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class FisComplexSorterToolTests
     }
 
     private static string? Tag(TestModlist modlist, Armor item) =>
-        BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting).Suggest(modlist.Context(item), RecipeAsk.Shown).SingleOrDefault()?.Trait["fis:".Length..];
+        BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == RecipeType.ItemSorting).Suggest(modlist.Context(item), RecipeAsk.Shown(modlist)).SingleOrDefault()?.Trait["fis:".Length..];
 
     private Armor Armor(string editorId)
     {

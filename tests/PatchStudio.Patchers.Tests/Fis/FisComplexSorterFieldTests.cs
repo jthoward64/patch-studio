@@ -150,12 +150,12 @@ public sealed class FisComplexSorterFieldTests
     }
 
     private static string? Tag(TestModlist modlist, IMajorRecordGetter item) =>
-        BuiltPatchers.Open("fis", modlist).Recipes.Single().Suggest(modlist.Context(item), RecipeAsk.Shown).SingleOrDefault()?.Trait["fis:".Length..];
+        BuiltPatchers.Open("fis", modlist).Recipes.Single().Suggest(modlist.Context(item), RecipeAsk.Shown(modlist)).SingleOrDefault()?.Trait["fis:".Length..];
 
     // the item as Edits of an earlier layer leave it
     private static string? Tag(TestModlist modlist, IMajorRecordGetter item, params Change[] changes) =>
         BuiltPatchers.Open("fis", modlist).Recipes.Single()
-            .Suggest(EffectiveContext.Of(modlist.Context(item), changes.Select(c => new Edit(item.FormKey, c)), modlist), RecipeAsk.Shown).SingleOrDefault()?.Trait["fis:".Length..];
+            .Suggest(EffectiveContext.Of(modlist.Context(item), changes.Select(c => new Edit(item.FormKey, c)), modlist), RecipeAsk.Shown(modlist)).SingleOrDefault()?.Trait["fis:".Length..];
 
     // a record of each type the theory reads, by name with the section sorting it, with the game master's forms at their own IDs so their runtime form IDs show in link text
     private Dictionary<string, (string Section, IMajorRecordGetter Record)> Items()

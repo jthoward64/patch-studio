@@ -10,23 +10,23 @@ using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.ReEvaluator;
 
-/// <summary>The forge's recipes and what their ingredients and conditions say.</summary>
+/// <summary>The forge's recipes and what their ingredients and conditions say, as the modlist a Recipe is asked through gives them.</summary>
 internal sealed class ForgeRecipes(IModlistContext modlist)
 {
     private readonly CraftingRecipes _recipes = new(modlist, new HashSet<string>(["CraftingSmithingForge"], StringComparer.Ordinal));
 
     /// <summary>The recipe that makes the item at the forge; the one latest in the load order where several do.</summary>
-    public IRecordContext? For(FormKey item) => _recipes.For(item);
+    public IRecordContext? For(FormKey item, IModlistContext seen) => _recipes.For(item, seen);
 
-    /// <summary>What the recipe's ingredients are worth together: each one's value as the load order leaves it times its count.</summary>
-    public long Worth(IRecordContext recipe) =>
-        (recipe.Ingredients ?? []).Sum(i => i.Count * (long)(_recipes.ItemOf(i.Item)?.Field(RecordField.Value) ?? 0));
+    /// <summary>What the recipe's ingredients are worth together: each one's value times its count.</summary>
+    public static long Worth(IRecordContext recipe, IModlistContext seen) =>
+        (recipe.Ingredients ?? []).Sum(i => i.Count * (long)(CraftingRecipes.ItemOf(i.Item, seen)?.Field(RecordField.Value) ?? 0));
 
     /// <summary>Whether the recipe has the ingredient of the editor ID, matching case.</summary>
-    public bool HasItem(IRecordContext recipe, string editorId) =>
-        (recipe.Ingredients ?? []).Any(i => _recipes.ItemOf(i.Item)?.EditorId == editorId);
+    public static bool HasItem(IRecordContext recipe, string editorId, IModlistContext seen) =>
+        (recipe.Ingredients ?? []).Any(i => CraftingRecipes.ItemOf(i.Item, seen)?.EditorId == editorId);
 
     /// <summary>Whether a condition of the recipe asks for the perk of the editor ID, matching case.</summary>
-    public bool HasPerkCondition(IRecordContext recipe, string editorId) =>
-        (recipe.Conditions ?? []).Any(c => c.Function == "HasPerk" && c.Parameter is { } perk && modlist.Record(perk, "Perk")?.EditorId == editorId);
+    public static bool HasPerkCondition(IRecordContext recipe, string editorId, IModlistContext seen) =>
+        (recipe.Conditions ?? []).Any(c => c.Function == "HasPerk" && c.Parameter is { } perk && seen.Record(perk, "Perk")?.EditorId == editorId);
 }

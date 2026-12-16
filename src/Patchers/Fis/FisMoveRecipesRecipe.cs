@@ -95,6 +95,6 @@ internal sealed class FisMoveRecipesRecipe : IRecipe
             ("bNoVanillaItems", ask.Value(_ignoreVanilla)),
             ("bFromChemistryStationOnly", ask.Value(_chemOnly)),
         ];
-        return FisClaim.Suggested(target.Actions(record, values), ask);
+        return FisClaim.Suggested(target.Actions(record, ask.Modlist, values), ask);
     }
 }

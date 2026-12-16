@@ -28,7 +28,7 @@ public sealed class FisRecipeTests
         var modlist = Modlist();
         var session = BuiltPatchers.Open("fis", modlist);
 
-        var suggestion = session.Recipes.ShouldHaveSingleItem().Suggest(modlist.Context(gun), RecipeAsk.Shown).ShouldHaveSingleItem();
+        var suggestion = session.Recipes.ShouldHaveSingleItem().Suggest(modlist.Context(gun), RecipeAsk.Shown(modlist)).ShouldHaveSingleItem();
 
         suggestion.ShouldBe(new Suggestion("fis:Shotgun", "Has the ma_DoubleBarrelShotgun keyword"));
         session.Traits.Single(t => "fis:" + t.Info.Name == suggestion.Trait).Expand(modlist.Context(gun)).ShouldBe(
@@ -76,8 +76,8 @@ public sealed class FisRecipeTests
 
         recipe.Type.ShouldNotBeNull().Id.ShouldBe(RecipeType.ItemSorting);
         recipe.RecordTypes.ShouldContain("LeveledItem");
-        recipe.Suggest(modlist.Context(torso), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:PowerTorso", "Has the ArmorTypePower keyword")]);
-        recipe.Suggest(modlist.Context(combat), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:SetCombat", "Has the dn_armor_Combat keyword")]);
+        recipe.Suggest(modlist.Context(torso), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:PowerTorso", "Has the ArmorTypePower keyword")]);
+        recipe.Suggest(modlist.Context(combat), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:SetCombat", "Has the dn_armor_Combat keyword")]);
     }
 
     [Fact]
@@ -92,10 +92,10 @@ public sealed class FisRecipeTests
         var modlist = Modlist();
         var recipe = BuiltPatchers.Open("fis", modlist).Recipes.Single();
 
-        recipe.Suggest(modlist.Context(tagged), RecipeAsk.Shown).ShouldBeEmpty();
-        recipe.Suggest(modlist.Context(hidden), RecipeAsk.Shown).ShouldBeEmpty();
-        recipe.Suggest(modlist.Context(dismissed), new RecipeAsk(new HashSet<string> { "fis:Ring" })).ShouldBeEmpty();
-        recipe.Suggest(modlist.Context(skin), RecipeAsk.Shown).ShouldBeEmpty();
+        recipe.Suggest(modlist.Context(tagged), RecipeAsk.Shown(modlist)).ShouldBeEmpty();
+        recipe.Suggest(modlist.Context(hidden), RecipeAsk.Shown(modlist)).ShouldBeEmpty();
+        recipe.Suggest(modlist.Context(dismissed), new RecipeAsk(modlist, new HashSet<string> { "fis:Ring" })).ShouldBeEmpty();
+        recipe.Suggest(modlist.Context(skin), RecipeAsk.Shown(modlist)).ShouldBeEmpty();
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class FisRecipeTests
         var session = BuiltPatchers.Open("fis", modlist);
         var trait = session.Traits.Single(t => t.Info.Name == "Shotgun");
 
-        session.Recipes.Single().Suggest(modlist.Context(outer), RecipeAsk.Shown).ShouldBe([new Suggestion("fis:Shotgun", "Hands out Double-Barrel Shotgun")]);
+        session.Recipes.Single().Suggest(modlist.Context(outer), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Shotgun", "Hands out Double-Barrel Shotgun")]);
         trait.AppliesTo(modlist.Context(inner)).ShouldBeFalse();
         trait.Expand(modlist.Context(outer)).ShouldBe(
         [
@@ -127,7 +127,7 @@ public sealed class FisRecipeTests
     private List<Suggestion> Suggest(Armor item)
     {
         var modlist = Modlist();
-        return [.. BuiltPatchers.Open("fis", modlist).Recipes.Single().Suggest(modlist.Context(item), RecipeAsk.Shown)];
+        return [.. BuiltPatchers.Open("fis", modlist).Recipes.Single().Suggest(modlist.Context(item), RecipeAsk.Shown(modlist))];
     }
 
     private Weapon Weapon(string name, params string[] keywords)

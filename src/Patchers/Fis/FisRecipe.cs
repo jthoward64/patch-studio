@@ -55,7 +55,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
         {
             return [];
         }
-        var rules = new Rules(books.For(TagSet is { } tagSet && ask.Value(tagSet) is { Length: > 0 } picked ? picked : null), ask.Value(OwnRules), ask.Settings);
+        var rules = new Rules(books.For(TagSet is { } tagSet && ask.Value(tagSet) is { Length: > 0 } picked ? picked : null), ask.Value(OwnRules), ask.Settings, ask.Modlist);
         return (Packed(record, rules) ?? Guessed(record, rules) ?? Listed(record, 0, rules)) is var (keyword, reason)
             && keyword != config.Parse(name).First && !ask.Dismissed.Contains(Qualified(keyword))
             ? [new Suggestion(Qualified(keyword), reason)]
@@ -63,7 +63,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
     }
 
     private (string Tag, string Reason)? Packed(IRecordContext record, Rules rules) =>
-        rules.Book is { } book && book.Tag(record, rules.Settings) is var (tag, file) && config.Tags.Get(tag) is not null
+        rules.Book is { } book && book.Tag(record, rules.Settings, rules.Seen) is var (tag, file) && config.Tags.Get(tag) is not null
             ? (tag, Strings.FormatReasonComplexSorter(file))
             : null;
 
@@ -80,7 +80,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
         foreach (var entry in list.Entries ?? [])
         {
             if (entry.Data?.Reference.FormKey is not { } form
-                || (modlist.Record(form, "Weapon") ?? modlist.Record(form, "Armor") ?? modlist.Record(form, "LeveledItem")) is not { } item)
+                || (rules.Seen.Record(form, "Weapon") ?? rules.Seen.Record(form, "Armor") ?? rules.Seen.Record(form, "LeveledItem")) is not { } item)
             {
                 continue;
             }
@@ -92,7 +92,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
                 }
                 continue;
             }
-            var tag = names.Visible(item) is { } shown && config.Parse(shown).First is { } own ? own : (Packed(item, rules) ?? Guessed(item, rules))?.Tag;
+            var tag = names.Through(rules.Seen).Visible(item) is { } shown && config.Parse(shown).First is { } own ? own : (Packed(item, rules) ?? Guessed(item, rules))?.Tag;
             if (tag is not null)
             {
                 return (tag, Strings.FormatReasonHandsOut(item.Name ?? item.EditorId ?? form.ToString()));
@@ -116,5 +116,6 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
     private static string Qualified(string tag) => $"{Patcher}:{tag}";
 
     // the Complex Sorter rules a run reads with the run's settings, and whether PatchStudio's own rules follow them
-    private sealed record Rules(CsRuleBook? Book, bool Own, IReadOnlyDictionary<string, object> Settings);
+    // seen: the modlist the Recipe is asked through
+    private sealed record Rules(CsRuleBook? Book, bool Own, IReadOnlyDictionary<string, object> Settings, IModlistContext Seen);
 }

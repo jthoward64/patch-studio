@@ -41,7 +41,7 @@ internal sealed class CcorRecipe(IModlistContext modlist, IReadOnlySet<ModKey> s
         {
             return [];
         }
-        var item = new CcorItem(record.Link(RecordLink.CreatedObject) is { } made ? Made(made) : null);
+        var item = new CcorItem(record.Link(RecordLink.CreatedObject) is { } made ? CraftingRecipes.ItemOf(made, ask.Modlist) : null);
         var pass = new CcorPass(record, _globals);
         if (Forges.Contains(benchName))
         {
@@ -57,7 +57,4 @@ internal sealed class CcorRecipe(IModlistContext modlist, IReadOnlySet<ModKey> s
         }
         return [.. pass.Changes.Select(c => new Edit(record.FormKey, c))];
     }
-
-    private IRecordContext? Made(FormKey item) =>
-        CraftingRecipes.ItemTypes.FirstOrDefault(t => modlist.IsRecordType(item, t) == true) is { } type ? modlist.Record(item, type) : null;
 }

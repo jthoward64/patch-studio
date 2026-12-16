@@ -87,11 +87,7 @@ public sealed class ModlistContext : IModlistContext
 
     public bool OffersMissing { get; }
 
-    public IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType)
-    {
-        InputRecorder.Current?.Type(recordType);
-        return _keywordsUsedOn?.Invoke(recordType);
-    }
+    public IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => _keywordsUsedOn?.Invoke(recordType);
 
     public bool? IsRecordType(FormKey form, string recordType) => _isRecordType?.Invoke(form, recordType);
 
@@ -101,17 +97,11 @@ public sealed class ModlistContext : IModlistContext
 
     public IReadOnlyList<FormKey>? FormsOf(string recordType) => _formsOf?.Invoke(recordType);
 
-    public IReadOnlyList<FormKey> Made(string recordType) => RunView.Made(recordType);
-
     public int? ObjectModPropertyId(string recordType, string name) => ObjectModPropertyIds.Id(recordType, name);
 
     public string? ObjectModPropertyName(string recordType, int id) => ObjectModPropertyIds.Name(recordType, id);
 
-    public IRecordContext? Record(FormKey form, string recordType)
-    {
-        InputRecorder.Current?.Type(recordType);
-        return (_record?.Invoke(form, recordType) ?? RunView.Own(form, recordType)) is { } found ? RunView.Seen(found) : null;
-    }
+    public IRecordContext? Record(FormKey form, string recordType) => _record?.Invoke(form, recordType);
 
     public ReferencePlacement? Placement(FormKey reference) => _placement?.Invoke(reference);
 
@@ -135,11 +125,7 @@ public sealed class ModlistContext : IModlistContext
 
     public IEnumerable<FormKey> Keywords => _keywordIds.Keys;
 
-    public bool FileExists(string path)
-    {
-        InputRecorder.Current?.File(path);
-        return Data.TryGet(path, out _);
-    }
+    public bool FileExists(string path) => Data.TryGet(path, out _);
 
     /// <summary>The mod that installs the winning file, or the archive holding it; null when no mod does.</summary>
     public string? ModOf(string path)
@@ -158,19 +144,11 @@ public sealed class ModlistContext : IModlistContext
         ArchivedFile archived => archived.Archive,
     };
 
-    public Stream? OpenFile(string path)
-    {
-        InputRecorder.Current?.File(path);
-        return Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;
-    }
+    public Stream? OpenFile(string path) => Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;
 
     public bool IsLoose(string path) => Data.LoosePath(path) is not null;
 
-    public IEnumerable<string> FilesUnder(string folder, bool nested = true)
-    {
-        InputRecorder.Current?.Listing(folder);
-        return Data.FilesUnder(folder, nested);
-    }
+    public IEnumerable<string> FilesUnder(string folder, bool nested = true) => Data.FilesUnder(folder, nested);
 
     public IEnumerable<string> EditScriptFiles(string folder) => _editScripts.Value?.Under(folder) ?? [];
 

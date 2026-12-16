@@ -29,10 +29,11 @@ internal sealed record FisClaim(CsPlugin Plugin, CsRuleBook Book)
 
     /// <summary>The Traits of the changes the plugin's rules make to a record, qualified, with the file of each rule.</summary>
     /// <param name="record">The record.</param>
+    /// <param name="seen">The modlist the record's links are read through, as <see cref="RecipeAsk.Modlist"/>.</param>
     /// <param name="values">The plugin's settings by name; one left out keeps the value the user gave it in Complex Sorter.</param>
     /// <param name="shown">The FIS tag the item shows, which item sorting goes on from.</param>
-    public IEnumerable<(string Trait, string File)> Actions(IRecordContext record, IEnumerable<(string Name, object Value)> values, string? shown = null) =>
-        Book.Actions(record, Plugin, values.Where(v => Declares(v.Name)).ToDictionary(v => Id(v.Name), v => v.Value, StringComparer.Ordinal), shown)
+    public IEnumerable<(string Trait, string File)> Actions(IRecordContext record, IModlistContext seen, IEnumerable<(string Name, object Value)> values, string? shown = null) =>
+        Book.Actions(record, Plugin, values.Where(v => Declares(v.Name)).ToDictionary(v => Id(v.Name), v => v.Value, StringComparer.Ordinal), seen, shown)
             .Select(a => (Qualified(a.Trait), a.File));
 
     /// <summary>The Traits of every change the plugin's rules for the record types make, qualified.</summary>

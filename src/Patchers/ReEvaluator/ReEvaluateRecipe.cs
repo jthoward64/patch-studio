@@ -51,11 +51,11 @@ internal sealed class ReEvaluateRecipe(ForgeRecipes recipes, IReadOnlySet<ModKey
     {
         ArgumentNullException.ThrowIfNull(record);
         ArgumentNullException.ThrowIfNull(ask);
-        if (!ask.Running || recipes.For(record.FormKey) is not { Ingredients.Count: > 0 } recipe || (ask.Value(_ignoreGame) && gamePlugins.Contains(record.Plugin)))
+        if (!ask.Running || recipes.For(record.FormKey, ask.Modlist) is not { Ingredients.Count: > 0 } recipe || (ask.Value(_ignoreGame) && gamePlugins.Contains(record.Plugin)))
         {
             return [];
         }
-        var value = ReEvaluateRules.Value(record, recipe, recipes, ask.Value(_rules));
+        var value = ReEvaluateRules.Value(record, recipe, ask.Modlist, ask.Value(_rules));
         return record.Field(RecordField.Value) == value ? [] : [new Edit(record.FormKey, new SetField(RecordField.Value, value))];
     }
 }

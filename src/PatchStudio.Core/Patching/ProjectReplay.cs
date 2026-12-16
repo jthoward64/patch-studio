@@ -33,11 +33,12 @@ public static class ProjectReplay
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
     public static IReadOnlyList<Rule> Rules(IEnumerable<ProjectAction> actions) => [.. Steps(actions).Select(s => s.Rule)];
 
-    /// <summary>The ordered rules the actions leave, each with its place.</summary>
+    /// <summary>The ordered rules the actions leave, each with its layer, edited as <see cref="LayerEdits.Apply"/> edits a layer's.</summary>
     /// <param name="actions">The project's actions, oldest first, with no gestures.</param>
-    internal static IEnumerable<(Rule Rule, IReadOnlyList<int> Place, RuleLayer? Layer)> Steps(IEnumerable<ProjectAction> actions)
+    /// <exception cref="InvalidOperationException">An action takes out or replaces a rule the actions before it do not leave.</exception>
+    internal static IEnumerable<(Rule Rule, RuleLayer? Layer)> Steps(IEnumerable<ProjectAction> actions)
     {
-        var steps = new ReplaySteps();
+        var steps = new RuleList();
         foreach (var action in actions)
         {
             switch (action)
@@ -46,10 +47,16 @@ public static class ProjectReplay
                     steps.Add(add.Rule, add.Layer);
                     break;
                 case RemoveRule remove:
-                    steps.Remove(remove.Rule);
+                    if (!steps.Remove(remove.Rule))
+                    {
+                        throw new InvalidOperationException($"No rule to take out: {remove.Rule.Filter}");
+                    }
                     break;
                 case ReplaceRule replace:
-                    steps.Replace(replace.Old, replace.New);
+                    if (!steps.Replace(replace.Old, replace.New))
+                    {
+                        throw new InvalidOperationException($"No rule to replace: {replace.Old.Filter}");
+                    }
                     break;
                 case CreateRecord or SetFlag or DismissSuggestion:
                     break;

@@ -223,23 +223,17 @@ public sealed class ProjectReplayTests
         {
             var rule = Some();
             var first = model.IndexOf(rule);
-            switch (Next(4))
+            switch (first >= 0 ? Next(4) : 2)
             {
                 case 0:
                     actions.Add(new RemoveRule(rule));
-                    if (first >= 0)
-                    {
-                        model.RemoveAt(first);
-                    }
+                    model.RemoveAt(first);
                     break;
                 case 1:
                     List<Rule> instead = [.. Enumerable.Range(0, 1 + Next(3)).Select(_ => Some())];
                     actions.Add(new ReplaceRule(rule, instead));
-                    if (first >= 0)
-                    {
-                        model.RemoveAt(first);
-                        model.InsertRange(first, instead);
-                    }
+                    model.RemoveAt(first);
+                    model.InsertRange(first, instead);
                     break;
                 default:
                     actions.Add(new AddRule(rule));
@@ -250,6 +244,17 @@ public sealed class ProjectReplayTests
 
         ProjectReplay.Rules(actions).ShouldBe(model);
         actions.OfType<ReplaceRule>().Count(r => r.New.Count > 1).ShouldBeGreaterThan(100);
+    }
+
+    [Fact]
+    public void TakingOutOrReplacingARuleTheActionsDoNotLeaveIsRefusedAsALayerRefusesIt()
+    {
+        var rule = new Rule(new FormIs(_cuirass.FormKey), [new SetName("A")]);
+        var project = Project.Of([]);
+
+        Should.Throw<InvalidOperationException>(() => ProjectReplay.Rules([new AddRule(rule), new RemoveRule(rule), new RemoveRule(rule)]));
+        Should.Throw<InvalidOperationException>(() => ProjectReplay.Rules([new ReplaceRule(rule, [])]));
+        Should.Throw<InvalidOperationException>(() => LayerEdits.Apply(project, project.Layers.Single().Id, [new RemoveRule(rule)]));
     }
 
     [Fact]

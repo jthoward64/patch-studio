@@ -17,7 +17,7 @@ public static class LayerEdits
     {
         var edited = project.Layers.FirstOrDefault(l => l.Id == layer) ?? throw new InvalidOperationException($"The project has no layer {layer}");
         // made only once a rule or created record changes, so a step that only flags leaves the layer as it was
-        List<Rule>? rules = null;
+        RuleList? rules = null;
         List<CreateRecord>? created = null;
         Dictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind>? flags = null;
         Dictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>>? dismissals = null;
@@ -27,17 +27,13 @@ public static class LayerEdits
             switch (action)
             {
                 case AddRule add:
-                    (rules ??= [.. edited.Rules]).Add(add.Rule);
+                    (rules ??= new(edited.Rules)).Add(add.Rule, null);
                     break;
                 case RemoveRule remove:
-                    rules ??= [.. edited.Rules];
-                    rules.RemoveAt(IndexOf(rules, remove.Rule, layer));
+                    Held((rules ??= new(edited.Rules)).Remove(remove.Rule), remove.Rule, layer);
                     break;
                 case ReplaceRule replace:
-                    rules ??= [.. edited.Rules];
-                    var at = IndexOf(rules, replace.Old, layer);
-                    rules.RemoveAt(at);
-                    rules.InsertRange(at, replace.New);
+                    Held((rules ??= new(edited.Rules)).Replace(replace.Old, replace.New), replace.Old, layer);
                     break;
                 case CreateRecord create:
                     (created ??= [.. edited.Created]).Add(create);
@@ -48,7 +44,7 @@ public static class LayerEdits
                     {
                         throw new InvalidOperationException($"Layer {layer} creates no record {remove.Record}");
                     }
-                    (rules ??= [.. edited.Rules]).RemoveAll(r => RuleScope.Forms(r.Filter) is { Count: 1 } forms && forms.Contains(remove.Record));
+                    (rules ??= new(edited.Rules)).RemoveAll(r => RuleScope.Forms(r.Filter) is { Count: 1 } forms && forms.Contains(remove.Record));
                     break;
                 case SetFlag flag:
                     flags ??= [with(project.Flags)];
@@ -83,12 +79,17 @@ public static class LayerEdits
         {
             Layers = rules is null && created is null
                 ? layers
-                : [.. layers.Select(l => l.Id == layer ? l with { Rules = rules ?? l.Rules, Created = created ?? l.Created } : l)],
+                : [.. layers.Select(l => l.Id == layer ? l with { Rules = rules?.Rules ?? l.Rules, Created = created ?? l.Created } : l)],
             Flags = flags ?? project.Flags,
             Dismissals = dismissals ?? project.Dismissals,
         };
     }
 
-    private static int IndexOf(List<Rule> rules, Rule rule, string layer) =>
-        rules.FindIndex(r => r.Equals(rule)) is var at and >= 0 ? at : throw new InvalidOperationException($"Layer {layer} holds no such rule: {rule.Filter}");
+    private static void Held(bool found, Rule rule, string layer)
+    {
+        if (!found)
+        {
+            throw new InvalidOperationException($"Layer {layer} holds no such rule: {rule.Filter}");
+        }
+    }
 }

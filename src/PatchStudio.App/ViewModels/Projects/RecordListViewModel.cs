@@ -404,6 +404,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Whether the rows a row is acted on with are all records the project creates.</summary>
     public bool ActsOnCreated(RecordRowViewModel? row) => ActedOn(row) is { Count: > 0 } rows && rows.All(r => r.Record.FormKey.ModKey == Core.Patching.ProjectRecords.Plugin);
 
+    /// <summary>What clearing the project's edits to records does, as the project stands; null while no project is open.</summary>
+    public Func<IReadOnlyList<FormKey>, Core.Patching.ClearedEdits?> Clears { get; init; } = _ => null;
+
+    /// <summary>What Clear Edits does to the rows a row is acted on with; null while no project is open.</summary>
+    public Core.Patching.ClearedEdits? Clearing(RecordRowViewModel? row) => Clears([.. ActedOn(row).Select(r => r.Record.FormKey)]);
+
     /// <summary>Asks for the Traits of the rows a row is acted on with, in a tab of their own.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> KeepTraits { get; }
 
@@ -476,7 +482,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Asks for the records the project creates among the rows acted on to be taken out of the active layer; gives the rows.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> DeleteRecords { get; }
 
-    /// <summary>Takes everything the project does to the row's records off them, or the selection's; gives the rows.</summary>
+    /// <summary>Asks for the project's edits to the row's records, or the selection's, to be cleared as <see cref="Clearing"/> says; gives the rows.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> ClearEdits { get; }
 
     /// <summary>Asks for a form the rows acted on link to be replaced; gives the rows.</summary>

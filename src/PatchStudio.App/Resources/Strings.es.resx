@@ -3489,6 +3489,18 @@
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>Quitar todo lo que el proyecto hace a estos registros; las reglas sobre muchos registros se mantienen</value>
   </data>
+  <data name="RecordsClearEditsNone" xml:space="preserve">
+    <value>Ninguna regla del proyecto nombra estos registros</value>
+  </data>
+  <data name="RecordsClearEditsRunOnly" xml:space="preserve">
+    <value>Solo capas hechas por una ejecución nombran estos registros, y solo cambian al ejecutarlas de nuevo: {0}</value>
+  </data>
+  <data name="RecordsClearEditsKept" xml:space="preserve">
+    <value>Las capas hechas por una ejecución solo cambian al ejecutarlas de nuevo, así que estas mantienen sus ediciones a los registros: {0}</value>
+  </data>
+  <data name="RecordsClearEditsConfirm" xml:space="preserve">
+    <value>_Borrar el resto</value>
+  </data>
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>Transparencia</value>
   </data>

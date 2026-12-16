@@ -3489,6 +3489,18 @@
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>このレコードへのプロジェクトの変更をすべて削除。多数のレコードに及ぶルールは残ります</value>
   </data>
+  <data name="RecordsClearEditsNone" xml:space="preserve">
+    <value>このレコードを指定するプロジェクトのルールはありません</value>
+  </data>
+  <data name="RecordsClearEditsRunOnly" xml:space="preserve">
+    <value>このレコードを指定するのは実行で作られたレイヤーのみで、再実行でのみ変わります: {0}</value>
+  </data>
+  <data name="RecordsClearEditsKept" xml:space="preserve">
+    <value>実行で作られたレイヤーは再実行でのみ変わるため、次のレイヤーはこのレコードへの編集を保持します: {0}</value>
+  </data>
+  <data name="RecordsClearEditsConfirm" xml:space="preserve">
+    <value>残りを消去(_C)</value>
+  </data>
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>透け</value>
   </data>

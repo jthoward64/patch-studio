@@ -3540,6 +3540,18 @@
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>Remove everything the project does to these records; rules over many records stay</value>
   </data>
+  <data name="RecordsClearEditsNone" xml:space="preserve">
+    <value>No rule of the project names these records</value>
+  </data>
+  <data name="RecordsClearEditsRunOnly" xml:space="preserve">
+    <value>Only layers made by a run name these records, and those change only by running again: {0}</value>
+  </data>
+  <data name="RecordsClearEditsKept" xml:space="preserve">
+    <value>Layers made by a run change only by running again, so these keep their Edits to the records: {0}</value>
+  </data>
+  <data name="RecordsClearEditsConfirm" xml:space="preserve">
+    <value>_Clear the Rest</value>
+  </data>
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>See-through</value>
   </data>

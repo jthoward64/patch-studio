@@ -3489,6 +3489,18 @@
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>移除專案對這些記錄所做的一切；作用於許多記錄的規則保留</value>
   </data>
+  <data name="RecordsClearEditsNone" xml:space="preserve">
+    <value>專案中沒有規則指定這些記錄</value>
+  </data>
+  <data name="RecordsClearEditsRunOnly" xml:space="preserve">
+    <value>只有由執行產生的圖層指定這些記錄，它們只能透過重新執行來變更：{0}</value>
+  </data>
+  <data name="RecordsClearEditsKept" xml:space="preserve">
+    <value>由執行產生的圖層只能透過重新執行來變更，因此這些圖層保留對這些記錄的編輯：{0}</value>
+  </data>
+  <data name="RecordsClearEditsConfirm" xml:space="preserve">
+    <value>清除其餘(_C)</value>
+  </data>
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>透明度</value>
   </data>

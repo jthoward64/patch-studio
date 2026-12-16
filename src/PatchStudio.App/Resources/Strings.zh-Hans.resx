@@ -3489,6 +3489,18 @@
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>移除项目对这些记录所做的一切；作用于许多记录的规则保留</value>
   </data>
+  <data name="RecordsClearEditsNone" xml:space="preserve">
+    <value>项目中没有规则指定这些记录</value>
+  </data>
+  <data name="RecordsClearEditsRunOnly" xml:space="preserve">
+    <value>只有由运行生成的图层指定这些记录，它们只能通过重新运行来更改：{0}</value>
+  </data>
+  <data name="RecordsClearEditsKept" xml:space="preserve">
+    <value>由运行生成的图层只能通过重新运行来更改，因此这些图层保留对这些记录的编辑：{0}</value>
+  </data>
+  <data name="RecordsClearEditsConfirm" xml:space="preserve">
+    <value>清除其余(_C)</value>
+  </data>
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>透明度</value>
   </data>

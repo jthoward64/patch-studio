@@ -3489,6 +3489,18 @@
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>Alles entfernen, was das Projekt an diesen Datensätzen ändert; Regeln für viele Datensätze bleiben</value>
   </data>
+  <data name="RecordsClearEditsNone" xml:space="preserve">
+    <value>Keine Regel des Projekts nennt diese Datensätze</value>
+  </data>
+  <data name="RecordsClearEditsRunOnly" xml:space="preserve">
+    <value>Nur von einem Lauf erzeugte Ebenen nennen diese Datensätze, und sie ändern sich nur durch erneutes Ausführen: {0}</value>
+  </data>
+  <data name="RecordsClearEditsKept" xml:space="preserve">
+    <value>Von einem Lauf erzeugte Ebenen ändern sich nur durch erneutes Ausführen, daher behalten diese ihre Bearbeitungen an den Datensätzen: {0}</value>
+  </data>
+  <data name="RecordsClearEditsConfirm" xml:space="preserve">
+    <value>_Rest löschen</value>
+  </data>
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>Durchsichtig</value>
   </data>

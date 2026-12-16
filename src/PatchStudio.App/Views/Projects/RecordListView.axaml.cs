@@ -70,7 +70,14 @@ internal sealed partial class RecordListView : UserControl
         var rowMenu = (MenuFlyout)Resources["RowMenu"]!;
         var newLocation = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "NewLocationMenu");
         var deleteRecords = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "DeleteRecordsMenu");
-        rowMenu.Opening += (_, _) => (newLocation.IsVisible, deleteRecords.IsVisible) = (_list?.ShowsCells ?? false, _list?.ActsOnCreated(_menuRow) ?? false);
+        var clearEdits = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "ClearEditsMenu");
+        rowMenu.Opening += (_, _) =>
+        {
+            (newLocation.IsVisible, deleteRecords.IsVisible) = (_list?.ShowsCells ?? false, _list?.ActsOnCreated(_menuRow) ?? false);
+            var nothing = _list?.Clearing(_menuRow) is { } cleared ? ClearEditsText.Nothing(cleared) : null;
+            clearEdits.IsEnabled = nothing is null;
+            ToolTip.SetTip(clearEdits, nothing ?? Strings.RecordsClearEditsTip);
+        };
         GridRowMenu.OnEnter(Records, () => Keep(null));
         FillFlagMenu(rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "FlagMenu"));
         // the grid makes its collection view as its rows are set

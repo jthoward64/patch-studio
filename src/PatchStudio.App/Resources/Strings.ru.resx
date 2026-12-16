@@ -3489,6 +3489,18 @@
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>Убрать всё, что проект делает с этими записями; правила для многих записей остаются</value>
   </data>
+  <data name="RecordsClearEditsNone" xml:space="preserve">
+    <value>Ни одно правило проекта не называет эти записи</value>
+  </data>
+  <data name="RecordsClearEditsRunOnly" xml:space="preserve">
+    <value>Эти записи называют только слои, созданные запуском, а они меняются только при повторном запуске: {0}</value>
+  </data>
+  <data name="RecordsClearEditsKept" xml:space="preserve">
+    <value>Слои, созданные запуском, меняются только при повторном запуске, поэтому эти слои сохраняют свои правки этих записей: {0}</value>
+  </data>
+  <data name="RecordsClearEditsConfirm" xml:space="preserve">
+    <value>_Очистить остальное</value>
+  </data>
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>Прозрачность</value>
   </data>

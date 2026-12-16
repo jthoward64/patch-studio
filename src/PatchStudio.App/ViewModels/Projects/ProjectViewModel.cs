@@ -90,8 +90,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
         ReplaceEverywhere = ReactiveCommand.CreateFromTask<RecordRowViewModel?>(Links.EverywhereAsync, canStart);
+        ClearEditsIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ClearEditsAsync, canStart);
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
-                RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions)
+                RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions, ClearEditsIn.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
@@ -116,7 +117,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, SynthesisVersion = run => global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache) }, working));
             var queries = new ProjectQueries(_session);
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
-            Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct, filters);
+            Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct, filters)
+            {
+                Clears = records => Session is { } open ? ProjectEdits.Clear(open.Project, open.LayerOrder, records) : null,
+            };
             Inspector = new InspectorViewModel(queries.InspectAsync);
             // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then the record list reading its records
             Busy = new BusyOverlay(Observable.CombineLatest(
@@ -159,13 +163,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Records.ReplaceEverywhere.Subscribe(row => ReplaceEverywhere.Run(row)));
             _subscriptions.Add(Records.DeleteRecords.Subscribe(rows =>
                 Act.Run([.. rows.Select(r => r.Record.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Distinct().Select(k => new RemoveRecord(k))])));
-            _subscriptions.Add(Records.ClearEdits.Subscribe(rows =>
-            {
-                if (Session is { } open && ProjectEdits.Clear(open.Replay.Rules, [.. rows.Select(r => r.Record.FormKey)]) is { Count: > 0 } step)
-                {
-                    Act.Run(step);
-                }
-            }));
+            _subscriptions.Add(Records.ClearEdits.Subscribe(rows => ClearEditsIn.Run(rows)));
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(_ => Records.Selected))
                 .WhereNotNull()
@@ -414,6 +412,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks what replaces the row's record in the records linking to it.</summary>
     public ReactiveCommand<RecordRowViewModel?, Unit> ReplaceEverywhere { get; }
 
+    /// <summary>Takes the rows' records out of the rules of every enabled layer made by hand that names them, as one undo step, once
+    /// <see cref="AskClearEdits"/> agrees when layers made by a run keep their Edits.</summary>
+    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> ClearEditsIn { get; }
+
+    /// <summary>Asks whether to clear the Edits that can be while layers made by a run keep theirs: true to go on.</summary>
+    internal Interaction<Confirmation, bool> AskClearEdits { get; } = new();
+
     public ReactiveCommand<Unit, Unit> Redo { get; }
 
     /// <summary>The record list; null when the modlist cannot be read.</summary>
@@ -559,6 +564,21 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     }
 
     // Execute runs a command whatever its canExecute says
+    private async Task ClearEditsAsync(IReadOnlyList<RecordRowViewModel> rows)
+    {
+        if (Session is not { } open)
+        {
+            return;
+        }
+        IReadOnlyList<FormKey> records = [.. rows.Select(r => r.Record.FormKey)];
+        var cleared = ProjectEdits.Clear(open.Project, open.LayerOrder, records);
+        if (cleared.Taken.Count == 0 || (ClearEditsText.Keeping(cleared) is { } keeping && !await AskClearEdits.AskAsync(keeping).ConfigureAwait(true)))
+        {
+            return;
+        }
+        await ChangeAsync((s, p) => s.Edit(project => ProjectEdits.Clear(project, s.LayerOrder, records).Apply(project), p)).ConfigureAwait(true);
+    }
+
     private Task ChangeAsync(Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change)
     {
         if (_disposed)

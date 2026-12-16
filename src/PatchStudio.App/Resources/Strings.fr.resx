@@ -3489,6 +3489,18 @@
   <data name="RecordsClearEditsTip" xml:space="preserve">
     <value>Retirer tout ce que le projet fait à ces enregistrements ; les règles sur de nombreux enregistrements restent</value>
   </data>
+  <data name="RecordsClearEditsNone" xml:space="preserve">
+    <value>Aucune règle du projet ne nomme ces enregistrements</value>
+  </data>
+  <data name="RecordsClearEditsRunOnly" xml:space="preserve">
+    <value>Seuls des calques produits par une exécution nomment ces enregistrements, et ils ne changent qu'en les relançant : {0}</value>
+  </data>
+  <data name="RecordsClearEditsKept" xml:space="preserve">
+    <value>Les calques produits par une exécution ne changent qu'en les relançant, donc ceux-ci gardent leurs modifications de ces enregistrements : {0}</value>
+  </data>
+  <data name="RecordsClearEditsConfirm" xml:space="preserve">
+    <value>_Effacer le reste</value>
+  </data>
   <data name="OutfitDetailSheer" xml:space="preserve">
     <value>Transparence</value>
   </data>

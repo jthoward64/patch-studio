@@ -25,7 +25,7 @@ public sealed class RunRecipesEverywhereTests
         var fixture = Fixture.Add(game);
         using var project = await Opened(game, fixture).ConfigureAwait(true);
         var session = project.Session!;
-        var made = ProjectRecords.Next([]);
+        var made = new FormKey(ProjectRecords.Plugin, 0x800);
         await project.Act.Execute([new CreateRecord("Armor", made, "PS_Made")]).ToTask().ConfigureAwait(true);
         RunRecipesViewModel? shown = null;
         using var asked = project.AskRunRecipes.RegisterHandler(context =>
@@ -76,7 +76,7 @@ public sealed class RunRecipesEverywhereTests
         await Ui.Until(() => Row().IsStale, "the run's layer stale").ConfigureAwait(true);
         Row().Stale.ShouldBe(Strings.StaleLoadOrder);
         session.Edit(p => LayerOperations.Activate(p, hand));
-        var made = ProjectRecords.Next([]);
+        var made = new FormKey(ProjectRecords.Plugin, 0x800);
         await project.Act.Execute([new CreateRecord("Armor", made, "PS_Made")]).ToTask().ConfigureAwait(true);
 
         await project.Layers.RerunChanged.Execute(Row()).ToTask().ConfigureAwait(true);

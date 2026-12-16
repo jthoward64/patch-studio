@@ -102,7 +102,7 @@ public sealed class ProjectSession
         _history = new SessionHistory(
             project, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits, project.PluginsOnly), options.UndoLimit,
             () => Writers);
-        _export = new SessionExport(data, Records, project, Modlist, _records, () => _history.State);
+        _export = new SessionExport(data, Records, Modlist, _records, () => _history.State);
         _intake = new RuleIntake(_records, Modlist, () => Patchers);
         progress?.Report(OpenStage.Replaying);
         _history.Start();
@@ -219,7 +219,7 @@ public sealed class ProjectSession
         {
             var (replay, linked) = again is null ? (state.Replay, null) : Below(state, again, records);
             run = RecipeRuns.Run(
-                state.Frameworks.Patchers, replay, records, Modlist, r => InstalledEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, again) : null, linked,
+                state.Frameworks.Patchers, replay, records, Modlist, r => InstalledEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, Modlist.Release, again) : null, linked,
                 [.. _records.Created.Select(_records.Known).OfType<IRecordContext>()], cancel);
         }
         var reads = recorder.Reads.Values.ToList();
@@ -447,10 +447,24 @@ public sealed class ProjectSession
     public IReadOnlyList<Problem> LayerProblems => _history.LayerProblems(_history.State);
 
     /// <summary>Takes back the places in its plugins of forms the project no longer has, in any layer, so new forms may take them.</summary>
-    public void ReclaimRetiredIds()
+    public void ReclaimRetiredIds() => _history.Place(ids =>
     {
         var (records, keywords) = InUse();
-        _export.Reclaim(records, keywords);
+        return ids.Reclaimed(records, keywords);
+    });
+
+    /// <summary>Keeps the places a written export gave the project's own forms, each with its editor ID, for every later export; not a step undo takes
+    /// back.</summary>
+    /// <param name="placed">As <see cref="ExportResult.Placed"/> gives them.</param>
+    public void Keep(IdRegistry placed)
+    {
+        ArgumentNullException.ThrowIfNull(placed);
+        _history.Place(ids =>
+        {
+            var named = _history.State.Project.Layers.SelectMany(l => l.Created).Where(c => c.EditorId.Length > 0 && placed.Records.ContainsKey(c.Record.ID))
+                .DistinctBy(c => c.Record.ID).ToDictionary(c => c.Record.ID, c => c.EditorId);
+            return ids.With(placed with { EditorIds = named });
+        });
     }
 
     /// <summary>How many places in its plugins are kept for forms the project no longer has.</summary>
@@ -459,7 +473,7 @@ public sealed class ProjectSession
         get
         {
             var (records, keywords) = InUse();
-            var ids = _export.Ids;
+            var ids = _history.State.Project.Ids;
             var kept = ids.Reclaimed(records, keywords);
             return ids.Records.Count + ids.Keywords.Count - kept.Records.Count - kept.Keywords.Count;
         }
@@ -518,7 +532,7 @@ public sealed class ProjectSession
     public IReadOnlySet<FormKey> Created => _records.Created;
 
     /// <summary>The project as it stands, as it is saved.</summary>
-    public Project Project => _history.State.Project with { Ids = _export.Ids };
+    public Project Project => _history.State.Project;
 
     /// <summary>The actions <see cref="Replay"/> replays: the enabled layers' in game order.</summary>
     public IReadOnlyList<ProjectAction> Actions => _history.State.Actions;
@@ -726,7 +740,7 @@ public sealed class ProjectSession
 
     public ExportPlan Plan(ExportFormat format) => _export.Plan(format);
 
-    /// <summary>Writes each target in use to a file under its output name.</summary>
+    /// <summary>Writes each target in use to a file under its output name; the places it gives forms are kept only through <see cref="Keep"/>.</summary>
     /// <param name="format">How the Plugin target is written.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="layout">How the Plugin target lays its records out; null for one full plugin.</param>

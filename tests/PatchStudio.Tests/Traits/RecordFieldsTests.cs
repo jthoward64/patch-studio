@@ -189,7 +189,7 @@ public sealed class RecordFieldsTests
         mod.Armors.AddNew("Filler1");
         mod.Armors.AddNew("Filler2");
         using var project = await Opened(game).ConfigureAwait(true);
-        var created = ProjectRecords.Next(project.Project.Actions);
+        var created = new FormKey(ProjectRecords.Plugin, 0x800);
         await project.Act.Execute([new CreateRecord("Location", created, "CampLocation"), new AddRule(new Edit(created, new SetName("Camp")))]).ToTask().ConfigureAwait(true);
         project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "Cell");
         await Ui.Until(() => project.Records.Rows.Select(r => r.Record.EditorId).Order().SequenceEqual(["Inn", "Shack"]), "the cells to be listed").ConfigureAwait(true);

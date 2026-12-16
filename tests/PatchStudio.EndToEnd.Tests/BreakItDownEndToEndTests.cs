@@ -90,7 +90,7 @@ public sealed class BreakItDownEndToEndTests
         var armor = session.Records.Kind("Armor");
         var ask = new SuggestionAsk([.. session.Patchers.Recipes.Where(r => r.Patcher.Id == "breakitdown")], Running: true);
         List<ProjectAction> Made() => [.. session.RunRecipes(session.Contexts(armor, session.Records.Catalog(armor).Records), ask, TestContext.Current.CancellationToken).Made];
-        var recipe = ProjectRecords.Next([]);
+        var recipe = new FormKey(ProjectRecords.Plugin, 0x800);
 
         Made().ShouldBeEmpty();
         session.Do(

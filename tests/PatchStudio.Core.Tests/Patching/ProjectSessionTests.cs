@@ -380,15 +380,14 @@ public sealed class ProjectSessionTests
         master.Armors.AddNew("Cuirass");
         var session = Open(tree, master, new FakePatcher("t", []));
         var location = session.Records.Kind("Location");
-        var key = ProjectRecords.Next([]);
+        var key = new FormKey(ProjectRecords.Plugin, 0x800);
         var create = new CreateRecord("Location", key, "PS_Den");
 
         var replay = session.Do([create, new AddRule(new Edit(key, new SetName("The Den")))]);
 
         replay.Problems.ShouldBeEmpty();
         replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(key, new SetName("The Den"))]);
-        key.ShouldBe(new FormKey(ProjectRecords.Plugin, 0x800));
-        ProjectRecords.Next([create]).ShouldBe(new FormKey(ProjectRecords.Plugin, 0x801));
+        StableAllocator.For(session.Project, GameRelease.SkyrimSE).GetNextFormKey().ShouldBe(new FormKey(ProjectRecords.Plugin, 1));
         var listed = session.Catalog(location).Records.ShouldHaveSingleItem();
         (listed.FormKey, listed.EditorId).ShouldBe((key, "PS_Den"));
         var context = session.Contexts(location, [listed]).ShouldHaveSingleItem();
@@ -452,7 +451,7 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var cave = master.Locations.AddNew("Cave");
         var session = Open(tree, master, new FakePatcher("t", []));
-        var den = ProjectRecords.Next([]);
+        var den = new FormKey(ProjectRecords.Plugin, 0x800);
 
         var replay = session.Do([new CreateRecord("Location", den, "PS_Den"), new AddRule(new Rule(new RecordTypeIs("Location"), [new SetName("Somewhere")]))]);
 
@@ -466,7 +465,7 @@ public sealed class ProjectSessionTests
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var cave = master.Locations.AddNew("Cave");
-        var den = ProjectRecords.Next([]);
+        var den = new FormKey(ProjectRecords.Plugin, 0x800);
 
         var session = Open(tree, master, Project.Of([new CreateRecord("Location", den, "PS_Den"), new AddRule(new Rule(new RecordTypeIs("Location"), [new SetName("Somewhere")]))]));
 
@@ -601,11 +600,11 @@ public sealed class ProjectSessionTests
         var cellKind = session.Records.Kind("Cell");
         var cells = session.Contexts(cellKind, session.Catalog(cellKind).Records);
 
-        var step = NewLocations.Plan(session.Project.Actions, "PS_Inn", "The Inn", new Dictionary<RecordLink, FormKey> { [RecordLink.ParentLocation] = hold.FormKey }, cells, session.Replay, session.Writers);
+        var step = NewLocations.Plan(session.Project, session.Modlist.Release, "PS_Inn", "The Inn", new Dictionary<RecordLink, FormKey> { [RecordLink.ParentLocation] = hold.FormKey }, cells, session.Replay, session.Writers);
         session.Do(step.Actions).Problems.ShouldBeEmpty();
 
         step.Skipped.ShouldBeEmpty();
-        var created = ProjectRecords.Next([]);
+        var created = session.Project.Active!.Created.Single().Record;
         session.Replay.Edits.Select(e => e.Edit).ShouldBe(
         [
             new Edit(created, new SetName("The Inn")),
@@ -633,7 +632,7 @@ public sealed class ProjectSessionTests
         master.Armors.AddNew("Cuirass");
         var list = master.FormLists.AddNew("Places");
         var session = Open(tree, master, new FakePatcher("t", []));
-        var den = ProjectRecords.Next([]);
+        var den = new FormKey(ProjectRecords.Plugin, 0x800);
         var hall = new FormKey(ProjectRecords.Plugin, den.ID + 1);
         session.Do(
         [
@@ -662,7 +661,7 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var cuirass = master.Armors.AddNew("Cuirass");
         var session = Open(tree, master, new FakePatcher("t", []));
-        var den = ProjectRecords.Next([]);
+        var den = new FormKey(ProjectRecords.Plugin, 0x800);
         var hall = new FormKey(ProjectRecords.Plugin, den.ID + 1);
         session.Do(
         [
@@ -688,7 +687,7 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var cuirass = master.Armors.AddNew("Cuirass");
         var session = Open(tree, master, new FakePatcher("t", []));
-        var den = ProjectRecords.Next([]);
+        var den = new FormKey(ProjectRecords.Plugin, 0x800);
         var both = new Rule(new AnyOf([new FormIs(den), new FormIs(cuirass.FormKey)]), [new AddKeyword(new RuntimeKeyword("PS_Both"))]);
         session.Do([new CreateRecord("Location", den, "PS_Den"), new AddRule(new Edit(den, new SetName("Den"))), new AddRule(both)]);
 
@@ -703,6 +702,95 @@ public sealed class ProjectSessionTests
         session.Edit(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), "Other", EspWriter.Id)));
         Should.Throw<InvalidOperationException>(() => session.Do([new RemoveRecord(den)]));
         session.Project.Layers.Single(l => l.Id == Project.FirstLayer).Created.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void PreviewingAnExportLeavesWhereTheProjectsFormsStandAsItWasAndOnlyARealExportPlacesThem()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        var den = new FormKey(ProjectRecords.Plugin, 0x800);
+        var session = Open(tree, master, Project.Of([new CreateRecord("Location", den, "PS_Den")]), new FakePatcher("t", []));
+        session.Do([new AddRule(new Edit(den, new SetName("Den")))]);
+        var saved = session.Project;
+
+        ExportPreview.Of(session, ExportFormat.Plugin, new PluginLayout(Split: true)).Files.ShouldNotBeEmpty();
+        ExportPreview.Of(session, ExportFormat.Plugin).Files.ShouldNotBeEmpty();
+
+        session.Project.Ids.SameAs(IdRegistry.Empty).ShouldBeTrue();
+        session.SameAs(saved).ShouldBeTrue();
+        session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out").Problems.ShouldBeEmpty();
+        session.Project.Ids.Records.Keys.ShouldBe([0x800u]);
+        session.Project.Ids.EditorIds.ShouldBe(new Dictionary<uint, string> { [0x800] = "PS_Den" });
+        session.Undo();
+        session.Project.Ids.Records.Keys.ShouldBe([0x800u]);
+    }
+
+    [Fact]
+    public void ARecordMadeByHandNeverTakesTheIdOfOneADisabledLayerCreates()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        var first = ProjectRecords.First(GameRelease.SkyrimSE, null);
+        var off = new FormKey(ProjectRecords.Plugin, first);
+        var high = new FormKey(ProjectRecords.Plugin, 0x800);
+        var project = Project.Of([new CreateRecord("Location", off, "PS_Off"), new CreateRecord("Location", high, "PS_High")]);
+        project = project with
+        {
+            Layers = [.. project.Layers, new RulesLayer("2", "Hand", EspWriter.Id)],
+            Stack = [new LayerItem(Project.FirstLayer, Enabled: false), new LayerItem("2")],
+            ActiveLayer = "2",
+        };
+        var session = Open(tree, master, project, new FakePatcher("t", []));
+
+        var (made, actions) = NewRecords.Plan(session.Project, session.Modlist.Release, "Location", "PS_Hand", null, new Dictionary<RecordLink, FormKey>());
+        session.Do(actions).Problems.ShouldBeEmpty();
+        session.Edit(p => p with { Stack = [new LayerItem(Project.FirstLayer), new LayerItem("2")] }).Problems.ShouldBeEmpty();
+
+        made.ShouldNotBeOneOf(off, high);
+        made.ShouldBe(new FormKey(ProjectRecords.Plugin, first + 1));
+        session.Created.ShouldBe([off, high, made], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ARecordMadeByHandAgainUnderAnEditorIdAnExportPlacedGetsItsOldPlaceBackAfterReopening()
+    {
+        using var tree = new TempTree();
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("Cuirass");
+        var session = Open(tree, master, new FakePatcher("t", []));
+        FormKey Make(ProjectSession on, string editorId)
+        {
+            var (record, actions) = NewRecords.Plan(on.Project, on.Modlist.Release, "Location", editorId, null, new Dictionary<RecordLink, FormKey>());
+            on.Do(actions).Problems.ShouldBeEmpty();
+            return record;
+        }
+        IReadOnlyDictionary<string, uint> Exported(ProjectSession from, string name)
+        {
+            from.ExportAs(ExportFormat.Plugin, tree.Path(name), "Out").Problems.ShouldBeEmpty();
+            using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path($"{name}/Out.esp"), SkyrimRelease.SkyrimSE);
+            return patch.Locations.ToDictionary(l => l.EditorID!, l => l.FormKey.ID);
+        }
+        var den = Make(session, "PS_Den");
+        Make(session, "PS_Camp");
+        var first = Exported(session, "first");
+        session.Do([new RemoveRecord(den)]);
+        Exported(session, "second").Keys.ShouldBe(["PS_Camp"]);
+        var path = tree.Path("p.patchstudio");
+        ProjectFolder.Save(path, session.Project);
+        var reopened = Open(tree, master, ProjectFolder.Load(path).Unwrap().Project, new FakePatcher("t", []));
+
+        var other = Make(reopened, "PS_Cave");
+        var again = Make(reopened, "PS_Den");
+
+        again.ShouldBe(den);
+        other.ShouldNotBe(den);
+        var third = Exported(reopened, "third");
+        third["PS_Den"].ShouldBe(first["PS_Den"]);
+        third["PS_Camp"].ShouldBe(first["PS_Camp"]);
+        third["PS_Cave"].ShouldNotBeOneOf(first["PS_Den"], first["PS_Camp"]);
     }
 
     [Fact]
@@ -779,7 +867,7 @@ public sealed class ProjectSessionTests
         master.Armors.AddNew("Cuirass");
         var list = master.FormLists.AddNew("Places");
         var session = Open(tree, master, new FakePatcher("t", []));
-        var gone = ProjectRecords.Next([]);
+        var gone = new FormKey(ProjectRecords.Plugin, 0x800);
         session.Do([new AddRule(new Edit(list.FormKey, new AddToFormList(gone))), new AddRule(new Edit(list.FormKey, new AddToFormList(master.Armors.Single().FormKey)))]);
 
         var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
@@ -1131,7 +1219,7 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         master.Armors.AddNew("Hood");
         var tagged = new AddRule(new Rule(new RecordTypeIs("Armor"), [new AddNameTag(NameTagPosition.Suffix, "[T]")]));
-        var created = new CreateRecord("Armor", ProjectRecords.Next([tagged]), "MadeHood");
+        var created = new CreateRecord("Armor", new FormKey(ProjectRecords.Plugin, 0x800), "MadeHood");
         var session = Open(tree, master, Project.Of([tagged]), new FakePatcher("p", []));
         session.Do([created]);
         var failing = true;

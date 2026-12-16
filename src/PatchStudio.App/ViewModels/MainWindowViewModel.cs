@@ -594,7 +594,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var asked = new ImportLayersViewModel(
-            loaded.Project, target => target == Core.Export.EspWriter.Id ? Strings.WriterPlugin : session.Writers.FirstOrDefault(w => w.Info.Id == target) is { } w ? WriterText.Name(w.Info) : target);
+            loaded.Project, session.Modlist.Release, target => target == Core.Export.EspWriter.Id ? Strings.WriterPlugin : session.Writers.FirstOrDefault(w => w.Info.Id == target) is { } w ? WriterText.Name(w.Info) : target);
         if (await AskImportLayers.Handle(asked).ConfigureAwait(true) && Project == project)
         {
             await project.EditAsync(asked.Apply).ConfigureAwait(true);

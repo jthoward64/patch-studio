@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
@@ -35,9 +36,9 @@ public sealed class ProjectMergeTests
         };
         var target = Project.Of([new CreateRecord("Keyword", Here, "PS_Here")], "Target");
 
-        var merged = ProjectMerge.Merge(target, source, new HashSet<string> { "1", "2" }, annotations: true);
+        var merged = ProjectMerge.Merge(target, source, new HashSet<string> { "1", "2" }, GameRelease.SkyrimSE, annotations: true);
 
-        var moved = new FormKey(ProjectRecords.Plugin, 0x801);
+        var moved = new FormKey(ProjectRecords.Plugin, ProjectRecords.First(GameRelease.SkyrimSE, null));
         merged.Layers.Select(l => l.Id).ShouldBe(["1", "2", "3"]);
         var makes = merged.Layers.Single(l => l.Name == "Makes");
         makes.Created.ShouldHaveSingleItem().Record.ShouldBe(moved);
@@ -48,7 +49,7 @@ public sealed class ProjectMergeTests
         var folders = merged.Stack.OfType<FolderItem>().ToList();
         folders.Select(f => (f.Name, string.Join(',', f.Items.OfType<LayerItem>().Select(i => i.Layer)))).ShouldBe([("Source", makes.Id), ("Source", "3")]);
         merged.Flags.ShouldBe(new Dictionary<FormKey, FlagKind> { [moved] = FlagKind.Suspect });
-        ProjectMerge.Merge(target, source, new HashSet<string> { "2" }).Flags.ShouldBeEmpty();
+        ProjectMerge.Merge(target, source, new HashSet<string> { "2" }, GameRelease.SkyrimSE).Flags.ShouldBeEmpty();
         ProjectMerge.Gaps(source, new HashSet<string> { "2", "3" }).ShouldBe([new MergeGap("Uses", 1)]);
         ProjectMerge.Gaps(source, new HashSet<string> { "1", "2" }).ShouldBeEmpty();
     }

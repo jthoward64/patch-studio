@@ -81,7 +81,7 @@ public sealed class NewRecordTests
         await project.Records.NewLocation.Execute(project.Records.Rows[0]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Session!.Replay.Edits.Count(e => e.Edit.Change is SetLink { Link: RecordLink.Location }) == 2, "both cells in the new location").ConfigureAwait(true);
 
-        var hamlet = ProjectRecords.Next([]);
+        var hamlet = project.Session!.Project.Active!.Created.Single(c => c.EditorId == "PS_Hamlet").Record;
         lastAsked!.Kind.Name.ShouldBe("Location");
         lastAsked.Cells.ShouldNotBeNull();
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe(
@@ -134,7 +134,7 @@ public sealed class NewRecordTests
         await records.NewRecord.Execute().ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => records.Selected?.Record.EditorId == "PS_New", "the new record listed and selected", () => records.Selected?.Record.EditorId ?? "none").ConfigureAwait(true);
-        var created = ProjectRecords.Next([]);
+        var created = project.Project.Active!.Created.Single().Record;
         project.Project.Actions[0].ShouldBe(new CreateRecord(type, created, "PS_New"));
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe(records.Kind!.Named ? [new Edit(created, new SetName("Fresh"))] : []);
     });
@@ -187,7 +187,7 @@ public sealed class NewRecordTests
         game.Mod("Hamlet").Armors.AddNew("Filler");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
-        var den = ProjectRecords.Next([]);
+        var den = new FormKey(ProjectRecords.Plugin, 0x800);
         await project.Act.Execute([new CreateRecord("Location", den, "PS_Den"), new AddRule(new Edit(den, new SetName("Den")))]).ToTask().ConfigureAwait(true);
         project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "Location");
         await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Den"]), "the created location listed").ConfigureAwait(true);

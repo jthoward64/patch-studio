@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
@@ -17,12 +18,13 @@ public static class ProjectRecords
     /// <summary>The plugin created records belong to until export.</summary>
     public static readonly ModKey Plugin = ModKey.FromFileName("PatchStudioProject.esp");
 
-    // the first ID a plugin's own records take
-    public const uint FirstId = 0x800;
+    private static readonly ConcurrentDictionary<(GameRelease, bool?), uint> Firsts = new();
 
-    /// <summary>The FormKey for the next record the project creates.</summary>
-    public static FormKey Next(IEnumerable<ProjectAction> actions) =>
-        new(Plugin, actions.OfType<CreateRecord>().Select(c => c.Record.ID + 1).Append(FirstId).Max());
+    /// <summary>The lowest ID the project's own forms take in a plugin of the game: 0x001 where the lower range is allowed, otherwise 0x800.</summary>
+    /// <param name="release">The game.</param>
+    /// <param name="lowerRange">Whether it is allowed; null for Mutagen's rule for the game and header.</param>
+    public static uint First(GameRelease release, bool? lowerRange) =>
+        Firsts.GetOrAdd((release, lowerRange), static k => Math.Max(1u, ModFactory.Activator(Plugin, k.Item1).GetDefaultInitialNextFormID(k.Item2)));
 
     /// <summary>The records the actions create, each once.</summary>
     public static IReadOnlyList<CreateRecord> Created(IEnumerable<ProjectAction> actions) => [.. actions.OfType<CreateRecord>().DistinctBy(c => c.Record)];

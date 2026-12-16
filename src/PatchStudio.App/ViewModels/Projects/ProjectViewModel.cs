@@ -713,10 +713,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         FormKey created = default;
         await ChangeAsync((s, p) =>
         {
-            created = ProjectRecords.Next(s.Actions);
             step = request.Cells is [var cell, ..]
-                ? NewLocations.Plan(s.Actions, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks, s.Contexts(cell.Kind, request.Cells.Select(r => r.Record)), s.Replay, s.Writers)
-                : new ManualEditStep(NewRecords.Plan(s.Actions, kind.Name, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks).Actions, []);
+                ? NewLocations.Plan(s.Project, s.Modlist.Release, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks, s.Contexts(cell.Kind, request.Cells.Select(r => r.Record)), s.Replay, s.Writers)
+                : new ManualEditStep(NewRecords.Plan(s.Project, s.Modlist.Release, kind.Name, asked.EditorId.Trim(), asked.GivenName, asked.GivenLinks).Actions, []);
+            created = step.Actions.OfType<CreateRecord>().First().Record;
             return s.Do(step.Actions, p);
         }).ConfigureAwait(true);
         if (step?.Skipped.Count > 0)

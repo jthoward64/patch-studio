@@ -101,11 +101,11 @@ public sealed class CarriedFieldsTests
         ProjectArchive.Export(source, tree.Path("Source.zip"));
         var target = Project.Of([new CreateRecord("Armor", Made, "PS_Here")], "Target");
 
-        var merged = ProjectMerge.Merge(target, ProjectArchive.Read(tree.Path("Source.zip")).Unwrap().Project, new HashSet<string> { "g" });
+        var merged = ProjectMerge.Merge(target, ProjectArchive.Read(tree.Path("Source.zip")).Unwrap().Project, new HashSet<string> { "g" }, GameRelease.SkyrimSE);
         ProjectFolder.Save(tree.Path("project"), merged);
         var loaded = ProjectFolder.Load(tree.Path("project")).Unwrap().Project;
 
-        var moved = new FormKey(ProjectRecords.Plugin, 0x801);
+        var moved = new FormKey(ProjectRecords.Plugin, ProjectRecords.First(GameRelease.SkyrimSE, null));
         var layer = loaded.Layers.Single(l => l.Name == "Made");
         layer.Created.ShouldBe([new CreateRecord("Armor", moved, "PS_Made")]);
         layer.Rules.Select(r => r.Filter).ShouldBe([new FormIs(moved), new FormIs(cuirass.FormKey)]);

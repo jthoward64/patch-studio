@@ -163,7 +163,7 @@ public sealed class FrameworkLayerTests
     public void AnEditNamingARecordTheProjectCreatesIsRefusedInAFrameworkLayerAndTheEditorSaysSoWhereTheExportLeavesItOut()
     {
         using var game = new Game();
-        var made = ProjectRecords.Next([]);
+        var made = new FormKey(ProjectRecords.Plugin, 0x800);
         var create = new CreateRecord("Keyword", made, "MadeKw");
         var tag = new Edit(game.Hood, new AddKeyword(new KeywordForm(made)));
         Project Holding(IReadOnlyList<Rule> rules) => Layered(active: "f") with

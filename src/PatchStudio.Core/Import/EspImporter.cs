@@ -31,7 +31,7 @@ public static class EspImporter
     {
         var reader = new PluginReader(records.Data);
         var content = new PluginContent(records.Data.Source.Release);
-        var allocator = StableAllocator.For(project, null);
+        var allocator = StableAllocator.For(project, records.Data.Source.Release);
         var unreadable = new List<UnreadableRecord>();
 
         using var mod = reader.Open(plugin);

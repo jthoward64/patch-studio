@@ -26,7 +26,7 @@ public sealed class RecipeRecordsTests
         var boots = armory.Armors.AddNew("Boots");
         var other = armory.Armors.AddNew("Other");
         var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Making(other.FormKey)]);
-        session.Do([new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, ProjectRecords.FirstId), "PS_Taken")]);
+        session.Do([new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, 0x800), "PS_Taken")]);
         var armor = session.Records.Kind("Armor");
         var ask = new SuggestionAsk([.. session.Patchers.Recipes], Running: true);
         RecipeRun Run(string? again) => session.RunRecipes(
@@ -37,7 +37,7 @@ public sealed class RecipeRecordsTests
         var created = made.OfType<CreateRecord>().ToList();
         created.Select(c => (c.RecordType, c.EditorId)).ShouldBe([("MiscItem", "PS_ScrapBoots"), ("MiscItem", "PS_ScrapCuirass"), ("Keyword", "PS_Shared")]);
         made.Take(3).ShouldAllBe(a => a is CreateRecord);
-        created.Select(c => c.Record.ID).ShouldNotContain(ProjectRecords.FirstId);
+        created.Select(c => c.Record.ID).ShouldNotContain(0x800u);
         var shared = created.Single(c => c.EditorId == "PS_Shared").Record;
         made.OfType<AddRule>().ShouldBe(
             [
@@ -63,16 +63,40 @@ public sealed class RecipeRecordsTests
     }
 
     [Fact]
+    public void ARecipeRunAndSynthesisSeeTheIdsAnExportInTheSessionPlacedAsTaken()
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Cuirass");
+        var other = armory.Armors.AddNew("Other");
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Making(other.FormKey)]);
+        var gone = new FormKey(ProjectRecords.Plugin, ProjectRecords.First(GameRelease.SkyrimSE, null));
+        session.Do([new CreateRecord("Keyword", gone, "PS_Gone")]);
+        using var tree = new TempTree();
+        session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out").Problems.ShouldBeEmpty();
+        session.Do([new RemoveRecord(gone)]);
+        var armor = session.Records.Kind("Armor");
+
+        var made = session.RunRecipes(
+            session.Contexts(armor, session.Records.Catalog(armor).Records.Where(r => r.FormKey != other.FormKey)), new SuggestionAsk([.. session.Patchers.Recipes], Running: true),
+            null, null, TestContext.Current.CancellationToken).Made.OfType<CreateRecord>().ToList();
+
+        made.ShouldNotBeEmpty();
+        made.Select(c => c.Record).ShouldNotContain(gone);
+        StableAllocator.For(session.Project, session.Modlist.Release).GetNextFormKey().ShouldNotBe(gone);
+    }
+
+    [Fact]
     public void AskingForAnEditorIdTheProjectHasGivesItsRecordWithoutMakingAnotherAndAnotherTypeIsRefused()
     {
         var project = Project.New("P", null);
         var had = new FormKey(ProjectRecords.Plugin, 0x900);
         project = project with { Layers = [project.Layers.Single() with { Created = [new CreateRecord("Keyword", had, "PS_Had")] }] };
-        var records = new RunRecords(project, null);
+        var records = new RunRecords(project, GameRelease.SkyrimSE, null);
 
         records.Make("Keyword", "PS_Had").ShouldBe(had);
         Should.Throw<ArgumentException>(() => records.Make("MiscItem", "PS_Had"));
-        records.Make("Keyword", "PS_New").ID.ShouldBe(ProjectRecords.FirstId);
+        records.Make("Keyword", "PS_New").ID.ShouldBe(ProjectRecords.First(GameRelease.SkyrimSE, null));
         records.Created.Select(c => c.EditorId).ShouldBe(["PS_New"]);
         records.Holds(had).ShouldBeTrue();
     }

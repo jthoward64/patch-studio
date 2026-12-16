@@ -11,7 +11,8 @@ namespace PatchStudio.Core.Patching;
 public static class NewLocations
 {
     /// <summary>Creates a location of the project's own and puts cells in it, as one undo step.</summary>
-    /// <param name="actions">The project's actions so far, which its FormKey follows.</param>
+    /// <param name="project">The project as it stands, whose free IDs it takes from.</param>
+    /// <param name="release">The project's game.</param>
     /// <param name="editorId">Its editor ID.</param>
     /// <param name="name">Its name; null for none.</param>
     /// <param name="links">What it links to, such as its parent location.</param>
@@ -19,10 +20,10 @@ public static class NewLocations
     /// <param name="replay">The project's Edits.</param>
     /// <param name="writers">The installed writers; a cell none can express its new location on keeps its old one.</param>
     public static ManualEditStep Plan(
-        IReadOnlyList<ProjectAction> actions, string editorId, string? name, IReadOnlyDictionary<RecordLink, FormKey> links, IReadOnlyList<IRecordContext> cells,
+        Project project, Mutagen.Bethesda.GameRelease release, string editorId, string? name, IReadOnlyDictionary<RecordLink, FormKey> links, IReadOnlyList<IRecordContext> cells,
         ReplayResult replay, IReadOnlyList<IWriter> writers)
     {
-        var (location, created) = NewRecords.Plan(actions, RecordLinks.Takes(RecordLink.Location)!, editorId, name, links);
+        var (location, created) = NewRecords.Plan(project, release, RecordLinks.Takes(RecordLink.Location)!, editorId, name, links);
         var assign = ManualEdits.SetLink(cells, replay, RecordLink.Location, location, writers);
         return new ManualEditStep([.. created, .. assign.Actions], assign.Skipped);
     }

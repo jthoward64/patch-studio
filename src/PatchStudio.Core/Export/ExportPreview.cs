@@ -5,7 +5,7 @@ using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
 
-/// <summary>What an export would write, without writing it anywhere the user keeps files.</summary>
+/// <summary>What an export would write, without writing it anywhere the user keeps files or keeping the places it gives forms.</summary>
 public static class ExportPreview
 {
     private const int MaxText = 512 * 1024;
@@ -20,7 +20,7 @@ public static class ExportPreview
         var folder = Directory.CreateTempSubdirectory("patchstudio-preview-").FullName;
         try
         {
-            var result = ExportRun.Write(session, format, folder, "Preview", zip: false, layout);
+            var result = ExportRun.Unkept(session, format, folder, "Preview", zip: false, layout);
             IReadOnlyList<OutputFile> files =
             [
                 .. result.Files.Order(StringComparer.OrdinalIgnoreCase).Select(path =>

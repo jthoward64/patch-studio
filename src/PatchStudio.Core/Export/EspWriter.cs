@@ -22,7 +22,7 @@ namespace PatchStudio.Core.Export;
 /// <param name="language">The language names are written in.</param>
 /// <param name="resolve">Finds records' winning versions, for the armor addons that follow an armor's biped slots; null leaves addons alone.</param>
 /// <param name="open">Opens a plugin, for records that sit inside others such as cells; null leaves those unwritten.</param>
-/// <param name="ids">Where the project's own forms stand and what to tell of new ones; null gives each the lowest free ID and keeps nothing.</param>
+/// <param name="ids">Where the project's own forms stand; null gives each the lowest free ID.</param>
 /// <param name="layout">How the records are laid out over plugins; null for one full plugin.</param>
 /// <param name="project">The ID stamped into each plugin's header as <see cref="ProjectStamp"/> words it; null stamps nothing.</param>
 /// <param name="stored">The stored record a carried field of a record is copied from, by the record and the field.</param>
@@ -36,7 +36,7 @@ public sealed class EspWriter(
     PluginLayout? layout = null,
     Func<Guid>? project = null,
     Func<FormKey, string, IMajorRecordGetter?>? stored = null)
-    : IWriter
+    : IPlacingWriter
 {
     public const string Id = "esp";
 
@@ -51,7 +51,9 @@ public sealed class EspWriter(
     /// <summary>The same writer, laying its records out as given.</summary>
     public EspWriter Laid(PluginLayout laid) => new(release, loadOrder, language, resolve, open, ids, laid, project, stored);
 
-    public WriteResult Write(WriteRequest request)
+    public WriteResult Write(WriteRequest request) => Place(request).Result;
+
+    public (WriteResult Result, IdRegistry Placed) Place(WriteRequest request)
     {
         var built = Build(request);
         var (parts, released) = Parts(built, KeyOf(request.Name));
@@ -68,8 +70,7 @@ public sealed class EspWriter(
                 LowerRangeDisallowedHandler = new AddPlaceholderMasterIfLowerRangeDisallowed { ModKey = loadOrder.Active.FirstOrDefault()?.ModKey },
             });
         }
-        ids?.Released(released);
-        return new WriteResult([.. parts.Select(p => p.ModKey.FileName.String)], built.Problems);
+        return (new WriteResult([.. parts.Select(p => p.ModKey.FileName.String)], built.Problems), released);
     }
 
     /// <summary>What the plugins written from the request would need, for choosing how to lay them out.</summary>
@@ -81,7 +82,7 @@ public sealed class EspWriter(
         var records = Weigh(built, _mutator.Records(built.Patch));
         var split = Lay(built, records, keyOf, new PluginLayout(Split: true));
         return new PluginShape(
-            Masters(built.Patch, built.Winners.Values).Count(), split.Parts.Count, records.Count(r => r.Created), light is { } high ? (int)(high - Low(built.Patch) + 1) : 0);
+            Masters(built.Patch, built.Winners.Values).Count(), split.Parts.Count, records.Count(r => r.Created), light is { } high ? (int)(high - Low() + 1) : 0);
     }
 
     // created: the key in the patch of each record the project creates, by its placeholder; defined: the key of each keyword it defines, by editor ID
@@ -150,7 +151,7 @@ public sealed class EspWriter(
     private static uint? LightRange(IMod patch) => patch.CanBeSmallMaster ? FormID.SmallIdMask : null;
 
     // the lowest ID the project's own forms take; never 0, which some tools read as no form
-    private uint Low(IMod patch) => Math.Max(1u, patch.GetDefaultInitialNextFormID(ids?.LowerRange()));
+    private uint Low() => ProjectRecords.First(release, ids?.LowerRange());
 
     // the records laid out, the project's own forms where the registry puts them
     private PartsLaid Lay(Built built, IReadOnlyList<PartRecord> records, Func<int, ModKey> keyOf, PluginLayout layout)
@@ -171,7 +172,7 @@ public sealed class EspWriter(
                 placed[key] = place;
             }
         }
-        return PluginParts.Lay(records, keyOf, Low(built.Patch), LightRange(built.Patch), layout, LoadIndex, placed, registry.Taken);
+        return PluginParts.Lay(records, keyOf, Low(), LightRange(built.Patch), layout, LoadIndex, placed, registry.Taken);
     }
 
     // the built plugin as the layout spreads it, itself when it stays whole, with the places it gave forms the registry has none for

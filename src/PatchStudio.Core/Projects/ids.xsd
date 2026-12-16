@@ -18,6 +18,8 @@ SPDX-License-Identifier: GPL-3.0-only
               <xs:element name="record" minOccurs="0" maxOccurs="unbounded">
                 <xs:complexType>
                   <xs:attribute name="local" type="p:id" use="required"/>
+                  <!-- the record's editor ID when it was placed -->
+                  <xs:attribute name="editorId" type="xs:string"/>
                   <xs:attributeGroup ref="p:place"/>
                 </xs:complexType>
               </xs:element>

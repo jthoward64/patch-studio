@@ -19,11 +19,12 @@ public sealed class RunRecords : IRecordMaker
     private readonly ConcurrentDictionary<FormKey, byte> _given = new();
 
     /// <param name="project">The project the run is on.</param>
+    /// <param name="release">The project's game.</param>
     /// <param name="again">The layer run again, whose records keep their FormKeys; null for a first run.</param>
-    public RunRecords(Project project, string? again)
+    public RunRecords(Project project, Mutagen.Bethesda.GameRelease release, string? again)
     {
         ArgumentNullException.ThrowIfNull(project);
-        _allocator = StableAllocator.For(project, again);
+        _allocator = StableAllocator.For(project, release, again);
         _existing = project.Layers.Where(l => l.Id != again).SelectMany(l => l.Created).Where(c => c.EditorId.Length > 0)
             .DistinctBy(c => c.EditorId, StringComparer.Ordinal).ToDictionary(c => c.EditorId, StringComparer.Ordinal);
     }

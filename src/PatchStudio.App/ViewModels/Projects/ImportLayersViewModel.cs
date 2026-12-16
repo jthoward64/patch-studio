@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
@@ -31,12 +32,14 @@ internal sealed class LayerChoice(RulesLayer layer, string type, Action changed)
 internal sealed class ImportLayersViewModel : ReactiveObject
 {
     private readonly Project _source;
+    private readonly GameRelease _release;
 
     /// <param name="source">The zip's project.</param>
+    /// <param name="release">The open project's game.</param>
     /// <param name="type">What a layer's target is called.</param>
-    public ImportLayersViewModel(Project source, Func<string, string> type)
+    public ImportLayersViewModel(Project source, GameRelease release, Func<string, string> type)
     {
-        _source = source;
+        (_source, _release) = (source, release);
         Title = Formats.Format(Formats.ImportLayersTitle, source.Name);
         Layers = [.. StackOrder.Layers(source.Stack).Select(i => source.Layers.First(l => l.Id == i.Layer)).Select(l => new LayerChoice(l, type(l.Target), Rechoose))];
         Rechoose();
@@ -72,7 +75,7 @@ internal sealed class ImportLayersViewModel : ReactiveObject
     public IReadOnlySet<string> Chosen => Layers.Where(l => l.IsChosen).Select(l => l.Layer.Id).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The project with the chosen layers in.</summary>
-    public Project Apply(Project project) => ProjectMerge.Merge(project, _source, Chosen, Annotations);
+    public Project Apply(Project project) => ProjectMerge.Merge(project, _source, Chosen, _release, Annotations);
 
     private void Rechoose()
     {

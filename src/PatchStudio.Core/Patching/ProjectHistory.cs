@@ -60,6 +60,9 @@ internal sealed class ProjectHistory(Project opened, int limit = ProjectHistory.
         Restore(new(Current with { Name = name }, [.. done.Select(s => s.Renamed(name))], [.. undone.Select(s => s.Renamed(name))]));
     }
 
+    /// <summary>Gives the project the registry, as no step: undo and redo keep it.</summary>
+    public void Place(IdRegistry ids) => Current = Current with { Ids = ids };
+
     /// <summary>The history as it stands, to go back to with <see cref="Restore"/>.</summary>
     public HistoryMark Marked() => new(Current, [.. _done.Reverse()], [.. _undone]);
 

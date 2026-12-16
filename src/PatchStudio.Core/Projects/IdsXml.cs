@@ -13,7 +13,8 @@ internal static class IdsXml
         Name("ids"),
         ids.Records.Count == 0
             ? null
-            : new XElement(Name("records"), ids.Records.OrderBy(r => r.Key).Select(r => Place(new XElement(Name("record"), new XAttribute("local", Hex(r.Key))), r.Value))),
+            : new XElement(Name("records"), ids.Records.OrderBy(r => r.Key).Select(r => Place(
+                new XElement(Name("record"), new XAttribute("local", Hex(r.Key)), ids.EditorIds.TryGetValue(r.Key, out var editorId) ? new XAttribute("editorId", editorId) : null), r.Value))),
         ids.Keywords.Count == 0
             ? null
             : new XElement(
@@ -24,11 +25,13 @@ internal static class IdsXml
     public static IdRegistry FromXml(XElement root)
     {
         var records = new Dictionary<uint, PartId>();
+        var editorIds = new Dictionary<uint, string>();
         foreach (var record in root.Element(Name("records"))?.Elements(Name("record")) ?? [])
         {
-            if (Id((string?)record.Attribute("local")) is { } local && PlaceOf(record) is { } place)
+            if (Id((string?)record.Attribute("local")) is { } local && PlaceOf(record) is { } place && records.TryAdd(local, place)
+                && (string?)record.Attribute("editorId") is { Length: > 0 } editorId)
             {
-                records.TryAdd(local, place);
+                editorIds[local] = editorId;
             }
         }
         var keywords = new Dictionary<string, PartId>(StringComparer.OrdinalIgnoreCase);
@@ -39,7 +42,7 @@ internal static class IdsXml
                 keywords.TryAdd(editorId, place);
             }
         }
-        return new IdRegistry(records, keywords);
+        return new IdRegistry(records, keywords) { EditorIds = editorIds };
     }
 
     private static XElement Place(XElement element, PartId place)

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Patching;
@@ -33,23 +34,18 @@ public static class ProjectMerge
     /// <param name="target">The open project.</param>
     /// <param name="source">The project the layers come from.</param>
     /// <param name="chosen">The IDs of the source's layers to bring in.</param>
+    /// <param name="release">The open project's game.</param>
     /// <param name="annotations">Whether the source's review flags and dismissals come too, for the records they name.</param>
-    public static Project Merge(Project target, Project source, IReadOnlySet<string> chosen, bool annotations = false)
+    public static Project Merge(Project target, Project source, IReadOnlySet<string> chosen, GameRelease release, bool annotations = false)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(chosen);
-        var used = target.Layers.SelectMany(l => l.Created).Select(c => c.Record.ID).Concat(target.Ids.Records.Keys).ToHashSet();
-        var next = ProjectRecords.FirstId;
+        var allocator = StableAllocator.For(target, release);
         var forms = new Dictionary<FormKey, FormKey>();
         foreach (var created in source.Layers.Where(l => chosen.Contains(l.Id)).SelectMany(l => l.Created).Select(c => c.Record).Distinct())
         {
-            while (used.Contains(next))
-            {
-                next++;
-            }
-            used.Add(next);
-            forms[created] = new FormKey(ProjectRecords.Plugin, next);
+            forms[created] = allocator.GetNextFormKey();
         }
         // each new ID counted as taken before the next is given, folders' among them
         var project = target;

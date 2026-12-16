@@ -61,7 +61,7 @@ public sealed class EspImporterTests
 
         var result = EspImporter.Import(resolver, mine.ModKey, Project.Of([]));
 
-        result.Actions.OfType<CreateRecord>().ShouldBe([new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, ProjectRecords.FirstId), "NewKeyword")]);
+        result.Actions.OfType<CreateRecord>().ShouldBe([new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, ProjectRecords.First(GameRelease.SkyrimSE, null)), "NewKeyword")]);
         result.Actions.OfType<AddRule>().Select(a => a.Rule).ShouldBe(
         new Edit[]
         {

@@ -203,6 +203,16 @@ internal sealed class SessionHistory
     /// <summary>Makes the project what the change leaves, as one undo step: a layer operation of <see cref="LayerOperations"/>, say.</summary>
     public ReplayResult Edit(Func<Project, Project> change, IProgress<ChangeProgress>? progress = null) => Change(() => _history.Do(change(_history.Current)), progress);
 
+    /// <summary>Changes where the project's own forms stand in its plugins; not a step undo takes back.</summary>
+    public void Place(Func<IdRegistry, IdRegistry> change)
+    {
+        lock (_lock)
+        {
+            _history.Place(change(_history.Current.Ids));
+            State = State with { Project = _history.Current };
+        }
+    }
+
     /// <summary>Renames the project; not a step undo takes back.</summary>
     public ReplayResult Rename(string name) => Change(() => _history.Rename(name));
 

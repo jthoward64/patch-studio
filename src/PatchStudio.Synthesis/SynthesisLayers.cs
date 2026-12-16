@@ -79,7 +79,7 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
         var folder = Path.Combine(cache, "runs", Guid.NewGuid().ToString("N"));
         try
         {
-            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, folder, StableAllocator.For(project, again), cancel);
+            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, folder, StableAllocator.For(project, session.Modlist.Release, again), cancel);
             var (actions, stored) = SynthesisContent.Of(output, session.Records.Data.Source.Release);
             var source = patcher.Source;
             Dictionary<string, object> remembered = new(StringComparer.Ordinal)

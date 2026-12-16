@@ -18,9 +18,21 @@ public static class ExportRun
     /// <param name="layout">How the Plugin target lays its records out; null for one full plugin.</param>
     /// <returns>
     /// Paths relative to <paramref name="folder"/>, and what was not written; nothing is written into a folder holding files no export wrote, and
-    /// no file an export did not write is replaced or removed.
+    /// no file an export did not write is replaced or removed. The places written plugins give the project's own forms are kept.
     /// </returns>
     public static ExportResult Write(ProjectSession session, ExportFormat format, string folder, string name, bool zip, PluginLayout? layout = null)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var result = Unkept(session, format, folder, name, zip, layout);
+        if (result.Files.Count > 0)
+        {
+            session.Keep(result.Placed);
+        }
+        return result;
+    }
+
+    /// <summary>As <see cref="Write"/>, keeping none of the places it gives forms.</summary>
+    internal static ExportResult Unkept(ProjectSession session, ExportFormat format, string folder, string name, bool zip, PluginLayout? layout)
     {
         if (!zip && ExportedMods.Foreign(folder))
         {

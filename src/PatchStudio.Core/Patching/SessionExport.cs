@@ -8,17 +8,14 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
-using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>A session's exports: the writers, the one chosen for each kind of Edit, and the IDs keywords no plugin defines take.</summary>
+/// <summary>A session's exports: the writers, and the one chosen for each kind of Edit.</summary>
 /// <remarks>Members are safe to call from any thread.</remarks>
 internal sealed class SessionExport
 {
-    private readonly Lock _lock = new();
-    private IdRegistry _ids;
     private readonly ModlistContext _modlist;
     private readonly SessionRecords _records;
     private readonly Func<SessionState> _state;
@@ -27,19 +24,17 @@ internal sealed class SessionExport
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="resolver">Finds the load order's records.</param>
-    /// <param name="project">The project as saved, with where its own forms stand in its plugins.</param>
     /// <param name="modlist">The modlist.</param>
     /// <param name="records">The session's records.</param>
     /// <param name="state">The project's Edits and patchers now.</param>
     public SessionExport(
-        GameData data, RecordResolver resolver, Project project, ModlistContext modlist, SessionRecords records, Func<SessionState> state)
+        GameData data, RecordResolver resolver, ModlistContext modlist, SessionRecords records, Func<SessionState> state)
     {
         (_modlist, _records, _state) = (modlist, records, state);
-        _ids = project.Ids;
         var addons = resolver.Kind("ArmorAddon");
         _release = data.Source.Release;
         _plugin = new EspWriter(_release, data.LoadOrder, data.Language, keys => resolver.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open,
-            new PluginIds(() => Ids, () => _state().Project.LowerRange, Release), project: () => _state().Project.Id,
+            new PluginIds(() => _state().Project.Ids, () => _state().Project.LowerRange), project: () => _state().Project.Id,
             stored: (record, field) => Carrier(_state(), record, field));
         OneLayout = BuiltIn(_plugin);
     }
@@ -51,29 +46,6 @@ internal sealed class SessionExport
 
     private IReadOnlyList<IWriter> BuiltIn(EspWriter plugin) => [plugin, new SpriggitWriter(plugin, _release, SpriggitCli.Find)];
 
-    /// <summary>Where the project's own forms stand in its plugins, as exports so far gave them.</summary>
-    public IdRegistry Ids
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return _ids;
-            }
-        }
-    }
-
-    /// <summary>Takes back the places of forms the project no longer has, so new forms may take them.</summary>
-    /// <param name="records">The local IDs of the records the project creates.</param>
-    /// <param name="keywords">The editor IDs of the keywords the project gives that no plugin defines.</param>
-    public void Reclaim(IReadOnlySet<uint> records, IReadOnlySet<string> keywords)
-    {
-        lock (_lock)
-        {
-            _ids = _ids.Reclaimed(records, keywords);
-        }
-    }
-
     public ExportPlan Plan(ExportFormat format) => Plan(format, _state(), PluginLayout.One);
 
     /// <summary>What a plugin export in the format would need of its plugins; null when the Plugin target writes nothing.</summary>
@@ -83,7 +55,7 @@ internal sealed class SessionExport
         return edits.Count == 0 ? null : _plugin.Shape(new WriteRequest(edits, _records.KnownRecords(), _modlist, "", "Shape"));
     }
 
-    /// <summary>Writes each target in use to a file under its output name.</summary>
+    /// <summary>Writes each target in use to a file under its output name; the places it gives forms are not kept.</summary>
     /// <param name="format">How the Plugin target is written.</param>
     /// <param name="outputDirectory">Laid out like the data folder.</param>
     /// <param name="layout">How the Plugin target lays its records out; null for one full plugin.</param>
@@ -115,12 +87,4 @@ internal sealed class SessionExport
 
     private IReadOnlyList<IWriter> WritersOf(PatcherSessions patchers, PluginLayout layout) =>
         [.. layout == PluginLayout.One ? OneLayout : BuiltIn(_plugin.Laid(layout)), .. patchers.Writers];
-
-    private void Release(IdRegistry released)
-    {
-        lock (_lock)
-        {
-            _ids = _ids.With(released.Records, released.Keywords);
-        }
-    }
 }

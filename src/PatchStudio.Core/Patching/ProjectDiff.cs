@@ -10,7 +10,8 @@ namespace PatchStudio.Core.Patching;
 /// <summary>What one step changed in a project, worked out from the project before and after it, holding only what differs.</summary>
 internal sealed class ProjectDiff
 {
-    // the project's other parts before and after, holding its own collections by reference; layers and flags are left empty
+    // the project's other parts before and after, holding its own collections by reference; layers and flags are left empty, and the registry is never
+    // taken from them
     private readonly Project _shellBefore;
     private readonly Project _shellAfter;
     private readonly IReadOnlyList<string> _orderBefore;
@@ -71,7 +72,13 @@ internal sealed class ProjectDiff
                 layers.Remove(id);
             }
         }
-        return shell with { Layers = [.. order.Select(id => layers[id])], Flags = _flags.Apply(from.Flags, forward), Dismissals = _dismissals.Apply(from.Dismissals, forward) };
+        return shell with
+        {
+            Layers = [.. order.Select(id => layers[id])],
+            Flags = _flags.Apply(from.Flags, forward),
+            Dismissals = _dismissals.Apply(from.Dismissals, forward),
+            Ids = from.Ids,
+        };
     }
 
     private static Project Shell(Project project) =>

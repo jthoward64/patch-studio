@@ -397,7 +397,7 @@ public sealed class SkyrimExportTests
         var session = SkyrimMo2.Open(modlist, Project.Of([]));
         var cells = session.Records.Kind("Cell");
         var innContext = session.Contexts(cells, session.Records.Catalog(cells).Records.Where(r => r.FormKey == inn.FormKey));
-        var located = NewLocations.Plan(session.Project.Actions, "PS_Hamlet", "Hamlet", new Dictionary<RecordLink, FormKey> { [RecordLink.ParentLocation] = hold.FormKey }, innContext, session.Replay, session.Writers).Actions;
+        var located = NewLocations.Plan(session.Project, session.Modlist.Release, "PS_Hamlet", "Hamlet", new Dictionary<RecordLink, FormKey> { [RecordLink.ParentLocation] = hold.FormKey }, innContext, session.Replay, session.Writers).Actions;
         session.IntoNewLayer("skypatcher");
 
         var refused = Should.Throw<InexpressibleStepException>(() => session.Do(located));
@@ -430,7 +430,7 @@ public sealed class SkyrimExportTests
         string[] types = ["Outfit", "LeveledItem", "Keyword", "FormList"];
         var created = types.ToDictionary(t => t, t =>
         {
-            var (record, actions) = NewRecords.Plan(session.Project.Actions, t, "PS_" + t, null, new Dictionary<RecordLink, FormKey>());
+            var (record, actions) = NewRecords.Plan(session.Project, session.Modlist.Release, t, "PS_" + t, null, new Dictionary<RecordLink, FormKey>());
             session.Do(actions).Problems.ShouldBeEmpty();
             return record;
         });
@@ -472,7 +472,7 @@ public sealed class SkyrimExportTests
         var session = SkyrimMo2.Open(modlist, Project.Of([]));
         foreach (var type in CreatableKinds.Names)
         {
-            session.Do(NewRecords.Plan(session.Project.Actions, type, "PS_Empty" + type, null, new Dictionary<RecordLink, FormKey>()).Actions).Problems.ShouldBeEmpty();
+            session.Do(NewRecords.Plan(session.Project, session.Modlist.Release, type, "PS_Empty" + type, null, new Dictionary<RecordLink, FormKey>()).Actions).Problems.ShouldBeEmpty();
         }
 
         var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("plugin"), "Out", zip: false);

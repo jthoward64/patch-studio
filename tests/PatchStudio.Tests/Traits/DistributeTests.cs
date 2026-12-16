@@ -210,7 +210,7 @@ public sealed class DistributeTests
         distribute.Given.Adding = distribute.Given.Choices.Single(c => c.Label == "PS_Helmets");
         await Ui.Until(() => distribute.Given.Chips.Count == 1, "the form list given the helmet").ConfigureAwait(true);
 
-        var list = ProjectRecords.Next([]);
+        var list = project.Session!.Project.Active!.Created.Single(c => c.EditorId == "PS_Helmets").Record;
         ProjectReplay.Rules(project.Session!.Project.Actions).ShouldBe([new Rule(new FormIs(list), [new AddToFormList(helmet.FormKey)])]);
         distribute.Given.Chips.Single().Label.ShouldBe(Punctuation.Qualified("PS_Helmets", Strings.DistributeFormList));
         var output = Path.Combine(game.Tree.Root, "out");

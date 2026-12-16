@@ -23,6 +23,7 @@ internal sealed class SessionHistory
     // by the layers kept, one per replay
     // each replay's predecessor, which its Changed is relative to
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ReplayResult, ReplayResult> _previous = [];
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ReplayResult, InexpressibleEdits> _inexpressible = [];
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ReplayResult, System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<LayersBelow>>> _below = [];
     // counts the rebuilds of the frameworks started; only the latest publishes
     private long _rebuild;
@@ -350,19 +351,31 @@ internal sealed class SessionHistory
     public IReadOnlyList<Contract.Problem> LayerProblems(SessionState state) => _layerProblems.GetValue(state, s =>
     {
         var writers = _writers();
-        var edits = s.Replay.ByLayer;
+        var cannot = Inexpressible(s, writers);
         return
         [
             .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run is not null)
                 .Select(l => (Layer: l, Files: Generators.Of(l.Run!.Generator, s.Frameworks.Patchers).StillActive(l.Run, s.Frameworks.Read)))
                 .Where(l => l.Files.Count > 0)
-                .Select(l => new OriginalsStillActive(l.Layer.Name, l.Files, edits[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())),
-            .. s.Project.Enabled(s.Frameworks.Order).Select(l => (Layer: l, Writer: writers.FirstOrDefault(w => w.Info.Id == l.Target)))
-                .Select(l => (l.Layer, Edits: edits[l.Layer.Id].Select(e => e.Edit).Distinct().Where(e => l.Writer is null || !Holds(l.Writer, e)).ToList()))
+                .Select(l => new OriginalsStillActive(l.Layer.Name, l.Files, s.Replay.ByLayer[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())),
+            .. s.Project.Enabled(s.Frameworks.Order).Select(l => (Layer: l, Edits: cannot.Of(s.Replay, l.Id)))
                 .Where(l => l.Edits.Count > 0)
                 .Select(l => new LayerCannotExpress(l.Layer.Name, writers.FirstOrDefault(w => w.Info.Id == l.Layer.Target)?.Info ?? new Contract.WriterInfo(l.Layer.Target, l.Layer.Target), l.Edits)),
         ];
     });
+
+    // worked out again only for the records the change touched when the replay it follows on from was worked out
+    private InexpressibleEdits Inexpressible(SessionState state, IReadOnlyList<Contract.IWriter> writers)
+    {
+        if (_inexpressible.TryGetValue(state.Replay, out var kept) && kept.WrittenBy(writers))
+        {
+            return kept;
+        }
+        var before = _previous.TryGetValue(state.Replay, out var prior) && _inexpressible.TryGetValue(prior, out var was) ? was : null;
+        var made = InexpressibleEdits.Of(state.Replay, state.Project.Enabled(state.Frameworks.Order), writers, Holds, before);
+        _inexpressible.AddOrUpdate(state.Replay, made);
+        return made;
+    }
 
     // whether the writer can express the Edit on its record
     private bool Holds(Contract.IWriter writer, Contract.Edits.Edit edit) =>

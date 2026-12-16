@@ -249,6 +249,13 @@ public sealed class FrameworkLayerTests
             ("Lines", Framework, new Edit(game.Hood, new SetName("Cowl")).ToString()),
             ("Gone", "gone", new Edit(game.Boots, new SetName("Shoes")).ToString()),
         ]);
+        session.Edit(p => p with { Layers = [p.Layers[0], p.Layers[1] with { Rules = [Rule.For(new Edit(game.Boots, new SetName("Boots")))] }] });
+        session.Replay.Changed.ShouldBe([game.Boots]);
+        session.LayerProblems.Cast<LayerCannotExpress>().Select(p => (p.Layer, p.Writer.Id, string.Join("|", p.Edits))).ShouldBe(
+        [
+            ("Lines", Framework, new Edit(game.Hood, new SetName("Cowl")).ToString()),
+            ("Gone", "gone", new Edit(game.Boots, new SetName("Boots")).ToString()),
+        ]);
     }
 
     [Fact]

@@ -31,6 +31,9 @@ internal sealed class FrameworkLayers
 
     public static FrameworkLayers None { get; } = new(new Dictionary<FormKey, IReadOnlyList<(RuleLayer Layer, AppliedEdit Edit)>>(), new Dictionary<string, IReadOnlyDictionary<string, byte[]>>(), null);
 
+    // by framework writer ID, the files its writer wrote and did not report or reported and did not write; only frameworks with any
+    private IReadOnlyDictionary<string, IReadOnlyList<string>> Unread { get; init; } = new Dictionary<string, IReadOnlyList<string>>();
+
     /// <summary>Whether no Edits were written.</summary>
     public bool IsEmpty => _written.Count == 0;
 
@@ -49,6 +52,7 @@ internal sealed class FrameworkLayers
         var byId = writers.ToDictionary(w => w.Info.Id, StringComparer.Ordinal);
         var before = replay.EditsOn.SelectMany(e => e).Select(e => e.Edit).ToLookup(e => e.Target);
         var files = new Dictionary<string, IReadOnlyDictionary<string, byte[]>>(StringComparer.Ordinal);
+        var unread = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
         foreach (var framework in replay.Written.GroupBy(w => w.Layer.Framework!, StringComparer.Ordinal))
         {
             cancel.ThrowIfCancellationRequested();
@@ -57,9 +61,13 @@ internal sealed class FrameworkLayers
                 continue;
             }
             var plan = RuleExports.Lift(ExportPlan.For([(writer, [.. framework.Select(w => w.Edit)])], records), replay.Matched, ofType, modlist, before);
-            files[framework.Key] = Export(plan, records, modlist, project.OutputName(framework.Key));
+            (files[framework.Key], var differ) = Export(plan, records, modlist, project.OutputName(framework.Key));
+            if (differ.Count > 0)
+            {
+                unread[framework.Key] = differ;
+            }
         }
-        return new(replay.WrittenOn, files, modlist);
+        return new(replay.WrittenOn, files, modlist) { Unread = unread };
     }
 
     /// <summary>Whether each record's written Edits are those these were written from.</summary>
@@ -67,6 +75,10 @@ internal sealed class FrameworkLayers
         ReferenceEquals(written, _written)
         || (written.Count == _written.Count && written.All(w => _written.TryGetValue(w.Key, out var was) && w.Value.Count == was.Count
             && w.Value.Zip(was).All(p => p.First.Layer == p.Second.Layer && Same(p.First.Edit, p.Second.Edit))));
+
+    /// <summary>The files the framework's writer wrote without reporting them or reported without writing them, as data paths; the frameworks read
+    /// neither.</summary>
+    public IReadOnlyList<string> Unreported(string framework) => Unread.GetValueOrDefault(framework) ?? [];
 
     /// <summary>The data paths of the files the framework's layers are written to; none when it has none.</summary>
     public IReadOnlyCollection<string> FilesOf(string framework) => _files.TryGetValue(framework, out var files) ? [.. files.Keys] : [];
@@ -106,13 +118,16 @@ internal sealed class FrameworkLayers
         return applied?.Origin is ProjectOrigin project ? new LayerOrigin(project, runtime) : runtime;
     }
 
-    private static Dictionary<string, byte[]> Export(
+    // the files the writer reported and wrote, and those it did one of only
+    private static (Dictionary<string, byte[]> Files, IReadOnlyList<string> Differ) Export(
         ExportPlan plan, IReadOnlyDictionary<FormKey, IRecordContext> records, IModlistContext modlist, string name)
     {
         var output = new MemoryFiles();
-        var written = Exporter.Export(plan, records, modlist, output, _ => name);
-        return written.Files.Select(f => (Path: DataPath.Normalize(f), Content: output.Read(f))).Where(f => f.Content is not null)
-            .DistinctBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(f => f.Path, f => f.Content!, StringComparer.OrdinalIgnoreCase);
+        var reported = Exporter.Export(plan, records, modlist, output, _ => name).Files.Select(DataPath.Normalize).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var written = output.Files.Keys.Select(DataPath.Normalize).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return (
+            reported.Where(written.Contains).ToDictionary(f => f, f => output.Read(f)!, StringComparer.OrdinalIgnoreCase),
+            [.. reported.Union(written, StringComparer.OrdinalIgnoreCase).Except(reported.Intersect(written, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)]);
     }
 
     // a keyword named by editor ID as the form it names, as a framework reading the file finds it

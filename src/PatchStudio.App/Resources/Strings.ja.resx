@@ -4218,6 +4218,9 @@
   <data name="LayerOfferRun" xml:space="preserve">
     <value>選んだ種類のレイヤーには、この実行の内容を入れられません。実行の入れ先:</value>
   </data>
+  <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
+    <value>レイヤー {0}: ライターが報告しなかったファイルを書き込んだか、書き込まなかったファイルを報告したため、フレームワークはそれらを読みません: {1}</value>
+  </data>
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>レイヤー {0} は、modlist でまだ有効なファイルを取り込んだため、ゲームは {1} 件のレコードに再び適用します。mod マネージャーで無効にしてください: {2}</value>
   </data>

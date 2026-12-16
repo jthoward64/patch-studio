@@ -358,6 +358,10 @@ internal sealed class SessionHistory
                 .Select(l => (Layer: l, Files: Generators.Of(l.Run!.Generator, s.Frameworks.Patchers).StillActive(l.Run, s.Frameworks.Read)))
                 .Where(l => l.Files.Count > 0)
                 .Select(l => new OriginalsStillActive(l.Layer.Name, l.Files, s.Replay.ByLayer[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())),
+            .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Framework is not null)
+                .Select(l => (Layer: l, Files: s.Frameworks.Layers.Unreported(l.Framework!)))
+                .Where(l => l.Files.Count > 0)
+                .Select(l => new WrittenFilesDiffer(l.Layer.Name, l.Files)),
             .. s.Project.Enabled(s.Frameworks.Order).Select(l => (Layer: l, Edits: cannot.Of(s.Replay, l.Id)))
                 .Where(l => l.Edits.Count > 0)
                 .Select(l => new LayerCannotExpress(l.Layer.Name, writers.FirstOrDefault(w => w.Info.Id == l.Layer.Target)?.Info ?? new Contract.WriterInfo(l.Layer.Target, l.Layer.Target), l.Edits)),

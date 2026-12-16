@@ -4218,6 +4218,9 @@
   <data name="LayerOfferRun" xml:space="preserve">
     <value>Слой выбранного типа не может вместить то, что делает этот запуск. Поместить запуск в:</value>
   </data>
+  <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
+    <value>Слой {0}: его модуль записи записал файлы, о которых не сообщил, или сообщил о файлах, которые не записал, поэтому фреймворки их пропускают: {1}</value>
+  </data>
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Слой {0} взял файлы, которые всё ещё активны в списке модов, поэтому игра снова применяет их к {1} записям. Отключите их в менеджере модов: {2}</value>
   </data>

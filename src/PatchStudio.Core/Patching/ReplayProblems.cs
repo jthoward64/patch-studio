@@ -15,6 +15,12 @@ public sealed record TraitMissing(string Trait) : Problem;
 /// <param name="Edits">The Edits.</param>
 public sealed record LayerCannotExpress(string Layer, WriterInfo Writer, IReadOnlyList<Contract.Edits.Edit> Edits) : Problem;
 
+/// <summary>A framework layer whose writer wrote files it did not say it wrote, or said it wrote files it did not, which the frameworks do not read
+/// back.</summary>
+/// <param name="Layer">The layer's name.</param>
+/// <param name="Files">The files, as data paths.</param>
+public sealed record WrittenFilesDiffer(string Layer, IReadOnlyList<string> Files) : Problem;
+
 /// <summary>A layer that took in rule files the modlist still has installed, so the game applies their rules twice.</summary>
 /// <param name="Layer">The layer's name.</param>
 /// <param name="Files">The files still installed, as data paths.</param>

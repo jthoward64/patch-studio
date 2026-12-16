@@ -81,7 +81,7 @@ public sealed class OutfitKeywordsCoverageTests
         var replace = RecipeGroups.Of(session.Patchers, recipes).ToDictionary(g => g.Group, _ => GroupChoice.Replace);
         var top = new KeywordForm(Keyword(game, "AND_ArmorTop"));
 
-        var run = session.RunRecipes([guard], RecipeGroups.Run(session.Patchers, recipes, replace, null, followOns: true), TestContext.Current.CancellationToken);
+        var run = session.RunRecipes([guard], RecipeGroups.Run(session.Patchers, recipes, replace, null), TestContext.Current.CancellationToken);
         var replay = session.Do(RecipeRuns.Actions([run]));
         await session.Settled();
 

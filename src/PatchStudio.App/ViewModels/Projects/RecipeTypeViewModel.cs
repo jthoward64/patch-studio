@@ -11,7 +11,7 @@ namespace PatchStudio.ViewModels.Projects;
 
 /// <summary>
 /// A run type in the Run Recipes dialog, on its defaults: which of its Recipes to run, its settings, what to do with each Trait group they
-/// set on records already having some, whose meshes to measure, and whether to follow on from what they pick.
+/// set on records already having some, and whose meshes to measure.
 /// </summary>
 internal sealed class RecipeTypeViewModel : ReactiveObject
 {
@@ -68,10 +68,6 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
 
     public bool ShowsSex => Type.Measures;
 
-    public bool ShowsFollowOns => Type.Suggests;
-
-    public bool ShowsOptions => ShowsSex || ShowsFollowOns;
-
     public static IReadOnlyList<SexOption> Sexes { get; } =
     [
         new(null, Strings.RunRecipesBothSexes),
@@ -84,12 +80,6 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
         get;
         set => this.RaiseAndSetIfChanged(ref field, value ?? field);
     } = Sexes[0];
-
-    public bool FollowOns
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    } = true;
 
     /// <summary>Whether it suggests for the records and anything is ticked.</summary>
     public bool CanRun => IsEnabled && Picks.Any(p => p.IsChecked);
@@ -104,8 +94,7 @@ internal sealed class RecipeTypeViewModel : ReactiveObject
         List<SessionRecipe> recipes =
             [.. Picks.Where(p => p.IsChecked).SelectMany(p => p.Pick.Recipes).Select(r => sessions.FindRecipe(r.QualifiedName)).OfType<SessionRecipe>()];
         return Type.Ask(
-            sessions, recipes, Groups.ToDictionary(g => g.Group, g => g.Selected.Choice, StringComparer.Ordinal), Sex.Sex, ShowsFollowOns && FollowOns,
-            Values);
+            sessions, recipes, Groups.ToDictionary(g => g.Group, g => g.Selected.Choice, StringComparer.Ordinal), Sex.Sex, Values);
     }
 
     private void Regroup()

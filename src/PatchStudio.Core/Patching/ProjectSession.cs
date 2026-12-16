@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
@@ -208,8 +209,8 @@ public sealed class ProjectSession
     /// <param name="ask">Which Recipes, and how.</param>
     /// <param name="done">Told how many records the Recipes are done with each time they are done with one, from the thread that asked them.</param>
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
-    /// <param name="again">The generated layer run again, whose inputs count the layers below it; null for a new run, whose inputs count the layers
-    /// up to the active one.</param>
+    /// <param name="again">The generated layer run again, asked about and whose inputs count as the layers below it leave the records; null for a new
+    /// run, asked about on the project as it stands and whose inputs count the layers up to the active one.</param>
     public RecipeRun RunRecipes(IReadOnlyList<IRecordContext> records, SuggestionAsk ask, IProgress<int>? done, string? again = null, CancellationToken cancel = default)
     {
         var state = _history.State;
@@ -217,7 +218,9 @@ public sealed class ProjectSession
         RecipeRun run;
         using (recorder.Recording())
         {
-            run = RecipeRuns.Run(state.Frameworks.Patchers, state.Replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, again) : null, cancel);
+            var (replay, linked) = again is null ? (state.Replay, null) : Below(state, again, records);
+            run = RecipeRuns.Run(
+                state.Frameworks.Patchers, replay, records, Modlist, r => RuntimeEffects(state, r), ask, done, ask.Running ? new RunRecords(state.Project, again) : null, linked, cancel);
         }
         var read = recorder.Reads.Values.SelectMany(r => r.Forms).ToHashSet();
         _records.Resolve(read);
@@ -305,6 +308,24 @@ public sealed class ProjectSession
                 .. inputs.Asked.Where(a => generator || (order && a.Value.LoadOrder) || a.Value.Forms.Any(forms.Contains) || a.Value.Files.Any(files.Contains)
                     || a.Value.Listings.Any(listings.Contains)).Select(a => a.Key),
             ]);
+    }
+
+    // the project as the layers below one run again leave the records asked about and those its last run read, with the project's dismissals;
+    // any other record read is replayed so on its own
+    private (ReplayResult Replay, Func<FormKey, IEnumerable<AppliedEdit>> Linked) Below(SessionState state, string again, IReadOnlyList<IRecordContext> records)
+    {
+        var actions = LayerOperations.Below(state.Project, again).Actions;
+        HashSet<FormKey> covered = [.. records.Select(r => r.FormKey), .. state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Forms.Keys ?? []];
+        var replay = _history.Trial(actions, covered).With(state.Replay.Dismissed, state.Replay);
+        var alone = new ConcurrentDictionary<FormKey, IReadOnlyList<AppliedEdit>>();
+        var trialing = new Lock();
+        return (replay, f => covered.Contains(f) ? replay.AllOn[f] : alone.GetOrAdd(f, k =>
+        {
+            lock (trialing)
+            {
+                return [.. _history.Trial(actions, new HashSet<FormKey> { k }).AllOn[k]];
+            }
+        }));
     }
 
     // the project's Edits on the records as the layers enabled in counted leave them, by record

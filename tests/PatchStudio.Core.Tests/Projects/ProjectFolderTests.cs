@@ -117,7 +117,7 @@ public sealed class ProjectFolderTests
         [
             new("hand", "Hand", EspWriter.Id),
             new RulesLayer("r1", "Rate", EspWriter.Id, content, [new CreateRecord("Keyword", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Rated")]) { Run = run },
-            new RulesLayer("r2", "Rate again", EspWriter.Id, content, [new CreateRecord("Keyword", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Rated")]) { Run = run with { Ran = run.Ran.AddHours(1), AllRecords = true } },
+            new RulesLayer("r2", "Rate again", EspWriter.Id, content, [new CreateRecord("Keyword", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Rated")]) { Run = run with { Ran = run.Ran.AddHours(1), AllRecords = true, Unfollowed = new HashSet<string> { "Survival", "Item type" } } },
         ];
         var project = new Project("Runs", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "hand");
 
@@ -131,9 +131,12 @@ public sealed class ProjectFolderTests
         loaded.Layers.Single(l => l.Id == "r1").Run.ShouldBe(run);
         loaded.Layers.Single(l => l.Id == "r2").Run.ShouldBe(layers[2].Run);
         loaded.Layers.Single(l => l.Id == "r2").Run!.AllRecords.ShouldBeTrue();
+        loaded.Layers.Single(l => l.Id == "r2").Run!.Unfollowed.ShouldBe(["Item type", "Survival"], ignoreOrder: true);
+        loaded.Layers.Single(l => l.Id == "r1").Run!.Unfollowed.ShouldBeEmpty();
         loaded.Layers.Single(l => l.Id == "hand").Run.ShouldBeNull();
         project.SameAs(project with { Layers = [layers[0], layers[1] with { Run = run with { Version = "2.2" } }, layers[2]] }).ShouldBeFalse();
         project.SameAs(project with { Layers = [layers[0], layers[1] with { Run = run with { AllRecords = true } }, layers[2]] }).ShouldBeFalse();
+        project.SameAs(project with { Layers = [layers[0], layers[1], layers[2] with { Run = layers[2].Run! with { Unfollowed = new HashSet<string> { "Survival" } } }] }).ShouldBeFalse();
 
         var rerun = LayerOperations.Rerun(project, "r1", [content[0]], [], run with { Ran = run.Ran.AddDays(1) });
         ProjectFolder.Save(path, rerun with { Layers = [.. rerun.Layers.Where(l => l.Id != "r2")], Stack = [new LayerItem("hand"), new LayerItem("r1")] });

@@ -12,11 +12,11 @@ namespace PatchStudio.Core.Patching;
 /// <summary>Asks Recipes about records and turns what they say into actions: the always-on suggestions accepted, or a run the user starts.</summary>
 public static class RecipeRuns
 {
-    /// <summary>What the Recipes the ask names suggest, as <see cref="Run(PatcherSessions, ReplayResult, IReadOnlyList{IRecordContext}, IModlistContext, Func{IRecordContext, IEnumerable{AppliedEdit}}, SuggestionAsk, IProgress{int}?, RunRecords?, CancellationToken)"/>.</summary>
+    /// <summary>What the Recipes the ask names suggest, as <see cref="Run(PatcherSessions, ReplayResult, IReadOnlyList{IRecordContext}, IModlistContext, Func{IRecordContext, IEnumerable{AppliedEdit}}, SuggestionAsk, IProgress{int}?, RunRecords?, Func{FormKey, IEnumerable{AppliedEdit}}?, CancellationToken)"/>.</summary>
     public static RecipeRun Run(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
         SuggestionAsk ask, CancellationToken cancel = default) =>
-        Run(sessions, replay, records, modlist, baseline, ask, null, null, cancel);
+        Run(sessions, replay, records, modlist, baseline, ask, null, null, cancel: cancel);
 
     /// <summary>What the Recipes the ask names suggest, each record asked as if it lacked the Traits replaced; one it had is suggested for it no more.</summary>
     /// <param name="sessions">The installed patchers.</param>
@@ -27,15 +27,16 @@ public static class RecipeRuns
     /// <param name="ask">Which Recipes, and how.</param>
     /// <param name="done">Told how many records the Recipes are done with each time they are done with one, from the thread that asked them.</param>
     /// <param name="made">Makes the records a run's Recipes ask for; null for none.</param>
+    /// <param name="linked">The project's Edits on a record the Recipes read besides those asked about; <paramref name="replay"/>'s when null.</param>
     /// <param name="cancel">Stops the work with an <see cref="OperationCanceledException"/>.</param>
     public static RecipeRun Run(
         PatcherSessions sessions, ReplayResult replay, IReadOnlyList<IRecordContext> records, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline,
-        SuggestionAsk ask, IProgress<int>? done, RunRecords? made, CancellationToken cancel = default)
+        SuggestionAsk ask, IProgress<int>? done, RunRecords? made, Func<FormKey, IEnumerable<AppliedEdit>>? linked = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(ask);
         List<SessionTrait> replaced = [.. ask.Replaced.Select(sessions.FindTrait).OfType<SessionTrait>()];
         var stripped = RecordsInParallel.Of(records, cancel).Select(r => Strip(sessions, r, replaced, replay, modlist, baseline)).ToList();
-        using var viewing = new RunView(replay, modlist, baseline).Viewing();
+        using var viewing = new RunView(linked ?? (f => replay.AllOn[f]), modlist, baseline).Viewing();
         var suggestions = SuggestionStates.For(sessions, replay, [.. stripped.Select(s => s.Context)], modlist, ask, done, cancel);
         var again = suggestions.SelectMany(s => s.Records.Select(r => (s.Trait.QualifiedName, r))).ToHashSet();
         // a Trait the plugin or a framework gives counts as had where its keywords are on the record or only the project's own rules for records took them off

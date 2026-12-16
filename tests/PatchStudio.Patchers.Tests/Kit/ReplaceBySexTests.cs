@@ -62,11 +62,11 @@ public sealed class ReplaceBySexTests
         var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("Unisex", _ => [], group: "G"), new FakeTrait("Hers", _ => [], group: "G")], [recipe])], null!);
         var choices = new Dictionary<string, GroupChoice> { ["G"] = GroupChoice.Replace };
 
-        var ask = RecipeGroups.Run(sessions, [.. sessions.Recipes], choices, sex, followOns: true);
+        var ask = RecipeGroups.Run(sessions, [.. sessions.Recipes], choices, sex);
 
         ask.Replaced.ShouldNotContain("p:Unisex");
         ask.Replaced.Contains("p:Hers").ShouldBe(sex == MaleFemaleGender.Female);
-        RecipeGroups.Run(sessions, [.. sessions.Recipes], choices, null, followOns: true).Replaced.ShouldBe(["p:Unisex", "p:Hers"], ignoreOrder: true);
+        RecipeGroups.Run(sessions, [.. sessions.Recipes], choices, null).Replaced.ShouldBe(["p:Unisex", "p:Hers"], ignoreOrder: true);
     }
 
     // the coverage Recipe run alone, every Trait group it sets replaced
@@ -74,6 +74,6 @@ public sealed class ReplaceBySexTests
     {
         var sessions = PatcherSessions.Open(BuiltPatchers.All, modlist);
         SessionRecipe[] recipes = [sessions.FindRecipe(recipe).ShouldNotBeNull()];
-        return RecipeGroups.Run(sessions, recipes, RecipeGroups.Of(sessions, recipes).ToDictionary(g => g.Group, _ => GroupChoice.Replace), sex, followOns: true);
+        return RecipeGroups.Run(sessions, recipes, RecipeGroups.Of(sessions, recipes).ToDictionary(g => g.Group, _ => GroupChoice.Replace), sex);
     }
 }

@@ -25,7 +25,23 @@ public sealed class SuggestionStatesTests
 
         var states = SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, TestContext.Current.CancellationToken);
 
-        states.Select(s => (s.Trait.QualifiedName, s.Guess, s.Clash)).ShouldBe([("p:heavy", true, null), ("p:sturdy", false, null), ("p:tough", false, null)]);
+        states.Select(s => (s.Trait.QualifiedName, s.Pass, s.Guess, s.Clash)).ShouldBe([("p:heavy", 0, true, null), ("p:sturdy", 1, false, null), ("p:tough", 2, false, null)]);
+    }
+
+    [Theory]
+    [InlineData("sturdiness", "p:heavy")] // what follows from the unfollowed goes with it
+    [InlineData("toughness", "p:heavy,p:sturdy")]
+    [InlineData("class", "p:heavy,p:sturdy,p:tough")] // suggested by the record as it stands, so kept and built on
+    public void AnUnfollowedGroupIsNeitherSuggestedNorAssumedFromOtherSuggestions(string group, string suggested)
+    {
+        var chain = Chain.Open();
+        var cuirass = FakeRecords.Armor("Unfollow" + group, "Heavy Cuirass");
+        var replay = GestureReplay.Replay([], chain.Sessions, _ => cuirass);
+        var ask = new SuggestionAsk([.. chain.Sessions.Recipes], Unfollow: new HashSet<string> { group });
+
+        var states = SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, ask, TestContext.Current.CancellationToken);
+
+        states.Select(s => s.Trait.QualifiedName).ShouldBe(suggested.Split(','));
     }
 
     [Fact]
@@ -185,7 +201,7 @@ public sealed class SuggestionStatesTests
     }
 
     [Fact]
-    public void AsksOnlyTheRecipesAskedAndWithoutFollowOnsOnlyOnce()
+    public void AsksOnlyTheRecipesAsked()
     {
         var chain = Chain.Open();
         var cuirass = FakeRecords.Armor("OnlyAskedCuirass", "Heavy Cuirass");
@@ -193,8 +209,6 @@ public sealed class SuggestionStatesTests
         var byName = chain.Sessions.FindRecipe("p:byName")!;
 
         SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, new SuggestionAsk([byName]), TestContext.Current.CancellationToken)
-            .Select(s => s.Trait.QualifiedName).ShouldBe(["p:heavy"]);
-        SuggestionStates.For(chain.Sessions, replay, [cuirass], Modlist, new SuggestionAsk([.. chain.Sessions.Recipes], Passes: 1), TestContext.Current.CancellationToken)
             .Select(s => s.Trait.QualifiedName).ShouldBe(["p:heavy"]);
     }
 
@@ -322,7 +336,8 @@ public sealed class SuggestionStatesTests
             new[] { record.Name == "Iron Helmet" ? "p:iron" : null, "p:any" }.OfType<string>().Select(t => new Suggestion(t, record.EditorId!));
     }
 
-    // byName guesses heavy (and light, when clashing) from the name; heavy and light add their keyword, sturdy follows from heavy's and tough from sturdy's
+    // byName guesses heavy (and light, when clashing) from the name; heavy and light add their keyword, sturdy follows from heavy's and tough from sturdy's;
+    // heavy and light are of Trait group class, sturdy of sturdiness, tough of toughness
     private sealed record Chain(PatcherSessions Sessions)
     {
         public static Chain Open(bool clash = false)
@@ -331,10 +346,10 @@ public sealed class SuggestionStatesTests
             var group = clash ? "weight" : null;
             ITrait[] traits =
             [
-                new FakeTrait("heavy", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(heavyKeyword)))], group),
-                new FakeTrait("light", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(lightKeyword)))], group),
-                new FakeTrait("sturdy", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(sturdyKeyword)))]),
-                new FakeTrait("tough", _ => []),
+                new FakeTrait("heavy", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(heavyKeyword)))], group, group: "class"),
+                new FakeTrait("light", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(lightKeyword)))], group, group: "class"),
+                new FakeTrait("sturdy", r => [new Edit(r.FormKey, new AddKeyword(new KeywordForm(sturdyKeyword)))], group: "sturdiness"),
+                new FakeTrait("tough", _ => [], group: "toughness"),
             ];
             var byName = new FakeRecipe("byName", r => [.. r.Name!.Contains("Heavy", StringComparison.Ordinal) ? ["p:heavy"] : Array.Empty<string>(),
                 .. clash && r.Name.Contains("Light", StringComparison.Ordinal) ? ["p:light"] : Array.Empty<string>()]);

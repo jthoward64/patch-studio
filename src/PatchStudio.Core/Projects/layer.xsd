@@ -105,6 +105,18 @@ SPDX-License-Identifier: GPL-3.0-only
           </xs:choice>
         </xs:complexType>
       </xs:element>
+      <!-- Trait groups the run did not follow on into -->
+      <xs:element name="unfollowed" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="group" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="id" type="xs:string" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
     </xs:sequence>
     <xs:attribute name="generator" type="xs:string" use="required"/>
     <xs:attribute name="version" type="xs:string" use="required"/>

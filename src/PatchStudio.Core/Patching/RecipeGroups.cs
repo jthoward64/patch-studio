@@ -17,14 +17,12 @@ public static class RecipeGroups
     /// <param name="recipes">The Recipes run.</param>
     /// <param name="choices">What to do with each group; a group left out is added to.</param>
     /// <param name="sex">Whose meshes to measure; null for both. A Trait also measured on the other sex's is not replaced.</param>
-    /// <param name="followOns">Whether to go on asking with what was suggested assumed applied.</param>
     public static SuggestionAsk Run(
-        PatcherSessions sessions, IReadOnlyList<SessionRecipe> recipes, IReadOnlyDictionary<string, GroupChoice> choices, MaleFemaleGender? sex, bool followOns) =>
+        PatcherSessions sessions, IReadOnlyList<SessionRecipe> recipes, IReadOnlyDictionary<string, GroupChoice> choices, MaleFemaleGender? sex) =>
         new(
             recipes,
             Running: true,
             sex,
-            followOns ? SuggestionStates.Passes : 1,
             choices.Where(c => c.Value == GroupChoice.Skip).Select(c => c.Key).ToHashSet(StringComparer.Ordinal),
             Declared(sessions, recipes).Where(t => choices.GetValueOrDefault(t.Group) == GroupChoice.Replace && MeasuredOnly(recipes, t.QualifiedName, sex))
                 .Select(t => t.QualifiedName).ToHashSet(StringComparer.Ordinal));

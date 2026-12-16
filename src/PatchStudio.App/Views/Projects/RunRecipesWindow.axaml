@@ -167,7 +167,7 @@ SPDX-License-Identifier: GPL-3.0-only
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesOptions}" IsVisible="{Binding ShowsOptions}" />
+          <TextBlock Classes="heading" Text="{x:Static res:Strings.RunRecipesOptions}" IsVisible="{Binding ShowsSex}" />
           <c:FieldRow Label="{x:Static res:Strings.RunRecipesMeshes}" IsVisible="{Binding ShowsSex}">
             <ComboBox ItemsSource="{x:Static vm:RecipeTypeViewModel.Sexes}" SelectedItem="{Binding Sex}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="{x:Static res:Strings.RunRecipesMeshes}">
@@ -176,7 +176,6 @@ SPDX-License-Identifier: GPL-3.0-only
               </ComboBox.ItemTemplate>
             </ComboBox>
           </c:FieldRow>
-          <CheckBox IsChecked="{Binding FollowOns}" Content="{x:Static res:Strings.RunRecipesFollowOns}" IsVisible="{Binding ShowsFollowOns}" />
         </StackPanel>
       </ScrollViewer>
     </Grid>

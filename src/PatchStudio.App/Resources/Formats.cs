@@ -36,6 +36,7 @@ internal static class Formats
     public static readonly CompositeFormat RunResultMade = CompositeFormat.Parse(Strings.RunResultMade);
     public static readonly CompositeFormat RunRecipesRecords = CompositeFormat.Parse(Strings.RunRecipesRecords);
     public static readonly CompositeFormat RunRecipesApplies = CompositeFormat.Parse(Strings.RunRecipesApplies);
+    public static readonly CompositeFormat FollowOnsGroup = CompositeFormat.Parse(Strings.FollowOnsGroup);
     public static readonly CompositeFormat MeshSiblingsShared = CompositeFormat.Parse(Strings.MeshSiblingsShared);
     public static readonly CompositeFormat MeshSiblingsDisagree = CompositeFormat.Parse(Strings.MeshSiblingsDisagree);
     public static readonly CompositeFormat SuggestedTrait = CompositeFormat.Parse(Strings.SuggestedTrait);

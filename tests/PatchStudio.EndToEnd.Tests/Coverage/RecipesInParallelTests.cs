@@ -63,7 +63,7 @@ public sealed class RecipesInParallelTests
     // every Recipe run with follow-ons
     private static RecipeRun Run(ProjectSession session, IReadOnlyList<FormKey> armors, MaleFemaleGender? sex) =>
         session.RunRecipes(
-            [.. armors.Select(a => ListedRecord.Of(session, a))], RecipeGroups.Run(session.Patchers, [.. session.Patchers.Recipes], new Dictionary<string, GroupChoice>(), sex, followOns: true),
+            [.. armors.Select(a => ListedRecord.Of(session, a))], RecipeGroups.Run(session.Patchers, [.. session.Patchers.Recipes], new Dictionary<string, GroupChoice>(), sex),
             TestContext.Current.CancellationToken);
 
     // each Trait applied to each record, by which Recipe, in the order the run's actions give them

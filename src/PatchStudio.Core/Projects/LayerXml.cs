@@ -76,7 +76,10 @@ internal static class LayerXml
             ? null
             : new XElement(Name("settings"), run.Settings.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => s.Value is IReadOnlyList<Contract.TableRow> rows
                 ? new XElement(Name("table"), new XAttribute("id", s.Key), rows.Select(r => new XElement(Name("row"), r.Cells.Select(c => new XElement(Name("cell"), c)))))
-                : new XElement(Name("value"), new XAttribute("id", s.Key), s.Value))));
+                : new XElement(Name("value"), new XAttribute("id", s.Key), s.Value))),
+        run.Unfollowed.Count == 0
+            ? null
+            : new XElement(Name("unfollowed"), run.Unfollowed.Order(StringComparer.Ordinal).Select(g => new XElement(Name("group"), new XAttribute("id", g)))));
 
     private static LayerRun? RunOf(XElement run)
     {
@@ -95,7 +98,12 @@ internal static class LayerXml
                 ? (IReadOnlyList<Contract.TableRow>)[.. setting.Elements(Name("row")).Select(r => new Contract.TableRow([.. r.Elements(Name("cell")).Select(c => c.Value)]))]
                 : setting.Value;
         }
-        return new LayerRun(generator, version, settings, ran) { AllRecords = (bool?)run.Attribute("allRecords") ?? false };
+        return new LayerRun(generator, version, settings, ran)
+        {
+            AllRecords = (bool?)run.Attribute("allRecords") ?? false,
+            Unfollowed = run.Element(Name("unfollowed"))?.Elements(Name("group")).Select(g => (string?)g.Attribute("id")).OfType<string>().ToHashSet(StringComparer.Ordinal)
+                ?? [with(StringComparer.Ordinal)],
+        };
     }
 
     /// <param name="element">The layer.</param>

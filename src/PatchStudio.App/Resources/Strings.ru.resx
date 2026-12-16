@@ -3141,9 +3141,6 @@
   <data name="RunRecipesMen" xml:space="preserve">
     <value>Только мужские</value>
   </data>
-  <data name="RunRecipesFollowOns" xml:space="preserve">
-    <value>_Применять и то, что из них следует</value>
-  </data>
   <data name="RunRecipesRun" xml:space="preserve">
     <value>_Запустить</value>
   </data>
@@ -4325,5 +4322,17 @@
   </data>
   <data name="EditCreatedObjectCount" xml:space="preserve">
     <value>Создаваемое количество</value>
+  </data>
+  <data name="FollowOnsTitle" xml:space="preserve">
+    <value>Применение вытекающих предложений</value>
+  </data>
+  <data name="FollowOnsPrompt" xml:space="preserve">
+    <value>Применить следующие предложенные особенности?</value>
+  </data>
+  <data name="FollowOnsGroup" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="FollowOnsApply" xml:space="preserve">
+    <value>_Применить</value>
   </data>
 </root>

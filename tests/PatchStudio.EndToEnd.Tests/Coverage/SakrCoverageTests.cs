@@ -143,7 +143,7 @@ public sealed class SakrCoverageTests
         var (session, armors) = Fallout4Wearers.Open(tree, "cbbe", "zex", options, Keywords);
         var bikini = armors[0];
         var recipes = new[] { session.Patchers.FindRecipe("sakr:coverage")! };
-        var ask = RecipeGroups.Run(session.Patchers, recipes, new Dictionary<string, GroupChoice> { ["SAKR"] = GroupChoice.Replace }, null, followOns: true);
+        var ask = RecipeGroups.Run(session.Patchers, recipes, new Dictionary<string, GroupChoice> { ["SAKR"] = GroupChoice.Replace }, null);
 
         var run = session.RunRecipes([ListedRecord.Of(session, bikini)], ask, TestContext.Current.CancellationToken);
         var replay = session.Do(RecipeRuns.Actions([run]));

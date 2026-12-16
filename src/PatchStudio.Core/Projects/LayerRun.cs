@@ -18,6 +18,9 @@ public sealed record LayerRun(string Generator, string Version, IReadOnlyDiction
     /// <summary>Whether it ran on every record of the types its generator suggests for, so running it again asks the load order for them afresh.</summary>
     public bool AllRecords { get; init; }
 
+    /// <summary>Trait groups the run did not follow on into (<see cref="Patching.SuggestionAsk.Unfollow"/>).</summary>
+    public IReadOnlySet<string> Unfollowed { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+
     /// <summary>A run of one of PatchStudio's own importers, now, at this version.</summary>
     /// <param name="generator">The importer, such as <c>import:plugin</c>.</param>
     /// <param name="settings">What it was given.</param>
@@ -38,7 +41,7 @@ public sealed record LayerRun(string Generator, string Version, IReadOnlyDiction
     /// <inheritdoc/>
     public bool Equals(LayerRun? other) =>
         other is not null && Generator == other.Generator && Version == other.Version && Ran == other.Ran && AllRecords == other.AllRecords
-        && Inputs.SameAs(other.Inputs)
+        && Inputs.SameAs(other.Inputs) && Unfollowed.SetEquals(other.Unfollowed)
         && Settings.Count == other.Settings.Count && Settings.All(s => other.Settings.TryGetValue(s.Key, out var value) && SameValue(s.Value, value));
 
     /// <inheritdoc/>

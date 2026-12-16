@@ -56,7 +56,6 @@ public sealed class RunRecipesTests
         {
             shown.Add(context.Input);
             context.Input.Selected = context.Input.Types.Single(t => t.Id == "p:guess");
-            context.Input.Selected.FollowOns = false;
             context.SetOutput(false);
         });
 
@@ -77,15 +76,15 @@ public sealed class RunRecipesTests
         suggestions.Picks.Select(p => (p.Name, p.IsChecked)).ShouldBe([("p", true), ("q", true), ("r", true), (Strings.MeshSiblingsPatcher, true)]);
         suggestions.Settings.ShouldBeEmpty();
         suggestions.Groups.Select(g => (g.Group, g.Selected.Choice)).ShouldBe([("G", GroupChoice.Merge), ("H", GroupChoice.Merge), ("M", GroupChoice.Merge)]);
-        (suggestions.ShowsSex, suggestions.ShowsFollowOns, suggestions.FollowOns).ShouldBe((false, true, true));
+        suggestions.ShowsSex.ShouldBeFalse();
         var ask = second.Ask(project.Session.Patchers);
-        (ask.Running, ask.Passes, ask.Skipped.Count, ask.Replaced.Count, ask.Recipes.Count).ShouldBe((false, SuggestionStates.Passes, 0, 0, 5));
+        (ask.Running, ask.Unfollowed.Count, ask.Skipped.Count, ask.Replaced.Count, ask.Recipes.Count).ShouldBe((false, 0, 0, 0, 5));
         var guess = second.Types.Single(t => t.Id == "p:guess");
         guess.ShowsPicks.ShouldBeFalse();
         guess.Groups.Select(g => (g.Group, g.Selected.Choice)).ShouldBe([("G", GroupChoice.Skip)]);
         second.Selected = guess;
         ask = second.Ask(project.Session.Patchers);
-        (ask.Running, ask.Passes, ask.Skipped.Count, ask.Replaced.Count).ShouldBe((true, SuggestionStates.Passes, 1, 0));
+        (ask.Running, ask.Unfollowed.Count, ask.Skipped.Count, ask.Replaced.Count).ShouldBe((true, 0, 1, 0));
         ask.Recipes.Select(r => r.QualifiedName).ShouldBe(["p:guess"]);
     });
 
@@ -210,6 +209,32 @@ public sealed class RunRecipesTests
         var again = session.Project.Layers.Single(l => l.Id == made.Id);
         (again.Rules.Count, again.Run!.Settings["mark"], session.Project.Layers.Count).ShouldBe((0, "false", 2));
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        session.Replay.Traits[fixture.Armor].Keys.ShouldBe(["r:marked"]);
+    });
+
+    [Fact]
+    public Task RunningALayerAgainWithTheSameSettingsKeepsWhatItApplied() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var fixture = Fixture.Add(game);
+        using var project = await Opened(game, fixture).ConfigureAwait(true);
+        var session = project.Session!;
+        using var asked = project.AskRunRecipes.RegisterHandler(context =>
+        {
+            context.Input.Selected = context.Input.Types.Single(t => t.Id == "r:marks");
+            context.Input.Selected.Settings.OfType<ToggleSettingViewModel>().Single().IsOn = true;
+            context.SetOutput(true);
+        });
+        await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => session.Replay.Traits.ContainsKey(fixture.Armor), "the run's Trait").ConfigureAwait(true);
+        var made = session.Project.Active!;
+        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.Reruns), "the run's row").ConfigureAwait(true);
+        var row = project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.Id == made.Id);
+        var ran = session.Project.Layers.Single(l => l.Id == made.Id).Run!.Ran;
+
+        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => session.Project.Layers.Single(l => l.Id == made.Id).Run!.Ran != ran, "the layer run again").ConfigureAwait(true);
         session.Replay.Traits[fixture.Armor].Keys.ShouldBe(["r:marked"]);
     });
 

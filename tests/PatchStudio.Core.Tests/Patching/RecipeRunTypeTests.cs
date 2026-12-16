@@ -89,7 +89,7 @@ public sealed class RecipeRunTypeTests
 
         suggestions.Settings.ShouldBeEmpty();
         suggestions.Measures.ShouldBeFalse();
-        suggestions.Ask(sessions, [.. sessions.Recipes], new Dictionary<string, GroupChoice>(), MaleFemaleGender.Female, true, new Dictionary<string, object>())
+        suggestions.Ask(sessions, [.. sessions.Recipes], new Dictionary<string, GroupChoice>(), MaleFemaleGender.Female, new Dictionary<string, object>())
             .ShouldSatisfyAllConditions(a => a.Running.ShouldBeFalse(), a => a.Sex.ShouldBeNull());
     }
 
@@ -142,7 +142,7 @@ public sealed class RecipeRunTypeTests
         [
             .. SuggestionStates.For(
                 sessions, replay, [armor], Modlist,
-                coverage.Ask(sessions, coverage.Recipes, new Dictionary<string, GroupChoice>(), null, true, settings),
+                coverage.Ask(sessions, coverage.Recipes, new Dictionary<string, GroupChoice>(), null, settings),
                 TestContext.Current.CancellationToken).Select(s => s.Trait.QualifiedName),
         ];
     }
@@ -178,7 +178,7 @@ public sealed class RecipeRunTypeTests
         [
             .. SuggestionStates.For(
                 sessions, replay, [armor], Modlist,
-                coverage.Ask(sessions, coverage.Recipes, new Dictionary<string, GroupChoice> { ["T"] = choice }, null, true, new Dictionary<string, object>()),
+                coverage.Ask(sessions, coverage.Recipes, new Dictionary<string, GroupChoice> { ["T"] = choice }, null, new Dictionary<string, object>()),
                 TestContext.Current.CancellationToken).Select(s => s.Trait.QualifiedName),
         ];
     }

@@ -14,10 +14,14 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Records">The selected records it is suggested for.</param>
 /// <param name="Reason">Why, for the first of those records.</param>
 /// <param name="Sex">Whose meshes it was measured on; null when it does not depend on them.</param>
-/// <param name="Guess">Whether it is suggested by the record as it stands, rather than following from other suggestions.</param>
+/// <param name="Pass">Which time Recipes were asked when it was suggested: 0 for the record as it stands, later for following from other suggestions.</param>
 /// <param name="Clash">The qualified name of another suggested Trait of its exclusive group; null when none.</param>
 public sealed record SuggestionState(
-    SessionRecipe Recipe, SessionTrait Trait, IReadOnlyList<FormKey> Records, string Reason, MaleFemaleGender? Sex = null, bool Guess = true, string? Clash = null);
+    SessionRecipe Recipe, SessionTrait Trait, IReadOnlyList<FormKey> Records, string Reason, MaleFemaleGender? Sex = null, int Pass = 0, string? Clash = null)
+{
+    /// <summary>Whether it is suggested by the record as it stands, rather than following from other suggestions.</summary>
+    public bool Guess => Pass == 0;
+}
 
 public static class SuggestionStates
 {
@@ -62,13 +66,13 @@ public static class SuggestionStates
         var groups = sessions.Traits.Where(t => t.Trait.Info.ExclusiveGroup is not null).ToLookup(t => t.Trait.Info.ExclusiveGroup!, StringComparer.Ordinal);
         var skipped = sessions.Traits.Where(t => ask.Skipped.Contains(t.Group)).ToLookup(t => t.Group, StringComparer.Ordinal);
         // a suggestion from the women's meshes and one from the men's are separate rows
-        var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, bool Guess, string? Clash), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
+        var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, int Pass, string? Clash), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
         var finished = 0;
         foreach (var (record, found) in RecordsInParallel.Of(records, cancel).Select(r => (r, Finished(Suggest(sessions, groups, skipped, replay, ask, r, modlist, cancel)))))
         {
             foreach (var f in found)
             {
-                var key = (f.Suggestion.Trait, f.Suggestion.Sex, f.Guess, f.Clash);
+                var key = (f.Suggestion.Trait, f.Suggestion.Sex, f.Pass, f.Clash);
                 if (!byTrait[f.Recipe].TryGetValue(key, out var entry))
                 {
                     byTrait[f.Recipe][key] = entry = (f.Trait, [], f.Suggestion.Reason);
@@ -76,7 +80,7 @@ public static class SuggestionStates
                 entry.Records.Add(record.FormKey);
             }
         }
-        return [.. recipes.SelectMany((recipe, i) => byTrait[i].Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex, e.Key.Guess, e.Key.Clash)))];
+        return [.. recipes.SelectMany((recipe, i) => byTrait[i].Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex, e.Key.Pass, e.Key.Clash)))];
 
         List<Found> Finished(List<Found> found)
         {
@@ -131,7 +135,7 @@ public static class SuggestionStates
         // once nothing else follows: what was found then, the fallbacks then assumed, and those that gave way after being assumed
         List<Found>? settled = null;
         HashSet<string> assumed = [with(StringComparer.Ordinal)], spent = [with(StringComparer.Ordinal)];
-        for (var pass = 0; pass < ask.Passes; pass++)
+        for (var pass = 0; pass < Passes; pass++)
         {
             var before = found.Count;
             var guessed = found.Where(f => assumed.Contains(f.Trait.QualifiedName) && !Yields(f, found)).Select(f => f.Trait.Trait.Info.ExclusiveGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
@@ -149,6 +153,7 @@ public static class SuggestionStates
                     if (sessions.FindTrait(suggestion.Trait) is { } trait && !applied.Contains(suggestion.Trait)
                         && (ask.Sex is null || suggestion.Sex is null || suggestion.Sex == ask.Sex)
                         && !had.Contains(trait.Group)
+                        && !(pass > 0 && ask.Unfollowed.Contains(trait.Group))
                         && !(trait.Trait.Info.ExclusiveGroup is { } group && appliedGroups.Contains(group))
                         && !found.Any(f => f.Suggestion.Trait == suggestion.Trait && (f.Pass < pass || (f.Recipe == i && f.Suggestion.Sex == suggestion.Sex)))
                         && !(suggestion.Fallback && found.Any(f => f.Suggestion.Fallback && f.Pass < pass && f.Trait.Trait.Info.ExclusiveGroup is { } earlier && earlier == trait.Trait.Info.ExclusiveGroup))
@@ -176,7 +181,7 @@ public static class SuggestionStates
                 settled = [.. found];
                 assumed = fallbacks;
             }
-            if (pass + 1 < ask.Passes)
+            if (pass + 1 < Passes)
             {
                 context = Assuming(sessions, record, found.Where(f => f.Clash is null && (!f.Suggestion.Fallback || assumed.Contains(f.Trait.QualifiedName)) && !Yields(f, found)).Select(f => f.Trait).DistinctBy(t => t.QualifiedName), modlist);
             }
@@ -214,8 +219,5 @@ public static class SuggestionStates
     private static EffectiveContext Assuming(PatcherSessions sessions, IRecordContext record, IEnumerable<SessionTrait> traits, IModlistContext modlist) =>
         EffectiveContext.Of(record, Untrusted.Try(() => sessions.Expand(record, traits).Select(e => e.Edit).ToList()) ?? [], modlist);
 
-    private sealed record Found(int Recipe, Suggestion Suggestion, SessionTrait Trait, int Pass, string? Clash = null)
-    {
-        public bool Guess => Pass == 0;
-    }
+    private sealed record Found(int Recipe, Suggestion Suggestion, SessionTrait Trait, int Pass, string? Clash = null);
 }

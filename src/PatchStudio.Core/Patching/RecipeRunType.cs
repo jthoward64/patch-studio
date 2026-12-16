@@ -34,9 +34,6 @@ public sealed record RecipeRunType(RecipeType? Declared, IReadOnlyList<SessionRe
     /// <summary>Whether a run measures meshes, so whose meshes is worth asking.</summary>
     public bool Measures => Running && Recipes.Any(r => Untrusted.Try(() => r.Recipe.Measured) is { Count: > 0 });
 
-    /// <summary>Whether its Recipes suggest any Trait, so following on from what they pick is worth asking.</summary>
-    public bool Suggests => Recipes.Any(r => Untrusted.Try(() => r.Recipe.Traits) is { Count: > 0 });
-
     /// <summary>Whether it suggests for records of a type.</summary>
     /// <param name="recordType">The type, as <see cref="IRecordContext.RecordType"/> names it.</param>
     public bool AppliesTo(string recordType) => Recipes.Any(r => Untrusted.Holds(static (r, t) => r.RecordTypes.Contains(t), r.Recipe, recordType));
@@ -65,10 +62,9 @@ public sealed record RecipeRunType(RecipeType? Declared, IReadOnlyList<SessionRe
     /// <param name="recipes">The Recipes ticked.</param>
     /// <param name="choices">What to do with each Trait group; a group left out is added to.</param>
     /// <param name="sex">Whose meshes to measure; null for both.</param>
-    /// <param name="followOns">Whether to go on asking with what was suggested assumed applied.</param>
     /// <param name="settings">The values picked for <see cref="Settings"/>, by id.</param>
     public SuggestionAsk Ask(
-        PatcherSessions sessions, IReadOnlyList<SessionRecipe> recipes, IReadOnlyDictionary<string, GroupChoice> choices, MaleFemaleGender? sex, bool followOns,
+        PatcherSessions sessions, IReadOnlyList<SessionRecipe> recipes, IReadOnlyDictionary<string, GroupChoice> choices, MaleFemaleGender? sex,
         IReadOnlyDictionary<string, object> settings) =>
-        RecipeGroups.Run(sessions, recipes, choices, Measures ? sex : null, followOns) with { Running = Running, Settings = settings };
+        RecipeGroups.Run(sessions, recipes, choices, Measures ? sex : null) with { Running = Running, Settings = settings };
 }

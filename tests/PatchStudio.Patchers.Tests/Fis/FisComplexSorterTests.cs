@@ -343,7 +343,7 @@ public sealed class FisComplexSorterTests
         var sessions = PatcherSessions.Open([BuiltPatchers.Get("fis")], modlist);
         var context = modlist.Context(item);
         var sorting = RecipeRunType.Of(sessions).Single(t => t.Id == RecipeType.ItemSorting);
-        var ask = sorting.Ask(sessions, sorting.Recipes, new Dictionary<string, GroupChoice> { ["FIS"] = choice }, null, true, new Dictionary<string, object>());
+        var ask = sorting.Ask(sessions, sorting.Recipes, new Dictionary<string, GroupChoice> { ["FIS"] = choice }, null, new Dictionary<string, object>());
 
         var run = RecipeRuns.Run(sessions, GestureReplay.Replay([], sessions, _ => context), [context], modlist, _ => [], ask, TestContext.Current.CancellationToken);
 

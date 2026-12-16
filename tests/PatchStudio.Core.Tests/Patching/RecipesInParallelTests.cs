@@ -37,7 +37,7 @@ public sealed class RecipesInParallelTests
         var replay = GestureReplay.Replay([], sessions, f => records.Single(r => r.FormKey == f));
         var done = new Counts();
 
-        RecipeRuns.Run(sessions, replay, records, Modlist, _ => [], new SuggestionAsk([.. sessions.Recipes], Running: true), done, null, TestContext.Current.CancellationToken);
+        RecipeRuns.Run(sessions, replay, records, Modlist, _ => [], new SuggestionAsk([.. sessions.Recipes], Running: true), done, null, cancel: TestContext.Current.CancellationToken);
 
         done.Order().ShouldBe(Enumerable.Range(1, records.Count));
     }

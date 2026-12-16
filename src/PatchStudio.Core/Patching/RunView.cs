@@ -10,10 +10,10 @@ namespace PatchStudio.Core.Patching;
 
 /// <summary>Records as one Recipe run sees them: what runtime frameworks and the project's Edits do to them applied.</summary>
 /// <remarks>The run is ambient, flowing into the work a Recipe starts, so the session's modlist answers through it.</remarks>
-/// <param name="replay">The project's Edits.</param>
+/// <param name="edits">The project's Edits on a record.</param>
 /// <param name="modlist">Resolves keywords named by editor ID.</param>
 /// <param name="baseline">What runtime frameworks do to a record, before the project's Edits.</param>
-internal sealed class RunView(ReplayResult replay, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline)
+internal sealed class RunView(Func<FormKey, IEnumerable<AppliedEdit>> edits, IModlistContext modlist, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline)
 {
     private static readonly AsyncLocal<RunView?> Running = new();
 
@@ -37,7 +37,7 @@ internal sealed class RunView(ReplayResult replay, IModlistContext modlist, Func
         Running.Value = null;
         try
         {
-            return EffectiveContext.Of(record, replay.AllOn[record.FormKey].Concat(baseline(record)).Select(e => e.Edit), modlist);
+            return EffectiveContext.Of(record, edits(record.FormKey).Concat(baseline(record)).Select(e => e.Edit), modlist);
         }
         finally
         {

@@ -62,7 +62,7 @@ public sealed class MeshSiblingsTests
         var replace = RecipeGroups.Of(session.Patchers, type.Recipes).ToDictionary(g => g.Group, _ => GroupChoice.Replace);
 
         var run = session.RunRecipes(
-            [ListedRecord.Of(session, set.Third)], type.Ask(session.Patchers, type.Recipes, replace, null, true, new Dictionary<string, object>()), TestContext.Current.CancellationToken);
+            [ListedRecord.Of(session, set.Third)], type.Ask(session.Patchers, type.Recipes, replace, null, new Dictionary<string, object>()), TestContext.Current.CancellationToken);
         var replay = session.Do(RecipeRuns.Actions([run]));
 
         replay.Traits[set.Third].Keys.ShouldBe(["outfit:AND_Bra"]);
@@ -72,7 +72,7 @@ public sealed class MeshSiblingsTests
     {
         var type = RecipeRunType.Of(session.Patchers).Single(t => t.Id == Type);
         return session.RunRecipes(
-            [ListedRecord.Of(session, armor)], type.Ask(session.Patchers, type.Recipes, new Dictionary<string, GroupChoice>(), null, true, settings ?? new Dictionary<string, object>()),
+            [ListedRecord.Of(session, armor)], type.Ask(session.Patchers, type.Recipes, new Dictionary<string, GroupChoice>(), null, settings ?? new Dictionary<string, object>()),
             TestContext.Current.CancellationToken);
     }
 

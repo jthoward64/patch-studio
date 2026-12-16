@@ -22,7 +22,7 @@ public sealed class RecipeRunsTests
         var setup = Setup.Open("Replace");
         ProjectAction[] applied = [new ApplyTrait("p:applied", [setup.Record.FormKey]), new ApplyTrait("p:again", [setup.Record.FormKey])];
         var replay = GestureReplay.Replay(applied, setup.Sessions, setup.Find, Modlist);
-        var ask = RecipeGroups.Run(setup.Sessions, [.. setup.Sessions.Recipes], new Dictionary<string, GroupChoice> { ["G"] = GroupChoice.Replace }, null, followOns: true);
+        var ask = RecipeGroups.Run(setup.Sessions, [.. setup.Sessions.Recipes], new Dictionary<string, GroupChoice> { ["G"] = GroupChoice.Replace }, null);
 
         var run = RecipeRuns.Run(setup.Sessions, replay, [setup.Record], Modlist, setup.Baseline, ask, TestContext.Current.CancellationToken);
 
@@ -46,7 +46,7 @@ public sealed class RecipeRunsTests
         var setup = Setup.Open("Alongside");
         var replay = GestureReplay.Replay([], setup.Sessions, setup.Find, Modlist);
         SuggestionAsk Ask(GroupChoice choice) =>
-            RecipeGroups.Run(setup.Sessions, [.. setup.Sessions.Recipes], new Dictionary<string, GroupChoice> { ["G"] = choice }, null, followOns: true);
+            RecipeGroups.Run(setup.Sessions, [.. setup.Sessions.Recipes], new Dictionary<string, GroupChoice> { ["G"] = choice }, null);
 
         var alongside = RecipeRuns.Run(setup.Sessions, replay, [setup.Record], Modlist, setup.Baseline, Ask(GroupChoice.Merge), TestContext.Current.CancellationToken);
         var skipped = RecipeRuns.Run(setup.Sessions, replay, [setup.Record], Modlist, setup.Baseline, Ask(GroupChoice.Skip), TestContext.Current.CancellationToken);
@@ -119,7 +119,7 @@ public sealed class RecipeRunsTests
             null!);
         IRecordContext? Find(FormKey f) => f == record.FormKey ? record : null;
         var replay = GestureReplay.Replay([new ApplyTrait("p:replaced", [record.FormKey]), new ApplyTrait("p:other", [record.FormKey])], sessions, Find, Modlist);
-        var ask = RecipeGroups.Run(sessions, [.. sessions.Recipes], new Dictionary<string, GroupChoice> { ["G"] = GroupChoice.Replace }, null, followOns: true);
+        var ask = RecipeGroups.Run(sessions, [.. sessions.Recipes], new Dictionary<string, GroupChoice> { ["G"] = GroupChoice.Replace }, null);
 
         var run = RecipeRuns.Run(sessions, replay, [record], Modlist, _ => [], ask, TestContext.Current.CancellationToken);
 
@@ -161,7 +161,7 @@ public sealed class RecipeRunsTests
 
         public RecipeRun Run(IReadOnlyList<ProjectAction> done) => RecipeRuns.Run(
             Sessions, Replay(done), [Record], Modlist, _ => [],
-            RecipeGroups.Run(Sessions, [.. Sessions.Recipes], new Dictionary<string, GroupChoice> { ["G"] = GroupChoice.Replace }, null, followOns: true),
+            RecipeGroups.Run(Sessions, [.. Sessions.Recipes], new Dictionary<string, GroupChoice> { ["G"] = GroupChoice.Replace }, null),
             TestContext.Current.CancellationToken);
 
         public IReadOnlySet<FormKey> Keywords(ReplayResult replay) => TraitStates.Effective(replay, [Record], Modlist, _ => [], TestContext.Current.CancellationToken).Single().Keywords;

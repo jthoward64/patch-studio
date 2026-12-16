@@ -43,6 +43,7 @@ internal static class ProjectSetup
             leftOff ?? new LeftOffFiles(Path.Combine(Path.GetTempPath(), "patchstudio-leftoff-" + Guid.NewGuid().ToString("N"))),
             () => MaleFemaleGender.Male);
         project.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
+        project.AskFollowOns.RegisterHandler(context => context.SetOutput(true));
         if (kind is not null)
         {
             PickKind(project, kind);

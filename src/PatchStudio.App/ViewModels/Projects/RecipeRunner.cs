@@ -20,6 +20,7 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="working">Where the run reports how far it is, and null once it ends.</param>
 /// <param name="disposed">Whether the project has closed, so nothing more is shown.</param>
 /// <param name="askRunRecipes">Asks which Recipes to run and how.</param>
+/// <param name="askFollowOns">Asks which Trait groups a pass of follow-ons reaches to apply; false to drop the run.</param>
 /// <param name="showResult">Shows what a run did; true to flag the records whose suggestions clashed.</param>
 /// <param name="remembered">What each type was last run with, kept as each runs.</param>
 internal sealed class RecipeRunner(
@@ -29,6 +30,7 @@ internal sealed class RecipeRunner(
     IObserver<BusyWork?> working,
     Func<bool> disposed,
     Interaction<RunRecipesViewModel, bool> askRunRecipes,
+    Interaction<FollowOnsViewModel, bool> askFollowOns,
     Interaction<RecipeRunResult, bool> showResult,
     RunSettings remembered)
 {
@@ -45,7 +47,7 @@ internal sealed class RecipeRunner(
             var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
             await RunAsync(
                 rows.Count, s => [.. rows.GroupBy(r => r.Kind).SelectMany(g => s.Contexts(g.Key, g.Select(r => r.Record)))], r => names.GetValueOrDefault(r), asked, null,
-                generate, false).ConfigureAwait(true);
+                generate, false, None).ConfigureAwait(true);
         }
     }
 
@@ -66,7 +68,7 @@ internal sealed class RecipeRunner(
         if (await AskAsync(asked).ConfigureAwait(true))
         {
             var type = asked.Selected.Type;
-            await RunAsync(asked.Selected.Records, s => s.EveryRecord(type), _ => null, asked, null, generate, true).ConfigureAwait(true);
+            await RunAsync(asked.Selected.Records, s => s.EveryRecord(type), _ => null, asked, null, generate, true, None).ConfigureAwait(true);
         }
     }
 
@@ -119,7 +121,7 @@ internal sealed class RecipeRunner(
         {
             return;
         }
-        await RunAsync(records.Count, _ => records, _ => null, asked, layer, step => change((s, p) => s.Rerun(layer, step, only, p)), made.AllRecords)
+        await RunAsync(records.Count, _ => records, _ => null, asked, layer, step => change((s, p) => s.Rerun(layer, step, only, p)), made.AllRecords, made.Unfollowed)
             .ConfigureAwait(true);
     }
 
@@ -136,9 +138,11 @@ internal sealed class RecipeRunner(
         return (records, (HashSet<FormKey>)[.. stale, .. records.Select(r => r.FormKey)]);
     }
 
+    private static readonly IReadOnlySet<string> None = new HashSet<string>();
+
     /// <summary>
-    /// Runs Recipes on the records and applies what they pick as one change, then shows what the run did, flagging the records whose picks clashed
-    /// when asked to.
+    /// Runs Recipes on the records, asks pass by pass which Trait groups to follow on into, running again without those left unticked, and
+    /// applies what they pick as one change; then shows what the run did, flagging the records whose picks clashed when asked to.
     /// </summary>
     /// <param name="count">How many records.</param>
     /// <param name="read">The records, of any types, read off the UI thread.</param>
@@ -147,64 +151,59 @@ internal sealed class RecipeRunner(
     /// <param name="again">The generated layer run again; null for a new run.</param>
     /// <param name="into">Puts what the run gave into its layer.</param>
     /// <param name="allRecords">Whether <paramref name="read"/> gives every record of the types the run suggests for.</param>
+    /// <param name="unticked">Trait groups that start unticked when asked about.</param>
     private async Task RunAsync(
         int count, Func<ProjectSession, IReadOnlyList<IRecordContext>> read, Func<FormKey, string?> named, RunRecipesViewModel asked, string? again,
-        Func<GeneratedStep, Task> into, bool allRecords)
+        Func<GeneratedStep, Task> into, bool allRecords, IReadOnlySet<string> unticked)
     {
         var open = session()!;
-        using var cancel = new CancellationTokenSource();
-        using var stop = ReactiveCommand.Create(cancel.Cancel);
-        var (shown, finished) = (-1, false);
-        // shown about once a percent; records finish on many threads, so a count can arrive after a larger one or after the run
-        var step = Math.Max(1, count / 100);
-        void Show(int done)
-        {
-            if (!finished && !disposed() && (shown < 0 || done >= shown + step || (done == count && done > shown)))
-            {
-                shown = done;
-                working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, count), (double)done / count, stop, Timed: true));
-            }
-        }
-        Show(0);
-        var progress = new Progress<int>(Show);
         var type = asked.Selected;
         var log = Log.For(ProjectLog.Category);
-        RecipeRun run;
-        List<(FormKey Record, Problem Problem)> problems;
-        Dictionary<FormKey, (string Type, string Name)> seen;
-        try
+        var ask = asked.Ask(open.Patchers);
+        IReadOnlyList<IRecordContext>? records = null;
+        IReadOnlyList<IRecordContext> Records()
         {
-            (run, problems, seen) = await Task.Run(() =>
+            if (records is null)
             {
-                var records = read(open);
+                records = read(open);
                 log.RecipeRunning(type.Name, type.Id, type.Version, records.Select(r => r.RecordType), LayerRun.Kept(type.Values));
-                var run = open.RunRecipes(records, asked.Ask(open.Patchers), progress, again, cancel.Token);
-                run = allRecords ? run with { Inputs = run.Inputs with { LoadOrder = open.LoadOrderInputs().LoadOrder } } : run;
-                // asked before the change, as coverage keeps its problems for the project as it stands
-                List<(FormKey, Problem)> found = [.. records.SelectMany(r => (open.Modlist.Coverage?.Problems(r) ?? []).Select(p => (r.FormKey, p)))];
-                return (run, found, records.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => (r.RecordType, r.Name ?? r.EditorId ?? r.FormKey.ToString())));
-            }, cancel.Token).ConfigureAwait(true);
+            }
+            return records;
         }
-        catch (OperationCanceledException)
+        HashSet<string> unfollowed = [with(StringComparer.Ordinal)], decided = [with(StringComparer.Ordinal)];
+        if (await RunOnceAsync(open, count, Records, ask, again, allRecords).ConfigureAwait(true) is not { } run)
         {
             return;
         }
-        finally
+        for (var pass = 1; run.Suggestions.Any(s => s.Pass >= pass); pass++)
         {
-            finished = true;
-            if (!disposed())
+            if (FollowOnsViewModel.At(run, pass, decided, unticked) is not { } followOns)
             {
-                working.OnNext(null);
+                continue;
+            }
+            if (!await askFollowOns.Handle(followOns).ConfigureAwait(true) || disposed())
+            {
+                return;
+            }
+            decided.UnionWith(followOns.Groups.Select(g => g.Group));
+            if (followOns.Unticked.Any())
+            {
+                unfollowed.UnionWith(followOns.Unticked);
+                if (await RunOnceAsync(open, count, Records, ask with { Unfollow = unfollowed }, again, allRecords).ConfigureAwait(true) is not { } rerun)
+                {
+                    return;
+                }
+                run = rerun;
             }
         }
-        if (disposed())
-        {
-            return;
-        }
+        // asked before the change, as coverage keeps its problems for the project as it stands
+        var (problems, seen) = await Task.Run(() => (
+            Problems: records!.SelectMany(r => (open.Modlist.Coverage?.Problems(r) ?? []).Select(p => (Record: r.FormKey, Problem: p))).ToList(),
+            Seen: records!.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => (Type: r.RecordType, Name: r.Name ?? r.EditorId ?? r.FormKey.ToString())))).ConfigureAwait(true);
         string Named(FormKey record) => named(record) ?? (seen.TryGetValue(record, out var own) ? own.Name : record.ToString());
         if (RecipeRuns.Actions([run]) is var accepting && (accepting.Count > 0 || again is not null))
         {
-            await into(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now) { Inputs = run.Inputs, AllRecords = allRecords }, accepting))
+            await into(new GeneratedStep(type.Name, asked.Target.Target, new LayerRun(type.Id, type.Version, LayerRun.Kept(type.Values), DateTimeOffset.Now) { Inputs = run.Inputs, AllRecords = allRecords, Unfollowed = unfollowed }, accepting))
                 .ConfigureAwait(true);
         }
         var clashing = run.Suggestions.Where(s => s.Clash is not null && string.CompareOrdinal(s.Trait.QualifiedName, s.Clash) < 0)
@@ -222,6 +221,48 @@ internal sealed class RecipeRunner(
         if (await showResult.Handle(result).ConfigureAwait(true) && clashing.Length > 0)
         {
             await change((s, p) => s.Do([new SetFlag(FlagKind.Suspect, [.. clashing.Select(c => c.Record).Distinct()])], p)).ConfigureAwait(true);
+        }
+    }
+
+    // one run, showing how far it is with a way to stop it; null when stopped or the project closed
+    private async Task<RecipeRun?> RunOnceAsync(
+        ProjectSession open, int count, Func<IReadOnlyList<IRecordContext>> records, SuggestionAsk ask, string? again, bool allRecords)
+    {
+        using var cancel = new CancellationTokenSource();
+        using var stop = ReactiveCommand.Create(cancel.Cancel);
+        var (shown, finished) = (-1, false);
+        // shown about once a percent; records finish on many threads, so a count can arrive after a larger one or after the run
+        var step = Math.Max(1, count / 100);
+        void Show(int done)
+        {
+            if (!finished && !disposed() && (shown < 0 || done >= shown + step || (done == count && done > shown)))
+            {
+                shown = done;
+                working.OnNext(new BusyWork(Formats.Format(Formats.ApplyingSuggestions, done, count), (double)done / count, stop, Timed: true));
+            }
+        }
+        Show(0);
+        var progress = new Progress<int>(Show);
+        try
+        {
+            var run = await Task.Run(() =>
+            {
+                var run = open.RunRecipes(records(), ask, progress, again, cancel.Token);
+                return allRecords ? run with { Inputs = run.Inputs with { LoadOrder = open.LoadOrderInputs().LoadOrder } } : run;
+            }, cancel.Token).ConfigureAwait(true);
+            return disposed() ? null : run;
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        finally
+        {
+            finished = true;
+            if (!disposed())
+            {
+                working.OnNext(null);
+            }
         }
     }
 }

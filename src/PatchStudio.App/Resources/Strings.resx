@@ -4386,4 +4386,7 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Apply</value>
   </data>
+  <data name="RerunGeneratorGone" xml:space="preserve">
+    <value>{0} cannot run again: the Recipe that made it is not installed.</value>
+  </data>
 </root>

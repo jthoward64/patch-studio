@@ -4332,4 +4332,7 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Anwenden</value>
   </data>
+  <data name="RerunGeneratorGone" xml:space="preserve">
+    <value>{0} kann nicht erneut ausgeführt werden: Das Rezept, das es erstellt hat, ist nicht installiert.</value>
+  </data>
 </root>

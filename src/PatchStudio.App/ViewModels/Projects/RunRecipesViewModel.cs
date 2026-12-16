@@ -15,14 +15,15 @@ internal sealed class RunRecipesViewModel : ReactiveObject
     /// <param name="remembered">What a type's settings were last run with, by id; their defaults when null.</param>
     /// <param name="targets">The types of layer the run can go into; the Plugin alone when null.</param>
     /// <param name="target">The type picked at first; the first of them when null or not among them.</param>
+    /// <param name="only">The ID of the one run type offered; every type when null.</param>
     public RunRecipesViewModel(
         PatcherSessions sessions, IReadOnlyDictionary<string, int> records, Func<string, IReadOnlyDictionary<string, object>>? remembered = null,
-        IReadOnlyList<LayerTarget>? targets = null, string? target = null)
+        IReadOnlyList<LayerTarget>? targets = null, string? target = null, string? only = null)
     {
         Targets = targets ?? [new(Core.Export.EspWriter.Id, Strings.WriterPlugin)];
         Target = Targets.FirstOrDefault(t => t.Target == target) ?? Targets[0];
         Records = Formats.Format(Formats.RunRecipesRecords, records.Values.Sum());
-        Types = [.. RecipeRunType.Of(sessions).Select(t => new RecipeTypeViewModel(sessions, t, records, remembered?.Invoke(t.Id) ?? new Dictionary<string, object>()))];
+        Types = [.. RecipeRunType.Of(sessions).Where(t => only is null || t.Id == only).Select(t => new RecipeTypeViewModel(sessions, t, records, remembered?.Invoke(t.Id) ?? new Dictionary<string, object>()))];
         Selected = Types.FirstOrDefault(t => t.IsEnabled) ?? Types[0];
     }
 

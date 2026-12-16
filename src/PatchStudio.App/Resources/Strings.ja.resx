@@ -4332,4 +4332,7 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>適用(_A)</value>
   </data>
+  <data name="RerunGeneratorGone" xml:space="preserve">
+    <value>{0} を再実行できません: 作成したレシピがインストールされていません。</value>
+  </data>
 </root>

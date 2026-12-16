@@ -82,7 +82,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
-        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs);
+        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems);
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, GenerateAsync, ChangeAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, ShowProblems, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);

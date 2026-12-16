@@ -4332,4 +4332,7 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Appliquer</value>
   </data>
+  <data name="RerunGeneratorGone" xml:space="preserve">
+    <value>{0} ne peut pas être relancé : la recette qui l'a créé n'est pas installée.</value>
+  </data>
 </root>

@@ -23,6 +23,7 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="askFollowOns">Asks which Trait groups a pass of follow-ons reaches to apply; false to drop the run.</param>
 /// <param name="showResult">Shows what a run did; true to flag the records whose suggestions clashed.</param>
 /// <param name="remembered">What each type was last run with, kept as each runs.</param>
+/// <param name="problems">Shows why a run cannot start.</param>
 internal sealed class RecipeRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
@@ -32,7 +33,8 @@ internal sealed class RecipeRunner(
     Interaction<RunRecipesViewModel, bool> askRunRecipes,
     Interaction<FollowOnsViewModel, bool> askFollowOns,
     Interaction<RecipeRunResult, bool> showResult,
-    RunSettings remembered)
+    RunSettings remembered,
+    Action<string[]> problems)
 {
     /// <summary>Asks which Recipes to run on the records and how, then runs them.</summary>
     public async Task AskAndRunAsync(IReadOnlyList<RecordRowViewModel> rows)
@@ -104,7 +106,12 @@ internal sealed class RecipeRunner(
         {
             return;
         }
-        var every = made.AllRecords ? RecipeRunType.Of(open.Patchers).FirstOrDefault(t => t.Id == made.Generator) : null;
+        if (RecipeRunType.Of(open.Patchers).FirstOrDefault(t => t.Id == made.Generator) is not { } type)
+        {
+            problems([Formats.Format(Formats.RerunGeneratorGone, generated.Name)]);
+            return;
+        }
+        var every = made.AllRecords ? type : null;
         var (records, only) = await Task.Run(() => Wanted(open, layer, made, every, changedOnly)).ConfigureAwait(true);
         if ((only?.Count ?? records.Count) == 0)
         {
@@ -112,11 +119,8 @@ internal sealed class RecipeRunner(
         }
         var asked = new RunRecipesViewModel(
             open.Patchers, records.CountBy(r => r.RecordType).ToDictionary(), type => type == made.Generator ? made.Settings : remembered.Of(type),
-            [new(generated.Target, generated.Target == Core.Export.EspWriter.Id ? Strings.WriterPlugin : open.Writers.FirstOrDefault(w => w.Info.Id == generated.Target) is { } w ? WriterText.Name(w.Info) : generated.Target)]);
-        if (asked.Types.FirstOrDefault(t => t.Id == made.Generator) is { IsEnabled: true } type)
-        {
-            asked.Selected = type;
-        }
+            [new(generated.Target, generated.Target == Core.Export.EspWriter.Id ? Strings.WriterPlugin : open.Writers.FirstOrDefault(w => w.Info.Id == generated.Target) is { } w ? WriterText.Name(w.Info) : generated.Target)],
+            only: made.Generator);
         if (!await askRunRecipes.Handle(asked).ConfigureAwait(true))
         {
             return;

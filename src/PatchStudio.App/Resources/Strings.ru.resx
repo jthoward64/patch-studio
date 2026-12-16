@@ -4332,4 +4332,7 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Применить</value>
   </data>
+  <data name="RerunGeneratorGone" xml:space="preserve">
+    <value>{0} нельзя запустить снова: рецепт, который его создал, не установлен.</value>
+  </data>
 </root>

@@ -4332,4 +4332,7 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>套用(_A)</value>
   </data>
+  <data name="RerunGeneratorGone" xml:space="preserve">
+    <value>無法再次執行 {0}：建立它的配方未安裝。</value>
+  </data>
 </root>

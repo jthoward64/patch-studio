@@ -4332,4 +4332,7 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Aplicar</value>
   </data>
+  <data name="RerunGeneratorGone" xml:space="preserve">
+    <value>{0} no se puede volver a ejecutar: la receta que lo creó no está instalada.</value>
+  </data>
 </root>

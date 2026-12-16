@@ -59,7 +59,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         {
             var position = candidates.Take();
             var node = index.Nodes[position];
-            if (Holds(run.Current, node.Keyword) || _excluding[node.Keyword].Any(k => Holds(run.Current, k)))
+            if (Holds(run.Current, node.Keyword) || HoldsAny(run.Current, _excluding[node.Keyword]))
             {
                 continue;
             }
@@ -68,10 +68,10 @@ public sealed class KidRuntimeLayer : RuleRunLayer
             {
                 var line = node.Lines[matched];
                 run.Apply(line.Rule.Changes, line.Rule.Source!);
-                candidates.Added.UnionWith(index.Holding(index.Keys[position]).Where(p => p > position));
+                AddAfter(candidates.Added, index.Holding(index.Keys[position]), position);
                 if (index.Texts[position] is { } added)
                 {
-                    candidates.Added.UnionWith(index.HoldingText(added).Where(p => p > position));
+                    AddAfter(candidates.Added, index.HoldingText(added), position);
                 }
             }
         }
@@ -169,6 +169,29 @@ public sealed class KidRuntimeLayer : RuleRunLayer
             }
         }
         return byType;
+    }
+
+    private static void AddAfter(SortedSet<int> added, IEnumerable<int> positions, int position)
+    {
+        foreach (var later in positions)
+        {
+            if (later > position)
+            {
+                added.Add(later);
+            }
+        }
+    }
+
+    private static bool HoldsAny(EffectiveContext record, IEnumerable<KidKeyword> keywords)
+    {
+        foreach (var keyword in keywords)
+        {
+            if (Holds(record, keyword))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int FirstMatching(RecordMatch[] lines, EffectiveContext record)

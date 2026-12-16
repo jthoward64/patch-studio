@@ -180,8 +180,17 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         var states = selection.Traits.ToDictionary(s => s.Trait.QualifiedName, StringComparer.Ordinal);
         (_states, _facts) = (states, selection.Facts);
         Outfit.Show(_facts, states);
+        // rows only for the selection's Traits, so none kept holds an earlier selection's states
+        foreach (var name in _knownRows.Keys.Where(n => !states.ContainsKey(n)).ToList())
+        {
+            _knownRows.Remove(name);
+        }
         var layouts = new List<TraitLayoutViewModel>();
         var tips = new GroupTips(selection.Traits.Select(s => s.Trait));
+        foreach (var kept in _layouts.Values)
+        {
+            kept.Begin();
+        }
         foreach (var (patcher, layout) in selection.Layouts.ByPatcher(l => l.Patcher))
         {
             if (!_layouts.TryGetValue(patcher.Id, out var cache))
@@ -193,6 +202,10 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             {
                 layouts.Add(cache.Layout);
             }
+        }
+        foreach (var kept in _layouts.Values)
+        {
+            kept.End();
         }
         _shownLayouts.To(layouts);
         Rebuild();
@@ -289,6 +302,10 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
                 return group;
             })
             .ToList();
+        foreach (var unshown in _knownGroups.Values.Except(groups))
+        {
+            unshown.Rows.Clear();
+        }
         CollectionSync.To(Groups, groups);
         Empty = Searching ? Groups.Count == 0 : Layouts.Count == 0;
         EmptyText = SeveralTypes ? Strings.TraitsSeveralTypes : _records.Count == 0 ? Strings.TraitsEmpty : Strings.TraitsNoneApply;

@@ -12,6 +12,8 @@ internal sealed class TraitLayoutCache(string title, Fold fold) : IDisposable
 {
     private readonly Dictionary<string, TraitNodeViewModel> _nodes = [with(StringComparer.Ordinal)];
     private readonly Dictionary<TraitNode, IReadOnlySet<string>> _traits = [with(ReferenceEqualityComparer.Instance)];
+    // the paths of the nodes the build under way has asked for
+    private readonly HashSet<string> _used = [with(StringComparer.Ordinal)];
 
     public TraitLayoutViewModel Layout { get; } = new(title, fold);
 
@@ -19,6 +21,7 @@ internal sealed class TraitLayoutCache(string title, Fold fold) : IDisposable
     public T Node<T>(string path, Func<T> make)
         where T : TraitNodeViewModel
     {
+        _used.Add(path);
         if (_nodes.GetValueOrDefault(path) is T node)
         {
             return node;
@@ -27,7 +30,25 @@ internal sealed class TraitLayoutCache(string title, Fold fold) : IDisposable
         return (T)(_nodes[path] = make());
     }
 
-    /// <summary>Every node made so far.</summary>
+    /// <summary>Starts a build of the layout for a selection.</summary>
+    public void Begin() => _used.Clear();
+
+    /// <summary>Lets go of the nodes the build did not ask for, and of the layout when it asked for none, so nothing kept holds an earlier
+    /// selection's Trait states.</summary>
+    public void End()
+    {
+        foreach (var path in _nodes.Keys.Where(p => !_used.Contains(p)).ToList())
+        {
+            (_nodes[path] as IDisposable)?.Dispose();
+            _nodes.Remove(path);
+        }
+        if (_used.Count == 0)
+        {
+            Layout.Root = null;
+        }
+    }
+
+    /// <summary>Every node kept.</summary>
     public IEnumerable<TraitNodeViewModel> Nodes => _nodes.Values;
 
     /// <summary>The Traits a layout node names, qualified.</summary>

@@ -42,6 +42,28 @@ public sealed class DataFileSystemTests
     }
 
     [Fact]
+    public void ReadsADataFolderFileWholeIntoOneArrayOfItsSize()
+    {
+        using var tree = new TempTree();
+        var content = new byte[1 << 20];
+        for (var i = 0; i < content.Length; i++)
+        {
+            content[i] = (byte)(i * 31);
+        }
+        tree.File("game/Data/strings/big.strings", content);
+        var fs = Mount(tree);
+        var path = Path.Combine(fs.DataFolder, "strings", "big.strings");
+        fs.File.ReadAllBytes(path);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var read = fs.File.ReadAllBytes(path);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        read.ShouldBe(content);
+        allocated.ShouldBeLessThan(content.Length + (64L << 10));
+    }
+
+    [Fact]
     public void RefusesEverythingElseInTheDataFolderWithoutTouchingTheDisk()
     {
         using var tree = new TempTree();

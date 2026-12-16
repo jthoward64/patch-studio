@@ -52,6 +52,12 @@ internal sealed partial class DataFiles(IFileSystem fileSystem, IFile real, Game
             return _real.ReadAllBytes(path);
         }
         using var stream = OpenRead(path);
+        if (stream.CanSeek)
+        {
+            var bytes = new byte[stream.Length - stream.Position];
+            stream.ReadExactly(bytes);
+            return bytes;
+        }
         using var copy = new MemoryStream();
         stream.CopyTo(copy);
         return copy.ToArray();

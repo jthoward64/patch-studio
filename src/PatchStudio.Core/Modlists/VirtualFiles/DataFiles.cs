@@ -52,13 +52,20 @@ internal sealed partial class DataFiles(IFileSystem fileSystem, IFile real, Game
             return _real.ReadAllBytes(path);
         }
         using var stream = OpenRead(path);
-        if (stream.CanSeek)
+        var bytes = new byte[stream.CanSeek ? stream.Length - stream.Position : 0];
+        var read = stream.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false);
+        var next = read == bytes.Length ? stream.ReadByte() : -1;
+        if (read == bytes.Length && next < 0)
         {
-            var bytes = new byte[stream.Length - stream.Position];
-            stream.ReadExactly(bytes);
             return bytes;
         }
+        // a file that changed size since it was opened, or a stream that cannot tell its size
         using var copy = new MemoryStream();
+        copy.Write(bytes, 0, read);
+        if (next >= 0)
+        {
+            copy.WriteByte((byte)next);
+        }
         stream.CopyTo(copy);
         return copy.ToArray();
     }

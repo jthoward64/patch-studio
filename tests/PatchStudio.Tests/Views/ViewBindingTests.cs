@@ -132,6 +132,8 @@ public sealed class ViewBindingTests
         await Ui.Until(() => Shows(window, "32, 52") && Shows(window, "Light armor"), "the armor's slots and type on screen").ConfigureAwait(true);
         slots.IsVisible.ShouldBeTrue();
         type.IsVisible.ShouldBeTrue();
+        // the filters count what the rows hold once they are listed
+        await Ui.Until(() => records.Filters.OffersOf(ViewModels.Projects.Filters.FilterKinds.Uses).Count > 0, "the slots on offer").ConfigureAwait(true);
         records.Filters.OffersOf(ViewModels.Projects.Filters.FilterKinds.Uses).Count.ShouldBe(32 + Core.Records.BipedSlotGroups.For(Mutagen.Bethesda.GameRelease.SkyrimSE).Count);
         records.Kind = records.Kinds.Single(k => k.Name == "Weapon");
         slots.IsVisible.ShouldBeFalse();

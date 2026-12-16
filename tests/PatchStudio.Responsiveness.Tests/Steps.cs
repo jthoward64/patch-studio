@@ -91,6 +91,10 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
         _done.Add(new StepTime(
             step, shown, GC.GetTotalPauseDuration() - paused, GC.CollectionCount(2) - full, ThreadSchedule.Read().Cpu - cpu, GC.GetAllocatedBytesForCurrentThread() - allocated,
             heap ? Live() : null));
+        if (heap)
+        {
+            Dump(_done.Count, name);
+        }
         return shown;
     }
 
@@ -102,6 +106,21 @@ internal sealed class Steps(TimeSpan threshold, TimeSpan patience, TimeSpan sett
         return string.Create(
             CultureInfo.InvariantCulture,
             $"  {step}: gen {info.Generation}, {(info.Compacted ? "compacting" : "sweeping")}, paused {pause.TotalMilliseconds:F0} ms, heap {Mb(info.HeapSizeBytes)} MB, promoted {Mb(info.PromotedBytes)} MB, fragmented {Mb(info.FragmentedBytes)} MB, memory load {Mb(info.MemoryLoadBytes)} of {Mb(info.TotalAvailableMemoryBytes)} MB (high {Mb(info.HighMemoryLoadThresholdBytes)} MB), committed {Mb(info.TotalCommittedBytes)} MB");
+    }
+
+    // a gcdump of the process after the steps PATCHSTUDIO_RESPONSIVENESS_GCDUMPS names, comma separated, into the report folder
+    private static void Dump(int number, string step)
+    {
+        if (Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS_GCDUMPS") is not { Length: > 0 } wanted
+            || !wanted.Split(',').Any(w => string.Equals(w.Trim(), step.Trim(), StringComparison.Ordinal))
+            || Environment.GetEnvironmentVariable("PATCHSTUDIO_GCDUMP_TOOL") is not { Length: > 0 } tool)
+        {
+            return;
+        }
+        var file = Path.Combine(Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS")!, string.Create(CultureInfo.InvariantCulture, $"{number:D3}-{step.Trim().Replace(' ', '-')}.gcdump"));
+        using var collect = Process.Start(new ProcessStartInfo(tool, ["collect", "-p", Environment.ProcessId.ToString(CultureInfo.InvariantCulture), "-o", file]) { RedirectStandardOutput = true })!;
+        collect.StandardOutput.ReadToEnd();
+        collect.WaitForExit();
     }
 
     private static long Live()

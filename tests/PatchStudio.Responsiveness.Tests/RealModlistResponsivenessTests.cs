@@ -30,7 +30,8 @@ namespace PatchStudio.Responsiveness.Tests;
 /// <see cref="Threshold"/>. Runs only when <c>PATCHSTUDIO_RESPONSIVENESS_MODLIST</c> names the modlist and
 /// <c>PATCHSTUDIO_RESPONSIVENESS</c> a folder for its report; <c>PATCHSTUDIO_RESPONSIVENESS_PROJECT</c> names a project
 /// file to open, a copy of it, instead of a new project; <c>PATCHSTUDIO_RESPONSIVENESS_ALLTYPES</c> set to 0 leaves out listing all types;
-/// <c>PATCHSTUDIO_RESPONSIVENESS_HEAP</c> set to 1 reads the live heap after each step, collecting fully, so its times are not comparable;
+/// <c>PATCHSTUDIO_RESPONSIVENESS_HEAP</c> set to 1 reads the live heap after each step, collecting fully, so its times are not comparable, and
+/// with it <c>PATCHSTUDIO_RESPONSIVENESS_GCDUMPS</c> names steps after which <c>PATCHSTUDIO_GCDUMP_TOOL</c> (dotnet-gcdump) writes a gcdump;
 /// <c>PATCHSTUDIO_RESPONSIVENESS_COVERAGE</c> set to 1 measures armor coverage, as the
 /// setting does. Reads, never writes the modlist or the project.
 /// </summary>

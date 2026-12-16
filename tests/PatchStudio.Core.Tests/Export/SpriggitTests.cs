@@ -54,6 +54,27 @@ public sealed class SpriggitTests
     }
 
     [Fact]
+    public void ATextExportMissingAPluginTheToolFailedOnIsNotComplete()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "the fake CLI is a shell script");
+        using var tree = new TempTree();
+        tree.File("bin/spriggit", "#!/bin/sh\ncase \"$3\" in *Second.esp) exit 3 ;; esac\nmkdir -p \"$5\" && cp \"$3\" \"$5/plugin.esp\"\n");
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(tree.Path("bin/spriggit"), UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+        var output = new MemoryFiles();
+        output.Write("First.esp", [1]);
+        output.Write("Second.esp", [2]);
+
+        var text = SpriggitText.Convert(new ExportResult(["First.esp", "Second.esp"], [], true), output, GameRelease.SkyrimSE, new SpriggitCli(tree.Path("bin/spriggit")));
+
+        text.Files.ShouldBe(["First.esp/plugin.esp"]);
+        text.Problems.ShouldHaveSingleItem().ShouldBeOfType<SpriggitFailed>();
+        text.Complete.ShouldBeFalse();
+    }
+
+    [Fact]
     public void SpriggitIsNoTargetALayerCanHaveOnlyAFormatThePluginIsExportedIn()
     {
         using var tree = new TempTree();

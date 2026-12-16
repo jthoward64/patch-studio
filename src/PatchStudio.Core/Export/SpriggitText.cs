@@ -24,6 +24,7 @@ public static class SpriggitText
             return result;
         }
         List<string> texts = [];
+        var converted = 0;
         List<Problem> problems = [];
         if (cli is null)
         {
@@ -44,6 +45,7 @@ public static class SpriggitText
                         problems.Add(failed);
                         continue;
                     }
+                    converted++;
                     foreach (var (path, bytes) in Projects.LayerFiles.Read(text))
                     {
                         output.Write($"{plugin}/{path}", bytes);
@@ -64,7 +66,7 @@ public static class SpriggitText
         {
             Files = [.. result.Files.Except(plugins, StringComparer.OrdinalIgnoreCase), .. texts],
             Problems = [.. result.Problems, .. problems],
-            Complete = result.Complete && texts.Count > 0,
+            Complete = result.Complete && converted == plugins.Count,
         };
     }
 

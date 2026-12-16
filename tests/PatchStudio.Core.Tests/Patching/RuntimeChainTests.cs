@@ -281,6 +281,78 @@ public sealed class RuntimeChainTests
         expanded.Select(e => e[^1].Edit.Change).ShouldBe([new SetName("Cuirass!,Helmet!"), new SetName("Cuirass!,Helmet!")]);
     }
 
+    [Fact]
+    public void ALayerIsNotRunOnARecordOfATypeItDoesNotGiveEditsTo()
+    {
+        var expanded = 0;
+        var chain = Chain(new Layer(r =>
+        {
+            expanded++;
+            return [new Edit(r.FormKey, new SetName("Named"))];
+        }, typeof(SetName))
+        { Types = new HashSet<string> { "Weapon" } });
+
+        chain.Effects(_modlist.Context(_cuirass), 1, _edits).ShouldBeEmpty();
+        chain.Effects(_modlist.Context(_sword), 1, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Named")]);
+        expanded.ShouldBe(1);
+    }
+
+    [Fact]
+    public void AReaderAfterALayerAChainReplacesKeepsWhatItDidWhileNoLayerReplacedCanChangeWhatItReads()
+    {
+        var reads = new List<string>();
+        var cuirass = _modlist.Context(_cuirass);
+        IRuntimeRecords? records = null;
+        // names armors after the swords as the layers before leave them, as TNG reads armor addons
+        var reader = new Layer(r =>
+        {
+            reads.Add(r.Name!);
+            return [new Edit(r.FormKey, new SetName(r.Name + " of " + string.Join(',', records!.All("Weapon").Select(w => w.Name))))];
+        }, typeof(SetName))
+        { Reads = new HashSet<string> { "Weapon" }, ReadsChange = new HashSet<string> { "Armor" }, Types = new HashSet<string> { "Armor" }, Connected = r => records = r };
+        // marks records of the types, and expands a record as the layer it replaces did
+        Layer Marking(params string[] types) => new(r => [new Edit(r.FormKey, new SetName(r.Name + "!"))], typeof(SetName)) { Types = types.ToHashSet(), AsBefore = _ => true };
+        RuntimeChain Replacing(RuntimeChain before, IRuntimeLayer first) =>
+            new([first, reader], _modlist, path => $"Mod of {path}", type => type == "Weapon" ? [_modlist.Context(_sword)] : [], () => _edits, before: before);
+        var first = Chain(Marking("Armor"), reader);
+        var named = first.Effects(cuirass, 2, _edits);
+
+        var armorsOnly = Replacing(first, Marking("Armor"));
+        var kept = armorsOnly.Effects(cuirass, 2, _edits);
+        var weapons = Replacing(armorsOnly, Marking("Armor", "Weapon"));
+        var again = weapons.Effects(cuirass, 2, _edits);
+
+        named.Select(e => e.Edit.Change).ShouldBe([new SetName("Cuirass!"), new SetName("Cuirass! of Sword")]);
+        kept.Select(e => e.Edit.Change).ShouldBe(named.Select(e => e.Edit.Change));
+        again.Select(e => e.Edit.Change).ShouldBe([new SetName("Cuirass!"), new SetName("Cuirass! of Sword!")]);
+        reads.ShouldBe(["Cuirass!", "Cuirass!"]);
+    }
+
+    [Fact]
+    public void AReaderReadingWhatAReaderAfterALayerAChainReplacesChangesRunsAgain()
+    {
+        var gem = _master.MiscItems.AddNew("Gem");
+        gem.Name = "Gem";
+        var (cuirass, sword, misc) = (_modlist.Context(_cuirass), _modlist.Context(_sword), _modlist.Context(gem));
+        IRuntimeRecords? weapons = null;
+        IRuntimeRecords? armors = null;
+        // names armors after the swords, then misc items after the armors, as the layers before leave them
+        var swords = new Layer(r => [new Edit(r.FormKey, new SetName(r.Name + " of " + string.Join(',', weapons!.All("Weapon").Select(w => w.Name))))], typeof(SetName))
+        { Reads = new HashSet<string> { "Weapon" }, ReadsChange = new HashSet<string> { "Armor" }, Types = new HashSet<string> { "Armor" }, Connected = r => weapons = r };
+        var tallies = new Layer(r => [new Edit(r.FormKey, new SetName(r.Name + " by " + string.Join(',', armors!.All("Armor").Select(a => a.Name))))], typeof(SetName))
+        { Reads = new HashSet<string> { "Armor" }, ReadsChange = new HashSet<string> { "MiscItem" }, Types = new HashSet<string> { "MiscItem" }, Connected = r => armors = r };
+        // marks weapons, and expands any other record as the layer it replaces did
+        Layer Marking(string mark) =>
+            new(r => [new Edit(r.FormKey, new SetName(r.Name + mark))], typeof(SetName)) { Types = new HashSet<string> { "Weapon" }, AsBefore = r => r.RecordType != "Weapon" };
+        IReadOnlyList<IRecordContext> RecordsOf(string type) => type switch { "Weapon" => [sword], "Armor" => [cuirass], _ => [] };
+        var first = new RuntimeChain([Marking("!"), swords, tallies], _modlist, path => $"Mod of {path}", RecordsOf, () => _edits);
+        first.Effects(misc, 3, _edits);
+
+        var replaced = new RuntimeChain([Marking("?"), swords, tallies], _modlist, path => $"Mod of {path}", RecordsOf, () => _edits, before: first);
+
+        replaced.Effects(misc, 3, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Gem by Cuirass of Sword?")]);
+    }
+
     private RuntimeChain Chain(params IRuntimeLayer[] layers) => Chain(type => type == "Weapon" ? [_modlist.Context(_sword)] : [], layers);
 
     private RuntimeChain Chain(Func<string, IReadOnlyList<IRecordContext>> recordsOf, params IRuntimeLayer[] layers) =>
@@ -292,14 +364,20 @@ public sealed class RuntimeChainTests
 
         public IReadOnlySet<string>? ReadsChange { get; init; }
 
+        public IReadOnlySet<string>? Types { get; init; }
+
+        public Func<IRecordContext, bool>? AsBefore { get; init; }
+
         public Action<IRuntimeRecords>? Connected { get; init; }
 
-        public RuntimeLayerInfo Info => new("layer", changes.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "layer.dll"), Reads: Reads, ReadsChange: ReadsChange);
+        public RuntimeLayerInfo Info => new("layer", changes.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "layer.dll"), Reads: Reads, ReadsChange: ReadsChange, Types: Types);
 
         public IReadOnlyList<string> Problems => [];
 
         public void Connect(IRuntimeRecords records) => Connected?.Invoke(records);
 
         public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => expand(record).Select(e => new RuntimeEdit(e, Line));
+
+        public bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) => AsBefore?.Invoke(record) ?? false;
     }
 }

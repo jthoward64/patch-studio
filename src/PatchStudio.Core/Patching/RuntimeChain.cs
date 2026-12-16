@@ -25,6 +25,9 @@ public sealed class RuntimeChain
     // the chain this one replaces, whose runs it takes over as far as they hold; null for none, and the chain before that is let go
     private RuntimeChain? _before;
     private readonly int _firstReplaced;
+    // for each layer, whether it reads records across as the chain before handed them: it is no reader, or none of the layers replaced, nor a reader
+    // reading what they change, can change a record of a type it reads
+    private readonly bool[] _readsAsBefore;
     // versions of what readers read, unique across chains so a layer's cache from another chain never passes for current
     private static long _lastVersion;
     private (ILookup<FormKey, AppliedEdit> All, long[] Versions)? _versions;
@@ -53,13 +56,14 @@ public sealed class RuntimeChain
             (_before, before._before) = (before, null);
             _firstReplaced = Enumerable.Range(0, layers.Count).FirstOrDefault(i => !ReferenceEquals(layers[i], before.Layers[i]), layers.Count);
         }
+        _readsAsBefore = _before is { } replaced ? ReadingAsBefore(layers, replaced.Layers) : [.. layers.Select(_ => false)];
         var progress = working ?? new Progress<RuntimeWork?>();
         _readers = [.. Enumerable.Range(0, layers.Count).Where(i => layers[i].Info.Reads is { Count: > 0 })];
         _read = [.. _readers.Select(i => new Earlier(this, i, layers[i].Info.Reads!, recordsOf, progress))];
         for (var r = 0; r < _readers.Length; r++)
         {
-            // a reader ahead of every layer replaced reads the records as before, so it keeps the version of what it read
-            if (_before is { } old && _readers[r] < _firstReplaced && Array.IndexOf(old._readers, _readers[r]) is var kept and >= 0)
+            // a reader whose records the layers replaced cannot change reads them as before, so it keeps the version of what it read
+            if (_before is { } old && _readsAsBefore[_readers[r]] && ReferenceEquals(layers[_readers[r]], old.Layers[_readers[r]]) && Array.IndexOf(old._readers, _readers[r]) is var kept and >= 0)
             {
                 _read[r].TakeOver(old._read[kept]);
             }
@@ -68,6 +72,28 @@ public sealed class RuntimeChain
     }
 
     public IReadOnlyList<IRuntimeLayer> Layers { get; }
+
+    // a layer is handed the records of a type as before while no layer replaced ahead of it, old or new, gives Edits to that type, nor a reader ahead
+    // of it reading such a type changes it
+    private static bool[] ReadingAsBefore(IReadOnlyList<IRuntimeLayer> layers, IReadOnlyList<IRuntimeLayer> before)
+    {
+        var asBefore = new bool[layers.Count];
+        HashSet<string>? changed = [];
+        for (var i = 0; i < layers.Count; i++)
+        {
+            var info = layers[i].Info;
+            asBefore[i] = info.Reads is not { Count: > 0 } reads || (changed is not null && !changed.Overlaps(reads));
+            if (!ReferenceEquals(layers[i], before[i]))
+            {
+                changed = info.Types is { } types && before[i].Info.Types is { } was && changed is not null ? [.. changed, .. types, .. was] : null;
+            }
+            else if (!asBefore[i])
+            {
+                changed = info.ReadsChange is { } changes && changed is not null ? [.. changed, .. changes] : null;
+            }
+        }
+        return asBefore;
+    }
 
     /// <summary>What the first <paramref name="count"/> layers do to the record.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
@@ -167,7 +193,7 @@ public sealed class RuntimeChain
         {
             var layer = Layers[i];
             var replaced = !ReferenceEquals(layer, before.Layers[i]);
-            if (i > _firstReplaced && layer.Info.Reads is { Count: > 0 } && (layer.Info.ReadsChange is not { } changes || changes.Contains(record.RecordType)))
+            if (!_readsAsBefore[i] && (layer.Info.ReadsChange is not { } changes || changes.Contains(record.RecordType)))
             {
                 break;
             }
@@ -236,7 +262,7 @@ public sealed class RuntimeChain
                 handed = (run.Outputs.Count == outputs.Count ? run.Handed.GetValueOrDefault(outputs.Count) : null) ?? Leaving(run.Project, record, outputs);
             }
             var layer = Layers[outputs.Count];
-            var output = Untrusted.Try(() => Calling(all, () => layer.Expand(handed)
+            var output = layer.Info.Types is { } types && !types.Contains(record.RecordType) ? [] : Untrusted.Try(() => Calling(all, () => layer.Expand(handed)
                 .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
                 .Select(e => new AppliedEdit(e.Edit, _origin(new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path)), e.Edit)))
                 .ToList())) ?? [];

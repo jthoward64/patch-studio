@@ -17,6 +17,26 @@ namespace PatchStudio.Tests.Projects;
 public sealed class ProjectViewModelTests
 {
     [Fact]
+    public Task AnExportPlacingTheProjectsOwnFormsLeavesItUnsaved() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Filler");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        var den = new FormKey(Core.Patching.ProjectRecords.Plugin, 0x800);
+        await project.Act.Execute([new CreateRecord("Location", den, "PS_Den"), new AddRule(new Contract.Edits.Edit(den, new Contract.Edits.SetName("Den")))]).ToTask().ConfigureAwait(true);
+        project.MarkSaved();
+        project.IsDirty.ShouldBeFalse();
+
+        var result = await Task.Run(() => Core.Export.ExportRun.Write(project.Session!, Core.Export.ExportFormat.Plugin, Path.Combine(game.Tree.Root, "out"), "Out", zip: false))
+            .ConfigureAwait(true);
+
+        result.Problems.ShouldBeEmpty();
+        project.Session!.Project.Ids.Records.Keys.ShouldBe([0x800u]);
+        await Ui.Until(() => project.IsDirty, "the placed forms to want saving").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task TickingATraitOnTheSelectedArmorAppliesItAndUndoTakesItBack() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");

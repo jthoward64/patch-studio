@@ -213,7 +213,11 @@ internal sealed class SessionHistory
             _history.Place(change(_history.Current.Ids));
             State = State with { Project = _history.Current };
         }
+        Placed?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Raised once <see cref="Place"/> changed the registry.</summary>
+    public event EventHandler? Placed;
 
     /// <summary>Renames the project; not a step undo takes back.</summary>
     public ReplayResult Rename(string name) => Change(() => _history.Rename(name));

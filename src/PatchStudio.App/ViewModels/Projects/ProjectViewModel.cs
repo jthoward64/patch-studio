@@ -540,6 +540,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _subscriptions.Add(Observable.FromEventPattern(h => session.Rebuilt += h, h => session.Rebuilt -= h)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ => Rebuilt(session)));
+        _subscriptions.Add(Observable.FromEventPattern(h => session.Placed += h, h => session.Placed -= h)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(_ => Placed(session)));
         try
         {
             Layers.Refresh();
@@ -735,6 +738,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             ShowProblems([Formats.Format(Formats.EditSkipped, step.Skipped.Count)]);
         }
         Records?.Reveal(kind, created);
+    }
+
+    private void Placed(ProjectSession session)
+    {
+        if (!_disposed && Session == session)
+        {
+            IsDirty = !session.SameAs(Saved);
+        }
     }
 
     private void Rebuilt(ProjectSession session)

@@ -465,6 +465,13 @@ public sealed class ProjectSession
         return ids.Reclaimed(records, keywords);
     });
 
+    /// <summary>Raised once where the project's own forms stand in its plugins changes, by an export or by reclaiming retired places.</summary>
+    public event EventHandler? Placed
+    {
+        add => _history.Placed += value;
+        remove => _history.Placed -= value;
+    }
+
     /// <summary>Keeps the places a written export gave the project's own forms, each with its editor ID, for every later export; not a step undo takes
     /// back.</summary>
     /// <param name="placed">As <see cref="ExportResult.Placed"/> gives them.</param>
@@ -510,10 +517,10 @@ public sealed class ProjectSession
         return (state.Project.Layers.SelectMany(l => l.Created).Select(c => c.Record.ID).ToHashSet(), keywords);
     }
 
-    /// <summary>The layer stack by section, in the order the game applies them.</summary>
     /// <summary>The order the game applies the project's sections in.</summary>
     public LayerOrder LayerOrder => _history.State.Frameworks.Order;
 
+    /// <summary>The layer stack by section, in the order the game applies them.</summary>
     public IReadOnlyList<LayerSection> LayerSections() => Patching.LayerSections.Of(_history.State.Project, Patchers, Writers, path => Records.Data.TryGet(path, out _));
 
     /// <summary>The installed files the section's framework reads before the project's own and those it reads after; none for one no framework reads.</summary>

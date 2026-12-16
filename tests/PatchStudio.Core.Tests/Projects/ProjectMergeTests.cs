@@ -80,6 +80,39 @@ public sealed class ProjectMergeTests
         ProjectMerge.Gaps(source, new HashSet<string> { "1", "2" }).ShouldBeEmpty();
     }
 
+    [Fact]
+    public void RecordsOnlyLayersLeftOutCreateNameNothingHereWhileTheChosenOnesTakeIdsNoSourceRecordHad()
+    {
+        static FormKey Local(uint id) => new(ProjectRecords.Plugin, id);
+        var (left, chosen) = (Local(1), Local(2));
+        RulesLayer[] layers =
+        [
+            new RulesLayer("1", "Left", EspWriter.Id, [], [new CreateRecord("Keyword", left, "PS_Left")]),
+            new RulesLayer("2", "Makes", EspWriter.Id, [], [new CreateRecord("Keyword", chosen, "PS_Chosen")]),
+            new RulesLayer("3", "Uses", EspWriter.Id, [Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(left)))), Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(chosen))))], [])
+            {
+                Run = new LayerRun("making", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch)
+                {
+                    Inputs = RunInputs.None with { Asked = new Dictionary<FormKey, string> { [left] = "left", [chosen] = "chosen" } },
+                },
+            },
+        ];
+        var source = new Project("Source", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "1");
+        HashSet<string> picked = ["2", "3"];
+
+        var empty = ProjectMerge.Merge(Project.New("Target", null), source, picked, GameRelease.SkyrimSE);
+        var holding = ProjectMerge.Merge(Project.Of([new CreateRecord("Keyword", left, "PS_Here")], "Target"), source, picked, GameRelease.SkyrimSE);
+
+        var made = empty.Layers.Single(l => l.Name == "Makes").Created.ShouldHaveSingleItem().Record;
+        made.ID.ShouldBe(3u);
+        var uses = empty.Layers.Single(l => l.Name == "Uses");
+        uses.Rules.ShouldBe([Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(left)))), Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(made))))]);
+        uses.Run!.Inputs.Asked.ShouldBe(new Dictionary<FormKey, string> { [made] = "chosen" });
+        var named = holding.Layers.Single(l => l.Name == "Uses").Rules[0].Changes.Single().ShouldBeOfType<AddKeyword>().Keyword.ShouldBeOfType<KeywordForm>().FormKey;
+        named.ShouldNotBe(left);
+        holding.Layers.SelectMany(l => l.Created).Select(c => c.Record).ShouldNotContain(named);
+    }
+
     // a rule naming the form in nested filters, a form list pair and a condition
     private static Rule Linking(FormKey form) => new(
         new AllOf([new HasKeyword(new KeywordForm(form)), new Negated(new LinksTo(RecordLink.Location, form))]),

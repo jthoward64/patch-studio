@@ -41,11 +41,19 @@ public static class ProjectMerge
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(chosen);
-        var allocator = StableAllocator.For(target, release);
+        var sourced = source.Layers.SelectMany(l => l.Created).Select(c => c.Record).ToHashSet();
+        var allocator = StableAllocator.For(target, release, avoid: sourced.Select(r => r.ID));
         var forms = new Dictionary<FormKey, FormKey>();
         foreach (var created in source.Layers.Where(l => chosen.Contains(l.Id)).SelectMany(l => l.Created).Select(c => c.Record).Distinct())
         {
             forms[created] = allocator.GetNextFormKey();
+        }
+        // a record only layers left out create keeps naming nothing here
+        var taken = StableAllocator.Taken(target);
+        var left = sourced.Where(r => !forms.ContainsKey(r)).ToHashSet();
+        foreach (var record in left.Where(r => taken.Contains(r.ID)))
+        {
+            forms[record] = allocator.GetNextFormKey();
         }
         // each new ID counted as taken before the next is given, folders' among them
         var project = target;
@@ -55,7 +63,7 @@ public static class ProjectMerge
             ids[item.Layer] = LayerOperations.NewId(project);
             project = project with { Layers = [.. project.Layers, new RulesLayer(ids[item.Layer], "", "")] };
         }
-        List<RulesLayer> moved = [.. source.Layers.Where(l => chosen.Contains(l.Id)).Select(l => Moved(l, ids[l.Id], forms))];
+        List<RulesLayer> moved = [.. source.Layers.Where(l => chosen.Contains(l.Id)).Select(l => Moved(l, ids[l.Id], forms, left))];
         List<StackItem> folders = [];
         foreach (var section in moved.GroupBy(l => l.Target, StringComparer.Ordinal))
         {
@@ -83,8 +91,9 @@ public static class ProjectMerge
         return project with { Flags = flags, Dismissals = dismissals };
     }
 
-    // the layer under its new ID, every form it names, every record it stores and every record its run was asked about as they are here
-    private static RulesLayer Moved(RulesLayer layer, string id, Dictionary<FormKey, FormKey> forms)
+    // the layer under its new ID, every form it names, every record it stores and every record its run was asked about as they are here; a record
+    // only layers left out create is no longer asked about
+    private static RulesLayer Moved(RulesLayer layer, string id, Dictionary<FormKey, FormKey> forms, HashSet<FormKey> left)
     {
         List<IMajorRecordGetter> carried = [];
         foreach (var record in layer.Carried)
@@ -98,7 +107,7 @@ public static class ProjectMerge
             Id = id,
             Carried = carried,
             Run = layer.Run is { } run
-                ? run with { Inputs = run.Inputs with { Asked = run.Inputs.Asked.ToDictionary(a => forms.GetValueOrDefault(a.Key, a.Key), a => a.Value) } }
+                ? run with { Inputs = run.Inputs with { Asked = run.Inputs.Asked.Where(a => !left.Contains(a.Key)).ToDictionary(a => forms.GetValueOrDefault(a.Key, a.Key), a => a.Value) } }
                 : null,
         };
     }

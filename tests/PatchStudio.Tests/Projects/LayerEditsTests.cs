@@ -67,6 +67,28 @@ public sealed class LayerEditsTests
         await shown.ConfigureAwait(true);
     });
 
+    [Fact]
+    public Task ALayerWhoseEditALayerAboveDecidesAgainSaysSoOnItsRowUntilThatEditGoes() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plate = Armor(game.Mod("Armory"), "Plate");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count > 0, "the records listed").ConfigureAwait(true);
+        var hand = project.Session!.Project.Layers.Single();
+        await Rename(project, plate, "Low").ConfigureAwait(true);
+        await project.Layers.Add.Execute(project.Layers.Targets[0]).ToTask().ConfigureAwait(true);
+
+        await Rename(project, plate, "High").ConfigureAwait(true);
+
+        await Ui.Until(() => Row(project, hand.Id).Unused == Formats.Format(Formats.LayersOverriddenEdits, 1), "the hand layer's name Edit decided again above").ConfigureAwait(true);
+        var above = project.Session!.Project.ActiveLayer!;
+        Row(project, above).HasUnused.ShouldBeFalse();
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => !Row(project, hand.Id).HasUnused, "nothing left unused").ConfigureAwait(true);
+    });
+
     private static EditsViewModel Edits(LayerEditsWindow window) => (EditsViewModel)window.GetVisualDescendants().OfType<EditsView>().Single().DataContext!;
 
     private static string Values(EditsViewModel list) => string.Join(",", list.Rows.Select(r => r.Value).Order(StringComparer.Ordinal));

@@ -16,6 +16,9 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="TextBlock.layer">
       <Setter Property="Opacity" Value="0.7" />
     </Style>
+    <Style Selector="TextBlock.overridden">
+      <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
   </UserControl.Styles>
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
@@ -58,7 +61,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:InspectorRowViewModel">
               <TextBlock Text="{Binding Value}" ToolTip.Tip="{Binding Value}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis"
-                         Classes.changed="{Binding Changed}" Classes.layer="{Binding IsLayer}" />
+                         Classes.changed="{Binding Changed}" Classes.layer="{Binding IsLayer}" Classes.overridden="{Binding Overridden}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>

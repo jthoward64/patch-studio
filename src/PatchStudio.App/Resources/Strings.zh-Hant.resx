@@ -4242,6 +4242,15 @@
   <data name="LayersStale" xml:space="preserve">
     <value>已過時</value>
   </data>
+  <data name="LayersUnused" xml:space="preserve">
+    <value>未使用</value>
+  </data>
+  <data name="LayersOverriddenEdits" xml:space="preserve">
+    <value>{0} 個修改項被上方圖層重新決定</value>
+  </data>
+  <data name="LayersUnusedMask" xml:space="preserve">
+    <value>{0} 個從圖層中排除的修改項已不再由它產生</value>
+  </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>產生它的內容已變更</value>
   </data>

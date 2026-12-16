@@ -4242,6 +4242,15 @@
   <data name="LayersStale" xml:space="preserve">
     <value>Устарел</value>
   </data>
+  <data name="LayersUnused" xml:space="preserve">
+    <value>Не используется</value>
+  </data>
+  <data name="LayersOverriddenEdits" xml:space="preserve">
+    <value>правок, которые заново решают слои выше: {0}</value>
+  </data>
+  <data name="LayersUnusedMask" xml:space="preserve">
+    <value>исключённых из слоя правок, которые он больше не делает: {0}</value>
+  </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>изменилось то, что его создало</value>
   </data>

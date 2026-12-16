@@ -389,6 +389,9 @@ public sealed class ProjectSession
         return (edits.Select(e => e.Edit.Target).ToHashSet(), edits.Count);
     }
 
+    /// <inheritdoc cref="Patching.OverriddenEdits"/>
+    public IReadOnlyList<AppliedEdit> OverriddenEdits(string layer) => Patching.OverriddenEdits.Of(_history.State.Replay, layer);
+
     /// <inheritdoc cref="SessionHistory.UnusedMask"/>
     public IReadOnlyList<MaskEntry> UnusedMask(string layer) => _history.UnusedMask(layer);
 
@@ -713,9 +716,10 @@ public sealed class ProjectSession
     public bool FrameworksRead(RecordKind kind, IReadOnlySet<FormKey>? touched) =>
         touched is not { } changed || _history.State.Frameworks.LayersRead(kind.IsAll ? null : kind.Name, type => changed.Any(k => Modlist.IsRecordType(k, type) != false));
 
-    /// <summary>The record after the plugins: with each runtime framework that changes it in turn, then with the project's Edits.</summary>
+    /// <summary>The record after the plugins: with each of the project's layers that edits it in turn, named as the project names it, then with each
+    /// runtime framework that changes it.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
-    /// <param name="editsName">The name of the Edits layer.</param>
+    /// <param name="editsName">The name of Edits no layer of the project's holds.</param>
     public RecordLayers Layers(FormKey record, string editsName)
     {
         var keywords = new PreviewKeywords(Modlist);
@@ -723,11 +727,13 @@ public sealed class ProjectSession
         if (_records.Known(record) is { } context)
         {
             var state = _history.State;
-            // the project's plugin Edits, then each framework in the order the chain runs them, as the game applies them
-            List<Edit> applied = [.. state.Replay.EditsOn[record].Select(e => e.Edit)];
-            if (applied.Count > 0)
+            // the project's plugin Edits layer by layer, then each framework in the order the chain runs them, as the game applies them
+            var names = state.Project.Layers.ToDictionary(l => l.Id, l => l.Name, StringComparer.Ordinal);
+            List<Edit> applied = [];
+            foreach (var layer in state.Replay.EditsOn[record].GroupBy(e => e.Origin.Own()?.Layer))
             {
-                layers.Add((editsName, EditPreview.Of(context, [.. applied], Modlist, keywords)));
+                applied.AddRange(layer.Select(e => e.Edit));
+                layers.Add((layer.Key is { } id && names.TryGetValue(id, out var name) ? name : editsName, EditPreview.Of(context, [.. applied], Modlist, keywords)));
             }
             foreach (var stage in RuntimeEffects(state, context).GroupBy(e => e.Origin switch { RuntimeOrigin runtime => runtime.Framework, LayerOrigin layer => layer.Runtime.Framework, _ => "" }))
             {

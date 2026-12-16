@@ -51,6 +51,10 @@ internal static class FieldText
     /// <summary>Whether the layer differs from the one before it.</summary>
     public static bool ChangedAt(InspectedField field, int layer) => layer > 0 && At(field, layer) != At(field, layer - 1);
 
+    /// <summary>Whether the layer sets the field and a later layer changes it again, so the layer's value does not count.</summary>
+    public static bool OverriddenAt(InspectedField field, int layer) =>
+        (layer == 0 ? At(field, 0) is not null : ChangedAt(field, layer)) && Enumerable.Range(layer + 1, field.Values.Count - layer - 1).Any(l => ChangedAt(field, l));
+
     private static bool Has(InspectedField field, int layer) =>
         field.Values[layer] is not null || field.Errors[layer] is not null || field.Children.Any(c => Has(c, layer));
 }

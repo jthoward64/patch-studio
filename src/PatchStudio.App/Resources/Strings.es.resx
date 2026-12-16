@@ -4242,6 +4242,15 @@
   <data name="LayersStale" xml:space="preserve">
     <value>Desfasada</value>
   </data>
+  <data name="LayersUnused" xml:space="preserve">
+    <value>Sin uso</value>
+  </data>
+  <data name="LayersOverriddenEdits" xml:space="preserve">
+    <value>{0} ediciones que las capas de arriba vuelven a decidir</value>
+  </data>
+  <data name="LayersUnusedMask" xml:space="preserve">
+    <value>{0} ediciones excluidas de la capa que ya no hace</value>
+  </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>cambió lo que la hizo</value>
   </data>

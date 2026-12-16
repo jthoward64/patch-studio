@@ -109,6 +109,20 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
 
     public bool IsStale => Stale is not null;
 
+    /// <summary>How much of the layer does nothing: Edits later layers decide again and mask entries that leave nothing out; null when none, or not
+    /// yet worked out.</summary>
+    public string? Unused
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasUnused));
+        }
+    }
+
+    public bool HasUnused => Unused is not null;
+
     /// <summary>What made the layer, for a generated one.</summary>
     public IGenerator? Generator { get; init; }
 
@@ -173,8 +187,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private int _refreshes;
     // whether staleness was asked for while out of view
     private bool _staleWanted;
-    // each generated layer's staleness as last worked out, shown on its rows until worked out again
+    // each generated layer's staleness, and each layer's unused part, as last worked out, shown on its rows until worked out again
     private readonly Dictionary<string, string?> _staleness = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, string?> _unused = [with(StringComparer.Ordinal)];
 
     /// <param name="session">The open project; null until it opens, or when no modlist is bound.</param>
     /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
@@ -331,6 +346,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         if (IsShown && _session() is { } session)
         {
             _ = StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)]);
+            _ = UnusedAsync(session, [.. Sections.SelectMany(Rows)]);
         }
     }
 
@@ -368,6 +384,30 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         }
     }
 
+    // a masked layer's unused entries take a replay of the layers below it, so this too is worked out off the UI thread
+    private async Task UnusedAsync(ProjectSession session, IReadOnlyList<LayerRow> rows)
+    {
+        if (rows.Count == 0)
+        {
+            return;
+        }
+        var found = await Task.Run(() => rows.Select(r => (Row: r, Edits: session.OverriddenEdits(r.Id).Count, Mask: session.UnusedMask(r.Id).Count)).ToList()).ConfigureAwait(true);
+        foreach (var (row, edits, mask) in found)
+        {
+            List<string> parts = [];
+            if (edits > 0)
+            {
+                parts.Add(Formats.Format(Formats.LayersOverriddenEdits, edits));
+            }
+            if (mask > 0)
+            {
+                parts.Add(Formats.Format(Formats.LayersUnusedMask, mask));
+            }
+            row.Unused = parts.Count > 0 ? Punctuation.List(parts) : null;
+            _unused[row.Id] = row.Unused;
+        }
+    }
+
     private static string Reason(StaleReason reason) => reason switch
     {
         StaleReason.Generator => Strings.StaleGenerator,
@@ -402,6 +442,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 {
                     Run = layer.Run,
                     Stale = layer.Run is null ? null : _staleness.GetValueOrDefault(layer.Id),
+                    Unused = _unused.GetValueOrDefault(layer.Id),
                     Generator = layer.Run is { } made ? session?.GeneratorOf(made) : null,
                     Detail = layer.Run is { } run && session?.ContentOf(layer.Id) is var (records, edits)
                         ? Formats.Format(Formats.LayersRunDetail, run.Ran.LocalDateTime, records.Count, edits)

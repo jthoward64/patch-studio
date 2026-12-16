@@ -4296,6 +4296,15 @@
   <data name="LayersStale" xml:space="preserve">
     <value>Stale</value>
   </data>
+  <data name="LayersUnused" xml:space="preserve">
+    <value>Unused</value>
+  </data>
+  <data name="LayersOverriddenEdits" xml:space="preserve">
+    <value>{0} Edits decided again by layers above</value>
+  </data>
+  <data name="LayersUnusedMask" xml:space="preserve">
+    <value>{0} Edits left out of the layer that it no longer makes</value>
+  </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>what made it changed</value>
   </data>

@@ -4242,6 +4242,15 @@
   <data name="LayersStale" xml:space="preserve">
     <value>Veraltet</value>
   </data>
+  <data name="LayersUnused" xml:space="preserve">
+    <value>Ungenutzt</value>
+  </data>
+  <data name="LayersOverriddenEdits" xml:space="preserve">
+    <value>{0} Edits, die Ebenen darüber erneut festlegen</value>
+  </data>
+  <data name="LayersUnusedMask" xml:space="preserve">
+    <value>{0} aus der Ebene entfernte Edits, die sie nicht mehr macht</value>
+  </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>was sie erzeugt hat, hat sich geändert</value>
   </data>

@@ -4242,6 +4242,15 @@
   <data name="LayersStale" xml:space="preserve">
     <value>古い</value>
   </data>
+  <data name="LayersUnused" xml:space="preserve">
+    <value>未使用</value>
+  </data>
+  <data name="LayersOverriddenEdits" xml:space="preserve">
+    <value>上のレイヤーが決め直す編集 {0} 件</value>
+  </data>
+  <data name="LayersUnusedMask" xml:space="preserve">
+    <value>レイヤーから外したがもう作られない編集 {0} 件</value>
+  </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>作成元が変わりました</value>
   </data>

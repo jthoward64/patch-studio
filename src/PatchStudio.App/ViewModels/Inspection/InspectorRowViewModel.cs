@@ -35,6 +35,9 @@ internal sealed class InspectorRowViewModel
 
     public bool IsLayer { get; }
 
+    /// <summary>On a layer's row, a later layer changes the field again, so this layer's value does not count.</summary>
+    public bool Overridden { get; private init; }
+
     public bool CanExpand { get; }
 
     public bool Expanded { get; }
@@ -60,7 +63,10 @@ internal sealed class InspectorRowViewModel
 
     /// <summary>The field's value in one layer.</summary>
     public static InspectorRowViewModel Layer(InspectedField field, int layer, int depth, IReadOnlyList<string> layers) =>
-        new(layers[layer], depth, Shown(FieldText.At(field, layer)), null, FieldText.ChangedAt(field, layer), isLayer: true, expandable: false, expanded: false, null);
+        new(layers[layer], depth, Shown(FieldText.At(field, layer)), null, FieldText.ChangedAt(field, layer), isLayer: true, expandable: false, expanded: false, null)
+        {
+            Overridden = FieldText.OverriddenAt(field, layer),
+        };
 
     private static string Shown(string? value) => value ?? Strings.InspectorNotSet;
 }

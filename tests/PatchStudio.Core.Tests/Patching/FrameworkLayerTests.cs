@@ -540,6 +540,27 @@ public sealed class FrameworkLayerTests
         only.Project.Layers.Single(l => l.Id == "g").Target.ShouldBe(Framework);
     }
 
+    [Fact]
+    public void AnEditALaterLayerDecidesAgainIsOverriddenAndEachLayerShowsInTheRecordsLayersByName()
+    {
+        using var game = new Game();
+        var tag = new AddKeyword(new KeywordForm(game.Keyword));
+        var project = new Project(
+            "P", null,
+            [
+                new RulesLayer("a", "Low", EspWriter.Id, [new Rule(new FormIs(game.Hood), [new SetName("Low"), tag]), new Rule(new FormIs(game.Boots), [new SetName("Boots")])], []),
+                new RulesLayer("b", "High", EspWriter.Id, [new Rule(new FormIs(game.Hood), [new SetName("High")]), new Rule(new FormIs(game.Boots), [new AddNameTag(NameTagPosition.Suffix, "[X]")])], []),
+            ],
+            [new LayerItem("a"), new LayerItem("b")], "b");
+        var session = game.Open(project);
+
+        session.OverriddenEdits("a").Select(e => e.Edit).ShouldBe([new Edit(game.Hood, new SetName("Low"))]);
+        session.OverriddenEdits("b").ShouldBeEmpty();
+        session.Records.Read([(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records)]);
+        session.Layers(game.Hood, "Edits").Layers.Select(l => l.Name).ShouldBe(["Low", "High"]);
+        session.Layers(game.Hood, "Edits").Layers[0].Record.ShouldBeAssignableTo<IArmorGetter>()!.Name!.String.ShouldBe("Low");
+    }
+
     private static Project Layered(string active) => new(
         "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")], active);
 

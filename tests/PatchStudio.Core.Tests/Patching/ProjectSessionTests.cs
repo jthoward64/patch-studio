@@ -94,7 +94,7 @@ public sealed class ProjectSessionTests
         var edited = layers.ShouldHaveSingleItem().Record.ShouldBeOfType<Armor>();
         edited.Name!.String.ShouldBe("Iron Cuirass [X]");
         var inspected = RecordInspector.Read(data, armor, summary, layers);
-        inspected.Layers.ShouldBe(["Base.esm", "Edits"]);
+        inspected.Layers.ShouldBe(["Base.esm", "Project"]);
         inspected.Fields.Single(f => f.Name == "Name").SetBy.ShouldBe(1);
         session.Rename("Out");
         var result = session.Export(ExportFormat.Plugin, tree.Path("out"));

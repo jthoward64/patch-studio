@@ -67,6 +67,8 @@ public sealed class InspectorViewModelTests
             ("Patch.esp", "45", null, true, true),
             ("Edits", "45", null, false, true),
         ]);
+        inspector.Rows.Skip(1).Take(3).Select(r => r.Overridden).ShouldBe([true, false, false]);
+        inspector.Rows[0].Overridden.ShouldBeFalse();
         inspector.Rows[5].Toggle.Execute().Subscribe();
         Shown(inspector).Select(r => r.Name).Skip(5).Take(2).ShouldBe(["Keywords", "Body template"]);
     });

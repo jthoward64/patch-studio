@@ -4242,6 +4242,15 @@
   <data name="LayersStale" xml:space="preserve">
     <value>Périmé</value>
   </data>
+  <data name="LayersUnused" xml:space="preserve">
+    <value>Inutilisé</value>
+  </data>
+  <data name="LayersOverriddenEdits" xml:space="preserve">
+    <value>{0} modifications que les calques au-dessus décident à nouveau</value>
+  </data>
+  <data name="LayersUnusedMask" xml:space="preserve">
+    <value>{0} modifications retirées du calque qu'il ne fait plus</value>
+  </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>ce qui l'a produit a changé</value>
   </data>

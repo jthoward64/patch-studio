@@ -64,7 +64,7 @@ public sealed class CoverageProblemsTests
     }
 
     [Fact]
-    public void WhatARunsCoverageCouldNotReadIsStillReportedOnceAChangeLandsBeforeItIsAsked()
+    public void WhatARunsCoverageCouldNotReadIsReportedWhileTheArmorsEditsAreThoseItRanWith()
     {
         using var game = new SkyrimMo2();
         var race = SkyrimWearers.Race(game, "cbbe", "3ba");
@@ -74,9 +74,11 @@ public sealed class CoverageProblemsTests
         var record = ListedRecord.Of(session, armor);
         session.RunRecipes([record], new SuggestionAsk([.. session.Patchers.Recipes], Running: true), TestContext.Current.CancellationToken);
 
-        session.Do([new AddRule(new Contract.Edits.Edit(armor, new Contract.Edits.SetName("Renamed")))]);
+        session.Do([new AddRule(new Contract.Edits.Edit(race.FormKey, new Contract.Edits.SetName("Renamed")))]);
 
         session.Modlist.Coverage!.Problems(record).ShouldBe([new UnreadableFile("Meshes/test/guard/cuirassf_1.nif", FileKind.Nif, FileFault.DoesNotParse)]);
+        session.Do([new AddRule(new Contract.Edits.Edit(armor, new Contract.Edits.SetName("Renamed")))]);
+        session.Modlist.Coverage!.Problems(record).ShouldBeEmpty();
     }
 
     [Fact]

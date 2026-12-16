@@ -131,9 +131,10 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
             {
                 _asked.Remove(at, asked);
             }
-            asked = _asked.GetOrAdd(at, new Asked(version, new(StringComparer.Ordinal)));
+            asked = _asked.GetOrAdd(at, new Asked(version, Edits(record.FormKey), new(StringComparer.Ordinal)));
         }
-        if (asked.Checks.TryAdd(key, checks))
+        // a later version's checks are not joined by those of an earlier one
+        if (asked.Version <= version && asked.Checks.TryAdd(key, checks))
         {
             _asked.Charge((key.Length * sizeof(char)) + EntryBytes);
         }
@@ -210,10 +211,11 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     public IReadOnlyList<CoverageResult> Results(IRecordContext record, MaleFemaleGender sex) =>
         _asked.TryGet((record.FormKey, sex), out var asked) && asked.Version == session.EditVersion ? [.. asked.Checks.Values.ToList().SelectMany(checks => Check(record, sex, checks) ?? [])] : [];
 
+    /// <remarks>Only while the project's Edits on the record are those the checks were asked with.</remarks>
     public IReadOnlyList<Problem> Problems(IRecordContext record) =>
     [
         .. new[] { MaleFemaleGender.Male, MaleFemaleGender.Female }
-            .SelectMany(sex => _asked.TryGet((record.FormKey, sex), out var asked) ? asked.Checks.Keys.ToList() : [])
+            .SelectMany(sex => _asked.TryGet((record.FormKey, sex), out var asked) && asked.Edits.SequenceEqual(Edits(record.FormKey)) ? asked.Checks.Keys.ToList() : [])
             .SelectMany(key => _problems.GetValueOrDefault(key) ?? [])
             .Distinct(),
     ];
@@ -222,9 +224,12 @@ public sealed class SessionCoverage(ProjectSession session, long generation = Se
     private static long Size(Cast cast) =>
         (cast.Results.Sum(r => (long)(r.Hits?.Count ?? 0)) * Unsafe.SizeOf<RayHit>()) + ((cast.Results.Count + cast.Inputs.Count + 1L) * EntryBytes);
 
+    private List<Contract.Edits.Edit> Edits(FormKey record) => [.. session.Replay.AllOn[record].Select(e => e.Edit)];
+
     /// <param name="Version">The version of the project's Edits they were asked at.</param>
+    /// <param name="Edits">The project's Edits on the record then.</param>
     /// <param name="Checks">The checks, by the key their cast is cached under.</param>
-    private sealed record Asked(long Version, ConcurrentDictionary<string, IReadOnlyList<CoverageCheck>> Checks);
+    private sealed record Asked(long Version, IReadOnlyList<Contract.Edits.Edit> Edits, ConcurrentDictionary<string, IReadOnlyList<CoverageCheck>> Checks);
 
     /// <param name="Files">The meshes worn.</param>
     /// <param name="Naked">The wearer's naked body.</param>

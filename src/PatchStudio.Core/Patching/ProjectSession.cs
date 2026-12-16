@@ -230,14 +230,13 @@ public sealed class ProjectSession
         List<FileReads> files = [recorder.Read, .. ask.Recipes.Select(r => r.Patcher.Id).Distinct().Select(state.Frameworks.Patchers.ReadBy).OfType<FileReads>()];
         var counted = Counted(state.Project, state.Frameworks.Order, again);
         var types = Types(recorder.Types, again is null ? null : state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Below);
-        var counting = Counting(state, again);
         return run with
         {
             Inputs = new RunInputs(
                 BelowOf(state, counted, types),
                 files.SelectMany(r => r.Files).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, f => InputFingerprints.File(Modlist, f), StringComparer.OrdinalIgnoreCase),
                 files.SelectMany(r => r.Listings).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, f => InputFingerprints.Listing(Modlist, f), StringComparer.OrdinalIgnoreCase),
-                records.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => AskedPrint(counting, r))),
+                records.Select(r => r.FormKey).ToHashSet()),
         };
     }
 
@@ -250,8 +249,6 @@ public sealed class ProjectSession
 
     private BelowInputs BelowOf(SessionState state, IReadOnlyList<string> layers, IReadOnlySet<string>? types) =>
         new(types, InputFingerprints.Plugins(Modlist.Data), state.Frameworks.RuleFilesPrint(types), state.Replay.LayerPrints.Below(layers, types));
-
-    private string AskedPrint(LayersBelow below, IRecordContext? record) => InputFingerprints.Asked(record, Modlist.Data, record is null ? [] : below.On(record.FormKey));
 
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
     public IReadOnlyList<RecordRule> InstalledRules() => _history.State.Frameworks.InstalledRules();
@@ -335,27 +332,6 @@ public sealed class ProjectSession
         return new Staleness(reasons);
     }
 
-    /// <summary>The records a generated layer's run was asked about that read differently now: those whose own fingerprint changed when only the layers
-    /// below changed and some did, otherwise every one; none when the layer is not stale.</summary>
-    /// <param name="layer">The layer's ID.</param>
-    public IReadOnlyList<FormKey> StaleRecords(string layer)
-    {
-        var state = _history.State;
-        if (state.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Run: { } run } || StalenessOf(state, layer, run) is not { Stale: true } staleness)
-        {
-            return [];
-        }
-        var asked = run.Inputs.Asked;
-        if (staleness.Reasons is not [StaleReason.Records])
-        {
-            return [.. asked.Keys];
-        }
-        var below = Counting(state, layer);
-        _records.Resolve(asked.Keys);
-        List<FormKey> changed = [.. asked.Where(a => AskedPrint(below, _records.Known(a.Key)) != a.Value).Select(a => a.Key)];
-        return changed.Count > 0 ? changed : [.. asked.Keys];
-    }
-
     // the modlist as Recipes asked about records below a point see it
     private LayerView ViewOf(SessionState state, LayersBelow below) => new(Modlist, below, _records.Known, r => InstalledBelow(state, below, r));
 
@@ -397,14 +373,13 @@ public sealed class ProjectSession
         return [.. wanted.Select(_records.Known).OfType<IRecordContext>()];
     }
 
-    /// <summary>Runs a generated layer again in place, as one undo step: what the run gave replaces its content, or with <paramref name="only"/>
-    /// its content for those records alone, the rest of its rules kept for the other records.</summary>
+    /// <summary>Runs a generated layer again in place, as one undo step: what the run gave replaces its content.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="step">What running it again gave; its name and target are the layer's.</param>
-    /// <param name="only">The records run again; null when the whole layer was.</param>
     /// <param name="progress">Told how far the change is.</param>
-    public ReplayResult Rerun(string layer, GeneratedStep step, IReadOnlySet<FormKey>? only = null, IProgress<ChangeProgress>? progress = null) =>
-        _history.Rerun(layer, step.Run, step.Actions, only, progress, step.Carried, step.Files);
+    /// <exception cref="ProblemException">With <see cref="LayerCannotExpress"/>: the layer's writer cannot express what the run gives now.</exception>
+    public ReplayResult Rerun(string layer, GeneratedStep step, IProgress<ChangeProgress>? progress = null) =>
+        _history.Rerun(layer, step.Run, step.Actions, progress, step.Carried, step.Files);
 
     /// <summary>The records the layer's Edits reach now, and how many Edits it makes.</summary>
     public (IReadOnlySet<FormKey> Records, int Edits) ContentOf(string layer)
@@ -696,11 +671,9 @@ public sealed class ProjectSession
 
     /// <summary>Contexts for every record of each listed type the run type suggests for, as <see cref="CatalogsFor"/> finds them.</summary>
     /// <param name="type">The run type.</param>
-    /// <param name="wanted">Whether a record is read; every one when null.</param>
-    public IReadOnlyList<IRecordContext> EveryRecord(RecipeRunType type, Func<FormKey, bool>? wanted = null)
+    public IReadOnlyList<IRecordContext> EveryRecord(RecipeRunType type)
     {
-        List<(RecordKind Kind, List<RecordSummary> Records)> byKind =
-            [.. CatalogsFor([type]).Select(c => (c.Kind, wanted is null ? [.. c.Records] : c.Records.Where(r => wanted(r.FormKey)).ToList()))];
+        List<(RecordKind Kind, IReadOnlyList<RecordSummary> Records)> byKind = [.. CatalogsFor([type]).Select(c => (c.Kind, c.Records))];
         Records.Read(byKind.Select(k => (k.Kind, k.Records.Where(r => r.Plugin != ProjectRecords.Plugin))));
         return [.. byKind.SelectMany(k => _records.Contexts(k.Kind, k.Records))];
     }

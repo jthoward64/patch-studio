@@ -93,7 +93,7 @@ internal sealed class SynthesisRunner(
             var ran = patcher;
             var (step, changed) = await Task.Run(() => layers.Run(ran, asked.Text, again, cancel.Token), cancel.Token).ConfigureAwait(true);
             working.OnNext(null);
-            await (again is null ? generate(step) : change((s, p) => s.Rerun(again, step, null, p))).ConfigureAwait(true);
+            await (again is null ? generate(step) : change((s, p) => s.Rerun(again, step, p))).ConfigureAwait(true);
             if (changed.Count > 0)
             {
                 await notice.Handle(new NoticeList(Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, source.Name, changed.Count), changed)).ConfigureAwait(true);

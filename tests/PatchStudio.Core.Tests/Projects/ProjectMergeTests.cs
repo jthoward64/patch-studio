@@ -66,7 +66,7 @@ public sealed class ProjectMergeTests
                 Carried = [stored],
                 Run = new LayerRun("making", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch)
                 {
-                    Inputs = RunInputs.None with { Asked = new Dictionary<FormKey, string> { [Made] = "made", [Cuirass] = "cuirass" } },
+                    Inputs = RunInputs.None with { Asked = new HashSet<FormKey> { Made, Cuirass } },
                 },
             },
         ];
@@ -75,7 +75,7 @@ public sealed class ProjectMergeTests
         var merged = ProjectMerge.Merge(Project.Of([new CreateRecord("Keyword", Here, "PS_Here")], "Target"), source, new HashSet<string> { "1", "2" }, GameRelease.SkyrimSE);
 
         var moved = new FormKey(ProjectRecords.Plugin, ProjectRecords.First(GameRelease.SkyrimSE, null));
-        merged.Layers.Single(l => l.Name == "Carries").Run!.Inputs.Asked.ShouldBe(new Dictionary<FormKey, string> { [moved] = "made", [Cuirass] = "cuirass" }, ignoreOrder: true);
+        merged.Layers.Single(l => l.Name == "Carries").Run!.Inputs.Asked.ShouldBe([moved, Cuirass], ignoreOrder: true);
         ProjectMerge.Gaps(source, new HashSet<string> { "2" }).ShouldBe([new MergeGap("Carries", 1)]);
         ProjectMerge.Gaps(source, new HashSet<string> { "1", "2" }).ShouldBeEmpty();
     }
@@ -93,7 +93,7 @@ public sealed class ProjectMergeTests
             {
                 Run = new LayerRun("making", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch)
                 {
-                    Inputs = RunInputs.None with { Asked = new Dictionary<FormKey, string> { [left] = "left", [chosen] = "chosen" } },
+                    Inputs = RunInputs.None with { Asked = new HashSet<FormKey> { left, chosen } },
                 },
             },
         ];
@@ -107,7 +107,7 @@ public sealed class ProjectMergeTests
         made.ID.ShouldBe(3u);
         var uses = empty.Layers.Single(l => l.Name == "Uses");
         uses.Rules.ShouldBe([Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(left)))), Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(made))))]);
-        uses.Run!.Inputs.Asked.ShouldBe(new Dictionary<FormKey, string> { [made] = "chosen" });
+        uses.Run!.Inputs.Asked.ShouldBe([made]);
         var named = holding.Layers.Single(l => l.Name == "Uses").Rules[0].Changes.Single().ShouldBeOfType<AddKeyword>().Keyword.ShouldBeOfType<KeywordForm>().FormKey;
         named.ShouldNotBe(left);
         holding.Layers.SelectMany(l => l.Created).Select(c => c.Record).ShouldNotContain(named);

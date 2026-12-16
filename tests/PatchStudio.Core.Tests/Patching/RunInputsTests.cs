@@ -18,7 +18,7 @@ namespace PatchStudio.Core.Tests.Patching;
 public sealed class RunInputsTests
 {
     [Fact]
-    public void ARunKeepsTheTypesItReadAndFingerprintsOfTheWholeItsFilesAndEachRecordAskedAndItsLayerKeepsThemThroughTheFolder()
+    public void ARunKeepsTheTypesItReadFingerprintsOfTheWholeAndItsFilesAndEachRecordAskedAndItsLayerKeepsThemThroughTheFolder()
     {
         using var setup = new Setup();
         setup.Reading.Crafting = true;
@@ -27,8 +27,7 @@ public sealed class RunInputsTests
         inputs.Below.ShouldNotBeNull().Types.ShouldBe(["Armor", "ConstructibleObject"], ignoreOrder: true);
         (inputs.Below.Plugins, inputs.Below.Frameworks, inputs.Below.Layers).ShouldSatisfyAllConditions(
             p => p.Plugins.ShouldNotBeEmpty(), p => p.Frameworks.ShouldNotBeEmpty(), p => p.Layers.ShouldNotBeEmpty());
-        inputs.Asked.Keys.ShouldBe([setup.Cuirass, setup.Helmet], ignoreOrder: true);
-        inputs.Asked[setup.Cuirass].ShouldStartWith("Armory.esp|");
+        inputs.Asked.ShouldBe([setup.Cuirass, setup.Helmet], ignoreOrder: true);
         inputs.Files["meshes/armory/cuirass.nif"].ShouldStartWith("Meshes|3|");
         inputs.Files["meshes/armory/helmet.nif"].ShouldBeEmpty();
         inputs.Listings.Keys.ShouldBe(["textures/armory"]);
@@ -42,30 +41,71 @@ public sealed class RunInputsTests
     }
 
     [Fact]
-    public void AnEditBelowOnARecordAskedAboutStalesTheLayerForThatRecordAndRunningThatAgainKeepsTheRest()
+    public void AnEditBelowOnARecordAskedAboutStalesTheLayerAndRunningItAgainReplacesItsWholeContentAsOneUndoStep()
     {
         using var setup = new Setup();
-        setup.Generate("run", setup.Run(null, setup.Cuirass, setup.Helmet), [new AddRule(new Edit(setup.Cuirass, new SetName("Tagged")))]);
+        setup.Generate("run", setup.Run(null, setup.Cuirass, setup.Helmet), [new AddRule(new Edit(setup.Cuirass, new SetName("Tagged"))), new AddRule(new Edit(setup.Helmet, new SetName("Kept")))]);
         setup.Session.StalenessOf("run").Stale.ShouldBeFalse();
+        var before = setup.Session.Project.Layers.Single(l => l.Id == "run");
 
         setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
         setup.Session.Do([new AddRule(new Edit(setup.Cuirass, new SetField(RecordField.Weight, 3)))]);
 
         setup.Session.StalenessOf("run").Reasons.ShouldBe([StaleReason.Records]);
-        setup.Session.StaleRecords("run").ShouldBe([setup.Cuirass]);
-        var again = setup.Run("run", setup.Cuirass);
-        var rerun = setup.Session.Project.Layers.Single(l => l.Id == "run").Run! with { Inputs = again.Inputs, Ran = DateTimeOffset.UnixEpoch.AddDays(1) };
-        setup.Session.Rerun("run", new GeneratedStep("Run", EspWriter.Id, rerun, [new AddRule(new Edit(setup.Cuirass, new SetName("Again")))]), new HashSet<FormKey> { setup.Cuirass });
+        var again = setup.Run("run", setup.Cuirass, setup.Helmet);
+        var rerun = before.Run! with { Inputs = again.Inputs, Ran = DateTimeOffset.UnixEpoch.AddDays(1) };
+        setup.Session.Rerun("run", new GeneratedStep("Run", EspWriter.Id, rerun, [new AddRule(new Edit(setup.Cuirass, new SetName("Again")))]));
 
         setup.Session.StalenessOf("run").Stale.ShouldBeFalse();
-        setup.Session.Project.Layers.Single(l => l.Id == "run").Run!.Inputs.Asked.Keys.ShouldBe([setup.Cuirass, setup.Helmet], ignoreOrder: true);
+        var layer = setup.Session.Project.Layers.Single(l => l.Id == "run");
+        (layer.Run, layer.Rules.Count).ShouldBe((rerun, 1));
+        layer.Run!.Inputs.Asked.ShouldBe([setup.Cuirass, setup.Helmet], ignoreOrder: true);
         setup.Session.Replay.AllOn[setup.Cuirass].Select(e => e.Edit.Change).OfType<SetName>().ShouldBe([new SetName("Again")]);
+        setup.Session.Replay.AllOn[setup.Helmet].Select(e => e.Edit.Change).OfType<SetName>().ShouldBeEmpty();
         setup.Session.Undo();
+        var undone = setup.Session.Project.Layers.Single(l => l.Id == "run");
+        undone.Run.ShouldBeSameAs(before.Run);
+        undone.Rules.ShouldBe(before.Rules);
         setup.Session.Replay.AllOn[setup.Cuirass].Select(e => e.Edit.Change).OfType<SetName>().ShouldBe([new SetName("Tagged")]);
+        setup.Session.Replay.AllOn[setup.Helmet].Select(e => e.Edit.Change).OfType<SetName>().ShouldBe([new SetName("Kept")]);
     }
 
     [Fact]
-    public void AnEditBelowOnARecordOnlyReadStalesTheLayerForEveryRecordAskedAbout()
+    public void RunningALayerAgainReplaysOnlyTheRecordsWhoseRulesChanged()
+    {
+        using var setup = new Setup();
+        IReadOnlyList<ProjectAction> Gave(string cuirass) => [new AddRule(new Edit(setup.Cuirass, new SetName(cuirass))), new AddRule(new Edit(setup.Helmet, new SetName("Kept")))];
+        setup.Generate("run", setup.Run(null, setup.Cuirass, setup.Helmet), Gave("Tagged"));
+        var run = setup.Session.Project.Layers.Single(l => l.Id == "run").Run!;
+
+        setup.Session.Rerun("run", new GeneratedStep("Run", EspWriter.Id, run, Gave("Tagged"))).Changed.ShouldBeEmpty();
+        setup.Session.Rerun("run", new GeneratedStep("Run", EspWriter.Id, run, Gave("Again"))).Changed.ShouldBe([setup.Cuirass]);
+
+        setup.Session.Replay.AllOn[setup.Cuirass].Select(e => e.Edit.Change).ShouldBe([new SetName("Again")]);
+        setup.Session.Replay.AllOn[setup.Helmet].Select(e => e.Edit.Change).ShouldBe([new SetName("Kept")]);
+        setup.Session.Undo().Changed.ShouldBe([setup.Cuirass]);
+        setup.Session.Replay.AllOn[setup.Cuirass].Select(e => e.Edit.Change).ShouldBe([new SetName("Tagged")]);
+    }
+
+    [Fact]
+    public void ARunAgainItsLayersWriterCannotExpressIsRefusedNamingWhatItCannotAndLeavesTheLayerAsItWas()
+    {
+        using var setup = new Setup();
+        var run = new LayerRun(RecipeRunType.SuggestionsId, "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = setup.Run(null, setup.Cuirass).Inputs };
+        setup.Session.Generate("run", new GeneratedStep("Run", "gone", run, []));
+        var before = setup.Session.Project;
+
+        var refused = Should.Throw<ProblemException>(() => setup.Session.Rerun("run", new GeneratedStep("Run", "gone", run, [new AddRule(new Edit(setup.Cuirass, new SetName("Again")))])));
+
+        var problem = refused.Problem.ShouldBeOfType<LayerCannotExpress>();
+        (problem.Layer, problem.Writer.Id).ShouldBe(("Run", "gone"));
+        problem.Edits.ShouldBe([new Edit(setup.Cuirass, new SetName("Again"))]);
+        setup.Session.Project.ShouldBeSameAs(before);
+        setup.Session.Replay.AllOn[setup.Cuirass].ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AnEditBelowOnARecordOnlyReadStalesTheLayer()
     {
         using var setup = new Setup();
         setup.Generate("run", setup.Run(null, setup.Cuirass, setup.Helmet));
@@ -74,7 +114,6 @@ public sealed class RunInputsTests
         setup.Session.Do([new AddRule(new Edit(setup.Boots, new SetName("Read")))]);
 
         setup.Session.StalenessOf("run").Reasons.ShouldBe([StaleReason.Records]);
-        setup.Session.StaleRecords("run").ShouldBe([setup.Cuirass, setup.Helmet], ignoreOrder: true);
     }
 
     [Fact]
@@ -213,7 +252,6 @@ public sealed class RunInputsTests
         setup.Game.Files("Meshes", "meshes/armory/cuirass.nif", "a bigger nif");
         var changed = Reopened();
         changed.StalenessOf("run").Reasons.ShouldBe([StaleReason.LoadOrder, StaleReason.Files]);
-        changed.StaleRecords("run").ShouldBe([setup.Cuirass]);
         changed.StalenessOf("import").Reasons.ShouldBe([StaleReason.Files]);
     }
 

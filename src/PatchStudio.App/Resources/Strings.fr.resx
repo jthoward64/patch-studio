@@ -4218,9 +4218,6 @@
   <data name="LayersRerun" xml:space="preserve">
     <value>Relancer…</value>
   </data>
-  <data name="LayersRerunChanged" xml:space="preserve">
-    <value>Relancer sur les enregistrements modifiés…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>Retirer de son calque</value>
   </data>

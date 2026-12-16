@@ -114,9 +114,6 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>Whether it can be run again.</summary>
     public bool Reruns => Generator?.Reruns ?? false;
 
-    /// <summary>Whether it can run again on the changed records alone.</summary>
-    public bool RerunsChanged => Generator?.RerunsChanged ?? false;
-
     public bool IsEnabled
     {
         get => enabled;
@@ -171,13 +168,13 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
     /// <param name="change">Runs a change to the project as the project view does, offering another layer when one is refused.</param>
     /// <param name="changed">Ticks after each change to the project.</param>
-    /// <param name="rerun">Runs a Recipe run's layer again, every record or only the changed ones.</param>
+    /// <param name="rerun">Runs a generated layer again.</param>
     /// <param name="select">Selects records in the record list.</param>
     /// <param name="addSynthesis">Runs a Synthesis patcher into a new layer; null where patchers cannot be built.</param>
     /// <param name="filter">Narrows the record list to a layer's records, by its ID and name.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed,
-        Func<string, bool, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
+        Func<string, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
         Action<string, string>? filter = null)
     {
         OffersSynthesis = addSynthesis is not null;
@@ -190,8 +187,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             }
         });
         FilterRecords = ReactiveCommand.Create<LayerRow>(r => filter?.Invoke(r.Id, r.Name));
-        Rerun = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id, false) ?? Task.CompletedTask);
-        RerunChanged = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id, true) ?? Task.CompletedTask);
+        Rerun = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id) ?? Task.CompletedTask);
         (_session, _project, _change) = (session, project, change);
         _refresh = changed.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Refresh());
         Add = ReactiveCommand.CreateFromTask<LayerTarget>(t => Edit(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), t.Name, t.Target))));
@@ -229,7 +225,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, RerunChanged.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -274,11 +270,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Narrows the record list to the records the layer's Edits reach.</summary>
     public ReactiveCommand<LayerRow, Unit> FilterRecords { get; }
 
-    /// <summary>Runs a Recipe run's layer again on every record it was asked about.</summary>
+    /// <summary>Runs a generated layer again, its new content replacing the old.</summary>
     public ReactiveCommand<LayerRow, Unit> Rerun { get; }
-
-    /// <summary>Runs a Recipe run's layer again on the records whose reads changed.</summary>
-    public ReactiveCommand<LayerRow, Unit> RerunChanged { get; }
 
     public ReactiveCommand<LayerRow, Unit> MoveUp { get; }
 

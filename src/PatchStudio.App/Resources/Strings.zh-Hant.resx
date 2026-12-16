@@ -4218,9 +4218,6 @@
   <data name="LayersRerun" xml:space="preserve">
     <value>重新執行…</value>
   </data>
-  <data name="LayersRerunChanged" xml:space="preserve">
-    <value>對已變更的記錄重新執行…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>從其圖層中移除</value>
   </data>

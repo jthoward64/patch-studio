@@ -93,7 +93,6 @@ SPDX-License-Identifier: GPL-3.0-only
                 <MenuItem Header="{x:Static res:Strings.LayersSelectRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SelectRecords}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersFilterRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).FilterRecords}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersRerun}" IsVisible="{Binding Reruns}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Rerun}" CommandParameter="{Binding}" />
-                <MenuItem Header="{x:Static res:Strings.LayersRerunChanged}" IsVisible="{Binding RerunsChanged}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).RerunChanged}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersNewFolder}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).NewFolder}" CommandParameter="{Binding}" />
                 <Separator />
                 <MenuItem Header="{x:Static res:Strings.LayersDelete}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Delete}" CommandParameter="{Binding}" />

@@ -14,8 +14,6 @@ public sealed class RecipeGenerator(PatcherSessions patchers) : IGenerator
 
     public bool Reruns => true;
 
-    public bool RerunsChanged => true;
-
     public string? Version(LayerRun run)
     {
         ArgumentNullException.ThrowIfNull(run);

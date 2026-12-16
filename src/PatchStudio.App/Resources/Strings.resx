@@ -4272,9 +4272,6 @@
   <data name="LayersRerun" xml:space="preserve">
     <value>Run Again…</value>
   </data>
-  <data name="LayersRerunChanged" xml:space="preserve">
-    <value>Run Again on Changed Records…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>Remove From Its Layer</value>
   </data>

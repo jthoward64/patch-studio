@@ -4218,9 +4218,6 @@
   <data name="LayersRerun" xml:space="preserve">
     <value>Запустить снова…</value>
   </data>
-  <data name="LayersRerunChanged" xml:space="preserve">
-    <value>Запустить снова для изменённых записей…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>Убрать из его слоя</value>
   </data>

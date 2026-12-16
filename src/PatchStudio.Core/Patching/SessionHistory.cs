@@ -143,43 +143,66 @@ internal sealed class SessionHistory
             });
     }
 
-    /// <summary>Runs a generated layer again in place as one undo step, the run's actions resolved into it as <see cref="Generate"/> does.</summary>
+    /// <summary>Runs a generated layer again in place as one undo step: the run's actions, resolved as <see cref="Generate"/> resolves them, replace
+    /// its content.</summary>
     /// <param name="id">The layer's ID.</param>
     /// <param name="run">The new run.</param>
     /// <param name="step">What it gave, as actions.</param>
-    /// <param name="only">The records run again, the layer's other rules kept for the rest; null to replace all its content.</param>
     /// <param name="progress">Told how far the change is.</param>
-    /// <param name="carried">The records the run stores; with <paramref name="only"/>, those of the records run again, the others kept.</param>
-    /// <param name="files">The files the run wrote; with <paramref name="only"/>, the layer's own are kept.</param>
+    /// <param name="carried">The records the run stores.</param>
+    /// <param name="files">The files the run wrote.</param>
+    /// <exception cref="ProblemException">With <see cref="LayerCannotExpress"/>: the layer's writer cannot express what the run gives.</exception>
     public ReplayResult Rerun(
-        string id, LayerRun run, IReadOnlyList<ProjectAction> step, IReadOnlySet<FormKey>? only, IProgress<ChangeProgress>? progress = null,
-        IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null, IReadOnlyDictionary<string, byte[]>? files = null) =>
-        Change(
+        string id, LayerRun run, IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null,
+        IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null, IReadOnlyDictionary<string, byte[]>? files = null)
+    {
+        var before = State.Replay;
+        RulesLayer? emptied = null;
+        return Change(
             () =>
             {
-                var current = _history.Current;
-                var old = current.Layers.First(l => l.Id == id);
-                if (only is not null && old.Run is { } before)
-                {
-                    run = run with { Inputs = before.Inputs.With(run.Inputs, only) };
-                }
-                var kept = only switch
-                {
-                    null => [],
-                    { Count: 0 } => old.Rules,
-                    _ => [.. old.Rules.Select(r => r with { Filter = new Contract.Rules.AllOf([r.Filter, new Contract.Rules.Negated(FormSets.Filter([.. only]))]) })],
-                };
-                var project = LayerOperations.Rerun(current, id, kept, only is null ? [] : old.Created, run) is var emptied
-                    ? emptied with { Layers = [.. emptied.Layers.Select(l => l.Id == id ? l with { Run = null } : l)] }
-                    : current;
+                var project = LayerOperations.Rerun(_history.Current, id, [], [], run);
+                emptied = project.Layers.First(l => l.Id == id);
                 IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, id, resolved).Actions(State.Frameworks.Order);
                 var resolved = TraitGestures.Resolve(
-                    step, kept, (soFar, records) => Trial(With(soFar), records), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
+                    step, [], (soFar, records) => Trial(With(soFar), records), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                 var filled = LayerEdits.Apply(project, id, resolved);
-                var stored = only is null ? carried ?? [] : [.. old.Carried.Where(r => !only.Contains(r.FormKey)), .. carried ?? []];
-                _history.Do(filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = run, Carried = stored, Files = only is null ? files ?? new Dictionary<string, byte[]>() : old.Files } : l)] });
+                var was = _history.Current.Layers.First(l => l.Id == id).Rules;
+                _history.Do(filled with
+                {
+                    Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Rules = Reused(was, l.Rules), Carried = carried ?? [], Files = files ?? new Dictionary<string, byte[]>() } : l)],
+                });
             },
-            progress);
+            progress,
+            state =>
+            {
+                var layer = emptied!;
+                try
+                {
+                    Refuse(layer, before, state);
+                }
+                catch (InexpressibleStepException refused)
+                {
+                    var writer = _writers().FirstOrDefault(w => w.Info.Id == layer.Target)?.Info ?? new Contract.WriterInfo(layer.Target, layer.Target);
+                    throw new ProblemException(new LayerCannotExpress(layer.Name, writer, refused.Edits), refused);
+                }
+            });
+    }
+
+    // the rules, each holding what one of the old held taking that one's place, so a record whose rules are unchanged keeps its replay
+    private static List<Contract.Rules.Rule> Reused(IReadOnlyList<Contract.Rules.Rule> old, IReadOnlyList<Contract.Rules.Rule> rules)
+    {
+        var byContent = new Dictionary<Contract.Rules.Rule, Queue<Contract.Rules.Rule>>(RuleContent.Instance);
+        foreach (var rule in old)
+        {
+            if (!byContent.TryGetValue(rule, out var same))
+            {
+                byContent[rule] = same = [];
+            }
+            same.Enqueue(rule);
+        }
+        return [.. rules.Select(r => byContent.TryGetValue(r, out var same) && same.Count > 0 ? same.Dequeue() : r)];
+    }
 
     // what the change makes in the layer that its writer cannot express, Edits the layer already made aside
     private void Refuse(RulesLayer layer, ReplayResult before, SessionState state)

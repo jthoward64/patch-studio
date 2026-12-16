@@ -107,7 +107,7 @@ public static class ProjectMerge
             Id = id,
             Carried = carried,
             Run = layer.Run is { } run
-                ? run with { Inputs = run.Inputs with { Asked = run.Inputs.Asked.Where(a => !left.Contains(a.Key)).ToDictionary(a => forms.GetValueOrDefault(a.Key, a.Key), a => a.Value) } }
+                ? run with { Inputs = run.Inputs with { Asked = run.Inputs.Asked.Where(a => !left.Contains(a)).Select(a => forms.GetValueOrDefault(a, a)).ToHashSet() } }
                 : null,
         };
     }

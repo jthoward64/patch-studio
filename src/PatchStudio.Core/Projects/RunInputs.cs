@@ -9,36 +9,17 @@ namespace PatchStudio.Core.Projects;
 /// <param name="Below">What the run read of the modlist and the layers below it as a whole; null for a run that read only files, such as an import.</param>
 /// <param name="Files">Each file read or looked for, by fingerprint: its mod and stamp; empty when absent.</param>
 /// <param name="Listings">Each folder listed, by a hash of what it held.</param>
-/// <param name="Asked">Each record asked about, by fingerprint: its winning plugin, that plugin's stamp and the Edits the layers below make on it.</param>
+/// <param name="Asked">Each record asked about.</param>
 public sealed record RunInputs(
-    BelowInputs? Below, IReadOnlyDictionary<string, string> Files, IReadOnlyDictionary<string, string> Listings, IReadOnlyDictionary<FormKey, string> Asked)
+    BelowInputs? Below, IReadOnlyDictionary<string, string> Files, IReadOnlyDictionary<string, string> Listings, IReadOnlySet<FormKey> Asked)
 {
     /// <summary>Inputs of a run that recorded none.</summary>
     public static RunInputs None { get; } =
-        new(null, new Dictionary<string, string>(), new Dictionary<string, string>(), new Dictionary<FormKey, string>());
-
-    /// <summary>These inputs with what a newer run of some of the records read: its fingerprints of the whole, files and folders added, and the records it
-    /// asked about again taking its fingerprints.</summary>
-    /// <param name="newer">What the newer run read, its whole worked out for every type these inputs read too.</param>
-    /// <param name="again">The records the newer run was asked about.</param>
-    public RunInputs With(RunInputs newer, IReadOnlySet<FormKey> again) => new(
-        newer.Below ?? Below, Merged(Files, newer.Files), Merged(Listings, newer.Listings),
-        Asked.Where(a => !again.Contains(a.Key)).Concat(newer.Asked).ToDictionary(a => a.Key, a => a.Value));
-
-    private static Dictionary<TKey, string> Merged<TKey>(IReadOnlyDictionary<TKey, string> older, IReadOnlyDictionary<TKey, string> newer)
-        where TKey : notnull
-    {
-        var merged = older.ToDictionary(p => p.Key, p => p.Value, older is Dictionary<TKey, string> d ? d.Comparer : null);
-        foreach (var (key, value) in newer)
-        {
-            merged[key] = value;
-        }
-        return merged;
-    }
+        new(null, new Dictionary<string, string>(), new Dictionary<string, string>(), new HashSet<FormKey>());
 
     /// <summary>Whether the inputs are the same.</summary>
     public bool SameAs(RunInputs other) =>
-        Below == other.Below && Same(Files, other.Files) && Same(Listings, other.Listings) && Same(Asked, other.Asked);
+        Below == other.Below && Same(Files, other.Files) && Same(Listings, other.Listings) && Asked.SetEquals(other.Asked);
 
     private static bool Same<TKey>(IReadOnlyDictionary<TKey, string> a, IReadOnlyDictionary<TKey, string> b) =>
         a.Count == b.Count && a.All(p => b.TryGetValue(p.Key, out var v) && v == p.Value);

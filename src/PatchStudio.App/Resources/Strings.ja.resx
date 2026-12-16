@@ -4218,9 +4218,6 @@
   <data name="LayersRerun" xml:space="preserve">
     <value>再実行…</value>
   </data>
-  <data name="LayersRerunChanged" xml:space="preserve">
-    <value>変更されたレコードで再実行…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>そのレイヤーから外す</value>
   </data>

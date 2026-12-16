@@ -357,11 +357,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks which Trait groups a pass of a run's follow-ons reaches to apply: false to drop the run.</summary>
     public Interaction<FollowOnsViewModel, bool> AskFollowOns { get; } = new();
 
-    // a Synthesis patcher's layer runs again whole; a Recipe run's on every record or the changed ones
-    private Task RerunAsync(string layer, bool changedOnly) =>
+    private Task RerunAsync(string layer) =>
         Session is { } session && session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Run is { } run && session.GeneratorOf(run).Kind == GeneratorKind.Synthesis
             ? _synthesis.RerunAsync(layer)
-            : _recipes.RerunAsync(layer, changedOnly);
+            : _recipes.RerunAsync(layer);
 
     /// <summary>Asks which Synthesis patcher to run.</summary>
     public Interaction<Synthesis.SynthesisPickerViewModel, bool> AskSynthesisPatcher { get; } = new();

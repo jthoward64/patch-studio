@@ -18,8 +18,6 @@ public sealed class SynthesisGenerator(Func<LayerRun, string?>? current = null) 
 
     public bool Reruns => true;
 
-    public bool RerunsChanged => false;
-
     /// <summary>The generator a patcher's runs are named by.</summary>
     /// <param name="source">Its repository or folder.</param>
     /// <param name="project">Its project file, relative to the source.</param>

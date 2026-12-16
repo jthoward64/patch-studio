@@ -18,8 +18,6 @@ public sealed class PluginImportGenerator : IGenerator
 
     public bool Reruns => false;
 
-    public bool RerunsChanged => false;
-
     public string? Version(LayerRun run) => LayerRun.ImporterVersion;
 
     public IReadOnlyList<string> StillActive(LayerRun run, IModlistContext read)

@@ -27,16 +27,16 @@ internal static class RunInputsXml
                     : null,
                 inputs.Files.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => new XElement(Name("file"), new XAttribute("path", f.Key), new XAttribute("print", f.Value))),
                 inputs.Listings.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => new XElement(Name("listing"), new XAttribute("folder", f.Key), new XAttribute("print", f.Value))),
-                inputs.Asked.OrderBy(a => a.Key.ToString(), StringComparer.Ordinal).Select(a => new XElement(Name("asked"), new XAttribute("record", a.Key.ToString()), new XAttribute("print", a.Value))));
+                inputs.Asked.Select(a => a.ToString()).Order(StringComparer.Ordinal).Select(a => new XElement(Name("asked"), new XAttribute("record", a))));
 
     public static RunInputs FromXml(XElement inputs)
     {
-        var asked = new Dictionary<FormKey, string>();
+        var asked = new HashSet<FormKey>();
         foreach (var a in inputs.Elements(Name("asked")))
         {
             if (FormKey.TryFactory((string?)a.Attribute("record"), out var record))
             {
-                asked[record] = (string?)a.Attribute("print") ?? "";
+                asked.Add(record);
             }
         }
         var below = ((string?)inputs.Attribute("plugins"), (string?)inputs.Attribute("frameworks"), (string?)inputs.Attribute("below")) is ({ } plugins, { } frameworks, { } layers)

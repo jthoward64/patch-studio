@@ -14,9 +14,6 @@ public interface IGenerator
     /// <summary>Whether its layer can be run again.</summary>
     bool Reruns { get; }
 
-    /// <summary>Whether its layer can run again on the changed records alone.</summary>
-    bool RerunsChanged { get; }
-
     /// <summary>The version it would run at now; null when it is gone.</summary>
     string? Version(LayerRun run);
 

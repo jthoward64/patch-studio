@@ -78,7 +78,6 @@ public sealed class SynthesisRunnerTests
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 30));
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
         await Ui.Until(() => Row() is { Reruns: true }, "the layer's row").ConfigureAwait(true);
-        Row()!.RerunsChanged.ShouldBeFalse();
         Row()!.Made.ShouldBe(Formats.Format(Formats.LayersRunFromWrites, layer.Run.Generator, layer.Run.Version));
         var touched = Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"));
         var notice = notices.ShouldHaveSingleItem();

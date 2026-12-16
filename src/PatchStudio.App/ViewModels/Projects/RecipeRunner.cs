@@ -96,11 +96,10 @@ internal sealed class RecipeRunner(
         return true;
     }
 
-    /// <summary>Asks again how to run a Recipe run's layer, on what it was run with, then runs it again in place: on every record it was asked about,
-    /// or only those whose reads changed.</summary>
+    /// <summary>Asks again how to run a Recipe run's layer, on what it was run with, then runs it again in place on every record it was asked about,
+    /// or every record of its types when it ran on all of them.</summary>
     /// <param name="layer">The generated layer's ID.</param>
-    /// <param name="changedOnly">Whether only the records whose reads changed are asked about again.</param>
-    public async Task RerunAsync(string layer, bool changedOnly)
+    public async Task RerunAsync(string layer)
     {
         if (session() is not { } open || open.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Run: { } made } generated)
         {
@@ -112,8 +111,8 @@ internal sealed class RecipeRunner(
             return;
         }
         var every = made.AllRecords ? type : null;
-        var (records, only) = await Task.Run(() => Wanted(open, layer, made, every, changedOnly)).ConfigureAwait(true);
-        if ((only?.Count ?? records.Count) == 0)
+        var records = await Task.Run(() => every is null ? open.Resolved(made.Inputs.Asked) : open.EveryRecord(every)).ConfigureAwait(true);
+        if (records.Count == 0)
         {
             return;
         }
@@ -125,21 +124,8 @@ internal sealed class RecipeRunner(
         {
             return;
         }
-        await RunAsync(records.Count, _ => records, _ => null, asked, layer, step => change((s, p) => s.Rerun(layer, step, only, p)), made.AllRecords, made.Unfollowed)
+        await RunAsync(records.Count, _ => records, _ => null, asked, layer, step => change((s, p) => s.Rerun(layer, step, p)), made.AllRecords, made.Unfollowed)
             .ConfigureAwait(true);
-    }
-
-    // a layer run on every record asks the load order for them again, and when only the changed are wanted, for those it never asked about too
-    private static (IReadOnlyList<IRecordContext> Records, IReadOnlySet<FormKey>? Only) Wanted(
-        ProjectSession open, string layer, LayerRun made, RecipeRunType? every, bool changedOnly)
-    {
-        if (!changedOnly)
-        {
-            return (every is null ? open.Resolved(made.Inputs.Asked.Keys) : open.EveryRecord(every), null);
-        }
-        var stale = open.StaleRecords(layer).ToHashSet();
-        var records = every is null ? open.Resolved(stale) : open.EveryRecord(every, r => stale.Contains(r) || !made.Inputs.Asked.ContainsKey(r));
-        return (records, (HashSet<FormKey>)[.. stale, .. records.Select(r => r.FormKey)]);
     }
 
     private static readonly IReadOnlySet<string> None = new HashSet<string>();

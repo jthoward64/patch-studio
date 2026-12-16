@@ -23,8 +23,6 @@ public sealed class ImportGenerator : IGenerator
 
     public bool Reruns => false;
 
-    public bool RerunsChanged => false;
-
     /// <summary>The generator an import from the source is named by, such as a patcher's ID.</summary>
     public static string Of(string source) => Prefix + source;
 

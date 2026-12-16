@@ -50,7 +50,7 @@ public sealed class RunRecipesEverywhereTests
     });
 
     [Fact]
-    public Task ALayerRunOnEveryRecordGoesStaleWithTheLoadOrderAndRerunningChangedAsksEveryRecordWithThoseItNeverAskedAboutAndRerunningAsksEveryRecordAgain() => Headless.Run(async () =>
+    public Task ALayerRunOnEveryRecordGoesStaleWithTheLoadOrderAndRunningItAgainAsksEveryRecordWithThoseMadeSince() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var fixture = Fixture.Add(game);
@@ -79,16 +79,15 @@ public sealed class RunRecipesEverywhereTests
         var made = new FormKey(ProjectRecords.Plugin, 0x800);
         await project.Act.Execute([new CreateRecord("Armor", made, "PS_Made")]).ToTask().ConfigureAwait(true);
 
-        await project.Layers.RerunChanged.Execute(Row()).ToTask().ConfigureAwait(true);
+        await project.Layers.Rerun.Execute(Row()).ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => session.Replay.Traits.ContainsKey(made), "the new armor marked", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
         fixture.TakeAsked().ShouldBe([fixture.Plain, fixture.Other, made], ignoreOrder: true);
         session.Replay.Traits[fixture.Plain].Keys.ShouldBe(["a:marked"]);
-
-        await project.Layers.Rerun.Execute(Row()).ToTask().ConfigureAwait(true);
-
-        fixture.TakeAsked().ShouldBe([fixture.Plain, fixture.Other, made], ignoreOrder: true);
-        session.Project.Layers.Single(l => l.Id == layer).Run!.AllRecords.ShouldBeTrue();
+        var rerun = session.Project.Layers.Single(l => l.Id == layer);
+        rerun.Run!.AllRecords.ShouldBeTrue();
+        rerun.Run.Inputs.Asked.ShouldBe([fixture.Plain, fixture.Other, made], ignoreOrder: true);
+        await Ui.Until(() => !Row().IsStale, "the run's layer fresh").ConfigureAwait(true);
     });
 
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, Fixture fixture)

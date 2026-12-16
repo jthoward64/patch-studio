@@ -24,6 +24,9 @@
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} для предметов с {1}, в добавленном наборе правил {2}</value>
   </data>
+  <data name="EditHeelHeight" xml:space="preserve">
+    <value>Высота каблука</value>
+  </data>
   <data name="PatcherSummary" xml:space="preserve">
     <value>Патчеры загружены: {0}, не удались: {1}</value>
   </data>

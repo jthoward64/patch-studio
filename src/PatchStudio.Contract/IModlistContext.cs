@@ -80,6 +80,12 @@ public interface IModlistContext
     /// <summary>What of the body armor covers; null where the host offers no coverage.</summary>
     Coverage.ICoverage? Coverage => null;
 
+    /// <summary>The value of a mesh's float extra data of a name, in any case, attached to any of its nodes, as the game reads it.</summary>
+    /// <param name="mesh">Relative to the data folder.</param>
+    /// <param name="name">The extra data's name, such as <c>HHS</c>.</param>
+    /// <returns>Null when the mesh has none, is missing or does not parse, and where the host cannot tell.</returns>
+    float? MeshFloat(string mesh, string name) => null;
+
     /// <summary>
     /// The keywords the load order's winning records of a type use, each with the plugins those records come from; read once when
     /// first asked. A record uses the keywords it carries; a Fallout 4 object mod for the type uses the keywords it targets.

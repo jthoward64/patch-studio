@@ -24,6 +24,9 @@
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} for items with {1}, in added rule set {2}</value>
   </data>
+  <data name="EditHeelHeight" xml:space="preserve">
+    <value>Heel height</value>
+  </data>
   <data name="PatcherSummary" xml:space="preserve">
     <value>Patchers loaded: {0}, failed: {1}</value>
   </data>

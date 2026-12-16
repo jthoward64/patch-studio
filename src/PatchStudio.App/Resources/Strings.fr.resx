@@ -24,6 +24,9 @@
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} pour les objets avec {1}, dans le jeu de règles ajouté {2}</value>
   </data>
+  <data name="EditHeelHeight" xml:space="preserve">
+    <value>Hauteur du talon</value>
+  </data>
   <data name="PatcherSummary" xml:space="preserve">
     <value>Patchers chargés : {0}, en échec : {1}</value>
   </data>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Hauteurs de talon que HHS donne aux armures d'après des fichiers texte et JSON et leurs maillages</value>
+  </data>
+  <data name="ProblemJson" xml:space="preserve">
+    <value>un fichier JSON que HHS ne peut pas analyser ; HHS l'ignore</value>
+  </data>
+  <data name="ProblemJsonValue" xml:space="preserve">
+    <value>une entrée dont la valeur est du texte, sur laquelle HHS échoue ; ignorée</value>
+  </data>
+  <data name="ProblemObjectMod" xml:space="preserve">
+    <value>une entrée pour le modèle d'une modification d'objet, que PatchStudio ne relie pas aux armures ; ignorée</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Un .txt à côté de chaque maillage d'une armure avec la hauteur de talon dont HHS élève qui la porte</value>
+  </data>
+  <data name="WriterNoMesh" xml:space="preserve">
+    <value>{0} : chacun de ses maillages est porté par une autre armure ou reçoit une autre hauteur ; aucun fichier écrit</value>
+  </data>
+</root>

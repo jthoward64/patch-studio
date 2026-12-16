@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Высота каблуков, которую HHS задаёт броне по текстовым и JSON-файлам и её мешам</value>
+  </data>
+  <data name="ProblemJson" xml:space="preserve">
+    <value>JSON-файл, который HHS не может разобрать; HHS его пропускает</value>
+  </data>
+  <data name="ProblemJsonValue" xml:space="preserve">
+    <value>запись со значением-текстом, на которой HHS падает; пропущена</value>
+  </data>
+  <data name="ProblemObjectMod" xml:space="preserve">
+    <value>запись для модели модификации объекта, которую PatchStudio не связывает с бронёй; пропущена</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Файл .txt рядом с каждым мешем брони с высотой каблука, на которую HHS поднимает носящего</value>
+  </data>
+  <data name="WriterNoMesh" xml:space="preserve">
+    <value>{0}: каждый её меш носит другая броня или получает другую высоту; файл не записан</value>
+  </data>
+</root>

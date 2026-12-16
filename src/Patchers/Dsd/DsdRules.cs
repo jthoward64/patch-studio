@@ -237,15 +237,7 @@ internal sealed class DsdRules
 
     // only a loose file is read (Manager.cpp LoadINI)
     private static bool DebugInfo(IModlistContext modlist) =>
-        modlist.IsLoose(DsdFramework.Ini) && IniValues.Open(modlist, DsdFramework.Ini)?.Get("Debug", "EnableDebugInfo") is { } value && SimpleIniBool(value);
-
-    // CSimpleIniA::GetBoolValue
-    private static bool SimpleIniBool(string value) => value switch
-    {
-        ['t' or 'T' or 'y' or 'Y' or '1', ..] => true,
-        ['o' or 'O', 'n' or 'N', ..] => true,
-        _ => false,
-    };
+        modlist.IsLoose(DsdFramework.Ini) && SimpleIniBool.Read(IniValues.Open(modlist, DsdFramework.Ini)?.Get("Debug", "EnableDebugInfo"), fallback: false);
 
     // a line read, in the order read, and the line read before it that took its key
     private sealed record LineRead(DsdLine Line, DsdType Type, FormKey Form, int? Index, RuleSource Source, string Folder, int Order)

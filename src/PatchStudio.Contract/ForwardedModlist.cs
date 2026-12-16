@@ -30,6 +30,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public Coverage.ICoverage? Coverage => modlist.Coverage;
 
     /// <inheritdoc/>
+    public virtual float? MeshFloat(string mesh, string name) => modlist.MeshFloat(mesh, name);
+
+    /// <inheritdoc/>
     public bool OffersMissing => modlist.OffersMissing;
 
     /// <inheritdoc/>

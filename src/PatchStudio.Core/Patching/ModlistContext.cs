@@ -85,6 +85,20 @@ public sealed class ModlistContext : IModlistContext
 
     public ICoverage? Coverage => _coverage.Value;
 
+    public float? MeshFloat(string mesh, string name)
+    {
+        try
+        {
+            return Assets.NifCache.Use(this, mesh, file => file.Blocks.OfType<NiflySharp.Blocks.NiAVObject>()
+                .SelectMany(o => o.ExtraDataList?.GetBlocks(file) ?? []).OfType<NiflySharp.Blocks.NiFloatExtraData>()
+                .Where(e => string.Equals(e.Name?.String, name, StringComparison.OrdinalIgnoreCase)).Select(e => (float?)e.FloatData).FirstOrDefault());
+        }
+        catch (ProblemException e) when (e.Problem is Assets.UnreadableFile)
+        {
+            return null;
+        }
+    }
+
     public bool OffersMissing { get; }
 
     public IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => _keywordsUsedOn?.Invoke(recordType);

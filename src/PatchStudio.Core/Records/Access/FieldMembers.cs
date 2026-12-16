@@ -31,6 +31,13 @@ internal readonly struct FieldMembers<TGetter, TSetter>(AccessTable<RecordField,
         return this;
     }
 
+    /// <summary>Adds a field no plugin holds, which a framework keeps in files of its own; it reads 0 and is not written.</summary>
+    public FieldMembers<TGetter, TSetter> Kept(RecordField key)
+    {
+        members.Add(key, _ => 0, null, v => v);
+        return this;
+    }
+
     /// <summary>Adds a field the game holds as a whole percent, which a value is rounded and held from 0 to 100 for.</summary>
     public FieldMembers<TGetter, TSetter> Percent(RecordField key, Func<TGetter, Percent> get, Action<TSetter, Percent> set)
     {

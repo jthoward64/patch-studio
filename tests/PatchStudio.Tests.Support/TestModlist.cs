@@ -31,6 +31,13 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public ICoverage? Coverage { get; set; }
 
+    /// <summary>Meshes' float extra data, by the mesh's path and the data's name.</summary>
+    public Dictionary<(string Mesh, string Name), float> MeshFloats { get; } = [];
+
+    public float? MeshFloat(string mesh, string name) =>
+        MeshFloats.FirstOrDefault(m => string.Equals(m.Key.Mesh, Normalize(mesh), StringComparison.OrdinalIgnoreCase) && string.Equals(m.Key.Name, name, StringComparison.OrdinalIgnoreCase)) is { Key.Mesh: not null } found
+            ? found.Value : null;
+
     public bool OffersMissing { get; set; }
 
     public IReadOnlySet<ModKey>? GamePlugins { get; set; }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Alturas de tacón que HHS da a las armaduras a partir de archivos de texto y JSON y de sus mallas</value>
+  </data>
+  <data name="ProblemJson" xml:space="preserve">
+    <value>un archivo JSON que HHS no puede analizar; HHS lo omite</value>
+  </data>
+  <data name="ProblemJsonValue" xml:space="preserve">
+    <value>una entrada cuyo valor es texto, con la que HHS falla; omitida</value>
+  </data>
+  <data name="ProblemObjectMod" xml:space="preserve">
+    <value>una entrada para el modelo de una modificación de objeto, que PatchStudio no vincula a armaduras; omitida</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Un .txt junto a cada malla de una armadura con la altura de tacón con la que HHS eleva a quien la lleva</value>
+  </data>
+  <data name="WriterNoMesh" xml:space="preserve">
+    <value>{0}: cada una de sus mallas la lleva otra armadura o recibe otra altura; no se escribió ningún archivo</value>
+  </data>
+</root>

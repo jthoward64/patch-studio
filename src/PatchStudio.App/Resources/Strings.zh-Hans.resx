@@ -24,6 +24,9 @@
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>带有 {1} 的物品为 {0}，位于添加的规则集 {2}</value>
   </data>
+  <data name="EditHeelHeight" xml:space="preserve">
+    <value>鞋跟高度</value>
+  </data>
   <data name="PatcherSummary" xml:space="preserve">
     <value>已加载补丁器：{0}，失败：{1}</value>
   </data>

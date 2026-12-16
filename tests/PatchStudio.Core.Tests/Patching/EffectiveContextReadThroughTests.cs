@@ -65,7 +65,8 @@ public sealed class EffectiveContextReadThroughTests
             $"form list {List(context.FormListItems)} items {List(context.Items)} effects {List(context.Effects)}",
             $"changed fields {Map(context.ChangedFields)} links {Map(context.ChangedLinks)} flags {Map(context.ChangedFlags)}",
             $"changed lists {List(context.ChangedLists.Order())} replaced {Map(context.Replaced)} texts {Map(context.ChangedTexts)}",
-            $"editor IDs {Set(context.KeywordEditorIds)} lowered {List(context.LoweredKeywordEditorIds)}",
+            // lowered editor IDs are searched only, so compared in any order
+            $"editor IDs {Set(context.KeywordEditorIds)} lowered {Set(context.LoweredKeywordEditorIds)}",
             $"lowered {context.LoweredEditorId} {context.LoweredName}",
         ];
         read.AddRange(Enum.GetValues<RecordField>().Select(f => $"{f} {context.Field(f)?.ToString(CultureInfo.InvariantCulture)}"));

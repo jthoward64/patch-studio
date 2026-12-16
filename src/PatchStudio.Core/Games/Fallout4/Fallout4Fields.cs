@@ -17,7 +17,8 @@ internal static class Fallout4Fields
         table.Of<IArmorGetter, IArmor>()
             .Add(RecordField.Weight, a => a.Weight, (a, v) => a.Weight = v)
             .Whole<int>(RecordField.Value, a => a.Value, (a, v) => a.Value = v)
-            .Whole<ushort>(RecordField.ArmorRating, a => a.ArmorRating, (a, v) => a.ArmorRating = v);
+            .Whole<ushort>(RecordField.ArmorRating, a => a.ArmorRating, (a, v) => a.ArmorRating = v)
+            .Kept(RecordField.HeelHeight);
         table.Of<IWeaponGetter, IWeapon>()
             .Add(RecordField.Weight, w => w.Weight, (w, v) => w.Weight = v)
             .Whole<uint>(RecordField.Value, w => w.Value, (w, v) => w.Value = v)

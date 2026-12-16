@@ -11,6 +11,7 @@
     <Project Path="src/Patchers/CraftingCategories/CraftingCategories.csproj" />
     <Project Path="src/Patchers/Fis/Fis.csproj" />
     <Project Path="src/Patchers/Flm/Flm.csproj" />
+    <Project Path="src/Patchers/Hhs/Hhs.csproj" />
     <Project Path="src/Patchers/InventoryInjector/InventoryInjector.csproj" />
     <Project Path="src/Patchers/Kid/Kid.csproj" />
     <Project Path="src/Patchers/KeywordPacks/KeywordPacks.csproj" />

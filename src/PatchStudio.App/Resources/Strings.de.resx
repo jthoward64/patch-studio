@@ -24,6 +24,9 @@
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} für Gegenstände mit {1}, im hinzugefügten Regelsatz {2}</value>
   </data>
+  <data name="EditHeelHeight" xml:space="preserve">
+    <value>Absatzhöhe</value>
+  </data>
   <data name="PatcherSummary" xml:space="preserve">
     <value>Patcher geladen: {0}, fehlgeschlagen: {1}</value>
   </data>

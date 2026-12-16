@@ -69,6 +69,7 @@ internal static class RecordLabels
         RecordField.AngularAccelerationRate => Strings.EditAngularAccelerationRate,
         RecordField.AimAngleTolerance => Strings.EditAimAngleTolerance,
         RecordField.CreatedObjectCount => Strings.EditCreatedObjectCount,
+        RecordField.HeelHeight => Strings.EditHeelHeight,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 

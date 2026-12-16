@@ -174,6 +174,10 @@ public enum RecordField
 
     /// <summary>How many of its created object a recipe makes.</summary>
     CreatedObjectCount,
+
+    /// <summary>How far a heels framework raises whoever wears an armor, in game units; files the framework reads keep it, not the plugin, so it reads 0
+    /// until a framework or Edit gives it.</summary>
+    HeelHeight,
 }
 
 /// <summary>Sets a numeric field.</summary>

@@ -24,6 +24,9 @@
   <data name="ChangeNamingEntry" xml:space="preserve">
     <value>{0} para objetos con {1}, en el conjunto de reglas añadido {2}</value>
   </data>
+  <data name="EditHeelHeight" xml:space="preserve">
+    <value>Altura del tacón</value>
+  </data>
   <data name="PatcherSummary" xml:space="preserve">
     <value>Patchers cargados: {0}, con error: {1}</value>
   </data>

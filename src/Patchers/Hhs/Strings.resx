@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Heel heights HHS gives armors from text and JSON files and their meshes</value>
+  </data>
+  <data name="ProblemJson" xml:space="preserve">
+    <value>a JSON file HHS cannot parse; HHS skips it</value>
+  </data>
+  <data name="ProblemJsonValue" xml:space="preserve">
+    <value>an entry whose value is text, on which HHS fails; left out</value>
+  </data>
+  <data name="ProblemObjectMod" xml:space="preserve">
+    <value>an entry for an object mod's model, which PatchStudio does not tie to armors; left out</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>A .txt beside each of an armor's meshes with the heel height HHS raises its wearer by</value>
+  </data>
+  <data name="WriterNoMesh" xml:space="preserve">
+    <value>{0}: every mesh of it is worn by another armor or given another height; no file written</value>
+  </data>
+</root>

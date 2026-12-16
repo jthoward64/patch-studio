@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>HHS 依据文本、JSON 文件及网格给护甲的鞋跟高度</value>
+  </data>
+  <data name="ProblemJson" xml:space="preserve">
+    <value>HHS 无法解析的 JSON 文件；HHS 会跳过它</value>
+  </data>
+  <data name="ProblemJsonValue" xml:space="preserve">
+    <value>值为文本的条目，HHS 会因此出错；已略过</value>
+  </data>
+  <data name="ProblemObjectMod" xml:space="preserve">
+    <value>针对物品改装模型的条目，PatchStudio 不将其与护甲关联；已略过</value>
+  </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>护甲每个网格旁的 .txt，含 HHS 抬高穿戴者的鞋跟高度</value>
+  </data>
+  <data name="WriterNoMesh" xml:space="preserve">
+    <value>{0}：其每个网格都被另一件护甲使用或被给予另一高度；未写入文件</value>
+  </data>
+</root>

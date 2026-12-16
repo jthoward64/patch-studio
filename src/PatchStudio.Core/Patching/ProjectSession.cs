@@ -339,13 +339,12 @@ public sealed class ProjectSession
     // below are its live ones, unless a framework reads records across that differ
     private IEnumerable<AppliedEdit> InstalledBelow(SessionState state, LayersBelow below, IRecordContext record)
     {
-        var runtime = state.Frameworks.Runtime;
-        if (runtime.Layers.Count == 0)
+        if (state.Frameworks.Runtime.Layers.Count == 0)
         {
             return [];
         }
         var apart = !below.Whole && (below.Differing.Contains(record.FormKey) || ReadersDiffer(state, below));
-        return runtime.Effects(record, runtime.Layers.Count, apart ? below.EditsOn : state.Replay.EditsOn).Where(e => e.Origin is not LayerOrigin);
+        return state.Frameworks.Installed(record, apart ? below.EditsOn : state.Replay.EditsOn);
     }
 
     // whether a framework reading across records reads one whose Edits below differ from its live ones
@@ -465,7 +464,7 @@ public sealed class ProjectSession
             [
                 .. state.Replay.AllOn[record.FormKey].Select(e => e.Origin.Own()).OfType<ProjectOrigin>().Select(o => o.Rule).Distinct()
                     .Select(r => new RecordRule(null, null, null, [.. r.Changes.Select(c => new MatchedChange(c))], Own: r)),
-                .. state.Frameworks.Runtime.Matches(record, state.Replay.EditsOn).Where(r => r.Source is null || !state.Frameworks.Layers.Wrote(r.Source.Path)),
+                .. state.Frameworks.InstalledMatches(record, state.Replay.EditsOn),
             ],
             r => r.Source, r => r.Decided, r => r.Changes, (r, changes) => r with { Changes = changes });
     }

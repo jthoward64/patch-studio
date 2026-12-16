@@ -80,11 +80,11 @@ internal sealed class FrameworkLayers
     /// <summary>The modlist with every framework's files installed after every other mod.</summary>
     public IModlistContext Over(IModlistContext modlist) => new WrittenFiles(modlist, _files.Values.SelectMany(f => f).ToDictionary(f => f.Key, f => f.Value, StringComparer.OrdinalIgnoreCase));
 
-    /// <summary>Whether a framework read the Edit's origin from these files.</summary>
-    public bool Wrote(EditOrigin origin) => origin is LayerOrigin || (origin is RuntimeOrigin runtime && Wrote(runtime.Rule.Path));
+    /// <summary>Whether the rule is a line of these files, read back by its framework, rather than one installed.</summary>
+    public bool Holds(RuleSource? rule) => rule is not null && _writerOf.ContainsKey(DataPath.Normalize(rule.Path));
 
-    /// <summary>Whether the file at the data path is one of these.</summary>
-    public bool Wrote(string path) => _writerOf.ContainsKey(DataPath.Normalize(path));
+    /// <summary>Whether a framework gives the Edit from a line of these files, whether or not the line was matched to the layer's Edit.</summary>
+    public bool Gives(EditOrigin origin) => origin is LayerOrigin || (origin is RuntimeOrigin runtime && Holds(runtime.Rule));
 
     /// <summary>Where a framework's Edit comes from: the layer whose Edit it applies when it read it from these files, else its own line.</summary>
     public EditOrigin Origin(RuntimeOrigin runtime, Edit edit)

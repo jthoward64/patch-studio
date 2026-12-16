@@ -43,6 +43,19 @@ internal sealed class SessionFrameworks
     /// <summary>The project's framework layers the frameworks read.</summary>
     public FrameworkLayers Layers { get; }
 
+    /// <summary>What the installed frameworks do to the record, leaving out what they give from the project's framework layers, whose Edits the
+    /// replay holds.</summary>
+    /// <param name="record">The record.</param>
+    /// <param name="edits">The project's Edits by record, as the frameworks are to read them.</param>
+    public IEnumerable<AppliedEdit> Installed(IRecordContext record, ILookup<FormKey, AppliedEdit> edits) =>
+        Runtime.Layers.Count == 0 ? [] : Runtime.Effects(record, Runtime.Layers.Count, edits).Where(e => !Layers.Gives(e.Origin));
+
+    /// <summary>The installed rules the frameworks match to the record, leaving out the lines of the project's framework layers.</summary>
+    /// <param name="record">The record.</param>
+    /// <param name="edits">The project's Edits by record.</param>
+    public IEnumerable<RecordRule> InstalledMatches(IRecordContext record, ILookup<FormKey, AppliedEdit> edits) =>
+        Runtime.Matches(record, edits).Where(r => !Layers.Holds(r.Source));
+
     /// <summary>The patchers opened on the modlist; their frameworks' files are read now, failing a patcher whose files cannot be read.</summary>
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="modlist">The modlist.</param>

@@ -511,14 +511,13 @@ internal sealed class SessionHistory
             return [];
         }
         var replay = Trial(actions, records.ToHashSet());
-        var (runtime, layers) = (state.Frameworks.Runtime, state.Frameworks.Layers);
         var written = replay.WrittenOn;
         return
         [
             .. records.Select(_records.Known).OfType<Contract.IRecordContext>().SelectMany(record =>
             {
                 // the framework layers as the actions leave them, not as the frameworks last read them
-                var edits = replay.EditsOn[record.FormKey].Concat(runtime.Effects(record, runtime.Layers.Count, replay.EditsOn).Where(e => !layers.Wrote(e.Origin)))
+                var edits = replay.EditsOn[record.FormKey].Concat(state.Frameworks.Installed(record, replay.EditsOn))
                     .Concat((written.GetValueOrDefault(record.FormKey) ?? []).Select(w => w.Edit));
                 return TraitKeywords.Given(found, Contract.Edits.EffectiveContext.Of(record, edits.Select(e => e.Edit), _modlist)).Select(k => (k, record.FormKey));
             }),

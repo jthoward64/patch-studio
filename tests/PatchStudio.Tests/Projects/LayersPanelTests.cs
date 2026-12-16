@@ -66,6 +66,37 @@ public sealed class LayersPanelTests
     });
 
     [Fact]
+    public Task InstalledFilesFoundForAnEarlierListOfSectionsGoUnderTheirOwnSectionAndTheLatestListIsShown() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        game.Files("KID", "SKSE/Plugins/po3_KeywordItemDistributor.dll", "");
+        game.Files("KID", "Fixes_KID.ini", "Keyword = PS_Fixed|Armor");
+        using var project = await Opened(game).ConfigureAwait(true);
+        var layers = project.Layers;
+        var session = project.Session!;
+        IReadOnlyList<InstalledRow> InstalledOf(string target) => [.. layers.Sections.Single(s => s.Target == target).Children.OfType<InstalledRow>()];
+        await Ui.Until(() => layers.Sections.Any(s => s.Target == "kid") && InstalledOf("kid").Count > 0, "KID's installed file").ConfigureAwait(true);
+        // the SPID section shown once, so its installed files are known
+        session.Edit(p => LayerOperations.Add(p, new RulesLayer("spid", "spid", "spid")));
+        layers.Refresh();
+        await Ui.Until(() => layers.Sections.Any(s => s.Target == "spid"), "the SPID section").ConfigureAwait(true);
+        await Task.Delay(300, CancellationToken.None).ConfigureAwait(true);
+        session.Edit(p => LayerOperations.Delete(p, "spid"));
+        session.Edit(p => p with { PluginsOnly = true });
+        await session.Settled().ConfigureAwait(true);
+
+        layers.Refresh();
+        session.Edit(p => LayerOperations.Add(p, new RulesLayer("spid", "spid", "spid")));
+        layers.Refresh();
+        await Task.Delay(500, CancellationToken.None).ConfigureAwait(true);
+        await Ui.Until(() => InstalledOf("kid").Count == 0, "KID's installed file hidden").ConfigureAwait(true);
+
+        InstalledOf("spid").ShouldBeEmpty();
+        InstalledOf(EspWriter.Id).ShouldContain(r => r.Name == Strings.LayersLoadOrder);
+    });
+
+    [Fact]
     public Task LayersMoveWithinTheirSectionAreRenamedAndDeletedEachAsOneUndoStep() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

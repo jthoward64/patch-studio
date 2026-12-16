@@ -169,6 +169,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     // the session the installed files were read for, and what is installed around each section by target with its rows
     private ProjectSession? _installedFor;
     private Dictionary<string, InstalledAround> _installed = [];
+    // counts refreshes, so only the latest one's installed files are shown
+    private int _refreshes;
     // whether staleness was asked for while out of view
     private bool _staleWanted;
     // each generated layer's staleness as last worked out, shown on its rows until worked out again
@@ -434,16 +436,19 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 Expansion = _expansion,
             }, session, s)),
         ];
+        var refresh = ++_refreshes;
         _ = Task.Run(() => sections.Select(s => (s.Target, Found: session.InstalledAround(s))).ToList()).ContinueWith(
             t =>
             {
-                if (t.IsCompletedSuccessfully && ReferenceEquals(_installedFor, session) && t.Result.Any(f => !Same(_installed.GetValueOrDefault(f.Target)?.Files, f.Found)))
+                if (t.IsCompletedSuccessfully && refresh == _refreshes && ReferenceEquals(_installedFor, session)
+                    && t.Result.Any(f => !Same(_installed.GetValueOrDefault(f.Target)?.Files, f.Found)))
                 {
+                    var byTarget = sections.ToDictionary(s => s.Target, StringComparer.Ordinal);
                     foreach (var (target, found) in t.Result)
                     {
-                        _installed[target] = new(found, Installed(session, sections.First(s => s.Target == target), found));
+                        _installed[target] = new(found, Installed(session, byTarget[target], found));
                     }
-                    Sections = [.. Sections.Zip(sections, (row, section) => WithInstalled(row, session, section))];
+                    Sections = [.. Sections.Select(row => byTarget.TryGetValue(row.Target, out var section) ? WithInstalled(row, session, section) : row)];
                 }
             },
             TaskScheduler.FromCurrentSynchronizationContext());

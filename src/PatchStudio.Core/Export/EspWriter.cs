@@ -157,17 +157,25 @@ public sealed class EspWriter(
     {
         List<string> names = [.. defined.Keys.Order(StringComparer.Ordinal)];
         List<FormKey> places = [.. defined.Values.OrderBy(k => k.ID)];
-        var records = patch.EnumerateMajorRecords().Where(r => defined.ContainsValue(r.FormKey)).ToDictionary(r => r.FormKey);
-        var ordered = new Dictionary<string, FormKey>(StringComparer.OrdinalIgnoreCase);
         var moved = new Dictionary<FormKey, FormKey>();
         for (var i = 0; i < names.Count; i++)
         {
-            records[places[i]].EditorID = names[i];
-            ordered[names[i]] = places[i];
             if (defined[names[i]] != places[i])
             {
                 moved[defined[names[i]]] = places[i];
             }
+        }
+        if (moved.Count == 0)
+        {
+            return defined;
+        }
+        HashSet<FormKey> keywords = [.. places];
+        var records = patch.EnumerateMajorRecords().Where(r => keywords.Contains(r.FormKey)).ToDictionary(r => r.FormKey);
+        var ordered = new Dictionary<string, FormKey>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < names.Count; i++)
+        {
+            records[places[i]].EditorID = names[i];
+            ordered[names[i]] = places[i];
         }
         patch.RemapLinks(moved);
         return ordered;

@@ -19,9 +19,23 @@ The site is written to `manual/_site`. Add `--serve` to read it at <http://local
 manual/shots.sh FOLDER [SHOT...]
 ```
 
-It builds `Shots/`, opens the app's main window over a made-up modlist in a virtual KWin and writes one lossless
-WebP per shot. It needs `kwin_wayland`, `dbus-run-session`, `ffmpeg` and a systemd user session. `Shots/Shot.cs` lists
-the shots.
+It builds `Shots/`, opens the app's main window in a virtual KWin and writes one lossless WebP per shot. It needs
+`kwin_wayland`, `dbus-run-session`, `ffmpeg` and a systemd user session. `Shots/Shot.cs` lists the shots.
+
+The modlists are Mod Organizer 2 instances written to a temporary folder: made-up mods (`SkyrimSample.cs`,
+`FalloutSample.cs`) over the real games. The games' files are not in the repository, so link each game's `Data` folder,
+from an installation without mods in it:
+
+```sh
+mkdir -p manual/games manual/mods
+ln -s "/path/to/Skyrim Special Edition/Data" manual/games/skyrimse
+ln -s "/path/to/Fallout 4/Data" manual/games/fallout4
+```
+
+Only the games' own plugins and archives are read from there. Some shots also need real mods, which `LinkedMod.cs`
+lists with their pages and versions: link each one's extracted folder under `manual/mods/` by the name given there. A
+shot whose mod is missing fails and says which; the others are still taken. Copies work as well as links, and git
+ignores both folders.
 
 Menus and flyouts open inside the window, so that a shot of it includes them. Two runs on one machine give the same
 pixels; another machine's fonts may not.

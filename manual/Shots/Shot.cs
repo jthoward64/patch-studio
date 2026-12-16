@@ -11,32 +11,37 @@ namespace PatchStudio.Manual.Shots;
 
 /// <summary>One image of the manual.</summary>
 /// <param name="Name">Its file name, without the extension.</param>
+/// <param name="Sample">The modlist it is taken over.</param>
+/// <param name="Mods">The real mods the modlist has besides the made-up ones.</param>
 /// <param name="Arrange">Brings the window to what the image shows.</param>
-internal sealed record Shot(string Name, Func<Stage, Task> Arrange)
+internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGame> Sample, IReadOnlyList<LinkedMod> Mods, Func<Stage, Task> Arrange)
 {
     public static IReadOnlyList<Shot> All { get; } =
     [
-        new("project-window", stage => stage.Select(SampleModlist.Tunic)),
-        new("model-3d", async stage =>
+        new("project-window", SkyrimSample.Create, [], async stage =>
         {
-            stage.ShowPanel("Mesh3D");
-            await stage.Select(SampleModlist.Tunic).ConfigureAwait(true);
-            await Stage.Until(() => stage.Project.Mesh3D is { Working: false, Parts.Count: > 0 }, "the mesh").ConfigureAwait(true);
+            await stage.Search("cuirass").ConfigureAwait(true);
+            await stage.Select(SkyrimSample.Cuirass).ConfigureAwait(true);
         }),
-        new("panels-menu", async stage =>
+        new("model-3d", SkyrimSample.Create, [], async stage =>
         {
-            await stage.Select(SampleModlist.Tunic).ConfigureAwait(true);
+            await Hunter(stage).ConfigureAwait(true);
+            await Show3D(stage).ConfigureAwait(true);
+        }),
+        new("panels-menu", SkyrimSample.Create, [], async stage =>
+        {
+            await Hunter(stage).ConfigureAwait(true);
             await stage.OpenMenu(Strings.MenuView, Strings.MenuPanels).ConfigureAwait(true);
         }),
-        new("record-filters", async stage =>
+        new("record-filters", SkyrimSample.Create, [], async stage =>
         {
-            await stage.Select(SampleModlist.Tunic).ConfigureAwait(true);
+            await Hunter(stage).ConfigureAwait(true);
             stage.OpenRecordsFlyout("FiltersButton");
             stage.Marks.Outline(stage.Records.FindControl<Button>("FiltersButton")!);
         }),
-        new("record-list", async stage =>
+        new("record-list", SkyrimSample.Create, [], async stage =>
         {
-            await stage.Select(SampleModlist.Tunic).ConfigureAwait(true);
+            await Hunter(stage).ConfigureAwait(true);
             var records = stage.Records;
             Visual[] parts =
             [
@@ -49,10 +54,44 @@ internal sealed record Shot(string Name, Func<Stage, Task> Arrange)
             stage.Marks.Number(parts);
             stage.Marks.Crop([.. parts, .. records.GetVisualDescendants().OfType<DataGridRow>().Where(r => r.IsVisible)]);
         }),
-        new("record-menu", async stage =>
+        new("record-menu", SkyrimSample.Create, [], async stage =>
         {
-            await stage.Select(SampleModlist.Tunic).ConfigureAwait(true);
+            await Hunter(stage).ConfigureAwait(true);
             stage.OpenRowMenu();
         }),
+        new("skyui-preview", SkyrimSample.Create, [LinkedMod.SkyUI], async stage =>
+        {
+            await Hunter(stage).ConfigureAwait(true);
+            stage.ShowPanel("Previews");
+            await stage.ScrollTo("SkyUI").ConfigureAwait(true);
+        }),
+        new("fallout-window", FalloutSample.Create, [], async stage =>
+        {
+            await stage.Search("caravan").ConfigureAwait(true);
+            await stage.Select(FalloutSample.Outfit).ConfigureAwait(true);
+            await Show3D(stage).ConfigureAwait(true);
+        }),
+        new("fis-traits", FalloutSample.Create, [LinkedMod.Fis, LinkedMod.FallUIIcons, LinkedMod.FallUIInventory, LinkedMod.ComplexSorter], async stage =>
+        {
+            await stage.List("Weapon").ConfigureAwait(true);
+            await stage.Search("caravan").ConfigureAwait(true);
+            await stage.Select(FalloutSample.Rifle).ConfigureAwait(true);
+            await stage.Press("Guess").ConfigureAwait(true);
+            // the rows a guess fills come after it
+            await stage.ScrollTo("Group").ConfigureAwait(true);
+            await stage.ScrollTo("FallUI Item Sorter (FIS)").ConfigureAwait(true);
+        }),
     ];
+
+    private static async Task Hunter(Stage stage)
+    {
+        await stage.Search("hunter").ConfigureAwait(true);
+        await stage.Select(SkyrimSample.Tunic).ConfigureAwait(true);
+    }
+
+    private static async Task Show3D(Stage stage)
+    {
+        stage.ShowPanel("Mesh3D");
+        await Stage.Until(() => stage.Project.Mesh3D is { Working: false, Parts.Count: > 0 }, "the mesh").ConfigureAwait(true);
+    }
 }

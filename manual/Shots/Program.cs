@@ -47,7 +47,7 @@ static async Task<int> Run(string folder, string[] names)
     {
         try
         {
-            using var stage = await Stage.Open().ConfigureAwait(true);
+            using var stage = await Stage.Open(() => shot.Sample(shot.Mods)).ConfigureAwait(true);
             await shot.Arrange(stage).ConfigureAwait(true);
             await stage.Save(Path.Combine(folder, shot.Name + ".webp")).ConfigureAwait(true);
             await Console.Out.WriteLineAsync(shot.Name).ConfigureAwait(true);

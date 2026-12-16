@@ -3,6 +3,9 @@
 
 using System.Diagnostics;
 using System.Reactive.Linq;
+using Avalonia;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering.Composition;
@@ -25,11 +28,12 @@ internal sealed class Stage : IDisposable
     // equal frames in a row before a window counts as finished drawing
     private const int Settled = 4;
 
-    private readonly SampleModlist _modlist = new();
+    private readonly SampleGame _modlist;
     private readonly MainWindow _window;
 
-    private Stage()
+    private Stage(SampleGame game)
     {
+        _modlist = game;
         var modlist = _modlist.Write();
         var data = new UserData(_modlist.Settings("modlists.xml"), _modlist.Settings("settings.xml"), _modlist.Settings("gui.xml"), () => [modlist]);
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
@@ -41,9 +45,9 @@ internal sealed class Stage : IDisposable
 
     public ProjectViewModel Project => _window.ViewModel!.Project!;
 
-    public static async Task<Stage> Open()
+    public static async Task<Stage> Open(Func<SampleGame> sample)
     {
-        var stage = new Stage();
+        var stage = new Stage(sample());
         try
         {
             await stage.OpenProject().ConfigureAwait(true);
@@ -72,6 +76,23 @@ internal sealed class Stage : IDisposable
         await Until(() => _window.GetVisualDescendants().OfType<DataGridRow>().Any(r => r is { IsLoaded: true, IsEffectivelyVisible: true } && r.FindAncestorOfType<RecordListView>() is not null), "the record list").ConfigureAwait(true);
     }
 
+    /// <summary>Lists another kind of record.</summary>
+    public async Task List(string kind)
+    {
+        var records = Project.Records!;
+        records.Kind = records.Kinds.Single(k => k.Name == kind);
+        await Until(() => records is { Status: null, ListSettled: true, Rows.Count: > 0 }, $"the {kind} records").ConfigureAwait(true);
+    }
+
+    /// <summary>Types a search into the record list.</summary>
+    public async Task Search(string text)
+    {
+        var records = Project.Records!;
+        var all = records.Rows.Count;
+        records.Search = text;
+        await Until(() => records.ListSettled && records.Rows.Count > 0 && records.Rows.Count < all, $"the search for {text}").ConfigureAwait(true);
+    }
+
     /// <summary>Selects a record by name, as a click in the list does.</summary>
     public async Task Select(string name)
     {
@@ -79,11 +100,29 @@ internal sealed class Stage : IDisposable
         var row = records.Rows.Single(r => r.Name == name);
         records.SelectedRows = [row];
         records.Selected = row;
+        records.ScrollTo(row.Record.FormKey);
         await Until(() => Project.Traits?.Summary is not null, $"the Traits of {name}").ConfigureAwait(true);
     }
 
     /// <summary>Brings a panel to the front, as the View menu does.</summary>
     public void ShowPanel(string id) => Project.ShowPanel.Execute(id).Subscribe();
+
+    /// <summary>Scrolls a panel until the section of this title is at its top, or as near it as the panel scrolls.</summary>
+    public async Task ScrollTo(string title)
+    {
+        TextBlock? Title() => _window.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Text == title && t is { IsLoaded: true, IsArrangeValid: true, IsEffectivelyVisible: true });
+        await Until(() => Title() is not null, $"the section {title}").ConfigureAwait(true);
+        var scroll = Title()!.FindAncestorOfType<ScrollViewer>()!;
+        scroll.Offset = scroll.Offset.WithY(scroll.Offset.Y + Title()!.TranslatePoint(default, scroll)!.Value.Y);
+    }
+
+    /// <summary>Presses the button that says this.</summary>
+    public async Task Press(string text)
+    {
+        Button? Button() => _window.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } && (Equals(b.Content, text) || b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == text)));
+        await Until(() => Button() is not null, $"the button {text}").ConfigureAwait(true);
+        ((IInvokeProvider)ControlAutomationPeer.CreatePeerForElement(Button()!)).Invoke();
+    }
 
     /// <summary>Opens a menu of the menu bar, and the submenus within it, by what they are called.</summary>
     public async Task OpenMenu(params IReadOnlyList<string> headers)

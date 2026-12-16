@@ -22,6 +22,12 @@ if [ "${1-}" = --inside ]; then
 fi
 
 [ $# -gt 0 ] || { echo "usage: $0 FOLDER [SHOT...]" >&2; exit 2; }
+for game in "skyrimse:Skyrim.esm" "fallout4:Fallout4.esm"; do
+    [ -e "$here/games/${game%%:*}/${game#*:}" ] || {
+        echo "the shots need the game: ln -s '/path/to/its/Data' '$here/games/${game%%:*}', the folder holding ${game#*:}" >&2
+        exit 1
+    }
+done
 folder=$(realpath -m "$1")
 shift
 dotnet build "$here/Shots/Shots.csproj" --verbosity quiet
@@ -36,5 +42,5 @@ systemd-run --user --wait --pipe --collect --quiet \
     --setenv=PATH --setenv=HOME --setenv=LANG=en_US.UTF-8 \
     --setenv=TMPDIR="$state" --setenv=XDG_RUNTIME_DIR="$state/run" --setenv=XDG_CONFIG_HOME="$state/config" --setenv=XDG_CACHE_HOME="$state/cache" \
     --setenv=XDG_DATA_HOME="$state/data" --setenv=XDG_STATE_HOME="$state/state" \
-    --setenv=WAYLAND_DISPLAY=wayland-shots --property=UnsetEnvironment=DISPLAY --property=OOMScoreAdjust=1000 \
+    --setenv=MANUAL="$here" --setenv=WAYLAND_DISPLAY=wayland-shots --property=UnsetEnvironment=DISPLAY --property=OOMScoreAdjust=1000 \
     dbus-run-session -- "$here/shots.sh" --inside "$folder" "$@"

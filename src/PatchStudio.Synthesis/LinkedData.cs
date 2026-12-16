@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Diagnostics;
-using System.Globalization;
+using System.Collections.Concurrent;
 using System.IO.Enumeration;
 using System.Runtime.CompilerServices;
 using PatchStudio.Core.Modlists;
@@ -10,43 +9,70 @@ using PatchStudio.Core.Modlists;
 namespace PatchStudio.Synthesis;
 
 /// <summary>A modlist's files, each its winning loose copy, as one folder of links a patcher reads as its data folder; built once per modlist's data
-/// and shared by every run on it.</summary>
-public sealed class LinkedData
+/// and shared by every run on it, one run at a time.</summary>
+public sealed class LinkedData : IDisposable
 {
-    private static readonly ConditionalWeakTable<GameData, LinkedData> Built = [];
-    private readonly GameData _data;
-    // the real file each link points at
-    private readonly List<string> _targets;
+    private const string Held = ".held";
+
+    private static readonly ConditionalWeakTable<GameData, Lazy<LinkedData>> Built = [];
+    // every folder this app built, with the data it is for, so one for data no longer in use is removed
+    private static readonly List<(WeakReference<GameData> Data, LinkedData Links)> Open = [];
+    private static readonly Lock OpenLock = new();
+
+    // the real file each link points at, by its path in the data folder
+    private readonly Dictionary<string, string> _targets;
+    // held open while the folder is in use, so a sweep from another app leaves it
+    private readonly FileStream _held;
 
     private LinkedData(GameData data, string folder)
     {
-        (_data, Folder) = (data, folder);
+        Folder = folder;
         Directory.CreateDirectory(folder);
-        _targets = [.. data.FilesUnder("").Select(Link).OfType<string>()];
+        _held = new FileStream(Path.Combine(folder, Held), FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+        _targets = data.FilesUnder("").Select(p => (Path: p, Real: data.LoosePath(p))).Where(p => p.Real is not null)
+            .ToDictionary(p => p.Path, p => p.Real!, StringComparer.Ordinal);
+        foreach (var (path, real) in _targets)
+        {
+            Link(path, real);
+        }
     }
 
     /// <summary>The folder of links.</summary>
     public string Folder { get; }
 
-    /// <summary>The data's folder of links, built under the cache the first time it is asked for; folders an app no longer running left are removed.</summary>
+    /// <summary>Taken for the whole of a run, so runs on the folder take turns.</summary>
+    public Lock Gate { get; } = new();
+
+    /// <summary>The data's folder of links, built under the cache the first time it is asked for; folders no app holds any more, and this app's for
+    /// data no longer in use, are removed.</summary>
     /// <param name="data">The modlist's data.</param>
     /// <param name="cache">Where Synthesis keeps its work.</param>
     public static LinkedData For(GameData data, string cache)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return Built.GetValue(data, d =>
+        return Built.GetValue(data, d => new Lazy<LinkedData>(() =>
         {
             var root = Path.Combine(cache, "data");
-            Sweep(root);
-            return new LinkedData(d, Path.Combine(root, $"{Environment.ProcessId.ToString(CultureInfo.InvariantCulture)}-{Guid.NewGuid():N}"));
-        });
+            lock (OpenLock)
+            {
+                foreach (var gone in Open.Where(o => !o.Data.TryGetTarget(out _)).ToList())
+                {
+                    Open.Remove(gone);
+                    gone.Links.Dispose();
+                }
+                Sweep(root);
+                var links = new LinkedData(d, Path.Combine(root, Guid.NewGuid().ToString("N")));
+                Open.Add((new WeakReference<GameData>(d), links));
+                return links;
+            }
+        })).Value;
     }
 
     /// <summary>The size and last write time of every real file a link points at, read side by side.</summary>
     public IReadOnlyDictionary<string, (long Size, DateTime Written)> Stamps()
     {
-        var stamps = new System.Collections.Concurrent.ConcurrentDictionary<string, (long, DateTime)>(StringComparer.Ordinal);
-        Parallel.ForEach(_targets, target => stamps[target] = Stamp(target));
+        var stamps = new ConcurrentDictionary<string, (long, DateTime)>(StringComparer.Ordinal);
+        Parallel.ForEach(_targets.Values, target => stamps[target] = Stamp(target));
         return stamps;
     }
 
@@ -54,7 +80,7 @@ public sealed class LinkedData
     public static IReadOnlyList<string> Changed(IReadOnlyDictionary<string, (long Size, DateTime Written)> stamps)
     {
         ArgumentNullException.ThrowIfNull(stamps);
-        var changed = new System.Collections.Concurrent.ConcurrentBag<string>();
+        var changed = new ConcurrentBag<string>();
         Parallel.ForEach(stamps, stamp =>
         {
             if (Stamp(stamp.Key) != stamp.Value)
@@ -65,24 +91,30 @@ public sealed class LinkedData
         return [.. changed.Order(StringComparer.Ordinal)];
     }
 
-    // a file gone reads as no size at no time
-    private static (long, DateTime) Stamp(string path)
-    {
-        var info = new FileInfo(path);
-        return info.Exists ? (info.Length, info.LastWriteTimeUtc) : (-1, DateTime.MinValue);
-    }
-
-    /// <summary>Takes out every file a run wrote into the folder, putting back a link it wrote over, and removes folders it left empty.</summary>
-    /// <returns>The files, by their path in the data folder.</returns>
+    /// <summary>Takes out every file a run wrote into the folder, puts back every link it removed or wrote over, and removes folders it left empty.</summary>
+    /// <returns>The files it wrote, by their path in the data folder.</returns>
     public IReadOnlyDictionary<string, byte[]> Restore()
     {
         var written = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
-        foreach (var file in Unlinked(Folder).ToList())
+        var linked = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (file, link) in Entries(Folder).ToList())
         {
             var path = Path.GetRelativePath(Folder, file).Replace('\\', '/');
+            if (link)
+            {
+                linked.Add(path);
+                continue;
+            }
+            if (path == Held)
+            {
+                continue;
+            }
             written[path] = File.ReadAllBytes(file);
             File.Delete(file);
-            _ = Link(path);
+        }
+        foreach (var (path, real) in _targets.Where(t => !linked.Contains(t.Key)))
+        {
+            Link(path, real);
         }
         foreach (var folder in Directory.EnumerateDirectories(Folder, "*", SearchOption.AllDirectories).OrderByDescending(f => f.Length).ToList())
         {
@@ -94,27 +126,38 @@ public sealed class LinkedData
         return written;
     }
 
-    // the files under the folder that are not links, told apart by the directory listing alone
-    private static FileSystemEnumerable<string> Unlinked(string folder) => new(folder, (ref entry) => entry.ToFullPath(), new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 })
+    // a file gone reads as no size at no time
+    private static (long, DateTime) Stamp(string path)
     {
-        ShouldIncludePredicate = (ref entry) => !entry.IsDirectory && (entry.Attributes & FileAttributes.ReparsePoint) == 0,
-    };
+        var info = new FileInfo(path);
+        return info.Exists ? (info.Length, info.LastWriteTimeUtc) : (-1, DateTime.MinValue);
+    }
 
-    // a link to the winning loose copy of the data path, returning the file it points at; none for a file only an archive holds, as archives are
-    // among the links
-    private string? Link(string path)
-    {
-        if (_data.LoosePath(path) is not { } real)
+    // every file under the folder, and whether it is a link, told by the directory listing alone
+    private static FileSystemEnumerable<(string Path, bool Link)> Entries(string folder) =>
+        new(folder, (ref entry) => (entry.ToFullPath(), (entry.Attributes & FileAttributes.ReparsePoint) != 0), new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 })
         {
-            return null;
-        }
+            ShouldIncludePredicate = (ref entry) => !entry.IsDirectory,
+        };
+
+    private void Link(string path, string real)
+    {
         var link = Path.Combine(Folder, path.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(link)!);
         File.CreateSymbolicLink(link, real);
-        return real;
     }
 
-    // a folder is named after the app that made it, and one whose app has ended is left over
+    /// <summary>Removes the folder.</summary>
+    public void Dispose()
+    {
+        _held.Dispose();
+        if (Directory.Exists(Folder))
+        {
+            Directory.Delete(Folder, recursive: true);
+        }
+    }
+
+    // a folder whose held file no app holds open is left over
     private static void Sweep(string root)
     {
         if (!Directory.Exists(root))
@@ -123,23 +166,15 @@ public sealed class LinkedData
         }
         foreach (var folder in Directory.EnumerateDirectories(root))
         {
-            if (int.TryParse(Path.GetFileName(folder).Split('-')[0], CultureInfo.InvariantCulture, out var app) && !Running(app))
+            try
             {
-                Directory.Delete(folder, recursive: true);
+                new FileStream(Path.Combine(folder, Held), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None).Dispose();
             }
-        }
-    }
-
-    private static bool Running(int app)
-    {
-        try
-        {
-            using var process = Process.GetProcessById(app);
-            return !process.HasExited;
-        }
-        catch (ArgumentException)
-        {
-            return false;
+            catch (IOException)
+            {
+                continue;
+            }
+            Directory.Delete(folder, recursive: true);
         }
     }
 }

@@ -64,6 +64,7 @@ public static class SynthesisRun
         ArgumentNullException.ThrowIfNull(patcher);
         ArgumentNullException.ThrowIfNull(links);
         var run = typeof(SynthesisRun).GetMethod(nameof(Typed), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(patcher.ModSetter, patcher.ModGetter);
+        using var turn = links.Gate.EnterScope();
         var stamps = links.Stamps();
         SynthesisOutput output;
         try

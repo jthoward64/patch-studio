@@ -155,7 +155,7 @@ public sealed class SynthesisRunTests
             System.Text.Encoding.UTF8.GetString(step.Files.ShouldHaveSingleItem().Value).ShouldBe("Factor 2");
             session.Generate("s", step);
         }
-        Directory.EnumerateFiles(LinkedData.For(session.Records.Data, cache).Folder, "*", SearchOption.AllDirectories).Select(f => new FileInfo(f).LinkTarget).ShouldAllBe(t => t != null);
+        Directory.EnumerateFiles(LinkedData.For(session.Records.Data, cache).Folder, "*", SearchOption.AllDirectories).Where(f => Path.GetFileName(f) != ".held").Select(f => new FileInfo(f).LinkTarget).ShouldAllBe(t => t != null);
 
         session.StalenessOf("s").Stale.ShouldBeFalse();
         session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out").Problems.ShouldBeEmpty();
@@ -172,10 +172,47 @@ public sealed class SynthesisRunTests
         reloaded.Carried.Count.ShouldBe(session.Project.Layers.Single(l => l.Id == "s").Carried.Count);
 
         File.AppendAllText(Path.Combine(source, "Program.cs"), "\n");
+        SpinWait.SpinUntil(() => session.StalenessOf("s").Stale, TimeSpan.FromSeconds(10));
         session.StalenessOf("s").Reasons.ShouldBe([StaleReason.Generator]);
         session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
         session.Do([new AddRule(new Edit(cuirass.FormKey, new SetField(RecordField.Weight, 25)))]);
         session.StalenessOf("s").Reasons.ShouldBe([StaleReason.Generator, StaleReason.Records]);
+    }
+
+    [Fact]
+    public void TheLinkedDataFolderIsBuiltOncePerDataPutsBackLinksARunRemovedOrWroteOverAndLeftoversNoAppHoldsAreRemoved()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{mods}/Base/textures/a.dds", "a");
+        tree.File($"{mods}/Base/textures/b.dds", "b");
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
+        var cache = tree.Path("cache");
+        var leftover = tree.Dir("cache/data/leftover");
+        tree.File("cache/data/leftover/.held", "");
+
+        var links = LinkedData.For(data, cache);
+
+        LinkedData.For(data, cache).ShouldBeSameAs(links);
+        Directory.Exists(leftover).ShouldBeFalse();
+        File.Delete(Path.Combine(links.Folder, "textures", "a.dds"));
+        File.Delete(Path.Combine(links.Folder, "textures", "b.dds"));
+        File.WriteAllText(Path.Combine(links.Folder, "textures", "b.dds"), "over");
+        links.Restore().Keys.ShouldBe(["textures/b.dds"]);
+        new FileInfo(Path.Combine(links.Folder, "textures", "a.dds")).LinkTarget.ShouldNotBeNull();
+        new FileInfo(Path.Combine(links.Folder, "textures", "b.dds")).LinkTarget.ShouldNotBeNull();
+        File.ReadAllText(tree.Path($"{mods}/Base/textures/b.dds")).ShouldBe("b");
+        var other = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
+        using (var second = LinkedData.For(other, cache))
+        {
+            Directory.Exists(links.Folder).ShouldBeTrue();
+        }
+        links.Dispose();
+        Directory.Exists(links.Folder).ShouldBeFalse();
     }
 
     [Fact]

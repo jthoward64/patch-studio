@@ -60,6 +60,26 @@ public sealed class RuleImportTests
     }
 
     [Fact]
+    public void AFileTakenInFromAFolderIsNeverNamedStillActiveThoughTheModlistInstallsOneAtTheSamePath()
+    {
+        using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");
+        var (light, vendor) = (game.Keyword("ArmorLight"), game.Keyword("VendorItemArmor"));
+        var leather = game.Mod("Armory").Armors.AddNew("Leather");
+        leather.Keywords = [new FormLink<IKeywordGetter>(light)];
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        var rule = $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{vendor.ID:X}\n";
+        game.Files("Tweaks", Armor, rule);
+        game.Tree.File($"Mine/{Armor}", rule);
+        var session = SkyrimMo2.Open(game.Write(), Project.Of([]));
+
+        var steps = session.StepsOf(session.Promote(session.RuleFilesIn(game.Tree.Path("Mine"))), ImportGenerator.Folder);
+        session.Generate([.. steps.Select((s, i) => ($"f{i}", s))]);
+
+        session.Project.Layers.ShouldContain(l => l.Run != null && l.Run.Generator == ImportGenerator.Folder && l.Run.Inputs.Files.Count > 0);
+        session.LayerProblems.OfType<OriginalsStillActive>().ShouldBeEmpty();
+    }
+
+    [Fact]
     public void WithPluginsOnlyTheFrameworkNoLongerReadsTheImportedFileAndItIsNotNamedAsStillActive()
     {
         using var game = new SkyrimMo2("ArmorLight", "VendorItemArmor");

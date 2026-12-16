@@ -139,7 +139,7 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
             return null;
         }
         return run.Settings.GetValueOrDefault("repository") is string repository ? GitCheckout.Fetched(repository, Path.Combine(cache, "git"))
-            : run.Settings.GetValueOrDefault("folder") is string folder && Directory.Exists(folder) ? PatcherBuild.Version(folder, project)
+            : run.Settings.GetValueOrDefault("folder") is string folder && Directory.Exists(folder) ? FolderVersions.Of(folder, project)
             : null;
     }
 

@@ -220,6 +220,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     [SuppressMessage("Design", "CA1031", Justification = "Closing the window waits on this and nothing would show a failure it threw; any failure to save is shown and the window stays open")]
     public async Task<bool> ResolveUnsavedAsync()
     {
+        await _saving.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         if (Project is not { IsDirty: true } project)
         {
             return true;
@@ -538,9 +539,18 @@ internal sealed class MainWindowViewModel : ReactiveObject
             .ConfigureAwait(true);
     }
 
-    private async Task SaveAsync(bool saveAs)
+    // the save running or last run; saves go one at a time
+    private Task _saving = Task.CompletedTask;
+
+    private Task SaveAsync(bool saveAs) => _saving = SavedAfter(_saving, saveAs);
+
+    private async Task SavedAfter(Task before, bool saveAs)
     {
-        var project = Project!;
+        await before.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+        if (Project is not { } project)
+        {
+            return;
+        }
         var path = !saveAs && project.Path is { } existing
             ? existing
             : await PickProjectToSave.Handle(project.Project.Name).ConfigureAwait(true);

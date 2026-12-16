@@ -429,6 +429,39 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task ClosingWhileASaveRunsWaitsForItAndClosesWithoutSavingAgain() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        var file = game.Tree.Path("Armory");
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
+        main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
+        var asked = 0;
+        main.AskToSave.RegisterHandler(context =>
+        {
+            asked++;
+            context.SetOutput(true);
+        });
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        await main.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project.IsDirty, "the change").ConfigureAwait(true);
+
+        var saving = main.SaveProject.Execute().ToTask();
+        await main.CloseProject.Execute().ToTask().ConfigureAwait(true);
+        await saving.ConfigureAwait(true);
+
+        asked.ShouldBe(0);
+        main.Project.ShouldBeNull();
+        await main.OpenProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the saved project to open").ConfigureAwait(true);
+        main.Project!.Project.Actions(TestOrder.Plain).ShouldBe([Projects.Actions.Applied("vanilla:ArmorHeavy", plate.FormKey)], Projects.Actions.Comparer);
+        main.Project.Dispose();
+    });
+
+    [Fact]
     public Task ClosingAnUnchangedProjectAsksNothing() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

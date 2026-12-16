@@ -162,7 +162,9 @@ public static class ProjectFolder
                 .. Directory.Exists(runs) ? Directory.EnumerateFiles(runs, "*.xml").Where(f => !named.Contains(Path.GetFileNameWithoutExtension(f))) : [],
             ];
             List<string> unusedRecords =
-                Directory.Exists(runs) ? [.. Directory.EnumerateDirectories(runs).Where(d => !named.Contains(Path.GetFileName(d)) && !staged.Any(s => s.Folder == d))] : [];
+                Directory.Exists(runs)
+                    ? [.. Directory.EnumerateDirectories(runs).Where(d => !named.Contains(Path.GetFileName(d)) && (!Path.GetFileName(d).StartsWith(RunContents.Staging, StringComparison.Ordinal) || RunContents.Left(d)))]
+                    : [];
             List<(string Path, object Part, Func<XElement> Xml)> parts =
             [
                 .. project.Layers.Select(l => (LayerPath(folder, l.Id), (object)l, (Func<XElement>)(() => LayerXml.ToXml(l)))),
@@ -207,9 +209,9 @@ public static class ProjectFolder
         }
         finally
         {
-            foreach (var content in staged.Where(s => s.Folder is not null && Directory.Exists(s.Folder)))
+            foreach (var content in staged.Where(s => s.Folder is not null))
             {
-                Directory.Delete(content.Folder!, recursive: true);
+                RunContents.Done(content.Folder!);
             }
         }
     }

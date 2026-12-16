@@ -11,20 +11,39 @@ internal sealed class RecordTypesCache(string? path)
 {
     private const string Header = "patchstudio-record-types-1";
 
+    // guards the file's read-modify-write and _known
+    private readonly Lock _gate = new();
+
     // what the file held when last read or written here
     private Dictionary<FormKey, string> _known = [];
 
     /// <summary>The types kept; none when the file is missing or does not read.</summary>
-    public IReadOnlyDictionary<FormKey, string> Read() => _known = (path is null ? null : CacheFile.Read(path, Header, ReadTypes)) ?? [];
+    public IReadOnlyDictionary<FormKey, string> Read()
+    {
+        lock (_gate)
+        {
+            return ReadLocked();
+        }
+    }
+
+    private Dictionary<FormKey, string> ReadLocked() => _known = (path is null ? null : CacheFile.Read(path, Header, ReadTypes)) ?? [];
 
     /// <summary>Adds the types to those kept, a record's latest type replacing an earlier one; the file is written only when that changes what it holds.</summary>
     public void Keep(IReadOnlyDictionary<FormKey, string> types)
+    {
+        lock (_gate)
+        {
+            KeepLocked(types);
+        }
+    }
+
+    private void KeepLocked(IReadOnlyDictionary<FormKey, string> types)
     {
         if (path is null || types.All(t => _known.TryGetValue(t.Key, out var known) && known == t.Value))
         {
             return;
         }
-        var kept = new Dictionary<FormKey, string>(Read());
+        var kept = new Dictionary<FormKey, string>(ReadLocked());
         foreach (var (record, type) in types)
         {
             kept[record] = type;

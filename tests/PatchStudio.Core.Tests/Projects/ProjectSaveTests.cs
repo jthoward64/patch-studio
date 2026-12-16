@@ -80,6 +80,23 @@ public sealed class ProjectSaveTests
     }
 
     [Fact]
+    public void ASaveLeavesAloneWhatAnotherSaveIsStillStaging()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("P");
+        var project = Generated();
+        ProjectFolder.Save(path, project);
+        var runs = Path.Combine(path, "runs");
+        var other = RunContents.Stage(runs, project.Layers.Single(l => l.Id == "run") with { Carried = [Stored(12)] });
+
+        ProjectFolder.Save(path, project with { Name = "Again" });
+
+        Directory.Exists(other.Folder).ShouldBeTrue();
+        RunContents.Place(runs, other);
+        Directory.Exists(Path.Combine(runs, other.Name)).ShouldBeTrue();
+    }
+
+    [Fact]
     public void TwoLayersHoldingTheSameContentAndRecordsShareItAndOneWhoseRecordsDifferDoesNot()
     {
         using var tree = new TempTree();

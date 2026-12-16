@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using PatchStudio.Core.Documents;
@@ -11,8 +12,11 @@ namespace PatchStudio.Core.Projects;
 /// records and files, the hash taken over all of it.</summary>
 internal static class RunContents
 {
-    // folders a save writes the records and files into before they take their place
+    // folders a save writes the records and files into before they take their place, named .staging-<process>-<guid>
     public const string Staging = ".staging-";
+
+    // staging folders of saves running in this process
+    private static readonly ConcurrentDictionary<string, byte> Running = new(StringComparer.Ordinal);
 
     /// <summary>Content serialised once, ready to take its place.</summary>
     /// <param name="Name">What it is kept under.</param>
@@ -25,7 +29,8 @@ internal static class RunContents
     public static Staged Stage(string runs, RulesLayer layer)
     {
         var xml = XmlFormat.Bytes(LayerXml.RunContentXml(layer));
-        var staged = Path.Combine(runs, Staging + Guid.NewGuid().ToString("N"));
+        var staged = Path.Combine(runs, $"{Staging}{Environment.ProcessId}-{Guid.NewGuid():N}");
+        Running[staged] = 0;
         if (layer.Carried.Count > 0)
         {
             StoredRecords.Write(layer.Carried, staged);
@@ -35,6 +40,10 @@ internal static class RunContents
             LayerFiles.Write(layer.Files, Path.Combine(staged, "files"));
         }
         var folder = Directory.Exists(staged) ? staged : null;
+        if (folder is null)
+        {
+            Running.TryRemove(staged, out _);
+        }
         return new Staged(LayerXml.ContentHash(layer) ?? Hash(xml, folder), xml, folder);
     }
 
@@ -53,6 +62,46 @@ internal static class RunContents
             Directory.Move(written, folder);
         }
         XmlFormat.Write(file, staged.Xml);
+    }
+
+    /// <summary>Removes what the staging left that did not take its place; the folder is no save's in this process from then on.</summary>
+    public static void Done(string staged)
+    {
+        if (Directory.Exists(staged))
+        {
+            Directory.Delete(staged, recursive: true);
+        }
+        Running.TryRemove(staged, out _);
+    }
+
+    /// <summary>Whether a folder under <c>runs/</c> is a staging folder no running save writes into: one this process's saves no longer hold, or a
+    /// process that has ended left.</summary>
+    public static bool Left(string folder)
+    {
+        var name = Path.GetFileName(folder);
+        if (!name.StartsWith(Staging, StringComparison.Ordinal))
+        {
+            return false;
+        }
+        var dash = name.IndexOf('-', Staging.Length, StringComparison.Ordinal);
+        if (dash < 0 || !int.TryParse(name.AsSpan(Staging.Length, dash - Staging.Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var process))
+        {
+            return true;
+        }
+        return process == Environment.ProcessId ? !Running.ContainsKey(folder) : !Alive(process);
+    }
+
+    private static bool Alive(int process)
+    {
+        try
+        {
+            using var found = System.Diagnostics.Process.GetProcessById(process);
+            return !found.HasExited;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     private static string Hash(byte[] xml, string? folder)

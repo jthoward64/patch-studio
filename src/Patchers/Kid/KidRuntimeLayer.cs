@@ -53,9 +53,9 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         var run = new RuleRun(record, _modlist);
         // an item's editor ID exists in game only through po3 Tweaks; races keep theirs
         var candidates = index.For(run.Current, _tweaks || record.RecordType == "Race");
-        while (candidates.Min is var position && candidates.Count > 0)
+        while (candidates.Any)
         {
-            candidates.Remove(position);
+            var position = candidates.Take();
             var node = index.Nodes[position];
             if (Holds(run.Current, node.Keyword) || _excluding[node.Keyword].Any(k => Holds(run.Current, k)))
             {
@@ -66,10 +66,10 @@ public sealed class KidRuntimeLayer : RuleRunLayer
             {
                 var line = node.Lines[matched];
                 run.Apply(line.Rule.Changes, line.Rule.Source!);
-                candidates.UnionWith(index.Holding(index.Keys[position]).Where(p => p > position));
+                candidates.Added.UnionWith(index.Holding(index.Keys[position]).Where(p => p > position));
                 if (index.Texts[position] is { } added)
                 {
-                    candidates.UnionWith(index.HoldingText(added).Where(p => p > position));
+                    candidates.Added.UnionWith(index.HoldingText(added).Where(p => p > position));
                 }
             }
         }
@@ -88,7 +88,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         {
             return true;
         }
-        if (changed is null || changed.For(EffectiveContext.From(record, _modlist), _tweaks || record.RecordType == "Race").Count > 0)
+        if (changed is null || changed.For(EffectiveContext.From(record, _modlist), _tweaks || record.RecordType == "Race").Any)
         {
             return false;
         }

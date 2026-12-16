@@ -14,6 +14,7 @@ internal sealed class KidIndex
     private readonly Dictionary<KidKey, int[]> _byKey;
     private readonly SubstringIndex<int> _byText;
     private readonly int[] _scanned;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Mutagen.Bethesda.Plugins.ModKey, KidKey> _plugins = new();
 
     public KidIndex(IReadOnlyList<KidNode> nodes, IModlistContext modlist)
     {
@@ -50,9 +51,10 @@ internal sealed class KidIndex
     /// <summary>The positions to try for a record, in order: those its form, keywords, effect's keywords, plugin, texts and keyword editor IDs make worth trying.</summary>
     /// <param name="record">The record.</param>
     /// <param name="editorIds">Whether its editor ID exists in game.</param>
-    public SortedSet<int> For(EffectiveContext record, bool editorIds)
+    public KidCandidates For(EffectiveContext record, bool editorIds)
     {
-        var positions = new SortedSet<int>(_scanned);
+        var candidates = new KidCandidates(_scanned);
+        var positions = candidates.Added;
         Add(positions, KidKey.Of(record.FormKey));
         foreach (var keyword in record.Keywords)
         {
@@ -65,7 +67,7 @@ internal sealed class KidIndex
                 Add(positions, KidKey.Of(keyword));
             }
         }
-        Add(positions, KidKey.Of(KidKeyKind.Plugin, AsciiText.Lower(record.FormKey.ModKey.FileName.String)));
+        Add(positions, _plugins.GetOrAdd(record.FormKey.ModKey, static m => KidKey.Of(KidKeyKind.Plugin, AsciiText.Lower(m.FileName.String))));
         if (editorIds && record.LoweredEditorId is { } editorId)
         {
             Add(positions, KidKey.Of(KidKeyKind.Text, editorId));
@@ -80,7 +82,7 @@ internal sealed class KidIndex
         {
             _byText.Find(keywordEditorId, positions);
         }
-        return positions;
+        return candidates;
     }
 
     private void Add(SortedSet<int> positions, KidKey key)

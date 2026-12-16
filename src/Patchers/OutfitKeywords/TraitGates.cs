@@ -39,19 +39,45 @@ internal static class TraitGates
 
     // a Dynamic Female Modesty keyword only where it changes what the piece counts as covering, and no keyword before it would do the same;
     // and where the record has it, so it can be taken off
-    private static RecordTest Modesty(string editorId, IReadOnlyDictionary<string, OutfitKeyword> keywords) => new(Strings.ChangesModesty, record =>
+    private static RecordTest Modesty(string editorId, IReadOnlyDictionary<string, OutfitKeyword> keywords)
     {
-        if (keywords.GetValueOrDefault(editorId)?.Form is { } form && record.Keywords.Contains(form))
+        var form = keywords.GetValueOrDefault(editorId)?.Form;
+        var alone = Alone[editorId];
+        IReadOnlySet<string>[] earlier = [.. ModestyCoverage.Keywords.TakeWhile(k => k != editorId).Select(k => Alone[k])];
+        return new(Strings.ChangesModesty, record =>
         {
+            if (form is { } own && record.Keywords.Contains(own))
+            {
+                return true;
+            }
+            if (record.BipedSlots is not { } slots)
+            {
+                return false;
+            }
+            var body = false;
+            foreach (var keyword in ModestyCoverage.Body)
+            {
+                body |= record.Keywords.Contains(keyword);
+            }
+            var reads = ModestyCoverage.Of(slots, body, alone);
+            if (reads == ModestyCoverage.Of(slots, body, None))
+            {
+                return false;
+            }
+            foreach (var before in earlier)
+            {
+                if (ModestyCoverage.Of(slots, body, before) == reads)
+                {
+                    return false;
+                }
+            }
             return true;
-        }
-        if (record.BipedSlots is not { } slots)
-        {
-            return false;
-        }
-        var body = ModestyCoverage.Body.Any(record.Keywords.Contains);
-        var reads = ModestyCoverage.Of(slots, body, new HashSet<string>(StringComparer.Ordinal) { editorId });
-        return reads != ModestyCoverage.Of(slots, body, new HashSet<string>(StringComparer.Ordinal))
-            && ModestyCoverage.Keywords.TakeWhile(k => k != editorId).All(k => ModestyCoverage.Of(slots, body, new HashSet<string>(StringComparer.Ordinal) { k }) != reads);
-    });
+        });
+    }
+
+    private static readonly IReadOnlySet<string> None = new HashSet<string>(StringComparer.Ordinal);
+
+    // each of its keywords on its own
+    private static readonly Dictionary<string, IReadOnlySet<string>> Alone =
+        ModestyCoverage.Keywords.ToDictionary(k => k, k => (IReadOnlySet<string>)new HashSet<string>(StringComparer.Ordinal) { k }, StringComparer.Ordinal);
 }

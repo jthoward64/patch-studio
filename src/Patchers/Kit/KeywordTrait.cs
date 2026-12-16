@@ -55,7 +55,21 @@ public sealed class KeywordTrait(
         return [.. (own.Count > 0 ? own : users).Select(u => u.Type)];
     }
 
-    public bool IsPresent(IRecordContext record) => Carries(record, keyword) && (needs ?? []).All(k => Carries(record, k));
+    public bool IsPresent(IRecordContext record)
+    {
+        if (!Carries(record, keyword))
+        {
+            return false;
+        }
+        foreach (var need in needs ?? [])
+        {
+            if (!Carries(record, need))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     public IEnumerable<Edit> Expand(IRecordContext record) =>
     [

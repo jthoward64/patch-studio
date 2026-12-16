@@ -442,7 +442,7 @@ public sealed class RuntimeChain
         private readonly Lock _gate = new();
         private ILookup<FormKey, AppliedEdit>? _seen;
         private IReadOnlyDictionary<FormKey, IRecordContext>? _seenCreated;
-        private (long Version, Dictionary<string, Dictionary<FormKey, IRecordContext>> Records)? _byForm;
+        private (long Version, IReadOnlyDictionary<FormKey, IRecordContext>? Created, Dictionary<string, Dictionary<FormKey, IRecordContext>> Records)? _byForm;
         // a version of its own for each lookup other than the current Edits, so reading those leaves what was read of the current ones be
         private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ILookup<FormKey, AppliedEdit>, System.Runtime.CompilerServices.StrongBox<long>> _aside = [];
         private long _version;
@@ -461,7 +461,7 @@ public sealed class RuntimeChain
             {
                 // each type's records are only read once looked up; which types were looked up is each chain's own
                 (_seen, _seenCreated, _version, _raw, _upstreamSeen) = (before._seen, before._seenCreated, before._version, before._raw, [.. before._upstreamSeen]);
-                _byForm = before._byForm is { } known ? (known.Version, new(known.Records)) : null;
+                _byForm = before._byForm is { } known ? (known.Version, known.Created, new(known.Records)) : null;
             }
         }
 
@@ -562,15 +562,16 @@ public sealed class RuntimeChain
                 ? throw new ArgumentException($"The layer does not name {recordType} among the types it reads", nameof(recordType))
                 : ByForm(recordType).GetValueOrDefault(form) is { } found ? chain.Handed(found, layer, chain.Current) : null;
 
-        // the type's records by form, read again once the Edits of the records the layer reads change
+        // the type's records by form, read again once the Edits of the records the layer reads or the records the project creates change
         private Dictionary<FormKey, IRecordContext> ByForm(string recordType)
         {
             _ = Version;
+            var created = chain._created();
             lock (_gate)
             {
-                if (_byForm is not { } known || known.Version != _raw)
+                if (_byForm is not { } known || known.Version != _raw || !ReferenceEquals(known.Created, created))
                 {
-                    _byForm = known = (_raw, []);
+                    _byForm = known = (_raw, created, []);
                 }
                 if (!known.Records.TryGetValue(recordType, out var byForm))
                 {

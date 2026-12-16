@@ -396,8 +396,11 @@ public sealed class RuntimeChainTests
         { Reads = new HashSet<string> { "Armor" }, ReadsChange = new HashSet<string> { "MiscItem" }, Types = new HashSet<string> { "MiscItem" }, Connected = r => armors = r };
         var chain = Chain(type => type switch { "Weapon" => [sword], "Armor" => [cuirass], _ => [] }, swords, tallies);
         chain.Effects(misc, 2, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Gem by Cuirass of Sword")]);
+        var unread = armors!.Version;
 
         _edits = new[] { AppliedEdit.Manual(new Edit(_sword.FormKey, new SetName("Blade"))) }.ToLookup(e => e.Edit.Target);
+
+        armors.Version.ShouldNotBe(unread);
 
         chain.Effects(misc, 2, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Gem by Cuirass of Blade")]);
         var version = armors!.Version;
@@ -428,6 +431,27 @@ public sealed class RuntimeChainTests
 
             handed.ShouldAllBe(h => ReferenceEquals(h, before), $"round {round}");
         }
+    }
+
+    [Fact]
+    public void ARecordTheProjectCreatesIsFoundByAReaderLookingItUpForOtherEditsThanTheCurrentOnes()
+    {
+        var made = _master.Armors.AddNew("Made");
+        made.Name = "Made";
+        var cuirass = _modlist.Context(_cuirass);
+        IReadOnlyDictionary<FormKey, IRecordContext>? created = null;
+        IRuntimeRecords? records = null;
+        // names weapons after the armor the project creates, as a framework looks up a form its rule names
+        var reader = new Layer(r => [new Edit(r.FormKey, new SetName($"{r.Name} of {records!.Record(made.FormKey, "Armor")?.Name ?? "nothing"}"))], typeof(SetName))
+        { Reads = new HashSet<string> { "Armor" }, ReadsChange = new HashSet<string> { "Weapon" }, Types = new HashSet<string> { "Weapon" }, Connected = r => records = r };
+        var chain = new RuntimeChain(
+            [reader], _modlist, path => $"Mod of {path}", type => type == "Armor" ? [cuirass, .. created?.Values ?? []] : [], () => _edits, created: () => created);
+        chain.Effects(_modlist.Context(_sword), 1, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Sword of nothing")]);
+
+        created = new Dictionary<FormKey, IRecordContext> { [made.FormKey] = _modlist.Context(made) };
+        var below = new[] { AppliedEdit.Manual(new Edit(_cuirass.FormKey, new SetName("Plate"))) }.ToLookup(e => e.Edit.Target);
+
+        chain.Effects(_modlist.Context(_sword), 1, below).Select(e => e.Edit.Change).ShouldBe([new SetName("Sword of Made")]);
     }
 
     [Fact]

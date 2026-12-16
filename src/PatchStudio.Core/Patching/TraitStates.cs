@@ -107,6 +107,7 @@ public static class TraitStates
         Func<IRecordContext, IEnumerable<AppliedEdit>> baseline, Func<string, string?>? modOf, CancellationToken cancel = default)
     {
         var original = records.ToDictionary(r => r.FormKey);
+        FormKey[] selected = [.. effective.Select(r => r.FormKey)];
         return [.. sessions.Traits.AsParallel().AsOrdered().WithCancellation(cancel).Select(State).OfType<TraitState>()];
 
         TraitState? State(SessionTrait trait)
@@ -133,9 +134,13 @@ public static class TraitStates
                 .. applied.SelectMany(r => replay.EditsOn[r]).Select(e => e.Origin.Own()).Where(o => o?.Trait == trait.QualifiedName)
                     .Select(o => AppliedRule.Of(o!.Rule, trait.QualifiedName)).OfType<RuleReason>().Distinct().Select(b => new AppliedRule(b, modOf?.Invoke(b.Rule.Path))),
             ];
+            // every Trait applying to all the records shares one list of them
+            var on = applicable.Count == selected.Length ? selected : Keys(applicable);
             return new TraitState(
-                trait, [.. applicable.Select(r => r.FormKey)], applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet(), givenBy, appliedBy);
+                trait, on, applied, present, given, usedOn, applicable.Select(r => r.RecordType).ToHashSet(), givenBy, appliedBy);
         }
+
+        static FormKey[] Keys(List<IRecordContext> records) => [.. records.Select(r => r.FormKey)];
     }
 
     /// <summary>The records as runtime frameworks and then the project's Edits leave them.</summary>

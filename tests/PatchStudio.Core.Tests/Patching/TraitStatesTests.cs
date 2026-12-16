@@ -31,6 +31,23 @@ public sealed class TraitStatesTests
     }
 
     [Fact]
+    public void TraitsApplyingToEveryRecordShareOneListOfThemAndOthersHoldOnlyTheirOwn()
+    {
+        var keyword = FakeRecords.Keyword("StatesShared");
+        var a = FakeRecords.Armor("SharedA", "A");
+        var b = FakeRecords.Armor("SharedB", "B");
+        var sessions = PatcherSessions.Open([new FakePatcher("p", [new FakeTrait("one", _ => []), new FakeTrait("two", _ => []), new GatedFake("gated", keyword, b.FormKey)])], null!);
+        var replay = GestureReplay.Replay([], sessions, r => r == a.FormKey ? a : b);
+
+        var states = TraitStates.For(sessions, replay, [a, b], null!, _ => [], TestContext.Current.CancellationToken).ToDictionary(s => s.Trait.QualifiedName);
+
+        states["p:one"].Records.ShouldBe([a.FormKey, b.FormKey]);
+        states["p:two"].Records.ShouldBeSameAs(states["p:one"].Records);
+        states["p:one"].Records.ShouldBeOfType<FormKey[]>();
+        states["p:gated"].Records.ShouldBeOfType<FormKey[]>().ShouldBe([b.FormKey]);
+    }
+
+    [Fact]
     public void KnowsWhatThePluginGaveThatTheProjectsEditsTookAway()
     {
         var pistol = FakeRecords.Keyword("StatesPistol");

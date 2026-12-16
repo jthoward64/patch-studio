@@ -77,9 +77,7 @@ public sealed record TextMatches(TextSource Source, TextMatch Match, string Text
                 (TextSource.EditorId, TextMatch.Equals) => record => record.LoweredEditorId == lowered,
                 (TextSource.Name, TextMatch.Contains) => record => record.LoweredName?.Contains(lowered, StringComparison.Ordinal) == true,
                 (TextSource.Name, TextMatch.Equals) => record => record.LoweredName == lowered,
-                (_, TextMatch.Contains) => record => Texts(record, source).Any(t => AsciiText.Lower(t).Contains(lowered, StringComparison.Ordinal)),
-                (_, TextMatch.Equals) => record => Texts(record, source).Any(t => AsciiText.Lower(t) == lowered),
-                _ => throw new UnreachableException(),
+                _ => record => Holds(TextOf(record, source)),
             };
         }
         return source switch
@@ -87,7 +85,7 @@ public sealed record TextMatches(TextSource Source, TextMatch Match, string Text
             TextSource.EditorId => record => Holds(record.EditorId),
             TextSource.Name => record => Holds(record.Name),
             TextSource.KeywordEditorIds => record => record.KeywordEditorIds.Any(Holds),
-            _ => record => Texts(record, source).Any(Holds),
+            _ => record => Holds(TextOf(record, source)),
         };
     }
 
@@ -95,15 +93,18 @@ public sealed record TextMatches(TextSource Source, TextMatch Match, string Text
 
     // the texts of a source read through a record trait
     private static IEnumerable<string> Texts(EffectiveContext record, TextSource source) =>
-        (source switch
-        {
-            TextSource.Model => record.Trait(RecordTrait.Model),
-            TextSource.MaleSkeletonModel => record.Trait(RecordTrait.MaleSkeletonModel),
-            TextSource.FemaleSkeletonModel => record.Trait(RecordTrait.FemaleSkeletonModel),
-            TextSource.EditorId => record.EditorId,
-            TextSource.Name => record.Name,
-            _ => null,
-        }) is { } text ? [text] : source == TextSource.KeywordEditorIds ? record.KeywordEditorIds : [];
+        TextOf(record, source) is { } text ? [text] : source == TextSource.KeywordEditorIds ? record.KeywordEditorIds : [];
+
+    // the one text of a source other than keyword editor IDs; null for none
+    private static string? TextOf(EffectiveContext record, TextSource source) => source switch
+    {
+        TextSource.Model => record.Trait(RecordTrait.Model),
+        TextSource.MaleSkeletonModel => record.Trait(RecordTrait.MaleSkeletonModel),
+        TextSource.FemaleSkeletonModel => record.Trait(RecordTrait.FemaleSkeletonModel),
+        TextSource.EditorId => record.EditorId,
+        TextSource.Name => record.Name,
+        _ => null,
+    };
 
     // utility.cpp normalizePath, trim, toLowerCase
     private static string PathText(string text) => AsciiText.Lower(text.Trim(' ')).Replace('\\', '/');

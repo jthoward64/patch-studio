@@ -40,6 +40,23 @@ public sealed class RuleFilterTests
     private bool? On(RuleFilter filter) => filter.Matches(Cuirass, _modlist);
 
     [Fact]
+    public void AModelPathIsMatchedIgnoringTheCaseOfAToZWithoutAllocating()
+    {
+        var gem = _base.MiscItems.AddNew("Gem");
+        gem.Model = new Model { File = @"Clutter\Gems\Ruby.nif" };
+        var record = EffectiveContext.From(_modlist.Context(gem), _modlist);
+        RecordMatch Text(TextMatch match, string text) => new TextMatches(TextSource.Model, match, text, TextCase.AsciiInsensitive).Compile(_modlist);
+        var (contains, equals) = (Text(TextMatch.Contains, @"GEMS\RUBY"), Text(TextMatch.Equals, @"clutter\gems\ruby.NIF"));
+
+        (contains(record), equals(record), Text(TextMatch.Contains, "Sapphire")(record), Text(TextMatch.Equals, "Ruby.nif")(record)).ShouldBe((true, true, false, false));
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var matched = Matched(contains, equals, record);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        (matched, allocated).ShouldBe((200, 0L));
+    }
+
+    [Fact]
     public void AllOfAndAnyOfCombineThreeValued()
     {
         On(Yes).ShouldBe(true);
@@ -228,5 +245,16 @@ public sealed class RuleFilterTests
         Make().GetHashCode().ShouldBe(Make().GetHashCode());
         (Make() with { Source = new RuleSource("SKSE/x.ini", 4) }).ShouldNotBe(Make());
         (Make() with { Changes = [new SetName("X")] }).ShouldNotBe(Make());
+    }
+
+    // how many of a hundred tries each filter matches
+    private static int Matched(RecordMatch first, RecordMatch second, EffectiveContext record)
+    {
+        var matched = 0;
+        for (var i = 0; i < 100; i++)
+        {
+            matched += (first(record) == true ? 1 : 0) + (second(record) == true ? 1 : 0);
+        }
+        return matched;
     }
 }

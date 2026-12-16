@@ -21,7 +21,9 @@ internal sealed class SessionHistory
     private readonly Func<IReadOnlyList<Contract.IWriter>> _writers;
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionState, IReadOnlyList<Contract.Problem>> _layerProblems = [];
     // by the layers kept, one per replay
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ReplayResult, System.Collections.Concurrent.ConcurrentDictionary<string, LayersBelow>> _below = [];
+    // each replay's predecessor, which its Changed is relative to
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ReplayResult, ReplayResult> _previous = [];
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ReplayResult, System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<LayersBelow>>> _below = [];
     // counts the rebuilds of the frameworks started; only the latest publishes
     private long _rebuild;
     // cancels the latest rebuild once it runs; called and cleared only under the lock
@@ -307,9 +309,29 @@ internal sealed class SessionHistory
                 _replay.Forget();
                 throw;
             }
+            if (state.Replay.Changed is not null)
+            {
+                _previous.AddOrUpdate(state.Replay, State.Replay);
+            }
             State = state;
             Rebuild(state);
+            Warm(state);
             return state.Replay;
+        }
+    }
+
+    // works out off the lock what suggestions and a new run read through the active layer, unless a later change came first; the caller holds the lock
+    private void Warm(SessionState state)
+    {
+        if (state.Project.Enabled(state.Frameworks.Order) is [.., var top] && top.Id != state.Project.ActiveLayer)
+        {
+            _ = Task.Run(() =>
+            {
+                if (ReferenceEquals(State.Replay, state.Replay))
+                {
+                    Below(state, LayerOperations.ReadBy(state.Project, null, state.Frameworks.Order)).Warm();
+                }
+            }, CancellationToken.None);
         }
     }
 
@@ -460,8 +482,12 @@ internal sealed class SessionHistory
         var order = state.Frameworks.Order;
         var enabled = state.Project.Enabled(order);
         var layers = kept.Enabled(order).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
-        return _below.GetOrCreateValue(state.Replay).GetOrAdd(string.Join('\n', enabled.Where(l => layers.Contains(l.Id)).Select(l => l.Id)), _ =>
+        var key = string.Join('\n', enabled.Where(l => layers.Contains(l.Id)).Select(l => l.Id));
+        return _below.GetOrCreateValue(state.Replay).GetOrAdd(key, _ => new(() =>
         {
+            var before = _previous.TryGetValue(state.Replay, out var prior) && _below.TryGetValue(prior, out var earlier) && earlier.TryGetValue(key, out var was) && was.IsValueCreated
+                ? was.Value
+                : null;
             var made = enabled.Where(l => layers.Contains(l.Id)).SelectMany(l => l.Created).Select(c => c.Record).ToHashSet();
             var gone = enabled.Where(l => !layers.Contains(l.Id)).SelectMany(l => l.Created).Select(c => c.Record).Where(r => !made.Contains(r)).ToHashSet();
             var actions = kept.Actions(order);
@@ -469,8 +495,8 @@ internal sealed class SessionHistory
             {
                 _records.Resolve(records);
                 return _replay.Trial(actions, state.Frameworks.Patchers, records, masks);
-            });
-        });
+            }, before);
+        })).Value;
     }
 
     internal ReplayResult Trial(IReadOnlyList<ProjectAction> actions, IReadOnlySet<FormKey> records)

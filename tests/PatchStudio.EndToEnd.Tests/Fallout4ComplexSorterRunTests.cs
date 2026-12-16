@@ -93,6 +93,40 @@ public sealed class Fallout4ComplexSorterRunTests
     }
 
     [Fact]
+    public void ChangingAComplexSorterRuleFileARunReadMakesItsLayerStaleThroughItsFiles()
+    {
+        using var tree = new TempTree();
+        var game = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var gear = new Fallout4Mod(ModKey.FromFileName("Gear.esp"), Fallout4Release.Fallout4);
+        gear.Ingestibles.AddNew("Gear_Stew").Name = "Stew";
+        tree.Dir("game/Data/Complex Sorter/Plugins");
+        game.WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        gear.WriteToBinary(tree.Path("game/Data/Gear.esp"));
+        var rules = tree.Path("game/Data/Complex Sorter/Plugins/Tagger.ini");
+        File.WriteAllText(rules, Tagger);
+        tree.Dir("game/Data/Interface/ItemSorter");
+        File.WriteAllText(
+            tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"),
+            """<TagConfiguration><tags iconLibraryFile="Lib.swf"><tag keyword="Soup" icon="I.Soup" /><tag keyword="Food" icon="I.Food" /></tags></TagConfiguration>""");
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var ingestible = session.Records.Kind("Ingestible");
+        var type = RecipeRunType.Of(session.Patchers).Single(t => t.Id == RecipeType.ItemSorting);
+        var run = session.RunRecipes(
+            session.Contexts(ingestible, session.Records.Catalog(ingestible).Records), new SuggestionAsk([.. type.Recipes], Running: true), TestContext.Current.CancellationToken);
+        run.Suggestions.Select(s => s.Trait.QualifiedName).ShouldBe(["fis:Soup"]);
+        session.Generate("run", new GeneratedStep(
+            "Run", Core.Export.EspWriter.Id, new LayerRun(type.Id, type.Version, new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = run.Inputs },
+            RecipeRuns.Actions([run])));
+        ProjectSession Reopened() => new(GameData.Load(modlist.Open().Source), session.Project, BuiltPatchers.All);
+        Reopened().StalenessOf("run").Stale.ShouldBeFalse();
+
+        File.WriteAllText(rules, Tagger.Replace("food_stew=[Soup]", "food_stew=[Food]", StringComparison.Ordinal));
+
+        Reopened().StalenessOf("run").Reasons.ShouldBe([StaleReason.Files]);
+    }
+
+    [Fact]
     public void ARulesLinkReadsTheLinkedRecordAsTheProjectLeavesIt()
     {
         using var tree = new TempTree();

@@ -105,6 +105,16 @@ public static class LayerOperations
     /// <summary>The project with the given layer and every layer above it in game order switched off, what the layers below it make.</summary>
     public static Project Below(Project project, string layer, LayerOrder order) => Keeping(project, project.Enabled(order).Select(l => l.Id).TakeWhile(l => l != layer));
 
+    /// <summary>The project as a run reads it: the layers below the layer run again, or for a new run those through the active one; none without an
+    /// active layer.</summary>
+    /// <param name="project">The project.</param>
+    /// <param name="again">The layer run again; null for a new run.</param>
+    /// <param name="order">The order the game applies the project's sections in.</param>
+    public static Project ReadBy(Project project, string? again, LayerOrder order) =>
+        again is not null ? Below(project, again, order)
+        : project.ActiveLayer is { } active ? Through(project, active, order)
+        : Keeping(project, []);
+
     /// <summary>The project with every layer but those given switched off.</summary>
     public static Project Keeping(Project project, IEnumerable<string> layers)
     {

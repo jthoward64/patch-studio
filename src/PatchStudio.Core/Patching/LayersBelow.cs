@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Immutable;
 using Mutagen.Bethesda.Plugins;
 
 namespace PatchStudio.Core.Patching;
@@ -16,22 +17,43 @@ internal sealed class LayersBelow
     // null for every enabled layer
     private readonly IReadOnlySet<string>? _layers;
     private readonly IReadOnlySet<FormKey> _gone;
-    private readonly HashSet<FormKey> _crossing;
+    private readonly ImmutableHashSet<FormKey> _crossing;
     private readonly Func<IReadOnlySet<FormKey>, LayerMasks?, ReplayResult> _replay;
-    // the crossing records replayed; null when there are none
-    private readonly Lazy<ReplayResult?> _again;
+    // the crossing records' outcomes below; null when there are none
+    private readonly Lazy<Again?> _again;
+    // the same layers below for the replay before, whose crossing records' outcomes are kept where the change did not touch them, waited for if still
+    // being worked out; dropped once read
+    private LayersBelow? _before;
 
     /// <param name="live">The replay of every enabled layer.</param>
     /// <param name="layers">The enabled layers kept, the lowest in game order; null for all of them.</param>
     /// <param name="gone">The records only layers left out create.</param>
     /// <param name="made">The records the layers kept create.</param>
     /// <param name="replay">Replays the layers kept for some records, with other masks when given.</param>
+    /// <param name="before">The same layers below for the replay <paramref name="live"/> followed, its <see cref="ReplayResult.Changed"/> relative to it;
+    /// null for none.</param>
     public LayersBelow(
-        ReplayResult live, IReadOnlySet<string>? layers, IReadOnlySet<FormKey> gone, IReadOnlySet<FormKey> made, Func<IReadOnlySet<FormKey>, LayerMasks?, ReplayResult> replay)
+        ReplayResult live, IReadOnlySet<string>? layers, IReadOnlySet<FormKey> gone, IReadOnlySet<FormKey> made, Func<IReadOnlySet<FormKey>, LayerMasks?, ReplayResult> replay,
+        LayersBelow? before = null)
     {
         (_live, _layers, _gone, Made, _replay) = (live, layers, gone, made, replay);
-        _crossing = layers is null ? [] : [.. live.State.Crossing.Where(k => !gone.Contains(k) && live.State.Outcomes[k].Crossings.Any(c => Keeps(c.Lower) && !Keeps(c.Upper)))];
-        _again = new(() => _crossing.Count == 0 ? null : replay(_crossing, null));
+        // a record's crossings change only with its outcome, so those the change did not touch cross as before
+        var follows = before is not null && live.Changed is not null && before._gone.SetEquals(gone);
+        _crossing = layers is null ? []
+            : follows ? before!._crossing.Except(live.Changed!).Union(live.Changed!.Where(Crosses))
+            : [.. live.State.Crossing.Where(Crosses)];
+        _before = follows ? before : null;
+        _again = new(Replayed);
+    }
+
+    /// <summary>Works out now what the first read would otherwise wait for.</summary>
+    public void Warm()
+    {
+        if (_layers is not null)
+        {
+            _ = _again.Value;
+            _ = _live.AllOn;
+        }
     }
 
     /// <summary>Whether every enabled layer is kept, so the live replay is the answer.</summary>
@@ -58,7 +80,7 @@ internal sealed class LayersBelow
             return [];
         }
         var again = _again.Value;
-        var exact = !_crossing.Contains(record) && (again is null || !again.State.Sources.ContainsKey(record))
+        var exact = !_crossing.Contains(record) && (again is null || !again.Sources.ContainsKey(record))
             && !(_live.State.Sources.GetValueOrDefault(record) is { } sources && sources.Any(s => _crossing.Contains(s) || _gone.Contains(s)));
         if (exact)
         {
@@ -89,18 +111,18 @@ internal sealed class LayersBelow
     public ReplayResult Masked(IReadOnlySet<FormKey> records, LayerMasks masks) => _replay(records, masks);
 
     // the records whose outcomes may hold Edits on the record, itself among them
-    private IEnumerable<FormKey> Sources(FormKey record, ReplayResult? again) =>
+    private IEnumerable<FormKey> Sources(FormKey record, Again? again) =>
         _gone.Contains(record)
             ? []
-            : new[] { record }.Concat(_live.State.Sources.GetValueOrDefault(record) ?? []).Concat(again?.State.Sources.GetValueOrDefault(record) ?? [])
+            : new[] { record }.Concat(_live.State.Sources.GetValueOrDefault(record) ?? []).Concat(again?.Sources.GetValueOrDefault(record) ?? [])
                 .Where(s => !_gone.Contains(s)).Distinct();
 
-    private RecordOutcome? Outcome(FormKey record, ReplayResult? again)
+    private RecordOutcome? Outcome(FormKey record, Again? again)
     {
         var live = _live.State.Outcomes.GetValueOrDefault(record);
         if (_crossing.Contains(record))
         {
-            return again!.State.Outcomes.GetValueOrDefault(record) is { } replayed ? replayed with { Order = live!.Order } : null;
+            return again!.Outcomes.GetValueOrDefault(record) is { } replayed ? replayed with { Order = live!.Order } : null;
         }
         if (live is null || !live.Applied.Any(s => Keeps(s.Layer?.Id)))
         {
@@ -115,4 +137,48 @@ internal sealed class LayersBelow
             TraitLayers = traits,
         };
     }
+
+    private bool Crosses(FormKey record) =>
+        !_gone.Contains(record) && _live.State.Outcomes.GetValueOrDefault(record) is { Crossings.Count: > 0 } outcome && outcome.Crossings.Any(c => Keeps(c.Lower) && !Keeps(c.Upper));
+
+    // the crossing records' outcomes kept from before where the change did not touch them, the others replayed
+    private Again? Replayed()
+    {
+        var before = Interlocked.Exchange(ref _before, null)?._again.Value;
+        var (outcomes, sources) = before is null ? (ImmutableDictionary<FormKey, RecordOutcome?>.Empty, ImmutableDictionary<FormKey, ImmutableHashSet<FormKey>>.Empty) : (before.Outcomes, before.Sources);
+        // the records whose outcomes before no longer hold: those the change touched and those no longer crossing, which only it can have touched
+        var stale = before is null ? [] : _live.Changed!.Where(outcomes.ContainsKey).ToList();
+        foreach (var record in stale)
+        {
+            sources = Reaching(sources, record, outcomes[record], (from, r) => from.Remove(r));
+            outcomes = outcomes.Remove(record);
+        }
+        HashSet<FormKey> again = [.. _crossing.Where(k => !outcomes.ContainsKey(k))];
+        if (again.Count > 0)
+        {
+            var replayed = _replay(again, null);
+            foreach (var record in again)
+            {
+                var outcome = replayed.State.Outcomes.GetValueOrDefault(record);
+                outcomes = outcomes.SetItem(record, outcome);
+                sources = Reaching(sources, record, outcome, (from, r) => from.Add(r));
+            }
+        }
+        return outcomes.IsEmpty ? null : new Again(outcomes, sources);
+    }
+
+    // the record noted among, or taken out of, the sources of each other record its outcome's Edits reach
+    private static ImmutableDictionary<FormKey, ImmutableHashSet<FormKey>> Reaching(
+        ImmutableDictionary<FormKey, ImmutableHashSet<FormKey>> sources, FormKey record, RecordOutcome? outcome, Func<ImmutableHashSet<FormKey>, FormKey, ImmutableHashSet<FormKey>> change)
+    {
+        foreach (var target in (outcome?.Edits ?? []).Concat(outcome?.Written.Select(w => w.Edit) ?? []).Select(e => e.Edit.Target).Where(t => t != record).Distinct())
+        {
+            var from = change(sources.GetValueOrDefault(target, []), record);
+            sources = from.IsEmpty ? sources.Remove(target) : sources.SetItem(target, from);
+        }
+        return sources;
+    }
+
+    // each crossing record's outcome below, and the crossing records whose Edits reach each other record
+    private sealed record Again(ImmutableDictionary<FormKey, RecordOutcome?> Outcomes, ImmutableDictionary<FormKey, ImmutableHashSet<FormKey>> Sources);
 }

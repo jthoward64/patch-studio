@@ -220,6 +220,8 @@ public sealed class ProjectSession
         var run = RecipeRuns.Run(
             state.Frameworks.Patchers, view.Below.Of(records.Select(r => r.FormKey)), records, view, r => InstalledEffects(state, r), ask, done,
             ask.Running ? new RunRecords(state.Project, Modlist.Release, again) : null, recorder, cancel);
+        // a patcher reads files through its own modlist whenever it likes, so every file the run's patchers have read counts
+        List<FileReads> files = [.. recorder.Reads.Values.Select(r => r.Read), .. ask.Recipes.Select(r => r.Patcher.Id).Distinct().Select(state.Frameworks.Patchers.ReadBy).OfType<FileReads>()];
         var reads = recorder.Reads.Values.ToList();
         var counted = Counted(state.Project, state.Frameworks.Order, again);
         var types = Types(reads.SelectMany(r => r.Types), again is null ? null : state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Below);
@@ -228,8 +230,8 @@ public sealed class ProjectSession
         {
             Inputs = new RunInputs(
                 BelowOf(state, counted, types),
-                reads.SelectMany(r => r.Files).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, f => InputFingerprints.File(Modlist, f), StringComparer.OrdinalIgnoreCase),
-                reads.SelectMany(r => r.Listings).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, f => InputFingerprints.Listing(Modlist, f), StringComparer.OrdinalIgnoreCase),
+                files.SelectMany(r => r.Files).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, f => InputFingerprints.File(Modlist, f), StringComparer.OrdinalIgnoreCase),
+                files.SelectMany(r => r.Listings).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, f => InputFingerprints.Listing(Modlist, f), StringComparer.OrdinalIgnoreCase),
                 records.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => AskedPrint(counting, r))),
         };
     }
@@ -238,8 +240,8 @@ public sealed class ProjectSession
     private static HashSet<string>? Types(IEnumerable<string> read, BelowInputs? before) =>
         before is { Types: null } ? null : new HashSet<string>(before?.Types is { } was ? read.Concat(was) : read, StringComparer.Ordinal);
 
-    // the enabled layers a run counts, in game order, as Kept keeps them
-    private static List<string> Counted(Project project, LayerOrder order, string? again) => [.. Kept(project, order, again).Enabled(order).Select(l => l.Id)];
+    // the enabled layers a run counts, in game order
+    private static List<string> Counted(Project project, LayerOrder order, string? again) => [.. LayerOperations.ReadBy(project, again, order).Enabled(order).Select(l => l.Id)];
 
     private BelowInputs BelowOf(SessionState state, IReadOnlyList<string> layers, IReadOnlySet<string>? types) =>
         new(types, InputFingerprints.Plugins(Modlist.Data), state.Frameworks.RuleFilesPrint(types), state.Replay.LayerPrints.Below(layers, types));
@@ -353,12 +355,7 @@ public sealed class ProjectSession
     private LayerView ViewOf(SessionState state, LayersBelow below) => new(Modlist, below, _records.Known, r => InstalledEffects(state, r));
 
     // the layers a run counts: those below the layer run again, or for a new run those through the active one
-    private LayersBelow Counting(SessionState state, string? again) => _history.Below(state, Kept(state.Project, state.Frameworks.Order, again));
-
-    private static Project Kept(Project project, LayerOrder order, string? again) =>
-        again is not null ? LayerOperations.Below(project, again, order)
-        : project.ActiveLayer is { } active ? LayerOperations.Through(project, active, order)
-        : LayerOperations.Keeping(project, []);
+    private LayersBelow Counting(SessionState state, string? again) => _history.Below(state, LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order));
 
     /// <summary>What made a generated layer's run.</summary>
     public IGenerator GeneratorOf(LayerRun run)

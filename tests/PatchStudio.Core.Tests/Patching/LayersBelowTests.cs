@@ -49,7 +49,9 @@ public sealed class LayersBelowTests
         string[] ids = ["1", "2", "3", "4"];
         var history = new ProjectHistory(new Project("P", null, [.. ids.Select(i => new RulesLayer(i, i, EspWriter.Id))], [.. ids.Select(i => new LayerItem(i))], "1"));
         var engine = new ReplayEngine(Find, null, OfType);
-        var (cuts, replayed, crossed) = (0, 0, 0);
+        var (cuts, replayed, crossed, replayedRecords, crossingRecords) = (0, 0, 0, 0, 0);
+        // each cut's view of the replay before, by its layers, whose crossing records the next keeps where the change did not touch them
+        Dictionary<string, LayersBelow> before = [];
         for (var n = 0; n < 150; n++)
         {
             var current = history.Current;
@@ -79,17 +81,20 @@ public sealed class LayersBelowTests
             var project = history.Current;
             var live = engine.Apply(project.Actions(TestOrder.Plain), sessions, [], masks: LayerMasks.Of(project));
             var enabled = project.Enabled(TestOrder.Plain);
+            Dictionary<string, LayersBelow> now = [];
             for (var k = 0; k <= enabled.Count; k++)
             {
                 var kept = LayerOperations.Keeping(project, enabled.Take(k).Select(l => l.Id));
                 var fresh = new ReplayEngine(Find, null, OfType).Apply(kept.Actions(TestOrder.Plain), sessions, [], masks: LayerMasks.Of(kept));
                 var calls = 0;
-                var below = new LayersBelow(live, k == enabled.Count ? null : enabled.Take(k).Select(l => l.Id).ToHashSet(StringComparer.Ordinal), new HashSet<FormKey>(),
+                var key = string.Join(',', enabled.Take(k).Select(l => l.Id));
+                var below = now[key] = new LayersBelow(live, k == enabled.Count ? null : enabled.Take(k).Select(l => l.Id).ToHashSet(StringComparer.Ordinal), new HashSet<FormKey>(),
                     new HashSet<FormKey>(), (records, masks) =>
                     {
                         calls++;
+                        replayedRecords += records.Count;
                         return engine.Trial(kept.Actions(TestOrder.Plain), sessions, records, masks);
-                    });
+                    }, before.GetValueOrDefault(key));
                 var at = $"seed {seed} step {n} through {k}";
                 var all = Records().ToList();
                 var of = below.Of(all);
@@ -102,13 +107,18 @@ public sealed class LayersBelowTests
                 calls.ShouldBeLessThanOrEqualTo(1, at);
                 (cuts, replayed) = (cuts + 1, replayed + calls);
                 crossed += live.State.Crossing.Count > 0 && k < enabled.Count ? 1 : 0;
+                var cut = enabled.Take(k).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+                crossingRecords += k == enabled.Count ? 0 : live.State.Crossing.Count(c => live.State.Outcomes[c].Crossings.Any(x => cut.Contains(x.Lower!) && !cut.Contains(x.Upper!)));
             }
+            before = now;
         }
 
         // most cuts are read off the live replay alone, and those that are not are met
         replayed.ShouldBeGreaterThan(5);
         replayed.ShouldBeLessThan(cuts / 2);
         crossed.ShouldBeGreaterThan(replayed - 1);
+        // and a change replays again only the crossing records it touched
+        replayedRecords.ShouldBeLessThan(crossingRecords * 3 / 4);
     }
 
     private IEnumerable<FormKey> Records() => _armors.Concat(_weapons).Append(_list).Select(r => r.FormKey);

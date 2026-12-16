@@ -7,11 +7,15 @@ using PatchStudio.Core.Logging;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>The modlist as one patcher sees it, logging the files it reads and looks for under the patcher's category.</summary>
+/// <summary>The modlist as one patcher sees it, logging the files it reads and looks for under the patcher's category and keeping which.</summary>
 internal sealed class PatcherFiles(IModlistContext modlist, ILogger log) : ForwardedModlist(modlist)
 {
+    /// <summary>Every file the patcher has read or looked for, and every folder it has listed.</summary>
+    public FileReads Read { get; } = new();
+
     public override bool FileExists(string path)
     {
+        Read.File(path);
         var exists = Inner.FileExists(path);
         log.FileChecked(path, exists);
         return exists;
@@ -19,6 +23,7 @@ internal sealed class PatcherFiles(IModlistContext modlist, ILogger log) : Forwa
 
     public override Stream? OpenFile(string path)
     {
+        Read.File(path);
         var opened = Inner.OpenFile(path);
         if (opened is null)
         {
@@ -33,7 +38,23 @@ internal sealed class PatcherFiles(IModlistContext modlist, ILogger log) : Forwa
 
     public override IEnumerable<string> FilesUnder(string folder, bool nested = true)
     {
+        Read.Listing(folder);
         log.FilesListed(folder);
         return Inner.FilesUnder(folder, nested);
     }
+}
+
+/// <summary>Files read or looked for, absent ones among them, and folders listed.</summary>
+internal sealed class FileReads
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> _files = new(StringComparer.OrdinalIgnoreCase);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> _listings = new(StringComparer.OrdinalIgnoreCase);
+
+    public IEnumerable<string> Files => _files.Keys;
+
+    public IEnumerable<string> Listings => _listings.Keys;
+
+    public void File(string path) => _files.TryAdd(Modlists.DataPath.Normalize(path), 0);
+
+    public void Listing(string folder) => _listings.TryAdd(Modlists.DataPath.Normalize(folder), 0);
 }

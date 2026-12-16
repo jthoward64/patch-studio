@@ -19,12 +19,14 @@ public sealed class PatcherSessions
 
     private readonly IReadOnlySet<string> _quiet;
     private readonly IReadOnlyDictionary<string, RuleFilePlaces> _places;
+    // what each patcher has read through its own modlist, by patcher ID
+    private readonly IReadOnlyDictionary<string, FileReads> _read;
 
     private PatcherSessions(
         IReadOnlyList<(PatcherManifest Patcher, IPatcherSession Session)> sessions, IReadOnlyList<SessionFailure> failures, IReadOnlyList<(PatcherManifest Patcher, string Reason)> closed,
-        IReadOnlySet<string> quiet, IReadOnlyDictionary<string, RuleFilePlaces> places)
+        IReadOnlySet<string> quiet, IReadOnlyDictionary<string, RuleFilePlaces> places, IReadOnlyDictionary<string, FileReads> read)
     {
-        _places = places;
+        (_places, _read) = (places, read);
         Sessions = sessions;
         Failures = failures;
         Closed = closed;
@@ -108,9 +110,11 @@ public sealed class PatcherSessions
         List<IPatcher> all = [.. patchers];
         // a partition each, so one slow patcher holds up no other
         var log = Log.For("Patchers");
-        foreach (var (patcher, opening, error, started) in all.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Clamp(all.Count, 1, 512)).Select(Opened))
+        var read = new Dictionary<string, FileReads>(StringComparer.Ordinal);
+        foreach (var (patcher, files, opening, error, started) in all.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Clamp(all.Count, 1, 512)).Select(Opened))
         {
             var id = patcher.Manifest.Id;
+            read.TryAdd(id, files.Read);
             if (error is not null || opening is null)
             {
                 var problem = error ?? new NoSession();
@@ -135,15 +139,16 @@ public sealed class PatcherSessions
                 closed.Add((patcher.Manifest, opening.Reason!));
             }
         }
-        return new PatcherSessions(sessions, failures, closed, quiet ?? new HashSet<string>(), Places(all));
+        return new PatcherSessions(sessions, failures, closed, quiet ?? new HashSet<string>(), Places(all), read);
 
-        (IPatcher, PatcherOpening?, Problem?, Since) Opened(IPatcher patcher)
+        (IPatcher, PatcherFiles, PatcherOpening?, Problem?, Since) Opened(IPatcher patcher)
         {
             var started = Since.Now();
             var own = Log.For("Patchers." + patcher.Manifest.Id);
-            return Untrusted.Run(() => patcher.Open(new PatcherFiles(modlist, own), own)) is var opened && opened.TryGet(out var opening, out var error)
-                ? (patcher, opening, null, started)
-                : (patcher, null, error, started);
+            var files = new PatcherFiles(modlist, own);
+            return Untrusted.Run(() => patcher.Open(files, own)) is var opened && opened.TryGet(out var opening, out var error)
+                ? (patcher, files, opening, null, started)
+                : (patcher, files, null, error, started);
         }
     }
 
@@ -151,6 +156,10 @@ public sealed class PatcherSessions
     public static IReadOnlyDictionary<string, RuleFilePlaces> Places(IEnumerable<IPatcher> patchers) =>
         patchers.Select(p => (p.Manifest.Id, Places: Untrusted.Try(() => p.RuleFilePlaces))).Where(p => p.Places is not null)
             .ToDictionary(p => p.Id, p => p.Places!, StringComparer.Ordinal);
+
+    /// <summary>Every file the patcher has read or looked for through its own modlist, and every folder it has listed, so far.</summary>
+    /// <param name="patcher">The patcher's ID.</param>
+    internal FileReads? ReadBy(string patcher) => _read.GetValueOrDefault(patcher);
 
     /// <summary>Where an open patcher's runtime layers read rule files; null when it reads none a user could pick or is not open.</summary>
     /// <param name="patcher">The patcher's ID.</param>
@@ -177,7 +186,8 @@ public sealed class PatcherSessions
             [.. Failures, .. read.Where(r => r.Error is not null).Select(r => new SessionFailure(r.Session.Patcher, r.Error!))],
             Closed,
             _quiet,
-            _places);
+            _places,
+            _read);
     }
 
     private static Problem? LayersOf(string id, IPatcherSession session, ILogger log)

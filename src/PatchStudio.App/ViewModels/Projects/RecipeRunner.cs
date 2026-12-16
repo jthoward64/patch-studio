@@ -79,8 +79,7 @@ internal sealed class RecipeRunner(
     // a new run into any type of layer, the active one's type first
     private RunRecipesViewModel Asking(ProjectSession open, IReadOnlyDictionary<string, int> records)
     {
-        IReadOnlyList<LayerTarget> targets =
-            [new(Core.Export.EspWriter.Id, Strings.WriterPlugin), .. open.Patchers.Writers.Select(w => new LayerTarget(w.Info.Id, WriterText.Name(w.Info)))];
+        var targets = WriterText.Targets(open.Patchers.Writers);
         var active = open.Project.Active;
         return new RunRecipesViewModel(open.Patchers, records, remembered.Of, targets, active is { Run: null } ? active.Target : null);
     }
@@ -120,7 +119,7 @@ internal sealed class RecipeRunner(
         }
         var asked = new RunRecipesViewModel(
             open.Patchers, records.CountBy(r => r.RecordType).ToDictionary(), type => type == made.Generator ? made.Settings : remembered.Of(type),
-            [new(generated.Target, generated.Target == Core.Export.EspWriter.Id ? Strings.WriterPlugin : open.Writers.FirstOrDefault(w => w.Info.Id == generated.Target) is { } w ? WriterText.Name(w.Info) : generated.Target)],
+            [new(generated.Target, WriterText.Target(generated.Target, open.Writers))],
             only: made.Generator);
         if (!await askRunRecipes.Handle(asked).ConfigureAwait(true))
         {

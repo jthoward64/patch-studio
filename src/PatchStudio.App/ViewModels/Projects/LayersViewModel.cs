@@ -484,7 +484,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         var session = _session();
         var project = session?.Project ?? _project();
         var byId = project.Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
-        Targets = session is null ? [] : [new(EspWriter.Id, Strings.WriterPlugin), .. session.Patchers.Writers.Select(w => new LayerTarget(w.Info.Id, WriterText.Name(w.Info)))];
+        Targets = session is null ? [] : WriterText.Targets(session.Patchers.Writers);
         LayerTreeRow Row(StackItem item) => item switch
         {
             LayerItem l when byId.TryGetValue(l.Layer, out var layer) =>
@@ -603,8 +603,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         (IReadOnlyList<Core.Import.RuleFile> Below, IReadOnlyList<Core.Import.RuleFile> Above) found) =>
         known is { } was && was.Below.SequenceEqual(found.Below) && was.Above.SequenceEqual(found.Above);
 
-    private static string NameOf(ProjectSession session, string target) =>
-        target == EspWriter.Id ? Strings.WriterPlugin : session.Patchers.Writers.FirstOrDefault(w => w.Info.Id == target) is { } w ? WriterText.Name(w.Info) : target;
+    private static string NameOf(ProjectSession session, string target) => WriterText.Target(target, session.Patchers.Writers);
 
     private static bool Contains(LayerTreeRow row, string id) =>
         row.Children.Any(c => (c is LayerRow l && l.Id == id) || (c is FolderRow f && (f.Id == id || Contains(f, id))));

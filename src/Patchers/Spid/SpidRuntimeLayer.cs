@@ -18,6 +18,8 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
     private readonly Lazy<SpidPlan> _plan;
     // races as the frameworks before SPID leave them
     private readonly RuntimeRead<SpidMatcher> _matcher;
+    private readonly Lock _changesGate = new();
+    private (SpidRuntimeLayer Before, Lazy<IReadOnlyList<SpidResolved>?> Lines)? _changes;
 
     internal SpidRuntimeLayer(SpidConfig config, IModlistContext modlist)
     {
@@ -64,6 +66,74 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
     public override void Connect(IRuntimeRecords records) => _matcher.Connect(records);
 
     protected override bool Leaves(string recordType) => recordType != "Npc";
+
+    // an NPC runs as before unless a line added or taken out could match it, or the lines kept run in another order or exclusive groups changed
+    public override bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded)
+    {
+        if (before is not SpidRuntimeLayer earlier || earlier._config.Game != _config.Game)
+        {
+            return false;
+        }
+        if (record.RecordType != "Npc")
+        {
+            return true;
+        }
+        return ChangesFrom(earlier) is { } changed && (changed.Count == 0 || !changed.Any(line => Reaches(line, EffectiveContext.From(record, _modlist))));
+    }
+
+    // whether a line could match the NPC: unless one of its form filters names only NPCs, none of them this one or its template
+    private static bool Reaches(SpidResolved line, EffectiveContext npc)
+    {
+        var template = npc.Link(RecordLink.Template);
+        bool Names(SpidFilterForm form) => form.Form == npc.FormKey || form.Form == template;
+        return !(line.Match is [_, ..] match && match.All(f => f.Type == "Npc" && f.Plugin is null) && !match.Any(Names))
+            && !line.All.Any(f => f.Type == "Npc" && f.Plugin is null && !Names(f));
+    }
+
+    // the lines added or taken out since the layer before; null when every NPC may run otherwise
+    private IReadOnlyList<SpidResolved>? ChangesFrom(SpidRuntimeLayer earlier)
+    {
+        Lazy<IReadOnlyList<SpidResolved>?> changes;
+        lock (_changesGate)
+        {
+            if (_changes is not { } known || !ReferenceEquals(known.Before, earlier))
+            {
+                _changes = known = (earlier, new Lazy<IReadOnlyList<SpidResolved>?>(() => Diff(_plan.Value, earlier._plan.Value)));
+            }
+            changes = known.Lines;
+        }
+        try
+        {
+            return changes.Value;
+        }
+        catch
+        {
+            // a failure is not kept: the next NPC works it out again
+            lock (_changesGate)
+            {
+                if (_changes is { } failed && ReferenceEquals(failed.Lines, changes))
+                {
+                    _changes = null;
+                }
+            }
+            throw;
+        }
+    }
+
+    private static IReadOnlyList<SpidResolved>? Diff(SpidPlan mine, SpidPlan theirs)
+    {
+        if (mine.Partners.Count != theirs.Partners.Count
+            || mine.Partners.Any(p => !theirs.Partners.TryGetValue(p.Key, out var other) || !other.SequenceEqual(p.Value)))
+        {
+            return null;
+        }
+        static (RuleSource, string, string) Key(SpidResolved line) => (line.Entry.Source, line.Entry.Key, line.Entry.Value);
+        var kept = mine.Resolved.Select(Key).ToHashSet();
+        kept.IntersectWith(theirs.Resolved.Select(Key));
+        IEnumerable<(RuleSource, string, string)> Order(SpidPlan plan) =>
+            plan.Keywords.SelectMany(n => n.Lines).Concat(plan.ByType.SelectMany(t => t.Lines)).Select(Key).Where(kept.Contains);
+        return Order(mine).SequenceEqual(Order(theirs)) ? [.. mine.Resolved.Concat(theirs.Resolved).Where(l => !kept.Contains(Key(l)))] : null;
+    }
 
     protected override RuleRun? Run(IRecordContext record)
     {

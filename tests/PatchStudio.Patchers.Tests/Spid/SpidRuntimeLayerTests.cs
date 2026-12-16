@@ -192,6 +192,51 @@ public sealed class SpidRuntimeLayerTests
         Keywords(layer, modlist, guard).ShouldBe(["SPID_C", "SPID_A"], ignoreOrder: true);
     }
 
+    [Fact]
+    public void AfterLinesChangeAnNpcExpandsAsBeforeUnlessAChangedLineCouldMatchItAndEveryNpcWorksAgainWhenOneCouldMatchAny()
+    {
+        var race = _master.Races.AddNew("NordRace");
+        var town = _master.Factions.AddNew("TownFaction");
+        _master.Keywords.AddNew("SPID_A");
+        var guard = Npc("Guard", "Whiterun Guard", race, 30, female: true);
+        guard.Factions.Add(new RankPlacement { Faction = town.ToLink() });
+        var recruit = Npc("Recruit", "Recruit", race, 5, female: false);
+        recruit.Template.SetTo(guard);
+        var bandit = Npc("BanditMelee", "Bandit", race, 15, female: false);
+        var helmet = _master.Armors.AddNew("IronHelmet");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        const string Lines = """
+            Keyword = SPID_A|NONE|TownFaction
+            Keyword = SPID_B|SPID_A
+            """;
+        IRuntimeLayer Opened(string text)
+        {
+            modlist.Files["A_DISTR.ini"] = text;
+            var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+            layer.Connect(new TestRecords(modlist, race));
+            return layer;
+        }
+        var before = Opened(Lines);
+        var forGuard = Opened($"{Lines}\nKeyword = SPID_C|NONE|0x{guard.FormKey.ID:X}~Skyrim.esm");
+        var forAny = Opened($"{Lines}\nKeyword = SPID_C|NONE|TownFaction");
+
+        bool Alike(IRuntimeLayer after, Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record)
+        {
+            var context = modlist.Context(record);
+            var alike = after.ExpandsAsBefore(before, context, [.. before.Expand(context)]);
+            if (alike)
+            {
+                after.Expand(context).ShouldBe(before.Expand(context));
+            }
+            return alike;
+        }
+
+        (Alike(forGuard, guard), Alike(forGuard, recruit), Alike(forGuard, bandit), Alike(forGuard, helmet)).ShouldBe((false, false, true, true));
+        (Alike(forAny, guard), Alike(forAny, bandit), Alike(forAny, helmet)).ShouldBe((false, false, true));
+        Opened(Lines).ExpandsAsBefore(before, modlist.Context(guard), [.. before.Expand(modlist.Context(guard))]).ShouldBeTrue();
+    }
+
     private Npc Npc(string editorId, string name, Race race, short level, bool female)
     {
         var npc = _master.Npcs.AddNew(editorId);

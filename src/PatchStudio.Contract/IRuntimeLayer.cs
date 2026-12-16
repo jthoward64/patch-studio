@@ -35,6 +35,11 @@ public interface IRuntimeRecords
     /// <param name="recordType">A type the layer names in <see cref="RuntimeLayerInfo.Reads"/>.</param>
     /// <returns>The records, each handed as it is read from the list.</returns>
     IReadOnlyList<IRecordContext> All(string recordType);
+
+    /// <summary>One record of a type the layer reads, handed as <see cref="All"/> hands it; null when there is none.</summary>
+    /// <param name="form">The record.</param>
+    /// <param name="recordType">A type the layer names in <see cref="RuntimeLayerInfo.Reads"/>.</param>
+    IRecordContext? Record(Mutagen.Bethesda.Plugins.FormKey form, string recordType) => All(recordType).FirstOrDefault(r => r.FormKey == form);
 }
 
 /// <summary>What a runtime framework does to records from the rule files installed, as Edits.</summary>

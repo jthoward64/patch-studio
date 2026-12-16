@@ -24,10 +24,10 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
         _config = config;
         _modlist = modlist;
         _plan = new(() => SpidPlan.Make(config, modlist));
-        _matcher = new(records => new SpidMatcher(modlist, records?.All("Race").ToDictionary(r => r.FormKey) ?? [], config.Game));
+        _matcher = new(records => new SpidMatcher(modlist, records?.All("Race").ToDictionary(r => r.FormKey) ?? [], config.Game, records));
         Info = SpidFramework.Identity.Layer(
             new HashSet<Type> { typeof(AddKeyword), typeof(DistributeItem), typeof(AddEntry), typeof(SetLink) },
-            config.Game.Stage, Strings.LayerDescription, new HashSet<string>(StringComparer.Ordinal) { "Race" }, new HashSet<string>(StringComparer.Ordinal) { "Npc" },
+            config.Game.Stage, Strings.LayerDescription, new HashSet<string>(StringComparer.Ordinal) { "Race", "FormList" }, new HashSet<string>(StringComparer.Ordinal) { "Npc" },
             new HashSet<string>(StringComparer.Ordinal) { "Npc" });
     }
 

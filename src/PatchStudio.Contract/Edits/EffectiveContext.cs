@@ -83,6 +83,8 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
             case RecordPart.Ingredients:
             case RecordPart.Conditions:
             case RecordPart.NamingRuleEntries:
+            case RecordPart.FormListItems:
+            case RecordPart.Items:
                 break;
             default:
                 throw new System.Diagnostics.UnreachableException();
@@ -152,6 +154,18 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <inheritdoc/>
     public IReadOnlyList<AddNamingRuleEntry> NamingRuleEntries => _edits.NamingRuleEntries;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<IReadOnlyList<NamingRuleName>>? NamingRuleSets =>
+        record.NamingRuleSets is not { } sets
+            ? null
+            : [.. NamingRuleNames.Sets(_edits.NamingRuleEntries), .. sets.Skip(record.NamingRuleEntries.Select(e => e.Set).Distinct().Count())];
+
+    /// <inheritdoc/>
+    public IReadOnlyList<FormKey>? FormListItems => _edits.FormListItems;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<RecordItem>? Items => _edits.Items;
 
     /// <inheritdoc/>
     public double? Field(RecordField field) => _edits.Field(field);

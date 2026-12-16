@@ -27,13 +27,13 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
         _added = new(records =>
         {
             var (membership, rules) = _resolved.Value;
-            return FlmSimulation.Run(rules, modlist, records is null ? new Dictionary<string, IReadOnlyList<FormKey>>() : membership.Members(records));
+            return FlmSimulation.Run(rules, modlist, records is null ? new Dictionary<string, IReadOnlyList<FormKey>>() : membership.Members(records), records);
         });
         Info = FlmFramework.Identity.Layer(
             new HashSet<Type> { typeof(AddToFormList) },
             new RuntimeStage(ExtenderMessage.SkseDataLoaded, "FormListManipulator.dll", "po3_KeywordItemDistributor.dll"),
             Strings.LayerDescription,
-            config.Collections.Select(c => FlmFormTypes.RecordType(c.FormType)!).ToHashSet(StringComparer.Ordinal),
+            config.Collections.Select(c => FlmFormTypes.RecordType(c.FormType)!).Append("FormList").ToHashSet(StringComparer.Ordinal),
             new HashSet<string>(StringComparer.Ordinal) { "FormList" },
             new HashSet<string>(StringComparer.Ordinal) { "FormList" });
     }

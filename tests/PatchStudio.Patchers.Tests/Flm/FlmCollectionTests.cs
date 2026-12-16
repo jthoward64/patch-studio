@@ -49,7 +49,7 @@ public sealed class FlmCollectionTests
         var records = new Records(modlist, [onlyA, both, bare, onlyB, sword, spell]);
         records.Edits[onlyB.FormKey] = [new Edit(onlyB.FormKey, new AddKeyword(new RuntimeKeyword("KidMade")))];
         var layer = BuiltPatchers.Open("flm", modlist).RuntimeLayers.ShouldHaveSingleItem();
-        layer.Info.Reads.ShouldBe(["Armor", "Spell", "Weapon"], ignoreOrder: true);
+        layer.Info.Reads.ShouldBe(["Armor", "Spell", "Weapon", "FormList"], ignoreOrder: true);
         layer.Info.Stage.After.ShouldBe("po3_KeywordItemDistributor.dll");
         layer.Connect(records);
         IEnumerable<FormKey> Added(FormList list) => layer.ExpandDeclared(modlist.Context(list)).Select(e => ((AddToFormList)e.Change).Item);
@@ -130,7 +130,8 @@ public sealed class FlmCollectionTests
 
         var reads = BuiltPatchers.Open("flm", modlist).RuntimeLayers.Single().Info.Reads.ShouldNotBeNull();
 
-        reads.Count.ShouldBe(19);
+        reads.Count.ShouldBe(20);
+        reads.ShouldContain("FormList");
         reads.Except(Core.Records.RecordKinds.For(GameRelease.SkyrimSE).Select(k => k.Name)).ShouldBeEmpty();
     }
 

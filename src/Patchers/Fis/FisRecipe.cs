@@ -73,14 +73,13 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
     // a named leveled list names what it hands out: the tag of the first entry that shows one or would be suggested one
     private (string Tag, string Reason, RuleSource? Rule)? Listed(IRecordContext record, int depth, Rules rules)
     {
-        if (record.Record is not ILeveledItemGetter list || depth > ListDepth)
+        if (record.RecordType != "LeveledItem" || record.Items is not { } entries || depth > ListDepth)
         {
             return null;
         }
-        foreach (var entry in list.Entries ?? [])
+        foreach (var form in entries.Select(e => e.Item))
         {
-            if (entry.Data?.Reference.FormKey is not { } form
-                || (rules.Seen.Record(form, "Weapon") ?? rules.Seen.Record(form, "Armor") ?? rules.Seen.Record(form, "LeveledItem")) is not { } item)
+            if ((rules.Seen.Record(form, "Weapon") ?? rules.Seen.Record(form, "Armor") ?? rules.Seen.Record(form, "LeveledItem")) is not { } item)
             {
                 continue;
             }

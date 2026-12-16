@@ -30,3 +30,14 @@ public sealed record AddNamingRuleEntry(int Set, string Text, IReadOnlyList<Keyw
         return true;
     }
 }
+
+/// <summary>Naming rule entries as the rule sets they make.</summary>
+public static class NamingRuleNames
+{
+    /// <summary>The entries' sets, lowest first, each set's names in order.</summary>
+    public static IReadOnlyList<IReadOnlyList<NamingRuleName>> Sets(IEnumerable<AddNamingRuleEntry> entries) =>
+    [
+        .. entries.GroupBy(e => e.Set).OrderBy(g => g.Key)
+            .Select(g => (IReadOnlyList<NamingRuleName>)[.. g.OrderBy(e => e.Order).Select(e => new NamingRuleName(e.Text, e.Keywords))]),
+    ];
+}

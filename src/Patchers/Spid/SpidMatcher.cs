@@ -12,7 +12,8 @@ namespace PatchStudio.Patchers.Spid;
 /// <param name="modlist">The load order.</param>
 /// <param name="races">Each race as the frameworks before SPID leave it.</param>
 /// <param name="game">The build matching.</param>
-internal sealed class SpidMatcher(IModlistContext modlist, IReadOnlyDictionary<FormKey, IRecordContext> races, SpidGame game)
+/// <param name="records">Form lists as the frameworks before SPID leave them; the load order's when null.</param>
+internal sealed class SpidMatcher(IModlistContext modlist, IReadOnlyDictionary<FormKey, IRecordContext> races, SpidGame game, IRuntimeRecords? records = null)
 {
     private readonly ConcurrentDictionary<FormKey, SpidFilterForm> _types = [];
     private readonly ConcurrentDictionary<FormKey, SpidFilterForm[]> _members = [];
@@ -29,7 +30,7 @@ internal sealed class SpidMatcher(IModlistContext modlist, IReadOnlyDictionary<F
 
     /// <summary>A form list's members with their types, read once.</summary>
     public SpidFilterForm[] Members(FormKey list) => _members.GetOrAdd(list, l =>
-        modlist.Record(l, "FormList")?.Record is { } found ? [.. found.EnumerateFormLinks().Select(i => Classify(i.FormKey))] : []);
+        (records?.Record(l, "FormList") ?? modlist.Record(l, "FormList"))?.FormListItems is { } items ? [.. items.Select(Classify)] : []);
 
     /// <summary>The state an NPC is matched against while SPID distributes to it.</summary>
     /// <param name="npc">The NPC as Edits, earlier frameworks and SPID's distributions so far leave it.</param>

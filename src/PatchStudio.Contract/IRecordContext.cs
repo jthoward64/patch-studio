@@ -55,6 +55,16 @@ public interface IRecordContext
     /// <summary>The entries Edits add to a Fallout 4 instance naming rule, in the order they apply; empty before any Edit and for other records.</summary>
     IReadOnlyList<AddNamingRuleEntry> NamingRuleEntries => [];
 
+    /// <summary>A Fallout 4 instance naming rule's rule sets in order, the sets Edits add before its own, each set's names in order; null for other
+    /// records.</summary>
+    IReadOnlyList<IReadOnlyList<NamingRuleName>>? NamingRuleSets => null;
+
+    /// <summary>A form list's forms, in order; null for other records.</summary>
+    IReadOnlyList<FormKey>? FormListItems => null;
+
+    /// <summary>A leveled list's, container's, outfit's or NPC's inventory entries, in order; null for other records.</summary>
+    IReadOnlyList<RecordItem>? Items => null;
+
     /// <summary>A spell's, scroll's, enchantment's, ingestible's or ingredient's effects, in order; null for other records.</summary>
     IReadOnlyList<RecordEffect>? Effects { get; }
 

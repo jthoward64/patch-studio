@@ -23,6 +23,8 @@ internal enum RecordPart
     Ingredients,
     Conditions,
     NamingRuleEntries,
+    FormListItems,
+    Items,
 }
 
 /// <summary>A record's keywords, name, fields and slots as changes leave them, changed in place one change at a time.</summary>
@@ -70,6 +72,16 @@ internal sealed partial class RecordEdits(IRecordContext record)
     public IReadOnlyList<RecordCondition>? Conditions => _conditions ?? record.Conditions;
 
     private List<RecordCondition>? _conditions;
+
+    /// <summary>A form list's forms as changes leave them, copied from the record when first touched; null for other records.</summary>
+    public IReadOnlyList<FormKey>? FormListItems => _formList ?? record.FormListItems;
+
+    private List<FormKey>? _formList;
+
+    /// <summary>A list's entries as changes leave them, copied from the record when first touched; null for a record without them.</summary>
+    public IReadOnlyList<RecordItem>? Items => _items ?? record.Items;
+
+    private List<RecordItem>? _items;
 
     /// <summary>The lists changes touched, as they leave them.</summary>
     public Dictionary<RecordList, HashSet<FormKey>> Entries { get; } = [];
@@ -165,8 +177,13 @@ internal sealed partial class RecordEdits(IRecordContext record)
         }),
         RemoveCondition remove => ChangeConditions(c => c.RemoveAll(x => x.Unplaced == remove.Condition.Unplaced) > 0),
         AddNamingRuleEntry add => AddNamingEntry(add),
-        DistributeItem or RemoveItem or ClearItems or AddToFormList or RemoveFromFormList or FrameworkAction or HasTrait or NotTrait or RenameObjectTemplates
-            or CarryField => RecordPart.None,
+        AddToFormList add => ChangeFormList(l => Added(l, add.Item)),
+        RemoveFromFormList remove => ChangeFormList(l => l.RemoveAll(f => f == remove.Item) > 0),
+        DistributeItem item when !(item.Once && Holds(item.Item)) => ChangeItems(i => Added(i, Entry(item))),
+        RemoveItem { First: true } remove => ChangeItems(i => i.FindIndex(e => remove.Takes(e.Item, e.Level, e.Count)) is var at and >= 0 && Taken(i, at)),
+        RemoveItem remove => ChangeItems(i => i.RemoveAll(e => remove.Takes(e.Item, e.Level, e.Count)) > 0),
+        ClearItems => ChangeItems(i => i.RemoveAll(_ => true) > 0),
+        DistributeItem or FrameworkAction or HasTrait or NotTrait or RenameObjectTemplates or CarryField => RecordPart.None,
     };
 
     // an NPC keeps one number for a fixed level and thousandths of the player's; which of the two is set tells the flag
@@ -186,6 +203,38 @@ internal sealed partial class RecordEdits(IRecordContext record)
         (true, { } level, _) => Level(RecordField.LevelMult, NpcLevelNumber.AsMult((short)level)),
         (false, _, { } mult) => Level(RecordField.Level, NpcLevelNumber.AsLevel((float)mult)),
         _ => RecordPart.None,
+    };
+
+    private RecordPart ChangeFormList(Func<List<FormKey>, bool> change) =>
+        (_formList ??= record.FormListItems?.ToList()) is { } items && change(items) ? RecordPart.FormListItems : RecordPart.None;
+
+    private RecordPart ChangeItems(Func<List<RecordItem>, bool> change) =>
+        (_items ??= record.Items?.ToList()) is { } items && change(items) ? RecordPart.Items : RecordPart.None;
+
+    private static bool Added<T>(List<T> items, T item)
+    {
+        items.Add(item);
+        return true;
+    }
+
+    private static bool Taken(List<RecordItem> items, int at)
+    {
+        items.RemoveAt(at);
+        return true;
+    }
+
+    // a container's or NPC's counts summed in 32 bits, as the game counts what it holds; any entry of a list or outfit
+    private bool Holds(FormKey item) =>
+        Items is { } items && (record.RecordType is "Container" or "Npc"
+            ? items.Where(e => e.Item == item).Aggregate(0, (sum, e) => unchecked(sum + e.Count!.Value)) != 0
+            : items.Any(e => e.Item == item));
+
+    // shaped as the list's entries are: a leveled list's with level and count, a container's or NPC's with a count, an outfit's with neither
+    private RecordItem Entry(DistributeItem item) => record.RecordType switch
+    {
+        "LeveledItem" or "LeveledNpc" or "LeveledSpell" => new RecordItem(item.Item, item.Level, item.Count),
+        "Outfit" => new RecordItem(item.Item, null, null),
+        _ => new RecordItem(item.Item, null, item.Count),
     };
 
     private RecordPart ChangeIngredients(Func<List<RecordIngredient>, bool> change) =>

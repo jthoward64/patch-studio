@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
@@ -15,8 +14,9 @@ internal static class FlmSimulation
     /// <param name="rules">The rules in the order FLM applies them.</param>
     /// <param name="modlist">The lists as plugins leave them.</param>
     /// <param name="members">Each collection's members.</param>
+    /// <param name="records">The lists as the plugins, the project's Edits and the frameworks before FLM leave them; <paramref name="modlist"/>'s when null.</param>
     /// <returns>Each list's additions, in order, with the line that makes each.</returns>
-    public static IReadOnlyDictionary<FormKey, RuntimeEdit[]> Run(IReadOnlyList<Rule> rules, IModlistContext modlist, IReadOnlyDictionary<string, IReadOnlyList<FormKey>> members)
+    public static IReadOnlyDictionary<FormKey, RuntimeEdit[]> Run(IReadOnlyList<Rule> rules, IModlistContext modlist, IReadOnlyDictionary<string, IReadOnlyList<FormKey>> members, IRuntimeRecords? records = null)
     {
         var contents = new Dictionary<FormKey, HashSet<FormKey>>();
         var added = new Dictionary<FormKey, List<RuntimeEdit>>();
@@ -24,7 +24,7 @@ internal static class FlmSimulation
         {
             if (!contents.TryGetValue(list, out var forms))
             {
-                contents[list] = forms = modlist.Record(list, "FormList")?.Record is IFormListGetter found ? [.. found.Items.Select(i => i.FormKey)] : [];
+                contents[list] = forms = [.. (records?.Record(list, "FormList") ?? modlist.Record(list, "FormList"))?.FormListItems ?? []];
             }
             return forms;
         }

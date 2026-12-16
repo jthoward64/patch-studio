@@ -110,6 +110,14 @@ internal sealed class Fallout4RecordReader : IRecordReader
     public IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record) =>
         record is IFormListGetter list ? [.. list.Items.Select(i => i.FormKey)] : [];
 
+    public IReadOnlyList<IReadOnlyList<Contract.NamingRuleName>>? NamingRuleSets(IMajorRecordGetter record) =>
+        record is IInstanceNamingRulesGetter rules
+            ? [
+                .. rules.RuleSets.Select(set => (IReadOnlyList<Contract.NamingRuleName>)
+                    [.. (set.Names ?? []).Select(n => new Contract.NamingRuleName(n.Name?.String ?? "", [.. (n.Keywords ?? []).Select(k => new Contract.Edits.KeywordForm(k.FormKey))]))]),
+            ]
+            : null;
+
     public string? Type(IMajorRecordGetter record) => record switch
     {
         IWeaponGetter weapon => weapon.AnimationType.ToString(),

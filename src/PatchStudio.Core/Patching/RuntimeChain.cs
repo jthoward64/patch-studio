@@ -327,6 +327,7 @@ public sealed class RuntimeChain
     {
         private readonly Lock _gate = new();
         private ILookup<FormKey, AppliedEdit>? _seen;
+        private (long Version, Dictionary<string, Dictionary<FormKey, IRecordContext>> Records)? _byForm;
         // a version of its own for each lookup other than the current Edits, so reading those leaves what was read of the current ones be
         private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ILookup<FormKey, AppliedEdit>, System.Runtime.CompilerServices.StrongBox<long>> _aside = [];
         private long _version;
@@ -358,6 +359,29 @@ public sealed class RuntimeChain
                     _seen = all;
                 }
                 return _version;
+            }
+        }
+
+        public IRecordContext? Record(FormKey form, string recordType) =>
+            !reads.Contains(recordType)
+                ? throw new ArgumentException($"The layer does not name {recordType} among the types it reads", nameof(recordType))
+                : ByForm(recordType).GetValueOrDefault(form) is { } found ? chain.Handed(found, layer, chain.Current) : null;
+
+        // the type's records by form, read again once what the layer reads changes
+        private Dictionary<FormKey, IRecordContext> ByForm(string recordType)
+        {
+            var version = Version;
+            lock (_gate)
+            {
+                if (_byForm is not { } known || known.Version != version)
+                {
+                    _byForm = known = (version, []);
+                }
+                if (!known.Records.TryGetValue(recordType, out var byForm))
+                {
+                    known.Records[recordType] = byForm = recordsOf(recordType).ToDictionary(r => r.FormKey);
+                }
+                return byForm;
             }
         }
 

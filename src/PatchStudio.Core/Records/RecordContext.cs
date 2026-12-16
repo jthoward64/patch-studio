@@ -51,6 +51,19 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public IReadOnlySet<FormKey>? Entries(RecordList list) => RecordReaders.Of(record).Entries(record, list);
 
+    public IReadOnlyList<IReadOnlyList<NamingRuleName>>? NamingRuleSets => RecordReaders.Of(record).NamingRuleSets(record);
+
+    public IReadOnlyList<FormKey>? FormListItems => recordType == "FormList" ? RecordReaders.Of(record).FormListItems(record) : null;
+
+    // the game holds a leveled list's levels and counts unsigned
+    public IReadOnlyList<RecordItem>? Items => recordType switch
+    {
+        "LeveledItem" or "LeveledNpc" or "LeveledSpell" => [.. RecordReaders.Of(record).Contents(record).Select(e => new RecordItem(e.Item, (ushort)e.Level, (ushort)e.Count))],
+        "Container" or "Npc" => [.. RecordReaders.Of(record).Contents(record).Select(e => new RecordItem(e.Item, null, e.Count))],
+        "Outfit" => [.. RecordReaders.Of(record).Contents(record).Select(e => new RecordItem(e.Item, null, null))],
+        _ => null,
+    };
+
     public string? Trait(RecordTrait trait) => RecordReaders.Of(record).Trait(record, trait);
 
     public IReadOnlySet<FormKey>? EffectKeywords => _effectKeywords.Value;

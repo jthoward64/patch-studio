@@ -54,7 +54,7 @@ internal sealed class FisInstanceNames(IModlistContext modlist)
     private string? Prefix(IRecordContext record, Mutagen.Bethesda.Plugins.FormKey? link) =>
         link is { } form && modlist.Record(form, "InstanceNamingRules") is { } rule
             ? string.Join(' ', FisNamingSets.Of(rule)
-                .Select(set => set.FirstOrDefault(n => n.Keywords.All(k => FisNamingSets.Carries(record, k))).Text)
+                .Select(set => set.FirstOrDefault(n => n.Keywords.All(k => FisNamingSets.Carries(record, k)))?.Text)
                 .Where(t => !string.IsNullOrEmpty(t)))
             : null;
 

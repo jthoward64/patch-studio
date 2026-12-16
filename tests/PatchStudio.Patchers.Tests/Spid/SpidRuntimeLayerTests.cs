@@ -53,7 +53,7 @@ public sealed class SpidRuntimeLayerTests
             DeathItem = Gold001
             """;
         var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
-        layer.Info.Reads.ShouldBe(["Race"]);
+        layer.Info.Reads.ShouldBe(["Race", "FormList"], ignoreOrder: true);
         layer.Connect(new TestRecords(modlist, race));
 
         Keywords(layer, modlist, guard).ShouldBe(["SPID_A", "SPID_B", "SPID_E", "SPID_I", "SPID_J", "SPID_K"], ignoreOrder: true);

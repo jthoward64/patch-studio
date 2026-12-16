@@ -95,6 +95,22 @@ public sealed class SpidFallout4Tests
     }
 
     [Fact]
+    public void AFormListFilterReadsTheListAsTheProjectsEditsLeaveIt()
+    {
+        var list = _master.FormLists.AddNew("TownList");
+        var other = _master.Factions.AddNew("OtherTown");
+        var piper = AddNpc("Piper", "Piper Wright", _human, 10);
+        piper.Factions.Add(new RankPlacement { Faction = other.ToLink() });
+        var modlist = new TestModlist(GameRelease.Fallout4, _master);
+        modlist.Files["A_DISTR.ini"] = "Keyword = SPID_List|NONE|TownList";
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, _human, list) { Edits = [new Edit(list.FormKey, new AddToFormList(other.FormKey))] });
+
+        layer.Info.Reads.ShouldNotBeNull().ShouldContain("FormList");
+        Keywords([.. layer.ExpandDeclared(modlist.Context(piper)).Select(e => e.Change)]).ShouldBe(["SPID_List"]);
+    }
+
+    [Fact]
     public void WritesAnOutfitForAnNpcWithoutOneAndARuleGivingOutfitsThatReadBackAsWritten()
     {
         var rags = _master.Outfits.AddNew("Rags");

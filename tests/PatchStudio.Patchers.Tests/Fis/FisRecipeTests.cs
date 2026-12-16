@@ -121,6 +121,21 @@ public sealed class FisRecipeTests
     }
 
     [Fact]
+    public void ANamedLeveledListTakesTheTagOfAnItemTheProjectsEditsHandOutThroughIt()
+    {
+        var plain = Weapon("Plain Gun");
+        var shotgun = Weapon("Double-Barrel Shotgun", "ma_DoubleBarrelShotgun");
+        var outer = _mod.LeveledItems.AddNew("LL_Unique");
+        outer.OverrideName = "Kellogg's Shotgun";
+        outer.Entries = [Entry(plain)];
+        var modlist = Modlist();
+        var session = BuiltPatchers.Open("fis", modlist);
+        var edited = EffectiveContext.Of(modlist.Context(outer), [new Edit(outer.FormKey, new DistributeItem(shotgun.FormKey))], modlist);
+
+        session.Recipes.Single().Suggest(edited, RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Shotgun", "Hands out Double-Barrel Shotgun")]);
+    }
+
+    [Fact]
     public void TheRecipeDeclaresOnlyTagsFisDefines() =>
         BuiltPatchers.Open("fis", Modlist()).Recipes.Single().Traits.ShouldBe(Defined.Select(t => "fis:" + t), ignoreOrder: true);
 

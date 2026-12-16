@@ -65,6 +65,9 @@ internal interface IRecordReader
     /// <summary>A form list's forms; empty for other records.</summary>
     IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record);
 
+    /// <summary>A Fallout 4 instance naming rule's own rule sets in order, each set's names in order; null for other records.</summary>
+    IReadOnlyList<IReadOnlyList<Contract.NamingRuleName>>? NamingRuleSets(IMajorRecordGetter record) => null;
+
     /// <summary>An armor's or weapon's type, as <see cref="Records.ItemTypes"/> names it, or a Fallout 4 keyword's type; null for other records.</summary>
     string? Type(IMajorRecordGetter record);
 

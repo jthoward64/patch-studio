@@ -15,5 +15,9 @@ public sealed class TestRecords(TestModlist modlist, params IMajorRecordGetter[]
 
     public long Version => 0;
 
-    public IReadOnlyList<IRecordContext> All(string recordType) => [.. records.Where(r => r.GetType().Name == recordType).Select(modlist.Context)];
+    /// <summary>The Edits the records are handed with, as the project's would be.</summary>
+    public IReadOnlyList<Contract.Edits.Edit> Edits { get; init; } = [];
+
+    public IReadOnlyList<IRecordContext> All(string recordType) =>
+        [.. records.Where(r => r.GetType().Name == recordType).Select(r => (IRecordContext)Contract.Edits.EffectiveContext.Of(modlist.Context(r), Edits, modlist))];
 }

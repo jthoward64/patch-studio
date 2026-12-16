@@ -52,6 +52,22 @@ public sealed class FlmRuntimeLayerTests
     }
 
     [Fact]
+    public void SkipsAFormTheProjectsEditsAlreadyPutInTheList()
+    {
+        var iron = _master.Armors.AddNew("IronHelmet");
+        var steel = _master.Armors.AddNew("SteelArmor");
+        var target = List("PS_Target");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_FLM.ini"] = "FormList = PS_Target|IronHelmet,SteelArmor";
+        var layer = BuiltPatchers.Open("flm", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, target) { Edits = [new Edit(target.FormKey, new AddToFormList(iron.FormKey))] });
+
+        layer.Info.Reads.ShouldNotBeNull().ShouldContain("FormList");
+        Added(layer, modlist, target).ShouldBe([steel.FormKey]);
+    }
+
+    [Fact]
     public void ReadsLooseDataFolderConfigsInByteOrderThenTheFlmFolderAndAnAliasOnlyFromItsOwnAndLaterFiles()
     {
         var list = List("PS_List");

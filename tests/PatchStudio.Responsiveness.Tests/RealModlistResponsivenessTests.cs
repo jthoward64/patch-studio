@@ -418,6 +418,10 @@ public sealed class RealModlistResponsivenessTests
         });
         using var results = project.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
         using var notices = project.ShowNotice.RegisterHandler(context => context.SetOutput(Unit.Default));
+        // follow-on passes skipped, no other layer offered, a rerun kept
+        using var followOns = project.AskFollowOns.RegisterHandler(context => context.SetOutput(false));
+        using var offers = project.AskLayer.RegisterHandler(context => context.SetOutput(false));
+        using var keeping = project.AskRerunKeep.RegisterHandler(context => context.SetOutput(true));
         var count = Math.Min(RecipeRows, records.Rows.Count);
         List<RecordRowViewModel> spread = [.. Enumerable.Range(0, count).Select(i => records.Rows[i * records.Rows.Count / count])];
         // the first run that makes a layer is run again

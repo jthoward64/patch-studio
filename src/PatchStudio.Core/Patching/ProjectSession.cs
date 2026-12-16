@@ -50,7 +50,7 @@ public sealed class ProjectSession
         var installed = InstalledOutput.Find(data, project.OutputName(EspWriter.Id), project.Id);
         if (installed is not null)
         {
-            data = GameData.Load(source.Excluding([installed.Mod]), stages);
+            data = data.Excluding([installed.Mod]);
         }
         var session = new ProjectSession(data, project, patchers, stages, options, working, installed);
         stages.Done();

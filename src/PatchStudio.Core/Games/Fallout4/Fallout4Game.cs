@@ -57,8 +57,6 @@ internal sealed class Fallout4Game : IGame
 
     public bool Owns(IMajorRecordGetter record) => record is IFallout4MajorRecordGetter;
 
-    public string? HeaderDescription(IModGetter mod) => ((IFallout4ModGetter)mod).ModHeader.Description;
-
     public uint? BipedSlotFlags(IMajorRecordGetter record) => record switch
     {
         IArmorGetter armor => (uint)(armor.BipedBodyTemplate?.FirstPersonFlags ?? 0),

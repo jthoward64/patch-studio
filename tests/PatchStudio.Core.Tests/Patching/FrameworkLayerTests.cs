@@ -281,6 +281,34 @@ public sealed class FrameworkLayerTests
         session.OutputProblems.ShouldHaveSingleItem().ShouldBeOfType<PluginsAfterProject>().After.ShouldBe([ModKey.FromFileName("Later.esp")]);
     }
 
+    [Fact]
+    public void OpeningWithTheProjectsPluginInstalledScansTheModlistOnceAndSeesItAsALoadWithoutThatModWould()
+    {
+        using var tree = new TempTree();
+        var project = Project.New("Armor Patch", null);
+        Installed(tree, ProjectStamp.Description(project.Id));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/mods/Out/textures/out.dds", "out");
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/mods/Later/textures/later.dds", "later");
+        var source = TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n");
+        List<OpenStage> told = [];
+
+        var data = ProjectSession.Open(source, project, [], new Told(told)).Records.Data;
+
+        told.Count(s => s is OpenStage.ScanningFiles or OpenStage.ReadingLoadOrder or OpenStage.IndexingArchives).ShouldBe(3);
+        var without = GameData.Load(source.Excluding(["Out"]));
+        data.Source.Layers.ShouldBe(without.Source.Layers);
+        data.Loose.Files.Select(f => f.Path).ShouldBe(without.Loose.Files.Select(f => f.Path), ignoreOrder: true);
+        data.LoadOrder.Plugins.Select(p => (p.ModKey, p.Active, p.Problem)).ShouldBe(without.LoadOrder.Plugins.Select(p => (p.ModKey, p.Active, p.Problem)));
+        data.Archives.Archives.Select(a => a.FullPath).ShouldBe(without.Archives.Archives.Select(a => a.FullPath));
+        data.LoosePath("textures/later.dds").ShouldNotBeNull();
+        data.LoosePath("textures/out.dds").ShouldBeNull();
+    }
+
+    private sealed class Told(List<OpenStage> told) : IProgress<OpenStage>
+    {
+        public void Report(OpenStage value) => told.Add(value);
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("PatchStudio project 00000000-0000-0000-0000-000000000001")]

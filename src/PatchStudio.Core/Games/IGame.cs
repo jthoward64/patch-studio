@@ -51,9 +51,6 @@ internal interface IGame
     /// <summary>Its biped slots grouped by the part of the body they cover.</summary>
     IReadOnlyList<BipedSlotGroup> SlotGroups { get; }
 
-    /// <summary>The description in the plugin's header; null when it has none.</summary>
-    string? HeaderDescription(IModGetter mod);
-
     /// <summary>The biped slots a record takes, as a flag per slot from 30; null for a record without them.</summary>
     uint? BipedSlotFlags(IMajorRecordGetter record);
 

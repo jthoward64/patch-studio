@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Globalization;
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core.Export;
-using PatchStudio.Core.Games;
+using Mutagen.Bethesda.Plugins.Binary.Headers;
 using PatchStudio.Core.Modlists;
-using PatchStudio.Core.Modlists.Reading;
+using PatchStudio.Core.Modlists.LoadOrder;
 
 namespace PatchStudio.Core.Patching;
 
@@ -25,23 +26,24 @@ public sealed record InstalledOutput(string Mod, IReadOnlyList<ModKey> Plugins, 
     /// <param name="project">The project's <see cref="Projects.Project.Id"/>.</param>
     public static InstalledOutput? Find(GameData data, string name, Guid project)
     {
-        List<ModKey> active = [.. data.LoadOrder.Active.Select(p => p.ModKey)];
-        var reader = new PluginReader(data);
-        var game = KnownGames.For(data.Source.Release);
-        var plugins = active.Where(p => IsPart(p, name) && Stamped(reader, game, p, project)).ToList();
+        List<Plugin> active = [.. data.LoadOrder.Active];
+        var plugins = active.Where(p => IsPart(p.ModKey, name) && Stamped(p, data.Source.Release, project)).Select(p => p.ModKey).ToList();
         if (plugins.Count == 0 || !data.TryGet(plugins[0].FileName, out var file) || file.Source.Value is not DataFile { Layer.Mod: { } mod })
         {
             return null;
         }
-        var last = active.IndexOf(plugins[^1]);
-        return new InstalledOutput(mod.Name, plugins, [.. active.Skip(last + 1).Where(p => !IsPart(p, name))]);
+        var last = active.FindIndex(p => p.ModKey == plugins[^1]);
+        return new InstalledOutput(mod.Name, plugins, [.. active.Skip(last + 1).Select(p => p.ModKey).Where(p => !IsPart(p, name))]);
     }
 
-    private static bool Stamped(PluginReader reader, IGame game, ModKey plugin, Guid project)
-    {
-        using var mod = reader.Open(plugin);
-        return ProjectStamp.Names(game.HeaderDescription(mod), project);
-    }
+    private static bool Stamped(Plugin plugin, GameRelease release, Guid project) =>
+        plugin.File is { } file && ProjectStamp.Names(Untrusted.Try(() => DescriptionOf(new ModPath(plugin.ModKey, file.FullPath), release)), project);
+
+    // the header's description alone, read from the plugin's file
+    private static string? DescriptionOf(ModPath path, GameRelease release) =>
+        ModHeaderFrame.FromPath(path, release).Where(s => s.RecordType == Description).Select(s => s.AsString(Mutagen.Bethesda.Strings.DI.MutagenEncoding._1252)).FirstOrDefault();
+
+    private static readonly RecordType Description = new("SNAM");
 
     // the export's first part is the name itself, the others the name and their number from 2
     private static bool IsPart(ModKey plugin, string name) =>

@@ -34,6 +34,15 @@ public sealed class ArchiveIndex
     public static ArchiveIndex Build(DataSource source, DataFileIndex loose, PluginLoadOrder order) =>
         Build(LoadedArchives.Select(source, loose, order), archive => ArchiveContents.List(source.Release, archive));
 
+    /// <summary>The index of a source with fewer mods than this one's: this one when the same archives load, else built again.</summary>
+    public ArchiveIndex For(DataSource subset, DataFileIndex loose, PluginLoadOrder order)
+    {
+        var loaded = LoadedArchives.Select(subset, loose, order);
+        return loaded.Select(a => a.FullPath).SequenceEqual(Archives.Select(a => a.FullPath), StringComparer.Ordinal)
+            ? this
+            : Build(loaded, archive => ArchiveContents.List(subset.Release, archive));
+    }
+
     /// <param name="archives">Lowest priority first.</param>
     /// <param name="list">The paths inside an archive, or null when it cannot be read.</param>
     internal static ArchiveIndex Build(IReadOnlyList<DataFile> archives, Func<DataFile, IReadOnlyList<string>?> list)

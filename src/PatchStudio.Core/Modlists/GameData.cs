@@ -72,6 +72,18 @@ public sealed class GameData
         return new GameData(source, loose, loadOrder, archives);
     }
 
+    /// <summary>The same data without the named mods, from what this one scanned and read: its loose files, its plugins' masters and, while the same
+    /// archives load, their contents.</summary>
+    public GameData Excluding(IEnumerable<string> modNames)
+    {
+        var source = Source.Excluding(modNames);
+        var loose = Loose.ForLayersOf(source);
+        var loadOrder = LoadOrder.For(source, loose);
+        var archives = Archives.For(source, loose, loadOrder);
+        Logged(source, loose, loadOrder, archives);
+        return new GameData(source, loose, loadOrder, archives);
+    }
+
     private static void Logged(DataSource source, DataFileIndex loose, PluginLoadOrder loadOrder, ArchiveIndex archives)
     {
         var log = Log.For("Modlist");

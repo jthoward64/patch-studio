@@ -22,7 +22,21 @@ public sealed class PluginLoadOrder
     public IEnumerable<Plugin> Dropped => Plugins.Where(p => p.Enabled && p.Problem is not null);
 
     /// <summary>Implicit masters, then Creation Club plugins, then <c>plugins.txt</c>; each plugin needs its masters active above it.</summary>
-    public static PluginLoadOrder Build(DataSource source, DataFileIndex index)
+    public static PluginLoadOrder Build(DataSource source, DataFileIndex index) => Build(source, index, null);
+
+    /// <summary>The load order of a source with fewer mods than this one's, each plugin's masters read only where this order had not read its file.</summary>
+    public PluginLoadOrder For(DataSource subset, DataFileIndex index)
+    {
+        Dictionary<string, IReadOnlyList<ModKey>?> read = [with(StringComparer.Ordinal)];
+        foreach (var plugin in Plugins.Where(p => p.File is not null))
+        {
+            read[plugin.File!.Value.FullPath] = plugin.Problem == PluginProblem.Unreadable ? null : plugin.Masters;
+        }
+        return Build(subset, index, read);
+    }
+
+    // read: masters already read, by the plugin file's full path; null for one that did not read
+    private static PluginLoadOrder Build(DataSource source, DataFileIndex index, Dictionary<string, IReadOnlyList<ModKey>?>? read)
     {
         var (listings, official) = LoadOrderListings.Read(source, key => index.TryGet(key.FileName, out _));
         var files = new DataFile?[listings.Length];
@@ -32,7 +46,7 @@ public sealed class PluginLoadOrder
             if (index.TryGet(listings[i].ModKey.FileName, out var file))
             {
                 files[i] = file;
-                masters[i] = PluginMasters.Read(listings[i].ModKey, file, source.Release);
+                masters[i] = read is not null && read.TryGetValue(file.FullPath, out var known) ? known : PluginMasters.Read(listings[i].ModKey, file, source.Release);
             }
         });
 

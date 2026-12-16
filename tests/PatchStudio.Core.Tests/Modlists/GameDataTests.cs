@@ -54,7 +54,7 @@ public sealed class GameDataTests
             ["SKSE/PLUGINS/RULES/A.INI", "SKSE/PLUGINS/RULES/D.INI"]);
         data.FilesUnder("", nested: false).Select(p => p.ToUpperInvariant()).ShouldBe(["ROOT.INI"]);
         var resolver = new PatchStudio.Core.Records.RecordResolver(data, PatchStudio.Core.Records.RecordKinds.For(GameRelease.Fallout4));
-        var written = new PatchStudio.Core.Patching.WrittenFiles(
+        var written = PatchStudio.Core.Patching.OverlaidFiles.Written(
             new PatchStudio.Core.Patching.ModlistContext(data, resolver.Catalog(resolver.Kind("Keyword"))),
             new Dictionary<string, byte[]> { ["Mine_KID.ini"] = [], ["skse/x.ini"] = [] });
         written.FilesUnder("", nested: false).Select(p => p.ToUpperInvariant()).Order(StringComparer.Ordinal).ShouldBe(["MINE_KID.INI", "ROOT.INI"]);

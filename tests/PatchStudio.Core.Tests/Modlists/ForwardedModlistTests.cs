@@ -28,7 +28,7 @@ public sealed class ForwardedModlistTests
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
         modlist.Files["a_KID.ini"] = "a";
         modlist.Files["meshes/b.nif"] = "b";
-        IModlistContext context = new WrittenFiles(modlist, new Dictionary<string, byte[]> { ["meshes/c.nif"] = "c"u8.ToArray() });
+        IModlistContext context = OverlaidFiles.Written(modlist, new Dictionary<string, byte[]> { ["meshes/c.nif"] = "c"u8.ToArray() });
 
         context.FormsNamed("IronSword").ShouldBe([sword.FormKey]);
         context.Record(sword.FormKey, "Weapon")!.FormKey.ShouldBe(sword.FormKey);

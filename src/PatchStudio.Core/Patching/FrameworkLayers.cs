@@ -78,7 +78,7 @@ internal sealed class FrameworkLayers
             .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The modlist with every framework's files installed after every other mod.</summary>
-    public IModlistContext Over(IModlistContext modlist) => new WrittenFiles(modlist, _files.Values.SelectMany(f => f).ToDictionary(f => f.Key, f => f.Value, StringComparer.OrdinalIgnoreCase));
+    public IModlistContext Over(IModlistContext modlist) => OverlaidFiles.Written(modlist, _files.Values.SelectMany(f => f).ToDictionary(f => f.Key, f => f.Value, StringComparer.OrdinalIgnoreCase));
 
     /// <summary>Whether the rule is a line of these files, read back by its framework, rather than one installed.</summary>
     public bool Holds(RuleSource? rule) => rule is not null && _writerOf.ContainsKey(DataPath.Normalize(rule.Path));

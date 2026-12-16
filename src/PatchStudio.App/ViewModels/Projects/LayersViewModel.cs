@@ -507,7 +507,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             Sections =
             [
-                .. sections.Select(s => new LayerSectionRow(s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Target)
+                .. sections.Select(s => new LayerSectionRow(s.Target, WriterText.Target(s.Target, []))
                 {
                     Children = [.. s.Items.Reverse().Select(Row)],
                     Expansion = _expansion,
@@ -522,7 +522,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         Sections =
         [
             .. sections.Select(s => WithInstalled(new LayerSectionRow(
-                s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Writer is { } w ? WriterText.Name(w) : s.Target, Targets.FirstOrDefault(t => t.Target == s.Target))
+                s.Target, WriterText.Target(s.Target, session.Writers), Targets.FirstOrDefault(t => t.Target == s.Target))
             {
                 Children = [.. s.Items.Reverse().Select(Row)],
                 Expansion = _expansion,

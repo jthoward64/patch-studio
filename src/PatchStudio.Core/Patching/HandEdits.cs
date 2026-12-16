@@ -15,13 +15,19 @@ public sealed record HandEdits(ReplayResult Replay, string? Layer = null, bool O
     /// <summary>The IDs of the enabled layers the game applies after the one a step goes into.</summary>
     public IReadOnlySet<string> Above { get; init; } = new HashSet<string>(StringComparer.Ordinal);
 
-    /// <summary>The Edits a step into the active layer can change.</summary>
+    /// <summary>The Edits a step into the active layer can change, judged by the enabled layers below its place in the game order, whether or not it is
+    /// enabled itself.</summary>
     public static HandEdits Into(ReplayResult replay, Project project, LayerOrder order)
     {
+        ArgumentNullException.ThrowIfNull(project);
         var active = project.Active;
-        var enabled = project.Enabled(order);
-        var at = active is null ? -1 : enabled.ToList().FindIndex(l => l.Id == active.Id);
-        return new(replay, active?.Id, active is { Run: null }) { Above = enabled.Skip(at < 0 ? enabled.Count : at + 1).Select(l => l.Id).ToHashSet(StringComparer.Ordinal) };
+        var all = project.InGameOrder(order);
+        var at = active is null ? all.Count : all.ToList().FindIndex(l => l.Id == active.Id);
+        HashSet<string> enabled = [.. project.Enabled(order).Select(l => l.Id)];
+        return new(replay, active?.Id, active is { Run: null })
+        {
+            Above = all.Skip(at + 1).Where(l => enabled.Contains(l.Id)).Select(l => l.Id).ToHashSet(StringComparer.Ordinal),
+        };
     }
 
     /// <summary>Every Edit of the project's on the record as the layers through the one a step goes into leave it.</summary>

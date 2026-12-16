@@ -93,6 +93,19 @@ public sealed class ManualEditsTests
     }
 
     [Fact]
+    public void ADisabledActiveLayerIsJudgedByTheEnabledLayersBelowItsPlace()
+    {
+        var project = new Project(
+            "P", null, [new RulesLayer("low", "Low", EspWriter.Id), new RulesLayer("mid", "Mid", EspWriter.Id), new RulesLayer("high", "High", EspWriter.Id)],
+            [new LayerItem("low"), new LayerItem("mid", Enabled: false), new LayerItem("high")], "mid");
+
+        var hand = HandEdits.Into(ReplayResult.None, project, new LayerOrder([]));
+
+        hand.Layer.ShouldBe("mid");
+        hand.Above.ShouldBe(["high"]);
+    }
+
+    [Fact]
     public void AFieldShowsWhatEveryEditLeavesItArithmeticIncluded()
     {
         var plate = FakeRecords.Armor("ManualArithmeticPlate", "Plate");

@@ -97,6 +97,20 @@ public sealed class ProjectSaveTests
     }
 
     [Fact]
+    public void AGeneratedLayersRecordsDeletedFromTheFolderAreWrittenAgainOnTheNextSave()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("P");
+        var project = Generated();
+        ProjectFolder.Save(path, project);
+        Directory.Delete(Path.Combine(path, "runs", LayerXml.ContentHash(project.Layers.Single(l => l.Id == "run"))!), recursive: true);
+
+        ProjectFolder.Save(path, project);
+
+        ProjectFolder.Load(path).Unwrap().Project.Layers.Single(l => l.Id == "run").Carried.ShouldHaveSingleItem().FormKey.ShouldBe(Cuirass);
+    }
+
+    [Fact]
     public void TwoLayersHoldingTheSameContentAndRecordsShareItAndOneWhoseRecordsDifferDoesNot()
     {
         using var tree = new TempTree();

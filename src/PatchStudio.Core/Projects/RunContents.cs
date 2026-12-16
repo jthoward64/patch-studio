@@ -51,18 +51,21 @@ internal static class RunContents
     /// what is in place already is left.</summary>
     public static void Place(string runs, Staged staged)
     {
-        var file = Path.Combine(runs, staged.Name + ".xml");
-        if (File.Exists(file))
-        {
-            return;
-        }
         var folder = Path.Combine(runs, staged.Name);
         if (staged.Folder is { } written && !Directory.Exists(folder))
         {
             Directory.Move(written, folder);
         }
-        XmlFormat.Write(file, staged.Xml);
+        var file = Path.Combine(runs, staged.Name + ".xml");
+        if (!File.Exists(file))
+        {
+            XmlFormat.Write(file, staged.Xml);
+        }
     }
+
+    /// <summary>Whether the folder holds the layer's content whole under the name: its file, and its records and files when it has any.</summary>
+    public static bool Holds(string runs, string name, RulesLayer layer) =>
+        File.Exists(Path.Combine(runs, name + ".xml")) && ((layer.Carried.Count == 0 && layer.Files.Count == 0) || Directory.Exists(Path.Combine(runs, name)));
 
     /// <summary>Removes what the staging left that did not take its place; the folder is no save's in this process from then on.</summary>
     public static void Done(string staged)

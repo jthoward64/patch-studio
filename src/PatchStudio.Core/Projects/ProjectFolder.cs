@@ -144,7 +144,7 @@ public static class ProjectFolder
             Dictionary<RulesLayer, string> names = [with(ReferenceEqualityComparer.Instance)];
             foreach (var layer in project.Layers.Where(l => l.Run is not null))
             {
-                if (LayerXml.ContentHash(layer) is { } known && File.Exists(RunPath(folder, known)))
+                if (LayerXml.ContentHash(layer) is { } known && RunContents.Holds(runs, known, layer))
                 {
                     names[layer] = known;
                     continue;

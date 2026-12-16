@@ -109,5 +109,5 @@ public static class RuleExports
 
     private static List<Change> Changes(List<AppliedEdit> edits, FormKey record) => [.. edits.Where(e => e.Edit.Target == record).Select(e => e.Edit.Change)];
 
-    private static bool IsPlugin(IWriter writer) => writer.Info.Id is EspWriter.Id or SpriggitWriter.Id;
+    private static bool IsPlugin(IWriter writer) => writer.Info.Id == EspWriter.Id;
 }

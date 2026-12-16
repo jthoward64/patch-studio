@@ -19,7 +19,7 @@ public sealed partial class TranslationTests
     private static readonly string[] SameInEveryLanguage =
     [
         "Resources.SourceMo2", "Resources.SourceAmethyst", "Resources.SourceVortex", "Resources.FieldMo2Instance", "Resources.FieldPluginsFile",
-        "Resources.WindowTitle", "Resources.WriterSpriggit", "Resources.PreviewRecordEditorId", "Resources.PreviewRecordFormId", "Resources.FilterSourceEditorId",
+        "Resources.WindowTitle", "Resources.PreviewRecordEditorId", "Resources.PreviewRecordFormId", "Resources.FilterSourceEditorId",
         "OutfitKeywords.GroupBare", "OutfitKeywords.GroupCaekd", "OutfitKeywords.GroupOrf", "OutfitKeywords.GroupSla", "Vanilla.CategoryVATS",
         "Fis.ChoiceEcoWorkbenches", "Fis.ChoiceAwkcrWorkbenches",
     ];

@@ -38,12 +38,12 @@ public sealed class MissingModTraitsTests
         var session = SkyrimMo2.Open(modlist, Project.Of([]), SessionOptions.Default with { OffersMissing = true });
 
         session.Do([new ApplyTrait("outfit:AND_Bra", [top.FormKey])]);
-        session.Plan(ExportFormat.Plugin).MissingMasters(session.Modlist).ShouldBeEmpty();
+        session.Plan().MissingMasters(session.Modlist).ShouldBeEmpty();
         session.IntoNewLayer("kid");
         session.Do([new ApplyTrait("outfit:EroticArmor", [top.FormKey])]);
 
-        session.Plan(ExportFormat.Plugin).MissingMasters(session.Modlist).ShouldBeEmpty();
+        session.Plan().MissingMasters(session.Modlist).ShouldBeEmpty();
         session.Retype([session.Project.ActiveLayer!], EspWriter.Id);
-        session.Plan(ExportFormat.Plugin).MissingMasters(session.Modlist).ShouldBe([ModKey.FromFileName("SexLabAroused.esm")]);
+        session.Plan().MissingMasters(session.Modlist).ShouldBe([ModKey.FromFileName("SexLabAroused.esm")]);
     }
 }

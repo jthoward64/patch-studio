@@ -4,7 +4,6 @@
 using System.Diagnostics;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -98,7 +97,7 @@ public sealed class ProjectSessionConcurrencyTests
                     session.Contexts(kind, [record]);
                     session.Previews(record.FormKey);
                 }),
-                Worker(stride + 18, _ => session.Plan(ExportFormat.Plugin)),
+                Worker(stride + 18, _ => session.Plan()),
             }),
             // listing records alone, as each selection does before anything else
             .. ListingStrides.Select(stride => Worker(stride, n => session.Contexts(kind, Some(n)))),

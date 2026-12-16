@@ -2877,9 +2877,6 @@
   <data name="WriterPlugin" xml:space="preserve">
     <value>Plugin</value>
   </data>
-  <data name="WriterSpriggit" xml:space="preserve">
-    <value>Spriggit</value>
-  </data>
   <data name="ModlistVortex" xml:space="preserve">
     <value>{0} (Vortex)</value>
   </data>

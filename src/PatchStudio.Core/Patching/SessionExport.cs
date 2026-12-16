@@ -23,8 +23,8 @@ internal sealed class SessionExport
     private readonly EspWriter _plugin;
     private readonly GameRelease _release;
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<RulesLayer, Dictionary<FormKey, IMajorRecordGetter>> _carried = [];
-    // each state's plans by format and layout, worked out once while the state is current
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionState, System.Collections.Concurrent.ConcurrentDictionary<(ExportFormat, PluginLayout), Lazy<ExportPlan>>> _plans = [];
+    // each state's plans by layout, worked out once while the state is current
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionState, System.Collections.Concurrent.ConcurrentDictionary<PluginLayout, Lazy<ExportPlan>>> _plans = [];
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="resolver">Finds the load order's records.</param>
@@ -40,7 +40,7 @@ internal sealed class SessionExport
         _plugin = new EspWriter(_release, data.LoadOrder, data.Language, keys => resolver.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open,
             new PluginIds(() => _state().Project.Ids, () => _state().Project.LowerRange), project: () => _state().Project.Id,
             stored: (record, field) => Carrier(_state(), record, field));
-        OneLayout = BuiltIn(_plugin);
+        OneLayout = [_plugin];
     }
 
     /// <summary>The built-in plugin writer, then those the patchers contribute.</summary>
@@ -48,14 +48,12 @@ internal sealed class SessionExport
 
     private IReadOnlyList<IWriter> OneLayout { get; }
 
-    private IReadOnlyList<IWriter> BuiltIn(EspWriter plugin) => [plugin, new SpriggitWriter(plugin, _release, SpriggitCli.Find)];
+    public ExportPlan Plan() => Plan(_state(), PluginLayout.One);
 
-    public ExportPlan Plan(ExportFormat format) => Plan(format, _state(), PluginLayout.One);
-
-    /// <summary>What a plugin export in the format would need of its plugins; null when the Plugin target writes nothing.</summary>
-    public PluginShape? PluginShape(ExportFormat format)
+    /// <summary>What a plugin export would need of its plugins; null when the Plugin target writes nothing.</summary>
+    public PluginShape? PluginShape()
     {
-        var edits = Plan(format).Assignments.Where(a => IsPlugin(a.Writer)).SelectMany(a => a.Edits).Select(e => e.Edit).ToList();
+        var edits = Plan().Assignments.Where(a => a.Writer.Info.Id == EspWriter.Id).SelectMany(a => a.Edits).Select(e => e.Edit).ToList();
         return edits.Count == 0 ? null : _plugin.Shape(new WriteRequest(edits, _records.KnownRecords(), _modlist, new MemoryFiles(), "Shape"));
     }
 
@@ -67,8 +65,16 @@ internal sealed class SessionExport
     public ExportResult Export(ExportFormat format, IWrittenFiles output, PluginLayout? layout = null)
     {
         var state = _state();
-        var result = Exporter.Export(
-            Plan(format, state, layout ?? PluginLayout.One), _records.KnownRecords(), _modlist, output, w => state.Project.OutputName(IsPlugin(w) ? EspWriter.Id : w.Info.Id));
+        var written = new MemoryFiles();
+        var result = Exporter.Export(Plan(state, layout ?? PluginLayout.One), _records.KnownRecords(), _modlist, written, w => state.Project.OutputName(w.Info.Id));
+        if (format == ExportFormat.Spriggit)
+        {
+            result = SpriggitText.Convert(result, written, _release, SpriggitCli.Find());
+        }
+        foreach (var (path, bytes) in written.Files)
+        {
+            output.Write(path, bytes);
+        }
         var files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
         foreach (var (path, bytes) in state.Project.Enabled(state.Frameworks.Order).SelectMany(l => l.Files))
         {
@@ -85,16 +91,15 @@ internal sealed class SessionExport
         return _plugin.InMemory(new WriteRequest(edits, records, _modlist, new MemoryFiles(), ""));
     }
 
-    // each target's layers written by its writer alone, the Plugin target's as the format and layout say
-    private ExportPlan Plan(ExportFormat format, SessionState state, PluginLayout layout) =>
-        _plans.GetValue(state, static _ => []).GetOrAdd((format, layout), k => new(() => Planned(k.Item1, state, k.Item2), LazyThreadSafetyMode.PublicationOnly)).Value;
+    // each target's layers written by its writer alone, the Plugin target's as the layout says
+    private ExportPlan Plan(SessionState state, PluginLayout layout) =>
+        _plans.GetValue(state, static _ => []).GetOrAdd(layout, k => new(() => Planned(state, k), LazyThreadSafetyMode.PublicationOnly)).Value;
 
-    private ExportPlan Planned(ExportFormat format, SessionState state, PluginLayout layout)
+    private ExportPlan Planned(SessionState state, PluginLayout layout)
     {
         var edits = state.Replay.ByLayer;
         var writers = WritersOf(state.Frameworks.Patchers, layout);
-        IWriter? WriterOf(string target) =>
-            writers.FirstOrDefault(w => w.Info.Id == (target == EspWriter.Id && format == ExportFormat.Spriggit ? SpriggitWriter.Id : target));
+        IWriter? WriterOf(string target) => writers.FirstOrDefault(w => w.Info.Id == target);
         var targets = state.Project.Enabled(state.Frameworks.Order).GroupBy(l => l.Target).Select(t => (WriterOf(t.Key), (IReadOnlyList<AppliedEdit>)[.. t.SelectMany(l => edits[l.Id])]));
         return RuleExports.Lift(ExportPlan.For(targets, _records.KnownRecords()), state.Replay.Matched, _records.Of, _modlist);
     }
@@ -106,8 +111,6 @@ internal sealed class SessionExport
                 ? _carried.GetValue(held, static l => l.Carried.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey)).GetValueOrDefault(record)
                 : null;
 
-    private static bool IsPlugin(IWriter writer) => writer.Info.Id is EspWriter.Id or SpriggitWriter.Id;
-
     private IReadOnlyList<IWriter> WritersOf(PatcherSessions patchers, PluginLayout layout) =>
-        [.. layout == PluginLayout.One ? OneLayout : BuiltIn(_plugin.Laid(layout)), .. patchers.Writers];
+        [.. layout == PluginLayout.One ? OneLayout : [_plugin.Laid(layout)], .. patchers.Writers];
 }

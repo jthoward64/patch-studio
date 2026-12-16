@@ -30,7 +30,7 @@ public sealed record ExportPlan(IReadOnlyList<WriterAssignment> Assignments, IRe
     /// <remarks>Config files name such keywords harmlessly; a plugin missing a master does not load at all.</remarks>
     public IReadOnlyList<ModKey> MissingMasters(IModlistContext modlist) =>
     [
-        .. Assignments.Where(a => a.Writer.Info.Id is EspWriter.Id or SpriggitWriter.Id)
+        .. Assignments.Where(a => a.Writer.Info.Id == EspWriter.Id)
             .SelectMany(a => a.Edits).Select(e => e.Edit.Change).OfType<AddKeyword>().Select(a => a.Keyword).OfType<KeywordForm>()
             .Select(k => k.FormKey.ModKey).Where(m => !modlist.IsActive(m)).Distinct(),
     ];

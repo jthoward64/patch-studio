@@ -12,7 +12,6 @@ internal static class WriterText
     public static string Name(WriterInfo writer) => writer.Id switch
     {
         EspWriter.Id => Strings.WriterPlugin,
-        SpriggitWriter.Id => Strings.WriterSpriggit,
         _ => writer.DisplayName,
     };
 }

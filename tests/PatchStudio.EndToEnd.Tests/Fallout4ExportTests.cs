@@ -172,7 +172,7 @@ public sealed class Fallout4ExportTests
         ]);
         const string Path = "F4SE/Plugins/RobCo_Patcher/armor/Out/Rules.ini";
 
-        var plan = session.Plan(ExportFormat.Plugin);
+        var plan = session.Plan();
         var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
         plan.Rules.ShouldHaveSingleItem().Rule.Changes.ShouldBe([new AddKeyword(new KeywordForm(vendor))]);

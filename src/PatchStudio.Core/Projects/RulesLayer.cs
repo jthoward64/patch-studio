@@ -34,7 +34,7 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     public IReadOnlyList<MaskEntry> Mask { get; init; } = [];
 
     /// <summary>The ID of the framework writer that writes it, whose framework applies it in game; null when a plugin holds it.</summary>
-    public string? Framework => Target is Export.EspWriter.Id or Export.SpriggitWriter.Id ? null : Target;
+    public string? Framework => Target == Export.EspWriter.Id ? null : Target;
 
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>

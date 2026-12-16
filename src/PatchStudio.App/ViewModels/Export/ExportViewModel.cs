@@ -29,13 +29,11 @@ internal sealed class ExportViewModel : ReactiveObject
         Name = name;
         ModsDirectory = session.Records.Data.Source.ModsDirectory;
         var format = this.WhenAnyValue(e => e.Format).DistinctUntilChanged();
-        // each request says it is pending, then gives its result
-        var plans = format
-            .Select(f => Observable.FromAsync(() => Task.Run(() => Summarize(session, f)))
-                .Catch((Exception e) => Observable.Return(new PlanSummary([ProblemText.Of(e)], false)))
-                .Select(p => (PlanSummary?)p)
-                .StartWith((PlanSummary?)null));
-        Observable.Switch(plans)
+        // the request says it is pending, then gives its result
+        Observable.FromAsync(() => Task.Run(() => Summarize(session)))
+            .Catch((Exception e) => Observable.Return(new PlanSummary([ProblemText.Of(e)], false)))
+            .Select(p => (PlanSummary?)p)
+            .StartWith((PlanSummary?)null)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(p =>
             {
@@ -305,9 +303,9 @@ internal sealed class ExportViewModel : ReactiveObject
             : null;
     }
 
-    private static PlanSummary Summarize(ProjectSession session, ExportFormat format)
+    private static PlanSummary Summarize(ProjectSession session)
     {
-        var plan = session.Plan(format);
+        var plan = session.Plan();
         if (plan.Assignments.Count == 0 && plan.Rules.Count == 0 && plan.Unexpressed.Count == 0)
         {
             return new PlanSummary([Strings.ExportNothing], false);
@@ -322,7 +320,7 @@ internal sealed class ExportViewModel : ReactiveObject
         var missing = plan.MissingMasters(session.Modlist);
         return new PlanSummary(lines, plan.Assignments.Count > 0 || plan.Rules.Count > 0,
             missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, Punctuation.List(missing.Select(m => m.FileName.String))) : null,
-            session.PluginShape(format));
+            session.PluginShape());
     }
 
     private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, PluginLayout layout)

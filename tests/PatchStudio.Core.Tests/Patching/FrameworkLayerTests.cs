@@ -38,7 +38,7 @@ public sealed class FrameworkLayerTests
         (origin.Layer!, origin.Project, origin.Runtime.Framework, origin.Runtime.Rule.Line).ShouldBe(("f", written.Origin, Framework, 1));
         origin.Own()!.ByHand.ShouldBeTrue();
         session.Baseline(Game.Context(session, game.Boots)).ShouldBeEmpty();
-        session.Plan(ExportFormat.Plugin).Assignments.SelectMany(a => a.Edits).Select(e => e.Edit).ShouldBe([written.Edit]);
+        session.Plan().Assignments.SelectMany(a => a.Edits).Select(e => e.Edit).ShouldBe([written.Edit]);
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public sealed class FrameworkLayerTests
         session.Project.Active!.Rules.ShouldBeEmpty();
 
         var held = game.Open(Holding([Rule.For(tag)]));
-        held.Plan(ExportFormat.Plugin).Unexpressed.Select(e => e.Edit).ShouldBe([tag]);
+        held.Plan().Unexpressed.Select(e => e.Edit).ShouldBe([tag]);
         held.LayerProblems.OfType<LayerCannotExpress>().ShouldHaveSingleItem().Edits.ShouldBe([tag]);
     }
 

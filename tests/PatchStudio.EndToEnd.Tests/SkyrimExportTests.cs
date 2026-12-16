@@ -157,7 +157,7 @@ public sealed class SkyrimExportTests
         session.Do([new AddRule(new Rule(filter, [new AddKeyword(new KeywordForm(vendor))]))]);
         const string Path = "SKSE/Plugins/SkyPatcher/armor/Out/Rules.ini";
 
-        var plan = session.Plan(ExportFormat.Plugin);
+        var plan = session.Plan();
         var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         plan.Notes.ShouldBeEmpty();
@@ -202,7 +202,7 @@ public sealed class SkyrimExportTests
         session.Do([new AddRule(new Rule(filter, [new AddKeyword(new KeywordForm(vendor))]))]);
         const string Path = "Out_KID.ini";
 
-        var plan = session.Plan(ExportFormat.Plugin);
+        var plan = session.Plan();
         var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         // KID also reads each keyword on an enchantment's costliest effect
@@ -249,7 +249,7 @@ public sealed class SkyrimExportTests
         session.Do([new AddRule(new Rule(new AllOf([new RecordTypeIs("Npc"), hasGuard, new Negated(hasUndead)]), [new AddKeyword(new KeywordForm(marked))]))]);
         const string Path = "Out_DISTR.ini";
 
-        var plan = session.Plan(ExportFormat.Plugin);
+        var plan = session.Plan();
         var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         // SPID's string filters also match the race's keywords and an NPC named as the keyword
@@ -313,7 +313,7 @@ public sealed class SkyrimExportTests
         session.IntoNewLayer(writer);
         session.Do([new AddRule(new Rule(filter, [new AddKeyword(new KeywordForm(vendor))]))]);
 
-        var plan = session.Plan(ExportFormat.Plugin);
+        var plan = session.Plan();
         var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 
         // KID also reads the keyword on an enchantment's costliest effect; SkyPatcher matches the plugin's name in its case
@@ -347,7 +347,7 @@ public sealed class SkyrimExportTests
         session.IntoNewLayer("kid");
         session.Do([new AddRule(new Rule(filter, [new AddKeyword(new KeywordForm(game.Keyword("VendorItemArmor")))]))]);
 
-        var plan = session.Plan(ExportFormat.Plugin);
+        var plan = session.Plan();
 
         plan.Rules.ShouldBeEmpty();
         plan.Notes.ShouldHaveSingleItem();

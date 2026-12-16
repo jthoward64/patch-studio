@@ -823,7 +823,7 @@ public sealed class ProjectSession
         return new RecordOverview(EffectiveOf(state, context), KeywordSources.Of(context, Applied(state, context), Modlist));
     }
 
-    public ExportPlan Plan(ExportFormat format) => _export.Plan(format);
+    public ExportPlan Plan() => _export.Plan();
 
     /// <summary>Writes each target in use to a file under its output name; the places it gives forms are kept only through <see cref="Keep"/>.</summary>
     /// <param name="format">How the Plugin target is written.</param>
@@ -831,8 +831,8 @@ public sealed class ProjectSession
     /// <param name="layout">How the Plugin target lays its records out; null for one full plugin.</param>
     public ExportResult Export(ExportFormat format, IWrittenFiles output, PluginLayout? layout = null) => _export.Export(format, output, layout);
 
-    /// <summary>What a plugin export in the format would need of its plugins; null when the Plugin target writes nothing.</summary>
-    public PluginShape? PluginShape(ExportFormat format) => _export.PluginShape(format);
+    /// <summary>What a plugin export would need of its plugins; null when the Plugin target writes nothing.</summary>
+    public PluginShape? PluginShape() => _export.PluginShape();
 
     private static IReadOnlyList<AppliedEdit> RuntimeEffects(SessionState state, IRecordContext record) =>
         state.Frameworks.Runtime.Effects(record, state.Frameworks.Runtime.Layers.Count, state.Replay.EditsOn);

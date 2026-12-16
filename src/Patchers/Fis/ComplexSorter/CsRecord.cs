@@ -4,6 +4,7 @@
 using System.Globalization;
 using Mutagen.Bethesda.Plugins.Aspects;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Fis.ComplexSorter;
 
@@ -45,8 +46,10 @@ internal sealed class CsRecord(IRecordContext context, string signature, CsLinks
     /// <summary>The plugins whose own rule files apply, winner first.</summary>
     public IEnumerable<string> Sources => Winner == Master ? [Winner] : [Winner, Master];
 
-    /// <summary>Its keywords' editor IDs.</summary>
-    public IReadOnlySet<string> Keywords => field ??= (KeywordList.Resolve(this)?.EditorIds ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Its keywords' editor IDs, those Edits add that no plugin defines included.</summary>
+    public IReadOnlySet<string> Keywords => field ??= (KeywordList.Resolve(this)?.EditorIds ?? [])
+        .Concat(context is EffectiveContext effective ? effective.KeywordRefs.OfType<RuntimeKeyword>().Select(k => k.EditorId) : [])
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Its keywords as <c>plugin file:editor ID</c>, each by the plugin whose version of the keyword wins.</summary>
     public IReadOnlySet<string> KeywordsByFile => field ??= (KeywordList.Resolve(this)?.Items ?? [])

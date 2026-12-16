@@ -238,6 +238,19 @@ public sealed class FisComplexSorterActionTests
     }
 
     [Fact]
+    public void MovingRecipesReadsARecipesCategoriesAsEarlierLayersLeaveThem()
+    {
+        var food = _mod.Keywords.AddNew("RecipeFood");
+        var stimRecipe = Recipe("co_Stim", _mod.Ingestibles.AddNew("Gear_Stim"));
+        stimRecipe.Categories = [food.ToLink()];
+        var modlist = Modlist();
+        var move = BuiltPatchers.Open("fis", modlist).Recipes.Single(r => r.Type?.Id == RecipeType.MoveRecipes);
+
+        Traits(move, modlist, stimRecipe, [("move-aid", true)]).ShouldBe(["fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Utility"]);
+        Traits(move, modlist, stimRecipe, [("move-aid", true)], new ReplaceLinks(food.FormKey, _chemlab.FormKey)).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void TheSessionExpandsEveryActionTraitAppliedToARecordAsItsOwnEditsAre()
     {
         var suit = Suit("Gear_Suit");
@@ -540,8 +553,12 @@ public sealed class FisComplexSorterActionTests
         [.. recipe.Suggest(modlist.Context(record), RecipeAsks.Run() with { Settings = picked.ToDictionary(p => p.Name, p => p.Value) })];
 
     // the record as Edits of an earlier layer leave it
-    private static List<string> Traits(IRecipe recipe, TestModlist modlist, IMajorRecordGetter record, params Change[] changes) =>
-        [.. recipe.Suggest(EffectiveContext.Of(modlist.Context(record), changes.Select(c => new Edit(record.FormKey, c)), modlist), RecipeAsks.Run()).Select(s => s.Trait)];
+    private static List<string> Traits(IRecipe recipe, TestModlist modlist, IMajorRecordGetter record, params Change[] changes) => Traits(recipe, modlist, record, [], changes);
+
+    private static List<string> Traits(IRecipe recipe, TestModlist modlist, IMajorRecordGetter record, (string Name, object Value)[] picked, params Change[] changes) =>
+        [.. recipe.Suggest(
+            EffectiveContext.Of(modlist.Context(record), changes.Select(c => new Edit(record.FormKey, c)), modlist),
+            RecipeAsks.Run() with { Settings = picked.ToDictionary(p => p.Name, p => p.Value) }).Select(s => s.Trait)];
 
     private Armor Suit(string editorId)
     {

@@ -59,9 +59,12 @@ internal static class CsFields<T>
     public static CsField List(string name, string? signature, Func<T, IReadOnlyList<object>?> read, CsField item, CsEditKind? adds = null) =>
         new CsListField(name, signature, v => Of(v) is { } t ? read(t) : null, item, adds);
 
-    /// <summary>A list of keywords, such as a record's own or its attach parent slots; <c>edited</c> reads them as Edits leave the record.</summary>
+    /// <summary>
+    /// A list of keywords, such as a record's own, its attach parent slots or a recipe's categories; <c>edited</c> reads them as Edits leave the
+    /// record.
+    /// </summary>
     public static CsField Keywords(
-        string name, string? signature, Func<T, IReadOnlyList<IFormLinkGetter<IKeywordGetter>>?> read, CsField item, CsEditKind adds, Func<IRecordContext, IReadOnlySet<FormKey>?> edited) =>
+        string name, string? signature, Func<T, IReadOnlyList<IFormLinkGetter<IKeywordGetter>>?> read, CsField item, CsEditKind? adds, Func<IRecordContext, IReadOnlySet<FormKey>?> edited) =>
         new CsListField(
             name, signature,
             v => v is CsRecord record && edited(record.Context) is { } forms

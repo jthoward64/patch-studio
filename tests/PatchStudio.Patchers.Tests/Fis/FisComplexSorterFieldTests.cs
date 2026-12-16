@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Fis;
@@ -118,8 +119,43 @@ public sealed class FisComplexSorterFieldTests
         log.Lines.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void ConditionsReadAnItemsEffectsAndKeywordsAsEarlierLayersLeaveThem()
+    {
+        var beer = _items["ALCH"].Record;
+        var rads = _mod.MagicEffects.AddNew("RestoreRadsChem").FormKey;
+        var health = _mod.MagicEffects.Single(e => e.EditorID == "RestoreHealthFood").FormKey;
+        var modlist = Modlist();
+        modlist.Files[PackFile] = Header + "[Rules.ALCH]\nEFFECTS contains RestoreHealthFood = clothes\nEFFECTS contains RestoreRadsChem = hit\nKEYWORDS contains Gear_Runtime = hit\n" + TagSet;
+
+        Tag(modlist, beer, new AddEffect(rads, 1, 0, 0)).ShouldBe("Clothes");
+        Tag(modlist, beer, new RemoveEffect(health), new AddEffect(rads, 1, 0, 0)).ShouldBe("Hit");
+        Tag(modlist, beer, new RemoveEffect(health)).ShouldBeNull();
+        Tag(modlist, beer, new RemoveEffect(health), new AddKeyword(new RuntimeKeyword("Gear_Runtime"))).ShouldBe("Hit");
+    }
+
+    [Fact]
+    public void ConditionsReadAnArmorsAddonsAsEarlierLayersLeaveThem()
+    {
+        var (_, suit) = _items["ARMO"];
+        ((Armor)suit).Armatures[0].AddonIndex = 3;
+        var addon = ((Armor)suit).Armatures[0].ArmorAddon.FormKey;
+        var mutant = _mod.ArmorAddons.AddNew("Gear_MutantAA");
+        mutant.Race.SetTo(_mod.Races.Single(r => r.EditorID == "SuperMutantRace"));
+        var modlist = Modlist();
+        modlist.Files[PackFile] = Header + "[Rules.ARMO]\nSPECIAL:recordHasHumanRace = clothes\n\"Models\\[0]\\MODL\" contains Gear_MutantAA, \"Models\\[0]\\INDX\" numEquals 3 = hit\n" + TagSet;
+
+        Tag(modlist, suit).ShouldBe("Clothes");
+        Tag(modlist, suit, new ReplaceLinks(addon, mutant.FormKey)).ShouldBe("Hit");
+    }
+
     private static string? Tag(TestModlist modlist, IMajorRecordGetter item) =>
         BuiltPatchers.Open("fis", modlist).Recipes.Single().Suggest(modlist.Context(item), RecipeAsk.Shown).SingleOrDefault()?.Trait["fis:".Length..];
+
+    // the item as Edits of an earlier layer leave it
+    private static string? Tag(TestModlist modlist, IMajorRecordGetter item, params Change[] changes) =>
+        BuiltPatchers.Open("fis", modlist).Recipes.Single()
+            .Suggest(EffectiveContext.Of(modlist.Context(item), changes.Select(c => new Edit(item.FormKey, c)), modlist), RecipeAsk.Shown).SingleOrDefault()?.Trait["fis:".Length..];
 
     // a record of each type the theory reads, by name with the section sorting it, with the game master's forms at their own IDs so their runtime form IDs show in link text
     private Dictionary<string, (string Section, IMajorRecordGetter Record)> Items()

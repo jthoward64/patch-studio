@@ -66,9 +66,9 @@ internal static class CsSchema
             CsFields<IIngestibleGetter>.Link("Addiction", null, r => r.Addiction),
             CsFields<IIngestibleGetter>.Float("Addiction Chance", null, r => r.AddictionChance),
             CsFields<IIngestibleGetter>.Link("Sound - Consume", null, r => r.ConsumeSound)),
-        CsFields<IIngestibleGetter>.List("Effects", null, r => r.Effects,
-            CsFields<IEffectGetter>.Struct("Effect", null, e => e,
-                CsFields<IEffectGetter>.Link("EFID - Base Effect", "EFID", e => e.BaseEffect))),
+        new CsListField("Effects", null, v => (v as CsRecord)?.Context.Effects,
+            CsFields<RecordEffect>.Struct("Effect", null, e => e,
+                CsFields<RecordEffect>.Link<IMagicEffectGetter>("EFID - Base Effect", "EFID", e => e.Effect is { } form ? new FormLink<IMagicEffectGetter>(form) : null))),
     ];
 
     private static CsField[] Ammunition =>
@@ -91,7 +91,7 @@ internal static class CsSchema
         BipedBody<IArmorGetter>(r => r.BipedBodyTemplate?.FirstPersonFlags),
         CsFields<IArmorGetter>.Link("RNAM - Race", "RNAM", r => r.Race),
         CsFields<IArmorGetter>.Link("INRD - Instance Naming", "INRD", r => r.InstanceNaming, RecordLink.InstanceNamingRule),
-        CsFields<IArmorGetter>.List("Models", null, r => r.Armatures,
+        new CsListField("Models", null, Armatures,
             CsFields<IArmorAddonModelGetter>.Struct("Model", null, m => m,
                 CsFields<IArmorAddonModelGetter>.Number("INDX - Addon Index", "INDX", m => m.AddonIndex),
                 CsFields<IArmorAddonModelGetter>.Link("MODL - Armor Addon", "MODL", m => m.ArmorAddon))),
@@ -127,7 +127,7 @@ internal static class CsSchema
     [
         CsFields<IConstructibleObjectGetter>.Link("CNAM - Created Object", "CNAM", r => r.CreatedObject),
         CsFields<IConstructibleObjectGetter>.Link("BNAM - Workbench Keyword", "BNAM", r => r.WorkbenchKeyword, RecordLink.WorkbenchKeyword),
-        CsFields<IConstructibleObjectGetter>.List("FNAM - Category", "FNAM", r => r.Categories, Keyword),
+        CsFields<IConstructibleObjectGetter>.Keywords("FNAM - Category", "FNAM", r => r.Categories, Keyword, null, c => c.Entries(RecordList.Categories)),
     ];
 
     private static CsField[] Key =>
@@ -208,6 +208,36 @@ internal static class CsSchema
             CsFields<IWeaponGetter>.Float("Weight", null, r => r.Weight, RecordField.Weight),
             CsFields<IWeaponGetter>.Number("Value", null, r => r.Value, RecordField.Value)),
     ];
+
+    // as Edits leave the armor's addons
+    private static IReadOnlyList<object>? Armatures(object value) => value switch
+    {
+        CsRecord { Context: var context, Context.Record: IArmorGetter armor } when context.Entries(RecordList.ArmorAddons) is { } addons => Models(armor.Armatures, addons),
+        CsRecord { Context.Record: IArmorGetter armor } => armor.Armatures,
+        IArmorGetter armor => armor.Armatures,
+        _ => null,
+    };
+
+    // its own models for the addons it keeps, an added addon in place of a dropped one under that one's index, then any other added
+    private static List<object> Models(IReadOnlyList<IArmorAddonModelGetter> own, IReadOnlySet<FormKey> addons)
+    {
+        var known = own.Select(m => m.ArmorAddon.FormKey).ToHashSet();
+        var added = new Queue<FormKey>(addons.Where(a => !known.Contains(a)));
+        var models = new List<object>();
+        foreach (var model in own)
+        {
+            if (addons.Contains(model.ArmorAddon.FormKey))
+            {
+                models.Add(model);
+            }
+            else if (added.TryDequeue(out var form))
+            {
+                models.Add(new ArmorAddonModel { AddonIndex = model.AddonIndex, ArmorAddon = new FormLinkNullable<IArmorAddonGetter>(form) });
+            }
+        }
+        models.AddRange(added.Select(form => new ArmorAddonModel { ArmorAddon = new FormLinkNullable<IArmorAddonGetter>(form) }));
+        return models;
+    }
 
     // the struct's value is its flags, as Edits leave the record's slots
     private static CsStructField BipedBody<T>(Func<T, BipedObjectFlag?> flags)

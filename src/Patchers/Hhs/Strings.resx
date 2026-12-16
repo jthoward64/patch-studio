@@ -13,21 +13,21 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Heel heights HHS gives armors from text and JSON files and their meshes</value>
+    <value>HHS armor heel heights from text files, JSON files and meshes</value>
   </data>
   <data name="ProblemJson" xml:space="preserve">
-    <value>a JSON file HHS cannot parse; HHS skips it</value>
+    <value>JSON file cannot be parsed by HHS; skipped</value>
   </data>
   <data name="ProblemJsonValue" xml:space="preserve">
-    <value>an entry whose value is text, on which HHS fails; left out</value>
+    <value>text value not supported by HHS; entry excluded</value>
   </data>
   <data name="ProblemObjectMod" xml:space="preserve">
-    <value>an entry for an object mod's model, which PatchStudio does not tie to armors; left out</value>
+    <value>object mod model entries are not supported; excluded</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>A .txt beside each of an armor's meshes with the heel height HHS raises its wearer by</value>
+    <value>A .txt file beside each armor mesh, setting the HHS heel height</value>
   </data>
   <data name="WriterNoMesh" xml:space="preserve">
-    <value>{0}: every mesh of it is worn by another armor or given another height; no file written</value>
+    <value>{0}: no file written; every mesh is used by another armor or has another height</value>
   </data>
 </root>

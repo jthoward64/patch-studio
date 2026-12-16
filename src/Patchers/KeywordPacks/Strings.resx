@@ -25,37 +25,37 @@
     <value>ECO ammo conversion</value>
   </data>
   <data name="EcoConversionDescription" xml:space="preserve">
-    <value>Equipment and Crafting Overhaul's {0} converts weapons to this ammunition</value>
+    <value>Converts weapons to this ammunition (Equipment and Crafting Overhaul, {0})</value>
   </data>
   <data name="EcoEntryPoint" xml:space="preserve">
     <value>ECO entry point</value>
   </data>
   <data name="EcoEntryPointDescription" xml:space="preserve">
-    <value>Equipment and Crafting Overhaul's Equipment Enhancement slots on this item</value>
+    <value>Equipment Enhancement slots on this item (Equipment and Crafting Overhaul)</value>
   </data>
   <data name="NoteEnchanted" xml:space="preserve">
     <value>Enchanted</value>
   </data>
   <data name="NoteEnchantedDescription" xml:space="preserve">
-    <value>Armor or a weapon that carries an enchantment; OCF gives it to every enchanted one</value>
+    <value>Enchanted armor or weapon; OCF adds this to every enchanted item</value>
   </data>
   <data name="NoteHtDontManage" xml:space="preserve">
     <value>Don't manage this item</value>
   </data>
   <data name="NoteHtDontManageDescription" xml:space="preserve">
-    <value>Helmet Toggle leaves this headgear alone</value>
+    <value>Excluded from Helmet Toggle</value>
   </data>
   <data name="NoteHtWorkaround" xml:space="preserve">
     <value>Baldness workaround</value>
   </data>
   <data name="NoteHtWorkaroundDescription" xml:space="preserve">
-    <value>Helmet Toggle hides this character's headgear instead of taking it off, for hair worn as a wig</value>
+    <value>Helmet Toggle hides headgear instead of unequipping it; for hair worn as a wig</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>Not enchanted</value>
   </data>
   <data name="NoteNotEnchantedDescription" xml:space="preserve">
-    <value>Armor or a weapon without an enchantment; OCF gives it to every unenchanted one</value>
+    <value>Unenchanted armor or weapon; OCF adds this to every unenchanted item</value>
   </data>
   <data name="PatcherName" xml:space="preserve">
     <value>Keyword packs</value>
@@ -100,42 +100,42 @@
     <value>Treat as material</value>
   </data>
   <data name="HelpOcf" xml:space="preserve">
-    <value>Object Categorization Framework sorts items into categories that other mods use as conditions; nothing changes in game unless such a mod reads them.</value>
+    <value>Object Categorization Framework item categories, used as conditions by other mods. No in-game effect on their own.</value>
   </data>
   <data name="HelpWaccf" xml:space="preserve">
-    <value>Weapons Armor Clothing &amp; Clutter Fixes' own keywords for materials, matching sets and perks. The Perk Fists and Protective Clothing levels each give an item one level, of fist damage and of a clothing's armor rating.</value>
+    <value>Weapons Armor Clothing &amp; Clutter Fixes keywords for materials, matching sets and perks. An item takes one Perk Fists level (fist damage) and one Protective Clothing level (clothing armor rating).</value>
   </data>
   <data name="HelpSexLab" xml:space="preserve">
-    <value>SexLab leaves an item with No Strip on when it undresses actors for a scene, as wigs, ears and tails want.</value>
+    <value>SexLab does not remove No Strip items when undressing actors for a scene. Use for wigs, ears and tails.</value>
   </data>
   <data name="HelpHeels" xml:space="preserve">
-    <value>Each heels mod reads its own keyword here, for its walk animation, footsteps or effects, so an item may want several. How far the heel lifts the body comes from the mesh, not these.</value>
+    <value>Keywords used by heels mods for walk animations, footsteps or effects. An item may need several. Heel height comes from the mesh, not these keywords.</value>
   </data>
   <data name="HelpBoobies" xml:space="preserve">
-    <value>Gives items carrying these their own inventory icon through Inventory Injector: the plain part for clothing and jewelry, Light or Heavy matching the piece's weight class.</value>
+    <value>Inventory Injector icons. Use the plain keyword for clothing and jewelry, or the Light or Heavy keyword matching the armor's weight class.</value>
   </data>
   <data name="HelpHelmetToggle" xml:space="preserve">
-    <value>Helmet Toggle 2 takes headgear off and puts it back by situation, such as combat, interiors, weather and dialogue, for the player, followers and NPCs. Its settings treat hoods, masks and helmets apart by these keywords; a piece with neither hood nor mask counts as a helmet when it has Armor Helmet. Ignore Headgear leaves an item on, as circlets are.</value>
+    <value>Helmet Toggle 2 unequips and re-equips headgear by situation (combat, interiors, weather, dialogue) for the player, followers and NPCs. Its settings handle hoods, masks and helmets separately by these keywords. Armor Helmet items with neither hood nor mask keywords count as helmets. Ignore Headgear keeps an item equipped, like circlets.</value>
   </data>
   <data name="HelpWeaponTypes" xml:space="preserve">
-    <value>Mods and animation replacers read these to treat a weapon as a katana, spear, rapier and so on. Keep its vanilla type keyword too: the vanilla weapon perks check only those.</value>
+    <value>Used by mods and animation replacers to treat a weapon as a katana, spear, rapier and so on. Keep the vanilla type keyword: vanilla weapon perks check only those.</value>
   </data>
   <data name="HelpShieldTypes" xml:space="preserve">
-    <value>Mods and animation replacers read these to treat a shield as large, a buckler and so on.</value>
+    <value>Used by mods and animation replacers to treat a shield as large, a buckler and so on.</value>
   </data>
   <data name="HelpEatingAnimations" xml:space="preserve">
-    <value>Eating Animations and Sounds plays the animation and sound for the food named here when the item is eaten; an item takes one.</value>
+    <value>Eating Animations and Sounds animation and sound played when the item is eaten. One per item.</value>
   </data>
   <data name="HelpDlh" xml:space="preserve">
-    <value>Dynamic Looting and Harvesting picks the animation for harvesting the plant by these.</value>
+    <value>Selects the Dynamic Looting and Harvesting animation for harvesting the plant.</value>
   </data>
   <data name="HelpFpi" xml:space="preserve">
-    <value>First Person Interactions plays its animation for praying at a shrine or gathering firewood by these.</value>
+    <value>Selects the First Person Interactions animation for praying at a shrine or gathering firewood.</value>
   </data>
   <data name="HelpIi" xml:space="preserve">
-    <value>Immersive Interactions picks the animation for eating an ingredient by its size, from the first of these the ingredient carries.</value>
+    <value>Selects the Immersive Interactions eating animation by ingredient size. If an ingredient has several, the first listed applies.</value>
   </data>
   <data name="HelpIaf" xml:space="preserve">
-    <value>Immersive Animation Framework plays an animation when an item carrying one of these is used.</value>
+    <value>Immersive Animation Framework animations played when the item is used.</value>
   </data>
 </root>

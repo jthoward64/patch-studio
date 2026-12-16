@@ -16,16 +16,16 @@
     <value>Its form ID</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}, the first keyword with an icon in Wheeler's order</value>
+    <value>{0}, first keyword with an icon in Wheeler's order</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
-    <value>No custom icon matches</value>
+    <value>No matching custom icon</value>
   </data>
   <data name="OwnIcon" xml:space="preserve">
-    <value>Wheeler's own icon for its type</value>
+    <value>Wheeler's default icon for the type</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
-    <value>The icon Wheeler's wheel shows for the item, from loose files in {0}.</value>
+    <value>Item icon on Wheeler's wheel, from loose files in {0}.</value>
   </data>
   <data name="RowIcon" xml:space="preserve">
     <value>Icon</value>

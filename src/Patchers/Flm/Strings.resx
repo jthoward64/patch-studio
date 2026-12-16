@@ -16,19 +16,19 @@
     <value>Form list additions from installed _FLM.ini files</value>
   </data>
   <data name="ModEvent" xml:space="preserve">
-    <value>additions made only when another mod sends the event; kept as written, not simulated</value>
+    <value>added only when another mod sends the event; not simulated</value>
   </data>
   <data name="RuntimeForm" xml:space="preserve">
-    <value>a form by runtime form ID past the game's masters; it depends on load order, so it is kept as written, not simulated</value>
+    <value>runtime form ID outside the game's masters; depends on load order, not simulated</value>
   </data>
   <data name="RuntimeMember" xml:space="preserve">
-    <value>a form list or pair member by runtime form ID past the game's masters; it depends on load order, so it is left out</value>
+    <value>form list or pair member uses a runtime form ID outside the game's masters; excluded</value>
   </data>
   <data name="UnreadableId" xml:space="preserve">
-    <value>an ID FLM cannot read; FLM fails on it, so the line is left out</value>
+    <value>ID cannot be read by FLM; line excluded</value>
   </data>
   <data name="WorkingOutCollections" xml:space="preserve">
-    <value>Working out FormList Manipulator collections</value>
+    <value>Resolving FormList Manipulator collections</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>A _FLM.ini that adds forms to form lists in game</value>

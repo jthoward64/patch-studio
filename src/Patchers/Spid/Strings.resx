@@ -13,27 +13,27 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ActorValueFilters" xml:space="preserve">
-    <value>actor value filters, read from the NPC in game, so not simulated</value>
+    <value>actor value filters, not simulated</value>
   </data>
   <data name="ChanceRoll" xml:space="preserve">
-    <value>a chance roll, made per actor in game, so not simulated</value>
+    <value>per-actor chance roll, not simulated</value>
   </data>
   <data name="CountRange" xml:space="preserve">
-    <value>a count range, rolled per actor in game, so not simulated</value>
+    <value>per-actor count range, not simulated</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Keywords and items for NPCs from installed _DISTR.ini files</value>
+    <value>NPC keywords and items from installed _DISTR.ini files</value>
   </data>
   <data name="LeveledOrDead" xml:space="preserve">
-    <value>a leveled or dead trait, which is the actor's, so not simulated</value>
+    <value>leveled or dead trait filter, not simulated</value>
   </data>
   <data name="LinkedOrDeath" xml:space="preserve">
-    <value>a linked or death distribution, kept as written and not simulated</value>
+    <value>linked or death distribution, not simulated</value>
   </data>
   <data name="SkillFilters" xml:space="preserve">
-    <value>skill filters, which come from class and level in game, so not simulated</value>
+    <value>skill filters, not simulated</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>A _DISTR.ini that gives NPCs keywords, items, factions, perks, spells, packages and outfits in game</value>
+    <value>_DISTR.ini file for NPC keywords, items, factions, perks, spells, packages and outfits</value>
   </data>
 </root>

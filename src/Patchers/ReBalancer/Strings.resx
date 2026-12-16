@@ -16,13 +16,13 @@
     <value>Re-Balance Armor and Weapons</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Sets weapons' damage and armor's armor rating from rules over their keywords and names. Ported from matortheeternal's Re-Balancer xEdit script.</value>
+    <value>Sets weapon damage and armor rating from keyword and name rules. Ported from matortheeternal's Re-Balancer xEdit script.</value>
   </data>
   <data name="SettingRules" xml:space="preserve">
     <value>Rules</value>
   </data>
   <data name="SettingRulesDescription" xml:space="preserve">
-    <value>Read in order: a range sets the low and high value, a number scales the span. An item needs at least two matching rules.</value>
+    <value>Applied in order. Ranges set the low and high values; numbers scale the span. Items need at least two matching rules.</value>
   </data>
   <data name="ColumnCondition" xml:space="preserve">
     <value>Condition</value>
@@ -40,30 +40,30 @@
     <value>Text</value>
   </data>
   <data name="ColumnTextDescription" xml:space="preserve">
-    <value>The keyword's editor ID, or the text to find, matching case</value>
+    <value>Keyword editor ID or text to find (case-sensitive)</value>
   </data>
   <data name="ColumnValue" xml:space="preserve">
     <value>Value</value>
   </data>
   <data name="ColumnValueDescription" xml:space="preserve">
-    <value>A range such as 7-14, or a number such as 0.57 that scales the span</value>
+    <value>Range (such as 7-14) or span multiplier (such as 0.57)</value>
   </data>
   <data name="ColumnElse" xml:space="preserve">
     <value>Else</value>
   </data>
   <data name="ColumnElseDescription" xml:space="preserve">
-    <value>When this rule matches, skip the rules after it up to and including the next one without Else</value>
+    <value>On match, skip the following rules through the next one without Else</value>
   </data>
   <data name="SettingIgnoreOnePoint" xml:space="preserve">
-    <value>Ignore 1 point changes</value>
+    <value>Ignore changes of 1 point</value>
   </data>
   <data name="SettingIgnoreOnePointDescription" xml:space="preserve">
-    <value>Leave an item as it is unless its value changes by more than 1</value>
+    <value>Change values only if the difference is more than 1</value>
   </data>
   <data name="SettingIgnoreGameItems" xml:space="preserve">
-    <value>Ignore the game's own armor and weapons</value>
+    <value>Ignore game armor and weapons</value>
   </data>
   <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
-    <value>Leave items from the game's own plugins as they are</value>
+    <value>Exclude items from the game's plugins</value>
   </data>
 </root>

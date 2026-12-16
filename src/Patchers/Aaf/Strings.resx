@@ -16,7 +16,7 @@
     <value>Kept on during scenes</value>
   </data>
   <data name="KeptOnDescription" xml:space="preserve">
-    <value>AAF keeps armor with this keyword on through a scene, as {1} lists it ({0})</value>
+    <value>Armor with this keyword stays on during AAF scenes. Listed in {1} ({0})</value>
   </data>
   <data name="ProtectedEquipment" xml:space="preserve">
     <value>an AAF protected equipment file</value>

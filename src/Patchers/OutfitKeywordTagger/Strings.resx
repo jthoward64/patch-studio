@@ -13,24 +13,24 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ImporterDescription" xml:space="preserve">
-    <value>The keywords tagged on armors in game, from the installed Edits.json</value>
+    <value>In-game armor keyword tags from the installed Edits.json</value>
   </data>
   <data name="Merged" xml:space="preserve">
     <value>Merged with the {0} armors in the installed Edits.json; installing this file replaces it.</value>
   </data>
   <data name="NoArmor" xml:space="preserve">
-    <value>{0}: an armor in no plugin loaded</value>
+    <value>{0}: armor not found in loaded plugins</value>
   </data>
   <data name="NoKeyword" xml:space="preserve">
-    <value>{0}: {1} is no keyword loaded</value>
+    <value>{0}: keyword {1} not found in loaded plugins</value>
   </data>
   <data name="Unreadable" xml:space="preserve">
-    <value>Neither the installed Edits.json nor its backup can be read</value>
+    <value>Cannot read the installed Edits.json or its backup</value>
   </data>
   <data name="UnreadableNotWritten" xml:space="preserve">
-    <value>Neither the installed Edits.json nor its backup can be read, so nothing is written that would replace them</value>
+    <value>Cannot read the installed Edits.json or its backup; nothing written to avoid replacing them</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Edits.json, merged with the one installed; it replaces that file when installed.</value>
+    <value>Edits.json merged with the installed file; replaces it when installed.</value>
   </data>
 </root>

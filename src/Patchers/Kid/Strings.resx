@@ -13,22 +13,22 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="EmptyExclusiveGroup" xml:space="preserve">
-    <value>an empty exclusive group entry, which KID cannot parse</value>
+    <value>empty exclusive group entry; cannot be parsed by KID</value>
   </data>
   <data name="InvalidFilters" xml:space="preserve">
-    <value>invalid or missing filters, so KID skips the line</value>
+    <value>invalid or missing filters; line skipped by KID</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
     <value>Keywords from installed _KID.ini files</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>a keyword by runtime form ID; it depends on load order, so the line is not simulated</value>
+    <value>runtime form ID keyword; depends on load order, line not simulated</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
-    <value>a keyword KID cannot find or create, so it skips the line</value>
+    <value>keyword cannot be found or created by KID; line skipped</value>
   </data>
   <data name="UnparsableValue" xml:space="preserve">
-    <value>a value KID cannot parse, so it skips the line</value>
+    <value>value cannot be parsed by KID; line skipped</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>A _KID.ini that adds keywords in game; KID cannot remove keywords</value>

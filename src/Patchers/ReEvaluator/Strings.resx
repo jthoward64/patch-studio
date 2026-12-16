@@ -34,19 +34,19 @@
     <value>Else</value>
   </data>
   <data name="ColumnElseDescription" xml:space="preserve">
-    <value>When this rule matches, skip the rules after it up to and including the next one without Else</value>
+    <value>On match, skip the following rules through the next one without Else</value>
   </data>
   <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
-    <value>Leave items from the game's own plugins as they are</value>
+    <value>Exclude items from the game's plugins</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Re-Evaluate Item Values</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Sets the value of each item made at the forge from what its recipe's ingredients are worth, scaled by rules over its materials, perks, keywords and names. Ported from matortheeternal's Re-Evaluator xEdit script.</value>
+    <value>Sets forged item values from recipe ingredients, scaled by material, perk, keyword and name rules. Ported from matortheeternal's Re-Evaluator xEdit script.</value>
   </data>
   <data name="SettingRulesDescription" xml:space="preserve">
-    <value>Read in order: each rule that matches multiplies the value. With Else, the first match among a run of rules is the only one.</value>
+    <value>Applied in order; each match multiplies the value. In a run of Else rules, only the first match applies.</value>
   </data>
   <data name="ConditionHasItem" xml:space="preserve">
     <value>Recipe uses</value>
@@ -55,15 +55,15 @@
     <value>Recipe needs perk</value>
   </data>
   <data name="ColumnTextDescription" xml:space="preserve">
-    <value>The editor ID of the ingredient, perk or keyword, or the text to find, matching case</value>
+    <value>Ingredient, perk or keyword editor ID, or text to find (case-sensitive)</value>
   </data>
   <data name="ColumnMultiplier" xml:space="preserve">
     <value>Multiplier</value>
   </data>
   <data name="ColumnMultiplierDescription" xml:space="preserve">
-    <value>What the value is multiplied by when the rule matches, such as 2.5</value>
+    <value>Value multiplier on match, such as 2.5</value>
   </data>
   <data name="SettingIgnoreGameItems" xml:space="preserve">
-    <value>Ignore the game's own items</value>
+    <value>Ignore game items</value>
   </data>
 </root>

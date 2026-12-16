@@ -130,7 +130,7 @@
     <value>Male</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Top and pants tags that follow from what the armor's meshes cover, measured from the body's bones</value>
+    <value>Top and pants tags from armor mesh coverage, measured against body bones</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Skimpy Armor Keyword Resource (SAKR) tags from coverage</value>
@@ -139,7 +139,7 @@
     <value>Large armor over clothing, covering most of the upper body.</value>
   </data>
   <data name="NoteArmorTopBreast" xml:space="preserve">
-    <value>Covers only the breasts, leaving the rest of the upper body bare.</value>
+    <value>Covers only the breasts.</value>
   </data>
   <data name="NoteArmorTopLewd" xml:space="preserve">
     <value>Bikini-like armor barely covering the nipples.</value>
@@ -157,10 +157,10 @@
     <value>Covers most of the butt and the front.</value>
   </data>
   <data name="NotePantyThong" xml:space="preserve">
-    <value>Leaves much of the butt bare; the front stays covered.</value>
+    <value>Exposes much of the butt; covers the front.</value>
   </data>
   <data name="NotePantyGString" xml:space="preserve">
-    <value>Leaves the whole butt bare and barely covers the crotch.</value>
+    <value>Exposes the whole butt; barely covers the crotch.</value>
   </data>
   <data name="NoteBraNormal" xml:space="preserve">
     <value>Covers the breasts conservatively.</value>
@@ -178,7 +178,7 @@
     <value>Show much of the thighs but cover the butt.</value>
   </data>
   <data name="NotePantsHotPants" xml:space="preserve">
-    <value>So short they show the bottom of the butt.</value>
+    <value>Very short, exposing the bottom of the butt.</value>
   </data>
   <data name="NotePantsThong" xml:space="preserve">
     <value>Thong-shaped: cover the crotch and almost none of the butt.</value>
@@ -190,10 +190,10 @@
     <value>Ends well below the butt, showing much of the thighs.</value>
   </data>
   <data name="NoteSkirtMini" xml:space="preserve">
-    <value>Barely covers the butt, and shows it when bending over or running.</value>
+    <value>Barely covers the butt; exposes it when bending or running.</value>
   </data>
   <data name="NoteSkirtMicro" xml:space="preserve">
-    <value>Shows the bottom of the butt; any movement shows the butt and groin.</value>
+    <value>Exposes the bottom of the butt, and the butt and groin in motion.</value>
   </data>
   <data name="NoteTopFull" xml:space="preserve">
     <value>Covers the whole breast from the front, with no cleavage.</value>
@@ -235,21 +235,21 @@
     <value>Skin tight, outlining the body.</value>
   </data>
   <data name="Help" xml:space="preserve">
-    <value>SAKR works out whether a character is exposed (crotch or breasts for women, crotch for men) and a skimpy rating from 0 to 100 that other mods read. Clothing sits in layers, underwear under pants and tops under skirts under armor, and the outermost piece over an area decides it. Every piece over the crotch or breasts needs a keyword from one of these groups, and a piece over both takes one for each. Power armor always counts as fully dressed.</value>
+    <value>SAKR determines exposure (crotch or breasts for women, crotch for men) and a 0-100 skimpy rating used by other mods. Layers from inner to outer: underwear, tops and pants, skirts, armor. The outermost piece over an area decides it. Each piece over the crotch or breasts needs a keyword from the matching group, or one from each if it covers both. Power armor always counts as fully dressed.</value>
   </data>
   <data name="HelpArmor" xml:space="preserve">
-    <value>The outermost layer, over all clothing.</value>
+    <value>Outermost layer, over all clothing.</value>
   </data>
   <data name="HelpUnderwear" xml:space="preserve">
-    <value>The innermost layer, decided by anything worn over it.</value>
+    <value>Innermost layer; anything worn over it takes precedence.</value>
   </data>
   <data name="HelpOuterWear" xml:space="preserve">
-    <value>Over underwear and under skirts and armor.</value>
+    <value>Over underwear, under skirts and armor.</value>
   </data>
   <data name="HelpSkirt" xml:space="preserve">
-    <value>Over pants, so pants can stand for pantyhose under it.</value>
+    <value>Over pants. Pants can serve as pantyhose under a skirt.</value>
   </data>
   <data name="HelpAccessory" xml:space="preserve">
-    <value>Covers neither crotch nor breasts but changes the skimpy rating.</value>
+    <value>No crotch or breast coverage; affects the skimpy rating.</value>
   </data>
 </root>

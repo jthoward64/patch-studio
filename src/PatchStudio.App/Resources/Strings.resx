@@ -19,10 +19,10 @@
     <value>Object templates named {0}</value>
   </data>
   <data name="ChangeNamingEntryAll" xml:space="preserve">
-    <value>{0} for every item, in added rule set {1}</value>
+    <value>{0} (all items, added rule set {1})</value>
   </data>
   <data name="ChangeNamingEntry" xml:space="preserve">
-    <value>{0} for items with {1}, in added rule set {2}</value>
+    <value>{0} (items with {1}, added rule set {2})</value>
   </data>
   <data name="EditHeelHeight" xml:space="preserve">
     <value>Heel height</value>
@@ -46,10 +46,10 @@
     <value>_Cancel</value>
   </data>
   <data name="ModlistsReadOnly" xml:space="preserve">
-    <value>This modlists file was written by a newer PatchStudio. Changes cannot be saved.</value>
+    <value>This modlists file was saved by a newer version of PatchStudio. Changes cannot be saved.</value>
   </data>
   <data name="ModlistsIncomplete" xml:space="preserve">
-    <value>Fill in the source of every modlist before saving.</value>
+    <value>Set a source for every modlist before saving.</value>
   </data>
   <data name="ModlistNewName" xml:space="preserve">
     <value>New modlist</value>
@@ -112,7 +112,7 @@
     <value>Could not read this modlist: {0}</value>
   </data>
   <data name="PluginsFileMissing" xml:space="preserve">
-    <value>plugins.txt not found, so only the game's own and Creation Club plugins load.</value>
+    <value>plugins.txt not found. Only base game and Creation Club plugins are loaded.</value>
   </data>
   <data name="ColumnExclude" xml:space="preserve">
     <value>Exclude</value>
@@ -127,7 +127,7 @@
     <value>Nexus ID</value>
   </data>
   <data name="PluginMissing" xml:space="preserve">
-    <value>{0}: its mod is excluded</value>
+    <value>{0}: mod excluded</value>
   </data>
   <data name="PluginUnreadable" xml:space="preserve">
     <value>{0}: unreadable</value>
@@ -142,7 +142,7 @@
     <value>not in this modlist</value>
   </data>
   <data name="DroppedPluginsHeader" xml:space="preserve">
-    <value>Plugins the exclusions take out of the load order: {0}</value>
+    <value>Plugins removed by exclusions: {0}</value>
   </data>
   <data name="TextActivate" xml:space="preserve">
     <value>Activation text</value>
@@ -208,7 +208,7 @@
     <value>Create or open a project to start.</value>
   </data>
   <data name="ProjectReadOnly" xml:space="preserve">
-    <value>This project was written by a newer PatchStudio. Changes cannot be saved.</value>
+    <value>This project was saved by a newer version of PatchStudio. Changes cannot be saved.</value>
   </data>
   <data name="Reading" xml:space="preserve">
     <value>Reading {0}…</value>
@@ -217,10 +217,10 @@
     <value>Updating the project…</value>
   </data>
   <data name="WorkingOutRules" xml:space="preserve">
-    <value>Working out the project's rules…</value>
+    <value>Resolving project rules…</value>
   </data>
   <data name="UnreadablePlugins" xml:space="preserve">
-    <value>{0} plugins could not be read, so their records are missing.</value>
+    <value>{0} plugins could not be read. Their records are missing.</value>
   </data>
   <data name="ChooseModlistTitle" xml:space="preserve">
     <value>Choose a Modlist</value>
@@ -253,10 +253,10 @@
     <value>Record type</value>
   </data>
   <data name="RecordsPickType" xml:space="preserve">
-    <value>Pick a record type to list its records.</value>
+    <value>Select a record type</value>
   </data>
   <data name="InspectorEmpty" xml:space="preserve">
-    <value>Select a record to inspect it.</value>
+    <value>Select a record to inspect</value>
   </data>
   <data name="ColumnField" xml:space="preserve">
     <value>Field</value>
@@ -292,7 +292,7 @@
     <value>Run Re_cipes…</value>
   </data>
   <data name="MenuRerunStale" xml:space="preserve">
-    <value>Run _Stale Layers Again…</value>
+    <value>Rerun _Stale Layers…</value>
   </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Export…</value>
@@ -310,7 +310,7 @@
     <value>Record</value>
   </data>
   <data name="TraitsEmpty" xml:space="preserve">
-    <value>Select records to see the Traits that apply to them.</value>
+    <value>Select records to see their Traits</value>
   </data>
   <data name="TraitsNoneApply" xml:space="preserve">
     <value>No Traits apply to the selected records.</value>
@@ -322,7 +322,7 @@
     <value>Open in a New Editor Tab</value>
   </data>
   <data name="KeptTabTip" xml:space="preserve">
-    <value>Kept: does not follow the selection</value>
+    <value>Pinned tab, does not follow the selection</value>
   </data>
   <data name="EditsLayer" xml:space="preserve">
     <value>Edits</value>
@@ -337,7 +337,7 @@
     <value>Scanning mod files…</value>
   </data>
   <data name="OpenReadingLoadOrder" xml:space="preserve">
-    <value>Reading the load order…</value>
+    <value>Reading load order…</value>
   </data>
   <data name="OpenIndexingArchives" xml:space="preserve">
     <value>Indexing archives…</value>
@@ -346,7 +346,7 @@
     <value>Reading record types and keywords…</value>
   </data>
   <data name="OpenReplaying" xml:space="preserve">
-    <value>Applying the project's changes…</value>
+    <value>Applying project changes…</value>
   </data>
   <data name="ColumnType" xml:space="preserve">
     <value>Type</value>
@@ -367,13 +367,13 @@
     <value>{0}: {1} Edits</value>
   </data>
   <data name="ExportPlanRules" xml:space="preserve">
-    <value>{0}: {1} rules, matched in game</value>
+    <value>{0}: {1} runtime rules</value>
   </data>
   <data name="ExportPlanNotes" xml:space="preserve">
-    <value>{0} rules written record by record; the preview says why</value>
+    <value>{0} rules exported as individual record changes</value>
   </data>
   <data name="ExportUnexpressed" xml:space="preserve">
-    <value>{0} Edits left out: the chosen formats cannot write them</value>
+    <value>{0} Edits left out: cannot be written by the chosen formats</value>
   </data>
   <data name="ExportRun" xml:space="preserve">
     <value>_Export</value>
@@ -385,7 +385,7 @@
     <value>Wrote {0} files to {1}</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
-    <value>The project has no Edits yet.</value>
+    <value>No Edits to export</value>
   </data>
   <data name="ExportFailed" xml:space="preserve">
     <value>Export failed: {0}</value>
@@ -394,16 +394,16 @@
     <value>As _Spriggit text</value>
   </data>
   <data name="TraitsGivenBy" xml:space="preserve">
-    <value>Given in game by {0}, {1}</value>
+    <value>Set by {0}, {1}</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>Comes from the load order, so the project can't remove it</value>
+    <value>Game load order traits cannot be removed</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
-    <value>Given in game by {0}, {1}, from {2}</value>
+    <value>Set by {0}, {1}, from {2}</value>
   </data>
   <data name="TraitsGivenByMany" xml:space="preserve">
-    <value>Given in game by {0} rules</value>
+    <value>Set by {0} rules</value>
   </data>
   <data name="TraitsAppliedBy" xml:space="preserve">
     <value>Applied by {0}, {1}</value>
@@ -547,7 +547,7 @@
     <value>Starts disabled</value>
   </data>
   <data name="FlagCalculateFromAllLevels" xml:space="preserve">
-    <value>Calculate from all levels up to the player's</value>
+    <value>Calculate from all levels up to player level</value>
   </data>
   <data name="FlagCalculateForEachItem" xml:space="preserve">
     <value>Calculate for each item in count</value>
@@ -562,7 +562,7 @@
     <value>Auto-calculated stats</value>
   </data>
   <data name="FlagPcLevelMult" xml:space="preserve">
-    <value>Level follows the player's</value>
+    <value>Level scales with player</value>
   </data>
   <data name="FlagEssential" xml:space="preserve">
     <value>Essential</value>
@@ -580,7 +580,7 @@
     <value>Unique</value>
   </data>
   <data name="FlagDoesntAffectStealthMeter" xml:space="preserve">
-    <value>Ignored by the stealth meter</value>
+    <value>Does not affect stealth meter</value>
   </data>
   <data name="FlagUseTemplate" xml:space="preserve">
     <value>Uses its template</value>
@@ -685,7 +685,7 @@
     <value>Remove Manual Edits</value>
   </data>
   <data name="EditSkipped" xml:space="preserve">
-    <value>Skipped {0} of the selected records: no installed format can write that change on them.</value>
+    <value>Skipped {0} selected records: no installed format can write this change.</value>
   </data>
   <data name="EditInvalidNumber" xml:space="preserve">
     <value>{0}: not a number</value>
@@ -697,7 +697,7 @@
     <value>Unsaved Changes</value>
   </data>
   <data name="UnsavedMessage" xml:space="preserve">
-    <value>{0} has changes that are not saved.</value>
+    <value>{0} has unsaved changes.</value>
   </data>
   <data name="UnsavedSave" xml:space="preserve">
     <value>_Save</value>
@@ -727,10 +727,10 @@
     <value>Accept All</value>
   </data>
   <data name="SuggestionFollowsOn" xml:space="preserve">
-    <value>Follows from other suggestions</value>
+    <value>Based on other suggestions</value>
   </data>
   <data name="SuggestionClash" xml:space="preserve">
-    <value>Clashes with {0}; accept one of them</value>
+    <value>Conflicts with {0}; accept only one</value>
   </data>
   <data name="SuggestionRule" xml:space="preserve">
     <value>{0}, {1}</value>
@@ -754,19 +754,19 @@
     <value>{0} Rules…</value>
   </data>
   <data name="NewProjectStart" xml:space="preserve">
-    <value>How the project starts</value>
+    <value>Start with</value>
   </data>
   <data name="NewProjectFromScratch" xml:space="preserve">
     <value>_From scratch</value>
   </data>
   <data name="NewProjectImport" xml:space="preserve">
-    <value>_Import from game: take every installed patcher config it can into the project, to change and export as you choose</value>
+    <value>_Import from game: import all supported patcher configs</value>
   </data>
   <data name="RuleGroupsTitle" xml:space="preserve">
     <value>Choose Changes to Import</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>Select the changes to import. A file imported only in part keeps running in the editor, so its imported changes apply twice unless the project loads plugins only.</value>
+    <value>Select changes to import. Changes from partly imported files apply twice unless the project loads plugins only.</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>Changes</value>
@@ -787,10 +787,10 @@
     <value>Rules From a Folder…</value>
   </data>
   <data name="ReadingRuleFolder" xml:space="preserve">
-    <value>Reading the rules in {0}…</value>
+    <value>Reading rules in {0}…</value>
   </data>
   <data name="FolderTookIn" xml:space="preserve">
-    <value>Imported {0} rules from {1} files in {2}; {3} files were not imported in full.</value>
+    <value>Imported {0} rules from {1} files in {2}; {3} files were not fully imported.</value>
   </data>
   <data name="RuleImportAddFiles" xml:space="preserve">
     <value>Add _Files…</value>
@@ -799,16 +799,16 @@
     <value>Add {0} Rule Files</value>
   </data>
   <data name="RuleImportUnplaced" xml:space="preserve">
-    <value>{0} reads no file of this name</value>
+    <value>Unrecognized file name for {0}</value>
   </data>
   <data name="RuleImportReadsNothing" xml:space="preserve">
-    <value>{0} reads no rules from it in this load order</value>
+    <value>No {0} rules found for this load order</value>
   </data>
   <data name="RuleFoldersTitle" xml:space="preserve">
     <value>Choose {0} Folders</value>
   </data>
   <data name="RuleFoldersHint" xml:space="preserve">
-    <value>{0} reads rules from a folder per record type. Choose the folder each file goes in.</value>
+    <value>{0} uses a separate folder for each record type. Choose a folder for each file.</value>
   </data>
   <data name="RuleFoldersAll" xml:space="preserve">
     <value>Set all to:</value>
@@ -817,13 +817,13 @@
     <value>_Add Files</value>
   </data>
   <data name="ImportUnmatched" xml:space="preserve">
-    <value>{0} {1} rules match nothing in this load order and were left out.</value>
+    <value>{0} {1} rules with no matching records were skipped.</value>
   </data>
   <data name="RuleFolderHelpTitle" xml:space="preserve">
-    <value>Import Rules From a Folder</value>
+    <value>Import Rules From a Mod Folder</value>
   </data>
   <data name="RuleFolderHelpText" xml:space="preserve">
-    <value>Choose the mod's top folder, laid out as it would be in Data, with folders such as SKSE or meshes and files such as *_KID.ini. Each framework reads its rules from where it looks for them in game, so a folder deeper inside, such as SKSE/Plugins/SkyPatcher/armor, finds none.</value>
+    <value>Choose a mod folder (containing the files as they would deploy to Data). Each framework's rules are read from where it looks for them in game, so make sure the folder is structured correctly.</value>
   </data>
   <data name="RuleFolderHelpChoose" xml:space="preserve">
     <value>Choose _Folder…</value>
@@ -832,7 +832,7 @@
     <value>Importing installed rules…</value>
   </data>
   <data name="NewProjectTookIn" xml:space="preserve">
-    <value>Imported {0} rules from {1} files; {3} files were not imported in full. The rules keep applying in game until these mods are switched off in the mod manager: {2}.</value>
+    <value>Imported {0} rules from {1} files; {3} files were not fully imported. These mods stay active until disabled in the mod manager: {2}.</value>
   </data>
   <data name="RuleEditorNew" xml:space="preserve">
     <value>New Rule Over {0} Records</value>
@@ -841,19 +841,19 @@
     <value>Edit a Rule Over {0} Records</value>
   </data>
   <data name="RuleEditorMatches" xml:space="preserve">
-    <value>Matches {0} records as the load order leaves them.</value>
+    <value>Matches {0} records in the load order.</value>
   </data>
   <data name="RuleEditorHint" xml:space="preserve">
-    <value>Pick from each list; × takes an item back out. A keyword to add that no plugin defines goes under New keyword, and the export makes it.</value>
+    <value>Pick from each list; × removes an item. Keywords that no plugin defines are created at export time.</value>
   </data>
   <data name="RuleEditorAll" xml:space="preserve">
-    <value>Has every keyword of</value>
+    <value>Has all of these keywords</value>
   </data>
   <data name="RuleEditorAny" xml:space="preserve">
-    <value>Has a keyword of</value>
+    <value>Has any of these keywords</value>
   </data>
   <data name="RuleEditorNone" xml:space="preserve">
-    <value>Has no keyword of</value>
+    <value>Has none of these keywords</value>
   </data>
   <data name="RuleEditorName" xml:space="preserve">
     <value>Name contains</value>
@@ -868,10 +868,10 @@
     <value>Apply Traits</value>
   </data>
   <data name="RuleEditorSlots" xml:space="preserve">
-    <value>Takes a slot of</value>
+    <value>Uses any of these slots</value>
   </data>
   <data name="RuleEditorPlugins" xml:space="preserve">
-    <value>Defined by a plugin of</value>
+    <value>Defined by any of these plugins</value>
   </data>
   <data name="RuleEditorAtLeast" xml:space="preserve">
     <value>at least</value>
@@ -889,7 +889,7 @@
     <value>{0} stands for {1}</value>
   </data>
   <data name="RuleEditorTakeOut" xml:space="preserve">
-    <value>Take {0} out of the rule</value>
+    <value>Remove {0} from the rule</value>
   </data>
   <data name="RuleEditorSave" xml:space="preserve">
     <value>_Save</value>
@@ -907,25 +907,25 @@
     <value>Import From {0}</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>Imported changes become the project's own Edits, undone in one step. The mod keeps applying its own copy in game until it is turned off.</value>
+    <value>Changes are imported as Edits in one undo step. The original mod stays active until disabled.</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
     <value>Imported {0} Edits.</value>
   </data>
   <data name="RuleImportNone" xml:space="preserve">
-    <value>{0} has no installed rule files left to import.</value>
+    <value>No {0} rule files left to import.</value>
   </data>
   <data name="RuleImportTitle" xml:space="preserve">
     <value>Import {0} Rules</value>
   </data>
   <data name="RuleImportHint" xml:space="preserve">
-    <value>Select the files to import. Their rules move into the project, and an export writes them in the format chosen. The files keep applying in game until they are switched off in the mod manager.</value>
+    <value>Select files to import. The original files stay active until disabled in the mod manager.</value>
   </data>
   <data name="RuleImportPickAll" xml:space="preserve">
     <value>Import every file</value>
   </data>
   <data name="RuleImportDone" xml:space="preserve">
-    <value>Imported {0} rules from {1} files. The files keep applying in game until they are switched off in the mod manager.</value>
+    <value>Imported {0} rules from {1} files. The original files stay active until disabled in the mod manager.</value>
   </data>
   <data name="RuleImportFile" xml:space="preserve">
     <value>File</value>
@@ -955,10 +955,10 @@
     <value>Imported {0} Edits.</value>
   </data>
   <data name="ImportCarried" xml:space="preserve">
-    <value>Kept as written, not editable:</value>
+    <value>Not editable, kept unchanged:</value>
   </data>
   <data name="ImportHint" xml:space="preserve">
-    <value>Each record the plugin overrides becomes Edits against the version before it in the load order.</value>
+    <value>Record overrides in the plugin are imported as Edits against the previous version in the load order.</value>
   </data>
   <data name="PanelRecords" xml:space="preserve">
     <value>Records</value>
@@ -973,7 +973,7 @@
     <value>_Save Current</value>
   </data>
   <data name="LayoutsNewName" xml:space="preserve">
-    <value>Name for the current layout</value>
+    <value>Layout name</value>
   </data>
   <data name="LayoutsDelete" xml:space="preserve">
     <value>De_lete</value>
@@ -991,7 +991,7 @@
     <value>Standard</value>
   </data>
   <data name="LayoutStacked" xml:space="preserve">
-    <value>Records above the Editor</value>
+    <value>Records above Editor</value>
   </data>
   <data name="LayoutRecords" xml:space="preserve">
     <value>Records first</value>
@@ -1009,7 +1009,7 @@
     <value>Render Skin</value>
   </data>
   <data name="Mesh3DShowSkinTip" xml:space="preserve">
-    <value>Draw skin with its own textures instead of the checkered pattern</value>
+    <value>Use the game's skin textures instead of a checkerboard pattern</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
     <value>Show Coverage Rays</value>
@@ -1021,7 +1021,7 @@
     <value>Model</value>
   </data>
   <data name="ModelNone" xml:space="preserve">
-    <value>No mesh draws this record.</value>
+    <value>No mesh for this record</value>
   </data>
   <data name="ModelTextureMissing" xml:space="preserve">
     <value>Not in the data folder.</value>
@@ -1036,13 +1036,13 @@
     <value>Men</value>
   </data>
   <data name="OutfitWomenTip" xml:space="preserve">
-    <value>Answer as women wear it</value>
+    <value>Set answers for women</value>
   </data>
   <data name="OutfitMenTip" xml:space="preserve">
-    <value>Answer as men wear it</value>
+    <value>Set answers for men</value>
   </data>
   <data name="OutfitMenNothing" xml:space="preserve">
-    <value>Nothing shows on men: no men's mesh</value>
+    <value>No male meshes</value>
   </data>
   <data name="OutfitCardOutfit" xml:space="preserve">
     <value>Outfit</value>
@@ -1066,19 +1066,19 @@
     <value>Sync</value>
   </data>
   <data name="OutfitSyncTip" xml:space="preserve">
-    <value>Write each answer for women and men alike</value>
+    <value>Apply answers to both women and men</value>
   </data>
   <data name="OutfitAuto" xml:space="preserve">
     <value>_Auto</value>
   </data>
   <data name="OutfitAutoTip" xml:space="preserve">
-    <value>Take every answer coverage suggests, as one undo step</value>
+    <value>Apply all coverage suggestions as one undo step</value>
   </data>
   <data name="OutfitReset" xml:space="preserve">
     <value>_Reset</value>
   </data>
   <data name="OutfitResetTip" xml:space="preserve">
-    <value>Take the selected records' outfit keywords back to what the load order gives, as one undo step</value>
+    <value>Reset outfit keywords to load order values</value>
   </data>
   <data name="OutfitReading" xml:space="preserve">
     <value>Reading the outfit…</value>
@@ -1087,10 +1087,10 @@
     <value>Outfit</value>
   </data>
   <data name="OutfitViewTip" xml:space="preserve">
-    <value>Say what the selected outfits are, in every outfit vocabulary installed at once</value>
+    <value>Identify outfits in all installed outfit vocabularies</value>
   </data>
   <data name="OutfitNothing" xml:space="preserve">
-    <value>No outfit vocabulary installed applies to the selected records.</value>
+    <value>No installed outfit vocabulary applies to the selected records.</value>
   </data>
   <data name="PresetGroupSex" xml:space="preserve">
     <value>Worn by</value>
@@ -1159,10 +1159,10 @@
     <value>A very tight leotard</value>
   </data>
   <data name="PresetStateTipSeeThrough" xml:space="preserve">
-    <value>See-through clothes, little different from naked</value>
+    <value>See-through clothing, nearly naked</value>
   </data>
   <data name="PresetStateTipLookCurtain" xml:space="preserve">
-    <value>A curtain over an otherwise bare body; flashes without underwear</value>
+    <value>Curtain over bare body; flashes without underwear</value>
   </data>
   <data name="PresetStateTipRubber" xml:space="preserve">
     <value>Skin-tight rubber or latex</value>
@@ -1450,7 +1450,7 @@
     <value>Apply preset…</value>
   </data>
   <data name="PresetsTip" xml:space="preserve">
-    <value>Set common keywords at once, as one change you can undo (Ctrl+K)</value>
+    <value>Apply common keywords as one undo step (Ctrl+K)</value>
   </data>
   <data name="PresetsEdit" xml:space="preserve">
     <value>Edit Presets…</value>
@@ -1480,7 +1480,7 @@
     <value>None</value>
   </data>
   <data name="PresetsHelp" xml:space="preserve">
-    <value>A preset sets each part to what it says and takes off what the project put on that part before; parts left as is are not touched. Keywords the plugins themselves give stay.</value>
+    <value>A preset overrides existing selections for anything it defines. Other traits are not changed.</value>
   </data>
   <data name="ChipMissing" xml:space="preserve">
     <value>Not in this project: {0}</value>
@@ -1489,19 +1489,19 @@
     <value>Saved Filters</value>
   </data>
   <data name="SavedFiltersTip" xml:space="preserve">
-    <value>Save the current filters by name, or apply filters saved before</value>
+    <value>Save or apply named filters</value>
   </data>
   <data name="SavedFilterName" xml:space="preserve">
-    <value>Name for the current filters</value>
+    <value>Filter name</value>
   </data>
   <data name="SavedFilterSave" xml:space="preserve">
     <value>Save</value>
   </data>
   <data name="SavedFiltersNone" xml:space="preserve">
-    <value>No saved filters yet</value>
+    <value>No saved filters</value>
   </data>
   <data name="SavedFilterApply" xml:space="preserve">
-    <value>Apply {0} in place of the current filters</value>
+    <value>Replace current filters with {0}</value>
   </data>
   <data name="SavedFilterDelete" xml:space="preserve">
     <value>Delete {0}</value>
@@ -1510,7 +1510,7 @@
     <value>Link Camera</value>
   </data>
   <data name="Mesh3DLinkCameraTip" xml:space="preserve">
-    <value>Turn and zoom with the other 3D views whose camera is linked</value>
+    <value>Sync rotation and zoom with other linked 3D views</value>
   </data>
   <data name="MenuPanelNewMesh3D" xml:space="preserve">
     <value>New 3D Vie_w</value>
@@ -1525,7 +1525,7 @@
     <value>Lock</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
-    <value>Keep showing this record when another is selected</value>
+    <value>Keep this record shown when the selection changes</value>
   </data>
   <data name="PanelCopy" xml:space="preserve">
     <value>{0} ({1})</value>
@@ -1534,10 +1534,10 @@
     <value>Texture to view</value>
   </data>
   <data name="TextureNone" xml:space="preserve">
-    <value>This record's meshes name no textures.</value>
+    <value>No textures in this record's meshes</value>
   </data>
   <data name="TextureSize" xml:space="preserve">
-    <value>{0} x {1} pixels; the wheel zooms, dragging pans.</value>
+    <value>{0} x {1} pixels. Scroll to zoom, drag to pan.</value>
   </data>
   <data name="IconNoFrame" xml:space="preserve">
     <value>{0} has no frame labelled {1}.</value>
@@ -1546,7 +1546,7 @@
     <value>Previews</value>
   </data>
   <data name="PreviewsNone" xml:space="preserve">
-    <value>No installed patcher shows how a mod presents this record.</value>
+    <value>No previews for this record.</value>
   </data>
   <data name="MenuResetLayout" xml:space="preserve">
     <value>_Reset Panel Layout</value>
@@ -1558,16 +1558,16 @@
     <value>_Panels</value>
   </data>
   <data name="ExportZip" xml:space="preserve">
-    <value>As one ._zip archive</value>
+    <value>Export as ._zip archive</value>
   </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>P_review Output</value>
   </data>
   <data name="ExportPreviewBinary" xml:space="preserve">
-    <value>{0}: binary file, {1:N0} bytes. Open it in xEdit to read it.</value>
+    <value>{0}: binary file, {1:N0} bytes. Open in xEdit to view.</value>
   </data>
   <data name="ExportPreviewFiles" xml:space="preserve">
-    <value>Files the export writes</value>
+    <value>Files to be written</value>
   </data>
   <data name="ExportModFolder" xml:space="preserve">
     <value>Use _Mod Folder</value>
@@ -1576,7 +1576,7 @@
     <value>This is the mod manager's mods folder. Choose a mod folder inside it.</value>
   </data>
   <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Mod managers do not read a mod from a .zip in its folder. Export loose files instead.</value>
+    <value>Mod managers cannot read a .zip inside a mod folder. Export loose files instead.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>_Settings</value>
@@ -1591,7 +1591,7 @@
     <value>_Defaults</value>
   </data>
   <data name="SettingsUnapplied" xml:space="preserve">
-    <value>The settings have changes that are not applied.</value>
+    <value>Unapplied settings changes</value>
   </data>
   <data name="SettingsGeneral" xml:space="preserve">
     <value>General</value>
@@ -1609,7 +1609,7 @@
     <value>Language</value>
   </data>
   <data name="SettingsLanguageTip" xml:space="preserve">
-    <value>Takes effect the next time PatchStudio starts.</value>
+    <value>Requires restart</value>
   </data>
   <data name="LanguageSystem" xml:space="preserve">
     <value>System default</value>
@@ -1624,10 +1624,10 @@
     <value>C_lear Caches</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>Delete what PatchStudio built from your modlists, such as coverage; it is rebuilt when needed</value>
+    <value>Delete cached data such as coverage</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
-    <value>{0} files are in use and were kept</value>
+    <value>{0} files in use could not be deleted</value>
   </data>
   <data name="SexMale" xml:space="preserve">
     <value>Male</value>
@@ -1639,7 +1639,7 @@
     <value>Patchers</value>
   </data>
   <data name="PatchersHint" xml:space="preserve">
-    <value>Changes apply to projects opened from now on.</value>
+    <value>Changes apply to newly opened projects.</value>
   </data>
   <data name="PatchersFailedHeader" xml:space="preserve">
     <value>Could not load:</value>
@@ -1663,22 +1663,22 @@
     <value>_Traits for mods that aren't installed</value>
   </data>
   <data name="PatchersOffersMissingHint" xml:space="preserve">
-    <value>Where a patcher knows a mod's keywords without it, offers them anyway, so a patch can serve that mod too. They do nothing in game until the mod is installed.</value>
+    <value>Allows patches to cover mods that are not installed. Their keywords have no effect until the mod is installed.</value>
   </data>
   <data name="PatchersCoverageHint" xml:space="preserve">
-    <value>Measures what armor covers from its meshes. Needs 5-10 GB of RAM and some video memory on large modlists.</value>
+    <value>Measures armor coverage from meshes. Large modlists need 5-10 GB of RAM and some video memory.</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
     <value>Group Records Sharing Meshes</value>
   </data>
   <data name="RecordsStackSameMeshesTip" xml:space="preserve">
-    <value>Show records built from the same meshes as one row; selecting the row selects them all</value>
+    <value>Show records sharing meshes as one row</value>
   </data>
   <data name="RecordsMatchTextures" xml:space="preserve">
     <value>Require Matching Textures</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>Treat records as built from the same meshes only when their texture overrides match too</value>
+    <value>Also require matching texture overrides when comparing meshes</value>
   </data>
   <data name="RecordsStackCount" xml:space="preserve">
     <value>(+{0})</value>
@@ -1690,7 +1690,7 @@
     <value>Show Only Records Sharing These Meshes</value>
   </data>
   <data name="RecordsSameMeshesTip" xml:space="preserve">
-    <value>Show only records built from the same meshes as the selection; Ctrl+A selects them all</value>
+    <value>Show only records sharing the selection's meshes</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Flag</value>
@@ -1717,7 +1717,7 @@
     <value>Flagged</value>
   </data>
   <data name="ModlistStar" xml:space="preserve">
-    <value>Star to list it first</value>
+    <value>Star to list first</value>
   </data>
   <data name="SearchPlaceholder" xml:space="preserve">
     <value>Search</value>
@@ -1750,7 +1750,7 @@
     <value>Used on {0} in this load order</value>
   </data>
   <data name="TraitsUsedOnNone" xml:space="preserve">
-    <value>Nothing in this load order uses it</value>
+    <value>Not used in this load order</value>
   </data>
   <data name="TraitsSlots" xml:space="preserve">
     <value>Slots</value>
@@ -1768,13 +1768,13 @@
     <value>Swap which list fills the first slot</value>
   </data>
   <data name="ApplyingSuggestions" xml:space="preserve">
-    <value>Working out suggestions: {0} of {1} records</value>
+    <value>Calculating suggestions: {0} of {1} records</value>
   </data>
   <data name="TimeLeft" xml:space="preserve">
     <value>{0} left</value>
   </data>
   <data name="SuggestionsLeftClashing" xml:space="preserve">
-    <value>{0}: {1} and {2} clash, so neither was applied</value>
+    <value>{0}: {1} and {2} clash; neither applied</value>
   </data>
   <data name="SuggestionClashesFlag" xml:space="preserve">
     <value>_Flag These Records as Suspect</value>
@@ -1783,7 +1783,7 @@
     <value>Meshes not read</value>
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
-    <value>Coverage could not read these meshes. Records using them have incomplete coverage, or no coverage suggestions if their own mesh failed.</value>
+    <value>Coverage is incomplete for records using these meshes. Records whose own mesh failed have no coverage suggestions.</value>
   </data>
   <data name="RunResultTitle" xml:space="preserve">
     <value>Recipe Run Results</value>
@@ -1798,22 +1798,22 @@
     <value>New records: {0}</value>
   </data>
   <data name="RunResultUnchanged" xml:space="preserve">
-    <value>Nothing to change: the records are already as the Recipe leaves them.</value>
+    <value>No changes: records already match the Recipe.</value>
   </data>
   <data name="RunResultClashes" xml:space="preserve">
-    <value>Left out for clashing</value>
+    <value>Not applied due to clashes</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
-    <value>Not changed on {0}: no installed framework can write this change there</value>
+    <value>Not changed on {0}: unsupported by installed frameworks</value>
   </data>
   <data name="EditSkippedMore" xml:space="preserve">
     <value>{0} and {1} more</value>
   </data>
   <data name="TraitsMissing" xml:space="preserve">
-    <value>Needs {0}, which isn't installed: it does nothing in game until it is</value>
+    <value>Requires {0} (not installed); no effect in game without it</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>The plugin needs {0} as a master, which is not installed, so it will not load. Config files skip these keywords instead.</value>
+    <value>The plugin will not load; missing masters: {0}. Config files skip the affected keywords.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Cancel</value>
@@ -1831,10 +1831,10 @@
     <value>C_reate</value>
   </data>
   <data name="NewRecordEditorIdInvalid" xml:space="preserve">
-    <value>An editor ID takes letters, digits and underscores only</value>
+    <value>An editor ID can contain only letters, digits and underscores</value>
   </data>
   <data name="NewLocationCells" xml:space="preserve">
-    <value>The {0} selected cells will be in it.</value>
+    <value>Includes the {0} selected cells.</value>
   </data>
   <data name="PanelReferences" xml:space="preserve">
     <value>References</value>
@@ -2278,7 +2278,7 @@
     <value>Partly overridden by {0}</value>
   </data>
   <data name="RulesUndecided" xml:space="preserve">
-    <value>Can't be told in the editor</value>
+    <value>Cannot be determined in the editor</value>
   </data>
   <data name="RulesNoChange" xml:space="preserve">
     <value>Changes nothing here</value>
@@ -2287,10 +2287,10 @@
     <value>{0} of {1} records</value>
   </data>
   <data name="RulesNone" xml:space="preserve">
-    <value>No rules touch these records</value>
+    <value>No rules affect these records</value>
   </data>
   <data name="RulesNoRecords" xml:space="preserve">
-    <value>Select records to see the rules touching them</value>
+    <value>Select records to see their rules</value>
   </data>
   <data name="RulesWorking" xml:space="preserve">
     <value>Reading rules…</value>
@@ -2326,31 +2326,31 @@
     <value>Filter by framework, mod, change, line or file</value>
   </data>
   <data name="RulesNoneInstalled" xml:space="preserve">
-    <value>No rules are installed</value>
+    <value>No rules installed</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>Remove the hand-made edits from the selected records; changes from Traits and patchers stay</value>
+    <value>Remove custom individual edits from the selected records</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
-    <value>Accept the selected records' suggestions that don't clash, and those they lead to</value>
+    <value>Accept the selected records' suggestions</value>
   </data>
   <data name="EditPropertyAddTip" xml:space="preserve">
     <value>Add this property to the selected object mods</value>
   </data>
   <data name="EditPropertyReplaceTip" xml:space="preserve">
-    <value>Use this property instead of the one being edited, on the selected object mods</value>
+    <value>Replace the edited property with this one on the selected object mods</value>
   </data>
   <data name="EditPropertyCancelTip" xml:space="preserve">
-    <value>Keep the property as it was</value>
+    <value>Keep the original property</value>
   </data>
   <data name="TraitsViewTip" xml:space="preserve">
     <value>Show the Traits of the selected records</value>
   </data>
   <data name="RulesViewTip" xml:space="preserve">
-    <value>Show the rules that touch the selected records</value>
+    <value>Show rules that affect the selected records</value>
   </data>
   <data name="PreviewsNoneForKind" xml:space="preserve">
-    <value>No installed patcher previews this kind of record.</value>
+    <value>No installed patcher previews this record type.</value>
   </data>
   <data name="ChangePhrase" xml:space="preserve">
     <value>{0} {1}</value>
@@ -2422,7 +2422,7 @@
     <value>Remove</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>Edits on the selected records: yours, those from Traits, and those frameworks make in game</value>
+    <value>Show custom, Trait and in-game framework Edits on the selected records</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>_Apply</value>
@@ -2431,16 +2431,16 @@
     <value>Edit…</value>
   </data>
   <data name="RecordsColumnNoRoom" xml:space="preserve">
-    <value>Hidden until the list is wide enough for it</value>
+    <value>Hidden: list is too narrow</value>
   </data>
   <data name="ModelOpenTexture" xml:space="preserve">
-    <value>Show this texture at full size in the Texture panel</value>
+    <value>Open full size in the Texture panel</value>
   </data>
   <data name="PanelExpand" xml:space="preserve">
-    <value>Show this panel over the whole layout</value>
+    <value>Maximize panel</value>
   </data>
   <data name="PanelRestore" xml:space="preserve">
-    <value>Put this panel back in the layout (Esc)</value>
+    <value>Restore panel (Esc)</value>
   </data>
   <data name="RecordsSameMeshesAs" xml:space="preserve">
     <value>Sharing Meshes with {0}</value>
@@ -2452,7 +2452,7 @@
     <value>Remove {0}</value>
   </data>
   <data name="TraitGiveNamed" xml:space="preserve">
-    <value>Give {0} to every selected record</value>
+    <value>Add {0} to all selected records</value>
   </data>
   <data name="SuggestionDismissNamed" xml:space="preserve">
     <value>Dismiss {0}</value>
@@ -2464,13 +2464,13 @@
     <value>Remove slot {0}</value>
   </data>
   <data name="SlotGiveNamed" xml:space="preserve">
-    <value>Give slot {0} to every selected armor</value>
+    <value>Add slot {0} to all selected armors</value>
   </data>
   <data name="AttachSlotRemoveNamed" xml:space="preserve">
     <value>Remove attach slot {0}</value>
   </data>
   <data name="AttachSlotGiveNamed" xml:space="preserve">
-    <value>Give attach slot {0} to every selected record</value>
+    <value>Add attach slot {0} to all selected records</value>
   </data>
   <data name="PropertyEditNamed" xml:space="preserve">
     <value>Edit property {0}</value>
@@ -2479,70 +2479,70 @@
     <value>Remove property {0}</value>
   </data>
   <data name="PropertyGiveNamed" xml:space="preserve">
-    <value>Give property {0} to every selected mod</value>
+    <value>Add property {0} to all selected mods</value>
   </data>
   <data name="ProblemNotWritable" xml:space="preserve">
     <value>{0}: this format cannot write to this record; choose another format for this kind of change</value>
   </data>
   <data name="ProblemRecordNotFound" xml:space="preserve">
-    <value>{0}: no longer in the load order, so its Edits are not exported</value>
+    <value>{0}: no longer in the load order; Edits not exported</value>
   </data>
   <data name="ProblemCannotOverride" xml:space="preserve">
-    <value>{0}: a plugin cannot override {1} records, so its Edits are not exported</value>
+    <value>{0}: {1} records cannot be overridden by a plugin; Edits not exported</value>
   </data>
   <data name="ProblemLinkCleared" xml:space="preserve">
-    <value>{0}: this new record was not written, so links to it are cleared</value>
+    <value>{0}: new record not written; links to it are cleared</value>
   </data>
   <data name="ProblemNotOurs" xml:space="preserve">
-    <value>{0}: not written, as a file PatchStudio did not write is in its place; choose another output folder or name</value>
+    <value>{0}: not written, a file PatchStudio did not write is already there; choose another output folder or name</value>
   </data>
   <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>Spriggit not found: install it so spriggit or Spriggit.CLI is on the PATH</value>
+    <value>Spriggit not found; install spriggit or Spriggit.CLI on the PATH</value>
   </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
     <value>Spriggit {0} failed with exit code {1}: {2}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
-    <value>{0}: {1}: the format for this kind of change cannot write this one; choose another format for the kind if one can</value>
+    <value>{0}: {1}: not supported by the selected format; choose another format for this kind of change if available</value>
   </data>
   <data name="ProblemNeedsPlugin" xml:space="preserve">
-    <value>{0}: {1}: involves a record the project creates; export as a plugin to include it</value>
+    <value>{0}: {1}: uses a new record from the project; export as a plugin to include it</value>
   </data>
   <data name="ProblemWriterFailed" xml:space="preserve">
     <value>{0} failed: {1}</value>
   </data>
   <data name="ProblemRuleAcrossWriters" xml:space="preserve">
-    <value>Rule over {0} records: written record by record, as its Edits go to {1}; records added later do not get it</value>
+    <value>Rule over {0} records: written per record to {1}; not applied to records added later</value>
   </data>
   <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
-    <value>Rule over {0} records: written to {1} as the records it matches now; records added later do not get it</value>
+    <value>Rule over {0} records: written to {1} for current matches only</value>
   </data>
   <data name="ProblemRuleRecordByRecord" xml:space="preserve">
-    <value>Rule over {0} records: written to {1} record by record, as {2}; records added later do not get it</value>
+    <value>Rule over {0} records: written to {1} per record ({2}); not applied to records added later</value>
   </data>
   <data name="ProblemSplitNotOneType" xml:space="preserve">
-    <value>its filter covers more than one record type</value>
+    <value>filter covers multiple record types</value>
   </data>
   <data name="ProblemSplitDiffers" xml:space="preserve">
-    <value>it changes each record differently</value>
+    <value>changes differ by record</value>
   </data>
   <data name="ProblemSplitCannotWrite" xml:space="preserve">
-    <value>{0} cannot write its filter or its changes</value>
+    <value>{0} cannot write its filter or changes</value>
   </data>
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
-    <value>in game it would match {0} records, not {1}, since {2} reads its filter differently or it tests changes only a plugin makes in time</value>
+    <value>would match {0} records in game instead of {1}: {2} reads the filter differently or tests changes only a plugin applies in time</value>
   </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
-    <value>Trait {0}: not found; its patcher may be off or no longer offer it</value>
+    <value>Trait {0}: not found; its patcher may be disabled or no longer provide it</value>
   </data>
   <data name="ProblemRecordGone" xml:space="preserve">
-    <value>Record {0}: no longer in the modlist, so the project's changes to it are skipped</value>
+    <value>Record {0}: no longer in the modlist; project changes to it are skipped</value>
   </data>
   <data name="ProblemRuleWithoutTargets" xml:space="preserve">
-    <value>A rule names no records or record types, so it is skipped</value>
+    <value>Rule skipped: no records or record types specified</value>
   </data>
   <data name="ProblemCannotCreate" xml:space="preserve">
-    <value>{0}: {1} records cannot be created in a plugin, so it is not created</value>
+    <value>{0}: not created; {1} records cannot be created in a plugin</value>
   </data>
   <data name="CarriedField" xml:space="preserve">
     <value>{0} {1}: {2} records</value>
@@ -2557,7 +2557,7 @@
     <value>{0} removed form list entries: {1} records</value>
   </data>
   <data name="ProblemNoSession" xml:space="preserve">
-    <value>did not start, as it returned no session</value>
+    <value>failed to start: no session returned</value>
   </data>
   <data name="ProblemNotInDataFolder" xml:space="preserve">
     <value>{0}: not in the data folder</value>
@@ -2566,25 +2566,25 @@
     <value>{0}: patcher not found; reinstall PatchStudio</value>
   </data>
   <data name="ProblemNoPatcherExported" xml:space="preserve">
-    <value>{0}: holds no patcher, so nothing is loaded from it</value>
+    <value>{0}: no patcher found; nothing loaded</value>
   </data>
   <data name="ProblemSeveralPatchersExported" xml:space="preserve">
-    <value>{0}: holds more than one patcher, so none is loaded</value>
+    <value>{0}: contains multiple patchers; none loaded</value>
   </data>
   <data name="ProblemContractMismatch" xml:space="preserve">
-    <value>{0}: built for patcher contract {1}, but this PatchStudio provides {2}; update the patcher or PatchStudio</value>
+    <value>{0}: requires patcher contract {1}, but PatchStudio provides {2}; update the patcher or PatchStudio</value>
   </data>
   <data name="ProblemNotWellFormed" xml:space="preserve">
-    <value>{0}: cannot be read as XML: {1}</value>
+    <value>{0}: invalid XML: {1}</value>
   </data>
   <data name="ProblemWrongRoot" xml:space="preserve">
-    <value>{0}: not a {1} file; its root is &lt;{2}&gt;</value>
+    <value>{0}: not a {1} file (root is &lt;{2}&gt;)</value>
   </data>
   <data name="ProblemNoVersion" xml:space="preserve">
-    <value>{0}: has no valid version; the file may be damaged</value>
+    <value>{0}: no valid version; the file may be damaged</value>
   </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
-    <value>{0}: made by a newer PatchStudio, so it is not overwritten; update PatchStudio or save elsewhere</value>
+    <value>{0}: not overwritten; saved by a newer PatchStudio. Update PatchStudio or save elsewhere</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
     <value>{0}: the project's modlist cannot be read; the file may be damaged</value>
@@ -2602,7 +2602,7 @@
     <value>{0}: {1} is missing; set it in Mod Organizer 2</value>
   </data>
   <data name="ProblemDriveNeedsPrefix" xml:space="preserve">
-    <value>Drive {0}: needs a Wine prefix to find it</value>
+    <value>Drive {0}: requires a Wine prefix</value>
   </data>
   <data name="ProblemUnsupportedGame" xml:space="preserve">
     <value>{0}: game not supported</value>
@@ -2641,7 +2641,7 @@
     <value>the SWF has a lossless bitmap of unknown format {0}</value>
   </data>
   <data name="ProblemSwfBitmapTooShort" xml:space="preserve">
-    <value>a bitmap in the SWF is shorter than its size</value>
+    <value>the SWF has a truncated bitmap</value>
   </data>
   <data name="SlotSkyrim_30" xml:space="preserve">
     <value>Head</value>
@@ -2932,13 +2932,13 @@
     <value>The rule changes nothing</value>
   </data>
   <data name="ProblemRuleReadsDifferently" xml:space="preserve">
-    <value>Rule over {0} records: {1} reads it differently, so it matches the same records now but may not match records added later</value>
+    <value>Rule over {0} records: {1} reads it differently; current matches are the same, but records added later may not match</value>
   </data>
   <data name="ProblemReadAlsoTests" xml:space="preserve">
-    <value>in game it also tests: {0}</value>
+    <value>also tested in game: {0}</value>
   </data>
   <data name="ProblemReadDoesNotTest" xml:space="preserve">
-    <value>in game it does not test: {0}</value>
+    <value>not tested in game: {0}</value>
   </data>
   <data name="FilterHasKeyword" xml:space="preserve">
     <value>has keyword {0}</value>
@@ -3016,7 +3016,7 @@
     <value>Entries</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>What the NPCs end up with in game, and what gave it to them. Changes here go into the project.</value>
+    <value>Final in-game NPC entries and their sources. Changes are saved to the project.</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>Inventory</value>
@@ -3046,7 +3046,7 @@
     <value>Stop giving to {0}</value>
   </data>
   <data name="DistributeGiveRestNamed" xml:space="preserve">
-    <value>Give the rest of the selection to {0}</value>
+    <value>Add the rest of the selection to {0}</value>
   </data>
   <data name="DistributePlace" xml:space="preserve">
     <value>Add to</value>
@@ -3124,7 +3124,7 @@
     <value>Record</value>
   </data>
   <data name="PreviewRecordDescription" xml:space="preserve">
-    <value>The record as its plugins, runtime frameworks and the project's Edits leave it</value>
+    <value>Record values after plugins, runtime frameworks and project Edits</value>
   </data>
   <data name="PreviewRecordType" xml:space="preserve">
     <value>Record type</value>
@@ -3172,19 +3172,19 @@
     <value>No field matches "{0}".</value>
   </data>
   <data name="InspectorOnlyOneLayer" xml:space="preserve">
-    <value>Only {0} has this record, so nothing changes it. Clear Changed only to see its fields.</value>
+    <value>No changes: only {0} has this record. Clear Changed only to show all fields.</value>
   </data>
   <data name="InspectorNothingChanged" xml:space="preserve">
-    <value>Nothing after {0} changes a field of this record. Clear Changed only to see its fields.</value>
+    <value>No fields changed after {0}. Clear Changed only to show all fields.</value>
   </data>
   <data name="InspectorNoFields" xml:space="preserve">
-    <value>This record has no fields to show.</value>
+    <value>No fields to show.</value>
   </data>
   <data name="InspectorToggleFields" xml:space="preserve">
-    <value>Show or hide its fields</value>
+    <value>Show or hide fields</value>
   </data>
   <data name="InspectorToggleLayers" xml:space="preserve">
-    <value>Show or hide its value in each plugin and layer</value>
+    <value>Show or hide values by plugin and layer</value>
   </data>
   <data name="InspectorRemoved" xml:space="preserve">
     <value>{0} (removed)</value>
@@ -3244,19 +3244,19 @@
     <value>Edited in Project</value>
   </data>
   <data name="ChipFlipToWith" xml:space="preserve">
-    <value>Show the records with it instead</value>
+    <value>Show records with it</value>
   </data>
   <data name="ChipFlipToWithout" xml:space="preserve">
-    <value>Show the records without it instead</value>
+    <value>Show records without it</value>
   </data>
   <data name="ChipFinding" xml:space="preserve">
     <value>Filtering by {0}…</value>
   </data>
   <data name="ChipFailed" xml:space="preserve">
-    <value>The filter {0} could not be worked out: {1}</value>
+    <value>Cannot apply filter {0}: {1}</value>
   </data>
   <data name="ChipOffersFailed" xml:space="preserve">
-    <value>The {0} filters could not be read: {1}</value>
+    <value>Cannot read {0} filters: {1}</value>
   </data>
   <data name="ChipValuesOr" xml:space="preserve">
     <value>{0} or {1}</value>
@@ -3268,7 +3268,7 @@
     <value>View Options</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Type a filter and press Enter to add it, such as in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:limbs, only:body, kw:ArmorHeavy, trait:SAKR, flag:done, named:, playable: or edited:. Start with - for the records without it, such as -kw:ArmorHeavy or -named:</value>
+    <value>Press Enter to add a filter, such as in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:limbs, only:body, kw:ArmorHeavy, trait:SAKR, flag:done, named:, playable: or edited:. Prefix with - to exclude, such as -kw:ArmorHeavy or -named:</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Covered</value>
@@ -3292,7 +3292,7 @@
     <value>Version {0}</value>
   </data>
   <data name="AboutSummary" xml:space="preserve">
-    <value>Hand-author patches to Skyrim and Fallout 4 armor and weapons.</value>
+    <value>Hand-author patches to records of any type in Skyrim and Fallout 4.</value>
   </data>
   <data name="AboutLicence" xml:space="preserve">
     <value>Licensed under the GNU General Public License, version 3 only.</value>
@@ -3301,10 +3301,10 @@
     <value>Third-party components</value>
   </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
-    <value>Give it an editor ID</value>
+    <value>Enter an editor ID</value>
   </data>
   <data name="NewRecordEditorIdTaken" xml:space="preserve">
-    <value>Another record of this type has this editor ID</value>
+    <value>Editor ID already used by another record of this type</value>
   </data>
   <data name="RecordsNewRecord" xml:space="preserve">
     <value>{0}…</value>
@@ -3364,10 +3364,10 @@
     <value>Suggested: {0}</value>
   </data>
   <data name="ProblemNoFormat" xml:space="preserve">
-    <value>{0}: {1}: no installed format can write this change, so it is not exported</value>
+    <value>{0}: {1}: not exported; no installed format supports this change</value>
   </data>
   <data name="ProblemEditRecordMissing" xml:space="preserve">
-    <value>{0}: {1}: its record is not in the load order, so it is not exported</value>
+    <value>{0}: {1}: not exported; record not in the load order</value>
   </data>
   <data name="NewRecordKindLocation" xml:space="preserve">
     <value>New Location</value>
@@ -3388,16 +3388,16 @@
     <value>{0}, {1}</value>
   </data>
   <data name="ChipTypedNotNegatable" xml:space="preserve">
-    <value>{0} cannot be turned around; leave out the -</value>
+    <value>{0} cannot be excluded; remove the -</value>
   </data>
   <data name="ChipTypedNone" xml:space="preserve">
-    <value>{0} matches nothing on offer</value>
+    <value>No matches for {0}</value>
   </data>
   <data name="ChipTypedMany" xml:space="preserve">
-    <value>{0} matches {1} values; type more of one, or its whole name</value>
+    <value>{0} matches {1} values; type more of the name or a full value name</value>
   </data>
   <data name="RecordsNewRecordReadOnly" xml:space="preserve">
-    <value>This project is open read-only, so no record can be created in it</value>
+    <value>Records cannot be created in a read-only project</value>
   </data>
   <data name="AboutNotices" xml:space="preserve">
     <value>Show Third-Party _Notices</value>
@@ -3484,10 +3484,10 @@
     <value>Configure PatchStudio</value>
   </data>
   <data name="ExportFolderForeign" xml:space="preserve">
-    <value>This folder holds files PatchStudio did not write. Choose an empty folder, or one PatchStudio exported to before.</value>
+    <value>Folder contains files PatchStudio did not write. Choose an empty folder or a previous export folder.</value>
   </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
-    <value>{0}: nothing exported, as the folder holds files PatchStudio did not write; choose an empty folder or one PatchStudio exported to before</value>
+    <value>{0}: nothing exported, folder contains files PatchStudio did not write; choose an empty folder or a previous export folder</value>
   </data>
   <data name="RecordsFilters" xml:space="preserve">
     <value>Filters</value>
@@ -3496,7 +3496,7 @@
     <value>Filters ({0})</value>
   </data>
   <data name="RecordsFiltersTip" xml:space="preserve">
-    <value>Filter the list by what its records are and have</value>
+    <value>Filter records</value>
   </data>
   <data name="RecordsClearFilters" xml:space="preserve">
     <value>Clear All</value>
@@ -3517,10 +3517,10 @@
     <value>{0}, excluded</value>
   </data>
   <data name="FacetCycleTip" xml:space="preserve">
-    <value>Click to keep the records with it, again for those without it, and again to stop</value>
+    <value>Click to include, again to exclude, again to clear</value>
   </data>
   <data name="FacetToggleTip" xml:space="preserve">
-    <value>Click to keep the records with it, and again to stop</value>
+    <value>Click to filter, again to clear</value>
   </data>
   <data name="FacetTraitsOf" xml:space="preserve">
     <value>{0} Traits</value>
@@ -3580,37 +3580,37 @@
     <value>Split into se_veral plugins</value>
   </data>
   <data name="ExportNeedsPlugins" xml:space="preserve">
-    <value>Needs {0} plugins: {1} masters is over the limit of {2}</value>
+    <value>Requires {0} plugins: {1} masters exceeds the limit of {2}</value>
   </data>
   <data name="ExportLightPlugins" xml:space="preserve">
     <value>Flag as li_ght plugins</value>
   </data>
   <data name="ExportLightHint" xml:space="preserve">
-    <value>Light plugins take none of the full plugin slots.</value>
+    <value>Light plugins do not use full plugin slots.</value>
   </data>
   <data name="ExportTooManyNew" xml:space="preserve">
-    <value>{0} new records are more than one light plugin holds ({1}).</value>
+    <value>{0} new records exceed the limit of one light plugin ({1}).</value>
   </data>
   <data name="ExportSpreadNew" xml:space="preserve">
-    <value>Sprea_d them over several light plugins</value>
+    <value>Sprea_d across multiple light plugins</value>
   </data>
   <data name="ExportOneFullPlugin" xml:space="preserve">
-    <value>Keep them in one _full plugin</value>
+    <value>Keep in one _full plugin</value>
   </data>
   <data name="RecordsClearEdits" xml:space="preserve">
     <value>Clear Edits</value>
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
-    <value>Remove everything the project does to these records; rules over many records stay</value>
+    <value>Remove individual edits from these records</value>
   </data>
   <data name="RecordsClearEditsNone" xml:space="preserve">
-    <value>No rule of the project names these records</value>
+    <value>No project rules name these records</value>
   </data>
   <data name="RecordsClearEditsRunOnly" xml:space="preserve">
-    <value>Only layers made by a run name these records, and those change only by running again: {0}</value>
+    <value>Only generated layers edit these records; run them again to change them: {0}</value>
   </data>
   <data name="RecordsClearEditsKept" xml:space="preserve">
-    <value>Layers made by a run change only by running again, so these keep their Edits to the records: {0}</value>
+    <value>Edits from generated layers are kept: {0}</value>
   </data>
   <data name="RecordsClearEditsConfirm" xml:space="preserve">
     <value>_Clear the Rest</value>
@@ -3634,7 +3634,7 @@
     <value>A ring</value>
   </data>
   <data name="PresetStateTipErotic" xml:space="preserve">
-    <value>Made to be sexy, whatever else the outfit is</value>
+    <value>Designed to be sexy, regardless of outfit type</value>
   </data>
   <data name="PresetStateTipHalfNaked" xml:space="preserve">
     <value>Shows a lot of skin, but covers more than a bikini</value>
@@ -3643,13 +3643,13 @@
     <value>A bra and a bottom with bare skin between, nothing over them</value>
   </data>
   <data name="PresetStateTipNearlyNaked" xml:space="preserve">
-    <value>Covers almost nothing; it only stops the wearer counting as fully nude</value>
+    <value>Covers almost nothing; only prevents the wearer counting as fully nude</value>
   </data>
   <data name="PresetStateTipEffectivelyNaked" xml:space="preserve">
-    <value>Counts as nothing worn: Advanced Nudity Detection ignores the piece, so the wearer can count as nude</value>
+    <value>Counts as nothing worn: ignored by Advanced Nudity Detection</value>
   </data>
   <data name="PresetStateTipCoversAll" xml:space="preserve">
-    <value>Covers the whole body, so nothing under it can show</value>
+    <value>Covers the whole body and hides everything underneath</value>
   </data>
   <data name="PresetStateTipTopCovered" xml:space="preserve">
     <value>A top that covers the chest</value>
@@ -3664,13 +3664,13 @@
     <value>Not see-through</value>
   </data>
   <data name="PresetStateTipSheerLow" xml:space="preserve">
-    <value>Hard to see through; shows only up close</value>
+    <value>Barely see-through; visible only up close</value>
   </data>
   <data name="PresetStateTipSheerMedium" xml:space="preserve">
-    <value>See-through to anyone paying attention</value>
+    <value>Moderately see-through; noticeable when looked at</value>
   </data>
   <data name="PresetStateTipSheerHigh" xml:space="preserve">
-    <value>Easy to see through at a glance</value>
+    <value>Clearly see-through at a glance</value>
   </data>
   <data name="PresetStateTipTopNoCover" xml:space="preserve">
     <value>An outer piece over the chest that hides nothing, such as a harness: chest showing, not topless</value>
@@ -3700,7 +3700,7 @@
     <value>A bottom cut like a thong at the back</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>Reaches the knees or below; covers like a bottom. For slits that open, add low-risk curtains</value>
+    <value>Knee length or longer; covers as a bottom. For opening slits, add low-risk curtains</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>Ends above the knees</value>
@@ -3709,10 +3709,10 @@
     <value>Barely covers, and can flash while moving</value>
   </data>
   <data name="PresetStateTipMicro" xml:space="preserve">
-    <value>So short it covers nothing</value>
+    <value>Too short to cover anything</value>
   </data>
   <data name="PresetStateTipShowgirl" xml:space="preserve">
-    <value>Open at the front, like a showgirl's</value>
+    <value>Showgirl style, open at the front</value>
   </data>
   <data name="PresetStateTipGString" xml:space="preserve">
     <value>A string with only a tiny front patch</value>
@@ -3727,7 +3727,7 @@
     <value>Loose hanging cloth that can flash while moving</value>
   </data>
   <data name="PresetStateTipSheerCurtain" xml:space="preserve">
-    <value>Like a curtain, but see-through</value>
+    <value>See-through curtain</value>
   </data>
   <data name="PresetStateTipKillerHeels" xml:space="preserve">
     <value>Very high heels, hard to walk in</value>
@@ -3739,37 +3739,37 @@
     <value>A short cape over the shoulders</value>
   </data>
   <data name="PresetStateTipCovered" xml:space="preserve">
-    <value>This item covers it</value>
+    <value>Covered by this item</value>
   </data>
   <data name="PresetStateTipExposed" xml:space="preserve">
-    <value>This item leaves it bare</value>
+    <value>Not covered by this item</value>
   </data>
   <data name="PresetStateTipExposedUnderwear" xml:space="preserve">
     <value>Bare when only this underwear is worn</value>
   </data>
   <data name="PresetStateTipModesty" xml:space="preserve">
-    <value>Counts as revealing: bares slot 32 top and bottom, slot 49/52 the bottom</value>
+    <value>Counts as revealing: slot 32 exposes top and bottom, slot 49/52 the bottom</value>
   </data>
   <data name="PresetStateTipNoModesty" xml:space="preserve">
     <value>Counts as covering in its slots: 32 top and bottom, 44/45/49/52/53/54 bottom, 46/48/56/59 top</value>
   </data>
   <data name="PresetStateTipNoModestyTop" xml:space="preserve">
-    <value>Counts as covering the top, whatever its slots</value>
+    <value>Counts as covering the top, regardless of slots</value>
   </data>
   <data name="PresetStateTipNoModestyBottom" xml:space="preserve">
-    <value>Counts as covering the bottom, whatever its slots</value>
+    <value>Counts as covering the bottom, regardless of slots</value>
   </data>
   <data name="PresetStateTipNoModestyAll" xml:space="preserve">
-    <value>Counts as covering top and bottom, whatever its slots</value>
+    <value>Counts as covering top and bottom, regardless of slots</value>
   </data>
   <data name="OutfitUnderwearBeneath" xml:space="preserve">
     <value>Underwear beneath</value>
   </data>
   <data name="OutfitUnderwearTip" xml:space="preserve">
-    <value>Worn under the bottom or skirt; leave it empty if there is none</value>
+    <value>Worn under the bottom or skirt; leave empty if none</value>
   </data>
   <data name="OutfitMergedTip" xml:space="preserve">
-    <value>Your installed mods' keywords cannot tell these apart</value>
+    <value>Not distinguished by installed mods' keywords</value>
   </data>
   <data name="OutfitAppliesTip" xml:space="preserve">
     <value>Applies: {0}</value>
@@ -3781,10 +3781,10 @@
     <value>Transparent: {0}</value>
   </data>
   <data name="OutfitOddsShows" xml:space="preserve">
-    <value>Shows what is underneath: {0}</value>
+    <value>Chance of showing underneath: {0}</value>
   </data>
   <data name="OutfitOddsNothingWorn" xml:space="preserve">
-    <value>Counts as nothing worn: {0}</value>
+    <value>Chance of counting as nothing worn: {0}</value>
   </data>
   <data name="PresetGroupHarness" xml:space="preserve">
     <value>Harness</value>
@@ -3841,7 +3841,7 @@
     <value>Bondage</value>
   </data>
   <data name="PresetStateTipTight" xml:space="preserve">
-    <value>Skin-tight, hugging the body's curves</value>
+    <value>Skin-tight, follows body curves</value>
   </data>
   <data name="PresetStateTipSpandex" xml:space="preserve">
     <value>A skin-tight bodysuit as the whole outfit</value>
@@ -3853,13 +3853,13 @@
     <value>A strap harness</value>
   </data>
   <data name="PresetStateTipRich" xml:space="preserve">
-    <value>Fine clothes others take for wealth</value>
+    <value>Fine clothing that signals wealth</value>
   </data>
   <data name="PresetStateTipPoor" xml:space="preserve">
-    <value>Shabby clothes others take for poverty</value>
+    <value>Shabby clothing that signals poverty</value>
   </data>
   <data name="PresetStateTipBondage" xml:space="preserve">
-    <value>A bondage outfit (SLA's style, not Devious Devices)</value>
+    <value>SLA-style bondage outfit (not Devious Devices)</value>
   </data>
   <data name="OutfitStyle" xml:space="preserve">
     <value>Style</value>
@@ -3922,7 +3922,7 @@
     <value>Shiny</value>
   </data>
   <data name="PresetStateTipChestOnly" xml:space="preserve">
-    <value>Covers the chest alone, the rest of the upper body bare</value>
+    <value>Covers only the chest; rest of the upper body bare</value>
   </data>
   <data name="PresetStateTipSmall" xml:space="preserve">
     <value>Covers little of the chest</value>
@@ -3934,7 +3934,7 @@
     <value>Bares much of the back</value>
   </data>
   <data name="PresetStateTipSideBoob" xml:space="preserve">
-    <value>Shows plenty of the breasts from the side</value>
+    <value>Shows much of the breasts from the side</value>
   </data>
   <data name="PresetStateTipArmorTopFull" xml:space="preserve">
     <value>Armor worn over the clothes, covering most of the upper body</value>
@@ -3958,13 +3958,13 @@
     <value>Shiny material such as latex or leather</value>
   </data>
   <data name="OutfitPieceFromSlots" xml:space="preserve">
-    <value>From the slots it takes; nothing is written unless you choose it</value>
+    <value>Based on body slots; not written unless selected</value>
   </data>
   <data name="ApplySuggestionsName" xml:space="preserve">
     <value>Apply Suggestions</value>
   </data>
   <data name="ApplySuggestionsDescription" xml:space="preserve">
-    <value>The suggestions shown for the records, and what follows from them</value>
+    <value>Suggestions shown for the records</value>
   </data>
   <data name="RunRecipesApplies" xml:space="preserve">
     <value>Applies to {0} of {1}</value>
@@ -3982,13 +3982,13 @@
     <value>Copy From Mesh Siblings</value>
   </data>
   <data name="MeshSiblingsDescription" xml:space="preserve">
-    <value>Outfit Traits the project gave other records with the same meshes, where they agree</value>
+    <value>Matching outfit Traits from other project records with the same meshes</value>
   </data>
   <data name="MeshSiblingsRecipe" xml:space="preserve">
     <value>Outfit Traits from records with the same meshes</value>
   </data>
   <data name="MeshSiblingsShared" xml:space="preserve">
-    <value>Records with the same meshes that have it: {0}</value>
+    <value>Records with the same meshes and this value: {0}</value>
   </data>
   <data name="MeshSiblingsDisagree" xml:space="preserve">
     <value>{0}; they disagree on {1}</value>
@@ -4000,13 +4000,13 @@
     <value>Replace Links…</value>
   </data>
   <data name="RecordsReplaceLinksTip" xml:space="preserve">
-    <value>Link these records to another record wherever they link to one you pick</value>
+    <value>Replace one linked record with another in these records</value>
   </data>
   <data name="RecordsReplaceEverywhere" xml:space="preserve">
     <value>Replace Everywhere With…</value>
   </data>
   <data name="RecordsReplaceEverywhereTip" xml:space="preserve">
-    <value>Link the records that link to this one to another record in its place</value>
+    <value>Replace links to this record with another record</value>
   </data>
   <data name="ReplaceLinksFrom" xml:space="preserve">
     <value>Replace Links To</value>
@@ -4024,22 +4024,22 @@
     <value>Replace Everywhere</value>
   </data>
   <data name="ReplaceScopeIntro" xml:space="preserve">
-    <value>Which records that link to {0} should link to another record in its place?</value>
+    <value>Select which links to {0} to replace</value>
   </data>
   <data name="ReplaceScopeBased" xml:space="preserve">
-    <value>Records, and placed references of it ({0})</value>
+    <value>Records, and placed references to it ({0})</value>
   </data>
   <data name="ReplaceScopeEverything" xml:space="preserve">
-    <value>Everything linking to it, all placed references included ({0})</value>
+    <value>Everything linking to it, including all placed references ({0})</value>
   </data>
   <data name="ReplaceLinksNoticeTitle" xml:space="preserve">
-    <value>Links Left in Place</value>
+    <value>Links Not Replaced</value>
   </data>
   <data name="ReplaceLinksNoticeIntro" xml:space="preserve">
-    <value>These may still link to {0}:</value>
+    <value>Links to {0} may remain in:</value>
   </data>
   <data name="ReplaceLinksSkipped" xml:space="preserve">
-    <value>{0}: a link cannot hold {1}, or no installed format can write the change</value>
+    <value>{0}: {1} is not valid for this link, or no installed format can write the change</value>
   </data>
   <data name="ReplaceLinksUnread" xml:space="preserve">
     <value>{0}: could not be read: {1}</value>
@@ -4060,7 +4060,7 @@
     <value>Reset</value>
   </data>
   <data name="TableResetTip" xml:space="preserve">
-    <value>Put back the rows the Recipe comes with</value>
+    <value>Restore the Recipe's default rows</value>
   </data>
   <data name="ChangeSetIngredient" xml:space="preserve">
     <value>Recipe takes</value>
@@ -4090,31 +4090,31 @@
     <value>PatchStudio project zip</value>
   </data>
   <data name="ProblemLayerMissing" xml:space="preserve">
-    <value>{0}: a layer of the project has no file here, so the project cannot open</value>
+    <value>{0}: layer file missing; the project cannot be opened</value>
   </data>
   <data name="ProblemNotEmpty" xml:space="preserve">
-    <value>{0}: this folder holds other files; save the project in an empty or new folder</value>
+    <value>{0}: folder contains other files; save the project in an empty or new folder</value>
   </data>
   <data name="ProblemNotAProject" xml:space="preserve">
-    <value>{0}: no PatchStudio project here; open the folder that holds project.xml</value>
+    <value>{0}: no PatchStudio project found; open the folder containing project.xml</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>Undo steps kept</value>
   </data>
   <data name="SettingsUndoLimitTip" xml:space="preserve">
-    <value>*From the next project opened.* Past this, the oldest step can no longer be undone</value>
+    <value>*Applies to the next project opened.* Older steps cannot be undone</value>
   </data>
   <data name="ProblemPluginsAfterProject" xml:space="preserve">
-    <value>{0} loads before {1}, which win over it in game where they change the same records; move it to the end of the load order</value>
+    <value>Plugins loading after {0} can override it: {1}. Move it to the end of the load order</value>
   </data>
   <data name="ProblemLayerCannotExpress" xml:space="preserve">
-    <value>Layer {0}: {1} Edits that {2} cannot write are left out of the export</value>
+    <value>Layer {0}: {1} Edits excluded from export, cannot be written by {2}</value>
   </data>
   <data name="LayerOfferTitle" xml:space="preserve">
     <value>Choose a Layer</value>
   </data>
   <data name="LayerOfferIntro" xml:space="preserve">
-    <value>{1} cannot write what this change makes, so it cannot go into layer {0}. Put the change into:</value>
+    <value>{1} cannot write this change to layer {0}. Put the change into:</value>
   </data>
   <data name="LayerOfferNew" xml:space="preserve">
     <value>New {0} layer</value>
@@ -4126,7 +4126,7 @@
     <value>Delete Record</value>
   </data>
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
-    <value>Take the records the project created out of the active layer, with its rules on them alone</value>
+    <value>Delete created records from the active layer, including rules that name only them</value>
   </data>
   <data name="PanelLayers" xml:space="preserve">
     <value>Layers</value>
@@ -4135,7 +4135,7 @@
     <value>Add Layer</value>
   </data>
   <data name="LayersAddTip" xml:space="preserve">
-    <value>A new layer of a type, above the active one when it has that type, and made active</value>
+    <value>Add a layer and make it active</value>
   </data>
   <data name="LayersActivate" xml:space="preserve">
     <value>Make Active</value>
@@ -4153,7 +4153,7 @@
     <value>Change Type</value>
   </data>
   <data name="LayersNewFolder" xml:space="preserve">
-    <value>Put in New Folder…</value>
+    <value>Move to New Folder…</value>
   </data>
   <data name="LayersDelete" xml:space="preserve">
     <value>Delete Layer</value>
@@ -4165,13 +4165,13 @@
     <value>Remove Folder</value>
   </data>
   <data name="LayersEnabledTip" xml:space="preserve">
-    <value>Whether the layer counts: shown, exported and seen by the layers above</value>
+    <value>Enable layer</value>
   </data>
   <data name="LayersActive" xml:space="preserve">
     <value>active</value>
   </data>
   <data name="LayersActiveTip" xml:space="preserve">
-    <value>Changes you make go into this layer</value>
+    <value>New changes are added to this layer</value>
   </data>
   <data name="LayersDragTip" xml:space="preserve">
     <value>Drag to move the layer within its section</value>
@@ -4189,10 +4189,10 @@
     <value>Installed files</value>
   </data>
   <data name="LayersInstalledBefore" xml:space="preserve">
-    <value>Installed files read before the project's</value>
+    <value>Installed files read before project files</value>
   </data>
   <data name="LayersInstalledAfter" xml:space="preserve">
-    <value>Installed files read after the project's</value>
+    <value>Installed files read after project files</value>
   </data>
   <data name="LayersLoadOrder" xml:space="preserve">
     <value>Load order</value>
@@ -4204,7 +4204,7 @@
     <value>_Change Type</value>
   </data>
   <data name="LayersRetypeIntro" xml:space="preserve">
-    <value>{0} cannot hold all of this layer, so {1} rules and {2} records it creates move into a new {3} layer above it.</value>
+    <value>{0} does not support all of this layer. Rules ({1}) and created records ({2}) will move to a new {3} layer above it.</value>
   </data>
   <data name="SettingsProject" xml:space="preserve">
     <value>Project</value>
@@ -4213,22 +4213,22 @@
     <value>Name</value>
   </data>
   <data name="SettingsProjectNameMissing" xml:space="preserve">
-    <value>The project needs a name</value>
+    <value>Project name is required</value>
   </data>
   <data name="SettingsOutputNames" xml:space="preserve">
     <value>File names</value>
   </data>
   <data name="SettingsOutputNamesHint" xml:space="preserve">
-    <value>The name each type's file takes, in the editor and the export; empty takes the project's name. A framework reads its files in name order, so the name sets where the project's rules fall among the installed ones.</value>
+    <value>File name for each type in the editor and export. Empty uses the project name. Frameworks read files in name order, which determines rule order.</value>
   </data>
   <data name="SettingsLowerRange" xml:space="preserve">
     <value>IDs from 001</value>
   </data>
   <data name="SettingsLowerRangeTip" xml:space="preserve">
-    <value>Whether records the project creates may take IDs below 800 in its plugins</value>
+    <value>Allow new records to use IDs below 800</value>
   </data>
   <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
-    <value>As the game and plugin header allow</value>
+    <value>Based on game and plugin header</value>
   </data>
   <data name="SettingsLowerRangeAllowed" xml:space="preserve">
     <value>Allowed</value>
@@ -4237,22 +4237,22 @@
     <value>Not allowed</value>
   </data>
   <data name="SettingsRetiredIds" xml:space="preserve">
-    <value>{0} IDs are kept for records and keywords the project no longer has</value>
+    <value>{0} IDs reserved for removed records and keywords</value>
   </data>
   <data name="SettingsNoRetiredIds" xml:space="preserve">
-    <value>No IDs are kept for records or keywords the project no longer has</value>
+    <value>No IDs reserved for removed records or keywords</value>
   </data>
   <data name="SettingsReclaimIds" xml:space="preserve">
     <value>_Reclaim IDs</value>
   </data>
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
-    <value>Lets new records and keywords take these IDs; a plugin already released with them may then clash with the next export</value>
+    <value>Reuse these IDs for new records and keywords. The next export may clash with released plugins that use them</value>
   </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>L_ayers</value>
   </data>
   <data name="ProjectUnbound" xml:space="preserve">
-    <value>No modlist is bound to this project here, so it is read only until you bind one with Rebind to Modlist.</value>
+    <value>No modlist is bound to this project. It is read-only until bound with Rebind to Modlist.</value>
   </data>
   <data name="BindModlistTitle" xml:space="preserve">
     <value>Choose a Modlist for This Project</value>
@@ -4267,28 +4267,28 @@
     <value>Bound to Another Modlist</value>
   </data>
   <data name="RebindSummary" xml:space="preserve">
-    <value>The project is now bound to {0}. Records the project names that this modlist lacks: {1}. Layers whose type no installed patcher writes: {2}.</value>
+    <value>Project bound to {0}. Project records missing from this modlist: {1}. Layers with no installed patcher for their type: {2}.</value>
   </data>
   <data name="ProjectFolderType" xml:space="preserve">
     <value>PatchStudio project</value>
   </data>
   <data name="ImportUnreadable" xml:space="preserve">
-    <value>Not imported, their data cannot be read:</value>
+    <value>Not imported (data cannot be read):</value>
   </data>
   <data name="ImportUnreadableRecord" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>
   <data name="LayersAddHereTip" xml:space="preserve">
-    <value>A new layer of this type, made active</value>
+    <value>Add an active layer of this type</value>
   </data>
   <data name="ProjectLoad" xml:space="preserve">
-    <value>What the editor reads</value>
+    <value>Load in editor</value>
   </data>
   <data name="ProjectLoadConfigs" xml:space="preserve">
-    <value>_Plugins and installed patcher configs (KID, SPID, SkyPatcher, RobCo and the like)</value>
+    <value>_Plugins and installed patcher configs (KID, SPID, SkyPatcher, RobCo, etc.)</value>
   </data>
   <data name="ProjectLoadPluginsOnly" xml:space="preserve">
-    <value>Plugins on_ly: installed patcher configs are left unread, though they still apply in game</value>
+    <value>Plugins on_ly (patcher configs still apply in game)</value>
   </data>
   <data name="ColumnRecordType" xml:space="preserve">
     <value>Record Type</value>
@@ -4297,34 +4297,34 @@
     <value>All Types</value>
   </data>
   <data name="TraitsSeveralTypes" xml:space="preserve">
-    <value>The selection holds records of several types. Select records of one type to see the Traits that apply to them.</value>
+    <value>Select records of a single type to view Traits.</value>
   </data>
   <data name="LayerOfferGenerated" xml:space="preserve">
-    <value>Layer {0} was made by a run and changes only by running it again. Put the change into:</value>
+    <value>Layer {0} is generated and can only be changed by running it again. Add the change to:</value>
   </data>
   <data name="RunRecipesLayer" xml:space="preserve">
     <value>New layer</value>
   </data>
   <data name="RunRecipesLayerTip" xml:space="preserve">
-    <value>The type of the layer the run goes into, placed directly above the active layer when that is of the same type</value>
+    <value>Layer type for the run. Placed directly above the active layer if the types match.</value>
   </data>
   <data name="LayerOfferRun" xml:space="preserve">
-    <value>A layer of the type picked cannot hold what this run makes. Put the run into:</value>
+    <value>The selected layer type cannot store the run output. Add the run to:</value>
   </data>
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
-    <value>Layer {0}: the frameworks skip files its writer misreported: {1}</value>
+    <value>Layer {0}: files misreported by its writer are not read by frameworks: {1}</value>
   </data>
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
-    <value>Layer {0} took in files the modlist still has active, so the game applies them again on {1} records. Turn them off in the mod manager: {2}</value>
+    <value>Layer {0}: imported files are still active and apply twice on {1} records. Disable them in the mod manager: {2}</value>
   </data>
   <data name="LayersRerun" xml:space="preserve">
     <value>Run Again…</value>
   </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
-    <value>Remove From Its Layer</value>
+    <value>Remove From Layer</value>
   </data>
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
-    <value>Leaves the Edit out of the layer that makes it, whatever that layer's rules or a rerun give; undo brings it back</value>
+    <value>Exclude the Edit from its layer, including after a rerun. Can be undone</value>
   </data>
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Carry field</value>
@@ -4342,22 +4342,22 @@
     <value>Unused</value>
   </data>
   <data name="LayersOverriddenEdits" xml:space="preserve">
-    <value>{0} Edits decided again by layers above</value>
+    <value>{0} Edits overridden by layers above</value>
   </data>
   <data name="LayersUnusedMask" xml:space="preserve">
-    <value>{0} Edits left out of the layer that it no longer makes</value>
+    <value>{0} excluded Edits no longer produced by the layer</value>
   </data>
   <data name="StaleGenerator" xml:space="preserve">
-    <value>what made it changed</value>
+    <value>generator changed</value>
   </data>
   <data name="StaleLoadOrder" xml:space="preserve">
     <value>the load order changed</value>
   </data>
   <data name="StaleRecords" xml:space="preserve">
-    <value>records it read changed</value>
+    <value>input records changed</value>
   </data>
   <data name="StaleFiles" xml:space="preserve">
-    <value>files it read changed</value>
+    <value>input files changed</value>
   </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Select Its Records</value>
@@ -4369,7 +4369,7 @@
     <value>Keep New Content</value>
   </data>
   <data name="RerunKeepIntro" xml:space="preserve">
-    <value>Running {0} again gained {1} records, lost {2} and changed {3}. Cancel puts back what it held before.</value>
+    <value>Running {0} again added {1} records, removed {2} and changed {3}. Cancel restores the previous contents.</value>
   </data>
   <data name="RerunKeepConfirm" xml:space="preserve">
     <value>_Keep</value>
@@ -4378,7 +4378,7 @@
     <value>Edits in {0}</value>
   </data>
   <data name="LayersFilterRecords" xml:space="preserve">
-    <value>Filter to Its Records</value>
+    <value>Filter to Layer Records</value>
   </data>
   <data name="ChipLayer" xml:space="preserve">
     <value>Edited in Layer</value>
@@ -4387,13 +4387,13 @@
     <value>Not Edited in Layer</value>
   </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
-    <value>Layer {0} was made by a run and a layer of type {1} cannot hold all of it, so it keeps its type.</value>
+    <value>Layer {0} type not changed: type {1} cannot store all of its generated content.</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
     <value>Run Synthesis Patcher…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
-    <value>Builds a Synthesis patcher and runs it on the modlist into a new Plugin layer</value>
+    <value>Build and run a Synthesis patcher on the modlist into a new Plugin layer</value>
   </data>
   <data name="SynthesisPickerTitle" xml:space="preserve">
     <value>Run a Synthesis Patcher</value>
@@ -4423,10 +4423,10 @@
     <value>Project file</value>
   </data>
   <data name="SynthesisProjectHint" xml:space="preserve">
-    <value>Leave empty when it holds one patcher</value>
+    <value>Optional if there is only one patcher</value>
   </data>
   <data name="SynthesisNoRegistry" xml:space="preserve">
-    <value>Synthesis's list could not be read; give a repository or a folder.</value>
+    <value>The Synthesis patcher list could not be read. Enter a repository or folder.</value>
   </data>
   <data name="SynthesisNext" xml:space="preserve">
     <value>_Build</value>
@@ -4435,10 +4435,10 @@
     <value>Settings for {0}</value>
   </data>
   <data name="SynthesisSettingsHint" xml:space="preserve">
-    <value>The patcher's settings as JSON, as Synthesis keeps them.</value>
+    <value>Patcher settings in Synthesis JSON format</value>
   </data>
   <data name="SynthesisSettingsBad" xml:space="preserve">
-    <value>These settings do not read: {0}</value>
+    <value>Settings could not be read: {0}</value>
   </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>_Run</value>
@@ -4459,16 +4459,16 @@
     <value>Import Layers From {0}</value>
   </data>
   <data name="ImportLayersIntro" xml:space="preserve">
-    <value>The layers ticked come into this project, each section's in a folder named after the project they come from. Records they create get IDs of this project.</value>
+    <value>Checked layers are imported into folders named after their source project. Records they create get IDs from this project.</value>
   </data>
   <data name="ImportLayersImport" xml:space="preserve">
     <value>_Import</value>
   </data>
   <data name="ImportLayersAnnotations" xml:space="preserve">
-    <value>Bring its review _flags and dismissed suggestions too</value>
+    <value>Also import review _flags and dismissed suggestions</value>
   </data>
   <data name="ImportLayersGap" xml:space="preserve">
-    <value>Layer {0} edits {1} records a layer left out creates, which this project will not have.</value>
+    <value>Layer {0} uses {1} records created by unselected layers. They will be missing from this project.</value>
   </data>
   <data name="EditCreatedObjectCount" xml:space="preserve">
     <value>Created count</value>
@@ -4477,7 +4477,7 @@
     <value>Apply Follow-on Suggestions</value>
   </data>
   <data name="FollowOnsPrompt" xml:space="preserve">
-    <value>Do you want to apply the following suggested Traits?</value>
+    <value>Apply these suggested Traits?</value>
   </data>
   <data name="FollowOnsGroup" xml:space="preserve">
     <value>{0} ({1})</value>
@@ -4486,7 +4486,7 @@
     <value>_Apply</value>
   </data>
   <data name="RerunGeneratorGone" xml:space="preserve">
-    <value>{0} cannot run again: the Recipe that made it is not installed.</value>
+    <value>{0} cannot be run again: its Recipe is not installed.</value>
   </data>
   <data name="LayersRunFromWrites" xml:space="preserve">
     <value>*Writes to disk directly* Made by {0} at {1}</value>
@@ -4495,13 +4495,13 @@
     <value>Run Patcher That Writes to Disk</value>
   </data>
   <data name="SynthesisWritesIntro" xml:space="preserve">
-    <value>{0} can write, move or delete files on disk itself, the modlist's own mod files included. Run it only if you trust it.</value>
+    <value>{0} can write, move or delete files on disk, including mod files in the modlist. Run it only if you trust it.</value>
   </data>
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>_Run Anyway</value>
   </data>
   <data name="SynthesisChangedFiles" xml:space="preserve">
-    <value>{0} changed {1} of the modlist's own files on disk; check them or reinstall their mods:</value>
+    <value>{0} changed {1} modlist files on disk. Check them or reinstall their mods:</value>
   </data>
   <data name="SynthesisChangedTitle" xml:space="preserve">
     <value>Mod Files Changed on Disk</value>
@@ -4510,13 +4510,13 @@
     <value>Saving the project…</value>
   </data>
   <data name="EditsInOtherLayer" xml:space="preserve">
-    <value>Made in {0}: make it active to change this</value>
+    <value>Made in {0}. Make it active to edit</value>
   </data>
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
-    <value>Running {0} again gained {1} records, lost {2} and changed {3}. Cancel puts back what the layer held before; the mod files the patcher changed on disk stay changed.</value>
+    <value>Running {0} again added {1} records, removed {2} and changed {3}. Cancel restores the previous layer contents, but not mod files changed on disk.</value>
   </data>
   <data name="LayersReadOtherwise" xml:space="preserve">
-    <value>{0} records its framework reads back from the written file otherwise than its Edits mean</value>
+    <value>{0} records read by the framework differently than the Edits specify</value>
   </data>
   <data name="LayersMisread" xml:space="preserve">
     <value>Misread</value>

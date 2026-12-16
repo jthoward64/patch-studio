@@ -13,25 +13,25 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="CategoryEquip" xml:space="preserve">
-    <value>Who can equip it</value>
+    <value>Equip restrictions</value>
   </data>
   <data name="CategoryPickUp" xml:space="preserve">
-    <value>Who can pick it up</value>
+    <value>Pickup restrictions</value>
   </data>
   <data name="CategoryCast" xml:space="preserve">
-    <value>Who can cast it</value>
+    <value>Casting restrictions</value>
   </data>
   <data name="EquipDescription" xml:space="preserve">
-    <value>Item Equip Restrictor lets only an actor that is {0} equip it</value>
+    <value>Equipping restricted to: {0} (Item Equip Restrictor)</value>
   </data>
   <data name="PickUpDescription" xml:space="preserve">
-    <value>Item Equip Restrictor lets only an actor that is {0} pick it up</value>
+    <value>Pickup restricted to: {0} (Item Equip Restrictor)</value>
   </data>
   <data name="CastDescription" xml:space="preserve">
-    <value>Item Equip Restrictor lets only an actor that is {0} cast it</value>
+    <value>Casting restricted to: {0} (Item Equip Restrictor)</value>
   </data>
   <data name="Debuff" xml:space="preserve">
-    <value>{0}; the player still can, and gets {1}</value>
+    <value>{0}; the player is not blocked but receives {1}</value>
   </data>
   <data name="Or" xml:space="preserve">
     <value> or </value>

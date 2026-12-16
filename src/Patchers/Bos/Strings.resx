@@ -13,27 +13,27 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ChanceRoll" xml:space="preserve">
-    <value>a chance roll, made per reference in game, so not simulated</value>
+    <value>chance roll per reference in game; not simulated</value>
   </data>
   <data name="LayerDescription" xml:space="preserve">
     <value>Base swaps, transforms and flags for placed references, from installed _SWAP.ini files</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
-    <value>a key naming a material swap, which bases carry in game, so not simulated</value>
+    <value>material swap key, matched in game; not simulated</value>
   </data>
   <data name="NoSecondField" xml:space="preserve">
-    <value>a line without a second field, which BOS reads past, so it is left out</value>
+    <value>line without a second field, ignored by BOS; left out</value>
   </data>
   <data name="RangeValue" xml:space="preserve">
-    <value>a value drawn from a range per reference in game, so not simulated</value>
+    <value>random value from a range per reference in game; not simulated</value>
   </data>
   <data name="SeveralForms" xml:space="preserve">
-    <value>a pick among several forms, made per reference or session in game, so not simulated</value>
+    <value>random choice of forms per reference or session in game; not simulated</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
-    <value>a value BOS cannot read; BOS fails on it, so the line is left out</value>
+    <value>value BOS cannot read and fails on; line left out</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>A _SWAP.ini that swaps placed references' bases and moves them in game</value>
+    <value>A _SWAP.ini with base swaps and moves for placed references</value>
   </data>
 </root>

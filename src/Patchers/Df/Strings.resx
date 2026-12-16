@@ -13,9 +13,9 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Item card descriptions from _DESC.ini files: a record's own line, else one for a keyword it has</value>
+    <value>Item card descriptions from _DESC.ini files, by record, else by keyword</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>A _DESC.ini with the descriptions Description Framework shows on item cards</value>
+    <value>A _DESC.ini with Description Framework item card descriptions</value>
   </data>
 </root>

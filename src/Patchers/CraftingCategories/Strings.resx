@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="DoesNotParse" xml:space="preserve">
-    <value>{0} does not parse ({1}); CraftingCategories skips it too.</value>
+    <value>{0} cannot be parsed ({1}). CraftingCategories also skips it.</value>
   </data>
   <data name="NoCategoryKeyword" xml:space="preserve">
     <value>No category keyword in this section</value>
@@ -22,10 +22,10 @@
     <value>No section keyword</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>Not applied, since no active plugin has their names: {0}; CraftingCategories reads them if such a plugin is in the data folder.</value>
+    <value>Not applied, no active plugin with these names: {0}. CraftingCategories reads them if the plugin is in the data folder.</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
-    <value>Where SkyUI's crafting menu lists the item when a recipe creates it.</value>
+    <value>Item's location in SkyUI's crafting menu.</value>
   </data>
   <data name="RowCategory" xml:space="preserve">
     <value>Category</value>

@@ -40,7 +40,7 @@
     <value>Weight class</value>
   </data>
   <data name="FirstInOrder" xml:space="preserve">
-    <value>{0}, the first in SkyUI's order</value>
+    <value>{0}, first in SkyUI's order</value>
   </data>
   <data name="IconFor" xml:space="preserve">
     <value>SkyUI's icon for {0}</value>
@@ -70,10 +70,10 @@
     <value>no label set</value>
   </data>
   <data name="NoMaterialKeyword" xml:space="preserve">
-    <value>No material keyword SkyUI reads</value>
+    <value>No material keyword recognized by SkyUI</value>
   </data>
   <data name="NoWeightKeyword" xml:space="preserve">
-    <value>No weight class or vendor keyword SkyUI reads</value>
+    <value>No weight class or vendor keyword recognized by SkyUI</value>
   </data>
   <data name="NoWeightKeywordSlot" xml:space="preserve">
     <value>No weight class or vendor keyword; {0} is {1}</value>
@@ -85,7 +85,7 @@
     <value>Slot {0}</value>
   </data>
   <data name="UnnamedSlot" xml:space="preserve">
-    <value>{0}, which SkyUI does not name</value>
+    <value>{0}, unnamed in SkyUI</value>
   </data>
   <data name="VampireLordArmor" xml:space="preserve">
     <value>Base form ID {0} (vampire lord armor)</value>

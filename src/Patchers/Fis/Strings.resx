@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="FirstDescription" xml:space="preserve">
-    <value>Names the item "{0} ..." so FallUI files and draws it as {1}.</value>
+    <value>Item name "{0} ...". FallUI sorts and displays it as {1}.</value>
   </data>
   <data name="GuessDescription" xml:space="preserve">
-    <value>Picks the container tab FallUI shows the item under</value>
+    <value>FallUI container tab for the item</value>
   </data>
   <data name="GuessLabel" xml:space="preserve">
     <value>Guess</value>
@@ -73,16 +73,16 @@
     <value>Takes slots {0}</value>
   </data>
   <data name="ReasonSlotsRating" xml:space="preserve">
-    <value>Takes slots {0}, armor rating {1}</value>
+    <value>Slots {0}, armor rating {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>A tag for untagged armor and weapons, from the Complex Sorter rules mods ship, else from their keywords, biped slots and armor rating</value>
+    <value>Tags untagged armor and weapons using mods' Complex Sorter rules, else keywords, biped slots and armor rating</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Suggested FIS tags</value>
   </data>
   <data name="SecondDescription" xml:space="preserve">
-    <value>Names the item "[...] {0} ..." so FallUI draws {1} small over its first tag's icon.</value>
+    <value>Item name "[...] {0} ...". FallUI draws {1} small over the first tag's icon.</value>
   </data>
   <data name="SecondName" xml:space="preserve">
     <value>{0} second</value>
@@ -91,7 +91,7 @@
     <value>Tag by configuration</value>
   </data>
   <data name="ConfigurationDescription" xml:space="preserve">
-    <value>Gives every item this naming rule names a FIS tag by the mods attached to it, from the Complex Sorter rules mods ship</value>
+    <value>FIS tags for items using this naming rule, based on attached mods' Complex Sorter rules</value>
   </data>
   <data name="NodeNamingRule" xml:space="preserve">
     <value>Naming rule</value>
@@ -103,13 +103,13 @@
     <value>Tag mod holotapes without settings as lore</value>
   </data>
   <data name="SettingLoreHolotapesDescription" xml:space="preserve">
-    <value>Where Complex Sorter tags a mod's holotape Settings, tag it lore unless its terminal is empty or has a menu, or its name or Editor ID speaks of settings</value>
+    <value>Tag mod holotapes marked Settings by Complex Sorter as lore, unless the terminal is empty or has a menu, or the name or Editor ID mentions settings</value>
   </data>
   <data name="SettingTagSet" xml:space="preserve">
     <value>Tag set</value>
   </data>
   <data name="SettingTagSetDescription" xml:space="preserve">
-    <value>Which of Complex Sorter's tag sets names the tags its rules give</value>
+    <value>Complex Sorter tag set used for rule tags</value>
   </data>
   <data name="SettingTagSetChosen" xml:space="preserve">
     <value>As set in Complex Sorter ({0})</value>
@@ -118,25 +118,25 @@
     <value>Use PatchStudio's own rules</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Where no Complex Sorter rule tags an item, tag it by its slots, keywords and armor rating</value>
+    <value>Tag items without a Complex Sorter rule by slots, keywords and armor rating</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
-    <value>Complex Sorter's {0} gives the record this keyword</value>
+    <value>Keyword added by Complex Sorter's {0}</value>
   </data>
   <data name="ActionSlot" xml:space="preserve">
-    <value>Complex Sorter's {0} gives the record this attach parent slot</value>
+    <value>Attach parent slot added by Complex Sorter's {0}</value>
   </data>
   <data name="ActionNamingRule" xml:space="preserve">
-    <value>Complex Sorter's {0} gives the record this instance naming rule</value>
+    <value>Instance naming rule set by Complex Sorter's {0}</value>
   </data>
   <data name="ActionWorkbench" xml:space="preserve">
-    <value>Complex Sorter's {0} moves the recipe to this workbench</value>
+    <value>Workbench set by Complex Sorter's {0}</value>
   </data>
   <data name="TypeEco" xml:space="preserve">
     <value>ECO Armor and Weapons</value>
   </data>
   <data name="TypeEcoDescription" xml:space="preserve">
-    <value>Equipment and Crafting Overhaul's entry point and instance naming rules for armor and weapons, as its Complex Sorter plugin gives them</value>
+    <value>Equipment and Crafting Overhaul entry points and instance naming rules for armor and weapons, from its Complex Sorter plugin</value>
   </data>
   <data name="EcoRecipeName" xml:space="preserve">
     <value>ECO entry points and naming rules</value>
@@ -148,7 +148,7 @@
     <value>Entry point on weapons</value>
   </data>
   <data name="SettingEcoEntryDescription" xml:space="preserve">
-    <value>The keyword and attach parent slot that ECO's equipment mods attach to</value>
+    <value>Keyword and attach parent slot used by ECO equipment mods</value>
   </data>
   <data name="SettingEcoArmorNaming" xml:space="preserve">
     <value>Naming rule for armor without one</value>
@@ -157,25 +157,25 @@
     <value>Naming rule for weapons without one</value>
   </data>
   <data name="SettingEcoNamingDescription" xml:space="preserve">
-    <value>ECO's common instance naming rule, so its tags show in the item's name</value>
+    <value>ECO's common instance naming rule, shows its tags in item names</value>
   </data>
   <data name="MoveRecipesName" xml:space="preserve">
     <value>Recipes moved to workbenches</value>
   </data>
   <data name="MoveRecipesEco" xml:space="preserve">
-    <value>Crafting recipes moved from the Chem Station to Equipment and Crafting Overhaul's workbenches</value>
+    <value>Move crafting recipes from the Chem Station to Equipment and Crafting Overhaul workbenches</value>
   </data>
   <data name="MoveRecipesAwkcr" xml:space="preserve">
-    <value>Crafting recipes moved from the Chem Station to the workbenches of the Armor and Weapon Keywords Community Resource</value>
+    <value>Move crafting recipes from the Chem Station to Armor and Weapon Keywords Community Resource workbenches</value>
   </data>
   <data name="MoveRecipesBoth" xml:space="preserve">
-    <value>Crafting recipes moved from the Chem Station to the workbenches of Equipment and Crafting Overhaul or of the Armor and Weapon Keywords Community Resource</value>
+    <value>Move crafting recipes from the Chem Station to Equipment and Crafting Overhaul or Armor and Weapon Keywords Community Resource workbenches</value>
   </data>
   <data name="SettingTarget" xml:space="preserve">
     <value>Workbenches</value>
   </data>
   <data name="SettingTargetDescription" xml:space="preserve">
-    <value>Whose workbenches the recipes move to</value>
+    <value>Destination workbenches for moved recipes</value>
   </data>
   <data name="SettingMoveAmmo" xml:space="preserve">
     <value>Ammo recipes</value>
@@ -190,19 +190,19 @@
     <value>Explosive recipes</value>
   </data>
   <data name="SettingMoveExplosivesDescription" xml:space="preserve">
-    <value>Grenades, mines, traps and whatever else is equipped in the grenade slot</value>
+    <value>Grenades, mines, traps and other grenade slot items</value>
   </data>
   <data name="SettingMoveAid" xml:space="preserve">
     <value>Aid recipes</value>
   </data>
   <data name="SettingMoveAidDescription" xml:space="preserve">
-    <value>Food, drink and chems, except those of the healing, drug and syringer ammo categories</value>
+    <value>Food, drink and chems, excluding the healing, drug and syringer ammo categories</value>
   </data>
   <data name="SettingMoveMisc" xml:space="preserve">
     <value>Misc recipes</value>
   </data>
   <data name="SettingMoveMiscDescription" xml:space="preserve">
-    <value>Mods and junk: those with components to the Junk workbench, the rest to the Utility workbench</value>
+    <value>Mods and junk. Items with components move to the Junk workbench, others to the Utility workbench</value>
   </data>
   <data name="SettingMoveNotes" xml:space="preserve">
     <value>Note and holotape recipes</value>
@@ -211,19 +211,19 @@
     <value>Ignore base game items</value>
   </data>
   <data name="SettingIgnoreVanillaDescription" xml:space="preserve">
-    <value>Leave recipes for items of the game's own plugins where they are</value>
+    <value>Exclude recipes for base game items</value>
   </data>
   <data name="SettingChemOnly" xml:space="preserve">
-    <value>Only from the Chem Station</value>
+    <value>Chem Station recipes only</value>
   </data>
   <data name="SettingChemOnlyDescription" xml:space="preserve">
-    <value>Leave recipes crafted at other workbenches where they are</value>
+    <value>Do not move recipes from other workbenches</value>
   </data>
   <data name="TypeAnimations" xml:space="preserve">
     <value>Animations</value>
   </data>
   <data name="TypeAnimationsDescription" xml:space="preserve">
-    <value>Immersive Animation Framework keywords on food, drink and chems, by the item sorting tag Complex Sorter finds for them</value>
+    <value>Immersive Animation Framework keywords for food, drink and chems, based on Complex Sorter item sorting tags</value>
   </data>
   <data name="AnimationsName" xml:space="preserve">
     <value>Animation keywords</value>
@@ -241,10 +241,10 @@
     <value>Chems</value>
   </data>
   <data name="SettingAnimateVanilla" xml:space="preserve">
-    <value>Base game items too</value>
+    <value>Include base game items</value>
   </data>
   <data name="SettingAnimateVanillaDescription" xml:space="preserve">
-    <value>Also animate the food, drink and chems of the game's own plugins</value>
+    <value>Also animate base game food, drink and chems</value>
   </data>
   <data name="ChoiceEcoWorkbenches" xml:space="preserve">
     <value>Equipment and Crafting Overhaul</value>
@@ -256,7 +256,7 @@
     <value>Rules</value>
   </data>
   <data name="SettingAnimationRulesDescription" xml:space="preserve">
-    <value>Which Complex Sorter plugin's rules choose the animations</value>
+    <value>Complex Sorter plugin whose rules select the animations</value>
   </data>
   <data name="TreeWeapons" xml:space="preserve">
     <value>Weapons</value>

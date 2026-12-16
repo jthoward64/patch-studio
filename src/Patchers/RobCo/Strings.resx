@@ -16,9 +16,9 @@
     <value>Changes from installed RobCo Patcher INI files</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>INI files RobCo Patcher applies in game, one folder per record type</value>
+    <value>RobCo Patcher INI files, one folder per record type</value>
   </data>
   <data name="UnreadableNumber" xml:space="preserve">
-    <value>a number RobCo Patcher cannot read, which stops it here: no later line or folder applies</value>
+    <value>number unreadable by RobCo Patcher; no later line or folder applies</value>
   </data>
 </root>

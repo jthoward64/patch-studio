@@ -13,6 +13,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="PreviewDescription" xml:space="preserve">
-    <value>How SkyUI's inventory lists the item: weight class, slot or weapon type, and material.</value>
+    <value>SkyUI inventory columns: weight class, slot or weapon type, and material.</value>
   </data>
 </root>

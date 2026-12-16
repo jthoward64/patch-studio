@@ -16,6 +16,6 @@
     <value>Changes from installed SkyPatcher INI files</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>INI files SkyPatcher applies in game, one folder per record type</value>
+    <value>SkyPatcher INI files, one folder per record type</value>
   </data>
 </root>

@@ -20,7 +20,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <DataTemplate x:DataType="vm:OutputNameRow">
           <StackPanel Orientation="Horizontal" Margin="0,2">
             <TextBlock Text="{Binding Label}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
-            <TextBox Text="{Binding Name}" MinWidth="240" Watermark="{Binding $parent[UserControl].((vm:ProjectSettingsViewModel)DataContext).Name}"
+            <TextBox Text="{Binding Name}" MinWidth="240" PlaceholderText="{Binding $parent[UserControl].((vm:ProjectSettingsViewModel)DataContext).Name}"
                      AutomationProperties.Name="{Binding Label}" />
           </StackPanel>
         </DataTemplate>

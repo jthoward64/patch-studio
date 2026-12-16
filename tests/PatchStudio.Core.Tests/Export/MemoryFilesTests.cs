@@ -34,6 +34,10 @@ public sealed class MemoryFilesTests
     [InlineData("/etc/Other.ini")]
     [InlineData("C:\\Other.ini")]
     [InlineData("C:Other.ini")]
+    [InlineData("SKSE/../Other.ini")]
+    [InlineData("./Other.ini")]
+    [InlineData("SKSE//Other.ini")]
+    [InlineData("SKSE/")]
     [InlineData("")]
     public void APathLeadingOutOfTheDataFolderIsRefused(string path) =>
         Should.Throw<ArgumentException>(() => new MemoryFiles().Write(path, [1]));

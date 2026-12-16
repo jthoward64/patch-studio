@@ -30,24 +30,13 @@ public sealed class MemoryFiles : IWrittenFiles
     /// <summary>Forgets the file at the path.</summary>
     public void Remove(string path) => _files.Remove(Key(path));
 
-    /// <summary>Whether the path names a file inside the data folder: relative on every system, and no part of it leading back out.</summary>
+    /// <summary>Whether the path names a file inside the data folder one way only: relative on every system, with no empty, <c>.</c> or
+    /// <c>..</c> part.</summary>
     public static bool Inside(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        if (path.Length == 0 || Path.IsPathRooted(path) || path[0] is '/' or '\\' || path.Contains(':', StringComparison.Ordinal))
-        {
-            return false;
-        }
-        var depth = 0;
-        foreach (var part in path.Split('/', '\\'))
-        {
-            depth += part switch { ".." => -1, "" or "." => 0, _ => 1 };
-            if (depth < 0)
-            {
-                return false;
-            }
-        }
-        return depth > 0;
+        return path.Length > 0 && !Path.IsPathRooted(path) && !path.Contains(':', StringComparison.Ordinal)
+            && path.Split('/', '\\').All(part => part is not ("" or "." or ".."));
     }
 
     private static string Key(string path) => path.Replace('\\', '/');

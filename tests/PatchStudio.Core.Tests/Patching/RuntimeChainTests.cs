@@ -388,6 +388,30 @@ public sealed class RuntimeChainTests
     }
 
     [Fact]
+    public async Task ARecordAskedForAtOnceAfterAChangeIsTakenBackIsHandedAsTheOneObjectItWasBefore()
+    {
+        var chain = Chain(new Layer(r => [new Edit(r.FormKey, new SetName(r.Name + "!"))], typeof(SetName)));
+        var cuirass = _modlist.Context(_cuirass);
+        ILookup<FormKey, AppliedEdit> Named(string name) => new[] { AppliedEdit.Manual(new Edit(_cuirass.FormKey, new SetName(name))) }.ToLookup(e => e.Edit.Target);
+        _edits = Named("Plate");
+        var before = chain.Effective(cuirass, 1, _edits);
+        for (var round = 0; round < 200; round++)
+        {
+            _edits = Named("Mail");
+            chain.Effective(cuirass, 1, _edits);
+            var undone = _edits = Named("Plate");
+            using var start = new Barrier(8);
+            var handed = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() =>
+            {
+                start.SignalAndWait(TestContext.Current.CancellationToken);
+                return chain.Effective(cuirass, 1, undone);
+            }, TestContext.Current.CancellationToken)));
+
+            handed.ShouldAllBe(h => ReferenceEquals(h, before), $"round {round}");
+        }
+    }
+
+    [Fact]
     public void ARecordsRunHoldsNoEditsOfEveryRecordItWasRunWith()
     {
         var chain = Chain(new Layer(r => [new Edit(r.FormKey, new SetName(r.Name + "!"))], typeof(SetName)));

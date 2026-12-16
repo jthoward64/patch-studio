@@ -165,36 +165,54 @@ public sealed class RuntimeChain
     private static long StampOf(ILookup<FormKey, AppliedEdit> all) =>
         Stamps.GetValue(all, static _ => new System.Runtime.CompilerServices.StrongBox<long>(Interlocked.Increment(ref _lastStamp))).Value;
 
-    // the record's run, kept while its Edits are the same
+    // the record's run, kept while its Edits are the same; one run per record however many ask at once
     private Run RunOf(IRecordContext record, ILookup<FormKey, AppliedEdit> all)
     {
         var project = all[record.FormKey].Select(e => e.Edit);
         var runs = RunsFor(all);
-        var cached = runs.GetValueOrDefault(record.FormKey);
-        if (cached is not null && cached.Holds(record, project))
+        while (true)
         {
-            return cached;
-        }
-        var run = new Run([.. project], record.Base);
-        if (cached is not null)
-        {
-            // the run it displaces is kept one deep, so taking a change back finds the record's run as it was
-            lock (cached)
+            var cached = runs.GetValueOrDefault(record.FormKey);
+            if (cached is not null && cached.Holds(record, project))
             {
-                if (cached.Previous is { } previous && previous.Holds(record, run.Project))
+                return cached;
+            }
+            if (cached is not null)
+            {
+                // the run it displaces is kept one deep, so taking a change back finds the record's run as it was
+                lock (cached)
                 {
-                    (previous.Previous, cached.Previous) = (cached, null);
-                    return previous;
+                    if (cached.Previous is { } previous && previous.Holds(record, project) && runs.TryUpdate(record.FormKey, previous, cached))
+                    {
+                        (previous.Previous, cached.Previous) = (cached, null);
+                        return previous;
+                    }
                 }
-                (run.Previous, cached.Previous) = (cached, null);
+            }
+            var run = new Run([.. project], record.Base);
+            if (ReferenceEquals(runs, _runs) && _before is { } before && before._runs.GetValueOrDefault(record.FormKey) is { } old && ReferenceEquals(old.Base, record.Base)
+                && old.Project.SequenceEqual(run.Project))
+            {
+                Carry(before, old, run, record, all);
+            }
+            if (cached is null ? runs.TryAdd(record.FormKey, run) : Displaces(runs, record.FormKey, run, cached))
+            {
+                return run;
             }
         }
-        if (ReferenceEquals(runs, _runs) && _before is { } before && before._runs.GetValueOrDefault(record.FormKey) is { } old && ReferenceEquals(old.Base, record.Base)
-            && old.Project.SequenceEqual(run.Project))
+    }
+
+    private static bool Displaces(ConcurrentDictionary<FormKey, Run> runs, FormKey record, Run run, Run cached)
+    {
+        lock (cached)
         {
-            Carry(before, old, run, record, all);
+            if (!runs.TryUpdate(record, run, cached))
+            {
+                return false;
+            }
+            (run.Previous, cached.Previous) = (cached, null);
+            return true;
         }
-        return run;
     }
 
     // takes over what the chain before did to the record, layer by layer while each would do it alike: a layer kept as it was, handed the record
@@ -273,7 +291,6 @@ public sealed class RuntimeChain
             {
                 Align(run, record.RecordType, all, stamp);
                 outputs.AddRange(run.Outputs.Skip(outputs.Count).Take(count - outputs.Count));
-                RunsFor(all)[record.FormKey] = run;
                 if (outputs.Count >= count)
                 {
                     return outputs;

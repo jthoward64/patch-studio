@@ -4473,12 +4473,6 @@
   <data name="SynthesisBuilding" xml:space="preserve">
     <value>Compilando {0}…</value>
   </data>
-  <data name="SynthesisRunning" xml:space="preserve">
-    <value>Ejecutando {0}…</value>
-  </data>
-  <data name="SynthesisFailed" xml:space="preserve">
-    <value>{0} no se ejecutó: {1}</value>
-  </data>
   <data name="MenuImportLayersZip" xml:space="preserve">
     <value>Importar capas _desde ZIP…</value>
   </data>
@@ -4527,12 +4521,6 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>_Ejecutar igualmente</value>
   </data>
-  <data name="SynthesisChangedFiles" xml:space="preserve">
-    <value>{0} cambió {1} archivos propios de la lista de mods en el disco; revísalos o reinstala sus mods:</value>
-  </data>
-  <data name="SynthesisChangedTitle" xml:space="preserve">
-    <value>Archivos de mods cambiados en el disco</value>
-  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>Guardando el proyecto…</value>
   </data>
@@ -4554,16 +4542,28 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>No se encuentra; instale el paquete fuse3</value>
   </data>
-  <data name="SynthesisDeletedFiles" xml:space="preserve">
-    <value>{0} borró {1} archivos que una capa no puede quitar. Siguen en la lista de mods:</value>
-  </data>
-  <data name="SynthesisDeletedTitle" xml:space="preserve">
-    <value>Archivos borrados conservados</value>
-  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}: no se escribió porque falta la copia de su capa; volver a ejecutar la capa</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
     <value>{0}: no se escribió porque la copia de su capa cambió desde que se ejecutó; volver a ejecutar la capa</value>
+  </data>
+  <data name="ToolRunning" xml:space="preserve">
+    <value>Ejecutando {0}…</value>
+  </data>
+  <data name="ToolFailed" xml:space="preserve">
+    <value>{0} no se ejecutó: {1}</value>
+  </data>
+  <data name="ToolChangedFiles" xml:space="preserve">
+    <value>{0} cambió {1} archivos propios de la lista de mods en el disco; revísalos o reinstala sus mods:</value>
+  </data>
+  <data name="ToolChangedTitle" xml:space="preserve">
+    <value>Archivos de mods cambiados en el disco</value>
+  </data>
+  <data name="ToolDeletedFiles" xml:space="preserve">
+    <value>{0} borró {1} archivos que una capa no puede quitar. Siguen en la lista de mods:</value>
+  </data>
+  <data name="ToolDeletedTitle" xml:space="preserve">
+    <value>Archivos borrados conservados</value>
   </data>
 </root>

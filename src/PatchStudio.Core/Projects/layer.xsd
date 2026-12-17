@@ -42,6 +42,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:sequence>
         <xs:group ref="p:Content"/>
         <xs:element name="files" type="p:Files" minOccurs="0"/>
+        <xs:element name="state" type="p:Files" minOccurs="0"/>
         <xs:element name="inputs" type="p:Inputs" minOccurs="0"/>
       </xs:sequence>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
@@ -126,7 +127,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:attribute name="allRecords" type="xs:boolean" default="false"/>
   </xs:complexType>
 
-  <!-- the files a run wrote, kept beside the content file -->
+  <!-- the files a run wrote, or keeps for the next, kept beside the content file -->
   <xs:complexType name="Files">
     <xs:sequence>
       <xs:element name="file" maxOccurs="unbounded">

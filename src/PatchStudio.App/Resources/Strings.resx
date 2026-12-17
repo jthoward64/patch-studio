@@ -4524,12 +4524,6 @@
   <data name="SynthesisBuilding" xml:space="preserve">
     <value>Building {0}…</value>
   </data>
-  <data name="SynthesisRunning" xml:space="preserve">
-    <value>Running {0}…</value>
-  </data>
-  <data name="SynthesisFailed" xml:space="preserve">
-    <value>{0} did not run: {1}</value>
-  </data>
   <data name="MenuImportLayersZip" xml:space="preserve">
     <value>Import _Layers From Zip…</value>
   </data>
@@ -4578,12 +4572,6 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>_Run Anyway</value>
   </data>
-  <data name="SynthesisChangedFiles" xml:space="preserve">
-    <value>{0} changed {1} modlist files on disk. Check them or reinstall their mods:</value>
-  </data>
-  <data name="SynthesisChangedTitle" xml:space="preserve">
-    <value>Mod Files Changed on Disk</value>
-  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>Saving the project…</value>
   </data>
@@ -4605,16 +4593,28 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>Not found; install the fuse3 package</value>
   </data>
-  <data name="SynthesisDeletedFiles" xml:space="preserve">
-    <value>{0} deleted {1} files a layer cannot remove. They are still in the modlist:</value>
-  </data>
-  <data name="SynthesisDeletedTitle" xml:space="preserve">
-    <value>Deleted Files Kept</value>
-  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}: not written, its layer's copy is gone; run the layer again</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
     <value>{0}: not written, its layer's copy changed since the layer ran; run the layer again</value>
+  </data>
+  <data name="ToolRunning" xml:space="preserve">
+    <value>Running {0}…</value>
+  </data>
+  <data name="ToolFailed" xml:space="preserve">
+    <value>{0} did not run: {1}</value>
+  </data>
+  <data name="ToolChangedFiles" xml:space="preserve">
+    <value>{0} changed {1} modlist files on disk. Check them or reinstall their mods:</value>
+  </data>
+  <data name="ToolChangedTitle" xml:space="preserve">
+    <value>Mod Files Changed on Disk</value>
+  </data>
+  <data name="ToolDeletedFiles" xml:space="preserve">
+    <value>{0} deleted {1} files a layer cannot remove. They are still in the modlist:</value>
+  </data>
+  <data name="ToolDeletedTitle" xml:space="preserve">
+    <value>Deleted Files Kept</value>
   </data>
 </root>

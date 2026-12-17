@@ -261,15 +261,15 @@ internal static class Formats
 
     public static readonly CompositeFormat SynthesisBuilding = CompositeFormat.Parse(Strings.SynthesisBuilding);
 
-    public static readonly CompositeFormat SynthesisRunning = CompositeFormat.Parse(Strings.SynthesisRunning);
+    public static readonly CompositeFormat ToolRunning = CompositeFormat.Parse(Strings.ToolRunning);
 
-    public static readonly CompositeFormat SynthesisFailed = CompositeFormat.Parse(Strings.SynthesisFailed);
+    public static readonly CompositeFormat ToolFailed = CompositeFormat.Parse(Strings.ToolFailed);
 
     public static readonly CompositeFormat SynthesisWritesIntro = CompositeFormat.Parse(Strings.SynthesisWritesIntro);
 
-    public static readonly CompositeFormat SynthesisChangedFiles = CompositeFormat.Parse(Strings.SynthesisChangedFiles);
+    public static readonly CompositeFormat ToolChangedFiles = CompositeFormat.Parse(Strings.ToolChangedFiles);
 
-    public static readonly CompositeFormat SynthesisDeletedFiles = CompositeFormat.Parse(Strings.SynthesisDeletedFiles);
+    public static readonly CompositeFormat ToolDeletedFiles = CompositeFormat.Parse(Strings.ToolDeletedFiles);
 
     public static readonly CompositeFormat ImportLayersTitle = CompositeFormat.Parse(Strings.ImportLayersTitle);
 

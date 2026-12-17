@@ -4473,12 +4473,6 @@
   <data name="SynthesisBuilding" xml:space="preserve">
     <value>{0} をビルド中…</value>
   </data>
-  <data name="SynthesisRunning" xml:space="preserve">
-    <value>{0} を実行中…</value>
-  </data>
-  <data name="SynthesisFailed" xml:space="preserve">
-    <value>{0} を実行できませんでした: {1}</value>
-  </data>
   <data name="MenuImportLayersZip" xml:space="preserve">
     <value>ZIP からレイヤーをインポート(_L)…</value>
   </data>
@@ -4527,12 +4521,6 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>このまま実行(_R)</value>
   </data>
-  <data name="SynthesisChangedFiles" xml:space="preserve">
-    <value>{0} がディスク上の modlist のファイルを {1} 個変更しました。確認するか、その mod を再インストールしてください:</value>
-  </data>
-  <data name="SynthesisChangedTitle" xml:space="preserve">
-    <value>ディスク上の mod ファイルが変更されました</value>
-  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>プロジェクトを保存しています…</value>
   </data>
@@ -4554,16 +4542,28 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>見つかりません。fuse3 パッケージをインストールしてください</value>
   </data>
-  <data name="SynthesisDeletedFiles" xml:space="preserve">
-    <value>{0} がファイルを {1} 個削除しましたが、レイヤーではファイルを取り除けません。modlist には残っています:</value>
-  </data>
-  <data name="SynthesisDeletedTitle" xml:space="preserve">
-    <value>削除されたファイルは残っています</value>
-  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}：レイヤーのコピーがなくなっているため、書き込みませんでした。レイヤーを再実行してください</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
     <value>{0}：レイヤーの実行後にコピーが変更されたため、書き込みませんでした。レイヤーを再実行してください</value>
+  </data>
+  <data name="ToolRunning" xml:space="preserve">
+    <value>{0} を実行中…</value>
+  </data>
+  <data name="ToolFailed" xml:space="preserve">
+    <value>{0} を実行できませんでした: {1}</value>
+  </data>
+  <data name="ToolChangedFiles" xml:space="preserve">
+    <value>{0} がディスク上の modlist のファイルを {1} 個変更しました。確認するか、その mod を再インストールしてください:</value>
+  </data>
+  <data name="ToolChangedTitle" xml:space="preserve">
+    <value>ディスク上の mod ファイルが変更されました</value>
+  </data>
+  <data name="ToolDeletedFiles" xml:space="preserve">
+    <value>{0} がファイルを {1} 個削除しましたが、レイヤーではファイルを取り除けません。modlist には残っています:</value>
+  </data>
+  <data name="ToolDeletedTitle" xml:space="preserve">
+    <value>削除されたファイルは残っています</value>
   </data>
 </root>

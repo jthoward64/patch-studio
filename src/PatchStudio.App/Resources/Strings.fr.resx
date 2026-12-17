@@ -4473,12 +4473,6 @@
   <data name="SynthesisBuilding" xml:space="preserve">
     <value>Compilation de {0}…</value>
   </data>
-  <data name="SynthesisRunning" xml:space="preserve">
-    <value>Exécution de {0}…</value>
-  </data>
-  <data name="SynthesisFailed" xml:space="preserve">
-    <value>{0} ne s'est pas exécuté : {1}</value>
-  </data>
   <data name="MenuImportLayersZip" xml:space="preserve">
     <value>Importer des _calques depuis un ZIP…</value>
   </data>
@@ -4527,12 +4521,6 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>_Lancer quand même</value>
   </data>
-  <data name="SynthesisChangedFiles" xml:space="preserve">
-    <value>{0} a modifié {1} fichiers de la liste de mods sur le disque ; vérifiez-les ou réinstallez leurs mods :</value>
-  </data>
-  <data name="SynthesisChangedTitle" xml:space="preserve">
-    <value>Fichiers de mods modifiés sur le disque</value>
-  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>Enregistrement du projet…</value>
   </data>
@@ -4554,16 +4542,28 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>Introuvable ; installez le paquet fuse3</value>
   </data>
-  <data name="SynthesisDeletedFiles" xml:space="preserve">
-    <value>{0} a supprimé {1} fichiers qu’un calque ne peut pas retirer. Ils sont toujours dans la liste de mods :</value>
-  </data>
-  <data name="SynthesisDeletedTitle" xml:space="preserve">
-    <value>Fichiers supprimés conservés</value>
-  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0} : non écrit, car la copie de son calque a disparu ; relancez le calque</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
     <value>{0} : non écrit, car la copie de son calque a changé depuis son exécution ; relancez le calque</value>
+  </data>
+  <data name="ToolRunning" xml:space="preserve">
+    <value>Exécution de {0}…</value>
+  </data>
+  <data name="ToolFailed" xml:space="preserve">
+    <value>{0} ne s'est pas exécuté : {1}</value>
+  </data>
+  <data name="ToolChangedFiles" xml:space="preserve">
+    <value>{0} a modifié {1} fichiers de la liste de mods sur le disque ; vérifiez-les ou réinstallez leurs mods :</value>
+  </data>
+  <data name="ToolChangedTitle" xml:space="preserve">
+    <value>Fichiers de mods modifiés sur le disque</value>
+  </data>
+  <data name="ToolDeletedFiles" xml:space="preserve">
+    <value>{0} a supprimé {1} fichiers qu’un calque ne peut pas retirer. Ils sont toujours dans la liste de mods :</value>
+  </data>
+  <data name="ToolDeletedTitle" xml:space="preserve">
+    <value>Fichiers supprimés conservés</value>
   </data>
 </root>

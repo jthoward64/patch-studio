@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
+using PatchStudio.Tools;
 
 namespace PatchStudio.Synthesis;
 
@@ -18,7 +19,7 @@ public static class PatcherBuild
     public static string SynthesisVersion => Version(typeof(Mutagen.Bethesda.Synthesis.IPatcherState));
 
     /// <summary>The .NET SDK on the path, which builds patchers; null when there is none.</summary>
-    public static string? Sdk() => PatcherTools.OnPath("dotnet");
+    public static string? Sdk() => ProgramPath.Find("dotnet");
 
     /// <summary>Builds the project, or takes the build already made from the same source and versions.</summary>
     /// <param name="source">The patcher's source folder, such as a git checkout.</param>
@@ -125,7 +126,7 @@ public static class PatcherBuild
 }
 
 /// <summary>A patcher that could not be built.</summary>
-public sealed class PatcherBuildException : Exception
+public sealed class PatcherBuildException : ToolFailedException
 {
     public PatcherBuildException()
     {
@@ -144,8 +145,7 @@ public sealed class PatcherBuildException : Exception
     /// <param name="message">What failed.</param>
     /// <param name="output">What the build printed.</param>
     public PatcherBuildException(string message, string output)
-        : base(message) => Output = output;
-
-    /// <summary>What the build printed.</summary>
-    public string Output { get; } = "";
+        : base(message, output)
+    {
+    }
 }

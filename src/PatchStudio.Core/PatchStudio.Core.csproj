@@ -22,5 +22,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
     <InternalsVisibleTo Include="PatchStudio.Synthesis" />
+    <InternalsVisibleTo Include="PatchStudio.Tools" />
   </ItemGroup>
 </Project>

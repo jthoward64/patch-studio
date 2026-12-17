@@ -4,43 +4,32 @@
 using Mutagen.Bethesda;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Patching;
-using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Synthesis;
-using PatchStudio.ViewModels.Projects;
-using PatchStudio.VirtualFolder;
-using ReactiveUI.Reactive;
+using PatchStudio.Tools;
+using PatchStudio.ViewModels.Tools;
 
 namespace PatchStudio.ViewModels.Synthesis;
 
 /// <summary>Runs Synthesis patchers on a project: picks one, asks for its settings, runs it into a new layer or again into its own.</summary>
 /// <param name="session">The open project; null while it opens.</param>
-/// <param name="generate">Puts what a patcher gave into a new generated layer.</param>
-/// <param name="rerun">Puts what a run gave in place of a generated layer's content, by its ID, saying whether the run changed files on disk; false
-/// when the user did not keep it.</param>
-/// <param name="working">Where the work reports how far it is, and null once it ends.</param>
+/// <param name="layers">Runs them into layers.</param>
 /// <param name="registry">Reads Synthesis's registry; none when it cannot.</param>
 /// <param name="tools">Finds the programs patchers need.</param>
 /// <param name="askTools">Says which programs are missing, asking whether to go on.</param>
 /// <param name="askPatcher">Asks which patcher.</param>
 /// <param name="askSettings">Asks for its settings.</param>
 /// <param name="askWrites">Asks whether to run one that can write to disk itself.</param>
-/// <param name="notice">Tells of the modlist's own files a run changed, and of those it deleted that the modlist keeps.</param>
-/// <param name="problems">Shows what went wrong.</param>
 /// <param name="cache">Where checkouts, builds and runs are kept.</param>
 internal sealed class SynthesisRunner(
     Func<ProjectSession?> session,
-    Func<GeneratedStep, Task> generate,
-    Func<string, GeneratedStep, bool, Task<bool>> rerun,
-    IObserver<BusyWork?> working,
+    ToolLayers layers,
     Func<CancellationToken, Task<IReadOnlyList<RegistryPatcher>>> registry,
     Func<PatcherTools> tools,
     Interaction<SynthesisToolsViewModel, bool> askTools,
     Interaction<SynthesisPickerViewModel, bool> askPatcher,
     Interaction<SynthesisSettingsViewModel, bool> askSettings,
     Interaction<Confirmation, bool> askWrites,
-    Interaction<NoticeList, System.Reactive.Unit> notice,
-    Action<string[]> problems,
     Func<string> cache)
 {
     /// <summary>Where Synthesis keeps its work unless told otherwise.</summary>
@@ -79,86 +68,35 @@ internal sealed class SynthesisRunner(
             || await askTools.Handle(new SynthesisToolsViewModel(found, tools, gitNeeded, File.Exists("/.flatpak-info"))).ConfigureAwait(true);
     }
 
-    private async Task RunAsync(ProjectSession open, PatcherSource source, string? settings, string? again)
+    private Task RunAsync(ProjectSession open, PatcherSource source, string? settings, string? again) =>
+        layers.RunAsync(open, source.Name, again, work => PrepareAsync(open, source, settings, work), cache());
+
+    // builds the patcher, then asks for its settings
+    private async Task<ITool?> PrepareAsync(ProjectSession open, PatcherSource source, string? settings, ToolWork work)
     {
-        using var cancel = new CancellationTokenSource();
-        using var stop = ReactiveCommand.Create(cancel.Cancel);
-        var layers = new SynthesisLayers(open, cache());
-        PreparedPatcher? patcher = null;
-        IReadOnlyList<string> changed = [];
-        IReadOnlyList<string> deleted = [];
+        work.Say(Formats.Format(Formats.SynthesisBuilding, source.Name));
+        var builds = new SynthesisLayers(cache());
+        var patcher = await Task.Run(() => builds.Prepare(source, work.Cancel), work.Cancel).ConfigureAwait(true);
+        SynthesisTool? tool = null;
         try
         {
-            working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisBuilding, source.Name), null, stop));
-            patcher = await Task.Run(() => layers.Prepare(source, cancel.Token), cancel.Token).ConfigureAwait(true);
-            working.OnNext(null);
+            work.Say(null);
             var asked = new SynthesisSettingsViewModel(patcher, new SynthesisModlist(open), settings);
-            if (asked.HasSettings && !await askSettings.Handle(asked).ConfigureAwait(true))
+            if ((!asked.HasSettings || await askSettings.Handle(asked).ConfigureAwait(true)) && (!patcher.WritesToDisk || await MayWriteAsync(source).ConfigureAwait(true)))
             {
-                return;
+                tool = new SynthesisTool(patcher, asked.Json);
             }
-            if (patcher.WritesToDisk
-                && !await askWrites.AskAsync(new Confirmation(Strings.SynthesisWritesTitle, Formats.Format(Formats.SynthesisWritesIntro, source.Name), Strings.SynthesisWritesConfirm))
-                    .ConfigureAwait(true))
-            {
-                return;
-            }
-            working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisRunning, source.Name), null, stop));
-            var (ran, json) = (patcher, asked.Json);
-            var step = await Task.Run(() => layers.Run(ran, json, again, c => changed = c, d => deleted = d, cancel.Token), cancel.Token).ConfigureAwait(true);
-            // until the layer holds them
-            using var files = step.Files.Hold();
-            working.OnNext(null);
-            var filesChanged = changed.Count > 0;
-            await ShowChangedAsync(source, changed).ConfigureAwait(true);
-            changed = [];
-            await ShowDeletedAsync(source, deleted).ConfigureAwait(true);
-            if (again is null)
-            {
-                await generate(step).ConfigureAwait(true);
-            }
-            else
-            {
-                await rerun(again, step, filesChanged).ConfigureAwait(true);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (PatcherBuildException failed)
-        {
-            problems([Formats.Format(Formats.SynthesisFailed, source.Name, failed.Message), .. Tail(failed.Output)]);
-        }
-        catch (MountException failed)
-        {
-            problems([Formats.Format(Formats.SynthesisFailed, source.Name, failed.Message)]);
+            return tool;
         }
         finally
         {
-            working.OnNext(null);
-            patcher?.Dispose();
-            await ShowChangedAsync(source, changed).ConfigureAwait(true);
+            if (tool is null)
+            {
+                patcher.Dispose();
+            }
         }
     }
 
-    // before the layer takes the output, so a rerun's keep question comes after it
-    private async Task ShowChangedAsync(PatcherSource source, IReadOnlyList<string> changed)
-    {
-        if (changed.Count > 0)
-        {
-            await notice.Handle(new NoticeList(Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, source.Name, changed.Count), changed)).ConfigureAwait(true);
-        }
-    }
-
-    private async Task ShowDeletedAsync(PatcherSource source, IReadOnlyList<string> deleted)
-    {
-        if (deleted.Count > 0)
-        {
-            await notice.Handle(new NoticeList(Strings.SynthesisDeletedTitle, Formats.Format(Formats.SynthesisDeletedFiles, source.Name, deleted.Count), deleted)).ConfigureAwait(true);
-        }
-    }
-
-    // a build's own words for why it failed sit at its end
-    private static IEnumerable<string> Tail(string output) =>
-        output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(l => l.Contains("error", StringComparison.OrdinalIgnoreCase)).Distinct().Take(8);
+    private Task<bool> MayWriteAsync(PatcherSource source) =>
+        askWrites.AskAsync(new Confirmation(Strings.SynthesisWritesTitle, Formats.Format(Formats.SynthesisWritesIntro, source.Name), Strings.SynthesisWritesConfirm));
 }

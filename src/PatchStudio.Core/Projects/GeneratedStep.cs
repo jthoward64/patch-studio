@@ -15,4 +15,10 @@ public sealed record GeneratedStep(string Name, string Target, LayerRun Run, IRe
 
     /// <summary>The files besides records the run wrote.</summary>
     public LayerFiles Files { get; init; } = LayerFiles.None;
+
+    /// <summary>The files what ran keeps for its next run.</summary>
+    public LayerFiles State { get; init; } = LayerFiles.None;
+
+    /// <summary>Keeps the content of its files until disposed, such as until a layer holds them.</summary>
+    public IDisposable Hold() => new System.Reactive.Disposables.CompositeDisposable(new[] { Files.Hold(), State.Hold() }.OfType<IDisposable>());
 }

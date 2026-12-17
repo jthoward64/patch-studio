@@ -4473,12 +4473,6 @@
   <data name="SynthesisBuilding" xml:space="preserve">
     <value>{0} wird gebaut…</value>
   </data>
-  <data name="SynthesisRunning" xml:space="preserve">
-    <value>{0} wird ausgeführt…</value>
-  </data>
-  <data name="SynthesisFailed" xml:space="preserve">
-    <value>{0} lief nicht: {1}</value>
-  </data>
   <data name="MenuImportLayersZip" xml:space="preserve">
     <value>E_benen aus ZIP importieren…</value>
   </data>
@@ -4527,12 +4521,6 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>_Trotzdem ausführen</value>
   </data>
-  <data name="SynthesisChangedFiles" xml:space="preserve">
-    <value>{0} hat {1} Dateien der Modliste auf der Festplatte geändert; prüfen Sie sie oder installieren Sie ihre Mods neu:</value>
-  </data>
-  <data name="SynthesisChangedTitle" xml:space="preserve">
-    <value>Mod-Dateien auf der Festplatte geändert</value>
-  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>Projekt wird gespeichert…</value>
   </data>
@@ -4554,16 +4542,28 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>Nicht gefunden; installieren Sie das Paket fuse3</value>
   </data>
-  <data name="SynthesisDeletedFiles" xml:space="preserve">
-    <value>{0} hat {1} Dateien gelöscht, die eine Ebene nicht entfernen kann. Sie sind weiterhin in der Modliste:</value>
-  </data>
-  <data name="SynthesisDeletedTitle" xml:space="preserve">
-    <value>Gelöschte Dateien beibehalten</value>
-  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}: nicht geschrieben, da die Kopie der Ebene fehlt; führen Sie die Ebene erneut aus</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
     <value>{0}: nicht geschrieben, da sich die Kopie der Ebene seit deren Ausführung geändert hat; führen Sie die Ebene erneut aus</value>
+  </data>
+  <data name="ToolRunning" xml:space="preserve">
+    <value>{0} wird ausgeführt…</value>
+  </data>
+  <data name="ToolFailed" xml:space="preserve">
+    <value>{0} lief nicht: {1}</value>
+  </data>
+  <data name="ToolChangedFiles" xml:space="preserve">
+    <value>{0} hat {1} Dateien der Modliste auf der Festplatte geändert; prüfen Sie sie oder installieren Sie ihre Mods neu:</value>
+  </data>
+  <data name="ToolChangedTitle" xml:space="preserve">
+    <value>Mod-Dateien auf der Festplatte geändert</value>
+  </data>
+  <data name="ToolDeletedFiles" xml:space="preserve">
+    <value>{0} hat {1} Dateien gelöscht, die eine Ebene nicht entfernen kann. Sie sind weiterhin in der Modliste:</value>
+  </data>
+  <data name="ToolDeletedTitle" xml:space="preserve">
+    <value>Gelöschte Dateien beibehalten</value>
   </data>
 </root>

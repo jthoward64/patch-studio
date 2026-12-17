@@ -30,6 +30,16 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// for most layers.</summary>
     public LayerFiles Files { get; init; } = LayerFiles.None;
 
+    /// <summary>The files what made a generated layer keeps from one run to the next, such as its own settings or cache, which no export writes.</summary>
+    public LayerFiles State { get; init; } = LayerFiles.None;
+
+    /// <summary>Everything it holds on disk, by the name of the folder for it.</summary>
+    internal IEnumerable<(string Name, LayerFiles Files)> Held => new[] { (FilesName, Files), (StateName, State) }.Where(h => h.Item2.Count > 0);
+
+    internal const string FilesName = "files";
+
+    internal const string StateName = "state";
+
     /// <summary>What the layer leaves out of what its rules do, kept through reruns.</summary>
     public IReadOnlyList<MaskEntry> Mask { get; init; } = [];
 
@@ -41,7 +51,7 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
         && Equals(Run, other.Run) && Mask.SequenceEqual(other.Mask)
         && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second))
-        && Files.Equals(other.Files);
+        && Files.Equals(other.Files) && State.Equals(other.State);
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Id, Name, Target, Rules.Count, Created.Count);

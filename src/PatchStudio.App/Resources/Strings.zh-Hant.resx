@@ -4473,12 +4473,6 @@
   <data name="SynthesisBuilding" xml:space="preserve">
     <value>正在建置 {0}…</value>
   </data>
-  <data name="SynthesisRunning" xml:space="preserve">
-    <value>正在執行 {0}…</value>
-  </data>
-  <data name="SynthesisFailed" xml:space="preserve">
-    <value>{0} 未執行：{1}</value>
-  </data>
   <data name="MenuImportLayersZip" xml:space="preserve">
     <value>從 ZIP 匯入圖層(_L)…</value>
   </data>
@@ -4527,12 +4521,6 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>仍然執行(_R)</value>
   </data>
-  <data name="SynthesisChangedFiles" xml:space="preserve">
-    <value>{0} 變更了磁碟上 modlist 自己的 {1} 個檔案；請檢查它們或重新安裝其 mod：</value>
-  </data>
-  <data name="SynthesisChangedTitle" xml:space="preserve">
-    <value>磁碟上的 mod 檔案已變更</value>
-  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>正在儲存專案…</value>
   </data>
@@ -4554,16 +4542,28 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>找不到；請安裝 fuse3 套件</value>
   </data>
-  <data name="SynthesisDeletedFiles" xml:space="preserve">
-    <value>{0} 刪除了 {1} 個檔案，但圖層無法移除檔案。它們仍在 modlist 中：</value>
-  </data>
-  <data name="SynthesisDeletedTitle" xml:space="preserve">
-    <value>已保留被刪除的檔案</value>
-  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}：未寫出，因為其圖層的副本已不存在；請重新執行該圖層</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
     <value>{0}：未寫出，因為其圖層的副本在執行後已變更；請重新執行該圖層</value>
+  </data>
+  <data name="ToolRunning" xml:space="preserve">
+    <value>正在執行 {0}…</value>
+  </data>
+  <data name="ToolFailed" xml:space="preserve">
+    <value>{0} 未執行：{1}</value>
+  </data>
+  <data name="ToolChangedFiles" xml:space="preserve">
+    <value>{0} 變更了磁碟上 modlist 自己的 {1} 個檔案；請檢查它們或重新安裝其 mod：</value>
+  </data>
+  <data name="ToolChangedTitle" xml:space="preserve">
+    <value>磁碟上的 mod 檔案已變更</value>
+  </data>
+  <data name="ToolDeletedFiles" xml:space="preserve">
+    <value>{0} 刪除了 {1} 個檔案，但圖層無法移除檔案。它們仍在 modlist 中：</value>
+  </data>
+  <data name="ToolDeletedTitle" xml:space="preserve">
+    <value>已保留被刪除的檔案</value>
   </data>
 </root>

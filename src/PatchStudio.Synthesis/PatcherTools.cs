@@ -3,6 +3,7 @@
 
 using System.ComponentModel;
 using System.Diagnostics;
+using PatchStudio.Tools;
 
 namespace PatchStudio.Synthesis;
 
@@ -19,17 +20,11 @@ public sealed record PatcherTools(Version? Sdk, bool Git, bool Fuse)
     public bool Builds => Sdk?.Major >= NeededSdk;
 
     /// <summary>Looks on the path, asking the .NET there for its SDKs.</summary>
-    public static PatcherTools Find() => new(PatcherBuild.Sdk() is { } dotnet ? Newest(Listed(dotnet)) : null, OnPath("git") is not null, !OperatingSystem.IsLinux() || OnPath("fusermount3") is not null);
+    public static PatcherTools Find() => new(PatcherBuild.Sdk() is { } dotnet ? Newest(Listed(dotnet)) : null, ProgramPath.Find("git") is not null, ModlistFolder.CanMount);
 
     /// <summary>The newest version <c>dotnet --list-sdks</c> printed, a preview's without its label; null for none.</summary>
     internal static Version? Newest(string listed) =>
         listed.Split('\n').Max(l => Version.TryParse(l.Trim().Split(' ', '-')[0], out var version) ? version : null);
-
-    /// <summary>The program's path; null when no folder on the path holds it.</summary>
-    internal static string? OnPath(string program) =>
-        (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
-            .Select(d => Path.Combine(d, OperatingSystem.IsWindows() ? program + ".exe" : program))
-            .FirstOrDefault(File.Exists);
 
     // a dotnet that does not start or fails has no SDK to offer
     private static string Listed(string dotnet)

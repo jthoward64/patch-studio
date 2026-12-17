@@ -10,6 +10,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Synthesis;
+using PatchStudio.Tools;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Synthesis;
@@ -43,8 +44,9 @@ public sealed class SynthesisRunTests
                 type.GetProperty("Factor")!.SetValue(settings, 3f);
                 return settings;
             });
+            using var modlist = ModlistFolder.Mount(data, tree.Dir(folder), tree.Dir(folder + "-written"));
             using var output = SynthesisRun.Run(
-                patcher, data, tree.Path(folder), LayerFolder.In(tree.Path("layers")), new StableAllocator(kept, new HashSet<uint>(), 0x800), cancel: TestContext.Current.CancellationToken);
+                patcher, data, modlist.Folder, tree.Path(folder), new StableAllocator(kept, new HashSet<uint>(), 0x800), cancel: TestContext.Current.CancellationToken);
             return SynthesisContent.Of(output, GameRelease.SkyrimSE);
         }
 
@@ -89,7 +91,7 @@ public sealed class SynthesisRunTests
             run.WaitForExit();
             run.ExitCode.ShouldBe(0, git);
         }
-        var layers = new SynthesisLayers(session, tree.Path("cache"));
+        var (layers, runner) = (new SynthesisLayers(tree.Path("cache")), new ToolRunner(session, tree.Path("cache")));
         var source = new PatcherSource(repository, null, "SynthesisFixture.csproj", null, "Fixture");
 
         using (var patcher = layers.Prepare(source, TestContext.Current.CancellationToken))
@@ -97,9 +99,10 @@ public sealed class SynthesisRunTests
             patcher.Version.Length.ShouldBe(40);
             var defaults = SynthesisLayers.SettingsOf(patcher);
             defaults.ShouldContain("\"Factor\": 2.0");
-            var step = layers.Run(patcher, defaults.Replace("2.0", "4.0", StringComparison.Ordinal), cancel: TestContext.Current.CancellationToken);
+            using var tool = new SynthesisTool(patcher, defaults.Replace("2.0", "4.0", StringComparison.Ordinal));
+            var step = runner.Run(tool, cancel: TestContext.Current.CancellationToken).Step();
             step.Actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new SetField(RecordField.Weight, 40));
-            using (step.Files.Hold())
+            using (step.Hold())
             {
                 session.Generate("s", step);
             }
@@ -112,7 +115,8 @@ public sealed class SynthesisRunTests
         {
             var settings = SynthesisLayers.SettingsOf(patcher, (string)layer.Run!.Settings["settings"]);
             settings.ShouldContain("\"Factor\": 4.0");
-            session.Rerun("s", layers.Run(patcher, settings.Replace("4.0", "5.0", StringComparison.Ordinal), "s", cancel: TestContext.Current.CancellationToken));
+            using var tool = new SynthesisTool(patcher, settings.Replace("4.0", "5.0", StringComparison.Ordinal));
+            session.Rerun("s", runner.Run(tool, "s", cancel: TestContext.Current.CancellationToken).Step());
         }
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 50));
         session.Project.Layers.Single(l => l.Id == "s").Created.ShouldHaveSingleItem().Record.ShouldBe(layer.Created.Single().Record);
@@ -142,17 +146,19 @@ public sealed class SynthesisRunTests
             GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), hand, [], options: SessionOptions.Default with { Layers = tree.Path("layers"), SynthesisVersion = r => SynthesisLayers.CurrentVersion(r, cache) });
         var source = tree.Path("patcher");
         CopyFolder(FixturePatchers.Folder("SynthesisFixture"), source);
-        var layers = new SynthesisLayers(session, cache);
+        var (layers, runner) = (new SynthesisLayers(cache), new ToolRunner(session, cache));
 
         using (var patcher = layers.Prepare(new PatcherSource(null, source, "SynthesisFixture.csproj", null, "Fixture"), TestContext.Current.CancellationToken))
         {
             patcher.WritesToDisk.ShouldBeTrue();
             var settings = SynthesisLayers.SettingsOf(patcher).Replace("\"Touch\": \"\"", "\"Touch\": \"textures/base.dds\"", StringComparison.Ordinal)
                 .Replace("\"Delete\": \"\"", "\"Delete\": \"textures/gone.dds\"", StringComparison.Ordinal).Replace("\"Windows\": false", "\"Windows\": true", StringComparison.Ordinal);
-            IReadOnlyList<string> changed = [], deleted = [];
-            var step = layers.Run(patcher, settings, changed: c => changed = c, deleted: d => deleted = d, cancel: TestContext.Current.CancellationToken);
+            IReadOnlyList<string> changed = [];
+            using var tool = new SynthesisTool(patcher, settings);
+            var output = runner.Run(tool, changed: c => changed = c, cancel: TestContext.Current.CancellationToken);
+            var step = output.Step();
             changed.ShouldBeEmpty();
-            deleted.ShouldBe(["textures/gone.dds"]);
+            output.Deleted.ShouldBe(["textures/gone.dds"]);
             (File.ReadAllText(real), File.ReadAllText(tree.Path($"{mods}/Base/textures/gone.dds"))).ShouldBe(("base", "gone"));
             SynthesisLayers.Writes(step.Run).ShouldBeTrue();
             var changes = step.Actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ToList();
@@ -162,7 +168,7 @@ public sealed class SynthesisRunTests
             step.Actions.OfType<CreateRecord>().Select(c => c.EditorId).ShouldBe(["FixtureKeyword"]);
             step.Files.Texts().ShouldBe(
                 new Dictionary<string, string> { ["PatchStudioFixture/written.txt"] = "Factor 2", ["textures/base.dds"] = "basetouched", ["SKSE/Plugins/windows.json"] = "basetouched" }, ignoreOrder: true);
-            using (step.Files.Hold())
+            using (step.Hold())
             {
                 session.Generate("s", step);
             }
@@ -209,8 +215,10 @@ public sealed class SynthesisRunTests
         File.WriteAllText(program, File.ReadAllText(program).Replace("\"Clean\";", "Newtonsoft.Json.JsonConvert.DeserializeObject<string>(\"'Pinned'\");", StringComparison.Ordinal));
 
         using var patcher = PatcherAssembly.Load(PatcherBuild.Build(source, "SynthesisCleanFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken));
+        var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
+        using var modlist = ModlistFolder.Mount(data, tree.Dir("run"), tree.Dir("written"));
         using var output = SynthesisRun.Run(
-            patcher, GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), tree.Path("run"), LayerFolder.In(tree.Path("layers")), new StableAllocator(new Dictionary<string, FormKey>(), new HashSet<uint>(), 0x800),
+            patcher, data, modlist.Folder, tree.Path("run"), new StableAllocator(new Dictionary<string, FormKey>(), new HashSet<uint>(), 0x800),
             cancel: TestContext.Current.CancellationToken);
 
         SynthesisContent.Of(output, GameRelease.SkyrimSE).Actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new SetName("Pinned"));

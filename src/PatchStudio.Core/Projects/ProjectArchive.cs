@@ -29,12 +29,12 @@ public static class ProjectArchive
                     using var content = File.OpenRead(file);
                     archive.Add(Path.GetRelativePath(folder, file).Replace('\\', '/'), content);
                 }
-                foreach (var (name, files) in project.Layers.Where(l => l.Files.Count > 0).Select(l => (LayerXml.ContentHash(l), l.Files)).DistinctBy(l => l.Item1))
+                foreach (var (name, held, files) in project.Layers.DistinctBy(LayerXml.ContentHash).SelectMany(l => l.Held.Select(h => (LayerXml.ContentHash(l), h.Name, h.Files))))
                 {
                     foreach (var (path, file) in files.List)
                     {
                         using var content = files.Open(path).Unwrap();
-                        archive.Add($"{ProjectFolder.RunsFolder}/{name}/files/{path}", content, file.Written);
+                        archive.Add($"{ProjectFolder.RunsFolder}/{name}/{held}/{path}", content, file.Written);
                     }
                 }
             });
@@ -88,7 +88,7 @@ public static class ProjectArchive
         }
         return Import(zip, Path.Combine(staging.Path, "project")).Map(loaded => loaded with
         {
-            Project = loaded.Project with { Layers = [.. loaded.Project.Layers.Select(l => l with { Files = Moved(l.Files) })] },
+            Project = loaded.Project with { Layers = [.. loaded.Project.Layers.Select(l => l with { Files = Moved(l.Files), State = Moved(l.State) })] },
         });
     }
 }

@@ -130,7 +130,7 @@ internal sealed class SessionHistory
                     var resolved = TraitGestures.Resolve(
                         step.Actions, [], (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                     var filled = LayerEdits.Apply(into, id, resolved);
-                    project = filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = step.Run, Carried = step.Carried, Files = step.Files } : l)] };
+                    project = filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = step.Run, Carried = step.Carried, Files = step.Files, State = step.State } : l)] };
                 }
                 _history.Do(project);
             },
@@ -154,31 +154,26 @@ internal sealed class SessionHistory
     /// <summary>Runs a generated layer again in place as one undo step: the run's actions, resolved as <see cref="Generate"/> resolves them, replace
     /// its content.</summary>
     /// <param name="id">The layer's ID.</param>
-    /// <param name="run">The new run.</param>
-    /// <param name="step">What it gave, as actions.</param>
+    /// <param name="step">What the run gave; its name and target are the layer's.</param>
     /// <param name="progress">Told how far the change is.</param>
-    /// <param name="carried">The records the run stores.</param>
-    /// <param name="files">The files the run wrote.</param>
     /// <exception cref="ProblemException">With <see cref="LayerCannotExpress"/>: the layer's writer cannot express what the run gives.</exception>
-    public ReplayResult Rerun(
-        string id, LayerRun run, IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null,
-        IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null, LayerFiles? files = null)
+    public ReplayResult Rerun(string id, GeneratedStep step, IProgress<ChangeProgress>? progress = null)
     {
         var before = State.Replay;
         RulesLayer? emptied = null;
         return Change(
             () =>
             {
-                var project = LayerOperations.Rerun(_history.Current, id, [], [], run);
+                var project = LayerOperations.Rerun(_history.Current, id, [], [], step.Run);
                 emptied = project.Layers.First(l => l.Id == id);
                 IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(project, id, resolved).Actions(State.Frameworks.Order);
                 var resolved = TraitGestures.Resolve(
-                    step, [], (soFar, records) => Trial(With(soFar), records), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
+                    step.Actions, [], (soFar, records) => Trial(With(soFar), records), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                 var filled = LayerEdits.Apply(project, id, resolved);
                 var was = _history.Current.Layers.First(l => l.Id == id).Rules;
                 _history.Do(filled with
                 {
-                    Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Rules = Reused(was, l.Rules), Carried = carried ?? [], Files = files ?? LayerFiles.None } : l)],
+                    Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Rules = Reused(was, l.Rules), Carried = step.Carried, Files = step.Files, State = step.State } : l)],
                 });
             },
             progress,

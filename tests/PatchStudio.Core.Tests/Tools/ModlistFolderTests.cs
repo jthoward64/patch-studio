@@ -5,10 +5,10 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Modlists;
-using PatchStudio.Synthesis;
+using PatchStudio.Tools;
 using Shouldly;
 
-namespace PatchStudio.Core.Tests.Synthesis;
+namespace PatchStudio.Core.Tests.Tools;
 
 /// <summary>A modlist's files mounted as the data folder of one run.</summary>
 public sealed class ModlistFolderTests

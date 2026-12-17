@@ -3,7 +3,7 @@
 
 using System.Collections.Concurrent;
 
-namespace PatchStudio.Synthesis;
+namespace PatchStudio.Tools;
 
 /// <summary>The size and last write time of files, which tell those changed since.</summary>
 internal sealed class FileStamps

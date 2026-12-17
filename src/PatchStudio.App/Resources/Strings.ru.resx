@@ -4473,12 +4473,6 @@
   <data name="SynthesisBuilding" xml:space="preserve">
     <value>Сборка {0}…</value>
   </data>
-  <data name="SynthesisRunning" xml:space="preserve">
-    <value>Выполнение {0}…</value>
-  </data>
-  <data name="SynthesisFailed" xml:space="preserve">
-    <value>{0} не запустился: {1}</value>
-  </data>
   <data name="MenuImportLayersZip" xml:space="preserve">
     <value>Импорт слоё_в из ZIP…</value>
   </data>
@@ -4527,12 +4521,6 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>_Всё равно запустить</value>
   </data>
-  <data name="SynthesisChangedFiles" xml:space="preserve">
-    <value>{0} изменил на диске файлы списка модов ({1}); проверьте их или переустановите их моды:</value>
-  </data>
-  <data name="SynthesisChangedTitle" xml:space="preserve">
-    <value>Файлы модов изменены на диске</value>
-  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>Сохранение проекта…</value>
   </data>
@@ -4554,16 +4542,28 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>Не найдено; установите пакет fuse3</value>
   </data>
-  <data name="SynthesisDeletedFiles" xml:space="preserve">
-    <value>{0} удалил файлы ({1}), которые слой не может убрать. Они остались в списке модов:</value>
-  </data>
-  <data name="SynthesisDeletedTitle" xml:space="preserve">
-    <value>Удалённые файлы сохранены</value>
-  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}: не записан, так как копия слоя отсутствует; запустите слой снова</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
     <value>{0}: не записан, так как копия слоя изменилась после его запуска; запустите слой снова</value>
+  </data>
+  <data name="ToolRunning" xml:space="preserve">
+    <value>Выполнение {0}…</value>
+  </data>
+  <data name="ToolFailed" xml:space="preserve">
+    <value>{0} не запустился: {1}</value>
+  </data>
+  <data name="ToolChangedFiles" xml:space="preserve">
+    <value>{0} изменил на диске файлы списка модов ({1}); проверьте их или переустановите их моды:</value>
+  </data>
+  <data name="ToolChangedTitle" xml:space="preserve">
+    <value>Файлы модов изменены на диске</value>
+  </data>
+  <data name="ToolDeletedFiles" xml:space="preserve">
+    <value>{0} удалил файлы ({1}), которые слой не может убрать. Они остались в списке модов:</value>
+  </data>
+  <data name="ToolDeletedTitle" xml:space="preserve">
+    <value>Удалённые файлы сохранены</value>
   </data>
 </root>

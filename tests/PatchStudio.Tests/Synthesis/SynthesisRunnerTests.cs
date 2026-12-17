@@ -81,7 +81,7 @@ public sealed class SynthesisRunnerTests
         Row()!.Made.ShouldBe(Formats.Format(Formats.LayersRunFromWrites, layer.Run.Generator, layer.Run.Version));
         var touched = Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"));
         var notice = notices.ShouldHaveSingleItem();
-        (notice.Title, notice.Intro).ShouldBe((Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, "SynthesisFixture", 1)));
+        (notice.Title, notice.Intro).ShouldBe((Strings.ToolChangedTitle, Formats.Format(Formats.ToolChangedFiles, "SynthesisFixture", 1)));
         notice.Lines.ShouldBe([touched]);
 
         (seen, factor) = ("\"Factor\": 3", "5.0");
@@ -253,7 +253,7 @@ public sealed class SynthesisRunnerTests
 
         await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
 
-        asked.ShouldBe([Strings.SynthesisChangedTitle, Strings.SynthesisDeletedTitle, Formats.Format(Formats.RerunKeepIntroFilesStay, layer.Name, 0, 0, 1)]);
+        asked.ShouldBe([Strings.ToolChangedTitle, Strings.ToolDeletedTitle, Formats.Format(Formats.RerunKeepIntroFilesStay, layer.Name, 0, 0, 1)]);
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 30));
     });
 
@@ -290,7 +290,7 @@ public sealed class SynthesisRunnerTests
         await Should.ThrowAsync<InvalidOperationException>(() => project.Layers.AddSynthesis.Execute().ToTask()).ConfigureAwait(true);
 
         var notice = notices.ShouldHaveSingleItem();
-        (notice.Title, notice.Intro).ShouldBe((Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, "SynthesisFixture", 1)));
+        (notice.Title, notice.Intro).ShouldBe((Strings.ToolChangedTitle, Formats.Format(Formats.ToolChangedFiles, "SynthesisFixture", 1)));
         notice.Lines.ShouldBe([Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"))]);
         project.Session!.Project.Layers.Count.ShouldBe(1);
     });

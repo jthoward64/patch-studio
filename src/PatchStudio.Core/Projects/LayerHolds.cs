@@ -27,7 +27,7 @@ public sealed class LayerHolds : IDisposable
             {
                 return;
             }
-            var wanted = layers.Select(l => l.Files.Content).OfType<ILayerContent>().ToHashSet();
+            var wanted = layers.SelectMany(l => l.Held).Select(h => h.Files.Content).OfType<ILayerContent>().ToHashSet();
             foreach (var content in wanted.Where(f => !_held.ContainsKey(f)))
             {
                 _held[content] = content.Hold();

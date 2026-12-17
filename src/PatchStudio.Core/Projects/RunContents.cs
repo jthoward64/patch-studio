@@ -16,15 +16,18 @@ internal static class RunContents
     /// <summary>Content serialised once, ready to take its place.</summary>
     /// <param name="Name">What it is kept under.</param>
     /// <param name="Xml">The content file's bytes.</param>
-    /// <param name="Files">The layer's files.</param>
+    /// <param name="Files">The layer's files, by the name of the folder for them.</param>
     /// <param name="Staging">The folder its records were written into; null when it has none.</param>
-    public sealed record Staged(string Name, byte[] Xml, LayerFiles Files, StagingFolder? Staging) : IDisposable
+    public sealed record Staged(string Name, byte[] Xml, IReadOnlyList<(string Name, LayerFiles Files)> Files, StagingFolder? Staging) : IDisposable
     {
         public void Dispose() => Staging?.Dispose();
     }
 
-    /// <summary>Where the files of the content named so are.</summary>
-    public static string FilesOf(string runs, string name) => Path.Combine(runs, name, "files");
+    /// <summary>Where files of the content named so are.</summary>
+    /// <param name="runs">The folder of contents.</param>
+    /// <param name="name">The content's name.</param>
+    /// <param name="files">The name of the folder for them.</param>
+    public static string FilesOf(string runs, string name, string files) => Path.Combine(runs, name, files);
 
     /// <summary>Writes the layer's records into a staging folder under <paramref name="runs"/> and names the content by a hash of them and its
     /// file, unless it already has a name.</summary>
@@ -34,14 +37,14 @@ internal static class RunContents
         var xml = XmlFormat.Bytes(LayerXml.RunContentXml(layer));
         if (layer.Carried.Count == 0)
         {
-            return new Staged(LayerXml.ContentHash(layer) ?? Hash(xml, null), xml, layer.Files, null);
+            return new Staged(LayerXml.ContentHash(layer) ?? Hash(xml, null), xml, [.. layer.Held], null);
         }
         var staging = new StagingFolder(runs);
         try
         {
             var records = Path.Combine(staging.Path, Records);
             StoredRecords.Write(layer.Carried, records);
-            return new Staged(LayerXml.ContentHash(layer) ?? Hash(xml, records), xml, layer.Files, staging);
+            return new Staged(LayerXml.ContentHash(layer) ?? Hash(xml, records), xml, [.. layer.Held], staging);
         }
         catch
         {
@@ -64,10 +67,10 @@ internal static class RunContents
         {
             Directory.Move(Path.Combine(written.Path, Records), folder);
         }
-        if (files && staged.Files.Count > 0)
+        foreach (var (name, held) in files ? staged.Files : [])
         {
             Directory.CreateDirectory(folder);
-            staged.Files.KeepAt(FilesOf(runs, staged.Name));
+            held.KeepAt(FilesOf(runs, staged.Name, name));
         }
     }
 
@@ -85,7 +88,7 @@ internal static class RunContents
     public static bool Holds(string runs, string name, RulesLayer layer, bool files) =>
         File.Exists(Path.Combine(runs, name + ".xml"))
         && (layer.Carried.Count == 0 || Directory.Exists(Path.Combine(runs, name)))
-        && (!files || layer.Files.Content is not LayerFolder held || held.Location == FilesOf(runs, name));
+        && (!files || layer.Held.All(h => h.Files.Content is not LayerFolder held || held.Location == FilesOf(runs, name, h.Name)));
 
     private static string Hash(byte[] xml, string? records)
     {

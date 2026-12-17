@@ -82,7 +82,9 @@ public static class ProjectFolder
             {
                 return new UnreadablePart(file, DocumentPart.ProjectAction);
             }
-            var whole = LayerXml.ContentOf(loaded.Root) is { } held ? layer with { Files = LayerFilesXml.FromXml(content, RunContents.FilesOf(Path.Combine(folder, RunsFolder), held)) } : layer;
+            LayerFiles Files(string named) =>
+                LayerXml.ContentOf(loaded.Root) is { } held ? LayerFilesXml.FromXml(named, content, RunContents.FilesOf(Path.Combine(folder, RunsFolder), held, named)) : LayerFiles.None;
+            var whole = layer with { Files = Files(RulesLayer.FilesName), State = Files(RulesLayer.StateName) };
             if (LayerXml.ContentOf(loaded.Root) is { } name)
             {
                 LayerXml.Named(whole, name);
@@ -193,7 +195,7 @@ public static class ProjectFolder
             {
                 RunContents.Place(runs, content, files);
             }
-            Disk.Flush(staged.Where(_ => files).SelectMany(c => c.Files.List.Keys.Select(f => Path.Combine(RunContents.FilesOf(runs, c.Name), f))).Where(File.Exists));
+            Disk.Flush(staged.Where(_ => files).SelectMany(c => c.Files.SelectMany(h => h.Files.List.Keys.Select(f => Path.Combine(RunContents.FilesOf(runs, c.Name, h.Name), f)))).Where(File.Exists));
             foreach (var content in staged)
             {
                 RunContents.Name(runs, content);
@@ -212,7 +214,7 @@ public static class ProjectFolder
                 XmlFormat.Write(manifestPath, manifest);
             }
             unusedRecords.RemoveAll(LayerFolder.Held);
-            if (unusedRecords.Any(r => Directory.Exists(RunContents.FilesOf(runs, Path.GetFileName(r)))))
+            if (unusedRecords.Any(r => new[] { RulesLayer.FilesName, RulesLayer.StateName }.Any(f => Directory.Exists(RunContents.FilesOf(runs, Path.GetFileName(r), f)))))
             {
                 Disk.Flush([manifestPath]);
             }

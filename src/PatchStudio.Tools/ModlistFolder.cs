@@ -5,7 +5,7 @@ using PatchStudio.Core.Caching;
 using PatchStudio.Core.Modlists;
 using PatchStudio.VirtualFolder;
 
-namespace PatchStudio.Synthesis;
+namespace PatchStudio.Tools;
 
 /// <summary>A modlist's loose files and archives, each its winning copy, mounted as the data folder of one run: what the run does to them there never
 /// reaches the modlist's own files.</summary>
@@ -25,6 +25,9 @@ public sealed class ModlistFolder : IDisposable
 
     /// <summary>The modlist's files on disk.</summary>
     public IEnumerable<string> Real => _files.Select(f => f.Real);
+
+    /// <summary>Whether the program that mounts it is there, a <c>fusermount3</c> on Linux.</summary>
+    public static bool CanMount => !OperatingSystem.IsLinux() || ProgramPath.Find("fusermount3") is not null;
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="folder">The run's folder, which holds the mount; the caller removes it.</param>

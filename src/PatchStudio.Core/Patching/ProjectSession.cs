@@ -386,7 +386,7 @@ public sealed class ProjectSession
     /// <param name="progress">Told how far the change is.</param>
     /// <exception cref="ProblemException">With <see cref="LayerCannotExpress"/>: the layer's writer cannot express what the run gives now.</exception>
     public ReplayResult Rerun(string layer, GeneratedStep step, IProgress<ChangeProgress>? progress = null) =>
-        _history.Rerun(layer, step.Run, step.Actions, progress, step.Carried, step.Files);
+        _history.Rerun(layer, step, progress);
 
     /// <summary>The records the layer's Edits reach now, and how many Edits it makes.</summary>
     public (IReadOnlySet<FormKey> Records, int Edits) ContentOf(string layer)

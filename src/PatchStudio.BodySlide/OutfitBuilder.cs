@@ -38,6 +38,7 @@ public sealed class OutfitBuilder(ProjectSession session, BodySlideProgram progr
         ArgumentNullException.ThrowIfNull(status);
         var built = new BuiltMod(mod);
         built.Repair();
+        session.BuiltFolder = mod;
         var (done, count) = (0, 0);
         var failed = new List<(OutfitBuild, string)>();
         var kept = new List<Problem>();
@@ -79,7 +80,7 @@ public sealed class OutfitBuilder(ProjectSession session, BodySlideProgram progr
                 }
                 failed.AddRange(made.Where(m => m.Reason is not null).Select(m => (m.Build, m.Reason!)));
                 var parts = made.Where(m => m.Reason is null).AsParallel()
-                    .ToDictionary(m => m.Build.Outfit.Output, m => (BuiltPart?)BuiltPart.Of(recipes[m.Build.Outfit.Id], output.Location, m.Build.Files), StringComparer.OrdinalIgnoreCase);
+                    .ToDictionary(m => m.Build.Outfit.Output, m => (BuiltPart?)(BuiltPart.Of(recipes[m.Build.Outfit.Id], output.Location, m.Build.Files) with { Layer = m.Build.Layer }), StringComparer.OrdinalIgnoreCase);
                 var problems = parts.Count == 0 ? [] : built.Place(session.Project.Id, output.Location, parts);
                 kept.AddRange(problems);
                 count += parts.Count - problems.Count;

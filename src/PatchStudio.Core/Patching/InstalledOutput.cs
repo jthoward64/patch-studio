@@ -18,6 +18,9 @@ namespace PatchStudio.Core.Patching;
 /// <param name="After">The active plugins loading after them, which win over it in game.</param>
 public sealed record InstalledOutput(IReadOnlyList<string> Mods, IReadOnlyList<ModKey> Plugins, IReadOnlyList<ModKey> After)
 {
+    /// <summary>The folder of the mod that holds built files; null for none.</summary>
+    public string? Built { get; init; }
+
     /// <summary>The mods whose export marker names the project, and those installing an active plugin of the name with the project's stamp; null when
     /// there is neither.</summary>
     /// <param name="data">The modlist's data.</param>
@@ -38,7 +41,10 @@ public sealed record InstalledOutput(IReadOnlyList<string> Mods, IReadOnlyList<M
             return null;
         }
         var after = plugins.Count == 0 ? [] : active.Skip(active.FindIndex(p => p.ModKey == plugins[^1]) + 1).Select(p => p.ModKey).Where(p => !IsPart(p, name));
-        return new InstalledOutput(mods, plugins, [.. after]);
+        return new InstalledOutput(mods, plugins, [.. after])
+        {
+            Built = data.Source.Mods.FirstOrDefault(m => mods.Contains(m.Name, StringComparer.OrdinalIgnoreCase) && File.Exists(Path.Combine(m.Root, BuiltMod.Record)))?.Root,
+        };
     }
 
     private static string? ModOf(GameData data, ModKey plugin) =>

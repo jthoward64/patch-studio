@@ -11,6 +11,9 @@ namespace PatchStudio.BodySlide;
 /// <param name="Zaps">The zaps the user set, and whether each is on.</param>
 public sealed record OutfitBuild(string Layer, Outfit Outfit, Preset Preset, bool Morphs, IReadOnlyDictionary<string, bool> Zaps)
 {
+    /// <summary>The files layers above hold, which win over what this gives.</summary>
+    public IReadOnlySet<string> Above { get; init; } = new HashSet<string>();
+
     /// <summary>The files it gives, relative to the data folder.</summary>
-    public IEnumerable<string> Files => Outfit.Files(Morphs);
+    public IEnumerable<string> Files => Outfit.Files(Morphs).Where(f => !Above.Contains(f));
 }

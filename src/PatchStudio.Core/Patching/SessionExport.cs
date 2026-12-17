@@ -20,6 +20,7 @@ internal sealed class SessionExport
     private readonly ModlistContext _modlist;
     private readonly SessionRecords _records;
     private readonly Func<SessionState> _state;
+    private readonly Func<RulesLayer, LayerFiles> _filesOf;
     private readonly EspWriter _plugin;
     private readonly GameRelease _release;
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<RulesLayer, Dictionary<FormKey, IMajorRecordGetter>> _carried = [];
@@ -31,10 +32,11 @@ internal sealed class SessionExport
     /// <param name="modlist">The modlist.</param>
     /// <param name="records">The session's records.</param>
     /// <param name="state">The project's Edits and patchers now.</param>
+    /// <param name="filesOf">The files besides records a layer gives.</param>
     public SessionExport(
-        GameData data, RecordResolver resolver, ModlistContext modlist, SessionRecords records, Func<SessionState> state)
+        GameData data, RecordResolver resolver, ModlistContext modlist, SessionRecords records, Func<SessionState> state, Func<RulesLayer, LayerFiles> filesOf)
     {
-        (_modlist, _records, _state) = (modlist, records, state);
+        (_modlist, _records, _state, _filesOf) = (modlist, records, state, filesOf);
         var addons = resolver.Kind("ArmorAddon");
         _release = data.Source.Release;
         _plugin = new EspWriter(_release, data.LoadOrder, data.Language, keys => resolver.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open,
@@ -78,7 +80,7 @@ internal sealed class SessionExport
         {
             output.Write(path, bytes);
         }
-        List<string> held = [.. state.Project.Enabled(state.Frameworks.Order).SelectMany(l => output.Add(l.Files))];
+        List<string> held = [.. state.Project.Enabled(state.Frameworks.Order).SelectMany(l => output.Add(_filesOf(l)))];
         return held.Count == 0 ? result : result with { Files = [.. result.Files, .. held.Distinct(StringComparer.OrdinalIgnoreCase).Except(result.Files, StringComparer.OrdinalIgnoreCase)] };
     }
 

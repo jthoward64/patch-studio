@@ -96,6 +96,18 @@ public sealed partial class ExportedFolder
         File.WriteAllLines(Path.Combine(_folder, ExportedMods.Marker), Marked(project, kept));
     }
 
+    /// <summary>Takes files off the list, which stay where they are and are another's from now on.</summary>
+    /// <param name="project">The project exported.</param>
+    /// <param name="files">Relative to the folder.</param>
+    public void Forget(Guid project, IEnumerable<string> files)
+    {
+        var forgotten = files.Count(f => _listed.Remove(ExportedMods.Normal(f)));
+        if (forgotten > 0)
+        {
+            File.WriteAllLines(Path.Combine(_folder, ExportedMods.Marker), Marked(project, _listed));
+        }
+    }
+
     /// <summary>A marker's lines: the project, then each file.</summary>
     /// <param name="project">The project exported.</param>
     /// <param name="files">As <see cref="Record"/> takes them, with forward slashes.</param>

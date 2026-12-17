@@ -3,6 +3,7 @@
 
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -192,6 +193,71 @@ public sealed class OutfitBuilderTests : IDisposable
 
         Read("dress_0.nif").ShouldBe("by hand");
         Read("boots_0.nif").ShouldContain("90");
+    }
+
+    [Fact]
+    public void AProjectOpenedAgainFindsItsBuiltFilesInTheInstalledMod()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
+        var session = Open(Choices("Slim", Dress));
+        var builder = Builder(session);
+        var mods = Path.GetDirectoryName(_mods.Load().Source.Mods.Single().Root)!;
+        builder.Build(builder.Status(Path.Combine(mods, "Out")), Path.Combine(mods, "Out"), cancel: TestContext.Current.CancellationToken);
+
+        var again = ProjectSession.Open(TestAmethyst.Profile(_mods.Tree, "+Out\n+Mod\n"), session.Project, []);
+
+        again.BuiltFolder.ShouldBe(Path.Combine(mods, "Out"));
+        again.FilesBelow().ShouldHaveSingleItem().List.Keys.ShouldBe(["meshes/dress_0.nif", "meshes/dress_1.nif"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void BuiltFilesAreTheirLayersFilesForExportsArchivesAndToolsButStayInTheMod()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
+        var session = Open(Choices("Slim", Dress, Boots));
+        Build(session);
+        var mesh = Read("dress_0.nif");
+
+        session.FilesBelow().ShouldHaveSingleItem().Open("meshes/dress_0.nif").Unwrap().Dispose();
+        ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportedMods.Listed(Mod).ShouldNotContain("meshes/dress_0.nif");
+        Read("dress_0.nif").ShouldBe(mesh);
+        Build(session).ShouldBe((0, 0));
+        ExportRun.Write(session, ExportFormat.Plugin, _mods.Tree.Path("zips"), "Out", zip: true).Problems.ShouldBeEmpty();
+        using (var zip = System.IO.Compression.ZipFile.OpenRead(_mods.Tree.Path("zips/Out.zip")))
+        {
+            zip.Entries.Select(e => e.FullName).ShouldContain("meshes/dress_0.nif");
+        }
+
+        session.Edit(p => LayerOperations.SetEnabled(p, "b", false));
+        ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
+        Directory.Exists(Path.Combine(Mod, "meshes")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AFileOfALayerAboveWinsOverTheBuiltOneAndGivesItBackOnceItIsGone()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
+        var session = Open(Choices("Slim", Dress));
+        Build(session);
+        var over = LayerFolder.In(_mods.Tree.Path("layers"));
+        Directory.CreateDirectory(Path.Combine(over.Location, "meshes"));
+        var real = Path.Combine(over.Location, "meshes/dress_0.nif");
+        File.WriteAllText(real, "from a tool");
+        var files = new LayerFiles(new Dictionary<string, LayerFile>(StringComparer.OrdinalIgnoreCase) { ["meshes/dress_0.nif"] = LayerFile.Of(real) }, over);
+        session.Edit(p => p with { Layers = [.. p.Layers, new RulesLayer("t", "Tool", EspWriter.Id) { Files = files }], Stack = [.. p.Stack, new LayerItem("t")] });
+
+        ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
+        Read("dress_0.nif").ShouldBe("from a tool");
+        Read("dress_1.nif").ShouldContain("40");
+        Build(session).ShouldBe((0, 0));
+        Read("dress_0.nif").ShouldBe("from a tool");
+
+        session.Undo();
+        Build(session).ShouldBe((1, 0));
+        Read("dress_0.nif").ShouldContain("40");
+        ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
+        Read("dress_0.nif").ShouldContain("40");
     }
 
     private static OutfitChoices Choices(string preset, params OutfitId[] outfits) => new() { Preset = new($"{preset}.xml", preset), Outfits = outfits.ToHashSet() };

@@ -29,6 +29,7 @@ public sealed class ProjectSession
     private readonly Lazy<SessionMeshShape>? _meshShape;
     private readonly Caching.RecordTypesCache _recordTypes;
     // which record types frameworks reading across records may leave otherwise below than live, by the layers below
+    private readonly BuiltFiles _built = new();
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionFrameworks, System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, ReadersApart>> _readersApart = [];
     private readonly ReadBack _readBack = new();
     private readonly Opening _opening;
@@ -94,6 +95,7 @@ public sealed class ProjectSession
         ArgumentNullException.ThrowIfNull(next);
         _history.HandOver(next._history);
         next.Folder = Folder;
+        next.BuiltFolder ??= BuiltFolder;
         if (_meshShape is { IsValueCreated: true } meshShape)
         {
             meshShape.Value.Retire();
@@ -123,6 +125,7 @@ public sealed class ProjectSession
         _opening = opening;
         var (installed, options, working) = opening;
         Installed = output;
+        BuiltFolder = output?.Built;
         LayerRoot = options.Layers ?? LayerFolder.DefaultRoot;
         progress?.Report(OpenStage.ReadingRecordTypes);
         // kept for the modlist the project is bound to, which a project without one has not
@@ -158,7 +161,7 @@ public sealed class ProjectSession
         _history = new SessionHistory(
             history, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits, history.Current.PluginsOnly, () => _records.CreatedNow), options.UndoLimit,
             () => Writers);
-        _export = new SessionExport(data, Records, Modlist, _records, () => _history.State);
+        _export = new SessionExport(data, Records, Modlist, _records, () => _history.State, FilesOf);
         _intake = new RuleIntake(_records, Modlist, () => Patchers);
         progress?.Report(OpenStage.Replaying);
         _history.Start();
@@ -498,8 +501,8 @@ public sealed class ProjectSession
     /// <param name="again">The layer run again, which reads those below it; null for a new layer, which reads those through the active one.</param>
     public IReadOnlyList<LayerFiles> FilesBelow(string? again = null) => FilesBelow(_history.State, again);
 
-    private static IReadOnlyList<LayerFiles> FilesBelow(SessionState state, string? again) =>
-        [.. LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order).Enabled(state.Frameworks.Order).Where(l => l.Files.Count > 0).Select(l => l.Files)];
+    private IReadOnlyList<LayerFiles> FilesBelow(SessionState state, string? again) =>
+        [.. LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order).Enabled(state.Frameworks.Order).Select(FilesOf).Where(f => f.Count > 0)];
 
     /// <summary>Inputs of reading these files and folders as the modlist and the layers below leave them.</summary>
     /// <param name="files">The files, there or not.</param>
@@ -564,6 +567,18 @@ public sealed class ProjectSession
 
     /// <summary>The installed copy of the project's plugin, left out of the modlist the project edits; null for none.</summary>
     public InstalledOutput? Installed { get; }
+
+    /// <summary>The exported mod's folder, which files are built into; null until there is one.</summary>
+    public string? BuiltFolder { get; set; }
+
+    /// <summary>The files besides records a layer gives: those it holds, or those built for it, as they are in <see cref="BuiltFolder"/>.</summary>
+    public LayerFiles FilesOf(RulesLayer layer)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        return layer.Outfits is null ? layer.Files
+            : BuiltFolder is { } folder ? _built.In(folder).GetValueOrDefault(layer.Id, LayerFiles.None)
+            : LayerFiles.None;
+    }
 
     /// <summary>Gives the layers another target as one undo step, what it cannot express moved into a layer of a target that can.</summary>
     /// <param name="layers">The layers' IDs.</param>
@@ -922,7 +937,7 @@ public sealed class ProjectSession
     public int HeldFiles()
     {
         var state = _history.State;
-        return state.Project.Enabled(state.Frameworks.Order).SelectMany(l => l.Files.List.Keys).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        return state.Project.Enabled(state.Frameworks.Order).SelectMany(l => FilesOf(l).List.Keys).Distinct(StringComparer.OrdinalIgnoreCase).Count();
     }
 
     /// <summary>Writes each target in use to a file under its output name; the places it gives forms are kept only through <see cref="Keep"/>.</summary>

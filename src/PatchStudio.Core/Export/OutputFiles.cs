@@ -38,6 +38,9 @@ public sealed class OutputFiles : IWrittenFiles
     /// <summary>What a layer lists of the file; null for one a writer wrote, or none.</summary>
     public LayerFile? Held(string path) => _held.TryGetValue(Key(path), out var held) ? held.From.List[held.Path] : null;
 
+    /// <summary>Whether the file is a built one, already in the folder.</summary>
+    internal bool IsBuiltIn(string path, string folder) => _held.TryGetValue(Key(path), out var held) && held.From.Content is BuiltContent built && built.IsIn(folder);
+
     /// <exception cref="FileNotFoundException">Nothing was written at the path.</exception>
     public long Size(string path) => Held(path)?.Size ?? Content(path).LongLength;
 

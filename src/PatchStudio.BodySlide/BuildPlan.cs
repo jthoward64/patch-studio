@@ -6,7 +6,7 @@ using PatchStudio.Core.Projects;
 namespace PatchStudio.BodySlide;
 
 /// <summary>What a project's BodySlide layers come to together: each file built once, as the topmost layer that chooses it has it.</summary>
-/// <param name="Builds">The outfits built, by what they write.</param>
+/// <param name="Builds">The outfits built, by what they write; one whose files layers above all hold is left out.</param>
 /// <param name="Stopped">What is chosen but cannot be built, by what it writes.</param>
 /// <param name="Problems">What is wrong, by layer, lowest first.</param>
 public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<string> Stopped, IReadOnlyList<BuildProblem> Problems)
@@ -20,21 +20,23 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
         var problems = new List<BuildProblem>();
         // what a layer cannot build still hides the layers below, whose outfit would not be what was asked for; null for that
         var builds = new Dictionary<string, OutfitBuild?>(StringComparer.OrdinalIgnoreCase);
-        foreach (var layer in layers)
+        List<RulesLayer> all = [.. layers];
+        foreach (var (at, layer) in all.Index())
         {
             if (layer.Outfits is not { } choices)
             {
                 continue;
             }
             var preset = PresetOf(data, layer.Id, choices, problems);
+            var above = all.Skip(at + 1).SelectMany(l => l.Files.List.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var (output, outfit) in Chosen(data, layer.Id, choices, problems))
             {
                 builds[output] = outfit is { Mesh: not null } && preset is not null
-                    ? new OutfitBuild(layer.Id, outfit, preset, choices.Morphs, Zaps(outfit, choices))
+                    ? new OutfitBuild(layer.Id, outfit, preset, choices.Morphs, Zaps(outfit, choices)) { Above = above }
                     : null;
             }
         }
-        return new([.. builds.Values.OfType<OutfitBuild>().OrderBy(b => b.Outfit.Output, StringComparer.OrdinalIgnoreCase)], [.. builds.Where(b => b.Value is null).Select(b => b.Key)], problems);
+        return new([.. builds.Values.OfType<OutfitBuild>().Where(b => b.Files.Any()).OrderBy(b => b.Outfit.Output, StringComparer.OrdinalIgnoreCase)], [.. builds.Where(b => b.Value is null).Select(b => b.Key)], problems);
     }
 
     private static Preset? PresetOf(BodySlideData data, string layer, OutfitChoices choices, List<BuildProblem> problems)

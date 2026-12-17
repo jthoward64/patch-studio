@@ -73,6 +73,9 @@ public static class ExportRun
         var placed = new List<string>();
         List<Problem> lost = [];
         List<string> copied = [];
+        // listed by the mod itself, not among what exports write
+        var built = Written(result).Where(f => output.IsBuiltIn(f, folder)).ToList();
+        new BuiltMod(folder).KeepOnly(built);
         // a hash is listed only for what lasts, as the next export leaves such a file as it is
         void List(bool complete)
         {
@@ -81,7 +84,7 @@ public static class ExportRun
         }
         try
         {
-            foreach (var file in Written(result))
+            foreach (var file in Written(result).Except(built, StringComparer.OrdinalIgnoreCase))
             {
                 if (!Clear(earlier, folder, file))
                 {
@@ -114,7 +117,7 @@ public static class ExportRun
         }
         var outcome = result with
         {
-            Files = placed,
+            Files = [.. placed, .. built],
             Problems = [.. result.Problems, .. lost, .. refused.Order(StringComparer.OrdinalIgnoreCase).Select(f => new NotOurs(f))],
             Complete = result.Complete && refused.Count == 0 && lost.Count == 0,
         };

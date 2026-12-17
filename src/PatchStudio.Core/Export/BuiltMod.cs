@@ -25,6 +25,35 @@ public sealed class BuiltMod(string folder)
     /// <summary>The parts it holds, by key in any case.</summary>
     public IReadOnlyDictionary<string, BuiltPart> Parts => BuiltRecord.Read(RecordPath) ?? BuiltRecord.None;
 
+    /// <summary>The files by the layer that has them built, read where they are.</summary>
+    public IReadOnlyDictionary<string, LayerFiles> ByLayer() =>
+        Parts.Values.GroupBy(p => p.Layer, StringComparer.Ordinal).ToDictionary(
+            l => l.Key,
+            l => new LayerFiles(l.SelectMany(p => p.Files).ToDictionary(StringComparer.OrdinalIgnoreCase), new BuiltContent(folder)),
+            StringComparer.Ordinal);
+
+    /// <summary>Removes the other built files, but for any changed since it was built.</summary>
+    /// <param name="paths">Paths in the data folder, in any case.</param>
+    internal void KeepOnly(IEnumerable<string> paths)
+    {
+        var parts = Parts;
+        var kept = paths.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var going = parts.Values.SelectMany(p => p.Files).Where(f => !kept.Contains(f.Key) && f.Value.Is(Path.Combine(folder, f.Key)))
+            .Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (going.Count == 0)
+        {
+            return;
+        }
+        foreach (var path in going)
+        {
+            Delete(path);
+        }
+        BuiltRecord.Write(RecordPath, parts
+            .Select(p => (p.Key, Part: p.Value with { Files = p.Value.Files.Where(f => !going.Contains(f.Key)).ToDictionary(StringComparer.OrdinalIgnoreCase) }))
+            .Where(p => p.Part.Files.Count > 0)
+            .ToDictionary(p => p.Key, p => p.Part, StringComparer.OrdinalIgnoreCase));
+    }
+
     /// <summary>How each part stands on disk.</summary>
     public IReadOnlyDictionary<string, BuiltState> States() =>
         Parts.AsParallel().Select(p => (p.Key, State: StateOf(p.Value))).ToDictionary(p => p.Key, p => p.State, StringComparer.OrdinalIgnoreCase);
@@ -34,7 +63,7 @@ public sealed class BuiltMod(string folder)
     /// <param name="project">The project it is the mod of.</param>
     /// <param name="made">The folder the new files are in, laid out like the data folder and best on the mod's drive; they are moved out of it.</param>
     /// <param name="changes">The new parts by key, null for one to take out; any other stays.</param>
-    /// <returns>Why parts were left as they were: <see cref="BuiltFileEdited"/>, or <see cref="NotOurs"/> for a file in the way.</returns>
+    /// <returns>Why parts were left as they were: <see cref="BuiltFileEdited"/>, or <see cref="NotOurs"/> for a file in the way that no export wrote.</returns>
     public IReadOnlyList<Problem> Place(Guid project, string made, IReadOnlyDictionary<string, BuiltPart?> changes)
     {
         ArgumentNullException.ThrowIfNull(changes);
@@ -44,12 +73,13 @@ public sealed class BuiltMod(string folder)
         }
         Repair();
         var old = Parts;
+        var exported = ExportedFolder.Read(folder);
         var problems = new List<Problem>();
         var taken = new List<KeyValuePair<string, BuiltPart?>>();
         HashSet<string> claimed = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (var change in changes)
         {
-            if (InTheWay(old.GetValueOrDefault(change.Key), change.Value, claimed) is { } problem)
+            if (InTheWay(old.GetValueOrDefault(change.Key), change.Value, claimed, exported) is { } problem)
             {
                 problems.Add(problem);
                 continue;
@@ -94,6 +124,7 @@ public sealed class BuiltMod(string folder)
                 });
             }
             Finish(next);
+            exported.Forget(project, taken.SelectMany(t => t.Value?.Files.Keys ?? []));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -143,7 +174,7 @@ public sealed class BuiltMod(string folder)
     }
 
     // why a part cannot be put in or taken out; null when it can
-    private Problem? InTheWay(BuiltPart? was, BuiltPart? part, HashSet<string> claimed)
+    private Problem? InTheWay(BuiltPart? was, BuiltPart? part, HashSet<string> claimed, ExportedFolder exported)
     {
         foreach (var (path, file) in was?.Files ?? new Dictionary<string, LayerFile>())
         {
@@ -153,7 +184,7 @@ public sealed class BuiltMod(string folder)
                 return new BuiltFileEdited(path);
             }
         }
-        return part?.Files.Keys.FirstOrDefault(f => claimed.Contains(f) || (was?.Files.ContainsKey(f) != true && Path.Exists(Path.Combine(folder, f)))) is { } foreign
+        return part?.Files.Keys.FirstOrDefault(f => claimed.Contains(f) || (was?.Files.ContainsKey(f) != true && !exported.Wrote(f) && Path.Exists(Path.Combine(folder, f)))) is { } foreign
             ? new NotOurs(foreign)
             : null;
     }

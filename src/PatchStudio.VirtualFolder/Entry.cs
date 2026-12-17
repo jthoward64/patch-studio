@@ -1,0 +1,93 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.VirtualFolder;
+
+/// <summary>A file or folder of a virtual folder. It stays the same one when renamed, and keeps its content for who has it open when deleted.</summary>
+public sealed class Entry
+{
+    private readonly Lock _copying = new();
+    // the copy that holds the file's content once it is changed
+    private volatile string? _copy;
+    private DateTime? _written;
+
+    internal Entry(long id, string name, Entry? parent, string? real, bool folder, bool original)
+    {
+        (Id, Name, Parent, Real) = (id, name, parent, real);
+        (Home, HomeName) = original ? (parent, name) : (null, null);
+        Children = folder ? [with(StringComparer.OrdinalIgnoreCase)] : null;
+    }
+
+    /// <summary>Its number, which no other entry of the virtual folder ever has.</summary>
+    public long Id { get; }
+
+    public string Name { get; internal set; }
+
+    /// <summary>The folder it is in; null for the top folder and for an entry deleted.</summary>
+    public Entry? Parent { get; internal set; }
+
+    public bool IsFolder => Children is not null;
+
+    // the file on disk the virtual folder started with, never written to
+    internal string? Real { get; }
+
+    internal string? Copy => _copy;
+
+    // where the virtual folder started with it; null for one made since, and for the top folder
+    internal Entry? Home { get; }
+
+    internal string? HomeName { get; }
+
+    internal Dictionary<string, Entry>? Children { get; }
+
+    /// <summary>A file's size and last write time; null when its file on disk is gone.</summary>
+    public (long Size, DateTime Written)? Stamp()
+    {
+        lock (_copying)
+        {
+            var info = new FileInfo(Copy ?? Real!);
+            return info.Exists ? (info.Length, _written ?? info.LastWriteTimeUtc) : null;
+        }
+    }
+
+    /// <summary>Sets a file's last write time, which does not count as writing to it.</summary>
+    public void SetWritten(DateTime time)
+    {
+        lock (_copying)
+        {
+            _written = time.ToUniversalTime();
+        }
+    }
+
+    // the file's copy, made in the folder the first time; an empty one when its content is not wanted
+    internal string Change(string copies, bool keepContent)
+    {
+        lock (_copying)
+        {
+            _written = null;
+            if (_copy is { } made)
+            {
+                return made;
+            }
+            var copy = Path.Combine(copies, Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (keepContent && Real is { } real)
+            {
+                File.Copy(real, copy, overwrite: true);
+                // the copy took over the real file's permissions, which may not let it be written
+                if (OperatingSystem.IsWindows())
+                {
+                    File.SetAttributes(copy, FileAttributes.Normal);
+                }
+                else
+                {
+                    File.SetUnixFileMode(copy, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+                }
+            }
+            else
+            {
+                File.Create(copy).Dispose();
+            }
+            return _copy = copy;
+        }
+    }
+}

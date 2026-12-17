@@ -12,6 +12,7 @@
     <Project Path="src/PatchStudio.Spriggit.Skyrim/PatchStudio.Spriggit.Skyrim.csproj" />
     <Project Path="src/PatchStudio.Synthesis/PatchStudio.Synthesis.csproj" />
     <Project Path="src/PatchStudio.Synthesis.Json/PatchStudio.Synthesis.Json.csproj" />
+    <Project Path="src/PatchStudio.VirtualFolder/PatchStudio.VirtualFolder.csproj" />
   </Folder>
   <Folder Name="/src/Patchers/">
     <Project Path="src/Patchers/CraftingCategories/CraftingCategories.csproj" />

@@ -46,6 +46,32 @@ public sealed class Mo2RulesTests
     }
 
     [Fact]
+    public void AnEmptySuffixHidesNothing()
+    {
+        using var tree = new TempTree();
+        var ini = TestMo2.Instance(tree, "+Mod\n", "[Settings]\nskip_file_suffixes=\n");
+        tree.File("MO2/mods/Mod/a.esp");
+        tree.File("MO2/mods/Mod/b.esp.mohidden");
+
+        DataFileIndex.Build(Mo2Source.FromInstance(ini, "P")).Files.Select(f => f.Path).ShouldBe(["a.esp", "b.esp.mohidden"], ignoreOrder: true);
+    }
+
+    // Wine lists names in order, capitals first among those equal in any case, and usvfs keeps the last
+    [Fact]
+    public void OfAModsPathsThatDifferInCaseTheLastInOrderWins()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "needs a case-sensitive file system");
+        using var tree = new TempTree();
+        var ini = TestMo2.Instance(tree, "+Mod\n");
+        tree.File("MO2/mods/Mod/meshes/a.nif", "small");
+        tree.File("MO2/mods/Mod/Meshes/a.nif", "capital");
+
+        DataFileIndex.Build(Mo2Source.FromInstance(ini, "P")).TryGet("meshes/a.nif", out var mesh).ShouldBeTrue();
+
+        File.ReadAllText(mesh.FullPath).ShouldBe("small");
+    }
+
+    [Fact]
     public void FollowsLinksInModsButNotIntoAncestorsOrDangling()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "creating symlinks needs a privilege on Windows");

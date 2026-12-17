@@ -14,7 +14,12 @@ internal interface IModManagerRules
 
     bool IgnoresFolder(string folderName);
 
-    ModMetadata Metadata(string modName, string modRoot);
+    /// <param name="modName">The mod's name in the modlist.</param>
+    /// <param name="modRoot">The mod's folder.</param>
+    DataLayer ModLayer(string modName, string modRoot);
 
-    IDataPathMap ModMap(string modName);
+    /// <summary>The mods and overwrite in the order they reach the data folder, lowest priority first.</summary>
+    /// <param name="mods">Lowest priority first.</param>
+    /// <param name="overwrite">The overwrite folder.</param>
+    IEnumerable<DataLayer> Deployed(IReadOnlyList<DataLayer> mods, DataLayer overwrite) => [.. mods, overwrite];
 }

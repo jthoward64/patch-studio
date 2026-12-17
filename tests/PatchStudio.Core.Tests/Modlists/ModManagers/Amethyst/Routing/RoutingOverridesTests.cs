@@ -27,7 +27,7 @@ public sealed class RoutingOverridesTests
                  "disabled": false, "moved": false},
                 {"id": "skyrim_se:retired", "defaults": {"dest": "", "extensions": [".txt"], "flatten": true},
                  "edits": {"loose_only": true}, "disabled": false, "moved": false},
-                {"id": "skyrim_se:gone", "defaults": {"dest": "", "extensions": [".md"], "flatten": true},
+                {"id": "skyrim_se:gone", "defaults": {"dest": "", "extensions": [".log"], "flatten": true},
                  "edits": {}, "disabled": false, "moved": false}
               ]
             }
@@ -38,7 +38,7 @@ public sealed class RoutingOverridesTests
         tree.File($"{mod}/art/icons/sword.svg");
         tree.File($"{mod}/notes.txt");
         tree.File($"{mod}/docs/notes.txt");
-        tree.File($"{mod}/docs/notes.md");
+        tree.File($"{mod}/docs/notes.log");
         tree.File($"{mod}/d3d11.dll");
 
         var index = DataFileIndex.Build(AmethystSource.FromProfile(staging, "P", tree.Path("config")));
@@ -49,7 +49,7 @@ public sealed class RoutingOverridesTests
             "ENB/enbseries/effect.fx",
             "Interface/Icons/sword.svg",
             "docs/notes.txt",
-            "docs/notes.md",
+            "docs/notes.log",
         ], ignoreOrder: true);
     }
 }

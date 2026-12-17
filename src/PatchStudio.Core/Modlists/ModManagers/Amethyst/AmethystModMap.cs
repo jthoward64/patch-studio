@@ -5,30 +5,17 @@ using PatchStudio.Core.Modlists.ModManagers.Amethyst.Routing;
 
 namespace PatchStudio.Core.Modlists.ModManagers.Amethyst;
 
-/// <summary>Where Amethyst deploys one mod's files.</summary>
-internal sealed class AmethystModMap(AmethystModFiles files, AmethystRouting routing) : IDataPathMap
+/// <summary>A mod deployed to the data folder, or wherever a routing rule sends a file.</summary>
+internal sealed class AmethystModMap(AmethystModFiles files, AmethystRouting routing, AmethystBlacklist blacklist)
+    : AmethystMap(files, blacklist, new AmethystPrefixes(DroppedFolders, files.StripPrefixes))
 {
-    private const string DataPrefix = "data/";
+    // bethesda_base.py mod_folder_strip_prefixes
+    private static readonly string[] DroppedFolders = ["Data", "oblivion"];
 
-    public bool FollowsLinks => false;
+    private readonly HashSet<string> _root = files.Root;
 
-    public bool EntersDirectory(string layerPath) => !AmethystScan.SkipsFolder(DataPath.FileName(layerPath));
-
-    public string? ToDataPath(string layerPath)
-    {
-        if (AmethystScan.SkipsFile(DataPath.FileName(layerPath))
-            || files.Excluded.Contains(layerPath)
-            || files.Root.Contains(layerPath)
-            || ManagerFiles.Contains(layerPath))
-        {
-            return null;
-        }
-        if (routing.Route(layerPath) is { Claimed: true } routed)
-        {
-            return routed.Destination is { } destination && destination.StartsWith(DataPrefix, StringComparison.OrdinalIgnoreCase)
-                ? destination[DataPrefix.Length..]
-                : null;
-        }
-        return DataPath.TopFolder(layerPath) is { } top && files.StripPrefixes.Contains(top) ? layerPath[(top.Length + 1)..] : layerPath;
-    }
+    protected override string? Destination(string layerPath, string staged) =>
+        _root.Contains(layerPath) ? null
+        : routing.Route(staged) is { Claimed: true } routed ? AmethystRootMap.InData(routed.Destination)
+        : staged;
 }

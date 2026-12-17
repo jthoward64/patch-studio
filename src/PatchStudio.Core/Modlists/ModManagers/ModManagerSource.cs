@@ -15,21 +15,17 @@ internal static class ModManagerSource
     {
         var folders = ModFolders(profile.ModsDirectory);
         var (game, written) = rules.GameLayers(profile.GameDirectory);
-        var layers = new List<DataLayer> { game };
+        var mods = new List<DataLayer>();
         foreach (var mod in ModList.Load(profile.ModListFile))
         {
             var exact = Path.Combine(profile.ModsDirectory, mod.Name);
             var root = Directory.Exists(exact) ? exact : folders.GetValueOrDefault(mod.Name);
             if (mod.Enabled && root is not null && !rules.IgnoresFolder(Path.GetFileName(root)))
             {
-                layers.Add(new DataLayer(DataLayerKind.Mod, root, rules.Metadata(mod.Name, root), rules.ModMap(mod.Name)));
+                mods.Add(rules.ModLayer(mod.Name, root));
             }
         }
-        layers.Add(new DataLayer(DataLayerKind.Overwrite, profile.OverwriteDirectory, null, rules.OverwriteMap));
-        if (written is not null)
-        {
-            layers.Add(written);
-        }
+        var overwrite = new DataLayer(DataLayerKind.Overwrite, profile.OverwriteDirectory, null, rules.OverwriteMap);
 
         string[] managed =
         [
@@ -40,7 +36,7 @@ internal static class ModManagerSource
         ];
         return new DataSource(
             profile.Release,
-            layers,
+            [game, .. rules.Deployed(mods, overwrite), .. written is null ? Array.Empty<DataLayer>() : [written]],
             profile.PluginsFile,
             managed,
             GameIniFiles.Find(profile.Release, profile.GameDirectory, profile.IniDirectory),

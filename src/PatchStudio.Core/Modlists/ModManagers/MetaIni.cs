@@ -10,15 +10,17 @@ internal static class MetaIni
 {
     public const string FileName = "meta.ini";
 
+    public static QtIni? Load(string modRoot) => Path.Combine(modRoot, FileName) is var path && File.Exists(path) ? QtIni.Load(path) : null;
+
     /// <returns>What the file records; just the name when there is no file.</returns>
-    public static ModMetadata Read(string name, string modRoot)
+    public static ModMetadata Read(string name, string modRoot) => Read(name, Load(modRoot));
+
+    public static ModMetadata Read(string name, QtIni? ini)
     {
-        var path = Path.Combine(modRoot, FileName);
-        if (!File.Exists(path))
+        if (ini is null)
         {
             return new ModMetadata(name);
         }
-        var ini = QtIni.Load(path);
         string? Text(string key) => ini.Get("General/" + key) is { Length: > 0 } value ? value : null;
         int? Id(string key) => int.TryParse(ini.Get(key), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
 

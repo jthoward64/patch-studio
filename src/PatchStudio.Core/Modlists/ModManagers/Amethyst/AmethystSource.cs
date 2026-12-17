@@ -35,7 +35,7 @@ public static class AmethystSource
                 Pinned("PLUGINS_FILE") ?? Path.Combine(profile, "plugins.txt"),
                 iniDirectory,
                 DeploymentFolders(stagingDirectory)),
-            new AmethystRules(state, AmethystRouting.Load(gameName, config.Directory))) with
+            new AmethystRules(state, AmethystRouting.Load(gameName, config.Directory), AmethystBlacklist.Load(config.Directory))) with
         {
             EditScripts = EditScriptsFolder.InAmethyst(stagingDirectory, game.Release),
         };

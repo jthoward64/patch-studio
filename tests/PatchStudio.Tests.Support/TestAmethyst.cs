@@ -11,6 +11,9 @@ public static class TestAmethyst
 {
     public const string Skyrim = "Skyrim Special Edition";
 
+    /// <summary>The folder of a mod named <c>Mod</c> in <see cref="Profile"/>.</summary>
+    public const string Mod = $"{Skyrim}/profiles/P/mods/Mod";
+
     /// <returns>The staging folder.</returns>
     public static string Staging(TempTree tree, string game, string profileState, string modList = "")
     {
@@ -36,6 +39,9 @@ public static class TestAmethyst
         Staging(tree, Skyrim, $$$"""{"profile_settings": {"game_path": "{{{tree.Path("game")}}}", "profile_specific_mods": true}}""", modList);
         return Load(tree);
     }
+
+    /// <returns>The data paths of <see cref="Profile"/> with <see cref="Mod"/> enabled.</returns>
+    public static IEnumerable<string> Paths(TempTree tree) => DataFileIndex.Build(Profile(tree, "+Mod\n")).Files.Select(f => f.Path);
 
     public static DataSource Load(TempTree tree, string game = Skyrim) => AmethystSource.FromProfile(tree.Path(game), "P", tree.Path("config"));
 }

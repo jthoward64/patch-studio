@@ -16,9 +16,7 @@ internal sealed partial class Mo2Rules(IReadOnlyList<string> skipSuffixes, IRead
 
     public bool IgnoresFolder(string folderName) => Backup().IsMatch(folderName);
 
-    public ModMetadata Metadata(string modName, string modRoot) => MetaIni.Read(modName, modRoot);
-
-    public IDataPathMap ModMap(string modName) => this;
+    public DataLayer ModLayer(string modName, string modRoot) => new(DataLayerKind.Mod, modRoot, MetaIni.Read(modName, modRoot), this);
 
     public string? ToDataPath(string layerPath)
     {

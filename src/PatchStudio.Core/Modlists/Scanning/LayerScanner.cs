@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Collections.Concurrent;
 using System.IO.Enumeration;
 
 namespace PatchStudio.Core.Modlists.Scanning;
@@ -18,6 +17,7 @@ internal sealed class LayerScanner(IEnumerable<string> managedRoots)
 
     private readonly HashSet<string> _managed = new(managedRoots, SymbolicLinks.PathComparer);
 
+    /// <returns>The files that reach the data folder; of two at one path in any case, the later is the one there.</returns>
     public IReadOnlyList<DataFile> Scan(DataLayer layer)
     {
         if (!Directory.Exists(layer.Root))
@@ -25,19 +25,15 @@ internal sealed class LayerScanner(IEnumerable<string> managedRoots)
             return [];
         }
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(layer.Root));
-        var files = new ConcurrentBag<string>();
-        ScanDirectory(root, root, layer.Map, files);
-        return
-        [
-            .. files.Order(StringComparer.Ordinal)
-                .Select(path => layer.Map.ToDataPath(path) is { } dataPath ? new DataFile(dataPath, layer, path) : (DataFile?)null)
-                .OfType<DataFile>(),
-        ];
+        var files = new List<string>();
+        ScanDirectory(root, root, layer.Map).AddTo(files);
+        return [.. layer.Map.Place(files).Select(f => new DataFile(f.DataPath, layer, f.LayerPath))];
     }
 
     // one folder at a time, its subfolders in parallel: a deployed data folder can hold hundreds of thousands of links
-    private void ScanDirectory(string directory, string root, IDataPathMap map, ConcurrentBag<string> files)
+    private Listing ScanDirectory(string directory, string root, IDataPathMap map)
     {
+        var files = new List<string>();
         var subdirectories = new List<string>();
         var entries = new FileSystemEnumerable<(string Path, bool IsDirectory)>(
             directory, (ref entry) => (entry.ToFullPath(), entry.IsDirectory), Enumeration)
@@ -57,7 +53,9 @@ internal sealed class LayerScanner(IEnumerable<string> managedRoots)
                 files.Add(DataPath.Normalize(path[(root.Length + 1)..]));
             }
         }
-        Parallel.ForEach(subdirectories, subdirectory => ScanDirectory(subdirectory, root, map, files));
+        var folders = new Listing[subdirectories.Count];
+        Parallel.For(0, folders.Length, i => folders[i] = ScanDirectory(subdirectories[i], root, map));
+        return new Listing(files, folders);
     }
 
     private bool IncludesFile(ref FileSystemEntry entry, IDataPathMap map)
@@ -85,4 +83,17 @@ internal sealed class LayerScanner(IEnumerable<string> managedRoots)
     }
 
     private static string LayerPath(ref FileSystemEntry entry, string root) => DataPath.Normalize(entry.ToFullPath()[(root.Length + 1)..]);
+
+    // a folder's files and subfolders, in the order the file system lists them
+    private sealed record Listing(List<string> Files, Listing[] Folders)
+    {
+        public void AddTo(List<string> files)
+        {
+            files.AddRange(Files);
+            for (var i = Folders.Length - 1; i >= 0; i--)
+            {
+                Folders[i].AddTo(files);
+            }
+        }
+    }
 }

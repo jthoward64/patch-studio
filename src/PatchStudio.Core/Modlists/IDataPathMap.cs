@@ -13,6 +13,14 @@ public interface IDataPathMap
     /// <returns>The path relative to the data folder, or null when the file does not reach it.</returns>
     string? ToDataPath(string layerPath);
 
+    /// <param name="layerPaths">The layer's files as its folders list them: a folder's own files, then its subfolders' from the last listed to the first.</param>
+    /// <returns>The files that reach the data folder and where; of two at one path in any case, the later is the one there.</returns>
+    IEnumerable<(string LayerPath, string DataPath)> Place(IReadOnlyList<string> layerPaths) =>
+        layerPaths.Order(StringComparer.Ordinal)
+            .Select(path => (LayerPath: path, DataPath: ToDataPath(path)))
+            .Where(f => f.DataPath is not null)
+            .Select(f => (f.LayerPath, f.DataPath!));
+
     /// <param name="layerPath">A folder, relative to the layer's root, <c>/</c> separated.</param>
     /// <returns>Whether any file below the folder can reach the data folder.</returns>
     bool EntersDirectory(string layerPath) => true;

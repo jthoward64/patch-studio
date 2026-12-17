@@ -8,7 +8,7 @@ namespace PatchStudio.Core.Modlists;
 
 /// <summary>Where a modlist's data comes from.</summary>
 /// <param name="Release">The game.</param>
-/// <param name="Layers">Lowest priority first: the game's <c>Data</c>, mods, overwrite, then files written into a deployed <c>Data</c>.</param>
+/// <param name="Layers">Lowest priority first: the game's <c>Data</c>, mods and overwrite as the mod manager orders them, then files written into a deployed <c>Data</c>.</param>
 /// <param name="PluginsFile">The <c>plugins.txt</c> giving the load order.</param>
 /// <param name="ManagedRoots">Folders a mod manager deploys from; symlinks into them are deployed copies, not data of their own.</param>
 /// <param name="IniFiles">The game's INI files, lowest priority first; some may not exist.</param>

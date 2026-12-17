@@ -66,6 +66,18 @@ public sealed class AmethystModMapTests
     }
 
     [Fact]
+    public void FoldersDroppedFromEveryModAreGoneBeforeRoutingAndIgnoring()
+    {
+        using var tree = new TempTree();
+        tree.File($"{Mod}/Data/meshes/a.nif");
+        tree.File($"{Mod}/data/Oblivion/textures/t.dds");
+        tree.File($"{Mod}/Data/skse64_loader.exe");
+        tree.File($"{Mod}/meshes/Data/b.nif");
+
+        Paths(tree).ShouldBe(["meshes/a.nif", "textures/t.dds", "meshes/Data/b.nif"], ignoreOrder: true);
+    }
+
+    [Fact]
     public void SkipsLinksAndScanExclusionsInsideMods()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "creating symlinks needs a privilege on Windows");

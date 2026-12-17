@@ -14,6 +14,6 @@ internal sealed class AmethystModFiles
     /// <summary>Files sent to the game root.</summary>
     public HashSet<string> Root { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 
-    /// <summary>Top folders dropped from files no routing rule claims.</summary>
+    /// <summary>Folders dropped from the start of a path, besides those dropped in every mod: a name as often as it comes, a path once.</summary>
     public HashSet<string> StripPrefixes { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 }

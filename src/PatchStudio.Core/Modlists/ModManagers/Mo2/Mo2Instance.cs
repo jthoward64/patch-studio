@@ -40,7 +40,7 @@ internal sealed record Mo2Instance(
             Configured("profiles_directory", "profiles"),
             Configured("overwrite_directory", "overwrite"),
             prefix,
-            ini.GetList("Settings/skip_file_suffixes") ?? [".mohidden"],
+            [.. (ini.GetList("Settings/skip_file_suffixes") ?? [".mohidden"]).Where(s => s.Length > 0)],
             ini.GetList("Settings/skip_directories") ?? [".git"],
             [.. ExecutablesOf(ini, prefix)]);
     }

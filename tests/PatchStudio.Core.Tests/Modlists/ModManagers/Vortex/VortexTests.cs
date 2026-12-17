@@ -45,6 +45,23 @@ public sealed class VortexTests
         File.ReadAllText(shared.FullPath).ShouldBe("winner");
     }
 
+    [Theory]
+    [InlineData("Meshes/a.nif")]
+    [InlineData("meshes/a.nif")]
+    public void OfAModsPathsThatDifferInCaseTheOneInTheManifestWins(string deployed)
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "needs a case-sensitive file system");
+        using var tree = new TempTree();
+        tree.File("staging/Mod/Meshes/a.nif", "Meshes/a.nif");
+        tree.File("staging/Mod/meshes/a.nif", "meshes/a.nif");
+        tree.Dir("game/Data");
+        Manifest(tree, "game/Data/vortex.deployment.json", (deployed, "Mod", null));
+
+        DataFileIndex.Build(VortexSource.FromManifests(GameRelease.SkyrimSE, tree.Path("game"), "plugins.txt")).TryGet("meshes/a.nif", out var mesh).ShouldBeTrue();
+
+        File.ReadAllText(mesh.FullPath).ShouldBe(deployed);
+    }
+
     [Fact]
     public void StagingPathResolvesThroughWine()
     {

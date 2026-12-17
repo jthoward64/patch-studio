@@ -30,7 +30,7 @@ public static class VortexSource
                 g.Key,
                 new ModMetadata(Path.GetFileName(g.Key)),
                 new VortexModMap(g.GroupBy(e => e.LayerPath, StringComparer.OrdinalIgnoreCase)
-                    .ToDictionary(f => f.Key, f => f.Last().DataPath, StringComparer.OrdinalIgnoreCase)))));
+                    .ToDictionary(f => f.Key, f => f.Last(), StringComparer.OrdinalIgnoreCase)))));
         return new DataSource(
             release,
             layers,

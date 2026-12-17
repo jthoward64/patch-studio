@@ -266,7 +266,7 @@ public sealed class MountedFolderTests : IDisposable
             helper.WaitForExit();
         }
 
-        Should.Throw<MountException>(Mounted.Changes);
+        Should.Throw<MountException>(Mounted.Changes).Stopped.ShouldBeTrue();
         SpinWait.SpinUntil(() => !File.ReadAllText("/proc/self/mountinfo").Contains(Mounted.Folder, StringComparison.Ordinal), TimeSpan.FromSeconds(10)).ShouldBeTrue();
         Directory.EnumerateFileSystemEntries(Mounted.Folder).ShouldBeEmpty();
     }
@@ -278,7 +278,7 @@ public sealed class MountedFolderTests : IDisposable
         var failed = Should.Throw<MountException>(() => MountedFolder.Mount(Helper, _tree.Path("none"), _tree.Dir("copies"), []));
 
         failed.Message.ShouldContain("none");
-        failed.NotInstalled.ShouldBeFalse();
+        (failed.NotInstalled, failed.Stopped).ShouldBe((false, false));
     }
 
     [Fact]

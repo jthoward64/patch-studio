@@ -22,4 +22,7 @@ public sealed class MountException : IOException
 
     /// <summary>Whether what mounts folders, on Linux <c>fusermount3</c>, is not installed.</summary>
     public bool NotInstalled { get; init; }
+
+    /// <summary>Whether what serves the folder stopped.</summary>
+    public bool Stopped { get; init; }
 }

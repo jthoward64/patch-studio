@@ -83,7 +83,7 @@ public static class ToolProcess
             try
             {
                 // without a timeout it waits for anything the program left running that can still print
-                while (failed is null && !process.WaitForExit(Moment))
+                while (failed is null && !cancel.IsCancellationRequested && !process.WaitForExit(Moment))
                 {
                     failed = failure?.Invoke(Printed());
                 }
@@ -112,9 +112,9 @@ public static class ToolProcess
         {
             process.Kill(entireProcessTree: true);
         }
-        catch (InvalidOperationException)
+        catch (Exception e) when (e is InvalidOperationException or Win32Exception or AggregateException)
         {
-            // it ended by itself
+            // it ended by itself, or it or a program it started cannot be stopped
         }
     }
 }

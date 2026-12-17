@@ -87,7 +87,7 @@ internal sealed class ToolLayers(
         }
         catch (MountException failed)
         {
-            problems([Formats.Format(Formats.ToolFailed, name, failed.Message)]);
+            problems([Formats.Format(Formats.ToolFailed, name, MountText.Of(failed))]);
         }
         finally
         {

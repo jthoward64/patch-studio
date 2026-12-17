@@ -4608,4 +4608,13 @@
   <data name="ModlistRefusedIntro" xml:space="preserve">
     <value>打开此项目后，modlist 已更改，但目前的状态无法使用。运行未开始，项目仍使用更改前的 modlist。</value>
   </data>
+  <data name="MountFailed" xml:space="preserve">
+    <value>无法准备它所用的 Data 文件夹：{0}</value>
+  </data>
+  <data name="MountMissing" xml:space="preserve">
+    <value>无法准备它所用的 Data 文件夹；请安装 fuse3 软件包</value>
+  </data>
+  <data name="MountStopped" xml:space="preserve">
+    <value>它运行时所用的 Data 文件夹已停止工作；请重新运行</value>
+  </data>
 </root>

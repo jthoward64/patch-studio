@@ -42,9 +42,9 @@ public sealed class LayerHolds : IDisposable
 
     public void Dispose()
     {
-        Keep([]);
         lock (_held)
         {
+            Keep([]);
             _disposed = true;
         }
     }

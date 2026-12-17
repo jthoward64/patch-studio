@@ -48,7 +48,8 @@ public sealed class ToolRunner(ProjectSession session, string cache)
                 ? null
                 : ModlistFolder.Mount(
                     session.Records.Data, [.. session.FilesBelow(again).Select(Pinned), .. mine is null ? Array.Empty<PinnedFiles>() : [mine]], folder, files.Beside("written/copies"));
-            var made = Watched(modlist, changed, () => tool.Run(new ToolRun(session, again, folder, modlist?.Folder, output, states, cancel)));
+            var stamps = new FileStamps(modlist?.Real ?? []);
+            var made = Watched(stamps, changed, () => tool.Run(new ToolRun(session, again, folder, modlist?.Folder, output, states, cancel)));
             cancel.ThrowIfCancellationRequested();
             var changes = modlist?.Changes() ?? new FolderChanges(new Dictionary<string, FolderFile>(), []);
             var left = changes.Written.ToDictionary(w => w.Key, w => new WrittenFile(w.Value.Real, w.Value.Written), StringComparer.OrdinalIgnoreCase);
@@ -64,7 +65,7 @@ public sealed class ToolRunner(ProjectSession session, string cache)
             written = LayerFiles.Take(left, own, files, cancel);
             kept = LayerFiles.Take(In(states), states, state, cancel);
             var reads = tool.Reads;
-            var inputs = session.FileInputsBelow(reads.Files, reads.Folders, again) with { Below = reads.Records ? records.Below : null };
+            var inputs = session.FileInputsBelow(reads.Files, reads.Folders, again, stamps.Before) with { Below = reads.Records ? records.Below : null };
             return new ToolOutput(tool.Name, new LayerRun(tool.Generator, tool.Version, tool.Settings, DateTimeOffset.Now) { Inputs = inputs }, made, written, kept, [.. changes.Deleted.Where(d => mine?.Files.ContainsKey(d) != true)]);
         }
         finally
@@ -77,9 +78,8 @@ public sealed class ToolRunner(ProjectSession session, string cache)
 
     private RulesLayer? Layer(string? id) => session.Project.Layers.FirstOrDefault(l => l.Id == id);
 
-    private static T Watched<T>(ModlistFolder? modlist, Action<IReadOnlyList<string>>? changed, Func<T> run)
+    private static T Watched<T>(FileStamps stamps, Action<IReadOnlyList<string>>? changed, Func<T> run)
     {
-        var stamps = new FileStamps(modlist?.Real ?? []);
         try
         {
             return run();

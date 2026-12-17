@@ -121,7 +121,7 @@ public sealed class MountedFolder : IDisposable
             _helper.WaitForExit(Patience);
             lock (_errors)
             {
-                throw new MountException(_errors.Length > 0 ? _errors.ToString().Trim() : "The helper stopped.", ended);
+                throw new MountException(_errors.Length > 0 ? _errors.ToString().Trim() : "The helper stopped.", ended) { Stopped = true };
             }
         }
         if (answer != expected)

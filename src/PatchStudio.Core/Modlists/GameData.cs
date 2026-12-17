@@ -151,15 +151,31 @@ public sealed class GameData
     /// <returns>Null when the data folder lacks it.</returns>
     public (string From, FileStamp? Stamp)? Stamp(string path) => TryGet(path, out var file) ? Stamp(file) : null;
 
+    /// <summary>Takes these stamps as those before first read, for files this session has not read.</summary>
+    /// <param name="paths">Relative to the data folder; either separator, any case.</param>
+    /// <param name="before">Stamps by path on disk.</param>
+    internal void Stamped(IEnumerable<string> paths, IReadOnlyDictionary<string, FileStamp?> before)
+    {
+        foreach (var path in paths)
+        {
+            if (TryGet(path, out var file) && FromOf(file) is var from && before.TryGetValue(from, out var stamp))
+            {
+                _stamps.TryAdd(from, stamp);
+            }
+        }
+    }
+
     private (string From, FileStamp? Stamp) Stamp(GameFile file)
     {
-        var from = file.Source switch
-        {
-            DataFile loose => loose.FullPath,
-            ArchivedFile archived => archived.Archive.FullPath,
-        };
+        var from = FromOf(file);
         return (from, _stamps.GetOrAdd(from, FileStamp.Of));
     }
+
+    private static string FromOf(GameFile file) => file.Source switch
+    {
+        DataFile loose => loose.FullPath,
+        ArchivedFile archived => archived.Archive.FullPath,
+    };
 
     public Stream OpenRead(GameFile file)
     {

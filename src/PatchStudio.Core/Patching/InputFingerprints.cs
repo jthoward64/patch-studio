@@ -29,14 +29,20 @@ internal static class InputFingerprints
     /// <param name="nested">Whether the files in folders under it count.</param>
     public static string ListingOf(string folder, bool nested) => nested ? folder : folder.Length == 0 ? Shallow : $"{folder}/{Shallow}";
 
+    /// <summary>The files a listing gives.</summary>
+    public static IEnumerable<string> FilesOf(ModlistContext modlist, string listing)
+    {
+        var (folder, nested) = FolderOf(listing);
+        return modlist.Data.FilesUnder(folder, nested);
+    }
+
     /// <summary>A hash of the files a listing gives, each with its mod and stamp.</summary>
     /// <param name="modlist">The modlist.</param>
     /// <param name="listing">The listing, as <see cref="ListingOf"/> names it.</param>
     public static string Listing(ModlistContext modlist, string listing) =>
         Listed.GetOrCreateValue(modlist.Data).GetOrAdd(listing, name =>
         {
-            var (folder, nested) = FolderOf(name);
-            var files = modlist.Data.FilesUnder(folder, nested).Order(StringComparer.OrdinalIgnoreCase).ToList();
+            var files = FilesOf(modlist, name).Order(StringComparer.OrdinalIgnoreCase).ToList();
             return Hash(string.Join('\n', files.AsParallel().AsOrdered().Select(f => $"{f}|{File(modlist, f)}")));
         });
 

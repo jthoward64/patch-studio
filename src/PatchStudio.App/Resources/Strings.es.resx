@@ -4608,4 +4608,13 @@
   <data name="ModlistRefusedIntro" xml:space="preserve">
     <value>La lista de mods cambió desde que se abrió este proyecto, pero no se puede usar tal como está ahora. La ejecución no se inició y el proyecto conserva la lista de mods como estaba.</value>
   </data>
+  <data name="MountFailed" xml:space="preserve">
+    <value>No se pudo preparar su carpeta Data: {0}</value>
+  </data>
+  <data name="MountMissing" xml:space="preserve">
+    <value>No se pudo preparar su carpeta Data; instale el paquete fuse3</value>
+  </data>
+  <data name="MountStopped" xml:space="preserve">
+    <value>La carpeta Data que usaba dejó de funcionar; ejecútelo de nuevo</value>
+  </data>
 </root>

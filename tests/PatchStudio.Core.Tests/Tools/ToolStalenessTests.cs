@@ -55,6 +55,20 @@ public sealed class ToolStalenessTests
     }
 
     [Fact]
+    public void AFileTheToolReadsThatIsReplacedWhileItRunsMakesItsLayerStale()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
+        using var tree = new TempTree();
+        var mesh = tree.Path($"{Mods}/Base/meshes/deep/a.nif");
+        Ran(tree, Meshes);
+        var session = Open(tree, Project.Of([]));
+
+        session.Generate("t", Run(session, Meshes, null, $"echo replaced > '{mesh}'").Step());
+
+        Open(tree, session.Project).StalenessOf("t").Reasons.ShouldBe([StaleReason.Files]);
+    }
+
+    [Fact]
     public void AFileALayerBelowHoldsCountsWhereTheToolReads()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
@@ -157,8 +171,8 @@ public sealed class ToolStalenessTests
         return session.Project;
     }
 
-    private static ToolOutput Run(ProjectSession session, ToolReads reads, string? again) =>
-        new ToolRunner(session, Path.Combine(Path.GetDirectoryName(session.LayerRoot)!, "cache")).Run(new ShellTool("true", reads: reads), again, cancel: TestContext.Current.CancellationToken);
+    private static ToolOutput Run(ProjectSession session, ToolReads reads, string? again, string script = "true") =>
+        new ToolRunner(session, Path.Combine(Path.GetDirectoryName(session.LayerRoot)!, "cache")).Run(new ShellTool(script, reads: reads), again, cancel: TestContext.Current.CancellationToken);
 
     private static void Generate(ProjectSession session, string id, LayerFiles files) => session.Generate(id, RunFiles.Step(files));
 

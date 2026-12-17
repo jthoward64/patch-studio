@@ -4608,4 +4608,13 @@
   <data name="ModlistRefusedIntro" xml:space="preserve">
     <value>Список модов изменился после открытия этого проекта, но в нынешнем виде его нельзя использовать. Запуск не начался, и проект сохраняет прежний список модов.</value>
   </data>
+  <data name="MountFailed" xml:space="preserve">
+    <value>не удалось подготовить для него папку Data: {0}</value>
+  </data>
+  <data name="MountMissing" xml:space="preserve">
+    <value>не удалось подготовить для него папку Data; установите пакет fuse3</value>
+  </data>
+  <data name="MountStopped" xml:space="preserve">
+    <value>папка Data, с которой он работал, перестала отвечать; запустите его снова</value>
+  </data>
 </root>

@@ -4608,4 +4608,13 @@
   <data name="ModlistRefusedIntro" xml:space="preserve">
     <value>開啟此專案後，modlist 已變更，但目前的狀態無法使用。執行未開始，專案仍使用變更前的 modlist。</value>
   </data>
+  <data name="MountFailed" xml:space="preserve">
+    <value>無法準備它所用的 Data 資料夾：{0}</value>
+  </data>
+  <data name="MountMissing" xml:space="preserve">
+    <value>無法準備它所用的 Data 資料夾；請安裝 fuse3 套件</value>
+  </data>
+  <data name="MountStopped" xml:space="preserve">
+    <value>它執行時所用的 Data 資料夾已停止運作；請重新執行</value>
+  </data>
 </root>

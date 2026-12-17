@@ -4659,4 +4659,13 @@
   <data name="ModlistRefusedIntro" xml:space="preserve">
     <value>The modlist changed since this project was opened, but it cannot be used as it is now. The run did not start, and the project keeps the modlist as it was.</value>
   </data>
+  <data name="MountFailed" xml:space="preserve">
+    <value>its data folder could not be set up: {0}</value>
+  </data>
+  <data name="MountMissing" xml:space="preserve">
+    <value>its data folder could not be set up; install the fuse3 package</value>
+  </data>
+  <data name="MountStopped" xml:space="preserve">
+    <value>its data folder stopped working; run it again</value>
+  </data>
 </root>

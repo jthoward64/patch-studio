@@ -501,12 +501,18 @@ public sealed class ProjectSession
     private static IReadOnlyList<LayerFiles> FilesBelow(SessionState state, string? again) =>
         [.. LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order).Enabled(state.Frameworks.Order).Where(l => l.Files.Count > 0).Select(l => l.Files)];
 
-    /// <summary>Inputs of reading these files and folders as the modlist and the layers below leave them, as they stand now.</summary>
+    /// <summary>Inputs of reading these files and folders as the modlist and the layers below leave them.</summary>
     /// <param name="files">The files, there or not.</param>
     /// <param name="folders">The folders, with those under them.</param>
     /// <param name="again">The layer run again; null for a new layer, which reads the layers through the active one.</param>
-    public RunInputs FileInputsBelow(IEnumerable<string> files, IEnumerable<string> folders, string? again = null)
+    /// <param name="before">Stamps of files by their path on disk, taken before something other than this session read them; as they stand now when null.</param>
+    public RunInputs FileInputsBelow(
+        IReadOnlyCollection<string> files, IReadOnlyCollection<string> folders, string? again = null, IReadOnlyDictionary<string, Caching.FileStamp?>? before = null)
     {
+        if (before is not null)
+        {
+            Modlist.Data.Stamped(files.Concat(folders.SelectMany(f => InputFingerprints.FilesOf(Modlist, DataPath.Normalize(f)))), before);
+        }
         var below = FilesBelow(again);
         static Dictionary<string, string> Printed(IEnumerable<string> paths, Func<string, string> print) =>
             paths.Select(DataPath.Normalize).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(p => p, print, StringComparer.OrdinalIgnoreCase);

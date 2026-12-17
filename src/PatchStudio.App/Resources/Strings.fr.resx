@@ -4608,4 +4608,13 @@
   <data name="ModlistRefusedIntro" xml:space="preserve">
     <value>La liste de mods a changé depuis l’ouverture de ce projet, mais elle ne peut pas être utilisée dans son état actuel. L’exécution n’a pas démarré et le projet garde la liste de mods telle qu’elle était.</value>
   </data>
+  <data name="MountFailed" xml:space="preserve">
+    <value>Son dossier Data n’a pas pu être préparé : {0}</value>
+  </data>
+  <data name="MountMissing" xml:space="preserve">
+    <value>Son dossier Data n’a pas pu être préparé ; installez le paquet fuse3</value>
+  </data>
+  <data name="MountStopped" xml:space="preserve">
+    <value>Le dossier Data qu’il utilisait a cessé de fonctionner ; relancez-le</value>
+  </data>
 </root>

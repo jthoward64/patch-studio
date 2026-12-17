@@ -4608,4 +4608,13 @@
   <data name="ModlistRefusedIntro" xml:space="preserve">
     <value>このプロジェクトを開いた後に modlist が変更されましたが、現在の状態では使用できません。実行は開始されず、プロジェクトは変更前の modlist を使い続けます。</value>
   </data>
+  <data name="MountFailed" xml:space="preserve">
+    <value>使用する Data フォルダーを準備できませんでした: {0}</value>
+  </data>
+  <data name="MountMissing" xml:space="preserve">
+    <value>使用する Data フォルダーを準備できませんでした。fuse3 パッケージをインストールしてください</value>
+  </data>
+  <data name="MountStopped" xml:space="preserve">
+    <value>使用中の Data フォルダーが動作しなくなりました。もう一度実行してください</value>
+  </data>
 </root>

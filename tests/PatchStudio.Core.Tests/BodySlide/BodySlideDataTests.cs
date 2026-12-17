@@ -3,7 +3,7 @@
 
 using Mutagen.Bethesda;
 using PatchStudio.BodySlide;
-using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.BodySlide;
@@ -11,11 +11,10 @@ namespace PatchStudio.Core.Tests.BodySlide;
 /// <summary>BodySlide's projects read from a modlist as BodySlide reads them.</summary>
 public sealed class BodySlideDataTests : IDisposable
 {
-    private const string Mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
-    private const string Tool = "CalienteTools/BodySlide";
-    private readonly TempTree _tree = new();
+    private const string Tool = BodySlideMods.Tool;
+    private readonly BodySlideMods _mods = new();
 
-    public void Dispose() => _tree.Dispose();
+    public void Dispose() => _mods.Dispose();
 
     [Fact]
     public void AnOutfitHasTheFilesItBuildsTheZapsTheUserCanSetAndItsSources()
@@ -126,7 +125,7 @@ public sealed class BodySlideDataTests : IDisposable
 
         var preset = Read("+Mod\n").Presets.ShouldHaveSingleItem();
 
-        (preset.Name, preset.File).ShouldBe(("Slim", "p.xml"));
+        preset.Id.ShouldBe(new PresetId("P.xml", "Slim"));
         preset.Groups.ShouldBe(["3BA"]);
         preset.Sliders["Waist"].ShouldBe(new SliderValue(20, -35.5f));
         preset.Sliders["Arms"].ShouldBe(new SliderValue(50, 50));
@@ -186,11 +185,11 @@ public sealed class BodySlideDataTests : IDisposable
         return $"""<SliderSet name="{name}"><OutputPath>{output[..Math.Max(slash, 0)]}</OutputPath><OutputFile {attributes}>{file ?? output[(slash + 1)..]}</OutputFile></SliderSet>""";
     }
 
-    private void Sets(string mod, string file, string sets) => File(mod, $"SliderSets/{file}", $"""<SliderSetInfo version="1">{sets}</SliderSetInfo>""");
+    private void Sets(string mod, string file, string sets) => _mods.Sets(mod, file, sets);
 
-    private void Shape(string mod, params string[] files) => Array.ForEach(files, f => File(mod, $"ShapeData/{f}", "x"));
+    private void Shape(string mod, params string[] files) => _mods.Shape(mod, files);
 
-    private void File(string mod, string path, string content) => _tree.File($"{Mods}/{mod}/{Tool}/{path}", content);
+    private void File(string mod, string path, string content) => _mods.File(mod, path, content);
 
-    private BodySlideData Read(string modList) => BodySlideData.Read(GameData.Load(TestAmethyst.Profile(_tree, modList)));
+    private BodySlideData Read(string modList) => _mods.Read(modList);
 }

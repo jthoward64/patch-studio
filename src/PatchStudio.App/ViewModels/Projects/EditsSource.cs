@@ -55,6 +55,6 @@ internal sealed record EditsSource(bool HasRecords, Func<ProjectSession, Cancell
         return [.. groups.SelectMany(g => EditRows.Of(g.Key, g, formName, session.Patchers.TraitName, session.Modlist.ModOf, now.Hand, HandLayer))];
 
         string? HandLayer(AppliedEdit edit) =>
-            edit.Origin.Own() is { ByHand: true, Layer: { } id } && now.Project.Layers.FirstOrDefault(l => l.Id == id) is { Run: null } layer ? layer.Name : null;
+            edit.Origin.Own() is { ByHand: true, Layer: { } id } && now.Project.Layers.FirstOrDefault(l => l.Id == id) is { TakesEdits: true } layer ? layer.Name : null;
     }
 }

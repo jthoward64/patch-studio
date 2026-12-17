@@ -21,7 +21,7 @@ public static class ProjectEdits
         var kept = new List<RulesLayer>();
         foreach (var layer in project.Enabled(order))
         {
-            if (layer.Run is null)
+            if (layer.TakesEdits)
             {
                 if (TraitGestures.TakeBack(layer.Rules, records, _ => true).ToList() is { Count: > 0 } actions)
                 {

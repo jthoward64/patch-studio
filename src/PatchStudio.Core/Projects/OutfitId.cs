@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace PatchStudio.BodySlide;
+namespace PatchStudio.Core.Projects;
 
 /// <summary>Tells an outfit from every other; two mods can give outfits of their own the same name.</summary>
 /// <param name="File">The file that defines it, under <c>SliderSets</c>, with forward slashes.</param>

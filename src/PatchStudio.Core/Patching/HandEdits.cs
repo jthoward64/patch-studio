@@ -24,7 +24,7 @@ public sealed record HandEdits(ReplayResult Replay, string? Layer = null, bool O
         var all = project.InGameOrder(order);
         var at = active is null ? all.Count : all.ToList().FindIndex(l => l.Id == active.Id);
         HashSet<string> enabled = [.. project.Enabled(order).Select(l => l.Id)];
-        return new(replay, active?.Id, active is { Run: null })
+        return new(replay, active?.Id, active is { TakesEdits: true })
         {
             Above = all.Skip(at + 1).Where(l => enabled.Contains(l.Id)).Select(l => l.Id).ToHashSet(StringComparer.Ordinal),
         };

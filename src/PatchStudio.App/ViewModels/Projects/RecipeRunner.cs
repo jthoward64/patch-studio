@@ -96,7 +96,7 @@ internal sealed class RecipeRunner(
     {
         var targets = WriterText.Targets(open.Patchers.Writers);
         var active = open.Project.Active;
-        return new RunRecipesViewModel(open.Patchers, records, remembered.Of, targets, active is { Run: null } ? active.Target : null);
+        return new RunRecipesViewModel(open.Patchers, records, remembered.Of, targets, active is { TakesEdits: true } ? active.Target : null);
     }
 
     private async Task<bool> AskAsync(RunRecipesViewModel asked)

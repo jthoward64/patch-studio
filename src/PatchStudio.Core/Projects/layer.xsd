@@ -7,12 +7,13 @@ SPDX-License-Identifier: GPL-3.0-only
            targetNamespace="urn:patchstudio:project" elementFormDefault="qualified">
   <xs:import namespace="urn:patchstudio:types"/>
 
-  <!-- a layer: made by hand, holding its content, or generated, naming its run and the content the run gave -->
+  <!-- a layer: made by hand, holding its content, or generated, naming its run and the content the run gave, or of BodySlide, holding what is built -->
   <xs:element name="layer">
     <xs:complexType>
       <xs:sequence>
         <xs:choice>
           <xs:element name="run" type="p:Run"/>
+          <xs:element name="bodySlide" type="p:BodySlide"/>
           <xs:group ref="p:Content"/>
         </xs:choice>
         <!-- what the layer leaves out: a record, or the part of a record the change decides -->
@@ -74,6 +75,42 @@ SPDX-License-Identifier: GPL-3.0-only
       </xs:element>
     </xs:sequence>
   </xs:group>
+
+  <!-- what a BodySlide layer has built; files are relative to SliderPresets and SliderSets -->
+  <xs:complexType name="BodySlide">
+    <xs:sequence>
+      <xs:element name="preset" type="p:InFile" minOccurs="0"/>
+      <xs:element name="group" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="outfit" type="p:InFile" minOccurs="0" maxOccurs="unbounded"/>
+      <!-- the zaps the user set on an outfit -->
+      <xs:element name="zaps" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:complexContent>
+            <xs:extension base="p:InFile">
+              <xs:sequence>
+                <xs:element name="zap" maxOccurs="unbounded">
+                  <xs:complexType>
+                    <xs:attribute name="name" type="xs:string" use="required"/>
+                    <xs:attribute name="on" type="xs:boolean" use="required"/>
+                  </xs:complexType>
+                </xs:element>
+              </xs:sequence>
+            </xs:extension>
+          </xs:complexContent>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="morphs" type="xs:boolean"/>
+  </xs:complexType>
+
+  <xs:complexType name="InFile">
+    <xs:attribute name="file" type="xs:string" use="required"/>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+  </xs:complexType>
 
   <!-- what made a generated layer: the generator and its version, when it ran, what it was given, and the hash naming its content -->
   <xs:complexType name="Run">

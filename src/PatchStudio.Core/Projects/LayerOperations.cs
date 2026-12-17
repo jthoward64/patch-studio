@@ -63,6 +63,10 @@ public static class LayerOperations
     public static Project Rerun(Project project, string layer, IReadOnlyList<Contract.Rules.Rule> rules, IReadOnlyList<CreateRecord> created, LayerRun run) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer ? l with { Rules = rules, Created = created, Run = run } : l)] };
 
+    /// <summary>The project with what a BodySlide layer has built replaced.</summary>
+    public static Project Choose(Project project, string layer, OutfitChoices outfits) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Outfits is not null ? l with { Outfits = outfits } : l)] };
+
     /// <summary>Moves the layer to the bottom of the stack, keeping whether it is enabled.</summary>
     public static Project MoveToBottom(Project project, string layer) =>
         StackOrder.Layers(project.Stack).FirstOrDefault(l => l.Layer == layer) is { } item ? project with { Stack = [item, .. Without(project.Stack, layer)] } : project;

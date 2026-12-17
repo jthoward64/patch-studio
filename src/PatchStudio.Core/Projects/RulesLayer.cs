@@ -33,6 +33,12 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <summary>The files what made a generated layer keeps from one run to the next, such as its own settings or cache, which no export writes.</summary>
     public LayerFiles State { get; init; } = LayerFiles.None;
 
+    /// <summary>What a BodySlide layer has built; null for any other layer.</summary>
+    public OutfitChoices? Outfits { get; init; }
+
+    /// <summary>Whether it is made by hand, and Edits go into it.</summary>
+    public bool TakesEdits => Run is null && Outfits is null;
+
     /// <summary>Everything it holds on disk, by the name of the folder for it.</summary>
     internal IEnumerable<(string Name, LayerFiles Files)> Held => new[] { (FilesName, Files), (StateName, State) }.Where(h => h.Item2.Count > 0);
 
@@ -49,7 +55,7 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
-        && Equals(Run, other.Run) && Mask.SequenceEqual(other.Mask)
+        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Mask.SequenceEqual(other.Mask)
         && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second))
         && Files.Equals(other.Files) && State.Equals(other.State);
 

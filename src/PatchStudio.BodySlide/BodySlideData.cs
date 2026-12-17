@@ -4,6 +4,7 @@
 using System.Xml.Linq;
 using Mutagen.Bethesda;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.BodySlide;
 
@@ -11,12 +12,14 @@ namespace PatchStudio.BodySlide;
 public sealed class BodySlideData
 {
     private readonly ILookup<string, Outfit> _named;
+    private readonly Dictionary<OutfitId, Outfit> _byId;
     private readonly IReadOnlyDictionary<string, IReadOnlySet<string>> _groups;
 
     private BodySlideData(string folder, IReadOnlyList<Outfit> outfits, IReadOnlyDictionary<string, IReadOnlySet<string>> groups, IReadOnlyList<Preset> presets)
     {
         (Folder, Outfits, _groups, Presets) = (folder, outfits, groups, presets);
         _named = outfits.ToLookup(o => o.Id.Name, StringComparer.Ordinal);
+        _byId = outfits.ToDictionary(o => o.Id);
     }
 
     /// <summary>The folder BodySlide keeps its projects in, relative to the data folder.</summary>
@@ -36,6 +39,12 @@ public sealed class BodySlideData
 
     /// <summary>The outfits left out, as their output would be written nowhere or outside the data folder.</summary>
     public IReadOnlyList<OutfitId> Unusable { get; private init; } = [];
+
+    /// <returns>The outfit; null when the modlist does not have it.</returns>
+    public Outfit? Find(OutfitId id) => _byId.GetValueOrDefault(id);
+
+    /// <returns>Whether there is such a group.</returns>
+    public bool Has(string group) => _groups.ContainsKey(group);
 
     /// <returns>The outfits of a group; none for one that is not there.</returns>
     public IEnumerable<Outfit> In(string group) => _groups.TryGetValue(group, out var members) ? members.SelectMany(m => _named[m]) : [];
@@ -57,7 +66,7 @@ public sealed class BodySlideData
             folder,
             [.. outfits.Select(o => o.Outfit).OfType<Outfit>()],
             Members(groups),
-            [.. presets.Where(f => f.Root is not null).SelectMany(f => PresetReader.Read(f.Name, f.Root!)).OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)])
+            [.. presets.Where(f => f.Root is not null).SelectMany(f => PresetReader.Read(f.Name, f.Root!)).OrderBy(p => p.Id.Name, StringComparer.OrdinalIgnoreCase)])
         {
             Unreadable = [.. sets.Concat(groups).Concat(presets).Where(f => f.Root is null).Select(f => f.Path)],
             Unusable = [.. outfits.Where(o => o.Outfit is null).Select(o => o.Id)],

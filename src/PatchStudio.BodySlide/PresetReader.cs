@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Xml.Linq;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.BodySlide;
 
@@ -14,7 +15,7 @@ internal static class PresetReader
         root.Elements("Preset").Where(p => p.Attribute("name") is not null)
             // the first of a name is the one BodySlide keeps
             .DistinctBy(p => (string)p.Attribute("name")!, StringComparer.Ordinal)
-            .Select(p => new Preset((string)p.Attribute("name")!, file, [.. p.Elements("Group").Select(g => (string?)g.Attribute("name")).OfType<string>()], Sliders(p)));
+            .Select(p => new Preset(new PresetId(file, (string)p.Attribute("name")!), [.. p.Elements("Group").Select(g => (string?)g.Attribute("name")).OfType<string>()], Sliders(p)));
 
     private static Dictionary<string, SliderValue> Sliders(XElement preset)
     {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Xml.Linq;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.BodySlide;
 

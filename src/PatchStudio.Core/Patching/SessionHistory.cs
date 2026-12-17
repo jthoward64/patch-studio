@@ -146,7 +146,7 @@ internal sealed class SessionHistory
             {
                 var project = _history.Current;
                 var active = layer = project.Active ?? throw new InvalidOperationException("The project has no layer to record into");
-                if (active.Run is not null && step.Any(a => a is not (SetFlag or DismissSuggestion or MaskEdits)))
+                if (!active.TakesEdits && step.Any(a => a is not (SetFlag or DismissSuggestion or MaskEdits)))
                 {
                     throw new InexpressibleStepException(active.Id, [], false, [active.Target]) { Generated = true };
                 }

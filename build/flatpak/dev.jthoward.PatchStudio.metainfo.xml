@@ -18,6 +18,8 @@ SPDX-License-Identifier: CC0-1.0
       Fallout 4, for the changes that need manual judgement.
     </p>
   </description>
+  <url type="homepage">https://github.com/jthoward64/patch-studio</url>
+  <url type="help">https://jthoward64.github.io/patch-studio/</url>
   <launchable type="desktop-id">dev.jthoward.PatchStudio.desktop</launchable>
   <content_rating type="oars-1.1"/>
 </component>

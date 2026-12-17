@@ -1,0 +1,89 @@
+# SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+# SPDX-License-Identifier: GPL-3.0-only
+name: Release
+
+# releases the packages of main's latest passing CI run as the version Directory.Build.props gave them; nothing is built again
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    name: Release
+    if: github.ref == 'refs/heads/main'
+    # its flatpak matches the one CI bundles with
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Find main's latest passing run
+        id: ci
+        run: |
+          gh run list --workflow ci.yml --branch main --event push --status success --limit 1 \
+            --json databaseId,headSha --jq '.[] | "run=\(.databaseId)\nsha=\(.headSha)"' | tee -a "$GITHUB_OUTPUT"
+      - if: steps.ci.outputs.run == ''
+        run: |
+          echo "::error::CI has not passed on main yet"
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.ci.outputs.sha }}
+      - name: Read its version
+        id: version
+        run: |
+          version=$(dotnet msbuild Directory.Build.props -getProperty:Version)
+          if [ -n "$(git ls-remote --tags origin "v$version")" ]; then
+            echo "::error::$version is already released; raise Version in Directory.Build.props and let CI pass on main"
+            exit 1
+          fi
+          echo "tag=v$version" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ steps.ci.outputs.run }}
+          github-token: ${{ github.token }}
+          pattern: PatchStudio*
+          merge-multiple: true
+          path: packages
+      - name: Install Flatpak
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y flatpak ostree
+      - name: Sign the Flatpak
+        env:
+          SIGNING_KEY: ${{ secrets.FLATPAK_SIGNING_KEY }}
+        run: |
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ { print $10; exit }')
+          gpg --export "$key" > key.gpg
+          ostree init --mode=archive --repo=repo
+          flatpak build-import-bundle --gpg-sign="$key" repo packages/PatchStudio.flatpak
+          # an install from the file takes its updates from the repository on Pages
+          flatpak build-bundle --gpg-keys=key.gpg \
+            --repo-url="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/repo/" \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            repo packages/PatchStudio.flatpak dev.jthoward.PatchStudio stable
+      - name: Publish
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ steps.ci.outputs.sha }}
+        run: gh release create "$TAG" --target "$SHA" --title "PatchStudio ${TAG#v}" --generate-notes packages/PatchStudio-windows-x64.7z packages/PatchStudio.flatpak
+
+  pages:
+    name: Pages
+    needs: release
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    secrets: inherit

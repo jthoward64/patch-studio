@@ -1,0 +1,93 @@
+# SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+# SPDX-License-Identifier: GPL-3.0-only
+name: Pages
+
+# one site, as each deployment replaces the last: the manual from main's latest passing CI run, and the latest release's Flatpak as a repository
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+
+jobs:
+  build:
+    name: Build
+    # a pull request from a fork's main would match the branch too
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Find main's latest passing run and the latest release
+        id: latest
+        run: |
+          gh run list --workflow ci.yml --branch main --event push --status success --limit 1 \
+            --json databaseId --jq '.[] | "run=\(.databaseId)"' | tee -a "$GITHUB_OUTPUT"
+          gh release list --exclude-drafts --exclude-pre-releases --limit 1 \
+            --json tagName --jq '.[] | "release=\(.tagName)"' | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ steps.latest.outputs.run }}
+          github-token: ${{ github.token }}
+          name: manual
+          path: site
+      - name: Install Flatpak
+        if: steps.latest.outputs.release != ''
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y flatpak ostree
+      - name: Add the Flatpak repository
+        if: steps.latest.outputs.release != ''
+        env:
+          RELEASE: ${{ steps.latest.outputs.release }}
+          SIGNING_KEY: ${{ secrets.FLATPAK_SIGNING_KEY }}
+        run: |
+          gh release download "$RELEASE" --pattern PatchStudio.flatpak
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ { print $10; exit }')
+          ostree init --mode=archive --repo=site/repo
+          # the bundle carries its commit's signature; the repository's own index is signed here
+          flatpak build-import-bundle --no-update-summary site/repo PatchStudio.flatpak
+          flatpak build-update-repo --gpg-sign="$key" --title=PatchStudio --default-branch=stable site/repo
+          cat > site/dev.jthoward.PatchStudio.flatpakref <<EOF
+          [Flatpak Ref]
+          Name=dev.jthoward.PatchStudio
+          Branch=stable
+          Title=PatchStudio
+          Url=https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/repo/
+          Homepage=https://github.com/${GITHUB_REPOSITORY}
+          RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
+          IsRuntime=false
+          SuggestRemoteName=patchstudio
+          GPGKey=$(gpg --export "$key" | base64 --wrap=0)
+          EOF
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

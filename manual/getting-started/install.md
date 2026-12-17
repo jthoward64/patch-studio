@@ -10,8 +10,9 @@ modlists directly from Mod Organizer 2, Amethyst and Vortex.
 
 ## Windows
 
-1. Download the Windows archive from the releases page.
-2. Extract it anywhere you want other than protected folders like the game folder or `Program Files`.
+1. Download `PatchStudio-windows-x64.7z` from the releases page.
+2. Extract it with Windows 11's Explorer or [7-Zip](https://www.7-zip.org/), anywhere you want other than protected
+   folders like the game folder or `Program Files`.
 3. Run `PatchStudio.exe`.
 
 ## Linux
@@ -22,6 +23,8 @@ software center or with:
 ```sh
 flatpak install --user PatchStudio.flatpak
 ```
+
+You only need to do this once. After that, new versions arrive with the rest of your Flatpak updates.
 
 The Flatpak can read your home folder and drives, including games and mod managers installed through Steam, Heroic,
 Lutris and Bottles.

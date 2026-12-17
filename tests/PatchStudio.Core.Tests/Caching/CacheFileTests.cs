@@ -52,6 +52,19 @@ public sealed class CacheFileTests : IDisposable
     }
 
     [Fact]
+    public void ATemporaryFileIsReadableWhileMappedAndGoneAfter()
+    {
+        var path = File("a.bin");
+        CacheFile.Write(path, "v1", w => w.Write(7L));
+
+        using (var mapped = CacheFile.Map(path, "v1", temporary: true).ShouldNotBeNull())
+        {
+            mapped.View.ReadInt64(0).ShouldBe(7);
+        }
+        System.IO.File.Exists(path).ShouldBeFalse();
+    }
+
+    [Fact]
     public void AFileWithAnyPayloadByteChangedOrCutShortIsNotRead()
     {
         var path = File("a.bin");

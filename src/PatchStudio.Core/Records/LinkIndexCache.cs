@@ -15,27 +15,25 @@ public static class LinkIndexCache
     /// <summary>The index mapped from the file when it is current, else built from the plugins, written there and mapped.</summary>
     /// <param name="data">The modlist's data.</param>
     /// <param name="kinds">The record types to read.</param>
-    /// <param name="path">The cache file; null to build into a file deleted once mapped.</param>
+    /// <param name="path">The cache file; null to build into a temporary one.</param>
     public static LinkIndex Get(GameData data, IReadOnlyList<RecordKind> kinds, string? path)
     {
         var stamp = LoadOrderStamp.Of(data, Format);
-        if (path is not null && stamp is not null && CacheFile.Map(path, stamp) is { } cached)
+        var kept = stamp is null ? null : path;
+        if (kept is not null && CacheFile.Map(kept, stamp!) is { } cached)
         {
             return LinkIndex.Open(cached);
         }
-        var file = path is not null && stamp is not null ? path : Path.Combine(Path.GetTempPath(), $"patchstudio-links-{Guid.NewGuid():N}.bin");
-        var header = stamp ?? file;
-        try
+        var built = kept is null ? Path.Combine(Path.GetTempPath(), $"patchstudio-links-{Guid.NewGuid():N}.bin") : $"{kept}.{Guid.NewGuid():N}.bin";
+        var header = stamp ?? built;
+        CacheFile.Write(built, header, w => LinkIndex.Write(data, kinds, w));
+        // Windows refuses to replace a file an earlier index still maps
+        var replaced = kept is not null && Untrusted.Holds((from, to) =>
         {
-            CacheFile.Write(file, header, w => LinkIndex.Write(data, kinds, w));
-            return LinkIndex.Open(CacheFile.Map(file, header) ?? throw new IOException($"The link index could not be written to {file}"));
-        }
-        finally
-        {
-            if (file != path)
-            {
-                File.Delete(file);
-            }
-        }
+            File.Move(from, to, overwrite: true);
+            return true;
+        }, built, kept);
+        return LinkIndex.Open(CacheFile.Map(replaced ? kept! : built, header, temporary: !replaced)
+            ?? throw new IOException($"The link index could not be written to {built}"));
     }
 }

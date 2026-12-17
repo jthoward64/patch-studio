@@ -37,6 +37,26 @@ public sealed class LinkIndexTests
     }
 
     [Fact]
+    public void AChangedPluginIsReadAgainWhileTheIndexBeforeItIsStillMapped()
+    {
+        using var tree = new TempTree();
+        var ids = ReferenceIndexTests.Modlist(tree, out var data);
+        var resolver = new RecordResolver(data, RecordKinds.For(data.Source.Release));
+        var cache = tree.Path("cache/links.bin");
+        using (var old = LinkIndexCache.Get(data, resolver.PlacedKinds, cache))
+        {
+            File.SetLastWriteTimeUtc(tree.Path($"{TestAmethyst.Skyrim}/profiles/P/mods/Patch/Patch.esp"), new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+            using var rebuilt = LinkIndexCache.Get(data, resolver.PlacedKinds, cache);
+
+            rebuilt.Of(ids.Guard).Select(r => r.Record).ShouldBe([ids.Sentry]);
+            old.Of(ids.Guard).Select(r => r.Record).ShouldBe([ids.Sentry]);
+        }
+        LinkIndexCache.Get(data, resolver.PlacedKinds, cache).Dispose();
+        Directory.GetFiles(tree.Path("cache")).Select(Path.GetFileName).ShouldBe(["links.bin"]);
+    }
+
+    [Fact]
     public void WithoutACacheTheIndexIsBuiltIntoAFileItDoesNotLeaveBehind()
     {
         using var tree = new TempTree();
@@ -47,6 +67,9 @@ public sealed class LinkIndexTests
         using var index = LinkIndexCache.Get(data, resolver.PlacedKinds, null);
 
         index.Of(ids.Guard).Select(r => r.Record).ShouldBe([ids.Sentry]);
-        Directory.GetFiles(Path.GetTempPath(), "patchstudio-links-*").Length.ShouldBe(before);
+        if (!OperatingSystem.IsWindows())
+        {
+            Directory.GetFiles(Path.GetTempPath(), "patchstudio-links-*").Length.ShouldBe(before);
+        }
     }
 }

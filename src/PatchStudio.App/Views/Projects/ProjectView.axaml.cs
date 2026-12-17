@@ -13,7 +13,6 @@ using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using Dock.Model.Controls;
 using Dock.Model.Core;
-using PatchStudio.PgPatcher;
 using PatchStudio.Resources;
 using PatchStudio.Views.Projects.Panels;
 using PatchStudio.ViewModels.Projects;
@@ -177,22 +176,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new Pandora.PandoraWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskPgPatcher.Settings.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new PgPatcher.PgPatcherWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
-            project.AskPgPatcher.Program.RegisterHandler(async context =>
-            {
-                var picked = TopLevel.GetTopLevel(this)?.StorageProvider is { } files
-                    ? await files.OpenFilePickerAsync(new FilePickerOpenOptions
-                    {
-                        Title = Strings.PgPatcherPickProgram,
-                        FileTypeFilter = [new(PgPatcherProgram.FileName) { Patterns = [PgPatcherProgram.FileName] }],
-                    }).ConfigureAwait(true) : [];
-                context.SetOutput(picked is [var file, ..] ? file.TryGetLocalPath() : null);
-            }),
-            project.AskBodySlide.Program.RegisterHandler(async context =>
-            {
-                var picked = TopLevel.GetTopLevel(this)?.StorageProvider is { } files
-                    ? await files.OpenFilePickerAsync(new FilePickerOpenOptions { Title = Strings.BodySlidePickProgram }).ConfigureAwait(true) : [];
-                context.SetOutput(picked is [var file, ..] ? file.TryGetLocalPath() : null);
-            }),
+            project.AskProgram.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner ? await new Tools.ToolProgramWindow(context.Input).ShowDialog<string?>(owner).ConfigureAwait(true) : null)),
             project.BuiltMod.Folder.RegisterHandler(async context =>
             {
                 var picked = TopLevel.GetTopLevel(this)?.StorageProvider is { } folders

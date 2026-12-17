@@ -5025,4 +5025,31 @@
   <data name="PandoraChanged" xml:space="preserve">
     <value>Les patchs ou animations utilisés ont changé depuis</value>
   </data>
+  <data name="ToolGetTitle" xml:space="preserve">
+    <value>Obtenir {0}</value>
+  </data>
+  <data name="ToolGetIntro" xml:space="preserve">
+    <value>Cette couche est générée avec {0}, qui est introuvable. PatchStudio peut télécharger la version avec laquelle il a été testé, ou vous pouvez choisir la vôtre.</value>
+  </data>
+  <data name="ToolGetIntroPage" xml:space="preserve">
+    <value>Cette couche est générée avec {0}, qui est introuvable. Téléchargez-le depuis sa page, puis choisissez-le ici.</value>
+  </data>
+  <data name="ToolGetDetail" xml:space="preserve">
+    <value>{0} {1}, {2:N0} Mo, depuis {3}</value>
+  </data>
+  <data name="ToolGetDownload" xml:space="preserve">
+    <value>_Télécharger</value>
+  </data>
+  <data name="ToolGetPage" xml:space="preserve">
+    <value>Ouvrir la _page</value>
+  </data>
+  <data name="ToolGetChoose" xml:space="preserve">
+    <value>C_hoisir…</value>
+  </data>
+  <data name="ToolGetFailed" xml:space="preserve">
+    <value>Le téléchargement a échoué</value>
+  </data>
+  <data name="ToolGetChanged" xml:space="preserve">
+    <value>Le fichier téléchargé n'est pas celui attendu, il n'a donc pas été conservé</value>
+  </data>
 </root>

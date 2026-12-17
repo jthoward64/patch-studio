@@ -270,6 +270,10 @@ internal static class Formats
     public static readonly CompositeFormat PgPatcherNoticeIntro = CompositeFormat.Parse(Strings.PgPatcherNoticeIntro);
     public static readonly CompositeFormat PgPatcherLeftOut = CompositeFormat.Parse(Strings.PgPatcherLeftOut);
     public static readonly CompositeFormat PgPatcherDetail = CompositeFormat.Parse(Strings.PgPatcherDetail);
+    public static readonly CompositeFormat ToolGetTitle = CompositeFormat.Parse(Strings.ToolGetTitle);
+    public static readonly CompositeFormat ToolGetIntro = CompositeFormat.Parse(Strings.ToolGetIntro);
+    public static readonly CompositeFormat ToolGetIntroPage = CompositeFormat.Parse(Strings.ToolGetIntroPage);
+    public static readonly CompositeFormat ToolGetDetail = CompositeFormat.Parse(Strings.ToolGetDetail);
     public static readonly CompositeFormat PandoraOnThere = CompositeFormat.Parse(Strings.PandoraOnThere);
     public static readonly CompositeFormat PandoraOffThere = CompositeFormat.Parse(Strings.PandoraOffThere);
     public static readonly CompositeFormat PandoraOrderDiffers = CompositeFormat.Parse(Strings.PandoraOrderDiffers);

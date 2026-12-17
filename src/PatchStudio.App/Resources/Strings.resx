@@ -5076,4 +5076,31 @@
   <data name="PandoraChanged" xml:space="preserve">
     <value>The patches or animations it uses changed since</value>
   </data>
+  <data name="ToolGetTitle" xml:space="preserve">
+    <value>Get {0}</value>
+  </data>
+  <data name="ToolGetIntro" xml:space="preserve">
+    <value>This layer is built with {0}, which was not found. PatchStudio can download the version it was tested with, or you can choose the one you have.</value>
+  </data>
+  <data name="ToolGetIntroPage" xml:space="preserve">
+    <value>This layer is built with {0}, which was not found. Get it from its page, then choose it here.</value>
+  </data>
+  <data name="ToolGetDetail" xml:space="preserve">
+    <value>{0} {1}, {2:N0} MB, from {3}</value>
+  </data>
+  <data name="ToolGetDownload" xml:space="preserve">
+    <value>_Download</value>
+  </data>
+  <data name="ToolGetPage" xml:space="preserve">
+    <value>Open _Page</value>
+  </data>
+  <data name="ToolGetChoose" xml:space="preserve">
+    <value>C_hoose…</value>
+  </data>
+  <data name="ToolGetFailed" xml:space="preserve">
+    <value>The download failed</value>
+  </data>
+  <data name="ToolGetChanged" xml:space="preserve">
+    <value>The downloaded file is not the one expected, so it was not kept</value>
+  </data>
 </root>

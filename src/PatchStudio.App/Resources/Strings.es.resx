@@ -5025,4 +5025,31 @@
   <data name="PandoraChanged" xml:space="preserve">
     <value>Los parches o animaciones que usa cambiaron desde entonces</value>
   </data>
+  <data name="ToolGetTitle" xml:space="preserve">
+    <value>Obtener {0}</value>
+  </data>
+  <data name="ToolGetIntro" xml:space="preserve">
+    <value>Esta capa se genera con {0}, que no se encontró. PatchStudio puede descargar la versión con la que se probó, o puedes elegir la que tengas.</value>
+  </data>
+  <data name="ToolGetIntroPage" xml:space="preserve">
+    <value>Esta capa se genera con {0}, que no se encontró. Descárgalo de su página y luego elígelo aquí.</value>
+  </data>
+  <data name="ToolGetDetail" xml:space="preserve">
+    <value>{0} {1}, {2:N0} MB, de {3}</value>
+  </data>
+  <data name="ToolGetDownload" xml:space="preserve">
+    <value>_Descargar</value>
+  </data>
+  <data name="ToolGetPage" xml:space="preserve">
+    <value>Abrir _página</value>
+  </data>
+  <data name="ToolGetChoose" xml:space="preserve">
+    <value>_Elegir…</value>
+  </data>
+  <data name="ToolGetFailed" xml:space="preserve">
+    <value>La descarga falló</value>
+  </data>
+  <data name="ToolGetChanged" xml:space="preserve">
+    <value>El archivo descargado no es el esperado, así que no se guardó</value>
+  </data>
 </root>

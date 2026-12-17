@@ -5025,4 +5025,31 @@
   <data name="PandoraChanged" xml:space="preserve">
     <value>Используемые патчи или анимации с тех пор изменились</value>
   </data>
+  <data name="ToolGetTitle" xml:space="preserve">
+    <value>Получить {0}</value>
+  </data>
+  <data name="ToolGetIntro" xml:space="preserve">
+    <value>Для этого слоя нужен {0}, но он не найден. PatchStudio может скачать проверенную версию, или выберите имеющуюся.</value>
+  </data>
+  <data name="ToolGetIntroPage" xml:space="preserve">
+    <value>Для этого слоя нужен {0}, но он не найден. Скачайте его с его страницы, затем выберите здесь.</value>
+  </data>
+  <data name="ToolGetDetail" xml:space="preserve">
+    <value>{0} {1}, {2:N0} МБ, с {3}</value>
+  </data>
+  <data name="ToolGetDownload" xml:space="preserve">
+    <value>_Скачать</value>
+  </data>
+  <data name="ToolGetPage" xml:space="preserve">
+    <value>Открыть ст_раницу</value>
+  </data>
+  <data name="ToolGetChoose" xml:space="preserve">
+    <value>_Выбрать…</value>
+  </data>
+  <data name="ToolGetFailed" xml:space="preserve">
+    <value>Не удалось скачать</value>
+  </data>
+  <data name="ToolGetChanged" xml:space="preserve">
+    <value>Скачанный файл не тот, что ожидался, поэтому он не сохранён</value>
+  </data>
 </root>

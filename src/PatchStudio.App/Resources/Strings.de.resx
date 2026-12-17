@@ -5025,4 +5025,31 @@
   <data name="PandoraChanged" xml:space="preserve">
     <value>Die verwendeten Patches oder Animationen haben sich seitdem geändert</value>
   </data>
+  <data name="ToolGetTitle" xml:space="preserve">
+    <value>{0} beschaffen</value>
+  </data>
+  <data name="ToolGetIntro" xml:space="preserve">
+    <value>Diese Ebene wird mit {0} erstellt, das nicht gefunden wurde. PatchStudio kann die getestete Version herunterladen, oder du wählst eine vorhandene aus.</value>
+  </data>
+  <data name="ToolGetIntroPage" xml:space="preserve">
+    <value>Diese Ebene wird mit {0} erstellt, das nicht gefunden wurde. Lade es von seiner Seite herunter und wähle es dann hier aus.</value>
+  </data>
+  <data name="ToolGetDetail" xml:space="preserve">
+    <value>{0} {1}, {2:N0} MB, von {3}</value>
+  </data>
+  <data name="ToolGetDownload" xml:space="preserve">
+    <value>_Herunterladen</value>
+  </data>
+  <data name="ToolGetPage" xml:space="preserve">
+    <value>_Seite öffnen</value>
+  </data>
+  <data name="ToolGetChoose" xml:space="preserve">
+    <value>Aus_wählen…</value>
+  </data>
+  <data name="ToolGetFailed" xml:space="preserve">
+    <value>Der Download ist fehlgeschlagen</value>
+  </data>
+  <data name="ToolGetChanged" xml:space="preserve">
+    <value>Die heruntergeladene Datei ist nicht die erwartete und wurde verworfen</value>
+  </data>
 </root>

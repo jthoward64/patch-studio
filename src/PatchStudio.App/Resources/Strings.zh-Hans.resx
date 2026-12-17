@@ -5025,4 +5025,31 @@
   <data name="PandoraChanged" xml:space="preserve">
     <value>它使用的补丁或动画此后已更改</value>
   </data>
+  <data name="ToolGetTitle" xml:space="preserve">
+    <value>获取 {0}</value>
+  </data>
+  <data name="ToolGetIntro" xml:space="preserve">
+    <value>此图层由 {0} 构建，但未找到它。PatchStudio 可以下载经过测试的版本，你也可以选择已有的版本。</value>
+  </data>
+  <data name="ToolGetIntroPage" xml:space="preserve">
+    <value>此图层由 {0} 构建，但未找到它。请从其页面获取，然后在此选择。</value>
+  </data>
+  <data name="ToolGetDetail" xml:space="preserve">
+    <value>{0} {1}，{2:N0} MB，来自 {3}</value>
+  </data>
+  <data name="ToolGetDownload" xml:space="preserve">
+    <value>下载(_D)</value>
+  </data>
+  <data name="ToolGetPage" xml:space="preserve">
+    <value>打开页面(_P)</value>
+  </data>
+  <data name="ToolGetChoose" xml:space="preserve">
+    <value>选择(_H)…</value>
+  </data>
+  <data name="ToolGetFailed" xml:space="preserve">
+    <value>下载失败</value>
+  </data>
+  <data name="ToolGetChanged" xml:space="preserve">
+    <value>下载的文件与预期不符，因此未保留</value>
+  </data>
 </root>

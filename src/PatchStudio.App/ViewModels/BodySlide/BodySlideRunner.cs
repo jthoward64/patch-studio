@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
+using System.Runtime.InteropServices;
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.Tools;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Tools;
 using PatchStudio.VirtualFolder;
@@ -26,6 +27,7 @@ namespace PatchStudio.ViewModels.BodySlide;
 /// <param name="programs">Finds BodySlide, and keeps the one the user chose.</param>
 /// <param name="cache">Where runs' folders are made.</param>
 /// <param name="built">Told once files were built.</param>
+/// <param name="downloads">Downloads BodySlide.</param>
 internal sealed class BodySlideRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
@@ -36,7 +38,8 @@ internal sealed class BodySlideRunner(
     BuiltModFolder folder,
     Func<BodySlidePrograms> programs,
     Func<string> cache,
-    Action built)
+    Action built,
+    Func<ToolDownloads> downloads)
 {
     /// <summary>Where its runs' folders are made unless told otherwise.</summary>
     public static string DefaultCache => Path.Combine(CacheFolder.Root, "bodyslide");
@@ -200,7 +203,11 @@ internal sealed class BodySlideRunner(
         {
             return found;
         }
-        if (await questions.Program.Handle(Unit.Default).ConfigureAwait(true) is not { } path)
+        // its authors offer it for Windows on a page only
+        var linux = OperatingSystem.IsLinux() && RuntimeInformation.ProcessArchitecture == Architecture.X64;
+        using var asked = new ToolProgramViewModel(
+            "BodySlide", Strings.BodySlidePickProgram, null, new("https://www.nexusmods.com/skyrimspecialedition/mods/201"), linux ? ToolDownload.BodySlide : null, downloads());
+        if (await questions.Program.Handle(asked).ConfigureAwait(true) is not { } path)
         {
             return null;
         }

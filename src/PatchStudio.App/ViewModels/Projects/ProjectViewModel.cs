@@ -108,14 +108,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, _watch, () => Session);
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
-        AskBodySlide = new(ShowNotice);
-        AskPgPatcher = new(ShowNotice);
+        AskBodySlide = new(AskProgram, ShowNotice);
+        AskPgPatcher = new(AskProgram, ShowNotice);
         BuiltMod = new(ShowProblems);
         PgPatcher = new(modlist?.Source is Core.Modlists.Sources.AmethystProfile amethyst ? [System.IO.Path.Combine(amethyst.StagingDirectory, "Applications")] : []);
         _bodySlide = new BodySlide.BodySlideRunner(
-            () => Session, ChangeAsync, _working, ShowProblems, _watch, AskBodySlide, BuiltMod, () => BodySlidePrograms, () => BodySlideCache, () => Layers!.Refresh());
+            () => Session, ChangeAsync, _working, ShowProblems, _watch, AskBodySlide, BuiltMod, () => BodySlidePrograms, () => BodySlideCache, () => Layers!.Refresh(), () => Downloads);
         var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, ShowNotice, _watch, BuiltMod, () => Layers!.Refresh());
-        _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => (BodySlidePrograms.Find(), BodySlideCache));
+        _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => (BodySlidePrograms.Find(), BodySlideCache), () => Downloads);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
@@ -464,6 +464,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>What BodySlide layers ask the user.</summary>
     public BodySlide.BodySlideQuestions AskBodySlide { get; }
+
+    /// <summary>Asks for a program that was not found; null when the user does not go on.</summary>
+    public Interaction<Tools.ToolProgramViewModel, string?> AskProgram { get; } = new();
+
+    /// <summary>Downloads programs; for tests to give their own.</summary>
+    internal PatchStudio.Tools.ToolDownloads Downloads { get; set; } = new(Http, PatchStudio.Tools.ToolDownloads.Root);
 
     /// <summary>Asks which behavior patches a Pandora layer applies: true to use them.</summary>
     public Interaction<Pandora.PandoraViewModel, bool> AskBehaviors { get; } = new();

@@ -37,7 +37,7 @@ public sealed class PgPatcherRunnerTests
             context.Input.Options.Single(o => o.Option == MeshOption.FixMeshLighting).IsOn = lighting;
             context.SetOutput(true);
         });
-        using var picking = project.AskPgPatcher.Program.RegisterHandler(context => context.SetOutput(Script(game)));
+        using var picking = project.AskProgram.RegisterHandler(context => context.SetOutput(Script(game)));
         using var making = project.BuiltMod.NewMod.RegisterHandler(context => context.SetOutput(true));
         var told = new List<NoticeList>();
         using var telling = project.ShowNotice.RegisterHandler(context =>

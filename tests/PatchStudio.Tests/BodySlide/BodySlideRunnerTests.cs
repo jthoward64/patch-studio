@@ -45,7 +45,7 @@ public sealed class BodySlideRunnerTests
             context.SetOutput(allowed);
         });
         // one is found where a mod manager is installed, so the one given here is kept only on computers without
-        using var picking = project.AskBodySlide.Program.RegisterHandler(context => context.SetOutput(Script(game)));
+        using var picking = project.AskProgram.RegisterHandler(context => context.SetOutput(Script(game)));
         kept = Script(game);
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsBodySlide);
 

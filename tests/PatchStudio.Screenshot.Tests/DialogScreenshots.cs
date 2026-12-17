@@ -234,6 +234,21 @@ public sealed class DialogScreenshots
         window.Close();
     });
 
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task ToolDownloads(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        using var http = new HttpClient();
+        using var asked = new ViewModels.Tools.ToolProgramViewModel(
+            "PGPatcher", "", null, new("https://github.com/hakasapl/PGPatcher"), PatchStudio.Tools.ToolDownload.PgPatcher, new(http, Path.GetTempPath()));
+        var window = new Views.Tools.ToolProgramWindow(asked) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
+        Shots.Save(window, $"tool-download-{theme}");
+        window.Close();
+    });
+
     // two patchers' mesh shape Recipes over three Trait groups, as the outfit and SAKR patchers give them, beside always-on and weapon-only ones
     private static PatcherSessions RecipeSessions()
     {

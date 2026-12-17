@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
 using Mutagen.Bethesda;
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Export;
@@ -9,6 +8,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.PgPatcher;
 using PatchStudio.Resources;
+using PatchStudio.Tools;
 using PatchStudio.ViewModels.Tools;
 
 namespace PatchStudio.ViewModels.PgPatcher;
@@ -20,13 +20,15 @@ namespace PatchStudio.ViewModels.PgPatcher;
 /// <param name="questions">What it asks the user.</param>
 /// <param name="setup">What it runs with.</param>
 /// <param name="bodySlide">Finds BodySlide, and where its runs' folders are made.</param>
+/// <param name="downloads">Downloads PGPatcher.</param>
 internal sealed class PgPatcherRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
     LayerBuilds builds,
     PgPatcherQuestions questions,
     Func<PgPatcherSetup> setup,
-    Func<(BodySlideProgram? Program, string Cache)> bodySlide)
+    Func<(BodySlideProgram? Program, string Cache)> bodySlide,
+    Func<ToolDownloads> downloads)
 {
     /// <summary>Whether PGPatcher patches the project's game.</summary>
     public static bool Patches(ProjectSession open) => open.Records.Data.Source.Release is GameRelease.SkyrimSE or GameRelease.SkyrimSEGog;
@@ -113,7 +115,9 @@ internal sealed class PgPatcherRunner(
         {
             return found;
         }
-        if (await questions.Program.Handle(Unit.Default).ConfigureAwait(true) is not { } path)
+        using var asked = new ToolProgramViewModel(
+            "PGPatcher", Strings.PgPatcherPickProgram, PgPatcherProgram.FileName, new("https://github.com/hakasapl/PGPatcher"), ToolDownload.PgPatcher, downloads());
+        if (await questions.Program.Handle(asked).ConfigureAwait(true) is not { } path)
         {
             return null;
         }

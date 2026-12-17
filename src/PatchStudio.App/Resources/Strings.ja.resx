@@ -5025,4 +5025,31 @@
   <data name="PandoraChanged" xml:space="preserve">
     <value>その後、使用するパッチまたはアニメーションが変更されました</value>
   </data>
+  <data name="ToolGetTitle" xml:space="preserve">
+    <value>{0} を入手</value>
+  </data>
+  <data name="ToolGetIntro" xml:space="preserve">
+    <value>このレイヤーの作成に使う {0} が見つかりません。PatchStudio で動作確認済みのバージョンをダウンロードするか、お持ちのものを選択してください。</value>
+  </data>
+  <data name="ToolGetIntroPage" xml:space="preserve">
+    <value>このレイヤーの作成に使う {0} が見つかりません。配布ページから入手し、ここで選択してください。</value>
+  </data>
+  <data name="ToolGetDetail" xml:space="preserve">
+    <value>{0} {1}、{2:N0} MB、{3} から</value>
+  </data>
+  <data name="ToolGetDownload" xml:space="preserve">
+    <value>ダウンロード(_D)</value>
+  </data>
+  <data name="ToolGetPage" xml:space="preserve">
+    <value>ページを開く(_P)</value>
+  </data>
+  <data name="ToolGetChoose" xml:space="preserve">
+    <value>選択(_H)…</value>
+  </data>
+  <data name="ToolGetFailed" xml:space="preserve">
+    <value>ダウンロードに失敗しました</value>
+  </data>
+  <data name="ToolGetChanged" xml:space="preserve">
+    <value>ダウンロードしたファイルが想定と異なるため、保存しませんでした</value>
+  </data>
 </root>

@@ -1,0 +1,28 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Tools"
+        x:Class="PatchStudio.Views.Tools.ToolProgramWindow"
+        x:DataType="vm:ToolProgramViewModel"
+        Title="{Binding Title}"
+        Width="520" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="{StaticResource DialogPadding}" Spacing="{StaticResource FormRowSpacing}">
+    <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" />
+    <TextBlock Name="Detail" Classes="secondary" Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding HasDownload}" />
+    <ProgressBar Name="Share" Maximum="1" Value="{Binding Share}" IsVisible="{Binding IsDownloading^}" AutomationProperties.Name="{Binding Detail}" />
+    <TextBlock Name="Problem" Classes="warning" Text="{Binding Problem}" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Name="Download" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ToolGetDownload}" Command="{Binding Download}" IsVisible="{Binding HasDownload}"
+              IsDefault="{Binding HasDownload}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Name="Page" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ToolGetPage}" Click="OpenPage" IsVisible="{Binding !HasDownload}"
+              IsDefault="{Binding !HasDownload}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Name="Choose" Content="{x:Static res:Strings.ToolGetChoose}" Click="PickFile" IsEnabled="{Binding IsIdle^}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+  </StackPanel>
+</Window>

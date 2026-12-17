@@ -193,7 +193,7 @@ public sealed class Mesh3DViewModelTests
 
         second.Orbit.ShouldBeSameAs(first.Orbit);
         (first.Orbit.Yaw, first.Orbit.Zoom, first.Orbit.Pan).ShouldBe((90, 0.5f, new(0.25f, -0.5f)));
-        (apart.Orbit.Yaw, apart.Orbit.Zoom, apart.Orbit.Pan).ShouldBe((30, 1, System.Numerics.Vector2.Zero));
+        (apart.Orbit.Yaw, apart.Orbit.Zoom, apart.Orbit.Pan).ShouldBe((210, 1, System.Numerics.Vector2.Zero));
         second.LinkCamera = false;
         (second.Orbit.Yaw, second.Orbit.Zoom, second.Orbit.Pan).ShouldBe((90, 0.5f, new(0.25f, -0.5f)));
         first.Orbit.Yaw = 10;

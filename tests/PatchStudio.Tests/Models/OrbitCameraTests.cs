@@ -12,6 +12,15 @@ public sealed class OrbitCameraTests
     private static readonly Vector3 Centre = new(3, 40, -7);
 
     [Fact]
+    public void AnUntouchedCameraSeesABodysFront()
+    {
+        // the games' bodies face +y, which is -z once z-up is turned to y-up
+        var (eye, target) = OrbitCamera.Place(new Orbit(), Centre, 100);
+
+        eye.Z.ShouldBeLessThan(target.Z);
+    }
+
+    [Fact]
     public void UnpannedItLooksAtTheCentreFromTheZoomedDistanceAlongYawAndPitch()
     {
         var (eye, target) = OrbitCamera.Place(new Orbit { Yaw = 90, Pitch = 0, Zoom = 0.5f }, Centre, 100);

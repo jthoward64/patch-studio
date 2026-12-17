@@ -14,7 +14,7 @@ internal sealed class Orbit : ReactiveObject
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
-    } = 30;
+    } = 210;
 
     /// <summary>Above or below level, in degrees.</summary>
     public float Pitch

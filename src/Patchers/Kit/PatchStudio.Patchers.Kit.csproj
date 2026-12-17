@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <EmbeddedResource Include="Data/CoverageModel.bin.gz" LogicalName="CoverageModel.bin.gz" />
+    <!-- Windows knows "bin" as a language, so the name alone would put the model in a satellite assembly -->
+    <EmbeddedResource Include="Data/CoverageModel.bin.gz" LogicalName="CoverageModel.bin.gz" WithCulture="false" />
   </ItemGroup>
 </Project>

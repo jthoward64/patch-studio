@@ -9,7 +9,10 @@ public sealed class TempTree : IDisposable
 
     public string Root { get; }
 
-    public string Path(string relative) => System.IO.Path.Combine(Root, relative);
+    /// <summary>Tells paths apart as the host's file system does.</summary>
+    public static StringComparer PathComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
+    public string Path(string relative) => System.IO.Path.Combine(Root, relative.Replace('/', System.IO.Path.DirectorySeparatorChar));
 
     public string File(string relative, string contents = "")
     {
@@ -31,5 +34,26 @@ public sealed class TempTree : IDisposable
 
     public string[] Lines(string relative) => System.IO.File.ReadAllLines(Path(relative));
 
-    public void Dispose() => Directory.Delete(Root, recursive: true);
+    public void Dispose()
+    {
+        for (var tries = 0; ; tries++)
+        {
+            try
+            {
+                Directory.Delete(Root, recursive: true);
+                return;
+            }
+            // Windows keeps a file that is open or loaded, as an unloaded patcher's is until it is collected; one still held is left behind
+            catch (Exception e) when (OperatingSystem.IsWindows() && e is IOException or UnauthorizedAccessException)
+            {
+                if (tries == 5)
+                {
+                    return;
+                }
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                Thread.Sleep(50);
+            }
+        }
+    }
 }

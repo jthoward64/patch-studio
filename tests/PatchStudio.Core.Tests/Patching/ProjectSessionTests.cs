@@ -1589,7 +1589,13 @@ public sealed class ProjectSessionTests
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         tree.Dir($"{mods}/Base");
-        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        using var plugin = new MemoryStream();
+        master.WriteToBinary(plugin);
+        // a session opened before may be reading it, which Windows lets nothing write over
+        if (!File.Exists(tree.Path($"{mods}/Base/Base.esm")) || !File.ReadAllBytes(tree.Path($"{mods}/Base/Base.esm")).AsSpan().SequenceEqual(plugin.ToArray()))
+        {
+            tree.File($"{mods}/Base/Base.esm", plugin.ToArray());
+        }
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var session = new ProjectSession(data, project, patchers);

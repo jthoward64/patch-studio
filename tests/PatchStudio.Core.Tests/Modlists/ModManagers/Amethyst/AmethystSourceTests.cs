@@ -94,7 +94,7 @@ public sealed class AmethystSourceTests
             Path.Combine("/stock", "Skyrim_Default.ini"),
             tree.Path($"{Skyrim}/profiles/P/ini files/skyrim.ini"),
             tree.Path($"{Skyrim}/profiles/P/ini files/SkyrimCustom.ini"),
-        ]);
+        ], TempTree.PathComparer);
 
         tree.File($"{Skyrim}/profiles/P/profile_state.json", /*lang=json*/ """{"profile_settings": {"game_path": "/stock"}}""");
         AmethystSource.FromProfile(staging, "P", tree.Path("config")).IniFiles[1]

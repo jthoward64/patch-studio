@@ -46,7 +46,7 @@ public sealed class EditScriptsFolderTests
         tree.File("tools/xEdit/Edit Scripts/a.txt", "a");
         tree.File("tools/SSEEdit/Edit Scripts/M8r Complex Item Sorter/Plugins/AWKCR Workbenches.ini", "[Plugin]");
         tree.Dir("tools/LOOT");
-        string Windows(string path) => OperatingSystem.IsWindows() ? tree.Path(path) : "Z:" + tree.Path(path);
+        string Windows(string path) => (OperatingSystem.IsWindows() ? "" : "Z:") + tree.Path(path).Replace('\\', '/');
         var ini = TestMo2.Instance(tree, "", $"""
             [customExecutables]
             1\title=LOOT

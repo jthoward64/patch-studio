@@ -78,7 +78,7 @@ public sealed class Mo2SourceTests
             (DataLayerKind.Mod, "High"),
             (DataLayerKind.Overwrite, "overwrite"),
         ]);
-        source.Layers[1].Root.ShouldBe(tree.Path("MO2/mods/Low"));
+        source.Layers[1].Root.ShouldBe(tree.Path("MO2/mods/Low"), TempTree.PathComparer);
     }
 
     [Fact]

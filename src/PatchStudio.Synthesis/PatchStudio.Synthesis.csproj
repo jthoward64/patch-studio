@@ -4,6 +4,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\PatchStudio.VirtualFolder\PatchStudio.VirtualFolder.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />

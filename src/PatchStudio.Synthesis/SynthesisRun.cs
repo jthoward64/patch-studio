@@ -18,15 +18,16 @@ using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Synthesis;
 
-/// <summary>What a patcher made, with the records as it found them; the load order stays open until disposed.</summary>
+/// <summary>What a patcher made, with the records as it found them; the load order stays open, and the data folder mounted, until disposed.</summary>
 /// <param name="patch">Its patch: the plugin it started from, with the overrides and new records it wrote.</param>
 /// <param name="before">Resolves a record of a getter type as the load order gave it to the patcher.</param>
 /// <param name="state">The state the patcher was handed, which holds the load order open.</param>
+/// <param name="modlist">The data folder it was handed.</param>
 /// <param name="below">The plugin it started from, as it was then, by FormKey.</param>
 /// <param name="defined">The keywords that plugin defines that no plugin does, by FormKey, with their editor IDs.</param>
 public sealed class SynthesisOutput(
-    IModGetter patch, Func<FormKey, Type, IMajorRecordGetter?> before, IDisposable state, IReadOnlyDictionary<FormKey, IMajorRecordGetter> below,
-    IReadOnlyDictionary<FormKey, string> defined) : IDisposable
+    IModGetter patch, Func<FormKey, Type, IMajorRecordGetter?> before, IDisposable state, ModlistFolder modlist,
+    IReadOnlyDictionary<FormKey, IMajorRecordGetter> below, IReadOnlyDictionary<FormKey, string> defined) : IDisposable
 {
     public IModGetter Patch => patch;
 
@@ -37,65 +38,81 @@ public sealed class SynthesisOutput(
     public IReadOnlyDictionary<FormKey, string> Defined => defined;
 
     /// <summary>The files besides records it wrote into the data folder, by their path there.</summary>
-    public IReadOnlyDictionary<string, byte[]> Written { get; internal set; } = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+    public IReadOnlyDictionary<string, byte[]> Written { get; private set; } = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The modlist's files it deleted from the data folder or moved away, by their path there; the modlist keeps them.</summary>
+    public IReadOnlyList<string> Deleted { get; private set; } = [];
 
     /// <summary>The record as the plugin it started from or else the load order gave it to the patcher; null when neither did.</summary>
     public IMajorRecordGetter? Before(FormKey form, Type getter) => below.TryGetValue(form, out var held) ? held : before(form, getter);
 
-    public void Dispose() => state.Dispose();
+    internal void TakeChanges()
+    {
+        var changes = modlist.Changes();
+        Written = changes.Written.ToDictionary(w => w.Key, w => File.ReadAllBytes(w.Value), StringComparer.OrdinalIgnoreCase);
+        Deleted = changes.Deleted;
+    }
+
+    public void Dispose()
+    {
+        state.Dispose();
+        modlist.Dispose();
+    }
 }
 
-/// <summary>Runs a Synthesis patcher in process on a modlist, over a data folder of links to the modlist's files.</summary>
+/// <summary>Runs a Synthesis patcher in process on a modlist, over the modlist's files mounted as its data folder.</summary>
 public static class SynthesisRun
 {
     /// <param name="patcher">The patcher.</param>
     /// <param name="data">The modlist's data.</param>
-    /// <param name="links">The modlist's files as a folder of links, which the run leaves as it found them.</param>
-    /// <param name="folder">An empty folder for the run's own files; the caller removes it.</param>
+    /// <param name="folder">An empty folder for the run's own files; the caller removes it once the output is disposed.</param>
     /// <param name="allocator">Gives the records it creates FormKeys of the project's, those the last run created the same again.</param>
     /// <param name="below">The plugin the patcher starts from, which it then holds; an empty one when null.</param>
     /// <param name="changed">Told the modlist's own files whose size or time changed while it ran, by their path on disk, whether it ran to the end
     /// or not.</param>
     /// <param name="cancel">Handed to the patcher.</param>
+    /// <exception cref="VirtualFolder.MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the output owns the modlist's folder, or it is disposed when there is none")]
     public static SynthesisOutput Run(
-        PatcherAssembly patcher, GameData data, LinkedData links, string folder, StableAllocator allocator, PluginBelow? below = null,
-        Action<IReadOnlyList<string>>? changed = null, CancellationToken cancel = default)
+        PatcherAssembly patcher, GameData data, string folder, StableAllocator allocator, PluginBelow? below = null, Action<IReadOnlyList<string>>? changed = null,
+        CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(patcher);
-        ArgumentNullException.ThrowIfNull(links);
         var run = typeof(SynthesisRun).GetMethod(nameof(Typed), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(patcher.ModSetter, patcher.ModGetter);
-        using var turn = links.Gate.EnterScope();
-        var stamps = links.Stamps();
+        var modlist = ModlistFolder.Mount(data, folder);
         try
         {
-            SynthesisOutput output;
+            var stamps = new FileStamps(modlist.Real);
             try
             {
-                output = (SynthesisOutput)run.Invoke(null, [patcher, data, folder, links.Folder, allocator, below, cancel])!;
+                return (SynthesisOutput)run.Invoke(null, [patcher, data, folder, modlist, allocator, below, cancel])!;
             }
-            catch (TargetInvocationException thrown) when (thrown.InnerException is { } inner)
+            finally
             {
-                links.Restore();
-                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(inner);
-                throw;
+                changed?.Invoke(stamps.Changed());
             }
-            output.Written = links.Restore();
-            return output;
         }
-        finally
+        catch (TargetInvocationException thrown) when (thrown.InnerException is { } inner)
         {
-            changed?.Invoke(LinkedData.Changed(stamps));
+            modlist.Dispose();
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(inner);
+            throw;
+        }
+        catch
+        {
+            modlist.Dispose();
+            throw;
         }
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the output owns the state and disposes it")]
     private static SynthesisOutput Typed<TModSetter, TModGetter>(
-        PatcherAssembly patcher, GameData data, string folder, string dataFolder, IFormKeyAllocator allocator, PluginBelow? below, CancellationToken cancel)
+        PatcherAssembly patcher, GameData data, string folder, ModlistFolder modlist, IFormKeyAllocator allocator, PluginBelow? below, CancellationToken cancel)
         where TModSetter : class, IContextMod<TModSetter, TModGetter>, TModGetter
         where TModGetter : class, IContextGetterMod<TModSetter, TModGetter>
     {
         var release = data.Source.Release;
-        Directory.CreateDirectory(folder);
+        var dataFolder = modlist.Folder;
         List<LoadOrderListing> listings = [.. data.LoadOrder.Active.Select(p => new LoadOrderListing(p.ModKey, enabled: true))];
         var plugins = Path.Combine(folder, "plugins.txt");
         File.WriteAllLines(plugins, listings.Select(l => "*" + l.ModKey.FileName));
@@ -122,11 +139,12 @@ public static class SynthesisRun
             patch, (form, type) => before.TryResolve(form, type, out var found) ? found : null,
             new SynthesisState<TModSetter, TModGetter>(
                 arguments, listings, loadOrder, cache, new DataDirectoryAssetProvider(fileSystem, new DataDirectoryInjection(dataFolder)), patch, extra, null, null, cancel, allocator),
-            held, below?.Defined ?? new Dictionary<FormKey, string>());
+            modlist, held, below?.Defined ?? new Dictionary<FormKey, string>());
 #pragma warning restore CS0618
         try
         {
             patcher.RunPatch.Invoke(null, [output.State]);
+            output.TakeChanges();
         }
         catch (TargetInvocationException thrown) when (thrown.InnerException is { } inner)
         {

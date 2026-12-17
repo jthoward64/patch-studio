@@ -82,16 +82,21 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
     }
 
     /// <summary>Runs the patcher with the settings, as content for a new generated layer of the Plugin, or for the layer it ran into before: it starts
-    /// from the enabled Plugin layers below written as its patch, over the modlist's files linked as its data folder, and the files it writes there go
+    /// from the enabled Plugin layers below written as its patch, over the modlist's files mounted as its data folder, and the files it writes there go
     /// with the layer.</summary>
     /// <param name="patcher">The patcher.</param>
     /// <param name="settings">Its settings as JSON; its defaults when empty.</param>
     /// <param name="again">The layer it ran into before, whose records keep their FormKeys; null for a first run.</param>
-    /// <param name="changed">Told the modlist's own files the run changed on disk through the data folder's links, by their path on disk, once the
+    /// <param name="changed">Told the modlist's own files the run changed on disk, not through its data folder, by their path on disk, once the
     /// patcher stops, whether it ran to the end or not.</param>
+    /// <param name="deleted">Told the modlist's files the patcher deleted from its data folder or moved away, by their path there, when it did; the
+    /// modlist keeps them.</param>
     /// <param name="cancel">Handed to the patcher.</param>
     /// <exception cref="SettingsFormatException">The settings do not read as the patcher's settings.</exception>
-    public GeneratedStep Run(PreparedPatcher patcher, string settings, string? again = null, Action<IReadOnlyList<string>>? changed = null, CancellationToken cancel = default)
+    /// <exception cref="VirtualFolder.MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
+    public GeneratedStep Run(
+        PreparedPatcher patcher, string settings, string? again = null, Action<IReadOnlyList<string>>? changed = null, Action<IReadOnlyList<string>>? deleted = null,
+        CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(patcher);
         patcher.Assembly.Settle(type => patcher.Assembly.Settings.Read(type, settings));
@@ -103,7 +108,11 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
             project, session.Modlist.Release, again, below.Plugin.EnumerateMajorRecords().Select(r => r.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID));
         try
         {
-            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, LinkedData.For(session.Records.Data, cache), folder, allocator, below, changed, cancel);
+            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, folder, allocator, below, changed, cancel);
+            if (output.Deleted.Count > 0)
+            {
+                deleted?.Invoke(output.Deleted);
+            }
             var (actions, stored) = SynthesisContent.Of(output, session.Records.Data.Source.Release);
             var source = patcher.Source;
             Dictionary<string, object> remembered = new(StringComparer.Ordinal)

@@ -44,7 +44,7 @@ public sealed class SynthesisRunTests
                 return settings;
             });
             using var output = SynthesisRun.Run(
-                patcher, data, LinkedData.For(data, tree.Path("cache")), tree.Path(folder), new StableAllocator(kept, new HashSet<uint>(), 0x800), cancel: TestContext.Current.CancellationToken);
+                patcher, data, tree.Path(folder), new StableAllocator(kept, new HashSet<uint>(), 0x800), cancel: TestContext.Current.CancellationToken);
             return SynthesisContent.Of(output, GameRelease.SkyrimSE);
         }
 
@@ -125,7 +125,8 @@ public sealed class SynthesisRunTests
         (cuirass.Name, cuirass.Weight) = ("Iron Cuirass", 10);
         tree.Dir($"{mods}/Base");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
-        tree.File($"{mods}/Base/textures/base.dds", "base");
+        var real = tree.File($"{mods}/Base/textures/base.dds", "base");
+        tree.File($"{mods}/Base/textures/gone.dds", "gone");
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var cache = tree.Path("cache");
         var hand = Project.Of(
@@ -143,20 +144,24 @@ public sealed class SynthesisRunTests
         using (var patcher = layers.Prepare(new PatcherSource(null, source, "SynthesisFixture.csproj", null, "Fixture"), TestContext.Current.CancellationToken))
         {
             patcher.WritesToDisk.ShouldBeTrue();
-            var settings = SynthesisLayers.SettingsOf(patcher).Replace("\"Touch\": \"\"", "\"Touch\": \"textures/base.dds\"", StringComparison.Ordinal);
-            IReadOnlyList<string> changed = [];
-            var step = layers.Run(patcher, settings, changed: c => changed = c, cancel: TestContext.Current.CancellationToken);
-            changed.ShouldBe([Path.GetFullPath(tree.Path($"{mods}/Base/textures/base.dds"))]);
+            var settings = SynthesisLayers.SettingsOf(patcher).Replace("\"Touch\": \"\"", "\"Touch\": \"textures/base.dds\"", StringComparison.Ordinal)
+                .Replace("\"Delete\": \"\"", "\"Delete\": \"textures/gone.dds\"", StringComparison.Ordinal).Replace("\"Windows\": false", "\"Windows\": true", StringComparison.Ordinal);
+            IReadOnlyList<string> changed = [], deleted = [];
+            var step = layers.Run(patcher, settings, changed: c => changed = c, deleted: d => deleted = d, cancel: TestContext.Current.CancellationToken);
+            changed.ShouldBeEmpty();
+            deleted.ShouldBe(["textures/gone.dds"]);
+            (File.ReadAllText(real), File.ReadAllText(tree.Path($"{mods}/Base/textures/gone.dds"))).ShouldBe(("base", "gone"));
             SynthesisLayers.Writes(step.Run).ShouldBeTrue();
             var changes = step.Actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ToList();
             changes.ShouldContain(new SetField(RecordField.Weight, 40));
             changes.ShouldNotContain(new SetName("Hand Cuirass"));
             changes.ShouldNotContain(c => c is AddKeyword);
             step.Actions.OfType<CreateRecord>().Select(c => c.EditorId).ShouldBe(["FixtureKeyword"]);
-            System.Text.Encoding.UTF8.GetString(step.Files.ShouldHaveSingleItem().Value).ShouldBe("Factor 2");
+            step.Files.ToDictionary(f => f.Key, f => System.Text.Encoding.UTF8.GetString(f.Value)).ShouldBe(
+                new Dictionary<string, string> { ["PatchStudioFixture/written.txt"] = "Factor 2", ["textures/base.dds"] = "basetouched", ["SKSE/Plugins/windows.json"] = "basetouched" }, ignoreOrder: true);
             session.Generate("s", step);
         }
-        Directory.EnumerateFiles(LinkedData.For(session.Records.Data, cache).Folder, "*", SearchOption.AllDirectories).Where(f => Path.GetFileName(f) != ".held").Select(f => new FileInfo(f).LinkTarget).ShouldAllBe(t => t != null);
+        Directory.EnumerateFileSystemEntries(Path.Combine(cache, "runs")).ShouldBeEmpty();
 
         session.StalenessOf("s").Stale.ShouldBeFalse();
         session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out").Problems.ShouldBeEmpty();
@@ -169,7 +174,7 @@ public sealed class SynthesisRunTests
         }
         ProjectFolder.Save(tree.Path("p.patchstudio"), session.Project);
         var reloaded = ProjectFolder.Load(tree.Path("p.patchstudio")).Unwrap().Project.Layers.Single(l => l.Id == "s");
-        reloaded.Files.Keys.ShouldBe(["PatchStudioFixture/written.txt"]);
+        reloaded.Files.Keys.ShouldBe(["PatchStudioFixture/written.txt", "SKSE/Plugins/windows.json", "textures/base.dds"], ignoreOrder: true);
         reloaded.Carried.Count.ShouldBe(session.Project.Layers.Single(l => l.Id == "s").Carried.Count);
 
         File.AppendAllText(Path.Combine(source, "Program.cs"), "\n");
@@ -178,42 +183,6 @@ public sealed class SynthesisRunTests
         session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
         session.Do([new AddRule(new Edit(cuirass.FormKey, new SetField(RecordField.Weight, 25)))]);
         session.StalenessOf("s").Reasons.ShouldBe([StaleReason.Generator, StaleReason.Records]);
-    }
-
-    [Fact]
-    public void TheLinkedDataFolderIsBuiltOncePerDataPutsBackLinksARunRemovedOrWroteOverAndLeftoversNoAppHoldsAreRemoved()
-    {
-        using var tree = new TempTree();
-        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
-        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
-        tree.Dir($"{mods}/Base");
-        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
-        tree.File($"{mods}/Base/textures/a.dds", "a");
-        tree.File($"{mods}/Base/textures/b.dds", "b");
-        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
-        var cache = tree.Path("cache");
-        var leftover = tree.Dir("cache/data/leftover");
-        tree.File("cache/data/leftover/.held", "");
-
-        var links = LinkedData.For(data, cache);
-
-        LinkedData.For(data, cache).ShouldBeSameAs(links);
-        Directory.Exists(leftover).ShouldBeFalse();
-        File.Delete(Path.Combine(links.Folder, "textures", "a.dds"));
-        File.Delete(Path.Combine(links.Folder, "textures", "b.dds"));
-        File.WriteAllText(Path.Combine(links.Folder, "textures", "b.dds"), "over");
-        links.Restore().Keys.ShouldBe(["textures/b.dds"]);
-        new FileInfo(Path.Combine(links.Folder, "textures", "a.dds")).LinkTarget.ShouldNotBeNull();
-        new FileInfo(Path.Combine(links.Folder, "textures", "b.dds")).LinkTarget.ShouldNotBeNull();
-        File.ReadAllText(tree.Path($"{mods}/Base/textures/b.dds")).ShouldBe("b");
-        var other = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
-        using (var second = LinkedData.For(other, cache))
-        {
-            Directory.Exists(links.Folder).ShouldBeTrue();
-        }
-        links.Dispose();
-        Directory.Exists(links.Folder).ShouldBeFalse();
     }
 
     [Fact]

@@ -20,7 +20,7 @@ public sealed class PatcherToolsTests
     [InlineData("9.0.300", false)]
     [InlineData("10.0.100", true)]
     [InlineData("11.0.100", true)]
-    public void OnlyAnSdkNewEnoughForPatchersBuildsThem(string? sdk, bool builds) => new PatcherTools(sdk is null ? null : Version.Parse(sdk), true).Builds.ShouldBe(builds);
+    public void OnlyAnSdkNewEnoughForPatchersBuildsThem(string? sdk, bool builds) => new PatcherTools(sdk is null ? null : Version.Parse(sdk), true, true).Builds.ShouldBe(builds);
 
     [Fact]
     public void TheSdkTheTestsWereBuiltWithIsFoundOnThePath() => PatcherTools.Find().Builds.ShouldBeTrue();

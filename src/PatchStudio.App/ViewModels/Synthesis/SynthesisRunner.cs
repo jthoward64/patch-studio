@@ -8,6 +8,7 @@ using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Synthesis;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.VirtualFolder;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Synthesis;
@@ -24,7 +25,7 @@ namespace PatchStudio.ViewModels.Synthesis;
 /// <param name="askPatcher">Asks which patcher.</param>
 /// <param name="askSettings">Asks for its settings.</param>
 /// <param name="askWrites">Asks whether to run one that can write to disk itself.</param>
-/// <param name="notice">Tells of the modlist's own files a run changed.</param>
+/// <param name="notice">Tells of the modlist's own files a run changed, and of those it deleted that the modlist keeps.</param>
 /// <param name="problems">Shows what went wrong.</param>
 /// <param name="cache">Where checkouts, builds and runs are kept.</param>
 internal sealed class SynthesisRunner(
@@ -85,6 +86,7 @@ internal sealed class SynthesisRunner(
         var layers = new SynthesisLayers(open, cache());
         PreparedPatcher? patcher = null;
         IReadOnlyList<string> changed = [];
+        IReadOnlyList<string> deleted = [];
         try
         {
             working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisBuilding, source.Name), null, stop));
@@ -103,11 +105,12 @@ internal sealed class SynthesisRunner(
             }
             working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisRunning, source.Name), null, stop));
             var (ran, json) = (patcher, asked.Json);
-            var step = await Task.Run(() => layers.Run(ran, json, again, c => changed = c, cancel.Token), cancel.Token).ConfigureAwait(true);
+            var step = await Task.Run(() => layers.Run(ran, json, again, c => changed = c, d => deleted = d, cancel.Token), cancel.Token).ConfigureAwait(true);
             working.OnNext(null);
             var filesChanged = changed.Count > 0;
             await ShowChangedAsync(source, changed).ConfigureAwait(true);
             changed = [];
+            await ShowDeletedAsync(source, deleted).ConfigureAwait(true);
             if (again is null)
             {
                 await generate(step).ConfigureAwait(true);
@@ -124,6 +127,10 @@ internal sealed class SynthesisRunner(
         {
             problems([Formats.Format(Formats.SynthesisFailed, source.Name, failed.Message), .. Tail(failed.Output)]);
         }
+        catch (MountException failed)
+        {
+            problems([Formats.Format(Formats.SynthesisFailed, source.Name, failed.Message)]);
+        }
         finally
         {
             working.OnNext(null);
@@ -138,6 +145,14 @@ internal sealed class SynthesisRunner(
         if (changed.Count > 0)
         {
             await notice.Handle(new NoticeList(Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, source.Name, changed.Count), changed)).ConfigureAwait(true);
+        }
+    }
+
+    private async Task ShowDeletedAsync(PatcherSource source, IReadOnlyList<string> deleted)
+    {
+        if (deleted.Count > 0)
+        {
+            await notice.Handle(new NoticeList(Strings.SynthesisDeletedTitle, Formats.Format(Formats.SynthesisDeletedFiles, source.Name, deleted.Count), deleted)).ConfigureAwait(true);
         }
     }
 

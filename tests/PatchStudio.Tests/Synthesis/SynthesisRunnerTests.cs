@@ -46,7 +46,7 @@ public sealed class SynthesisRunnerTests
             context.Input.IsJson = true;
             context.Input.Text.ShouldContain(seen);
             context.Input.Text = System.Text.RegularExpressions.Regex.Replace(context.Input.Text, "\"Factor\": [0-9.]+", $"\"Factor\": {factor}")
-                .Replace("\"Touch\": \"\"", "\"Touch\": \"textures/cuirass.dds\"", StringComparison.Ordinal);
+                .Replace("\"Touch\": \"\"", $"\"Touch\": \"{game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds")}\"", StringComparison.Ordinal);
             context.Input.Check().ShouldBeTrue();
             context.SetOutput(true);
         });
@@ -205,12 +205,13 @@ public sealed class SynthesisRunnerTests
     private static void Plugin(SynthesisPluginViewModel row, string plugin) => row.Selected = row.Choices.Single(c => c.Label == plugin);
 
     [Fact]
-    public Task RunningAgainAPatcherThatChangesAModFileSaysSoBeforeAskingToKeepAndTheQuestionSaysTheFilesStayChanged() => Headless.Run(async () =>
+    public Task RunningAgainAPatcherThatChangesAModFileAndDeletesAnotherSaysSoBeforeAskingToKeepAndTheQuestionSaysTheFilesStayChanged() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass");
         (cuirass.Name, cuirass.Weight) = ("Cuirass", 10);
         game.Files("Armory", "textures/cuirass.dds", "dds");
+        game.Files("Armory", "textures/gone.dds", "dds");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
         project.SynthesisCache = game.Tree.Path("synthesis");
@@ -225,7 +226,8 @@ public sealed class SynthesisRunnerTests
         {
             context.Input.IsJson = true;
             context.Input.Text = System.Text.RegularExpressions.Regex.Replace(context.Input.Text, "\"Factor\": [0-9.]+", $"\"Factor\": {factor}")
-                .Replace("\"Touch\": \"\"", "\"Touch\": \"textures/cuirass.dds\"", StringComparison.Ordinal);
+                .Replace("\"Touch\": \"\"", $"\"Touch\": \"{game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds")}\"", StringComparison.Ordinal)
+                .Replace("\"Delete\": \"\"", "\"Delete\": \"textures/gone.dds\"", StringComparison.Ordinal);
             context.SetOutput(true);
         });
         using var warning = project.AskSynthesisWrites.RegisterHandler(context => context.SetOutput(true));
@@ -251,7 +253,7 @@ public sealed class SynthesisRunnerTests
 
         await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
 
-        asked.ShouldBe([Strings.SynthesisChangedTitle, Formats.Format(Formats.RerunKeepIntroFilesStay, layer.Name, 0, 0, 1)]);
+        asked.ShouldBe([Strings.SynthesisChangedTitle, Strings.SynthesisDeletedTitle, Formats.Format(Formats.RerunKeepIntroFilesStay, layer.Name, 0, 0, 1)]);
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 30));
     });
 
@@ -273,7 +275,7 @@ public sealed class SynthesisRunnerTests
         using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
         {
             context.Input.IsJson = true;
-            context.Input.Text = context.Input.Text.Replace("\"Touch\": \"\"", "\"Touch\": \"textures/cuirass.dds\"", StringComparison.Ordinal)
+            context.Input.Text = context.Input.Text.Replace("\"Touch\": \"\"", $"\"Touch\": \"{game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds")}\"", StringComparison.Ordinal)
                 .Replace("\"Fail\": false", "\"Fail\": true", StringComparison.Ordinal);
             context.SetOutput(true);
         });

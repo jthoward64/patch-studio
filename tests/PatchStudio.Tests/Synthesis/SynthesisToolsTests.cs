@@ -18,8 +18,8 @@ namespace PatchStudio.Tests.Synthesis;
 /// <summary>The dialog that says which programs Synthesis needs are missing: when it is asked, and what it offers in the Flatpak and out of it.</summary>
 public sealed class SynthesisToolsTests
 {
-    private static readonly PatcherTools All = new(new Version(11, 0, 100), true);
-    private static readonly PatcherTools None = new(null, false);
+    private static readonly PatcherTools All = new(new Version(11, 0, 100), true, true);
+    private static readonly PatcherTools None = new(null, false, false);
     private static readonly string[] Buttons = ["GetDotnet", "GetGit", "Again", "Continue"];
 
     [Fact]
@@ -53,6 +53,7 @@ public sealed class SynthesisToolsTests
 
         (await Asked(None, false).ConfigureAwait(true)).ShouldBe("tools");
         (await Asked(All with { Git = false }, true).ConfigureAwait(true)).ShouldBe("tools, picker");
+        (await Asked(All with { Fuse = false }, false).ConfigureAwait(true)).ShouldBe("tools");
         (await Asked(All, false).ConfigureAwait(true)).ShouldBe("picker");
     });
 
@@ -68,11 +69,17 @@ public sealed class SynthesisToolsTests
         (Text(window, "Sdk"), Text(window, "Git")).ShouldBe((Strings.SynthesisToolsMissing, Strings.SynthesisToolsMissingGit));
         window.FindControl<Button>("Continue")!.IsEffectivelyEnabled.ShouldBeFalse();
 
-        found = new PatcherTools(new Version(8, 0, 404), true);
+        found = new PatcherTools(new Version(8, 0, 404), true, false);
         await tools.CheckAgain.Execute().ToTask().ConfigureAwait(true);
 
         Shown(window).ShouldBe(["GetDotnet", "Again", "Continue"]);
         (Text(window, "Sdk"), Text(window, "Git")).ShouldBe((Formats.Format(Formats.SynthesisToolsOld, "8.0.404", 10), Strings.SynthesisToolsFound));
+        window.FindControl<Button>("Continue")!.IsEffectivelyEnabled.ShouldBeFalse();
+
+        found = All with { Fuse = false };
+        await tools.CheckAgain.Execute().ToTask().ConfigureAwait(true);
+
+        Text(window, "Fuse").ShouldBe(Strings.SynthesisToolsMissingFuse);
         window.FindControl<Button>("Continue")!.IsEffectivelyEnabled.ShouldBeFalse();
 
         found = All;
@@ -80,6 +87,7 @@ public sealed class SynthesisToolsTests
 
         Shown(window).ShouldBe(["Again", "Continue"]);
         Text(window, "Sdk").ShouldBe(Formats.Format(Formats.SynthesisToolsFoundVersion, "11.0.100"));
+        Text(window, "Fuse").ShouldBe(Strings.SynthesisToolsFound);
         window.FindControl<Button>("Continue")!.IsEffectivelyEnabled.ShouldBeTrue();
         window.Close();
         errors.Logged.ShouldBeEmpty();
@@ -88,7 +96,7 @@ public sealed class SynthesisToolsTests
     [Fact]
     public Task TheFlatpakOffersItsExtensionInPlaceOfTheDownloads() => Headless.Run(() =>
     {
-        var window = new SynthesisToolsWindow(new SynthesisToolsViewModel(new PatcherTools(null, true), () => None, gitNeeded: false, inFlatpak: true));
+        var window = new SynthesisToolsWindow(new SynthesisToolsViewModel(new PatcherTools(null, true, true), () => None, gitNeeded: false, inFlatpak: true));
         window.Show();
 
         window.FindControl<StackPanel>("Extension")!.IsEffectivelyVisible.ShouldBeTrue();

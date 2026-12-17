@@ -4378,7 +4378,7 @@
     <value>Programmes requis pour Synthesis</value>
   </data>
   <data name="SynthesisToolsIntro" xml:space="preserve">
-    <value>Les patchers Synthesis sont compilés sur votre ordinateur, ce qui nécessite ces programmes.</value>
+    <value>Les patchers Synthesis sont compilés et exécutés sur votre ordinateur, ce qui nécessite ces programmes.</value>
   </data>
   <data name="SynthesisToolsFound" xml:space="preserve">
     <value>Trouvé</value>
@@ -4550,5 +4550,14 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0} : valeur non prise en charge</value>
+  </data>
+  <data name="SynthesisToolsMissingFuse" xml:space="preserve">
+    <value>Introuvable ; installez le paquet fuse3</value>
+  </data>
+  <data name="SynthesisDeletedFiles" xml:space="preserve">
+    <value>{0} a supprimé {1} fichiers qu’un calque ne peut pas retirer. Ils sont toujours dans la liste de mods :</value>
+  </data>
+  <data name="SynthesisDeletedTitle" xml:space="preserve">
+    <value>Fichiers supprimés conservés</value>
   </data>
 </root>

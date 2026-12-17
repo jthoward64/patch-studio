@@ -42,6 +42,7 @@ internal sealed class SynthesisToolsViewModel : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(Sdk));
             this.RaisePropertyChanged(nameof(Git));
+            this.RaisePropertyChanged(nameof(Fuse));
             this.RaisePropertyChanged(nameof(OffersDotnet));
             this.RaisePropertyChanged(nameof(OffersGit));
             this.RaisePropertyChanged(nameof(OffersExtension));
@@ -64,6 +65,12 @@ internal sealed class SynthesisToolsViewModel : ReactiveObject
     /// <summary>What was found of git.</summary>
     public string Git => Found.Git ? Strings.SynthesisToolsFound : GitNeeded ? Strings.SynthesisToolsMissing : Strings.SynthesisToolsMissingGit;
 
+    /// <summary>What was found of FUSE.</summary>
+    public string Fuse => Found.Fuse ? Strings.SynthesisToolsFound : Strings.SynthesisToolsMissingFuse;
+
+    /// <summary>Whether FUSE is what mounts folders here.</summary>
+    public static bool UsesFuse { get; } = OperatingSystem.IsLinux();
+
     public bool OffersDotnet => !InFlatpak && !Found.Builds;
 
     public bool OffersGit => !InFlatpak && !Found.Git;
@@ -76,6 +83,6 @@ internal sealed class SynthesisToolsViewModel : ReactiveObject
     /// <summary>Looks for the programs again.</summary>
     public ReactiveCommand<Unit, PatcherTools> CheckAgain { get; }
 
-    /// <summary>Whether the programs build a patcher, and fetch it when it needs git.</summary>
-    public static bool Enough(PatcherTools found, bool git) => found.Builds && (found.Git || !git);
+    /// <summary>Whether the programs build and run a patcher, and fetch it when it needs git.</summary>
+    public static bool Enough(PatcherTools found, bool git) => found.Builds && found.Fuse && (found.Git || !git);
 }

@@ -267,6 +267,8 @@ internal static class Formats
 
     public static readonly CompositeFormat SynthesisChangedFiles = CompositeFormat.Parse(Strings.SynthesisChangedFiles);
 
+    public static readonly CompositeFormat SynthesisDeletedFiles = CompositeFormat.Parse(Strings.SynthesisDeletedFiles);
+
     public static readonly CompositeFormat ImportLayersTitle = CompositeFormat.Parse(Strings.ImportLayersTitle);
 
     public static readonly CompositeFormat ImportLayersGap = CompositeFormat.Parse(Strings.ImportLayersGap);

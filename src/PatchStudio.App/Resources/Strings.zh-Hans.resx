@@ -4378,7 +4378,7 @@
     <value>Synthesis 所需的程序</value>
   </data>
   <data name="SynthesisToolsIntro" xml:space="preserve">
-    <value>Synthesis 补丁器在您的计算机上构建，需要以下程序。</value>
+    <value>Synthesis 补丁器在您的计算机上构建和运行，需要以下程序。</value>
   </data>
   <data name="SynthesisToolsFound" xml:space="preserve">
     <value>已找到</value>
@@ -4550,5 +4550,14 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0}：不支持的值</value>
+  </data>
+  <data name="SynthesisToolsMissingFuse" xml:space="preserve">
+    <value>未找到；请安装 fuse3 软件包</value>
+  </data>
+  <data name="SynthesisDeletedFiles" xml:space="preserve">
+    <value>{0} 删除了 {1} 个文件，但图层无法移除文件。它们仍在 modlist 中：</value>
+  </data>
+  <data name="SynthesisDeletedTitle" xml:space="preserve">
+    <value>已保留被删除的文件</value>
   </data>
 </root>

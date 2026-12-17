@@ -38,6 +38,8 @@
     <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
     <ProjectReference Include="..\PatchStudio.Synthesis\PatchStudio.Synthesis.csproj" />
     <ProjectReference Include="..\PatchStudio.Synthesis.Json\PatchStudio.Synthesis.Json.csproj" />
+    <!-- a program of its own, run from beside the app -->
+    <ProjectReference Include="..\PatchStudio.VirtualFolder.Helper\PatchStudio.VirtualFolder.Helper.csproj" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
   <ItemGroup>

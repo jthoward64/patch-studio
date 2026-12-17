@@ -65,9 +65,29 @@ public sealed class Overlay
     /// <param name="made">The file, when it was made.</param>
     public Outcome CreateFile(Entry folder, string name, out Entry? made) => Create(folder, name, isFolder: false, out made);
 
-    /// <summary>Makes an empty folder.</summary>
-    /// <inheritdoc cref="CreateFile"/>
-    public Outcome CreateFolder(Entry folder, string name, out Entry? made) => Create(folder, name, isFolder: true, out made);
+    /// <summary>Makes an empty folder, and the folders missing above it: who gave a path with backslashes as one name saw none of them to make.</summary>
+    /// <param name="folder">The folder to make it in, or to take the path from.</param>
+    /// <param name="name">Its name, or a path.</param>
+    /// <param name="made">The folder, when it was made.</param>
+    public Outcome CreateFolder(Entry folder, string name, out Entry? made)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        ArgumentNullException.ThrowIfNull(name);
+        made = null;
+        lock (_tree)
+        {
+            var (parts, at) = (Parts(name), folder);
+            foreach (var above in parts.SkipLast(1))
+            {
+                if (Create(at, above, isFolder: true, out _) is not (Outcome.Done or Outcome.Exists) and var failed)
+                {
+                    return failed;
+                }
+                at = Walk(at, [above])!;
+            }
+            return Create(at, parts.LastOrDefault(""), isFolder: true, out made);
+        }
+    }
 
     /// <summary>Deletes a file.</summary>
     public Outcome DeleteFile(Entry folder, string name) => Delete(folder, name, isFolder: false);

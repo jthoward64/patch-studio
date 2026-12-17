@@ -4378,7 +4378,7 @@
     <value>Für Synthesis benötigte Programme</value>
   </data>
   <data name="SynthesisToolsIntro" xml:space="preserve">
-    <value>Synthesis-Patcher werden auf Ihrem Computer erstellt. Dafür werden diese Programme benötigt.</value>
+    <value>Synthesis-Patcher werden auf Ihrem Computer erstellt und ausgeführt. Dafür werden diese Programme benötigt.</value>
   </data>
   <data name="SynthesisToolsFound" xml:space="preserve">
     <value>Gefunden</value>
@@ -4550,5 +4550,14 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0}: Wert nicht unterstützt</value>
+  </data>
+  <data name="SynthesisToolsMissingFuse" xml:space="preserve">
+    <value>Nicht gefunden; installieren Sie das Paket fuse3</value>
+  </data>
+  <data name="SynthesisDeletedFiles" xml:space="preserve">
+    <value>{0} hat {1} Dateien gelöscht, die eine Ebene nicht entfernen kann. Sie sind weiterhin in der Modliste:</value>
+  </data>
+  <data name="SynthesisDeletedTitle" xml:space="preserve">
+    <value>Gelöschte Dateien beibehalten</value>
   </data>
 </root>

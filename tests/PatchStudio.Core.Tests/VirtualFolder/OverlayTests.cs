@@ -137,6 +137,18 @@ public sealed class OverlayTests : IDisposable
     }
 
     [Fact]
+    public void AFolderMadeByAPathMakesTheFoldersMissingAboveItButNotInAFile()
+    {
+        _overlay.CreateFolder(_overlay.Root, "MCM\\Config\\Mod", out var made).ShouldBe(Outcome.Done);
+        _overlay.Find(_overlay.Root, "mcm/config/mod").ShouldBe(made);
+
+        _overlay.CreateFolder(_overlay.Root, "mcm\\CONFIG\\Other", out _).ShouldBe(Outcome.Done);
+        _overlay.List(_overlay.Find(_overlay.Root, "MCM/Config")!).Select(e => e.Name).ShouldBe(["Mod", "Other"], ignoreOrder: true);
+        _overlay.CreateFolder(_overlay.Root, "MCM\\Config\\Mod", out _).ShouldBe(Outcome.Exists);
+        _overlay.CreateFolder(_overlay.Root, "Textures\\Armor\\a.dds\\In\\Deep", out _).ShouldBe(Outcome.NotAFolder);
+    }
+
+    [Fact]
     public void AFileMadeUnderAWindowsPathIsInThatFolder()
     {
         _overlay.CreateFolder(_overlay.Root, "SKSE", out _).ShouldBe(Outcome.Done);
@@ -150,16 +162,22 @@ public sealed class OverlayTests : IDisposable
 
     [Theory]
     [InlineData("PLUGIN.esp", Outcome.Exists)]
-    [InlineData("none/a", Outcome.NotFound)]
     [InlineData("plugin.esp/a", Outcome.NotAFolder)]
     [InlineData("", Outcome.Invalid)]
     [InlineData("..", Outcome.Invalid)]
     [InlineData("a\0b", Outcome.Invalid)]
-    public void AFileThatCannotBeMadeSaysWhy(string path, Outcome outcome)
+    public void AFileOrFolderThatCannotBeMadeSaysWhy(string path, Outcome outcome)
     {
         _overlay.CreateFile(_overlay.Root, path, out var made).ShouldBe(outcome);
         made.ShouldBeNull();
         _overlay.CreateFolder(_overlay.Root, path, out _).ShouldBe(outcome);
+    }
+
+    [Fact]
+    public void AFileIsNotMadeInAFolderThatIsNotThere()
+    {
+        _overlay.CreateFile(_overlay.Root, "none/a", out _).ShouldBe(Outcome.NotFound);
+        _overlay.Find(_overlay.Root, "none").ShouldBeNull();
     }
 
     [Fact]

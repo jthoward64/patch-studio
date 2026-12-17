@@ -4378,7 +4378,7 @@
     <value>Программы, необходимые для Synthesis</value>
   </data>
   <data name="SynthesisToolsIntro" xml:space="preserve">
-    <value>Патчеры Synthesis собираются на вашем компьютере, для чего нужны эти программы.</value>
+    <value>Патчеры Synthesis собираются и запускаются на вашем компьютере, для чего нужны эти программы.</value>
   </data>
   <data name="SynthesisToolsFound" xml:space="preserve">
     <value>Найдено</value>
@@ -4550,5 +4550,14 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0}: значение не поддерживается</value>
+  </data>
+  <data name="SynthesisToolsMissingFuse" xml:space="preserve">
+    <value>Не найдено; установите пакет fuse3</value>
+  </data>
+  <data name="SynthesisDeletedFiles" xml:space="preserve">
+    <value>{0} удалил файлы ({1}), которые слой не может убрать. Они остались в списке модов:</value>
+  </data>
+  <data name="SynthesisDeletedTitle" xml:space="preserve">
+    <value>Удалённые файлы сохранены</value>
   </data>
 </root>

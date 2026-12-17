@@ -4429,7 +4429,7 @@
     <value>Programs Needed for Synthesis</value>
   </data>
   <data name="SynthesisToolsIntro" xml:space="preserve">
-    <value>Synthesis patchers are built on your computer, which needs these programs.</value>
+    <value>Synthesis patchers are built and run on your computer, which needs these programs.</value>
   </data>
   <data name="SynthesisToolsFound" xml:space="preserve">
     <value>Found</value>
@@ -4601,5 +4601,14 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0}: value not supported</value>
+  </data>
+  <data name="SynthesisToolsMissingFuse" xml:space="preserve">
+    <value>Not found; install the fuse3 package</value>
+  </data>
+  <data name="SynthesisDeletedFiles" xml:space="preserve">
+    <value>{0} deleted {1} files a layer cannot remove. They are still in the modlist:</value>
+  </data>
+  <data name="SynthesisDeletedTitle" xml:space="preserve">
+    <value>Deleted Files Kept</value>
   </data>
 </root>

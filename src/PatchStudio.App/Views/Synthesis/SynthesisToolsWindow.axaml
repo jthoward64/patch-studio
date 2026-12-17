@@ -13,13 +13,15 @@ SPDX-License-Identifier: GPL-3.0-only
         WindowStartupLocation="CenterOwner">
   <StackPanel Margin="{StaticResource DialogPadding}" Spacing="{StaticResource FormRowSpacing}">
     <TextBlock Text="{x:Static res:Strings.SynthesisToolsIntro}" TextWrapping="Wrap" />
-    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
       <TextBlock Text=".NET SDK" FontWeight="SemiBold" VerticalAlignment="Center" />
       <TextBlock Name="Sdk" Grid.Column="1" Text="{Binding Sdk}" TextWrapping="Wrap" VerticalAlignment="Center" />
       <Button Name="GetDotnet" HorizontalAlignment="Stretch" Grid.Column="2" Content="{x:Static res:Strings.SynthesisToolsGetDotnet}" Click="OpenDotnet" IsVisible="{Binding OffersDotnet}" />
       <TextBlock Grid.Row="1" Text="Git" FontWeight="SemiBold" VerticalAlignment="Center" />
       <TextBlock Name="Git" Grid.Row="1" Grid.Column="1" Text="{Binding Git}" TextWrapping="Wrap" VerticalAlignment="Center" />
       <Button Name="GetGit" HorizontalAlignment="Stretch" Grid.Row="1" Grid.Column="2" Content="{x:Static res:Strings.SynthesisToolsGetGit}" Click="OpenGit" IsVisible="{Binding OffersGit}" />
+      <TextBlock Grid.Row="2" Text="FUSE" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{x:Static vm:SynthesisToolsViewModel.UsesFuse}" />
+      <TextBlock Name="Fuse" Grid.Row="2" Grid.Column="1" Text="{Binding Fuse}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{x:Static vm:SynthesisToolsViewModel.UsesFuse}" />
     </Grid>
     <StackPanel Name="Extension" Spacing="{StaticResource FormRowSpacing}" IsVisible="{Binding OffersExtension}">
       <TextBlock Text="{x:Static res:Strings.SynthesisToolsExtension}" TextWrapping="Wrap" />

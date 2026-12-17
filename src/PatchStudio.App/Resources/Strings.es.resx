@@ -4378,7 +4378,7 @@
     <value>Programas necesarios para Synthesis</value>
   </data>
   <data name="SynthesisToolsIntro" xml:space="preserve">
-    <value>Los patchers de Synthesis se compilan en su equipo, lo que requiere estos programas.</value>
+    <value>Los patchers de Synthesis se compilan y se ejecutan en su equipo, lo que requiere estos programas.</value>
   </data>
   <data name="SynthesisToolsFound" xml:space="preserve">
     <value>Encontrado</value>
@@ -4550,5 +4550,14 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0}: valor no admitido</value>
+  </data>
+  <data name="SynthesisToolsMissingFuse" xml:space="preserve">
+    <value>No se encuentra; instale el paquete fuse3</value>
+  </data>
+  <data name="SynthesisDeletedFiles" xml:space="preserve">
+    <value>{0} borró {1} archivos que una capa no puede quitar. Siguen en la lista de mods:</value>
+  </data>
+  <data name="SynthesisDeletedTitle" xml:space="preserve">
+    <value>Archivos borrados conservados</value>
   </data>
 </root>

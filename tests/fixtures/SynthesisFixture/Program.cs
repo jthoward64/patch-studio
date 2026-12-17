@@ -20,8 +20,8 @@ public static class Program
             .SetTypicalOpen(GameRelease.SkyrimSE, "Fixture.esp")
             .Run(args);
 
-    // doubles every armor's weight, sets its enchantment amount, adds a keyword of its own, writes a file into the data folder, appends to the data file named in its
-    // settings, writes its other settings out when told to, and then fails when told to
+    // doubles every armor's weight, sets its enchantment amount, adds a keyword of its own, writes a file into the data folder, appends to one data file named in its
+    // settings and deletes another, writes its other settings out when told to, and then fails when told to
     public static void RunPatch(IPatcherState<ISkyrimMod, ISkyrimModGetter> state)
     {
         foreach (var armor in state.LoadOrder.PriorityOrder.Armor().WinningOverrides())
@@ -37,6 +37,15 @@ public static class Program
         if (_settings.Value.Touch.Length > 0)
         {
             File.AppendAllText(Path.Combine(state.DataFolderPath, _settings.Value.Touch), "touched");
+        }
+        if (_settings.Value.Delete.Length > 0)
+        {
+            File.Delete(Path.Combine(state.DataFolderPath, _settings.Value.Delete));
+        }
+        if (_settings.Value.Windows)
+        {
+            Directory.CreateDirectory(state.DataFolderPath + @"\SKSE\Plugins");
+            File.WriteAllText(state.DataFolderPath + @"\SKSE\Plugins\windows.json", File.ReadAllText(state.DataFolderPath + @"\TEXTURES\Base.dds"));
         }
         if (_settings.Value.Report)
         {
@@ -56,6 +65,10 @@ public sealed class Settings
     public string Keyword { get; set; } = "FixtureKeyword";
 
     public string Touch { get; set; } = "";
+
+    public string Delete { get; set; } = "";
+
+    public bool Windows { get; set; }
 
     public bool Fail { get; set; }
 

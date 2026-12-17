@@ -6,10 +6,11 @@ using System.Diagnostics;
 
 namespace PatchStudio.Synthesis;
 
-/// <summary>The programs on the path that fetch and build Synthesis patchers.</summary>
+/// <summary>The programs on the path that fetch, build and run Synthesis patchers.</summary>
 /// <param name="Sdk">The newest .NET SDK's version; null for none.</param>
 /// <param name="Git">Whether there is a git, which only patchers from a repository need.</param>
-public sealed record PatcherTools(Version? Sdk, bool Git)
+/// <param name="Fuse">Whether there is a <c>fusermount3</c>, which on Linux mounts the data folder patchers run on.</param>
+public sealed record PatcherTools(Version? Sdk, bool Git, bool Fuse)
 {
     /// <summary>The oldest .NET SDK, by major version, that builds patchers.</summary>
     public const int NeededSdk = PatcherFramework.Needed;
@@ -18,7 +19,7 @@ public sealed record PatcherTools(Version? Sdk, bool Git)
     public bool Builds => Sdk?.Major >= NeededSdk;
 
     /// <summary>Looks on the path, asking the .NET there for its SDKs.</summary>
-    public static PatcherTools Find() => new(PatcherBuild.Sdk() is { } dotnet ? Newest(Listed(dotnet)) : null, OnPath("git") is not null);
+    public static PatcherTools Find() => new(PatcherBuild.Sdk() is { } dotnet ? Newest(Listed(dotnet)) : null, OnPath("git") is not null, !OperatingSystem.IsLinux() || OnPath("fusermount3") is not null);
 
     /// <summary>The newest version <c>dotnet --list-sdks</c> printed, a preview's without its label; null for none.</summary>
     internal static Version? Newest(string listed) =>

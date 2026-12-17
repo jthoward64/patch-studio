@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- the serializer's source generator serves one game per assembly; its generated code is not ours to restyle -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CS0436;CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Core" />
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" />
+    <PackageReference Include="Mutagen.Bethesda.Serialization" />
+    <PackageReference Include="Mutagen.Bethesda.Serialization.Yaml" />
+    <PackageReference Include="Mutagen.Bethesda.Serialization.SourceGenerator" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -29,7 +29,7 @@ public sealed class ProblemTextTests
     private static readonly Problem[] Every =
     [
         new PatcherText("as the patcher says"), new NotWritable(Sword), new RecordNotFound(Sword), new CannotOverride(Sword, "Cell"), new LinkCleared(Sword),
-        new NotOurs("Out.esp"), new ForeignFolder("/mods/Heavy"), new SpriggitMissing(), new SpriggitFailed("serialize", 3, "bad"), .. Enum.GetValues<UnexpressedCause>().Select(c => new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)), c)),
+        new NotOurs("Out.esp"), new ForeignFolder("/mods/Heavy"), new SpriggitFailed("Out.esp", "bad"), .. Enum.GetValues<UnexpressedCause>().Select(c => new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)), c)),
         new NeedsPlugin(new Edit(Sword, new SetName("Blade"))), new FromWriter(Kid, new NotWritable(Sword)), new WriterFailed(Kid, new Failed("disk full")), new Failed("Access denied"), new NoSession(), new NotInDataFolder("meshes/a.nif"),
         new PatcherAssemblyMissing("patchers/Kid/Kid.dll"), new NoPatcherExported("Kid"), new SeveralPatchersExported("Kid"), new ContractMismatch("Kid", 5, 6),
         new NotWellFormed("a.xml", "bad"), new WrongRoot("a.xml", "project", "modlists"), new NoVersion("a.xml"), new FailsSchema("a.xml", 3, 7, "bad"), new WrittenByNewer("a.xml"), new NotAProject("a"), new NotEmpty("a"),

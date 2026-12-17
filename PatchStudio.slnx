@@ -8,6 +8,8 @@
     <Project Path="src/PatchStudio.Core/PatchStudio.Core.csproj" />
     <Project Path="src/PatchStudio.RecordFiles.Fallout4/PatchStudio.RecordFiles.Fallout4.csproj" />
     <Project Path="src/PatchStudio.RecordFiles.Skyrim/PatchStudio.RecordFiles.Skyrim.csproj" />
+    <Project Path="src/PatchStudio.Spriggit.Fallout4/PatchStudio.Spriggit.Fallout4.csproj" />
+    <Project Path="src/PatchStudio.Spriggit.Skyrim/PatchStudio.Spriggit.Skyrim.csproj" />
     <Project Path="src/PatchStudio.Synthesis/PatchStudio.Synthesis.csproj" />
   </Folder>
   <Folder Name="/src/Patchers/">

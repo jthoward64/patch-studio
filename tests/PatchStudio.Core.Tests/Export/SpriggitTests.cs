@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
@@ -15,63 +19,80 @@ namespace PatchStudio.Core.Tests.Export;
 
 public sealed class SpriggitTests
 {
-    // logs its arguments; serialize copies the plugin into the folder, deserialize copies a prepared Spriggit.esp out
-    private const string FakeCli = """
-        #!/bin/sh
-        echo "$@" >> "$(dirname "$0")/args.log"
-        case "$1" in
-          serialize) mkdir -p "$5" && cp "$3" "$5/plugin.esp" ;;
-          deserialize) cp "$(dirname "$0")/Spriggit.esp" "$5" ;;
-        esac
-        """;
-
     [Fact]
-    public void AnExportAsSpriggitTextPutsEachPluginInAFolderNamedAfterItAndWithoutTheToolLeavesThePluginOut()
+    public void AnExportAsSpriggitTextPutsEachPluginInAFolderNamedAfterItNamingThePackageThatReadsIt()
     {
-        Assert.SkipUnless(OperatingSystem.IsLinux(), "the fake CLI is a shell script");
         using var tree = new TempTree();
         var (master, cuirass) = Master();
         var session = Open(tree, master);
         session.Rename("Mine");
         session.Do([new AddRule(new Edit(cuirass.FormKey, new SetName("Plate")))]);
         var output = new MemoryFiles();
-        var plugin = session.Export(ExportFormat.Plugin, output);
-        plugin.Files.ShouldBe(["Mine.esp"]);
 
-        var text = SpriggitText.Convert(plugin, output, GameRelease.SkyrimSE, Cli(tree));
+        var text = session.Export(ExportFormat.Spriggit, output);
 
-        text.Files.ShouldBe(["Mine.esp/plugin.esp"]);
         text.Problems.ShouldBeEmpty();
         text.Complete.ShouldBeTrue();
-        output.Files.Keys.ShouldBe(["Mine.esp/plugin.esp"]);
-        File.ReadAllText(tree.Path("bin/args.log")).ShouldEndWith("/text/Mine.esp --GameRelease SkyrimSE --PackageName Spriggit.Yaml\n");
-        var none = new MemoryFiles();
-        var missing = SpriggitText.Convert(session.Export(ExportFormat.Plugin, none), none, GameRelease.SkyrimSE, null);
-        missing.Files.ShouldBeEmpty();
-        missing.Problems.ShouldBe([new SpriggitMissing()]);
-        missing.Complete.ShouldBeFalse();
-        none.Files.ShouldBeEmpty();
+        text.Files.ShouldBe(output.Files.Keys, ignoreOrder: true);
+        text.Files.ShouldAllBe(f => f.StartsWith("Mine.esp/", StringComparison.Ordinal));
+        Text(output, "Mine.esp/RecordData.yaml").ShouldContain("PackageName: Spriggit.Yaml.Skyrim");
+        output.Files.ShouldContain(f => f.Key.StartsWith("Mine.esp/Armors/", StringComparison.Ordinal) && Encoding.UTF8.GetString(f.Value).Contains("Plate", StringComparison.Ordinal));
+        using var meta = JsonDocument.Parse(output.Read("Mine.esp/spriggit-meta.json")!);
+        meta.RootElement.EnumerateObject().Select(p => (p.Name, p.Value.GetString())).ShouldBe(
+            [("PackageName", "Spriggit.Yaml.Skyrim"), ("Version", SpriggitText.Version), ("Release", "SkyrimSE"), ("ModKey", "Mine.esp")]);
     }
 
     [Fact]
-    public void ATextExportMissingAPluginTheToolFailedOnIsNotComplete()
+    public void ATextExportMissingAPluginThatCouldNotBeWrittenIsNotComplete()
     {
-        Assert.SkipUnless(OperatingSystem.IsLinux(), "the fake CLI is a shell script");
-        using var tree = new TempTree();
-        tree.File("bin/spriggit", "#!/bin/sh\ncase \"$3\" in *Second.esp) exit 3 ;; esac\nmkdir -p \"$5\" && cp \"$3\" \"$5/plugin.esp\"\n");
-        if (!OperatingSystem.IsWindows())
-        {
-            File.SetUnixFileMode(tree.Path("bin/spriggit"), UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
         var output = new MemoryFiles();
-        output.Write("First.esp", [1]);
+        output.Write("First.esp", Bytes(SkyrimSample.Mod("First.esp")));
         output.Write("Second.esp", [2]);
 
-        var text = SpriggitText.Convert(new ExportResult(["First.esp", "Second.esp"], [], true), output, GameRelease.SkyrimSE, new SpriggitCli(tree.Path("bin/spriggit")));
+        var text = SpriggitText.Convert(new ExportResult(["First.esp", "Second.esp"], [], true), output, GameRelease.SkyrimSE);
 
-        text.Files.ShouldBe(["First.esp/plugin.esp"]);
-        text.Problems.ShouldHaveSingleItem().ShouldBeOfType<SpriggitFailed>();
+        text.Files.ShouldContain("First.esp/spriggit-meta.json");
+        text.Files.ShouldAllBe(f => f.StartsWith("First.esp/", StringComparison.Ordinal));
+        text.Problems.ShouldHaveSingleItem().ShouldBeOfType<SpriggitFailed>().Plugin.ShouldBe("Second.esp");
         text.Complete.ShouldBeFalse();
+    }
+
+    // SPRIGGIT_CLI names an installed spriggit of the release SpriggitText.Version gives; it fetches its translation package from NuGet
+    [Theory]
+    [InlineData(GameRelease.SkyrimSE)]
+    [InlineData(GameRelease.Fallout4)]
+    public void TheTextIsWhatSpriggitItselfWritesAndReadsBack(GameRelease release)
+    {
+        var cli = Environment.GetEnvironmentVariable("SPRIGGIT_CLI");
+        Assert.SkipWhen(string.IsNullOrEmpty(cli), "SPRIGGIT_CLI is not set");
+        using var tree = new TempTree();
+        var plugin = Bytes(release == GameRelease.Fallout4 ? Fallout4Sample.Mod("Mine.esp") : SkyrimSample.Mod("Mine.esp"));
+        Directory.CreateDirectory(tree.Path("in"));
+        File.WriteAllBytes(tree.Path("in/Mine.esp"), plugin);
+        var output = new MemoryFiles();
+        output.Write("Mine.esp", plugin);
+
+        SpriggitText.Convert(new ExportResult(["Mine.esp"], [], true), output, release).Problems.ShouldBeEmpty();
+        Spriggit(cli!, "serialize", "--InputPath", tree.Path("in/Mine.esp"), "--OutputPath", tree.Path("theirs"), "--GameRelease", release.ToString(),
+            "--PackageName", "Spriggit.Yaml", "--PackageVersion", SpriggitText.Version);
+
+        var theirs = LayerFiles.Read(tree.Path("theirs"));
+        output.Files.Keys.ShouldBe(theirs.Keys.Select(f => $"Mine.esp/{f}"), ignoreOrder: true);
+        foreach (var (file, content) in theirs)
+        {
+            Lines(output.Read($"Mine.esp/{file}")!).ShouldBe(Lines(content), file);
+        }
+        LayerFiles.Write(output.Files, tree.Path("ours"));
+        Spriggit(cli!, "deserialize", "--InputPath", tree.Path("ours/Mine.esp"), "--OutputPath", tree.Path("back/Mine.esp"));
+        File.Exists(tree.Path("back/Mine.esp")).ShouldBeTrue();
+        var again = new MemoryFiles();
+        again.Write("Mine.esp", File.ReadAllBytes(tree.Path("back/Mine.esp")));
+        SpriggitText.Convert(new ExportResult(["Mine.esp"], [], true), again, release).Problems.ShouldBeEmpty();
+        again.Files.Keys.ShouldBe(output.Files.Keys, ignoreOrder: true);
+        foreach (var (file, content) in again.Files)
+        {
+            Lines(content).ShouldBe(Lines(output.Read(file)!), file);
+        }
     }
 
     [Fact]
@@ -105,13 +126,23 @@ public sealed class SpriggitTests
         return session;
     }
 
-    private static SpriggitCli Cli(TempTree tree)
+    private static string Text(MemoryFiles files, string path) => Encoding.UTF8.GetString(files.Read(path)!);
+
+    private static string Lines(byte[] content) => Encoding.UTF8.GetString(content).ReplaceLineEndings("\n");
+
+    private static void Spriggit(string cli, params string[] arguments)
     {
-        tree.File("bin/spriggit", FakeCli);
-        if (!OperatingSystem.IsWindows())
-        {
-            File.SetUnixFileMode(tree.Path("bin/spriggit"), UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
-        return new SpriggitCli(tree.Path("bin/spriggit"));
+        using var ran = Process.Start(new ProcessStartInfo(cli, arguments) { RedirectStandardOutput = true, RedirectStandardError = true })!;
+        var error = ran.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
+        var said = ran.StandardOutput.ReadToEnd();
+        ran.WaitForExit();
+        ran.ExitCode.ShouldBe(0, said + error.Result);
+    }
+
+    private static byte[] Bytes(IModGetter mod)
+    {
+        using var stream = new MemoryStream();
+        mod.WriteToBinary(stream);
+        return stream.ToArray();
     }
 }

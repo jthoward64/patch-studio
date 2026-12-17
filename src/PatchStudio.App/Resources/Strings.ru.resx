@@ -2409,11 +2409,8 @@
   <data name="ProblemNotOurs" xml:space="preserve">
     <value>{0}: не записан, так как на его месте файл, записанный не PatchStudio; выберите другую выходную папку или имя</value>
   </data>
-  <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>Spriggit не найден: установите его, чтобы spriggit или Spriggit.CLI был в PATH</value>
-  </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
-    <value>Spriggit {0} завершился с ошибкой, код выхода {1}: {2}</value>
+    <value>Не удалось записать {0} как текст Spriggit: {1}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
     <value>{0}: {1}: формат для этого вида изменений не может записать это изменение; выберите для вида другой формат, если какой-то может</value>

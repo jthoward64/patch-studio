@@ -2430,11 +2430,8 @@
   <data name="ProblemNotOurs" xml:space="preserve">
     <value>{0}：PatchStudioが書き込んでいないファイルがその場所にあるため、書き込みませんでした。別の出力フォルダーまたは名前を選択してください</value>
   </data>
-  <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>Spriggitが見つかりません。spriggitまたはSpriggit.CLIがPATHに入るようにインストールしてください</value>
-  </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
-    <value>Spriggit {0}が終了コード{1}で失敗しました：{2}</value>
+    <value>{0}をSpriggitテキストとして書き込めませんでした：{1}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
     <value>{0}：{1}：この種類の変更の形式ではこれを書き出せません。書き出せる形式があれば、この種類に別の形式を選択してください</value>

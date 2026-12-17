@@ -2379,11 +2379,8 @@
   <data name="ProblemNotOurs" xml:space="preserve">
     <value>{0}: nicht geschrieben, da an seiner Stelle eine Datei liegt, die PatchStudio nicht geschrieben hat; wählen Sie einen anderen Ausgabeordner oder Namen</value>
   </data>
-  <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>Spriggit nicht gefunden: Installieren Sie es, sodass spriggit oder Spriggit.CLI im PATH liegt</value>
-  </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
-    <value>Spriggit {0} ist mit Exitcode {1} fehlgeschlagen: {2}</value>
+    <value>{0} konnte nicht als Spriggit-Text geschrieben werden: {1}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
     <value>{0}: {1}: Das Format für diese Art von Änderung kann diese nicht schreiben; wählen Sie für die Art ein anderes Format, falls eines es kann</value>

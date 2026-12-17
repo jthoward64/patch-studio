@@ -49,6 +49,7 @@ internal static class Credits
         new("CCOR SSEEdit Scripts by matortheeternal, kryptopyr and danielleonyett (Break It Down, Compatibility)", "LicenseRef-GPL-2.0-only-with-mator-exemption", []),
         new("Mutagen", "GPL-3.0-only", ["Mutagen.Bethesda.Core", "Mutagen.Bethesda.Kernel", "Mutagen.Bethesda.Skyrim", "Mutagen.Bethesda.Fallout4", "Mutagen.Bethesda.Json"]),
         new("Synthesis", "GPL-3.0-only", ["Mutagen.Bethesda.Synthesis", "Synthesis.Bethesda"]),
+        new("Spriggit", "GPL-3.0-only", []),
         new("Newtonsoft.Json", "MIT", ["Newtonsoft.Json"]),
         new("Command Line Parser", "MIT", ["CommandLineParser"]),
         new("Mutagen.Bethesda.Serialization", "GPL-3.0-only", ["Mutagen.Bethesda.Serialization", "Mutagen.Bethesda.Serialization.Yaml"]),

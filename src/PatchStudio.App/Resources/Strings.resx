@@ -2496,11 +2496,8 @@
   <data name="ProblemNotOurs" xml:space="preserve">
     <value>{0}: not written, a file PatchStudio did not write is already there; choose another output folder or name</value>
   </data>
-  <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>Spriggit not found; install spriggit or Spriggit.CLI on the PATH</value>
-  </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
-    <value>Spriggit {0} failed with exit code {1}: {2}</value>
+    <value>{0} could not be written as Spriggit text: {1}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
     <value>{0}: {1}: not supported by the selected format; choose another format for this kind of change if available</value>

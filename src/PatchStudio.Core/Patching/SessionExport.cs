@@ -72,7 +72,7 @@ internal sealed class SessionExport
         var result = Exporter.Export(Plan(state, layout ?? PluginLayout.One), _records.KnownNow(), _modlist, written, w => state.Project.OutputName(w.Info.Id));
         if (format == ExportFormat.Spriggit)
         {
-            result = SpriggitText.Convert(result, written, _release, SpriggitCli.Find());
+            result = SpriggitText.Convert(result, written, _release);
         }
         foreach (var (path, bytes) in written.Files)
         {

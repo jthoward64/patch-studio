@@ -12,6 +12,8 @@
     <ProjectReference Include="..\PatchStudio.Contract\PatchStudio.Contract.csproj" />
     <ProjectReference Include="..\PatchStudio.RecordFiles.Fallout4\PatchStudio.RecordFiles.Fallout4.csproj" />
     <ProjectReference Include="..\PatchStudio.RecordFiles.Skyrim\PatchStudio.RecordFiles.Skyrim.csproj" />
+    <ProjectReference Include="..\PatchStudio.Spriggit.Fallout4\PatchStudio.Spriggit.Fallout4.csproj" />
+    <ProjectReference Include="..\PatchStudio.Spriggit.Skyrim\PatchStudio.Spriggit.Skyrim.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="**/*.xsd" />

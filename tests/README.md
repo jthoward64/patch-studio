@@ -14,7 +14,9 @@ project whose name ends in `.Tests`.
 
 ## Projects
 
-- `PatchStudio.Core.Tests`: Core, mostly against fake patchers.
+- `PatchStudio.Core.Tests`: Core, mostly against fake patchers. `SPRIGGIT_CLI` names an installed Spriggit command line
+  tool of the release `SpriggitText.Version` gives, to compare exported Spriggit text with what it writes; it needs
+  `dotnet` on the PATH and downloads its translation packages.
 - `PatchStudio.Patchers.Tests`: each built patcher, against in-memory plugins.
 - `PatchStudio.EndToEnd.Tests`: a modlist written to disk, every built patcher, actions, export, and the exported files
   read back, through the same entry points the app uses.

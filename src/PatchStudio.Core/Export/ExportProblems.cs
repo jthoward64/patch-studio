@@ -26,13 +26,10 @@ public sealed record NotOurs(string Path) : Problem;
 /// <param name="Folder">The folder.</param>
 public sealed record ForeignFolder(string Folder) : Problem;
 
-/// <summary>Neither <c>spriggit</c> nor <c>Spriggit.CLI</c> is on the PATH.</summary>
-public sealed record SpriggitMissing : Problem;
-
-/// <param name="Command">The Spriggit command, such as <c>serialize</c>.</param>
-/// <param name="ExitCode">Its exit code.</param>
-/// <param name="Output">What it printed.</param>
-public sealed record SpriggitFailed(string Command, int ExitCode, string Output) : Problem;
+/// <summary>A plugin that could not be written as Spriggit text, so it is left out.</summary>
+/// <param name="Plugin">Its file name.</param>
+/// <param name="Error">Why.</param>
+public sealed record SpriggitFailed(string Plugin, string Error) : Problem;
 
 /// <summary>An Edit the export leaves out, and why.</summary>
 public sealed record Unexpressible(Edit Edit, UnexpressedCause Cause) : Problem;

@@ -2424,11 +2424,8 @@
   <data name="ProblemNotOurs" xml:space="preserve">
     <value>{0}：未寫出，因為該位置已有並非 PatchStudio 寫出的檔案；請選擇其他輸出資料夾或名稱</value>
   </data>
-  <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>找不到 Spriggit：請安裝它，讓 spriggit 或 Spriggit.CLI 位於 PATH 中</value>
-  </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
-    <value>Spriggit {0} 失敗，結束代碼 {1}：{2}</value>
+    <value>無法將 {0} 寫為 Spriggit 文字：{1}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
     <value>{0}：{1}：這類變更所用的格式無法寫出此項；如有可寫出的格式，請為該類變更選擇其他格式</value>

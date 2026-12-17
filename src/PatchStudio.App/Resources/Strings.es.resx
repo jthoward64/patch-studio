@@ -2424,11 +2424,8 @@
   <data name="ProblemNotOurs" xml:space="preserve">
     <value>{0}: no se escribió porque en su lugar hay un archivo que no escribió PatchStudio; elegir otra carpeta de salida u otro nombre</value>
   </data>
-  <data name="ProblemSpriggitMissing" xml:space="preserve">
-    <value>No se encuentra Spriggit: instalarlo para que spriggit o Spriggit.CLI esté en el PATH</value>
-  </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
-    <value>Spriggit {0} falló con el código de salida {1}: {2}</value>
+    <value>No se pudo escribir {0} como texto de Spriggit: {1}</value>
   </data>
   <data name="ProblemUnexpressible" xml:space="preserve">
     <value>{0}: {1}: el formato para este tipo de cambio no puede escribir este; elegir otro formato para el tipo si alguno puede</value>

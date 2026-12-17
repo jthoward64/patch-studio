@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: 2025 Justin Swanson
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+// Ported from https://github.com/Mutagen-Modding/Spriggit 5a68e919767f04ab06f2aa1a496eabd2da7dec37: Translation Packages/Spriggit.Yaml.Skyrim/Customizations/Omit/ConditionCustomization.cs
+
+using Mutagen.Bethesda.Serialization.Customizations;
+using Mutagen.Bethesda.Skyrim;
+
+namespace PatchStudio.Spriggit.Skyrim.Omit;
+
+public sealed class ConditionCustomization : ICustomize<IConditionGetter>
+{
+    public void CustomizeFor(ICustomizationBuilder<IConditionGetter> builder) =>
+        builder.Omit(x => x.Unknown1);
+}

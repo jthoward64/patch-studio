@@ -15,6 +15,7 @@ using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Models;
 using PatchStudio.ViewModels.Previews;
 using PatchStudio.ViewModels.Projects.Filters;
@@ -71,6 +72,18 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
         return await Task.Run(() => ModelAssets.Body(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
     }
 
+    public async Task<ModelInfo> ModelAsync(ModelFile file)
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await Task.Run(() => ModelAssets.Read(session, file)).ConfigureAwait(false);
+    }
+
+    public async Task<ModlistOutfits> ModlistOutfitsAsync()
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await Task.Run(() => ModlistOutfits.Read(session)).ConfigureAwait(false);
+    }
+
     [SuppressMessage("Design", "CA1031", Justification = "A texture header that does not read leaves the shape untextured")]
     private static (int Width, int Height)? Untrusted(Func<(int Width, int Height)?> read)
     {
@@ -110,24 +123,33 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
     public async Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file, bool skin = false)
     {
         var session = await opening().ConfigureAwait(false);
-        return await _read.GetOrCreateValue(session).Drawings.Get((file, skin), async key =>
-        {
-            var parts = await Task.Run(() => ModelAssets.Geometry(session, key.File)).ConfigureAwait(false);
-            // shapes the game leaves undrawn, such as an author's hidden helper shell or ground plane, are not drawn either
-            return await Task.WhenAll(parts.Where(p => p.Shape.Drawn).Select(async part =>
-            {
-                // skin unasked for: a pattern the size of its texture stands in, whichever mesh carries it
-                if (part.Shape.Skin && !key.Skin)
-                {
-                    var size = part.Shape.Textures is [{ Length: > 0 } texture, ..] ? await Task.Run(() => Untrusted(() => ModelAssets.TextureSize(session, texture))).ConfigureAwait(false) : null;
-                    return new RenderPart(part, await CheckerAsync(session, size ?? (1024, 1024)).ConfigureAwait(false), null);
-                }
-                var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(session, d) : Task.FromResult<RgbaImage?>(null);
-                var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? DrawnTexture(session, n) : Task.FromResult<RgbaImage?>(null);
-                return new RenderPart(part, await diffuse.ConfigureAwait(false), await normal.ConfigureAwait(false));
-            })).ConfigureAwait(false);
-        }).ConfigureAwait(false);
+        return await _read.GetOrCreateValue(session).Drawings.Get(
+            (file, skin), async key => await DrawnAsync(session, await Task.Run(() => ModelAssets.Geometry(session, key.File)).ConfigureAwait(false), key.Skin).ConfigureAwait(false)).ConfigureAwait(false);
     }
+
+    /// <summary>Draws a mesh the data folder does not have, with textures from it.</summary>
+    /// <param name="mesh">The mesh.</param>
+    /// <param name="skin">As <see cref="DrawAsync(ModelFile, bool)"/> takes it.</param>
+    public async Task<IReadOnlyList<RenderPart>> DrawAsync(byte[] mesh, bool skin)
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await DrawnAsync(session, await Task.Run(() => ModelAssets.GeometryOf(session, new MemoryStream(mesh))).ConfigureAwait(false), skin).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<RenderPart>> DrawnAsync(ProjectSession session, IReadOnlyList<MeshPart> parts, bool skin) =>
+        // shapes the game leaves undrawn, such as an author's hidden helper shell or ground plane, are not drawn either
+        await Task.WhenAll(parts.Where(p => p.Shape.Drawn).Select(async part =>
+        {
+            // skin unasked for: a pattern the size of its texture stands in, whichever mesh carries it
+            if (part.Shape.Skin && !skin)
+            {
+                var size = part.Shape.Textures is [{ Length: > 0 } texture, ..] ? await Task.Run(() => Untrusted(() => ModelAssets.TextureSize(session, texture))).ConfigureAwait(false) : null;
+                return new RenderPart(part, await CheckerAsync(session, size ?? (1024, 1024)).ConfigureAwait(false), null);
+            }
+            var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(session, d) : Task.FromResult<RgbaImage?>(null);
+            var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? DrawnTexture(session, n) : Task.FromResult<RgbaImage?>(null);
+            return new RenderPart(part, await diffuse.ConfigureAwait(false), await normal.ConfigureAwait(false));
+        })).ConfigureAwait(false);
 
     private Task<RgbaImage> CheckerAsync(ProjectSession session, (int Width, int Height) size) =>
         _read.GetOrCreateValue(session).Checkers.Get(size, s => Task.Run(() => RgbaImage.Of(TestPattern.Checker(s.Width, s.Height, 1024))));

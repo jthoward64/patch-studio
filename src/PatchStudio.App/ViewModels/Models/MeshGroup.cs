@@ -27,7 +27,7 @@ internal sealed record MeshGroup(MeshChoice Kind, IReadOnlyList<ModelFile> Files
         ModelPart.Ground => Strings.ModelGround,
         ModelPart.Addon when (Sex == MaleFemaleGender.Female ? Strings.SexFemale : Strings.SexMale) is var sex =>
             Worn || Kind.Race is not { Length: > 0 } race ? sex : Punctuation.Qualified(sex, race.EndsWith("Race", StringComparison.Ordinal) ? race[..^4] : race),
-        _ => Strings.ModelModel,
+        _ => Kind.Weight is { } weight ? Formats.Format(Formats.ModelWeight, weight) : Strings.ModelModel,
     };
 
     /// <summary>The meshes' paths, a line each.</summary>

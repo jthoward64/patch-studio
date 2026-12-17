@@ -28,7 +28,16 @@ public sealed class OutfitBuilder(ProjectSession session, string cache, string? 
     public BuildStatus Status(string mod) =>
         BuildStatus.Of(session.Records.Data, BodySlideData.Of(session.Records.Data), session.Project.Enabled(session.LayerOrder), new BuiltMod(mod), session.FilesOf);
 
-    /// <param name="status">What to build, as <see cref="Status"/> gave it.</param>
+    /// <summary>What is to be built for one layer, what the others are missing left out.</summary>
+    /// <param name="mod">The exported mod's folder.</param>
+    /// <param name="layer">The layer's ID.</param>
+    public BuildStatus Status(string mod, string layer)
+    {
+        var (all, parts) = (Status(mod), new BuiltMod(mod).Parts);
+        return all with { Todo = [.. all.Todo.Where(t => t.Build.Layer == layer)], Gone = [.. all.Gone.Where(g => parts[g].Layer == layer)] };
+    }
+
+    /// <param name="status">What to build, as <see cref="Status(string)"/> gave it.</param>
     /// <param name="mod">The exported mod's folder.</param>
     /// <param name="progress">Told how many outfits were started.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>; what is in the mod by then stays.</param>

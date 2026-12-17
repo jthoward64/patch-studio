@@ -1,39 +1,58 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Text;
 using System.Text.Json;
 using PatchStudio.BodySlide.Helper;
 
-// <file with a BuildRequest> <file for how it goes>; the latter gets a line "start <index>" and then "built <index>" or "failed <index> <why>" for each outfit
-if (args is not [var asked, var told])
+// <file with a BuildRequest> <file for how it goes>, or neither for requests a line each on the standard input until it ends, told about on the
+// standard output; each outfit is told about with a line "start <index>" and then "built <index>" or "failed <index> <why>"
+switch (args)
 {
-    return 2;
+    case [var asked, var told]:
+        using (var log = new StreamWriter(told) { AutoFlush = true })
+        {
+            Build(File.ReadAllText(asked), log);
+        }
+        return 0;
+    case []:
+        using (var requests = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8))
+        using (var replies = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true })
+        {
+            while (requests.ReadLine() is { } line)
+            {
+                Build(line, replies);
+            }
+        }
+        return 0;
+    default:
+        return 2;
 }
-var request = JsonSerializer.Deserialize(File.ReadAllBytes(asked), BuildRequestJson.Default.BuildRequest)!;
-var log = new StreamWriter(told) { AutoFlush = true };
-var writing = new Lock();
-// each takes up to several hundred MB, and more at once are hardly faster
-Parallel.ForEach(request.Outfits.Index(), new ParallelOptions { MaxDegreeOfParallelism = Math.Min(Environment.ProcessorCount, 8) }, outfit =>
-{
-    Tell($"start {outfit.Index}");
-    string? problem;
-    try
-    {
-        problem = Native.Build(request, outfit.Item);
-    }
-    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-    {
-        problem = e.Message;
-    }
-    Tell(problem is null ? $"built {outfit.Index}" : $"failed {outfit.Index} {problem.ReplaceLineEndings(" ")}");
-});
-log.Dispose();
-return 0;
 
-void Tell(string line)
+static void Build(string asked, TextWriter told)
 {
-    lock (writing)
+    var request = JsonSerializer.Deserialize(asked, BuildRequestJson.Default.BuildRequest)!;
+    var writing = new Lock();
+    void Tell(string line)
     {
-        log.WriteLine(line);
+        lock (writing)
+        {
+            told.WriteLine(line);
+        }
     }
+    // each takes up to several hundred MB, and more at once are hardly faster
+    Parallel.ForEach(request.Outfits.Index(), new ParallelOptions { MaxDegreeOfParallelism = Math.Min(Environment.ProcessorCount, 8) }, outfit =>
+    {
+        Tell($"start {outfit.Index}");
+        string? problem;
+        try
+        {
+            problem = Native.Build(request, outfit.Item);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            problem = e.Message;
+        }
+        Tell(problem is null ? $"built {outfit.Index}" : $"failed {outfit.Index} {problem.ReplaceLineEndings(" ")}");
+    });
 }

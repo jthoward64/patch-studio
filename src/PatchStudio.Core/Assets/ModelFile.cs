@@ -24,6 +24,9 @@ public sealed record ModelFile(ModelPart Part, string Path, string? Skeleton = n
     /// <summary>For an <see cref="ModelPart.Addon"/>, the editor ID of the race the armor addon is for.</summary>
     public string? Race { get; init; }
 
+    /// <summary>The end of the weight slider it is for, 0 or 100, where each has a mesh of its own; null where that is not told.</summary>
+    public int? Weight { get; init; }
+
     /// <summary>Whether the game puts it on the wearer the item is measured on.</summary>
     public bool Worn { get; init; }
 

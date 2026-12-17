@@ -36,6 +36,15 @@ internal sealed class RecordWorkspace(RecordListViewModel records, TraitsTab tra
 
     public IObservable<ISubject> Focuses => records.WhenAnyValue(r => r.Selected).Skip(1).Merge(touched.Select(_ => records.Selected)).Select(Subject).WhereNotNull();
 
+    // the records are the same for every layer
+    public void Follow(RulesLayer? layer)
+    {
+    }
+
+    public void Leave()
+    {
+    }
+
     public async Task MoveAsync()
     {
         await records.MoveAsync().ConfigureAwait(true);

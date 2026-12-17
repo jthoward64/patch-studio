@@ -54,6 +54,22 @@ public sealed class WorkspaceSwitchTests
         workspaces.Follow(Outfits with { Id = "3" });
 
         shown.ShouldBe(["Iron", null]);
+        outfits.Followed.ShouldBe(["2", "3"]);
+        records.Followed.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void OnlyTheWorkspaceNoLongerShownIsLeft()
+    {
+        var (outfits, records) = (new FakeWorkspace("outfits"), new FakeWorkspace(null));
+        var workspaces = new WorkspaceSwitch([outfits, records]);
+
+        workspaces.Follow(new RulesLayer("a", "A", "outfits"));
+        workspaces.Follow(new RulesLayer("b", "B", "outfits"));
+        (outfits.Left, records.Left).ShouldBe((0, 1));
+        workspaces.Follow(null);
+
+        (outfits.Left, records.Left).ShouldBe((1, 1));
     }
 
     [Fact]

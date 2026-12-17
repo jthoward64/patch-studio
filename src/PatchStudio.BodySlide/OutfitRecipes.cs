@@ -14,7 +14,7 @@ namespace PatchStudio.BodySlide;
 /// <param name="data">The modlist's data.</param>
 public sealed class OutfitRecipes(GameData data)
 {
-    private readonly ConcurrentDictionary<PresetId, string> _shapes = [];
+    private readonly ConcurrentDictionary<IReadOnlyDictionary<string, SliderValue>, string> _shapes = new(ReferenceEqualityComparer.Instance);
 
     /// <returns>The same for as long as nothing it is made from or how changes.</returns>
     public string Of(OutfitBuild build)
@@ -25,15 +25,15 @@ public sealed class OutfitRecipes(GameData data)
         [
             OutfitRun.Version,
             outfit.Definition,
-            _shapes.GetOrAdd(build.Preset.Id, _ => Shape(build.Preset)),
+            _shapes.GetOrAdd(build.Preset.Sliders, Shape),
             build.Morphs && outfit.Morphs ? "morphs" : "",
             .. build.Zaps.OrderBy(z => z.Key, StringComparer.Ordinal).Select(z => $"zap|{z.Key}|{z.Value}"),
             .. outfit.Data.Prepend(outfit.Mesh ?? "").Select(Stamp),
         ]));
     }
 
-    private static string Shape(Preset preset) =>
-        Hash(string.Join('\n', preset.Sliders.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => string.Create(CultureInfo.InvariantCulture, $"{s.Key}|{s.Value.Small}|{s.Value.Big}"))));
+    private static string Shape(IReadOnlyDictionary<string, SliderValue> sliders) =>
+        Hash(string.Join('\n', sliders.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => string.Create(CultureInfo.InvariantCulture, $"{s.Key}|{s.Value.Small}|{s.Value.Big}"))));
 
     private string Stamp(string path) =>
         data.LoosePath(path) is { } real && new FileInfo(real) is { Exists: true } file ? $"{path.ToUpperInvariant()}|{file.Length}|{file.LastWriteTimeUtc.Ticks}" : $"{path}|gone";

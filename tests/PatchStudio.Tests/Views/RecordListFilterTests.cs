@@ -31,7 +31,7 @@ public sealed class RecordListFilterTests
         var view = new RecordListView { DataContext = records };
         var window = new Window { Width = 1400, Height = 600, Content = view };
         var button = view.FindControl<Button>("FiltersButton")!;
-        var chips = view.FindControl<ItemsControl>("FilterChips")!;
+        var chips = ChipsOf(view);
         window.Show();
         await Ui.Until(() => Chips.Offer(records, FilterKinds.Plugin, "Wardrobe.esp") is not null, "the plugins offered").ConfigureAwait(true);
         button.Content.ShouldBe(Strings.RecordsFilters);
@@ -67,7 +67,7 @@ public sealed class RecordListFilterTests
         }
         records.Filters.Chips.ShouldHaveSingleItem().Values.Count.ShouldBe(4);
         records.Filters.Set(Chips.Offer(records, FilterKinds.Plugin, "Armory.esp")!, FacetState.Exclude);
-        Press(view.FindControl<Button>("ClearFilters")!);
+        Press(view.FindControl<FilterChipsView>("Chips")!.FindControl<Button>("ClearFilters")!);
         records.Filters.Chips.ShouldBeEmpty();
         window.Close();
     });
@@ -204,7 +204,7 @@ public sealed class RecordListFilterTests
     {
         var flyout = (Flyout)button.Flyout!;
         flyout.ShowAt(button);
-        return ((ScrollViewer)flyout.Content!).GetVisualDescendants().OfType<ItemsControl>().First(i => i.Name == "Facets");
+        return ((FacetsView)flyout.Content!).GetVisualDescendants().OfType<ItemsControl>().First(i => i.Name == "Facets");
     }
 
     // a section, opened
@@ -229,5 +229,7 @@ public sealed class RecordListFilterTests
     // what a click runs
     private static void Press(Button button) => button.Command!.Execute(button.CommandParameter);
 
-    private static Chip? Chip(RecordListView view) => view.FindControl<ItemsControl>("FilterChips")!.GetVisualDescendants().OfType<Chip>().FirstOrDefault();
+    private static Chip? Chip(RecordListView view) => ChipsOf(view).GetVisualDescendants().OfType<Chip>().FirstOrDefault();
+
+    private static ItemsControl ChipsOf(RecordListView view) => view.FindControl<FilterChipsView>("Chips")!.FindControl<ItemsControl>("FilterChips")!;
 }

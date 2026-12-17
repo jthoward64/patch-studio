@@ -62,6 +62,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly DynDolod.LodRunners _lod;
     private readonly CustomPrograms.ProgramRunner _programs;
     private readonly BodySlide.BodySlideRunner _bodySlide;
+    private readonly OutfitWorkspace? _outfits;
     private readonly Tools.ModlistWatch _watch;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
@@ -112,14 +113,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
         _programs = new CustomPrograms.ProgramRunner(() => Session, ToolLayers, AskPrograms, () => Programs, ShowProblems);
-        AskBodySlide = new(ShowNotice);
         AskPgPatcher = new(AskProgram, ShowNotice);
         BuiltMod = new(ShowProblems);
         AskDynDolod = new(AskProgram);
         string[] applications = modlist?.Source is Core.Modlists.Sources.AmethystProfile amethyst ? [System.IO.Path.Combine(amethyst.StagingDirectory, "Applications")] : [];
         (PgPatcher, DynDolod) = (new(applications), new(applications));
         _bodySlide = new BodySlide.BodySlideRunner(
-            () => Session, ChangeAsync, _working, ShowProblems, _watch, AskBodySlide, BuiltMod, () => BodySlideCache, () => Layers!.Refresh());
+            () => Session, ChangeAsync, _working, ShowProblems, _watch, ShowNotice, BuiltMod, () => BodySlideCache, () => Layers!.Refresh(), ActivateAsync);
         var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, ShowNotice, _watch, BuiltMod, () => Layers!.Refresh());
         _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => BodySlideCache, () => Downloads);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
@@ -134,7 +134,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
         ReplaceEverywhere = ReactiveCommand.CreateFromTask<RecordRowViewModel?>(Links.EverywhereAsync, canStart);
         ClearEditsIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ClearEditsAsync, canStart);
-        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
+        EditLayers = ReactiveCommand.CreateFromTask<Func<Project, Project>>(EditAsync, canAct);
+        _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, EditLayers.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
                 RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, RerunStale.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions, ClearEditsIn.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
@@ -182,7 +183,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     Texture!.Open(path);
                     ShowPanel.Run("Texture");
                 }),
-                ["Mesh3D"] = () => new Mesh3DViewModel(queries.DrawAsync, options.MeshShape, previewSex, linked),
+                ["Mesh3D"] = () => new Mesh3DViewModel(options.MeshShape, previewSex, linked),
                 ["Texture"] = () => new TextureViewerViewModel(queries.FullTextureAsync),
             });
             SelectionTraits = new TraitsTab(Strings.EditorTitle, Open, Records.WhenAnyValue(r => r.SelectedRows)
@@ -209,8 +210,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Records.DeleteRecords.Subscribe(rows =>
                 Act.Run([.. rows.Select(r => r.Record.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Distinct().Select(k => new RemoveRecord(k))])));
             _subscriptions.Add(Records.ClearEdits.Subscribe(rows => ClearEditsIn.Run(rows)));
+            _outfits = new OutfitWorkspace(queries, async change => await EditLayers.Execute(change), _bodySlide.CustomizeAsync, ReadOnly, () => BodySlideCache);
             Workspaces = new WorkspaceSwitch(
             [
+                _outfits,
                 new RecordWorkspace(Records, SelectionTraits, queries, _changed.Select(r => r?.Changed).Merge(_rebuilt).Where(Touches).Select(_ => Unit.Default)),
             ]);
             var focuses = Workspaces.Focuses.Where(_ => !_moving).Publish();
@@ -219,8 +222,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 Inspector.Show(subject);
                 Previews!.Show(subject);
             }));
-            // models and textures come from the load order alone, so project changes leave them be
-            _subscriptions.Add(focuses.DistinctUntilChanged(subject => (subject?.Key, _moves)).Subscribe(Panels.Focus));
+            // a project change leaves models and textures be unless the subject looks otherwise for it
+            _subscriptions.Add(focuses.DistinctUntilChanged(subject => (subject?.Key, subject?.Look, _moves)).Subscribe(Panels.Focus));
             _subscriptions.Add(focuses.Connect());
         }
         _leftOff = new LeftOffKeeper(this, leftOff);
@@ -385,6 +388,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Records actions as one undo step and replays the project.</summary>
     public ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> Act { get; }
 
+    /// <summary>Makes the project what the change leaves, as one undo step.</summary>
+    public ReactiveCommand<Func<Project, Project>, Unit> EditLayers { get; }
+
     /// <summary>Records as one undo step the actions a plan works out from the project as every change asked before it leaves it.</summary>
     public ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> Plan { get; }
 
@@ -475,9 +481,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks whether to run a Synthesis patcher that can write to disk itself.</summary>
     public Interaction<Confirmation, bool> AskSynthesisWrites { get; } = new();
-
-    /// <summary>What BodySlide layers ask the user.</summary>
-    public BodySlide.BodySlideQuestions AskBodySlide { get; }
 
     /// <summary>Asks for a program that was not found; null when the user does not go on.</summary>
     public Interaction<Tools.ToolProgramViewModel, string?> AskProgram { get; } = new();
@@ -684,6 +687,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Previews?.Dispose();
         Panels?.Dispose();
         Records?.Dispose();
+        _outfits?.Dispose();
         Layers.Dispose();
         var session = Session;
         // gigabytes may go

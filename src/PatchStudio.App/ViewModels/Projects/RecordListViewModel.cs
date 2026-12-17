@@ -20,7 +20,7 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Projects;
 
 /// <summary>The records of one type, searchable; a project can show several side by side.</summary>
-internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IDisposable
+internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRowList<RecordRowViewModel>, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
     private readonly SourceList<RecordRowViewModel> _rows = new();
@@ -516,13 +516,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IDis
     {
         var wanted = rows.ToHashSet();
         return string.Join(Environment.NewLine, Rows.SelectMany(r => r.Stacked.Prepend(r)).Where(wanted.Contains).Select(field).Where(v => !string.IsNullOrEmpty(v)));
-    }
-
-    /// <returns>The listed rows not selected.</returns>
-    public IReadOnlyList<RecordRowViewModel> Unselected()
-    {
-        var selected = SelectedRows.ToHashSet();
-        return [.. Rows.Where(r => !selected.Contains(r))];
     }
 
     /// <param name="edited">Whether the project changes a record.</param>

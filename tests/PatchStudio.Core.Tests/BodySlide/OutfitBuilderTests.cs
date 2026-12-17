@@ -44,7 +44,7 @@ public sealed class OutfitBuilderTests : IDisposable
         Files().ShouldBe(["boots_0.nif", "boots_1.nif", "dress_0.nif", "dress_1.nif"]);
         Build(session).ShouldBe((0, 0));
 
-        Choose(session, Choices("Slim", Dress, Boots) with { Zaps = new Dictionary<OutfitId, IReadOnlyDictionary<string, bool>> { [Dress] = new Dictionary<string, bool> { ["Belt"] = true } } });
+        Choose(session, Custom(new() { Preset = new("Slim.xml", "Slim"), Zaps = new Dictionary<string, bool> { ["Belt"] = true } }, new() { Preset = new("Slim.xml", "Slim") }));
         Build(session).ShouldBe((1, 0));
         Vertices("dress_0.nif").Count.ShouldBe(Vertices("boots_0.nif").Count - 30);
 
@@ -58,6 +58,51 @@ public sealed class OutfitBuilderTests : IDisposable
         Build(session).ShouldBe((2, 0));
         Files().ShouldBe(["boots_0.nif", "boots_1.nif", "dress_0.nif", "dress_1.nif"]);
         Leftovers().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ASliderTheUserSetIsBuiltAndOnlyThatOutfitAgainAndThePreviewIsTheSame()
+    {
+        OutfitSettings slim = new() { Preset = new("Slim.xml", "Slim") };
+        var session = Open(Custom(slim, slim));
+        Build(session).ShouldBe((2, 0));
+
+        var moved = Custom(slim with { Sliders = new Dictionary<string, SliderValue> { ["Waist"] = new(20, null) } }, slim);
+        Choose(session, moved);
+        Build(session).ShouldBe((1, 0));
+        ShouldBeMoved("dress_0.nif", 2);
+        ShouldBeMoved("dress_1.nif", 4);
+        ShouldBeMoved("boots_0.nif", 0);
+
+        var data = session.Records.Data;
+        var projects = BodySlideData.Of(data);
+        using var looking = new OutfitPreview(() => _mods.Tree.Path("cache"));
+        // the second time in the helper that built the first
+        for (var i = 0; i < 2; i++)
+        {
+            var preview = looking.Build(data, BuildPlan.BuildOf(projects, "b", moved, projects.Find(Dress)!)!);
+            preview.Keys.ShouldBe(["meshes/dress_0.nif", "meshes/dress_1.nif"], ignoreOrder: true);
+            preview.ShouldAllBe(m => m.Value.SequenceEqual(File.ReadAllBytes(Path.Combine(Mod, m.Key))));
+        }
+        Directory.EnumerateFileSystemEntries(_mods.Tree.Path("cache/previews")).ShouldBeEmpty();
+        Leftovers().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void OneLayerCanBeBuiltWithoutTheOthers()
+    {
+        var session = Open(Choices("Slim", Dress));
+        session.Edit(p => p with { Layers = [.. p.Layers, new RulesLayer("c", "Custom", EspWriter.Id) { Outfits = new() { Custom = new Dictionary<OutfitId, OutfitSettings> { [Boots] = new() } } }], Stack = [.. p.Stack, new LayerItem("c")] });
+        var builder = Builder(session);
+
+        builder.Build(builder.Status(Mod, "c"), Mod, cancel: TestContext.Current.CancellationToken).Built.ShouldBe(1);
+        Files().ShouldBe(["boots_0.nif", "boots_1.nif"]);
+        ShouldBeMoved("boots_1.nif", 0);
+        session.Edit(p => LayerOperations.Choose(p, "c", OutfitChoices.NoneCustom));
+
+        builder.Build(builder.Status(Mod, "b"), Mod, cancel: TestContext.Current.CancellationToken).ShouldSatisfyAllConditions(o => o.Built.ShouldBe(1), o => o.Removed.ShouldBe(0));
+        builder.Build(builder.Status(Mod, "c"), Mod, cancel: TestContext.Current.CancellationToken).Removed.ShouldBe(1);
+        Files().ShouldBe(["dress_0.nif", "dress_1.nif"]);
     }
 
     [Fact]
@@ -199,6 +244,8 @@ public sealed class OutfitBuilderTests : IDisposable
     }
 
     private static OutfitChoices Choices(string preset, params OutfitId[] outfits) => new() { Preset = new($"{preset}.xml", preset), Outfits = outfits.ToHashSet() };
+
+    private static OutfitChoices Custom(OutfitSettings dress, OutfitSettings boots) => new() { Custom = new Dictionary<OutfitId, OutfitSettings> { [Dress] = dress, [Boots] = boots } };
 
     private static void Choose(ProjectSession session, OutfitChoices choices) => session.Edit(p => LayerOperations.Choose(p, "b", choices));
 

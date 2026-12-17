@@ -17,6 +17,33 @@ public static class Ties
         return choices with { Outfits = choices.Outfits.Except(tie.Outfits.Select(o => o.Id)).Append(winner).ToHashSet() };
     }
 
+    /// <summary>The choices with each outfit picked winning over the others a chosen group has for its file, where one alone of them is picked.</summary>
+    /// <param name="data">What the modlist has.</param>
+    /// <param name="choices">The choices.</param>
+    /// <param name="picked">The outfits picked; those no chosen group has are passed over.</param>
+    /// <returns>The same choices when that changes nothing.</returns>
+    public static OutfitChoices Pick(BodySlideData data, OutfitChoices choices, IReadOnlySet<OutfitId> picked)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(choices);
+        ArgumentNullException.ThrowIfNull(picked);
+        var settled = choices.Groups.SelectMany(data.In).DistinctBy(o => o.Id).GroupBy(o => o.Output, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new OutfitsTied("", g.Key, [.. g])).Where(t => t.Outfits.Count > 1 && t.Outfits.Count(o => picked.Contains(o.Id)) == 1)
+            .Aggregate(choices, (c, t) => Settle(c, t, t.Outfits.Single(o => picked.Contains(o.Id)).Id));
+        return settled == choices ? choices : settled;
+    }
+
+    /// <summary>The choices without the winners no chosen group has any more.</summary>
+    /// <param name="data">What the modlist has.</param>
+    /// <param name="choices">The choices.</param>
+    public static OutfitChoices Grouped(BodySlideData data, OutfitChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(choices);
+        var grouped = choices.Groups.SelectMany(data.In).Select(o => o.Id).ToHashSet();
+        return choices.Outfits.IsSubsetOf(grouped) ? choices : choices with { Outfits = choices.Outfits.Where(grouped.Contains).ToHashSet() };
+    }
+
     /// <summary>The outfit of each tie whose project file is from the mod that wins over the others', as it would for a file they share; a tie within one
     /// mod is left out.</summary>
     /// <param name="data">The modlist's data.</param>

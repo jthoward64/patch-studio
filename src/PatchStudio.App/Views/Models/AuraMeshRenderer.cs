@@ -25,6 +25,7 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
     private Orbit _orbit = new();
     private (Avalonia.Point At, bool Pan)? _drag;
     private int _showing;
+    private bool _framed;
 
     // each image handed to Aura3D once, as color or as normals, for every part and model showing it; nodes taken out of the scene keep theirs
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<RgbaImage, Texture> _colors = [];
@@ -52,18 +53,18 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
         }
     }
 
-    public void Show(IReadOnlyList<RenderPart> parts)
+    public void Show(IReadOnlyList<RenderPart> parts, bool keepsView = false)
     {
         if (!_ready)
         {
             _pending = parts;
             return;
         }
-        _ = ShowAsync(parts, ++_showing);
+        _ = ShowAsync(parts, ++_showing, keepsView);
     }
 
     // the meshes of parts not shown are made off the UI thread, and shown only if no other parts were asked for meanwhile
-    private async Task ShowAsync(IReadOnlyList<RenderPart> parts, int showing)
+    private async Task ShowAsync(IReadOnlyList<RenderPart> parts, int showing, bool keepsView)
     {
         List<RenderPart> fresh = [.. parts.Where(p => !_meshes.Shows(p))];
         var made = fresh.Count == 0 ? null : await Task.Run(() =>
@@ -84,6 +85,12 @@ internal sealed class AuraMeshRenderer : IMeshRenderer
             return;
         }
         _meshes.Show(parts, made);
+        if (keepsView && _framed)
+        {
+            _view.RequestNextFrameRendering();
+            return;
+        }
+        _framed = _meshes.Any;
         var (min, max) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
         foreach (var part in parts)
         {

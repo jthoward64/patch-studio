@@ -12,7 +12,7 @@ public sealed class SlotTestTests
     [Fact]
     public void ASavedSlotNotOnOfferAddsNoSlotToTheOnesTakenTogether()
     {
-        var placeholder = FilterOffer.Placeholder(FilterKinds.UsesOnly, new SavedValue("99", "Nowhere"), missing: false).Test;
+        var placeholder = RecordOffer.Placeholder(FilterKinds.UsesOnly, new SavedValue("99", "Nowhere"), missing: false).Test;
 
         FilterKinds.UsesOnly.Together([new SlotTest(new HashSet<int> { 32 }, only: true), placeholder]).ShouldBeOfType<SlotTest>().Slots.ShouldBe([32]);
         FilterKinds.UsesOnly.Together([placeholder]).ShouldBeOfType<SlotTest>().Slots.ShouldBeEmpty();

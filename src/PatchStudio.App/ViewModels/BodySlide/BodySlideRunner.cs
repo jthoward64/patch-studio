@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive;
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Export;
@@ -13,50 +14,84 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.BodySlide;
 
-/// <summary>Adds BodySlide layers to a project, changes what they have built, and builds it.</summary>
+/// <summary>Adds BodySlide layers to a project and builds what they have built.</summary>
 /// <param name="session">The open project; null while it opens.</param>
 /// <param name="change">Runs a change to the project.</param>
 /// <param name="working">Where the work reports how far it is, and null once it ends.</param>
 /// <param name="problems">Shows what went wrong.</param>
 /// <param name="watch">Moves the project to the modlist as it is now.</param>
-/// <param name="questions">What it asks the user.</param>
+/// <param name="notice">Tells of outfits that were not built.</param>
 /// <param name="folder">Finds the mod the files go into.</param>
 /// <param name="cache">Where runs' folders are made.</param>
 /// <param name="built">Told once files were built.</param>
+/// <param name="activate">Makes a layer the active one.</param>
 internal sealed class BodySlideRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
     IObserver<BusyWork?> working,
     Action<string[]> problems,
     ModlistWatch watch,
-    BodySlideQuestions questions,
+    Interaction<NoticeList, Unit> notice,
     BuiltModFolder folder,
     Func<string> cache,
-    Action built)
+    Action built,
+    Func<string, Task> activate)
 {
     /// <summary>Where its runs' folders are made unless told otherwise.</summary>
     public static string DefaultCache => Path.Combine(CacheFolder.Root, "bodyslide");
 
-    /// <summary>Asks what to build, then adds a layer for it.</summary>
-    public async Task AddAsync()
+    /// <summary>Adds a layer with nothing chosen yet, for the BodySlide view to fill.</summary>
+    /// <param name="custom">Whether it has outfits with settings of their own rather than groups.</param>
+    public async Task AddAsync(bool custom = false)
     {
-        if (await ChosenAsync(OutfitChoices.None).ConfigureAwait(true) is { } choices)
+        if (session() is not { } open)
         {
-            await change((s, p) => s.AddLayer(id => new RulesLayer(id, "BodySlide", EspWriter.Id) { Outfits = choices }, p)).ConfigureAwait(true);
+            return;
         }
+        bool any;
+        working.OnNext(new BusyWork(Strings.BodySlideReading, null));
+        try
+        {
+            any = await Task.Run(() => BodySlideData.Of(open.Records.Data).Outfits.Count > 0).ConfigureAwait(true);
+        }
+        finally
+        {
+            working.OnNext(null);
+        }
+        if (!any)
+        {
+            problems([Strings.BodySlideNoOutfits]);
+            return;
+        }
+        await AddLayerAsync(custom ? OutfitChoices.NoneCustom : OutfitChoices.None).ConfigureAwait(true);
     }
 
-    /// <summary>Asks again what a layer has built.</summary>
-    public async Task ChooseAsync(string layer)
+    /// <summary>Puts outfits of a layer, as the project has them built, into the topmost custom layer above it, or a new one, and makes that the active one.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="outfits">The outfits.</param>
+    public async Task CustomizeAsync(string layer, IReadOnlyCollection<OutfitId> outfits)
     {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Outfits is { } before && await ChosenAsync(before).ConfigureAwait(true) is { } choices && choices != before)
+        if (session() is not { } open)
         {
-            await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, choices), p)).ConfigureAwait(true);
+            return;
         }
+        var (data, project) = (BodySlideData.Of(open.Records.Data), open.Project);
+        var custom = project.Layers.Where(l => l.Outfits?.Custom is not null).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        if (StackOrder.Layers(project.Stack).Select(l => l.Layer).SkipWhile(l => l != layer).LastOrDefault(custom.Contains) is { } above)
+        {
+            await change((s, p) => s.Edit(now => CustomOutfits.Add(now, data, above, outfits), p)).ConfigureAwait(true);
+            await activate(above).ConfigureAwait(true);
+            return;
+        }
+        await AddLayerAsync(new() { Custom = outfits.ToDictionary(o => o, o => CustomOutfits.SettingsOf(project, data, o)) }).ConfigureAwait(true);
     }
+
+    private Task AddLayerAsync(OutfitChoices choices) => change((s, p) =>
+        s.AddLayer(id => new RulesLayer(id, choices.Custom is null ? "BodySlide" : Strings.BodySlideCustomName, EspWriter.Id) { Outfits = choices }, p));
 
     /// <summary>Builds what the project's BodySlide layers are missing.</summary>
-    public async Task BuildAsync()
+    /// <param name="layer">The ID of the only layer to build; null for all.</param>
+    public async Task BuildAsync(string? layer = null)
     {
         if (session() is not { } asked || await folder.FindAsync(asked).ConfigureAwait(true) is not { } mod)
         {
@@ -73,7 +108,7 @@ internal sealed class BodySlideRunner(
             }
             work.Say(Strings.BodySlideReading);
             var builder = new OutfitBuilder(open, cache());
-            var status = await Task.Run(() => builder.Status(mod), cancel.Token).ConfigureAwait(true);
+            var status = await Task.Run(() => layer is null ? builder.Status(mod) : builder.Status(mod, layer), cancel.Token).ConfigureAwait(true);
             var total = status.Todo.Count;
             var building = true;
             void Say(int done)
@@ -102,7 +137,7 @@ internal sealed class BodySlideRunner(
             ];
             if (lines.Length > 0)
             {
-                await questions.Notice.Handle(new NoticeList(Strings.BodySlideFailedTitle, Formats.Format(Formats.BodySlideFailedIntro, lines.Length, outcome.Built), lines)).ConfigureAwait(true);
+                await notice.Handle(new NoticeList(Strings.BodySlideFailedTitle, Formats.Format(Formats.BodySlideFailedIntro, lines.Length, outcome.Built), lines)).ConfigureAwait(true);
             }
         }
         catch (OperationCanceledException)
@@ -159,28 +194,4 @@ internal sealed class BodySlideRunner(
 
     // a problem of each of thousands of outfits is not a tooltip
     private const int Listed = 6;
-
-    private async Task<OutfitChoices?> ChosenAsync(OutfitChoices before)
-    {
-        if (session() is not { } open)
-        {
-            return null;
-        }
-        BodySlideViewModel asked;
-        working.OnNext(new BusyWork(Strings.BodySlideReading, null));
-        try
-        {
-            asked = await Task.Run(() => new BodySlideViewModel(open.Records.Data, BodySlideData.Of(open.Records.Data), before)).ConfigureAwait(true);
-        }
-        finally
-        {
-            working.OnNext(null);
-        }
-        if (asked.Outfits.Count == 0)
-        {
-            problems([Strings.BodySlideNoOutfits]);
-            return null;
-        }
-        return await questions.Choices.Handle(asked).ConfigureAwait(true) ? asked.Choices : null;
-    }
 }

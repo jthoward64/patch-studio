@@ -40,12 +40,12 @@ public sealed partial class SearchTipTests
             FilterOffer[] offers =
             [
                 .. read.SelectMany(f => f.Offers),
-                new(FilterKinds.Plugin, "Skyrim.esm", ModKey.FromFileName("Skyrim.esm"), Anything.Test),
-                new(FilterKinds.Framework, "KID", "KID", Anything.Test),
-                new(FilterKinds.Outfit, "GuardOutfit", "GuardOutfit", Anything.Test),
-                new(FilterKinds.Race, "Nord (NordRace)", "NordRace", Anything.Test, terms: ["Nord (NordRace)", "Nord", "NordRace"]),
-                new(FilterKinds.Keyword, "ArmorHeavy", "ArmorHeavy", Anything.Test),
-                new(FilterKinds.Traits, "SAKR", "SAKR", Anything.Test),
+                new RecordOffer(FilterKinds.Plugin, "Skyrim.esm", ModKey.FromFileName("Skyrim.esm"), Anything.Test),
+                new RecordOffer(FilterKinds.Framework, "KID", "KID", Anything.Test),
+                new RecordOffer(FilterKinds.Outfit, "GuardOutfit", "GuardOutfit", Anything.Test),
+                new RecordOffer(FilterKinds.Race, "Nord (NordRace)", "NordRace", Anything.Test, terms: ["Nord (NordRace)", "Nord", "NordRace"]),
+                new RecordOffer(FilterKinds.Keyword, "ArmorHeavy", "ArmorHeavy", Anything.Test),
+                new RecordOffer(FilterKinds.Traits, "SAKR", "SAKR", Anything.Test),
             ];
 
             List<string> examples = [.. ExampleRegex().Matches(Strings.RecordsSearchTip).Select(m => m.Value.TrimEnd('.'))];

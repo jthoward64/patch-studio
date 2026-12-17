@@ -4621,22 +4621,13 @@
     <value>{0} : laissé tel quel, car il a été modifié après sa génération par PatchStudio ; supprimez-le du mod et relancez la génération pour le remplacer</value>
   </data>
   <data name="BodySlideAdd" xml:space="preserve">
-    <value>Ajouter une couche BodySlide…</value>
+    <value>Ajouter une couche BodySlide</value>
   </data>
   <data name="BodySlideAddTip" xml:space="preserve">
-    <value>Choisir les tenues que BodySlide génère dans une nouvelle couche</value>
-  </data>
-  <data name="BodySlideChoose" xml:space="preserve">
-    <value>Choisir les tenues…</value>
+    <value>Ajouter une couche de tenues que BodySlide génère</value>
   </data>
   <data name="BodySlideBuild" xml:space="preserve">
     <value>Générer les tenues</value>
-  </data>
-  <data name="BodySlideTitle" xml:space="preserve">
-    <value>Tenues BodySlide</value>
-  </data>
-  <data name="BodySlideSave" xml:space="preserve">
-    <value>_Enregistrer</value>
   </data>
   <data name="BodySlidePreset" xml:space="preserve">
     <value>Préréglage</value>
@@ -4660,22 +4651,10 @@
     <value>Conflits ({0})</value>
   </data>
   <data name="BodySlideSearch" xml:space="preserve">
-    <value>Rechercher des tenues</value>
-  </data>
-  <data name="BodySlideOnlyChosen" xml:space="preserve">
-    <value>Choisies _uniquement</value>
-  </data>
-  <data name="BodySlideInGroup" xml:space="preserve">
-    <value>Dans un groupe choisi</value>
+    <value>Rechercher par nom ou fichier</value>
   </data>
   <data name="BodySlideZaps" xml:space="preserve">
     <value>Zaps</value>
-  </data>
-  <data name="BodySlideZapsHint" xml:space="preserve">
-    <value>Coché retire la partie, décoché la conserve, un tiret laisse le préréglage décider.</value>
-  </data>
-  <data name="BodySlideZapsNone" xml:space="preserve">
-    <value>La tenue sélectionnée n’a aucun zap à régler.</value>
   </data>
   <data name="BodySlideConflictsIntro" xml:space="preserve">
     <value>Ces tenues génèrent le même fichier. Choisissez-en une pour chacun.</value>
@@ -5426,5 +5405,134 @@
   </data>
   <data name="PluginUsesDrop" xml:space="preserve">
     <value>_Abandonner l’exécution</value>
+    </data>
+  <data name="OutfitInLayer" xml:space="preserve">
+    <value>Dans cette couche</value>
+  </data>
+  <data name="OutfitNotInLayer" xml:space="preserve">
+    <value>Pas dans cette couche</value>
+  </data>
+  <data name="OutfitTied" xml:space="preserve">
+    <value>En conflit</value>
+  </data>
+  <data name="OutfitNotTied" xml:space="preserve">
+    <value>Sans conflit</value>
+  </data>
+  <data name="OutfitInGroup" xml:space="preserve">
+    <value>Dans le groupe</value>
+  </data>
+  <data name="OutfitNotInGroup" xml:space="preserve">
+    <value>Pas dans le groupe</value>
+  </data>
+  <data name="OutfitSupports" xml:space="preserve">
+    <value>Prend en charge le préréglage</value>
+  </data>
+  <data name="OutfitNotSupports" xml:space="preserve">
+    <value>Ne prend pas en charge le préréglage</value>
+  </data>
+  <data name="OutfitPresets" xml:space="preserve">
+    <value>Préréglages pris en charge</value>
+  </data>
+  <data name="OutfitFile" xml:space="preserve">
+    <value>Fichier</value>
+  </data>
+  <data name="OutfitBuilds" xml:space="preserve">
+    <value>Génère</value>
+  </data>
+  <data name="OutfitsSummary" xml:space="preserve">
+    <value>{0} tenues</value>
+  </data>
+  <data name="OutfitsFiltersTip" xml:space="preserve">
+    <value>Filtrer les tenues</value>
+  </data>
+  <data name="OutfitsPick" xml:space="preserve">
+    <value>_Utiliser dans les conflits</value>
+  </data>
+  <data name="OutfitsPickTip" xml:space="preserve">
+    <value>Générer celles-ci à la place des autres de cette couche qui écrivent les mêmes fichiers</value>
+  </data>
+  <data name="BodySlideGroupSearch" xml:space="preserve">
+    <value>Rechercher des groupes</value>
+  </data>
+  <data name="InspectorNoRecord" xml:space="preserve">
+    <value>Seuls les enregistrements ont des champs à inspecter.</value>
+  </data>
+  <data name="BodySlidePickPreset" xml:space="preserve">
+    <value>Choisir un préréglage</value>
+  </data>
+  <data name="BodySlideAddBatch" xml:space="preserve">
+    <value>Couche par _groupes</value>
+  </data>
+  <data name="BodySlideAddBatchTip" xml:space="preserve">
+    <value>Des groupes entiers de tenues avec un seul préréglage</value>
+  </data>
+  <data name="BodySlideAddCustom" xml:space="preserve">
+    <value>Couche _personnalisée</value>
+  </data>
+  <data name="BodySlideAddCustomTip" xml:space="preserve">
+    <value>Des tenues individuelles, chacune avec son préréglage, ses curseurs et ses zaps</value>
+  </data>
+  <data name="BodySlideCustomName" xml:space="preserve">
+    <value>BodySlide personnalisé</value>
+  </data>
+  <data name="BodySlideBuildAll" xml:space="preserve">
+    <value>Générer toutes les tenues</value>
+  </data>
+  <data name="BodySlideOwnShape" xml:space="preserve">
+    <value>Forme propre à la tenue</value>
+  </data>
+  <data name="OutfitsCustomize" xml:space="preserve">
+    <value>_Personnaliser</value>
+  </data>
+  <data name="OutfitsCustomizeTip" xml:space="preserve">
+    <value>Mettre celles-ci dans une couche personnalisée, avec leur préréglage actuel</value>
+  </data>
+  <data name="OutfitsAdd" xml:space="preserve">
+    <value>_Ajouter à la couche</value>
+  </data>
+  <data name="OutfitsRemove" xml:space="preserve">
+    <value>_Retirer de la couche</value>
+  </data>
+  <data name="OutfitSettingsEmpty" xml:space="preserve">
+    <value>Sélectionnez une tenue pour régler son préréglage, ses curseurs et ses zaps.</value>
+  </data>
+  <data name="OutfitSettingsMissing" xml:space="preserve">
+    <value>Cette couche ne génère pas cette tenue.</value>
+  </data>
+  <data name="OutfitSettingsSeveral" xml:space="preserve">
+    <value>Les modifications s’appliquent aux {0} tenues sélectionnées de cette couche.</value>
+  </data>
+  <data name="OutfitSettingsReset" xml:space="preserve">
+    <value>_Tout réinitialiser</value>
+  </data>
+  <data name="OutfitSettingsResetTip" xml:space="preserve">
+    <value>Remettre tous les curseurs et zaps au préréglage</value>
+  </data>
+  <data name="OutfitSettingsResetOne" xml:space="preserve">
+    <value>Revenir au préréglage</value>
+  </data>
+  <data name="OutfitSliders" xml:space="preserve">
+    <value>Curseurs</value>
+  </data>
+  <data name="OutfitSlidersSet" xml:space="preserve">
+    <value>Modifiés uniquement</value>
+  </data>
+  <data name="OutfitSlidersSearch" xml:space="preserve">
+    <value>Rechercher des curseurs</value>
+  </data>
+  <data name="OutfitLowWeight" xml:space="preserve">
+    <value>Poids 0</value>
+  </data>
+  <data name="OutfitHighWeight" xml:space="preserve">
+    <value>Poids 100</value>
+  </data>
+  <data name="OutfitNoZaps" xml:space="preserve">
+    <value>Cette tenue n’a pas de zaps.</value>
+  </data>
+  <data name="OutfitZapTip" xml:space="preserve">
+    <value>Coché : cette partie est retirée</value>
+  </data>
+  <data name="ModelWeight" xml:space="preserve">
+    <value>Poids {0}</value>
   </data>
 </root>

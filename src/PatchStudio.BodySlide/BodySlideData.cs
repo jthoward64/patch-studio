@@ -45,6 +45,9 @@ public sealed class BodySlideData
     /// <returns>The outfit; null when the modlist does not have it.</returns>
     public Outfit? Find(OutfitId id) => _byId.GetValueOrDefault(id);
 
+    /// <returns>The preset; null when the modlist does not have it.</returns>
+    public Preset? Find(PresetId? id) => Presets.FirstOrDefault(p => p.Id == id);
+
     /// <returns>Whether there is such a group.</returns>
     public bool Has(string group) => _groups.ContainsKey(group);
 
@@ -53,6 +56,18 @@ public sealed class BodySlideData
 
     /// <returns>The folder BodySlide keeps its projects in for a game, relative to the data folder.</returns>
     public static string FolderOf(GameRelease release) => release.ToCategory() == GameCategory.Skyrim ? "CalienteTools/BodySlide" : "Tools/BodySlide";
+
+    /// <summary>Reads the sliders of an outfit, which are too many to keep for each.</summary>
+    /// <param name="data">The modlist's data.</param>
+    /// <param name="outfit">The outfit.</param>
+    /// <returns>Those the user can move, as the outfit orders them.</returns>
+    public static IReadOnlyList<Slider> SlidersOf(GameData data, OutfitId outfit)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(outfit);
+        return data.TryGet($"{FolderOf(data.Source.Release)}/SliderSets/{outfit.File}", out var file) && SliderXml.Read(() => data.OpenRead(file), "SliderSetInfo") is { } root
+            ? OutfitReader.Sliders(root, outfit.Name) : [];
+    }
 
     /// <summary>Reads it once for the data, as <see cref="Read"/>.</summary>
     public static BodySlideData Of(GameData data) => Known.GetValue(data, static d => Read(d));

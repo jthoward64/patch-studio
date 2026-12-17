@@ -250,6 +250,9 @@ internal static class Formats
     public static readonly CompositeFormat LayerOfferIntro = CompositeFormat.Parse(Strings.LayerOfferIntro);
 
     public static readonly CompositeFormat BodySlideConflictsCount = CompositeFormat.Parse(Strings.BodySlideConflictsCount);
+    public static readonly CompositeFormat OutfitSettingsSeveral = CompositeFormat.Parse(Strings.OutfitSettingsSeveral);
+    public static readonly CompositeFormat ModelWeight = CompositeFormat.Parse(Strings.ModelWeight);
+    public static readonly CompositeFormat OutfitsSummary = CompositeFormat.Parse(Strings.OutfitsSummary);
     public static readonly CompositeFormat BodySlideSummary = CompositeFormat.Parse(Strings.BodySlideSummary);
     public static readonly CompositeFormat BodySlidePresetGone = CompositeFormat.Parse(Strings.BodySlidePresetGone);
     public static readonly CompositeFormat BodySlideGroupGone = CompositeFormat.Parse(Strings.BodySlideGroupGone);

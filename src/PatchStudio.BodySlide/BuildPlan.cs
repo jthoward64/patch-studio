@@ -28,26 +28,65 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
             {
                 continue;
             }
-            var preset = PresetOf(data, layer.Id, choices, problems);
+            Tell(data, layer.Id, choices, problems);
             var above = all.Skip(at + 1).Where(l => l.Outfits is null).SelectMany(l => (files?.Invoke(l) ?? l.Files).List.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var (output, outfit) in Chosen(data, layer.Id, choices, problems))
             {
-                builds[output] = outfit is { Mesh: not null } && preset is not null
-                    ? new OutfitBuild(layer.Id, outfit, preset, choices.Morphs, Zaps(outfit, choices)) { Above = above }
-                    : null;
+                builds[output] = outfit is null ? null : BuildOf(data, layer.Id, choices, outfit) is { } build ? build with { Above = above } : null;
             }
         }
         return new([.. builds.Values.OfType<OutfitBuild>().Where(b => b.Files.Any()).OrderBy(b => b.Outfit.Output, StringComparer.OrdinalIgnoreCase)], [.. builds.Where(b => b.Value is null).Select(b => b.Key)], problems);
     }
 
-    private static Preset? PresetOf(BodySlideData data, string layer, OutfitChoices choices, List<BuildProblem> problems)
+    /// <summary>One outfit as a layer has it built, whatever else writes its files.</summary>
+    /// <param name="data">What the modlist has.</param>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="choices">The layer's choices, the outfit among them.</param>
+    /// <param name="outfit">The outfit.</param>
+    /// <returns>Null when it cannot be built.</returns>
+    public static OutfitBuild? BuildOf(BodySlideData data, string layer, OutfitChoices choices, Outfit outfit)
     {
-        var preset = choices.Preset is { } chosen ? data.Presets.FirstOrDefault(p => p.Id == chosen) : null;
-        if (preset is null && (choices.Groups.Count > 0 || choices.Outfits.Count > 0))
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(choices);
+        ArgumentNullException.ThrowIfNull(outfit);
+        if (outfit.Mesh is null)
         {
-            problems.Add(choices.Preset is { } gone ? new PresetGone(layer, gone) : new NoPreset(layer));
+            return null;
         }
-        return preset;
+        if (choices.Custom is null)
+        {
+            return data.Find(choices.Preset) is { } shape ? new(layer, outfit, shape, choices.Morphs, new Dictionary<string, bool>()) : null;
+        }
+        var settings = choices.Custom[outfit.Id];
+        return (settings.Preset is null ? Preset.None : data.Find(settings.Preset)) is { } preset
+            ? new(layer, outfit, With(preset, settings.Sliders), settings.Morphs, Zaps(outfit, settings))
+            : null;
+    }
+
+    // the preset itself where nothing is set, as many outfits share it
+    private static Preset With(Preset preset, IReadOnlyDictionary<string, SliderValue> sliders)
+    {
+        if (sliders.Count == 0)
+        {
+            return preset;
+        }
+        var all = new Dictionary<string, SliderValue>(preset.Sliders, StringComparer.Ordinal);
+        foreach (var (name, value) in sliders)
+        {
+            all[name] = value.Over(all.GetValueOrDefault(name));
+        }
+        return preset with { Sliders = all };
+    }
+
+    private static void Tell(BodySlideData data, string layer, OutfitChoices choices, List<BuildProblem> problems)
+    {
+        var any = choices.Groups.Count > 0 || choices.Outfits.Count > 0;
+        if (choices.Preset is null && any)
+        {
+            problems.Add(new NoPreset(layer));
+        }
+        var presets = choices.Custom?.Values.Select(s => s.Preset) ?? (any ? [choices.Preset] : []);
+        problems.AddRange(presets.OfType<PresetId>().Distinct().Where(p => data.Find(p) is null).OrderBy(p => p.Name, StringComparer.Ordinal).Select(p => new PresetGone(layer, p)));
     }
 
     // the outfit a layer has for each output; null where it has several and none wins
@@ -55,7 +94,8 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
     {
         problems.AddRange(choices.Groups.Where(g => !data.Has(g)).Order(StringComparer.Ordinal).Select(g => new GroupGone(layer, g)));
         var single = new List<Outfit>();
-        foreach (var id in choices.Outfits)
+        var picked = choices.Custom?.Keys.ToHashSet() ?? choices.Outfits;
+        foreach (var id in picked)
         {
             if (data.Find(id) is { } outfit)
             {
@@ -69,7 +109,7 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
         var chosen = new List<(string, Outfit?)>();
         foreach (var output in single.Concat(choices.Groups.SelectMany(data.In)).DistinctBy(o => o.Id).GroupBy(o => o.Output, StringComparer.OrdinalIgnoreCase))
         {
-            var first = output.Where(o => choices.Outfits.Contains(o.Id)).ToList();
+            var first = output.Where(o => picked.Contains(o.Id)).ToList();
             var candidates = first.Count > 0 ? first : [.. output];
             if (candidates.Count > 1)
             {
@@ -92,8 +132,6 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
     }
 
     // a zap the outfit has no longer is passed over
-    private static Dictionary<string, bool> Zaps(Outfit outfit, OutfitChoices choices) =>
-        choices.Zaps.TryGetValue(outfit.Id, out var set)
-            ? outfit.Zaps.Where(z => set.ContainsKey(z.Name)).ToDictionary(z => z.Name, z => set[z.Name], StringComparer.Ordinal)
-            : [];
+    private static Dictionary<string, bool> Zaps(Outfit outfit, OutfitSettings settings) =>
+        outfit.Zaps.Where(z => settings.Zaps.ContainsKey(z.Name)).ToDictionary(z => z.Name, z => settings.Zaps[z.Name], StringComparer.Ordinal);
 }

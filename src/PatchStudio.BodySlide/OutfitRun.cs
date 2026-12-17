@@ -4,11 +4,9 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Mutagen.Bethesda;
 using PatchStudio.BodySlide.Helper;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Tools;
-using PatchStudio.VirtualFolder;
 
 namespace PatchStudio.BodySlide;
 
@@ -18,8 +16,6 @@ namespace PatchStudio.BodySlide;
 /// <param name="helper">The helper; null for PatchStudio's own.</param>
 public sealed class OutfitRun(GameData data, string cache, string? helper = null)
 {
-    private static readonly string Program = Path.Combine(AppContext.BaseDirectory, "PatchStudio.BodySlide.Helper" + (OperatingSystem.IsWindows() ? ".exe" : ""));
-
     private static readonly Lazy<string> Code = new(() =>
     {
         using var library = File.OpenRead(Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "patchstudio-bodyslide.dll" : "libpatchstudio-bodyslide.so"));
@@ -28,8 +24,6 @@ public sealed class OutfitRun(GameData data, string cache, string? helper = null
 
     /// <summary>Tells BodySlide's code from any other version of it, which may build differently.</summary>
     public static string Version => Code.Value;
-
-    private readonly string _root = BodySlideData.FolderOf(data.Source.Release);
 
     /// <param name="builds">The outfits.</param>
     /// <param name="output">The folder to write into, as if it were the data folder.</param>
@@ -42,7 +36,7 @@ public sealed class OutfitRun(GameData data, string cache, string? helper = null
         ArgumentNullException.ThrowIfNull(builds);
         var done = new Dictionary<OutfitBuild, string?>();
         var asked = new Queue<IReadOnlyList<OutfitBuild>>();
-        asked.Enqueue([.. builds.Where(b => Request(b) is not null)]);
+        asked.Enqueue([.. builds.Where(b => BuildRequests.Of(data, b) is not null)]);
         while (asked.TryDequeue(out var some))
         {
             if (some.Count == 0)
@@ -78,10 +72,10 @@ public sealed class OutfitRun(GameData data, string cache, string? helper = null
             var (request, log) = (Path.Combine(run, "request"), Path.Combine(run, "log"));
             using (var file = File.Create(request))
             {
-                JsonSerializer.Serialize(file, new BuildRequest(data.Source.Release.ToCategory() == GameCategory.Fallout4, $"{_root}/ShapeData", output, [.. builds.Select(b => Request(b)!)]), BuildRequestJson.Default.BuildRequest);
+                JsonSerializer.Serialize(file, BuildRequests.Of(data, output, [.. builds.Select(b => BuildRequests.Of(data, b)!)]), BuildRequestJson.Default.BuildRequest);
             }
             var (exit, printed) = ToolProcess.Run(
-                new ToolCommand(helper ?? Program, [request, log], run) { Environment = new Dictionary<string, string?> { [AppRuntime.Variable] = AppRuntime.Root } },
+                BuildRequests.Helper(helper, [request, log], run),
                 _ =>
                 {
                     started(Read(log).Count(l => l[0] == "start"));
@@ -118,18 +112,5 @@ public sealed class OutfitRun(GameData data, string cache, string? helper = null
         using var file = new StreamReader(new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
         var text = file.ReadToEnd();
         return [.. text[..(text.LastIndexOf('\n', StringComparison.Ordinal) + 1)].Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r').Split(' ', 3))];
-    }
-
-    // null when its slider set file is gone
-    private RequestedOutfit? Request(OutfitBuild build)
-    {
-        var outfit = build.Outfit;
-        if (data.LoosePath($"{_root}/SliderSets/{outfit.Id.File}") is not { } project)
-        {
-            return null;
-        }
-        var files = outfit.Data.Prepend(outfit.Mesh!).Select(f => (Path: f, Real: data.LoosePath(f))).Where(f => f.Real is not null)
-            .DistinctBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(f => f.Path, f => f.Real!);
-        return new(project, outfit.Id.Name, outfit.Output, files, build.Preset.Sliders.ToDictionary(s => s.Key, s => new RequestedSlider(s.Value.Small, s.Value.Big)), build.Zaps, build.Morphs);
     }
 }

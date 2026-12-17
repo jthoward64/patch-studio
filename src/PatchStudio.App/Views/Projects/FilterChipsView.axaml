@@ -1,0 +1,34 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:f="using:PatchStudio.ViewModels.Projects.Filters"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:c="using:PatchStudio.Views.Controls"
+             x:Class="PatchStudio.Views.Projects.FilterChipsView"
+             x:DataType="f:ChipFilters">
+  <!-- every row shown passes every chip -->
+  <DockPanel IsVisible="{Binding HasChips}">
+    <Button Name="ClearFilters" DockPanel.Dock="Right" VerticalAlignment="Top" Theme="{DynamicResource BorderlessButton}" Content="{x:Static res:Strings.RecordsClearFilters}"
+            Command="{Binding ClearAll}" />
+    <ItemsControl Name="FilterChips" ItemsSource="{Binding Chips}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="f:FilterChip">
+          <c:Chip Classes="filter" IsNegated="{Binding IsNegated}" RemoveCommand="{Binding Remove}" RemoveName="{x:Static res:Strings.ChipRemove}">
+            <StackPanel Orientation="Horizontal">
+              <!-- clicking turns a chip that can be around -->
+              <Button Name="Flip" Theme="{DynamicResource BorderlessButton}" Padding="2,0" MinHeight="0" Content="{Binding Text}" Command="{Binding Flip}"
+                      IsHitTestVisible="{Binding Kind.Negatable}" ToolTip.Tip="{Binding FlipName}" AutomationProperties.Name="{Binding Text}" />
+              <TextBlock Classes="caution" ToolTip.Tip="{Binding Missing}" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </c:Chip>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </DockPanel>
+</UserControl>

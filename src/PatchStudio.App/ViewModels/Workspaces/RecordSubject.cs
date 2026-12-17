@@ -20,11 +20,13 @@ internal sealed class RecordSubject(RecordKind kind, RecordSummary record, Proje
 {
     public object Key { get; } = (kind, record.FormKey);
 
+    public object? Look => null;
+
     public string Name => record.Name ?? record.EditorId ?? record.FormKey.ToString();
 
     public string Title => record.Name is { Length: > 0 } name ? $"{name}  {record.FormKey}" : $"{record.EditorId}  {record.FormKey}";
 
-    public Task<InspectedRecord> InspectAsync() => queries.InspectAsync(kind, record);
+    public async Task<InspectedRecord?> InspectAsync() => await queries.InspectAsync(kind, record).ConfigureAwait(false);
 
     public Task<RecordPreviews> PreviewAsync() => queries.PreviewAsync(kind, record);
 
@@ -33,6 +35,8 @@ internal sealed class RecordSubject(RecordKind kind, RecordSummary record, Proje
     public Task<IReadOnlyList<ModelFile>> MeshesAsync() => queries.MeshFilesAsync(kind, record);
 
     public Task<IReadOnlyList<ModelFile>> BodyAsync() => queries.BodyFilesAsync(kind, record);
+
+    public Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file, bool skin) => queries.DrawAsync(file, skin);
 
     public Task<IReadOnlyList<RenderPart>> RaysAsync(MaleFemaleGender sex) => queries.RaysAsync(kind, record, sex);
 

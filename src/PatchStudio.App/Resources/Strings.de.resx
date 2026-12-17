@@ -4621,22 +4621,13 @@
     <value>{0}: unverändert gelassen, da die Datei nach dem Erstellen durch PatchStudio geändert wurde; löschen Sie sie aus der Mod und erstellen Sie erneut, um sie zu ersetzen</value>
   </data>
   <data name="BodySlideAdd" xml:space="preserve">
-    <value>BodySlide-Ebene hinzufügen…</value>
+    <value>BodySlide-Ebene hinzufügen</value>
   </data>
   <data name="BodySlideAddTip" xml:space="preserve">
-    <value>Outfits wählen, die BodySlide in eine neue Ebene baut</value>
-  </data>
-  <data name="BodySlideChoose" xml:space="preserve">
-    <value>Outfits wählen…</value>
+    <value>Eine Ebene mit Outfits hinzufügen, die BodySlide baut</value>
   </data>
   <data name="BodySlideBuild" xml:space="preserve">
     <value>Outfits bauen</value>
-  </data>
-  <data name="BodySlideTitle" xml:space="preserve">
-    <value>BodySlide-Outfits</value>
-  </data>
-  <data name="BodySlideSave" xml:space="preserve">
-    <value>_Speichern</value>
   </data>
   <data name="BodySlidePreset" xml:space="preserve">
     <value>Preset</value>
@@ -4660,22 +4651,10 @@
     <value>Konflikte ({0})</value>
   </data>
   <data name="BodySlideSearch" xml:space="preserve">
-    <value>Outfits suchen</value>
-  </data>
-  <data name="BodySlideOnlyChosen" xml:space="preserve">
-    <value>_Nur gewählte</value>
-  </data>
-  <data name="BodySlideInGroup" xml:space="preserve">
-    <value>In einer gewählten Gruppe</value>
+    <value>Nach Name oder Datei suchen</value>
   </data>
   <data name="BodySlideZaps" xml:space="preserve">
     <value>Zaps</value>
-  </data>
-  <data name="BodySlideZapsHint" xml:space="preserve">
-    <value>Angehakt entfernt den Teil, nicht angehakt behält ihn, ein Strich überlässt es dem Preset.</value>
-  </data>
-  <data name="BodySlideZapsNone" xml:space="preserve">
-    <value>Das ausgewählte Outfit hat keine einstellbaren Zaps.</value>
   </data>
   <data name="BodySlideConflictsIntro" xml:space="preserve">
     <value>Diese Outfits bauen dieselbe Datei. Je eines wählen.</value>
@@ -5426,5 +5405,134 @@
   </data>
   <data name="PluginUsesDrop" xml:space="preserve">
     <value>Lauf _verwerfen</value>
+    </data>
+  <data name="OutfitInLayer" xml:space="preserve">
+    <value>In dieser Ebene</value>
+  </data>
+  <data name="OutfitNotInLayer" xml:space="preserve">
+    <value>Nicht in dieser Ebene</value>
+  </data>
+  <data name="OutfitTied" xml:space="preserve">
+    <value>Im Konflikt</value>
+  </data>
+  <data name="OutfitNotTied" xml:space="preserve">
+    <value>Nicht im Konflikt</value>
+  </data>
+  <data name="OutfitInGroup" xml:space="preserve">
+    <value>In Gruppe</value>
+  </data>
+  <data name="OutfitNotInGroup" xml:space="preserve">
+    <value>Nicht in Gruppe</value>
+  </data>
+  <data name="OutfitSupports" xml:space="preserve">
+    <value>Unterstützt Preset</value>
+  </data>
+  <data name="OutfitNotSupports" xml:space="preserve">
+    <value>Unterstützt Preset nicht</value>
+  </data>
+  <data name="OutfitPresets" xml:space="preserve">
+    <value>Unterstützte Presets</value>
+  </data>
+  <data name="OutfitFile" xml:space="preserve">
+    <value>Datei</value>
+  </data>
+  <data name="OutfitBuilds" xml:space="preserve">
+    <value>Baut</value>
+  </data>
+  <data name="OutfitsSummary" xml:space="preserve">
+    <value>{0} Outfits</value>
+  </data>
+  <data name="OutfitsFiltersTip" xml:space="preserve">
+    <value>Outfits filtern</value>
+  </data>
+  <data name="OutfitsPick" xml:space="preserve">
+    <value>In Konflikten _verwenden</value>
+  </data>
+  <data name="OutfitsPickTip" xml:space="preserve">
+    <value>Diese statt anderer dieser Ebene bauen, die dieselben Dateien schreiben</value>
+  </data>
+  <data name="BodySlideGroupSearch" xml:space="preserve">
+    <value>Gruppen suchen</value>
+  </data>
+  <data name="InspectorNoRecord" xml:space="preserve">
+    <value>Nur Datensätze haben Felder zum Untersuchen.</value>
+  </data>
+  <data name="BodySlidePickPreset" xml:space="preserve">
+    <value>Preset wählen</value>
+  </data>
+  <data name="BodySlideAddBatch" xml:space="preserve">
+    <value>_Gruppenebene</value>
+  </data>
+  <data name="BodySlideAddBatchTip" xml:space="preserve">
+    <value>Ganze Gruppen von Outfits mit einem Preset</value>
+  </data>
+  <data name="BodySlideAddCustom" xml:space="preserve">
+    <value>_Eigene Ebene</value>
+  </data>
+  <data name="BodySlideAddCustomTip" xml:space="preserve">
+    <value>Einzelne Outfits, jedes mit eigenem Preset, Reglern und Zaps</value>
+  </data>
+  <data name="BodySlideCustomName" xml:space="preserve">
+    <value>BodySlide eigen</value>
+  </data>
+  <data name="BodySlideBuildAll" xml:space="preserve">
+    <value>Alle Outfits bauen</value>
+  </data>
+  <data name="BodySlideOwnShape" xml:space="preserve">
+    <value>Eigene Form des Outfits</value>
+  </data>
+  <data name="OutfitsCustomize" xml:space="preserve">
+    <value>_Anpassen</value>
+  </data>
+  <data name="OutfitsCustomizeTip" xml:space="preserve">
+    <value>Diese in eine eigene Ebene übernehmen, mit ihrem jetzigen Preset</value>
+  </data>
+  <data name="OutfitsAdd" xml:space="preserve">
+    <value>Zur Ebene _hinzufügen</value>
+  </data>
+  <data name="OutfitsRemove" xml:space="preserve">
+    <value>Aus Ebene _entfernen</value>
+  </data>
+  <data name="OutfitSettingsEmpty" xml:space="preserve">
+    <value>Wählen Sie ein Outfit, um Preset, Regler und Zaps einzustellen.</value>
+  </data>
+  <data name="OutfitSettingsMissing" xml:space="preserve">
+    <value>Diese Ebene baut dieses Outfit nicht.</value>
+  </data>
+  <data name="OutfitSettingsSeveral" xml:space="preserve">
+    <value>Änderungen gelten für alle {0} ausgewählten Outfits dieser Ebene.</value>
+  </data>
+  <data name="OutfitSettingsReset" xml:space="preserve">
+    <value>Alle _zurücksetzen</value>
+  </data>
+  <data name="OutfitSettingsResetTip" xml:space="preserve">
+    <value>Alle Regler und Zaps auf das Preset zurücksetzen</value>
+  </data>
+  <data name="OutfitSettingsResetOne" xml:space="preserve">
+    <value>Zurück zum Preset</value>
+  </data>
+  <data name="OutfitSliders" xml:space="preserve">
+    <value>Regler</value>
+  </data>
+  <data name="OutfitSlidersSet" xml:space="preserve">
+    <value>Nur geänderte</value>
+  </data>
+  <data name="OutfitSlidersSearch" xml:space="preserve">
+    <value>Regler suchen</value>
+  </data>
+  <data name="OutfitLowWeight" xml:space="preserve">
+    <value>Gewicht 0</value>
+  </data>
+  <data name="OutfitHighWeight" xml:space="preserve">
+    <value>Gewicht 100</value>
+  </data>
+  <data name="OutfitNoZaps" xml:space="preserve">
+    <value>Dieses Outfit hat keine Zaps.</value>
+  </data>
+  <data name="OutfitZapTip" xml:space="preserve">
+    <value>Aktiviert: Dieser Teil wird entfernt</value>
+  </data>
+  <data name="ModelWeight" xml:space="preserve">
+    <value>Gewicht {0}</value>
   </data>
 </root>

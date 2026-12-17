@@ -23,8 +23,17 @@ public sealed class OutfitChoicesTests
         Outfits = new HashSet<OutfitId> { Dress, new("b.osp", "Boots") },
         Preset = new("p.xml", "Slim"),
         Morphs = true,
-        Zaps = new Dictionary<OutfitId, IReadOnlyDictionary<string, bool>> { [Dress] = new Dictionary<string, bool> { ["Belt"] = true, ["Hood"] = false } },
     };
+
+    private static OutfitSettings Settings => new()
+    {
+        Preset = new("p.xml", "Slim"),
+        Morphs = true,
+        Sliders = new Dictionary<string, SliderValue> { ["Waist"] = new(12.5f, null), ["Arms & \"Legs\""] = new(0, -30) },
+        Zaps = new Dictionary<string, bool> { ["Belt"] = true, ["Hood"] = false },
+    };
+
+    private static OutfitChoices Custom(OutfitSettings settings) => new() { Custom = new Dictionary<OutfitId, OutfitSettings> { [Dress] = settings, [new("b.osp", "Boots")] = new() } };
 
     [Fact]
     public void TheyAreSavedAndReadBackAndOnlyTheirLayersFileIsWrittenWhenTheyChange()
@@ -46,12 +55,20 @@ public sealed class OutfitChoicesTests
     }
 
     [Fact]
-    public void ALayerWithNothingChosenYetStaysABodySlideLayer()
+    public void ACustomLayersSettingsAreSavedAndReadBack() => SavedAndRead(Custom(Settings)).ShouldBe(Custom(Settings));
+
+    [Fact]
+    public void ALayerWithNothingChosenYetStaysTheBodySlideLayerItIs()
+    {
+        SavedAndRead(OutfitChoices.None).ShouldBe(OutfitChoices.None);
+        SavedAndRead(OutfitChoices.NoneCustom).ShouldBe(OutfitChoices.NoneCustom);
+    }
+
+    private static OutfitChoices? SavedAndRead(OutfitChoices choices)
     {
         using var tree = new TempTree();
-        ProjectFolder.Save(tree.Path("P"), With(OutfitChoices.None));
-
-        ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.First(l => l.Id == "b").Outfits.ShouldBe(OutfitChoices.None);
+        ProjectFolder.Save(tree.Path("P"), With(choices));
+        return ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.First(l => l.Id == "b").Outfits;
     }
 
     [Fact]
@@ -63,11 +80,20 @@ public sealed class OutfitChoicesTests
             Choices with { Preset = null },
             Choices with { Groups = new HashSet<string> { "3BA", "Other" } },
             Choices with { Outfits = new HashSet<OutfitId> { Dress } },
-            Choices with { Zaps = new Dictionary<OutfitId, IReadOnlyDictionary<string, bool>> { [Dress] = new Dictionary<string, bool> { ["Belt"] = false, ["Hood"] = false } } },
+            Choices with { Custom = new Dictionary<OutfitId, OutfitSettings>() },
+        ];
+        OutfitSettings[] settings =
+        [
+            Settings with { Morphs = false },
+            Settings with { Preset = null },
+            Settings with { Sliders = new Dictionary<string, SliderValue> { ["Waist"] = new(12.5f, null), ["Arms & \"Legs\""] = new(0, 30) } },
+            Settings with { Zaps = new Dictionary<string, bool> { ["Belt"] = false, ["Hood"] = false } },
         ];
 
         others.ShouldAllBe(o => o != Choices);
         Choices.ShouldBe(Choices);
+        settings.ShouldAllBe(s => Custom(s) != Custom(Settings));
+        Custom(Settings).ShouldBe(Custom(Settings));
     }
 
     [Fact]

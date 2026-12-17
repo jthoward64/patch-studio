@@ -36,7 +36,7 @@ public sealed class FiltersScreenshots
         var button = view.FindControl<Button>("FiltersButton")!;
         var flyout = (Flyout)button.Flyout!;
         flyout.ShowAt(button);
-        var content = (ScrollViewer)flyout.Content!;
+        var content = (FacetsView)flyout.Content!;
         await Ui.Until(() => content.GetVisualDescendants().OfType<Expander>().Count(e => e.IsExpanded) >= 2, "the active sections open").ConfigureAwait(true);
         for (var i = 0; i < 20; i++)
         {

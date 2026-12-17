@@ -16,13 +16,17 @@ internal interface ISubject
     /// <summary>The same for every reading of the same thing; holds nothing read of the modlist.</summary>
     object Key { get; }
 
+    /// <summary>Another whenever its meshes are to be drawn otherwise though the modlist is the same; null where only the modlist tells.</summary>
+    object? Look { get; }
+
     /// <summary>What to call it in a sentence.</summary>
     string Name { get; }
 
     /// <summary>What heads a panel showing it.</summary>
     string Title { get; }
 
-    Task<InspectedRecord> InspectAsync();
+    /// <returns>Its fields; null when it has none, not being a record.</returns>
+    Task<InspectedRecord?> InspectAsync();
 
     Task<RecordPreviews> PreviewAsync();
 
@@ -34,6 +38,11 @@ internal interface ISubject
 
     /// <summary>The body it is worn over.</summary>
     Task<IReadOnlyList<ModelFile>> BodyAsync();
+
+    /// <summary>One of its meshes or its body's, its shapes with their textures.</summary>
+    /// <param name="file">The mesh.</param>
+    /// <param name="skin">Whether skin is drawn with its own textures rather than a pattern standing in for it.</param>
+    Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file, bool skin);
 
     /// <summary>The mesh shape rays patchers cast for it on a wearer of that sex.</summary>
     Task<IReadOnlyList<RenderPart>> RaysAsync(MaleFemaleGender sex);

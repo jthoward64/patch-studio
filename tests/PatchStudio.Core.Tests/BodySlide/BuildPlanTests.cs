@@ -58,6 +58,30 @@ public sealed class BuildPlanTests : IDisposable
     }
 
     [Fact]
+    public void AnOutfitPickedWinsWhereItAloneIsPickedAndAnotherCanBePickedLater()
+    {
+        var (data, all) = (_mods.Read(), Layer("l", "Slim", ["All"], []).Outfits!);
+
+        Ties.Pick(data, all, new HashSet<OutfitId> { Dress, DressMen }).ShouldBeSameAs(all);
+        Ties.Pick(data, all, new HashSet<OutfitId> { Boots }).ShouldBeSameAs(all);
+        Ties.Pick(data, all with { Groups = new HashSet<string> { "Women" } }, new HashSet<OutfitId> { Dress }).Outfits.ShouldBeEmpty();
+        var picked = Ties.Pick(data, all, new HashSet<OutfitId> { Dress, Boots });
+        picked.Outfits.ShouldBe([Dress]);
+        Ties.Pick(data, picked, new HashSet<OutfitId> { Dress }).ShouldBeSameAs(picked);
+        Ties.Pick(data, picked, new HashSet<OutfitId> { DressMen }).Outfits.ShouldBe([DressMen]);
+    }
+
+    [Fact]
+    public void AWinnerGoesWithTheLastGroupThatHasIt()
+    {
+        var data = _mods.Read();
+
+        Ties.Grouped(data, Layer("l", "Slim", ["Women"], [Dress, Boots]).Outfits!).Outfits.ShouldBe([Boots]);
+        var kept = Layer("l", "Slim", ["All"], [Dress]).Outfits!;
+        Ties.Grouped(data, kept).ShouldBeSameAs(kept);
+    }
+
+    [Fact]
     public void WhatALayerCannotBuildIsNotBuiltAsALayerBelowHasIt()
     {
         var plan = Plan(Layer("low", "Slim", ["Women"], []), Layer("high", null, ["Women"], []));
@@ -89,18 +113,52 @@ public sealed class BuildPlanTests : IDisposable
     }
 
     [Fact]
-    public void TheZapsTheUserSetGoWithTheLayersOutfitAndOnesItLacksAreLeftOut()
+    public void ACustomLayerBuildsEachOutfitItsOwnWayOverTheLayerBelow()
     {
-        var layer = Layer("l", "Slim", [], [Dress, Boots]);
-        layer = layer with
+        var custom = Custom("high", (Dress, new()
         {
-            Outfits = layer.Outfits! with { Zaps = new Dictionary<OutfitId, IReadOnlyDictionary<string, bool>> { [Dress] = new Dictionary<string, bool> { ["Belt"] = true, ["Gone"] = true } } },
-        };
+            Preset = new("Curvy.xml", "Curvy"),
+            Morphs = true,
+            Sliders = new Dictionary<string, SliderValue> { ["Waist"] = new(null, 70), ["Arms"] = new(5, 6) },
+            Zaps = new Dictionary<string, bool> { ["Belt"] = true, ["Gone"] = true },
+        }));
+        _mods.File("Mod", "SliderPresets/Curvy.xml", """<SliderPresets><Preset name="Curvy"><SetSlider name="Waist" size="both" value="40"/></Preset></SliderPresets>""");
 
-        var builds = Plan(layer).Builds;
+        var plan = Plan(Layer("low", "Slim", ["Women"], [Dress]), custom);
 
-        builds.First(b => b.Outfit.Id == Dress).Zaps.ShouldBe(new Dictionary<string, bool> { ["Belt"] = true });
-        builds.First(b => b.Outfit.Id == Boots).Zaps.ShouldBeEmpty();
+        plan.Problems.ShouldBeEmpty();
+        plan.Builds.Select(b => (b.Layer, b.Outfit.Id, b.Preset.Id.Name, b.Morphs)).ShouldBe([("low", Boots, "Slim", false), ("high", Dress, "Curvy", true)]);
+        plan.Builds[1].Preset.Sliders.ShouldBe(new Dictionary<string, SliderValue> { ["Waist"] = new(40, 70), ["Arms"] = new(5, 6) }, ignoreOrder: true);
+        plan.Builds[1].Zaps.ShouldBe(new Dictionary<string, bool> { ["Belt"] = true });
+        plan.Builds[0].Zaps.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void WithoutAPresetACustomOutfitHasItsOwnShapeAndWhatIsWrongIsTold()
+    {
+        Plan(Custom("l", (Dress, new()))).Builds.ShouldHaveSingleItem().Preset.ShouldBe(Preset.None);
+
+        var gone = new OutfitId("a.osp", "Hat");
+        var plan = Plan(Custom("l", (Dress, new() { Preset = new("Gone.xml", "Gone") }), (Boots, new() { Preset = new("Gone.xml", "Gone") }), (gone, new())));
+        plan.Builds.ShouldBeEmpty();
+        plan.Problems.ShouldBe([new PresetGone("l", new("Gone.xml", "Gone")), new OutfitGone("l", gone)]);
+        Plan(Custom("l", (Dress, new()), (DressMen, new()))).Problems.ShouldHaveSingleItem().ShouldBeOfType<OutfitsTied>();
+    }
+
+    [Fact]
+    public void AnOutfitGoesIntoACustomLayerAsTheTopmostLayerWithItHasIt()
+    {
+        var set = new OutfitSettings { Preset = new("Slim.xml", "Slim"), Zaps = new Dictionary<string, bool> { ["Belt"] = true } };
+        RulesLayer[] layers = [Layer("low", "Slim", ["All"], []), Layer("mid", "Curvy", ["Women"], [], morphs: true), Custom("other", (Dress, set)), Custom("off", (Boots, set)), Custom("new", (DressMen, set))];
+        var project = new Project("P", null, [.. layers], [.. layers.Select(l => new LayerItem(l.Id) { Enabled = l.Id != "off" })]);
+
+        var custom = CustomOutfits.Add(project, _mods.Read(), "new", [Dress, Boots, DressMen, new("a.osp", "Hat")]).Layers.Single(l => l.Id == "new").Outfits!.Custom!;
+
+        custom[Dress].ShouldBe(set);
+        custom[Boots].ShouldBe(new OutfitSettings { Preset = new("Curvy.xml", "Curvy"), Morphs = true });
+        custom[DressMen].ShouldBe(set);
+        custom[new("a.osp", "Hat")].ShouldBe(new OutfitSettings());
+        CustomOutfits.Add(project, _mods.Read(), "low", [Dress]).ShouldBeSameAs(project);
     }
 
     [Fact]
@@ -118,6 +176,9 @@ public sealed class BuildPlanTests : IDisposable
     {
         Outfits = new OutfitChoices { Groups = groups.ToHashSet(), Outfits = outfits.ToHashSet(), Preset = preset is null ? null : new PresetId($"{preset}.xml", preset), Morphs = morphs },
     };
+
+    private static RulesLayer Custom(string id, params (OutfitId Outfit, OutfitSettings Settings)[] outfits) =>
+        new(id, id, EspWriter.Id) { Outfits = new OutfitChoices { Custom = outfits.ToDictionary(o => o.Outfit, o => o.Settings) } };
 
     private static string Zap(string name) => $"""<Slider name="{name}" zap="true"><Data target="S" local="true">shape.nif\{name}</Data></Slider>""";
 }

@@ -142,7 +142,7 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
             Flatten(FieldFilters.Apply(inspected.Fields, Filter()), inspected.Fields, inspected.Layers, "", 0, rows);
         }
         Rows = rows;
-        Empty = _inspected is { } shown && rows.Count == 0 ? Why(shown) : null;
+        Empty = _inspected is { } shown ? (rows.Count == 0 ? Why(shown) : null) : Title is not null && Status is null && Error is null ? Strings.InspectorNoRecord : null;
     }
 
     private string Why(InspectedRecord record) =>

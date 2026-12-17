@@ -37,15 +37,17 @@ internal sealed class WorkspaceSwitch : ReactiveObject
         set => Current.IsEditorShown = field = value;
     } = true;
 
-    /// <summary>Shows the workspace of the active layer.</summary>
+    /// <summary>Shows the workspace of the active layer, and in it the layer as it stands.</summary>
     public void Follow(RulesLayer? active)
     {
         var next = For(active);
+        next.Follow(active);
         if (ReferenceEquals(next, Current))
         {
             return;
         }
         Current.IsEditorShown = false;
+        Current.Leave();
         next.IsEditorShown = IsEditorShown;
         Current = next;
     }

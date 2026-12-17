@@ -9,9 +9,8 @@ namespace PatchStudio.BodySlide;
 /// <param name="Id">Which it is.</param>
 /// <param name="Groups">The outfit groups it is meant for.</param>
 /// <param name="Sliders">Its values.</param>
-public sealed record Preset(PresetId Id, IReadOnlyList<string> Groups, IReadOnlyDictionary<string, SliderValue> Sliders);
-
-/// <summary>What a preset sets a slider to, in percent; null for an end it leaves alone.</summary>
-/// <param name="Small">At the lowest weight.</param>
-/// <param name="Big">At the highest weight.</param>
-public readonly record struct SliderValue(float? Small, float? Big);
+public sealed record Preset(PresetId Id, IReadOnlyList<string> Groups, IReadOnlyDictionary<string, SliderValue> Sliders)
+{
+    /// <summary>The outfit's own shape, where no preset is chosen.</summary>
+    public static Preset None { get; } = new(new PresetId("", ""), [], new Dictionary<string, SliderValue>());
+}

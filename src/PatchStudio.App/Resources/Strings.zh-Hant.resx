@@ -4621,22 +4621,13 @@
     <value>{0}：已保持原樣，因為它在 PatchStudio 建置後遭到變更；若要取代，請從模組中將其刪除並重新建置</value>
   </data>
   <data name="BodySlideAdd" xml:space="preserve">
-    <value>新增 BodySlide 圖層…</value>
+    <value>新增 BodySlide 圖層</value>
   </data>
   <data name="BodySlideAddTip" xml:space="preserve">
-    <value>選擇由 BodySlide 建置到新圖層的服裝</value>
-  </data>
-  <data name="BodySlideChoose" xml:space="preserve">
-    <value>選擇服裝…</value>
+    <value>新增由 BodySlide 建置服裝的圖層</value>
   </data>
   <data name="BodySlideBuild" xml:space="preserve">
     <value>建置服裝</value>
-  </data>
-  <data name="BodySlideTitle" xml:space="preserve">
-    <value>BodySlide 服裝</value>
-  </data>
-  <data name="BodySlideSave" xml:space="preserve">
-    <value>儲存(_S)</value>
   </data>
   <data name="BodySlidePreset" xml:space="preserve">
     <value>預設集</value>
@@ -4660,22 +4651,10 @@
     <value>衝突（{0}）</value>
   </data>
   <data name="BodySlideSearch" xml:space="preserve">
-    <value>搜尋服裝</value>
-  </data>
-  <data name="BodySlideOnlyChosen" xml:space="preserve">
-    <value>僅已選擇(_O)</value>
-  </data>
-  <data name="BodySlideInGroup" xml:space="preserve">
-    <value>在已選群組中</value>
+    <value>依名稱或檔案搜尋</value>
   </data>
   <data name="BodySlideZaps" xml:space="preserve">
     <value>Zap 選項</value>
-  </data>
-  <data name="BodySlideZapsHint" xml:space="preserve">
-    <value>勾選則移除該部分，不勾選則保留，橫線則由預設集決定。</value>
-  </data>
-  <data name="BodySlideZapsNone" xml:space="preserve">
-    <value>所選服裝沒有可設定的 Zap。</value>
   </data>
   <data name="BodySlideConflictsIntro" xml:space="preserve">
     <value>這些服裝會建置同一個檔案。請為每個檔案選擇一件。</value>
@@ -5426,5 +5405,134 @@
   </data>
   <data name="PluginUsesDrop" xml:space="preserve">
     <value>捨棄執行(_D)</value>
+    </data>
+  <data name="OutfitInLayer" xml:space="preserve">
+    <value>在此圖層中</value>
+  </data>
+  <data name="OutfitNotInLayer" xml:space="preserve">
+    <value>不在此圖層中</value>
+  </data>
+  <data name="OutfitTied" xml:space="preserve">
+    <value>有衝突</value>
+  </data>
+  <data name="OutfitNotTied" xml:space="preserve">
+    <value>無衝突</value>
+  </data>
+  <data name="OutfitInGroup" xml:space="preserve">
+    <value>在群組中</value>
+  </data>
+  <data name="OutfitNotInGroup" xml:space="preserve">
+    <value>不在群組中</value>
+  </data>
+  <data name="OutfitSupports" xml:space="preserve">
+    <value>支援預設集</value>
+  </data>
+  <data name="OutfitNotSupports" xml:space="preserve">
+    <value>不支援預設集</value>
+  </data>
+  <data name="OutfitPresets" xml:space="preserve">
+    <value>支援的預設集</value>
+  </data>
+  <data name="OutfitFile" xml:space="preserve">
+    <value>檔案</value>
+  </data>
+  <data name="OutfitBuilds" xml:space="preserve">
+    <value>建置</value>
+  </data>
+  <data name="OutfitsSummary" xml:space="preserve">
+    <value>{0} 件服裝</value>
+  </data>
+  <data name="OutfitsFiltersTip" xml:space="preserve">
+    <value>篩選服裝</value>
+  </data>
+  <data name="OutfitsPick" xml:space="preserve">
+    <value>在衝突中使用(_U)</value>
+  </data>
+  <data name="OutfitsPickTip" xml:space="preserve">
+    <value>建置這些服裝，而非此圖層中寫入相同檔案的其他服裝</value>
+  </data>
+  <data name="BodySlideGroupSearch" xml:space="preserve">
+    <value>搜尋群組</value>
+  </data>
+  <data name="InspectorNoRecord" xml:space="preserve">
+    <value>只有記錄才有可檢查的欄位。</value>
+  </data>
+  <data name="BodySlidePickPreset" xml:space="preserve">
+    <value>選擇預設集</value>
+  </data>
+  <data name="BodySlideAddBatch" xml:space="preserve">
+    <value>批次圖層(_B)</value>
+  </data>
+  <data name="BodySlideAddBatchTip" xml:space="preserve">
+    <value>整組服裝使用同一預設集</value>
+  </data>
+  <data name="BodySlideAddCustom" xml:space="preserve">
+    <value>自訂圖層(_C)</value>
+  </data>
+  <data name="BodySlideAddCustomTip" xml:space="preserve">
+    <value>單件服裝，各有自己的預設集、滑桿和 Zap 選項</value>
+  </data>
+  <data name="BodySlideCustomName" xml:space="preserve">
+    <value>BodySlide 自訂</value>
+  </data>
+  <data name="BodySlideBuildAll" xml:space="preserve">
+    <value>建置所有服裝</value>
+  </data>
+  <data name="BodySlideOwnShape" xml:space="preserve">
+    <value>服裝本身的體型</value>
+  </data>
+  <data name="OutfitsCustomize" xml:space="preserve">
+    <value>自訂(_C)</value>
+  </data>
+  <data name="OutfitsCustomizeTip" xml:space="preserve">
+    <value>將這些放入自訂圖層，並保留此處的預設集</value>
+  </data>
+  <data name="OutfitsAdd" xml:space="preserve">
+    <value>新增至圖層(_A)</value>
+  </data>
+  <data name="OutfitsRemove" xml:space="preserve">
+    <value>從圖層移除(_R)</value>
+  </data>
+  <data name="OutfitSettingsEmpty" xml:space="preserve">
+    <value>選取一件服裝以設定其預設集、滑桿和 Zap 選項。</value>
+  </data>
+  <data name="OutfitSettingsMissing" xml:space="preserve">
+    <value>此圖層不建置這件服裝。</value>
+  </data>
+  <data name="OutfitSettingsSeveral" xml:space="preserve">
+    <value>變更會套用至此圖層中選取的全部 {0} 件服裝。</value>
+  </data>
+  <data name="OutfitSettingsReset" xml:space="preserve">
+    <value>全部重設(_T)</value>
+  </data>
+  <data name="OutfitSettingsResetTip" xml:space="preserve">
+    <value>將所有滑桿和 Zap 選項恢復為預設集</value>
+  </data>
+  <data name="OutfitSettingsResetOne" xml:space="preserve">
+    <value>恢復為預設集</value>
+  </data>
+  <data name="OutfitSliders" xml:space="preserve">
+    <value>滑桿</value>
+  </data>
+  <data name="OutfitSlidersSet" xml:space="preserve">
+    <value>僅已變更</value>
+  </data>
+  <data name="OutfitSlidersSearch" xml:space="preserve">
+    <value>搜尋滑桿</value>
+  </data>
+  <data name="OutfitLowWeight" xml:space="preserve">
+    <value>體重 0</value>
+  </data>
+  <data name="OutfitHighWeight" xml:space="preserve">
+    <value>體重 100</value>
+  </data>
+  <data name="OutfitNoZaps" xml:space="preserve">
+    <value>這件服裝沒有 Zap 選項。</value>
+  </data>
+  <data name="OutfitZapTip" xml:space="preserve">
+    <value>勾選：移除此部分</value>
+  </data>
+  <data name="ModelWeight" xml:space="preserve">
+    <value>體重 {0}</value>
   </data>
 </root>

@@ -16,7 +16,7 @@ internal sealed class OutfitReader(Func<string, bool> exists, string shapeData)
     /// <returns>Each outfit; null in place of one whose output would be written nowhere or outside the data folder.</returns>
     public IEnumerable<(OutfitId Id, Outfit? Outfit)> Read(string file, XElement root)
     {
-        var old = (int)root.Number("version") < 1;
+        var old = Old(root);
         return root.Elements("SliderSet")
             .Where(s => s.Attribute("name") is not null)
             // the last of a name is the one BodySlide keeps
@@ -36,7 +36,7 @@ internal sealed class OutfitReader(Func<string, bool> exists, string shapeData)
         var output = string.Concat(given[..^file.Length].Select(char.ToLowerInvariant)) + file;
         var folder = set.Element(old ? "SetFolder" : "DataFolder")?.Value ?? "";
         var folders = Folders(set.Elements(old ? "BaseShapeName" : "Shape"), folder);
-        var sliders = set.Elements("Slider").Where(s => s.Attribute("name") is not null && s.Element(Data(old)) is not null).ToList();
+        var sliders = Sliders(set, old).ToList();
         var weights = outputFile.Flag("GenWeights", true);
         var found = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         var missing = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -95,7 +95,27 @@ internal sealed class OutfitReader(Func<string, bool> exists, string shapeData)
     private static IEnumerable<Zap> Zaps(IEnumerable<XElement> sliders, bool weights) =>
         sliders.Where(s => s.Flag("zap") && !s.Flag("uv") && !s.Flag("hidden") && !s.Flag("clamp"))
             .DistinctBy(s => (string)s.Attribute("name")!, StringComparer.Ordinal)
-            .Select(s => new Zap((string)s.Attribute("name")!, s.Flag("invert") ? s.Number(weights ? "big" : "default") < 100 : s.Number(weights ? "big" : "default") > 0));
+            .Select(s => new Zap((string)s.Attribute("name")!, s.Flag("invert") ? s.Number(weights ? "big" : "default") < 100 : s.Number(weights ? "big" : "default") > 0) { Inverted = s.Flag("invert") });
+
+    /// <returns>The sliders of an outfit of the file, as it orders them; none when it does not have the outfit.</returns>
+    public static IReadOnlyList<Slider> Sliders(XElement root, string outfit)
+    {
+        var old = Old(root);
+        if (root.Elements("SliderSet").LastOrDefault(s => string.Equals((string?)s.Attribute("name"), outfit, StringComparison.OrdinalIgnoreCase)) is not { } set)
+        {
+            return [];
+        }
+        var weights = set.Element("OutputFile")?.Flag("GenWeights", true) ?? true;
+        return
+        [
+            .. Sliders(set, old).Where(s => !s.Flag("hidden") && !s.Flag("clamp") && (!s.Flag("zap") || s.Flag("uv"))).DistinctBy(s => (string)s.Attribute("name")!, StringComparer.Ordinal)
+                .Select(s => new Slider((string)s.Attribute("name")!, new(s.Number(weights ? "small" : "default"), s.Number(weights ? "big" : "default")))),
+        ];
+    }
+
+    private static bool Old(XElement root) => (int)root.Number("version") < 1;
+
+    private static IEnumerable<XElement> Sliders(XElement set, bool old) => set.Elements("Slider").Where(s => s.Attribute("name") is not null && s.Element(Data(old)) is not null);
 
     private static string Data(bool old) => old ? "datafile" : "Data";
 }

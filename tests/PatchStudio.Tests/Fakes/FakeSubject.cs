@@ -22,6 +22,11 @@ internal sealed class FakeSubject(string name) : ISubject
 
     public IReadOnlyList<ModelFile> Meshes { get; init; } = [];
 
+    public object? Look { get; init; }
+
+    /// <summary>Draws a mesh, skin with its own textures when asked.</summary>
+    public Func<ModelFile, bool, IReadOnlyList<RenderPart>> Drawn { get; init; } = (_, _) => [];
+
     /// <summary>Told when its rays are cast.</summary>
     public Action<string> Cast { get; init; } = _ => { };
 
@@ -31,7 +36,7 @@ internal sealed class FakeSubject(string name) : ISubject
 
     public string Title => $"{name} title";
 
-    public Task<InspectedRecord> InspectAsync() => Inspected!();
+    public async Task<InspectedRecord?> InspectAsync() => await Inspected!().ConfigureAwait(true);
 
     public Task<RecordPreviews> PreviewAsync() => Previewed!();
 
@@ -40,6 +45,8 @@ internal sealed class FakeSubject(string name) : ISubject
     public Task<IReadOnlyList<ModelFile>> MeshesAsync() => Task.FromResult(Meshes);
 
     public Task<IReadOnlyList<ModelFile>> BodyAsync() => Task.FromResult<IReadOnlyList<ModelFile>>([]);
+
+    public Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file, bool skin) => Task.FromResult(Drawn(file, skin));
 
     public Task<IReadOnlyList<RenderPart>> RaysAsync(MaleFemaleGender sex)
     {

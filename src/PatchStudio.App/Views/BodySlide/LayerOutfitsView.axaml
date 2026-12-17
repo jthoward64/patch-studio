@@ -1,0 +1,93 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:vm="using:PatchStudio.ViewModels.BodySlide"
+             xmlns:bs="using:PatchStudio.BodySlide"
+             xmlns:local="using:PatchStudio.Views.BodySlide"
+             xmlns:c="using:PatchStudio.Views.Controls"
+             x:Class="PatchStudio.Views.BodySlide.LayerOutfitsView"
+             x:DataType="vm:LayerOutfitsViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
+      <DockPanel>
+        <TextBlock Name="Summary" DockPanel.Dock="Right" Classes="secondary" Text="{Binding Summary}" Margin="8,0,0,0" />
+        <TextBlock Name="LayerName" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+      <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}" IsEnabled="{Binding CanChange}" IsVisible="{Binding !IsCustom}">
+        <TextBlock Text="{x:Static res:Strings.BodySlidePreset}" VerticalAlignment="Center" />
+        <CheckBox Name="Morphs" DockPanel.Dock="Right" VerticalAlignment="Center" IsChecked="{Binding Morphs}" Content="{x:Static res:Strings.BodySlideMorphs}" ToolTip.Tip="{x:Static res:Strings.BodySlideMorphsTip}" />
+        <c:SearchComboBox Name="Presets" ItemsSource="{Binding Presets}" SelectedItem="{Binding Preset}" MaxDropDownHeight="400" HorizontalAlignment="Stretch" PlaceholderText="{x:Static res:Strings.BodySlidePickPreset}"
+                          TextSearch.TextBinding="{Binding Label, DataType=vm:PresetRow}" AutomationProperties.Name="{x:Static res:Strings.BodySlidePreset}">
+          <c:SearchComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:PresetRow">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
+      </DockPanel>
+      <ScrollViewer MaxHeight="90" IsVisible="{Binding Problems.Count}">
+        <ItemsControl Name="Problems" ItemsSource="{Binding Problems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Classes="warning" Text="{Binding}" TextWrapping="Wrap" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </StackPanel>
+    <Panel>
+      <local:OutfitSettingsView Name="Custom" DataContext="{Binding Settings}" IsVisible="{Binding $parent[UserControl].((vm:LayerOutfitsViewModel)DataContext).IsCustom}" />
+      <TabControl Name="Tabs" IsEnabled="{Binding CanChange}" IsVisible="{Binding !IsCustom}">
+        <TabItem Header="{x:Static res:Strings.BodySlideGroups}">
+          <DockPanel>
+            <TextBox Name="GroupSearch" DockPanel.Dock="Top" Margin="0,0,0,6" Text="{Binding GroupSearch}" PlaceholderText="{x:Static res:Strings.BodySlideGroupSearch}"
+                     AutomationProperties.Name="{x:Static res:Strings.BodySlideGroupSearch}" />
+            <ListBox Name="Groups" ItemsSource="{Binding Groups}" AutomationProperties.Name="{x:Static res:Strings.BodySlideGroups}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:OutfitGroupRow">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding Count}" VerticalAlignment="Center" />
+                    <CheckBox IsChecked="{Binding IsChosen}" Content="{Binding Name}" />
+                  </DockPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </TabItem>
+        <TabItem Header="{Binding ConflictsTitle}">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.BodySlideNoConflicts}" TextWrapping="Wrap" IsVisible="{Binding !HasConflicts}" />
+            <DockPanel DockPanel.Dock="Top" IsVisible="{Binding HasConflicts}" Margin="0,0,0,6">
+              <Button Name="Settle" DockPanel.Dock="Right" Content="{x:Static res:Strings.BodySlideSettle}" ToolTip.Tip="{x:Static res:Strings.BodySlideSettleTip}" Command="{Binding SettleTies}" />
+              <TextBlock Text="{x:Static res:Strings.BodySlideConflictsIntro}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+            <ListBox Name="Conflicts" ItemsSource="{Binding Conflicts}" AutomationProperties.Name="{x:Static res:Strings.BodySlideConflicts}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:TieRow">
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <TextBlock Text="{Binding Output}" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding Output}" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Outfits}" SelectedItem="{Binding Picked}" PlaceholderText="{x:Static res:Strings.BodySlidePick}" HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="{Binding Output}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="bs:Outfit">
+                          <StackPanel>
+                            <TextBlock Text="{Binding Id.Name}" />
+                            <TextBlock Classes="hint" Text="{Binding Id.File}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </TabItem>
+      </TabControl>
+    </Panel>
+  </DockPanel>
+</UserControl>

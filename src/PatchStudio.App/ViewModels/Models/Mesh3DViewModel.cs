@@ -21,16 +21,15 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
     private string? _listError;
     private IReadOnlyList<ModelFile> _body = [];
     private ISubject? _shown;
+    private (object, MeshChoice)? _framed;
     // set while the panel picks a mesh itself, which leaves the user's choice alone
     private bool _picking;
     private readonly Orbit _linked;
 
-    /// <param name="draw">A mesh's shapes with their textures, skin with its own when asked.</param>
     /// <param name="rays">Whether patchers cast mesh shape rays.</param>
     /// <param name="previewSex">Whose mesh to draw first when a record has one for each.</param>
     /// <param name="linked">The camera of every 3D view linked to the others.</param>
     public Mesh3DViewModel(
-        Func<ModelFile, bool, Task<IReadOnlyList<RenderPart>>> draw,
         bool rays,
         Func<MaleFemaleGender> previewSex,
         Orbit linked)
@@ -68,18 +67,21 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
         // no mesh is a drawing too, so it replaces a draw still running for the record before
         var drawings = _draws.Do(_ => Working = true).Latest(async (g, _) =>
         {
-            if (g is null)
+            if (g is null || _shown is not { } subject)
             {
                 return [];
             }
             var wearer = ShowBody && g.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
-            var cast = ShowRays && rays && g.Sex is { } raySex && _shown is { } shown ? shown.RaysAsync(raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
+            var cast = ShowRays && rays && g.Sex is { } raySex ? subject.RaysAsync(raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
             var skin = ShowSkin;
-            var parts = await Task.WhenAll([.. g.Files.Select(f => draw(f, skin)), cast, .. wearer.Select(f => draw(f, skin))]).ConfigureAwait(false);
+            var parts = await Task.WhenAll([.. g.Files.Select(f => subject.DrawAsync(f, skin)), cast, .. wearer.Select(f => subject.DrawAsync(f, skin))]).ConfigureAwait(false);
             return (IReadOnlyList<RenderPart>)[.. parts.SelectMany(p => p)];
         });
         _subscriptions.Add(drawings.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
+            // the weights of one outfit are one framing, so they can be compared
+            var framed = a.Result is { Count: > 0 } && a.Request is { } group && _shown is { Look: not null, Key: var key } ? (key, group.Kind with { Weight = null }) : default((object, MeshChoice)?);
+            (KeepsView, _framed) = (framed is not null && framed.Equals(_framed), framed);
             (Parts, Working) = (a.Result ?? [], false);
             Message = ProblemText.Optional(a.Error) ?? (a.Request is null ? _listError : null) ?? (Parts.Count == 0 ? Strings.ModelNone : null);
         }));
@@ -175,6 +177,9 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    /// <summary>Whether what is drawn is what was drawn before in another shape, which the camera stays on.</summary>
+    public bool KeepsView { get; private set; }
 
     public IReadOnlyList<RenderPart> Parts
     {

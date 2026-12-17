@@ -12,31 +12,6 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:c="using:PatchStudio.Views.Controls"
              x:Class="PatchStudio.Views.Projects.RecordListView"
              x:DataType="vm:RecordListViewModel">
-  <UserControl.Styles>
-    <!-- a filter value's mark: + where it keeps the records with it, − where it keeps those without -->
-    <!-- a filter value reads as text, not a link -->
-    <Style Selector="Button.facet">
-      <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
-    </Style>
-    <Style Selector="Button.facet TextBlock.secondary">
-      <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
-    </Style>
-    <Style Selector="Button.facet TextBlock.mark">
-      <Setter Property="FontWeight" Value="Bold" />
-    </Style>
-    <Style Selector="Button.facet.included TextBlock.mark">
-      <Setter Property="Foreground" Value="{DynamicResource TextSuccess}" />
-    </Style>
-    <Style Selector="Button.facet.excluded TextBlock.mark">
-      <Setter Property="Foreground" Value="{DynamicResource TextDanger}" />
-    </Style>
-    <Style Selector="Button.facet.excluded TextBlock.value">
-      <Setter Property="TextDecorations" Value="Strikethrough" />
-    </Style>
-    <Style Selector="Button.facet.empty TextBlock.value">
-      <Setter Property="Foreground" Value="{DynamicResource TextHint}" />
-    </Style>
-  </UserControl.Styles>
   <UserControl.Resources>
     <MenuFlyout x:Key="ColumnMenu" />
     <MenuFlyout x:Key="RowMenu">
@@ -108,38 +83,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 AutomationProperties.Name="{Binding Filters.ButtonText}">
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft" Opened="FiltersOpened" Closed="FiltersClosed">
-              <ScrollViewer Name="FacetScroll" MaxHeight="560" Width="340" HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl Name="Facets" ItemsSource="{Binding Filters.Sections}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="f:FacetSection">
-                      <Expander Header="{Binding Header}" IsExpanded="{Binding IsExpanded}" IsVisible="{Binding HasValues}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,4">
-                        <StackPanel Spacing="2">
-                          <TextBlock Classes="secondary" Text="{Binding PendingText}" IsVisible="{Binding Pending}" />
-                          <TextBox Text="{Binding Search}" IsVisible="{Binding Searchable}" PlaceholderText="{x:Static res:Strings.FacetSearch}"
-                                   AutomationProperties.Name="{x:Static res:Strings.FacetSearch}" />
-                          <ItemsControl ItemsSource="{Binding Values}">
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="f:FacetValue">
-                                <Button Theme="{DynamicResource BorderlessButton}" Classes="facet" Classes.included="{Binding IsIncluded}" Classes.excluded="{Binding IsExcluded}"
-                                        Classes.empty="{Binding IsEmpty}" Command="{Binding Toggle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                        Padding="4,2" MinHeight="0" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleName}">
-                                  <DockPanel>
-                                    <TextBlock DockPanel.Dock="Left" Classes="mark" Width="16" Text="{Binding Mark}" />
-                                    <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding Count}" Margin="8,0,0,0" />
-                                    <TextBlock Classes="value" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                                  </DockPanel>
-                                </Button>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-                          <Button Theme="{DynamicResource BorderlessButton}" Content="{Binding MoreText}" Command="{Binding ToggleMore}" HorizontalAlignment="Left"
-                                  IsVisible="{Binding MoreText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        </StackPanel>
-                      </Expander>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
+              <pv:FacetsView DataContext="{Binding Filters}" />
             </Flyout>
           </Button.Flyout>
         </Button>
@@ -198,34 +142,13 @@ SPDX-License-Identifier: GPL-3.0-only
         </DockPanel>
       </c:SpillRow>
       <TextBlock Name="TypedProblem" Classes="warning" Text="{Binding TypedProblem}" IsVisible="{Binding TypedProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <!-- every row shown passes every chip -->
-      <DockPanel IsVisible="{Binding Filters.HasChips}">
-      <Button Name="ClearFilters" DockPanel.Dock="Right" VerticalAlignment="Top" Theme="{DynamicResource BorderlessButton}" Content="{x:Static res:Strings.RecordsClearFilters}"
-              Command="{Binding Filters.ClearAll}" />
-      <ItemsControl Name="FilterChips" ItemsSource="{Binding Filters.Chips}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="f:FilterChip">
-            <c:Chip Classes="filter" IsNegated="{Binding IsNegated}" RemoveCommand="{Binding Remove}" RemoveName="{x:Static res:Strings.ChipRemove}">
-              <StackPanel Orientation="Horizontal">
-                <!-- clicking turns a chip that can be around -->
-                <Button Name="Flip" Theme="{DynamicResource BorderlessButton}" Padding="2,0" MinHeight="0" Content="{Binding Text}" Command="{Binding Flip}"
-                        IsHitTestVisible="{Binding Kind.Negatable}" ToolTip.Tip="{Binding FlipName}" AutomationProperties.Name="{Binding Text}" />
-                <TextBlock Classes="caution" ToolTip.Tip="{Binding Missing}" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              </StackPanel>
-            </c:Chip>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-      </DockPanel>
+      <pv:FilterChipsView Name="Chips" DataContext="{Binding Filters}" />
       <TextBlock Text="{x:Static res:Strings.RecordsPickType}" Classes="hint"
                  IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.IsNull}}" />
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Unreadable}" TextWrapping="Wrap" IsVisible="{Binding Unreadable, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
-    <DataGrid Name="Records" ItemsSource="{Binding Rows}" SelectionMode="Extended" SelectionChanged="SelectionChanged" CellPointerPressed="CellPressed" DoubleTapped="RowDoubleTapped" ContextRequested="RowMenuRequested"
+    <DataGrid Name="Records" ItemsSource="{Binding Rows}" SelectionMode="Extended" CellPointerPressed="CellPressed" DoubleTapped="RowDoubleTapped" ContextRequested="RowMenuRequested"
               ContextFlyout="{StaticResource RowMenu}" AutoGenerateColumns="False" IsReadOnly="True"
               GridLinesVisibility="None" HeadersVisibility="Column" CanUserSortColumns="True" CanUserResizeColumns="True">
       <DataGrid.Styles>

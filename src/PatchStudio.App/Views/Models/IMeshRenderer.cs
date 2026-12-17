@@ -9,7 +9,9 @@ namespace PatchStudio.Views.Models;
 internal interface IMeshRenderer
 {
     /// <summary>Replaces what is drawn and frames the camera on it, back at the framing distance.</summary>
-    void Show(IReadOnlyList<RenderPart> parts);
+    /// <param name="parts">What is drawn.</param>
+    /// <param name="keepsView">Whether the camera stays as it is instead.</param>
+    void Show(IReadOnlyList<RenderPart> parts, bool keepsView = false);
 
     /// <summary>The camera it reads and moves, drawn again as it changes.</summary>
     Orbit Orbit { set; }

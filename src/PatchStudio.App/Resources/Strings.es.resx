@@ -4621,22 +4621,13 @@
     <value>{0}: se dejó como está porque cambió después de que PatchStudio lo generara; eliminarlo del mod y volver a generar para reemplazarlo</value>
   </data>
   <data name="BodySlideAdd" xml:space="preserve">
-    <value>Añadir capa de BodySlide…</value>
+    <value>Añadir capa de BodySlide</value>
   </data>
   <data name="BodySlideAddTip" xml:space="preserve">
-    <value>Elige los atuendos que BodySlide genera en una capa nueva</value>
-  </data>
-  <data name="BodySlideChoose" xml:space="preserve">
-    <value>Elegir atuendos…</value>
+    <value>Añade una capa de atuendos que BodySlide genera</value>
   </data>
   <data name="BodySlideBuild" xml:space="preserve">
     <value>Generar atuendos</value>
-  </data>
-  <data name="BodySlideTitle" xml:space="preserve">
-    <value>Atuendos de BodySlide</value>
-  </data>
-  <data name="BodySlideSave" xml:space="preserve">
-    <value>_Guardar</value>
   </data>
   <data name="BodySlidePreset" xml:space="preserve">
     <value>Preajuste</value>
@@ -4660,22 +4651,10 @@
     <value>Conflictos ({0})</value>
   </data>
   <data name="BodySlideSearch" xml:space="preserve">
-    <value>Buscar atuendos</value>
-  </data>
-  <data name="BodySlideOnlyChosen" xml:space="preserve">
-    <value>_Solo elegidos</value>
-  </data>
-  <data name="BodySlideInGroup" xml:space="preserve">
-    <value>En un grupo elegido</value>
+    <value>Buscar por nombre o archivo</value>
   </data>
   <data name="BodySlideZaps" xml:space="preserve">
     <value>Zaps</value>
-  </data>
-  <data name="BodySlideZapsHint" xml:space="preserve">
-    <value>Marcado quita la parte, sin marcar la conserva y un guion lo deja al preajuste.</value>
-  </data>
-  <data name="BodySlideZapsNone" xml:space="preserve">
-    <value>El atuendo seleccionado no tiene zaps que ajustar.</value>
   </data>
   <data name="BodySlideConflictsIntro" xml:space="preserve">
     <value>Estos atuendos generan el mismo archivo. Elige uno para cada uno.</value>
@@ -5426,5 +5405,134 @@
   </data>
   <data name="PluginUsesDrop" xml:space="preserve">
     <value>_Descartar ejecución</value>
+    </data>
+  <data name="OutfitInLayer" xml:space="preserve">
+    <value>En esta capa</value>
+  </data>
+  <data name="OutfitNotInLayer" xml:space="preserve">
+    <value>No en esta capa</value>
+  </data>
+  <data name="OutfitTied" xml:space="preserve">
+    <value>En conflicto</value>
+  </data>
+  <data name="OutfitNotTied" xml:space="preserve">
+    <value>Sin conflicto</value>
+  </data>
+  <data name="OutfitInGroup" xml:space="preserve">
+    <value>En el grupo</value>
+  </data>
+  <data name="OutfitNotInGroup" xml:space="preserve">
+    <value>No en el grupo</value>
+  </data>
+  <data name="OutfitSupports" xml:space="preserve">
+    <value>Admite el preajuste</value>
+  </data>
+  <data name="OutfitNotSupports" xml:space="preserve">
+    <value>No admite el preajuste</value>
+  </data>
+  <data name="OutfitPresets" xml:space="preserve">
+    <value>Preajustes admitidos</value>
+  </data>
+  <data name="OutfitFile" xml:space="preserve">
+    <value>Archivo</value>
+  </data>
+  <data name="OutfitBuilds" xml:space="preserve">
+    <value>Genera</value>
+  </data>
+  <data name="OutfitsSummary" xml:space="preserve">
+    <value>{0} atuendos</value>
+  </data>
+  <data name="OutfitsFiltersTip" xml:space="preserve">
+    <value>Filtrar atuendos</value>
+  </data>
+  <data name="OutfitsPick" xml:space="preserve">
+    <value>_Usar en los conflictos</value>
+  </data>
+  <data name="OutfitsPickTip" xml:space="preserve">
+    <value>Genera estos en lugar de otros de esta capa que escriben los mismos archivos</value>
+  </data>
+  <data name="BodySlideGroupSearch" xml:space="preserve">
+    <value>Buscar grupos</value>
+  </data>
+  <data name="InspectorNoRecord" xml:space="preserve">
+    <value>Solo los registros tienen campos que inspeccionar.</value>
+  </data>
+  <data name="BodySlidePickPreset" xml:space="preserve">
+    <value>Elige un preajuste</value>
+  </data>
+  <data name="BodySlideAddBatch" xml:space="preserve">
+    <value>Capa por _grupos</value>
+  </data>
+  <data name="BodySlideAddBatchTip" xml:space="preserve">
+    <value>Grupos enteros de atuendos con un solo preajuste</value>
+  </data>
+  <data name="BodySlideAddCustom" xml:space="preserve">
+    <value>Capa _personalizada</value>
+  </data>
+  <data name="BodySlideAddCustomTip" xml:space="preserve">
+    <value>Atuendos sueltos, cada uno con su preajuste, deslizadores y zaps</value>
+  </data>
+  <data name="BodySlideCustomName" xml:space="preserve">
+    <value>BodySlide personalizado</value>
+  </data>
+  <data name="BodySlideBuildAll" xml:space="preserve">
+    <value>Generar todos los atuendos</value>
+  </data>
+  <data name="BodySlideOwnShape" xml:space="preserve">
+    <value>Forma propia del atuendo</value>
+  </data>
+  <data name="OutfitsCustomize" xml:space="preserve">
+    <value>_Personalizar</value>
+  </data>
+  <data name="OutfitsCustomizeTip" xml:space="preserve">
+    <value>Pasa estos a una capa personalizada, con el preajuste que tienen aquí</value>
+  </data>
+  <data name="OutfitsAdd" xml:space="preserve">
+    <value>_Añadir a la capa</value>
+  </data>
+  <data name="OutfitsRemove" xml:space="preserve">
+    <value>_Quitar de la capa</value>
+  </data>
+  <data name="OutfitSettingsEmpty" xml:space="preserve">
+    <value>Selecciona un atuendo para ajustar su preajuste, deslizadores y zaps.</value>
+  </data>
+  <data name="OutfitSettingsMissing" xml:space="preserve">
+    <value>Esta capa no genera este atuendo.</value>
+  </data>
+  <data name="OutfitSettingsSeveral" xml:space="preserve">
+    <value>Los cambios se aplican a los {0} atuendos seleccionados de esta capa.</value>
+  </data>
+  <data name="OutfitSettingsReset" xml:space="preserve">
+    <value>Res_tablecer todo</value>
+  </data>
+  <data name="OutfitSettingsResetTip" xml:space="preserve">
+    <value>Devuelve todos los deslizadores y zaps al preajuste</value>
+  </data>
+  <data name="OutfitSettingsResetOne" xml:space="preserve">
+    <value>Volver al preajuste</value>
+  </data>
+  <data name="OutfitSliders" xml:space="preserve">
+    <value>Deslizadores</value>
+  </data>
+  <data name="OutfitSlidersSet" xml:space="preserve">
+    <value>Solo cambiados</value>
+  </data>
+  <data name="OutfitSlidersSearch" xml:space="preserve">
+    <value>Buscar deslizadores</value>
+  </data>
+  <data name="OutfitLowWeight" xml:space="preserve">
+    <value>Peso 0</value>
+  </data>
+  <data name="OutfitHighWeight" xml:space="preserve">
+    <value>Peso 100</value>
+  </data>
+  <data name="OutfitNoZaps" xml:space="preserve">
+    <value>Este atuendo no tiene zaps.</value>
+  </data>
+  <data name="OutfitZapTip" xml:space="preserve">
+    <value>Marcado: se quita esta parte</value>
+  </data>
+  <data name="ModelWeight" xml:space="preserve">
+    <value>Peso {0}</value>
   </data>
 </root>

@@ -6,32 +6,32 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.BodySlide;
 
-/// <summary>An outfit to choose by itself.</summary>
+/// <summary>An outfit in the list.</summary>
 /// <param name="outfit">The outfit.</param>
-/// <param name="chosen">Whether it is chosen by itself.</param>
-/// <param name="grouped">Whether a chosen group has it.</param>
-/// <param name="choose">Told when the user chooses it or not.</param>
-internal sealed class OutfitRow(Outfit outfit, Func<bool> chosen, Func<bool> grouped, Action<bool> choose) : ReactiveObject
+/// <param name="membership">The groups it is in.</param>
+internal sealed class OutfitRow(Outfit outfit, OutfitMembership membership) : ReactiveObject
 {
     public Outfit Outfit => outfit;
+
+    public OutfitMembership Membership => membership;
 
     public string Name => outfit.Id.Name;
 
     public string File => outfit.Id.File;
 
-    public bool IsChosen
+    public string Groups => membership.Text;
+
+    /// <summary>Whether the active layer has it built, once nothing is wrong with it.</summary>
+    public bool InLayer
     {
-        get => chosen();
-        set => choose(value);
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether a chosen group brings it in.</summary>
-    public bool InGroup => grouped();
-
-    /// <summary>Shows the choice as it is now.</summary>
-    public void Refresh()
+    /// <summary>Whether it and another the active layer has write one file, and neither is picked.</summary>
+    public bool IsTied
     {
-        this.RaisePropertyChanged(nameof(IsChosen));
-        this.RaisePropertyChanged(nameof(InGroup));
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
     }
 }

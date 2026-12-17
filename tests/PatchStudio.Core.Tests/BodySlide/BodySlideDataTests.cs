@@ -17,6 +17,24 @@ public sealed class BodySlideDataTests : IDisposable
     public void Dispose() => _mods.Dispose();
 
     [Fact]
+    public void AnOutfitsSlidersAreThoseTheUserCanMoveWithWhereTheyAre()
+    {
+        const string data = """<Data target="S" local="true">s.nif\A</Data>""";
+        _mods.Sets("Mod", "a.osp", BodySlideMods.Set("Dress", "dress", $"""
+            <Slider name="Waist" small="10" big="30">{data}</Slider><Slider name="Arms">{data}</Slider><Slider name="Waist" big="9">{data}</Slider><Slider name="No data"/>
+            <Slider name="Hidden" hidden="true">{data}</Slider><Slider name="Clamp" clamp="true">{data}</Slider><Slider name="Zap" zap="true" invert="true" big="100">{data}</Slider>
+            """) + BodySlideMods.Set("One", "one", $"""<Slider name="Waist" small="10" big="30" default="5">{data}</Slider>""").Replace("<OutputFile>", """<OutputFile GenWeights="false">""", StringComparison.Ordinal));
+        var game = _mods.Load();
+
+        BodySlideData.SlidersOf(game, new("a.osp", "Dress")).ShouldBe([new("Waist", new(10, 30)), new("Arms", new(0, 0))]);
+        BodySlideData.SlidersOf(game, new("a.osp", "One")).ShouldBe([new("Waist", new(5, 5))]);
+        BodySlideData.SlidersOf(game, new("a.osp", "Gone")).ShouldBeEmpty();
+        var zap = BodySlideData.Read(game).Find(new OutfitId("a.osp", "Dress"))!.Zaps.Single();
+        (zap.On, zap.IsOn(Shape(100)), zap.IsOn(Shape(20))).ShouldBe((false, false, true));
+        static Preset Shape(float value) => Preset.None with { Sliders = new Dictionary<string, SliderValue> { ["Zap"] = new(null, value) } };
+    }
+
+    [Fact]
     public void AnOutfitHasTheFilesItBuildsTheZapsTheUserCanSetAndItsSources()
     {
         Shape("Mod", "Boots/boots.nif", "Boots/boots.osd");

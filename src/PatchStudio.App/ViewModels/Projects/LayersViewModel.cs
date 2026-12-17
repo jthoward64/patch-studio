@@ -295,8 +295,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     {
         (_bodySlide, _pgPatcher, _pandora, _lod) = (bodySlide, pgPatcher, pandora, lod);
         AddBodySlide = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync() ?? Task.CompletedTask, canRerun);
-        ChooseOutfits = ReactiveCommand.CreateFromTask<LayerRow>(r => bodySlide?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
+        AddCustomOutfits = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync(custom: true) ?? Task.CompletedTask, canRerun);
         BuildOutfits = ReactiveCommand.CreateFromTask(() => bodySlide?.BuildAsync() ?? Task.CompletedTask, canRerun);
+        BuildLayer = ReactiveCommand.CreateFromTask<LayerRow>(row => bodySlide?.BuildAsync(row.Id) ?? Task.CompletedTask, canRerun);
         AddPgPatcher = ReactiveCommand.CreateFromTask(() => pgPatcher?.AddAsync() ?? Task.CompletedTask, canRerun);
         SetPatching = ReactiveCommand.CreateFromTask<LayerRow>(r => pgPatcher?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
         PatchMeshes = ReactiveCommand.CreateFromTask<LayerRow>(r => pgPatcher?.BuildAsync(r.Id, fresh: false) ?? Task.CompletedTask, canRerun);
@@ -363,7 +364,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, ChooseOutfits.ThrownExceptions, BuildOutfits.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchMeshes.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, ApplyBehaviors.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, GenerateLod.ThrownExceptions, SetUpLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, BuildLayer.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchMeshes.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, ApplyBehaviors.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, GenerateLod.ThrownExceptions, SetUpLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -399,11 +400,14 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Runs a Synthesis patcher into a new layer.</summary>
     public ReactiveCommand<Unit, Unit> AddSynthesis { get; }
 
-    /// <summary>Chooses outfits for BodySlide to build in a new layer.</summary>
+    /// <summary>Adds a layer of outfit groups for BodySlide to build in one shape.</summary>
     public ReactiveCommand<Unit, Unit> AddBodySlide { get; }
 
-    /// <summary>Changes what a BodySlide layer has built.</summary>
-    public ReactiveCommand<LayerRow, Unit> ChooseOutfits { get; }
+    /// <summary>Adds a layer of outfits for BodySlide to build, each with settings of its own.</summary>
+    public ReactiveCommand<Unit, Unit> AddCustomOutfits { get; }
+
+    /// <summary>Builds what a BodySlide layer is missing.</summary>
+    public ReactiveCommand<LayerRow, Unit> BuildLayer { get; }
 
     /// <summary>Builds what the BodySlide layers are missing.</summary>
     public ReactiveCommand<Unit, Unit> BuildOutfits { get; }

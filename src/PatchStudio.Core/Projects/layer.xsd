@@ -91,24 +91,36 @@ SPDX-License-Identifier: GPL-3.0-only
         </xs:complexType>
       </xs:element>
       <xs:element name="outfit" type="p:InFile" minOccurs="0" maxOccurs="unbounded"/>
-      <!-- the zaps the user set on an outfit -->
-      <xs:element name="zaps" minOccurs="0" maxOccurs="unbounded">
+      <!-- an outfit of a custom layer, and what the user set on it -->
+      <xs:element name="settings" minOccurs="0" maxOccurs="unbounded">
         <xs:complexType>
           <xs:complexContent>
             <xs:extension base="p:InFile">
               <xs:sequence>
-                <xs:element name="zap" maxOccurs="unbounded">
+                <xs:element name="preset" type="p:InFile" minOccurs="0"/>
+                <!-- in percent, at the lowest and the highest weight -->
+                <xs:element name="slider" minOccurs="0" maxOccurs="unbounded">
+                  <xs:complexType>
+                    <xs:attribute name="name" type="xs:string" use="required"/>
+                    <xs:attribute name="small" type="xs:float"/>
+                    <xs:attribute name="big" type="xs:float"/>
+                  </xs:complexType>
+                </xs:element>
+                <xs:element name="zap" minOccurs="0" maxOccurs="unbounded">
                   <xs:complexType>
                     <xs:attribute name="name" type="xs:string" use="required"/>
                     <xs:attribute name="on" type="xs:boolean" use="required"/>
                   </xs:complexType>
                 </xs:element>
               </xs:sequence>
+              <xs:attribute name="morphs" type="xs:boolean"/>
             </xs:extension>
           </xs:complexContent>
         </xs:complexType>
       </xs:element>
     </xs:sequence>
+    <!-- whether it holds settings by outfit rather than groups -->
+    <xs:attribute name="custom" type="xs:boolean"/>
     <xs:attribute name="morphs" type="xs:boolean"/>
   </xs:complexType>
 

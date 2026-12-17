@@ -31,6 +31,12 @@ internal interface IWorkspace
     /// <summary>What comes into focus from now on, and the same again whenever a change may show it otherwise.</summary>
     IObservable<ISubject> Focuses { get; }
 
+    /// <summary>Shows the active layer as it stands, one of its own; called whenever that may have changed.</summary>
+    void Follow(RulesLayer? layer);
+
+    /// <summary>Told when another is shown instead, so what only it needs need not run.</summary>
+    void Leave();
+
     /// <summary>Shows in its list and editor what they did, as the modlist read again has it.</summary>
     Task MoveAsync();
 }

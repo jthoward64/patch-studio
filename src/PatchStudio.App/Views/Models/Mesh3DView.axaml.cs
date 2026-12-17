@@ -34,7 +34,7 @@ internal sealed partial class Mesh3DView : UserControl
     {
         if (e.PropertyName == nameof(Mesh3DViewModel.Parts))
         {
-            _renderer.Show(_viewModel?.Parts ?? []);
+            _renderer.Show(_viewModel?.Parts ?? [], _viewModel?.KeepsView ?? false);
         }
         else if (e.PropertyName == nameof(Mesh3DViewModel.Orbit))
         {

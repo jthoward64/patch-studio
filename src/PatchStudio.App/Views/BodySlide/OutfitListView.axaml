@@ -1,0 +1,74 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:vm="using:PatchStudio.ViewModels.BodySlide"
+             xmlns:pv="using:PatchStudio.Views.Projects"
+             xmlns:c="using:PatchStudio.Views.Controls"
+             x:Class="PatchStudio.Views.BodySlide.OutfitListView"
+             x:DataType="vm:OutfitListViewModel">
+  <UserControl.Resources>
+    <MenuFlyout x:Key="RowMenu">
+      <MenuItem Name="PickMenu" Header="{x:Static res:Strings.OutfitsPick}" Click="Pick" ToolTip.Tip="{x:Static res:Strings.OutfitsPickTip}" ToolTip.ShowOnDisabled="True" />
+      <MenuItem Name="CustomizeMenu" Header="{x:Static res:Strings.OutfitsCustomize}" Click="Customize" ToolTip.Tip="{x:Static res:Strings.OutfitsCustomizeTip}" ToolTip.ShowOnDisabled="True" />
+      <MenuItem Name="AddMenu" Header="{x:Static res:Strings.OutfitsAdd}" Click="Add" />
+      <MenuItem Name="RemoveMenu" Header="{x:Static res:Strings.OutfitsRemove}" Click="Remove" />
+      <Separator />
+      <MenuItem Header="{x:Static res:Strings.RecordsCopyName}" Click="CopyName" />
+      <MenuItem Header="{x:Static res:Strings.RecordsInvertSelection}" Click="InvertSelection" />
+    </MenuFlyout>
+  </UserControl.Resources>
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
+      <c:SpillRow Spacing="{StaticResource ToolbarSpacing}">
+        <Button Name="FiltersButton" Content="{Binding Filters.ButtonText}" ToolTip.Tip="{x:Static res:Strings.OutfitsFiltersTip}"
+                AutomationProperties.Name="{Binding Filters.ButtonText}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <pv:FacetsView DataContext="{Binding Filters}" />
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}" MinWidth="240">
+          <TextBlock Name="Summary" DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" />
+          <TextBox Name="Search" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.BodySlideSearch}" AutomationProperties.Name="{x:Static res:Strings.BodySlideSearch}" />
+        </DockPanel>
+      </c:SpillRow>
+      <pv:FilterChipsView Name="Chips" DataContext="{Binding Filters}" />
+      <c:WorkingBar Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Classes="warning" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+    <DataGrid Name="Outfits" ItemsSource="{Binding Rows}" SelectionMode="Extended" CellPointerPressed="CellPressed" ContextRequested="RowMenuRequested"
+              ContextFlyout="{StaticResource RowMenu}" AutoGenerateColumns="False" IsReadOnly="True" AutomationProperties.Name="{x:Static res:Strings.BodySlideOutfits}"
+              GridLinesVisibility="None" HeadersVisibility="Column" CanUserSortColumns="True" CanUserResizeColumns="True">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="{x:Static res:Strings.OutfitInLayer}" SortMemberPath="InLayer" Width="28" x:DataType="vm:OutfitRow">
+          <DataGridTemplateColumn.HeaderTemplate>
+            <DataTemplate>
+              <Viewbox Width="12" Height="12" AutomationProperties.Name="{x:Static res:Strings.OutfitInLayer}" ToolTip.Tip="{x:Static res:Strings.OutfitInLayer}">
+                <Path Classes="glyph" Data="{StaticResource InLayerIcon}" />
+              </Viewbox>
+            </DataTemplate>
+          </DataGridTemplateColumn.HeaderTemplate>
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:OutfitRow">
+              <Panel>
+                <Viewbox Width="14" Height="14" IsVisible="{Binding InLayer}" AutomationProperties.Name="{x:Static res:Strings.OutfitInLayer}" ToolTip.Tip="{x:Static res:Strings.OutfitInLayer}">
+                  <Path Name="InLayer" Classes="glyph" Data="{StaticResource InLayerIcon}" IsVisible="{Binding !IsTied}" />
+                </Viewbox>
+                <TextBlock Name="Tied" Classes="caution" IsVisible="{Binding IsTied}" AutomationProperties.Name="{x:Static res:Strings.OutfitTied}" ToolTip.Tip="{x:Static res:Strings.OutfitTied}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Panel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnName}" Binding="{Binding Name}" Width="4*" MinWidth="160" x:DataType="vm:OutfitRow" />
+        <DataGridTextColumn Header="{x:Static res:Strings.OutfitFile}" Binding="{Binding File}" Width="*" MinWidth="60" x:DataType="vm:OutfitRow" />
+        <DataGridTextColumn Header="{x:Static res:Strings.BodySlideGroups}" Binding="{Binding Groups}" Width="*" MinWidth="60" x:DataType="vm:OutfitRow" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

@@ -13,7 +13,7 @@ internal sealed class FacetSection : ReactiveObject
     /// <summary>How many values show before Show More.</summary>
     public const int Shown = 8;
 
-    private readonly RecordFilters _filters;
+    private readonly ChipFilters _filters;
     private IReadOnlyList<FilterOffer> _offers = [];
     // how many of its values filtered when last shown
     private int _active;
@@ -23,7 +23,7 @@ internal sealed class FacetSection : ReactiveObject
     /// <param name="kind">Its kind.</param>
     /// <param name="section">The section of its kind, such as a Trait group; null for the whole kind.</param>
     /// <param name="filters">The filters it shows and changes.</param>
-    public FacetSection(FilterKind kind, string? section, RecordFilters filters)
+    public FacetSection(FilterKind kind, string? section, ChipFilters filters)
     {
         (Kind, Section, _filters) = (kind, section, filters);
         ToggleMore = ReactiveCommand.Create(() => { ShowAll = !ShowAll; });

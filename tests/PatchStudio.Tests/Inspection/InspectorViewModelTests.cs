@@ -133,6 +133,21 @@ public sealed class InspectorViewModelTests
     });
 
     [Fact]
+    public Task SomethingThatIsNoRecordIsSaidToHaveNoFields() => Headless.Run(async () =>
+    {
+        using var inspector = new InspectorViewModel { IsShown = true };
+        inspector.Show(Cuirass(["Armory.esp"], [Field("Weight", ["30"], 0)]));
+        await Ui.Until(() => inspector.Status is null, "the cuirass").ConfigureAwait(true);
+
+        inspector.Show(new FakeSubject("Dress") { Inspected = () => Task.FromResult<InspectedRecord>(null!) });
+        await Ui.Until(() => inspector.Empty == Strings.InspectorNoRecord, "the outfit", () => $"{inspector.Empty}").ConfigureAwait(true);
+
+        inspector.Rows.ShouldBeEmpty();
+        inspector.Show(null);
+        await Ui.Until(() => inspector.Empty is null, "nothing in focus").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task ReadsNothingWhileHiddenThenOnlyTheLatestRecordOnceShown() => Headless.Run(async () =>
     {
         var read = new List<string>();

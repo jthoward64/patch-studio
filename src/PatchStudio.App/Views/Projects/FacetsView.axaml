@@ -1,0 +1,68 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:f="using:PatchStudio.ViewModels.Projects.Filters"
+             xmlns:res="using:PatchStudio.Resources"
+             x:Class="PatchStudio.Views.Projects.FacetsView"
+             x:DataType="f:ChipFilters">
+  <UserControl.Styles>
+    <!-- a filter value's mark: + where it keeps the records with it, − where it keeps those without -->
+    <!-- a filter value reads as text, not a link -->
+    <Style Selector="Button.facet">
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+    </Style>
+    <Style Selector="Button.facet TextBlock.secondary">
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
+    </Style>
+    <Style Selector="Button.facet TextBlock.mark">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.facet.included TextBlock.mark">
+      <Setter Property="Foreground" Value="{DynamicResource TextSuccess}" />
+    </Style>
+    <Style Selector="Button.facet.excluded TextBlock.mark">
+      <Setter Property="Foreground" Value="{DynamicResource TextDanger}" />
+    </Style>
+    <Style Selector="Button.facet.excluded TextBlock.value">
+      <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
+    <Style Selector="Button.facet.empty TextBlock.value">
+      <Setter Property="Foreground" Value="{DynamicResource TextHint}" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer Name="FacetScroll" MaxHeight="560" Width="340" HorizontalScrollBarVisibility="Disabled">
+    <ItemsControl Name="Facets" ItemsSource="{Binding Sections}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="f:FacetSection">
+          <Expander Header="{Binding Header}" IsExpanded="{Binding IsExpanded}" IsVisible="{Binding HasValues}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,4">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="secondary" Text="{Binding PendingText}" IsVisible="{Binding Pending}" />
+              <TextBox Text="{Binding Search}" IsVisible="{Binding Searchable}" PlaceholderText="{x:Static res:Strings.FacetSearch}"
+                       AutomationProperties.Name="{x:Static res:Strings.FacetSearch}" />
+              <ItemsControl ItemsSource="{Binding Values}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="f:FacetValue">
+                    <Button Theme="{DynamicResource BorderlessButton}" Classes="facet" Classes.included="{Binding IsIncluded}" Classes.excluded="{Binding IsExcluded}"
+                            Classes.empty="{Binding IsEmpty}" Command="{Binding Toggle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            Padding="4,2" MinHeight="0" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleName}">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Classes="mark" Width="16" Text="{Binding Mark}" />
+                        <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding Count}" Margin="8,0,0,0" />
+                        <TextBlock Classes="value" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Theme="{DynamicResource BorderlessButton}" Content="{Binding MoreText}" Command="{Binding ToggleMore}" HorizontalAlignment="Left"
+                      IsVisible="{Binding MoreText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </Expander>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </ScrollViewer>
+</UserControl>

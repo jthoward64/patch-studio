@@ -1,0 +1,206 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.BodySlide;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.Views.BodySlide;
+using PatchStudio.Views.Projects;
+using Shouldly;
+
+namespace PatchStudio.Tests.BodySlide;
+
+/// <summary>The main window while a custom BodySlide layer is active: outfits with a preset, sliders and zaps of their own, drawn as they are set.</summary>
+public sealed class CustomOutfitsTests
+{
+    private static readonly OutfitId Boots = new("boots.osp", "Boots");
+    private static readonly OutfitId Dress = new("later.osp", "Dress");
+
+    [Fact]
+    public Task SlidersStartFromThePresetMoveTogetherInOneStepAndAreTakenBack() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.WithSliders();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, settings) = await Added(project).ConfigureAwait(true);
+        settings.HasOutfit.ShouldBeFalse();
+        list.Selected = list.Rows.Single(r => r.Outfit.Id == Boots);
+        (settings.IsMissing, settings.IsInLayer).ShouldBe((true, false));
+        await settings.Add.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => settings.CanChange && settings.Sliders.Count == 2, "the outfit in the layer").ConfigureAwait(true);
+        SliderRow Waist() => settings.Sliders.Single(s => s.Name == "Waist");
+
+        // the outfit's own values, then the preset's where it has them
+        (Waist().Small, Waist().Big).ShouldBe((10, 20));
+        settings.Preset = settings.Presets.Single(p => p.Label == "Slim");
+        await Ui.Until(() => Waist().Big == 40, "the preset").ConfigureAwait(true);
+        (Waist().Small, Waist().IsSet).ShouldBe((10, false));
+
+        Waist().BigTrack = 50.3;
+        Waist().BigTrack = 61.2;
+        Waist().Small = -15;
+        (Waist().Big, Waist().Small, Waist().SmallTrack, Waist().IsSet).ShouldBe((61, -15, 0, true));
+        Of(project, Boots).Sliders.ShouldBeEmpty();
+        await Ui.Until(() => Of(project, Boots).Sliders.Count == 1, "the drag at rest").ConfigureAwait(true);
+        Of(project, Boots).Sliders["Waist"].ShouldBe(new SliderValue(-15, 61));
+        // what the track shows of a value past its end is not a move
+        Waist().SmallTrack = 0;
+        Waist().Small.ShouldBe(-15);
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        (Waist().Small, Waist().Big, Waist().IsSet).ShouldBe((10, 40, false));
+        await project.Redo.Execute().ToTask().ConfigureAwait(true);
+        settings.OnlySet = true;
+        settings.Sliders.Select(s => s.Name).ShouldBe(["Waist"]);
+        Waist().Reset();
+        await Ui.Until(() => settings.Sliders.Count == 0, "the slider taken back").ConfigureAwait(true);
+        (settings.OnlySet, settings.Search) = (false, "HIP");
+        settings.Sliders.Select(s => s.Name).ShouldBe(["Hips"]);
+    });
+
+    [Fact]
+    public Task ZapsAndThePresetGoToEverySelectedOutfitOfTheLayer() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.WithSliders();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, settings) = await Added(project).ConfigureAwait(true);
+        var (boots, dress, other) = (list.Rows.Single(r => r.Outfit.Id == Boots), list.Rows.Single(r => r.Outfit.Id == Dress), list.Rows.Single(r => r.File == "earlier.osp"));
+        (list.Selected, list.SelectedRows) = (boots, [boots, dress]);
+        (list.IsCustom, list.CanChange(null, held: false), list.CanChange(null, held: true)).ShouldBe((true, true, false));
+        await list.Add.Execute(null).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => settings.CanChange, "both in the layer").ConfigureAwait(true);
+        list.Rows.Count(r => r.InLayer).ShouldBe(2);
+
+        list.SelectedRows = [boots, dress, other];
+        settings.Several.ShouldBe(Formats.Format(Formats.OutfitSettingsSeveral, 2));
+        settings.CanAdd.ShouldBeTrue();
+        settings.Preset = settings.Presets.Single(p => p.Label == "Slim");
+        settings.Zaps.Single().IsOn.ShouldBeFalse();
+        settings.Zaps.Single().IsOn = true;
+        await Ui.Until(() => settings.Zaps.Single().IsSet, "the zap").ConfigureAwait(true);
+        foreach (var outfit in new[] { Boots, Dress })
+        {
+            (Of(project, outfit).Preset!.Name, Of(project, outfit).Zaps["Laces"]).ShouldBe(("Slim", true));
+        }
+        Custom(project).Count.ShouldBe(2);
+
+        // two that write one file cannot both be built
+        await list.Add.Execute(other).ToTask().ConfigureAwait(true);
+        var editor = (LayerOutfitsViewModel)project.Workspaces!.Current.Editor;
+        await Ui.Until(() => other.IsTied && editor.Problems.Count > 0, "the conflict told").ConfigureAwait(true);
+        list.SelectedRows = [boots, dress];
+        await list.Remove.Execute(other).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => editor.Problems.Count == 0, "the conflict gone").ConfigureAwait(true);
+        await settings.ResetAll.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !settings.Zaps.Single().IsSet, "the zaps taken back").ConfigureAwait(true);
+        Of(project, Dress).ShouldBe(new OutfitSettings { Preset = Of(project, Boots).Preset });
+    });
+
+    [Fact]
+    public Task AnOutfitOfABatchLayerIsCustomizedInALayerAboveWithThePresetItHas() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.WithSliders();
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        await project.Layers.AddBodySlide.Execute().ToTask().ConfigureAwait(true);
+        var batch = project.Session!.ActiveLayer!;
+        var editor = (LayerOutfitsViewModel)project.Workspaces!.Current.Editor;
+        var list = (OutfitListViewModel)project.Workspaces.Current.List;
+        await Ui.Until(() => editor.CanChange, "the outfits read").ConfigureAwait(true);
+        editor.Groups.Single(g => g.Name == "All").IsChosen = true;
+        editor.Preset = editor.Presets.Single(p => p.Label == "Slim");
+        await Ui.Until(() => list.Rows.Any(r => r.InLayer) && editor.Preset is not null, "the batch layer").ConfigureAwait(true);
+        var boots = list.Rows.Single(r => r.Outfit.Id == Boots);
+        (list.Selected, list.SelectedRows) = (boots, [boots]);
+
+        await list.Customize.Execute(null).ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => list.IsCustom && editor.Settings.CanChange, "the custom layer").ConfigureAwait(true);
+        var custom = project.Session!.ActiveLayer!;
+        list.Selected!.Outfit.Id.ShouldBe(Boots);
+        Custom(project).ShouldHaveSingleItem().Value.Preset!.Name.ShouldBe("Slim");
+
+        // the next goes into the same layer
+        await project.ActivateAsync(batch).ConfigureAwait(true);
+        await list.Customize.Execute(list.Rows.Single(r => r.Outfit.Id == Dress)).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.ActiveLayer == custom && Custom(project).Count == 2, "the second outfit").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task TheMeshIsDrawnAsTheSlidersStandBeforeTheProjectHasThem() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.WithSliders();
+        using var project = ProjectSetup.Open(game.Write());
+        project.BodySlideCache = game.Tree.Path("cache");
+        var (list, settings) = await Added(project).ConfigureAwait(true);
+        await list.Add.Execute(list.Rows.Single(r => r.Outfit.Id == Boots)).ToTask().ConfigureAwait(true);
+        list.Selected = list.Rows.Single(r => r.Outfit.Id == Boots);
+        await Ui.Until(() => settings.Sliders.Count == 2 && settings.CanChange, "the sliders").ConfigureAwait(true);
+        var mesh = project.Mesh3D!;
+        mesh.IsShown = true;
+        float Height() => mesh.Parts.Count == 0 ? float.NaN : mesh.Parts.Single(p => p.Part.Name == "StormcloakFSLEEVES:0").Part.Positions.Span[2];
+        await Ui.Until(() => mesh.Parts.Count > 0, "the outfit drawn", () => $"{mesh.Message}").ConfigureAwait(true);
+        mesh.Choices.Select(c => c.Label).ShouldBe([Formats.Format(Formats.ModelWeight, 100), Formats.Format(Formats.ModelWeight, 0)]);
+        var before = Height();
+
+        settings.Sliders.Single(s => s.Name == "Waist").BigTrack = 70;
+
+        await Ui.Until(() => Math.Abs(Height() - before - 5) < 0.01, "the slider drawn", () => $"{Height() - before} {mesh.Message}").ConfigureAwait(true);
+        mesh.KeepsView.ShouldBeTrue();
+        await Ui.Until(() => Custom(project)[Boots].Sliders.Count == 1, "the drag at rest").ConfigureAwait(true);
+        mesh.Selected = mesh.Choices[1];
+        await Ui.Until(() => Math.Abs(Height() - before + 1) < 0.01, "the other weight", () => $"{Height() - before}").ConfigureAwait(true);
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        mesh.Selected = mesh.Choices[0];
+        await Ui.Until(() => Math.Abs(Height() - before) < 0.01, "the undone slider", () => $"{Height() - before}").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task TheViewMovesSlidersAndSetsZaps() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        using var game = BodySlideGame.WithSliders();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, settings) = await Added(project).ConfigureAwait(true);
+        var window = new Window { Width = 1600, Height = 900, Content = new ProjectView { DataContext = project } };
+        window.Show();
+        OutfitSettingsView? View() => window.GetVisualDescendants().OfType<OutfitSettingsView>().SingleOrDefault();
+        await Ui.Until(() => View()?.FindControl<TextBlock>("Hint")?.IsEffectivelyVisible == true, "the hint").ConfigureAwait(true);
+        list.Selected = list.Rows.Single(r => r.Outfit.Id == Boots);
+        await Ui.Until(() => View()!.FindControl<Button>("AddOutfits")!.IsEffectivelyVisible, "the outfit offered").ConfigureAwait(true);
+        await settings.Add.Execute().ToTask().ConfigureAwait(true);
+        IEnumerable<Slider> Tracks() => View()!.FindControl<ListBox>("Sliders")!.GetVisualDescendants().OfType<Slider>();
+        await Ui.Until(() => Tracks().Count() == 4, "the sliders").ConfigureAwait(true);
+        Custom(project)[Boots].ShouldBe(new OutfitSettings());
+
+        Tracks().Single(t => t is { DataContext: SliderRow { Name: "Waist" } } && Grid.GetColumn(t) == 3).Value = 80;
+        await Ui.Until(() => Custom(project)[Boots].Sliders.Count == 1, "the slider moved").ConfigureAwait(true);
+        Custom(project)[Boots].Sliders["Waist"].ShouldBe(new SliderValue(null, 80));
+
+        View()!.FindControl<TabControl>("SettingTabs")!.SelectedIndex = 1;
+        await Ui.Until(() => View()!.FindControl<ListBox>("Zaps")?.GetVisualDescendants().OfType<CheckBox>().Any() == true, "the zaps").ConfigureAwait(true);
+        View()!.FindControl<ListBox>("Zaps")!.GetVisualDescendants().OfType<CheckBox>().Single().IsChecked = true;
+        await Ui.Until(() => Custom(project)[Boots].Zaps.Count == 1, "the zap set").ConfigureAwait(true);
+        errors.Logged.Where(e => !e.Contains("DockCapability", StringComparison.Ordinal)).Distinct().ShouldBeEmpty();
+        window.Close();
+    });
+
+    private static IReadOnlyDictionary<OutfitId, OutfitSettings> Custom(ProjectViewModel project) => project.Session!.Project.Layers.Single(l => l.Outfits?.Custom is not null).Outfits!.Custom!;
+
+    private static OutfitSettings Of(ProjectViewModel project, OutfitId outfit) => Custom(project)[outfit];
+
+    // a new custom layer, the outfits read
+    private static async Task<(OutfitListViewModel List, OutfitSettingsViewModel Settings)> Added(ProjectViewModel project)
+    {
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        await project.Layers.AddCustomOutfits.Execute().ToTask().ConfigureAwait(true);
+        var editor = project.Workspaces!.Current.Editor.ShouldBeOfType<LayerOutfitsViewModel>();
+        await Ui.Until(() => editor.CanChange, "the outfits read").ConfigureAwait(true);
+        return ((OutfitListViewModel)project.Workspaces.Current.List, editor.Settings);
+    }
+}

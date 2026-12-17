@@ -5,8 +5,10 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Dock.Model.Core;
+using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Workspaces;
+using PatchStudio.Views.BodySlide;
 using PatchStudio.Views.Inspection;
 using PatchStudio.Views.Models;
 using PatchStudio.Views.Previews;
@@ -49,10 +51,20 @@ internal sealed class PanelViews : IDataTemplate
     }
 
     private static Control? ListOf(IWorkspace? workspace, RecordsPanel panel) =>
-        workspace?.List is null or RecordListViewModel ? Padded(new RecordListView(panel), workspace?.List) : null;
+        workspace?.List switch
+        {
+            null or RecordListViewModel => Padded(new RecordListView(panel), workspace?.List),
+            OutfitListViewModel outfits => Padded(new OutfitListView(), outfits),
+            _ => null,
+        };
 
     private static Control? EditorOf(IWorkspace? workspace) =>
-        workspace?.Editor is null or TraitsDocumentViewModel ? Padded(new TraitsDocumentView(), workspace?.Editor) : null;
+        workspace?.Editor switch
+        {
+            null or TraitsDocumentViewModel => Padded(new TraitsDocumentView(), workspace?.Editor),
+            LayerOutfitsViewModel layer => Padded(new LayerOutfitsView(), layer),
+            _ => null,
+        };
 
     private static Control Padded(Control view, object? model)
     {

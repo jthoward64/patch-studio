@@ -18,6 +18,11 @@ internal sealed class FakeWorkspace(string? target) : ReactiveObject, IWorkspace
 
     public int Moves { get; private set; }
 
+    public int Left { get; private set; }
+
+    /// <summary>The IDs of the layers it was told of.</summary>
+    public List<string?> Followed { get; } = [];
+
     public IWorkspaceList List => this;
 
     public string ListTitle => "List";
@@ -48,6 +53,10 @@ internal sealed class FakeWorkspace(string? target) : ReactiveObject, IWorkspace
     public ReactiveCommand<Unit, int>? DoneAndPrevious => null;
 
     public bool Takes(RulesLayer? layer) => target is null || layer?.Target == target;
+
+    public void Follow(RulesLayer? layer) => Followed.Add(layer?.Id);
+
+    public void Leave() => Left++;
 
     public void Focus(string name) => Focused = new FakeSubject(name);
 

@@ -201,6 +201,16 @@ public static class ModelAssets
         ];
     }
 
+    /// <summary>The triangles of a mesh the data folder does not have, such as one built to look at, with textures and skeletons from it.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="mesh">The mesh.</param>
+    /// <exception cref="ProblemException">The mesh does not parse.</exception>
+    public static IReadOnlyList<MeshPart> GeometryOf(ProjectSession session, Stream mesh)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return [.. NifGeometry.Read(mesh, bones => session.Skeletons.For([.. bones], null)).Select(part => part with { Shape = WithMaterial(session, part.Shape, null).Textured() })];
+    }
+
     // the record types a model's files are found through, for each game's list of types
     private static readonly ConditionalWeakTable<IReadOnlyList<RecordKind>, List<RecordKind>> ModelKinds = [];
 
@@ -265,7 +275,10 @@ public static class ModelAssets
         return relative.StartsWith("textures/", StringComparison.OrdinalIgnoreCase) ? relative : "Textures/" + relative;
     }
 
-    private static ModelInfo Read(ProjectSession session, ModelFile file)
+    /// <summary>A mesh's shapes with their textures, or why they cannot be read.</summary>
+    /// <param name="session">The project, for the data folder.</param>
+    /// <param name="file">The mesh.</param>
+    public static ModelInfo Read(ProjectSession session, ModelFile file)
     {
         var shapes = new List<NifShape>();
         foreach (var mesh in new[] { file.Path }.Concat(file.Attachments))

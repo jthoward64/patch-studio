@@ -139,7 +139,7 @@ public sealed class RecordFilterTests
         filters.Show(armors);
         using var scopes = new BehaviorSubject<FilterScope?>(new FilterScope(armors, 0, 0, true, [cuirass]));
         using var tests = filters.Tests(scopes).Subscribe(_ => { });
-        filters.Add(new FilterOffer(FilterKinds.Plugin, "Gated", "Gated", new GatedTest(row =>
+        filters.Add(new RecordOffer(FilterKinds.Plugin, "Gated", "Gated", new GatedTest(row =>
         {
             if (row == cuirass)
             {

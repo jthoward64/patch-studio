@@ -1,0 +1,254 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.BodySlide;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Projects.Filters;
+using PatchStudio.Views.BodySlide;
+using PatchStudio.Views.Projects;
+using Shouldly;
+
+namespace PatchStudio.Tests.BodySlide;
+
+/// <summary>The main window while a BodySlide layer is active: the modlist's outfits, and what the layer has built of them.</summary>
+public sealed class OutfitWorkspaceTests
+{
+    private static readonly OutfitId Earlier = new("earlier.osp", "Dress");
+    private static readonly OutfitId Later = new("later.osp", "Dress");
+
+    [Fact]
+    public Task ChangesApplyAtOnceAddUpAndAreUndoneOneByOne() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.Make();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, editor) = await Added(project).ConfigureAwait(true);
+        list.Rows.Select(r => (r.Name, r.Groups)).ShouldBe([("Boots", Punctuation.List("All", "Shoes")), ("Dress", "All"), ("Dress", "All")]);
+        editor.Problems.ShouldBeEmpty();
+
+        // made before the first is applied
+        editor.Groups.Single(g => g.Name == "All").IsChosen = true;
+        editor.Preset = editor.Presets.Single(p => p.Label == "Slim");
+        editor.Morphs = true;
+        await Ui.Until(() => editor.Morphs, "the changes").ConfigureAwait(true);
+
+        var choices = Choices(project);
+        (choices.Groups.Single(), choices.Preset!.Name, choices.Morphs).ShouldBe(("All", "Slim", true));
+        editor.Summary.ShouldBe(Formats.Format(Formats.BodySlideSummary, 1));
+        list.Rows.Select(r => (r.InLayer, r.IsTied)).ShouldBe([(true, false), (true, true), (true, true)]);
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        (editor.Morphs, editor.Preset?.Label).ShouldBe((false, "Slim"));
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        editor.Preset.ShouldBeNull();
+        editor.Problems.ShouldBe([Strings.BodySlideNoPreset]);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        editor.Groups.ShouldAllBe(g => !g.IsChosen);
+        list.Rows.ShouldAllBe(r => !r.InLayer && !r.IsTied);
+    });
+
+    [Fact]
+    public Task OutfitsAreFoundByNameGroupPresetLayerAndConflict() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.Make();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, editor) = await Added(project).ConfigureAwait(true);
+        FacetSection Section(FilterKind kind) => list.Filters.Sections.Single(s => s.Kind == kind);
+        FilterOffer Offer(FilterKind kind, string name)
+        {
+            Section(kind).IsExpanded = true;
+            return Section(kind).Values.Single(v => v.Offer.Name == name).Offer;
+        }
+        IEnumerable<string> Files() => list.Rows.Select(r => r.File).Order(StringComparer.Ordinal);
+
+        var wide = Offer(OutfitFilterKinds.Preset, "Wide");
+        (list.Filters.CountOf(wide), list.Filters.CountOf(Offer(OutfitFilterKinds.Preset, "Slim"))).ShouldBe((1, 3));
+        list.Filters.Set(wide, FacetState.Include);
+        Files().ShouldBe(["boots.osp"]);
+        list.Filters.CountOf(Offer(OutfitFilterKinds.Group, "All")).ShouldBe(1);
+        list.Filters.Set(wide, FacetState.Exclude);
+        Files().ShouldBe(["earlier.osp", "later.osp"]);
+        list.Filters.Chips.Single().Text.ShouldBe($"{Strings.OutfitNotSupports}: Wide");
+        list.Filters.Set(wide, FacetState.Off);
+
+        list.Filters.Set(Offer(OutfitFilterKinds.Group, "Shoes"), FacetState.Exclude);
+        Files().ShouldBe(["earlier.osp", "later.osp"]);
+        await list.Filters.ClearAll.Execute().ToTask().ConfigureAwait(true);
+        Section(OutfitFilterKinds.Tied).HasValues.ShouldBeFalse();
+
+        editor.Groups.Single(g => g.Name == "All").IsChosen = true;
+        await Ui.Until(() => editor.HasConflicts, "the conflict").ConfigureAwait(true);
+        list.Filters.Set(Offer(OutfitFilterKinds.Tied, ""), FacetState.Include);
+        Files().ShouldBe(["earlier.osp", "later.osp"]);
+        // the filter follows the layer
+        await editor.SettleTies.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => list.Rows.Count == 0, "the conflict settled").ConfigureAwait(true);
+        await list.Filters.ClearAll.Execute().ToTask().ConfigureAwait(true);
+        list.Filters.Set(Offer(OutfitFilterKinds.InLayer, ""), FacetState.Include);
+        Files().ShouldBe(["boots.osp", "later.osp"]);
+        await list.Filters.ClearAll.Execute().ToTask().ConfigureAwait(true);
+
+        list.Search = "EARL";
+        await Ui.Until(() => list.Rows.Count == 1, "the search").ConfigureAwait(true);
+        Files().ShouldBe(["earlier.osp"]);
+        list.Summary.ShouldBe(Formats.Format(Formats.OutfitsSummary, 1));
+    });
+
+    [Fact]
+    public Task SelectedOutfitsWinTheConflictsTheyAreInAndLeaveWithTheirGroup() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.Make();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, editor) = await Added(project).ConfigureAwait(true);
+        editor.Groups.Single(g => g.Name == "All").IsChosen = true;
+        await Ui.Until(() => editor.HasConflicts, "the conflict").ConfigureAwait(true);
+        OutfitRow Row(OutfitId id) => list.Rows.Single(r => r.Outfit.Id == id);
+
+        list.SelectedRows = [Row(Earlier), Row(Later)];
+        list.CanPick(null).ShouldBeFalse();
+        list.SelectedRows = [list.Rows[0], Row(Earlier)];
+        list.CanPick(null).ShouldBeTrue();
+        await list.PickInConflicts.Execute(null).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !editor.HasConflicts, "the conflict settled").ConfigureAwait(true);
+        Choices(project).Outfits.ShouldBe([Earlier]);
+        (Row(Earlier).InLayer, Row(Later).InLayer).ShouldBe((true, false));
+        list.CanPick(null).ShouldBeFalse();
+
+        // a row outside the selection is acted on alone
+        await list.PickInConflicts.Execute(Row(Later)).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Row(Later).InLayer, "the other picked").ConfigureAwait(true);
+        Choices(project).Outfits.ShouldBe([Later]);
+
+        editor.Groups.Single(g => g.Name == "All").IsChosen = false;
+        await Ui.Until(() => Choices(project).Groups.Count == 0, "the group left out").ConfigureAwait(true);
+        Choices(project).Outfits.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task EachLayerShowsItsOwnChoicesAndARecordLayerTheRecords() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.Make();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, editor) = await Added(project).ConfigureAwait(true);
+        var first = project.Session!.ActiveLayer;
+        editor.Groups.Single(g => g.Name == "All").IsChosen = true;
+        await Ui.Until(() => editor.HasConflicts, "the first layer's group").ConfigureAwait(true);
+
+        await project.Layers.AddBodySlide.Execute().ToTask().ConfigureAwait(true);
+        project.Session!.ActiveLayer.ShouldNotBe(first);
+        editor.HasConflicts.ShouldBeFalse();
+        editor.Groups.ShouldAllBe(g => !g.IsChosen);
+        editor.Groups.Single(g => g.Name == "Shoes").IsChosen = true;
+        await Ui.Until(() => list.Rows.Count(r => r.InLayer) == 1, "the second layer's group").ConfigureAwait(true);
+
+        await project.ActivateAsync(first!).ConfigureAwait(true);
+        editor.Groups.Where(g => g.IsChosen).Select(g => g.Name).ShouldBe(["All"]);
+        list.Rows.Count(r => r.InLayer).ShouldBe(3);
+
+        await project.ActivateAsync(project.Session!.Project.Layers.First(l => l.Outfits is null).Id).ConfigureAwait(true);
+        project.Workspaces!.Current.List.ShouldBeSameAs(project.Records);
+    });
+
+    [Fact]
+    public Task TheSidePanelsShowTheOutfitInFocus() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.Make();
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "assets/skyrimse/outfits/guard/cuirassf_1.nif"), game.Tree.Path("MO2/mods/Earlier/CalienteTools/BodySlide/ShapeData/S/s.nif"), overwrite: true);
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, _) = await Added(project).ConfigureAwait(true);
+        (project.Inspector!.IsShown, project.Previews!.IsShown) = (true, true);
+
+        list.Selected = list.Rows.Single(r => r.Name == "Boots");
+
+        await Ui.Until(() => project.Previews.Previews.Count == 1, "the outfit's card", () => $"{project.Previews.Message}").ConfigureAwait(true);
+        project.Previews.Message.ShouldBeNull();
+        await Ui.Until(() => project.Inspector.Empty == Strings.InspectorNoRecord, "no fields").ConfigureAwait(true);
+        project.Inspector.Title.ShouldBe("Boots  boots.osp");
+        var subject = project.Workspaces!.Current.Focused!;
+        var card = (await subject.PreviewAsync().ConfigureAwait(true)).Shown.Single();
+        card.Rows.Select(r => (r.Label, r.Value)).ShouldContain((Strings.BodySlideZaps, "Laces"));
+        card.Rows.Select(r => (r.Label, r.Value)).ShouldContain((Strings.OutfitPresets, Punctuation.List("Slim", "Wide")));
+        var model = (await subject.ModelsAsync().ConfigureAwait(true)).Single();
+        model.Error.ShouldBeNull();
+        model.Shapes.ShouldNotBeEmpty();
+        (await subject.MeshesAsync().ConfigureAwait(true)).Single().Path.ShouldBe(model.File.Path);
+        subject.In(project.Session!)!.Key.ShouldBe(subject.Key);
+    });
+
+    [Fact]
+    public Task AReadOnlyProjectShowsItsLayerAndChangesNothing() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.Make();
+        var modlist = game.Write();
+        var layer = new RulesLayer("outfits", "Outfits", Core.Export.EspWriter.Id) { Outfits = OutfitChoices.None with { Groups = new HashSet<string> { "All" } } };
+        var plain = Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test"));
+        using var project = ProjectSetup.Open(modlist, readOnly: true, project: LayerOperations.Add(plain, layer, plain.Layers[0].Id));
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        await project.ActivateAsync("outfits").ConfigureAwait(true);
+        var editor = project.Workspaces!.Current.Editor.ShouldBeOfType<LayerOutfitsViewModel>();
+        await Ui.Until(() => editor.HasConflicts, "the layer shown").ConfigureAwait(true);
+
+        editor.CanChange.ShouldBeFalse();
+        var list = (OutfitListViewModel)project.Workspaces.Current.List;
+        list.CanPick(list.Rows.First(r => r.IsTied)).ShouldBeFalse();
+    });
+
+    [Fact]
+    public Task TheViewsShowTheLayerSelectSeveralOutfitsAndStepThroughThem() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        using var game = BodySlideGame.Make();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, editor) = await Added(project).ConfigureAwait(true);
+        var window = new Window { Width = 1600, Height = 900, Content = new ProjectView { DataContext = project } };
+        window.Show();
+        T? Find<T>(string name)
+            where T : Control => window.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name);
+        bool Shown<T>(string items)
+            where T : Control => Find<ItemsControl>(items)?.GetVisualDescendants().OfType<T>().Any() == true;
+        await Ui.Until(() => Find<DataGrid>("Outfits") is not null && Shown<CheckBox>("Groups"), "the BodySlide view").ConfigureAwait(true);
+
+        Find<ItemsControl>("Groups")!.GetVisualDescendants().OfType<CheckBox>().First(c => Equals(c.Content, "All")).IsChecked = true;
+        await Ui.Until(() => editor.HasConflicts, "the group chosen").ConfigureAwait(true);
+        var view = window.GetVisualDescendants().OfType<LayerOutfitsView>().Single();
+        view.FindControl<TextBox>("GroupSearch")!.Text = "sho";
+        editor.Groups.Select(g => g.Name).ShouldBe(["Shoes"]);
+
+        var grid = Find<DataGrid>("Outfits")!;
+        await Ui.Until(() => grid.GetVisualDescendants().OfType<TextBlock>().Count(t => t.Name == "Tied" && t.IsVisible) == 2, "the tied outfits marked").ConfigureAwait(true);
+        grid.SelectedItem = list.Rows[1];
+        grid.SelectedItems.Add(list.Rows[2]);
+        list.SelectedRows.ShouldBe([list.Rows[1], list.Rows[2]], ignoreOrder: true);
+        list.Selected = list.Rows[0];
+        grid.SelectedItem.ShouldBeSameAs(list.Rows[0]);
+        await list.SelectNext.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => ReferenceEquals(list.Selected, list.Rows[1]), "the step", () => $"{list.Rows.IndexOf(list.Selected!)}").ConfigureAwait(true);
+        list.SelectedRows.ShouldBe([list.Rows[1]]);
+
+        Find<TabControl>("Tabs")!.SelectedIndex = 1;
+        await Ui.Until(() => Shown<ComboBox>("Conflicts"), "the conflict").ConfigureAwait(true);
+        Find<ItemsControl>("Conflicts")!.GetVisualDescendants().OfType<ComboBox>().Single().SelectedIndex = 0;
+        await Ui.Until(() => !editor.HasConflicts, "the conflict settled").ConfigureAwait(true);
+        Choices(project).Outfits.Count.ShouldBe(1);
+        errors.Logged.Where(e => !e.Contains("DockCapability", StringComparison.Ordinal)).Distinct().ShouldBeEmpty();
+        window.Close();
+    });
+
+    private static OutfitChoices Choices(ProjectViewModel project) => project.Session!.Project.Layers.Single(l => l.Outfits is not null).Outfits!;
+
+    // a new BodySlide layer, its outfits read
+    private static async Task<(OutfitListViewModel List, LayerOutfitsViewModel Editor)> Added(ProjectViewModel project)
+    {
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        await project.Layers.AddBodySlide.Execute().ToTask().ConfigureAwait(true);
+        var workspace = project.Workspaces!.Current;
+        var editor = workspace.Editor.ShouldBeOfType<LayerOutfitsViewModel>();
+        await Ui.Until(() => editor.CanChange, "the outfits read").ConfigureAwait(true);
+        return ((OutfitListViewModel)workspace.List, editor);
+    }
+}

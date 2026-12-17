@@ -70,10 +70,10 @@ public sealed class FilterQueryTests
         FilterQuery.Parse(text, Offers).ShouldBeNull();
     }
 
-    private static FilterOffer Race(string name, string editorId) =>
+    private static RecordOffer Race(string name, string editorId) =>
         new(FilterKinds.Race, $"{name} ({editorId})", editorId, new Anything(), terms: [$"{name} ({editorId})", name, editorId]);
 
-    private static FilterOffer Offer(FilterKind kind, string name) => new(kind, name, name, new Anything());
+    private static RecordOffer Offer(FilterKind kind, string name) => new(kind, name, name, new Anything());
 
     private sealed class Anything : IRowTest
     {

@@ -21,7 +21,6 @@ public sealed class Mesh3DViewModelTests
         var sex = MaleFemaleGender.Female;
         var files = new Dictionary<string, IReadOnlyList<ModelFile>> { ["Both"] = [Male, Female], ["Ground"] = [Ground] };
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             true,
             () => sex, new Orbit());
         mesh.IsShown = true;
@@ -47,7 +46,6 @@ public sealed class Mesh3DViewModelTests
         var helmetFemale = new ModelFile(ModelPart.Addon, "helmetorc_f.nif", Sex: MaleFemaleGender.Female) { Addon = "HelmetOrcAA" };
         var sex = MaleFemaleGender.Male;
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             true,
             () => sex, new Orbit());
         mesh.IsShown = true;
@@ -64,7 +62,6 @@ public sealed class Mesh3DViewModelTests
     {
         var cast = new List<string>();
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             true,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.ShowRays = true;
@@ -83,14 +80,13 @@ public sealed class Mesh3DViewModelTests
     {
         var part = new RenderPart(null!, null!, null);
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([part]),
             false,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
 
         mesh.CanShowRays.ShouldBeFalse();
         mesh.ShowRays = true;
-        mesh.Show(new FakeSubject("Both") { Meshes = [Female] });
+        mesh.Show(new FakeSubject("Both") { Meshes = [Female], Drawn = (_, _) => [part] });
         await Ui.Until(() => mesh.Parts.Count > 0, "the mesh drawn", () => $"{mesh.Parts.Count}").ConfigureAwait(true);
         mesh.Parts.ShouldBe([part]);
     });
@@ -100,7 +96,6 @@ public sealed class Mesh3DViewModelTests
     {
         var files = new Dictionary<string, IReadOnlyList<ModelFile>> { ["Both"] = [Male, Female, Ground], ["Ground"] = [Ground] };
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             true,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
@@ -130,7 +125,6 @@ public sealed class Mesh3DViewModelTests
             ["MoreRaces"] = [Female with { Race = "NordRace" }, khajiitFemale with { Path = "other.nif" }],
         };
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             false,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
@@ -157,7 +151,6 @@ public sealed class Mesh3DViewModelTests
     {
         var linked = new Orbit();
         Mesh3DViewModel View() => new(
-            (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
             false,
             () => MaleFemaleGender.Female,
             linked);
@@ -187,19 +180,11 @@ public sealed class Mesh3DViewModelTests
         var khajiit = new ModelFile(ModelPart.Addon, "ursine_khajiit_0.nif", Sex: MaleFemaleGender.Male) { Addon = "UrsineAA", Race = "KhajiitRace" };
         var drawn = new List<string>();
         using var mesh = new Mesh3DViewModel(
-            (f, _) =>
-            {
-                lock (drawn)
-                {
-                    drawn.Add(f.Path);
-                }
-                return Task.FromResult<IReadOnlyList<RenderPart>>([]);
-            },
             false,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
 
-        mesh.Show(new FakeSubject("UrsineBra") { Meshes = [armor, bra, khajiit, Ground] });
+        mesh.Show(new FakeSubject("UrsineBra") { Meshes = [armor, bra, khajiit, Ground], Drawn = (f, _) => { drawn.Add(f.Path); return []; } });
 
         await Ui.Until(() => mesh.Selected is not null && !mesh.Working, "the worn meshes drawn").ConfigureAwait(true);
         mesh.Choices.Select(g => g.Label).ShouldBe([Resources.Strings.SexFemale, Resources.Punctuation.Qualified(Resources.Strings.SexMale, "Khajiit"), Resources.Strings.ModelGround]);
@@ -212,24 +197,39 @@ public sealed class Mesh3DViewModelTests
     {
         var asked = new List<bool>();
         using var mesh = new Mesh3DViewModel(
-            (_, skin) =>
-            {
-                lock (asked)
-                {
-                    asked.Add(skin);
-                }
-                return Task.FromResult<IReadOnlyList<RenderPart>>([]);
-            },
             false,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
-        mesh.Show(new FakeSubject("Plate") { Meshes = [Female] });
+        mesh.Show(new FakeSubject("Plate") { Meshes = [Female], Drawn = (_, skin) => { asked.Add(skin); return []; } });
         await Ui.Until(() => asked.Count == 1 && !mesh.Working, "drawn with the pattern").ConfigureAwait(true);
 
         mesh.ShowSkin = true;
 
         await Ui.Until(() => asked.Count == 2 && !mesh.Working, "drawn again").ConfigureAwait(true);
         asked.ShouldBe([false, true]);
+    });
+
+    [Fact]
+    public Task ASubjectThatLooksOtherwiseIsDrawnAgainWithTheCameraWhereItIsInEitherWeight() => Headless.Run(async () =>
+    {
+        ModelFile heavy = new(ModelPart.Model, "dress_1.nif") { Weight = 100 }, light = new(ModelPart.Model, "dress_0.nif") { Weight = 0 };
+        FakeSubject Dress(string name, int look) => new(name) { Look = look, Meshes = [heavy, light], Drawn = (_, _) => [new RenderPart(null!, null, null)] };
+        using var mesh = new Mesh3DViewModel(false, () => MaleFemaleGender.Female, new Orbit()) { IsShown = true };
+        async Task<bool> KeepsAfter(Action act)
+        {
+            var before = mesh.Parts;
+            act();
+            await Ui.Until(() => !ReferenceEquals(mesh.Parts, before), "drawn again").ConfigureAwait(true);
+            return mesh.KeepsView;
+        }
+
+        (await KeepsAfter(() => mesh.Show(Dress("Dress", 1))).ConfigureAwait(true)).ShouldBeFalse();
+        mesh.Choices.Select(c => c.Label).ShouldBe([Resources.Formats.Format(Resources.Formats.ModelWeight, 100), Resources.Formats.Format(Resources.Formats.ModelWeight, 0)]);
+        Shows(mesh, heavy).ShouldBeTrue();
+        (await KeepsAfter(() => mesh.Show(Dress("Dress", 2))).ConfigureAwait(true)).ShouldBeTrue();
+        (await KeepsAfter(() => mesh.Selected = Of(mesh, light)).ConfigureAwait(true)).ShouldBeTrue();
+        (await KeepsAfter(() => mesh.Show(Dress("Boots", 2))).ConfigureAwait(true)).ShouldBeFalse();
+        Shows(mesh, light).ShouldBeTrue();
     });
 
     private static bool Shows(Mesh3DViewModel mesh, ModelFile file) => mesh.Selected?.Files is [var only] && only == file;

@@ -25,7 +25,14 @@ SPDX-License-Identifier: GPL-3.0-only
         </DropDownButton.Flyout>
       </DropDownButton>
       <Button Content="{x:Static res:Strings.SynthesisAdd}" ToolTip.Tip="{x:Static res:Strings.SynthesisAddTip}" Command="{Binding AddSynthesis}" />
-      <Button Name="AddBodySlide" Content="{x:Static res:Strings.BodySlideAdd}" ToolTip.Tip="{x:Static res:Strings.BodySlideAddTip}" Command="{Binding AddBodySlide}" />
+      <DropDownButton Name="AddBodySlide" Content="{x:Static res:Strings.BodySlideAdd}" ToolTip.Tip="{x:Static res:Strings.BodySlideAddTip}">
+        <DropDownButton.Flyout>
+          <MenuFlyout>
+            <MenuItem Header="{x:Static res:Strings.BodySlideAddBatch}" ToolTip.Tip="{x:Static res:Strings.BodySlideAddBatchTip}" Command="{Binding AddBodySlide}" />
+            <MenuItem Header="{x:Static res:Strings.BodySlideAddCustom}" ToolTip.Tip="{x:Static res:Strings.BodySlideAddCustomTip}" Command="{Binding AddCustomOutfits}" />
+          </MenuFlyout>
+        </DropDownButton.Flyout>
+      </DropDownButton>
       <Button Name="AddPgPatcher" Content="{x:Static res:Strings.PgPatcherAdd}" ToolTip.Tip="{x:Static res:Strings.PgPatcherAddTip}" Command="{Binding AddPgPatcher}" IsVisible="{Binding OffersPgPatcher}" />
       <Button Name="AddPandora" Content="{x:Static res:Strings.PandoraAdd}" ToolTip.Tip="{x:Static res:Strings.PandoraAddTip}" Command="{Binding AddPandora}" IsVisible="{Binding OffersPandora}" />
       <Button Name="AddGrass" Content="{x:Static res:Strings.GrassAdd}" ToolTip.Tip="{x:Static res:Strings.GrassAddTip}" Command="{Binding AddGrass}" IsVisible="{Binding OffersLod}" />
@@ -103,8 +110,8 @@ SPDX-License-Identifier: GPL-3.0-only
                 <MenuItem Header="{x:Static res:Strings.LayersMoveUp}" InputGesture="Alt+Up" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).MoveUp}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersMoveDown}" InputGesture="Alt+Down" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).MoveDown}" CommandParameter="{Binding}" />
                 <MenuItem Name="RetypeMenu" Header="{x:Static res:Strings.LayersRetype}" IsVisible="{Binding Retypes}" />
-                <MenuItem Header="{x:Static res:Strings.BodySlideChoose}" IsVisible="{Binding IsBodySlide}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ChooseOutfits}" CommandParameter="{Binding}" />
-                <MenuItem Header="{x:Static res:Strings.BodySlideBuild}" IsVisible="{Binding IsBodySlide}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).BuildOutfits}" />
+                <MenuItem Header="{x:Static res:Strings.BodySlideBuild}" IsVisible="{Binding IsBodySlide}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).BuildLayer}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.BodySlideBuildAll}" IsVisible="{Binding IsBodySlide}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).BuildOutfits}" />
                 <MenuItem Header="{x:Static res:Strings.PgPatcherSettings}" IsVisible="{Binding IsPgPatcher}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetPatching}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.PgPatcherBuild}" IsVisible="{Binding IsPgPatcher}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).PatchMeshes}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.PgPatcherBuildFresh}" IsVisible="{Binding IsPgPatcher}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).PatchFresh}" CommandParameter="{Binding}" />

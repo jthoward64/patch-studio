@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
-using Avalonia.Controls;
-using Avalonia.VisualTree;
-using PatchStudio.BodySlide;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -12,7 +9,6 @@ using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Projects;
-using PatchStudio.Views.BodySlide;
 using Shouldly;
 
 namespace PatchStudio.Tests.BodySlide;
@@ -30,12 +26,6 @@ public sealed class BodySlideRunnerTests
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
         project.BodySlideCache = game.Tree.Path("cache");
-        using var choosing = project.AskBodySlide.Choices.RegisterHandler(context =>
-        {
-            context.Input.Groups.Single(g => g.Name == "All").IsChosen = true;
-            context.Input.Preset = context.Input.Presets.Single();
-            context.SetOutput(true);
-        });
         var (asked, allowed) = (new List<Confirmation>(), false);
         using var making = project.BuiltMod.NewMod.RegisterHandler(context =>
         {
@@ -45,6 +35,10 @@ public sealed class BodySlideRunnerTests
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsBodySlide);
 
         await project.Layers.AddBodySlide.Execute().ToTask().ConfigureAwait(true);
+        var editor = project.Workspaces!.Current.Editor.ShouldBeOfType<LayerOutfitsViewModel>();
+        await Ui.Until(() => editor.CanChange, "the outfits read").ConfigureAwait(true);
+        editor.Groups.Single(g => g.Name == "All").IsChosen = true;
+        editor.Preset = editor.Presets.Single(p => p.Label == "Slim");
 
         await Ui.Until(() => Row()?.Build?.Tag == Strings.LayerNotBuilt, "the layer not built", () => Row()?.Build?.ToString() ?? "no row").ConfigureAwait(true);
         Row()!.Retypes.ShouldBeFalse();
@@ -59,12 +53,8 @@ public sealed class BodySlideRunnerTests
         asked.Count.ShouldBe(2);
         File.Exists(Path.Combine(mod, "meshes/boots_0.nif")).ShouldBeTrue(string.Join("; ", project.Problems.Select(p => p.Text)));
         await Ui.Until(() => Row()?.Build?.Tag == Strings.BodySlideIncomplete, "the conflict left", () => Row()?.Build?.ToString() ?? "").ConfigureAwait(true);
-        using var settling = project.AskBodySlide.Choices.RegisterHandler(async context =>
-        {
-            await context.Input.SettleTies.Execute().ToTask().ConfigureAwait(true);
-            context.SetOutput(true);
-        });
-        await project.Layers.ChooseOutfits.Execute(Row()!).ToTask().ConfigureAwait(true);
+        await editor.SettleTies.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !editor.HasConflicts, "the conflict settled").ConfigureAwait(true);
         project.Session!.Project.Layers.Single(l => l.Outfits is not null).Outfits!.Outfits.ShouldBe([new OutfitId("later.osp", "Dress")]);
         await Ui.Until(() => Row()?.Build?.Tag == Strings.BodySlideOutOfDate, "the layer out of date", () => Row()?.Build?.ToString() ?? "").ConfigureAwait(true);
 
@@ -75,51 +65,5 @@ public sealed class BodySlideRunnerTests
         Row()!.Below.ShouldBe(Formats.Format(Formats.BodySlideDetail, 2, 2));
         ExportedMods.ProjectOf(mod).ShouldBe(project.Session!.Project.Id);
         Directory.GetFiles(game.Tree.Path("MO2/mods/Test")).ShouldHaveSingleItem();
-    });
-
-    [Fact]
-    public Task TheWindowShowsChoicesConflictsAndZapsAndChangesThem() => Headless.Run(async () =>
-    {
-        using var errors = Views.BindingErrors.Capture();
-        using var game = BodySlideGame.Make();
-        var data = GameData.Load(game.Write().Open().Source);
-        var choices = new BodySlideViewModel(data, BodySlideData.Of(data), OutfitChoices.None);
-        var window = new BodySlideWindow(choices);
-        window.Show();
-        T Find<T>(string name)
-            where T : Control => window.GetVisualDescendants().OfType<T>().Single(c => c.Name == name);
-        // a tab's controls are made once it is shown
-        bool Shown<T>(string list)
-            where T : Control => window.GetVisualDescendants().OfType<ItemsControl>().Any(c => c.Name == list && c.GetVisualDescendants().OfType<T>().Any());
-
-        await Ui.Until(() => Shown<CheckBox>("Groups"), "the groups").ConfigureAwait(true);
-        choices.Problems.ShouldBeEmpty();
-        Find<ListBox>("Groups").GetVisualDescendants().OfType<CheckBox>().Single().IsChecked = true;
-        choices.Choices.Groups.ShouldBe(["All"]);
-        choices.Problems.ShouldBe([Strings.BodySlideNoPreset]);
-        choices.Preset = choices.Presets.Single();
-        Find<TextBlock>("Summary").Text.ShouldBe(Formats.Format(Formats.BodySlideSummary, 1));
-
-        var tabs = Find<TabControl>("Tabs");
-        tabs.SelectedIndex = 1;
-        await Ui.Until(() => Shown<CheckBox>("Outfits"), "the outfits").ConfigureAwait(true);
-        Find<TextBox>("Search").Text = "boo";
-        choices.Outfits.ShouldHaveSingleItem().InGroup.ShouldBeTrue();
-        choices.Selected = choices.Outfits[0];
-        await Ui.Until(() => Shown<CheckBox>("Zaps"), "the zaps").ConfigureAwait(true);
-        var zap = Find<ItemsControl>("Zaps").GetVisualDescendants().OfType<CheckBox>().Single();
-        zap.IsChecked.ShouldBeNull();
-        zap.IsChecked = true;
-        choices.Choices.Zaps.ShouldHaveSingleItem().Value.ShouldBe(new Dictionary<string, bool> { ["Laces"] = true });
-        zap.IsChecked = null;
-        choices.Choices.Zaps.ShouldBeEmpty();
-
-        tabs.SelectedIndex = 2;
-        await Ui.Until(() => Shown<ComboBox>("Conflicts"), "the conflict").ConfigureAwait(true);
-        Find<ListBox>("Conflicts").GetVisualDescendants().OfType<ComboBox>().Single().SelectedIndex = 0;
-        await Ui.Until(() => !choices.HasConflicts, "the conflict settled").ConfigureAwait(true);
-        Find<TextBlock>("Summary").Text.ShouldBe(Formats.Format(Formats.BodySlideSummary, 2));
-        errors.Logged.ShouldBeEmpty();
-        window.Close();
     });
 }

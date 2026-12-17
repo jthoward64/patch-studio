@@ -29,20 +29,6 @@ public static class ToolProcess
     {
         ArgumentNullException.ThrowIfNull(command);
         cancel.ThrowIfCancellationRequested();
-        var start = new ProcessStartInfo(command.Program, command.Arguments)
-        {
-            WorkingDirectory = command.Folder,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            RedirectStandardInput = answer is not null,
-            StandardInputEncoding = answer is null ? null : new UTF8Encoding(false),
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
-        foreach (var (name, value) in command.Environment)
-        {
-            start.Environment[name] = value;
-        }
         var printed = new StringBuilder();
         void Print(string line)
         {
@@ -62,7 +48,7 @@ public static class ToolProcess
                 return printed.ToString().Trim();
             }
         }
-        using var process = new Process { StartInfo = start };
+        using var process = Start(command, asks: answer is not null);
         ExceptionDispatchInfo? broken = null;
         void Answer(string line)
         {
@@ -78,14 +64,6 @@ public static class ToolProcess
             {
                 broken = ExceptionDispatchInfo.Capture(e);
             }
-        }
-        try
-        {
-            process.Start();
-        }
-        catch (Win32Exception missing)
-        {
-            throw new ToolFailedException(missing.Message, missing);
         }
         Thread[] reading = [Reading(process.StandardOutput, answer is null ? Print : Answer), Reading(process.StandardError, Print)];
         string? failed = null;
@@ -118,8 +96,41 @@ public static class ToolProcess
         return failed is null ? (process.ExitCode, Printed()) : throw new ToolFailedException(failed, Printed());
     }
 
+    /// <summary>Starts it, what it prints redirected.</summary>
+    /// <param name="command">How it is started.</param>
+    /// <param name="asks">Whether its standard input is redirected too.</param>
+    /// <exception cref="ToolFailedException">It does not start.</exception>
+    internal static Process Start(ToolCommand command, bool asks = false)
+    {
+        var start = new ProcessStartInfo(command.Program, command.Arguments)
+        {
+            WorkingDirectory = command.Folder,
+            RedirectStandardInput = asks,
+            StandardInputEncoding = asks ? new UTF8Encoding(false) : null,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        foreach (var (name, value) in command.Environment)
+        {
+            start.Environment[name] = value;
+        }
+        var process = new Process { StartInfo = start };
+        try
+        {
+            process.Start();
+            return process;
+        }
+        catch (Win32Exception missing)
+        {
+            process.Dispose();
+            throw new ToolFailedException(missing.Message, missing);
+        }
+    }
+
     // a thread of its own, as the pool's can all be busy while the program ends
-    private static Thread Reading(StreamReader from, Action<string> print)
+    internal static Thread Reading(StreamReader from, Action<string> print)
     {
         var thread = new Thread(() =>
         {
@@ -140,7 +151,7 @@ public static class ToolProcess
         return thread;
     }
 
-    private static void Stop(Process process)
+    internal static void Stop(Process process)
     {
         if (process.HasExited)
         {

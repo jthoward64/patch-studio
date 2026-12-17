@@ -29,9 +29,6 @@ internal sealed partial class RecordListView : UserControl
 
     private readonly RecordsPanel _panel;
     private readonly AvaloniaList<MenuItem> _columnItems = [];
-    private bool _replacingSelection;
-    // the grid's selection being written to the list
-    private bool _picking;
     private IDisposable? _scrolling;
     private IDisposable? _scrolled;
     // the grid's realized rows, from its template
@@ -42,8 +39,7 @@ internal sealed partial class RecordListView : UserControl
     private RecordRowViewModel? _menuRow;
     private RecordListViewModel? _list;
     private IDisposable? _stepping;
-    private IDisposable? _relisted;
-    private bool _reselecting;
+    private readonly GridSelection<RecordRowViewModel> _selection;
 
     public RecordListView()
         : this(new RecordsPanel())
@@ -55,6 +51,7 @@ internal sealed partial class RecordListView : UserControl
     {
         InitializeComponent();
         _panel = panel;
+        _selection = new(Records);
         foreach (var column in Records.Columns)
         {
             column.CustomSortComparer = new EmptyLastComparer(Records, row => SortValue((RecordRowViewModel)row, Id(column)));
@@ -103,7 +100,7 @@ internal sealed partial class RecordListView : UserControl
             _list?.PropertyChanged -= ListChanged;
             _stepping?.Dispose();
             _scrolling?.Dispose();
-            _relisted?.Dispose();
+            _selection.Follow(null);
         };
     }
 
@@ -119,35 +116,17 @@ internal sealed partial class RecordListView : UserControl
         _list?.PropertyChanged -= ListChanged;
         _stepping?.Dispose();
         _scrolling?.Dispose();
-        _relisted?.Dispose();
+        _selection.Follow(null);
         _list = DataContext as RecordListViewModel;
         if (this.IsAttachedToVisualTree() && _list is not null)
         {
             _list.PropertyChanged += ListChanged;
-            _stepping = Observable.Merge(_list.SelectNext, _list.SelectPrevious, _list.DoneAndNext, _list.DoneAndPrevious).Subscribe(Step);
+            _stepping = Observable.Merge(_list.SelectNext, _list.SelectPrevious, _list.DoneAndNext, _list.DoneAndPrevious).Subscribe(_selection.Step);
             _scrolling = _list.WhenAnyValue(l => l.ScrollPending).Subscribe(row => Dispatcher.UIThread.Post(() => ScrollPending(row), DispatcherPriority.Background));
-            // a selection given while its rows were not listed, as while a restored filter is still read, shows once they are
-            var rows = (INotifyCollectionChanged)_list.Rows;
-            rows.CollectionChanged += Relisted;
-            _relisted = System.Reactive.Disposables.Disposable.Create(() => rows.CollectionChanged -= Relisted);
-            ShowSelected(_list.Selected);
-            ShowSelectedRows();
+            _selection.Follow(_list);
             ShowSort();
         }
         ShowColumns();
-    }
-
-    // through the rows as the grid's view sorts them; with nothing selected, forward starts at the top and back at the bottom
-    private void Step(int by)
-    {
-        List<object> rows = [.. Records.CollectionView?.Cast<object>() ?? []];
-        if (rows.Count == 0)
-        {
-            return;
-        }
-        var at = Records.SelectedItem is { } selected ? rows.IndexOf(selected) : -1;
-        Records.SelectedItem = rows[at < 0 ? (by > 0 ? 0 : rows.Count - 1) : Math.Clamp(at + by, 0, rows.Count - 1)];
-        Records.ScrollIntoView(Records.SelectedItem, null);
     }
 
     private void ListChanged(object? sender, PropertyChangedEventArgs e)
@@ -156,114 +135,9 @@ internal sealed partial class RecordListView : UserControl
         {
             ShowColumns();
         }
-        if (e.PropertyName is nameof(RecordListViewModel.SelectedRows))
-        {
-            ShowSelectedRows();
-        }
         if (e.PropertyName is nameof(RecordListViewModel.Sort))
         {
             ShowSort();
-        }
-        if (e.PropertyName is nameof(RecordListViewModel.Selected) && _list is not null)
-        {
-            ShowSelected(_list.Selected);
-            if (_list.Selected is { } selected)
-            {
-                Records.ScrollIntoView(selected, null);
-            }
-        }
-    }
-
-    // once for a run of changes
-    private void Relisted(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (!_reselecting)
-        {
-            _reselecting = true;
-            Dispatcher.UIThread.Post(() =>
-            {
-                _reselecting = false;
-                ShowSelectedRows();
-            }, DispatcherPriority.Background);
-        }
-    }
-
-
-    private void ShowSelected(RecordRowViewModel? selected)
-    {
-        if (ReferenceEquals(Records.SelectedItem, selected))
-        {
-            return;
-        }
-        _replacingSelection = true;
-        try
-        {
-            Records.SelectedItem = selected;
-        }
-        finally
-        {
-            _replacingSelection = false;
-        }
-    }
-
-    // the list's selection among the rows the grid lists, unless it came from the grid
-    private void ShowSelectedRows()
-    {
-        if (_list is null || _picking)
-        {
-            return;
-        }
-        var listed = _list.Rows.ToHashSet();
-        List<RecordRowViewModel> rows = [.. _list.SelectedRows.Where(listed.Contains)];
-        List<RecordRowViewModel> shown = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
-        if (rows.ToHashSet().SetEquals(shown))
-        {
-            return;
-        }
-        _replacingSelection = true;
-        try
-        {
-            GridSelectionHold.While(Records, () => Replace(listed, rows, shown, _list.Selected));
-        }
-        finally
-        {
-            _replacingSelection = false;
-        }
-    }
-
-    // the grid's selection held meanwhile, so it is worked out once
-    private void Replace(HashSet<RecordRowViewModel> listed, List<RecordRowViewModel> rows, List<RecordRowViewModel> shown, RecordRowViewModel? focused)
-    {
-        // most rows go in as one range with the rest taken off, and most come off at once
-        if (rows.Count > 1 && (long)(listed.Count - rows.Count) * listed.Count < (long)rows.Count * rows.Count / 2)
-        {
-            Records.SelectedItem = focused is not null && rows.Contains(focused) ? focused : rows[0];
-            Records.SelectAll();
-            foreach (var left in listed.Except(rows))
-            {
-                Records.SelectedItems.Remove(left);
-            }
-            return;
-        }
-        if (shown.Count - rows.Count > rows.Count)
-        {
-            Records.SelectedItem = null;
-            shown = [];
-        }
-        // the grid can keep a focused row it did not list, as one focused while filtered out, which rows added to it then lose
-        if (shown.Count == 0 && rows.Count > 0)
-        {
-            Records.SelectedItem = null;
-            Records.SelectedItem = focused is not null && rows.Contains(focused) ? focused : rows[0];
-            shown = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
-        }
-        foreach (var gone in shown.Except(rows))
-        {
-            Records.SelectedItems.Remove(gone);
-        }
-        foreach (var row in rows.Except(shown))
-        {
-            Records.SelectedItems.Add(row);
         }
     }
 
@@ -532,46 +406,5 @@ internal sealed partial class RecordListView : UserControl
         }
     }
 
-    private void InvertSelection(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not RecordListViewModel list)
-        {
-            return;
-        }
-        List<RecordRowViewModel> rows = [.. list.Unselected()];
-        List<RecordRowViewModel> shown = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
-        _replacingSelection = true;
-        try
-        {
-            GridSelectionHold.While(Records, () => Replace([.. list.Rows], rows, shown, null));
-        }
-        finally
-        {
-            _replacingSelection = false;
-        }
-        Picked(list);
-    }
-
-    // DataGrid.SelectedItems cannot be bound; only a view in a window writes the pick
-    private void SelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (!_replacingSelection && this.IsAttachedToVisualTree() && DataContext is RecordListViewModel list)
-        {
-            Picked(list);
-        }
-    }
-
-    private void Picked(RecordListViewModel list)
-    {
-        _picking = true;
-        try
-        {
-            list.SelectedRows = [.. Records.SelectedItems.OfType<RecordRowViewModel>()];
-            list.Selected = Records.SelectedItem as RecordRowViewModel;
-        }
-        finally
-        {
-            _picking = false;
-        }
-    }
+    private void InvertSelection(object? sender, RoutedEventArgs e) => _selection.Invert();
 }

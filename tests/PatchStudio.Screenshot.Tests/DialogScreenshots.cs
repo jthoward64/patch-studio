@@ -1,12 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using PatchStudio.BodySlide;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
-using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
@@ -179,18 +178,27 @@ public sealed class DialogScreenshots
     {
         Shots.Folder();
         using var game = BodySlideGame.Make();
-        var data = GameData.Load(game.Write().Open().Source);
-        var choices = new BodySlideViewModel(data, BodySlideData.Of(data), OutfitChoices.None with { Groups = new HashSet<string> { "All" } });
-        var window = new BodySlideWindow(choices) { RequestedThemeVariant = Shots.Theme(theme) };
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        await project.Layers.AddBodySlide.Execute().ToTask().ConfigureAwait(true);
+        var editor = (LayerOutfitsViewModel)project.Workspaces!.Current.Editor;
+        await Ui.Until(() => editor.CanChange, "the outfits read").ConfigureAwait(true);
+        var window = new Window { Width = 1600, Height = 900, RequestedThemeVariant = Shots.Theme(theme), Content = new ProjectView { DataContext = project } };
         window.Show();
-        await Ui.Until(() => window.IsVisible, "the dialog").ConfigureAwait(true);
-        var tabs = window.GetVisualDescendants().OfType<TabControl>().Single();
-        (int Index, string Name)[] pages = [(0, "groups"), (1, "outfits"), (2, "conflicts")];
-        foreach (var (index, page) in pages)
+        editor.Groups.Single(g => g.Name == "All").IsChosen = true;
+        await Ui.Until(() => editor.HasConflicts, "the group chosen").ConfigureAwait(true);
+        TabControl? Tabs() => window.GetVisualDescendants().OfType<LayerOutfitsView>().SingleOrDefault()?.FindControl<TabControl>("Tabs");
+        await Ui.Until(() => Tabs() is not null, "the BodySlide view").ConfigureAwait(true);
+        var list = (OutfitListViewModel)project.Workspaces.Current.List;
+        (list.Selected, list.SelectedRows) = (list.Rows[0], [list.Rows[0], list.Rows[1]]);
+        foreach (var (index, page) in new[] { (0, "groups"), (1, "conflicts") })
         {
-            tabs.SelectedIndex = index;
-            choices.Selected = choices.Outfits[0];
-            await Ui.Until(() => window.IsVisible, "the page").ConfigureAwait(true);
+            Tabs()!.SelectedIndex = index;
+            for (var i = 0; i < 20; i++)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                await Task.Delay(20, TestContext.Current.CancellationToken).ConfigureAwait(true);
+            }
             Shots.Save(window, $"bodyslide-{page}-{theme}");
         }
         window.Close();

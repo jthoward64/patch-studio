@@ -1,0 +1,210 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract;
+using PatchStudio.Core.Documents;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
+
+namespace PatchStudio.Core.Export;
+
+/// <summary>The built files in a project's exported mod, which holds the only copy of them, listed apart from what exports write there.</summary>
+/// <param name="folder">The mod's folder.</param>
+public sealed class BuiltMod(string folder)
+{
+    /// <summary>The list's name in the mod's folder.</summary>
+    public const string Record = ".patchstudio-built";
+
+    // what the list is to be, there only while files are being replaced
+    internal const string Journal = Record + "-next";
+
+    private string RecordPath => Path.Combine(folder, Record);
+
+    private string JournalPath => Path.Combine(folder, Journal);
+
+    /// <summary>The parts it holds, by key in any case.</summary>
+    public IReadOnlyDictionary<string, BuiltPart> Parts => BuiltRecord.Read(RecordPath) ?? BuiltRecord.None;
+
+    /// <summary>How each part stands on disk.</summary>
+    public IReadOnlyDictionary<string, BuiltState> States() =>
+        Parts.AsParallel().Select(p => (p.Key, State: StateOf(p.Value))).ToDictionary(p => p.Key, p => p.State, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Puts built parts in and takes others out. Stopped at any point, <see cref="Repair"/> leaves each part as it was, as it was to be, or
+    /// gone, never mixed.</summary>
+    /// <param name="project">The project it is the mod of.</param>
+    /// <param name="made">The folder the new files are in, laid out like the data folder and best on the mod's drive; they are moved out of it.</param>
+    /// <param name="changes">The new parts by key, null for one to take out; any other stays.</param>
+    /// <returns>Why parts were left as they were: <see cref="BuiltFileEdited"/>, or <see cref="NotOurs"/> for a file in the way.</returns>
+    public IReadOnlyList<Problem> Place(Guid project, string made, IReadOnlyDictionary<string, BuiltPart?> changes)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+        if (ExportedMods.Foreign(folder))
+        {
+            return [new ForeignFolder(folder)];
+        }
+        Repair();
+        var old = Parts;
+        var problems = new List<Problem>();
+        var taken = new List<KeyValuePair<string, BuiltPart?>>();
+        HashSet<string> claimed = [with(StringComparer.OrdinalIgnoreCase)];
+        foreach (var change in changes)
+        {
+            if (InTheWay(old.GetValueOrDefault(change.Key), change.Value, claimed) is { } problem)
+            {
+                problems.Add(problem);
+                continue;
+            }
+            taken.Add(change);
+            claimed.UnionWith(change.Value?.Files.Keys ?? []);
+        }
+        if (taken.Count == 0)
+        {
+            return problems;
+        }
+        if (!ExportedMods.IsExport(folder))
+        {
+            ExportedFolder.Read(folder).Record(project, [], complete: false);
+        }
+        var next = old.ToDictionary(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, part) in taken)
+        {
+            next.Remove(key);
+            if (part is not null)
+            {
+                next[key] = part;
+            }
+        }
+        Disk.Flush(taken.SelectMany(t => t.Value?.Files.Keys ?? []).Take(1).Select(f => Path.Combine(made, f)));
+        BuiltRecord.Write(JournalPath, next);
+        try
+        {
+            // removed first: a path that differs only in case is the new file itself on some drives
+            foreach (var path in taken.SelectMany(t => old.GetValueOrDefault(t.Key)?.Files.Keys ?? []).Except(taken.SelectMany(t => t.Value?.Files.Keys ?? []), StringComparer.Ordinal))
+            {
+                Delete(path);
+            }
+            foreach (var path in taken.SelectMany(t => t.Value?.Files.Keys ?? []))
+            {
+                var target = Path.Combine(folder, path);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                ReplacedFile.Write(target, temporary =>
+                {
+                    File.Move(Path.Combine(made, path), temporary);
+                    return null;
+                });
+            }
+            Finish(next);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Repair();
+            throw;
+        }
+        return problems;
+    }
+
+    /// <summary>Settles what a stopped <see cref="Place"/> left; nothing when none was.</summary>
+    public void Repair()
+    {
+        if (!File.Exists(JournalPath))
+        {
+            return;
+        }
+        ExportedMods.Sweep(folder);
+        var old = Parts;
+        // one that does not read was never whole, so nothing had been replaced yet
+        var next = BuiltRecord.Read(JournalPath) ?? old;
+        var settled = new Dictionary<string, BuiltPart>(StringComparer.OrdinalIgnoreCase);
+        var dropped = new List<BuiltPart>();
+        foreach (var key in old.Keys.Union(next.Keys, StringComparer.OrdinalIgnoreCase))
+        {
+            var (was, to) = (old.GetValueOrDefault(key), next.GetValueOrDefault(key));
+            if (was is not null && was.Equals(to))
+            {
+                settled[key] = was;
+                continue;
+            }
+            var stands = to is not null && Holds(to) ? to : was is not null && Holds(was) ? was : null;
+            if (stands is not null)
+            {
+                settled[key] = stands;
+            }
+            dropped.AddRange(new[] { was, to }.OfType<BuiltPart>().Where(p => p != stands));
+        }
+        var kept = settled.Values.SelectMany(p => p.Files.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var (path, file) in dropped.SelectMany(p => p.Files).Where(f => !kept.Contains(f.Key)))
+        {
+            if (Same(path, file))
+            {
+                Delete(path);
+            }
+        }
+        Finish(settled);
+    }
+
+    // why a part cannot be put in or taken out; null when it can
+    private Problem? InTheWay(BuiltPart? was, BuiltPart? part, HashSet<string> claimed)
+    {
+        foreach (var (path, file) in was?.Files ?? new Dictionary<string, LayerFile>())
+        {
+            var real = Path.Combine(folder, path);
+            if (File.Exists(real) && !file.Is(real))
+            {
+                return new BuiltFileEdited(path);
+            }
+        }
+        return part?.Files.Keys.FirstOrDefault(f => claimed.Contains(f) || (was?.Files.ContainsKey(f) != true && Path.Exists(Path.Combine(folder, f)))) is { } foreign
+            ? new NotOurs(foreign)
+            : null;
+    }
+
+    private void Finish(IReadOnlyDictionary<string, BuiltPart> parts)
+    {
+        BuiltRecord.Write(RecordPath, parts);
+        File.Delete(JournalPath);
+    }
+
+    private BuiltState StateOf(BuiltPart part)
+    {
+        var state = BuiltState.Whole;
+        foreach (var (path, file) in part.Files)
+        {
+            var real = Path.Combine(folder, path);
+            if (!File.Exists(real))
+            {
+                state = BuiltState.Broken;
+            }
+            else if (!file.Is(real))
+            {
+                return BuiltState.Edited;
+            }
+        }
+        return state;
+    }
+
+    private bool Holds(BuiltPart part) => part.Files.All(f => Same(f.Key, f.Value));
+
+    // read whole, as two builds moments apart can agree in size and time
+    private bool Same(string path, LayerFile file) =>
+        new FileInfo(Path.Combine(folder, path)) is { Exists: true } real && real.Length == file.Size && LayerFile.HashOf(real.FullName) == file.Sha256;
+
+    // and the folders it leaves empty
+    private void Delete(string path)
+    {
+        var real = Path.Combine(folder, path);
+        if (!File.Exists(real))
+        {
+            return;
+        }
+        File.Delete(real);
+        for (var above = Path.GetDirectoryName(path); !string.IsNullOrEmpty(above); above = Path.GetDirectoryName(above))
+        {
+            var empty = Path.Combine(folder, above);
+            if (Directory.EnumerateFileSystemEntries(empty).Any())
+            {
+                return;
+            }
+            Directory.Delete(empty);
+        }
+    }
+}

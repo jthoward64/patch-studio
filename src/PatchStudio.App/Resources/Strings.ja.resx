@@ -4617,4 +4617,7 @@
   <data name="MountStopped" xml:space="preserve">
     <value>使用中の Data フォルダーが動作しなくなりました。もう一度実行してください</value>
   </data>
+  <data name="ProblemBuiltFileEdited" xml:space="preserve">
+    <value>{0}：PatchStudioがビルドした後に変更されたため、そのままにしました。置き換えるには、Modから削除してもう一度ビルドしてください</value>
+  </data>
 </root>

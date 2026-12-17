@@ -4617,4 +4617,7 @@
   <data name="MountStopped" xml:space="preserve">
     <value>Le dossier Data qu’il utilisait a cessé de fonctionner ; relancez-le</value>
   </data>
+  <data name="ProblemBuiltFileEdited" xml:space="preserve">
+    <value>{0} : laissé tel quel, car il a été modifié après sa génération par PatchStudio ; supprimez-le du mod et relancez la génération pour le remplacer</value>
+  </data>
 </root>

@@ -4668,4 +4668,7 @@
   <data name="MountStopped" xml:space="preserve">
     <value>its data folder stopped working; run it again</value>
   </data>
+  <data name="ProblemBuiltFileEdited" xml:space="preserve">
+    <value>{0}: left as it is, it was changed after PatchStudio built it; delete it from the mod and build again to replace it</value>
+  </data>
 </root>

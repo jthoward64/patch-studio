@@ -67,6 +67,7 @@ internal static class ProblemText
             RecordNotFound p => Formats.Format(Formats.ProblemRecordNotFound, formName(p.Record)),
             CannotOverride p => Formats.Format(Formats.ProblemCannotOverride, formName(p.Record), p.RecordType),
             LinkCleared p => Formats.Format(Formats.ProblemLinkCleared, formName(p.Record)),
+            BuiltFileEdited p => Formats.Format(Formats.ProblemBuiltFileEdited, p.Path),
             NotOurs p => Formats.Format(Formats.ProblemNotOurs, p.Path),
             NeededPluginNotLoading p => Formats.Format(Formats.ProblemNeededPluginNotLoading, PluginText.Of(p.Plugin)),
             ModlistStillChanging => Strings.ProblemModlistStillChanging,

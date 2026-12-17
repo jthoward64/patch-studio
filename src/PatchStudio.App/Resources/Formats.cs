@@ -210,6 +210,7 @@ internal static class Formats
     public static readonly CompositeFormat ProblemRecordNotFound = CompositeFormat.Parse(Strings.ProblemRecordNotFound);
     public static readonly CompositeFormat ProblemCannotOverride = CompositeFormat.Parse(Strings.ProblemCannotOverride);
     public static readonly CompositeFormat ProblemLinkCleared = CompositeFormat.Parse(Strings.ProblemLinkCleared);
+    public static readonly CompositeFormat ProblemBuiltFileEdited = CompositeFormat.Parse(Strings.ProblemBuiltFileEdited);
     public static readonly CompositeFormat ProblemNotOurs = CompositeFormat.Parse(Strings.ProblemNotOurs);
     public static readonly CompositeFormat ProblemLayerFileGone = CompositeFormat.Parse(Strings.ProblemLayerFileGone);
     public static readonly CompositeFormat ProblemLayerFileChanged = CompositeFormat.Parse(Strings.ProblemLayerFileChanged);

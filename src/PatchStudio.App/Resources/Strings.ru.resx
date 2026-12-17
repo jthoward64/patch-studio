@@ -4617,4 +4617,7 @@
   <data name="MountStopped" xml:space="preserve">
     <value>папка Data, с которой он работал, перестала отвечать; запустите его снова</value>
   </data>
+  <data name="ProblemBuiltFileEdited" xml:space="preserve">
+    <value>{0}: оставлен как есть, так как изменён после сборки в PatchStudio; чтобы заменить его, удалите его из мода и соберите снова</value>
+  </data>
 </root>

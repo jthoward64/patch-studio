@@ -4617,4 +4617,7 @@
   <data name="MountStopped" xml:space="preserve">
     <value>它运行时所用的 Data 文件夹已停止工作；请重新运行</value>
   </data>
+  <data name="ProblemBuiltFileEdited" xml:space="preserve">
+    <value>{0}：已保持原样，因为它在 PatchStudio 构建后被更改；若要替换，请从模组中将其删除并重新构建</value>
+  </data>
 </root>

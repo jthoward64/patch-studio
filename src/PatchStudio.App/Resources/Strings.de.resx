@@ -4617,4 +4617,7 @@
   <data name="MountStopped" xml:space="preserve">
     <value>Der Data-Ordner, mit dem es lief, ist ausgefallen; führen Sie es erneut aus</value>
   </data>
+  <data name="ProblemBuiltFileEdited" xml:space="preserve">
+    <value>{0}: unverändert gelassen, da die Datei nach dem Erstellen durch PatchStudio geändert wurde; löschen Sie sie aus der Mod und erstellen Sie erneut, um sie zu ersetzen</value>
+  </data>
 </root>

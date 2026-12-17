@@ -55,7 +55,7 @@ internal sealed class PandoraRunner(
             progress.Report((Strings.PandoraRunning, null));
             var outcome = new BehaviorPatcher(open, cache()).Run(layer, mod, cancel);
             string[] lines = [.. outcome.Unsupported.Select(p => Formats.Format(Formats.PandoraNotApplied, p)), .. outcome.Errors];
-            return (outcome.Step, lines.Length == 0 ? null : new(Strings.PgPatcherNoticeTitle, Formats.Format(Formats.PandoraNoticeIntro, outcome.Files), lines));
+            return new LayerMade(outcome.Step, lines.Length == 0 ? null : new(Strings.PgPatcherNoticeTitle, Formats.Format(Formats.PandoraNoticeIntro, outcome.Files), lines));
         },
         failed => failed is not BehaviorFailedException ? null
             : failed.Message.Length > 0 ? Punctuation.Labeled(Strings.PandoraStopped, failed.Message) : Strings.PandoraStopped);

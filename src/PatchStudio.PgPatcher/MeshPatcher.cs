@@ -82,7 +82,7 @@ public sealed class MeshPatcher(
             PgLog log;
             using (var display = new HiddenDisplay(kept.Run("home")))
             {
-                kept.Host.Prepare(display, cancel);
+                kept.Host.Prepare(ProgramWindows.Drawn, display, cancel);
                 WritePlugins(kept.Host, order.Select(p => p.FileName.String).Concat(plugins));
                 WriteIni(kept.Host, data);
                 using var pinned = new LayerPins(session.FilesBelow(layer));
@@ -228,7 +228,7 @@ public sealed class MeshPatcher(
         var said = "";
         try
         {
-            (_, said) = ToolProcess.Run(display.On(kept.Host.Command(app, [update ? "--autostart-update" : "--autostart"])), Ended, cancel);
+            (_, said) = ToolProcess.Run(display.On(kept.Host.Command(app, [update ? "--autostart-update" : "--autostart"])), Ended, cancel: cancel);
         }
         catch (ToolFailedException ended)
         {

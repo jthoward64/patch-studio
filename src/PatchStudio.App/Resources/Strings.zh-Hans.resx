@@ -5025,6 +5025,144 @@
   <data name="PandoraChanged" xml:space="preserve">
     <value>它使用的补丁或动画此后已更改</value>
   </data>
+  <data name="LodAdd" xml:space="preserve">
+    <value>添加 DynDOLOD 图层…</value>
+  </data>
+  <data name="LodAddTip" xml:space="preserve">
+    <value>为模组列表中的世界生成远景 (LOD) 并放入新图层</value>
+  </data>
+  <data name="LodSettings" xml:space="preserve">
+    <value>DynDOLOD 设置…</value>
+  </data>
+  <data name="LodSetUp" xml:space="preserve">
+    <value>在 DynDOLOD 中设置…</value>
+  </data>
+  <data name="LodBuild" xml:space="preserve">
+    <value>生成 LOD</value>
+  </data>
+  <data name="LodTitle" xml:space="preserve">
+    <value>DynDOLOD 设置</value>
+  </data>
+  <data name="LodIntro" xml:space="preserve">
+    <value>未更改的项目沿用 DynDOLOD 自己的预设。如需更详细的设置，请使用图层菜单中的“在 DynDOLOD 中设置”。</value>
+  </data>
+  <data name="LodOptions" xml:space="preserve">
+    <value>选项</value>
+  </data>
+  <data name="LodWorlds" xml:space="preserve">
+    <value>世界</value>
+  </data>
+  <data name="LodQuality" xml:space="preserve">
+    <value>质量</value>
+  </data>
+  <data name="LodQualityTip" xml:space="preserve">
+    <value>选择其他质量会替换预设的网格规则</value>
+  </data>
+  <data name="LodQualityPreset" xml:space="preserve">
+    <value>沿用预设 ({0})</value>
+  </data>
+  <data name="LodQualityDefault" xml:space="preserve">
+    <value>沿用预设</value>
+  </data>
+  <data name="LodLow" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="LodMedium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="LodHigh" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="LodTrees" xml:space="preserve">
+    <value>3D 树木</value>
+  </data>
+  <data name="LodGrass" xml:space="preserve">
+    <value>草</value>
+  </data>
+  <data name="LodGrassTip" xml:space="preserve">
+    <value>模组列表中需要有草缓存</value>
+  </data>
+  <data name="LodDynamic" xml:space="preserve">
+    <value>会移动或切换的物体</value>
+  </data>
+  <data name="LodCandles" xml:space="preserve">
+    <value>蜡烛</value>
+  </data>
+  <data name="LodGlow" xml:space="preserve">
+    <value>发光效果</value>
+  </data>
+  <data name="LodOcclusion" xml:space="preserve">
+    <value>遮挡数据</value>
+  </data>
+  <data name="LodOcclusionTip" xml:space="preserve">
+    <value>让游戏跳过被地形遮住的内容</value>
+  </data>
+  <data name="LodSeasons" xml:space="preserve">
+    <value>季节</value>
+  </data>
+  <data name="LodSeasonsTip" xml:space="preserve">
+    <value>用于 Seasons of Skyrim</value>
+  </data>
+  <data name="LodAll" xml:space="preserve">
+    <value>全选(_A)</value>
+  </data>
+  <data name="LodNone" xml:space="preserve">
+    <value>全不选(_N)</value>
+  </data>
+  <data name="LodPickProgram" xml:space="preserve">
+    <value>选择 DynDOLODx64.exe</value>
+  </data>
+  <data name="LodPreparing" xml:space="preserve">
+    <value>正在准备 DynDOLOD…</value>
+  </data>
+  <data name="LodTextures" xml:space="preserve">
+    <value>正在用 TexGen 生成 LOD 贴图…</value>
+  </data>
+  <data name="LodGenerating" xml:space="preserve">
+    <value>正在用 DynDOLOD 生成 LOD…</value>
+  </data>
+  <data name="LodOpen" xml:space="preserve">
+    <value>先后打开 TexGen 和 DynDOLOD。完成后请分别关闭…</value>
+  </data>
+  <data name="LodTaking" xml:space="preserve">
+    <value>正在将 LOD 文件添加到模组…</value>
+  </data>
+  <data name="LodNoWine" xml:space="preserve">
+    <value>DynDOLOD 需要 Wine。请安装 Flatpak {0}</value>
+  </data>
+  <data name="LodNoTexGen" xml:space="preserve">
+    <value>DynDOLOD 旁边没有 TexGenx64.exe。请安装 DynDOLOD 的全部文件</value>
+  </data>
+  <data name="LodRunning" xml:space="preserve">
+    <value>DynDOLOD 已在另一个 PatchStudio 中运行</value>
+  </data>
+  <data name="LodStopped" xml:space="preserve">
+    <value>LOD 生成在完成前停止</value>
+  </data>
+  <data name="LodNoRoom" xml:space="preserve">
+    <value>磁盘空间不足，无法生成 LOD</value>
+  </data>
+  <data name="LodNoticeTitle" xml:space="preserve">
+    <value>LOD 已生成，但有消息</value>
+  </data>
+  <data name="LodNoticeIntro" xml:space="preserve">
+    <value>模组中的 LOD 文件：{0}。TexGen 和 DynDOLOD 报告了以下内容，或未向其显示：</value>
+  </data>
+  <data name="LodLeftOut" xml:space="preserve">
+    <value>{0}：已排除，因为其中含有之前的 LOD。请在模组管理器中将其禁用</value>
+  </data>
+  <data name="LodChanged" xml:space="preserve">
+    <value>用于生成的世界、网格或贴图此后已更改</value>
+  </data>
+  <data name="LodBroken" xml:space="preserve">
+    <value>模组中缺少部分 LOD 文件</value>
+  </data>
+  <data name="LodQuestionTitle" xml:space="preserve">
+    <value>{0} 询问</value>
+  </data>
+  <data name="LodStop" xml:space="preserve">
+    <value>停止(_S)</value>
+  </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>获取 {0}</value>
   </data>

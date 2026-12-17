@@ -281,6 +281,11 @@ internal static class Formats
     public static readonly CompositeFormat PandoraNoticeIntro = CompositeFormat.Parse(Strings.PandoraNoticeIntro);
     public static readonly CompositeFormat PandoraNotApplied = CompositeFormat.Parse(Strings.PandoraNotApplied);
     public static readonly CompositeFormat PandoraDetail = CompositeFormat.Parse(Strings.PandoraDetail);
+    public static readonly CompositeFormat LodQualityPreset = CompositeFormat.Parse(Strings.LodQualityPreset);
+    public static readonly CompositeFormat LodNoWine = CompositeFormat.Parse(Strings.LodNoWine);
+    public static readonly CompositeFormat LodNoticeIntro = CompositeFormat.Parse(Strings.LodNoticeIntro);
+    public static readonly CompositeFormat LodLeftOut = CompositeFormat.Parse(Strings.LodLeftOut);
+    public static readonly CompositeFormat LodQuestionTitle = CompositeFormat.Parse(Strings.LodQuestionTitle);
     public static readonly CompositeFormat SynthesisToolsFoundVersion = CompositeFormat.Parse(Strings.SynthesisToolsFoundVersion);
 
     public static readonly CompositeFormat SynthesisToolsOld = CompositeFormat.Parse(Strings.SynthesisToolsOld);

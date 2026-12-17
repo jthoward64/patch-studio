@@ -2,6 +2,8 @@
   <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
     <ProjectReference Include="..\PatchStudio.VirtualFolder\PatchStudio.VirtualFolder.csproj" />
+    <ProjectReference Include="..\PatchStudio.Tools.Windows\PatchStudio.Tools.Windows.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />

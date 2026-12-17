@@ -21,6 +21,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
+    <InternalsVisibleTo Include="PatchStudio.DynDolod" />
     <InternalsVisibleTo Include="PatchStudio.Pandora" />
     <InternalsVisibleTo Include="PatchStudio.PgPatcher" />
     <InternalsVisibleTo Include="PatchStudio.Synthesis" />

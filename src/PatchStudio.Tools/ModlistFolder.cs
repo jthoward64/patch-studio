@@ -54,9 +54,10 @@ public sealed class ModlistFolder : IDisposable
     /// <param name="files">The files, by path in the data folder.</param>
     /// <param name="folder">As the other takes it.</param>
     /// <param name="copies">As the other takes it.</param>
+    /// <param name="beside">Files shown beside the data folder, by name, such as the game's program.</param>
     /// <exception cref="MountException">It cannot be mounted.</exception>
-    public static ModlistFolder Mount(IEnumerable<(string Path, FolderFile File)> files, string folder, string copies) =>
-        Mount([.. files.Select(f => ($"{DataName}/{f.Path}", f.File))], [], folder, copies);
+    public static ModlistFolder Mount(IEnumerable<(string Path, FolderFile File)> files, string folder, string copies, params IEnumerable<(string Name, FolderFile File)> beside) =>
+        Mount([.. files.Select(f => ($"{DataName}/{f.Path}", f.File)), .. beside], [], folder, copies);
 
     private static ModlistFolder Mount(List<(string Path, FolderFile File)> files, IReadOnlyList<string> real, string folder, string copies)
     {

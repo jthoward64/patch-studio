@@ -5025,6 +5025,144 @@
   <data name="PandoraChanged" xml:space="preserve">
     <value>Используемые патчи или анимации с тех пор изменились</value>
   </data>
+  <data name="LodAdd" xml:space="preserve">
+    <value>Добавить слой DynDOLOD…</value>
+  </data>
+  <data name="LodAddTip" xml:space="preserve">
+    <value>Создать дальнюю детализацию (LOD) миров списка модов в новом слое</value>
+  </data>
+  <data name="LodSettings" xml:space="preserve">
+    <value>Настройки DynDOLOD…</value>
+  </data>
+  <data name="LodSetUp" xml:space="preserve">
+    <value>Настроить в DynDOLOD…</value>
+  </data>
+  <data name="LodBuild" xml:space="preserve">
+    <value>Создать LOD</value>
+  </data>
+  <data name="LodTitle" xml:space="preserve">
+    <value>Настройки DynDOLOD</value>
+  </data>
+  <data name="LodIntro" xml:space="preserve">
+    <value>Всё, что вы не измените, берётся из набора настроек DynDOLOD. Для более подробных настроек выберите «Настроить в DynDOLOD» в меню слоя.</value>
+  </data>
+  <data name="LodOptions" xml:space="preserve">
+    <value>Параметры</value>
+  </data>
+  <data name="LodWorlds" xml:space="preserve">
+    <value>Миры</value>
+  </data>
+  <data name="LodQuality" xml:space="preserve">
+    <value>Качество</value>
+  </data>
+  <data name="LodQualityTip" xml:space="preserve">
+    <value>Другое качество заменяет правила мешей из набора настроек</value>
+  </data>
+  <data name="LodQualityPreset" xml:space="preserve">
+    <value>Как в наборе настроек ({0})</value>
+  </data>
+  <data name="LodQualityDefault" xml:space="preserve">
+    <value>Как в наборе настроек</value>
+  </data>
+  <data name="LodLow" xml:space="preserve">
+    <value>Низкое</value>
+  </data>
+  <data name="LodMedium" xml:space="preserve">
+    <value>Среднее</value>
+  </data>
+  <data name="LodHigh" xml:space="preserve">
+    <value>Высокое</value>
+  </data>
+  <data name="LodTrees" xml:space="preserve">
+    <value>Трёхмерные деревья</value>
+  </data>
+  <data name="LodGrass" xml:space="preserve">
+    <value>Трава</value>
+  </data>
+  <data name="LodGrassTip" xml:space="preserve">
+    <value>Нужен кэш травы в списке модов</value>
+  </data>
+  <data name="LodDynamic" xml:space="preserve">
+    <value>Движущиеся и меняющиеся объекты</value>
+  </data>
+  <data name="LodCandles" xml:space="preserve">
+    <value>Свечи</value>
+  </data>
+  <data name="LodGlow" xml:space="preserve">
+    <value>Эффекты свечения</value>
+  </data>
+  <data name="LodOcclusion" xml:space="preserve">
+    <value>Данные перекрытия</value>
+  </data>
+  <data name="LodOcclusionTip" xml:space="preserve">
+    <value>Позволяет игре пропускать скрытое рельефом</value>
+  </data>
+  <data name="LodSeasons" xml:space="preserve">
+    <value>Времена года</value>
+  </data>
+  <data name="LodSeasonsTip" xml:space="preserve">
+    <value>Для Seasons of Skyrim</value>
+  </data>
+  <data name="LodAll" xml:space="preserve">
+    <value>_Выбрать все</value>
+  </data>
+  <data name="LodNone" xml:space="preserve">
+    <value>С_нять выбор</value>
+  </data>
+  <data name="LodPickProgram" xml:space="preserve">
+    <value>Выберите DynDOLODx64.exe</value>
+  </data>
+  <data name="LodPreparing" xml:space="preserve">
+    <value>Подготовка DynDOLOD…</value>
+  </data>
+  <data name="LodTextures" xml:space="preserve">
+    <value>Создание текстур LOD в TexGen…</value>
+  </data>
+  <data name="LodGenerating" xml:space="preserve">
+    <value>Создание LOD в DynDOLOD…</value>
+  </data>
+  <data name="LodOpen" xml:space="preserve">
+    <value>Открыт TexGen, затем DynDOLOD. Закройте каждый, когда закончите…</value>
+  </data>
+  <data name="LodTaking" xml:space="preserve">
+    <value>Добавление файлов LOD в мод…</value>
+  </data>
+  <data name="LodNoWine" xml:space="preserve">
+    <value>Для DynDOLOD нужен Wine. Установите Flatpak {0}</value>
+  </data>
+  <data name="LodNoTexGen" xml:space="preserve">
+    <value>TexGenx64.exe нет рядом с DynDOLOD. Установите все файлы DynDOLOD</value>
+  </data>
+  <data name="LodRunning" xml:space="preserve">
+    <value>DynDOLOD уже запущен из другого PatchStudio</value>
+  </data>
+  <data name="LodStopped" xml:space="preserve">
+    <value>Создание LOD остановилось до завершения</value>
+  </data>
+  <data name="LodNoRoom" xml:space="preserve">
+    <value>На диске слишком мало места для создания LOD</value>
+  </data>
+  <data name="LodNoticeTitle" xml:space="preserve">
+    <value>LOD создан с сообщениями</value>
+  </data>
+  <data name="LodNoticeIntro" xml:space="preserve">
+    <value>Файлов LOD в моде: {0}. TexGen и DynDOLOD сообщили, или им не показано:</value>
+  </data>
+  <data name="LodLeftOut" xml:space="preserve">
+    <value>{0}: пропущен, так как содержит прежний LOD. Отключите его в менеджере модов</value>
+  </data>
+  <data name="LodChanged" xml:space="preserve">
+    <value>Миры, меши или текстуры, из которых он создан, с тех пор изменились</value>
+  </data>
+  <data name="LodBroken" xml:space="preserve">
+    <value>Некоторых файлов LOD больше нет в моде</value>
+  </data>
+  <data name="LodQuestionTitle" xml:space="preserve">
+    <value>{0} спрашивает</value>
+  </data>
+  <data name="LodStop" xml:space="preserve">
+    <value>_Остановить</value>
+  </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>Получить {0}</value>
   </data>

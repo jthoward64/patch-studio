@@ -174,6 +174,10 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskBehaviors.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new Pandora.PandoraWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskDynDolod.Settings.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new DynDolod.LodWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskDynDolod.Message.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner ? await new DynDolod.LodQuestionWindow(context.Input).ShowDialog<string?>(owner).ConfigureAwait(true) : null)),
             project.AskPgPatcher.Settings.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new PgPatcher.PgPatcherWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskProgram.RegisterHandler(async context =>

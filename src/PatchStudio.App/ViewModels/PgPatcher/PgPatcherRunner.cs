@@ -69,7 +69,7 @@ internal sealed class PgPatcherRunner(
                 var outcome = new MeshPatcher(open, program, outfits.Program, with.Cache, outfits.Cache, with.Host)
                     .Run(layer, mod, fresh, new Stages(progress), cancel);
                 string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.PgPatcherLeftOut, m)), .. outcome.Errors];
-                return (outcome.Step, lines.Length == 0 ? null : new(Strings.PgPatcherNoticeTitle, Formats.Format(Formats.PgPatcherNoticeIntro, outcome.Files), lines));
+                return new LayerMade(outcome.Step, lines.Length == 0 ? null : new(Strings.PgPatcherNoticeTitle, Formats.Format(Formats.PgPatcherNoticeIntro, outcome.Files), lines));
             },
             failed => failed switch
             {

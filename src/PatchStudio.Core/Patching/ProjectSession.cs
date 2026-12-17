@@ -485,6 +485,15 @@ public sealed class ProjectSession
         return RunInputs.None with { Below = BelowOf(state, Counted(state.Project, state.Frameworks.Order, again), null) };
     }
 
+    /// <summary>Another once the Edits of the layers a layer reads change on records of some types.</summary>
+    /// <param name="again">The layer, which reads those below it.</param>
+    /// <param name="types">The types.</param>
+    internal string EditsBelow(string again, IReadOnlySet<string> types)
+    {
+        var state = _history.State;
+        return state.Replay.LayerPrints.Below(Counted(state.Project, state.Frameworks.Order, again), types);
+    }
+
     /// <summary>The enabled Plugin layers a layer reads, written in memory as one plugin, as a Synthesis patcher starts from them.</summary>
     /// <param name="again">The layer run again, which reads those below it; null for a new layer, which reads those through the active one.</param>
     public PluginBelow PluginBelow(string? again = null)

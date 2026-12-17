@@ -1,0 +1,23 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.DynDolod;
+using PatchStudio.Tools;
+
+namespace PatchStudio.ViewModels.DynDolod;
+
+/// <summary>What DynDOLOD runs with; for tests to give their own.</summary>
+/// <param name="Applications">The folders mod managers install programs in.</param>
+internal sealed record LodSetup(IReadOnlyList<string> Applications)
+{
+    /// <summary>Finds DynDOLOD, and keeps the one the user chose.</summary>
+    public LodPrograms Programs { get; init; } = LodPrograms.Installed;
+
+    /// <summary>Where what its runs keep is.</summary>
+    public string Cache { get; init; } = Path.Combine(Core.Caching.CacheFolder.Root, "dyndolod");
+
+    /// <summary>What runs Windows programs, keeping its files in the folder it is given.</summary>
+    public Func<string, IWindowsHost> Host { get; init; } = folder => new WineFlatpak(folder);
+
+    public LodProgram? Find() => Programs.Find(Applications);
+}

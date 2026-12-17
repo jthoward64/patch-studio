@@ -19,10 +19,11 @@ public interface IWindowsHost
     string PathOf(string path);
 
     /// <summary>Makes it ready unless an earlier run did.</summary>
-    /// <param name="display">Where its windows go.</param>
+    /// <param name="windows">What becomes of its programs' windows.</param>
+    /// <param name="display">The display its programs will be run on; null for the user's, or for none when they are not drawn.</param>
     /// <param name="cancel">Stops it.</param>
     /// <exception cref="ToolFailedException">It cannot be made ready.</exception>
-    void Prepare(HiddenDisplay display, CancellationToken cancel = default);
+    void Prepare(ProgramWindows windows, HiddenDisplay? display = null, CancellationToken cancel = default);
 
     /// <summary>How a program is started.</summary>
     /// <param name="program">Its path.</param>

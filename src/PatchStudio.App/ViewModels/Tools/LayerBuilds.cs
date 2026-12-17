@@ -4,7 +4,6 @@
 using System.Reactive;
 using PatchStudio.Core;
 using PatchStudio.Core.Patching;
-using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.VirtualFolder;
@@ -32,7 +31,7 @@ internal sealed class LayerBuilds(
     Action built)
 {
     /// <summary>What a run is told: the project, its mod's folder, where to say what it is at and how much of that is done, and when to stop.</summary>
-    internal delegate (GeneratedStep Step, NoticeList? Notice) Program(ProjectSession open, string mod, IProgress<(string Text, double? Share)> progress, CancellationToken cancel);
+    internal delegate LayerMade Program(ProjectSession open, string mod, IProgress<(string Text, double? Share)> progress, CancellationToken cancel);
 
     /// <param name="layer">The layer's ID.</param>
     /// <param name="run">Runs the program, off the UI thread.</param>
@@ -61,7 +60,7 @@ internal sealed class LayerBuilds(
                     working.OnNext(new BusyWork(now.Text, now.Share, stop));
                 }
             });
-            (GeneratedStep Step, NoticeList? Notice) outcome;
+            LayerMade outcome;
             try
             {
                 outcome = await Task.Run(() => run(open, mod, progress, cancel.Token), CancellationToken.None).ConfigureAwait(true);
@@ -71,7 +70,14 @@ internal sealed class LayerBuilds(
                 running = false;
             }
             work.Say(null);
-            await change((s, p) => s.Rerun(layer, outcome.Step, p)).ConfigureAwait(true);
+            if (outcome.Edit is { } edit)
+            {
+                await change((s, p) => s.Edit(edit, p)).ConfigureAwait(true);
+            }
+            if (outcome.Step is { } step)
+            {
+                await change((s, p) => s.Rerun(layer, step, p)).ConfigureAwait(true);
+            }
             if (outcome.Notice is { } left)
             {
                 await notice.Handle(left).ConfigureAwait(true);

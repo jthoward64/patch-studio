@@ -12,6 +12,7 @@ using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
+using PatchStudio.DynDolod;
 using PatchStudio.Pandora;
 using PatchStudio.Settings;
 using PatchStudio.Synthesis;
@@ -23,6 +24,7 @@ using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Import;
 using PatchStudio.ViewModels.Modlists;
+using PatchStudio.ViewModels.DynDolod;
 using PatchStudio.ViewModels.Pandora;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.PgPatcher;
@@ -33,6 +35,7 @@ using PatchStudio.Views;
 using PatchStudio.Views.BodySlide;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Import;
+using PatchStudio.Views.DynDolod;
 using PatchStudio.Views.Pandora;
 using PatchStudio.Views.PgPatcher;
 using PatchStudio.Views.Projects;
@@ -210,6 +213,34 @@ public sealed class DialogScreenshots
             Shots.Save(window, $"pgpatcher-{page}-{theme}");
         }
         window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task DynDolodSettings(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        var settings = new LodViewModel(
+            new LodPreset(new Dictionary<string, string> { ["Preset"] = "High", ["UltraTreeLOD"] = "1", ["DoTreeLOD"] = "0", ["SkuldafnWorld"] = "0" }, []), ["DLC2SolstheimWorld", "SkuldafnWorld", "Tamriel"], LodSettings.Default);
+        var window = new LodWindow(settings) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        var tabs = window.GetVisualDescendants().OfType<TabControl>().Single();
+        foreach (var (index, page) in new[] { (0, "options"), (1, "worlds") })
+        {
+            tabs.SelectedIndex = index;
+            await Ui.Until(() => window.IsVisible, "the page").ConfigureAwait(true);
+            Shots.Save(window, $"dyndolod-{page}-{theme}");
+        }
+        window.Close();
+        var question = new LodQuestionWindow(new LodQuestion(
+            "TexGen", "Found stitched object LOD textures from earlier TexGen generation installed in game folder.\n\nIt is recommended to uninstall them first.", ["Ignore", "Exit TexGen"]))
+        {
+            RequestedThemeVariant = Shots.Theme(theme),
+        };
+        question.Show();
+        await Ui.Until(() => question.IsVisible, "the message").ConfigureAwait(true);
+        Shots.Save(question, $"dyndolod-question-{theme}");
+        question.Close();
     });
 
     [Theory]

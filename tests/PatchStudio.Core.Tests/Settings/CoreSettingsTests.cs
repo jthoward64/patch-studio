@@ -123,10 +123,11 @@ public sealed class CoreSettingsTests
         var settings = CoreSettings.Load(tree.Path("settings.xml"));
         settings.BodySlide.ShouldBeNull();
         settings.PgPatcher.ShouldBeNull();
-        (settings.BodySlide, settings.PgPatcher) = ("/tools/BodySlide", "/tools/PGPatcher.exe");
+        settings.DynDolod.ShouldBeNull();
+        (settings.BodySlide, settings.PgPatcher, settings.DynDolod) = ("/tools/BodySlide", "/tools/PGPatcher.exe", "/tools/DynDOLODx64.exe");
         settings.Save();
 
         var kept = CoreSettings.Load(tree.Path("settings.xml"));
-        (kept.BodySlide, kept.PgPatcher).ShouldBe(("/tools/BodySlide", "/tools/PGPatcher.exe"));
+        (kept.BodySlide, kept.PgPatcher, kept.DynDolod).ShouldBe(("/tools/BodySlide", "/tools/PGPatcher.exe", "/tools/DynDOLODx64.exe"));
     }
 }

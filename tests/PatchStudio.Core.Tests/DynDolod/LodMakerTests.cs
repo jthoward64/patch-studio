@@ -1,0 +1,216 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.DynDolod;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.DynDolod;
+
+/// <summary>Runs with scripts in the place of TexGen and DynDOLOD.</summary>
+public sealed class LodMakerTests : IDisposable
+{
+    private readonly SkyrimMo2 _game = new();
+    private readonly LodProgram _program;
+    private readonly FormKey _lever;
+
+    // written once, as a plugin written again counts as another
+    private Modlist? _modlist;
+
+    public LodMakerTests()
+    {
+        _lever = _game.Master.Activators.AddNew("Lever").FormKey;
+        _game.Master.Worldspaces.AddNew("Tamriel");
+        _game.Files("Detail", "meshes/lod/rock.nif", "rock");
+        foreach (var world in new[] { "Tamriel", "Other", "TestWorld" })
+        {
+            _game.Files("Detail", $"lodsettings/{world}.lod", world);
+        }
+        _game.Files("Detail", "textures/armor.dds", "armor");
+        _program = new(FakeDynDolod.Write(_game.Tree));
+        FakeDynDolod.Preset(_game.Tree, "[DynDOLOD]\nOutputPath=C:\\Old\\\nPreset=Medium\nDoGrass=0\nLoadCandles=0\nTamriel=1\nOther=0\n\n[Skyrim LODGen]\nLODGen1=tree,Level0\nLODGen2=/,Static LOD4\n");
+    }
+
+    private TempTree Tree => _game.Tree;
+
+    private string Mod => Tree.Path("out");
+
+    public void Dispose() => _game.Dispose();
+
+    [Fact]
+    public void DynDolodGetsWhatTexGenMadeAndTheModTakesBothAndTellsWhenWhatItIsMadeFromChanges()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
+        var session = Open(LodSettings.Default);
+
+        var outcome = Run(session);
+
+        (outcome.Files, outcome.LeftOut.Count).ShouldBe((3, 0));
+        outcome.Errors.ShouldBe(["Error: odd rock"]);
+        Made("textures/lod/rock.dds").ShouldBe("rock texture\n");
+        Made("meshes/terrain/rock.bto").ShouldBe("rock texture in detail\n");
+        Seen("presses").ShouldBe("Start\nExit TexGen\nAdvanced >>>\nOK\nSave and Exit\n");
+        Seen("plugins").ShouldBe("*Skyrim.esm\r\n".Replace("\r\n", Environment.NewLine, StringComparison.Ordinal));
+        Seen("preset.ini").ShouldBe("[DynDOLOD]\nPreset=Medium\nDoGrass=0\nLoadCandles=0\nTamriel=1\nOther=0\nTestWorld=1\n\n[Skyrim LODGen]\nLODGen1=tree,Level0\nLODGen2=/,Static LOD4\n");
+        Status(session).ShouldBe((true, false, false));
+        session.StalenessOf("d").Reasons.ShouldBeEmpty();
+        Directory.Exists(Tree.Path("cache/run")).ShouldBeFalse();
+
+        _game.Files("Detail", "textures/armor.dds", "another armor");
+        Status(Open(session.Project)).ShouldBe((true, false, false));
+        _game.Files("Detail", "meshes/lod/rock.nif", "another rock");
+        Status(Open(session.Project)).ShouldBe((true, false, true));
+        session.Edit(p => LayerOperations.Choose(p, "d", new LodSettings { Quality = "High" }));
+        Status(session).ShouldBe((true, true, false));
+        File.Delete(Path.Combine(Mod, "DynDOLOD.esp"));
+        LodStatus.Of(session, session.Project.Layers.Single(l => l.Id == "d")).Built!.Broken.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void WhatTheLayerSetsGoesOverThePresetAndAnotherQualityIsPressedForItsRules()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
+        var session = Open(new LodSettings
+        {
+            Quality = "High",
+            Worlds = ["Other"],
+            Options = new Dictionary<string, string> { ["DoGrass"] = "1" },
+            TexGen = new Dictionary<string, string> { ["Billboards"] = "0" },
+        });
+
+        Run(session);
+
+        Seen("presses").ShouldBe("Start\nExit TexGen\nAdvanced >>>\nHigh\nOK\nSave and Exit\n");
+        Seen("preset.ini").ShouldBe("[DynDOLOD]\nPreset=High\nDoGrass=1\nLoadCandles=0\nTamriel=0\nOther=1\nTestWorld=0\n\n[Skyrim LODGen]\n");
+        Seen("texgen.ini").ShouldStartWith("[TexGen]\nBillboards=0\n");
+        _program.Worlds(session.Records.Data).ShouldBe(["Other", "Tamriel"]);
+    }
+
+    [Fact]
+    public void EditsOfLayersBelowAreAPluginTheyReadAndOnlyThoseOfPlacedThingsMakeItOutOfDate()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
+        var session = Open(LodSettings.Default, new AddRule(new Edit(_lever, new SetName("Renamed"))));
+
+        Run(session);
+
+        Seen("plugins").Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries).ShouldBe(["*Skyrim.esm", "*PatchStudioProject.esp"]);
+        Seen("files").ShouldContain("./PatchStudioProject.esp");
+        session.Edit(p => LayerOperations.SetEnabled(p, "r", false));
+        Status(session).ShouldBe((true, false, true));
+        session.Edit(p => LayerOperations.SetEnabled(p, "r", true));
+        Status(session).ShouldBe((true, false, false));
+    }
+
+    [Fact]
+    public void ModsWithEarlierOutputAreNotShown()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
+        _game.Files("Old LOD", "DynDOLOD.esp", "old");
+        _game.Files("Old LOD", "meshes/old.bto", "old");
+        _game.Files("Old Textures", "textures/DynDOLOD/LOD/TexGen_SSE.ini", "old");
+
+        Run(Open(LodSettings.Default)).LeftOut.Order().ShouldBe(["Old LOD", "Old Textures"]);
+
+        Seen("texgen-files").ShouldNotContain("old", Case.Insensitive);
+        Seen("texgen-files").ShouldNotContain("TexGen_SSE.ini");
+    }
+
+    [Fact]
+    public void AMessageItDoesNotKnowIsAskedAndStoppingLeavesTheModAsItWas()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
+        var session = Open(LodSettings.Default);
+        Tree.File("ask", "");
+        var asked = new List<LodQuestion>();
+        var answer = (string?)"Ignore";
+        string? Answer(LodQuestion question)
+        {
+            asked.Add(question);
+            return answer;
+        }
+
+        Run(session, Answer).Files.ShouldBe(3);
+        var question = asked.ShouldHaveSingleItem();
+        (question.Program, question.Text, string.Join('|', question.Buttons)).ShouldBe(("TexGen", "Old textures found", "Ignore|Exit TexGen"));
+
+        answer = null;
+        Should.Throw<OperationCanceledException>(() => Run(session, Answer));
+        answer = "Exit TexGen";
+        Should.Throw<LodFailedException>(() => Run(session, Answer)).Said.ShouldBe("Old textures found");
+        File.Delete(Tree.Path("ask"));
+        Tree.File("die", "");
+        var failed = Should.Throw<LodFailedException>(() => Run(session, Answer));
+        (failed.Failure, failed.Said).ShouldBe((LodFailure.Stopped, "Error: no large references"));
+        Status(session).ShouldBe((true, false, false));
+        Made("meshes/terrain/rock.bto").ShouldBe("rock texture in detail\n");
+
+        File.Delete(Tree.Path("apps/DynDOLOD/TexGenx64.exe"));
+        Should.Throw<LodFailedException>(() => Run(session)).Failure.ShouldBe(LodFailure.NoTexGen);
+    }
+
+    [Fact]
+    public void WhatTheUserSavesInItsOwnWindowsIsTheLayersAndWhatTheyMakeThereCounts()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
+        var session = Open(LodSettings.Default);
+        Tree.File("close", "");
+        Maker(session).SetUp("d", Mod, cancel: TestContext.Current.CancellationToken).ShouldBe((LodSettings.Default, null));
+
+        Tree.File("saved.ini", "[DynDOLOD]\nPreset=Low\nDoGrass=1\nLoadCandles=0\nTamriel=0\nOther=1\nTestWorld=1\n\n[Skyrim LODGen]\nLODGen1=mine,Level1\n");
+        var (settings, nothing) = Maker(session).SetUp("d", Mod, cancel: TestContext.Current.CancellationToken);
+        nothing.ShouldBeNull();
+        settings.ShouldBe(new LodSettings { Quality = "Low", Worlds = ["Other", "TestWorld"], Options = new Dictionary<string, string> { ["DoGrass"] = "1" }, Rules = ["mine,Level1"] });
+        File.Exists(Tree.Path("seen/presses")).ShouldBeFalse();
+        Directory.Exists(Mod).ShouldBeFalse();
+
+        File.Delete(Tree.Path("close"));
+        var (again, outcome) = Maker(session).SetUp("d", Mod, cancel: TestContext.Current.CancellationToken);
+        session.Edit(p => LayerOperations.Choose(p, "d", again));
+        session.Rerun("d", outcome.ShouldNotBeNull().Step);
+        Status(session).ShouldBe((true, false, false));
+
+        File.Delete(Tree.Path("saved.ini"));
+        Run(session);
+        Seen("preset.ini").ShouldBe("[DynDOLOD]\nPreset=Low\nDoGrass=1\nLoadCandles=0\nTamriel=0\nOther=1\nTestWorld=1\n\n[Skyrim LODGen]\nLODGen1=mine,Level1\n");
+    }
+
+    private string Seen(string name) => File.ReadAllText(Tree.Path("seen/" + name));
+
+    private string Made(string path) => File.ReadAllText(Path.Combine(Mod, path));
+
+    private static (bool Built, bool Settings, bool Changed) Status(ProjectSession session)
+    {
+        var status = LodStatus.Of(session, session.Project.Layers.Single(l => l.Id == "d"));
+        return (status.Built is { Broken: false, Edited: null }, status.Settings, status.Changed);
+    }
+
+    private ProjectSession Open(LodSettings settings, params ProjectAction[] below)
+    {
+        var session = Open(new Project("P", null, [new RulesLayer("r", "Edits", EspWriter.Id), new RulesLayer("d", "Detail", EspWriter.Id) { Lod = settings }], [new LayerItem("r"), new LayerItem("d")], "r"));
+        if (below.Length > 0)
+        {
+            session.Do(below);
+        }
+        return session;
+    }
+
+    private ProjectSession Open(Project project) =>
+        new(GameData.Load((_modlist ??= _game.Write()).Open().Source), project, BuiltPatchers.All) { Folder = Tree.Dir("project"), BuiltFolder = Mod };
+
+    private LodMaker Maker(ProjectSession session, Func<LodQuestion, string?>? ask = null) =>
+        new(session, _program, Tree.Path("cache"), f => new ShellHost(f), ask ?? (q => throw new InvalidOperationException(q.Text)));
+
+    private LodOutcome Run(ProjectSession session, Func<LodQuestion, string?>? ask = null)
+    {
+        var outcome = Maker(session, ask).Run("d", Mod, cancel: TestContext.Current.CancellationToken);
+        session.Rerun("d", outcome.Step);
+        return outcome;
+    }
+}

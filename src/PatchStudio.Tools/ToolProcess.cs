@@ -3,6 +3,7 @@
 
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.ExceptionServices;
 using System.Text;
 
 namespace PatchStudio.Tools;
@@ -19,11 +20,12 @@ public static class ToolProcess
 
     /// <param name="command">How it is started.</param>
     /// <param name="failure">Given the end of what it printed so far, every moment and once it ended, says what failed; null while nothing did.</param>
+    /// <param name="answer">Given each line it prints, says what to write to it; null for nothing. It reads nothing without it.</param>
     /// <param name="cancel">Stops it.</param>
     /// <returns>Its exit code, and the end of what it printed.</returns>
     /// <exception cref="ToolFailedException">It does not start, or failed as told; it and the programs it started are stopped.</exception>
     /// <exception cref="OperationCanceledException">It was cancelled; it and the programs it started are stopped.</exception>
-    public static (int Exit, string Printed) Run(ToolCommand command, Func<string, string?>? failure = null, CancellationToken cancel = default)
+    public static (int Exit, string Printed) Run(ToolCommand command, Func<string, string?>? failure = null, Func<string, string?>? answer = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(command);
         cancel.ThrowIfCancellationRequested();
@@ -32,6 +34,8 @@ public static class ToolProcess
             WorkingDirectory = command.Folder,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
+            RedirectStandardInput = answer is not null,
+            StandardInputEncoding = answer is null ? null : new UTF8Encoding(false),
             UseShellExecute = false,
             CreateNoWindow = true,
         };
@@ -59,6 +63,22 @@ public static class ToolProcess
             }
         }
         using var process = new Process { StartInfo = start };
+        ExceptionDispatchInfo? broken = null;
+        void Answer(string line)
+        {
+            try
+            {
+                if (broken is null && answer(line) is { } said)
+                {
+                    process.StandardInput.Write(said + "\n");
+                    process.StandardInput.Flush();
+                }
+            }
+            catch (Exception e) when (e is not IOException)
+            {
+                broken = ExceptionDispatchInfo.Capture(e);
+            }
+        }
         try
         {
             process.Start();
@@ -67,14 +87,14 @@ public static class ToolProcess
         {
             throw new ToolFailedException(missing.Message, missing);
         }
-        Thread[] reading = [Reading(process.StandardOutput, Print), Reading(process.StandardError, Print)];
+        Thread[] reading = [Reading(process.StandardOutput, answer is null ? Print : Answer), Reading(process.StandardError, Print)];
         string? failed = null;
         using (cancel.Register(() => Stop(process)))
         {
             try
             {
                 // without a timeout it waits for anything the program left running that can still print
-                while (failed is null && !cancel.IsCancellationRequested && !process.WaitForExit(Moment))
+                while (failed is null && broken is null && !cancel.IsCancellationRequested && !process.WaitForExit(Moment))
                 {
                     failed = failure?.Invoke(Printed());
                 }
@@ -93,6 +113,7 @@ public static class ToolProcess
             thread.Join(left > TimeSpan.Zero ? left : TimeSpan.Zero);
         }
         cancel.ThrowIfCancellationRequested();
+        broken?.Throw();
         failed ??= failure?.Invoke(Printed());
         return failed is null ? (process.ExitCode, Printed()) : throw new ToolFailedException(failed, Printed());
     }

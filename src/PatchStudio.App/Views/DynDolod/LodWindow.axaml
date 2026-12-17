@@ -1,0 +1,62 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.DynDolod"
+        x:Class="PatchStudio.Views.DynDolod.LodWindow"
+        x:DataType="vm:LodViewModel"
+        Title="{x:Static res:Strings.LodTitle}"
+        Width="620" Height="520" MinWidth="480" MinHeight="400"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button Name="Use" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save" IsEnabled="{Binding CanSave}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.LodIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <TabControl Name="Tabs">
+      <TabItem Header="{x:Static res:Strings.LodOptions}">
+        <ScrollViewer>
+          <StackPanel Spacing="8">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.LodQuality}" />
+              <ComboBox Name="Quality" ItemsSource="{Binding Qualities}" SelectedItem="{Binding Quality}" MinWidth="240" ToolTip.Tip="{x:Static res:Strings.LodQualityTip}"
+                        AutomationProperties.Name="{x:Static res:Strings.LodQuality}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LodQualityRow"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <ItemsControl Name="Options" ItemsSource="{Binding Options}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LodSwitchRow">
+                  <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Name}" ToolTip.Tip="{Binding Tip}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{x:Static res:Strings.LodWorlds}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,0,0,8">
+            <Button Name="All" Content="{x:Static res:Strings.LodAll}" Command="{Binding All}" />
+            <Button Name="None" Content="{x:Static res:Strings.LodNone}" Command="{Binding None}" />
+          </StackPanel>
+          <ScrollViewer>
+            <ItemsControl Name="Worlds" ItemsSource="{Binding Worlds}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LodSwitchRow">
+                  <CheckBox IsChecked="{Binding IsOn}"><TextBlock Text="{Binding Name}" /></CheckBox>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

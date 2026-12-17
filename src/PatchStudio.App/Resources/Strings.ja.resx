@@ -5025,6 +5025,144 @@
   <data name="PandoraChanged" xml:space="preserve">
     <value>その後、使用するパッチまたはアニメーションが変更されました</value>
   </data>
+  <data name="LodAdd" xml:space="preserve">
+    <value>DynDOLOD レイヤーを追加…</value>
+  </data>
+  <data name="LodAddTip" xml:space="preserve">
+    <value>MOD リストのワールドの遠景 (LOD) を新しいレイヤーに作成します</value>
+  </data>
+  <data name="LodSettings" xml:space="preserve">
+    <value>DynDOLOD の設定…</value>
+  </data>
+  <data name="LodSetUp" xml:space="preserve">
+    <value>DynDOLOD で設定…</value>
+  </data>
+  <data name="LodBuild" xml:space="preserve">
+    <value>LOD を生成</value>
+  </data>
+  <data name="LodTitle" xml:space="preserve">
+    <value>DynDOLOD の設定</value>
+  </data>
+  <data name="LodIntro" xml:space="preserve">
+    <value>変更しない項目は DynDOLOD のプリセットに従います。詳しい設定はレイヤーのメニューの「DynDOLOD で設定」を使ってください。</value>
+  </data>
+  <data name="LodOptions" xml:space="preserve">
+    <value>オプション</value>
+  </data>
+  <data name="LodWorlds" xml:space="preserve">
+    <value>ワールド</value>
+  </data>
+  <data name="LodQuality" xml:space="preserve">
+    <value>品質</value>
+  </data>
+  <data name="LodQualityTip" xml:space="preserve">
+    <value>別の品質を選ぶとプリセットのメッシュ規則が置き換わります</value>
+  </data>
+  <data name="LodQualityPreset" xml:space="preserve">
+    <value>プリセットのまま ({0})</value>
+  </data>
+  <data name="LodQualityDefault" xml:space="preserve">
+    <value>プリセットのまま</value>
+  </data>
+  <data name="LodLow" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="LodMedium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="LodHigh" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="LodTrees" xml:space="preserve">
+    <value>3D の木</value>
+  </data>
+  <data name="LodGrass" xml:space="preserve">
+    <value>草</value>
+  </data>
+  <data name="LodGrassTip" xml:space="preserve">
+    <value>MOD リストに草キャッシュが必要です</value>
+  </data>
+  <data name="LodDynamic" xml:space="preserve">
+    <value>動いたり切り替わったりする物体</value>
+  </data>
+  <data name="LodCandles" xml:space="preserve">
+    <value>ろうそく</value>
+  </data>
+  <data name="LodGlow" xml:space="preserve">
+    <value>発光エフェクト</value>
+  </data>
+  <data name="LodOcclusion" xml:space="preserve">
+    <value>オクルージョンデータ</value>
+  </data>
+  <data name="LodOcclusionTip" xml:space="preserve">
+    <value>地形に隠れるものの描画を省けるようにします</value>
+  </data>
+  <data name="LodSeasons" xml:space="preserve">
+    <value>季節</value>
+  </data>
+  <data name="LodSeasonsTip" xml:space="preserve">
+    <value>Seasons of Skyrim 用</value>
+  </data>
+  <data name="LodAll" xml:space="preserve">
+    <value>すべて選択(_A)</value>
+  </data>
+  <data name="LodNone" xml:space="preserve">
+    <value>選択を解除(_N)</value>
+  </data>
+  <data name="LodPickProgram" xml:space="preserve">
+    <value>DynDOLODx64.exe を選択</value>
+  </data>
+  <data name="LodPreparing" xml:space="preserve">
+    <value>DynDOLOD を準備中…</value>
+  </data>
+  <data name="LodTextures" xml:space="preserve">
+    <value>TexGen で LOD テクスチャを作成中…</value>
+  </data>
+  <data name="LodGenerating" xml:space="preserve">
+    <value>DynDOLOD で LOD を生成中…</value>
+  </data>
+  <data name="LodOpen" xml:space="preserve">
+    <value>TexGen、続いて DynDOLOD が開きます。終わったらそれぞれ閉じてください…</value>
+  </data>
+  <data name="LodTaking" xml:space="preserve">
+    <value>LOD ファイルを MOD に追加中…</value>
+  </data>
+  <data name="LodNoWine" xml:space="preserve">
+    <value>DynDOLOD には Wine が必要です。Flatpak の {0} をインストールしてください</value>
+  </data>
+  <data name="LodNoTexGen" xml:space="preserve">
+    <value>TexGenx64.exe が DynDOLOD と同じ場所にありません。DynDOLOD のファイルをすべてインストールしてください</value>
+  </data>
+  <data name="LodRunning" xml:space="preserve">
+    <value>DynDOLOD は別の PatchStudio からすでに実行中です</value>
+  </data>
+  <data name="LodStopped" xml:space="preserve">
+    <value>LOD の生成が完了前に停止しました</value>
+  </data>
+  <data name="LodNoRoom" xml:space="preserve">
+    <value>ドライブの空きが足りず LOD を生成できません</value>
+  </data>
+  <data name="LodNoticeTitle" xml:space="preserve">
+    <value>LOD を生成しました (メッセージあり)</value>
+  </data>
+  <data name="LodNoticeIntro" xml:space="preserve">
+    <value>MOD 内の LOD ファイル: {0}。TexGen と DynDOLOD の報告、または見せなかったもの:</value>
+  </data>
+  <data name="LodLeftOut" xml:space="preserve">
+    <value>{0}: 以前の LOD を含むため除外しました。MOD マネージャーで無効にしてください</value>
+  </data>
+  <data name="LodChanged" xml:space="preserve">
+    <value>元になるワールド、メッシュ、テクスチャがその後変更されました</value>
+  </data>
+  <data name="LodBroken" xml:space="preserve">
+    <value>一部の LOD ファイルが MOD にありません</value>
+  </data>
+  <data name="LodQuestionTitle" xml:space="preserve">
+    <value>{0} からの確認</value>
+  </data>
+  <data name="LodStop" xml:space="preserve">
+    <value>停止(_S)</value>
+  </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>{0} を入手</value>
   </data>

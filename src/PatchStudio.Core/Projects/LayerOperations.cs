@@ -75,6 +75,10 @@ public static class LayerOperations
     public static Project Choose(Project project, string layer, BehaviorPatching patching) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Behaviors is not null ? l with { Behaviors = patching } : l)] };
 
+    /// <summary>The project with how a DynDOLOD layer makes distant detail replaced.</summary>
+    public static Project Choose(Project project, string layer, LodSettings settings) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Lod is not null ? l with { Lod = settings } : l)] };
+
     /// <summary>Moves the layer to the bottom of the stack, keeping whether it is enabled.</summary>
     public static Project MoveToBottom(Project project, string layer) =>
         StackOrder.Layers(project.Stack).FirstOrDefault(l => l.Layer == layer) is { } item ? project with { Stack = [item, .. Without(project.Stack, layer)] } : project;

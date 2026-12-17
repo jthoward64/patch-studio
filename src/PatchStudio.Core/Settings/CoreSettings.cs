@@ -30,6 +30,7 @@ public sealed class CoreSettings
         OffersMissing = (bool?)file.Root?.Element(Namespace + "missing")?.Attribute("offered") ?? false;
         BodySlide = (string?)file.Root?.Element(Namespace + "bodySlide")?.Attribute("program");
         PgPatcher = (string?)file.Root?.Element(Namespace + "pgPatcher")?.Attribute("program");
+        DynDolod = (string?)file.Root?.Element(Namespace + "dynDolod")?.Attribute("program");
     }
 
     public static string DefaultPath { get; } =
@@ -56,6 +57,9 @@ public sealed class CoreSettings
     /// <summary>The PGPatcher the user chose; null for one a mod manager installed.</summary>
     public string? PgPatcher { get; set; }
 
+    /// <summary>The DynDOLOD the user chose; null for one a mod manager installed.</summary>
+    public string? DynDolod { get; set; }
+
     public static CoreSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>
@@ -65,7 +69,8 @@ public sealed class CoreSettings
             MeshShape ? new XElement(Namespace + "meshShape", new XAttribute("enabled", true)) : null,
             OffersMissing ? new XElement(Namespace + "missing", new XAttribute("offered", true)) : null,
             BodySlide is { } program ? new XElement(Namespace + "bodySlide", new XAttribute("program", program)) : null,
-            PgPatcher is { } patcher ? new XElement(Namespace + "pgPatcher", new XAttribute("program", patcher)) : null));
+            PgPatcher is { } patcher ? new XElement(Namespace + "pgPatcher", new XAttribute("program", patcher)) : null,
+            DynDolod is { } detail ? new XElement(Namespace + "dynDolod", new XAttribute("program", detail)) : null));
 
     /// <summary>The loaded patchers the user has not turned off.</summary>
     public IEnumerable<LoadedPatcher> EnabledPatchers(PatcherLoadResult loaded) => loaded.Loaded.Where(p => !DisabledPatchers.Contains(p.Patcher.Manifest.Id));

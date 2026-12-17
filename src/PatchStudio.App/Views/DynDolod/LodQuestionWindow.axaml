@@ -1,0 +1,31 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:d="using:PatchStudio.DynDolod"
+        x:Class="PatchStudio.Views.DynDolod.LodQuestionWindow"
+        x:DataType="d:LodQuestion"
+        Width="620" SizeToContent="Height" MaxHeight="700" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <Button Name="Stop" DockPanel.Dock="Left" Content="{x:Static res:Strings.LodStop}" Click="End" IsCancel="True" VerticalAlignment="Bottom" MinWidth="{StaticResource DialogButtonWidth}" />
+      <ItemsControl Name="Answers" ItemsSource="{Binding Buttons}" HorizontalAlignment="Right">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <Button Click="Answer"><TextBlock Text="{Binding}" /></Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DockPanel>
+    <ScrollViewer>
+      <SelectableTextBlock Name="Said" Text="{Binding Text}" TextWrapping="Wrap" />
+    </ScrollViewer>
+  </DockPanel>
+</Window>

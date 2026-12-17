@@ -186,7 +186,7 @@ public sealed class OutfitBuilder(ProjectSession session, BodySlideProgram progr
         }
         try
         {
-            ToolProcess.Run(display.On(command), Ended, cancel);
+            ToolProcess.Run(display.On(command), Ended, cancel: cancel);
         }
         catch (ToolFailedException stopped)
         {

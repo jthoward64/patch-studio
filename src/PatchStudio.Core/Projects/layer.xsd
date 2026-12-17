@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:sequence>
         <xs:element name="pgPatcher" type="p:PgPatcher" minOccurs="0"/>
         <xs:element name="pandora" type="p:Pandora" minOccurs="0"/>
+        <xs:element name="dynDolod" type="p:DynDolod" minOccurs="0"/>
         <xs:choice>
           <xs:element name="run" type="p:Run"/>
           <xs:element name="bodySlide" type="p:BodySlide"/>
@@ -156,6 +157,41 @@ SPDX-License-Identifier: GPL-3.0-only
 
   <xs:complexType name="Patch">
     <xs:attribute name="code" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <!-- how a DynDOLOD layer makes distant detail, over the presets DynDOLOD has -->
+  <xs:complexType name="DynDolod">
+    <xs:sequence>
+      <!-- the worlds it makes it for; those of the preset without it -->
+      <xs:element name="worlds" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="world" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="name" type="xs:string" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="option" type="p:LodOption" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="texGen" type="p:LodOption" minOccurs="0" maxOccurs="unbounded"/>
+      <!-- mesh rules as a DynDOLOD preset has them; those of the preset or the quality without it -->
+      <xs:element name="rules" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="rule" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <!-- Low, Medium or High; that of the preset without it -->
+    <xs:attribute name="quality" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="LodOption">
+    <xs:attribute name="name" type="xs:string" use="required"/>
+    <xs:attribute name="value" type="xs:string" use="required"/>
   </xs:complexType>
 
   <xs:complexType name="Meshes">

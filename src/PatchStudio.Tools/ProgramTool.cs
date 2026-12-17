@@ -24,7 +24,7 @@ public abstract class ProgramTool : ITool
         CheckInputs(run);
         foreach (var command in Commands(run))
         {
-            var (code, printed) = ToolProcess.Run(command, p => Failure(run, p), run.Cancel);
+            var (code, printed) = ToolProcess.Run(command, p => Failure(run, p), cancel: run.Cancel);
             CheckEnd(run, code, printed);
         }
         CheckOutput(run);

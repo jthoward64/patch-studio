@@ -1,0 +1,45 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Text.RegularExpressions;
+
+namespace PatchStudio.DynDolod;
+
+/// <summary>What TexGen or DynDOLOD wrote of a run; it does once it ends.</summary>
+/// <param name="Finished">Whether it says it is done.</param>
+/// <param name="Errors">What went wrong, each once.</param>
+/// <param name="Last">The last thing it said.</param>
+internal sealed partial record LodLog(bool Finished, IReadOnlyList<string> Errors, string Last)
+{
+    private static readonly string[] Done = ["TexGen completed successfully", "DynDOLOD plugins generated successfully"];
+
+    /// <param name="path">The log; nothing was said without one.</param>
+    /// <param name="debug">The longer log, which says whether it is done when the other does not.</param>
+    public static LodLog Read(string path, string debug)
+    {
+        var (finished, last) = (false, "");
+        var errors = new List<string>();
+        var told = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var line in File.Exists(path) ? File.ReadLines(path) : [])
+        {
+            var said = Time().Replace(line, "").Trim();
+            if (said.Length == 0)
+            {
+                continue;
+            }
+            last = said;
+            finished |= Done.Contains(said, StringComparer.Ordinal);
+            if (Error().IsMatch(said) && told.Add(said))
+            {
+                errors.Add(said);
+            }
+        }
+        return new(finished || (File.Exists(debug) && File.ReadLines(debug).Any(l => Done.Any(d => l.EndsWith(d, StringComparison.Ordinal)))), errors, last);
+    }
+
+    [GeneratedRegex(@"^\[[0-9:]+\]\s*")]
+    private static partial Regex Time();
+
+    [GeneratedRegex(@"^(<?Error:|.*<Error:)", RegexOptions.IgnoreCase)]
+    private static partial Regex Error();
+}

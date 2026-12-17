@@ -13,6 +13,14 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
     // folders of the user's it opens unless told not to
     private static readonly string[] Opened = ["documents", "desktop", "pictures", "music", "videos", "download"];
 
+    // the user's display, for programs whose windows are not drawn
+    private static readonly string[] Displays = ["x11", "wayland", "fallback-x11"];
+
+    // which of Wine's drivers draws windows; programs have them with none too
+    private const string Driver = @"'HKCU\Software\Wine\Drivers' /v Graphics";
+
+    private bool _drawn = true;
+
     private string Prefix => Path.Combine(folder, "wine");
 
     // there once the prefix is whole, naming the Wine that made it
@@ -47,36 +55,51 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
     }
 
     /// <inheritdoc/>
-    public void Prepare(HiddenDisplay display, CancellationToken cancel = default)
+    public void Prepare(ProgramWindows windows, HiddenDisplay? display = null, CancellationToken cancel = default)
     {
-        ArgumentNullException.ThrowIfNull(display);
+        // made without a display unless there is a hidden one, so that nothing shows
+        _drawn = display is not null;
         var branch = Branch ?? throw new ToolFailedException($"{App} is not installed");
-        if (!File.Exists(Made) || File.ReadAllText(Made) != branch)
+        var made = File.Exists(Made) ? File.ReadAllLines(Made) : [];
+        if (made.FirstOrDefault() != branch)
         {
             File.Delete(Made);
+            made = [];
             if (Directory.Exists(Prefix))
             {
                 Directory.Delete(Prefix, recursive: true);
             }
-            var (_, printed) = ToolProcess.Run(display.On(Command("wineboot", ["-i"])), cancel: cancel);
+        }
+        if (made.ElementAtOrDefault(1) != $"{windows}")
+        {
+            // the sandbox ends with its first program, and the registry with it unless it was written
+            List<string> steps = [.. made.Length == 0 ? ["wine wineboot -i"] : (string[])[], .. windows == ProgramWindows.Undrawn ? [$"wine reg add {Driver} /d null /f"]
+                : made.Length == 0 ? (string[])[] : [$"wine reg delete {Driver} /f"], "wineserver -w"];
+            var script = string.Join(" && ", steps);
+            var make = Flatpak(["--command=sh"], ["-c", script]);
+            var (_, printed) = ToolProcess.Run(display is null ? make : display.On(make), cancel: cancel);
             if (!Directory.Exists(Path.Combine(Prefix, "drive_c", "users")))
             {
                 throw new ToolFailedException("Wine did not start", printed);
             }
             Unlink();
-            File.WriteAllText(Made, branch);
+            File.WriteAllLines(Made, [branch, $"{windows}"]);
         }
         Unlink();
+        _drawn = windows == ProgramWindows.Drawn;
     }
 
     /// <inheritdoc/>
     /// <remarks>One of Wine's own goes by its name.</remarks>
-    public ToolCommand Command(string program, IReadOnlyList<string> arguments) => new(
+    public ToolCommand Command(string program, IReadOnlyList<string> arguments) => Flatpak([], [program, .. arguments]);
+
+    private ToolCommand Flatpak(IReadOnlyList<string> options, IReadOnlyList<string> arguments) => new(
         ProgramPath.Find("flatpak") ?? "flatpak",
         [
-            "run", "--die-with-parent", $"--branch={Branch}", "--unshare=network", "--nosocket=pulseaudio", .. Opened.Select(o => $"--nofilesystem=xdg-{o}"),
+            "run", "--die-with-parent", $"--branch={Branch}", "--unshare=network", "--nosocket=pulseaudio", .. (_drawn ? [] : Displays).Select(d => $"--nosocket={d}"),
+            .. Opened.Select(o => $"--nofilesystem=xdg-{o}"),
             $"--filesystem={folder}", $"--cwd={folder}", $"--env=WINEPREFIX={Prefix}", "--env=WINEDEBUG=-all", "--env=WINEDLLOVERRIDES=mshtml=;winemenubuilder.exe=d",
-            @"--env=windir=C:\windows", App, program, .. arguments,
+            @"--env=windir=C:\windows", .. options, App, .. arguments,
         ],
         folder)
     {

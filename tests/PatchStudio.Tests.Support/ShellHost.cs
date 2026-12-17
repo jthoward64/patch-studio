@@ -16,8 +16,14 @@ public sealed class ShellHost(string folder) : IWindowsHost
 
     public string PathOf(string path) => path;
 
-    public void Prepare(HiddenDisplay display, CancellationToken cancel = default) =>
-        ToolProcess.Run(display.On(new ToolCommand("/bin/mkdir", ["-p", LocalAppData], folder)), cancel: cancel);
+    public void Prepare(ProgramWindows windows, HiddenDisplay? display = null, CancellationToken cancel = default)
+    {
+        var made = new ToolCommand("/bin/mkdir", ["-p", LocalAppData], folder);
+        ToolProcess.Run(display is null ? made : display.On(made), cancel: cancel);
+    }
 
-    public ToolCommand Command(string program, IReadOnlyList<string> arguments) => new("/bin/sh", [program, .. arguments], folder);
+    // a script says itself what the helper would of its windows, and reads what is pressed
+    public ToolCommand Command(string program, IReadOnlyList<string> arguments) => Path.GetFileName(program) == "PatchStudio.Tools.Windows.exe"
+        ? new("/bin/sh", arguments, folder) { Environment = new Dictionary<string, string?> { ["PRESSED"] = "1" } }
+        : new("/bin/sh", [program, .. arguments], folder);
 }

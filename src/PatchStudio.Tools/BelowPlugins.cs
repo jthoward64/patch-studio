@@ -8,15 +8,15 @@ using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Strings;
 using PatchStudio.Core.Export;
 
-namespace PatchStudio.PgPatcher;
+namespace PatchStudio.Tools;
 
 /// <summary>The records of the layers below as plugins a program can read.</summary>
-internal static class BelowPlugins
+public static class BelowPlugins
 {
     // a plugin has room for 254 masters, itself not counted
     private const int MostMasters = 253;
 
-    /// <summary>Writes them, leaving a file that would come out the same as it is, as PGPatcher goes by its time.</summary>
+    /// <summary>Writes them, leaving a file that would come out the same as it is, as a program can go by its time.</summary>
     /// <param name="below">The records.</param>
     /// <param name="order">The plugins of the load order.</param>
     /// <param name="language">The language names are written in.</param>

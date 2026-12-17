@@ -186,6 +186,31 @@ public sealed class SynthesisRunTests
     }
 
     [Fact]
+    public void APatcherThatPinsAnOlderPackageThanTheHostsSynthesisNeedsBuildsAndRuns()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("IronCuirass").Name = "Iron Cuirass";
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        var source = tree.Path("patcher");
+        CopyFolder(FixturePatchers.Folder("SynthesisCleanFixture"), source);
+        var project = Path.Combine(source, "SynthesisCleanFixture.csproj");
+        File.WriteAllText(project, File.ReadAllText(project).Replace("</ItemGroup>", "<PackageReference Include=\"Newtonsoft.Json\" Version=\"13.0.3\" /></ItemGroup>", StringComparison.Ordinal));
+        var program = Path.Combine(source, "Program.cs");
+        File.WriteAllText(program, File.ReadAllText(program).Replace("\"Clean\";", "Newtonsoft.Json.JsonConvert.DeserializeObject<string>(\"'Pinned'\");", StringComparison.Ordinal));
+
+        using var patcher = PatcherAssembly.Load(PatcherBuild.Build(source, "SynthesisCleanFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken));
+        using var output = SynthesisRun.Run(
+            patcher, GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), tree.Path("run"), new StableAllocator(new Dictionary<string, FormKey>(), new HashSet<uint>(), 0x800),
+            cancel: TestContext.Current.CancellationToken);
+
+        SynthesisContent.Of(output, GameRelease.SkyrimSE).Actions.OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new SetName("Pinned"));
+    }
+
+    [Fact]
     public void APatcherWithNoCallThatWritesFilesIsNotMarkedAndItsBuildKeepsTheAnswer()
     {
         using var tree = new TempTree();

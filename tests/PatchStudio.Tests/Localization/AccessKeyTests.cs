@@ -84,11 +84,11 @@ public sealed partial class AccessKeyTests
         })),
     ];
 
-    // the views a window shows one at a time in place of each other
+    // the views a window shows one at a time in place of each other, each a template of its own
     private static List<string> Pages(string window) =>
     [
         .. XDocument.Load(Views[window]).Root!.Elements().Where(e => e.Name.LocalName == "Window.DataTemplates")
-            .SelectMany(e => e.Descendants()).Select(e => e.Name.LocalName).Where(Views.ContainsKey),
+            .SelectMany(e => e.Elements()).SelectMany(e => e.Elements()).Select(e => e.Name.LocalName).Where(Views.ContainsKey),
     ];
 
     // the string keys of the controls a view always shows, with those of the views it holds; templates repeated per item are left out

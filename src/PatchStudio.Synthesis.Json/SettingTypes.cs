@@ -3,6 +3,10 @@
 
 using System.Reflection;
 using System.Text.Json.Nodes;
+using Mutagen.Bethesda.Json;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Plugins.Records.Mapping;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Serialization;
@@ -29,6 +33,14 @@ internal sealed class SettingTypes(JsonSerializer serializer, Func<object, strin
         {
             return new ChoiceType(Names(bare, names), nullable);
         }
+        if (converter is LinkConverter or FormKeyJsonConverter && Linked(bare) is { } takes)
+        {
+            return new LinkType(takes);
+        }
+        if (converter is ModKeyJsonConverter)
+        {
+            return new PluginType();
+        }
         if (converter is not null || bare.IsEnum || member?.ItemConverter is not null)
         {
             return new RawType();
@@ -44,6 +56,12 @@ internal sealed class SettingTypes(JsonSerializer serializer, Func<object, strin
             _ => new RawType(),
         };
     }
+
+    // the record type a link takes: any for a FormKey, none for a link whose JSON has to name the type
+    private static Type? Linked(Type type) =>
+        type == typeof(FormKey) ? typeof(IMajorRecordGetter)
+        : type.GenericTypeArguments is [{ IsCollectible: false } record] ? GetterTypeMapping.Instance.TryGetGetterType(record, out var getter) ? getter : record
+        : null;
 
     // one keyed by an enum has a setting for each value rather than entries to add
     private SettingType Dictionary(Type key, SettingType value) =>

@@ -9,9 +9,10 @@ namespace PatchStudio.ViewModels.Synthesis;
 
 /// <summary>An entry of a list in a patcher's settings.</summary>
 /// <param name="item">The entry.</param>
+/// <param name="rows">Makes the row of what it holds.</param>
 /// <param name="keyed">Whether it has a name of its own.</param>
 /// <param name="isNew">Whether the user just added it, so it starts open.</param>
-internal sealed class SynthesisItemViewModel(ListItem item, bool keyed, bool isNew) : ReactiveObject
+internal sealed class SynthesisItemViewModel(ListItem item, SynthesisRows rows, bool keyed, bool isNew) : ReactiveObject
 {
     public ListItem Item => item;
 
@@ -28,5 +29,5 @@ internal sealed class SynthesisItemViewModel(ListItem item, bool keyed, bool isN
     }
 
     /// <summary>What it holds.</summary>
-    public SettingRowViewModel Row { get; } = SynthesisRows.Item(item.Setting, isNew);
+    public SettingRowViewModel Row { get; } = rows.Item(item.Setting, keyed, isNew);
 }

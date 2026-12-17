@@ -127,6 +127,35 @@ public sealed class DialogScreenshots
         await Show(new SynthesisToolsWindow(new SynthesisToolsViewModel(new PatcherTools(null, true), () => new PatcherTools(null, true), false, inFlatpak: true)), $"synthesis-tools-flatpak-{theme}", theme).ConfigureAwait(true);
     });
 
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task SynthesisSettings(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        using var game = Armory.Write();
+        var session = SkyrimMo2.Open(game.Write(), Project.Of([]));
+        var armor = session.Catalog(session.Records.Kind("Armor")).Records[0].FormKey;
+        using var patcher = new PreparedPatcher(
+            new PatcherSource(null, "", "", null, "Fixture"),
+            PatcherAssembly.Load(PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", game.Tree.Path("builds"), TestContext.Current.CancellationToken)), "1");
+        var settings = new SynthesisSettingsViewModel(patcher, new SynthesisModlist(session), $$"""
+            {
+              "Names": ["first", "second"],
+              "Rules": [{ "Called": "Iron", "Rate": 3, "Words": ["sword", "axe"] }, { "Called": "Steel" }],
+              "Places": { "Whiterun": { "Depth": 2 }, "Riften": {} },
+              "Tag": "012E46:Gone.esp", "Banned": ["{{armor}}"], "Form": "{{armor}}",
+              "Master": "Gone.esp", "Skipped": ["Skyrim.esm"]
+            }
+            """);
+        ((SynthesisGroupViewModel)settings.Rows.OfType<SynthesisListViewModel>().Single(r => r.Label == "Rules").Order.Rows[0].Row).IsOpen = true;
+        ((SynthesisGroupViewModel)settings.Rows.OfType<SynthesisListViewModel>().Single(r => r.Label == "Places").Order.Rows[0].Row).IsOpen = true;
+        foreach (var record in settings.Rows.OfType<SynthesisRecordViewModel>())
+        {
+            await record.Named.ConfigureAwait(true);
+        }
+        await Show(new SynthesisSettingsWindow(settings) { Height = 1900 }, $"synthesis-settings-{theme}", theme).ConfigureAwait(true);
+    });
+
     // two patchers' coverage Recipes over three Trait groups, as the outfit and SAKR patchers give them, beside always-on and weapon-only ones
     private static PatcherSessions RecipeSessions()
     {

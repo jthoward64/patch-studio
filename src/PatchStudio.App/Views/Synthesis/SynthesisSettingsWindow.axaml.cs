@@ -4,6 +4,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using PatchStudio.ViewModels.Synthesis;
+using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Views.Synthesis;
 
@@ -13,7 +14,13 @@ internal sealed partial class SynthesisSettingsWindow : Window
     public SynthesisSettingsWindow() => InitializeComponent();
 
     public SynthesisSettingsWindow(SynthesisSettingsViewModel settings)
-        : this() => DataContext = settings;
+        : this()
+    {
+        DataContext = settings;
+        var asking = settings.Modlist.AskRecord.RegisterHandler(async context =>
+            context.SetOutput(await new PickRecordWindow(context.Input).ShowDialog<bool>(this).ConfigureAwait(true)));
+        Closed += (_, _) => asking.Dispose();
+    }
 
     private void Use(object? sender, RoutedEventArgs e)
     {

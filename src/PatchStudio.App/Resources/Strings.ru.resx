@@ -4452,6 +4452,24 @@
   <data name="SynthesisSettingsRepeated" xml:space="preserve">
     <value>Две строки называются «{0}»</value>
   </data>
+  <data name="SynthesisRecordPick" xml:space="preserve">
+    <value>Выбрать…</value>
+  </data>
+  <data name="SynthesisRecordTitle" xml:space="preserve">
+    <value>Выбор записи</value>
+  </data>
+  <data name="SynthesisRecordUse" xml:space="preserve">
+    <value>_Выбрать</value>
+  </data>
+  <data name="SynthesisRecordFormat" xml:space="preserve">
+    <value>Запишите в виде 012E46:Skyrim.esm</value>
+  </data>
+  <data name="SynthesisRecordMissing" xml:space="preserve">
+    <value>В модлисте нет подходящей записи</value>
+  </data>
+  <data name="SynthesisPluginMissing" xml:space="preserve">
+    <value>{0} (нет в модлисте)</value>
+  </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>_Запустить</value>
   </data>

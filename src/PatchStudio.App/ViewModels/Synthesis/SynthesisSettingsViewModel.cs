@@ -14,14 +14,16 @@ namespace PatchStudio.ViewModels.Synthesis;
 internal sealed class SynthesisSettingsViewModel : ReactiveObject
 {
     private readonly PreparedPatcher _patcher;
+    private readonly SynthesisRows _rows;
     private SettingNode? _settings;
     private bool _isJson;
 
     /// <param name="patcher">The patcher.</param>
+    /// <param name="modlist">The records and plugins its settings can name.</param>
     /// <param name="json">The settings to start from; its defaults when null.</param>
-    public SynthesisSettingsViewModel(PreparedPatcher patcher, string? json)
+    public SynthesisSettingsViewModel(PreparedPatcher patcher, SynthesisModlist modlist, string? json)
     {
-        _patcher = patcher;
+        (_patcher, Modlist, _rows) = (patcher, modlist, new SynthesisRows(modlist));
         Reset = ReactiveCommand.Create(() =>
         {
             Show(null);
@@ -35,6 +37,8 @@ internal sealed class SynthesisSettingsViewModel : ReactiveObject
     }
 
     public string Title => Formats.Format(Formats.SynthesisSettingsTitle, _patcher.Source.Name);
+
+    public SynthesisModlist Modlist { get; }
 
     /// <summary>Whether the patcher has settings at all.</summary>
     public bool HasSettings => _patcher.Assembly.SettingsTypes.Count > 0;
@@ -96,8 +100,8 @@ internal sealed class SynthesisSettingsViewModel : ReactiveObject
         _settings = SynthesisLayers.TreeOf(_patcher, json);
         Rows = _settings switch
         {
-            GroupNode group => SynthesisRows.Of(group.Members),
-            { } other => [SynthesisRows.Of(other)],
+            GroupNode group => _rows.Of(group.Members),
+            { } other => [_rows.Of(other)],
             null => [],
         };
     });

@@ -252,6 +252,8 @@ internal static class Formats
 
     public static readonly CompositeFormat SynthesisSettingsBad = CompositeFormat.Parse(Strings.SynthesisSettingsBad);
 
+    public static readonly CompositeFormat SynthesisPluginMissing = CompositeFormat.Parse(Strings.SynthesisPluginMissing);
+
     public static readonly CompositeFormat SynthesisSettingsRepeated = CompositeFormat.Parse(Strings.SynthesisSettingsRepeated);
 
     public static readonly CompositeFormat SynthesisBuilding = CompositeFormat.Parse(Strings.SynthesisBuilding);

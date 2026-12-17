@@ -34,6 +34,7 @@ public sealed class SettingsReader : ISettingsReader
     {
         // without Replace, a list's defaults are read again after every save
         var settings = new JsonSerializerSettings { ObjectCreationHandling = ObjectCreationHandling.Replace };
+        settings.Converters.Add(new LinkConverter());
         settings.AddMutagenConverters();
         settings.Converters.Add(new StringEnumConverter());
         return settings;

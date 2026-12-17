@@ -4452,6 +4452,24 @@
   <data name="SynthesisSettingsRepeated" xml:space="preserve">
     <value>有两行名为“{0}”</value>
   </data>
+  <data name="SynthesisRecordPick" xml:space="preserve">
+    <value>选取…</value>
+  </data>
+  <data name="SynthesisRecordTitle" xml:space="preserve">
+    <value>选取记录</value>
+  </data>
+  <data name="SynthesisRecordUse" xml:space="preserve">
+    <value>选取(_P)</value>
+  </data>
+  <data name="SynthesisRecordFormat" xml:space="preserve">
+    <value>请写成 012E46:Skyrim.esm 的形式</value>
+  </data>
+  <data name="SynthesisRecordMissing" xml:space="preserve">
+    <value>模组列表中没有匹配的记录</value>
+  </data>
+  <data name="SynthesisPluginMissing" xml:space="preserve">
+    <value>{0}（不在模组列表中）</value>
+  </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>运行(_R)</value>
   </data>

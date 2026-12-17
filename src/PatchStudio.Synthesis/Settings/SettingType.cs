@@ -135,6 +135,24 @@ public sealed class ListType(SettingType item, bool keyed) : SettingType
     public override JsonNode? Blank => keyed ? new JsonObject() : new JsonArray();
 }
 
+/// <summary>A record, by its FormKey.</summary>
+/// <param name="takes">Mutagen's getter interface for the records it takes, which several record types can share.</param>
+public sealed class LinkType(Type takes) : SettingType
+{
+    public Type Takes => takes;
+
+    public override JsonNode? Blank => null;
+
+    /// <summary>The FormKey's text from its JSON, without the record type a link can carry after it; empty for none.</summary>
+    public static string Text(JsonNode? value) => value?.ToString().Split('<')[0] is { } text && text != "Null" ? text : "";
+}
+
+/// <summary>A plugin, by its file name.</summary>
+public sealed class PluginType : SettingType
+{
+    public override JsonNode? Blank => null;
+}
+
 /// <summary>Something only its JSON shows.</summary>
 public sealed class RawType : SettingType
 {

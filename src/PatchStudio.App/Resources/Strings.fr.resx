@@ -4452,6 +4452,24 @@
   <data name="SynthesisSettingsRepeated" xml:space="preserve">
     <value>Deux lignes s’appellent « {0} »</value>
   </data>
+  <data name="SynthesisRecordPick" xml:space="preserve">
+    <value>Choisir…</value>
+  </data>
+  <data name="SynthesisRecordTitle" xml:space="preserve">
+    <value>Choisir un enregistrement</value>
+  </data>
+  <data name="SynthesisRecordUse" xml:space="preserve">
+    <value>_Choisir</value>
+  </data>
+  <data name="SynthesisRecordFormat" xml:space="preserve">
+    <value>À écrire sous la forme 012E46:Skyrim.esm</value>
+  </data>
+  <data name="SynthesisRecordMissing" xml:space="preserve">
+    <value>Aucun enregistrement correspondant dans la modlist</value>
+  </data>
+  <data name="SynthesisPluginMissing" xml:space="preserve">
+    <value>{0} (absent de la modlist)</value>
+  </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>_Lancer</value>
   </data>

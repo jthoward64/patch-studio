@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics.CodeAnalysis;
-using PatchStudio.Resources;
 using PatchStudio.Synthesis.Settings;
 using PatchStudio.ViewModels.Projects;
 using ReactiveUI.Reactive;
@@ -11,12 +10,14 @@ namespace PatchStudio.ViewModels.Synthesis;
 
 /// <summary>An object in a patcher's settings: its own settings under a title that folds them away.</summary>
 /// <param name="group">The object.</param>
+/// <param name="rows">Makes its settings' rows.</param>
 /// <param name="label">What the user sees; empty for an entry of a list, which what it holds names.</param>
 /// <param name="description">What it changes; null for none.</param>
 /// <param name="isOpen">Whether its settings show at first.</param>
-internal sealed class SynthesisGroupViewModel(GroupNode group, string label, string? description, bool isOpen) : SettingRowViewModel(label, description)
+/// <param name="unnamed">Its title when nothing in it names it.</param>
+internal sealed class SynthesisGroupViewModel(GroupNode group, SynthesisRows rows, string label, string? description, bool isOpen, string unnamed) : SettingRowViewModel(label, description)
 {
-    public string Title => Label.Length > 0 ? Label : group.Name ?? Strings.SynthesisSettingsUnnamed;
+    public string Title => Label.Length > 0 ? Label : group.Name ?? unnamed;
 
     public bool IsOpen
     {
@@ -34,11 +35,11 @@ internal sealed class SynthesisGroupViewModel(GroupNode group, string label, str
 
     private IReadOnlyList<SettingRowViewModel> Made()
     {
-        var rows = SynthesisRows.Of(group.Members);
-        foreach (var row in rows)
+        var made = rows.Of(group.Members);
+        foreach (var row in made)
         {
             row.PropertyChanged += (_, _) => this.RaisePropertyChanged(nameof(Title));
         }
-        return rows;
+        return made;
     }
 }

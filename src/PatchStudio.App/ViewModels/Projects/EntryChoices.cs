@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Runtime.CompilerServices;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using PatchStudio.ViewModels.Traits;
@@ -18,32 +17,12 @@ internal static class EntryChoices
         [NpcEntryKind.Spell] = ["Spell", "LeveledSpell", "Shout"],
     };
 
-    // the merged choices of each first type's choices, kept while every type's are the same lists
-    private static readonly ConditionalWeakTable<IReadOnlyList<LinkChoice>, Merged> Kept = [];
-
     /// <returns>The records of the types the game has for the kind, ordered by label; the same list while the types' records are.</returns>
     public static IReadOnlyList<LinkChoice> Of(ProjectSession session, NpcEntryKind kind)
     {
         var kinds = kind == NpcEntryKind.Item
             ? Distributables.HeldBy(session.Modlist.Release, "Npc", session.Records.Kinds)
             : [.. Types[kind].Select(session.Records.FindKind).OfType<RecordKind>()];
-        IReadOnlyList<LinkChoice>[] parts = [.. kinds.Select(k => LinkChoices.Of(session.Catalog(k).Records))];
-        if (parts is [var only])
-        {
-            return only;
-        }
-        if (parts.Length == 0)
-        {
-            return [];
-        }
-        if (Kept.TryGetValue(parts[0], out var kept) && kept.Parts.SequenceEqual(parts, ReferenceEqualityComparer.Instance))
-        {
-            return kept.Choices;
-        }
-        var merged = new Merged(parts, [.. parts.SelectMany(p => p).OrderBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)]);
-        Kept.AddOrUpdate(parts[0], merged);
-        return merged.Choices;
+        return LinkChoices.Among(session, kinds);
     }
-
-    private sealed record Merged(IReadOnlyList<LinkChoice>[] Parts, IReadOnlyList<LinkChoice> Choices);
 }

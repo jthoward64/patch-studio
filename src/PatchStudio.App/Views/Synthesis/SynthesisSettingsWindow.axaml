@@ -49,6 +49,28 @@ SPDX-License-Identifier: GPL-3.0-only
         </c:FieldList>
       </StackPanel>
     </DataTemplate>
+    <DataTemplate DataType="vm:SynthesisRecordViewModel">
+      <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
+        <c:FieldRow.Note>
+          <TextBlock Classes="hint" Classes.danger="{Binding IsWrong}" Text="{Binding Note}" TextWrapping="Wrap"
+                     IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </c:FieldRow.Note>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SynthesisRecordPick}" Command="{Binding Pick}" IsVisible="{Binding CanPick}" Margin="4,0,0,0" />
+          <TextBox Text="{Binding Text}" PlaceholderText="{x:Static res:Strings.EditLinkNone}" AutomationProperties.Name="{Binding Label}" />
+        </DockPanel>
+      </c:FieldRow>
+    </DataTemplate>
+    <DataTemplate DataType="vm:SynthesisPluginViewModel">
+      <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
+        <c:SearchComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
+                          TextSearch.TextBinding="{Binding Label, DataType=vm:PluginChoice}" AutomationProperties.Name="{Binding Label}">
+          <c:SearchComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:PluginChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+          </c:SearchComboBox.ItemTemplate>
+        </c:SearchComboBox>
+      </c:FieldRow>
+    </DataTemplate>
     <DataTemplate DataType="vm:SynthesisRawViewModel">
       <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
         <TextBlock Classes="hint" Text="{x:Static res:Strings.SynthesisSettingsRaw}" VerticalAlignment="Center" />
@@ -59,7 +81,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
       <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="{StaticResource DialogButtonSpacing}">
         <Button Content="{x:Static res:Strings.SynthesisSettingsReset}" Command="{Binding Reset}" ToolTip.Tip="{x:Static res:Strings.SynthesisSettingsResetTip}" />
-        <CheckBox Content="{x:Static res:Strings.SynthesisSettingsJson}" IsChecked="{Binding IsJson}" Click="Switched" ToolTip.Tip="{x:Static res:Strings.SynthesisSettingsHint}" />
+        <CheckBox Content="{x:Static res:Strings.SynthesisSettingsJson}" IsChecked="{Binding IsJson}" Click="Switched" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.SynthesisSettingsHint}" />
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.SynthesisRun}" Click="Use" IsDefault="True"

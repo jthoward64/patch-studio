@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.Json.Nodes;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Synthesis.Json;
 using PatchStudio.Synthesis.Settings;
 using Shouldly;
@@ -195,6 +198,47 @@ public sealed class SettingsTreeTests
         back.Weights.ShouldBe(new Dictionary<Mood, float> { [Mood.Merry] = 0.5f, [Mood.Grim] = 2 }, ignoreOrder: true);
         back.Named.ToDictionary(n => n.Key, n => n.Value.Depth).ShouldBe(new Dictionary<string, int> { ["a"] = 1, ["b"] = 8 }, ignoreOrder: true);
         back.Numbered[4].ShouldBe("four");
+    }
+
+    [Fact]
+    public void RecordsAndPluginsReadUnsetAndSetAndReachThePatchersObject()
+    {
+        var group = Reader.Describe(typeof(Linked)).ShouldBeOfType<GroupType>();
+        var types = group.Members.ToDictionary(m => m.Name, m => m.Type);
+        Takes("Form").ShouldBe(typeof(IMajorRecordGetter));
+        Takes("Maybe").ShouldBe(typeof(IMajorRecordGetter));
+        Takes("Keyword").ShouldBe(typeof(IKeywordGetter));
+        Takes("Item").ShouldBe(typeof(IItemGetter));
+        types["Races"].ShouldBeOfType<ListType>().Item.ShouldBeOfType<LinkType>().Takes.ShouldBe(typeof(IRaceGetter));
+        types["Any"].ShouldBeOfType<RawType>();
+        types["Other"].ShouldBeOfType<PluginType>();
+        types["Plugins"].ShouldBeOfType<ListType>().Item.ShouldBeOfType<PluginType>();
+
+        var json = Reader.Write(new Linked());
+        var tree = (GroupNode)Read<Linked>(json);
+        Visit(tree);
+        JsonNode.DeepEquals(JsonNode.Parse(SettingsTree.Write(tree)), JsonNode.Parse(json)).ShouldBeTrue();
+        var unset = (Linked)Reader.Read(typeof(Linked), json);
+        (unset.Form, unset.Maybe, unset.Keyword.FormKey, unset.Plugin, unset.Other).ShouldBe((FormKey.Null, null, FormKey.Null, ModKey.Null, null));
+        foreach (var name in new[] { "Form", "Maybe", "Keyword", "Item" })
+        {
+            LinkType.Text(((ValueNode)Node(tree, name)).Value).ShouldBeEmpty();
+            Set(tree, name, JsonValue.Create("012E46:Gone.esp"));
+        }
+        Set(tree, "Plugin", JsonValue.Create("Gone.esp"));
+        var races = (ListNode)Node(tree, "Races");
+        races.Items = [Filled(races, "013746:Skyrim.esm"), races.New()];
+        var plugins = (ListNode)Node(tree, "Plugins");
+        plugins.Items = [Filled(plugins, "Other.esl")];
+
+        var back = (Linked)Reader.Read(typeof(Linked), SettingsTree.Write(tree));
+        var gone = FormKey.Factory("012E46:Gone.esp");
+        (back.Form, back.Maybe, back.Keyword.FormKey, back.Item.FormKey, back.Plugin).ShouldBe((gone, gone, gone, gone, gone.ModKey));
+        back.Races.Select(r => r.FormKey).ShouldBe([FormKey.Factory("013746:Skyrim.esm"), FormKey.Null]);
+        back.Plugins.ShouldBe([ModKey.FromFileName("Other.esl")]);
+        LinkType.Text(JsonNode.Parse(Reader.Write(back))!["Keyword"]).ShouldBe("012E46:Gone.esp");
+
+        Type Takes(string name) => types[name].ShouldBeOfType<LinkType>().Takes;
     }
 
     [Fact]

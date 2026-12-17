@@ -90,7 +90,7 @@ internal sealed class SynthesisRunner(
             working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisBuilding, source.Name), null, stop));
             patcher = await Task.Run(() => layers.Prepare(source, cancel.Token), cancel.Token).ConfigureAwait(true);
             working.OnNext(null);
-            var asked = new SynthesisSettingsViewModel(patcher, settings);
+            var asked = new SynthesisSettingsViewModel(patcher, new SynthesisModlist(open), settings);
             if (asked.HasSettings && !await askSettings.Handle(asked).ConfigureAwait(true))
             {
                 return;

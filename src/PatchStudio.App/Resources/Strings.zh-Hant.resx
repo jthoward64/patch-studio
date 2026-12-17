@@ -4452,6 +4452,24 @@
   <data name="SynthesisSettingsRepeated" xml:space="preserve">
     <value>有兩列名為「{0}」</value>
   </data>
+  <data name="SynthesisRecordPick" xml:space="preserve">
+    <value>選取…</value>
+  </data>
+  <data name="SynthesisRecordTitle" xml:space="preserve">
+    <value>選取記錄</value>
+  </data>
+  <data name="SynthesisRecordUse" xml:space="preserve">
+    <value>選取(_P)</value>
+  </data>
+  <data name="SynthesisRecordFormat" xml:space="preserve">
+    <value>請寫成 012E46:Skyrim.esm 的形式</value>
+  </data>
+  <data name="SynthesisRecordMissing" xml:space="preserve">
+    <value>modlist 中沒有相符的記錄</value>
+  </data>
+  <data name="SynthesisPluginMissing" xml:space="preserve">
+    <value>{0}（不在 modlist 中）</value>
+  </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>執行(_R)</value>
   </data>

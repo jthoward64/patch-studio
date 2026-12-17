@@ -3,6 +3,7 @@
 
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Resources;
@@ -96,7 +97,10 @@ public sealed class SynthesisRunnerTests
     public Task WhatTheFormSetsReachesThePatcherAndRunAgainOpensTheFormOnIt() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
-        game.Mod("Armory").Armors.AddNew("Cuirass").Weight = 10;
+        var armory = game.Mod("Armory");
+        var cuirass = armory.Armors.AddNew("Cuirass");
+        cuirass.Weight = 10;
+        var tag = armory.Keywords.AddNew("Tag");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
         project.SynthesisCache = game.Tree.Path("synthesis");
@@ -109,12 +113,23 @@ public sealed class SynthesisRunnerTests
         using var warning = project.AskSynthesisWrites.RegisterHandler(context => context.SetOutput(true));
         SynthesisSettingsViewModel? asked = null;
         var run = true;
-        using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
+        using var settling = project.AskSynthesisSettings.RegisterHandler(async context =>
         {
             asked = context.Input;
             if (run)
             {
                 Fill(asked);
+                asked.IsJson = true;
+                asked.Text = asked.Text.Replace("\"Skipped\": []", "\"Skipped\": [\"Gone.esp\"]", StringComparison.Ordinal);
+                asked.IsJson = false;
+                asked.Row<SynthesisRecordViewModel>("Form").Text = "012E46:Gone.esp";
+                using var choosing = asked.Modlist.AskRecord.RegisterHandler(choice =>
+                {
+                    choice.Input.Picked = choice.Input.Choices.Single(c => c.Form == tag.FormKey || c.Form == cuirass.FormKey);
+                    choice.SetOutput(true);
+                });
+                await asked.Row<SynthesisRecordViewModel>("Tag").Pick.Execute().ToTask().ConfigureAwait(true);
+                await asked.Row<SynthesisListViewModel>("Banned").Order.Added<SynthesisRecordViewModel>().Pick.Execute().ToTask().ConfigureAwait(true);
                 asked.Check().ShouldBeTrue(asked.Error);
             }
             context.SetOutput(run);
@@ -124,7 +139,14 @@ public sealed class SynthesisRunnerTests
         await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
 
         var layer = project.Session!.Project.Active.ShouldNotBeNull();
-        System.Text.Encoding.UTF8.GetString(layer.Files["PatchStudioFixture/settings.txt"]).ReplaceLineEndings("\n").TrimEnd().ShouldBe(Reported);
+        System.Text.Encoding.UTF8.GetString(layer.Files["PatchStudioFixture/settings.txt"]).ReplaceLineEndings("\n").TrimEnd().ShouldBe($"""
+            {Reported}
+            Tag {tag.FormKey}
+            Banned {cuirass.FormKey}
+            Form 012E46:Gone.esp
+            Master Armory.esp
+            Skipped Gone.esp
+            """);
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
         await Ui.Until(() => Row() is { Reruns: true }, "the layer's row").ConfigureAwait(true);
         var ran = asked!.Json;
@@ -132,6 +154,7 @@ public sealed class SynthesisRunnerTests
         await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
         asked.ShouldNotBeNull().IsJson.ShouldBeFalse();
         asked.Row<SynthesisNumberViewModel>("Rounds").Number.ShouldBe(3);
+        asked.Row<SynthesisListViewModel>("Skipped").Order.Rows.Single().Row.ShouldBeOfType<SynthesisPluginViewModel>().Selected.Plugin.ShouldBe(ModKey.FromFileName("Gone.esp"));
         System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(asked.Json), System.Text.Json.Nodes.JsonNode.Parse(ran)).ShouldBeTrue(asked.Json);
     });
 
@@ -176,7 +199,10 @@ public sealed class SynthesisRunnerTests
         var places = form.Row<SynthesisListViewModel>("Places").Order;
         places.Added<SynthesisGroupViewModel>().Rows.Row<SynthesisNumberViewModel>("Depth").Number = 5;
         places.Selected!.Key = "Whiterun";
+        Plugin(form.Row<SynthesisPluginViewModel>("Master"), "Armory.esp");
     }
+
+    private static void Plugin(SynthesisPluginViewModel row, string plugin) => row.Selected = row.Choices.Single(c => c.Label == plugin);
 
     [Fact]
     public Task RunningAgainAPatcherThatChangesAModFileSaysSoBeforeAskingToKeepAndTheQuestionSaysTheFilesStayChanged() => Headless.Run(async () =>

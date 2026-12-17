@@ -4,6 +4,7 @@
 using System.Reactive.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Resources;
 using PatchStudio.Synthesis.Settings;
@@ -12,29 +13,34 @@ using PatchStudio.ViewModels.Projects;
 namespace PatchStudio.ViewModels.Synthesis;
 
 /// <summary>The form's row for each kind of setting, writing what the user sets to the setting.</summary>
-internal static class SynthesisRows
+/// <param name="modlist">The records and plugins settings can name.</param>
+internal sealed class SynthesisRows(SynthesisModlist modlist)
 {
-    public static IReadOnlyList<SettingRowViewModel> Of(IEnumerable<SettingNode> settings) => [.. settings.Select(Of)];
+    public IReadOnlyList<SettingRowViewModel> Of(IEnumerable<SettingNode> settings) => [.. settings.Select(Of)];
 
-    public static SettingRowViewModel Of(SettingNode setting) =>
-        Of(setting, setting.Member.Label ?? FieldNames.Words(setting.Member.Name), setting is GroupNode { Held: true });
+    public SettingRowViewModel Of(SettingNode setting) =>
+        Of(setting, setting.Member.Label ?? FieldNames.Words(setting.Member.Name), setting is GroupNode { Held: true }, Strings.SynthesisSettingsUnnamed);
 
     /// <summary>The row of an entry of a list, which its place labels.</summary>
     /// <param name="setting">What the entry holds.</param>
+    /// <param name="keyed">Whether the entry has a name beside it.</param>
     /// <param name="isOpen">Whether an object's settings show at first.</param>
-    public static SettingRowViewModel Item(SettingNode setting, bool isOpen) => Of(setting, "", isOpen);
+    public SettingRowViewModel Item(SettingNode setting, bool keyed, bool isOpen) =>
+        Of(setting, "", isOpen, keyed ? Strings.RunRecipesSettings : Strings.SynthesisSettingsUnnamed);
 
-    private static SettingRowViewModel Of(SettingNode setting, string label, bool isOpen)
+    private SettingRowViewModel Of(SettingNode setting, string label, bool isOpen, string unnamed)
     {
         var description = setting.Member.Description;
         return (setting, setting.Member.Type) switch
         {
-            (GroupNode group, _) => new SynthesisGroupViewModel(group, label, description, isOpen),
-            (ListNode list, _) => new SynthesisListViewModel(list, label, description),
+            (GroupNode group, _) => new SynthesisGroupViewModel(group, this, label, description, isOpen, unnamed),
+            (ListNode list, _) => new SynthesisListViewModel(list, this, label, description),
             (ValueNode value, ToggleType) => Toggle(value, label, description),
             (ValueNode value, TextType) => Text(value, label, description),
             (ValueNode value, NumberType type) => new SynthesisNumberViewModel(value, type, label, description),
             (ValueNode value, ChoiceType type) when type.Choices.Count > 0 => Choice(value, type, label, description),
+            (ValueNode value, LinkType type) => new SynthesisRecordViewModel(value, type, modlist, label, description),
+            (ValueNode value, PluginType) => Plugin(value, label, description),
             _ => new SynthesisRawViewModel(label, description),
         };
     }
@@ -71,5 +77,18 @@ internal static class SynthesisRows
         return row;
 
         static string Id(JsonNode? value) => value?.ToJsonString() ?? "null";
+    }
+
+    private SynthesisPluginViewModel Plugin(ValueNode setting, string label, string? description)
+    {
+        var held = ModKey.TryFromNameAndExtension(setting.Value?.ToString() ?? "", out var plugin) && !plugin.IsNull ? plugin : (ModKey?)null;
+        List<PluginChoice> choices = [new(null, Strings.EditLinkNone), .. modlist.Plugins.Select(p => new PluginChoice(p, p.FileName))];
+        if (choices.All(c => c.Plugin != held))
+        {
+            choices.Insert(1, new(held, Formats.Format(Formats.SynthesisPluginMissing, held!.Value.FileName)));
+        }
+        var row = new SynthesisPluginViewModel(choices, choices.First(c => c.Plugin == held), label, description);
+        row.WhenAnyValue(r => r.Selected).Skip(1).Subscribe(choice => setting.Value = choice.Plugin is { } picked ? JsonValue.Create(picked.FileName.String) : null);
+        return row;
     }
 }

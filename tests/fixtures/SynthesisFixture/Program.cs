@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Synthesis;
 using Mutagen.Bethesda.Synthesis.Settings;
@@ -87,6 +88,16 @@ public sealed class Settings
 
     public Dictionary<string, Inner> Places { get; set; } = [];
 
+    public FormLink<IKeywordGetter> Tag { get; set; } = new();
+
+    public HashSet<IFormLinkGetter<IItemGetter>> Banned { get; set; } = [];
+
+    public FormKey Form { get; set; }
+
+    public ModKey Master { get; set; }
+
+    public HashSet<ModKey> Skipped { get; set; } = [];
+
     public IEnumerable<string> Lines() =>
     [
         $"Rounds {Rounds}",
@@ -101,6 +112,11 @@ public sealed class Settings
         $"Rules {string.Join(", ", Rules.Select(r => $"{r.Called}({r.Rate}: {string.Join(" ", r.Words)})"))}",
         $"Weights {string.Join(", ", Weights.Select(w => $"{w.Key}={w.Value}"))}",
         $"Places {string.Join(", ", Places.Select(p => $"{p.Key}={p.Value.Depth}"))}",
+        $"Tag {Tag.FormKey}",
+        $"Banned {string.Join(", ", Banned.Select(b => b.FormKey))}",
+        $"Form {Form}",
+        $"Master {Master}",
+        $"Skipped {string.Join(", ", Skipped)}",
     ];
 }
 

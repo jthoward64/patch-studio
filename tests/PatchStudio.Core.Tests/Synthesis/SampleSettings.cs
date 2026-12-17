@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Runtime.Serialization;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Synthesis.Settings;
 using Mutagen.Bethesda.WPF.Reflection.Attributes;
 using Newtonsoft.Json;
@@ -63,7 +65,23 @@ internal sealed class Collected
 
 internal sealed class Linked
 {
-    public Mutagen.Bethesda.Plugins.FormKey Form { get; set; }
+    public FormKey Form { get; set; }
+
+    public FormKey? Maybe { get; set; }
+
+    public FormLink<IKeywordGetter> Keyword { get; set; } = new();
+
+    public IFormLinkGetter<IItemGetter> Item { get; set; } = new FormLink<IItemGetter>();
+
+    public HashSet<IFormLinkGetter<IRaceGetter>> Races { get; set; } = [];
+
+    public FormLinkInformation? Any { get; set; }
+
+    public ModKey Plugin { get; set; }
+
+    public ModKey? Other { get; set; }
+
+    public HashSet<ModKey> Plugins { get; set; } = [];
 }
 
 internal sealed class Everything

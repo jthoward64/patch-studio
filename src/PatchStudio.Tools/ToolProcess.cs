@@ -40,14 +40,8 @@ public static class ToolProcess
             start.Environment[name] = value;
         }
         var printed = new StringBuilder();
-        TaskCompletionSource[] ended = [new(), new()];
-        void Print(string? line, TaskCompletionSource end)
+        void Print(string line)
         {
-            if (line is null)
-            {
-                end.TrySetResult();
-                return;
-            }
             lock (printed)
             {
                 printed.AppendLine(line);
@@ -65,8 +59,6 @@ public static class ToolProcess
             }
         }
         using var process = new Process { StartInfo = start };
-        process.OutputDataReceived += (_, line) => Print(line.Data, ended[0]);
-        process.ErrorDataReceived += (_, line) => Print(line.Data, ended[1]);
         try
         {
             process.Start();
@@ -75,8 +67,7 @@ public static class ToolProcess
         {
             throw new ToolFailedException(missing.Message, missing);
         }
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
+        Thread[] reading = [Reading(process.StandardOutput, Print), Reading(process.StandardError, Print)];
         string? failed = null;
         using (cancel.Register(() => Stop(process)))
         {
@@ -94,12 +85,38 @@ public static class ToolProcess
                 process.WaitForExit(Patience);
             }
         }
-        Task.WaitAll([.. ended.Select(e => e.Task)], Patience);
-        process.CancelOutputRead();
-        process.CancelErrorRead();
+        // a program it left running can keep them open
+        var until = Stopwatch.StartNew();
+        foreach (var thread in reading)
+        {
+            var left = Patience - until.Elapsed;
+            thread.Join(left > TimeSpan.Zero ? left : TimeSpan.Zero);
+        }
         cancel.ThrowIfCancellationRequested();
         failed ??= failure?.Invoke(Printed());
         return failed is null ? (process.ExitCode, Printed()) : throw new ToolFailedException(failed, Printed());
+    }
+
+    // a thread of its own, as the pool's can all be busy while the program ends
+    private static Thread Reading(StreamReader from, Action<string> print)
+    {
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                while (from.ReadLine() is { } line)
+                {
+                    print(line);
+                }
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException)
+            {
+                // closed with the process
+            }
+        })
+        { IsBackground = true, Name = "Tool output" };
+        thread.Start();
+        return thread;
     }
 
     private static void Stop(Process process)

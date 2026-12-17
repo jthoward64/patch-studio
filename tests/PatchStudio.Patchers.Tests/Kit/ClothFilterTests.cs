@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Numerics;
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 using PatchStudio.Patchers.Kit;
 using Shouldly;
 
@@ -10,7 +10,7 @@ namespace PatchStudio.Patchers.Tests.Kit;
 
 public sealed class ClothFilterTests
 {
-    private static readonly CoverageCheck Thigh = new(new BodyPoint(BodyRegion.LeftThigh), new Aim(), new Fan(90, 4));
+    private static readonly MeshShapeCheck Thigh = new(new BodyPoint(BodyRegion.LeftThigh), new Aim(), new Fan(90, 4));
 
     [Fact]
     public void OpacityPicksOpaqueSeeThroughOrEither()
@@ -61,9 +61,9 @@ public sealed class ClothFilterTests
     [Fact]
     public void AGapIsTheMedianOverRaysThatMeetClothBeyondTheSkin()
     {
-        var result = new CoverageResult(Thigh, [Hit(5, 4.8f), Hit(5, 4f), Hit(5, 2f), Hit(null, 4f)]);
+        var result = new MeshShapeResult(Thigh, [Hit(5, 4.8f), Hit(5, 4f), Hit(5, 2f), Hit(null, 4f)]);
 
-        new CoverageGap("thigh", Thigh).Value(new CoverageReadings(_ => result))!.Value.ShouldBe(1, tolerance: 1e-5);
+        new CoverageGap("thigh", Thigh).Value(new MeshShapeReadings(_ => result))!.Value.ShouldBe(1, tolerance: 1e-5);
     }
 
     [Fact]
@@ -97,9 +97,9 @@ public sealed class ClothFilterTests
     [Fact]
     public void WhatShowsThroughIsTheFirstSurfaceDrawnsAndAllThroughHolesAlone()
     {
-        var result = new CoverageResult(Thigh, [Hit(null, 4.8f) with { CutOut = 5 }, Hit(6, 4.8f) with { CutOut = 5 }, Hit(null, 4.8f)]);
+        var result = new MeshShapeResult(Thigh, [Hit(null, 4.8f) with { CutOut = 5 }, Hit(6, 4.8f) with { CutOut = 5 }, Hit(null, 4.8f)]);
 
-        new CoverageTransparency("thigh", Thigh).Value(new CoverageReadings(_ => result))!.Value.ShouldBe(0.5, tolerance: 1e-9);
+        new CoverageTransparency("thigh", Thigh).Value(new MeshShapeReadings(_ => result))!.Value.ShouldBe(0.5, tolerance: 1e-9);
     }
 
     [Fact]
@@ -119,8 +119,8 @@ public sealed class ClothFilterTests
     public void TheGapAndWhatShowsThroughAreTheSheerClothsWhereItIsDrawnFirst()
     {
         var robe = new SheerLayer(5, new HitAlpha(true, false, 0, 0));
-        var result = new CoverageResult(Thigh, [Hit(null, 4f) with { Sheer = robe }, Hit(6, 4f) with { Sheer = robe }]);
-        var readings = new CoverageReadings(_ => result);
+        var result = new MeshShapeResult(Thigh, [Hit(null, 4f) with { Sheer = robe }, Hit(6, 4f) with { Sheer = robe }]);
+        var readings = new MeshShapeReadings(_ => result);
 
         new CoverageGap("thigh", Thigh).Value(readings)!.Value.ShouldBe(1, tolerance: 1e-5);
         new CoverageTransparency("thigh", Thigh).Value(readings)!.Value.ShouldBe(1, tolerance: 1e-9);
@@ -129,9 +129,9 @@ public sealed class ClothFilterTests
     [Fact]
     public void MeasuresAskingTheSameClothOfTheSameCheckCountItsRaysOnce()
     {
-        var result = new CoverageResult(Thigh, [Hit(5, 4.8f), Hit(5, 4.8f, opaque: false), Hit(null, 4.8f), Hit(5, 4.8f)]);
+        var result = new MeshShapeResult(Thigh, [Hit(5, 4.8f), Hit(5, 4.8f, opaque: false), Hit(null, 4.8f), Hit(5, 4.8f)]);
         var asked = 0;
-        var readings = new CoverageReadings(_ =>
+        var readings = new MeshShapeReadings(_ =>
         {
             asked++;
             return result;
@@ -147,5 +147,5 @@ public sealed class ClothFilterTests
     }
 
     private static RayHit Hit(float? distance, float? skin, bool opaque = true) =>
-        new(new CoverageRay(Vector3.Zero, Vector3.UnitX, 0, 40), distance, distance is null ? null : "Cloth", distance is null ? null : new HitAlpha(!opaque, false, 0, null), skin);
+        new(new MeshShapeRay(Vector3.Zero, Vector3.UnitX, 0, 40), distance, distance is null ? null : "Cloth", distance is null ? null : new HitAlpha(!opaque, false, 0, null), skin);
 }

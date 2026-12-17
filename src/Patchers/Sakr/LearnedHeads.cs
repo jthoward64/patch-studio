@@ -9,5 +9,5 @@ namespace PatchStudio.Patchers.Sakr;
 internal static class LearnedHeads
 {
     /// <summary>The model over SAKR's rules: a men's tag shares the women's.</summary>
-    public static LearnedKeywords Of(CoverageModel model) => new(model, keyword => keyword.Replace("_MALE", "", StringComparison.Ordinal));
+    public static LearnedKeywords Of(MeshShapeModel model) => new(model, keyword => keyword.Replace("_MALE", "", StringComparison.Ordinal));
 }

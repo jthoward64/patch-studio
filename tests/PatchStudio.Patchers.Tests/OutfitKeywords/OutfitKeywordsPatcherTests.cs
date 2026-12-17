@@ -132,11 +132,11 @@ public sealed class OutfitKeywordsPatcherTests
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]
-    public void ANameLeavesWhatCoverageMeasuresToTheMeshItCanMeasure(bool mesh, bool named)
+    public void ANameLeavesWhatMeshShapeMeasuresToTheMeshItCanMeasure(bool mesh, bool named)
     {
         var bikini = _armors.Armors.AddNew("Bikini");
         bikini.Name = "Steel Bikini";
-        var modlist = new TestModlist(GameRelease.SkyrimSE, _update, _andd, _caekd, _armors) { Coverage = mesh ? new FakeCoverage { [BodyChecks.Body] = 0.2 } : [] };
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _update, _andd, _caekd, _armors) { MeshShape = mesh ? new FakeMeshShape { [BodyChecks.Body] = 0.2 } : [] };
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "suggest");
 
         var suggested = recipe.Suggest(modlist.Context(bikini), RecipeAsks.Shown()).Select(s => s.Trait).ToList();
@@ -150,13 +150,13 @@ public sealed class OutfitKeywordsPatcherTests
     [InlineData(true, true, false)]
     [InlineData(true, false, true)]
     [InlineData(false, true, true)]
-    public void AnotherFrameworksKeywordOnlyAssumedLeavesWhatCoverageMeasuresToTheMeshItCanMeasure(bool mesh, bool assumed, bool linked)
+    public void AnotherFrameworksKeywordOnlyAssumedLeavesWhatMeshShapeMeasuresToTheMeshItCanMeasure(bool mesh, bool assumed, bool linked)
     {
         var sla = Plugin("SexLabAroused.esm", (0x8F40E, "SLA_MiniSkirt"));
         _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, 0x821), SkyrimRelease.SkyrimSE) { EditorID = "AND_Miniskirt" });
         var skirt = _armors.Armors.AddNew("Skirt");
         skirt.Keywords = [sla.Keywords.Single().ToLink()];
-        var modlist = new TestModlist(GameRelease.SkyrimSE, sla, _update, _andd, _caekd, _armors) { Coverage = mesh ? new FakeCoverage { [BodyChecks.Body] = 0.2 } : [] };
+        var modlist = new TestModlist(GameRelease.SkyrimSE, sla, _update, _andd, _caekd, _armors) { MeshShape = mesh ? new FakeMeshShape { [BodyChecks.Body] = 0.2 } : [] };
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "suggest");
 
         var ask = RecipeAsks.Shown() with { Assumed = new HashSet<FormKey>(assumed ? [sla.Keywords.Single().FormKey] : []) };
@@ -198,7 +198,7 @@ public sealed class OutfitKeywordsPatcherTests
         _andd.Keywords.Add(new Keyword(new FormKey(_andd.ModKey, 0x838), SkyrimRelease.SkyrimSE) { EditorID = "AND_Ignore" });
         var item = _armors.Armors.AddNew("Item");
         item.Keywords = [skyrim.Keywords.Single().ToLink()];
-        var modlist = new TestModlist(GameRelease.SkyrimSE, skyrim, _update, _andd, _caekd, _armors) { Coverage = new FakeCoverage { [BodyChecks.Body] = body } };
+        var modlist = new TestModlist(GameRelease.SkyrimSE, skyrim, _update, _andd, _caekd, _armors) { MeshShape = new FakeMeshShape { [BodyChecks.Body] = body } };
         var recipe = BuiltPatchers.Open("outfit", modlist).Recipes.Single(r => r.Info.Name == "suggest");
 
         recipe.Suggest(modlist.Context(item), RecipeAsks.Shown()).Select(s => s.Trait).Contains("outfit:AND_Ignore").ShouldBe(ignored);

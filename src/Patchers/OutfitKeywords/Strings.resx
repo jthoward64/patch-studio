@@ -21,11 +21,11 @@
   <data name="BodySlot" xml:space="preserve">
     <value>a body piece in the body slot</value>
   </data>
-  <data name="CoverageDescription" xml:space="preserve">
-    <value>Keywords based on armor mesh coverage, measured from body bones</value>
+  <data name="MeshShapeDescription" xml:space="preserve">
+    <value>Keywords based on armor mesh shape, measured from body bones</value>
   </data>
-  <data name="CoverageName" xml:space="preserve">
-    <value>Outfit keywords from coverage</value>
+  <data name="MeshShapeName" xml:space="preserve">
+    <value>Outfit keywords from mesh shape</value>
   </data>
   <data name="GroupAndFemale" xml:space="preserve">
     <value>Advanced Nudity Detection, female</value>

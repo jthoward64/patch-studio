@@ -90,7 +90,7 @@
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{0} {1} 透視</value>
   </data>
-  <data name="CoverageHigh" xml:space="preserve">
+  <data name="MeshShapeHigh" xml:space="preserve">
     <value>{0} {1} 高</value>
   </data>
   <data name="RegionAnkle" xml:space="preserve">
@@ -363,14 +363,14 @@
   <data name="GameFallout4" xml:space="preserve">
     <value>異塵餘生 4</value>
   </data>
-  <data name="CoverageLearned" xml:space="preserve">
+  <data name="MeshShapeLearned" xml:space="preserve">
     <value>從已標記的服裝學習：可能性 {0}</value>
   </data>
-  <data name="TypeCoverage" xml:space="preserve">
-    <value>遮蓋範圍</value>
+  <data name="TypeMeshShape" xml:space="preserve">
+    <value>網格形狀</value>
   </data>
-  <data name="TypeCoverageDescription" xml:space="preserve">
-    <value>護甲網格遮蓋範圍的關鍵字，在身體上量測</value>
+  <data name="TypeMeshShapeDescription" xml:space="preserve">
+    <value>由身體上的護甲網格量測的關鍵字與鞋跟高度</value>
   </data>
   <data name="TypeItemSorting" xml:space="preserve">
     <value>物品排序</value>

@@ -22,14 +22,14 @@ public sealed class OutfitKeywordsPatcher() : GamePatcher("outfit", Strings.Patc
         return PatcherOpening.Opened(new PatcherSession(
             traits,
             [
-                new SuggestRecipe(new Suggestions(catalog, keywords, modlist, modlist.Coverage is null ? new HashSet<string>(StringComparer.Ordinal) : CoverageRules.Keywords)),
-                .. modlist.Coverage is { } coverage
-                    ? [new CoverageRecipe(
-                        new RecipeInfo("coverage", Strings.CoverageName, Strings.CoverageDescription),
-                        coverage,
-                        CoverageRules.All,
+                new SuggestRecipe(new Suggestions(catalog, keywords, modlist, modlist.MeshShape is null ? new HashSet<string>(StringComparer.Ordinal) : MeshShapeRules.Keywords)),
+                .. modlist.MeshShape is { } meshShape
+                    ? [new MeshShapeRecipe(
+                        new RecipeInfo("mesh-shape", Strings.MeshShapeName, Strings.MeshShapeDescription),
+                        meshShape,
+                        MeshShapeRules.All,
                         id => keywords.TryGetValue(id, out var k) && k.Form is not null ? k.Trait : null,
-                        LearnedHeads.Of(CoverageModel.Shipped) with { Group = id => LearnedHeads.SuggestedIn(id, exclusive.GetValueOrDefault(id)) },
+                        LearnedHeads.Of(MeshShapeModel.Shipped) with { Group = id => LearnedHeads.SuggestedIn(id, exclusive.GetValueOrDefault(id)) },
                         modlist)]
                     : Array.Empty<IRecipe>(),
                 .. ModestyRecipe.For(keywords) is { } modesty ? [modesty] : Array.Empty<IRecipe>(),

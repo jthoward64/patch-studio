@@ -25,7 +25,7 @@ public sealed class HhsPatcher() : GamePatcher(HhsFramework.Identity, GameCatego
         IReadOnlyList<ITrait> traits = [new HeelHeightTrait(modlist)];
         return PatcherOpening.Opened(new PatcherSession(
             traits,
-            modlist.Coverage is { } coverage ? [new HeelShapeRecipe(coverage, modlist, heights, writer)] : null,
+            modlist.MeshShape is { } meshShape ? [new HeelShapeRecipe(meshShape, modlist, heights, writer)] : null,
             writers: [writer],
             runtimeLayers: () => [new HhsRuntimeLayer(modlist, heights.Value)],
             layout: TraitLayouts.ByCategory(traits)));

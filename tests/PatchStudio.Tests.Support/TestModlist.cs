@@ -6,7 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Tests.Support;
@@ -29,7 +29,7 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public string Language { get; set; } = "ENGLISH";
 
-    public ICoverage? Coverage { get; set; }
+    public IMeshShape? MeshShape { get; set; }
 
     /// <summary>Meshes' float extra data, by the mesh's path and the data's name.</summary>
     public Dictionary<(string Mesh, string Name), float> MeshFloats { get; } = [];

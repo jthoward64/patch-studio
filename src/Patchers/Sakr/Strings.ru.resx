@@ -127,10 +127,10 @@
     <value>Мужской</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Теги верха и штанов, следующие из того, что закрывают меши брони, измеренные по костям тела</value>
+    <value>Теги верха и штанов по форме мешей брони, измеренной по костям тела</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
-    <value>Теги Skimpy Armor Keyword Resource (SAKR) по покрытию</value>
+    <value>Теги Skimpy Armor Keyword Resource (SAKR) по форме меша</value>
   </data>
   <data name="ArmorInArmorSlot" xml:space="preserve">
     <value>ObjectTypeArmor в слоте брони</value>

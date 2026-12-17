@@ -28,7 +28,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
     /// <param name="files">The meshes a record is drawn from.</param>
     /// <param name="draw">A mesh's shapes with their textures, skin with its own when asked.</param>
     /// <param name="body">The body a record is worn over.</param>
-    /// <param name="rays">The coverage rays patchers cast for a record on a wearer of that sex; null where there is no coverage.</param>
+    /// <param name="rays">The mesh shape rays patchers cast for a record on a wearer of that sex; null where none are cast.</param>
     /// <param name="previewSex">Whose mesh to draw first when a record has one for each.</param>
     /// <param name="linked">The camera of every 3D view linked to the others.</param>
     public Mesh3DViewModel(
@@ -151,7 +151,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
         }
     }
 
-    /// <summary>Whether the meshes drawn are worn, an armor addon's models for one sex, so a body and coverage go with them.</summary>
+    /// <summary>Whether the meshes drawn are worn, an armor addon's models for one sex, so a body and mesh shape rays go with them.</summary>
     public bool IsWorn => Selected?.Sex is not null;
 
     /// <summary>Whether the body the chosen mesh is worn over is drawn with it.</summary>
@@ -168,10 +168,10 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether there are coverage rays to draw for the mesh drawn.</summary>
+    /// <summary>Whether there are mesh shape rays to draw for the mesh drawn.</summary>
     public bool CanShowRays => HasRays && IsWorn;
 
-    /// <summary>Whether the rays patchers cast to measure coverage are drawn with the mesh.</summary>
+    /// <summary>Whether the rays patchers cast to measure mesh shape are drawn with the mesh.</summary>
     public bool ShowRays
     {
         get;

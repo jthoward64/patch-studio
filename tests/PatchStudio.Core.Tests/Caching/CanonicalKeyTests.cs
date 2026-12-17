@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Globalization;
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 using PatchStudio.Core.Caching;
 using Shouldly;
 
@@ -10,13 +10,13 @@ namespace PatchStudio.Core.Tests.Caching;
 
 public sealed class CanonicalKeyTests
 {
-    private sealed record Hem(string Name, IReadOnlyList<(double At, CoverageCheck Check)> Steps, double Covered);
+    private sealed record Hem(string Name, IReadOnlyList<(double At, MeshShapeCheck Check)> Steps, double Covered);
 
     private sealed record Named(string? Name, IReadOnlyList<string> Words);
 
     private sealed record Calls(Func<int> Next);
 
-    private static CoverageCheck Check(BodyRegion region, float along = 0.5f) => new(new BodyPoint(region, along), new Aim(), new Cone());
+    private static MeshShapeCheck Check(BodyRegion region, float along = 0.5f) => new(new BodyPoint(region, along), new Aim(), new Cone());
 
     [Fact]
     public void ValuesDifferingInOneNestedValueGetDifferentKeys()

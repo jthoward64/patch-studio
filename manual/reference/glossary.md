@@ -1,9 +1,5 @@
 # Glossary
 
-## Coverage
-
-How much of the body a piece of armor hides, which PatchStudio measures from its mesh.
-
 ## Edit
 
 A single change to a record, such as a new weight or an added keyword.
@@ -15,6 +11,10 @@ A mod which changes records while the game runs, from rule files, such as KID or
 ## Layer
 
 A group of a project's changes with one output type. See [Layers](layers.md).
+
+## Mesh Shape
+
+What PatchStudio measures from an armor's meshes on the body, such as how much skin they hide and how high the heels are.
 
 ## Modlist
 

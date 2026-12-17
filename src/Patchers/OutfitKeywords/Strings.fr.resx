@@ -21,11 +21,11 @@
   <data name="BodySlot" xml:space="preserve">
     <value>une pièce de corps dans l'emplacement de corps</value>
   </data>
-  <data name="CoverageDescription" xml:space="preserve">
-    <value>Mots-clés déduits de ce que les maillages de l'armure recouvrent, mesuré à partir des os du corps</value>
+  <data name="MeshShapeDescription" xml:space="preserve">
+    <value>Mots-clés tirés de la forme des maillages de l'armure, mesurée à partir des os du corps</value>
   </data>
-  <data name="CoverageName" xml:space="preserve">
-    <value>Mots-clés de tenue d'après la couverture</value>
+  <data name="MeshShapeName" xml:space="preserve">
+    <value>Mots-clés de tenue d'après la forme du maillage</value>
   </data>
   <data name="NameContains" xml:space="preserve">
     <value>Le nom contient « {0} »</value>

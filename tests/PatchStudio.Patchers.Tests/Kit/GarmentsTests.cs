@@ -3,7 +3,7 @@
 
 using System.Numerics;
 using Mutagen.Bethesda.Plugins.Records;
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 using PatchStudio.Patchers.Kit;
 using Shouldly;
 
@@ -39,9 +39,9 @@ public sealed class GarmentsTests
         return data;
     }
 
-    private static CoverageReadings Readings(Dictionary<CoverageCheck, double> shares) =>
-        new(check => new CoverageResult(check, [.. Enumerable.Range(0, 10).Select(i => Hit(i < Math.Round(shares.GetValueOrDefault(check) * 10)))]));
+    private static MeshShapeReadings Readings(Dictionary<MeshShapeCheck, double> shares) =>
+        new(check => new MeshShapeResult(check, [.. Enumerable.Range(0, 10).Select(i => Hit(i < Math.Round(shares.GetValueOrDefault(check) * 10)))]));
 
     private static RayHit Hit(bool blocked) =>
-        new(new CoverageRay(Vector3.Zero, Vector3.UnitY, 0, 1), blocked ? 0.5f : null, blocked ? "Cloth" : null, blocked ? new HitAlpha(false, false, 0, null) : null);
+        new(new MeshShapeRay(Vector3.Zero, Vector3.UnitY, 0, 1), blocked ? 0.5f : null, blocked ? "Cloth" : null, blocked ? new HitAlpha(false, false, 0, null) : null);
 }

@@ -49,7 +49,7 @@ public sealed class LearnedHeadsTests
     {
         var sakr = new Mutagen.Bethesda.Fallout4.Fallout4Mod(ModKey.FromFileName("SkimpyArmorKeywordResource.esm"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
         sakr.Keywords.AddNew("sakr_kwd_topFull");
-        var recipe = BuiltPatchers.Open("sakr", new TestModlist(GameRelease.Fallout4, sakr) { Coverage = new FakeCoverage() }).Recipes.ShouldHaveSingleItem();
+        var recipe = BuiltPatchers.Open("sakr", new TestModlist(GameRelease.Fallout4, sakr) { MeshShape = new FakeMeshShape() }).Recipes.ShouldHaveSingleItem();
 
         Rules(recipe, "sakr_kwd_topFull_MALE").ShouldHaveSingleItem().Head.ShouldBe("sakr_kwd_topFull");
     }
@@ -58,7 +58,7 @@ public sealed class LearnedHeadsTests
     {
         var andd = new SkyrimMod(ModKey.FromFileName("Advanced Nudity Detection.esp"), SkyrimRelease.SkyrimSE);
         andd.Keywords.AddNew("AND_Bra");
-        return BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE, andd) { Coverage = new FakeCoverage() }).Recipes.Single(r => r.Info.Name == "coverage");
+        return BuiltPatchers.Open("outfit", new TestModlist(GameRelease.SkyrimSE, andd) { MeshShape = new FakeMeshShape() }).Recipes.Single(r => r.Info.Name == "mesh-shape");
     }
 
     // each rule the Recipe runs for a keyword: the model head and threshold of its first term, where it has one, and what

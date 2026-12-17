@@ -90,7 +90,7 @@
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{0} {1} transparent</value>
   </data>
-  <data name="CoverageHigh" xml:space="preserve">
+  <data name="MeshShapeHigh" xml:space="preserve">
     <value>{0} {1} de haut</value>
   </data>
   <data name="RegionAnkle" xml:space="preserve">
@@ -363,14 +363,14 @@
   <data name="GameFallout4" xml:space="preserve">
     <value>Fallout 4</value>
   </data>
-  <data name="CoverageLearned" xml:space="preserve">
+  <data name="MeshShapeLearned" xml:space="preserve">
     <value>appris des tenues étiquetées : {0} probable</value>
   </data>
-  <data name="TypeCoverage" xml:space="preserve">
-    <value>Couverture</value>
+  <data name="TypeMeshShape" xml:space="preserve">
+    <value>Forme du maillage</value>
   </data>
-  <data name="TypeCoverageDescription" xml:space="preserve">
-    <value>Mots-clés de ce que couvrent les maillages d'une armure, mesuré sur le corps</value>
+  <data name="TypeMeshShapeDescription" xml:space="preserve">
+    <value>Mots-clés et hauteurs de talon mesurés à partir des maillages de l'armure sur le corps</value>
   </data>
   <data name="TypeItemSorting" xml:space="preserve">
     <value>Tri des objets</value>

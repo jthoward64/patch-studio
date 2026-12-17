@@ -10,7 +10,7 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 internal static partial class LearnedHeads
 {
     /// <summary>The model over the outfit keywords' rules.</summary>
-    public static LearnedKeywords Of(CoverageModel model) => new(model, Head, (rule, term) => Graded(rule.Keyword) && term.Measure is CoverageTransparency t && t.Name == Regions.Cloth);
+    public static LearnedKeywords Of(MeshShapeModel model) => new(model, Head, (rule, term) => Graded(rule.Keyword) && term.Measure is CoverageTransparency t && t.Name == Regions.Cloth);
 
     /// <summary>
     /// The model's keyword for an outfit keyword: a men's keyword shares the women's, and an Advanced Nudity Detection
@@ -24,7 +24,7 @@ internal static partial class LearnedHeads
             return null;
         }
         var womens = keyword == "AND_HimboSkirt" ? "AND_ShowgirlSkirt" : keyword.Replace("_Male", "", StringComparison.Ordinal);
-        return Graded(keyword) && Grade().Replace(womens, "") is var garment && CoverageRules.Keywords.Contains(garment) ? garment : womens;
+        return Graded(keyword) && Grade().Replace(womens, "") is var garment && MeshShapeRules.Keywords.Contains(garment) ? garment : womens;
     }
 
     /// <summary>

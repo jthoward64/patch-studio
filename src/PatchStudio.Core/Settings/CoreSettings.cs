@@ -26,7 +26,7 @@ public sealed class CoreSettings
         var patchers = file.Root?.Element(Namespace + "patchers");
         DisabledPatchers = Ids(patchers, "disabled");
         QuietPatchers = Ids(patchers, "quiet");
-        Coverage = (bool?)file.Root?.Element(Namespace + "coverage")?.Attribute("enabled") ?? false;
+        MeshShape = (bool?)file.Root?.Element(Namespace + "meshShape")?.Attribute("enabled") ?? false;
         OffersMissing = (bool?)file.Root?.Element(Namespace + "missing")?.Attribute("offered") ?? false;
     }
 
@@ -43,7 +43,7 @@ public sealed class CoreSettings
     public HashSet<string> QuietPatchers { get; }
 
     /// <summary>Whether patchers may measure what armor covers from its meshes; off until turned on.</summary>
-    public bool Coverage { get; set; }
+    public bool MeshShape { get; set; }
 
     /// <summary>Whether patchers offer Traits for mods the load order lacks, where they can; off until turned on.</summary>
     public bool OffersMissing { get; set; }
@@ -54,14 +54,14 @@ public sealed class CoreSettings
         _file.Save(new XElement(
             Namespace + "settings",
             new XElement(Namespace + "patchers", Elements(DisabledPatchers, "disabled"), Elements(QuietPatchers, "quiet")),
-            Coverage ? new XElement(Namespace + "coverage", new XAttribute("enabled", true)) : null,
+            MeshShape ? new XElement(Namespace + "meshShape", new XAttribute("enabled", true)) : null,
             OffersMissing ? new XElement(Namespace + "missing", new XAttribute("offered", true)) : null));
 
     /// <summary>The loaded patchers the user has not turned off.</summary>
     public IEnumerable<LoadedPatcher> EnabledPatchers(PatcherLoadResult loaded) => loaded.Loaded.Where(p => !DisabledPatchers.Contains(p.Patcher.Manifest.Id));
 
     /// <summary>How to open a project as the settings stand now.</summary>
-    public SessionOptions SessionOptions() => new(Coverage, new HashSet<string>(QuietPatchers, StringComparer.Ordinal), OffersMissing, CacheFolder.Root);
+    public SessionOptions SessionOptions() => new(MeshShape, new HashSet<string>(QuietPatchers, StringComparer.Ordinal), OffersMissing, CacheFolder.Root);
 
     private static HashSet<string> Ids(XElement? patchers, string name) =>
         [with(StringComparer.Ordinal), .. (patchers?.Elements(Namespace + name) ?? []).Select(e => (string?)e.Attribute("id")).OfType<string>()];

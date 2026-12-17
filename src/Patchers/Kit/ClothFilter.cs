@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 
 namespace PatchStudio.Patchers.Kit;
 
@@ -59,7 +59,7 @@ public sealed record ClothFilter(ClothOpacity Opacity = ClothOpacity.Opaque, dou
 
     /// <summary>The share of a result's rays that met cloth that counts; null when the skeleton lacks the region's bones.</summary>
     /// <param name="result">The check's result.</param>
-    public double? Share(CoverageResult result)
+    public double? Share(MeshShapeResult result)
     {
         if (result.Hits is not { Count: > 0 } hits)
         {

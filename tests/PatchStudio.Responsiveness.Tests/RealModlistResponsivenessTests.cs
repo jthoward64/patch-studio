@@ -34,7 +34,7 @@ namespace PatchStudio.Responsiveness.Tests;
 /// with it <c>PATCHSTUDIO_RESPONSIVENESS_GCDUMPS</c> names steps after which <c>PATCHSTUDIO_GCDUMP_TOOL</c> (dotnet-gcdump) writes a gcdump;
 /// <c>PATCHSTUDIO_RESPONSIVENESS_SPLIT</c> set to 1 ends the run after selecting one record again with what the heap gives back as parts of the
 /// project are let go, in <c>heap-split.txt</c>;
-/// <c>PATCHSTUDIO_RESPONSIVENESS_COVERAGE</c> set to 1 measures armor coverage, as the
+/// <c>PATCHSTUDIO_RESPONSIVENESS_MESH_SHAPE</c> set to 1 measures armor mesh shape, as the
 /// setting does. Reads, never writes the modlist or the project.
 /// </summary>
 public sealed class RealModlistResponsivenessTests
@@ -172,11 +172,11 @@ public sealed class RealModlistResponsivenessTests
                 copy = Path.Combine(config, Path.GetFileName(projectFile));
                 File.Copy(projectFile, copy);
             }
-            if (Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS_COVERAGE") == "1")
+            if (Environment.GetEnvironmentVariable("PATCHSTUDIO_RESPONSIVENESS_MESH_SHAPE") == "1")
             {
                 await File.WriteAllTextAsync(
                     Path.Combine(config, "settings.xml"),
-                    """<settings version="0" xmlns="urn:patchstudio:settings"><patchers /><coverage enabled="true" /></settings>""",
+                    """<settings version="0" xmlns="urn:patchstudio:settings"><patchers /><meshShape enabled="true" /></settings>""",
                     CancellationToken.None).ConfigureAwait(true);
             }
             var modlists = Path.Combine(config, "modlists.xml");

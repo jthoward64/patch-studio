@@ -8,8 +8,8 @@ namespace PatchStudio.Patchers.Kit;
 /// <summary>The shared Recipe types, worded once for every patcher.</summary>
 public static class RecipeTypes
 {
-    /// <summary>What an armor's meshes cover, measured.</summary>
-    public static RecipeType Coverage { get; } = new(RecipeType.Coverage, Strings.TypeCoverage, Strings.TypeCoverageDescription);
+    /// <summary>The shape of an armor's meshes on the body, measured.</summary>
+    public static RecipeType MeshShape { get; } = new(RecipeType.MeshShape, Strings.TypeMeshShape, Strings.TypeMeshShapeDescription);
 
     /// <summary>Tags or categories that sort items in the inventory.</summary>
     public static RecipeType ItemSorting { get; } = new(RecipeType.ItemSorting, Strings.TypeItemSorting, Strings.TypeItemSortingDescription);

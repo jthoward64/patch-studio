@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>The parts of the body coverage rules name in their reasons, in the user's language.</summary>
+/// <summary>The parts of the body mesh shape rules name in their reasons, in the user's language.</summary>
 public static class Regions
 {
     public static string Ankle => Strings.RegionAnkle;

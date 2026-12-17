@@ -10,8 +10,8 @@ namespace PatchStudio.Contract;
 /// <param name="Description">What a run of it does.</param>
 public sealed record RecipeType(string Id, string DisplayName, string? Description = null)
 {
-    /// <summary>What an armor's meshes cover, measured.</summary>
-    public const string Coverage = "coverage";
+    /// <summary>The shape of an armor's meshes on the body, measured.</summary>
+    public const string MeshShape = "mesh-shape";
 
     /// <summary>Tags or categories that sort items in the inventory.</summary>
     public const string ItemSorting = "item-sorting";

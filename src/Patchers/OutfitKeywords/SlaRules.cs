@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 using PatchStudio.Patchers.Kit;
 using static PatchStudio.Patchers.Kit.BodyChecks;
 using static PatchStudio.Patchers.Kit.Garments;
@@ -27,14 +27,14 @@ internal static class SlaRules
     private static readonly ClothFilter Any = new(ClothOpacity.Any);
 
     // back from the calf: a long cape hangs well behind it
-    private static readonly CoverageCheck BehindCalf = new(new BodyPoint(BodyRegion.LeftCalf, 0.3f), new Aim(180), new Cone(10, 20), MaxDistance: 30);
+    private static readonly MeshShapeCheck BehindCalf = new(new BodyPoint(BodyRegion.LeftCalf, 0.3f), new Aim(180), new Cone(10, 20), MaxDistance: 30);
 
     // forward and down under the crotch from low on the pelvis
-    private static readonly CoverageCheck UnderTheCrotchFront = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -56), new Cone(20, 36));
+    private static readonly MeshShapeCheck UnderTheCrotchFront = new(new BodyPoint(BodyRegion.Pelvis, 0.3f), new Aim(0, -56), new Cone(20, 36));
 
-    private static readonly CoverageTerm[] Cape = [Covered(Regions.Back, ChestBack, 0.6, Any), OffSkin(Regions.Back, ChestBack, 1, double.PositiveInfinity), Open(Regions.BellyFront, BellyFront, 0.3, Any), Covered(Regions.Shoulders, Shoulders, 0.4, Any)];
+    private static readonly MeshShapeTerm[] Cape = [Covered(Regions.Back, ChestBack, 0.6, Any), OffSkin(Regions.Back, ChestBack, 1, double.PositiveInfinity), Open(Regions.BellyFront, BellyFront, 0.3, Any), Covered(Regions.Shoulders, Shoulders, 0.4, Any)];
 
-    public static IReadOnlyList<CoverageRule> All { get; } =
+    public static IReadOnlyList<MeshShapeRule> All { get; } =
     [
         .. Both("SLA_ArmorPartTop", sex => Front(sex, Any)),
         // a piece over the crotch, from the front and below; a thong's bare rear still makes one
@@ -74,7 +74,7 @@ internal static class SlaRules
         .. Both("SLA_ArmorLewdLeotard", sex => [.. Front(sex, Any), Covered(Regions.Belly, BellyFront, 0.6, Any), Covered(Regions.Genitals, Genitals(sex), 0.6, Any), Within(Leg.Left.Hem(Any), 0, 0.1), Open(Regions.Body, Body, 0.6, Any)], BodyPieces),
         // skin-tight: nearly all the body, or both legs whole, in cloth lying on the skin; stockings are their own
         .. Both("SLA_ArmorSpendex", _ => [Covered(Regions.Body, Body, SkinTightCovered, Any), OffSkin(Regions.Body, Body, 0, SkinTight)], BodyPieces),
-        .. Both("SLA_ArmorSpendex", _ => [.. new[] { Leg.Left, Leg.Right }.SelectMany(leg => (CoverageTerm[])[Covered(Regions.LowThigh(leg), leg.AroundThigh(0.5f), SkinTightCovered, Any), OffSkin(Regions.LowThigh(leg), leg.AroundThigh(0.5f), 0, SkinTight), Covered(Regions.Calf(leg), leg.AroundCalf(0.5f), SkinTightCovered, Any), OffSkin(Regions.Calf(leg), leg.AroundCalf(0.5f), 0, SkinTight)])]).Select(r => r with { Outranked = ["SLA_HasStockings"] }),
+        .. Both("SLA_ArmorSpendex", _ => [.. new[] { Leg.Left, Leg.Right }.SelectMany(leg => (MeshShapeTerm[])[Covered(Regions.LowThigh(leg), leg.AroundThigh(0.5f), SkinTightCovered, Any), OffSkin(Regions.LowThigh(leg), leg.AroundThigh(0.5f), 0, SkinTight), Covered(Regions.Calf(leg), leg.AroundCalf(0.5f), SkinTightCovered, Any), OffSkin(Regions.Calf(leg), leg.AroundCalf(0.5f), 0, SkinTight)])]).Select(r => r with { Outranked = ["SLA_HasStockings"] }),
         .. Both("SLA_ArmorTransparent", _ => [Covered(Regions.Body, Body, 0.3, Any), SeeThrough(Regions.Body, Body, 0.3, 1)], BodyPieces),
         // or a sheer top or bottom, however little else it covers; cloth all cut away is not there to see through
         .. Both("SLA_ArmorTransparent", sex => [.. Front(sex, Any), BreastsSeeThrough(sex, 0.2, Sheerest)], BodyPieces),

@@ -52,11 +52,11 @@ public sealed class RunRecipesWindowTests
 
     private static PatcherSessions Sessions()
     {
-        var coverage = new RecipeType(RecipeType.Coverage, "Coverage", "What armor covers");
+        var meshShape = new RecipeType(RecipeType.MeshShape, "Mesh Shape", "What armor covers");
         RecipeSetting[] settings = [new ToggleSetting("strict", "Only what is clearly covered", false), new NumberSetting("depth", "Depth", 2, 0, 9), new TextSetting("prefix", "Prefix", "Breakdown")];
         return PatcherSessions.Open(
         [
-            new FakePatcher("outfit", [new FakeTrait("bra", _ => [])], [new FakeRecipe("cover", _ => [], new HashSet<string> { "outfit:bra" }, type: coverage, settings: settings)]),
+            new FakePatcher("outfit", [new FakeTrait("bra", _ => [])], [new FakeRecipe("cover", _ => [], new HashSet<string> { "outfit:bra" }, type: meshShape, settings: settings)]),
             new FakePatcher("vanilla", [], [new FakeRecipe("blade", _ => [], type: new RecipeType("vanilla:blade", "Weapon Material"), recordTypes: new HashSet<string> { "Weapon" })]),
         ], new TestModlist(GameRelease.SkyrimSE));
     }

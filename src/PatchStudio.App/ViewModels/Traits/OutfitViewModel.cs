@@ -57,7 +57,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         TakeSuggested = ReactiveCommand.CreateFromTask(
             async cancel =>
             {
-                // coverage reads the sex asked, which is not the other's where their meshes differ
+                // mesh shape reads the sex asked, which is not the other's where their meshes differ
                 if (Sync && await _lookups.SexesDiffer(cancel).ConfigureAwait(true))
                 {
                     Sync = false;

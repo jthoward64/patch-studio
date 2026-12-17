@@ -13,7 +13,7 @@ internal sealed record RecipeRunCount(string Type, int Changed, int Asked);
 /// <param name="Counts">Each type's records changed and asked about.</param>
 /// <param name="Made">How many new records it made.</param>
 /// <param name="Clashes">Suggestions left out for clashing, a line each.</param>
-/// <param name="Problems">Meshes coverage could not read, a line each.</param>
+/// <param name="Problems">Meshes whose shape could not be read, a line each.</param>
 internal sealed record RecipeRunResult(string Recipe, IReadOnlyList<RecipeRunCount> Counts, int Made, IReadOnlyList<string> Clashes, IReadOnlyList<string> Problems)
 {
     public int Changed => Counts.Sum(c => c.Changed);

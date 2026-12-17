@@ -1,0 +1,65 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Contract.MeshShape;
+
+/// <summary>A stretch of the body between two bones, which mesh shape is checked around.</summary>
+public enum BodyRegion
+{
+    /// <summary>From the pelvis to the base of the spine, framed as the body stands, as the spine starts behind the pelvis.</summary>
+    Pelvis,
+
+    /// <summary>The lower spine.</summary>
+    Waist,
+
+    /// <summary>The middle spine.</summary>
+    Belly,
+
+    /// <summary>From the upper spine to the neck: chest, breasts and upper back.</summary>
+    Chest,
+
+    /// <summary>The left collarbone, out to the upper arm.</summary>
+    LeftShoulder,
+
+    /// <summary>The right collarbone, out to the upper arm.</summary>
+    RightShoulder,
+
+    /// <summary>The left upper arm, to the elbow.</summary>
+    LeftUpperArm,
+
+    /// <summary>The right upper arm, to the elbow.</summary>
+    RightUpperArm,
+
+    /// <summary>The left thigh, to the knee.</summary>
+    LeftThigh,
+
+    /// <summary>The right thigh, to the knee.</summary>
+    RightThigh,
+
+    /// <summary>The left calf, to the foot.</summary>
+    LeftCalf,
+
+    /// <summary>The right calf, to the foot.</summary>
+    RightCalf,
+
+    /// <summary>The neck, from its base up to the head bone at the top of it.</summary>
+    Neck,
+
+    /// <summary>Under the left foot: from the ankle bone at 0 to the toe bone at 1, framed upright, each ray starting well below, so an elevation of 90 meets a shoe's underside.</summary>
+    LeftSole,
+
+    /// <summary>Under the right foot, as <see cref="LeftSole"/>.</summary>
+    RightSole,
+
+    /// <summary>The left breast, from its root out toward the nipple; only where the skeleton has breast bones.</summary>
+    LeftBreast,
+
+    /// <summary>The right breast, from its root out toward the nipple; only where the skeleton has breast bones.</summary>
+    RightBreast,
+
+    /// <summary>The male genitals: rays start from each of their base and scrotum bones the skeleton has, or the pelvis without them.</summary>
+    Groin,
+
+    /// <summary>The vulva: rays start from each of its bones the skeleton has, or the pelvis without them.</summary>
+    Vulva,
+}

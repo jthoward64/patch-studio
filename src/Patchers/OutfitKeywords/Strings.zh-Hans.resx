@@ -21,11 +21,11 @@
   <data name="BodySlot" xml:space="preserve">
     <value>身体部位上的一件身体部件</value>
   </data>
-  <data name="CoverageDescription" xml:space="preserve">
-    <value>根据护甲网格的覆盖范围得出的关键字，从身体骨骼测量</value>
+  <data name="MeshShapeDescription" xml:space="preserve">
+    <value>根据护甲网格形状得出的关键字，从身体骨骼测量</value>
   </data>
-  <data name="CoverageName" xml:space="preserve">
-    <value>来自覆盖范围的 Outfit 关键字</value>
+  <data name="MeshShapeName" xml:space="preserve">
+    <value>来自网格形状的 Outfit 关键字</value>
   </data>
   <data name="GroupAndFemale" xml:space="preserve">
     <value>Advanced Nudity Detection，女性</value>

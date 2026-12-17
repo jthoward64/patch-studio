@@ -12,7 +12,7 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Patchers;
 
-/// <summary>The installed patchers, each on or off and suggesting or not, whether coverage is checked, and the patchers that failed to load.</summary>
+/// <summary>The installed patchers, each on or off and suggesting or not, whether mesh shape is measured, and the patchers that failed to load.</summary>
 internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
 {
     private readonly CoreSettings _settings;
@@ -35,9 +35,9 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
                 .Subscribe(lines => row.Parts = lines);
         }
         Failures = [.. loaded.Failed.Select(f => $"{Path.GetFileName(f.Directory)}: {ProblemText.Of(f.Error)}")];
-        (Coverage, OffersMissing) = (settings.Coverage, settings.OffersMissing);
+        (MeshShape, OffersMissing) = (settings.MeshShape, settings.OffersMissing);
         Patchers.Select(r => r.WhenAnyValue(x => x.Enabled, x => x.Suggests).Select(_ => Unit.Default))
-            .Append(this.WhenAnyValue(x => x.Coverage, x => x.OffersMissing).Select(_ => Unit.Default))
+            .Append(this.WhenAnyValue(x => x.MeshShape, x => x.OffersMissing).Select(_ => Unit.Default))
             .Merge()
             .Subscribe(_ =>
             {
@@ -55,7 +55,7 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
     public bool HasFailures => Failures.Count > 0;
 
     /// <summary>Whether patchers may measure what armor covers from its meshes.</summary>
-    public bool Coverage
+    public bool MeshShape
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
@@ -68,11 +68,11 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether every patcher is on and suggesting, without coverage or missing mods' Traits, as they are until changed.</summary>
-    public bool IsDefault => Patchers.All(r => r.Enabled && r.Suggests) && !Coverage && !OffersMissing;
+    /// <summary>Whether every patcher is on and suggesting, without measuring mesh shape or missing mods' Traits, as they are until changed.</summary>
+    public bool IsDefault => Patchers.All(r => r.Enabled && r.Suggests) && !MeshShape && !OffersMissing;
 
     public bool IsDirty =>
-        Coverage != _settings.Coverage
+        MeshShape != _settings.MeshShape
         || OffersMissing != _settings.OffersMissing
         || Patchers.Any(r => r.Enabled == _settings.DisabledPatchers.Contains(r.Id) || r.Suggests == _settings.QuietPatchers.Contains(r.Id));
 
@@ -83,7 +83,7 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
             _ = row.Enabled ? _settings.DisabledPatchers.Remove(row.Id) : _settings.DisabledPatchers.Add(row.Id);
             _ = row.Suggests ? _settings.QuietPatchers.Remove(row.Id) : _settings.QuietPatchers.Add(row.Id);
         }
-        (_settings.Coverage, _settings.OffersMissing) = (Coverage, OffersMissing);
+        (_settings.MeshShape, _settings.OffersMissing) = (MeshShape, OffersMissing);
         _settings.Save();
         this.RaisePropertyChanged(nameof(IsDirty));
         return null;
@@ -96,6 +96,6 @@ internal sealed class PatchersViewModel : ReactiveObject, IDefaultsPage
             row.Enabled = true;
             row.Suggests = true;
         }
-        (Coverage, OffersMissing) = (false, false);
+        (MeshShape, OffersMissing) = (false, false);
     }
 }

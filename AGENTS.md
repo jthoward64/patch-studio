@@ -6,7 +6,7 @@ An interactive studio for hand-authoring patches to records of any type in Skyri
 ## Layout
 
 - `src/PatchStudio.Contract`: the patcher API, the only published one (XML docs required, CS1591 on).
-- `src/PatchStudio.Core`: modlists, records, projects, patching, export, coverage.
+- `src/PatchStudio.Core`: modlists, records, projects, patching, export, mesh shape.
 - `src/PatchStudio.App`: the Avalonia app.
 - `src/Patchers/<Name>`: one project per patcher, built to `artifacts/patchers/<Name>/` and loaded at runtime in its own
   context; the host supplies the contract, Mutagen and `Kit` (`PatchStudio.Patchers.Kit`), the library every
@@ -22,7 +22,7 @@ dotnet build PatchStudio.slnx
 dotnet test
 ```
 
-The learned coverage model (`src/Patchers/Kit/Data/CoverageModel.bin.gz`) is in Git LFS: run `git lfs install` once in a
+The learned mesh shape model (`src/Patchers/Kit/Data/MeshShapeModel.bin.gz`) is in Git LFS: run `git lfs install` once in a
 clone, or the build embeds a pointer and the model will not load.
 
 Warnings are errors, with `AnalysisLevel` `latest-all` and code style enforced in the build. Fix the code rather than
@@ -34,7 +34,7 @@ every repack and in `Directory.Packages.props`; NuGet's cache keys by version, s
 build.
 
 Real modlists take gigabytes per session. Run one at a time, named explicitly and capped with `DOTNET_GCHeapHardLimit`.
-Coverage compares pin the profile with `MODLIST_FILE` / `PLUGINS_FILE`; never edit the mod manager's profile files.
+Mesh shape compares pin the profile with `MODLIST_FILE` / `PLUGINS_FILE`; never edit the mod manager's profile files.
 
 Known flaky: `DistributeTests`' leveled-list timeout and `CachesViewModelTests` under load; rerun before blaming a
 change.
@@ -73,7 +73,7 @@ change.
 - The contract may change freely; don't bump its version.
 - Resolve bare runtime FormIDs only within the game's own masters (`FormRefs.Runtime`), never past them.
 - Talk about keyword vocabularies directly; OKT code is only for OKT's own `Edits.json`.
-- A record's name disagreeing with its coverage is a flag, not proof: check the meshes before changing a rule.
+- A record's name disagreeing with its mesh shape is a flag, not proof: check the meshes before changing a rule.
 - BodySlide replacers ship sources and their built meshes sit in an output mod, so no loose NIF does not mean no mesh.
 
 ## Docs
@@ -83,7 +83,7 @@ change.
 - `work/`: work by module and unit, one file per module in `open/`, `wip/` or `done/` by its state (`work/README.md`).
   `review-checks.md`: on-screen checks waiting for the user. `TODO.md`: untriaged ideas.
 - `spec.md`: what the app is and does.
-- `coverage/`: how armor coverage is measured (`design.md`), the compare tools and workflow (`tools.md`), keyword
+- `mesh-shape/`: how armor mesh shape is measured (`design.md`), the compare tools and workflow (`tools.md`), keyword
   vocabularies (`keywords.md`), and where readings differ from curated lists (`divergences.md`).
 - `patchers/`: writing a patcher (`writing.md`), scope, survey and evaluation of frameworks, Trait controls, mod managers.
 - `rule-syntax/`: each framework's rule syntax; cited from code and tests, so keep the paths.

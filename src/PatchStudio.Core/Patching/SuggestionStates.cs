@@ -123,7 +123,7 @@ public static class SuggestionStates
                 .Select(g => new ApplyTrait(g.Key.Trait, [.. g.SelectMany(s => s.Records).Distinct()], g.Key.Recipe, g.Key.Because, g.Key.Value)),
         ];
 
-    // record by record, so the coverage one record's Recipes share is still cached when the next Recipe asks
+    // record by record, so the mesh shape readings one record's Recipes share is still cached when the next Recipe asks
     private static List<Found> Suggest(
         PatcherSessions sessions, ILookup<string, SessionTrait> groups, ILookup<string, SessionTrait> skipped, ReplayResult replay, SuggestionAsk ask,
         IRecordContext record, IModlistContext modlist, CancellationToken cancel)

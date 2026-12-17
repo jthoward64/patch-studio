@@ -5,7 +5,7 @@
   <ItemGroup>
     <!-- Keywords.json is Outfit Keyword Tagger 1.9.1's catalogue, MIT licensed -->
     <EmbeddedResource Include="Data/Keywords.json" LogicalName="Keywords.json" />
-    <!-- trees learned from curated outfits by the learning probe, see docs/coverage/learning-sources.md -->
+    <!-- trees learned from curated outfits by the learning probe, see docs/mesh-shape/learning-sources.md -->
     <None Include="Data/Keywords.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

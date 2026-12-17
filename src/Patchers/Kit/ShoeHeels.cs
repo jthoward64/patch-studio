@@ -12,7 +12,7 @@ public static class ShoeHeels
     /// <param name="from">The lowest heel, in game units.</param>
     /// <param name="to">The highest heel, in game units.</param>
     /// <param name="flat">How high each heel's shape must be for a framework's height to count, a shoe below it being flat.</param>
-    public static IReadOnlyList<(CoverageTerm[] Terms, CoverageTerm[] Reported)> Between(double from, double to, double flat) =>
+    public static IReadOnlyList<(MeshShapeTerm[] Terms, MeshShapeTerm[] Reported)> Between(double from, double to, double flat) =>
     [
         ([HeelsByFramework(from, to), .. HeelsNotFlat(flat)], HeelsByShape(from, to)),
         ([.. HeelsByShape(from, to), NoFrameworkHeel()], [HeelsByFramework(from, to)]),

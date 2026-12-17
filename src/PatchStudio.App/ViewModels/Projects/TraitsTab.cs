@@ -197,7 +197,7 @@ internal sealed class TraitsTab : IDisposable
             .ConfigureAwait(false);
     }
 
-    // the Traits coverage suggests for the first record shown, when every record shown is built from the same meshes; nothing with coverage off
+    // the Traits mesh shape suggests for the first record shown, when every record shown is built from the same meshes; nothing where it is not measured
     private async Task<string?> SlotPieceAsync(CancellationToken cancel)
     {
         var session = await _session.ConfigureAwait(false);

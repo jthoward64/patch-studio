@@ -21,11 +21,11 @@
   <data name="BodySlot" xml:space="preserve">
     <value>una pieza de cuerpo en la ranura de cuerpo</value>
   </data>
-  <data name="CoverageDescription" xml:space="preserve">
-    <value>Palabras clave que se derivan de lo que cubren las mallas de la armadura, medido desde los huesos del cuerpo</value>
+  <data name="MeshShapeDescription" xml:space="preserve">
+    <value>Palabras clave según la forma de las mallas de la armadura, medida desde los huesos del cuerpo</value>
   </data>
-  <data name="CoverageName" xml:space="preserve">
-    <value>Palabras clave de atuendo por cobertura</value>
+  <data name="MeshShapeName" xml:space="preserve">
+    <value>Palabras clave de atuendo por forma de la malla</value>
   </data>
   <data name="NameContains" xml:space="preserve">
     <value>El nombre contiene "{0}"</value>

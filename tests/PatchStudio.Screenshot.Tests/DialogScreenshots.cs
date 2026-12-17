@@ -117,7 +117,7 @@ public sealed class DialogScreenshots
         var run = new RunRecipesViewModel(RecipeSessions(), new Dictionary<string, int> { ["Armor"] = 12 });
         await Show(new RunRecipesWindow(run), $"apply-suggestions-{theme}", theme).ConfigureAwait(true);
         run = new RunRecipesViewModel(RecipeSessions(), new Dictionary<string, int> { ["Armor"] = 12 });
-        run.Selected = run.Types.Single(t => t.Id == RecipeType.Coverage);
+        run.Selected = run.Types.Single(t => t.Id == RecipeType.MeshShape);
         await Show(new RunRecipesWindow(run), $"run-recipes-{theme}", theme).ConfigureAwait(true);
         await Show(new NoticeListWindow(new NoticeList("Traits Left in Place", "A runtime framework gives these in game, so the run left them on the records.",
             ["Steel Plate Fur Bikini: Bra (KID)", "Noble Rags: Covered nipples (SPID, KID)"])), $"recipes-kept-{theme}", theme).ConfigureAwait(true);
@@ -156,21 +156,21 @@ public sealed class DialogScreenshots
         await Show(new SynthesisSettingsWindow(settings) { Height = 1900 }, $"synthesis-settings-{theme}", theme).ConfigureAwait(true);
     });
 
-    // two patchers' coverage Recipes over three Trait groups, as the outfit and SAKR patchers give them, beside always-on and weapon-only ones
+    // two patchers' mesh shape Recipes over three Trait groups, as the outfit and SAKR patchers give them, beside always-on and weapon-only ones
     private static PatcherSessions RecipeSessions()
     {
         static FakeTrait Trait(string name, string group) => new(name, _ => [], group: group, groupName: group);
-        var coverage = new RecipeType(RecipeType.Coverage, "Coverage", "Keywords for what an armor's meshes cover, measured on the body");
+        var meshShape = new RecipeType(RecipeType.MeshShape, "Mesh Shape", "Keywords and heel heights measured from armor meshes on the body");
         ToggleSetting[] strict = [new("strict", "Only what is clearly covered", false)];
         return PatcherSessions.Open(
         [
             new FakePatcher("outfit", [Trait("bra", "AND"), Trait("aroused", "SLA")],
             [
-                new FakeRecipe("Outfit keywords from coverage", _ => [], new HashSet<string> { "outfit:bra", "outfit:aroused" }, type: coverage, settings: strict),
+                new FakeRecipe("Outfit keywords from mesh shape", _ => [], new HashSet<string> { "outfit:bra", "outfit:aroused" }, type: meshShape, settings: strict),
                 new FakeRecipe("Outfit keywords", _ => [], new HashSet<string> { "outfit:bra" }),
             ]),
             new FakePatcher("sakr", [Trait("pantsLong", "SAKR")],
-                [new FakeRecipe("Skimpy Armor Keyword Resource (SAKR) tags from coverage", _ => [], new HashSet<string> { "sakr:pantsLong" }, type: coverage, settings: strict)]),
+                [new FakeRecipe("Skimpy Armor Keyword Resource (SAKR) tags from mesh shape", _ => [], new HashSet<string> { "sakr:pantsLong" }, type: meshShape, settings: strict)]),
             new FakePatcher("vanilla", [Trait("blade", "Vanilla")],
                 [new FakeRecipe("Weapon material from name", _ => [], new HashSet<string> { "vanilla:blade" }, type: new RecipeType("vanilla:material", "Material From Name"), recordTypes: new HashSet<string> { "Weapon" })]),
         ], null!);

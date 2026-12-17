@@ -9,7 +9,7 @@ using PatchStudio.Contract;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Core.Caching;
-using PatchStudio.Core.Coverage;
+using PatchStudio.Core.MeshShape;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
@@ -78,8 +78,8 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
         var session = await opening.ConfigureAwait(false);
         return await Task.Run(() =>
         {
-            var results = CoverageDebug.Results(session, session.Contexts(kind, [record]).Single(), sex);
-            return (IReadOnlyList<RenderPart>)[.. CoverageRayMesh.Of(results.SelectMany(r => r.Hits ?? [])).Select(p =>
+            var results = MeshShapeDebug.Results(session, session.Contexts(kind, [record]).Single(), sex);
+            return (IReadOnlyList<RenderPart>)[.. MeshShapeRayMesh.Of(results.SelectMany(r => r.Hits ?? [])).Select(p =>
                 new RenderPart(p.Beyond ? p.Part with { Shape = p.Part.Shape with { Alpha = new ShapeAlpha(true, false, 0) } } : p.Part, RayColour(p.Kind, p.Beyond), null))];
         }).ConfigureAwait(false);
     }

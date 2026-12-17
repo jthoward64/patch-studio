@@ -130,10 +130,10 @@
     <value>Male</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Top and pants tags from armor mesh coverage, measured against body bones</value>
+    <value>Top and pants tags from armor mesh shape, measured against body bones</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
-    <value>Skimpy Armor Keyword Resource (SAKR) tags from coverage</value>
+    <value>Skimpy Armor Keyword Resource (SAKR) tags from mesh shape</value>
   </data>
   <data name="NoteArmorTopFull" xml:space="preserve">
     <value>Large armor over clothing, covering most of the upper body.</value>

@@ -90,7 +90,7 @@
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{1}: {0} прозрачно</value>
   </data>
-  <data name="CoverageHigh" xml:space="preserve">
+  <data name="MeshShapeHigh" xml:space="preserve">
     <value>{1}: {0} в высоту</value>
   </data>
   <data name="RegionAnkle" xml:space="preserve">
@@ -363,14 +363,14 @@
   <data name="GameFallout4" xml:space="preserve">
     <value>Fallout 4</value>
   </data>
-  <data name="CoverageLearned" xml:space="preserve">
+  <data name="MeshShapeLearned" xml:space="preserve">
     <value>по размеченным нарядам: вероятность {0}</value>
   </data>
-  <data name="TypeCoverage" xml:space="preserve">
-    <value>Покрытие</value>
+  <data name="TypeMeshShape" xml:space="preserve">
+    <value>Форма меша</value>
   </data>
-  <data name="TypeCoverageDescription" xml:space="preserve">
-    <value>Ключевые слова того, что закрывают меши брони, измеренные на теле</value>
+  <data name="TypeMeshShapeDescription" xml:space="preserve">
+    <value>Ключевые слова и высота каблуков, измеренные по мешам брони на теле</value>
   </data>
   <data name="TypeItemSorting" xml:space="preserve">
     <value>Сортировка предметов</value>

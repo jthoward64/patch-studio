@@ -9,7 +9,7 @@ Select a record and open the **3D** tab. When a record has several meshes, such 
 from the drop-down.
 
 By default the preview only renders the armor and uses a checkerboard skin texture. The **⋯** menu contains options to
-show the armor on a player and  to use the game's skin texture. **Show Coverage Rays** draws how PatchStudio sees the
+show the armor on a player and  to use the game's skin texture. **Show Mesh Shape Rays** draws how PatchStudio sees the
 armor mesh.
 
 ## Look at Textures

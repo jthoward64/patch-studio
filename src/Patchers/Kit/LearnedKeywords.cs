@@ -7,7 +7,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Model">The model.</param>
 /// <param name="Head">The model's keyword deciding a patcher's, as a men's keyword or a see-through grade shares its garment's; null for one left to its rules.</param>
 /// <param name="Kept">The terms of a keyword's rules that still must hold beside the model, as how see-through its cloth is; null for none.</param>
-public sealed record LearnedKeywords(CoverageModel Model, Func<string, string?> Head, Func<CoverageRule, CoverageTerm, bool>? Kept = null)
+public sealed record LearnedKeywords(MeshShapeModel Model, Func<string, string?> Head, Func<MeshShapeRule, MeshShapeTerm, bool>? Kept = null)
 {
     /// <summary>The group of keywords a keyword excludes on one item, of which only the likeliest holding is said; null for a keyword that excludes none.</summary>
     public Func<string, string?>? Group { get; init; }
@@ -17,13 +17,13 @@ public sealed record LearnedKeywords(CoverageModel Model, Func<string, string?> 
     /// that wearer with the terms kept, under its rules' gate and everything outranking any of them; the rest are as written.
     /// </summary>
     /// <param name="rules">The rules as written.</param>
-    public IReadOnlyList<CoverageRule> Over(IReadOnlyList<CoverageRule> rules) =>
+    public IReadOnlyList<MeshShapeRule> Over(IReadOnlyList<MeshShapeRule> rules) =>
     [
         .. rules.GroupBy(r => (r.Keyword, r.Sex)).SelectMany(own => Head(own.Key.Keyword) is { } head && Model.Keywords.Contains(head)
-            ? [new CoverageRule(
+            ? [new MeshShapeRule(
                 own.Key.Keyword,
                 own.Key.Sex,
-                [new CoverageTerm(new LearnedLikelihood(head), AtLeast: Model.Threshold(head, own.Key.Sex)), .. own.SelectMany(r => r.Terms.Where(t => Kept?.Invoke(r, t) == true)).Distinct()],
+                [new MeshShapeTerm(new LearnedLikelihood(head), AtLeast: Model.Threshold(head, own.Key.Sex)), .. own.SelectMany(r => r.Terms.Where(t => Kept?.Invoke(r, t) == true)).Distinct()],
                 own.First().Requires,
                 Outranked: own.SelectMany(r => r.Outranked ?? []).Distinct().ToList() is { Count: > 0 } over ? over : null)]
             : own.AsEnumerable()),

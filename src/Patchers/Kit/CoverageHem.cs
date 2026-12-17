@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 
 namespace PatchStudio.Patchers.Kit;
 
@@ -13,11 +13,11 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Bare">Whether to measure how far down it stays bare instead, as an opening such as a neckline reaches.</param>
 /// <param name="Lead">How many steps at the top may hold the other way before the run starts, as a collar above a keyhole does.</param>
 /// <remarks>0 when not even the first step past the lead is covered, or bare.</remarks>
-public sealed record CoverageHem(string Name, IReadOnlyList<(double At, CoverageCheck Check)> Steps, double Covered, ClothFilter? Cloth = null, bool Bare = false, int Lead = 0) : CoverageMeasure(Name)
+public sealed record CoverageHem(string Name, IReadOnlyList<(double At, MeshShapeCheck Check)> Steps, double Covered, ClothFilter? Cloth = null, bool Bare = false, int Lead = 0) : MeshShapeMeasure(Name)
 {
-    public override IReadOnlyList<CoverageCheck> Checks => [.. Steps.Select(s => s.Check)];
+    public override IReadOnlyList<MeshShapeCheck> Checks => [.. Steps.Select(s => s.Check)];
 
-    public override double? Value(CoverageReadings readings)
+    public override double? Value(MeshShapeReadings readings)
     {
         var shares = Steps.Select(s => (s.At, Share: readings.Share(Cloth ?? ClothFilter.Opaque, s.Check))).ToList();
         if (shares.Any(s => s.Share is null))

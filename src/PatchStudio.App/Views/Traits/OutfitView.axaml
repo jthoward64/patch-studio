@@ -10,7 +10,7 @@ SPDX-License-Identifier: GPL-3.0-only
              x:Class="PatchStudio.Views.Traits.OutfitView"
              x:DataType="vm:OutfitViewModel">
   <UserControl.Styles>
-    <!-- coverage's answer, tinted as suggested Traits are -->
+    <!-- mesh shape's answer, tinted as suggested Traits are -->
     <Style Selector="ToggleButton.suggested">
       <Setter Property="BorderBrush" Value="{DynamicResource SemiColorPrimary}" />
     </Style>

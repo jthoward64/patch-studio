@@ -5,7 +5,7 @@ using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -228,7 +228,7 @@ public sealed class AcceptSuggestionsTests
             [new FakeRecipe("suggest", r => r.EditorId == "Top" ? ["p:covered", "p:exposed", "p:tag"] : [])]);
 
     [Fact]
-    public Task ListsTheMeshesCoverageCouldNotReadWhenDone() => Headless.Run(async () =>
+    public Task ListsTheMeshesMeshShapeCouldNotReadWhenDone() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var race = game.Master.Races.AddNew("Wearer");
@@ -245,13 +245,13 @@ public sealed class AcceptSuggestionsTests
         armor.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body };
         armor.Armature.Add(addon);
         ProjectViewModel? opened = null;
-        CoverageCheck[] chest = [new(new BodyPoint(BodyRegion.Chest), new Aim(0), new Fan(60, 7))];
+        MeshShapeCheck[] chest = [new(new BodyPoint(BodyRegion.Chest), new Aim(0), new Fan(60, 7))];
         var measuring = new FakePatcher("p", [new FakeTrait("tag", _ => [])], [new FakeRecipe("measure", r =>
         {
-            opened!.Session!.Modlist.Coverage!.Check(r, MaleFemaleGender.Female, chest);
+            opened!.Session!.Modlist.MeshShape!.Check(r, MaleFemaleGender.Female, chest);
             return [];
         })]);
-        using var project = opened = await Opened(game, 1, measuring, SessionOptions.Default with { Coverage = true }).ConfigureAwait(true);
+        using var project = opened = await Opened(game, 1, measuring, SessionOptions.Default with { MeshShape = true }).ConfigureAwait(true);
         IReadOnlyList<string>? shown = null;
         using var listed = project.ShowRunResult.RegisterHandler(context =>
         {

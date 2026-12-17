@@ -988,7 +988,7 @@
     <value>チェック模様の代わりに肌本来のテクスチャで描画する</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>カバレッジレイを表示</value>
+    <value>メッシュ形状のレイを表示</value>
   </data>
   <data name="PanelMesh3D" xml:space="preserve">
     <value>3D</value>
@@ -1048,7 +1048,7 @@
     <value>自動(_A)</value>
   </data>
   <data name="OutfitAutoTip" xml:space="preserve">
-    <value>カバー範囲の提案をすべて採用 (1 回で元に戻せる)</value>
+    <value>メッシュ形状による提案をすべて適用 (1 回で元に戻せる)</value>
   </data>
   <data name="OutfitReset" xml:space="preserve">
     <value>リセット(_R)</value>
@@ -1597,7 +1597,7 @@
     <value>キャッシュを消去(_L)</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>PatchStudio がモッドリストから作ったもの (カバー範囲など) を削除。必要になれば作り直します</value>
+    <value>PatchStudio がモッドリストから作ったもの (メッシュ形状の測定値など) を削除。必要になれば作り直します</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>{0}個のファイルが使用中のため残されました</value>
@@ -1626,8 +1626,8 @@
   <data name="PatcherSuggestionsName" xml:space="preserve">
     <value>{0}の提案</value>
   </data>
-  <data name="PatchersCoverage" xml:space="preserve">
-    <value>カバー範囲のチェック(_V)</value>
+  <data name="PatchersMeshShape" xml:space="preserve">
+    <value>メッシュ形状のチェック(_H)</value>
   </data>
   <data name="PatcherInactive" xml:space="preserve">
     <value>このモッドリストでは無効です：{0}</value>
@@ -1638,8 +1638,8 @@
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>パッチャーがmodなしでそのkeywordを把握している場合でも提示するため、1つのパッチでそのmodにも対応できます。modがインストールされるまで、ゲーム内では何も起こりません。</value>
   </data>
-  <data name="PatchersCoverageHint" xml:space="preserve">
-    <value>メッシュからアーマーのカバー範囲を測定します。大規模なモッドリストでは5～10 GBのRAMとある程度のビデオメモリが必要です。</value>
+  <data name="PatchersMeshShapeHint" xml:space="preserve">
+    <value>ボディ上のメッシュからアーマーを測定します。大規模なモッドリストでは5～10 GBのRAMとある程度のビデオメモリが必要です。</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
     <value>メッシュを共有するレコードをまとめる</value>
@@ -3022,7 +3022,7 @@
     <value>{0}件のレコードに対するルール：{1}の解釈が異なるため、現在は同じレコードに一致しますが、後から追加されたレコードには一致しない場合があります</value>
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
-    <value>カバレッジはこれらのメッシュを読み取れませんでした。これらを使うレコードのカバレッジは不完全です。自身のメッシュが読み取れなかったレコードにはカバレッジの提案がありません。</value>
+    <value>これらのメッシュを使うレコードのメッシュ形状の測定値は不完全です。自身のメッシュが読み取れなかったレコードにはメッシュ形状による提案がありません。</value>
   </data>
   <data name="RunResultTitle" xml:space="preserve">
     <value>レシピの実行結果</value>

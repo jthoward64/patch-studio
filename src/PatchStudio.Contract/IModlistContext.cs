@@ -77,8 +77,8 @@ public interface IModlistContext
     /// </summary>
     bool OffersMissing => false;
 
-    /// <summary>What of the body armor covers; null where the host offers no coverage.</summary>
-    Coverage.ICoverage? Coverage => null;
+    /// <summary>The shape of armor meshes on the body; null where the host does not measure it.</summary>
+    MeshShape.IMeshShape? MeshShape => null;
 
     /// <summary>The value of a mesh's float extra data of a name, in any case, on the first node below its root that carries one, its root's
     /// children and theirs depth first, as HHS reads its height.</summary>

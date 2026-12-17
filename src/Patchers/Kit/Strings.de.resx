@@ -96,7 +96,7 @@
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{0} {1} durchsichtig</value>
   </data>
-  <data name="CoverageHigh" xml:space="preserve">
+  <data name="MeshShapeHigh" xml:space="preserve">
     <value>{0} {1} hoch</value>
   </data>
   <data name="RegionAnkle" xml:space="preserve">
@@ -363,14 +363,14 @@
   <data name="Qualified" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>
-  <data name="CoverageLearned" xml:space="preserve">
+  <data name="MeshShapeLearned" xml:space="preserve">
     <value>aus getaggten Outfits gelernt: {0} wahrscheinlich</value>
   </data>
-  <data name="TypeCoverage" xml:space="preserve">
-    <value>Bedeckung</value>
+  <data name="TypeMeshShape" xml:space="preserve">
+    <value>Mesh-Form</value>
   </data>
-  <data name="TypeCoverageDescription" xml:space="preserve">
-    <value>Schlüsselwörter dafür, was die Meshes einer Rüstung bedecken, gemessen am Körper</value>
+  <data name="TypeMeshShapeDescription" xml:space="preserve">
+    <value>Schlüsselwörter und Absatzhöhen, gemessen anhand der Meshes der Rüstung am Körper</value>
   </data>
   <data name="TypeItemSorting" xml:space="preserve">
     <value>Gegenstandssortierung</value>

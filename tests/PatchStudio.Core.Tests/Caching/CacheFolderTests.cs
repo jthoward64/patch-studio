@@ -23,7 +23,7 @@ public sealed class CacheFolderTests
         using var tree = new TempTree();
         var root = tree.Path("cache");
         tree.File("cache/a/references.bin", new string('x', 1000));
-        tree.File("cache/a/coverage.bin", new string('x', 500));
+        tree.File("cache/a/mesh-shape.bin", new string('x', 500));
         tree.File("cache/b/references.bin", new string('x', 24));
 
         CacheFolder.Size(root).ShouldBe(1524);
@@ -41,7 +41,7 @@ public sealed class CacheFolderTests
         Assert.SkipWhen(OperatingSystem.IsWindows(), "a folder's mode keeps its files from being deleted");
         using var tree = new TempTree();
         var root = tree.Path("cache");
-        var kept = tree.File("cache/locked/coverage.bin", "x");
+        var kept = tree.File("cache/locked/mesh-shape.bin", "x");
         tree.File("cache/a/references.bin", "x");
         var locked = tree.Path("cache/locked");
         Mode(locked, UnixFileMode.UserRead | UnixFileMode.UserExecute);

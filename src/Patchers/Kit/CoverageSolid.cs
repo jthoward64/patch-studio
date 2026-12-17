@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 
 namespace PatchStudio.Patchers.Kit;
 
@@ -9,11 +9,11 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Name">How a reason names it, such as "chest".</param>
 /// <param name="Check">The check.</param>
 /// <remarks>Near 0 where the rays meet only single sheets, as most clothes are modelled; null where they meet nothing.</remarks>
-public sealed record CoverageSolid(string Name, CoverageCheck Check) : CoverageMeasure(Name)
+public sealed record CoverageSolid(string Name, MeshShapeCheck Check) : MeshShapeMeasure(Name)
 {
-    public override IReadOnlyList<CoverageCheck> Checks => [Check];
+    public override IReadOnlyList<MeshShapeCheck> Checks => [Check];
 
-    public override double? Value(CoverageReadings readings)
+    public override double? Value(MeshShapeReadings readings)
     {
         List<RayHit> met = [.. (readings.Result(Check).Hits ?? []).Where(h => h.Distance is not null)];
         return met.Count == 0 ? null : met.Count(h => h.Through is not null) / (double)met.Count;

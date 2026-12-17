@@ -21,11 +21,11 @@
   <data name="BodySlot" xml:space="preserve">
     <value>ein Körperteil im Körper-Slot</value>
   </data>
-  <data name="CoverageDescription" xml:space="preserve">
-    <value>Schlüsselwörter, die sich daraus ergeben, was die Meshes der Rüstung bedecken, gemessen von den Knochen des Körpers aus</value>
+  <data name="MeshShapeDescription" xml:space="preserve">
+    <value>Schlüsselwörter anhand der Form der Rüstungs-Meshes, gemessen von den Knochen des Körpers aus</value>
   </data>
-  <data name="CoverageName" xml:space="preserve">
-    <value>Outfit-Schlüsselwörter aus der Bedeckung</value>
+  <data name="MeshShapeName" xml:space="preserve">
+    <value>Outfit-Schlüsselwörter aus der Mesh-Form</value>
   </data>
   <data name="NameContains" xml:space="preserve">
     <value>Name enthält "{0}"</value>

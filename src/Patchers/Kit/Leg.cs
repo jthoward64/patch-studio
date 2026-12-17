@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>One leg, as coverage checks name its parts: bands of its skin, measured from the hip down.</summary>
+/// <summary>One leg, as mesh shape checks name its parts: bands of its skin, measured from the hip down.</summary>
 /// <param name="Side">Which side of the body it is on.</param>
 public sealed record Leg(BodySide Side)
 {
@@ -26,16 +26,16 @@ public sealed record Leg(BodySide Side)
     private const SkinFacing Round = SkinFacing.Front | SkinFacing.Back | SkinFacing.Out;
 
     /// <summary>Round the thigh at a point down it: 0 at the hip, 1 at the knee.</summary>
-    public CoverageCheck AroundThigh(float along) => Around(BodyPart.Thigh, Round, along);
+    public MeshShapeCheck AroundThigh(float along) => Around(BodyPart.Thigh, Round, along);
 
     /// <summary>Round the calf at a point down it: 0 at the knee, 1 at the ankle.</summary>
-    public CoverageCheck AroundCalf(float along) => Around(BodyPart.Calf, Round, along);
+    public MeshShapeCheck AroundCalf(float along) => Around(BodyPart.Calf, Round, along);
 
     /// <summary>The thigh's skin facing the other leg: a trouser leg's inner wall is near it, a skirt hangs beyond.</summary>
-    public CoverageCheck InnerThigh => BodyChecks.Skin(new SkinArea(BodyPart.Thigh, SkinFacing.In, Side, 0.2f, 0.6f)) with { MaxDistance = 9 };
+    public MeshShapeCheck InnerThigh => BodyChecks.Skin(new SkinArea(BodyPart.Thigh, SkinFacing.In, Side, 0.2f, 0.6f)) with { MaxDistance = 9 };
 
     /// <summary>The hip on this leg's side.</summary>
-    public CoverageCheck Hip => Side == BodySide.Left ? BodyChecks.LeftHip : BodyChecks.RightHip;
+    public MeshShapeCheck Hip => Side == BodySide.Left ? BodyChecks.LeftHip : BodyChecks.RightHip;
 
     /// <summary>Nine steps down each of thigh and calf: 0 is the hip, 0.5 the knee, 1 the ankle.</summary>
     /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
@@ -55,5 +55,5 @@ public sealed record Leg(BodySide Side)
         covered,
         cloth);
 
-    private CoverageCheck Around(BodyPart part, SkinFacing facing, float along) => BodyChecks.Skin(new SkinArea(part, facing, Side, along - Band, along + Band));
+    private MeshShapeCheck Around(BodyPart part, SkinFacing facing, float along) => BodyChecks.Skin(new SkinArea(part, facing, Side, along - Band, along + Band));
 }

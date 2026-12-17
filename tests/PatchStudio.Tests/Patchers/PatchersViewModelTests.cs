@@ -31,15 +31,15 @@ public sealed class PatchersViewModelTests
     }
 
     [Fact]
-    public void ShowsQuietPatchersCoverageAndMissingModsAndRestoresSuggestingWithoutEither()
+    public void ShowsQuietPatchersMeshShapeAndMissingModsAndRestoresSuggestingWithoutEither()
     {
         using var tree = new TempTree();
         var settings = CoreSettings.Load(tree.File("settings.xml",
-            """<settings xmlns="urn:patchstudio:settings" version="0"><patchers><quiet id="kid" /></patchers><coverage enabled="true" /><missing offered="true" /></settings>"""));
+            """<settings xmlns="urn:patchstudio:settings" version="0"><patchers><quiet id="kid" /></patchers><meshShape enabled="true" /><missing offered="true" /></settings>"""));
 
         var patchers = new PatchersViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), settings);
 
-        patchers.Coverage.ShouldBeTrue();
+        patchers.MeshShape.ShouldBeTrue();
         patchers.OffersMissing.ShouldBeTrue();
         patchers.Patchers.Where(p => !p.Suggests).Select(p => p.Id).ShouldBe(["kid"]);
         patchers.IsDefault.ShouldBeFalse();
@@ -47,7 +47,7 @@ public sealed class PatchersViewModelTests
 
         patchers.RestoreDefaults();
 
-        patchers.Coverage.ShouldBeFalse();
+        patchers.MeshShape.ShouldBeFalse();
         patchers.OffersMissing.ShouldBeFalse();
         patchers.Patchers.ShouldAllBe(p => p.Enabled && p.Suggests);
         patchers.IsDefault.ShouldBeTrue();

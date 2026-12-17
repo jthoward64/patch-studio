@@ -4,6 +4,6 @@
     <None Include="SAKR-Tagger.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
-    <!-- trees learned from curated outfits by the learning probe, see docs/coverage/learning-sources.md -->
+    <!-- trees learned from curated outfits by the learning probe, see docs/mesh-shape/learning-sources.md -->
   </ItemGroup>
 </Project>

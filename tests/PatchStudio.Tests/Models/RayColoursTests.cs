@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Avalonia.Media;
-using PatchStudio.Core.Coverage;
+using PatchStudio.Core.MeshShape;
 using PatchStudio.ViewModels.Models;
 using Shouldly;
 

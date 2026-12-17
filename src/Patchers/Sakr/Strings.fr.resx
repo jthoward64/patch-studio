@@ -127,10 +127,10 @@
     <value>Masculin</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Étiquettes de haut et de pantalon déduites de ce que les maillages de l'armure recouvrent, mesuré à partir des os du corps</value>
+    <value>Étiquettes de haut et de pantalon tirées de la forme des maillages de l'armure, mesurée à partir des os du corps</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
-    <value>Étiquettes Skimpy Armor Keyword Resource (SAKR) d'après la couverture</value>
+    <value>Étiquettes Skimpy Armor Keyword Resource (SAKR) d'après la forme du maillage</value>
   </data>
   <data name="ArmorInArmorSlot" xml:space="preserve">
     <value>ObjectTypeArmor dans un emplacement d'armure</value>

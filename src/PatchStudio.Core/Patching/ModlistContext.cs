@@ -5,7 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Archives;
 using PatchStudio.Core.Modlists.Games;
@@ -21,7 +21,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Dictionary<string, FormKey> _keywords;
     private readonly Dictionary<FormKey, string> _keywordIds;
     private readonly Dictionary<FormKey, string> _keywordTypes;
-    private readonly Lazy<ICoverage?> _coverage;
+    private readonly Lazy<IMeshShape?> _meshShape;
     private readonly Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? _keywordsUsedOn;
     private readonly EffectKeywords? _effects;
     private readonly Func<FormKey, string, bool?>? _isRecordType;
@@ -35,7 +35,7 @@ public sealed class ModlistContext : IModlistContext
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="keywords">Every keyword record in the load order.</param>
-    /// <param name="coverage">What of the body armor covers, made once a patcher first asks.</param>
+    /// <param name="meshShape">What of the body armor covers, made once a patcher first asks.</param>
     /// <param name="keywordsUsedOn">The keywords each record type's winning records use, with their plugins; null for a type that cannot be read.</param>
     /// <param name="effects">Follows records to the effects they carry; null to leave them unknown.</param>
     /// <param name="isRecordType">Whether a form is a record of a type; null to leave it unknown.</param>
@@ -46,7 +46,7 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="formsOf">The load order's winning records of a type.</param>
     /// <param name="offersMissing">Whether patchers offer Traits for mods the load order lacks.</param>
     public ModlistContext(
-        GameData data, RecordCatalog keywords, Func<ICoverage?>? coverage = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
+        GameData data, RecordCatalog keywords, Func<IMeshShape?>? meshShape = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
         EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, IReadOnlyList<FormKey>>? formsNamed = null,
         Func<FormKey, string, IRecordContext?>? record = null, Func<string, RecordLink, IReadOnlySet<FormKey>?>? linkValues = null,
         Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null, bool offersMissing = false)
@@ -62,7 +62,7 @@ public sealed class ModlistContext : IModlistContext
         Data = data;
         _editScripts = new(() => data.Source.EditScripts is { } root ? new EditScriptsFolder(root) : null);
         _keywordsUsedOn = keywordsUsedOn;
-        _coverage = new Lazy<ICoverage?>(coverage ?? (() => null));
+        _meshShape = new Lazy<IMeshShape?>(meshShape ?? (() => null));
         LoadOrder = [.. data.LoadOrder.Active.Select(p => p.ModKey)];
         Language = GameLanguage.Name(data.Source);
         _active = [.. LoadOrder];
@@ -83,7 +83,7 @@ public sealed class ModlistContext : IModlistContext
 
     public GameRelease Release => Data.Source.Release;
 
-    public ICoverage? Coverage => _coverage.Value;
+    public IMeshShape? MeshShape => _meshShape.Value;
 
     public float? MeshFloat(string mesh, string name)
     {

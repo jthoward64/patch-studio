@@ -106,7 +106,7 @@ public sealed class OutfitTests
         using var outfit = new OutfitViewModel(_ => { }, Lookups((_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(new Dictionary<string, string> { ["p:Bra"] = "Bra seen", ["p:Mini"] = "Mini seen" })));
         outfit.Show(map, states);
         outfit.IsShown = true;
-        await Ui.Until(() => outfit.Suggested is not null, "coverage's answers").ConfigureAwait(true);
+        await Ui.Until(() => outfit.Suggested is not null, "mesh shape's answers").ConfigureAwait(true);
         var window = new Avalonia.Controls.Window { Width = 900, Height = 700, Content = new PatchStudio.Views.Traits.OutfitView { DataContext = outfit } };
         window.Show();
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
@@ -261,7 +261,7 @@ public sealed class OutfitTests
     }
 
     [Fact]
-    public Task CoverageMarksItsAnswersWhileTheViewIsShownAndTakingThemWritesThemAsOneStep() => Headless.Run(async () =>
+    public Task MeshShapeMarksItsAnswersWhileTheViewIsShownAndTakingThemWritesThemAsOneStep() => Headless.Run(async () =>
     {
         var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra"), ["p:Mini"] = State("Mini") };
         var map = new OutfitFactMap([new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"]), new FactKeywords([new FactIs("skirt", "mini")], ["p:Mini"])]);
@@ -278,7 +278,7 @@ public sealed class OutfitTests
         outfit.Show(map, states);
         asked.ShouldBeEmpty();
         outfit.IsShown = true;
-        await Ui.Until(() => outfit.Suggested is not null, "coverage's answers").ConfigureAwait(true);
+        await Ui.Until(() => outfit.Suggested is not null, "mesh shape's answers").ConfigureAwait(true);
 
         asked.ShouldBe([MaleFemaleGender.Female]);
         Question(outfit, "bra").Answers.Single(a => a.IsSuggested).State.ShouldBe("bra");
@@ -287,14 +287,14 @@ public sealed class OutfitTests
         await outfit.TakeSuggested.Execute().ToTask().ConfigureAwait(true);
         planned.ShouldHaveSingleItem().Select(a => ((ApplyTrait)a).Trait).ShouldBe(["p:Bra"]);
 
-        // answering leaves the records shown as they were, so coverage is not asked again and its answers stay
+        // answering leaves the records shown as they were, so mesh shape is not asked again and its answers stay
         outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra", presentOn: 1), ["p:Mini"] = State("Mini") });
         outfit.Sync = !outfit.Sync;
         asked.Count.ShouldBe(1);
         Question(outfit, "bra").Answers.Single(a => a.IsSuggested).State.ShouldBe("bra");
 
         outfit.ForMen = true;
-        await Ui.Until(() => asked.Count == 2, "coverage asked of men's meshes").ConfigureAwait(true);
+        await Ui.Until(() => asked.Count == 2, "mesh shape asked of men's meshes").ConfigureAwait(true);
         asked[1].ShouldBe(MaleFemaleGender.Male);
         outfit.IsShown = false;
         outfit.Show(map, states);
@@ -328,7 +328,7 @@ public sealed class OutfitTests
     }
 
     [Fact]
-    public Task WithCoverageOffTheSlotStillSuggestsThePieceSayingWhyAndTakingItWritesItsKeyword() => Headless.Run(async () =>
+    public Task WithMeshShapeOffTheSlotStillSuggestsThePieceSayingWhyAndTakingItWritesItsKeyword() => Headless.Run(async () =>
     {
         using var panel = await TraitsWindow.Show(
             [BuiltPatchers.Get("outfit"), BuiltPatchers.Get("vanilla")], Offering,
@@ -450,7 +450,7 @@ public sealed class OutfitTests
     [Theory]
     [InlineData(true, false, new[] { "p:Bra" })]
     [InlineData(false, true, new[] { "p:Bra", "p:BraM" })]
-    public Task AutoTakesCoveragesAnswersForBothSexesOnlyWhereTheirMeshesAreAlikeUnsyncingOtherwise(bool meshesDiffer, bool synced, string[] applied) => Headless.Run(async () =>
+    public Task AutoTakesMeshShapesAnswersForBothSexesOnlyWhereTheirMeshesAreAlikeUnsyncingOtherwise(bool meshesDiffer, bool synced, string[] applied) => Headless.Run(async () =>
     {
         var map = new OutfitFactMap(
         [
@@ -463,7 +463,7 @@ public sealed class OutfitTests
         outfit.Show(map, states);
         outfit.Sync = true;
         outfit.IsShown = true;
-        await Ui.Until(() => outfit.Suggested is not null, "coverage's answers").ConfigureAwait(true);
+        await Ui.Until(() => outfit.Suggested is not null, "mesh shape's answers").ConfigureAwait(true);
 
         await outfit.TakeSuggested.Execute().ToTask().ConfigureAwait(true);
 

@@ -985,7 +985,7 @@
     <value>用皮肤自身的纹理代替棋盘格图案绘制</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>显示覆盖射线</value>
+    <value>显示网格形状射线</value>
   </data>
   <data name="PanelModel" xml:space="preserve">
     <value>模型</value>
@@ -1042,7 +1042,7 @@
     <value>自动(_A)</value>
   </data>
   <data name="OutfitAutoTip" xml:space="preserve">
-    <value>采用覆盖范围建议的所有回答，作为一步可撤销操作</value>
+    <value>应用所有网格形状建议，作为一步可撤销操作</value>
   </data>
   <data name="OutfitReset" xml:space="preserve">
     <value>重置(_R)</value>
@@ -1591,7 +1591,7 @@
     <value>清除缓存(_L)</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>删除 PatchStudio 根据模组列表生成的内容（如覆盖范围）；需要时会重新生成</value>
+    <value>删除 PatchStudio 根据模组列表生成的内容（如网格形状测量值）；需要时会重新生成</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>有 {0} 个文件正在使用，已保留</value>
@@ -1617,8 +1617,8 @@
   <data name="PatcherSuggestionsName" xml:space="preserve">
     <value>{0} 建议</value>
   </data>
-  <data name="PatchersCoverage" xml:space="preserve">
-    <value>覆盖检查(_V)</value>
+  <data name="PatchersMeshShape" xml:space="preserve">
+    <value>网格形状检查(_H)</value>
   </data>
   <data name="PatcherInactive" xml:space="preserve">
     <value>对此模组列表未启用：{0}</value>
@@ -1629,8 +1629,8 @@
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>补丁器在没有某个模组的情况下也知道其关键字时，仍会提供它们，这样补丁也能适用于该模组。在模组安装之前，它们在游戏中不起作用。</value>
   </data>
-  <data name="PatchersCoverageHint" xml:space="preserve">
-    <value>根据网格测量护甲的覆盖范围。在大型模组列表上需要 5-10 GB 内存和一些显存。</value>
+  <data name="PatchersMeshShapeHint" xml:space="preserve">
+    <value>根据身体上的网格测量护甲。在大型模组列表上需要 5-10 GB 内存和一些显存。</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
     <value>合并共用网格的记录</value>
@@ -3007,7 +3007,7 @@
     <value>针对 {0} 条记录的规则：{1} 对它的解读不同，因此现在匹配相同的记录，但之后添加的记录可能不匹配</value>
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
-    <value>覆盖检查无法读取这些网格。使用它们的记录覆盖不完整；自身网格读取失败的记录没有覆盖建议。</value>
+    <value>使用这些网格的记录，其网格形状测量值不完整。自身网格读取失败的记录没有网格形状建议。</value>
   </data>
   <data name="RunResultTitle" xml:space="preserve">
     <value>配方运行结果</value>

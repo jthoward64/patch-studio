@@ -21,11 +21,11 @@
   <data name="BodySlot" xml:space="preserve">
     <value>ボディスロットの身体パーツ</value>
   </data>
-  <data name="CoverageDescription" xml:space="preserve">
-    <value>アーマーのメッシュがカバーする範囲から、ボディのボーンを基準に測定されるkeyword</value>
+  <data name="MeshShapeDescription" xml:space="preserve">
+    <value>アーマーのメッシュ形状に基づく、ボディのボーンを基準に測定されるキーワード</value>
   </data>
-  <data name="CoverageName" xml:space="preserve">
-    <value>カバー範囲によるOutfit キーワード</value>
+  <data name="MeshShapeName" xml:space="preserve">
+    <value>メッシュ形状によるOutfit キーワード</value>
   </data>
   <data name="GroupAndFemale" xml:space="preserve">
     <value>Advanced Nudity Detection、女性</value>

@@ -92,7 +92,7 @@ public sealed class HeelShapeRecipeTests
         var soles = new[] { BodyChecks.LeftUnderFoot, BodyChecks.RightUnderFoot }.SelectMany(foot => foot.Select((check, i) => (check, Height: i == 0 ? shape : 0)));
         var modlist = new TestModlist(GameRelease.Fallout4, _mod)
         {
-            Coverage = new FakeCoverage { Soles = soles.ToDictionary(s => s.check, s => s.Height), [BodyChecks.Body] = 1 },
+            MeshShape = new FakeMeshShape { Soles = soles.ToDictionary(s => s.check, s => s.Height), [BodyChecks.Body] = 1 },
         };
         modlist.Binary["F4SE/Plugins/HHS.dll"] = [];
         return (shoes, modlist);

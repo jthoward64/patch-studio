@@ -12,7 +12,7 @@ The **3D** panel draws the record's mesh. Drag to turn it and scroll to zoom. Wh
 from the drop-down, and use **Link Camera** to move several views together.
 
 The **⋯** menu has **Show Body**, **Render Skin** (the game's skin textures instead of a checkerboard) and **Show
-Coverage Rays**. The rays show how PatchStudio measured what the armor covers, coloured by whether they found it
+Mesh Shape Rays**. The rays show how PatchStudio measured what the armor covers, coloured by whether they found it
 covered, see-through or open.
 
 ## Model

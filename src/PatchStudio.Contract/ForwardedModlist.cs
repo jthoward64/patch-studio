@@ -27,7 +27,7 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public IEnumerable<FormKey> Keywords => modlist.Keywords;
 
     /// <inheritdoc/>
-    public Coverage.ICoverage? Coverage => modlist.Coverage;
+    public MeshShape.IMeshShape? MeshShape => modlist.MeshShape;
 
     /// <inheritdoc/>
     public virtual float? MeshFloat(string mesh, string name) => modlist.MeshFloat(mesh, name);

@@ -193,9 +193,9 @@ internal sealed class RecipeRunner(
                 run = rerun;
             }
         }
-        // asked before the change, as coverage keeps its problems for the project as it stands
+        // asked before the change, as the session keeps mesh problems for the project as it stands
         var (problems, seen) = await Task.Run(() => (
-            Problems: records!.SelectMany(r => (open.Modlist.Coverage?.Problems(r) ?? []).Select(p => (Record: r.FormKey, Problem: p))).ToList(),
+            Problems: records!.SelectMany(r => (open.Modlist.MeshShape?.Problems(r) ?? []).Select(p => (Record: r.FormKey, Problem: p))).ToList(),
             Seen: records!.DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey, r => (Type: r.RecordType, Name: r.Name ?? r.EditorId ?? r.FormKey.ToString())))).ConfigureAwait(true);
         string Named(FormKey record) => named(record) ?? (seen.TryGetValue(record, out var own) ? own.Name : record.ToString());
         if (RecipeRuns.Actions([run]) is var accepting && (accepting.Count > 0 || again is not null))

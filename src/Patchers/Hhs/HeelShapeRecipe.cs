@@ -4,32 +4,32 @@
 using System.Globalization;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Hhs;
 
 /// <summary>Suggests the height a woman's shoes are shaped for, where HHS lifts them to another.</summary>
-/// <param name="coverage">The host's coverage.</param>
+/// <param name="meshShape">The host's mesh shape.</param>
 /// <param name="modlist">The modlist.</param>
 /// <param name="heights">The heights HHS gives meshes.</param>
 /// <param name="writer">Whether a height can be written for an armor.</param>
-internal sealed class HeelShapeRecipe(ICoverage coverage, IModlistContext modlist, Lazy<HhsHeights> heights, IWriter writer) : IRecipe
+internal sealed class HeelShapeRecipe(IMeshShape meshShape, IModlistContext modlist, Lazy<HhsHeights> heights, IWriter writer) : IRecipe
 {
     // game units; a flat-soled boot reads up to 2 by its shape
     private const double Apart = 2, Flat = 2;
 
     private static readonly string Trait = $"{HhsFramework.Identity.Id}:{HeelHeightTrait.Name}";
 
-    private static readonly IReadOnlyList<CoverageMeasure> Heels =
+    private static readonly IReadOnlyList<MeshShapeMeasure> Heels =
         [new HeelHeight(Regions.LeftHeel, BodyChecks.LeftUnderFoot), new HeelHeight(Regions.RightHeel, BodyChecks.RightUnderFoot)];
 
-    private static readonly IReadOnlyList<CoverageCheck> Checks = [.. Heels.SelectMany(h => h.Checks).Distinct()];
+    private static readonly IReadOnlyList<MeshShapeCheck> Checks = [.. Heels.SelectMany(h => h.Checks).Distinct()];
 
     public RecipeInfo Info { get; } = new("heels", Strings.RecipeName, Strings.RecipeDescription);
 
-    public RecipeType Type => RecipeTypes.Coverage;
+    public RecipeType Type => RecipeTypes.MeshShape;
 
     public IReadOnlySet<string> RecordTypes => ItemTypes.Armor;
 
@@ -54,10 +54,10 @@ internal sealed class HeelShapeRecipe(ICoverage coverage, IModlistContext modlis
 
     // the higher of the two shoes; null where neither sole can be read
     private double? Shaped(IRecordContext record) =>
-        coverage.Measure(record, MaleFemaleGender.Female, Checks, Heels, results =>
+        meshShape.Measure(record, MaleFemaleGender.Female, Checks, Heels, results =>
         {
             var byCheck = Checks.Zip(results).ToDictionary(p => p.First, p => p.Second);
-            var readings = new CoverageReadings(check => byCheck[check]);
+            var readings = new MeshShapeReadings(check => byCheck[check]);
             return [.. Heels.Select(h => h.Value(readings))];
         })?.Max();
 

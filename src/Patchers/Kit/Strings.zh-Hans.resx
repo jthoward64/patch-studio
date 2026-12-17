@@ -96,7 +96,7 @@
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{0} {1} 透明</value>
   </data>
-  <data name="CoverageHigh" xml:space="preserve">
+  <data name="MeshShapeHigh" xml:space="preserve">
     <value>{0} {1} 高</value>
   </data>
   <data name="RegionAnkle" xml:space="preserve">
@@ -363,14 +363,14 @@
   <data name="Qualified" xml:space="preserve">
     <value>{0}（{1}）</value>
   </data>
-  <data name="CoverageLearned" xml:space="preserve">
+  <data name="MeshShapeLearned" xml:space="preserve">
     <value>从已标记的服装学习：可能性 {0}</value>
   </data>
-  <data name="TypeCoverage" xml:space="preserve">
-    <value>覆盖范围</value>
+  <data name="TypeMeshShape" xml:space="preserve">
+    <value>网格形状</value>
   </data>
-  <data name="TypeCoverageDescription" xml:space="preserve">
-    <value>护甲网格覆盖范围的关键字，在身体上测量</value>
+  <data name="TypeMeshShapeDescription" xml:space="preserve">
+    <value>根据身体上的护甲网格测量的关键字和鞋跟高度</value>
   </data>
   <data name="TypeItemSorting" xml:space="preserve">
     <value>物品排序</value>

@@ -127,10 +127,10 @@
     <value>Hombre</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Etiquetas de parte superior y pantalones que se derivan de lo que cubren las mallas de la armadura, medido desde los huesos del cuerpo</value>
+    <value>Etiquetas de parte superior y pantalones según la forma de las mallas de la armadura, medida desde los huesos del cuerpo</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
-    <value>Etiquetas de Skimpy Armor Keyword Resource (SAKR) por cobertura</value>
+    <value>Etiquetas de Skimpy Armor Keyword Resource (SAKR) por forma de la malla</value>
   </data>
   <data name="ArmorInArmorSlot" xml:space="preserve">
     <value>ObjectTypeArmor en una ranura de armadura</value>

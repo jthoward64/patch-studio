@@ -56,7 +56,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="readOnly">The file is from a newer version and cannot be saved.</param>
     /// <param name="modlist">The modlist the project is bound to; null opens it read only, its layers shown and nothing else.</param>
     /// <param name="patchers">The installed patchers.</param>
-    /// <param name="options">Whether there is coverage and which patchers suggest.</param>
+    /// <param name="options">Whether mesh shape is measured and which patchers suggest.</param>
     /// <param name="layouts">The panel layouts the view lays the project out with.</param>
     /// <param name="filters">The record list's filters saved by name, for every project.</param>
     /// <param name="presets">The user's presets, for every project.</param>
@@ -146,7 +146,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     Texture!.Open(path);
                     ShowPanel.Run("Texture");
                 }),
-                ["Mesh3D"] = () => new Mesh3DViewModel(queries.MeshFilesAsync, queries.DrawAsync, queries.BodyFilesAsync, options.Coverage ? queries.RaysAsync : null, previewSex, linked),
+                ["Mesh3D"] = () => new Mesh3DViewModel(queries.MeshFilesAsync, queries.DrawAsync, queries.BodyFilesAsync, options.MeshShape ? queries.RaysAsync : null, previewSex, linked),
                 ["Texture"] = () => new TextureViewerViewModel(queries.ModelsAsync, queries.FullTextureAsync),
             });
             SelectionTraits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)

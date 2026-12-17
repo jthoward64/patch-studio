@@ -4,7 +4,7 @@
 namespace PatchStudio.Core.Patching;
 
 /// <summary>How a project is opened, fixed for as long as it stays open.</summary>
-/// <param name="Coverage">Whether patchers may measure what armor covers from its meshes.</param>
+/// <param name="MeshShape">Whether patchers may measure what armor covers from its meshes.</param>
 /// <param name="QuietPatchers">IDs of the patchers whose Recipes suggest nothing; still replayed where the project applied them.</param>
 /// <param name="OffersMissing">Whether patchers offer Traits for mods the load order lacks, where they can.</param>
 /// <param name="Caches">The folder what is built from a modlist is kept in between sessions, a folder per modlist; null keeps nothing.</param>
@@ -12,10 +12,10 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Modlist">The ID of the modlist the project is bound to, whose caches the session keeps; empty for none.</param>
 /// <param name="UndoLimit">The most steps kept for undo; the oldest is dropped past it.</param>
 public sealed record SessionOptions(
-    bool Coverage, IReadOnlySet<string> QuietPatchers, bool OffersMissing = false, string? Caches = null, MeshSiblingsWords? MeshSiblings = null, Guid Modlist = default,
+    bool MeshShape, IReadOnlySet<string> QuietPatchers, bool OffersMissing = false, string? Caches = null, MeshSiblingsWords? MeshSiblings = null, Guid Modlist = default,
     int UndoLimit = ProjectHistory.DefaultLimit)
 {
-    /// <summary>No coverage, every patcher suggesting and no missing mods' Traits, as the settings start out.</summary>
+    /// <summary>Mesh shape not measured, every patcher suggesting and no missing mods' Traits, as the settings start out.</summary>
     public static SessionOptions Default { get; } = new(false, new HashSet<string>());
 
     /// <summary>The version a Synthesis layer's patcher would run at now, from its source as last fetched; null leaves each at the version it ran at.</summary>

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 
 namespace PatchStudio.Patchers.Kit;
 
@@ -9,11 +9,11 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Name">How a reason names it, such as "left thigh".</param>
 /// <param name="Check">The check.</param>
 /// <remarks>Null when no ray meets cloth beyond the skin, as where nothing is worn or the wearer's body is unknown.</remarks>
-public sealed record CoverageGap(string Name, CoverageCheck Check) : CoverageMeasure(Name)
+public sealed record CoverageGap(string Name, MeshShapeCheck Check) : MeshShapeMeasure(Name)
 {
-    public override IReadOnlyList<CoverageCheck> Checks => [Check];
+    public override IReadOnlyList<MeshShapeCheck> Checks => [Check];
 
-    public override double? Value(CoverageReadings readings)
+    public override double? Value(MeshShapeReadings readings)
     {
         List<double> gaps = [.. (readings.Result(Check).Hits ?? []).Where(h => h.Drawn > h.Skin).Select(h => (double)(h.Drawn!.Value - h.Skin!.Value)).Order()];
         return gaps.Count == 0 ? null : gaps.Count % 2 == 1 ? gaps[gaps.Count / 2] : (gaps[(gaps.Count / 2) - 1] + gaps[gaps.Count / 2]) / 2;

@@ -14,7 +14,7 @@ public sealed class RecipeRunTypeTests
 {
     private static readonly TestModlist Modlist = new(GameRelease.SkyrimSE);
 
-    private static readonly RecipeType Covers = new(RecipeType.Coverage, "Coverage");
+    private static readonly RecipeType Covers = new(RecipeType.MeshShape, "Mesh Shape");
 
     private static readonly ToggleSetting Strict = new("strict", "Strict", false);
 
@@ -24,16 +24,16 @@ public sealed class RecipeRunTypeTests
         var sessions = PatcherSessions.Open(
             [
                 new FakePatcher("a", [], [new FakeRecipe("cover", _ => [], type: Covers), new FakeRecipe("always", _ => [])]),
-                new FakePatcher("b", [], [new FakeRecipe("cover", _ => [], type: new RecipeType(RecipeType.Coverage, "Other wording")), new FakeRecipe("own", _ => [], type: new RecipeType("b:own", "Alpha"))]),
+                new FakePatcher("b", [], [new FakeRecipe("cover", _ => [], type: new RecipeType(RecipeType.MeshShape, "Other wording")), new FakeRecipe("own", _ => [], type: new RecipeType("b:own", "Alpha"))]),
             ],
             Modlist);
 
         var types = RecipeRunType.Of(sessions);
 
-        types.Select(t => t.Id).ShouldBe([RecipeRunType.SuggestionsId, "b:own", RecipeType.Coverage]);
+        types.Select(t => t.Id).ShouldBe([RecipeRunType.SuggestionsId, "b:own", RecipeType.MeshShape]);
         types[0].Recipes.Count.ShouldBe(4);
         types[0].Running.ShouldBeFalse();
-        types[2].Declared!.DisplayName.ShouldBe("Coverage");
+        types[2].Declared!.DisplayName.ShouldBe("Mesh Shape");
         types[2].Recipes.Select(r => r.QualifiedName).ShouldBe(["a:cover", "b:cover"]);
         types[2].Picks.Select(p => (p.Label, p.Detail)).ShouldBe([("cover", "a"), ("cover", "b")]);
     }
@@ -53,7 +53,7 @@ public sealed class RecipeRunTypeTests
 
         var types = RecipeRunType.Of(sessions);
 
-        types.Select(t => t.Id).ShouldBe([RecipeRunType.SuggestionsId, RecipeType.Coverage]);
+        types.Select(t => t.Id).ShouldBe([RecipeRunType.SuggestionsId, RecipeType.MeshShape]);
         types[1].Settings.ShouldBe([Strict]);
     }
 
@@ -78,7 +78,7 @@ public sealed class RecipeRunTypeTests
             ],
             Modlist);
 
-        RecipeRunType.Of(sessions).Single(t => t.Id == RecipeType.Coverage).Settings.Select(s => (s.Id, s.Label)).ShouldBe([("strict", "Strict"), ("depth", "Depth")]);
+        RecipeRunType.Of(sessions).Single(t => t.Id == RecipeType.MeshShape).Settings.Select(s => (s.Id, s.Label)).ShouldBe([("strict", "Strict"), ("depth", "Depth")]);
     }
 
     [Fact]
@@ -98,10 +98,10 @@ public sealed class RecipeRunTypeTests
     {
         var sessions = PatcherSessions.Open(
             [new FakePatcher("a", [], [new FakeRecipe("one", _ => [], type: Covers, recordTypes: new HashSet<string> { "Armor" })])], Modlist);
-        var coverage = RecipeRunType.Of(sessions)[1];
+        var meshShape = RecipeRunType.Of(sessions)[1];
 
-        coverage.AppliesTo("Armor").ShouldBeTrue();
-        coverage.AppliesTo("Weapon").ShouldBeFalse();
+        meshShape.AppliesTo("Armor").ShouldBeTrue();
+        meshShape.AppliesTo("Weapon").ShouldBeFalse();
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class RecipeRunTypeTests
             Modlist);
         var armor = FakeRecords.Armor("SettingArmor", "Setting Armor");
         var replay = GestureReplay.Replay([], sessions, _ => armor);
-        var coverage = RecipeRunType.Of(sessions)[1];
+        var meshShape = RecipeRunType.Of(sessions)[1];
 
         Suggested([]).ShouldBe(["a:lax"]);
         Suggested(new Dictionary<string, object> { ["strict"] = true }).ShouldBe(["a:strict"]);
@@ -142,7 +142,7 @@ public sealed class RecipeRunTypeTests
         [
             .. SuggestionStates.For(
                 sessions, replay, [armor], Modlist,
-                coverage.Ask(sessions, coverage.Recipes, new Dictionary<string, GroupChoice>(), null, settings),
+                meshShape.Ask(sessions, meshShape.Recipes, new Dictionary<string, GroupChoice>(), null, settings),
                 TestContext.Current.CancellationToken).Select(s => s.Trait.QualifiedName),
         ];
     }
@@ -169,7 +169,7 @@ public sealed class RecipeRunTypeTests
             Modlist);
         var armor = FakeRecords.Armor("ShownArmor", "Shown Armor");
         var replay = GestureReplay.Replay([], sessions, _ => armor);
-        var coverage = RecipeRunType.Of(sessions)[1];
+        var meshShape = RecipeRunType.Of(sessions)[1];
 
         Suggested(GroupChoice.Merge).ShouldBeEmpty();
         Suggested(GroupChoice.Replace).ShouldBe(["a:new"]);
@@ -178,7 +178,7 @@ public sealed class RecipeRunTypeTests
         [
             .. SuggestionStates.For(
                 sessions, replay, [armor], Modlist,
-                coverage.Ask(sessions, coverage.Recipes, new Dictionary<string, GroupChoice> { ["T"] = choice }, null, new Dictionary<string, object>()),
+                meshShape.Ask(sessions, meshShape.Recipes, new Dictionary<string, GroupChoice> { ["T"] = choice }, null, new Dictionary<string, object>()),
                 TestContext.Current.CancellationToken).Select(s => s.Trait.QualifiedName),
         ];
     }

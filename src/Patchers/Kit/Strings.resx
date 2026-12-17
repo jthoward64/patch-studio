@@ -99,10 +99,10 @@
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{0} {1} see-through</value>
   </data>
-  <data name="CoverageHigh" xml:space="preserve">
+  <data name="MeshShapeHigh" xml:space="preserve">
     <value>{0} {1} high</value>
   </data>
-  <data name="CoverageFrameworkHeel" xml:space="preserve">
+  <data name="MeshShapeFrameworkHeel" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
   <data name="RegionAnkle" xml:space="preserve">
@@ -369,14 +369,14 @@
   <data name="Qualified" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>
-  <data name="CoverageLearned" xml:space="preserve">
+  <data name="MeshShapeLearned" xml:space="preserve">
     <value>{0} likely based on tagged outfits</value>
   </data>
-  <data name="TypeCoverage" xml:space="preserve">
-    <value>Coverage</value>
+  <data name="TypeMeshShape" xml:space="preserve">
+    <value>Mesh Shape</value>
   </data>
-  <data name="TypeCoverageDescription" xml:space="preserve">
-    <value>Coverage keywords measured from armor meshes on the body</value>
+  <data name="TypeMeshShapeDescription" xml:space="preserve">
+    <value>Keywords and heel heights measured from armor meshes on the body</value>
   </data>
   <data name="TypeItemSorting" xml:space="preserve">
     <value>Item Sorting</value>

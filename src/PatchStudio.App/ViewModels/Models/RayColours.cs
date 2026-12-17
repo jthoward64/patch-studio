@@ -3,11 +3,11 @@
 
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
-using PatchStudio.Core.Coverage;
+using PatchStudio.Core.MeshShape;
 
 namespace PatchStudio.ViewModels.Models;
 
-/// <summary>The colour each kind of coverage ray is drawn in, in the 3D view and in its legend.</summary>
+/// <summary>The colour each kind of mesh shape ray is drawn in, in the 3D view and in its legend.</summary>
 internal static class RayColours
 {
     public static Color Of(RayKind kind) => kind switch

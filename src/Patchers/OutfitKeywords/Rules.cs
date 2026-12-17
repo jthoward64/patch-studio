@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins.Records;
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 using PatchStudio.Patchers.Kit;
 using static PatchStudio.Patchers.Kit.Terms;
 
 namespace PatchStudio.Patchers.OutfitKeywords;
 
-/// <summary>Shorthands for writing coverage rules.</summary>
+/// <summary>Shorthands for writing mesh shape rules.</summary>
 internal static class Rules
 {
     private const int Body = 32;
@@ -34,7 +34,7 @@ internal static class Rules
     public static ClothFilter CloseCloth { get; } = new(ClothOpacity.Any, MaxGap: Hanging);
 
     /// <summary>Cloth a curtain hangs: mostly covering, off the skin, and mostly weighted to bones that swing free of the body.</summary>
-    public static CoverageTerm[] Hangs(string name, CoverageCheck check) =>
+    public static MeshShapeTerm[] Hangs(string name, MeshShapeCheck check) =>
     [
         Covered(name, check, 0.6, new ClothFilter(ClothOpacity.Any)),
         OffSkin(name, check, Hanging, double.PositiveInfinity),
@@ -43,21 +43,21 @@ internal static class Rules
 
     public static IReadOnlyList<MaleFemaleGender> Sexes { get; } = [MaleFemaleGender.Female, MaleFemaleGender.Male];
 
-    public static CoverageRule Female(string keyword, CoverageTerm[] terms, RecordTest? requires = null) => new(keyword, MaleFemaleGender.Female, terms, requires ?? TraitGates.Of(keyword));
+    public static MeshShapeRule Female(string keyword, MeshShapeTerm[] terms, RecordTest? requires = null) => new(keyword, MaleFemaleGender.Female, terms, requires ?? TraitGates.Of(keyword));
 
-    public static CoverageRule Male(string keyword, CoverageTerm[] terms, RecordTest? requires = null) => new(keyword, MaleFemaleGender.Male, terms, requires ?? TraitGates.Of(keyword));
+    public static MeshShapeRule Male(string keyword, MeshShapeTerm[] terms, RecordTest? requires = null) => new(keyword, MaleFemaleGender.Male, terms, requires ?? TraitGates.Of(keyword));
 
     /// <summary>A keyword set on the whole item whichever sex wears it: measured on the women's meshes.</summary>
-    public static IEnumerable<CoverageRule> Both(string keyword, Func<MaleFemaleGender, CoverageTerm[]> terms, RecordTest? requires = null) =>
+    public static IEnumerable<MeshShapeRule> Both(string keyword, Func<MaleFemaleGender, MeshShapeTerm[]> terms, RecordTest? requires = null) =>
         [Female(keyword, terms(MaleFemaleGender.Female), requires)];
 
     /// <summary>As <see cref="Both"/>, decided by both legs at once, each in turn the one named first.</summary>
-    public static IEnumerable<CoverageRule> LegPair(string keyword, Func<Leg, Leg, CoverageTerm[]> terms) =>
+    public static IEnumerable<MeshShapeRule> LegPair(string keyword, Func<Leg, Leg, MeshShapeTerm[]> terms) =>
         from pair in Leg.Both
-        select new CoverageRule(keyword, MaleFemaleGender.Female, terms(pair.Measured, pair.Other));
+        select new MeshShapeRule(keyword, MaleFemaleGender.Female, terms(pair.Measured, pair.Other));
 
     /// <summary>As <see cref="Both"/>, decided by either leg; the other's measurements are given beside it, so a mismatch shows.</summary>
-    public static IEnumerable<CoverageRule> EitherLeg(string keyword, Func<MaleFemaleGender, Leg, CoverageTerm[]> terms, RecordTest? requires = null) =>
+    public static IEnumerable<MeshShapeRule> EitherLeg(string keyword, Func<MaleFemaleGender, Leg, MeshShapeTerm[]> terms, RecordTest? requires = null) =>
         from pair in Leg.Both
-        select new CoverageRule(keyword, MaleFemaleGender.Female, terms(MaleFemaleGender.Female, pair.Measured), requires, terms(MaleFemaleGender.Female, pair.Other));
+        select new MeshShapeRule(keyword, MaleFemaleGender.Female, terms(MaleFemaleGender.Female, pair.Measured), requires, terms(MaleFemaleGender.Female, pair.Other));
 }

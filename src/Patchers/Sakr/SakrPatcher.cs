@@ -34,13 +34,13 @@ public sealed class SakrPatcher() : GamePatcher("sakr", "Skimpy Armor Keyword Re
         var exclusive = traits.Where(t => t.Info.ExclusiveGroup is not null).ToDictionary(t => t.Info.Name, t => t.Info.ExclusiveGroup!, StringComparer.Ordinal);
         return offered.Count == 0 ? Openings.Needs(Manifest.Name) : PatcherOpening.Opened(new PatcherSession(
         traits,
-        modlist.Coverage is { } coverage
-            ? [new CoverageRecipe(
-                new RecipeInfo("coverage", Strings.RecipeName, Strings.RecipeDescription),
-                coverage,
-                CoverageRules.All,
+        modlist.MeshShape is { } meshShape
+            ? [new MeshShapeRecipe(
+                new RecipeInfo("mesh-shape", Strings.RecipeName, Strings.RecipeDescription),
+                meshShape,
+                MeshShapeRules.All,
                 id => offered.Any(k => k.Keyword.EditorId == id) ? $"{Manifest.Id}:{id}" : null,
-                LearnedHeads.Of(CoverageModel.Shipped) with { Group = id => exclusive.GetValueOrDefault(id) },
+                LearnedHeads.Of(MeshShapeModel.Shipped) with { Group = id => exclusive.GetValueOrDefault(id) },
                 modlist)]
             : null,
         layout: KeywordLayout.Build(traits, help: (_, section) => SakrHelp.Of(section)),

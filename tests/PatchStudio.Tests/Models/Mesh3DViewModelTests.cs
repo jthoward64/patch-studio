@@ -92,7 +92,7 @@ public sealed class Mesh3DViewModelTests
     });
 
     [Fact]
-    public Task WithoutCoverageThereAreNoRaysToShowAndOnlyTheMeshIsDrawn() => Headless.Run(async () =>
+    public Task WithoutMeshShapeThereAreNoRaysToShowAndOnlyTheMeshIsDrawn() => Headless.Run(async () =>
     {
         var part = new RenderPart(null!, null!, null);
         using var mesh = new Mesh3DViewModel(

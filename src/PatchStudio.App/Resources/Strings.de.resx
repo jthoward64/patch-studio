@@ -955,7 +955,7 @@
     <value>Haut mit ihren eigenen Texturen statt dem Schachbrettmuster zeichnen</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>Abdeckungsstrahlen anzeigen</value>
+    <value>Mesh-Form-Strahlen anzeigen</value>
   </data>
   <data name="PanelModel" xml:space="preserve">
     <value>Modell</value>
@@ -1012,7 +1012,7 @@
     <value>_Auto</value>
   </data>
   <data name="OutfitAutoTip" xml:space="preserve">
-    <value>Alle von der Abdeckung vorgeschlagenen Antworten übernehmen, als ein Rückgängig-Schritt</value>
+    <value>Alle Vorschläge aus der Mesh-Form übernehmen, als ein Rückgängig-Schritt</value>
   </data>
   <data name="OutfitReset" xml:space="preserve">
     <value>_Zurücksetzen</value>
@@ -1561,7 +1561,7 @@
     <value>Caches _leeren</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>Löschen, was PatchStudio aus deinen Modlisten erstellt hat, etwa die Abdeckung; wird bei Bedarf neu erstellt</value>
+    <value>Löschen, was PatchStudio aus deinen Modlisten erstellt hat, etwa Messungen der Mesh-Form; wird bei Bedarf neu erstellt</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>{0} Dateien sind in Verwendung und wurden behalten</value>
@@ -1590,8 +1590,8 @@
   <data name="PatcherSuggestionsName" xml:space="preserve">
     <value>{0} Vorschläge</value>
   </data>
-  <data name="PatchersCoverage" xml:space="preserve">
-    <value>Abdeckungs_prüfungen</value>
+  <data name="PatchersMeshShape" xml:space="preserve">
+    <value>Mesh-_Form-Prüfungen</value>
   </data>
   <data name="PatcherInactive" xml:space="preserve">
     <value>Für diese Modliste nicht aktiv: {0}</value>
@@ -1602,8 +1602,8 @@
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>Wo ein Patcher die Schlüsselwörter einer Mod auch ohne sie kennt, bietet er sie trotzdem an, sodass ein Patch auch diese Mod bedienen kann. Sie bewirken im Spiel nichts, bis die Mod installiert ist.</value>
   </data>
-  <data name="PatchersCoverageHint" xml:space="preserve">
-    <value>Misst anhand der Meshes, was eine Rüstung bedeckt. Benötigt bei großen Modlisten 5-10 GB RAM und etwas Grafikspeicher.</value>
+  <data name="PatchersMeshShapeHint" xml:space="preserve">
+    <value>Misst Rüstungen anhand ihrer Meshes am Körper. Benötigt bei großen Modlisten 5-10 GB RAM und etwas Grafikspeicher.</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
     <value>Records mit gleichen Meshes zusammenfassen</value>
@@ -2962,7 +2962,7 @@
     <value>Regel über {0} Records: {1} liest sie anders, daher trifft sie jetzt dieselben Records, später hinzugefügte aber womöglich nicht</value>
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
-    <value>Die Abdeckung konnte diese Meshes nicht lesen. Records, die sie nutzen, haben eine unvollständige Abdeckung oder keine Abdeckungsvorschläge, wenn ihr eigenes Mesh fehlschlug.</value>
+    <value>Die Messungen der Mesh-Form sind für Records, die diese Meshes nutzen, unvollständig. Records, deren eigenes Mesh fehlschlug, haben keine Vorschläge zur Mesh-Form.</value>
   </data>
   <data name="RunResultTitle" xml:space="preserve">
     <value>Ergebnisse der Rezeptausführung</value>

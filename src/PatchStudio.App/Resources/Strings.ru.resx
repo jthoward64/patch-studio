@@ -985,7 +985,7 @@
     <value>Рисовать кожу её текстурами вместо шахматного узора</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>Показать лучи покрытия</value>
+    <value>Показать лучи формы меша</value>
   </data>
   <data name="PanelModel" xml:space="preserve">
     <value>Модель</value>
@@ -1042,7 +1042,7 @@
     <value>_Авто</value>
   </data>
   <data name="OutfitAutoTip" xml:space="preserve">
-    <value>Принять все ответы, предложенные покрытием, одним отменяемым шагом</value>
+    <value>Принять все предложения по форме меша одним отменяемым шагом</value>
   </data>
   <data name="OutfitReset" xml:space="preserve">
     <value>_Сбросить</value>
@@ -1591,7 +1591,7 @@
     <value>Очистить _кэш</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>Удалить то, что PatchStudio построил по вашим спискам модов, например покрытие; строится заново при необходимости</value>
+    <value>Удалить то, что PatchStudio построил по вашим спискам модов, например измерения формы мешей; строится заново при необходимости</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>Файлов используется и сохранено: {0}</value>
@@ -1617,8 +1617,8 @@
   <data name="PatcherSuggestionsName" xml:space="preserve">
     <value>Предложения: {0}</value>
   </data>
-  <data name="PatchersCoverage" xml:space="preserve">
-    <value>Проверки по_крытия</value>
+  <data name="PatchersMeshShape" xml:space="preserve">
+    <value>Проверки _формы мешей</value>
   </data>
   <data name="PatcherInactive" xml:space="preserve">
     <value>Не активен для этого модлиста: {0}</value>
@@ -1629,8 +1629,8 @@
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>Если патчер знает ключевые слова mod без него самого, он всё равно предлагает их, чтобы патч мог работать и для этого mod. В игре они ничего не делают, пока mod не установлен.</value>
   </data>
-  <data name="PatchersCoverageHint" xml:space="preserve">
-    <value>Измеряет, что броня закрывает, по её мешам. Для больших модлистов нужно 5-10 ГБ ОЗУ и немного видеопамяти.</value>
+  <data name="PatchersMeshShapeHint" xml:space="preserve">
+    <value>Измеряет броню по её мешам на теле. Для больших модлистов нужно 5-10 ГБ ОЗУ и немного видеопамяти.</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
     <value>Группировать записи с общими мешами</value>
@@ -3001,7 +3001,7 @@
     <value>Правило для записей ({0}): {1} читает его иначе, поэтому сейчас оно подходит к тем же записям, но может не подойти к добавленным позже</value>
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
-    <value>Покрытие не смогло прочитать эти меши. У записей, которые их используют, покрытие неполное, а если не прочитался их собственный меш, предложений по покрытию нет.</value>
+    <value>Измерения формы мешей неполны для записей, которые используют эти меши. У записей, чей собственный меш не прочитался, нет предложений по форме меша.</value>
   </data>
   <data name="RunResultTitle" xml:space="preserve">
     <value>Результаты запуска рецептов</value>

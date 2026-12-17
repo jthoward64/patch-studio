@@ -9,7 +9,7 @@ You can have PatchStudio reopen your last project at startup, choose the default
 and set how many undo steps are kept. **Turn on Sync when women's and men's keywords match** concerns the
 [Outfit view](editor.md#outfit).
 
-PatchStudio caches things such as coverage measurements so that projects open faster. **Clear Caches** deletes them.
+PatchStudio caches things such as mesh shape measurements so that projects open faster. **Clear Caches** deletes them.
 
 ## Project
 
@@ -39,5 +39,5 @@ See [Modlists](modlists.md).
 Lists the installed patchers, with why any are not used by the current modlist and any which failed to load. You can
 turn off a patcher entirely, or only its **Suggestions**. Changes apply to projects you open afterwards.
 
-**Coverage checks** measure what armor covers from its meshes. Large modlists need 5-10 GB of memory and some video
+**Mesh shape checks** measure armor from its meshes on the body. Large modlists need 5-10 GB of memory and some video
 memory for this. **Traits for mods that aren't installed** lets you make patches for mods you don't have.

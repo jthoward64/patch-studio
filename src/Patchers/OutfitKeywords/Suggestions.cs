@@ -15,8 +15,8 @@ namespace PatchStudio.Patchers.OutfitKeywords;
 /// <remarks>
 /// Name rules, links from its keywords, then type rules; opposites dropped last. Rules for rings, necklaces and circlets
 /// pass over an item that covers more of the body than jewellery does, such as a cape keyed as a necklace. Name rules, and
-/// links from keywords only assumed for now, leave out keywords coverage measures on an item it can measure, so neither a
-/// name nor another framework's reading of the mesh, whose meaning seldom matches, overrules coverage's own.
+/// links from keywords only assumed for now, leave out keywords mesh shape measures on an item it can measure, so neither a
+/// name nor another framework's reading of the mesh, whose meaning seldom matches, overrules mesh shape's own.
 /// </remarks>
 internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, OutfitKeyword> keywords, IModlistContext modlist, IReadOnlySet<string> measured)
 {
@@ -140,12 +140,12 @@ internal sealed class Suggestions(Catalog catalog, IReadOnlyDictionary<string, O
         }
     }
 
-    // coverage reads the item's women's mesh
-    private bool Measurable(IRecordContext record) => modlist.Coverage?.Check(record, MaleFemaleGender.Female, [BodyChecks.Body]) is [_];
+    // mesh shape reads the item's women's mesh
+    private bool Measurable(IRecordContext record) => modlist.MeshShape?.Check(record, MaleFemaleGender.Female, [BodyChecks.Body]) is [_];
 
-    // as little of the body as jewellery covers; with no coverage or no women's mesh, taken as so
+    // as little of the body as jewellery covers; with no mesh shape or no women's mesh, taken as so
     private bool JewellerySized(IRecordContext record) =>
-        modlist.Coverage?.Check(record, MaleFemaleGender.Female, [BodyChecks.Body]) is not [var body] || AnyCloth.Share(body) is not > JewelleryBody;
+        modlist.MeshShape?.Check(record, MaleFemaleGender.Female, [BodyChecks.Body]) is not [var body] || AnyCloth.Share(body) is not > JewelleryBody;
 
     // only keywords the load order has, as Outfit Keyword Tagger resolves them
     private static List<FormKey> Forms(IReadOnlyList<string>? references, IModlistContext modlist) =>

@@ -21,11 +21,11 @@
   <data name="BodySlot" xml:space="preserve">
     <value>часть тела в слоте тела</value>
   </data>
-  <data name="CoverageDescription" xml:space="preserve">
-    <value>Ключевые слова, следующие из того, что закрывают меши брони, измеренные по костям тела</value>
+  <data name="MeshShapeDescription" xml:space="preserve">
+    <value>Ключевые слова по форме мешей брони, измеренной по костям тела</value>
   </data>
-  <data name="CoverageName" xml:space="preserve">
-    <value>Ключевые слова нарядов по покрытию</value>
+  <data name="MeshShapeName" xml:space="preserve">
+    <value>Ключевые слова нарядов по форме меша</value>
   </data>
   <data name="GroupAndFemale" xml:space="preserve">
     <value>Advanced Nudity Detection, женский</value>

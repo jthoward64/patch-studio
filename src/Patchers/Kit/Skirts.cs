@@ -12,12 +12,12 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="From">The shortest hem.</param>
 /// <param name="To">The longest hem.</param>
 /// <param name="Also">Further terms.</param>
-public sealed record SkirtLength(string Keyword, double From, double To, params IReadOnlyList<CoverageTerm> Also);
+public sealed record SkirtLength(string Keyword, double From, double To, params IReadOnlyList<MeshShapeTerm> Also);
 
 /// <summary>A way a skirt hangs: its terms on a leg, and how far down that leg it reaches.</summary>
 /// <param name="Terms">The shape's terms on the leg.</param>
 /// <param name="Hem">How far down the leg it reaches.</param>
-public sealed record SkirtShape(Func<Leg, CoverageTerm[]> Terms, Func<Leg, CoverageMeasure> Hem);
+public sealed record SkirtShape(Func<Leg, MeshShapeTerm[]> Terms, Func<Leg, MeshShapeMeasure> Hem);
 
 /// <summary>Skirt shapes, and lengths read from both legs at once so a skirt takes one length.</summary>
 public static class Skirts
@@ -31,10 +31,10 @@ public static class Skirts
     /// </summary>
     /// <param name="lengths">Shortest first; two may share a hem range and part on what else they ask.</param>
     /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
-    public static IEnumerable<(string Keyword, Func<Leg, Leg, CoverageTerm[]> Terms)> Lengths(IReadOnlyList<SkirtLength> lengths, ClothFilter? cloth = null) =>
+    public static IEnumerable<(string Keyword, Func<Leg, Leg, MeshShapeTerm[]> Terms)> Lengths(IReadOnlyList<SkirtLength> lengths, ClothFilter? cloth = null) =>
         from shape in Shapes(cloth)
         from length in Choices(lengths)
-        select (length.Keyword, (Func<Leg, Leg, CoverageTerm[]>)((leg, other) => [.. shape.Terms(leg), .. length.Terms(shape.Hem(leg), shape.Hem(other))]));
+        select (length.Keyword, (Func<Leg, Leg, MeshShapeTerm[]>)((leg, other) => [.. shape.Terms(leg), .. length.Terms(shape.Hem(leg), shape.Hem(other))]));
 
     /// <summary>A skirt round the hips, or panels before and behind with a hip bared by a slit, each measured by its own hem.</summary>
     /// <param name="cloth">Which cloth counts; opaque cloth when null.</param>
@@ -45,7 +45,7 @@ public static class Skirts
         new(leg => [.. PanelSkirt(leg, cloth), Under(Regions.RightHip, RightHip, SkirtHips, cloth)], leg => leg.PanelHem(cloth)),
     ];
 
-    private static IEnumerable<(string Keyword, Func<CoverageMeasure, CoverageMeasure, CoverageTerm[]> Terms)> Choices(IReadOnlyList<SkirtLength> lengths)
+    private static IEnumerable<(string Keyword, Func<MeshShapeMeasure, MeshShapeMeasure, MeshShapeTerm[]> Terms)> Choices(IReadOnlyList<SkirtLength> lengths)
     {
         for (var i = 0; i < lengths.Count; i++)
         {
@@ -59,5 +59,5 @@ public static class Skirts
         }
     }
 
-    private static CoverageTerm[] Own(SkirtLength length, CoverageMeasure hem) => [Within(hem, length.From, length.To), .. length.Also];
+    private static MeshShapeTerm[] Own(SkirtLength length, MeshShapeMeasure hem) => [Within(hem, length.From, length.To), .. length.Also];
 }

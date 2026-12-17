@@ -24,7 +24,7 @@ public sealed class CachesViewModelTests
     {
         using var tree = new TempTree();
         var root = tree.Path("cache");
-        tree.File("cache/a/coverage.bin", new string('x', 2_500_000));
+        tree.File("cache/a/mesh-shape.bin", new string('x', 2_500_000));
         var filesWhenForgotten = -1;
         var caches = new CachesViewModel(root, () => filesWhenForgotten = Directory.GetFiles(root, "*", SearchOption.AllDirectories).Length);
         await caches.Measured.ConfigureAwait(true);
@@ -44,7 +44,7 @@ public sealed class CachesViewModelTests
         Assert.SkipWhen(OperatingSystem.IsWindows(), "a folder's mode keeps its files from being deleted");
         using var tree = new TempTree();
         var root = tree.Path("cache");
-        tree.File("cache/locked/coverage.bin", "x");
+        tree.File("cache/locked/mesh-shape.bin", "x");
         var locked = tree.Path("cache/locked");
         Mode(locked, UnixFileMode.UserRead | UnixFileMode.UserExecute);
         try
@@ -63,7 +63,7 @@ public sealed class CachesViewModelTests
     public Task TheFolderIsMeasuredOffTheCallingThreadAndShownOnceMeasured() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
-        tree.File("cache/a/coverage.bin", new string('x', 2_500_000));
+        tree.File("cache/a/mesh-shape.bin", new string('x', 2_500_000));
         using var release = new ManualResetEventSlim();
         var measuring = 0;
         var caches = new CachesViewModel(tree.Path("cache"), () => { }, root =>
@@ -89,7 +89,7 @@ public sealed class CachesViewModelTests
         Assert.SkipWhen(OperatingSystem.IsWindows(), "a folder's mode keeps it from being read");
         using var tree = new TempTree();
         var root = tree.Path("cache");
-        tree.File("cache/locked/coverage.bin", "x");
+        tree.File("cache/locked/mesh-shape.bin", "x");
         var locked = tree.Path("cache/locked");
 
         Mode(locked, UnixFileMode.None);

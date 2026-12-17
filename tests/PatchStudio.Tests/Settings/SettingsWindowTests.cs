@@ -46,10 +46,10 @@ public sealed class SettingsWindowTests
         await Ui.Until(() => BuiltPatchers.All.All(p => Texts(window).Contains(p.Manifest.Name)), "the patchers page on screen").ConfigureAwait(true);
         Controls<CheckBox>(window).Single(c => AutomationName(c) == kid.Name).IsChecked = false;
         Controls<CheckBox>(window).Single(c => AutomationName(c) == Formats.Format(Formats.PatcherSuggestionsName, okt.Name)).IsChecked = false;
-        Controls<CheckBox>(window).Single(c => Equals(c.Content, Strings.PatchersCoverage)).IsChecked = true;
+        Controls<CheckBox>(window).Single(c => Equals(c.Content, Strings.PatchersMeshShape)).IsChecked = true;
         await Ui.Until(() => !Controls<CheckBox>(window).Single(c => AutomationName(c) == Formats.Format(Formats.PatcherSuggestionsName, kid.Name)).IsEnabled,
             "kid's suggestions greyed out with kid off").ConfigureAwait(true);
-        Texts(window).ShouldContain(Strings.PatchersCoverageHint);
+        Texts(window).ShouldContain(Strings.PatchersMeshShapeHint);
 
         File.Exists(gui).ShouldBeFalse();
         File.Exists(core).ShouldBeFalse();
@@ -59,7 +59,7 @@ public sealed class SettingsWindowTests
         GuiSettings.Load(gui).PreviewSex.ShouldBe(MaleFemaleGender.Female);
         CoreSettings.Load(core).DisabledPatchers.ShouldBe([kid.Id]);
         CoreSettings.Load(core).QuietPatchers.ShouldBe([okt.Id]);
-        CoreSettings.Load(core).Coverage.ShouldBeTrue();
+        CoreSettings.Load(core).MeshShape.ShouldBeTrue();
         canApply.ShouldBe(false);
         settings.IsDirty.ShouldBeFalse();
         await settings.Ok.Execute().ToTask().ConfigureAwait(true);

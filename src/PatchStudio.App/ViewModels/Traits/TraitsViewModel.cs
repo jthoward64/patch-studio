@@ -55,7 +55,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <param name="distribute">Where the records are given, shown below their fields.</param>
     /// <param name="folds">What is folded away, shared with the project's other Traits panels.</param>
     /// <param name="presets">The user's presets.</param>
-    /// <param name="outfit">What coverage and the meshes say of the records shown, for the Outfit view.</param>
+    /// <param name="outfit">What the meshes and their shape say of the records shown, for the Outfit view.</param>
     public TraitsViewModel(
         Action<IReadOnlyList<ProjectAction>> act,
         PlanOnStates plan,

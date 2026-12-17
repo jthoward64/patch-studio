@@ -26,30 +26,30 @@ public sealed class CoreSettingsTests
     }
 
     [Fact]
-    public void KeepsQuietPatchersCoverageAndMissingModsAndDefaultsToSuggestingWithoutEither()
+    public void KeepsQuietPatchersMeshShapeAndMissingModsAndDefaultsToSuggestingWithoutEither()
     {
         using var tree = new TempTree();
         var path = tree.Path("settings.xml");
 
         var settings = CoreSettings.Load(path);
         settings.QuietPatchers.ShouldBeEmpty();
-        settings.Coverage.ShouldBeFalse();
+        settings.MeshShape.ShouldBeFalse();
         settings.OffersMissing.ShouldBeFalse();
         settings.QuietPatchers.Add("okt");
         settings.DisabledPatchers.Add("kid");
-        (settings.Coverage, settings.OffersMissing) = (true, true);
+        (settings.MeshShape, settings.OffersMissing) = (true, true);
         settings.Save();
 
         var loaded = CoreSettings.Load(path);
         loaded.QuietPatchers.ShouldBe(["okt"]);
         loaded.DisabledPatchers.ShouldBe(["kid"]);
-        loaded.Coverage.ShouldBeTrue();
+        loaded.MeshShape.ShouldBeTrue();
         loaded.OffersMissing.ShouldBeTrue();
         loaded.SessionOptions().OffersMissing.ShouldBeTrue();
 
-        (loaded.Coverage, loaded.OffersMissing) = (false, false);
+        (loaded.MeshShape, loaded.OffersMissing) = (false, false);
         loaded.Save();
-        CoreSettings.Load(path).Coverage.ShouldBeFalse();
+        CoreSettings.Load(path).MeshShape.ShouldBeFalse();
         CoreSettings.Load(path).OffersMissing.ShouldBeFalse();
     }
 
@@ -59,20 +59,20 @@ public sealed class CoreSettingsTests
         using var tree = new TempTree();
         var settings = CoreSettings.Load(tree.Path("settings.xml"));
         settings.QuietPatchers.Add("okt");
-        settings.Coverage = true;
+        settings.MeshShape = true;
 
         var options = settings.SessionOptions();
         settings.QuietPatchers.Add("kid");
-        settings.Coverage = false;
+        settings.MeshShape = false;
 
-        options.Coverage.ShouldBeTrue();
+        options.MeshShape.ShouldBeTrue();
         options.QuietPatchers.ShouldBe(["okt"]);
     }
 
     [Theory]
     [InlineData("<not xml")]
     [InlineData("""<settings xmlns="urn:patchstudio:settings" version="0"><patchers><quiet id="okt" /><quiet id="okt" /></patchers></settings>""")]
-    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="0"><coverage /></settings>""")]
+    [InlineData("""<settings xmlns="urn:patchstudio:settings" version="0"><meshShape /></settings>""")]
     [InlineData("""<patchers version="0"><disabled id="okt" /></patchers>""")]
     [InlineData("""<settings xmlns="urn:patchstudio:settings" version="0"><patchers><disabled id="okt" /><disabled id="okt" /></patchers></settings>""")]
     [InlineData("""<settings xmlns="urn:patchstudio:settings"><patchers><disabled id="okt" /></patchers></settings>""")]

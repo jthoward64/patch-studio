@@ -93,7 +93,7 @@
   <data name="CoverageSeeThrough" xml:space="preserve">
     <value>{1}が{0}で透けている</value>
   </data>
-  <data name="CoverageHigh" xml:space="preserve">
+  <data name="MeshShapeHigh" xml:space="preserve">
     <value>{1}が{0}の高さ</value>
   </data>
   <data name="RegionAnkle" xml:space="preserve">
@@ -363,14 +363,14 @@
   <data name="GameSkyrim" xml:space="preserve">
     <value>Skyrim</value>
   </data>
-  <data name="CoverageLearned" xml:space="preserve">
+  <data name="MeshShapeLearned" xml:space="preserve">
     <value>タグ付きの衣装から学習：可能性 {0}</value>
   </data>
-  <data name="TypeCoverage" xml:space="preserve">
-    <value>カバー範囲</value>
+  <data name="TypeMeshShape" xml:space="preserve">
+    <value>メッシュ形状</value>
   </data>
-  <data name="TypeCoverageDescription" xml:space="preserve">
-    <value>アーマーのメッシュがカバーする範囲のキーワード、ボディ上で測定</value>
+  <data name="TypeMeshShapeDescription" xml:space="preserve">
+    <value>ボディ上のアーマーのメッシュから測定されるキーワードとヒールの高さ</value>
   </data>
   <data name="TypeItemSorting" xml:space="preserve">
     <value>アイテムの並べ替え</value>

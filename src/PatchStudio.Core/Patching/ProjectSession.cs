@@ -6,9 +6,9 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Assets;
-using PatchStudio.Core.Coverage;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Logging;
+using PatchStudio.Core.MeshShape;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -25,8 +25,8 @@ public sealed class ProjectSession
     private readonly SessionHistory _history;
     private readonly SessionExport _export;
     private readonly RuleIntake _intake;
-    // null when the session has no coverage
-    private readonly Lazy<SessionCoverage>? _coverage;
+    // null when the session does not measure mesh shape
+    private readonly Lazy<SessionMeshShape>? _meshShape;
     private readonly Caching.RecordTypesCache _recordTypes;
     // which record types frameworks reading across records may leave otherwise below than live, by the layers below
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionFrameworks, System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, ReadersApart>> _readersApart = [];
@@ -38,7 +38,7 @@ public sealed class ProjectSession
     /// <param name="project">The project as saved.</param>
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="progress">Told each step as it starts.</param>
-    /// <param name="options">Whether there is coverage and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
+    /// <param name="options">Whether mesh shape is measured and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
     /// <param name="working">Told the work runtime layers do over many records, then null once done.</param>
     public static ProjectSession Open(
         DataSource source, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null,
@@ -62,7 +62,7 @@ public sealed class ProjectSession
     /// <param name="project">The project as saved.</param>
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="progress">Told each step as it starts.</param>
-    /// <param name="options">Whether there is coverage and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
+    /// <param name="options">Whether mesh shape is measured and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
     /// <param name="working">Told the work runtime layers do over many records, then null once done.</param>
     /// <param name="output">The installed copy of the project's plugin left out of <paramref name="data"/>; null for none.</param>
     public ProjectSession(
@@ -81,9 +81,9 @@ public sealed class ProjectSession
         RecordKind[] carriers = [.. Records.Kinds.Where(k => k.Name is "ObjectEffect" or "Spell" or "MagicEffect")];
         var effects = new EffectKeywords(key => Records.ResolveAmong([key], carriers).GetValueOrDefault(key)?.Record);
         var editorIds = new EditorIdIndex(data, Records.Kinds);
-        _coverage = options.Coverage ? new(() => new SessionCoverage(this, values: caches is null ? null : Path.Combine(caches, "coverage.bin"))) : null;
+        _meshShape = options.MeshShape ? new(() => new SessionMeshShape(this, values: caches is null ? null : Path.Combine(caches, "mesh-shape.bin"))) : null;
         Modlist = new ModlistContext(
-            data, Records.Catalog(Records.Kind("Keyword")), _coverage is { } coverage ? () => coverage.Value : null, usage.On, effects, Records.IsRecordType, editorIds.Named,
+            data, Records.Catalog(Records.Kind("Keyword")), _meshShape is { } meshShape ? () => meshShape.Value : null, usage.On, effects, Records.IsRecordType, editorIds.Named,
             LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf, options.OffersMissing);
         // read ahead, off the session's thread
         _ = Task.Run(() =>
@@ -116,7 +116,7 @@ public sealed class ProjectSession
             // read or built in the background, so placed references are ready before they are asked for
             _ = Records.ReferencesAsync();
         }
-        if (_coverage is { } measuring)
+        if (_meshShape is { } measuring)
         {
             // what the first armor measured waits on, each side by side: every race's skeleton, read from every plugin with races, the ray tracer's
             // device and the player race's bodies
@@ -140,9 +140,9 @@ public sealed class ProjectSession
     /// <summary>Forgets what the session keeps between sessions, in memory and on disk, so none of it is written back once the cache folder is cleared.</summary>
     public void ForgetKept()
     {
-        if (_coverage is { IsValueCreated: true } coverage)
+        if (_meshShape is { IsValueCreated: true } meshShape)
         {
-            coverage.Value.ClearValues();
+            meshShape.Value.ClearValues();
         }
     }
 

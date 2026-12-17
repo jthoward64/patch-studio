@@ -28,7 +28,7 @@ internal static class TraitGates
         ["SLA_ArmorRubber"] = Rules.InBodySlot,
     };
 
-    /// <summary>What a record needs for a keyword coverage measures to apply; null when any record of its types will do.</summary>
+    /// <summary>What a record needs for a keyword mesh shape measures to apply; null when any record of its types will do.</summary>
     public static RecordTest? Of(string editorId) => Gates.GetValueOrDefault(editorId);
 
     /// <summary>What a record needs for the keyword to apply; null when any record of its types will do.</summary>

@@ -41,7 +41,7 @@ public static class AmethystSource
         };
     }
 
-    // a profile file pinned to a copy for coverage compares
+    // a profile file pinned to a copy for mesh shape compares
     private static string? Pinned(string variable) => Environment.GetEnvironmentVariable(variable) is { Length: > 0 } path ? path : null;
 
     // any profile may be the one deployed, from the shared folders or its own

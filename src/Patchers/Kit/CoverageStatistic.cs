@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 
 namespace PatchStudio.Patchers.Kit;
 
@@ -10,7 +10,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Check">The check.</param>
 /// <param name="Statistic">What it reads.</param>
 /// <remarks>A share is null when the skeleton lacks the check's bones; a distance, also when no ray meets the cloth it reads.</remarks>
-public sealed record CoverageStatistic(string Name, CoverageCheck Check, ClothStatistic Statistic) : CoverageMeasure(Name)
+public sealed record CoverageStatistic(string Name, MeshShapeCheck Check, ClothStatistic Statistic) : MeshShapeMeasure(Name)
 {
     // cloth further off the skin than this hangs, nearer lies on it
     private const double Standoff = 1.5;
@@ -19,9 +19,9 @@ public sealed record CoverageStatistic(string Name, CoverageCheck Check, ClothSt
     private static readonly ClothFilter Hangs = new(ClothOpacity.Visible, MinGap: Standoff);
     private static readonly ClothFilter Lies = new(ClothOpacity.Visible, MaxGap: Standoff);
 
-    public override IReadOnlyList<CoverageCheck> Checks => [Check];
+    public override IReadOnlyList<MeshShapeCheck> Checks => [Check];
 
-    public override double? Value(CoverageReadings readings)
+    public override double? Value(MeshShapeReadings readings)
     {
         return Statistic switch
         {

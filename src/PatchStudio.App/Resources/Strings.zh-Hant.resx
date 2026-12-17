@@ -988,7 +988,7 @@
     <value>用皮膚本身的紋理代替棋盤格圖案繪製</value>
   </data>
   <data name="Mesh3DShowRays" xml:space="preserve">
-    <value>顯示覆蓋射線</value>
+    <value>顯示網格形狀射線</value>
   </data>
   <data name="PanelMesh3D" xml:space="preserve">
     <value>3D</value>
@@ -1048,7 +1048,7 @@
     <value>自動(_A)</value>
   </data>
   <data name="OutfitAutoTip" xml:space="preserve">
-    <value>採用覆蓋範圍建議的所有回答，作為一步可復原操作</value>
+    <value>套用所有網格形狀建議，作為一步可復原操作</value>
   </data>
   <data name="OutfitReset" xml:space="preserve">
     <value>重設(_R)</value>
@@ -1597,7 +1597,7 @@
     <value>清除快取(_L)</value>
   </data>
   <data name="SettingsClearCachesTip" xml:space="preserve">
-    <value>刪除 PatchStudio 根據模組清單產生的內容（如覆蓋範圍）；需要時會重新產生</value>
+    <value>刪除 PatchStudio 根據模組清單產生的內容（如網格形狀量測值）；需要時會重新產生</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
     <value>有 {0} 個檔案正在使用中，已保留</value>
@@ -1626,8 +1626,8 @@
   <data name="PatcherSuggestionsName" xml:space="preserve">
     <value>{0} 建議</value>
   </data>
-  <data name="PatchersCoverage" xml:space="preserve">
-    <value>遮蓋範圍檢查(_V)</value>
+  <data name="PatchersMeshShape" xml:space="preserve">
+    <value>網格形狀檢查(_H)</value>
   </data>
   <data name="PatcherInactive" xml:space="preserve">
     <value>對此 modlist 未啟用：{0}</value>
@@ -1638,8 +1638,8 @@
   <data name="PatchersOffersMissingHint" xml:space="preserve">
     <value>若 patcher 在沒有某個 mod 的情況下仍知道其關鍵字，仍會提供它們，讓修補檔也能服務該 mod。在安裝該 mod 之前，它們在遊戲中不會有任何作用。</value>
   </data>
-  <data name="PatchersCoverageHint" xml:space="preserve">
-    <value>由網格量測護甲的遮蓋範圍。大型 modlist 需要 5-10 GB 的 RAM 與一些顯示記憶體。</value>
+  <data name="PatchersMeshShapeHint" xml:space="preserve">
+    <value>由身體上的網格量測護甲。大型 modlist 需要 5-10 GB 的 RAM 與一些顯示記憶體。</value>
   </data>
   <data name="RecordsStackSameMeshes" xml:space="preserve">
     <value>合併共用網格的記錄</value>
@@ -3022,7 +3022,7 @@
     <value>針對 {0} 筆記錄的規則：{1} 對它的解讀不同，因此現在符合相同的記錄，但之後新增的記錄可能不符合</value>
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
-    <value>覆蓋檢查無法讀取這些網格。使用它們的記錄覆蓋不完整；自身網格讀取失敗的記錄沒有覆蓋建議。</value>
+    <value>使用這些網格的記錄，其網格形狀量測值不完整。自身網格讀取失敗的記錄沒有網格形狀建議。</value>
   </data>
   <data name="RunResultTitle" xml:space="preserve">
     <value>配方執行結果</value>

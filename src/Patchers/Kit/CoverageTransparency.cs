@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract.Coverage;
+using PatchStudio.Contract.MeshShape;
 
 namespace PatchStudio.Patchers.Kit;
 
@@ -9,11 +9,11 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Name">How a reason names it, such as "breasts".</param>
 /// <param name="Check">The check.</param>
 /// <remarks>Null when no ray meets cloth.</remarks>
-public sealed record CoverageTransparency(string Name, CoverageCheck Check) : CoverageMeasure(Name)
+public sealed record CoverageTransparency(string Name, MeshShapeCheck Check) : MeshShapeMeasure(Name)
 {
-    public override IReadOnlyList<CoverageCheck> Checks => [Check];
+    public override IReadOnlyList<MeshShapeCheck> Checks => [Check];
 
-    public override double? Value(CoverageReadings readings)
+    public override double? Value(MeshShapeReadings readings)
     {
         List<double> met = [.. (readings.Result(Check).Hits ?? []).Where(h => h.Drawn is not null || h.CutOut is not null).Select(h => h.Sheer?.Alpha.Transparency ?? (h.Blocked ? h.Alpha?.Transparency ?? 0 : 1))];
         return met.Count == 0 ? null : met.Average();

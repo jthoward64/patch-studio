@@ -5,7 +5,7 @@ using PatchStudio.Core.Projects;
 
 namespace PatchStudio.DynDolod;
 
-/// <summary>What a run of TexGen and DynDOLOD gave; its files are in the mod, and count once the layer takes the step.</summary>
+/// <summary>What a run of DynDOLOD or xLODGen gave; its files are in the mod, and count once the layer takes the step.</summary>
 /// <param name="Step">What the layer holds from now on.</param>
 /// <param name="Files">How many files the mod has from it.</param>
 /// <param name="LeftOut">The mods they were not shown, as they hold earlier output.</param>

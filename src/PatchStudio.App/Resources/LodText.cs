@@ -6,15 +6,18 @@ using PatchStudio.Tools;
 
 namespace PatchStudio.Resources;
 
-/// <summary>Words for DynDOLOD's runs.</summary>
+/// <summary>Words for DynDOLOD's and xLODGen's runs.</summary>
 internal static class LodText
 {
-    public static string Of(LodStage stage) => stage switch
+    public static string Of(LodProgress progress) => progress.Stage switch
     {
         LodStage.Preparing => Strings.LodPreparing,
         LodStage.Textures => Strings.LodTextures,
         LodStage.Detail => Strings.LodGenerating,
         LodStage.Open => Strings.LodOpen,
+        LodStage.Terrain when progress.World is { } world => Formats.Format(Formats.TerrainWorld, world),
+        LodStage.Terrain => Strings.TerrainGenerating,
+        LodStage.TerrainOpen => Strings.TerrainOpen,
         _ => Strings.LodTaking,
     };
 

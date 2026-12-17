@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Security.Cryptography;
 using PatchStudio.Core.Modlists;
 
 namespace PatchStudio.DynDolod;
@@ -16,9 +15,6 @@ public sealed record LodProgram(string Path)
 
     private static readonly string[] Saved = ["Preset", "Default"];
 
-    // what runs leave there, and mod managers the Wine they run it with
-    private static readonly HashSet<string> NotParts = [with(StringComparer.OrdinalIgnoreCase), "Logs", "Cache", "drive_c", "pfx", .. LodFolders.Outputs];
-
     /// <summary>The folder it is in, with everything it needs.</summary>
     public string Folder => System.IO.Path.GetDirectoryName(Path)!;
 
@@ -26,11 +22,7 @@ public sealed record LodProgram(string Path)
     public bool IsWhole => File.Exists(System.IO.Path.Combine(Folder, TexGen));
 
     /// <summary>Tells it from any other version of it.</summary>
-    public string Version()
-    {
-        using var content = File.OpenRead(Path);
-        return Convert.ToHexStringLower(SHA256.HashData(content))[..16];
-    }
+    public string Version() => ProgramFiles.Version(Path);
 
     /// <summary>The preset it has: the one the user saved, else the one it last ran with.</summary>
     public LodPreset Preset() => LodPreset.Read(Saved.Select(n => LodFolders.Preset(Folder, n)).FirstOrDefault(File.Exists) ?? "");
@@ -55,18 +47,5 @@ public sealed record LodProgram(string Path)
     }
 
     /// <summary>The files it is made of, by their path in its folder.</summary>
-    internal IEnumerable<string> Files()
-    {
-        static IEnumerable<string> In(string folder) => Directory.EnumerateFiles(folder).Concat(Directory.EnumerateDirectories(folder)
-            .Where(d => !NotParts.Contains(System.IO.Path.GetFileName(d)) && !File.GetAttributes(d).HasFlag(FileAttributes.ReparsePoint)).SelectMany(In));
-        return In(Folder).Select(f => System.IO.Path.GetRelativePath(Folder, f));
-    }
-
-    /// <summary>The one a mod manager installed; null when none did.</summary>
-    /// <param name="applications">The folders mod managers install programs in.</param>
-    public static LodProgram? Find(IEnumerable<string> applications)
-    {
-        ArgumentNullException.ThrowIfNull(applications);
-        return applications.Select(a => System.IO.Path.Combine(a, "DynDOLOD", FileName)).FirstOrDefault(File.Exists) is { } path ? new(path) : null;
-    }
+    internal IEnumerable<string> Files() => ProgramFiles.In(Folder, LodFolders.Outputs);
 }

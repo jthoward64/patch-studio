@@ -282,6 +282,9 @@ internal static class Formats
     public static readonly CompositeFormat PandoraNotApplied = CompositeFormat.Parse(Strings.PandoraNotApplied);
     public static readonly CompositeFormat PandoraDetail = CompositeFormat.Parse(Strings.PandoraDetail);
     public static readonly CompositeFormat LodQualityPreset = CompositeFormat.Parse(Strings.LodQualityPreset);
+    public static readonly CompositeFormat TerrainLevelName = CompositeFormat.Parse(Strings.TerrainLevelName);
+    public static readonly CompositeFormat TerrainWorld = CompositeFormat.Parse(Strings.TerrainWorld);
+    public static readonly CompositeFormat TerrainNoticeIntro = CompositeFormat.Parse(Strings.TerrainNoticeIntro);
     public static readonly CompositeFormat LodNoWine = CompositeFormat.Parse(Strings.LodNoWine);
     public static readonly CompositeFormat LodNoticeIntro = CompositeFormat.Parse(Strings.LodNoticeIntro);
     public static readonly CompositeFormat LodLeftOut = CompositeFormat.Parse(Strings.LodLeftOut);

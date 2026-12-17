@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="pgPatcher" type="p:PgPatcher" minOccurs="0"/>
         <xs:element name="pandora" type="p:Pandora" minOccurs="0"/>
         <xs:element name="dynDolod" type="p:DynDolod" minOccurs="0"/>
+        <xs:element name="xLodGen" type="p:XLodGen" minOccurs="0"/>
         <xs:choice>
           <xs:element name="run" type="p:Run"/>
           <xs:element name="bodySlide" type="p:BodySlide"/>
@@ -163,17 +164,7 @@ SPDX-License-Identifier: GPL-3.0-only
   <xs:complexType name="DynDolod">
     <xs:sequence>
       <!-- the worlds it makes it for; those of the preset without it -->
-      <xs:element name="worlds" minOccurs="0">
-        <xs:complexType>
-          <xs:sequence>
-            <xs:element name="world" minOccurs="0" maxOccurs="unbounded">
-              <xs:complexType>
-                <xs:attribute name="name" type="xs:string" use="required"/>
-              </xs:complexType>
-            </xs:element>
-          </xs:sequence>
-        </xs:complexType>
-      </xs:element>
+      <xs:element name="worlds" type="p:LodWorlds" minOccurs="0"/>
       <xs:element name="option" type="p:LodOption" minOccurs="0" maxOccurs="unbounded"/>
       <xs:element name="texGen" type="p:LodOption" minOccurs="0" maxOccurs="unbounded"/>
       <!-- mesh rules as a DynDOLOD preset has them; those of the preset or the quality without it -->
@@ -187,6 +178,25 @@ SPDX-License-Identifier: GPL-3.0-only
     </xs:sequence>
     <!-- Low, Medium or High; that of the preset without it -->
     <xs:attribute name="quality" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- how an xLODGen layer makes distant terrain, over what PatchStudio starts with -->
+  <xs:complexType name="XLodGen">
+    <xs:sequence>
+      <!-- the worlds it makes it for; every one without it -->
+      <xs:element name="worlds" type="p:LodWorlds" minOccurs="0"/>
+      <xs:element name="option" type="p:LodOption" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="LodWorlds">
+    <xs:sequence>
+      <xs:element name="world" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
   </xs:complexType>
 
   <xs:complexType name="LodOption">

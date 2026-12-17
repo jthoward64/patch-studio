@@ -10,7 +10,10 @@ internal static class LodFolders
 
     public const string Output = "DynDOLOD_Output";
 
-    public static IReadOnlyList<string> Outputs { get; } = [TexGenOutput, Output];
+    public static string[] Outputs { get; } = [TexGenOutput, Output];
+
+    /// <summary>What DynDOLOD keeps between runs.</summary>
+    public static string Cache { get; } = Path.Combine(Settings(""), "Cache");
 
     public static string Settings(string folder) => Path.Combine(folder, "Edit Scripts", "DynDOLOD");
 

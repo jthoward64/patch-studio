@@ -3,7 +3,7 @@
 
 namespace PatchStudio.DynDolod;
 
-/// <summary>A run of TexGen and DynDOLOD that gave nothing; the mod and the layer are as they were.</summary>
+/// <summary>A run of DynDOLOD or xLODGen that gave nothing; the mod and the layer are as they were.</summary>
 public sealed class LodFailedException : Exception
 {
     public LodFailedException()

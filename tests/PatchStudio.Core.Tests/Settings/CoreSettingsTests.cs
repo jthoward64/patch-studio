@@ -124,10 +124,10 @@ public sealed class CoreSettingsTests
         settings.BodySlide.ShouldBeNull();
         settings.PgPatcher.ShouldBeNull();
         settings.DynDolod.ShouldBeNull();
-        (settings.BodySlide, settings.PgPatcher, settings.DynDolod) = ("/tools/BodySlide", "/tools/PGPatcher.exe", "/tools/DynDOLODx64.exe");
+        (settings.BodySlide, settings.PgPatcher, settings.DynDolod, settings.XLodGen) = ("/tools/BodySlide", "/tools/PGPatcher.exe", "/tools/DynDOLODx64.exe", "/tools/xLODGenx64.exe");
         settings.Save();
 
         var kept = CoreSettings.Load(tree.Path("settings.xml"));
-        (kept.BodySlide, kept.PgPatcher, kept.DynDolod).ShouldBe(("/tools/BodySlide", "/tools/PGPatcher.exe", "/tools/DynDOLODx64.exe"));
+        (kept.BodySlide, kept.PgPatcher, kept.DynDolod, kept.XLodGen).ShouldBe(("/tools/BodySlide", "/tools/PGPatcher.exe", "/tools/DynDOLODx64.exe", "/tools/xLODGenx64.exe"));
     }
 }

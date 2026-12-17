@@ -45,8 +45,11 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <summary>How a DynDOLOD layer makes distant detail; null for any other layer.</summary>
     public LodSettings? Lod { get; init; }
 
+    /// <summary>How an xLODGen layer makes distant terrain; null for any other layer.</summary>
+    public TerrainSettings? Terrain { get; init; }
+
     /// <summary>Whether a run builds all its files at once, so they count only together.</summary>
-    public bool BuildsWhole => Patching is not null || Behaviors is not null || Lod is not null;
+    public bool BuildsWhole => Patching is not null || Behaviors is not null || Lod is not null || Terrain is not null;
 
     /// <summary>Whether its files are built into the exported mod, which holds the only copy of them.</summary>
     public bool Builds => Outfits is not null || BuildsWhole;
@@ -70,7 +73,8 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
-        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Equals(Patching, other.Patching) && Equals(Behaviors, other.Behaviors) && Equals(Lod, other.Lod) && Mask.SequenceEqual(other.Mask)
+        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Equals(Patching, other.Patching) && Equals(Behaviors, other.Behaviors) && Equals(Lod, other.Lod) && Equals(Terrain, other.Terrain)
+        && Mask.SequenceEqual(other.Mask)
         && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second))
         && Files.Equals(other.Files) && State.Equals(other.State);
 

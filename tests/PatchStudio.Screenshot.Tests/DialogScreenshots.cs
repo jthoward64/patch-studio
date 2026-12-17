@@ -245,6 +245,24 @@ public sealed class DialogScreenshots
 
     [Theory]
     [MemberData(nameof(Themes))]
+    public Task XLodGenSettings(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        var settings = new TerrainViewModel(["DLC2SolstheimWorld", "SkuldafnWorld", "Tamriel"], TerrainSettings.Default);
+        var window = new TerrainWindow(settings) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        var tabs = window.GetVisualDescendants().OfType<TabControl>().Single();
+        foreach (var (index, page) in new[] { (0, "options"), (1, "worlds") })
+        {
+            tabs.SelectedIndex = index;
+            await Ui.Until(() => window.IsVisible, "the page").ConfigureAwait(true);
+            Shots.Save(window, $"xlodgen-{page}-{theme}");
+        }
+        window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
     public Task PandoraPatches(string theme) => Headless.Run(async () =>
     {
         Shots.Folder();

@@ -5164,7 +5164,7 @@
     <value>Choose DynDOLODx64.exe</value>
   </data>
   <data name="LodPreparing" xml:space="preserve">
-    <value>Preparing DynDOLOD…</value>
+    <value>Preparing LOD generation…</value>
   </data>
   <data name="LodTextures" xml:space="preserve">
     <value>Making LOD textures with TexGen…</value>
@@ -5179,13 +5179,13 @@
     <value>Adding the LOD files to the mod…</value>
   </data>
   <data name="LodNoWine" xml:space="preserve">
-    <value>DynDOLOD needs Wine. Install the Flatpak {0}</value>
+    <value>Generating LOD needs Wine. Install the Flatpak {0}</value>
   </data>
   <data name="LodNoTexGen" xml:space="preserve">
     <value>TexGenx64.exe is not beside DynDOLOD. Install all of DynDOLOD's files</value>
   </data>
   <data name="LodRunning" xml:space="preserve">
-    <value>DynDOLOD is already running from another PatchStudio</value>
+    <value>Another PatchStudio is already generating LOD</value>
   </data>
   <data name="LodStopped" xml:space="preserve">
     <value>LOD generation stopped before it was done</value>
@@ -5213,6 +5213,81 @@
   </data>
   <data name="LodStop" xml:space="preserve">
     <value>_Stop</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>Add xLODGen Layer…</value>
+  </data>
+  <data name="TerrainAddTip" xml:space="preserve">
+    <value>Make distant terrain (LOD) for the modlist's worlds into a new layer</value>
+  </data>
+  <data name="TerrainSettings" xml:space="preserve">
+    <value>xLODGen Settings…</value>
+  </data>
+  <data name="TerrainSetUp" xml:space="preserve">
+    <value>Configure in xLODGen…</value>
+  </data>
+  <data name="TerrainTitle" xml:space="preserve">
+    <value>xLODGen Settings</value>
+  </data>
+  <data name="TerrainIntro" xml:space="preserve">
+    <value>Keep this layer below a DynDOLOD layer, which reads the terrain. For more detailed settings, use Configure in xLODGen in the layer's menu.</value>
+  </data>
+  <data name="TerrainLevel" xml:space="preserve">
+    <value>Distance</value>
+  </data>
+  <data name="TerrainLevelName" xml:space="preserve">
+    <value>Level {0}</value>
+  </data>
+  <data name="TerrainQuality" xml:space="preserve">
+    <value>Mesh Reduction</value>
+  </data>
+  <data name="TerrainQualityTip" xml:space="preserve">
+    <value>Lower keeps more of the terrain's shape</value>
+  </data>
+  <data name="TerrainColor" xml:space="preserve">
+    <value>Color Texture</value>
+  </data>
+  <data name="TerrainNormal" xml:space="preserve">
+    <value>Normal Texture</value>
+  </data>
+  <data name="TerrainTextures" xml:space="preserve">
+    <value>Textures</value>
+  </data>
+  <data name="TerrainTexturesTip" xml:space="preserve">
+    <value>Off makes only meshes, for terrain textures another mod has</value>
+  </data>
+  <data name="TerrainBorders" xml:space="preserve">
+    <value>Protect cell borders</value>
+  </data>
+  <data name="TerrainBordersTip" xml:space="preserve">
+    <value>Avoids drops where near and distant terrain meet</value>
+  </data>
+  <data name="TerrainBake" xml:space="preserve">
+    <value>Bake normal maps</value>
+  </data>
+  <data name="TerrainBakeTip" xml:space="preserve">
+    <value>Keeps the relief of ground textures far away</value>
+  </data>
+  <data name="TerrainSmall" xml:space="preserve">
+    <value>Smaller, coarser textures</value>
+  </data>
+  <data name="TerrainSmallTip" xml:space="preserve">
+    <value>DXT1 in place of BC7, for little video memory</value>
+  </data>
+  <data name="TerrainPickProgram" xml:space="preserve">
+    <value>Choose xLODGenx64.exe</value>
+  </data>
+  <data name="TerrainGenerating" xml:space="preserve">
+    <value>Generating terrain with xLODGen…</value>
+  </data>
+  <data name="TerrainWorld" xml:space="preserve">
+    <value>Generating terrain of {0}…</value>
+  </data>
+  <data name="TerrainOpen" xml:space="preserve">
+    <value>xLODGen is open. It keeps your settings once you press Generate. Close it when it is done…</value>
+  </data>
+  <data name="TerrainNoticeIntro" xml:space="preserve">
+    <value>LOD files in the mod: {0}. xLODGen reported, or was not shown:</value>
   </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>Get {0}</value>

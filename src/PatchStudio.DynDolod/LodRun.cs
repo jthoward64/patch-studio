@@ -1,0 +1,202 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Tools;
+using PatchStudio.VirtualFolder;
+
+namespace PatchStudio.DynDolod;
+
+/// <summary>One run of programs that make things for far away, over the modlist and the layers below one of a project, into the project's exported mod.</summary>
+internal sealed class LodRun : IDisposable
+{
+    // less left on the drive, and the last files may not be whole
+    private const long Room = 64L << 20;
+
+    private const string Ini = "Skyrim";
+
+    private readonly ProjectSession _session;
+    private readonly string _layer;
+    private readonly string _mod;
+    private readonly BuiltMod _built;
+    private readonly ToolCache _kept;
+    private readonly LodInputs.Known _known;
+    private readonly string _print;
+    private readonly LayerPins _pinned;
+
+    /// <param name="session">The project.</param>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="mod">The exported mod's folder.</param>
+    /// <param name="kept">The folder they run in, as <see cref="Hold"/> gives it.</param>
+    /// <param name="sources">What they read.</param>
+    /// <param name="shown">Whether the user sees their windows.</param>
+    /// <param name="cancel">Stops it.</param>
+    public LodRun(ProjectSession session, string layer, string mod, ToolCache kept, LodSources sources, bool shown, CancellationToken cancel)
+    {
+        (_session, _layer, _mod, _kept, _built) = (session, layer, mod, kept, new BuiltMod(mod));
+        _built.Repair();
+        session.BuiltFolder = mod;
+        WholeBuilds.ThrowIfEdited(_built, layer);
+        _known = LodInputs.Of(session.Records.Data);
+        _print = LodInputs.Print(session, layer, sources);
+        var order = _known.Data.LoadOrder.Active.Select(p => p.ModKey).ToList();
+        var plugins = BelowPlugins.Write(session.PluginBelow(layer), order, _known.Data.Language, kept.Run("below"));
+        File.WriteAllLines(Path.Combine(Settings, "plugins.txt"), order.Select(p => p.FileName.String).Concat(plugins).Select(p => "*" + p));
+        WriteIni(_known.Data.Source, Settings);
+        kept.Host.Prepare(shown ? ProgramWindows.Drawn : ProgramWindows.Undrawn, cancel: cancel);
+        _pinned = new LayerPins(session.FilesBelow(layer));
+        Files = Shown(_known.Data, [.. _pinned.Files, .. plugins.Select(p => (p, new FolderFile(Path.Combine(kept.Run("below"), p))))]);
+    }
+
+    /// <summary>The worlds that can have distant detail.</summary>
+    public IReadOnlyList<string> Worlds => _known.Worlds;
+
+    /// <summary>The data folder they see.</summary>
+    public List<(string Path, FolderFile File)> Files { get; }
+
+    /// <summary>The folder of the INI files and <c>plugins.txt</c>.</summary>
+    public string Settings => _kept.Run("ini");
+
+    /// <summary>Takes the folder they run in, and makes sure they can.</summary>
+    /// <param name="cache">The folder.</param>
+    /// <param name="host">As <see cref="ToolCache.Hold"/> takes it.</param>
+    /// <exception cref="LodFailedException">Another PatchStudio has it, or Wine is not installed.</exception>
+    public static ToolCache Hold(string cache, Func<string, IWindowsHost> host)
+    {
+        var kept = ToolCache.Hold(cache, host) ?? throw new LodFailedException(LodFailure.Running);
+        if (kept.Host.Installed)
+        {
+            return kept;
+        }
+        kept.Dispose();
+        throw new LodFailedException(LodFailure.NoWine);
+    }
+
+    /// <summary>Runs one of them to its end.</summary>
+    /// <param name="exe">The program.</param>
+    /// <param name="files">The data folder it sees.</param>
+    /// <param name="more">Its arguments but for the game's folders.</param>
+    /// <param name="act">As <see cref="WindowedProgram.Run"/> takes it; null for the user to go through its windows.</param>
+    /// <param name="stuck">What it stands still at, asked every moment; null while it does not.</param>
+    /// <param name="cancel">Stops it.</param>
+    public void Start(string exe, List<(string Path, FolderFile File)> files, IReadOnlyList<string> more, Func<IReadOnlyList<ToolWindow>, ToolAction?>? act, Func<string?> stuck, CancellationToken cancel)
+    {
+        var run = Path.GetFileNameWithoutExtension(exe).ToUpperInvariant();
+        var game = Path.Combine(_session.Records.Data.Source.GameDirectory, "SkyrimSE.exe");
+        using var mounted = ModlistFolder.Mount(
+            files, _kept.Run(run), _kept.Run(run + "-written"), File.Exists(game) ? [(Path.GetFileName(game), new FolderFile(game))] : []);
+        string[] arguments = ["-sse", $"-d:{PathOf(mounted.Folder)}", $"-m:{PathOf(Settings)}", $"-p:{PathOf(Settings)}plugins.txt", .. more];
+        try
+        {
+            if (act is null)
+            {
+                ToolProcess.Run(_kept.Host.Command(_kept.Host.PathOf(exe), arguments), cancel: cancel);
+            }
+            else
+            {
+                // DynDOLOD takes the folder of what starts it for a mod manager's, and refuses to write in it
+                WindowedProgram.Run(_kept.Host, _kept.Run("starter"), exe, arguments, act, _ => stuck(), cancel);
+            }
+        }
+        catch (ToolFailedException failed)
+        {
+            throw new LodFailedException(LodFailure.Stopped, failed.Message);
+        }
+    }
+
+    /// <summary>A folder as their arguments name it, ending as one.</summary>
+    public string PathOf(string folder)
+    {
+        var named = _kept.Host.PathOf(folder);
+        return named + (named.Contains('\\', StringComparison.Ordinal) ? '\\' : '/');
+    }
+
+    /// <summary>Puts what they made into the mod, whole or not at all.</summary>
+    /// <param name="name">What the layer's step is called.</param>
+    /// <param name="generator">What its layers name their generator by.</param>
+    /// <param name="version">The program's.</param>
+    /// <param name="asked">Tells the settings from others.</param>
+    /// <param name="outputs">The folders they wrote into, of which the last wins.</param>
+    /// <param name="errors">What went wrong along the way.</param>
+    /// <param name="cancel">Stops it.</param>
+    public LodOutcome Take(string name, string generator, string version, string asked, IReadOnlyList<string> outputs, IReadOnlyList<string> errors, CancellationToken cancel)
+    {
+        _pinned.Dispose();
+        if (new DriveInfo(_kept.Root).AvailableFreeSpace < Room)
+        {
+            throw new LodFailedException(LodFailure.NoRoom);
+        }
+        var made = LayerFolder.In(_session.LayerRoot);
+        try
+        {
+            var all = outputs.SelectMany(In).GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase).Select(f => f.Last()).ToList();
+            foreach (var (path, file) in all)
+            {
+                cancel.ThrowIfCancellationRequested();
+                var target = Path.Combine(made.Location, path);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Move(file.Real, target);
+            }
+            var part = BuiltPart.Of(Guid.NewGuid().ToString("N"), made.Location, all.Select(f => f.Path)) with { Layer = _layer };
+            WholeBuilds.Place(_built, _session.Project.Id, part, made.Location);
+            var run = new LayerRun(
+                generator, version,
+                new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    [LayerRun.BuiltSetting] = part.Recipe,
+                    [LodStatus.Asked] = asked,
+                    [LodStatus.Read] = _print,
+                },
+                DateTimeOffset.Now);
+            return new(new GeneratedStep(name, EspWriter.Id, run, []), all.Count, [.. _known.Left.Where(l => !l.Equals(Path.GetFileName(_mod), StringComparison.OrdinalIgnoreCase))], errors);
+        }
+        finally
+        {
+            made.Discard();
+        }
+    }
+
+    public void Dispose() => _pinned.Dispose();
+
+    private static List<(string Path, FolderFile File)> Shown(GameData data, List<(string Path, FolderFile File)> over) => Over(
+        data.FilesUnder("").Concat(data.Archives.Archives.Select(a => a.Path)).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(p => (Path: p, Real: data.LoosePath(p))).Where(f => f.Real is not null).Select(f => (f.Path, new FolderFile(f.Real!))),
+        over);
+
+    /// <summary>The files with others over those at the same paths.</summary>
+    public static List<(string Path, FolderFile File)> Over(IEnumerable<(string Path, FolderFile File)> files, IReadOnlyList<(string Path, FolderFile File)> over)
+    {
+        var taken = over.Select(f => f.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return [.. files.Where(f => !taken.Contains(f.Path)), .. over];
+    }
+
+    /// <summary>The files in a folder, by their path in it.</summary>
+    public static List<(string Path, FolderFile File)> In(string folder) => Directory.Exists(folder)
+        ? [.. Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Select(f => (Path.GetRelativePath(folder, f).Replace('\\', '/'), new FolderFile(f)))]
+        : [];
+
+    // the names it looks for; the game's defaults stand in for the user's
+    private static void WriteIni(DataSource source, string folder)
+    {
+        var files = source.IniFiles.Where(File.Exists).ToList();
+        foreach (var file in files.Where(f => Path.GetFileName(f).EndsWith("_Default.ini", StringComparison.OrdinalIgnoreCase)))
+        {
+            File.Copy(file, Path.Combine(folder, $"{Ini}.ini"), overwrite: true);
+        }
+        foreach (var file in files.Where(f => !Path.GetFileName(f).EndsWith("_Default.ini", StringComparison.OrdinalIgnoreCase)))
+        {
+            File.Copy(file, Path.Combine(folder, Path.GetFileName(file).EndsWith("Custom.ini", StringComparison.OrdinalIgnoreCase) ? $"{Ini}Custom.ini" : $"{Ini}.ini"), overwrite: true);
+            if (Path.Combine(Path.GetDirectoryName(file)!, $"{Ini}Prefs.ini") is var screen && File.Exists(screen))
+            {
+                File.Copy(screen, Path.Combine(folder, $"{Ini}Prefs.ini"), overwrite: true);
+            }
+        }
+        foreach (var missing in new[] { $"{Ini}.ini", $"{Ini}Prefs.ini" }.Select(n => Path.Combine(folder, n)).Where(f => !File.Exists(f)))
+        {
+            File.WriteAllText(missing, "");
+        }
+    }
+}

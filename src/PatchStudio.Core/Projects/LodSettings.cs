@@ -37,12 +37,15 @@ public sealed record LodSettings
     /// <inheritdoc/>
     public bool Equals(LodSettings? other) =>
         other is not null && Quality == other.Quality && Same(Options, other.Options) && Same(TexGen, other.TexGen)
-        && (Worlds is null ? other.Worlds is null : other.Worlds is not null && Worlds.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(other.Worlds))
+        && Same(Worlds, other.Worlds)
         && (Rules is null ? other.Rules is null : other.Rules is not null && Rules.SequenceEqual(other.Rules));
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Quality, Worlds?.Count, Options.Count, TexGen.Count, Rules?.Count);
 
-    private static bool Same(IReadOnlyDictionary<string, string> a, IReadOnlyDictionary<string, string> b) =>
+    internal static bool Same(IReadOnlyList<string>? a, IReadOnlyList<string>? b) =>
+        a is null ? b is null : b is not null && a.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(b);
+
+    internal static bool Same(IReadOnlyDictionary<string, string> a, IReadOnlyDictionary<string, string> b) =>
         a.Count == b.Count && a.All(o => b.TryGetValue(o.Key, out var value) && value == o.Value);
 }

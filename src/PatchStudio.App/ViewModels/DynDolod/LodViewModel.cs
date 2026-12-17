@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
-using System.Reactive.Linq;
 using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
 using PatchStudio.Resources;
@@ -41,11 +39,7 @@ internal sealed class LodViewModel : ReactiveObject
         ];
         Quality = Qualities.FirstOrDefault(q => q.Quality == settings.Quality) ?? Qualities[0];
         Options = [.. Switches.Select(s => new LodSwitchRow(s.Name, s.Tip, Value(s.Sets[0].Option) is { } value ? value == s.Sets[0].On : s.Default))];
-        var on = (settings.Worlds ?? preset.On(worlds)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Worlds = [.. worlds.Select(w => new LodSwitchRow(w, null, on.Contains(w)))];
-        All = ReactiveCommand.Create(() => Turn(true));
-        None = ReactiveCommand.Create(() => Turn(false));
-        Observable.Merge(Worlds.Select(w => w.WhenAnyValue(r => r.IsOn))).Subscribe(_ => this.RaisePropertyChanged(nameof(CanSave)));
+        Worlds = new(worlds, settings.Worlds ?? preset.On(worlds));
     }
 
     public IReadOnlyList<LodQualityRow> Qualities { get; }
@@ -58,14 +52,7 @@ internal sealed class LodViewModel : ReactiveObject
 
     public IReadOnlyList<LodSwitchRow> Options { get; }
 
-    public IReadOnlyList<LodSwitchRow> Worlds { get; }
-
-    public ReactiveCommand<Unit, Unit> All { get; }
-
-    public ReactiveCommand<Unit, Unit> None { get; }
-
-    /// <summary>Whether it is made for a world.</summary>
-    public bool CanSave => Worlds.Any(w => w.IsOn);
+    public LodWorldList Worlds { get; }
 
     /// <summary>What it comes to; what the user set up in DynDOLOD itself stays.</summary>
     public LodSettings Settings
@@ -88,19 +75,7 @@ internal sealed class LodViewModel : ReactiveObject
         }
     }
 
-    private List<string>? Chosen()
-    {
-        List<string> on = [.. Worlds.Where(w => w.IsOn).Select(w => w.Name)];
-        return on.SequenceEqual(_preset.On(Worlds.Select(w => w.Name))) ? null : on;
-    }
+    private IReadOnlyList<string>? Chosen() => Worlds.On is var on && on.SequenceEqual(_preset.On(Worlds.Worlds.Select(w => w.Name))) ? null : on;
 
     private string? Value(string option) => _before.Options.GetValueOrDefault(option) ?? _preset.Options.GetValueOrDefault(option);
-
-    private void Turn(bool on)
-    {
-        foreach (var world in Worlds)
-        {
-            world.IsOn = on;
-        }
-    }
 }

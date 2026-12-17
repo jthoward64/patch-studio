@@ -18,13 +18,6 @@ internal static class LodInputs
     // in a mod that holds what DynDOLOD or TexGen made before
     private static readonly string[] Marks = ["DynDOLOD.esp", "textures/DynDOLOD/LOD/TexGen_SSE.ini"];
 
-    private static readonly string[] Folders =
-        ["dyndolod", "grass", "lodsettings", "meshes/dlc01/lod", "meshes/dlc02/lod", "meshes/dyndolod", "meshes/lod", "meshes/terrain", "textures/dlc01/lod", "textures/dlc02/lod", "textures/lod", "textures/terrain"];
-
-    // the records that are placed in worlds or make them up
-    private static readonly HashSet<string> Types =
-        ["Activator", "Cell", "Container", "Door", "Furniture", "Grass", "Landscape", "LandscapeTexture", "Light", "MoveableStatic", "PlacedObject", "Static", "Tree", "Worldspace"];
-
     private const string WorldFiles = "lodsettings";
 
     private static readonly ConditionalWeakTable<GameData, Known> Read = [];
@@ -35,7 +28,9 @@ internal static class LodInputs
     /// <param name="Worlds">The editor IDs of the worlds that can have distant detail, by name.</param>
     public sealed record Known(GameData Data, IReadOnlyList<string> Left, IReadOnlyList<string> Worlds)
     {
-        internal Lazy<string> Print => field ??= new(() => PrintOf(Data));
+        private readonly ConcurrentDictionary<LodSources, string> _prints = new(ReferenceEqualityComparer.Instance);
+
+        internal string Print(LodSources sources) => _prints.GetOrAdd(sources, s => PrintOf(Data, s));
     }
 
     public static Known Of(GameData data) => Read.GetValue(data, all =>
@@ -47,12 +42,10 @@ internal static class LodInputs
     });
 
     /// <summary>Another once something changes that shows far away: plugins with worlds, the files and Edits of the layers below, or files for distant detail.</summary>
-    public static string Print(ProjectSession session, string layer) => Hash(string.Join('\n', new[] { Of(session.Records.Data).Print.Value, session.EditsBelow(layer, Types) }
-        .Concat(session.FilesBelow(layer).SelectMany(f => f.List).Where(f => Counts(f.Key)).Select(f => $"{f.Key.ToUpperInvariant()}|{f.Value.Sha256}"))));
+    public static string Print(ProjectSession session, string layer, LodSources sources) => Hash(string.Join('\n', new[] { Of(session.Records.Data).Print(sources), session.EditsBelow(layer, sources.Types) }
+        .Concat(session.FilesBelow(layer).SelectMany(f => f.List).Where(f => sources.Counts(f.Key)).Select(f => $"{f.Key.ToUpperInvariant()}|{f.Value.Sha256}"))));
 
-    private static bool Counts(string path) => Folders.Any(f => path.StartsWith(f + "/", StringComparison.OrdinalIgnoreCase));
-
-    private static string PrintOf(GameData data)
+    private static string PrintOf(GameData data, LodSources sources)
     {
         var text = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
         Parallel.ForEach(data.LoadOrder.Active.Select((p, i) => (p.File, Place: i)), plugin =>
@@ -62,7 +55,7 @@ internal static class LodInputs
                 text[$"0{plugin.Place.ToString("d5", CultureInfo.InvariantCulture)}"] = Line(data, file.Path);
             }
         });
-        Parallel.ForEach(Folders.SelectMany(f => data.FilesUnder(f)), path => text["1" + path.ToUpperInvariant()] = Line(data, path));
+        Parallel.ForEach(sources.Folders.SelectMany(f => data.FilesUnder(f)), path => text["1" + path.ToUpperInvariant()] = Line(data, path));
         // a plugin's place tells only which comes first
         return Hash(string.Join('\n', text.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => t.Value)));
     }

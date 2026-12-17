@@ -58,7 +58,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly Synthesis.SynthesisRunner _synthesis;
     private readonly PgPatcher.PgPatcherRunner _pgPatcher;
     private readonly Pandora.PandoraRunner _pandora;
-    private readonly DynDolod.LodRunner _dynDolod;
+    private readonly DynDolod.LodRunners _lod;
     private readonly BodySlide.BodySlideRunner _bodySlide;
     private readonly Tools.ModlistWatch _watch;
     private readonly IconFiles? _icons;
@@ -120,7 +120,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, ShowNotice, _watch, BuiltMod, () => Layers!.Refresh());
         _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => (BodySlidePrograms.Find(), BodySlideCache), () => Downloads);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
-        _dynDolod = new DynDolod.LodRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads);
+        _lod = new DynDolod.LodRunners(
+            new DynDolod.DynDolodRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
+            new DynDolod.TerrainRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads));
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RerunStale = ReactiveCommand.CreateFromTask(RerunStaleAsync, canStart);
@@ -134,7 +136,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
-            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide, _pgPatcher, _pandora, _dynDolod);
+            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide, _pgPatcher, _pandora, _lod);
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -411,13 +413,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private string? VersionOf(LayerRun run) =>
         run.Generator == global::PatchStudio.PgPatcher.MeshPatcher.Generator ? PgPatcher.Find()?.Version()
             : run.Generator == global::PatchStudio.DynDolod.LodMaker.Generator ? DynDolod.Find()?.Version()
+            : run.Generator == global::PatchStudio.DynDolod.TerrainMaker.Generator ? DynDolod.FindTerrain()?.Version()
             : run.Generator == global::PatchStudio.Pandora.BehaviorPatcher.Generator ? global::PatchStudio.Pandora.BehaviorPatcher.Version
             : global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache);
 
     private Task RerunAsync(string layer) =>
         Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Patching is not null ? _pgPatcher.BuildAsync(layer, fresh: false)
             : Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Behaviors is not null ? _pandora.BuildAsync(layer)
-            : Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Lod is not null ? _dynDolod.BuildAsync(layer)
+            : _lod.Of(Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)) is { } lod ? lod.BuildAsync(layer)
             : Session is { } session && session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Run is { } run && session.GeneratorOf(run).Kind == GeneratorKind.Synthesis
             ? _synthesis.RerunAsync(layer)
             : _recipes.RerunAsync(layer);
@@ -486,10 +489,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>What PGPatcher layers ask the user.</summary>
     public PgPatcher.PgPatcherQuestions AskPgPatcher { get; }
 
-    /// <summary>What DynDOLOD layers ask the user.</summary>
+    /// <summary>What DynDOLOD and xLODGen layers ask the user.</summary>
     public DynDolod.LodQuestions AskDynDolod { get; }
 
-    /// <summary>What DynDOLOD runs with.</summary>
+    /// <summary>What DynDOLOD and xLODGen run with.</summary>
     internal DynDolod.LodSetup DynDolod { get; set; }
 
     /// <summary>Finds the mod built files go into.</summary>

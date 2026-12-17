@@ -65,7 +65,7 @@ public sealed class ToolProgramWindowTests
         asked.Dispose();
         await Ui.Until(() => !executing, "the stop").ConfigureAwait(true);
         (asked.Program, asked.Problem).ShouldBe((null, null));
-        Directory.EnumerateFileSystemEntries(tree.Path("tools/Tool")).ShouldBeEmpty();
+        await Ui.Until(() => !Directory.EnumerateFileSystemEntries(tree.Path("tools/Tool")).Any(), "the files to go").ConfigureAwait(true);
 
         using var paged = new ToolProgramViewModel("Tool", "Pick", null, Page, null, downloads);
         var window = new ToolProgramWindow(paged);

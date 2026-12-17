@@ -31,7 +31,7 @@ public sealed class LodRunnerTests
         var program = FakeDynDolod.Write(game.Tree);
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
-        project.Layers.OffersDynDolod.ShouldBeTrue();
+        project.Layers.OffersLod.ShouldBeTrue();
         string? kept = null;
         project.DynDolod = new([]) { Programs = new(() => kept, p => kept = p), Cache = game.Tree.Path("cache"), Host = f => new ShellHost(f) };
         var grass = false;
@@ -134,9 +134,9 @@ public sealed class LodRunnerTests
         settings.Quality = settings.Qualities.Single(q => q.Quality == "High");
         settings.Settings.ShouldBe(before with { Quality = "High", Rules = null });
 
-        settings.None.Execute().Subscribe();
+        settings.Worlds.None.Execute().Subscribe();
         Find<Button>("Use").IsEffectivelyEnabled.ShouldBeFalse();
-        settings.All.Execute().Subscribe();
+        settings.Worlds.All.Execute().Subscribe();
         Find<Button>("Use").IsEffectivelyEnabled.ShouldBeTrue();
         settings.Settings.Worlds.ShouldBe(["One", "Two"]);
         errors.Logged.ShouldBeEmpty();

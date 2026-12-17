@@ -1,0 +1,58 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:v="using:PatchStudio.Views.DynDolod"
+        xmlns:vm="using:PatchStudio.ViewModels.DynDolod"
+        x:Class="PatchStudio.Views.DynDolod.TerrainWindow"
+        x:DataType="vm:TerrainViewModel"
+        Title="{x:Static res:Strings.TerrainTitle}"
+        Width="620" Height="520" MinWidth="480" MinHeight="400"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button Name="Use" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save" IsEnabled="{Binding Worlds.HasAny}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.TerrainIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <TabControl Name="Tabs">
+      <TabItem Header="{x:Static res:Strings.LodOptions}">
+        <ScrollViewer>
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+              <TextBlock Text="{x:Static res:Strings.TerrainLevel}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{x:Static res:Strings.TerrainQuality}" ToolTip.Tip="{x:Static res:Strings.TerrainQualityTip}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="2" Text="{x:Static res:Strings.TerrainColor}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="3" Text="{x:Static res:Strings.TerrainNormal}" FontWeight="SemiBold" />
+            </Grid>
+            <ItemsControl Name="Levels" ItemsSource="{Binding Levels}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TerrainLevelRow">
+                  <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8" Margin="0,0,0,4">
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Qualities}" SelectedItem="{Binding Quality}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.TerrainQuality}" />
+                    <ComboBox Grid.Column="2" ItemsSource="{Binding Colors}" SelectedItem="{Binding Color}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.TerrainColor}" />
+                    <ComboBox Grid.Column="3" ItemsSource="{Binding Normals}" SelectedItem="{Binding Normal}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.TerrainNormal}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl Name="Options" ItemsSource="{Binding Options}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LodSwitchRow">
+                  <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Name}" ToolTip.Tip="{Binding Tip}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{x:Static res:Strings.LodWorlds}">
+        <v:LodWorldsView DataContext="{Binding Worlds}" />
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

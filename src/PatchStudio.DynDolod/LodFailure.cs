@@ -3,7 +3,7 @@
 
 namespace PatchStudio.DynDolod;
 
-/// <summary>Why a run of DynDOLOD gave nothing.</summary>
+/// <summary>Why a run of DynDOLOD or xLODGen gave nothing.</summary>
 public enum LodFailure
 {
     /// <summary>Wine is not installed.</summary>

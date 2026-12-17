@@ -12,13 +12,13 @@ public static class WindowedProgram
     /// <param name="folder">A folder the host's programs see, for the helper that presses.</param>
     /// <param name="program">The program.</param>
     /// <param name="arguments">Its arguments.</param>
-    /// <param name="press">Given the windows whenever what they show changes and after something was pressed, says which control to press; null for none. The program goes on while it decides.</param>
+    /// <param name="press">Given the windows whenever what they show changes and after something was done in them, says what to do in them; null for nothing. The program goes on while it decides.</param>
     /// <param name="failure">As <see cref="ToolProcess.Run"/> takes it.</param>
     /// <param name="cancel">Stops it.</param>
     /// <exception cref="ToolFailedException">It does not start, or failed as told.</exception>
     /// <exception cref="OperationCanceledException">It was cancelled.</exception>
     public static void Run(
-        IWindowsHost host, string folder, string program, IReadOnlyList<string> arguments, Func<IReadOnlyList<ToolWindow>, ToolControl?> press, Func<string, string?>? failure = null,
+        IWindowsHost host, string folder, string program, IReadOnlyList<string> arguments, Func<IReadOnlyList<ToolWindow>, ToolAction?> press, Func<string, string?>? failure = null,
         CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -41,7 +41,7 @@ public static class WindowedProgram
                 case ["shown"]:
                     var windows = shown.Select(w => new ToolWindow(w.Window, w.Controls)).ToList();
                     shown = [];
-                    return press(windows) is { } pressed ? $"press\t{pressed.Id}" : null;
+                    return press(windows)?.Line;
                 case ["ended", ..]:
                     ended = true;
                     return null;

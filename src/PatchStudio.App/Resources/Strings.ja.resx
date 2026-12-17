@@ -5113,7 +5113,7 @@
     <value>DynDOLODx64.exe を選択</value>
   </data>
   <data name="LodPreparing" xml:space="preserve">
-    <value>DynDOLOD を準備中…</value>
+    <value>LOD の生成を準備中…</value>
   </data>
   <data name="LodTextures" xml:space="preserve">
     <value>TexGen で LOD テクスチャを作成中…</value>
@@ -5128,13 +5128,13 @@
     <value>LOD ファイルを MOD に追加中…</value>
   </data>
   <data name="LodNoWine" xml:space="preserve">
-    <value>DynDOLOD には Wine が必要です。Flatpak の {0} をインストールしてください</value>
+    <value>LOD の生成には Wine が必要です。Flatpak の {0} をインストールしてください</value>
   </data>
   <data name="LodNoTexGen" xml:space="preserve">
     <value>TexGenx64.exe が DynDOLOD と同じ場所にありません。DynDOLOD のファイルをすべてインストールしてください</value>
   </data>
   <data name="LodRunning" xml:space="preserve">
-    <value>DynDOLOD は別の PatchStudio からすでに実行中です</value>
+    <value>別の PatchStudio がすでに LOD を生成中です</value>
   </data>
   <data name="LodStopped" xml:space="preserve">
     <value>LOD の生成が完了前に停止しました</value>
@@ -5162,6 +5162,81 @@
   </data>
   <data name="LodStop" xml:space="preserve">
     <value>停止(_S)</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>xLODGen レイヤーを追加…</value>
+  </data>
+  <data name="TerrainAddTip" xml:space="preserve">
+    <value>MOD リストのワールドの遠景の地形 (LOD) を新しいレイヤーに作成します</value>
+  </data>
+  <data name="TerrainSettings" xml:space="preserve">
+    <value>xLODGen の設定…</value>
+  </data>
+  <data name="TerrainSetUp" xml:space="preserve">
+    <value>xLODGen で設定…</value>
+  </data>
+  <data name="TerrainTitle" xml:space="preserve">
+    <value>xLODGen の設定</value>
+  </data>
+  <data name="TerrainIntro" xml:space="preserve">
+    <value>このレイヤーは、地形を読み込む DynDOLOD レイヤーより下に置いてください。詳しい設定はレイヤーのメニューの「xLODGen で設定」を使ってください。</value>
+  </data>
+  <data name="TerrainLevel" xml:space="preserve">
+    <value>距離</value>
+  </data>
+  <data name="TerrainLevelName" xml:space="preserve">
+    <value>レベル {0}</value>
+  </data>
+  <data name="TerrainQuality" xml:space="preserve">
+    <value>メッシュの簡略化</value>
+  </data>
+  <data name="TerrainQualityTip" xml:space="preserve">
+    <value>小さいほど地形の形が保たれます</value>
+  </data>
+  <data name="TerrainColor" xml:space="preserve">
+    <value>カラーテクスチャ</value>
+  </data>
+  <data name="TerrainNormal" xml:space="preserve">
+    <value>法線テクスチャ</value>
+  </data>
+  <data name="TerrainTextures" xml:space="preserve">
+    <value>テクスチャ</value>
+  </data>
+  <data name="TerrainTexturesTip" xml:space="preserve">
+    <value>オフにするとメッシュだけを作成します (地形テクスチャが他の MOD にある場合)</value>
+  </data>
+  <data name="TerrainBorders" xml:space="preserve">
+    <value>セルの境界を保護</value>
+  </data>
+  <data name="TerrainBordersTip" xml:space="preserve">
+    <value>近くと遠くの地形の境目の段差を防ぎます</value>
+  </data>
+  <data name="TerrainBake" xml:space="preserve">
+    <value>法線マップをベイク</value>
+  </data>
+  <data name="TerrainBakeTip" xml:space="preserve">
+    <value>地面テクスチャの凹凸を遠くでも保ちます</value>
+  </data>
+  <data name="TerrainSmall" xml:space="preserve">
+    <value>軽量で粗いテクスチャ</value>
+  </data>
+  <data name="TerrainSmallTip" xml:space="preserve">
+    <value>BC7 の代わりに DXT1 を使用 (ビデオメモリが少ない場合)</value>
+  </data>
+  <data name="TerrainPickProgram" xml:space="preserve">
+    <value>xLODGenx64.exe を選択</value>
+  </data>
+  <data name="TerrainGenerating" xml:space="preserve">
+    <value>xLODGen で地形を生成中…</value>
+  </data>
+  <data name="TerrainWorld" xml:space="preserve">
+    <value>{0} の地形を生成中…</value>
+  </data>
+  <data name="TerrainOpen" xml:space="preserve">
+    <value>xLODGen が開いています。Generate を押すと設定が保存されます。終わったら閉じてください…</value>
+  </data>
+  <data name="TerrainNoticeIntro" xml:space="preserve">
+    <value>MOD 内の LOD ファイル: {0}。xLODGen の報告、または見せなかったもの:</value>
   </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>{0} を入手</value>

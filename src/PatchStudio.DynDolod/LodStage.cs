@@ -15,8 +15,14 @@ public enum LodStage
     /// <summary>DynDOLOD is at work.</summary>
     Detail,
 
-    /// <summary>The user has them open.</summary>
+    /// <summary>xLODGen is at work.</summary>
+    Terrain,
+
+    /// <summary>The user has TexGen and DynDOLOD open.</summary>
     Open,
+
+    /// <summary>The user has xLODGen open.</summary>
+    TerrainOpen,
 
     /// <summary>Taking in what they made.</summary>
     Taking,

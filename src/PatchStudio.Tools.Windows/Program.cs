@@ -14,11 +14,15 @@ namespace PatchStudio.Tools.Windows;
 /// <summary>Runs a program with windows, prints what its windows show whenever that changes or something was pressed, and presses what it is told to.</summary>
 /// <remarks>
 /// Fields are separated by tabs. It prints <c>window id class enabled text</c>, each followed by its <c>control id class enabled text</c> lines,
-/// then <c>shown</c>; and <c>ended code</c> at the end. It reads <c>press id</c>.
+/// then <c>shown</c>; and <c>ended code</c> at the end. A list has its items as its text, one a line.
+/// It reads <c>press id</c>, <c>check id item</c>, which turns an item of a list of checks round, and <c>close id</c>, which first gives the window time to finish.
 /// </remarks>
 internal static class Program
 {
     private const int Moment = 250;
+
+    // xEdit puts its messages into its window, and so its log, every half a second
+    private const int Settle = 2000;
 
     private static int _pressed;
 
@@ -61,7 +65,7 @@ internal static class Program
     }
 
     private static void Append(StringBuilder to, string kind, IntPtr window) => to.Append(string.Join(
-        "\t", kind, window.ToInt64().ToString(CultureInfo.InvariantCulture), Native.Class(window), Native.IsWindowEnabled(window) ? "1" : "0", Escaped(Native.Text(window)))).Append('\n');
+        "\t", kind, window.ToInt64().ToString(CultureInfo.InvariantCulture), Native.Class(window), Native.IsWindowEnabled(window) ? "1" : "0", Escaped(Native.Class(window).EndsWith("ListBox", StringComparison.Ordinal) ? Native.Items(window) : Native.Text(window)))).Append('\n');
 
     private static void Listen()
     {
@@ -69,11 +73,23 @@ internal static class Program
         while (input.ReadLine() is { } line)
         {
             var said = line.Split('\t');
-            if (said.Length == 2 && said[0] == "press")
+            var window = new IntPtr(long.Parse(said[1], CultureInfo.InvariantCulture));
+            switch (said[0])
             {
-                Native.Press(new IntPtr(long.Parse(said[1], CultureInfo.InvariantCulture)));
-                Interlocked.Exchange(ref _pressed, 1);
+                case "press":
+                    Native.Press(window);
+                    break;
+                case "check":
+                    Native.Check(window, int.Parse(said[2], CultureInfo.InvariantCulture));
+                    break;
+                case "close":
+                    Thread.Sleep(Settle);
+                    Native.Shut(window);
+                    break;
+                default:
+                    break;
             }
+            Interlocked.Exchange(ref _pressed, 1);
         }
     }
 

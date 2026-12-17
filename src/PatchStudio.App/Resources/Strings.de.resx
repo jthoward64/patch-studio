@@ -5113,7 +5113,7 @@
     <value>DynDOLODx64.exe auswählen</value>
   </data>
   <data name="LodPreparing" xml:space="preserve">
-    <value>DynDOLOD wird vorbereitet…</value>
+    <value>LOD-Erzeugung wird vorbereitet…</value>
   </data>
   <data name="LodTextures" xml:space="preserve">
     <value>LOD-Texturen werden mit TexGen erstellt…</value>
@@ -5128,13 +5128,13 @@
     <value>LOD-Dateien werden zur Mod hinzugefügt…</value>
   </data>
   <data name="LodNoWine" xml:space="preserve">
-    <value>DynDOLOD benötigt Wine. Installiere das Flatpak {0}</value>
+    <value>Das Erzeugen von LOD benötigt Wine. Installiere das Flatpak {0}</value>
   </data>
   <data name="LodNoTexGen" xml:space="preserve">
     <value>TexGenx64.exe liegt nicht neben DynDOLOD. Installiere alle Dateien von DynDOLOD</value>
   </data>
   <data name="LodRunning" xml:space="preserve">
-    <value>DynDOLOD läuft bereits in einem anderen PatchStudio</value>
+    <value>Ein anderes PatchStudio erzeugt bereits LOD</value>
   </data>
   <data name="LodStopped" xml:space="preserve">
     <value>Die LOD-Erzeugung wurde vorzeitig beendet</value>
@@ -5162,6 +5162,81 @@
   </data>
   <data name="LodStop" xml:space="preserve">
     <value>_Stoppen</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>xLODGen-Ebene hinzufügen…</value>
+  </data>
+  <data name="TerrainAddTip" xml:space="preserve">
+    <value>Erstellt fernes Gelände (LOD) für die Welten der Modliste in einer neuen Ebene</value>
+  </data>
+  <data name="TerrainSettings" xml:space="preserve">
+    <value>xLODGen-Einstellungen…</value>
+  </data>
+  <data name="TerrainSetUp" xml:space="preserve">
+    <value>In xLODGen einrichten…</value>
+  </data>
+  <data name="TerrainTitle" xml:space="preserve">
+    <value>xLODGen-Einstellungen</value>
+  </data>
+  <data name="TerrainIntro" xml:space="preserve">
+    <value>Lass diese Ebene unter einer DynDOLOD-Ebene, die das Gelände liest. Für genauere Einstellungen nutze In xLODGen einrichten im Menü der Ebene.</value>
+  </data>
+  <data name="TerrainLevel" xml:space="preserve">
+    <value>Entfernung</value>
+  </data>
+  <data name="TerrainLevelName" xml:space="preserve">
+    <value>Stufe {0}</value>
+  </data>
+  <data name="TerrainQuality" xml:space="preserve">
+    <value>Netzreduktion</value>
+  </data>
+  <data name="TerrainQualityTip" xml:space="preserve">
+    <value>Niedriger erhält mehr von der Form des Geländes</value>
+  </data>
+  <data name="TerrainColor" xml:space="preserve">
+    <value>Farbtextur</value>
+  </data>
+  <data name="TerrainNormal" xml:space="preserve">
+    <value>Normalentextur</value>
+  </data>
+  <data name="TerrainTextures" xml:space="preserve">
+    <value>Texturen</value>
+  </data>
+  <data name="TerrainTexturesTip" xml:space="preserve">
+    <value>Aus erstellt nur Netze, für Geländetexturen einer anderen Mod</value>
+  </data>
+  <data name="TerrainBorders" xml:space="preserve">
+    <value>Zellränder schützen</value>
+  </data>
+  <data name="TerrainBordersTip" xml:space="preserve">
+    <value>Vermeidet Kanten zwischen nahem und fernem Gelände</value>
+  </data>
+  <data name="TerrainBake" xml:space="preserve">
+    <value>Normal-Maps einrechnen</value>
+  </data>
+  <data name="TerrainBakeTip" xml:space="preserve">
+    <value>Erhält das Relief der Bodentexturen in der Ferne</value>
+  </data>
+  <data name="TerrainSmall" xml:space="preserve">
+    <value>Kleinere, gröbere Texturen</value>
+  </data>
+  <data name="TerrainSmallTip" xml:space="preserve">
+    <value>DXT1 statt BC7, für wenig Grafikspeicher</value>
+  </data>
+  <data name="TerrainPickProgram" xml:space="preserve">
+    <value>xLODGenx64.exe auswählen</value>
+  </data>
+  <data name="TerrainGenerating" xml:space="preserve">
+    <value>Gelände wird mit xLODGen erzeugt…</value>
+  </data>
+  <data name="TerrainWorld" xml:space="preserve">
+    <value>Gelände von {0} wird erzeugt…</value>
+  </data>
+  <data name="TerrainOpen" xml:space="preserve">
+    <value>xLODGen ist geöffnet. Es behält deine Einstellungen, sobald du Generate drückst. Schließe es, wenn es fertig ist…</value>
+  </data>
+  <data name="TerrainNoticeIntro" xml:space="preserve">
+    <value>LOD-Dateien in der Mod: {0}. xLODGen meldete oder bekam nicht zu sehen:</value>
   </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>{0} beschaffen</value>

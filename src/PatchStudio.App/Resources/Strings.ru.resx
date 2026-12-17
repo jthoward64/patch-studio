@@ -5113,7 +5113,7 @@
     <value>Выберите DynDOLODx64.exe</value>
   </data>
   <data name="LodPreparing" xml:space="preserve">
-    <value>Подготовка DynDOLOD…</value>
+    <value>Подготовка к созданию LOD…</value>
   </data>
   <data name="LodTextures" xml:space="preserve">
     <value>Создание текстур LOD в TexGen…</value>
@@ -5128,13 +5128,13 @@
     <value>Добавление файлов LOD в мод…</value>
   </data>
   <data name="LodNoWine" xml:space="preserve">
-    <value>Для DynDOLOD нужен Wine. Установите Flatpak {0}</value>
+    <value>Для создания LOD нужен Wine. Установите Flatpak {0}</value>
   </data>
   <data name="LodNoTexGen" xml:space="preserve">
     <value>TexGenx64.exe нет рядом с DynDOLOD. Установите все файлы DynDOLOD</value>
   </data>
   <data name="LodRunning" xml:space="preserve">
-    <value>DynDOLOD уже запущен из другого PatchStudio</value>
+    <value>LOD уже создаётся в другом PatchStudio</value>
   </data>
   <data name="LodStopped" xml:space="preserve">
     <value>Создание LOD остановилось до завершения</value>
@@ -5162,6 +5162,81 @@
   </data>
   <data name="LodStop" xml:space="preserve">
     <value>_Остановить</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>Добавить слой xLODGen…</value>
+  </data>
+  <data name="TerrainAddTip" xml:space="preserve">
+    <value>Создать дальний рельеф (LOD) миров списка модов в новом слое</value>
+  </data>
+  <data name="TerrainSettings" xml:space="preserve">
+    <value>Настройки xLODGen…</value>
+  </data>
+  <data name="TerrainSetUp" xml:space="preserve">
+    <value>Настроить в xLODGen…</value>
+  </data>
+  <data name="TerrainTitle" xml:space="preserve">
+    <value>Настройки xLODGen</value>
+  </data>
+  <data name="TerrainIntro" xml:space="preserve">
+    <value>Держите этот слой ниже слоя DynDOLOD, который читает рельеф. Для более подробных настроек выберите «Настроить в xLODGen» в меню слоя.</value>
+  </data>
+  <data name="TerrainLevel" xml:space="preserve">
+    <value>Расстояние</value>
+  </data>
+  <data name="TerrainLevelName" xml:space="preserve">
+    <value>Уровень {0}</value>
+  </data>
+  <data name="TerrainQuality" xml:space="preserve">
+    <value>Упрощение сетки</value>
+  </data>
+  <data name="TerrainQualityTip" xml:space="preserve">
+    <value>Чем меньше, тем точнее форма рельефа</value>
+  </data>
+  <data name="TerrainColor" xml:space="preserve">
+    <value>Текстура цвета</value>
+  </data>
+  <data name="TerrainNormal" xml:space="preserve">
+    <value>Текстура нормалей</value>
+  </data>
+  <data name="TerrainTextures" xml:space="preserve">
+    <value>Текстуры</value>
+  </data>
+  <data name="TerrainTexturesTip" xml:space="preserve">
+    <value>Без них создаются только сетки, для текстур рельефа из другого мода</value>
+  </data>
+  <data name="TerrainBorders" xml:space="preserve">
+    <value>Защищать границы ячеек</value>
+  </data>
+  <data name="TerrainBordersTip" xml:space="preserve">
+    <value>Убирает перепады на стыке ближнего и дальнего рельефа</value>
+  </data>
+  <data name="TerrainBake" xml:space="preserve">
+    <value>Запекать карты нормалей</value>
+  </data>
+  <data name="TerrainBakeTip" xml:space="preserve">
+    <value>Сохраняет вдали рельефность текстур земли</value>
+  </data>
+  <data name="TerrainSmall" xml:space="preserve">
+    <value>Меньше размер, грубее текстуры</value>
+  </data>
+  <data name="TerrainSmallTip" xml:space="preserve">
+    <value>DXT1 вместо BC7, если мало видеопамяти</value>
+  </data>
+  <data name="TerrainPickProgram" xml:space="preserve">
+    <value>Выберите xLODGenx64.exe</value>
+  </data>
+  <data name="TerrainGenerating" xml:space="preserve">
+    <value>Создание рельефа в xLODGen…</value>
+  </data>
+  <data name="TerrainWorld" xml:space="preserve">
+    <value>Создание рельефа: {0}…</value>
+  </data>
+  <data name="TerrainOpen" xml:space="preserve">
+    <value>Открыт xLODGen. Он сохранит настройки, когда вы нажмёте Generate. Закройте его по завершении…</value>
+  </data>
+  <data name="TerrainNoticeIntro" xml:space="preserve">
+    <value>Файлов LOD в моде: {0}. xLODGen сообщил, или ему не показано:</value>
   </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>Получить {0}</value>

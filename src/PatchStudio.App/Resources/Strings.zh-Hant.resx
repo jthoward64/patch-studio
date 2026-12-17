@@ -5113,7 +5113,7 @@
     <value>選擇 DynDOLODx64.exe</value>
   </data>
   <data name="LodPreparing" xml:space="preserve">
-    <value>正在準備 DynDOLOD…</value>
+    <value>正在準備產生 LOD…</value>
   </data>
   <data name="LodTextures" xml:space="preserve">
     <value>正在用 TexGen 產生 LOD 貼圖…</value>
@@ -5128,13 +5128,13 @@
     <value>正在將 LOD 檔案新增到模組…</value>
   </data>
   <data name="LodNoWine" xml:space="preserve">
-    <value>DynDOLOD 需要 Wine。請安裝 Flatpak {0}</value>
+    <value>產生 LOD 需要 Wine。請安裝 Flatpak {0}</value>
   </data>
   <data name="LodNoTexGen" xml:space="preserve">
     <value>DynDOLOD 旁邊沒有 TexGenx64.exe。請安裝 DynDOLOD 的全部檔案</value>
   </data>
   <data name="LodRunning" xml:space="preserve">
-    <value>DynDOLOD 已在另一個 PatchStudio 中執行</value>
+    <value>另一個 PatchStudio 正在產生 LOD</value>
   </data>
   <data name="LodStopped" xml:space="preserve">
     <value>LOD 產生在完成前停止</value>
@@ -5162,6 +5162,81 @@
   </data>
   <data name="LodStop" xml:space="preserve">
     <value>停止(_S)</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>新增 xLODGen 圖層…</value>
+  </data>
+  <data name="TerrainAddTip" xml:space="preserve">
+    <value>為模組清單中的世界產生遠景地形 (LOD) 並放入新圖層</value>
+  </data>
+  <data name="TerrainSettings" xml:space="preserve">
+    <value>xLODGen 設定…</value>
+  </data>
+  <data name="TerrainSetUp" xml:space="preserve">
+    <value>在 xLODGen 中設定…</value>
+  </data>
+  <data name="TerrainTitle" xml:space="preserve">
+    <value>xLODGen 設定</value>
+  </data>
+  <data name="TerrainIntro" xml:space="preserve">
+    <value>請將此圖層放在讀取地形的 DynDOLOD 圖層之下。如需更詳細的設定，請使用圖層選單中的「在 xLODGen 中設定」。</value>
+  </data>
+  <data name="TerrainLevel" xml:space="preserve">
+    <value>距離</value>
+  </data>
+  <data name="TerrainLevelName" xml:space="preserve">
+    <value>級別 {0}</value>
+  </data>
+  <data name="TerrainQuality" xml:space="preserve">
+    <value>網格簡化</value>
+  </data>
+  <data name="TerrainQualityTip" xml:space="preserve">
+    <value>越低越能保留地形形狀</value>
+  </data>
+  <data name="TerrainColor" xml:space="preserve">
+    <value>顏色紋理</value>
+  </data>
+  <data name="TerrainNormal" xml:space="preserve">
+    <value>法線紋理</value>
+  </data>
+  <data name="TerrainTextures" xml:space="preserve">
+    <value>紋理</value>
+  </data>
+  <data name="TerrainTexturesTip" xml:space="preserve">
+    <value>關閉時只產生網格，用於地形紋理來自其他模組的情況</value>
+  </data>
+  <data name="TerrainBorders" xml:space="preserve">
+    <value>保護單元格邊界</value>
+  </data>
+  <data name="TerrainBordersTip" xml:space="preserve">
+    <value>避免近處與遠處地形交界處出現斷層</value>
+  </data>
+  <data name="TerrainBake" xml:space="preserve">
+    <value>烘焙法線貼圖</value>
+  </data>
+  <data name="TerrainBakeTip" xml:space="preserve">
+    <value>在遠處保留地面紋理的起伏</value>
+  </data>
+  <data name="TerrainSmall" xml:space="preserve">
+    <value>更小但更粗糙的紋理</value>
+  </data>
+  <data name="TerrainSmallTip" xml:space="preserve">
+    <value>以 DXT1 取代 BC7，適合顯示記憶體較少的情況</value>
+  </data>
+  <data name="TerrainPickProgram" xml:space="preserve">
+    <value>選擇 xLODGenx64.exe</value>
+  </data>
+  <data name="TerrainGenerating" xml:space="preserve">
+    <value>正在用 xLODGen 產生地形…</value>
+  </data>
+  <data name="TerrainWorld" xml:space="preserve">
+    <value>正在產生 {0} 的地形…</value>
+  </data>
+  <data name="TerrainOpen" xml:space="preserve">
+    <value>xLODGen 已開啟。按下 Generate 後會儲存你的設定。完成後請關閉…</value>
+  </data>
+  <data name="TerrainNoticeIntro" xml:space="preserve">
+    <value>模組中的 LOD 檔案：{0}。xLODGen 回報了以下內容，或未向其顯示：</value>
   </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>取得 {0}</value>

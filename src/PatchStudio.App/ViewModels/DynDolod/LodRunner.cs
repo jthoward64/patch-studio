@@ -14,59 +14,16 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.DynDolod;
 
-/// <summary>Adds DynDOLOD layers to a project, changes their settings, and runs TexGen and DynDOLOD for them.</summary>
-/// <param name="session">The open project; null while it opens.</param>
-/// <param name="change">Runs a change to the project.</param>
-/// <param name="builds">Runs it into the project's mod.</param>
-/// <param name="questions">What it asks the user.</param>
-/// <param name="setup">What it runs with.</param>
-/// <param name="downloads">As <see cref="ToolProgramViewModel"/> takes it.</param>
-internal sealed class LodRunner(
-    Func<ProjectSession?> session,
-    Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
-    LayerBuilds builds,
-    LodQuestions questions,
-    Func<LodSetup> setup,
-    Func<PatchStudio.Tools.ToolDownloads> downloads)
+/// <summary>What the layers for far away have in common.</summary>
+internal static class LodRunner
 {
-    /// <summary>Whether DynDOLOD layers can be made for the project's game.</summary>
+    /// <summary>Whether they can be made for the project's game.</summary>
     public static bool Makes(ProjectSession open) => open.Records.Data.Source.Release is GameRelease.SkyrimSE or GameRelease.SkyrimSEGog;
 
-    /// <summary>Asks for the settings, then adds a layer with them.</summary>
-    public async Task AddAsync()
-    {
-        if (await ChosenAsync(LodSettings.Default).ConfigureAwait(true) is { } settings)
-        {
-            await change((s, p) => s.Edit(
-                project => LayerOperations.Add(project, new RulesLayer(LayerOperations.NewId(project), "DynDOLOD", EspWriter.Id) { Lod = settings }), p)).ConfigureAwait(true);
-        }
-    }
-
-    /// <summary>Asks again for the settings of a layer.</summary>
-    public async Task ChooseAsync(string layer)
-    {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Lod is { } before && await ChosenAsync(before).ConfigureAwait(true) is { } settings && settings != before)
-        {
-            await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, settings), p)).ConfigureAwait(true);
-        }
-    }
-
-    /// <summary>Runs TexGen and DynDOLOD for a layer with no window shown.</summary>
-    /// <param name="layer">The layer's ID.</param>
-    public Task BuildAsync(string layer) => RunAsync(layer, (maker, mod, progress, cancel) => Made(maker.Run(layer, mod, progress, cancel)));
-
-    /// <summary>Opens TexGen and DynDOLOD for the user to set a layer up, and takes their settings and what they made.</summary>
-    /// <param name="layer">The layer's ID.</param>
-    public Task SetUpAsync(string layer) => RunAsync(layer, (maker, mod, progress, cancel) =>
-    {
-        var (settings, outcome) = maker.SetUp(layer, mod, progress, cancel);
-        return (outcome is null ? new LayerMade(null) : Made(outcome)) with { Edit = project => LayerOperations.Choose(project, layer, settings) };
-    });
-
-    /// <summary>How each enabled DynDOLOD layer stands, by ID.</summary>
+    /// <summary>How each enabled one stands, by ID.</summary>
     /// <remarks>Reads the files it built and the modlist's; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
-        open.Project.Enabled(open.LayerOrder).Where(l => l.Lod is not null).ToDictionary(l => l.Id, l => StateOf(l, LodStatus.Of(open, l)), StringComparer.Ordinal);
+        open.Project.Enabled(open.LayerOrder).Where(l => l.Lod is not null || l.Terrain is not null).ToDictionary(l => l.Id, l => StateOf(l, LodStatus.Of(open, l)), StringComparer.Ordinal);
 
     private static LayerBuild StateOf(RulesLayer layer, LodStatus status) => LayerBuild.Of(
         status.Built is { } built ? Formats.Format(Formats.PandoraDetail, layer.Run!.Ran.LocalDateTime, built.Files) : null,
@@ -77,14 +34,93 @@ internal sealed class LodRunner(
             (status.Built?.Broken ?? false, Strings.PgPatcherOutOfDate, Strings.LodBroken),
             (status.Built?.Edited is not null, Strings.PgPatcherEdited, status.Built?.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
         ]);
+}
 
-    private static LayerMade Made(LodOutcome outcome)
+/// <summary>Runs one kind of layer for far away.</summary>
+/// <typeparam name="TSettings">What such a layer sets.</typeparam>
+/// <typeparam name="TProgram">The program.</typeparam>
+/// <param name="session">The open project; null while it opens.</param>
+/// <param name="change">Runs a change to the project.</param>
+/// <param name="builds">Runs it into the project's mod.</param>
+/// <param name="questions">What it asks the user.</param>
+/// <param name="setup">What it runs with.</param>
+/// <param name="downloads">As <see cref="ToolProgramViewModel"/> takes it.</param>
+internal abstract class LodRunner<TSettings, TProgram>(
+    Func<ProjectSession?> session,
+    Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
+    LayerBuilds builds,
+    LodQuestions questions,
+    Func<LodSetup> setup,
+    Func<PatchStudio.Tools.ToolDownloads> downloads) : ILodRunner
+    where TSettings : class
+    where TProgram : class
+{
+    /// <summary>The program's name, which a new layer gets.</summary>
+    protected abstract string Name { get; }
+
+    /// <summary>What the window that asks for the program says, the file it wants, and its page.</summary>
+    protected abstract (string Title, string File, Uri Page) Wanted { get; }
+
+    /// <summary>What says how many files it made, before what it reported.</summary>
+    protected abstract System.Text.CompositeFormat Reported { get; }
+
+    /// <inheritdoc/>
+    public async Task AddAsync()
     {
-        string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.LodLeftOut, m)), .. outcome.Errors];
-        return new(outcome.Step, lines.Length == 0 ? null : new(Strings.LodNoticeTitle, Formats.Format(Formats.LodNoticeIntro, outcome.Files), lines));
+        if (await ChosenAsync(null).ConfigureAwait(true) is { } settings)
+        {
+            await change((s, p) => s.Edit(project => LayerOperations.Add(project, Set(new RulesLayer(LayerOperations.NewId(project), Name, EspWriter.Id), settings)), p)).ConfigureAwait(true);
+        }
     }
 
-    private async Task RunAsync(string layer, Func<LodMaker, string, IProgress<LodStage>, CancellationToken, LayerMade> run)
+    /// <inheritdoc/>
+    public async Task ChooseAsync(string layer)
+    {
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } found && Of(found) is { } before && await ChosenAsync(before).ConfigureAwait(true) is { } settings && !settings.Equals(before))
+        {
+            await change((s, p) => s.Edit(project => Choose(project, layer, settings), p)).ConfigureAwait(true);
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task BuildAsync(string layer) => RunAsync(layer, (run, mod, progress, cancel) => Made(Run(run, layer, mod, progress, cancel)));
+
+    /// <inheritdoc/>
+    public Task SetUpAsync(string layer) => RunAsync(layer, (run, mod, progress, cancel) =>
+    {
+        var (settings, outcome) = SetUp(run, layer, mod, progress, cancel);
+        return (outcome is null ? new LayerMade(null) : Made(outcome)) with { Edit = project => Choose(project, layer, settings) };
+    });
+
+    /// <summary>What a layer sets; null when it is of another kind.</summary>
+    protected abstract TSettings? Of(RulesLayer layer);
+
+    protected abstract RulesLayer Set(RulesLayer layer, TSettings settings);
+
+    protected abstract Project Choose(Project project, string layer, TSettings settings);
+
+    protected abstract TProgram? Find(LodSetup setup);
+
+    /// <summary>Keeps the program the user chose.</summary>
+    protected abstract TProgram Keep(LodSetup setup, string path);
+
+    /// <summary>Asks the user for settings; null when they do not go on.</summary>
+    /// <param name="open">The project.</param>
+    /// <param name="program">The program.</param>
+    /// <param name="before">What the layer sets so far; null for a new one.</param>
+    protected abstract Task<TSettings?> AskAsync(ProjectSession open, TProgram program, TSettings? before);
+
+    protected abstract LodOutcome Run(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel);
+
+    protected abstract (TSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel);
+
+    private LayerMade Made(LodOutcome outcome)
+    {
+        string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.LodLeftOut, m)), .. outcome.Errors];
+        return new(outcome.Step, lines.Length == 0 ? null : new(Strings.LodNoticeTitle, Formats.Format(Reported, outcome.Files), lines));
+    }
+
+    private async Task RunAsync(string layer, Func<With, string, IProgress<LodProgress>, CancellationToken, LayerMade> run)
     {
         if (await ProgramAsync().ConfigureAwait(true) is not { } program)
         {
@@ -93,7 +129,7 @@ internal sealed class LodRunner(
         var with = setup();
         await builds.RunAsync(
             layer,
-            (open, mod, progress, cancel) => run(new LodMaker(open, program, with.Cache, with.Host, q => Ask(q, cancel)), mod, new Stages(progress), cancel),
+            (open, mod, progress, cancel) => run(new(open, program, with, q => Ask(q, cancel)), mod, new Stages(progress), cancel),
             failed => failed is LodFailedException making ? LodText.Of(making) : null).ConfigureAwait(true);
     }
 
@@ -101,34 +137,29 @@ internal sealed class LodRunner(
     private string? Ask(LodQuestion question, CancellationToken cancel) =>
         Observable.Start(async () => await questions.Message.Handle(question).ConfigureAwait(true), RxSchedulers.MainThreadScheduler).SelectMany(a => a).ToTask(cancel).GetAwaiter().GetResult();
 
-    private async Task<LodSettings?> ChosenAsync(LodSettings before)
-    {
-        if (session() is not { } open || await ProgramAsync().ConfigureAwait(true) is not { } program)
-        {
-            return null;
-        }
-        var asked = await Task.Run(() => new LodViewModel(program.Preset(), program.Worlds(open.Records.Data), before)).ConfigureAwait(true);
-        return await questions.Settings.Handle(asked).ConfigureAwait(true) ? asked.Settings : null;
-    }
+    private async Task<TSettings?> ChosenAsync(TSettings? before) =>
+        session() is { } open && await ProgramAsync().ConfigureAwait(true) is { } program ? await AskAsync(open, program, before).ConfigureAwait(true) : null;
 
-    private async Task<LodProgram?> ProgramAsync()
+    private async Task<TProgram?> ProgramAsync()
     {
         var known = setup();
-        if (await Task.Run(known.Find).ConfigureAwait(true) is { } found)
+        if (await Task.Run(() => Find(known)).ConfigureAwait(true) is { } found)
         {
             return found;
         }
-        using var asked = new ToolProgramViewModel("DynDOLOD", Strings.LodPickProgram, LodProgram.FileName, new("https://dyndolod.info/"), null, downloads());
-        if (await questions.Program.Handle(asked).ConfigureAwait(true) is not { } path)
-        {
-            return null;
-        }
-        known.Programs.Keep(path);
-        return new(path);
+        using var asked = new ToolProgramViewModel(Name, Wanted.Title, Wanted.File, Wanted.Page, null, downloads());
+        return await questions.Program.Handle(asked).ConfigureAwait(true) is { } path ? Keep(known, path) : null;
     }
 
-    private sealed class Stages(IProgress<(string, double?)> progress) : IProgress<LodStage>
+    /// <summary>What a run is made with.</summary>
+    /// <param name="Open">The project.</param>
+    /// <param name="Program">The program.</param>
+    /// <param name="Setup">The folder it runs in, and what runs it.</param>
+    /// <param name="Ask">Asks the user about a message.</param>
+    internal sealed record With(ProjectSession Open, TProgram Program, LodSetup Setup, Func<LodQuestion, string?> Ask);
+
+    private sealed class Stages(IProgress<(string, double?)> progress) : IProgress<LodProgress>
     {
-        public void Report(LodStage value) => progress.Report((LodText.Of(value), null));
+        public void Report(LodProgress value) => progress.Report((LodText.Of(value), value.Share));
     }
 }

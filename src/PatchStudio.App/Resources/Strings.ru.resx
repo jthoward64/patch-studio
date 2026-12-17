@@ -4560,4 +4560,10 @@
   <data name="SynthesisDeletedTitle" xml:space="preserve">
     <value>Удалённые файлы сохранены</value>
   </data>
+  <data name="ProblemLayerFileGone" xml:space="preserve">
+    <value>{0}: не записан, так как копия слоя отсутствует; запустите слой снова</value>
+  </data>
+  <data name="ProblemLayerFileChanged" xml:space="preserve">
+    <value>{0}: не записан, так как копия слоя изменилась после его запуска; запустите слой снова</value>
+  </data>
 </root>

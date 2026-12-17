@@ -1,0 +1,99 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Text.RegularExpressions;
+
+namespace PatchStudio.Core.Modlists;
+
+/// <summary>What the last export to a folder wrote, its marker read once, for the next to replace and remove.</summary>
+public sealed partial class ExportedFolder
+{
+    private readonly string _folder;
+    // by path, the content's SHA-256 for a file a layer held
+    private readonly Dictionary<string, string?> _listed;
+
+    private ExportedFolder(string folder, Dictionary<string, string?> listed) => (_folder, _listed) = (folder, listed);
+
+    /// <param name="folder">The export's folder, marked or not.</param>
+    public static ExportedFolder Read(string folder)
+    {
+        var marker = Path.Combine(folder, ExportedMods.Marker);
+        Dictionary<string, string?> listed = [with(StringComparer.OrdinalIgnoreCase)];
+        foreach (var line in File.Exists(marker) ? File.ReadLines(marker) : [])
+        {
+            var hashed = Hashed().Match(line);
+            var path = ExportedMods.Normal(hashed.Success ? line[..hashed.Index] : line);
+            if (path.Length > 0 && ExportedMods.Inside(path))
+            {
+                listed[path] = hashed.Success ? hashed.Groups[1].Value : null;
+            }
+        }
+        return new ExportedFolder(folder, listed);
+    }
+
+    /// <summary>The files, relative to the folder.</summary>
+    public IReadOnlySet<string> Files => _listed.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Whether the last export wrote the file.</summary>
+    /// <param name="relative">Relative to the folder.</param>
+    public bool Wrote(string relative) => _listed.ContainsKey(ExportedMods.Normal(relative));
+
+    /// <summary>The SHA-256 the file had as written; null when it is not known.</summary>
+    /// <param name="relative">Relative to the folder.</param>
+    public string? HashOf(string relative) => _listed.GetValueOrDefault(ExportedMods.Normal(relative));
+
+    /// <summary>Removes a file or folder the last export wrote at the path, so a file can replace a folder or the reverse.</summary>
+    /// <param name="relative">Relative to the folder.</param>
+    /// <returns>False when something no export wrote is in the way.</returns>
+    public bool ClearWay(string relative)
+    {
+        var path = Path.Combine(_folder, relative);
+        if (File.Exists(path))
+        {
+            if (!Wrote(relative))
+            {
+                return false;
+            }
+            File.Delete(path);
+        }
+        else if (Directory.Exists(path))
+        {
+            if (!Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories).All(f => Wrote(Path.GetRelativePath(_folder, f))))
+            {
+                return false;
+            }
+            Directory.Delete(path, recursive: true);
+        }
+        return true;
+    }
+
+    /// <summary>Lists what an export wrote; when it is complete, deletes what the last export wrote and this one did not.</summary>
+    /// <param name="written">Paths relative to the folder, each with its content's SHA-256 when that is known.</param>
+    /// <param name="complete">Every writer wrote; when one failed, its earlier files are kept and stay listed.</param>
+    public void Record(IEnumerable<KeyValuePair<string, string?>> written, bool complete)
+    {
+        Dictionary<string, string?> kept = [with(StringComparer.OrdinalIgnoreCase)];
+        foreach (var (path, hash) in written)
+        {
+            kept[ExportedMods.Normal(path)] = hash;
+        }
+        foreach (var (earlier, hash) in _listed.Where(f => !kept.ContainsKey(f.Key)).ToList())
+        {
+            var path = Path.Combine(_folder, earlier);
+            if (complete)
+            {
+                File.Delete(path);
+            }
+            else if (File.Exists(path))
+            {
+                kept[earlier] = hash;
+            }
+        }
+        Directory.CreateDirectory(_folder);
+        File.WriteAllLines(Path.Combine(_folder, ExportedMods.Marker), kept.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => f.Value is { } hash ? $"{f.Key}\t{hash}" : f.Key));
+    }
+
+    // a path with a tab of its own is not mistaken for one with a hash
+    [GeneratedRegex("\t([0-9a-f]{64})$")]
+    private static partial Regex Hashed();
+}

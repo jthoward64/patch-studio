@@ -5,7 +5,7 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
-using PatchStudio.Core.Projects;
+using Shouldly;
 
 namespace PatchStudio.Core.Tests.Export;
 
@@ -17,15 +17,23 @@ internal static class ExportedTo
     {
         var output = new MemoryFiles();
         var result = Exporter.Export(plan, records, modlist, output, nameOf);
-        LayerFiles.Write(output.Files, folder);
+        foreach (var (path, content) in output.Files)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(folder, path))!);
+            File.WriteAllBytes(Path.Combine(folder, path), content);
+        }
         return result;
     }
 
     public static ExportResult Folder(ProjectSession session, ExportFormat format, string folder)
     {
-        var output = new MemoryFiles();
+        var output = new OutputFiles();
         var result = session.Export(format, output);
-        LayerFiles.Write(output.Files, folder);
+        foreach (var path in output.Paths)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(folder, path))!);
+            output.CopyTo(path, Path.Combine(folder, path)).ShouldBeNull();
+        }
         return result;
     }
 }

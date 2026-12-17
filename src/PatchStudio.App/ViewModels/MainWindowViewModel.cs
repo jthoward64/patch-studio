@@ -448,7 +448,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     }
 
     private ProjectViewModel ProjectFor(string? path, Project project, bool readOnly, Modlist? modlist, Project? saved = null) =>
-        new(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved);
+        new(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit, Layers = _data.Layers }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved);
 
     private async Task ImportAsync()
     {
@@ -602,11 +602,13 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             return;
         }
-        if (!(await Task.Run(() => ProjectArchive.Read(zip)).ConfigureAwait(true)).TryGet(out var loaded, out var problem))
+        if (!(await Task.Run(() => ProjectArchive.Read(zip, session.LayerRoot)).ConfigureAwait(true)).TryGet(out var loaded, out var problem))
         {
             Status = new(ProblemText.Of(problem), StatusTone.Error);
             return;
         }
+        // those of the layers taken in stay
+        using var files = LayerHolds.Of(loaded.Project);
         var asked = new ImportLayersViewModel(
             loaded.Project, session.Modlist.Release, target => WriterText.Target(target, session.Writers));
         if (await AskImportLayers.Handle(asked).ConfigureAwait(true) && Project == project)

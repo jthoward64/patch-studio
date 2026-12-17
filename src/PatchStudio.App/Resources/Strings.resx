@@ -4611,4 +4611,10 @@
   <data name="SynthesisDeletedTitle" xml:space="preserve">
     <value>Deleted Files Kept</value>
   </data>
+  <data name="ProblemLayerFileGone" xml:space="preserve">
+    <value>{0}: not written, its layer's copy is gone; run the layer again</value>
+  </data>
+  <data name="ProblemLayerFileChanged" xml:space="preserve">
+    <value>{0}: not written, its layer's copy changed since the layer ran; run the layer again</value>
+  </data>
 </root>

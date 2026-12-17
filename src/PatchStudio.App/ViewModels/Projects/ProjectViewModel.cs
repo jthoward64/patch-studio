@@ -33,6 +33,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly Task<ProjectSession>? _session;
     private readonly CompositeDisposable _subscriptions = [];
     private bool _disposed;
+    // what the project opened with, held before its session does and until whatever takes it over does
+    [SuppressMessage("Usage", "CA2213", Justification = "Dispose lets go of it off the UI thread")]
+    private readonly LayerHolds _files;
     // what a change replayed to; null once the frameworks read the framework layers again, when any record may show otherwise
     private readonly Subject<ReplayResult?> _changed = new();
     // the records each framework rebuild may show otherwise, null for any
@@ -75,6 +78,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Path = path;
         Project = project;
         Saved = saved ?? project;
+        _files = LayerHolds.Of(project);
         NewerVersion = readOnly;
         ModlistId = modlist?.Id;
         ReadOnly = readOnly || modlist is null;
@@ -309,6 +313,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     public void MarkSaved(Project saved)
     {
         Saved = saved;
+        if (Session is { } open)
+        {
+            open.Folder = Path;
+        }
         IsDirty = Session is { } session ? !session.SameAs(saved) : !ReferenceEquals(Project, saved);
         this.RaisePropertyChanged(nameof(DisplayName));
     }
@@ -581,6 +589,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Panels?.Dispose();
         Records?.Dispose();
         Layers.Dispose();
+        var session = Session;
+        // gigabytes may go
+        _ = Task.Run(() =>
+        {
+            session?.Close();
+            _files.Dispose();
+        });
     }
 
     [SuppressMessage("Design", "CA1031", Justification = "The session is open whatever filling the views does; a failure there is shown, not left in an unobserved task")]
@@ -588,6 +603,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     {
         if (_disposed)
         {
+            if (opened.IsCompletedSuccessfully)
+            {
+                opened.Result.Close();
+            }
             return null;
         }
         Opening = null;
@@ -598,6 +617,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         Session = opened.Result;
         var session = Session;
+        session.Folder = Path;
         _awaitingFrameworks = session.FrameworksPending ? null : [];
         _subscriptions.Add(Observable.FromEventPattern(h => session.Rebuilt += h, h => session.Rebuilt -= h)
             .ObserveOn(RxSchedulers.MainThreadScheduler)

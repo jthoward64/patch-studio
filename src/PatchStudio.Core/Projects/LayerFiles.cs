@@ -1,40 +1,135 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
+using System.Runtime.ExceptionServices;
+using PatchStudio.Contract;
+
 namespace PatchStudio.Core.Projects;
 
-/// <summary>Files a generated layer holds besides records, kept in a folder laid out like the data folder.</summary>
-public static class LayerFiles
+/// <summary>The files a generated layer holds besides records: a list of them by their path in the data folder, their content left on disk.</summary>
+/// <param name="list">The files, by path with forward slashes.</param>
+/// <param name="content">Where they are; null for none.</param>
+public sealed class LayerFiles(IReadOnlyDictionary<string, LayerFile> list, ILayerContent? content) : IEquatable<LayerFiles>
 {
-    /// <summary>Writes each file under its data path; a path leading out of the data folder is left out.</summary>
-    /// <returns>The paths written.</returns>
-    public static IReadOnlyList<string> Write(IReadOnlyDictionary<string, byte[]> files, Contract.IWrittenFiles output)
-    {
-        ArgumentNullException.ThrowIfNull(files);
-        ArgumentNullException.ThrowIfNull(output);
-        List<string> written = [];
-        foreach (var (path, bytes) in files.Where(f => Export.MemoryFiles.Inside(f.Key)))
-        {
-            output.Write(path, bytes);
-            written.Add(path);
-        }
-        return written;
-    }
+    private const int AtOnce = 8;
 
-    /// <summary>Writes each file under its data path into the folder; a path leading out of the folder is left out.</summary>
-    public static void Write(IReadOnlyDictionary<string, byte[]> files, string folder)
+    public static LayerFiles None { get; } = new(new Dictionary<string, LayerFile>(), null);
+
+    public IReadOnlyDictionary<string, LayerFile> List => list;
+
+    public int Count => list.Count;
+
+    /// <summary>Where the files are; null for none.</summary>
+    public ILayerContent? Content => content;
+
+    /// <summary>Takes files a run wrote into a new layer's folder, reading each once; a path leading out of the data folder is left out.</summary>
+    /// <param name="written">Where each is on disk, by its path in the data folder.</param>
+    /// <param name="own">The folder of those the run wrote itself, which are moved; any other is copied.</param>
+    /// <param name="folder">The layer's folder, empty.</param>
+    /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
+    public static LayerFiles Take(IReadOnlyDictionary<string, string> written, string own, LayerFolder folder, CancellationToken cancel = default)
     {
-        ArgumentNullException.ThrowIfNull(files);
-        foreach (var (path, bytes) in files.Where(f => Export.MemoryFiles.Inside(f.Key)))
+        ArgumentNullException.ThrowIfNull(written);
+        ArgumentNullException.ThrowIfNull(folder);
+        var (root, mine) = (folder.Location, Path.GetFullPath(own) + Path.DirectorySeparatorChar);
+        ConcurrentDictionary<string, LayerFile> taken = new(StringComparer.OrdinalIgnoreCase);
+        Each(written.Where(w => Export.MemoryFiles.Inside(w.Key)), file =>
         {
-            var target = Path.Combine(folder, path.Replace('\\', '/'));
+            var (path, target) = (file.Key.Replace('\\', '/'), Path.Combine(root, file.Key.Replace('\\', '/')));
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.WriteAllBytes(target, bytes);
+            if (Path.GetFullPath(file.Value).StartsWith(mine, StringComparison.Ordinal))
+            {
+                File.Move(file.Value, target);
+            }
+            else
+            {
+                File.Copy(file.Value, target);
+            }
+            Writable(target);
+            taken[path] = LayerFile.Of(target);
+        }, cancel);
+        return taken.IsEmpty ? None : new LayerFiles(taken.ToDictionary(StringComparer.OrdinalIgnoreCase), folder);
+    }
+
+    /// <summary>Opens a file to read it.</summary>
+    /// <returns>As <see cref="ILayerContent.Read"/>; <see cref="LayerFileGone"/> for a file not listed.</returns>
+    public Result<Stream> Open(string path) => Read<Stream>(path, File.OpenRead);
+
+    /// <summary>Copies a file over the target, with its time.</summary>
+    /// <returns>Why it could not be, as <see cref="Open"/>; null once it is.</returns>
+    public Problem? CopyTo(string path, string target)
+    {
+        var copied = Read(path, real =>
+        {
+            File.Copy(real, target, overwrite: true);
+            Writable(target);
+            File.SetLastWriteTimeUtc(target, list[path].Written);
+            return new FileInfo(target).Length == list[path].Size;
+        });
+        return !copied.TryGet(out var whole, out var problem) ? problem : whole ? null : new LayerFileChanged(path);
+    }
+
+    /// <summary>Keeps the files' content until disposed; null for none.</summary>
+    public IDisposable? Hold() => content?.Hold();
+
+    /// <summary>Puts the files into a project's folder, where they are from then on: renamed there when they can be, else copied, each copy read back. One
+    /// gone or changed is left out, and reads as gone.</summary>
+    /// <param name="target">The folder for them, whose parent exists.</param>
+    internal void KeepAt(string target)
+    {
+        if (content is not LayerFolder folder || folder.Location == target || (!Directory.Exists(target) && folder.MoveTo(target)))
+        {
+            return;
+        }
+        Directory.CreateDirectory(target);
+        Each(list.Where(f => !f.Value.Is(Path.Combine(target, f.Key))), file =>
+        {
+            var copy = Path.Combine(target, file.Key);
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            if (CopyTo(file.Key, copy) is not null || LayerFile.HashOf(copy) == file.Value.Sha256)
+            {
+                return;
+            }
+            File.Delete(copy);
+            if (Read(file.Key, LayerFile.HashOf).TryGet(out var hash, out _) && hash == file.Value.Sha256)
+            {
+                throw new IOException($"The copy of {file.Key} at {copy} is not what was copied");
+            }
+        });
+        folder.Settle(target);
+    }
+
+    private Result<T> Read<T>(string path, Func<string, T> read) =>
+        content is not null && list.TryGetValue(path, out var file) ? content.Read(path, file, read) : new LayerFileGone(path);
+
+    // a copy of a read-only file is the layer's to replace and remove
+    private static void Writable(string path)
+    {
+        var file = new FileInfo(path);
+        if (file.IsReadOnly)
+        {
+            file.IsReadOnly = false;
         }
     }
 
-    /// <summary>The files under the folder by their path in it, with forward slashes; none when it does not exist.</summary>
-    public static IReadOnlyDictionary<string, byte[]> Read(string folder) =>
-        (Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories) : [])
-            .ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllBytes, StringComparer.OrdinalIgnoreCase);
+    private static void Each<T>(IEnumerable<KeyValuePair<string, T>> files, Action<KeyValuePair<string, T>> each, CancellationToken cancel = default)
+    {
+        try
+        {
+            Parallel.ForEach(files, new ParallelOptions { MaxDegreeOfParallelism = AtOnce, CancellationToken = cancel }, each);
+        }
+        catch (AggregateException failed)
+        {
+            ExceptionDispatchInfo.Throw(failed.InnerExceptions[0]);
+        }
+    }
+
+    /// <summary>Whether both list the same files; where they are does not count.</summary>
+    public bool Equals(LayerFiles? other) =>
+        ReferenceEquals(this, other) || (other is not null && Count == other.Count && list.All(f => other.List.TryGetValue(f.Key, out var same) && same == f.Value));
+
+    public override bool Equals(object? obj) => Equals(obj as LayerFiles);
+
+    public override int GetHashCode() => Count;
 }

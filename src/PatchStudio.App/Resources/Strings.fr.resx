@@ -4560,4 +4560,10 @@
   <data name="SynthesisDeletedTitle" xml:space="preserve">
     <value>Fichiers supprimés conservés</value>
   </data>
+  <data name="ProblemLayerFileGone" xml:space="preserve">
+    <value>{0} : non écrit, car la copie de son calque a disparu ; relancez le calque</value>
+  </data>
+  <data name="ProblemLayerFileChanged" xml:space="preserve">
+    <value>{0} : non écrit, car la copie de son calque a changé depuis son exécution ; relancez le calque</value>
+  </data>
 </root>

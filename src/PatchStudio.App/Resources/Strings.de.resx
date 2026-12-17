@@ -4560,4 +4560,10 @@
   <data name="SynthesisDeletedTitle" xml:space="preserve">
     <value>Gelöschte Dateien beibehalten</value>
   </data>
+  <data name="ProblemLayerFileGone" xml:space="preserve">
+    <value>{0}: nicht geschrieben, da die Kopie der Ebene fehlt; führen Sie die Ebene erneut aus</value>
+  </data>
+  <data name="ProblemLayerFileChanged" xml:space="preserve">
+    <value>{0}: nicht geschrieben, da sich die Kopie der Ebene seit deren Ausführung geändert hat; führen Sie die Ebene erneut aus</value>
+  </data>
 </root>

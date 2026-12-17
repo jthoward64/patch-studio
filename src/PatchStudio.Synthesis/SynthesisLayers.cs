@@ -83,7 +83,7 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
 
     /// <summary>Runs the patcher with the settings, as content for a new generated layer of the Plugin, or for the layer it ran into before: it starts
     /// from the enabled Plugin layers below written as its patch, over the modlist's files mounted as its data folder, and the files it writes there go
-    /// with the layer.</summary>
+    /// with the layer: they go with the process, or with the last hold on them.</summary>
     /// <param name="patcher">The patcher.</param>
     /// <param name="settings">Its settings as JSON; its defaults when empty.</param>
     /// <param name="again">The layer it ran into before, whose records keep their FormKeys; null for a first run.</param>
@@ -106,9 +106,11 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
         var inputs = session.NewLayerInputs(again);
         var allocator = StableAllocator.For(
             project, session.Modlist.Release, again, below.Plugin.EnumerateMajorRecords().Select(r => r.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Select(k => k.ID));
+        var files = LayerFolder.In(session.LayerRoot);
+        var made = false;
         try
         {
-            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, folder, allocator, below, changed, cancel);
+            using var output = SynthesisRun.Run(patcher.Assembly, session.Records.Data, folder, files, allocator, below, changed, cancel);
             if (output.Deleted.Count > 0)
             {
                 deleted?.Invoke(output.Deleted);
@@ -126,10 +128,15 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
                 remembered[WritesToDisk] = "true";
             }
             var run = new LayerRun(source.Generator, patcher.Version, remembered, DateTimeOffset.Now) { Inputs = inputs };
+            made = output.Written.Count > 0;
             return new GeneratedStep(source.Name, EspWriter.Id, run, actions) { Carried = stored, Files = output.Written };
         }
         finally
         {
+            if (!made)
+            {
+                files.Discard();
+            }
             if (Directory.Exists(folder))
             {
                 Directory.Delete(folder, recursive: true);

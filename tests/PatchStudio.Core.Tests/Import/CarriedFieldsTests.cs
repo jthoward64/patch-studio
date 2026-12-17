@@ -101,7 +101,7 @@ public sealed class CarriedFieldsTests
         ProjectArchive.Export(source, tree.Path("Source.zip"));
         var target = Project.Of([new CreateRecord("Armor", Made, "PS_Here")], "Target");
 
-        var merged = ProjectMerge.Merge(target, ProjectArchive.Read(tree.Path("Source.zip")).Unwrap().Project, new HashSet<string> { "g" }, GameRelease.SkyrimSE);
+        var merged = ProjectMerge.Merge(target, ProjectArchive.Read(tree.Path("Source.zip"), tree.Path("layers")).Unwrap().Project, new HashSet<string> { "g" }, GameRelease.SkyrimSE);
         ProjectFolder.Save(tree.Path("project"), merged);
         var loaded = ProjectFolder.Load(tree.Path("project")).Unwrap().Project;
 

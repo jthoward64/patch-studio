@@ -22,6 +22,9 @@ internal sealed class ProjectHistory(Project opened, int limit = ProjectHistory.
 
     public bool CanRedo => _undone.Count > 0;
 
+    /// <summary>Every layer the project holds now or that undo or redo can bring back.</summary>
+    public IEnumerable<RulesLayer> Layers => Current.Layers.Concat(_done.Concat(_undone).SelectMany(s => s.Layers));
+
     /// <summary>The latest step done, to tell it from one done since; null when there is none.</summary>
     public object? Latest => _done.Last?.Value;
 

@@ -18,18 +18,6 @@ public sealed class ProjectSaveTests
     private static readonly FormKey Boots = FormKey.Factory("000802:Base.esm");
 
     [Fact]
-    public void AStagingThatFailsPartwayIsTakenAwayAndLeavesNothingHeld()
-    {
-        using var tree = new TempTree();
-        var runs = tree.Dir("runs");
-        var layer = new RulesLayer("g", "G", EspWriter.Id) { Files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase) { ["a"] = [1], ["a/b"] = [2] } };
-
-        Should.Throw<IOException>(() => RunContents.Stage(runs, layer));
-
-        Directory.GetDirectories(runs).ShouldBeEmpty();
-    }
-
-    [Fact]
     public void SavingAgainWritesNothingAndAfterAnEditOnlyTheEditedLayersFileAndAfterARenameOnlyTheManifest()
     {
         using var tree = new TempTree();
@@ -99,12 +87,12 @@ public sealed class ProjectSaveTests
         var project = Generated();
         ProjectFolder.Save(path, project);
         var runs = Path.Combine(path, "runs");
-        var other = RunContents.Stage(runs, project.Layers.Single(l => l.Id == "run") with { Carried = [Stored(12)] });
+        using var other = RunContents.Stage(runs, project.Layers.Single(l => l.Id == "run") with { Carried = [Stored(12)] });
 
         ProjectFolder.Save(path, project with { Name = "Again" });
 
-        Directory.Exists(other.Folder).ShouldBeTrue();
-        RunContents.Place(runs, other);
+        Directory.Exists(other.Staging!.Path).ShouldBeTrue();
+        RunContents.Place(runs, other, files: true);
         Directory.Exists(Path.Combine(runs, other.Name)).ShouldBeTrue();
     }
 

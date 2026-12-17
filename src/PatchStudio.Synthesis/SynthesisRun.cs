@@ -15,6 +15,7 @@ using Mutagen.Bethesda.Synthesis.CLI;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Synthesis;
 
@@ -38,7 +39,7 @@ public sealed class SynthesisOutput(
     public IReadOnlyDictionary<FormKey, string> Defined => defined;
 
     /// <summary>The files besides records it wrote into the data folder, by their path there.</summary>
-    public IReadOnlyDictionary<string, byte[]> Written { get; private set; } = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+    public LayerFiles Written { get; private set; } = LayerFiles.None;
 
     /// <summary>The modlist's files it deleted from the data folder or moved away, by their path there; the modlist keeps them.</summary>
     public IReadOnlyList<string> Deleted { get; private set; } = [];
@@ -46,10 +47,10 @@ public sealed class SynthesisOutput(
     /// <summary>The record as the plugin it started from or else the load order gave it to the patcher; null when neither did.</summary>
     public IMajorRecordGetter? Before(FormKey form, Type getter) => below.TryGetValue(form, out var held) ? held : before(form, getter);
 
-    internal void TakeChanges()
+    internal void TakeChanges(string own, LayerFolder files, CancellationToken cancel)
     {
         var changes = modlist.Changes();
-        Written = changes.Written.ToDictionary(w => w.Key, w => File.ReadAllBytes(w.Value), StringComparer.OrdinalIgnoreCase);
+        Written = LayerFiles.Take(changes.Written, own, files, cancel);
         Deleted = changes.Deleted;
     }
 
@@ -63,9 +64,13 @@ public sealed class SynthesisOutput(
 /// <summary>Runs a Synthesis patcher in process on a modlist, over the modlist's files mounted as its data folder.</summary>
 public static class SynthesisRun
 {
+    // beside the layer's files, so taking what was written only renames it
+    private const string Copies = "written";
+
     /// <param name="patcher">The patcher.</param>
     /// <param name="data">The modlist's data.</param>
     /// <param name="folder">An empty folder for the run's own files; the caller removes it once the output is disposed.</param>
+    /// <param name="files">The layer's folder, empty, which takes the files it writes into its data folder.</param>
     /// <param name="allocator">Gives the records it creates FormKeys of the project's, those the last run created the same again.</param>
     /// <param name="below">The plugin the patcher starts from, which it then holds; an empty one when null.</param>
     /// <param name="changed">Told the modlist's own files whose size or time changed while it ran, by their path on disk, whether it ran to the end
@@ -74,18 +79,19 @@ public static class SynthesisRun
     /// <exception cref="VirtualFolder.MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the output owns the modlist's folder, or it is disposed when there is none")]
     public static SynthesisOutput Run(
-        PatcherAssembly patcher, GameData data, string folder, StableAllocator allocator, PluginBelow? below = null, Action<IReadOnlyList<string>>? changed = null,
+        PatcherAssembly patcher, GameData data, string folder, LayerFolder files, StableAllocator allocator, PluginBelow? below = null, Action<IReadOnlyList<string>>? changed = null,
         CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(patcher);
+        ArgumentNullException.ThrowIfNull(files);
         var run = typeof(SynthesisRun).GetMethod(nameof(Typed), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(patcher.ModSetter, patcher.ModGetter);
-        var modlist = ModlistFolder.Mount(data, folder);
+        var modlist = ModlistFolder.Mount(data, folder, files.Beside(Copies));
         try
         {
             var stamps = new FileStamps(modlist.Real);
             try
             {
-                return (SynthesisOutput)run.Invoke(null, [patcher, data, folder, modlist, allocator, below, cancel])!;
+                return (SynthesisOutput)run.Invoke(null, [patcher, data, folder, files, modlist, allocator, below, cancel])!;
             }
             finally
             {
@@ -107,7 +113,7 @@ public static class SynthesisRun
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the output owns the state and disposes it")]
     private static SynthesisOutput Typed<TModSetter, TModGetter>(
-        PatcherAssembly patcher, GameData data, string folder, ModlistFolder modlist, IFormKeyAllocator allocator, PluginBelow? below, CancellationToken cancel)
+        PatcherAssembly patcher, GameData data, string folder, LayerFolder files, ModlistFolder modlist, IFormKeyAllocator allocator, PluginBelow? below, CancellationToken cancel)
         where TModSetter : class, IContextMod<TModSetter, TModGetter>, TModGetter
         where TModGetter : class, IContextGetterMod<TModSetter, TModGetter>
     {
@@ -144,7 +150,7 @@ public static class SynthesisRun
         try
         {
             patcher.RunPatch.Invoke(null, [output.State]);
-            output.TakeChanges();
+            output.TakeChanges(files.Beside(Copies), files, cancel);
         }
         catch (TargetInvocationException thrown) when (thrown.InnerException is { } inner)
         {

@@ -22,7 +22,7 @@ internal static class LayerXml
                 Name("entry"), new XAttribute("record", m.Record.ToString()), m.Change is { } change ? ChangeXml.ToXml(change) : null))));
 
     /// <summary>A generated layer's content, as <c>runs/&lt;hash&gt;.xml</c> holds it.</summary>
-    public static XElement RunContentXml(RulesLayer layer) => new(Name("content"), Content(layer), layer.Run is { } run ? RunInputsXml.ToXml(run.Inputs) : null);
+    public static XElement RunContentXml(RulesLayer layer) => new(Name("content"), Content(layer), LayerFilesXml.ToXml(layer.Files), layer.Run is { } run ? RunInputsXml.ToXml(run.Inputs) : null);
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RulesLayer, string> Names = [];
 

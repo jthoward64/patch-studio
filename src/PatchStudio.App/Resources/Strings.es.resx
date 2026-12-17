@@ -4560,4 +4560,10 @@
   <data name="SynthesisDeletedTitle" xml:space="preserve">
     <value>Archivos borrados conservados</value>
   </data>
+  <data name="ProblemLayerFileGone" xml:space="preserve">
+    <value>{0}: no se escribió porque falta la copia de su capa; volver a ejecutar la capa</value>
+  </data>
+  <data name="ProblemLayerFileChanged" xml:space="preserve">
+    <value>{0}: no se escribió porque la copia de su capa cambió desde que se ejecutó; volver a ejecutar la capa</value>
+  </data>
 </root>

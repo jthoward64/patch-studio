@@ -27,9 +27,10 @@ public sealed class ModlistFolder : IDisposable
     public IEnumerable<string> Real => _files.Select(f => f.Real);
 
     /// <param name="data">The modlist's data.</param>
-    /// <param name="folder">The run's folder, which holds the mount and the content of files the run writes; the caller removes it.</param>
+    /// <param name="folder">The run's folder, which holds the mount; the caller removes it.</param>
+    /// <param name="copies">An empty folder for the content of files the run writes; the caller removes it.</param>
     /// <exception cref="MountException">It cannot be mounted.</exception>
-    public static ModlistFolder Mount(GameData data, string folder)
+    public static ModlistFolder Mount(GameData data, string folder, string copies)
     {
         ArgumentNullException.ThrowIfNull(data);
         List<(string Path, string Real)> files =
@@ -39,7 +40,7 @@ public sealed class ModlistFolder : IDisposable
         ];
         var mounted = MountedFolder.Mount(
             Path.Combine(AppContext.BaseDirectory, "PatchStudio.VirtualFolder.Helper" + (OperatingSystem.IsWindows() ? ".exe" : "")),
-            Directory.CreateDirectory(Path.Combine(folder, CacheFolder.Mounted)).FullName, Directory.CreateDirectory(Path.Combine(folder, "written")).FullName, files);
+            Directory.CreateDirectory(Path.Combine(folder, CacheFolder.Mounted)).FullName, copies, files);
         return new ModlistFolder(mounted, files);
     }
 

@@ -27,9 +27,18 @@ public sealed class SpriggitTests
         var session = Open(tree, master);
         session.Rename("Mine");
         session.Do([new AddRule(new Edit(cuirass.FormKey, new SetName("Plate")))]);
-        var output = new MemoryFiles();
+        var exported = new OutputFiles();
 
-        var text = session.Export(ExportFormat.Spriggit, output);
+        var text = session.Export(ExportFormat.Spriggit, exported);
+
+        var output = new MemoryFiles();
+        foreach (var path in exported.Paths)
+        {
+            using var content = exported.Open(path).Unwrap();
+            using var held = new MemoryStream();
+            content.CopyTo(held);
+            output.Write(path, held.ToArray());
+        }
 
         text.Problems.ShouldBeEmpty();
         text.Complete.ShouldBeTrue();
@@ -76,13 +85,16 @@ public sealed class SpriggitTests
         Spriggit(cli!, "serialize", "--InputPath", tree.Path("in/Mine.esp"), "--OutputPath", tree.Path("theirs"), "--GameRelease", release.ToString(),
             "--PackageName", "Spriggit.Yaml", "--PackageVersion", SpriggitText.Version);
 
-        var theirs = LayerFiles.Read(tree.Path("theirs"));
+        var theirs = Read(tree.Path("theirs"));
         output.Files.Keys.ShouldBe(theirs.Keys.Select(f => $"Mine.esp/{f}"), ignoreOrder: true);
         foreach (var (file, content) in theirs)
         {
             Lines(output.Read($"Mine.esp/{file}")!).ShouldBe(Lines(content), file);
         }
-        LayerFiles.Write(output.Files, tree.Path("ours"));
+        foreach (var (file, content) in output.Files)
+        {
+            tree.File($"ours/{file}", content);
+        }
         Spriggit(cli!, "deserialize", "--InputPath", tree.Path("ours/Mine.esp"), "--OutputPath", tree.Path("back/Mine.esp"));
         File.Exists(tree.Path("back/Mine.esp")).ShouldBeTrue();
         var again = new MemoryFiles();
@@ -94,6 +106,9 @@ public sealed class SpriggitTests
             Lines(content).ShouldBe(Lines(output.Read(file)!), file);
         }
     }
+
+    private static Dictionary<string, byte[]> Read(string folder) =>
+        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllBytes, StringComparer.OrdinalIgnoreCase);
 
     [Fact]
     public void SpriggitIsNoTargetALayerCanHaveOnlyAFormatThePluginIsExportedIn()

@@ -12,13 +12,32 @@ public static class ProjectArchive
     public const string Extension = ".patchstudio.zip";
 
     /// <summary>Writes the project as a zip holding its folder's files.</summary>
+    /// <exception cref="ProblemException">A file a layer holds is gone or changed, as <see cref="LayerFiles.Open"/> tells; the zip is as it was.</exception>
     public static void Export(Project project, string zip)
     {
+        ArgumentNullException.ThrowIfNull(project);
+        using var held = LayerHolds.Of(project);
         var folder = Directory.CreateTempSubdirectory("patchstudio-archive-").FullName;
         try
         {
-            ProjectFolder.Save(folder, project);
-            AtomicFile.Write(zip, stream => ZipFile.CreateFromDirectory(folder, stream));
+            ProjectFolder.Save(folder, project, files: false);
+            AtomicFile.Write(zip, stream =>
+            {
+                using var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);
+                foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+                {
+                    using var content = File.OpenRead(file);
+                    archive.Add(Path.GetRelativePath(folder, file).Replace('\\', '/'), content);
+                }
+                foreach (var (name, files) in project.Layers.Where(l => l.Files.Count > 0).Select(l => (LayerXml.ContentHash(l), l.Files)).DistinctBy(l => l.Item1))
+                {
+                    foreach (var (path, file) in files.List)
+                    {
+                        using var content = files.Open(path).Unwrap();
+                        archive.Add($"{ProjectFolder.RunsFolder}/{name}/files/{path}", content, file.Written);
+                    }
+                }
+            });
         }
         finally
         {
@@ -46,17 +65,30 @@ public static class ProjectArchive
     }
 
     /// <summary>The project a zip holds, read without keeping it anywhere, such as to bring some of its layers into another.</summary>
+    /// <param name="zip">The zip.</param>
+    /// <param name="root">Where the files its layers hold are put, which go with the process unless <see cref="LayerHolds"/> are taken and released
+    /// first.</param>
     /// <returns>A problem when the zip holds no project this version can read.</returns>
-    public static Result<LoadedProject> Read(string zip)
+    public static Result<LoadedProject> Read(string zip, string root)
     {
-        var folder = Directory.CreateTempSubdirectory("patchstudio-archive-").FullName;
-        try
+        using var staging = new StagingFolder(root);
+        // layers of the same content share its folder
+        Dictionary<string, LayerFolder> moved = [];
+        LayerFiles Moved(LayerFiles files)
         {
-            return Import(zip, folder);
+            if (files.Content is not LayerFolder folder)
+            {
+                return files;
+            }
+            if (!moved.TryGetValue(folder.Location, out var own))
+            {
+                moved[folder.Location] = own = LayerFolder.Of(folder.Location, root);
+            }
+            return new LayerFiles(files.List, own);
         }
-        finally
+        return Import(zip, Path.Combine(staging.Path, "project")).Map(loaded => loaded with
         {
-            Directory.Delete(folder, recursive: true);
-        }
+            Project = loaded.Project with { Layers = [.. loaded.Project.Layers.Select(l => l with { Files = Moved(l.Files) })] },
+        });
     }
 }

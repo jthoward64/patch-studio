@@ -106,6 +106,8 @@ internal sealed class SynthesisRunner(
             working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisRunning, source.Name), null, stop));
             var (ran, json) = (patcher, asked.Json);
             var step = await Task.Run(() => layers.Run(ran, json, again, c => changed = c, d => deleted = d, cancel.Token), cancel.Token).ConfigureAwait(true);
+            // until the layer holds them
+            using var files = step.Files.Hold();
             working.OnNext(null);
             var filesChanged = changed.Count > 0;
             await ShowChangedAsync(source, changed).ConfigureAwait(true);

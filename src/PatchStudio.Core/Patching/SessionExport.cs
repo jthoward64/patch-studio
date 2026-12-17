@@ -65,7 +65,7 @@ internal sealed class SessionExport
     /// <param name="format">How the Plugin target is written.</param>
     /// <param name="output">Where the files go.</param>
     /// <param name="layout">How the Plugin target lays its records out; null for one full plugin.</param>
-    public ExportResult Export(ExportFormat format, IWrittenFiles output, PluginLayout? layout = null)
+    public ExportResult Export(ExportFormat format, OutputFiles output, PluginLayout? layout = null)
     {
         var state = _state();
         var written = new MemoryFiles();
@@ -78,12 +78,8 @@ internal sealed class SessionExport
         {
             output.Write(path, bytes);
         }
-        var files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (path, bytes) in state.Project.Enabled(state.Frameworks.Order).SelectMany(l => l.Files))
-        {
-            files[path] = bytes;
-        }
-        return files.Count == 0 ? result : result with { Files = [.. result.Files, .. LayerFiles.Write(files, output).Except(result.Files, StringComparer.OrdinalIgnoreCase)] };
+        List<string> held = [.. state.Project.Enabled(state.Frameworks.Order).SelectMany(l => output.Add(l.Files))];
+        return held.Count == 0 ? result : result with { Files = [.. result.Files, .. held.Distinct(StringComparer.OrdinalIgnoreCase).Except(result.Files, StringComparer.OrdinalIgnoreCase)] };
     }
 
     /// <summary>The Edits written in memory as one plugin under <see cref="ProjectRecords.Plugin"/>, the project's own records among them at their own

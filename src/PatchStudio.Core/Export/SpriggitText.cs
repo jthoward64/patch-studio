@@ -51,10 +51,11 @@ public static class SpriggitText
                     problems.Add(new SpriggitFailed(plugin, failed));
                     continue;
                 }
-                foreach (var (path, bytes) in Projects.LayerFiles.Read(text))
+                foreach (var file in Directory.EnumerateFiles(text, "*", SearchOption.AllDirectories))
                 {
-                    output.Write($"{plugin}/{path}", bytes);
-                    texts.Add($"{plugin}/{path}");
+                    var path = $"{plugin}/{Path.GetRelativePath(text, file).Replace('\\', '/')}";
+                    output.Write(path, File.ReadAllBytes(file));
+                    texts.Add(path);
                 }
             }
         }

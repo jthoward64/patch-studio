@@ -70,6 +70,7 @@ public sealed class ProjectSession
         IProgress<RuntimeWork?>? working = null, InstalledOutput? output = null)
     {
         Installed = output;
+        LayerRoot = options?.Layers ?? LayerFolder.DefaultRoot;
         options ??= SessionOptions.Default;
         _synthesis = new SynthesisGenerator(options.SynthesisVersion);
         progress?.Report(OpenStage.ReadingRecordTypes);
@@ -129,6 +130,15 @@ public sealed class ProjectSession
             }));
         }
     }
+
+    /// <summary>The project's folder; null until it has one.</summary>
+    public string? Folder { get => Volatile.Read(ref field); set => Volatile.Write(ref field, value); }
+
+    /// <summary>Where files of layers made now are kept until the project is saved: in its folder once it has one, so saving only renames them.</summary>
+    public string LayerRoot => Folder is { } folder ? Path.Combine(folder, ProjectFolder.RunsFolder) : field;
+
+    /// <summary>Lets go of layers' files no project folder has; the session is not to be changed after.</summary>
+    public void Close() => _history.Close();
 
     public RecordResolver Records { get; }
 
@@ -828,7 +838,7 @@ public sealed class ProjectSession
     /// <param name="format">How the Plugin target is written.</param>
     /// <param name="output">Where the files go.</param>
     /// <param name="layout">How the Plugin target lays its records out; null for one full plugin.</param>
-    public ExportResult Export(ExportFormat format, IWrittenFiles output, PluginLayout? layout = null) => _export.Export(format, output, layout);
+    public ExportResult Export(ExportFormat format, OutputFiles output, PluginLayout? layout = null) => _export.Export(format, output, layout);
 
     /// <summary>What a plugin export would need of its plugins; null when the Plugin target writes nothing.</summary>
     public PluginShape? PluginShape() => _export.PluginShape();

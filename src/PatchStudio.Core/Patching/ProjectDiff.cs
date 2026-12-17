@@ -40,6 +40,9 @@ internal sealed class ProjectDiff
         _dismissals = EntryChanges<IReadOnlySet<string>>.Between(before.Dismissals, after.Dismissals);
     }
 
+    /// <summary>The layers the step changed, before and after it, without their rules.</summary>
+    public IEnumerable<RulesLayer> Layers => _layers.SelectMany(c => new[] { c.Before, c.After }).OfType<RulesLayer>();
+
     public static ProjectDiff Between(Project before, Project after) => new(before, after);
 
     /// <summary>The project before the step, from the one after it.</summary>

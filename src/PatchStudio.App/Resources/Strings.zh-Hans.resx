@@ -4560,4 +4560,10 @@
   <data name="SynthesisDeletedTitle" xml:space="preserve">
     <value>已保留被删除的文件</value>
   </data>
+  <data name="ProblemLayerFileGone" xml:space="preserve">
+    <value>{0}：未写入，因为其图层的副本已不存在；请重新运行该图层</value>
+  </data>
+  <data name="ProblemLayerFileChanged" xml:space="preserve">
+    <value>{0}：未写入，因为其图层的副本在运行后已更改；请重新运行该图层</value>
+  </data>
 </root>

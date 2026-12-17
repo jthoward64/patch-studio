@@ -4560,4 +4560,10 @@
   <data name="SynthesisDeletedTitle" xml:space="preserve">
     <value>削除されたファイルは残っています</value>
   </data>
+  <data name="ProblemLayerFileGone" xml:space="preserve">
+    <value>{0}：レイヤーのコピーがなくなっているため、書き込みませんでした。レイヤーを再実行してください</value>
+  </data>
+  <data name="ProblemLayerFileChanged" xml:space="preserve">
+    <value>{0}：レイヤーの実行後にコピーが変更されたため、書き込みませんでした。レイヤーを再実行してください</value>
+  </data>
 </root>

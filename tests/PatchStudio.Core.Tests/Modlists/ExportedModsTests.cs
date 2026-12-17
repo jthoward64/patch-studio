@@ -16,7 +16,7 @@ public sealed class ExportedModsTests
         tree.File($"out/{ExportedMods.Marker}", "Old.ini\n");
         tree.File("out/New.esp", "");
 
-        ExportedMods.Record(tree.Path("out"), ["New.esp"], complete: false);
+        ExportedFolder.Read(tree.Path("out")).Record([new("New.esp", null)], complete: false);
 
         File.Exists(tree.Path("out/Old.ini")).ShouldBeTrue();
         ExportedMods.Listed(tree.Path("out")).Order(StringComparer.Ordinal).ShouldBe(["New.esp", "Old.ini"]);
@@ -29,7 +29,7 @@ public sealed class ExportedModsTests
         tree.File("out/MyPatch.esp", "new");
         tree.File($"out/{ExportedMods.Marker}", "mypatch.esp\n");
 
-        ExportedMods.Record(tree.Path("out"), ["MyPatch.esp"], complete: true);
+        ExportedFolder.Read(tree.Path("out")).Record([new("MyPatch.esp", null)], complete: true);
 
         File.Exists(tree.Path("out/MyPatch.esp")).ShouldBeTrue();
     }
@@ -42,8 +42,8 @@ public sealed class ExportedModsTests
         tree.File("out/Theirs.esp/notes.txt", "");
         tree.File($"out/{ExportedMods.Marker}", "Patch.esp\n");
 
-        ExportedMods.ClearWay(tree.Path("out"), "Patch.esp").ShouldBeTrue();
-        ExportedMods.ClearWay(tree.Path("out"), "Theirs.esp").ShouldBeFalse();
+        ExportedFolder.Read(tree.Path("out")).ClearWay("Patch.esp").ShouldBeTrue();
+        ExportedFolder.Read(tree.Path("out")).ClearWay("Theirs.esp").ShouldBeFalse();
 
         File.Exists(tree.Path("out/Patch.esp")).ShouldBeFalse();
         Directory.Exists(tree.Path("out/Theirs.esp")).ShouldBeTrue();

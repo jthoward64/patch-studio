@@ -14,7 +14,7 @@ public static class ProjectFolder
 
     private const string LayersFolder = "layers";
 
-    private const string RunsFolder = "runs";
+    internal const string RunsFolder = "runs";
 
     private const string IdsFile = "ids.xml";
 
@@ -82,7 +82,7 @@ public static class ProjectFolder
             {
                 return new UnreadablePart(file, DocumentPart.ProjectAction);
             }
-            var whole = LayerXml.ContentOf(loaded.Root) is { } held ? layer with { Files = LayerFiles.Read(FilesPath(RunPath(folder, held))) } : layer;
+            var whole = LayerXml.ContentOf(loaded.Root) is { } held ? layer with { Files = LayerFilesXml.FromXml(content, RunContents.FilesOf(Path.Combine(folder, RunsFolder), held)) } : layer;
             if (LayerXml.ContentOf(loaded.Root) is { } name)
             {
                 LayerXml.Named(whole, name);
@@ -131,12 +131,21 @@ public static class ProjectFolder
 
     /// <summary>Writes into the folder, creating it, what changed since the project was last read from or written to it in this process, and removes
     /// the files of layers it no longer holds and run content no layer names; a generated layer's content is written once, under its hash. Each file is
-    /// replaced whole.</summary>
+    /// replaced whole, and nothing is removed before what takes its place lasts; files layers hold are in the folder from then on, and those something
+    /// else in this process still holds stay.</summary>
     /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: a file the save would write or remove was written by a newer version; nothing
     /// is written.</exception>
-    public static void Save(string folder, Project project)
+    public static void Save(string folder, Project project) => Save(folder, project, files: true);
+
+    /// <inheritdoc cref="Save(string, Project)"/>
+    /// <param name="folder">The folder.</param>
+    /// <param name="project">The project.</param>
+    /// <param name="files">Whether the files layers hold go with it; without them the folder is not yet whole.</param>
+    internal static void Save(string folder, Project project, bool files)
     {
+        ArgumentNullException.ThrowIfNull(project);
         folder = Path.GetFullPath(folder);
+        using var held = LayerHolds.Of(project);
         var runs = Path.Combine(folder, RunsFolder);
         List<RunContents.Staged> staged = [];
         try
@@ -144,7 +153,7 @@ public static class ProjectFolder
             Dictionary<RulesLayer, string> names = [with(ReferenceEqualityComparer.Instance)];
             foreach (var layer in project.Layers.Where(l => l.Run is not null))
             {
-                if (LayerXml.ContentHash(layer) is { } known && RunContents.Holds(runs, known, layer))
+                if (LayerXml.ContentHash(layer) is { } known && RunContents.Holds(runs, known, layer, files))
                 {
                     names[layer] = known;
                     continue;
@@ -163,7 +172,7 @@ public static class ProjectFolder
             ];
             List<string> unusedRecords =
                 Directory.Exists(runs)
-                    ? [.. Directory.EnumerateDirectories(runs).Where(d => !named.Contains(Path.GetFileName(d)) && (!Path.GetFileName(d).StartsWith(RunContents.Staging, StringComparison.Ordinal) || RunContents.Left(d)))]
+                    ? [.. Directory.EnumerateDirectories(runs).Where(d => !named.Contains(Path.GetFileName(d)) && !Path.GetFileName(d).StartsWith(StagingFolder.Prefix, StringComparison.Ordinal))]
                     : [];
             List<(string Path, object Part, Func<XElement> Xml)> parts =
             [
@@ -182,7 +191,12 @@ public static class ProjectFolder
             }
             foreach (var content in staged)
             {
-                RunContents.Place(runs, content);
+                RunContents.Place(runs, content, files);
+            }
+            Disk.Flush(staged.Where(_ => files).SelectMany(c => c.Files.List.Keys.Select(f => Path.Combine(RunContents.FilesOf(runs, c.Name), f))).Where(File.Exists));
+            foreach (var content in staged)
+            {
+                RunContents.Name(runs, content);
             }
             foreach (var (layer, name) in names)
             {
@@ -197,6 +211,11 @@ public static class ProjectFolder
             {
                 XmlFormat.Write(manifestPath, manifest);
             }
+            unusedRecords.RemoveAll(LayerFolder.Held);
+            if (unusedRecords.Any(r => Directory.Exists(RunContents.FilesOf(runs, Path.GetFileName(r)))))
+            {
+                Disk.Flush([manifestPath]);
+            }
             foreach (var file in stale)
             {
                 File.Delete(file);
@@ -206,12 +225,13 @@ public static class ProjectFolder
             {
                 Directory.Delete(records, recursive: true);
             }
+            StagingFolder.Sweep(runs);
         }
         finally
         {
-            foreach (var content in staged.Where(s => s.Folder is not null))
+            foreach (var content in staged)
             {
-                RunContents.Done(content.Folder!);
+                content.Dispose();
             }
         }
     }
@@ -228,9 +248,6 @@ public static class ProjectFolder
     private static string LayerPath(string folder, string id) => Path.Combine(folder, LayersFolder, id + ".xml");
 
     private static string RunPath(string folder, string hash) => Path.Combine(folder, RunsFolder, hash + ".xml");
-
-    // beside a run's stored records
-    private static string FilesPath(string run) => Path.Combine(Path.ChangeExtension(run, null), "files");
 
     private static string RecordsPath(string folder, string hash) => Path.Combine(folder, RunsFolder, hash);
 

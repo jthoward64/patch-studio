@@ -139,7 +139,7 @@ public sealed class SynthesisRunnerTests
         await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
 
         var layer = project.Session!.Project.Active.ShouldNotBeNull();
-        System.Text.Encoding.UTF8.GetString(layer.Files["PatchStudioFixture/settings.txt"]).ReplaceLineEndings("\n").TrimEnd().ShouldBe($"""
+        layer.Files.Texts()["PatchStudioFixture/settings.txt"].ReplaceLineEndings("\n").TrimEnd().ShouldBe($"""
             {Reported}
             Tag {tag.FormKey}
             Banned {cuirass.FormKey}

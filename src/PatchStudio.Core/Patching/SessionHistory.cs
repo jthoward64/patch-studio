@@ -10,10 +10,13 @@ namespace PatchStudio.Core.Patching;
 
 /// <summary>A session's layers with undo, the frameworks they run with, and the Edits their actions replay to.</summary>
 /// <remarks>Members are safe to call from any thread; changes take turns, and what they publish is read without waiting.</remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "Close lets go of the files, and a session never closed leaves them to the process's end")]
 internal sealed class SessionHistory
 {
     private readonly Lock _lock = new();
     private readonly ProjectHistory _history;
+    // the files of every layer the history can give
+    private readonly LayerHolds _files = new();
     private readonly SessionRecords _records;
     private readonly ReplayEngine _replay;
     private readonly ModlistContext _modlist;
@@ -43,6 +46,7 @@ internal sealed class SessionHistory
     {
         _writers = writers ?? (() => [.. State.Frameworks.Patchers.Writers]);
         _history = new ProjectHistory(project, undoLimit);
+        _files.Keep(_history.Layers);
         (_records, _replay, _modlist) = (records, new ReplayEngine(records.Known, modlist, records.Of, f => records.Resolved(f)?.RecordType), modlist);
         State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), project, [], CanUndo: false, CanRedo: false);
     }
@@ -67,6 +71,9 @@ internal sealed class SessionHistory
             await running.ConfigureAwait(false);
         }
     }
+
+    /// <summary>Lets go of the layers' files, which go with it unless a project folder has them or something else holds them.</summary>
+    public void Close() => _files.Dispose();
 
     /// <summary>Replays the actions as loaded.</summary>
     public ReplayResult Start() => Change(() => { });
@@ -155,7 +162,7 @@ internal sealed class SessionHistory
     /// <exception cref="ProblemException">With <see cref="LayerCannotExpress"/>: the layer's writer cannot express what the run gives.</exception>
     public ReplayResult Rerun(
         string id, LayerRun run, IReadOnlyList<ProjectAction> step, IProgress<ChangeProgress>? progress = null,
-        IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null, IReadOnlyDictionary<string, byte[]>? files = null)
+        IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter>? carried = null, LayerFiles? files = null)
     {
         var before = State.Replay;
         RulesLayer? emptied = null;
@@ -171,7 +178,7 @@ internal sealed class SessionHistory
                 var was = _history.Current.Layers.First(l => l.Id == id).Rules;
                 _history.Do(filled with
                 {
-                    Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Rules = Reused(was, l.Rules), Carried = carried ?? [], Files = files ?? new Dictionary<string, byte[]>() } : l)],
+                    Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Rules = Reused(was, l.Rules), Carried = carried ?? [], Files = files ?? LayerFiles.None } : l)],
                 });
             },
             progress,
@@ -288,6 +295,7 @@ internal sealed class SessionHistory
         lock (_lock)
         {
             _history.Join(since);
+            _files.Keep(_history.Layers);
         }
     }
 
@@ -415,6 +423,7 @@ internal sealed class SessionHistory
                 _previous.AddOrUpdate(state.Replay, State.Replay);
             }
             State = state;
+            _files.Keep(_history.Layers);
             Rebuild(state);
             Warm(state);
             return state.Replay;

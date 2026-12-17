@@ -41,6 +41,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:complexType>
       <xs:sequence>
         <xs:group ref="p:Content"/>
+        <xs:element name="files" type="p:Files" minOccurs="0"/>
         <xs:element name="inputs" type="p:Inputs" minOccurs="0"/>
       </xs:sequence>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
@@ -124,6 +125,26 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:attribute name="content" type="p:ContentHash" use="required"/>
     <xs:attribute name="allRecords" type="xs:boolean" default="false"/>
   </xs:complexType>
+
+  <!-- the files a run wrote, kept beside the content file -->
+  <xs:complexType name="Files">
+    <xs:sequence>
+      <xs:element name="file" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="path" type="xs:string" use="required"/>
+          <xs:attribute name="size" type="xs:nonNegativeInteger" use="required"/>
+          <xs:attribute name="written" type="xs:dateTime" use="required"/>
+          <xs:attribute name="sha256" type="p:Sha256" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="Sha256">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9a-f]{64}"/>
+    </xs:restriction>
+  </xs:simpleType>
 
   <!-- what a run read: the modlist and the layers below as a whole for the types it read, files, folders and each record asked about -->
   <xs:complexType name="Inputs">

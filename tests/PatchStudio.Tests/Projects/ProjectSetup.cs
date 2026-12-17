@@ -33,9 +33,10 @@ internal static class ProjectSetup
         SavedFilters? filters = null, UserPresets? presets = null, string? path = null, LeftOffFiles? leftOff = null,
         RunSettings? runs = null)
     {
+        options ??= SessionOptions.Default;
         var project = new ProjectViewModel(
             path, Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test")), readOnly, modlist, patchers ?? BuiltPatchers.All,
-            options ?? SessionOptions.Default,
+            options with { Layers = options.Layers ?? Path.Combine(Path.GetTempPath(), "patchstudio-layers-" + Guid.NewGuid().ToString("N")) },
             new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
             filters ?? SavedFilters.Load(Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml")),
             presets ?? UserPresets.Load(Path.Combine(Path.GetTempPath(), "patchstudio-presets-" + Guid.NewGuid().ToString("N"), "presets.xml")),

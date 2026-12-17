@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.IO.Compression;
+using PatchStudio.Contract;
+using PatchStudio.Core.Documents;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Export;
 
@@ -39,18 +42,19 @@ public static class ExportRun
             return new ExportResult([], [new ForeignFolder(folder)], Complete: false);
         }
         ExportedMods.Sweep(folder);
-        var (result, output) = InMemory(session, format, layout, meta: zip || !File.Exists(Path.Combine(folder, ModMeta.FileName)));
+        using var held = LayerHolds.Of(session.Project);
+        var (result, output) = Gathered(session, format, layout, meta: zip || !File.Exists(Path.Combine(folder, ModMeta.FileName)));
         return zip ? Zipped(result, output, folder, name) : Placed(result, output, folder);
     }
 
-    /// <summary>What the export writes, written into memory, keeping none of the places it gives forms.</summary>
+    /// <summary>What the export writes, written nowhere, keeping none of the places it gives forms.</summary>
     /// <param name="session">The project.</param>
     /// <param name="format">How the Plugin target is written.</param>
     /// <param name="layout">As <see cref="Write"/> takes it.</param>
     /// <param name="meta">Whether a <c>meta.ini</c> goes with the files.</param>
-    internal static (ExportResult Result, MemoryFiles Files) InMemory(ProjectSession session, ExportFormat format, PluginLayout? layout, bool meta)
+    internal static (ExportResult Result, OutputFiles Files) Gathered(ProjectSession session, ExportFormat format, PluginLayout? layout, bool meta)
     {
-        var output = new MemoryFiles();
+        var output = new OutputFiles();
         var result = session.Export(format, output, layout);
         if (result.Files.Count > 0 && meta)
         {
@@ -60,89 +64,117 @@ public static class ExportRun
         return (result, output);
     }
 
-    // the files the writers wrote over what earlier exports wrote, the rest refused; what is placed is listed even when placing fails
-    private static ExportResult Placed(ExportResult result, MemoryFiles output, string folder)
+    // the files the writers wrote and the layers hold over what earlier exports wrote, the rest refused; what is placed is listed even when placing fails
+    private static ExportResult Placed(ExportResult result, OutputFiles output, string folder)
     {
+        var earlier = ExportedFolder.Read(folder);
         var refused = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var placed = new List<string>();
+        List<Problem> lost = [];
+        List<string> copied = [];
+        // a hash is listed only for what lasts, as the next export leaves such a file as it is
+        void List(bool complete)
+        {
+            Disk.Flush(copied);
+            earlier.Record(placed.Where(f => !ModMeta.Is(f)).Select(f => KeyValuePair.Create(f, output.Held(f)?.Sha256)), complete);
+        }
         try
         {
             foreach (var file in Written(result))
             {
-                if (!Clear(folder, file))
+                if (!Clear(earlier, folder, file))
                 {
                     refused.Add(file);
                     continue;
                 }
                 var target = Path.Combine(folder, file);
+                if (output.Held(file) is { } held && earlier.HashOf(file) == held.Sha256 && held.Stamps(new FileInfo(target)))
+                {
+                    placed.Add(file);
+                    continue;
+                }
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                var content = output.Read(file) ?? throw new FileNotFoundException("A writer reported the file written but did not write it", file);
-                ReplacedFile.Write(target, stream => stream.Write(content));
+                if (ReplacedFile.Write(target, temporary => output.CopyTo(file, temporary)) is { } problem)
+                {
+                    lost.Add(problem);
+                    continue;
+                }
                 placed.Add(file);
+                if (output.Held(file) is not null)
+                {
+                    copied.Add(target);
+                }
             }
         }
         catch
         {
-            ExportedMods.Record(folder, Listed(placed), complete: false);
+            List(complete: false);
             throw;
         }
         var outcome = result with
         {
             Files = placed,
-            Problems = [.. result.Problems, .. refused.Order(StringComparer.OrdinalIgnoreCase).Select(f => new NotOurs(f))],
-            Complete = result.Complete && refused.Count == 0,
+            Problems = [.. result.Problems, .. lost, .. refused.Order(StringComparer.OrdinalIgnoreCase).Select(f => new NotOurs(f))],
+            Complete = result.Complete && refused.Count == 0 && lost.Count == 0,
         };
-        ExportedMods.Record(folder, Listed(outcome.Files), outcome.Complete);
+        List(outcome.Complete);
         return outcome;
     }
-
-    // a mod manager edits the meta.ini once it is there, so no export lists it to replace or remove
-    private static IEnumerable<string> Listed(IEnumerable<string> placed) => placed.Where(f => !ModMeta.Is(f));
 
     // what the writers say they wrote, never what a failed one left behind
     private static IEnumerable<string> Written(ExportResult result) => result.Files.Select(Slashed).Distinct(StringComparer.OrdinalIgnoreCase);
 
     // the path, and any file standing where a folder above it goes; a file an export wrote there is left for the copy to replace
-    private static bool Clear(string folder, string relative)
+    private static bool Clear(ExportedFolder earlier, string folder, string relative)
     {
         var parts = relative.Split('/');
         for (var i = 1; i < parts.Length; i++)
         {
             var above = string.Join('/', parts[..i]);
-            if (File.Exists(Path.Combine(folder, above)) && !ExportedMods.ClearWay(folder, above))
+            if (File.Exists(Path.Combine(folder, above)) && !earlier.ClearWay(above))
             {
                 return false;
             }
         }
-        return File.Exists(Path.Combine(folder, relative)) ? ExportedMods.Wrote(folder, relative) : ExportedMods.ClearWay(folder, relative);
+        return File.Exists(Path.Combine(folder, relative)) ? earlier.Wrote(relative) : earlier.ClearWay(relative);
     }
 
     // listed beside what earlier exports to the folder wrote, which stays; the last archive stays until the new one is whole
-    private static ExportResult Zipped(ExportResult result, MemoryFiles output, string folder, string name)
+    private static ExportResult Zipped(ExportResult result, OutputFiles output, string folder, string name)
     {
+        var earlier = ExportedFolder.Read(folder);
         var archive = FileNames.Safe(name) + ".zip";
-        if (!Clear(folder, archive))
+        if (!Clear(earlier, folder, archive))
         {
             return result with { Files = [], Problems = [.. result.Problems, new NotOurs(archive)], Complete = false };
         }
         Directory.CreateDirectory(folder);
+        List<Problem> lost = [];
         try
         {
-            ReplacedFile.Write(Path.Combine(folder, archive), stream =>
+            ReplacedFile.Write(Path.Combine(folder, archive), temporary =>
             {
-                using var zipped = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);
+                using var zipped = ZipFile.Open(temporary, ZipArchiveMode.Create);
                 foreach (var file in Written(result))
                 {
-                    using var entry = zipped.CreateEntry(file).Open();
-                    entry.Write(output.Read(file) ?? throw new FileNotFoundException("A writer reported the file written but did not write it", file));
+                    if (!output.Open(file).TryGet(out var content, out var problem))
+                    {
+                        lost.Add(problem);
+                        continue;
+                    }
+                    using (content)
+                    {
+                        zipped.Add(file, content, output.Held(file)?.Written);
+                    }
                 }
+                return null;
             });
         }
         finally
         {
-            ExportedMods.Record(folder, [archive], complete: false);
+            earlier.Record([KeyValuePair.Create(archive, (string?)null)], complete: false);
         }
-        return result with { Files = [archive] };
+        return result with { Files = [archive], Problems = [.. result.Problems, .. lost], Complete = result.Complete && lost.Count == 0 };
     }
 
     private static string Slashed(string path) => path.Replace('\\', '/');

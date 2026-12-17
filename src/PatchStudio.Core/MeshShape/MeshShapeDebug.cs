@@ -11,7 +11,7 @@ namespace PatchStudio.Core.MeshShape;
 /// <summary>The mesh shape patchers measure for a record, to see what their checks met.</summary>
 public static class MeshShapeDebug
 {
-    /// <summary>Runs the patchers' Recipes on the record as suggestions see it, then gives every mesh shape result cast for it.</summary>
+    /// <summary>Runs the patchers' Recipes on the record as suggestions see it, then gives every mesh shape result cast for it but <see cref="PoorFit"/>'s.</summary>
     /// <param name="session">The project.</param>
     /// <param name="record">The record, read through <see cref="ProjectSession.Contexts"/>.</param>
     /// <param name="sex">Whose meshes.</param>
@@ -27,6 +27,6 @@ public static class MeshShapeDebug
         {
             _ = Untrusted.Try(() => recipe.Recipe.Suggest(effective, ask).ToList());
         }
-        return meshShape.Results(record, sex);
+        return [.. meshShape.Results(record, sex).Where(r => r.Check.Origin is not SeenSkin)];
     }
 }

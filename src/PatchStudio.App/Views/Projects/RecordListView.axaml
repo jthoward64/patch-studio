@@ -125,7 +125,7 @@ SPDX-License-Identifier: GPL-3.0-only
                                         Padding="4,2" MinHeight="0" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleName}">
                                   <DockPanel>
                                     <TextBlock DockPanel.Dock="Left" Classes="mark" Width="16" Text="{Binding Mark}" />
-                                    <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding Count}" Margin="8,0,0,0" />
+                                    <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding CountText}" Margin="8,0,0,0" />
                                     <TextBlock Classes="value" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
                                   </DockPanel>
                                 </Button>
@@ -175,7 +175,7 @@ SPDX-License-Identifier: GPL-3.0-only
         </Button>
         </StackPanel>
         <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}" MinWidth="320">
-        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" />
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Counted}" Classes="secondary" VerticalAlignment="Center" />
         <!-- what changes how rows show rather than which -->
         <DropDownButton Name="ViewOptions" DockPanel.Dock="Right" Content="⋯" ToolTip.Tip="{x:Static res:Strings.RecordsViewOptions}" AutomationProperties.Name="{x:Static res:Strings.RecordsViewOptions}">
           <DropDownButton.Flyout>

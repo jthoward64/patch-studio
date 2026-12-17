@@ -219,6 +219,9 @@
   <data name="RecordsSummary" xml:space="preserve">
     <value>{0} 筆記錄</value>
   </data>
+  <data name="RecordsMeasured" xml:space="preserve">
+    <value>已檢查 {0} / {1}</value>
+  </data>
   <data name="ColumnName" xml:space="preserve">
     <value>名稱</value>
   </data>
@@ -3401,6 +3404,12 @@
   </data>
   <data name="ChipNotPlayable" xml:space="preserve">
     <value>不可玩</value>
+  </data>
+  <data name="ChipPoorFit" xml:space="preserve">
+    <value>不合身</value>
+  </data>
+  <data name="ChipPoorFitTip" xml:space="preserve">
+    <value>身體會穿透顯露的護甲。僅在選取時檢查，因此首次較慢。</value>
   </data>
   <data name="Qualified" xml:space="preserve">
     <value>{0}（{1}）</value>

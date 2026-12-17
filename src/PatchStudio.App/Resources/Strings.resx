@@ -234,6 +234,9 @@
   <data name="RecordsSummary" xml:space="preserve">
     <value>{0} records</value>
   </data>
+  <data name="RecordsMeasured" xml:space="preserve">
+    <value>{0} of {1} checked</value>
+  </data>
   <data name="ColumnName" xml:space="preserve">
     <value>Name</value>
   </data>
@@ -3539,6 +3542,12 @@
   </data>
   <data name="ChipNotPlayable" xml:space="preserve">
     <value>Not Playable</value>
+  </data>
+  <data name="ChipPoorFit" xml:space="preserve">
+    <value>Poor Fit</value>
+  </data>
+  <data name="ChipPoorFitTip" xml:space="preserve">
+    <value>Armor the body shows through. Checked only when picked, so slow the first time.</value>
   </data>
   <data name="Qualified" xml:space="preserve">
     <value>{0} ({1})</value>

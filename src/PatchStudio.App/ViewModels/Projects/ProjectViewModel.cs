@@ -125,7 +125,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, SynthesisVersion = run => global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache) }, working));
             var queries = new ProjectQueries(_session);
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
-            Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct, filters)
+            Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters(options.MeshShape), canAct, filters)
             {
                 Clears = records => Session is { } open ? ProjectEdits.Clear(open.Project, open.LayerOrder, records) : null,
             };

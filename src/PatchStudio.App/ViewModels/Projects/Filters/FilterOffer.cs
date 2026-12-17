@@ -13,8 +13,10 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 /// <param name="tip">More about it.</param>
 /// <param name="terms">What a search can name it by, such as a race's name and its editor ID; its name when null.</param>
 /// <param name="section">The section of its kind it is offered in, such as a Trait's group; null for a kind without sections.</param>
+/// <param name="counted">Whether how many records have it is known without filtering by it.</param>
 internal sealed class FilterOffer(
-    FilterKind kind, string name, object key, IRowTest test, string? tip = null, IReadOnlyList<string>? terms = null, string? section = null) : IEquatable<FilterOffer>
+    FilterKind kind, string name, object key, IRowTest test, string? tip = null, IReadOnlyList<string>? terms = null, string? section = null,
+    bool counted = true) : IEquatable<FilterOffer>
 {
     public FilterKind Kind => kind;
 
@@ -27,6 +29,8 @@ internal sealed class FilterOffer(
     public string? Tip => tip;
 
     public string? Section => section;
+
+    public bool Counted => counted;
 
     public IReadOnlyList<string> Terms { get; } = terms ?? [name];
 

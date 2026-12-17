@@ -758,7 +758,7 @@ public sealed class RecordListViewModelTests
                 }
                 return session.Catalog(kind);
             },
-            listed, new Dictionary<int, string>(), [], queries.StacksAsync, _ => { }, queries.Filters with { Facts = facts }, System.Reactive.Linq.Observable.Return(true), Projects.TestFilters.New());
+            listed, new Dictionary<int, string>(), [], queries.StacksAsync, _ => { }, queries.Filters(meshShape: false) with { Facts = facts }, System.Reactive.Linq.Observable.Return(true), Projects.TestFilters.New());
     }
 
     private static SkyrimMo2 Armory(out Mutagen.Bethesda.Plugins.FormKey plate, bool heavy = false)

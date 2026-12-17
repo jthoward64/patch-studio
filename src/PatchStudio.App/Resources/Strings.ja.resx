@@ -219,6 +219,9 @@
   <data name="RecordsSummary" xml:space="preserve">
     <value>{0}件のレコード</value>
   </data>
+  <data name="RecordsMeasured" xml:space="preserve">
+    <value>{1}件中{0}件を確認済み</value>
+  </data>
   <data name="ColumnName" xml:space="preserve">
     <value>名前</value>
   </data>
@@ -3401,6 +3404,12 @@
   </data>
   <data name="ChipNotPlayable" xml:space="preserve">
     <value>非プレイアブル</value>
+  </data>
+  <data name="ChipPoorFit" xml:space="preserve">
+    <value>フィット不良</value>
+  </data>
+  <data name="ChipPoorFitTip" xml:space="preserve">
+    <value>体が突き抜けて見えるアーマー。選択したときだけ調べるため、初回は時間がかかります。</value>
   </data>
   <data name="Qualified" xml:space="preserve">
     <value>{0}（{1}）</value>

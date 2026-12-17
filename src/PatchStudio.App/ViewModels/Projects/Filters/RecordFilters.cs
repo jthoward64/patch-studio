@@ -39,7 +39,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     /// <param name="fail">Says why values could not be read or a filter could not be worked out.</param>
     public RecordFilters(FilterLookups lookups, IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups, Action<string> fail)
     {
-        (_facets, _lookups, _fail) = (FilterFacets.For(lookups, slotNames, slotGroups), lookups, fail);
+        (_facets, _lookups, _fail) = (FilterFacets.For(lookups, slotNames, slotGroups, Measured), lookups, fail);
         Chips = new(_chips);
         Sections = new(_sections);
         ClearAll = ReactiveCommand.Create(() =>
@@ -112,6 +112,13 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>How many of the records a filter measuring them has looked at, while one does.</summary>
+    public string? Measuring
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Whether the chips have changed since the rows were last tested against them.</summary>
     public bool Preparing
     {
@@ -152,7 +159,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
             {
                 continue;
             }
-            var values = saved.Values.Select(v => Found(kind, v) ?? Made(kind, v) ?? FilterOffer.Placeholder(kind, v, Reads.Kinds.ContainsKey(kind) || kind == FilterKinds.SameMeshes)).ToList();
+            var values = saved.Values.Select(v => Found(kind, v) ?? Made(kind, v) ?? FilterOffer.Placeholder(kind, v, Reads.Kinds.ContainsKey(kind) || !_facets.ContainsKey(kind))).ToList();
             var chip = Add(values[0], saved.Negated);
             foreach (var value in values.Skip(1))
             {
@@ -200,7 +207,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
             return AddTyped(text);
         }
         var reads = Reads;
-        while (reads is { Failure: null, Listed: { } listed } && kind.AppliesTo(listed) && !reads.Kinds.ContainsKey(kind))
+        while (reads is { Failure: null, Listed: { } listed } && kind.AppliesTo(listed) && _facets.ContainsKey(kind) && !reads.Kinds.ContainsKey(kind))
         {
             var waited = reads;
             reads = await this.WhenAnyValue(f => f.Reads).Where(r => !ReferenceEquals(r, waited)).FirstAsync().ToTask(cancel).ConfigureAwait(true);
@@ -345,7 +352,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(a =>
             {
-                (Preparing, Finding) = (false, null);
+                (Preparing, Finding, Measuring) = (false, null, null);
                 foreach (var error in a.Result?.Errors ?? [])
                 {
                     _fail(error);
@@ -371,6 +378,8 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         ShowSections();
         _changes.OnNext(_changes.Value + 1);
     }
+
+    private void Measured(int done, int of) => RxSchedulers.MainThreadScheduler.Schedule(() => Measuring = Preparing ? Formats.Format(Formats.RecordsMeasured, done, of) : null);
 
     private void ShowCounts(RecordCatalog? listed, Counted? counted, string? error)
     {
@@ -446,9 +455,25 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
         {
             return new Prepared(_ => true, []);
         }
-        var prepared = await Task.WhenAll(ask.Chips.Select(c => Prepare(scope, c, cancel))).ConfigureAwait(false);
+        var prepared = await PrepareAll(scope, ask.Chips, cancel).ConfigureAwait(false);
         List<Func<RecordRowViewModel, bool>> tests = [.. prepared.Select(p => p.Test).OfType<Func<RecordRowViewModel, bool>>()];
         return new Prepared(row => tests.All(t => t(row)), [.. prepared.Select(p => p.Error).OfType<string>()]);
+    }
+
+    // each chip's, in order; those asked last are handed the rows the others pass
+    private static async Task<IReadOnlyList<(Func<RecordRowViewModel, bool>? Test, string? Error)>> PrepareAll(FilterScope scope, IReadOnlyList<ChipState> chips, CancellationToken cancel)
+    {
+        var prepared = new (Func<RecordRowViewModel, bool>? Test, string? Error)[chips.Count];
+        foreach (var last in chips.Select(c => c.OfTheRest).Distinct().Order().ToList())
+        {
+            List<int> asked = [.. Enumerable.Range(0, chips.Count).Where(i => chips[i].OfTheRest == last)];
+            var left = last ? scope with { Rows = [.. scope.Rows.Where(r => prepared.All(p => p.Test?.Invoke(r) != false))] } : scope;
+            foreach (var (i, answer) in asked.Zip(await Task.WhenAll(asked.Select(i => Prepare(left, chips[i], cancel))).ConfigureAwait(false)))
+            {
+                prepared[i] = answer;
+            }
+        }
+        return prepared;
     }
 
     // a chip that cannot be worked out narrows nothing and says why
@@ -494,7 +519,7 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     private async Task<Counted> Counting(Ask ask, FilterScope scope, IReadOnlyList<FilterKind> kinds, CancellationToken cancel)
     {
         var read = await Task.WhenAll(kinds.Select(k => Read(k, scope))).ConfigureAwait(false);
-        var chips = await Task.WhenAll(ask.Chips.Select(c => Prepare(scope, c, cancel))).ConfigureAwait(false);
+        var chips = await PrepareAll(scope, ask.Chips, cancel).ConfigureAwait(false);
         Dictionary<FilterKind, Facet> facets = [];
         foreach (var (kind, facet) in kinds.Zip(read).Where(r => r.Second.Facet is not null).Select(r => (r.First, r.Second.Facet!)))
         {
@@ -526,6 +551,8 @@ internal sealed class RecordFilters : ReactiveObject, IDisposable
     {
         // a kind taking its values together makes one test of them
         public IReadOnlyList<IRowTest> Tests => Kind.Together([.. Values.Select(v => v.Test)]) is { } together ? [together] : [.. Values.Select(v => v.Test)];
+
+        public bool OfTheRest => Tests.Any(t => t.OfTheRest);
     }
 
     private sealed record Prepared(Func<RecordRowViewModel, bool> Test, IReadOnlyList<string> Errors);

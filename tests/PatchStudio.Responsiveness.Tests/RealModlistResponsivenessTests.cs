@@ -109,7 +109,7 @@ public sealed class RealModlistResponsivenessTests
             await Until(() => records is { Status: null, Rows.Count: > 100000 } && records.Kind == every, "list all types", () => records.Kind = every).ConfigureAwait(true);
             var session = main.Project.Session!;
             var catalog = session.Catalog(every);
-            var facets = FilterFacets.For(new ProjectQueries(Task.FromResult(session)).Filters, SlotNames.For(session.Modlist.Release), Core.Records.BipedSlotGroups.For(session.Modlist.Release));
+            var facets = FilterFacets.For(new ProjectQueries(Task.FromResult(session)).Filters(meshShape: false), SlotNames.For(session.Modlist.Release), Core.Records.BipedSlotGroups.For(session.Modlist.Release));
             var scope = new FilterScope(catalog, 1, 1, true, [.. records.Rows]);
             foreach (var kind in FilterKinds.All.Where(k => facets.TryGetValue(k, out var f) && !f.Costly && k.AppliesTo(catalog)))
             {
@@ -237,7 +237,7 @@ public sealed class RealModlistResponsivenessTests
             Task<Core.Patching.RecordFacts>? facts = null;
             await steps.Run("read every record's keywords, Traits and frameworks", () => facts = Task.Run(() => session.FactsOn(armor, catalog.Records)), () => facts!.IsCompleted)
                 .ConfigureAwait(true);
-            var facets = FilterFacets.For(new ProjectQueries(Task.FromResult(session)).Filters, SlotNames.For(session.Modlist.Release), Core.Records.BipedSlotGroups.For(session.Modlist.Release));
+            var facets = FilterFacets.For(new ProjectQueries(Task.FromResult(session)).Filters(meshShape: false), SlotNames.For(session.Modlist.Release), Core.Records.BipedSlotGroups.For(session.Modlist.Release));
             var scope = new FilterScope(catalog, 1, 1, true, [.. records.Rows]);
             Task<Facet[]>? read = null;
             await steps.Run("read every filter's facets", () => read = Task.WhenAll(facets.Where(f => f.Key.AppliesTo(catalog)).Select(f => f.Value.Read(scope))), () => read!.IsCompleted)

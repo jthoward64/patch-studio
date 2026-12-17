@@ -219,6 +219,9 @@
   <data name="RecordsSummary" xml:space="preserve">
     <value>Записей: {0}</value>
   </data>
+  <data name="RecordsMeasured" xml:space="preserve">
+    <value>Проверено: {0} из {1}</value>
+  </data>
   <data name="ColumnName" xml:space="preserve">
     <value>Название</value>
   </data>
@@ -3380,6 +3383,12 @@
   </data>
   <data name="ChipNotPlayable" xml:space="preserve">
     <value>Недоступно игроку</value>
+  </data>
+  <data name="ChipPoorFit" xml:space="preserve">
+    <value>Плохая посадка</value>
+  </data>
+  <data name="ChipPoorFitTip" xml:space="preserve">
+    <value>Броня, сквозь которую видно тело. Проверяется только при выборе, поэтому в первый раз медленно.</value>
   </data>
   <data name="Qualified" xml:space="preserve">
     <value>{0} ({1})</value>

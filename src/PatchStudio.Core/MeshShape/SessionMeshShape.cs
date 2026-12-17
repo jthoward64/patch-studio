@@ -51,13 +51,13 @@ public sealed class SessionMeshShape(ProjectSession session, long generation = S
         session.Modlist.Data, values, () => $"{string.Join("\n", session.Skeletons.Races)}\n\n{new HeelHeights(session).JsonText()}", TimeSpan.FromSeconds(15));
 
     public IReadOnlyList<MeshShapeResult>? Check(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<MeshShapeCheck> checks) =>
-        Wearer(record, sex) is { } wearer ? CastFor(Ask(record, sex, wearer, checks), wearer, checks).Results : null;
+        Wearer(record, sex, checks) is { } wearer ? CastFor(Ask(record, sex, wearer, checks), wearer, checks).Results : null;
 
     public IReadOnlyList<double?>? Measure(
         IRecordContext record, MaleFemaleGender sex, IReadOnlyList<MeshShapeCheck> checks, IReadOnlyList<object> measures,
         Func<IReadOnlyList<MeshShapeResult>, IReadOnlyList<double?>> values)
     {
-        if (Wearer(record, sex) is not { } wearer)
+        if (Wearer(record, sex, checks) is not { } wearer)
         {
             return null;
         }
@@ -109,7 +109,7 @@ public sealed class SessionMeshShape(ProjectSession session, long generation = S
     }
 
     // a record's meshes for one wearer and that wearer's naked body; null when it has none or is not worn by people
-    private Worn? Wearer(IRecordContext record, MaleFemaleGender sex)
+    private Worn? Wearer(IRecordContext record, MaleFemaleGender sex, IReadOnlyList<MeshShapeCheck> checks)
     {
         List<ModelFile> files = [.. ModelAssets.Worn(session, record).Where(f => f.Sex == sex)];
         if (files.Count == 0 || !ModelAssets.WornByPeople(session, record))
@@ -117,7 +117,9 @@ public sealed class SessionMeshShape(ProjectSession session, long generation = S
             return null;
         }
         List<ModelFile> naked = [.. ModelAssets.Naked(session, record).Where(f => f.Sex == sex)];
-        return new Worn(files, naked, ModelFile.Key(naked), $"{ModelFile.Key(files)}\n{ModelFile.Key(naked)}");
+        List<ModelFile>? seen = checks.Any(c => c.Origin is SeenSkin) ? [.. ModelAssets.Body(session, record).Where(f => f.Sex == sex)] : null;
+        var meshes = $"{ModelFile.Key(files)}\n{ModelFile.Key(naked)}";
+        return new Worn(files, naked, ModelFile.Key(naked), seen, seen is null ? meshes : $"{meshes}\n{ModelFile.Key(seen)}");
     }
 
     // the key the checks' cast is cached under, kept as asked for the record and wearer
@@ -153,7 +155,7 @@ public sealed class SessionMeshShape(ProjectSession session, long generation = S
             var skipped = new List<Problem>();
             try
             {
-                var cast = new Cast(MeshShapeAssets.Check(session, wearer.Files, Body(wearer.Body, wearer.Naked), _textures, checks, read, skipped), read, skipped);
+                var cast = new Cast(MeshShapeAssets.Check(session, wearer.Files, Body(wearer.Body, wearer.Naked), wearer.Seen is { } seen ? Body(ModelFile.Key(seen), seen) : null, _textures, checks, read, skipped), read, skipped);
                 if (skipped.Count > 0)
                 {
                     _problems[key] = skipped;
@@ -234,8 +236,9 @@ public sealed class SessionMeshShape(ProjectSession session, long generation = S
     /// <param name="Files">The meshes worn.</param>
     /// <param name="Naked">The wearer's naked body.</param>
     /// <param name="Body">The body's key.</param>
-    /// <param name="Meshes">The meshes' and body's key.</param>
-    private sealed record Worn(IReadOnlyList<ModelFile> Files, IReadOnlyList<ModelFile> Naked, string Body, string Meshes);
+    /// <param name="Seen">What of that body is drawn while the meshes are worn; null when no check asks.</param>
+    /// <param name="Meshes">The meshes' and bodies' key.</param>
+    private sealed record Worn(IReadOnlyList<ModelFile> Files, IReadOnlyList<ModelFile> Naked, string Body, IReadOnlyList<ModelFile>? Seen, string Meshes);
 
     /// <param name="Results">One result for each check.</param>
     /// <param name="Inputs">Every data file the results can depend on.</param>

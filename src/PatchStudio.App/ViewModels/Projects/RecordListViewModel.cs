@@ -97,6 +97,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
             this.RaisePropertyChanged(nameof(Refiltering));
             this.RaisePropertyChanged(nameof(Working));
         }));
+        _subscriptions.Add(Filters.WhenAnyValue(f => f.Measuring).Subscribe(_ => this.RaisePropertyChanged(nameof(Counted))));
         // the rows are filtered again whenever something a filter reads of them is marked
         var scopes = _marks.CombineLatest(this.WhenAnyValue(l => l.MatchTextures), (_, textures) => _listed is { } shown ? new FilterScope(shown, _changes, _scopedOutfits = _outfitChanges, textures, _marked ??= [.. _rows.Items]) : null);
         // a filter being typed is no search; only typing waits for a pause
@@ -395,8 +396,15 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     public string Summary
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Counted));
+        }
     } = "";
+
+    /// <summary>How many records are listed, or how many a filter has measured while it does.</summary>
+    public string Counted => Filters.Measuring ?? Summary;
 
     public ReadOnlyObservableCollection<RecordRowViewModel> Rows => _visibleRows;
 

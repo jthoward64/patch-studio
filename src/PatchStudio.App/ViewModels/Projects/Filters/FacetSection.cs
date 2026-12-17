@@ -81,7 +81,7 @@ internal sealed class FacetSection : ReactiveObject
         }
     }
 
-    /// <summary>The values shown: those matching the search that some record left has or that filter, the most held first.</summary>
+    /// <summary>The values shown: those matching the search that some record left has, that are not counted or that filter, the most held first.</summary>
     public IReadOnlyList<FacetValue> Values
     {
         get;
@@ -129,7 +129,7 @@ internal sealed class FacetSection : ReactiveObject
     private void Refresh()
     {
         List<FacetValue> values =
-            [.. _offers.Select(o => new FacetValue(o, _filters.CountOf(o), _filters.StateOf(o), _filters.Cycle)).Where(v => v.Count > 0 || v.State != FacetState.Off)];
+            [.. _offers.Select(o => new FacetValue(o, _filters.CountOf(o), _filters.StateOf(o), _filters.Cycle)).Where(v => v.Count > 0 || !v.Offer.Counted || v.State != FacetState.Off)];
         var active = values.Count(v => v.State != FacetState.Off);
         Header = active > 0 ? Punctuation.Qualified(Title, active) : Title;
         HasValues = Pending || values.Count > 0;

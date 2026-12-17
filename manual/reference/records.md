@@ -30,6 +30,7 @@ from the **Filters** menu. A `-` in front of a typed filter excludes instead.
 | `flag:done` | with that flag |
 | `named:` | which have a name |
 | `playable:` | which the game marks as playable |
+| `poorfit:women`, `poorfit:men` | which the naked body shows through, with **Mesh shape checks** on |
 | `edited:` | which your project changes |
 
 Not every filter applies to every type. **Saved Filters** keeps a set of filters under a name, for use in any project,

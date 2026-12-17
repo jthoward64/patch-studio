@@ -139,6 +139,7 @@ internal static class Formats
     public static readonly CompositeFormat RecordsSameMeshesAs = CompositeFormat.Parse(Strings.RecordsSameMeshesAs);
     public static readonly CompositeFormat RecordsSameMeshesAsMany = CompositeFormat.Parse(Strings.RecordsSameMeshesAsMany);
     public static readonly CompositeFormat ChipFinding = CompositeFormat.Parse(Strings.ChipFinding);
+    public static readonly CompositeFormat RecordsMeasured = CompositeFormat.Parse(Strings.RecordsMeasured);
     public static readonly CompositeFormat ChipFailed = CompositeFormat.Parse(Strings.ChipFailed);
     public static readonly CompositeFormat ChipOffersFailed = CompositeFormat.Parse(Strings.ChipOffersFailed);
     public static readonly CompositeFormat ChipValuesOr = CompositeFormat.Parse(Strings.ChipValuesOr);

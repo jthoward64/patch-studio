@@ -210,6 +210,9 @@
   <data name="RecordsSummary" xml:space="preserve">
     <value>{0} Records</value>
   </data>
+  <data name="RecordsMeasured" xml:space="preserve">
+    <value>{0} von {1} geprüft</value>
+  </data>
   <data name="ColumnName" xml:space="preserve">
     <value>Name</value>
   </data>
@@ -3341,6 +3344,12 @@
   </data>
   <data name="ChipNotPlayable" xml:space="preserve">
     <value>Nicht spielbar</value>
+  </data>
+  <data name="ChipPoorFit" xml:space="preserve">
+    <value>Schlechte Passform</value>
+  </data>
+  <data name="ChipPoorFitTip" xml:space="preserve">
+    <value>Rüstungen, durch die der Körper ragt. Wird erst bei Auswahl geprüft und dauert daher beim ersten Mal.</value>
   </data>
   <data name="Qualified" xml:space="preserve">
     <value>{0} ({1})</value>

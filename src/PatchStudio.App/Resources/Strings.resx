@@ -385,7 +385,7 @@
     <value>Wrote {0} files to {1}</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
-    <value>No Edits to export</value>
+    <value>Nothing to export</value>
   </data>
   <data name="ExportFailed" xml:space="preserve">
     <value>Export failed: {0}</value>
@@ -4616,5 +4616,8 @@
   </data>
   <data name="ToolDeletedTitle" xml:space="preserve">
     <value>Deleted Files Kept</value>
+  </data>
+  <data name="ExportPlanFiles" xml:space="preserve">
+    <value>Files from layers: {0}</value>
   </data>
 </root>

@@ -3,6 +3,8 @@
 
 using System.Text.RegularExpressions;
 
+using PatchStudio.Core.Export;
+
 namespace PatchStudio.Core.Modlists;
 
 /// <summary>What the last export to a folder wrote, its marker read once, for the next to replace and remove.</summary>
@@ -19,7 +21,7 @@ public sealed partial class ExportedFolder
     {
         var marker = Path.Combine(folder, ExportedMods.Marker);
         Dictionary<string, string?> listed = [with(StringComparer.OrdinalIgnoreCase)];
-        foreach (var line in File.Exists(marker) ? File.ReadLines(marker) : [])
+        foreach (var line in File.Exists(marker) ? File.ReadLines(marker).Where(l => ProjectStamp.Read(l) is null) : [])
         {
             var hashed = Hashed().Match(line);
             var path = ExportedMods.Normal(hashed.Success ? line[..hashed.Index] : line);
@@ -68,9 +70,10 @@ public sealed partial class ExportedFolder
     }
 
     /// <summary>Lists what an export wrote; when it is complete, deletes what the last export wrote and this one did not.</summary>
+    /// <param name="project">The project exported.</param>
     /// <param name="written">Paths relative to the folder, each with its content's SHA-256 when that is known.</param>
     /// <param name="complete">Every writer wrote; when one failed, its earlier files are kept and stay listed.</param>
-    public void Record(IEnumerable<KeyValuePair<string, string?>> written, bool complete)
+    public void Record(Guid project, IEnumerable<KeyValuePair<string, string?>> written, bool complete)
     {
         Dictionary<string, string?> kept = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (var (path, hash) in written)
@@ -90,8 +93,14 @@ public sealed partial class ExportedFolder
             }
         }
         Directory.CreateDirectory(_folder);
-        File.WriteAllLines(Path.Combine(_folder, ExportedMods.Marker), kept.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => f.Value is { } hash ? $"{f.Key}\t{hash}" : f.Key));
+        File.WriteAllLines(Path.Combine(_folder, ExportedMods.Marker), Marked(project, kept));
     }
+
+    /// <summary>A marker's lines: the project, then each file.</summary>
+    /// <param name="project">The project exported.</param>
+    /// <param name="files">As <see cref="Record"/> takes them, with forward slashes.</param>
+    internal static IEnumerable<string> Marked(Guid project, IEnumerable<KeyValuePair<string, string?>> files) =>
+        files.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => f.Value is { } hash ? $"{f.Key}\t{hash}" : f.Key).Prepend(ProjectStamp.Description(project));
 
     // a path with a tab of its own is not mistaken for one with a hash
     [GeneratedRegex("\t([0-9a-f]{64})$")]

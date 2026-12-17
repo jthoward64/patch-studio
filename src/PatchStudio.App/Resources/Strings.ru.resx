@@ -367,7 +367,7 @@
     <value>Записано файлов в {1}: {0}</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
-    <value>В проекте пока нет правок.</value>
+    <value>Пока нечего экспортировать.</value>
   </data>
   <data name="ExportFailed" xml:space="preserve">
     <value>Не удалось экспортировать: {0}</value>
@@ -4565,5 +4565,8 @@
   </data>
   <data name="ToolDeletedTitle" xml:space="preserve">
     <value>Удалённые файлы сохранены</value>
+  </data>
+  <data name="ExportPlanFiles" xml:space="preserve">
+    <value>Файлов из слоёв: {0}</value>
   </data>
 </root>

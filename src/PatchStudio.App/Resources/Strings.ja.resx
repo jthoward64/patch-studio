@@ -370,7 +370,7 @@
     <value>{0}個のファイルを{1}に書き出しました</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
-    <value>プロジェクトにはまだ編集がありません。</value>
+    <value>エクスポートするものはまだありません。</value>
   </data>
   <data name="ExportFailed" xml:space="preserve">
     <value>エクスポートに失敗しました：{0}</value>
@@ -4565,5 +4565,8 @@
   </data>
   <data name="ToolDeletedTitle" xml:space="preserve">
     <value>削除されたファイルは残っています</value>
+  </data>
+  <data name="ExportPlanFiles" xml:space="preserve">
+    <value>レイヤーのファイル：{0}件</value>
   </data>
 </root>

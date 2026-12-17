@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace PatchStudio.Core.Modlists;
 
-/// <summary>Folders PatchStudio exports into carry a marker listing what it wrote, so a later export replaces and removes only those files.</summary>
+/// <summary>Folders PatchStudio exports into carry a marker naming the project and listing what it wrote, so a later export replaces and removes only those files.</summary>
 /// <remarks>Only listed files are ever removed, and paths compare without case, so a file just written is never taken for a stale one.</remarks>
 public static partial class ExportedMods
 {
@@ -41,6 +41,10 @@ public static partial class ExportedMods
 
     /// <summary>The files the last export to the folder wrote, relative to it.</summary>
     public static IReadOnlySet<string> Listed(string folder) => ExportedFolder.Read(folder).Files;
+
+    /// <summary>The project last exported to the folder; null when none was.</summary>
+    public static Guid? ProjectOf(string folder) =>
+        IsExport(folder) && Untrusted.Try(() => File.ReadLines(Path.Combine(folder, Marker)).FirstOrDefault()) is { } first ? Export.ProjectStamp.Read(first) : null;
 
     internal static string Normal(string path) => path.Trim().Replace('\\', '/');
 

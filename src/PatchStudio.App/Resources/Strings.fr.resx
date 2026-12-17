@@ -355,7 +355,7 @@
     <value>{0} fichiers écrits dans {1}</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
-    <value>Le projet ne contient encore aucune modification.</value>
+    <value>Il n’y a encore rien à exporter.</value>
   </data>
   <data name="ExportFailed" xml:space="preserve">
     <value>Échec de l'exportation : {0}</value>
@@ -4565,5 +4565,8 @@
   </data>
   <data name="ToolDeletedTitle" xml:space="preserve">
     <value>Fichiers supprimés conservés</value>
+  </data>
+  <data name="ExportPlanFiles" xml:space="preserve">
+    <value>Fichiers des calques : {0}</value>
   </data>
 </root>

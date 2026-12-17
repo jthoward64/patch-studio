@@ -343,7 +343,7 @@
     <value>{0} Dateien nach {1} geschrieben</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
-    <value>Das Projekt hat noch keine Edits.</value>
+    <value>Es gibt noch nichts zu exportieren.</value>
   </data>
   <data name="ExportFailed" xml:space="preserve">
     <value>Export fehlgeschlagen: {0}</value>
@@ -4565,5 +4565,8 @@
   </data>
   <data name="ToolDeletedTitle" xml:space="preserve">
     <value>Gelöschte Dateien beibehalten</value>
+  </data>
+  <data name="ExportPlanFiles" xml:space="preserve">
+    <value>Dateien aus Ebenen: {0}</value>
   </data>
 </root>

@@ -12,29 +12,37 @@ using PatchStudio.Core.Modlists.LoadOrder;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>A copy of the project's exported plugin installed in the modlist; the project stands in for it, so its mod is left out of what the
-/// project edits.</summary>
-/// <param name="Mod">The mod installing it.</param>
-/// <param name="Plugins">Its plugins, in load order.</param>
-/// <param name="After">The active plugins loading after it, which win over it in game.</param>
-public sealed record InstalledOutput(string Mod, IReadOnlyList<ModKey> Plugins, IReadOnlyList<ModKey> After)
+/// <summary>The project's export installed in the modlist; the project stands in for it, so its mods are left out of what the project edits.</summary>
+/// <param name="Mods">The mods holding it: one for each place the project was exported to.</param>
+/// <param name="Plugins">Its active plugins, in load order; none when it has no plugin.</param>
+/// <param name="After">The active plugins loading after them, which win over it in game.</param>
+public sealed record InstalledOutput(IReadOnlyList<string> Mods, IReadOnlyList<ModKey> Plugins, IReadOnlyList<ModKey> After)
 {
-    /// <summary>The installed copy of the plugin the project's Plugin export writes under the name; null when no active plugin of that name
-    /// carries the project's stamp or no mod installs it.</summary>
+    /// <summary>The mods whose export marker names the project, and those installing an active plugin of the name with the project's stamp; null when
+    /// there is neither.</summary>
     /// <param name="data">The modlist's data.</param>
     /// <param name="name">The name the export writes under, as <see cref="Projects.Project.OutputName"/> gives it.</param>
     /// <param name="project">The project's <see cref="Projects.Project.Id"/>.</param>
     public static InstalledOutput? Find(GameData data, string name, Guid project)
     {
         List<Plugin> active = [.. data.LoadOrder.Active];
-        var plugins = active.Where(p => IsPart(p.ModKey, name) && Stamped(p, data.Source.Release, project)).Select(p => p.ModKey).ToList();
-        if (plugins.Count == 0 || !data.TryGet(plugins[0].FileName, out var file) || file.Source.Value is not DataFile { Layer.Mod: { } mod })
+        var plugins = active.Where(p => IsPart(p.ModKey, name) && Stamped(p, data.Source.Release, project) && ModOf(data, p.ModKey) is not null).Select(p => p.ModKey).ToList();
+        List<string> mods =
+        [
+            .. plugins.Select(p => ModOf(data, p)!)
+                .Concat(data.Source.Mods.Where(m => ExportedMods.ProjectOf(m.Root) == project).Select(m => m.Name))
+                .Distinct(StringComparer.OrdinalIgnoreCase),
+        ];
+        if (mods.Count == 0)
         {
             return null;
         }
-        var last = active.FindIndex(p => p.ModKey == plugins[^1]);
-        return new InstalledOutput(mod.Name, plugins, [.. active.Skip(last + 1).Select(p => p.ModKey).Where(p => !IsPart(p, name))]);
+        var after = plugins.Count == 0 ? [] : active.Skip(active.FindIndex(p => p.ModKey == plugins[^1]) + 1).Select(p => p.ModKey).Where(p => !IsPart(p, name));
+        return new InstalledOutput(mods, plugins, [.. after]);
     }
+
+    private static string? ModOf(GameData data, ModKey plugin) =>
+        data.TryGet(plugin.FileName, out var file) && file.Source.Value is DataFile { Layer.Mod: { } mod } ? mod.Name : null;
 
     private static bool Stamped(Plugin plugin, GameRelease release, Guid project) =>
         plugin.File is { } file && ProjectStamp.Names(Untrusted.Try(() => DescriptionOf(new ModPath(plugin.ModKey, file.FullPath), release)), project);

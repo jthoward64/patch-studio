@@ -35,7 +35,7 @@ public sealed class ExportRunTests
         result.Files.ShouldBe(["New.esp"]);
         Directory.GetFiles(output).Select(Path.GetFileName).Order(StringComparer.Ordinal).ShouldBe([ExportRun.Manifest, "New.esp", "keep.txt", "meta.ini"]);
         File.Exists(tree.Path("escape.txt")).ShouldBeTrue();
-        File.ReadAllLines(Path.Combine(output, ExportRun.Manifest)).ShouldBe(["New.esp"]);
+        ExportedMods.Listed(output).ShouldBe(["New.esp"]);
     }
 
     [Fact]
@@ -81,9 +81,9 @@ public sealed class ExportRunTests
 
         result.Files.ShouldBe(["Mine.zip"]);
         Directory.GetFiles(tree.Path("out")).Select(Path.GetFileName).ShouldBe(["Mine.zip", ExportRun.Manifest], ignoreOrder: true);
-        File.ReadAllLines(tree.Path($"out/{ExportRun.Manifest}")).ShouldBe(["Mine.zip"]);
+        ExportedMods.Listed(tree.Path("out")).ShouldBe(["Mine.zip"]);
         using var archive = ZipFile.OpenRead(tree.Path("out/Mine.zip"));
-        archive.Entries.Select(e => e.FullName).ShouldBe(["Mine.esp", "meta.ini"]);
+        archive.Entries.Select(e => e.FullName).ShouldBe(["Mine.esp", "meta.ini", ExportedMods.Marker]);
         using var meta = new StreamReader(archive.GetEntry("meta.ini")!.Open());
         meta.ReadToEnd().ShouldBe(MetaText());
     }
@@ -175,7 +175,7 @@ public sealed class ExportRunTests
 
         using (var archive = ZipFile.OpenRead(Path.Combine(folder, "Out.zip")))
         {
-            archive.Entries.Select(e => e.FullName).ShouldBe(["a.ini", "meta.ini"]);
+            archive.Entries.Select(e => e.FullName).ShouldBe(["a.ini", "meta.ini", ExportedMods.Marker]);
             var entry = archive.GetEntry("a.ini")!;
             using var text = new StreamReader(entry.Open());
             text.ReadToEnd().ShouldBe("good");

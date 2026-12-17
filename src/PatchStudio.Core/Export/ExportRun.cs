@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.IO.Compression;
+using System.Text;
 using PatchStudio.Contract;
 using PatchStudio.Core.Documents;
 using PatchStudio.Core.Modlists;
@@ -44,7 +45,7 @@ public static class ExportRun
         ExportedMods.Sweep(folder);
         using var held = LayerHolds.Of(session.Project);
         var (result, output) = Gathered(session, format, layout, meta: zip || !File.Exists(Path.Combine(folder, ModMeta.FileName)));
-        return zip ? Zipped(result, output, folder, name) : Placed(result, output, folder);
+        return zip ? Zipped(result, output, folder, name, session.Project.Id) : Placed(result, output, folder, session.Project.Id);
     }
 
     /// <summary>What the export writes, written nowhere, keeping none of the places it gives forms.</summary>
@@ -65,7 +66,7 @@ public static class ExportRun
     }
 
     // the files the writers wrote and the layers hold over what earlier exports wrote, the rest refused; what is placed is listed even when placing fails
-    private static ExportResult Placed(ExportResult result, OutputFiles output, string folder)
+    private static ExportResult Placed(ExportResult result, OutputFiles output, string folder, Guid project)
     {
         var earlier = ExportedFolder.Read(folder);
         var refused = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -76,7 +77,7 @@ public static class ExportRun
         void List(bool complete)
         {
             Disk.Flush(copied);
-            earlier.Record(placed.Where(f => !ModMeta.Is(f)).Select(f => KeyValuePair.Create(f, output.Held(f)?.Sha256)), complete);
+            earlier.Record(project, placed.Where(f => !ModMeta.Is(f)).Select(f => KeyValuePair.Create(f, output.Held(f)?.Sha256)), complete);
         }
         try
         {
@@ -140,7 +141,7 @@ public static class ExportRun
     }
 
     // listed beside what earlier exports to the folder wrote, which stays; the last archive stays until the new one is whole
-    private static ExportResult Zipped(ExportResult result, OutputFiles output, string folder, string name)
+    private static ExportResult Zipped(ExportResult result, OutputFiles output, string folder, string name, Guid project)
     {
         var earlier = ExportedFolder.Read(folder);
         var archive = FileNames.Safe(name) + ".zip";
@@ -155,6 +156,7 @@ public static class ExportRun
             ReplacedFile.Write(Path.Combine(folder, archive), temporary =>
             {
                 using var zipped = ZipFile.Open(temporary, ZipArchiveMode.Create);
+                var packed = new List<KeyValuePair<string, string?>>();
                 foreach (var file in Written(result))
                 {
                     if (!output.Open(file).TryGet(out var content, out var problem))
@@ -166,13 +168,22 @@ public static class ExportRun
                     {
                         zipped.Add(file, content, output.Held(file)?.Written);
                     }
+                    if (!ModMeta.Is(file))
+                    {
+                        packed.Add(KeyValuePair.Create(file, output.Held(file)?.Sha256));
+                    }
+                }
+                if (packed.Count > 0)
+                {
+                    using var marker = new MemoryStream(Encoding.UTF8.GetBytes(string.Join('\n', ExportedFolder.Marked(project, packed)) + "\n"));
+                    zipped.Add(ExportedMods.Marker, marker, null);
                 }
                 return null;
             });
         }
         finally
         {
-            earlier.Record([KeyValuePair.Create(archive, (string?)null)], complete: false);
+            earlier.Record(project, [KeyValuePair.Create(archive, (string?)null)], complete: false);
         }
         return result with { Files = [archive], Problems = [.. result.Problems, .. lost], Complete = result.Complete && lost.Count == 0 };
     }

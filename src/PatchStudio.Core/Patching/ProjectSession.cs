@@ -51,7 +51,7 @@ public sealed class ProjectSession
         var installed = InstalledOutput.Find(data, project.OutputName(EspWriter.Id), project.Id);
         if (installed is not null)
         {
-            data = data.Excluding([installed.Mod]);
+            data = data.Excluding(installed.Mods);
         }
         var session = new ProjectSession(data, project, patchers, stages, options, working, installed);
         stages.Done();
@@ -858,6 +858,13 @@ public sealed class ProjectSession
     }
 
     public ExportPlan Plan() => _export.Plan();
+
+    /// <summary>How many files an export takes from the enabled layers holding some.</summary>
+    public int HeldFiles()
+    {
+        var state = _history.State;
+        return state.Project.Enabled(state.Frameworks.Order).SelectMany(l => l.Files.List.Keys).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+    }
 
     /// <summary>Writes each target in use to a file under its output name; the places it gives forms are kept only through <see cref="Keep"/>.</summary>
     /// <param name="format">How the Plugin target is written.</param>

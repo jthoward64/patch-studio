@@ -370,7 +370,7 @@
     <value>Se escribieron {0} archivos en {1}</value>
   </data>
   <data name="ExportNothing" xml:space="preserve">
-    <value>El proyecto aún no tiene ediciones.</value>
+    <value>Aún no hay nada que exportar.</value>
   </data>
   <data name="ExportFailed" xml:space="preserve">
     <value>Error al exportar: {0}</value>
@@ -4565,5 +4565,8 @@
   </data>
   <data name="ToolDeletedTitle" xml:space="preserve">
     <value>Archivos borrados conservados</value>
+  </data>
+  <data name="ExportPlanFiles" xml:space="preserve">
+    <value>Archivos de capas: {0}</value>
   </data>
 </root>

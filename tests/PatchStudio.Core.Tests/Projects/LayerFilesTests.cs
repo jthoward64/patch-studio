@@ -186,7 +186,7 @@ public sealed class LayerFilesTests
         var elsewhere = session.ExportAs(ExportFormat.Plugin, tree.Path("zip"), "Out", zip: true);
         elsewhere.Problems.ShouldBe([new LayerFileGone("meshes/a.nif"), new LayerFileChanged("b.ini")], ignoreOrder: true);
         using var zip = ZipFile.OpenRead(tree.Path("zip/Out.zip"));
-        zip.Entries.Select(e => e.FullName).ShouldBe(["c.ini", "meta.ini"], ignoreOrder: true);
+        zip.Entries.Select(e => e.FullName).ShouldBe(["c.ini", "meta.ini", ExportedMods.Marker], ignoreOrder: true);
     }
 
     [Fact]

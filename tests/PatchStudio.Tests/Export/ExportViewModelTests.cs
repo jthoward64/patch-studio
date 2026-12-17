@@ -33,6 +33,28 @@ public sealed class ExportViewModelTests
     });
 
     [Fact]
+    public Task AProjectWhoseLayersOnlyHoldFilesSaysHowManyAndExportsThem() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        Plate(game);
+        var session = Open(game);
+        session.Generate("files", RunFiles.Step(RunFiles.Made(game.Tree.Path("layers"), ("meshes/a.nif", "a"), ("meshes/b.nif", "b"))));
+        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        session.Generate("same", RunFiles.Step(RunFiles.Made(game.Tree.Path("layers"), ("Meshes/A.nif", "other"))));
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+
+        await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
+        export.Plan.Lines.ShouldBe([Formats.Format(Formats.ExportPlanFiles, 2)]);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+
+        export.Problems.ShouldBeEmpty();
+        (await File.ReadAllTextAsync(game.Tree.Path("out/meshes/b.nif"), TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("b");
+        File.Exists(game.Tree.Path("out/Out.esp")).ShouldBeFalse();
+    });
+
+    [Fact]
     public Task AFolderHoldingFilesNoExportWroteWarnsAndKeepsExportOffUntilAZipIsChosen() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

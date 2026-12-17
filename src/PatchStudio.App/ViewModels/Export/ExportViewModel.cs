@@ -305,8 +305,8 @@ internal sealed class ExportViewModel : ReactiveObject
 
     private static PlanSummary Summarize(ProjectSession session)
     {
-        var plan = session.Plan();
-        if (plan.Assignments.Count == 0 && plan.Rules.Count == 0 && plan.Unexpressed.Count == 0)
+        var (plan, files) = (session.Plan(), session.HeldFiles());
+        if (files == 0 && plan.Assignments.Count == 0 && plan.Rules.Count == 0 && plan.Unexpressed.Count == 0)
         {
             return new PlanSummary([Strings.ExportNothing], false);
         }
@@ -314,11 +314,12 @@ internal sealed class ExportViewModel : ReactiveObject
         [
             .. plan.Assignments.Select(a => Formats.Format(Formats.ExportPlanWriter, WriterText.Name(a.Writer.Info), a.Edits.Count)),
             .. plan.Rules.GroupBy(r => r.Writer).Select(g => Formats.Format(Formats.ExportPlanRules, WriterText.Name(g.Key.Info), g.Count())),
+            .. files > 0 ? [Formats.Format(Formats.ExportPlanFiles, files)] : Array.Empty<string>(),
             .. plan.Notes.Count > 0 ? [Formats.Format(Formats.ExportPlanNotes, plan.Notes.Count)] : Array.Empty<string>(),
             .. plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, plan.Unexpressed.Count)] : Array.Empty<string>(),
         ];
         var missing = plan.MissingMasters(session.Modlist);
-        return new PlanSummary(lines, plan.Assignments.Count > 0 || plan.Rules.Count > 0,
+        return new PlanSummary(lines, files > 0 || plan.Assignments.Count > 0 || plan.Rules.Count > 0,
             missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, Punctuation.List(missing.Select(m => m.FileName.String))) : null,
             session.PluginShape());
     }
@@ -361,8 +362,8 @@ internal sealed class ExportViewModel : ReactiveObject
     }
 }
 
-/// <param name="Lines">One per writer, then the Edits left out.</param>
-/// <param name="CanWrite">Some writer has Edits.</param>
+/// <param name="Lines">One per writer, then the layers' files and the Edits left out.</param>
+/// <param name="CanWrite">Some writer has Edits, or a layer files.</param>
 /// <param name="MissingMasters">Says which plugins the load order lacks the written plugin would need as masters; null when none.</param>
 /// <param name="Shape">What the Plugin target needs of its plugins; null when it writes nothing.</param>
 internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, string? MissingMasters = null, PluginShape? Shape = null);

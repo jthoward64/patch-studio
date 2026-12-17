@@ -283,7 +283,7 @@ public sealed class FrameworkLayerTests
 
         var session = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n"), project, []);
 
-        session.Installed.ShouldBe(new InstalledOutput("Out", [output], [ModKey.FromFileName("Later.esp")]), new InstalledOutputComparer());
+        session.Installed.ShouldBe(new InstalledOutput(["Out"], [output], [ModKey.FromFileName("Later.esp")]), new InstalledOutputComparer());
         Game.Context(session, hood).Name.ShouldBe("Hood");
         session.OutputProblems.ShouldHaveSingleItem().ShouldBeOfType<PluginsAfterProject>().After.ShouldBe([ModKey.FromFileName("Later.esp")]);
     }
@@ -350,7 +350,7 @@ public sealed class FrameworkLayerTests
 
         var again = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n"), first.Project, []);
 
-        again.Installed.ShouldNotBeNull().Mod.ShouldBe("Out");
+        again.Installed.ShouldNotBeNull().Mods.ShouldBe(["Out"]);
         Game.Context(again, hood.FormKey).Name.ShouldBe("Hood");
     }
 
@@ -376,9 +376,9 @@ public sealed class FrameworkLayerTests
     private sealed class InstalledOutputComparer : IEqualityComparer<InstalledOutput?>
     {
         public bool Equals(InstalledOutput? x, InstalledOutput? y) =>
-            x is not null && y is not null && x.Mod == y.Mod && x.Plugins.SequenceEqual(y.Plugins) && x.After.SequenceEqual(y.After);
+            x is not null && y is not null && x.Mods.SequenceEqual(y.Mods) && x.Plugins.SequenceEqual(y.Plugins) && x.After.SequenceEqual(y.After);
 
-        public int GetHashCode(InstalledOutput? obj) => obj?.Mod.GetHashCode(StringComparison.Ordinal) ?? 0;
+        public int GetHashCode(InstalledOutput? obj) => obj?.Mods.Count ?? 0;
     }
 
     [Fact]

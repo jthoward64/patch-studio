@@ -175,6 +175,7 @@ internal static class Formats
     public static readonly CompositeFormat ProjectProblems = CompositeFormat.Parse(Strings.ProjectProblems);
     public static readonly CompositeFormat ExportPlanWriter = CompositeFormat.Parse(Strings.ExportPlanWriter);
     public static readonly CompositeFormat ExportPlanRules = CompositeFormat.Parse(Strings.ExportPlanRules);
+    public static readonly CompositeFormat ExportPlanFiles = CompositeFormat.Parse(Strings.ExportPlanFiles);
     public static readonly CompositeFormat ExportPlanNotes = CompositeFormat.Parse(Strings.ExportPlanNotes);
     public static readonly CompositeFormat ExportUnexpressed = CompositeFormat.Parse(Strings.ExportUnexpressed);
     public static readonly CompositeFormat ExportDone = CompositeFormat.Parse(Strings.ExportDone);

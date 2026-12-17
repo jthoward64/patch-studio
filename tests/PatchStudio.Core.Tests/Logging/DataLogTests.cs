@@ -42,9 +42,9 @@ public sealed class DataLogTests
             return (ProjectFolder.Load(path), ProjectFolder.Load(broken));
         });
 
-        logged.ShouldContain($"dbug Files: Wrote {path}/project.xml");
-        logged.ShouldContain($"dbug Files: Wrote {path}/layers/1.xml");
-        logged.ShouldContain($"dbug Files: Read {path}/project.xml");
+        logged.ShouldContain($"dbug Files: Wrote {Path.Combine(path, "project.xml")}");
+        logged.ShouldContain($"dbug Files: Wrote {Path.Combine(path, "layers", "1.xml")}");
+        logged.ShouldContain($"dbug Files: Read {Path.Combine(path, "project.xml")}");
         logged.ShouldContain($"warn Files: Could not read {manifest}: NotWellFormed");
         ProjectFolder.Load(tree.Path("Nothing")).Problem.ShouldBe(new PatchStudio.Core.Documents.NotAProject(tree.Path("Nothing")));
     }

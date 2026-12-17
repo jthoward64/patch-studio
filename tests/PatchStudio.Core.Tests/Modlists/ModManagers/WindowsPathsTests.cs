@@ -37,6 +37,13 @@ public sealed class WindowsPathsTests
     }
 
     [Fact]
+    public void OnWindowsAPathIsWrittenWithBackslashes()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "host paths are not Windows paths");
+        WindowsPaths.ToHost("C:/Modding/MO2/mods", null).ShouldBe(@"C:\Modding\MO2\mods");
+    }
+
+    [Fact]
     public void FindsEnclosingPrefix()
     {
         using var tree = new TempTree();

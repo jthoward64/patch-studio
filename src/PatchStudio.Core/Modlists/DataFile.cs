@@ -9,5 +9,5 @@ namespace PatchStudio.Core.Modlists;
 /// <param name="LayerPath">Where the file is within the layer's root.</param>
 public readonly record struct DataFile(string Path, DataLayer Layer, string LayerPath)
 {
-    public string FullPath => System.IO.Path.Combine(Layer.Root, LayerPath);
+    public string FullPath => System.IO.Path.Combine(Layer.Root, LayerPath.Replace('/', System.IO.Path.DirectorySeparatorChar));
 }

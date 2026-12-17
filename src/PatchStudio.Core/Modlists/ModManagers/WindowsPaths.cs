@@ -12,7 +12,7 @@ internal static class WindowsPaths
     {
         if (OperatingSystem.IsWindows())
         {
-            return path;
+            return path.Replace('/', '\\');
         }
         var unix = path.Replace('\\', '/');
         if (unix.Length < 2 || unix[1] != ':' || !char.IsAsciiLetter(unix[0]))

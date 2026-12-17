@@ -1,0 +1,158 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Text.Json.Nodes;
+using PatchStudio.Synthesis.Json;
+using PatchStudio.Synthesis.Settings;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Synthesis;
+
+/// <summary>A patcher's settings type read into a tree, and the tree written back.</summary>
+public sealed class SettingsTreeTests
+{
+    private static readonly SettingsReader Reader = new();
+
+    [Fact]
+    public void AnUneditedTreeWritesBackWhatItReadHiddenReadOnlyAndUnknownMembersIncluded()
+    {
+        var settings = new Everything
+        {
+            On = true,
+            Small = -5,
+            Big = ulong.MaxValue,
+            Long = long.MinValue,
+            Scale = 0.1f,
+            Reach = float.MaxValue,
+            Never = double.NaN,
+            Exact = 0.1234567890123456789012345m,
+            Maybe = 4,
+            Text = "2026-12-16T00:00:00 \"ünï\"",
+            Mood = Mood.Grim,
+            Hidden = 7,
+            Renamed = 8,
+            When = new DateTime(2026, 12, 16, 1, 2, 3, DateTimeKind.Utc),
+            Oddly = Mood.Grim,
+            Nested = new Inner { Depth = 3 },
+        };
+        var json = Reader.Write(settings);
+
+        var tree = Read<Everything>(json);
+        Visit(tree);
+
+        JsonNode.DeepEquals(JsonNode.Parse(SettingsTree.Write(tree)), JsonNode.Parse(json)).ShouldBeTrue(SettingsTree.Write(tree));
+        var back = (Everything)Reader.Read(typeof(Everything), SettingsTree.Write(tree));
+        Reader.Write(back).ShouldBe(json);
+        (back.Exact, back.Big, back.Long, back.Reach).ShouldBe((settings.Exact, settings.Big, settings.Long, settings.Reach));
+    }
+
+    [Fact]
+    public void EachMemberTakesWhatItsTypeDoesUnderItsJsonNameLabelledAndOrderedAsThePatcherSays()
+    {
+        var group = Reader.Describe(typeof(Everything)).ShouldBeOfType<GroupType>();
+        var members = group.Members.ToDictionary(m => m.Name);
+
+        group.Members.Take(2).Select(m => m.Name).ShouldBe(["First", "Second"]);
+        members.Keys.ShouldNotContain("Hidden");
+        members.Keys.ShouldNotContain("Skipped");
+        members.Keys.ShouldNotContain("Fixed");
+        members["Renamed"].Key.ShouldBe("other_name");
+        (members["Mood"].Label, members["Mood"].Description).ShouldBe(("How it feels", "Pick one\nIt matters"));
+        (members["Scale"].Label, members["Scale"].Description).ShouldBe(("Size", "How large"));
+        members["Text"].Label.ShouldBeNull();
+        members["On"].Type.ShouldBeOfType<ToggleType>();
+        members["Text"].Type.ShouldBeOfType<TextType>();
+        members["Mood"].Type.ShouldBeOfType<ChoiceType>().Choices.ShouldBe(["Merry", "very grim"]);
+        members["Nested"].Type.ShouldBeOfType<GroupType>().Members.ShouldHaveSingleItem().Default!.ToJsonString().ShouldBe("1");
+        members["When"].Type.ShouldBeOfType<RawType>();
+        members["Oddly"].Type.ShouldBeOfType<RawType>();
+        members["Perhaps"].Type.ShouldBeOfType<RawType>();
+        Number("Small").ShouldBe((true, false, sbyte.MinValue, sbyte.MaxValue));
+        Number("Big").ShouldBe((true, false, 0, ulong.MaxValue));
+        Number("Long").ShouldBe((true, false, long.MinValue, long.MaxValue));
+        Number("Maybe").ShouldBe((true, true, int.MinValue, int.MaxValue));
+        Number("Scale").ShouldBe((false, false, decimal.MinValue, decimal.MaxValue));
+
+        (bool, bool, decimal, decimal) Number(string name) => members[name].Type is NumberType n ? (n.Whole, n.Nullable, n.Minimum, n.Maximum) : default;
+    }
+
+    [Fact]
+    public void ChangedMembersReachThePatchersObjectAndTheRestStay()
+    {
+        var tree = (GroupNode)Read<Everything>(Reader.Write(new Everything { Hidden = 7 }));
+
+        Set(tree, "On", JsonValue.Create(true));
+        Set(tree, "Big", Type(tree, "Big").Write(ulong.MaxValue));
+        Set(tree, "Long", Type(tree, "Long").Write(long.MinValue + 1));
+        Set(tree, "Scale", Type(tree, "Scale").Write(0.3m));
+        Set(tree, "Renamed", Type(tree, "Renamed").Write(12));
+        Set(tree, "Mood", JsonValue.Create("very grim"));
+        Set((GroupNode)Node(tree, "Nested"), "Depth", JsonValue.Create(9));
+
+        var back = (Everything)Reader.Read(typeof(Everything), SettingsTree.Write(tree));
+        (back.On, back.Big, back.Long, back.Scale, back.Renamed, back.Mood, back.Nested.Depth, back.Hidden)
+            .ShouldBe((true, ulong.MaxValue, long.MinValue + 1, 0.3f, 12, Mood.Grim, 9, 7));
+    }
+
+    [Fact]
+    public void ANumberADecimalDoesNotHoldReadsAsNone()
+    {
+        var real = new NumberType(TypeCode.Single, false);
+
+        real.Read(JsonNode.Parse("0.1")).ShouldBe(0.1m);
+        real.Read(JsonNode.Parse("3.4028235E+38")).ShouldBeNull();
+        real.Read(JsonNode.Parse("1E-40")).ShouldBeNull();
+        real.Read(JsonNode.Parse("\"NaN\"")).ShouldBeNull();
+        NumberType.Text(JsonNode.Parse("3.4028235E+38")).ShouldBe("3.4028235E+38");
+    }
+
+    [Fact]
+    public void AnEmptyObjectOfATypeHoldingItselfStaysNullUntilSomethingInItChanges()
+    {
+        var tree = (GroupNode)Read<Branch>(Reader.Write(new Branch()));
+        var next = (GroupNode)Node(tree, "Next");
+        var after = (GroupNode)Node(next, "Next");
+
+        next.Held.ShouldBeFalse();
+        after.Members.Count.ShouldBe(2);
+        ((Branch)Reader.Read(typeof(Branch), SettingsTree.Write(tree))).Next.ShouldBeNull();
+
+        Set(after, "Leaf", JsonValue.Create("oak"));
+        ((Branch)Reader.Read(typeof(Branch), SettingsTree.Write(tree))).Next!.Next!.Leaf.ShouldBe("oak");
+    }
+
+    [Fact]
+    public void AListThePatcherStartsWithReadsBackAsItWasSavedRatherThanAddedToTheDefaults()
+    {
+        var json = Reader.Write(new Listed());
+
+        Reader.Write(Reader.Read(typeof(Listed), json)).ShouldBe(json);
+        ((Listed)Reader.Read(typeof(Listed), """{ "Names": [] }""")).Names.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void TextThatIsNotTheSettingsSaysSo()
+    {
+        Should.Throw<SettingsFormatException>(() => Reader.Read(typeof(Everything), "{"));
+        Should.Throw<SettingsFormatException>(() => Reader.Read(typeof(Everything), """{ "Small": 4000 }"""));
+        Reader.Write(new Linked()).ShouldContain("Null");
+        Should.Throw<SettingsFormatException>(() => Reader.Read(typeof(Linked), """{ "Form": "nonsense" }"""));
+    }
+
+    private static SettingNode Read<T>(string json) => SettingsTree.Read(Reader.Describe(typeof(T)), json);
+
+    private static SettingNode Node(GroupNode group, string name) => group.Members.Single(m => m.Member.Name == name);
+
+    private static NumberType Type(GroupNode group, string name) => (NumberType)Node(group, name).Member.Type;
+
+    private static void Set(GroupNode group, string name, JsonNode? value) => ((ValueNode)Node(group, name)).Value = value;
+
+    // opens every group, so each member is written rather than the JSON it came from
+    private static void Visit(SettingNode node)
+    {
+        foreach (var member in (node as GroupNode)?.Members ?? [])
+        {
+            Visit(member);
+        }
+    }
+}

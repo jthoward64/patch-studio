@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- loaded again into each patcher's context with its own Newtonsoft.Json, whose caches would otherwise keep the patcher loaded -->
+  <ItemGroup>
+    <ProjectReference Include="..\PatchStudio.Synthesis\PatchStudio.Synthesis.csproj" />
+  </ItemGroup>
+</Project>

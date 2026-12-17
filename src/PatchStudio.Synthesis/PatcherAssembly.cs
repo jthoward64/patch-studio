@@ -4,6 +4,7 @@
 using System.Reflection;
 using System.Runtime.Loader;
 using Mutagen.Bethesda.Synthesis;
+using PatchStudio.Synthesis.Settings;
 
 namespace PatchStudio.Synthesis;
 
@@ -11,16 +12,22 @@ namespace PatchStudio.Synthesis;
 public sealed class PatcherAssembly : IDisposable
 {
     private readonly Context _context;
+    private readonly Lazy<ISettingsReader> _settings;
 
     private PatcherAssembly(Context context, MethodInfo runPatch)
     {
         (_context, RunPatch) = (context, runPatch);
+        _settings = new(() => (ISettingsReader)Activator.CreateInstance(
+            context.LoadFromAssemblyName(new AssemblyName(Reader)).GetType($"{Reader}.SettingsReader", throwOnError: true)!)!);
         var state = runPatch.GetParameters()[0].ParameterType;
         (ModSetter, ModGetter) = (state.GetGenericArguments()[0], state.GetGenericArguments()[1]);
     }
 
     /// <summary>The patcher's entry point: the static <c>RunPatch</c> taking an <see cref="IPatcherState{TModSetter, TModGetter}"/>.</summary>
     public MethodInfo RunPatch { get; }
+
+    /// <summary>Reads and writes its settings.</summary>
+    public ISettingsReader Settings => _settings.Value;
 
     /// <summary>The game's mod type the patcher writes.</summary>
     public Type ModSetter { get; }
@@ -75,10 +82,16 @@ public sealed class PatcherAssembly : IDisposable
     public void Dispose() => _context.Unload();
 
     /// <summary>Whether an assembly of the name is the host's own, which a patcher is handed rather than shipping its own copy.</summary>
-    public static bool IsHost(string name) => Host.Contains(name) || AssemblyLoadContext.Default.Assemblies.Any(a => a.GetName().Name == name);
+    public static bool IsHost(string name) => Host.ContainsKey(name) || AssemblyLoadContext.Default.Assemblies.Any(a => a.GetName().Name == name);
 
-    private static readonly HashSet<string> Host = [.. ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? "").Split(Path.PathSeparator)
-        .Select(Path.GetFileNameWithoutExtension).OfType<string>()];
+    // the host's assemblies by name, with the path of each
+    private static readonly Dictionary<string, string> Host = ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? "").Split(Path.PathSeparator)
+        .Where(p => p.Length > 0).GroupBy(p => Path.GetFileNameWithoutExtension(p)).ToDictionary(g => g.Key, g => g.First());
+
+    private const string Reader = "PatchStudio.Synthesis.Json";
+
+    // loaded again for each patcher: Newtonsoft.Json's static caches hold every type they meet
+    private static readonly HashSet<string> Copied = [Reader, "Newtonsoft.Json", "Mutagen.Bethesda.Json"];
 
     private static Lazy<T> Settled<T>(object value) => new(() => (T)value);
 
@@ -100,7 +113,11 @@ public sealed class PatcherAssembly : IDisposable
     {
         protected override Assembly? Load(AssemblyName assemblyName)
         {
-            if (assemblyName.Name is { } name && IsHost(name))
+            if (assemblyName.Name is { } name && Copied.Contains(name))
+            {
+                return LoadFromAssemblyPath(Host[name]);
+            }
+            if (assemblyName.Name is { } shared && IsHost(shared))
             {
                 return null;
             }

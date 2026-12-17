@@ -36,7 +36,7 @@ public sealed class SynthesisRunnerTests
         {
             picked = context.Input;
             context.Input.FromFolder = true;
-            context.Input.Folder = Fixture();
+            context.Input.Folder = FixturePatchers.Folder("SynthesisFixture");
             context.SetOutput(true);
         });
         using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
@@ -105,7 +105,7 @@ public sealed class SynthesisRunnerTests
         using var picking = project.AskSynthesisPatcher.RegisterHandler(context =>
         {
             context.Input.FromFolder = true;
-            context.Input.Folder = Fixture();
+            context.Input.Folder = FixturePatchers.Folder("SynthesisFixture");
             context.SetOutput(true);
         });
         using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
@@ -153,7 +153,7 @@ public sealed class SynthesisRunnerTests
         using var picking = project.AskSynthesisPatcher.RegisterHandler(context =>
         {
             context.Input.FromFolder = true;
-            context.Input.Folder = Fixture();
+            context.Input.Folder = FixturePatchers.Folder("SynthesisFixture");
             context.SetOutput(true);
         });
         using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
@@ -177,14 +177,4 @@ public sealed class SynthesisRunnerTests
         notice.Lines.ShouldBe([Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"))]);
         project.Session!.Project.Layers.Count.ShouldBe(1);
     });
-
-    private static string Fixture()
-    {
-        var at = new DirectoryInfo(AppContext.BaseDirectory);
-        while (at is not null && !Directory.Exists(Path.Combine(at.FullName, "tests", "fixtures", "SynthesisFixture")))
-        {
-            at = at.Parent;
-        }
-        return Path.Combine(at.ShouldNotBeNull().FullName, "tests", "fixtures", "SynthesisFixture");
-    }
 }

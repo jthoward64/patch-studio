@@ -31,8 +31,8 @@ public sealed class SynthesisRunTests
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var session = new ProjectSession(data, Project.New("P", null), []);
 
-        var built = PatcherBuild.Build(Fixture(), "SynthesisFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken);
-        PatcherBuild.Build(Fixture(), "SynthesisFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken).ShouldBe(built);
+        var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken);
+        PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken).ShouldBe(built);
         (IReadOnlyList<ProjectAction> Actions, IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter> Stored) RunOnce(string folder, IReadOnlyDictionary<string, FormKey> kept)
         {
             using var patcher = PatcherAssembly.Load(built);
@@ -82,7 +82,7 @@ public sealed class SynthesisRunTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.New("P", null), []);
         var repository = tree.Path("repo");
-        CopyFolder(Fixture(), repository);
+        CopyFolder(FixturePatchers.Folder("SynthesisFixture"), repository);
         foreach (var git in new[] { "init -q", "-c user.email=t@t -c user.name=t add -A", "-c user.email=t@t -c user.name=t commit -q -m fixture" })
         {
             using var run = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("git", $"-C {repository} {git}"))!;
@@ -137,7 +137,7 @@ public sealed class SynthesisRunTests
         var session = new ProjectSession(
             GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), hand, [], options: SessionOptions.Default with { SynthesisVersion = r => SynthesisLayers.CurrentVersion(r, cache) });
         var source = tree.Path("patcher");
-        CopyFolder(Fixture(), source);
+        CopyFolder(FixturePatchers.Folder("SynthesisFixture"), source);
         var layers = new SynthesisLayers(session, cache);
 
         using (var patcher = layers.Prepare(new PatcherSource(null, source, "SynthesisFixture.csproj", null, "Fixture"), TestContext.Current.CancellationToken))
@@ -220,7 +220,7 @@ public sealed class SynthesisRunTests
     public void APatcherWithNoCallThatWritesFilesIsNotMarkedAndItsBuildKeepsTheAnswer()
     {
         using var tree = new TempTree();
-        var built = PatcherBuild.Build(Fixture("SynthesisCleanFixture"), "SynthesisCleanFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken);
+        var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisCleanFixture"), "SynthesisCleanFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken);
 
         PatcherScan.WritesToDisk(built, PatcherAssembly.IsHost).ShouldBeFalse();
         File.ReadAllText(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(built))!, "writes-to-disk")).ShouldStartWith("false\n");
@@ -263,16 +263,5 @@ public sealed class SynthesisRunTests
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(file, target);
         }
-    }
-
-    // a fixture patcher's source, as a git checkout would have it
-    private static string Fixture(string name = "SynthesisFixture")
-    {
-        var at = new DirectoryInfo(AppContext.BaseDirectory);
-        while (at is not null && !Directory.Exists(Path.Combine(at.FullName, "tests", "fixtures", name)))
-        {
-            at = at.Parent;
-        }
-        return Path.Combine(at.ShouldNotBeNull().FullName, "tests", "fixtures", name);
     }
 }

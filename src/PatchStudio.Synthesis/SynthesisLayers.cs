@@ -1,11 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Json;
-using Newtonsoft.Json;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Synthesis.Settings;
 
 namespace PatchStudio.Synthesis;
 
@@ -36,8 +35,6 @@ public sealed record PreparedPatcher(PatcherSource Source, PatcherAssembly Assem
 /// <param name="cache">Where checkouts, builds and runs are kept.</param>
 public sealed class SynthesisLayers(ProjectSession session, string cache)
 {
-    private static readonly JsonSerializerSettings Json = Settings();
-
     // the run setting marking a layer whose patcher can write to disk itself
     private const string WritesToDisk = "writesToDisk";
 
@@ -68,10 +65,20 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
     }
 
     /// <summary>The patcher's settings as JSON, its defaults when given none, as Synthesis writes them.</summary>
+    /// <exception cref="SettingsFormatException">The settings do not read as the patcher's.</exception>
     public static string SettingsOf(PreparedPatcher patcher, string? json = null)
     {
         ArgumentNullException.ThrowIfNull(patcher);
-        return patcher.Assembly.SettingsTypes is [var type, ..] ? JsonConvert.SerializeObject(Read(type, json), Formatting.Indented, Json) : "";
+        var reader = patcher.Assembly.Settings;
+        return patcher.Assembly.SettingsTypes is [var type, ..] ? reader.Write(reader.Read(type, json)) : "";
+    }
+
+    /// <summary>The patcher's settings as a tree to edit, its defaults when given none; null when it has no settings.</summary>
+    /// <exception cref="SettingsFormatException">The settings do not read as the patcher's.</exception>
+    public static SettingNode? TreeOf(PreparedPatcher patcher, string? json = null)
+    {
+        ArgumentNullException.ThrowIfNull(patcher);
+        return patcher.Assembly.SettingsTypes is [var type, ..] ? SettingsTree.Read(patcher.Assembly.Settings.Describe(type), SettingsOf(patcher, json)) : null;
     }
 
     /// <summary>Runs the patcher with the settings, as content for a new generated layer of the Plugin, or for the layer it ran into before: it starts
@@ -83,11 +90,11 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
     /// <param name="changed">Told the modlist's own files the run changed on disk through the data folder's links, by their path on disk, once the
     /// patcher stops, whether it ran to the end or not.</param>
     /// <param name="cancel">Handed to the patcher.</param>
-    /// <exception cref="JsonException">The settings do not read as the patcher's settings.</exception>
+    /// <exception cref="SettingsFormatException">The settings do not read as the patcher's settings.</exception>
     public GeneratedStep Run(PreparedPatcher patcher, string settings, string? again = null, Action<IReadOnlyList<string>>? changed = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(patcher);
-        patcher.Assembly.Settle(type => Read(type, settings));
+        patcher.Assembly.Settle(type => patcher.Assembly.Settings.Read(type, settings));
         var project = session.Project;
         var folder = Path.Combine(cache, "runs", Guid.NewGuid().ToString("N"));
         var below = session.PluginBelow(again);
@@ -147,16 +154,5 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
             return null;
         }
         return new PatcherSource(run.Settings.GetValueOrDefault("repository") as string, run.Settings.GetValueOrDefault("folder") as string, project, null, layer.Name);
-    }
-
-    private static object Read(Type type, string? json) =>
-        string.IsNullOrWhiteSpace(json) ? Activator.CreateInstance(type)! : JsonConvert.DeserializeObject(json, type, Json) ?? Activator.CreateInstance(type)!;
-
-    private static JsonSerializerSettings Settings()
-    {
-        var settings = new JsonSerializerSettings();
-        settings.AddMutagenConverters();
-        settings.Converters.Add(new Newtonsoft.Json.Converters.StringEnumConverter());
-        return settings;
     }
 }

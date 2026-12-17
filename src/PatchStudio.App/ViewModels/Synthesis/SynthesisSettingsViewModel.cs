@@ -3,6 +3,7 @@
 
 using PatchStudio.Resources;
 using PatchStudio.Synthesis;
+using PatchStudio.Synthesis.Settings;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Synthesis;
@@ -38,7 +39,7 @@ internal sealed class SynthesisSettingsViewModel(PreparedPatcher patcher, string
             Error = null;
             return true;
         }
-        catch (Newtonsoft.Json.JsonException bad)
+        catch (SettingsFormatException bad)
         {
             Error = Formats.Format(Formats.SynthesisSettingsBad, bad.Message);
             return false;

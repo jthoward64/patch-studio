@@ -38,6 +38,24 @@ public sealed class TraitSetHighlightTests
             new TraitPair("Slots", "Outer", [new SlotOption("S1", "S1#2")], "Inner", [new SlotOption("P1", "P1#2")]),
         ]));
 
+    // the Hem card's second select has no name but follows a named one
+    private static readonly FakePatcher Carded = new(
+        "Cards",
+        [
+            new FakeTrait("Long", _ => [], exclusiveGroup: "length"), new FakeTrait("Short", _ => [], exclusiveGroup: "length"),
+            new FakeTrait("High", _ => [], exclusiveGroup: "collar", present: _ => true), new FakeTrait("Low", _ => [], exclusiveGroup: "collar"),
+            new FakeTrait("Wide", _ => [], exclusiveGroup: "flare"), new FakeTrait("Slim", _ => [], exclusiveGroup: "flare"),
+            new FakeTrait("Boxy", _ => [], exclusiveGroup: "cut"), new FakeTrait("Fitted", _ => [], exclusiveGroup: "cut"),
+            new FakeTrait("Split", _ => [], exclusiveGroup: "hem"), new FakeTrait("Plain", _ => [], exclusiveGroup: "hem"),
+            new FakeTrait("Full", _ => [], exclusiveGroup: "sleeve"), new FakeTrait("Cap", _ => [], exclusiveGroup: "sleeve"),
+        ],
+        layout: new TraitSection(null, [
+            new TraitSection("Length", [new TraitSelect(null, ["Long", "Short"])], Card: true),
+            new TraitSection("Collar", [new TraitSelect(null, ["High", "Low"])], Card: true),
+            new TraitSection("Hem", [new TraitSelect(null, ["Wide", "Slim"]), new TraitSelect("Cut", ["Boxy", "Fitted"]), new TraitSelect(null, ["Split", "Plain"])], Card: true),
+            new TraitSection("Sleeves", [new TraitSelect("Sleeve", ["Full", "Cap"])], Card: true),
+        ]));
+
     private static readonly string[] Applied = ["Cuts:Buckled", "Cuts:Long", "Cuts:S1"];
 
     private enum Look
@@ -100,13 +118,53 @@ public sealed class TraitSetHighlightTests
         errors.Logged.ShouldBeEmpty();
     });
 
+    [Fact]
+    public Task ACardsTitleIsMarkedForTheUnnamedDropdownsItNames() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var panel = await TraitsWindow.Show([Carded], applied: ["Cards:Long", "Cards:Split", "Cards:Full"]).ConfigureAwait(true);
+        var window = panel.Window;
+        await Ui.Until(() => Text(window, "Sleeves") is { IsEffectivelyVisible: true }, "the cards on screen").ConfigureAwait(true);
+
+        Shows(Title(window, "Length"), Look.Own);
+        Shows(Title(window, "Collar"), Look.Set);
+        Shows(Title(window, "Hem"), Look.Plain);
+        Shows(Label(window, "Cut"), Look.Plain);
+        Shows(Title(window, "Sleeves"), Look.Plain);
+        Shows(Label(window, "Sleeve"), Look.Own);
+        Unlabelled(window).Count.ShouldBe(4);
+        Unlabelled(window).ShouldAllBe(l => l.Background == null);
+        errors.Logged.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task PickingInAnUnnamedDropdownMarksItsCardsTitleAtOnce() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var panel = await TraitsWindow.Show(Carded).ConfigureAwait(true);
+        var window = panel.Window;
+        await Ui.Until(() => Text(window, "Length") is { IsEffectivelyVisible: true }, "the cards on screen").ConfigureAwait(true);
+        Shows(Title(window, "Length"), Look.Plain);
+
+        var card = (TraitCardViewModel)Title(window, "Length").DataContext!;
+        var length = ((TraitSelectViewModel)card.Children.Single()).Dropdown;
+        length.Selected = length.Options.Single(o => o.Label == "Long");
+        await Ui.Until(() => Title(window, "Length").Classes.Contains("own"), "the title marked").ConfigureAwait(true);
+        Shows(Title(window, "Length"), Look.Own);
+
+        length.Selected = length.Options.Single(o => o.IsNone);
+        await Ui.Until(() => !Title(window, "Length").Classes.Contains("set"), "the title plain again").ConfigureAwait(true);
+        Shows(Title(window, "Length"), Look.Plain);
+        errors.Logged.ShouldBeEmpty();
+    });
+
     private static void Shows(TextBlock text, Look look)
     {
         var window = (Window)TopLevel.GetTopLevel(text)!;
         window.TryFindResource("TextAccent", window.ActualThemeVariant, out var accent).ShouldBeTrue();
         window.TryFindResource("RowEdited", window.ActualThemeVariant, out var edited).ShouldBeTrue();
         (text.Foreground == accent).ShouldBe(look != Look.Plain, text.Text);
-        if (!text.Classes.Contains("subheader"))
+        if (!text.Classes.Contains("subheader") && !text.Classes.Contains("cardtitle"))
         {
             text.FontWeight.ShouldBe(look == Look.Plain ? FontWeight.Normal : FontWeight.SemiBold, text.Text);
         }
@@ -115,6 +173,12 @@ public sealed class TraitSetHighlightTests
 
     private static TextBlock? Text(Window window, string text) =>
         window.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Text == text && t.Name != "PART_Label");
+
+    private static TextBlock Title(Window window, string text) =>
+        window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == text && t.Classes.Contains("cardtitle"));
+
+    private static List<TextBlock> Unlabelled(Window window) =>
+        [.. window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "PART_Label" && string.IsNullOrEmpty(t.Text) && t.FindAncestorOfType<FieldRow>()!.DataContext is TraitSelectViewModel)];
 
     private static FieldRow Row(Window window, string label) =>
         window.GetVisualDescendants().OfType<FieldRow>().Single(r => r.Label == label && r.IsEffectivelyVisible);

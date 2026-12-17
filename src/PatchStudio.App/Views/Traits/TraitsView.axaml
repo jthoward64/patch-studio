@@ -74,18 +74,18 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="TextBlock.suggested">
       <Setter Property="Foreground" Value="{DynamicResource TextAccent}" />
     </Style>
-    <!-- a Trait, or a dropdown's label, the records have something other than none for -->
+    <!-- a Trait, or the label or card title naming a dropdown, the records have something other than none for -->
     <Style Selector="TextBlock.set, c|FieldRow.set /template/ TextBlock#PART_Label">
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextAccent}" />
     </Style>
     <!-- set by the project, tinted as the record rows it edits -->
-    <Style Selector="TextBlock.own, c|FieldRow.own /template/ TextBlock#PART_Label">
+    <Style Selector="TextBlock.own, c|FieldRow.own:labelled /template/ TextBlock#PART_Label">
       <Setter Property="Background" Value="{DynamicResource RowEdited}" />
       <Setter Property="Padding" Value="3,0" />
       <Setter Property="Margin" Value="-3,0" />
     </Style>
-    <Style Selector="c|FieldRow.own /template/ TextBlock#PART_Label">
+    <Style Selector="c|FieldRow.own:labelled /template/ TextBlock#PART_Label">
       <Setter Property="Margin" Value="-3,0,5,0" />
     </Style>
   </UserControl.Styles>
@@ -182,7 +182,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <ToggleButton Theme="{StaticResource FoldToggle}" IsChecked="{Binding Fold.IsOpen}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}"
                         AutomationProperties.Name="{Binding Name}">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Classes="cardtitle" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" />
+              <TextBlock Classes="cardtitle" Classes.set="{Binding IsSet}" Classes.own="{Binding IsOwn}" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" />
               <TextBlock Classes="caution" ToolTip.Tip="{Binding Missing}" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
           </ToggleButton>

@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 
 namespace PatchStudio.Views.Controls;
 
@@ -10,6 +11,7 @@ namespace PatchStudio.Views.Controls;
 /// A form field beside its label, the label in a column every field row under the same <see cref="Grid.IsSharedSizeScopeProperty"/> shares,
 /// and an optional note under the field.
 /// </summary>
+[PseudoClasses(":labelled")]
 internal sealed class FieldRow : ContentControl
 {
     public static readonly StyledProperty<string?> LabelProperty = AvaloniaProperty.Register<FieldRow, string?>(nameof(Label));
@@ -36,5 +38,14 @@ internal sealed class FieldRow : ContentControl
     {
         get => GetValue(NoteProperty);
         set => SetValue(NoteProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == LabelProperty)
+        {
+            PseudoClasses.Set(":labelled", !string.IsNullOrEmpty(change.GetNewValue<string?>()));
+        }
     }
 }

@@ -36,7 +36,7 @@ public static class TestAmethyst
     /// <summary>A Skyrim profile with its own mods folder, over the game in <c>game</c>.</summary>
     public static DataSource Profile(TempTree tree, string modList)
     {
-        Staging(tree, Skyrim, $$$"""{"profile_settings": {"game_path": "{{{tree.Path("game")}}}", "profile_specific_mods": true}}""", modList);
+        Staging(tree, Skyrim, $$$"""{"profile_settings": {"game_path": "{{{tree.Path("game").Replace("\\", "\\\\", StringComparison.Ordinal)}}}", "profile_specific_mods": true}}""", modList);
         return Load(tree);
     }
 

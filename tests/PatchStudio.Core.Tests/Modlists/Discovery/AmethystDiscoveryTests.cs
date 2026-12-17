@@ -15,7 +15,7 @@ public sealed class AmethystDiscoveryTests
         using var tree = new TempTree();
         var config = tree.Dir("config");
         var staging = tree.Path("staging/Skyrim Special Edition");
-        tree.File("config/games/Skyrim Special Edition/paths.json", $$"""{"staging_path": "{{staging}}"}""");
+        tree.File("config/games/Skyrim Special Edition/paths.json", $$"""{"staging_path": "{{staging.Replace("\\", "\\\\", StringComparison.Ordinal)}}"}""");
         tree.File("staging/Skyrim Special Edition/profiles/Main/modlist.txt");
         tree.Dir("staging/Skyrim Special Edition/profiles/NotAProfile");
         tree.File("config/games/Fallout 4/paths.json", /*lang=json*/ """{"staging_path": ""}""");

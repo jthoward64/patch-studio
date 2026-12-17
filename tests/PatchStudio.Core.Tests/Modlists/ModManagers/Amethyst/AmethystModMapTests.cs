@@ -21,7 +21,7 @@ public sealed class AmethystModMapTests
               "root_mod_files": {"ENB": ["root/enblocal.ini"]},
               "mod_strip_prefixes": {"ENB": ["Root"], "Wrapped": ["Content"]}
             }
-            """.Replace("GAME", tree.Path("game"), StringComparison.Ordinal), "+Mod\n+ENB\n+Wrapped\n");
+            """.Replace("GAME", tree.Path("game").Replace("\\", "\\\\", StringComparison.Ordinal), StringComparison.Ordinal), "+Mod\n+ENB\n+Wrapped\n");
         var mods = $"{Skyrim}/profiles/P/mods";
         tree.Dir("game/Data");
         tree.File($"{mods}/Mod/textures/cubemaps/steel_e.dds.mohidden");

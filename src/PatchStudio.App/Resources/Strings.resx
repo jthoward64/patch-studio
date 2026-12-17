@@ -4428,6 +4428,51 @@
   <data name="SynthesisNext" xml:space="preserve">
     <value>_Build</value>
   </data>
+  <data name="SynthesisToolsTitle" xml:space="preserve">
+    <value>Programs Needed for Synthesis</value>
+  </data>
+  <data name="SynthesisToolsIntro" xml:space="preserve">
+    <value>Synthesis patchers are built on your computer, which needs these programs.</value>
+  </data>
+  <data name="SynthesisToolsFound" xml:space="preserve">
+    <value>Found</value>
+  </data>
+  <data name="SynthesisToolsFoundVersion" xml:space="preserve">
+    <value>Found {0}</value>
+  </data>
+  <data name="SynthesisToolsMissing" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="SynthesisToolsMissingGit" xml:space="preserve">
+    <value>Not found; only patchers from a folder run without it</value>
+  </data>
+  <data name="SynthesisToolsOld" xml:space="preserve">
+    <value>{0} is too old; {1} or later is needed</value>
+  </data>
+  <data name="SynthesisToolsGetDotnet" xml:space="preserve">
+    <value>Get ._NET</value>
+  </data>
+  <data name="SynthesisToolsGetGit" xml:space="preserve">
+    <value>Get _Git</value>
+  </data>
+  <data name="SynthesisToolsExtension" xml:space="preserve">
+    <value>Install the .NET 11 SDK extension, then restart PatchStudio.</value>
+  </data>
+  <data name="SynthesisToolsSoftwareCenter" xml:space="preserve">
+    <value>Open in _Software Center</value>
+  </data>
+  <data name="SynthesisToolsCommand" xml:space="preserve">
+    <value>Or run this command:</value>
+  </data>
+  <data name="SynthesisToolsCopy" xml:space="preserve">
+    <value>C_opy</value>
+  </data>
+  <data name="SynthesisToolsAgain" xml:space="preserve">
+    <value>Check _Again</value>
+  </data>
+  <data name="SynthesisToolsContinue" xml:space="preserve">
+    <value>Con_tinue</value>
+  </data>
   <data name="SynthesisSettingsTitle" xml:space="preserve">
     <value>Settings for {0}</value>
   </data>

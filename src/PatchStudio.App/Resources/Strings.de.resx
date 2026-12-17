@@ -4377,6 +4377,51 @@
   <data name="SynthesisNext" xml:space="preserve">
     <value>_Bauen</value>
   </data>
+  <data name="SynthesisToolsTitle" xml:space="preserve">
+    <value>Für Synthesis benötigte Programme</value>
+  </data>
+  <data name="SynthesisToolsIntro" xml:space="preserve">
+    <value>Synthesis-Patcher werden auf Ihrem Computer erstellt. Dafür werden diese Programme benötigt.</value>
+  </data>
+  <data name="SynthesisToolsFound" xml:space="preserve">
+    <value>Gefunden</value>
+  </data>
+  <data name="SynthesisToolsFoundVersion" xml:space="preserve">
+    <value>{0} gefunden</value>
+  </data>
+  <data name="SynthesisToolsMissing" xml:space="preserve">
+    <value>Nicht gefunden</value>
+  </data>
+  <data name="SynthesisToolsMissingGit" xml:space="preserve">
+    <value>Nicht gefunden; nur Patcher aus einem Ordner funktionieren ohne Git</value>
+  </data>
+  <data name="SynthesisToolsOld" xml:space="preserve">
+    <value>{0} ist zu alt; {1} oder neuer wird benötigt</value>
+  </data>
+  <data name="SynthesisToolsGetDotnet" xml:space="preserve">
+    <value>._NET herunterladen</value>
+  </data>
+  <data name="SynthesisToolsGetGit" xml:space="preserve">
+    <value>_Git herunterladen</value>
+  </data>
+  <data name="SynthesisToolsExtension" xml:space="preserve">
+    <value>Installieren Sie die Erweiterung .NET 11 SDK und starten Sie PatchStudio dann neu.</value>
+  </data>
+  <data name="SynthesisToolsSoftwareCenter" xml:space="preserve">
+    <value>In der _Softwareverwaltung öffnen</value>
+  </data>
+  <data name="SynthesisToolsCommand" xml:space="preserve">
+    <value>Oder führen Sie diesen Befehl aus:</value>
+  </data>
+  <data name="SynthesisToolsCopy" xml:space="preserve">
+    <value>K_opieren</value>
+  </data>
+  <data name="SynthesisToolsAgain" xml:space="preserve">
+    <value>_Erneut prüfen</value>
+  </data>
+  <data name="SynthesisToolsContinue" xml:space="preserve">
+    <value>_Fortfahren</value>
+  </data>
   <data name="SynthesisSettingsTitle" xml:space="preserve">
     <value>Einstellungen für {0}</value>
   </data>

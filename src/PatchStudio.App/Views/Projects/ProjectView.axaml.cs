@@ -158,6 +158,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new RunRecipesWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskFollowOns.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new FollowOnsWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskSynthesisTools.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new Synthesis.SynthesisToolsWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskSynthesisPatcher.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new Synthesis.SynthesisPickerWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskSynthesisSettings.RegisterHandler(async context =>

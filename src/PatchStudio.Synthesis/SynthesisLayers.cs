@@ -48,9 +48,6 @@ public sealed class SynthesisLayers(ProjectSession session, string cache)
         return run.Settings.GetValueOrDefault(WritesToDisk) is "true";
     }
 
-    /// <summary>Whether patchers can be built here: a .NET SDK is on the path.</summary>
-    public static bool Available => PatcherBuild.Sdk() is not null;
-
     /// <summary>Checks the source out, builds it and loads it.</summary>
     /// <exception cref="PatcherBuildException">Git or the build failed.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the prepared patcher owns the loaded assembly and unloads it")]

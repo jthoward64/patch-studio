@@ -61,8 +61,6 @@ public sealed class SynthesisRunnerTests
             warned.Add(context.Input.Text);
             context.SetOutput(trusted);
         });
-        project.Layers.OffersSynthesis.ShouldBeTrue();
-
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
 
         warned.ShouldBe([Formats.Format(Formats.SynthesisWritesIntro, "SynthesisFixture")]);

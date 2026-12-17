@@ -10,6 +10,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
 using PatchStudio.Settings;
+using PatchStudio.Synthesis;
 using PatchStudio.Tests;
 using PatchStudio.Tests.Projects;
 using PatchStudio.Tests.Views;
@@ -19,11 +20,13 @@ using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Settings;
+using PatchStudio.ViewModels.Synthesis;
 using PatchStudio.Views;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Import;
 using PatchStudio.Views.Projects;
 using PatchStudio.Views.Settings;
+using PatchStudio.Views.Synthesis;
 
 namespace PatchStudio.Screenshot.Tests;
 
@@ -120,6 +123,8 @@ public sealed class DialogScreenshots
             ["Steel Plate Fur Bikini: Bra (KID)", "Noble Rags: Covered nipples (SPID, KID)"])), $"recipes-kept-{theme}", theme).ConfigureAwait(true);
         await Show(new SaveChangesWindow("Save the changes to Armory Patch before closing it?"), $"save-changes-{theme}", theme).ConfigureAwait(true);
         await Show(new AboutWindow(), $"about-{theme}", theme).ConfigureAwait(true);
+        await Show(new SynthesisToolsWindow(new SynthesisToolsViewModel(new PatcherTools(null, false), () => new PatcherTools(null, false), false, inFlatpak: false)), $"synthesis-tools-{theme}", theme).ConfigureAwait(true);
+        await Show(new SynthesisToolsWindow(new SynthesisToolsViewModel(new PatcherTools(null, true), () => new PatcherTools(null, true), false, inFlatpak: true)), $"synthesis-tools-flatpak-{theme}", theme).ConfigureAwait(true);
     });
 
     // two patchers' coverage Recipes over three Trait groups, as the outfit and SAKR patchers give them, beside always-on and weapon-only ones

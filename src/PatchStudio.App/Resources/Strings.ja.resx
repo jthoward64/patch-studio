@@ -4377,6 +4377,51 @@
   <data name="SynthesisNext" xml:space="preserve">
     <value>ビルド(_B)</value>
   </data>
+  <data name="SynthesisToolsTitle" xml:space="preserve">
+    <value>Synthesis に必要なプログラム</value>
+  </data>
+  <data name="SynthesisToolsIntro" xml:space="preserve">
+    <value>Synthesis パッチャーはこのコンピューターでビルドされるため、次のプログラムが必要です。</value>
+  </data>
+  <data name="SynthesisToolsFound" xml:space="preserve">
+    <value>見つかりました</value>
+  </data>
+  <data name="SynthesisToolsFoundVersion" xml:space="preserve">
+    <value>{0}が見つかりました</value>
+  </data>
+  <data name="SynthesisToolsMissing" xml:space="preserve">
+    <value>見つかりません</value>
+  </data>
+  <data name="SynthesisToolsMissingGit" xml:space="preserve">
+    <value>見つかりません。Git なしで実行できるのはフォルダーのパッチャーのみです</value>
+  </data>
+  <data name="SynthesisToolsOld" xml:space="preserve">
+    <value>{0}は古すぎます。{1}以降が必要です</value>
+  </data>
+  <data name="SynthesisToolsGetDotnet" xml:space="preserve">
+    <value>.NETを入手(_N)</value>
+  </data>
+  <data name="SynthesisToolsGetGit" xml:space="preserve">
+    <value>Gitを入手(_G)</value>
+  </data>
+  <data name="SynthesisToolsExtension" xml:space="preserve">
+    <value>.NET 11 SDK拡張機能をインストールしてから、PatchStudioを再起動してください。</value>
+  </data>
+  <data name="SynthesisToolsSoftwareCenter" xml:space="preserve">
+    <value>ソフトウェアセンターで開く(_S)</value>
+  </data>
+  <data name="SynthesisToolsCommand" xml:space="preserve">
+    <value>または次のコマンドを実行してください：</value>
+  </data>
+  <data name="SynthesisToolsCopy" xml:space="preserve">
+    <value>コピー(_O)</value>
+  </data>
+  <data name="SynthesisToolsAgain" xml:space="preserve">
+    <value>再確認(_A)</value>
+  </data>
+  <data name="SynthesisToolsContinue" xml:space="preserve">
+    <value>続行(_T)</value>
+  </data>
   <data name="SynthesisSettingsTitle" xml:space="preserve">
     <value>{0} の設定</value>
   </data>

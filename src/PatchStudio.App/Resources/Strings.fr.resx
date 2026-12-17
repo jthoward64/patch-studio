@@ -4377,6 +4377,51 @@
   <data name="SynthesisNext" xml:space="preserve">
     <value>Co_mpiler</value>
   </data>
+  <data name="SynthesisToolsTitle" xml:space="preserve">
+    <value>Programmes requis pour Synthesis</value>
+  </data>
+  <data name="SynthesisToolsIntro" xml:space="preserve">
+    <value>Les patchers Synthesis sont compilés sur votre ordinateur, ce qui nécessite ces programmes.</value>
+  </data>
+  <data name="SynthesisToolsFound" xml:space="preserve">
+    <value>Trouvé</value>
+  </data>
+  <data name="SynthesisToolsFoundVersion" xml:space="preserve">
+    <value>{0} trouvé</value>
+  </data>
+  <data name="SynthesisToolsMissing" xml:space="preserve">
+    <value>Introuvable</value>
+  </data>
+  <data name="SynthesisToolsMissingGit" xml:space="preserve">
+    <value>Introuvable ; seuls les patchers d’un dossier fonctionnent sans lui</value>
+  </data>
+  <data name="SynthesisToolsOld" xml:space="preserve">
+    <value>{0} est trop ancien ; {1} ou une version ultérieure est nécessaire</value>
+  </data>
+  <data name="SynthesisToolsGetDotnet" xml:space="preserve">
+    <value>Obtenir .NE_T</value>
+  </data>
+  <data name="SynthesisToolsGetGit" xml:space="preserve">
+    <value>Obtenir _Git</value>
+  </data>
+  <data name="SynthesisToolsExtension" xml:space="preserve">
+    <value>Installez l’extension SDK .NET 11, puis redémarrez PatchStudio.</value>
+  </data>
+  <data name="SynthesisToolsSoftwareCenter" xml:space="preserve">
+    <value>Ouvrir dans la _logithèque</value>
+  </data>
+  <data name="SynthesisToolsCommand" xml:space="preserve">
+    <value>Ou exécutez cette commande :</value>
+  </data>
+  <data name="SynthesisToolsCopy" xml:space="preserve">
+    <value>C_opier</value>
+  </data>
+  <data name="SynthesisToolsAgain" xml:space="preserve">
+    <value>_Vérifier à nouveau</value>
+  </data>
+  <data name="SynthesisToolsContinue" xml:space="preserve">
+    <value>_Continuer</value>
+  </data>
   <data name="SynthesisSettingsTitle" xml:space="preserve">
     <value>Réglages de {0}</value>
   </data>

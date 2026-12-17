@@ -23,8 +23,7 @@ SPDX-License-Identifier: GPL-3.0-only
           </MenuFlyout>
         </DropDownButton.Flyout>
       </DropDownButton>
-      <Button Content="{x:Static res:Strings.SynthesisAdd}" ToolTip.Tip="{x:Static res:Strings.SynthesisAddTip}" Command="{Binding AddSynthesis}"
-              IsVisible="{Binding OffersSynthesis}" />
+      <Button Content="{x:Static res:Strings.SynthesisAdd}" ToolTip.Tip="{x:Static res:Strings.SynthesisAddTip}" Command="{Binding AddSynthesis}" />
     </StackPanel>
     <TextBlock DockPanel.Dock="Bottom" Classes="warning" Text="{Binding Error}" TextWrapping="Wrap"
                IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />

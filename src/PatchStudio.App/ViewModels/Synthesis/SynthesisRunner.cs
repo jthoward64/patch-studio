@@ -19,6 +19,8 @@ namespace PatchStudio.ViewModels.Synthesis;
 /// when the user did not keep it.</param>
 /// <param name="working">Where the work reports how far it is, and null once it ends.</param>
 /// <param name="registry">Reads Synthesis's registry; none when it cannot.</param>
+/// <param name="tools">Finds the programs patchers need.</param>
+/// <param name="askTools">Says which programs are missing, asking whether to go on.</param>
 /// <param name="askPatcher">Asks which patcher.</param>
 /// <param name="askSettings">Asks for its settings.</param>
 /// <param name="askWrites">Asks whether to run one that can write to disk itself.</param>
@@ -31,6 +33,8 @@ internal sealed class SynthesisRunner(
     Func<string, GeneratedStep, bool, Task<bool>> rerun,
     IObserver<BusyWork?> working,
     Func<CancellationToken, Task<IReadOnlyList<RegistryPatcher>>> registry,
+    Func<PatcherTools> tools,
+    Interaction<SynthesisToolsViewModel, bool> askTools,
     Interaction<SynthesisPickerViewModel, bool> askPatcher,
     Interaction<SynthesisSettingsViewModel, bool> askSettings,
     Interaction<Confirmation, bool> askWrites,
@@ -41,13 +45,10 @@ internal sealed class SynthesisRunner(
     /// <summary>Where Synthesis keeps its work unless told otherwise.</summary>
     public static string DefaultCache => Path.Combine(CacheFolder.Root, "synthesis");
 
-    /// <summary>Whether patchers can be built here.</summary>
-    public static bool Available => SynthesisLayers.Available;
-
     /// <summary>Asks for a patcher and its settings, then runs it into a new layer.</summary>
     public async Task AddAsync()
     {
-        if (session() is not { } open)
+        if (session() is not { } open || !await HasToolsAsync(git: true, gitNeeded: false).ConfigureAwait(true))
         {
             return;
         }
@@ -62,10 +63,19 @@ internal sealed class SynthesisRunner(
     /// <summary>Runs the patcher that made the layer again into it, asking for its settings from those it ran with.</summary>
     public async Task RerunAsync(string layer)
     {
-        if (session() is { } open && open.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } made && SynthesisLayers.SourceOf(made) is { } source)
+        if (session() is { } open && open.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } made && SynthesisLayers.SourceOf(made) is { } source
+            && await HasToolsAsync(source.Repository is not null, source.Repository is not null).ConfigureAwait(true))
         {
             await RunAsync(open, source, made.Run!.Settings.GetValueOrDefault("settings") as string, layer).ConfigureAwait(true);
         }
+    }
+
+    // asks when a program is missing: git for any patcher not picked yet, though one from a folder goes on without it
+    private async Task<bool> HasToolsAsync(bool git, bool gitNeeded)
+    {
+        var found = await Task.Run(tools).ConfigureAwait(true);
+        return SynthesisToolsViewModel.Enough(found, git)
+            || await askTools.Handle(new SynthesisToolsViewModel(found, tools, gitNeeded, File.Exists("/.flatpak-info"))).ConfigureAwait(true);
     }
 
     private async Task RunAsync(ProjectSession open, PatcherSource source, string? settings, string? again)

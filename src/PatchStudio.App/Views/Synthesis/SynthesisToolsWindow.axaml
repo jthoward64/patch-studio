@@ -1,0 +1,42 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Synthesis"
+        x:Class="PatchStudio.Views.Synthesis.SynthesisToolsWindow"
+        x:DataType="vm:SynthesisToolsViewModel"
+        Title="{x:Static res:Strings.SynthesisToolsTitle}"
+        Width="640" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="{StaticResource DialogPadding}" Spacing="{StaticResource FormRowSpacing}">
+    <TextBlock Text="{x:Static res:Strings.SynthesisToolsIntro}" TextWrapping="Wrap" />
+    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+      <TextBlock Text=".NET SDK" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <TextBlock Name="Sdk" Grid.Column="1" Text="{Binding Sdk}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button Name="GetDotnet" HorizontalAlignment="Stretch" Grid.Column="2" Content="{x:Static res:Strings.SynthesisToolsGetDotnet}" Click="OpenDotnet" IsVisible="{Binding OffersDotnet}" />
+      <TextBlock Grid.Row="1" Text="Git" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <TextBlock Name="Git" Grid.Row="1" Grid.Column="1" Text="{Binding Git}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button Name="GetGit" HorizontalAlignment="Stretch" Grid.Row="1" Grid.Column="2" Content="{x:Static res:Strings.SynthesisToolsGetGit}" Click="OpenGit" IsVisible="{Binding OffersGit}" />
+    </Grid>
+    <StackPanel Name="Extension" Spacing="{StaticResource FormRowSpacing}" IsVisible="{Binding OffersExtension}">
+      <TextBlock Text="{x:Static res:Strings.SynthesisToolsExtension}" TextWrapping="Wrap" />
+      <Button Content="{x:Static res:Strings.SynthesisToolsSoftwareCenter}" HorizontalAlignment="Left" Click="OpenSoftwareCenter" />
+      <TextBlock Text="{x:Static res:Strings.SynthesisToolsCommand}" TextWrapping="Wrap" />
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SynthesisToolsCopy}" Click="CopyCommand" Margin="8,0,0,0" />
+        <SelectableTextBlock Text="{x:Static vm:SynthesisToolsViewModel.InstallCommand}" FontFamily="monospace" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </DockPanel>
+    </StackPanel>
+    <DockPanel Margin="{StaticResource DialogFooterMargin}">
+      <Button Name="Again" DockPanel.Dock="Left" HorizontalAlignment="Left" Content="{x:Static res:Strings.SynthesisToolsAgain}" Command="{Binding CheckAgain}" IsVisible="{Binding !InFlatpak}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Name="Continue" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.SynthesisToolsContinue}" Click="Go" IsDefault="True"
+                IsEnabled="{Binding CanContinue}" IsVisible="{Binding !OffersExtension}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+    </DockPanel>
+  </StackPanel>
+</Window>

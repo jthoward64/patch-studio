@@ -90,7 +90,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
         _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, (layer, step) => RerunIntoAsync(layer, step), _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems);
         _synthesis = new Synthesis.SynthesisRunner(
-            () => Session, GenerateAsync, RerunIntoAsync, _working, c => SynthesisRegistryAsync(c), AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, ShowNotice, ShowProblems, () => SynthesisCache);
+            () => Session, GenerateAsync, RerunIntoAsync, _working, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, ShowNotice, ShowProblems, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RerunStale = ReactiveCommand.CreateFromTask(RerunStaleAsync, canStart);
@@ -103,7 +103,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
-            Synthesis.SynthesisRunner.Available ? _synthesis.AddAsync : null, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
+            _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
             canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning));
         if (modlist?.Source.ReadGame() is { } game)
         {
@@ -406,6 +406,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         await ShowLayerEdits.Handle(new LayerEdits(name, edits)).ConfigureAwait(true);
     }
 
+    /// <summary>Says which programs Synthesis needs are missing: true to go on with what is there.</summary>
+    public Interaction<Synthesis.SynthesisToolsViewModel, bool> AskSynthesisTools { get; } = new();
+
     /// <summary>Asks which Synthesis patcher to run.</summary>
     public Interaction<Synthesis.SynthesisPickerViewModel, bool> AskSynthesisPatcher { get; } = new();
 
@@ -417,6 +420,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Where Synthesis keeps checkouts, builds and runs; for tests to keep their own.</summary>
     internal string SynthesisCache { get; set; } = Synthesis.SynthesisRunner.DefaultCache;
+
+    /// <summary>Finds the programs Synthesis needs; for tests to give their own.</summary>
+    internal Func<PatchStudio.Synthesis.PatcherTools> SynthesisTools { get; set; } = PatchStudio.Synthesis.PatcherTools.Find;
 
     /// <summary>Reads Synthesis's registry of patchers; for tests to hand their own.</summary>
     internal Func<CancellationToken, Task<IReadOnlyList<PatchStudio.Synthesis.RegistryPatcher>>> SynthesisRegistryAsync { get; set; } = SynthesisRegistryDefault;

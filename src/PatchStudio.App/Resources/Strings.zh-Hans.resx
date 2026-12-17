@@ -4377,6 +4377,51 @@
   <data name="SynthesisNext" xml:space="preserve">
     <value>构建(_B)</value>
   </data>
+  <data name="SynthesisToolsTitle" xml:space="preserve">
+    <value>Synthesis 所需的程序</value>
+  </data>
+  <data name="SynthesisToolsIntro" xml:space="preserve">
+    <value>Synthesis 补丁器在您的计算机上构建，需要以下程序。</value>
+  </data>
+  <data name="SynthesisToolsFound" xml:space="preserve">
+    <value>已找到</value>
+  </data>
+  <data name="SynthesisToolsFoundVersion" xml:space="preserve">
+    <value>已找到 {0}</value>
+  </data>
+  <data name="SynthesisToolsMissing" xml:space="preserve">
+    <value>未找到</value>
+  </data>
+  <data name="SynthesisToolsMissingGit" xml:space="preserve">
+    <value>未找到；没有它只能运行文件夹中的补丁器</value>
+  </data>
+  <data name="SynthesisToolsOld" xml:space="preserve">
+    <value>{0} 版本过旧；需要 {1} 或更高版本</value>
+  </data>
+  <data name="SynthesisToolsGetDotnet" xml:space="preserve">
+    <value>获取 .NET(_N)</value>
+  </data>
+  <data name="SynthesisToolsGetGit" xml:space="preserve">
+    <value>获取 Git(_G)</value>
+  </data>
+  <data name="SynthesisToolsExtension" xml:space="preserve">
+    <value>请安装 .NET 11 SDK 扩展，然后重新启动 PatchStudio。</value>
+  </data>
+  <data name="SynthesisToolsSoftwareCenter" xml:space="preserve">
+    <value>在软件中心中打开(_S)</value>
+  </data>
+  <data name="SynthesisToolsCommand" xml:space="preserve">
+    <value>或运行此命令：</value>
+  </data>
+  <data name="SynthesisToolsCopy" xml:space="preserve">
+    <value>复制(_O)</value>
+  </data>
+  <data name="SynthesisToolsAgain" xml:space="preserve">
+    <value>重新检查(_A)</value>
+  </data>
+  <data name="SynthesisToolsContinue" xml:space="preserve">
+    <value>继续(_T)</value>
+  </data>
   <data name="SynthesisSettingsTitle" xml:space="preserve">
     <value>{0} 的设置</value>
   </data>

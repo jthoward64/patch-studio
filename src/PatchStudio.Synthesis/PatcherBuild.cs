@@ -17,11 +17,8 @@ public static class PatcherBuild
     /// <summary>The Synthesis version the host runs, which patchers are built against.</summary>
     public static string SynthesisVersion => Version(typeof(Mutagen.Bethesda.Synthesis.IPatcherState));
 
-    /// <summary>The .NET SDK on the path, which builds patchers; null when there is none, so Synthesis is off.</summary>
-    public static string? Sdk() =>
-        (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
-            .Select(d => Path.Combine(d, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet"))
-            .FirstOrDefault(File.Exists);
+    /// <summary>The .NET SDK on the path, which builds patchers; null when there is none.</summary>
+    public static string? Sdk() => PatcherTools.OnPath("dotnet");
 
     /// <summary>Builds the project, or takes the build already made from the same source and versions.</summary>
     /// <param name="source">The patcher's source folder, such as a git checkout.</param>

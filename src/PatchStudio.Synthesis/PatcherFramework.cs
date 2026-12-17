@@ -12,7 +12,7 @@ namespace PatchStudio.Synthesis;
 internal static class PatcherFramework
 {
     // Mutagen 0.54 and later need .NET 10
-    private const int Needed = 10;
+    public const int Needed = 10;
 
     /// <returns>Whether any target framework changed.</returns>
     public static bool Swap(XElement project)

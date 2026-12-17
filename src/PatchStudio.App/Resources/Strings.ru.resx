@@ -4377,6 +4377,51 @@
   <data name="SynthesisNext" xml:space="preserve">
     <value>Со_брать</value>
   </data>
+  <data name="SynthesisToolsTitle" xml:space="preserve">
+    <value>Программы, необходимые для Synthesis</value>
+  </data>
+  <data name="SynthesisToolsIntro" xml:space="preserve">
+    <value>Патчеры Synthesis собираются на вашем компьютере, для чего нужны эти программы.</value>
+  </data>
+  <data name="SynthesisToolsFound" xml:space="preserve">
+    <value>Найдено</value>
+  </data>
+  <data name="SynthesisToolsFoundVersion" xml:space="preserve">
+    <value>Найдено: {0}</value>
+  </data>
+  <data name="SynthesisToolsMissing" xml:space="preserve">
+    <value>Не найдено</value>
+  </data>
+  <data name="SynthesisToolsMissingGit" xml:space="preserve">
+    <value>Не найдено; без него работают только патчеры из папки</value>
+  </data>
+  <data name="SynthesisToolsOld" xml:space="preserve">
+    <value>Версия {0} устарела; нужна {1} или новее</value>
+  </data>
+  <data name="SynthesisToolsGetDotnet" xml:space="preserve">
+    <value>Скачать ._NET</value>
+  </data>
+  <data name="SynthesisToolsGetGit" xml:space="preserve">
+    <value>Скачать _Git</value>
+  </data>
+  <data name="SynthesisToolsExtension" xml:space="preserve">
+    <value>Установите расширение .NET 11 SDK, затем перезапустите PatchStudio.</value>
+  </data>
+  <data name="SynthesisToolsSoftwareCenter" xml:space="preserve">
+    <value>Открыть в _центре приложений</value>
+  </data>
+  <data name="SynthesisToolsCommand" xml:space="preserve">
+    <value>Или выполните эту команду:</value>
+  </data>
+  <data name="SynthesisToolsCopy" xml:space="preserve">
+    <value>_Копировать</value>
+  </data>
+  <data name="SynthesisToolsAgain" xml:space="preserve">
+    <value>Проверить _снова</value>
+  </data>
+  <data name="SynthesisToolsContinue" xml:space="preserve">
+    <value>_Продолжить</value>
+  </data>
   <data name="SynthesisSettingsTitle" xml:space="preserve">
     <value>Настройки {0}</value>
   </data>

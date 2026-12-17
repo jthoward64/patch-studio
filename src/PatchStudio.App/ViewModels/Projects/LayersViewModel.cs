@@ -215,7 +215,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="changed">Ticks after each change to the project.</param>
     /// <param name="rerun">Runs a generated layer again.</param>
     /// <param name="select">Selects records in the record list.</param>
-    /// <param name="addSynthesis">Runs a Synthesis patcher into a new layer; null where patchers cannot be built.</param>
+    /// <param name="addSynthesis">Runs a Synthesis patcher into a new layer.</param>
     /// <param name="filter">Narrows the record list to a layer's records, by its ID and name.</param>
     /// <param name="showEdits">Shows a layer's Edits, by its ID and name.</param>
     /// <param name="canRerun">Whether a layer can be run again now, such as while no other work runs; always when null.</param>
@@ -224,7 +224,6 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         Func<string, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
         Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null)
     {
-        OffersSynthesis = addSynthesis is not null;
         AddSynthesis = ReactiveCommand.CreateFromTask(() => addSynthesis?.Invoke() ?? Task.CompletedTask);
         SelectRecords = ReactiveCommand.Create<LayerRow>(r =>
         {
@@ -307,9 +306,6 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     public ReactiveCommand<LayerRow, Unit> Activate { get; }
 
     public ReactiveCommand<LayerRow, Unit> Delete { get; }
-
-    /// <summary>Whether Synthesis patchers can be run here.</summary>
-    public bool OffersSynthesis { get; }
 
     /// <summary>Runs a Synthesis patcher into a new layer.</summary>
     public ReactiveCommand<Unit, Unit> AddSynthesis { get; }

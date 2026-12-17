@@ -4377,6 +4377,51 @@
   <data name="SynthesisNext" xml:space="preserve">
     <value>Co_mpilar</value>
   </data>
+  <data name="SynthesisToolsTitle" xml:space="preserve">
+    <value>Programas necesarios para Synthesis</value>
+  </data>
+  <data name="SynthesisToolsIntro" xml:space="preserve">
+    <value>Los patchers de Synthesis se compilan en su equipo, lo que requiere estos programas.</value>
+  </data>
+  <data name="SynthesisToolsFound" xml:space="preserve">
+    <value>Encontrado</value>
+  </data>
+  <data name="SynthesisToolsFoundVersion" xml:space="preserve">
+    <value>Se encontró {0}</value>
+  </data>
+  <data name="SynthesisToolsMissing" xml:space="preserve">
+    <value>No se encuentra</value>
+  </data>
+  <data name="SynthesisToolsMissingGit" xml:space="preserve">
+    <value>No se encuentra; solo los patchers de una carpeta funcionan sin él</value>
+  </data>
+  <data name="SynthesisToolsOld" xml:space="preserve">
+    <value>{0} es demasiado antiguo; se necesita {1} o posterior</value>
+  </data>
+  <data name="SynthesisToolsGetDotnet" xml:space="preserve">
+    <value>Obtener ._NET</value>
+  </data>
+  <data name="SynthesisToolsGetGit" xml:space="preserve">
+    <value>Obtener _Git</value>
+  </data>
+  <data name="SynthesisToolsExtension" xml:space="preserve">
+    <value>Instale la extensión del SDK de .NET 11 y reinicie PatchStudio.</value>
+  </data>
+  <data name="SynthesisToolsSoftwareCenter" xml:space="preserve">
+    <value>Abrir en el centro de _software</value>
+  </data>
+  <data name="SynthesisToolsCommand" xml:space="preserve">
+    <value>O ejecute esta orden:</value>
+  </data>
+  <data name="SynthesisToolsCopy" xml:space="preserve">
+    <value>C_opiar</value>
+  </data>
+  <data name="SynthesisToolsAgain" xml:space="preserve">
+    <value>Comprobar _de nuevo</value>
+  </data>
+  <data name="SynthesisToolsContinue" xml:space="preserve">
+    <value>Contin_uar</value>
+  </data>
   <data name="SynthesisSettingsTitle" xml:space="preserve">
     <value>Ajustes de {0}</value>
   </data>

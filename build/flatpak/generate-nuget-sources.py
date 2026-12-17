@@ -40,8 +40,6 @@ def main() -> None:
     work = ROOT / "artifacts"
     work.mkdir(exist_ok=True)
     VENDOR.mkdir(exist_ok=True)
-    for stale in VENDOR.glob("*.nupkg"):
-        stale.unlink()
     # restores what `dotnet publish -r linux-x64 --self-contained` needs, runtime packs included
     with tempfile.TemporaryDirectory(dir=work) as packages:
         subprocess.run(
@@ -51,6 +49,11 @@ def main() -> None:
         )
         sources = sorted((source(f) for f in Path(packages).glob("*/*/*.nupkg.sha512")),
                          key=lambda s: s["dest-filename"])
+    # only now, as the restore reads vendor/ as a feed
+    used = {s["path"] for s in sources if "path" in s}
+    for package in VENDOR.glob("*.nupkg"):
+        if f"vendor/{package.name}" not in used:
+            package.unlink()
     OUTPUT.write_text(json.dumps(sources, indent=4) + "\n")
 
 

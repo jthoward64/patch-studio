@@ -28,9 +28,10 @@ clone, or the build embeds a pointer and the model will not load.
 Warnings are errors, with `AnalysisLevel` `latest-all` and code style enforced in the build. Fix the code rather than
 suppressing; a genuinely inapplicable rule gets a narrowly scoped suppression with a reason.
 
-`Avalonia.Wayland` comes from a fork (xdg-session-management) packed to the local feed in `nuget.config`, from the
-`patchstudio` branch of a local Avalonia checkout. Bump its package version on every repack and in
-`Directory.Packages.props`; NuGet's cache keys by version, so a reused one silently keeps the old build.
+`Avalonia.Wayland` comes from a fork (xdg-session-management) packed into `build/flatpak/vendor`, which
+`nuget.config` lists as a feed, from the `patchstudio` branch of a local Avalonia checkout. Bump its package version on
+every repack and in `Directory.Packages.props`; NuGet's cache keys by version, so a reused one silently keeps the old
+build.
 
 Real modlists take gigabytes per session. Run one at a time, named explicitly and capped with `DOTNET_GCHeapHardLimit`.
 Coverage compares pin the profile with `MODLIST_FILE` / `PLUGINS_FILE`; never edit the mod manager's profile files.

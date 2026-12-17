@@ -12,6 +12,10 @@ SPDX-License-Identifier: GPL-3.0-only
         Title="{Binding Title}"
         Width="640" Height="520" MinWidth="420" MinHeight="320"
         WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <!-- a list or an object, set apart from what is around it; an entry of a list has no label and stays close to the next -->
+    <Style Selector="StackPanel.area"><Setter Property="Margin" Value="0,10" /></Style>
+  </Window.Styles>
   <Window.DataTemplates>
     <DataTemplate DataType="vm:SynthesisNumberViewModel">
       <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
@@ -20,7 +24,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </c:FieldRow>
     </DataTemplate>
     <DataTemplate DataType="vm:SynthesisGroupViewModel">
-      <StackPanel Spacing="{StaticResource FormRowSpacing}">
+      <StackPanel Spacing="{StaticResource FormRowSpacing}" Classes.area="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
         <ToggleButton Theme="{StaticResource FoldToggle}" IsChecked="{Binding IsOpen}" ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Title}">
           <TextBlock Classes="cardtitle" Text="{Binding Title}" />
         </ToggleButton>
@@ -28,10 +32,10 @@ SPDX-License-Identifier: GPL-3.0-only
       </StackPanel>
     </DataTemplate>
     <DataTemplate DataType="vm:SynthesisListViewModel">
-      <StackPanel Spacing="4">
-        <TextBlock Classes="label" Text="{Binding Label}" ToolTip.Tip="{Binding Description}" IsVisible="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <c:RowButtons DataContext="{Binding Order}" />
-        <c:FieldList ItemsSource="{Binding Order.Rows}" SelectedItem="{Binding Order.Selected}" MaxHeight="400" Grid.IsSharedSizeScope="True"
+      <StackPanel Spacing="{StaticResource FormRowSpacing}" Classes.area="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Classes="cardtitle" Text="{Binding Label}" ToolTip.Tip="{Binding Description}" IsVisible="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <c:RowButtons DataContext="{Binding Order}" Margin="{StaticResource SettingGroupIndent}" />
+        <c:FieldList ItemsSource="{Binding Order.Rows}" SelectedItem="{Binding Order.Selected}" Margin="{StaticResource SettingGroupIndent}" MaxHeight="400" Grid.IsSharedSizeScope="True"
                      IsVisible="{Binding !!Order.Rows.Count}" AutomationProperties.Name="{Binding Label}">
           <c:FieldList.Styles>
             <!-- an entry has no label of its own to leave room for -->
@@ -77,8 +81,8 @@ SPDX-License-Identifier: GPL-3.0-only
       </c:FieldRow>
     </DataTemplate>
   </Window.DataTemplates>
-  <DockPanel Margin="{StaticResource DialogPadding}">
-    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+  <DockPanel Margin="16">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
       <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="{StaticResource DialogButtonSpacing}">
         <Button Content="{x:Static res:Strings.SynthesisSettingsReset}" Command="{Binding Reset}" ToolTip.Tip="{x:Static res:Strings.SynthesisSettingsResetTip}" />
         <CheckBox Content="{x:Static res:Strings.SynthesisSettingsJson}" IsChecked="{Binding IsJson}" Click="Switched" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.SynthesisSettingsHint}" />

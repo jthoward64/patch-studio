@@ -4620,4 +4620,163 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}：已保持原樣，因為它在 PatchStudio 建置後遭到變更；若要取代，請從模組中將其刪除並重新建置</value>
   </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>新增 BodySlide 圖層…</value>
+  </data>
+  <data name="BodySlideAddTip" xml:space="preserve">
+    <value>選擇由 BodySlide 建置到新圖層的服裝</value>
+  </data>
+  <data name="BodySlideChoose" xml:space="preserve">
+    <value>選擇服裝…</value>
+  </data>
+  <data name="BodySlideBuild" xml:space="preserve">
+    <value>建置服裝</value>
+  </data>
+  <data name="BodySlideTitle" xml:space="preserve">
+    <value>BodySlide 服裝</value>
+  </data>
+  <data name="BodySlideSave" xml:space="preserve">
+    <value>儲存(_S)</value>
+  </data>
+  <data name="BodySlidePreset" xml:space="preserve">
+    <value>預設集</value>
+  </data>
+  <data name="BodySlideMorphs" xml:space="preserve">
+    <value>建置變形檔案(_M)</value>
+  </data>
+  <data name="BodySlideMorphsTip" xml:space="preserve">
+    <value>讓體型可在遊戲中改變的檔案</value>
+  </data>
+  <data name="BodySlideGroups" xml:space="preserve">
+    <value>群組</value>
+  </data>
+  <data name="BodySlideOutfits" xml:space="preserve">
+    <value>服裝</value>
+  </data>
+  <data name="BodySlideConflicts" xml:space="preserve">
+    <value>衝突</value>
+  </data>
+  <data name="BodySlideConflictsCount" xml:space="preserve">
+    <value>衝突（{0}）</value>
+  </data>
+  <data name="BodySlideSearch" xml:space="preserve">
+    <value>搜尋服裝</value>
+  </data>
+  <data name="BodySlideOnlyChosen" xml:space="preserve">
+    <value>僅已選擇(_O)</value>
+  </data>
+  <data name="BodySlideInGroup" xml:space="preserve">
+    <value>在已選群組中</value>
+  </data>
+  <data name="BodySlideZaps" xml:space="preserve">
+    <value>Zap 選項</value>
+  </data>
+  <data name="BodySlideZapsHint" xml:space="preserve">
+    <value>勾選則移除該部分，不勾選則保留，橫線則由預設集決定。</value>
+  </data>
+  <data name="BodySlideZapsNone" xml:space="preserve">
+    <value>所選服裝沒有可設定的 Zap。</value>
+  </data>
+  <data name="BodySlideConflictsIntro" xml:space="preserve">
+    <value>這些服裝會建置同一個檔案。請為每個檔案選擇一件。</value>
+  </data>
+  <data name="BodySlideNoConflicts" xml:space="preserve">
+    <value>沒有兩件已選服裝建置同一個檔案。</value>
+  </data>
+  <data name="BodySlideSettle" xml:space="preserve">
+    <value>使用模組順序(_U)</value>
+  </data>
+  <data name="BodySlideSettleTip" xml:space="preserve">
+    <value>選擇排在最後的模組中的服裝</value>
+  </data>
+  <data name="BodySlidePick" xml:space="preserve">
+    <value>選擇一件服裝</value>
+  </data>
+  <data name="BodySlideSummary" xml:space="preserve">
+    <value>要建置的服裝：{0}</value>
+  </data>
+  <data name="BodySlideNoPreset" xml:space="preserve">
+    <value>未選擇預設集</value>
+  </data>
+  <data name="BodySlidePresetGone" xml:space="preserve">
+    <value>模組清單中已沒有預設集 {0}</value>
+  </data>
+  <data name="BodySlideGroupGone" xml:space="preserve">
+    <value>模組清單中已沒有群組 {0}</value>
+  </data>
+  <data name="BodySlideOutfitGone" xml:space="preserve">
+    <value>模組清單中已沒有服裝 {0}</value>
+  </data>
+  <data name="BodySlideMeshGone" xml:space="preserve">
+    <value>{0}：缺少其來源網格</value>
+  </data>
+  <data name="BodySlideTied" xml:space="preserve">
+    <value>{0}：多件已選服裝建置此檔案（{1}）</value>
+  </data>
+  <data name="BodySlideSlidersGone" xml:space="preserve">
+    <value>{0}：部分滑桿因缺少檔案而無效（{1}）</value>
+  </data>
+  <data name="BodySlideNoRoom" xml:space="preserve">
+    <value>磁碟空間不足，無法建置服裝</value>
+  </data>
+  <data name="BodySlideDidNotStart" xml:space="preserve">
+    <value>BodySlide 未能啟動</value>
+  </data>
+  <data name="BodySlideReading" xml:space="preserve">
+    <value>正在讀取服裝…</value>
+  </data>
+  <data name="BodySlideBuilding" xml:space="preserve">
+    <value>正在建置服裝：{0}/{1}</value>
+  </data>
+  <data name="BodySlideNoReason" xml:space="preserve">
+    <value>BodySlide 未說明原因</value>
+  </data>
+  <data name="BodySlideFailedTitle" xml:space="preserve">
+    <value>未建置的服裝</value>
+  </data>
+  <data name="BodySlideFailedIntro" xml:space="preserve">
+    <value>未建置：{0}。已建置：{1}。</value>
+  </data>
+  <data name="BodySlideTodo" xml:space="preserve">
+    <value>未建置或之後有變更：{0}/{1}</value>
+  </data>
+  <data name="BodySlideGone" xml:space="preserve">
+    <value>已建置但不再選擇：{0}</value>
+  </data>
+  <data name="BodySlideEdited" xml:space="preserve">
+    <value>{0} 在 PatchStudio 之外遭變更，保持原樣</value>
+  </data>
+  <data name="BodySlideMoreProblems" xml:space="preserve">
+    <value>其他問題：{0}</value>
+  </data>
+  <data name="BodySlideNotBuilt" xml:space="preserve">
+    <value>未建置</value>
+  </data>
+  <data name="BodySlideOutOfDate" xml:space="preserve">
+    <value>部分已過時</value>
+  </data>
+  <data name="BodySlideIncomplete" xml:space="preserve">
+    <value>不完整</value>
+  </data>
+  <data name="BodySlideDetail" xml:space="preserve">
+    <value>已建置服裝：{0}/{1}</value>
+  </data>
+  <data name="BodySlideNoOutfits" xml:space="preserve">
+    <value>模組清單中沒有 BodySlide 服裝</value>
+  </data>
+  <data name="BodySlideModTitle" xml:space="preserve">
+    <value>要為建置的服裝建立模組嗎？</value>
+  </data>
+  <data name="BodySlideModIntro" xml:space="preserve">
+    <value>建置的服裝將放入 {1} 中名為 {0} 的模組。請在模組管理器中啟用它以在遊戲中使用。</value>
+  </data>
+  <data name="BodySlideModConfirm" xml:space="preserve">
+    <value>建立模組</value>
+  </data>
+  <data name="BodySlidePickProgram" xml:space="preserve">
+    <value>選擇 BodySlide</value>
+  </data>
+  <data name="BodySlidePickFolder" xml:space="preserve">
+    <value>選擇存放建置服裝的資料夾</value>
+  </data>
 </root>

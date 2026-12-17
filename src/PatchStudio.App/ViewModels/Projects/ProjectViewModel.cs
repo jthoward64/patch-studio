@@ -56,6 +56,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
     private readonly RecipeRunner _recipes;
     private readonly Synthesis.SynthesisRunner _synthesis;
+    private readonly BodySlide.BodySlideRunner _bodySlide;
     private readonly Tools.ModlistWatch _watch;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
@@ -105,6 +106,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, _watch, () => Session);
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
+        AskBodySlide = new(ShowNotice);
+        _bodySlide = new BodySlide.BodySlideRunner(
+            () => Session, ChangeAsync, _working, ShowProblems, _watch, AskBodySlide, () => BodySlidePrograms, () => BodySlideCache, () => Layers!.Refresh());
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RerunStale = ReactiveCommand.CreateFromTask(RerunStaleAsync, canStart);
@@ -118,7 +122,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
-            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning));
+            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide);
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -441,6 +445,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks whether to run a Synthesis patcher that can write to disk itself.</summary>
     public Interaction<Confirmation, bool> AskSynthesisWrites { get; } = new();
+
+    /// <summary>What BodySlide layers ask the user.</summary>
+    public BodySlide.BodySlideQuestions AskBodySlide { get; }
+
+    /// <summary>Finds BodySlide.</summary>
+    internal BodySlide.BodySlidePrograms BodySlidePrograms { get; set; } = BodySlide.BodySlidePrograms.Installed;
+
+    /// <summary>Where BodySlide's runs are; for tests to keep their own.</summary>
+    internal string BodySlideCache { get; set; } = BodySlide.BodySlideRunner.DefaultCache;
 
     /// <summary>Runs tools into the project's layers.</summary>
     internal Tools.ToolLayers ToolLayers { get; }

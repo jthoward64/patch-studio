@@ -4620,4 +4620,163 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}：PatchStudioがビルドした後に変更されたため、そのままにしました。置き換えるには、Modから削除してもう一度ビルドしてください</value>
   </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>BodySlide レイヤーを追加…</value>
+  </data>
+  <data name="BodySlideAddTip" xml:space="preserve">
+    <value>BodySlide で新しいレイヤーにビルドする衣装を選びます</value>
+  </data>
+  <data name="BodySlideChoose" xml:space="preserve">
+    <value>衣装を選択…</value>
+  </data>
+  <data name="BodySlideBuild" xml:space="preserve">
+    <value>衣装をビルド</value>
+  </data>
+  <data name="BodySlideTitle" xml:space="preserve">
+    <value>BodySlide の衣装</value>
+  </data>
+  <data name="BodySlideSave" xml:space="preserve">
+    <value>保存(_S)</value>
+  </data>
+  <data name="BodySlidePreset" xml:space="preserve">
+    <value>プリセット</value>
+  </data>
+  <data name="BodySlideMorphs" xml:space="preserve">
+    <value>モーフをビルド(_M)</value>
+  </data>
+  <data name="BodySlideMorphsTip" xml:space="preserve">
+    <value>ゲーム内で体型を変えられるようにするファイル</value>
+  </data>
+  <data name="BodySlideGroups" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="BodySlideOutfits" xml:space="preserve">
+    <value>衣装</value>
+  </data>
+  <data name="BodySlideConflicts" xml:space="preserve">
+    <value>競合</value>
+  </data>
+  <data name="BodySlideConflictsCount" xml:space="preserve">
+    <value>競合 ({0})</value>
+  </data>
+  <data name="BodySlideSearch" xml:space="preserve">
+    <value>衣装を検索</value>
+  </data>
+  <data name="BodySlideOnlyChosen" xml:space="preserve">
+    <value>選択済みのみ(_O)</value>
+  </data>
+  <data name="BodySlideInGroup" xml:space="preserve">
+    <value>選択したグループ内</value>
+  </data>
+  <data name="BodySlideZaps" xml:space="preserve">
+    <value>ザップ</value>
+  </data>
+  <data name="BodySlideZapsHint" xml:space="preserve">
+    <value>チェックで部位を削除、チェックなしで残し、横線はプリセットに従います。</value>
+  </data>
+  <data name="BodySlideZapsNone" xml:space="preserve">
+    <value>選択した衣装に設定できるザップはありません。</value>
+  </data>
+  <data name="BodySlideConflictsIntro" xml:space="preserve">
+    <value>これらの衣装は同じファイルをビルドします。それぞれ 1 つ選んでください。</value>
+  </data>
+  <data name="BodySlideNoConflicts" xml:space="preserve">
+    <value>同じファイルをビルドする衣装は選択されていません。</value>
+  </data>
+  <data name="BodySlideSettle" xml:space="preserve">
+    <value>MOD の順序を使用(_U)</value>
+  </data>
+  <data name="BodySlideSettleTip" xml:space="preserve">
+    <value>最後に来る MOD の衣装を選びます</value>
+  </data>
+  <data name="BodySlidePick" xml:space="preserve">
+    <value>衣装を選択</value>
+  </data>
+  <data name="BodySlideSummary" xml:space="preserve">
+    <value>ビルドする衣装: {0}</value>
+  </data>
+  <data name="BodySlideNoPreset" xml:space="preserve">
+    <value>プリセットが選択されていません</value>
+  </data>
+  <data name="BodySlidePresetGone" xml:space="preserve">
+    <value>MOD リストにプリセット {0} がなくなりました</value>
+  </data>
+  <data name="BodySlideGroupGone" xml:space="preserve">
+    <value>MOD リストにグループ {0} がなくなりました</value>
+  </data>
+  <data name="BodySlideOutfitGone" xml:space="preserve">
+    <value>MOD リストに衣装 {0} がなくなりました</value>
+  </data>
+  <data name="BodySlideMeshGone" xml:space="preserve">
+    <value>{0}: 元になるメッシュがありません</value>
+  </data>
+  <data name="BodySlideTied" xml:space="preserve">
+    <value>{0}: 選択した複数の衣装がこのファイルをビルドします ({1})</value>
+  </data>
+  <data name="BodySlideSlidersGone" xml:space="preserve">
+    <value>{0}: ファイルがないため一部のスライダーは機能しません ({1})</value>
+  </data>
+  <data name="BodySlideNoRoom" xml:space="preserve">
+    <value>ドライブの空き容量が足りず、衣装をビルドできません</value>
+  </data>
+  <data name="BodySlideDidNotStart" xml:space="preserve">
+    <value>BodySlide が起動しませんでした</value>
+  </data>
+  <data name="BodySlideReading" xml:space="preserve">
+    <value>衣装を読み込み中…</value>
+  </data>
+  <data name="BodySlideBuilding" xml:space="preserve">
+    <value>衣装をビルド中: {0} / {1}</value>
+  </data>
+  <data name="BodySlideNoReason" xml:space="preserve">
+    <value>BodySlide は理由を示しませんでした</value>
+  </data>
+  <data name="BodySlideFailedTitle" xml:space="preserve">
+    <value>ビルドできなかった衣装</value>
+  </data>
+  <data name="BodySlideFailedIntro" xml:space="preserve">
+    <value>未ビルド: {0}。ビルド済み: {1}。</value>
+  </data>
+  <data name="BodySlideTodo" xml:space="preserve">
+    <value>未ビルドまたはビルド後に変更: {0} / {1}</value>
+  </data>
+  <data name="BodySlideGone" xml:space="preserve">
+    <value>ビルド済みだが選択解除: {0}</value>
+  </data>
+  <data name="BodySlideEdited" xml:space="preserve">
+    <value>{0} は PatchStudio の外で変更されたため、そのまま残します</value>
+  </data>
+  <data name="BodySlideMoreProblems" xml:space="preserve">
+    <value>その他の問題: {0}</value>
+  </data>
+  <data name="BodySlideNotBuilt" xml:space="preserve">
+    <value>未ビルド</value>
+  </data>
+  <data name="BodySlideOutOfDate" xml:space="preserve">
+    <value>一部が古い状態</value>
+  </data>
+  <data name="BodySlideIncomplete" xml:space="preserve">
+    <value>不完全</value>
+  </data>
+  <data name="BodySlideDetail" xml:space="preserve">
+    <value>ビルド済みの衣装: {0} / {1}</value>
+  </data>
+  <data name="BodySlideNoOutfits" xml:space="preserve">
+    <value>MOD リストに BodySlide の衣装がありません</value>
+  </data>
+  <data name="BodySlideModTitle" xml:space="preserve">
+    <value>ビルドした衣装用の MOD を作成しますか?</value>
+  </data>
+  <data name="BodySlideModIntro" xml:space="preserve">
+    <value>ビルドした衣装は {1} の MOD「{0}」に入ります。ゲームで使うには MOD マネージャーで有効にしてください。</value>
+  </data>
+  <data name="BodySlideModConfirm" xml:space="preserve">
+    <value>MOD を作成</value>
+  </data>
+  <data name="BodySlidePickProgram" xml:space="preserve">
+    <value>BodySlide を選択</value>
+  </data>
+  <data name="BodySlidePickFolder" xml:space="preserve">
+    <value>ビルドした衣装のフォルダーを選択</value>
+  </data>
 </root>

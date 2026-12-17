@@ -249,6 +249,22 @@ internal static class Formats
     public static readonly CompositeFormat ProblemLayerCannotExpress = CompositeFormat.Parse(Strings.ProblemLayerCannotExpress);
     public static readonly CompositeFormat LayerOfferIntro = CompositeFormat.Parse(Strings.LayerOfferIntro);
 
+    public static readonly CompositeFormat BodySlideConflictsCount = CompositeFormat.Parse(Strings.BodySlideConflictsCount);
+    public static readonly CompositeFormat BodySlideSummary = CompositeFormat.Parse(Strings.BodySlideSummary);
+    public static readonly CompositeFormat BodySlidePresetGone = CompositeFormat.Parse(Strings.BodySlidePresetGone);
+    public static readonly CompositeFormat BodySlideGroupGone = CompositeFormat.Parse(Strings.BodySlideGroupGone);
+    public static readonly CompositeFormat BodySlideOutfitGone = CompositeFormat.Parse(Strings.BodySlideOutfitGone);
+    public static readonly CompositeFormat BodySlideMeshGone = CompositeFormat.Parse(Strings.BodySlideMeshGone);
+    public static readonly CompositeFormat BodySlideTied = CompositeFormat.Parse(Strings.BodySlideTied);
+    public static readonly CompositeFormat BodySlideSlidersGone = CompositeFormat.Parse(Strings.BodySlideSlidersGone);
+    public static readonly CompositeFormat BodySlideBuilding = CompositeFormat.Parse(Strings.BodySlideBuilding);
+    public static readonly CompositeFormat BodySlideFailedIntro = CompositeFormat.Parse(Strings.BodySlideFailedIntro);
+    public static readonly CompositeFormat BodySlideTodo = CompositeFormat.Parse(Strings.BodySlideTodo);
+    public static readonly CompositeFormat BodySlideGone = CompositeFormat.Parse(Strings.BodySlideGone);
+    public static readonly CompositeFormat BodySlideEdited = CompositeFormat.Parse(Strings.BodySlideEdited);
+    public static readonly CompositeFormat BodySlideMoreProblems = CompositeFormat.Parse(Strings.BodySlideMoreProblems);
+    public static readonly CompositeFormat BodySlideDetail = CompositeFormat.Parse(Strings.BodySlideDetail);
+    public static readonly CompositeFormat BodySlideModIntro = CompositeFormat.Parse(Strings.BodySlideModIntro);
     public static readonly CompositeFormat SynthesisToolsFoundVersion = CompositeFormat.Parse(Strings.SynthesisToolsFoundVersion);
 
     public static readonly CompositeFormat SynthesisToolsOld = CompositeFormat.Parse(Strings.SynthesisToolsOld);

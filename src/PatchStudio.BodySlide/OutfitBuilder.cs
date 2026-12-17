@@ -25,7 +25,7 @@ public sealed class OutfitBuilder(ProjectSession session, BodySlideProgram progr
     /// <summary>What is to be built, worked out from the modlist as it was read and the files as they are now.</summary>
     /// <param name="mod">The exported mod's folder.</param>
     public BuildStatus Status(string mod) =>
-        BuildStatus.Of(session.Records.Data, BodySlideData.Read(session.Records.Data), session.Project.Enabled(session.LayerOrder), new BuiltMod(mod), program.Version());
+        BuildStatus.Of(session.Records.Data, BodySlideData.Of(session.Records.Data), session.Project.Enabled(session.LayerOrder), new BuiltMod(mod), program.Version());
 
     /// <param name="status">What to build, as <see cref="Status"/> gave it.</param>
     /// <param name="mod">The exported mod's folder.</param>

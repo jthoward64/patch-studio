@@ -4620,4 +4620,163 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}: se dejó como está porque cambió después de que PatchStudio lo generara; eliminarlo del mod y volver a generar para reemplazarlo</value>
   </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>Añadir capa de BodySlide…</value>
+  </data>
+  <data name="BodySlideAddTip" xml:space="preserve">
+    <value>Elige los atuendos que BodySlide genera en una capa nueva</value>
+  </data>
+  <data name="BodySlideChoose" xml:space="preserve">
+    <value>Elegir atuendos…</value>
+  </data>
+  <data name="BodySlideBuild" xml:space="preserve">
+    <value>Generar atuendos</value>
+  </data>
+  <data name="BodySlideTitle" xml:space="preserve">
+    <value>Atuendos de BodySlide</value>
+  </data>
+  <data name="BodySlideSave" xml:space="preserve">
+    <value>_Guardar</value>
+  </data>
+  <data name="BodySlidePreset" xml:space="preserve">
+    <value>Preajuste</value>
+  </data>
+  <data name="BodySlideMorphs" xml:space="preserve">
+    <value>Generar _morphs</value>
+  </data>
+  <data name="BodySlideMorphsTip" xml:space="preserve">
+    <value>Archivos que permiten cambiar la forma del cuerpo en el juego</value>
+  </data>
+  <data name="BodySlideGroups" xml:space="preserve">
+    <value>Grupos</value>
+  </data>
+  <data name="BodySlideOutfits" xml:space="preserve">
+    <value>Atuendos</value>
+  </data>
+  <data name="BodySlideConflicts" xml:space="preserve">
+    <value>Conflictos</value>
+  </data>
+  <data name="BodySlideConflictsCount" xml:space="preserve">
+    <value>Conflictos ({0})</value>
+  </data>
+  <data name="BodySlideSearch" xml:space="preserve">
+    <value>Buscar atuendos</value>
+  </data>
+  <data name="BodySlideOnlyChosen" xml:space="preserve">
+    <value>_Solo elegidos</value>
+  </data>
+  <data name="BodySlideInGroup" xml:space="preserve">
+    <value>En un grupo elegido</value>
+  </data>
+  <data name="BodySlideZaps" xml:space="preserve">
+    <value>Zaps</value>
+  </data>
+  <data name="BodySlideZapsHint" xml:space="preserve">
+    <value>Marcado quita la parte, sin marcar la conserva y un guion lo deja al preajuste.</value>
+  </data>
+  <data name="BodySlideZapsNone" xml:space="preserve">
+    <value>El atuendo seleccionado no tiene zaps que ajustar.</value>
+  </data>
+  <data name="BodySlideConflictsIntro" xml:space="preserve">
+    <value>Estos atuendos generan el mismo archivo. Elige uno para cada uno.</value>
+  </data>
+  <data name="BodySlideNoConflicts" xml:space="preserve">
+    <value>Ningún par de atuendos elegidos genera el mismo archivo.</value>
+  </data>
+  <data name="BodySlideSettle" xml:space="preserve">
+    <value>_Usar el orden de mods</value>
+  </data>
+  <data name="BodySlideSettleTip" xml:space="preserve">
+    <value>Elige el atuendo del mod que va último</value>
+  </data>
+  <data name="BodySlidePick" xml:space="preserve">
+    <value>Elige un atuendo</value>
+  </data>
+  <data name="BodySlideSummary" xml:space="preserve">
+    <value>Atuendos por generar: {0}</value>
+  </data>
+  <data name="BodySlideNoPreset" xml:space="preserve">
+    <value>No se ha elegido ningún preajuste</value>
+  </data>
+  <data name="BodySlidePresetGone" xml:space="preserve">
+    <value>La lista de mods ya no tiene el preajuste {0}</value>
+  </data>
+  <data name="BodySlideGroupGone" xml:space="preserve">
+    <value>La lista de mods ya no tiene el grupo {0}</value>
+  </data>
+  <data name="BodySlideOutfitGone" xml:space="preserve">
+    <value>La lista de mods ya no tiene el atuendo {0}</value>
+  </data>
+  <data name="BodySlideMeshGone" xml:space="preserve">
+    <value>{0}: falta la malla de la que se genera</value>
+  </data>
+  <data name="BodySlideTied" xml:space="preserve">
+    <value>{0}: varios atuendos elegidos generan este archivo ({1})</value>
+  </data>
+  <data name="BodySlideSlidersGone" xml:space="preserve">
+    <value>{0}: algunos deslizadores no hacen nada porque faltan sus archivos ({1})</value>
+  </data>
+  <data name="BodySlideNoRoom" xml:space="preserve">
+    <value>No queda espacio en la unidad para generar atuendos</value>
+  </data>
+  <data name="BodySlideDidNotStart" xml:space="preserve">
+    <value>BodySlide no se inició</value>
+  </data>
+  <data name="BodySlideReading" xml:space="preserve">
+    <value>Leyendo atuendos…</value>
+  </data>
+  <data name="BodySlideBuilding" xml:space="preserve">
+    <value>Generando atuendos: {0} de {1}</value>
+  </data>
+  <data name="BodySlideNoReason" xml:space="preserve">
+    <value>BodySlide no dio ningún motivo</value>
+  </data>
+  <data name="BodySlideFailedTitle" xml:space="preserve">
+    <value>Atuendos no generados</value>
+  </data>
+  <data name="BodySlideFailedIntro" xml:space="preserve">
+    <value>No generados: {0}. Generados: {1}.</value>
+  </data>
+  <data name="BodySlideTodo" xml:space="preserve">
+    <value>Sin generar o cambiados desde entonces: {0} de {1}</value>
+  </data>
+  <data name="BodySlideGone" xml:space="preserve">
+    <value>Generados, pero ya no elegidos: {0}</value>
+  </data>
+  <data name="BodySlideEdited" xml:space="preserve">
+    <value>{0} se cambió fuera de PatchStudio y se deja como está</value>
+  </data>
+  <data name="BodySlideMoreProblems" xml:space="preserve">
+    <value>Más problemas: {0}</value>
+  </data>
+  <data name="BodySlideNotBuilt" xml:space="preserve">
+    <value>Sin generar</value>
+  </data>
+  <data name="BodySlideOutOfDate" xml:space="preserve">
+    <value>Parcialmente desactualizado</value>
+  </data>
+  <data name="BodySlideIncomplete" xml:space="preserve">
+    <value>Incompleto</value>
+  </data>
+  <data name="BodySlideDetail" xml:space="preserve">
+    <value>Atuendos generados: {0} de {1}</value>
+  </data>
+  <data name="BodySlideNoOutfits" xml:space="preserve">
+    <value>La lista de mods no tiene atuendos de BodySlide</value>
+  </data>
+  <data name="BodySlideModTitle" xml:space="preserve">
+    <value>¿Crear un mod para los atuendos generados?</value>
+  </data>
+  <data name="BodySlideModIntro" xml:space="preserve">
+    <value>Los atuendos generados van a un mod llamado {0} en {1}. Actívalo en tu gestor de mods para usarlos en el juego.</value>
+  </data>
+  <data name="BodySlideModConfirm" xml:space="preserve">
+    <value>Crear mod</value>
+  </data>
+  <data name="BodySlidePickProgram" xml:space="preserve">
+    <value>Elegir BodySlide</value>
+  </data>
+  <data name="BodySlidePickFolder" xml:space="preserve">
+    <value>Elegir una carpeta para los atuendos generados</value>
+  </data>
 </root>

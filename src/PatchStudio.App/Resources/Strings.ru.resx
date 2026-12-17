@@ -4620,4 +4620,163 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}: оставлен как есть, так как изменён после сборки в PatchStudio; чтобы заменить его, удалите его из мода и соберите снова</value>
   </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>Добавить слой BodySlide…</value>
+  </data>
+  <data name="BodySlideAddTip" xml:space="preserve">
+    <value>Выбрать наряды, которые BodySlide соберёт в новый слой</value>
+  </data>
+  <data name="BodySlideChoose" xml:space="preserve">
+    <value>Выбрать наряды…</value>
+  </data>
+  <data name="BodySlideBuild" xml:space="preserve">
+    <value>Собрать наряды</value>
+  </data>
+  <data name="BodySlideTitle" xml:space="preserve">
+    <value>Наряды BodySlide</value>
+  </data>
+  <data name="BodySlideSave" xml:space="preserve">
+    <value>_Сохранить</value>
+  </data>
+  <data name="BodySlidePreset" xml:space="preserve">
+    <value>Пресет</value>
+  </data>
+  <data name="BodySlideMorphs" xml:space="preserve">
+    <value>Собирать мор_фы</value>
+  </data>
+  <data name="BodySlideMorphsTip" xml:space="preserve">
+    <value>Файлы, позволяющие менять форму тела в игре</value>
+  </data>
+  <data name="BodySlideGroups" xml:space="preserve">
+    <value>Группы</value>
+  </data>
+  <data name="BodySlideOutfits" xml:space="preserve">
+    <value>Наряды</value>
+  </data>
+  <data name="BodySlideConflicts" xml:space="preserve">
+    <value>Конфликты</value>
+  </data>
+  <data name="BodySlideConflictsCount" xml:space="preserve">
+    <value>Конфликты ({0})</value>
+  </data>
+  <data name="BodySlideSearch" xml:space="preserve">
+    <value>Поиск нарядов</value>
+  </data>
+  <data name="BodySlideOnlyChosen" xml:space="preserve">
+    <value>Только _выбранные</value>
+  </data>
+  <data name="BodySlideInGroup" xml:space="preserve">
+    <value>В выбранной группе</value>
+  </data>
+  <data name="BodySlideZaps" xml:space="preserve">
+    <value>Запы</value>
+  </data>
+  <data name="BodySlideZapsHint" xml:space="preserve">
+    <value>Флажок удаляет часть, снятый флажок оставляет её, прочерк доверяет выбор пресету.</value>
+  </data>
+  <data name="BodySlideZapsNone" xml:space="preserve">
+    <value>У выбранного наряда нет настраиваемых запов.</value>
+  </data>
+  <data name="BodySlideConflictsIntro" xml:space="preserve">
+    <value>Эти наряды создают один и тот же файл. Выберите по одному для каждого.</value>
+  </data>
+  <data name="BodySlideNoConflicts" xml:space="preserve">
+    <value>Выбранные наряды не создают одинаковых файлов.</value>
+  </data>
+  <data name="BodySlideSettle" xml:space="preserve">
+    <value>_По порядку модов</value>
+  </data>
+  <data name="BodySlideSettleTip" xml:space="preserve">
+    <value>Выбрать наряд из мода, стоящего последним</value>
+  </data>
+  <data name="BodySlidePick" xml:space="preserve">
+    <value>Выберите наряд</value>
+  </data>
+  <data name="BodySlideSummary" xml:space="preserve">
+    <value>Нарядов к сборке: {0}</value>
+  </data>
+  <data name="BodySlideNoPreset" xml:space="preserve">
+    <value>Пресет не выбран</value>
+  </data>
+  <data name="BodySlidePresetGone" xml:space="preserve">
+    <value>В списке модов больше нет пресета {0}</value>
+  </data>
+  <data name="BodySlideGroupGone" xml:space="preserve">
+    <value>В списке модов больше нет группы {0}</value>
+  </data>
+  <data name="BodySlideOutfitGone" xml:space="preserve">
+    <value>В списке модов больше нет наряда {0}</value>
+  </data>
+  <data name="BodySlideMeshGone" xml:space="preserve">
+    <value>{0}: отсутствует исходный меш</value>
+  </data>
+  <data name="BodySlideTied" xml:space="preserve">
+    <value>{0}: этот файл создают несколько выбранных нарядов ({1})</value>
+  </data>
+  <data name="BodySlideSlidersGone" xml:space="preserve">
+    <value>{0}: часть ползунков не действует, так как нет их файлов ({1})</value>
+  </data>
+  <data name="BodySlideNoRoom" xml:space="preserve">
+    <value>На диске недостаточно места для сборки нарядов</value>
+  </data>
+  <data name="BodySlideDidNotStart" xml:space="preserve">
+    <value>BodySlide не запустился</value>
+  </data>
+  <data name="BodySlideReading" xml:space="preserve">
+    <value>Чтение нарядов…</value>
+  </data>
+  <data name="BodySlideBuilding" xml:space="preserve">
+    <value>Сборка нарядов: {0} из {1}</value>
+  </data>
+  <data name="BodySlideNoReason" xml:space="preserve">
+    <value>BodySlide не указал причину</value>
+  </data>
+  <data name="BodySlideFailedTitle" xml:space="preserve">
+    <value>Несобранные наряды</value>
+  </data>
+  <data name="BodySlideFailedIntro" xml:space="preserve">
+    <value>Не собрано: {0}. Собрано: {1}.</value>
+  </data>
+  <data name="BodySlideTodo" xml:space="preserve">
+    <value>Не собрано или изменено с тех пор: {0} из {1}</value>
+  </data>
+  <data name="BodySlideGone" xml:space="preserve">
+    <value>Собрано, но больше не выбрано: {0}</value>
+  </data>
+  <data name="BodySlideEdited" xml:space="preserve">
+    <value>{0} изменён вне PatchStudio и остаётся как есть</value>
+  </data>
+  <data name="BodySlideMoreProblems" xml:space="preserve">
+    <value>Ещё проблем: {0}</value>
+  </data>
+  <data name="BodySlideNotBuilt" xml:space="preserve">
+    <value>Не собрано</value>
+  </data>
+  <data name="BodySlideOutOfDate" xml:space="preserve">
+    <value>Частично устарело</value>
+  </data>
+  <data name="BodySlideIncomplete" xml:space="preserve">
+    <value>Неполно</value>
+  </data>
+  <data name="BodySlideDetail" xml:space="preserve">
+    <value>Собрано нарядов: {0} из {1}</value>
+  </data>
+  <data name="BodySlideNoOutfits" xml:space="preserve">
+    <value>В списке модов нет нарядов BodySlide</value>
+  </data>
+  <data name="BodySlideModTitle" xml:space="preserve">
+    <value>Создать мод для собранных нарядов?</value>
+  </data>
+  <data name="BodySlideModIntro" xml:space="preserve">
+    <value>Собранные наряды помещаются в мод {0} в папке {1}. Включите его в менеджере модов, чтобы они появились в игре.</value>
+  </data>
+  <data name="BodySlideModConfirm" xml:space="preserve">
+    <value>Создать мод</value>
+  </data>
+  <data name="BodySlidePickProgram" xml:space="preserve">
+    <value>Выберите BodySlide</value>
+  </data>
+  <data name="BodySlidePickFolder" xml:space="preserve">
+    <value>Выберите папку для собранных нарядов</value>
+  </data>
 </root>

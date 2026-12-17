@@ -42,6 +42,11 @@ SPDX-License-Identifier: GPL-3.0-only
             <xs:attribute name="offered" type="xs:boolean" use="required"/>
           </xs:complexType>
         </xs:element>
+        <xs:element name="bodySlide" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="program" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
       </xs:sequence>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
     </xs:complexType>

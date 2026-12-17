@@ -115,4 +115,16 @@ public sealed class CoreSettingsTests
 
         settings.EnabledPatchers(loaded).Select(p => p.Patcher.Manifest.Id).ShouldBe(["kid"]);
     }
+
+    [Fact]
+    public void TheChosenBodySlideIsKept()
+    {
+        using var tree = new TempTree();
+        var settings = CoreSettings.Load(tree.Path("settings.xml"));
+        settings.BodySlide.ShouldBeNull();
+        settings.BodySlide = "/tools/BodySlide";
+        settings.Save();
+
+        CoreSettings.Load(tree.Path("settings.xml")).BodySlide.ShouldBe("/tools/BodySlide");
+    }
 }

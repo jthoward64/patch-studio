@@ -443,12 +443,22 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var folder = project.Path is { } saved
             ? Path.Combine(Path.GetDirectoryName(saved)!, name + " Export")
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PatchStudio", name);
-        var export = new ExportViewModel(project.Session!, folder, name);
+        // beside the built outfits, which are in the mod already
+        var export = new ExportViewModel(project.Session!, project.Session!.BuiltFolder ?? folder, name);
         await ShowExport.Handle(export).ConfigureAwait(true);
     }
 
     private ProjectViewModel ProjectFor(string? path, Project project, bool readOnly, Modlist? modlist, Project? saved = null) =>
-        new(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit, Layers = _data.Layers }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved);
+        new(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit, Layers = _data.Layers }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved)
+        {
+            BodySlidePrograms = new(() => _settings.BodySlide, KeepBodySlide),
+        };
+
+    private void KeepBodySlide(string program)
+    {
+        _settings.BodySlide = program;
+        _settings.Save();
+    }
 
     private async Task ImportAsync()
     {

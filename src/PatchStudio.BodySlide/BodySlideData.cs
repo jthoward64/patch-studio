@@ -11,6 +11,8 @@ namespace PatchStudio.BodySlide;
 /// <summary>What a modlist has for BodySlide: its outfits, their groups, and presets.</summary>
 public sealed class BodySlideData
 {
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameData, BodySlideData> Known = [];
+
     private readonly ILookup<string, Outfit> _named;
     private readonly Dictionary<OutfitId, Outfit> _byId;
     private readonly IReadOnlyDictionary<string, IReadOnlySet<string>> _groups;
@@ -51,6 +53,9 @@ public sealed class BodySlideData
 
     /// <returns>The folder BodySlide keeps its projects in for a game, relative to the data folder.</returns>
     public static string FolderOf(GameRelease release) => release.ToCategory() == GameCategory.Skyrim ? "CalienteTools/BodySlide" : "Tools/BodySlide";
+
+    /// <summary>Reads it once for the data, as <see cref="Read"/>.</summary>
+    public static BodySlideData Of(GameData data) => Known.GetValue(data, static d => Read(d));
 
     /// <summary>Reads it from the files that win in the modlist, loose ones only, as BodySlide reads no archives.</summary>
     public static BodySlideData Read(GameData data)

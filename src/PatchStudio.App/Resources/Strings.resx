@@ -4671,4 +4671,163 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}: left as it is, it was changed after PatchStudio built it; delete it from the mod and build again to replace it</value>
   </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>Add BodySlide Layer…</value>
+  </data>
+  <data name="BodySlideAddTip" xml:space="preserve">
+    <value>Choose outfits for BodySlide to build into a new layer</value>
+  </data>
+  <data name="BodySlideChoose" xml:space="preserve">
+    <value>Choose Outfits…</value>
+  </data>
+  <data name="BodySlideBuild" xml:space="preserve">
+    <value>Build Outfits</value>
+  </data>
+  <data name="BodySlideTitle" xml:space="preserve">
+    <value>BodySlide Outfits</value>
+  </data>
+  <data name="BodySlideSave" xml:space="preserve">
+    <value>_Save</value>
+  </data>
+  <data name="BodySlidePreset" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="BodySlideMorphs" xml:space="preserve">
+    <value>Build _morphs</value>
+  </data>
+  <data name="BodySlideMorphsTip" xml:space="preserve">
+    <value>Files that let body shape change in game</value>
+  </data>
+  <data name="BodySlideGroups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="BodySlideOutfits" xml:space="preserve">
+    <value>Outfits</value>
+  </data>
+  <data name="BodySlideConflicts" xml:space="preserve">
+    <value>Conflicts</value>
+  </data>
+  <data name="BodySlideConflictsCount" xml:space="preserve">
+    <value>Conflicts ({0})</value>
+  </data>
+  <data name="BodySlideSearch" xml:space="preserve">
+    <value>Search outfits</value>
+  </data>
+  <data name="BodySlideOnlyChosen" xml:space="preserve">
+    <value>_Only chosen</value>
+  </data>
+  <data name="BodySlideInGroup" xml:space="preserve">
+    <value>In a chosen group</value>
+  </data>
+  <data name="BodySlideZaps" xml:space="preserve">
+    <value>Zaps</value>
+  </data>
+  <data name="BodySlideZapsHint" xml:space="preserve">
+    <value>Checked removes the part, unchecked keeps it, and a dash leaves it to the preset.</value>
+  </data>
+  <data name="BodySlideZapsNone" xml:space="preserve">
+    <value>The selected outfit has no zaps to set.</value>
+  </data>
+  <data name="BodySlideConflictsIntro" xml:space="preserve">
+    <value>These outfits build the same file. Pick one for each.</value>
+  </data>
+  <data name="BodySlideNoConflicts" xml:space="preserve">
+    <value>No two chosen outfits build the same file.</value>
+  </data>
+  <data name="BodySlideSettle" xml:space="preserve">
+    <value>_Use Mod Order</value>
+  </data>
+  <data name="BodySlideSettleTip" xml:space="preserve">
+    <value>Pick the outfit from the mod that comes last</value>
+  </data>
+  <data name="BodySlidePick" xml:space="preserve">
+    <value>Pick an outfit</value>
+  </data>
+  <data name="BodySlideSummary" xml:space="preserve">
+    <value>Outfits to build: {0}</value>
+  </data>
+  <data name="BodySlideNoPreset" xml:space="preserve">
+    <value>No preset is chosen</value>
+  </data>
+  <data name="BodySlidePresetGone" xml:space="preserve">
+    <value>The modlist no longer has the preset {0}</value>
+  </data>
+  <data name="BodySlideGroupGone" xml:space="preserve">
+    <value>The modlist no longer has the group {0}</value>
+  </data>
+  <data name="BodySlideOutfitGone" xml:space="preserve">
+    <value>The modlist no longer has the outfit {0}</value>
+  </data>
+  <data name="BodySlideMeshGone" xml:space="preserve">
+    <value>{0}: the mesh it is made from is missing</value>
+  </data>
+  <data name="BodySlideTied" xml:space="preserve">
+    <value>{0}: several chosen outfits build this file ({1})</value>
+  </data>
+  <data name="BodySlideSlidersGone" xml:space="preserve">
+    <value>{0}: some sliders do nothing, as their files are missing ({1})</value>
+  </data>
+  <data name="BodySlideNoRoom" xml:space="preserve">
+    <value>The drive is too full to build outfits</value>
+  </data>
+  <data name="BodySlideDidNotStart" xml:space="preserve">
+    <value>BodySlide did not start</value>
+  </data>
+  <data name="BodySlideReading" xml:space="preserve">
+    <value>Reading outfits…</value>
+  </data>
+  <data name="BodySlideBuilding" xml:space="preserve">
+    <value>Building outfits: {0} of {1}</value>
+  </data>
+  <data name="BodySlideNoReason" xml:space="preserve">
+    <value>BodySlide gave no reason</value>
+  </data>
+  <data name="BodySlideFailedTitle" xml:space="preserve">
+    <value>Outfits Not Built</value>
+  </data>
+  <data name="BodySlideFailedIntro" xml:space="preserve">
+    <value>Not built: {0}. Built: {1}.</value>
+  </data>
+  <data name="BodySlideTodo" xml:space="preserve">
+    <value>Not built, or changed since: {0} of {1}</value>
+  </data>
+  <data name="BodySlideGone" xml:space="preserve">
+    <value>Built, but no longer chosen: {0}</value>
+  </data>
+  <data name="BodySlideEdited" xml:space="preserve">
+    <value>{0} was changed outside PatchStudio and is left as it is</value>
+  </data>
+  <data name="BodySlideMoreProblems" xml:space="preserve">
+    <value>More problems: {0}</value>
+  </data>
+  <data name="BodySlideNotBuilt" xml:space="preserve">
+    <value>Not built</value>
+  </data>
+  <data name="BodySlideOutOfDate" xml:space="preserve">
+    <value>Partly out of date</value>
+  </data>
+  <data name="BodySlideIncomplete" xml:space="preserve">
+    <value>Incomplete</value>
+  </data>
+  <data name="BodySlideDetail" xml:space="preserve">
+    <value>Outfits built: {0} of {1}</value>
+  </data>
+  <data name="BodySlideNoOutfits" xml:space="preserve">
+    <value>The modlist has no BodySlide outfits</value>
+  </data>
+  <data name="BodySlideModTitle" xml:space="preserve">
+    <value>Create a Mod for Built Outfits?</value>
+  </data>
+  <data name="BodySlideModIntro" xml:space="preserve">
+    <value>Built outfits go into a mod named {0} in {1}. Enable it in your mod manager to use them in game.</value>
+  </data>
+  <data name="BodySlideModConfirm" xml:space="preserve">
+    <value>Create Mod</value>
+  </data>
+  <data name="BodySlidePickProgram" xml:space="preserve">
+    <value>Choose BodySlide</value>
+  </data>
+  <data name="BodySlidePickFolder" xml:space="preserve">
+    <value>Choose a Folder for Built Outfits</value>
+  </data>
 </root>

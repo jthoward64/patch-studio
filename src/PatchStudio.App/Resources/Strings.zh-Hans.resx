@@ -4620,4 +4620,163 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}：已保持原样，因为它在 PatchStudio 构建后被更改；若要替换，请从模组中将其删除并重新构建</value>
   </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>添加 BodySlide 图层…</value>
+  </data>
+  <data name="BodySlideAddTip" xml:space="preserve">
+    <value>选择由 BodySlide 构建到新图层的服装</value>
+  </data>
+  <data name="BodySlideChoose" xml:space="preserve">
+    <value>选择服装…</value>
+  </data>
+  <data name="BodySlideBuild" xml:space="preserve">
+    <value>构建服装</value>
+  </data>
+  <data name="BodySlideTitle" xml:space="preserve">
+    <value>BodySlide 服装</value>
+  </data>
+  <data name="BodySlideSave" xml:space="preserve">
+    <value>保存(_S)</value>
+  </data>
+  <data name="BodySlidePreset" xml:space="preserve">
+    <value>预设</value>
+  </data>
+  <data name="BodySlideMorphs" xml:space="preserve">
+    <value>构建变形文件(_M)</value>
+  </data>
+  <data name="BodySlideMorphsTip" xml:space="preserve">
+    <value>让体型可在游戏中改变的文件</value>
+  </data>
+  <data name="BodySlideGroups" xml:space="preserve">
+    <value>分组</value>
+  </data>
+  <data name="BodySlideOutfits" xml:space="preserve">
+    <value>服装</value>
+  </data>
+  <data name="BodySlideConflicts" xml:space="preserve">
+    <value>冲突</value>
+  </data>
+  <data name="BodySlideConflictsCount" xml:space="preserve">
+    <value>冲突（{0}）</value>
+  </data>
+  <data name="BodySlideSearch" xml:space="preserve">
+    <value>搜索服装</value>
+  </data>
+  <data name="BodySlideOnlyChosen" xml:space="preserve">
+    <value>仅已选择(_O)</value>
+  </data>
+  <data name="BodySlideInGroup" xml:space="preserve">
+    <value>在已选分组中</value>
+  </data>
+  <data name="BodySlideZaps" xml:space="preserve">
+    <value>Zap 选项</value>
+  </data>
+  <data name="BodySlideZapsHint" xml:space="preserve">
+    <value>勾选则移除该部分，不勾选则保留，横线则由预设决定。</value>
+  </data>
+  <data name="BodySlideZapsNone" xml:space="preserve">
+    <value>所选服装没有可设置的 Zap。</value>
+  </data>
+  <data name="BodySlideConflictsIntro" xml:space="preserve">
+    <value>这些服装会构建同一个文件。请为每个文件选择一件。</value>
+  </data>
+  <data name="BodySlideNoConflicts" xml:space="preserve">
+    <value>没有两件已选服装构建同一个文件。</value>
+  </data>
+  <data name="BodySlideSettle" xml:space="preserve">
+    <value>使用模组顺序(_U)</value>
+  </data>
+  <data name="BodySlideSettleTip" xml:space="preserve">
+    <value>选择排在最后的模组中的服装</value>
+  </data>
+  <data name="BodySlidePick" xml:space="preserve">
+    <value>选择一件服装</value>
+  </data>
+  <data name="BodySlideSummary" xml:space="preserve">
+    <value>要构建的服装：{0}</value>
+  </data>
+  <data name="BodySlideNoPreset" xml:space="preserve">
+    <value>未选择预设</value>
+  </data>
+  <data name="BodySlidePresetGone" xml:space="preserve">
+    <value>模组列表中已没有预设 {0}</value>
+  </data>
+  <data name="BodySlideGroupGone" xml:space="preserve">
+    <value>模组列表中已没有分组 {0}</value>
+  </data>
+  <data name="BodySlideOutfitGone" xml:space="preserve">
+    <value>模组列表中已没有服装 {0}</value>
+  </data>
+  <data name="BodySlideMeshGone" xml:space="preserve">
+    <value>{0}：缺少其来源网格</value>
+  </data>
+  <data name="BodySlideTied" xml:space="preserve">
+    <value>{0}：多件已选服装构建此文件（{1}）</value>
+  </data>
+  <data name="BodySlideSlidersGone" xml:space="preserve">
+    <value>{0}：部分滑块因缺少文件而无效（{1}）</value>
+  </data>
+  <data name="BodySlideNoRoom" xml:space="preserve">
+    <value>磁盘空间不足，无法构建服装</value>
+  </data>
+  <data name="BodySlideDidNotStart" xml:space="preserve">
+    <value>BodySlide 未能启动</value>
+  </data>
+  <data name="BodySlideReading" xml:space="preserve">
+    <value>正在读取服装…</value>
+  </data>
+  <data name="BodySlideBuilding" xml:space="preserve">
+    <value>正在构建服装：{0}/{1}</value>
+  </data>
+  <data name="BodySlideNoReason" xml:space="preserve">
+    <value>BodySlide 未给出原因</value>
+  </data>
+  <data name="BodySlideFailedTitle" xml:space="preserve">
+    <value>未构建的服装</value>
+  </data>
+  <data name="BodySlideFailedIntro" xml:space="preserve">
+    <value>未构建：{0}。已构建：{1}。</value>
+  </data>
+  <data name="BodySlideTodo" xml:space="preserve">
+    <value>未构建或之后有更改：{0}/{1}</value>
+  </data>
+  <data name="BodySlideGone" xml:space="preserve">
+    <value>已构建但不再选择：{0}</value>
+  </data>
+  <data name="BodySlideEdited" xml:space="preserve">
+    <value>{0} 在 PatchStudio 之外被更改，保持原样</value>
+  </data>
+  <data name="BodySlideMoreProblems" xml:space="preserve">
+    <value>其他问题：{0}</value>
+  </data>
+  <data name="BodySlideNotBuilt" xml:space="preserve">
+    <value>未构建</value>
+  </data>
+  <data name="BodySlideOutOfDate" xml:space="preserve">
+    <value>部分已过时</value>
+  </data>
+  <data name="BodySlideIncomplete" xml:space="preserve">
+    <value>不完整</value>
+  </data>
+  <data name="BodySlideDetail" xml:space="preserve">
+    <value>已构建服装：{0}/{1}</value>
+  </data>
+  <data name="BodySlideNoOutfits" xml:space="preserve">
+    <value>模组列表中没有 BodySlide 服装</value>
+  </data>
+  <data name="BodySlideModTitle" xml:space="preserve">
+    <value>要为构建的服装创建模组吗？</value>
+  </data>
+  <data name="BodySlideModIntro" xml:space="preserve">
+    <value>构建的服装将放入 {1} 中名为 {0} 的模组。请在模组管理器中启用它以在游戏中使用。</value>
+  </data>
+  <data name="BodySlideModConfirm" xml:space="preserve">
+    <value>创建模组</value>
+  </data>
+  <data name="BodySlidePickProgram" xml:space="preserve">
+    <value>选择 BodySlide</value>
+  </data>
+  <data name="BodySlidePickFolder" xml:space="preserve">
+    <value>选择存放构建服装的文件夹</value>
+  </data>
 </root>

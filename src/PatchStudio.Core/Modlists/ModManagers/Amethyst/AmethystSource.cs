@@ -9,6 +9,9 @@ namespace PatchStudio.Core.Modlists.ModManagers.Amethyst;
 /// <summary>Game data from an Amethyst profile.</summary>
 public static class AmethystSource
 {
+    /// <summary>The folders Amethyst keeps its settings and tools in on this computer.</summary>
+    public static IEnumerable<string> ConfigDirectories() => AmethystConfig.ConfigDirectories();
+
     /// <param name="stagingDirectory">Amethyst's staging folder for the game, named after the game.</param>
     /// <param name="profileName">The profile to read.</param>
     /// <param name="configDirectory">Amethyst's config folder; found in the usual places when null.</param>

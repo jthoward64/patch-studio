@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Avalonia.Controls;
+using Avalonia.VisualTree;
+using PatchStudio.BodySlide;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
@@ -12,8 +15,10 @@ using PatchStudio.Core.Settings;
 using PatchStudio.Settings;
 using PatchStudio.Synthesis;
 using PatchStudio.Tests;
+using PatchStudio.Tests.BodySlide;
 using PatchStudio.Tests.Projects;
 using PatchStudio.Tests.Views;
+using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Import;
 using PatchStudio.ViewModels.Modlists;
@@ -22,6 +27,7 @@ using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Settings;
 using PatchStudio.ViewModels.Synthesis;
 using PatchStudio.Views;
+using PatchStudio.Views.BodySlide;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Import;
 using PatchStudio.Views.Projects;
@@ -154,6 +160,29 @@ public sealed class DialogScreenshots
             await record.Named.ConfigureAwait(true);
         }
         await Show(new SynthesisSettingsWindow(settings) { Height = 1900 }, $"synthesis-settings-{theme}", theme).ConfigureAwait(true);
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task BodySlideChoices(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        using var game = BodySlideGame.Make();
+        var data = GameData.Load(game.Write().Open().Source);
+        var choices = new BodySlideViewModel(data, BodySlideData.Of(data), OutfitChoices.None with { Groups = new HashSet<string> { "All" } });
+        var window = new BodySlideWindow(choices) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        await Ui.Until(() => window.IsVisible, "the dialog").ConfigureAwait(true);
+        var tabs = window.GetVisualDescendants().OfType<TabControl>().Single();
+        (int Index, string Name)[] pages = [(0, "groups"), (1, "outfits"), (2, "conflicts")];
+        foreach (var (index, page) in pages)
+        {
+            tabs.SelectedIndex = index;
+            choices.Selected = choices.Outfits[0];
+            await Ui.Until(() => window.IsVisible, "the page").ConfigureAwait(true);
+            Shots.Save(window, $"bodyslide-{page}-{theme}");
+        }
+        window.Close();
     });
 
     // two patchers' mesh shape Recipes over three Trait groups, as the outfit and SAKR patchers give them, beside always-on and weapon-only ones

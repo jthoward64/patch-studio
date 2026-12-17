@@ -28,6 +28,7 @@ public sealed class CoreSettings
         QuietPatchers = Ids(patchers, "quiet");
         MeshShape = (bool?)file.Root?.Element(Namespace + "meshShape")?.Attribute("enabled") ?? false;
         OffersMissing = (bool?)file.Root?.Element(Namespace + "missing")?.Attribute("offered") ?? false;
+        BodySlide = (string?)file.Root?.Element(Namespace + "bodySlide")?.Attribute("program");
     }
 
     public static string DefaultPath { get; } =
@@ -48,6 +49,9 @@ public sealed class CoreSettings
     /// <summary>Whether patchers offer Traits for mods the load order lacks, where they can; off until turned on.</summary>
     public bool OffersMissing { get; set; }
 
+    /// <summary>What starts the BodySlide the user chose; null for one a mod manager installed.</summary>
+    public string? BodySlide { get; set; }
+
     public static CoreSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>
@@ -55,7 +59,8 @@ public sealed class CoreSettings
             Namespace + "settings",
             new XElement(Namespace + "patchers", Elements(DisabledPatchers, "disabled"), Elements(QuietPatchers, "quiet")),
             MeshShape ? new XElement(Namespace + "meshShape", new XAttribute("enabled", true)) : null,
-            OffersMissing ? new XElement(Namespace + "missing", new XAttribute("offered", true)) : null));
+            OffersMissing ? new XElement(Namespace + "missing", new XAttribute("offered", true)) : null,
+            BodySlide is { } program ? new XElement(Namespace + "bodySlide", new XAttribute("program", program)) : null));
 
     /// <summary>The loaded patchers the user has not turned off.</summary>
     public IEnumerable<LoadedPatcher> EnabledPatchers(PatcherLoadResult loaded) => loaded.Loaded.Where(p => !DisabledPatchers.Contains(p.Patcher.Manifest.Id));

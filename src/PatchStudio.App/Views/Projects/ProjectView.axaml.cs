@@ -9,9 +9,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using Dock.Model.Controls;
 using Dock.Model.Core;
+using PatchStudio.Resources;
 using PatchStudio.Views.Projects.Panels;
 using PatchStudio.ViewModels.Projects;
 
@@ -166,6 +168,22 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new Synthesis.SynthesisSettingsWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskSynthesisWrites.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskBodySlide.Choices.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new BodySlide.BodySlideWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskBodySlide.NewMod.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskBodySlide.Program.RegisterHandler(async context =>
+            {
+                var picked = TopLevel.GetTopLevel(this)?.StorageProvider is { } files
+                    ? await files.OpenFilePickerAsync(new FilePickerOpenOptions { Title = Strings.BodySlidePickProgram }).ConfigureAwait(true) : [];
+                context.SetOutput(picked is [var file, ..] ? file.TryGetLocalPath() : null);
+            }),
+            project.AskBodySlide.Folder.RegisterHandler(async context =>
+            {
+                var picked = TopLevel.GetTopLevel(this)?.StorageProvider is { } folders
+                    ? await folders.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Strings.BodySlidePickFolder }).ConfigureAwait(true) : [];
+                context.SetOutput(picked is [var folder, ..] ? folder.TryGetLocalPath() : null);
+            }),
             project.ShowNotice.RegisterHandler(async context =>
             {
                 if (TopLevel.GetTopLevel(this) is Window owner)

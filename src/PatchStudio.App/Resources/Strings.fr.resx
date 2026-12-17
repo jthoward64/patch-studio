@@ -4620,4 +4620,163 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0} : laissé tel quel, car il a été modifié après sa génération par PatchStudio ; supprimez-le du mod et relancez la génération pour le remplacer</value>
   </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>Ajouter une couche BodySlide…</value>
+  </data>
+  <data name="BodySlideAddTip" xml:space="preserve">
+    <value>Choisir les tenues que BodySlide génère dans une nouvelle couche</value>
+  </data>
+  <data name="BodySlideChoose" xml:space="preserve">
+    <value>Choisir les tenues…</value>
+  </data>
+  <data name="BodySlideBuild" xml:space="preserve">
+    <value>Générer les tenues</value>
+  </data>
+  <data name="BodySlideTitle" xml:space="preserve">
+    <value>Tenues BodySlide</value>
+  </data>
+  <data name="BodySlideSave" xml:space="preserve">
+    <value>_Enregistrer</value>
+  </data>
+  <data name="BodySlidePreset" xml:space="preserve">
+    <value>Préréglage</value>
+  </data>
+  <data name="BodySlideMorphs" xml:space="preserve">
+    <value>Générer les _morphs</value>
+  </data>
+  <data name="BodySlideMorphsTip" xml:space="preserve">
+    <value>Fichiers permettant de modifier la silhouette en jeu</value>
+  </data>
+  <data name="BodySlideGroups" xml:space="preserve">
+    <value>Groupes</value>
+  </data>
+  <data name="BodySlideOutfits" xml:space="preserve">
+    <value>Tenues</value>
+  </data>
+  <data name="BodySlideConflicts" xml:space="preserve">
+    <value>Conflits</value>
+  </data>
+  <data name="BodySlideConflictsCount" xml:space="preserve">
+    <value>Conflits ({0})</value>
+  </data>
+  <data name="BodySlideSearch" xml:space="preserve">
+    <value>Rechercher des tenues</value>
+  </data>
+  <data name="BodySlideOnlyChosen" xml:space="preserve">
+    <value>Choisies _uniquement</value>
+  </data>
+  <data name="BodySlideInGroup" xml:space="preserve">
+    <value>Dans un groupe choisi</value>
+  </data>
+  <data name="BodySlideZaps" xml:space="preserve">
+    <value>Zaps</value>
+  </data>
+  <data name="BodySlideZapsHint" xml:space="preserve">
+    <value>Coché retire la partie, décoché la conserve, un tiret laisse le préréglage décider.</value>
+  </data>
+  <data name="BodySlideZapsNone" xml:space="preserve">
+    <value>La tenue sélectionnée n’a aucun zap à régler.</value>
+  </data>
+  <data name="BodySlideConflictsIntro" xml:space="preserve">
+    <value>Ces tenues génèrent le même fichier. Choisissez-en une pour chacun.</value>
+  </data>
+  <data name="BodySlideNoConflicts" xml:space="preserve">
+    <value>Aucune tenue choisie ne génère le même fichier qu’une autre.</value>
+  </data>
+  <data name="BodySlideSettle" xml:space="preserve">
+    <value>Utiliser l’_ordre des mods</value>
+  </data>
+  <data name="BodySlideSettleTip" xml:space="preserve">
+    <value>Choisir la tenue du mod placé en dernier</value>
+  </data>
+  <data name="BodySlidePick" xml:space="preserve">
+    <value>Choisir une tenue</value>
+  </data>
+  <data name="BodySlideSummary" xml:space="preserve">
+    <value>Tenues à générer : {0}</value>
+  </data>
+  <data name="BodySlideNoPreset" xml:space="preserve">
+    <value>Aucun préréglage n’est choisi</value>
+  </data>
+  <data name="BodySlidePresetGone" xml:space="preserve">
+    <value>La liste de mods n’a plus le préréglage {0}</value>
+  </data>
+  <data name="BodySlideGroupGone" xml:space="preserve">
+    <value>La liste de mods n’a plus le groupe {0}</value>
+  </data>
+  <data name="BodySlideOutfitGone" xml:space="preserve">
+    <value>La liste de mods n’a plus la tenue {0}</value>
+  </data>
+  <data name="BodySlideMeshGone" xml:space="preserve">
+    <value>{0} : le mesh d’origine est introuvable</value>
+  </data>
+  <data name="BodySlideTied" xml:space="preserve">
+    <value>{0} : plusieurs tenues choisies génèrent ce fichier ({1})</value>
+  </data>
+  <data name="BodySlideSlidersGone" xml:space="preserve">
+    <value>{0} : certains curseurs sont sans effet, leurs fichiers manquent ({1})</value>
+  </data>
+  <data name="BodySlideNoRoom" xml:space="preserve">
+    <value>Le disque est trop plein pour générer des tenues</value>
+  </data>
+  <data name="BodySlideDidNotStart" xml:space="preserve">
+    <value>BodySlide n’a pas démarré</value>
+  </data>
+  <data name="BodySlideReading" xml:space="preserve">
+    <value>Lecture des tenues…</value>
+  </data>
+  <data name="BodySlideBuilding" xml:space="preserve">
+    <value>Génération des tenues : {0} sur {1}</value>
+  </data>
+  <data name="BodySlideNoReason" xml:space="preserve">
+    <value>BodySlide n’a donné aucune raison</value>
+  </data>
+  <data name="BodySlideFailedTitle" xml:space="preserve">
+    <value>Tenues non générées</value>
+  </data>
+  <data name="BodySlideFailedIntro" xml:space="preserve">
+    <value>Non générées : {0}. Générées : {1}.</value>
+  </data>
+  <data name="BodySlideTodo" xml:space="preserve">
+    <value>Non générées ou modifiées depuis : {0} sur {1}</value>
+  </data>
+  <data name="BodySlideGone" xml:space="preserve">
+    <value>Générées mais plus choisies : {0}</value>
+  </data>
+  <data name="BodySlideEdited" xml:space="preserve">
+    <value>{0} a été modifié hors de PatchStudio et reste tel quel</value>
+  </data>
+  <data name="BodySlideMoreProblems" xml:space="preserve">
+    <value>Autres problèmes : {0}</value>
+  </data>
+  <data name="BodySlideNotBuilt" xml:space="preserve">
+    <value>Non générée</value>
+  </data>
+  <data name="BodySlideOutOfDate" xml:space="preserve">
+    <value>Partiellement obsolète</value>
+  </data>
+  <data name="BodySlideIncomplete" xml:space="preserve">
+    <value>Incomplète</value>
+  </data>
+  <data name="BodySlideDetail" xml:space="preserve">
+    <value>Tenues générées : {0} sur {1}</value>
+  </data>
+  <data name="BodySlideNoOutfits" xml:space="preserve">
+    <value>La liste de mods n’a aucune tenue BodySlide</value>
+  </data>
+  <data name="BodySlideModTitle" xml:space="preserve">
+    <value>Créer un mod pour les tenues générées ?</value>
+  </data>
+  <data name="BodySlideModIntro" xml:space="preserve">
+    <value>Les tenues générées vont dans un mod nommé {0} dans {1}. Activez-le dans votre gestionnaire de mods pour les utiliser en jeu.</value>
+  </data>
+  <data name="BodySlideModConfirm" xml:space="preserve">
+    <value>Créer le mod</value>
+  </data>
+  <data name="BodySlidePickProgram" xml:space="preserve">
+    <value>Choisir BodySlide</value>
+  </data>
+  <data name="BodySlidePickFolder" xml:space="preserve">
+    <value>Choisir un dossier pour les tenues générées</value>
+  </data>
 </root>

@@ -109,6 +109,36 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
 
     public bool IsStale => Stale is not null;
 
+    /// <summary>Whether BodySlide builds the layer's files.</summary>
+    public bool IsBodySlide { get; init; }
+
+    /// <summary>Whether the layer can take another type.</summary>
+    public bool Retypes => !IsBodySlide;
+
+    /// <summary>How a BodySlide layer's files stand; null for any other layer, or while not yet worked out.</summary>
+    public BodySlide.LayerBuild? Build
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(BuildTag));
+            this.RaisePropertyChanged(nameof(BuildReasons));
+            this.RaisePropertyChanged(nameof(HasBuildTag));
+            this.RaisePropertyChanged(nameof(Below));
+        }
+    }
+
+    /// <summary>What is not as it should be with them.</summary>
+    public string? BuildTag => Build?.Tag;
+
+    public string? BuildReasons => Build?.Reasons;
+
+    public bool HasBuildTag => BuildTag is not null;
+
+    /// <summary>The line under the name.</summary>
+    public string? Below => Build?.Detail ?? Detail;
+
     /// <summary>How much of the layer does nothing: Edits later layers decide again and mask entries that leave nothing out; null when none, or not
     /// yet worked out.</summary>
     public string? Unused
@@ -203,11 +233,14 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private bool _staleWanted;
     // each generated layer's staleness, and each layer's unused part, as last worked out, shown on its rows until worked out again
     private readonly Dictionary<string, string?> _staleness = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, BodySlide.LayerBuild> _builds = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, string?> _unused = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, string?> _misread = [with(StringComparer.Ordinal)];
     // the latest pass of each kind; a pass started since cancels it, so an older pass never lands over a newer one
     private CancellationTokenSource _stalePass = new();
     private CancellationTokenSource _unusedPass = new();
+    private CancellationTokenSource _buildPass = new();
+    private readonly BodySlide.BodySlideRunner? _bodySlide;
 
     /// <param name="session">The open project; null until it opens, or when no modlist is bound.</param>
     /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
@@ -218,12 +251,17 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="addSynthesis">Runs a Synthesis patcher into a new layer.</param>
     /// <param name="filter">Narrows the record list to a layer's records, by its ID and name.</param>
     /// <param name="showEdits">Shows a layer's Edits, by its ID and name.</param>
+    /// <param name="bodySlide">Adds and builds BodySlide layers.</param>
     /// <param name="canRerun">Whether a layer can be run again now, such as while no other work runs; always when null.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed,
         Func<string, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
-        Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null)
+        Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null, BodySlide.BodySlideRunner? bodySlide = null)
     {
+        _bodySlide = bodySlide;
+        AddBodySlide = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync() ?? Task.CompletedTask, canRerun);
+        ChooseOutfits = ReactiveCommand.CreateFromTask<LayerRow>(r => bodySlide?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
+        BuildOutfits = ReactiveCommand.CreateFromTask(() => bodySlide?.BuildAsync() ?? Task.CompletedTask, canRerun);
         AddSynthesis = ReactiveCommand.CreateFromTask(() => addSynthesis?.Invoke() ?? Task.CompletedTask);
         SelectRecords = ReactiveCommand.Create<LayerRow>(r =>
         {
@@ -274,7 +312,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, ChooseOutfits.ThrownExceptions, BuildOutfits.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -309,6 +347,15 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Runs a Synthesis patcher into a new layer.</summary>
     public ReactiveCommand<Unit, Unit> AddSynthesis { get; }
+
+    /// <summary>Chooses outfits for BodySlide to build in a new layer.</summary>
+    public ReactiveCommand<Unit, Unit> AddBodySlide { get; }
+
+    /// <summary>Changes what a BodySlide layer has built.</summary>
+    public ReactiveCommand<LayerRow, Unit> ChooseOutfits { get; }
+
+    /// <summary>Builds what the BodySlide layers are missing.</summary>
+    public ReactiveCommand<Unit, Unit> BuildOutfits { get; }
 
     /// <summary>Selects the records the layer's Edits reach in the record list.</summary>
     public ReactiveCommand<LayerRow, Unit> SelectRecords { get; }
@@ -357,6 +404,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         _stalePass.Dispose();
         _unusedPass.Cancel();
         _unusedPass.Dispose();
+        _buildPass.Cancel();
+        _buildPass.Dispose();
     }
 
     private void Stale()
@@ -366,6 +415,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             _ = StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)], Restart(ref _stalePass));
             _ = UnusedAsync(session, [.. Sections.SelectMany(Rows)], Restart(ref _unusedPass));
+            _ = BuildsAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.IsBodySlide)], Restart(ref _buildPass));
         }
     }
 
@@ -413,6 +463,28 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             row.Stale = staleness.Stale ? Punctuation.List(staleness.Reasons.Select(Reason)) : null;
             _staleness[row.Id] = row.Stale;
+        }
+    }
+
+    private async Task BuildsAsync(ProjectSession session, IReadOnlyList<LayerRow> rows, CancellationToken cancel)
+    {
+        if (rows.Count == 0 || _bodySlide is not { } runner)
+        {
+            return;
+        }
+        var found = await Task.Run(() => runner.States(session), CancellationToken.None).ConfigureAwait(true);
+        if (cancel.IsCancellationRequested)
+        {
+            return;
+        }
+        _builds.Clear();
+        foreach (var row in rows)
+        {
+            row.Build = found.GetValueOrDefault(row.Id);
+            if (row.Build is { } build)
+            {
+                _builds[row.Id] = build;
+            }
         }
     }
 
@@ -488,6 +560,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 {
                     Run = layer.Run,
                     Stale = layer.Run is null ? null : _staleness.GetValueOrDefault(layer.Id),
+                    IsBodySlide = layer.Outfits is not null,
+                    Build = layer.Outfits is null ? null : _builds.GetValueOrDefault(layer.Id),
                     Unused = _unused.GetValueOrDefault(layer.Id),
                     Misread = _misread.GetValueOrDefault(layer.Id),
                     Generator = layer.Run is { } made ? session?.GeneratorOf(made) : null,

@@ -4620,4 +4620,163 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}: unverändert gelassen, da die Datei nach dem Erstellen durch PatchStudio geändert wurde; löschen Sie sie aus der Mod und erstellen Sie erneut, um sie zu ersetzen</value>
   </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>BodySlide-Ebene hinzufügen…</value>
+  </data>
+  <data name="BodySlideAddTip" xml:space="preserve">
+    <value>Outfits wählen, die BodySlide in eine neue Ebene baut</value>
+  </data>
+  <data name="BodySlideChoose" xml:space="preserve">
+    <value>Outfits wählen…</value>
+  </data>
+  <data name="BodySlideBuild" xml:space="preserve">
+    <value>Outfits bauen</value>
+  </data>
+  <data name="BodySlideTitle" xml:space="preserve">
+    <value>BodySlide-Outfits</value>
+  </data>
+  <data name="BodySlideSave" xml:space="preserve">
+    <value>_Speichern</value>
+  </data>
+  <data name="BodySlidePreset" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="BodySlideMorphs" xml:space="preserve">
+    <value>_Morphs bauen</value>
+  </data>
+  <data name="BodySlideMorphsTip" xml:space="preserve">
+    <value>Dateien, mit denen sich die Körperform im Spiel ändern lässt</value>
+  </data>
+  <data name="BodySlideGroups" xml:space="preserve">
+    <value>Gruppen</value>
+  </data>
+  <data name="BodySlideOutfits" xml:space="preserve">
+    <value>Outfits</value>
+  </data>
+  <data name="BodySlideConflicts" xml:space="preserve">
+    <value>Konflikte</value>
+  </data>
+  <data name="BodySlideConflictsCount" xml:space="preserve">
+    <value>Konflikte ({0})</value>
+  </data>
+  <data name="BodySlideSearch" xml:space="preserve">
+    <value>Outfits suchen</value>
+  </data>
+  <data name="BodySlideOnlyChosen" xml:space="preserve">
+    <value>_Nur gewählte</value>
+  </data>
+  <data name="BodySlideInGroup" xml:space="preserve">
+    <value>In einer gewählten Gruppe</value>
+  </data>
+  <data name="BodySlideZaps" xml:space="preserve">
+    <value>Zaps</value>
+  </data>
+  <data name="BodySlideZapsHint" xml:space="preserve">
+    <value>Angehakt entfernt den Teil, nicht angehakt behält ihn, ein Strich überlässt es dem Preset.</value>
+  </data>
+  <data name="BodySlideZapsNone" xml:space="preserve">
+    <value>Das ausgewählte Outfit hat keine einstellbaren Zaps.</value>
+  </data>
+  <data name="BodySlideConflictsIntro" xml:space="preserve">
+    <value>Diese Outfits bauen dieselbe Datei. Je eines wählen.</value>
+  </data>
+  <data name="BodySlideNoConflicts" xml:space="preserve">
+    <value>Keine zwei gewählten Outfits bauen dieselbe Datei.</value>
+  </data>
+  <data name="BodySlideSettle" xml:space="preserve">
+    <value>Mod-_Reihenfolge verwenden</value>
+  </data>
+  <data name="BodySlideSettleTip" xml:space="preserve">
+    <value>Das Outfit der zuletzt stehenden Mod wählen</value>
+  </data>
+  <data name="BodySlidePick" xml:space="preserve">
+    <value>Outfit wählen</value>
+  </data>
+  <data name="BodySlideSummary" xml:space="preserve">
+    <value>Zu bauende Outfits: {0}</value>
+  </data>
+  <data name="BodySlideNoPreset" xml:space="preserve">
+    <value>Kein Preset gewählt</value>
+  </data>
+  <data name="BodySlidePresetGone" xml:space="preserve">
+    <value>Die Modliste hat das Preset {0} nicht mehr</value>
+  </data>
+  <data name="BodySlideGroupGone" xml:space="preserve">
+    <value>Die Modliste hat die Gruppe {0} nicht mehr</value>
+  </data>
+  <data name="BodySlideOutfitGone" xml:space="preserve">
+    <value>Die Modliste hat das Outfit {0} nicht mehr</value>
+  </data>
+  <data name="BodySlideMeshGone" xml:space="preserve">
+    <value>{0}: Das Ausgangs-Mesh fehlt</value>
+  </data>
+  <data name="BodySlideTied" xml:space="preserve">
+    <value>{0}: Mehrere gewählte Outfits bauen diese Datei ({1})</value>
+  </data>
+  <data name="BodySlideSlidersGone" xml:space="preserve">
+    <value>{0}: Einige Regler sind wirkungslos, da ihre Dateien fehlen ({1})</value>
+  </data>
+  <data name="BodySlideNoRoom" xml:space="preserve">
+    <value>Auf dem Laufwerk ist zu wenig Platz, um Outfits zu bauen</value>
+  </data>
+  <data name="BodySlideDidNotStart" xml:space="preserve">
+    <value>BodySlide ist nicht gestartet</value>
+  </data>
+  <data name="BodySlideReading" xml:space="preserve">
+    <value>Outfits werden gelesen…</value>
+  </data>
+  <data name="BodySlideBuilding" xml:space="preserve">
+    <value>Outfits werden gebaut: {0} von {1}</value>
+  </data>
+  <data name="BodySlideNoReason" xml:space="preserve">
+    <value>BodySlide hat keinen Grund genannt</value>
+  </data>
+  <data name="BodySlideFailedTitle" xml:space="preserve">
+    <value>Nicht gebaute Outfits</value>
+  </data>
+  <data name="BodySlideFailedIntro" xml:space="preserve">
+    <value>Nicht gebaut: {0}. Gebaut: {1}.</value>
+  </data>
+  <data name="BodySlideTodo" xml:space="preserve">
+    <value>Nicht gebaut oder seitdem geändert: {0} von {1}</value>
+  </data>
+  <data name="BodySlideGone" xml:space="preserve">
+    <value>Gebaut, aber nicht mehr gewählt: {0}</value>
+  </data>
+  <data name="BodySlideEdited" xml:space="preserve">
+    <value>{0} wurde außerhalb von PatchStudio geändert und bleibt unverändert</value>
+  </data>
+  <data name="BodySlideMoreProblems" xml:space="preserve">
+    <value>Weitere Probleme: {0}</value>
+  </data>
+  <data name="BodySlideNotBuilt" xml:space="preserve">
+    <value>Nicht gebaut</value>
+  </data>
+  <data name="BodySlideOutOfDate" xml:space="preserve">
+    <value>Teilweise veraltet</value>
+  </data>
+  <data name="BodySlideIncomplete" xml:space="preserve">
+    <value>Unvollständig</value>
+  </data>
+  <data name="BodySlideDetail" xml:space="preserve">
+    <value>Gebaute Outfits: {0} von {1}</value>
+  </data>
+  <data name="BodySlideNoOutfits" xml:space="preserve">
+    <value>Die Modliste hat keine BodySlide-Outfits</value>
+  </data>
+  <data name="BodySlideModTitle" xml:space="preserve">
+    <value>Mod für gebaute Outfits erstellen?</value>
+  </data>
+  <data name="BodySlideModIntro" xml:space="preserve">
+    <value>Gebaute Outfits kommen in eine Mod namens {0} in {1}. Aktiviere sie im Mod-Manager, um sie im Spiel zu verwenden.</value>
+  </data>
+  <data name="BodySlideModConfirm" xml:space="preserve">
+    <value>Mod erstellen</value>
+  </data>
+  <data name="BodySlidePickProgram" xml:space="preserve">
+    <value>BodySlide wählen</value>
+  </data>
+  <data name="BodySlidePickFolder" xml:space="preserve">
+    <value>Ordner für gebaute Outfits wählen</value>
+  </data>
 </root>

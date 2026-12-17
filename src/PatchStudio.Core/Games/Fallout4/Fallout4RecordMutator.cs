@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Cache;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
@@ -145,12 +146,22 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     public Func<FormKey, Type, IMajorRecord> NestedOverrides(IMod patch, IModGetter winner)
     {
         var links = ((IFallout4ModGetter)winner).ToImmutableLinkCache();
-        return (key, getter) => links.ResolveContext(key, getter).GetOrAddAsOverride((IFallout4Mod)patch);
+        return (key, getter) => Override(links.ResolveContext(key, getter), (IFallout4Mod)patch);
     }
 
     public IEnumerable<PatchRecord> Records(IMod patch) =>
         ((IFallout4Mod)patch).EnumerateMajorRecordContexts<IMajorRecord, IMajorRecordGetter>(patch.ToUntypedImmutableLinkCache())
-            .Select(c => new PatchRecord(c.Record, PatchRecord.ParentsOf(c), into => c.GetOrAddAsOverride((IFallout4Mod)into), (into, key) => c.DuplicateIntoAsNewRecord((IFallout4Mod)into, key)));
+            .Select(c => new PatchRecord(c.Record, PatchRecord.ParentsOf(c), into => Override(c, (IFallout4Mod)into), (into, key) => c.DuplicateIntoAsNewRecord((IFallout4Mod)into, key)));
+
+    private static IMajorRecord Override(IModContext<IFallout4Mod, IFallout4ModGetter, IMajorRecord, IMajorRecordGetter> context, IFallout4Mod into)
+    {
+        // a quest Mutagen adds itself lacks its dialog conditions and brings every topic
+        if (PatchRecord.ParentsOf(context).Prepend(context.Record).OfType<IQuestGetter>().FirstOrDefault() is { } quest && !into.Quests.ContainsKey(quest.FormKey))
+        {
+            into.Quests.Add((Quest)Fallout4RecordCopy.WithoutChildren(quest));
+        }
+        return context.GetOrAddAsOverride(into);
+    }
 
     public bool CanDistributeTo(IMajorRecordGetter record) => record is ILeveledItemGetter or ILeveledNpcGetter or IContainerGetter or IOutfitGetter or INpcGetter;
 

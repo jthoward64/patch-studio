@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using PatchStudio.Contract.Edits;
@@ -246,6 +250,55 @@ public sealed class LayersPanelTests
 
         errors.Logged.ShouldBeEmpty();
     });
+
+    [Fact]
+    public Task ALayerDroppedOnARowOfItsSectionMovesAboveBelowOrIntoItAndAnotherSectionRefusesIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        using var project = await Opened(game).ConfigureAwait(true);
+        var layers = project.Layers!;
+        using var named = layers.AskName.RegisterHandler(c => c.SetOutput(true));
+        await layers.Add.Execute(layers.Targets[0]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Plugin(layers).Count == 2, "a second plugin layer").ConfigureAwait(true);
+        await layers.Add.Execute(layers.Targets.Single(t => t.Target == "kid")).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => layers.Sections.Count == 2, "the KID section").ConfigureAwait(true);
+        var (upper, lower) = (Plugin(layers)[0].Id, Plugin(layers)[1].Id);
+        var panel = new Window { Content = new LayersView { DataContext = layers }, Width = 400, Height = 600 };
+        panel.Show();
+
+        await Drop(panel, upper, () => Plugin(layers)[1], fromBottom: true).ConfigureAwait(true);
+        await Ui.Until(() => Plugin(layers)[^1].Id == upper, "the layer below").ConfigureAwait(true);
+        await Drop(panel, upper, () => Plugin(layers)[0]).ConfigureAwait(true);
+        await Ui.Until(() => Plugin(layers)[0].Id == upper, "the layer above").ConfigureAwait(true);
+
+        await Drop(panel, upper, () => Row(layers, "kid")).ConfigureAwait(true);
+        await project.Session!.Settled().ConfigureAwait(true);
+        Plugin(layers).Select(l => l.Id).ShouldBe([upper, lower]);
+
+        await layers.NewFolder.Execute(Plugin(layers)[1]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Folder(layers) is not null, "the folder").ConfigureAwait(true);
+        await Drop(panel, upper, () => Folder(layers)!).ConfigureAwait(true);
+        await Ui.Until(() => Folder(layers)!.Children.OfType<LayerRow>().Any(l => l.Id == upper), "the layer in the folder").ConfigureAwait(true);
+        panel.Close();
+    });
+
+    // the layer dragged onto the row near its top or bottom edge and let go
+    private static async Task Drop(Window panel, string layer, Func<LayerTreeRow> onto, bool fromBottom = false)
+    {
+        await Ui.Until(() => Item(panel, onto()) is { Bounds.Height: > 0 }, "the row on screen").ConfigureAwait(true);
+        var item = Item(panel, onto())!;
+        var at = item.TranslatePoint(new Point(item.Bounds.Width / 2, fromBottom ? item.Bounds.Height - 4 : 4), panel)!.Value;
+        using var data = new DataTransfer();
+        data.Add(DataTransferItem.Create(DataFormat.CreateStringApplicationFormat("PatchStudio.Layer"), layer));
+        foreach (var type in new[] { RawDragEventType.DragEnter, RawDragEventType.DragOver, RawDragEventType.Drop })
+        {
+            panel.DragDrop(at, type, data, DragDropEffects.Move);
+        }
+    }
+
+    private static FolderRow? Folder(LayersViewModel layers) =>
+        layers.Sections.Single(s => s.Target == EspWriter.Id).Children.OfType<FolderRow>().SingleOrDefault();
 
     private static InstalledRow? LoadOrder(LayersViewModel layers) =>
         layers.Sections.Single(s => s.Target == EspWriter.Id).Children.OfType<InstalledRow>().SingleOrDefault(r => r.Name == Strings.LayersLoadOrder);

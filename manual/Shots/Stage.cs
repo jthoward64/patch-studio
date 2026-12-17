@@ -13,8 +13,12 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Patchers;
 using PatchStudio.ViewModels;
+using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Traits.Layout;
 using PatchStudio.Views;
+using PatchStudio.Views.Controls;
+using PatchStudio.Views.Export;
 using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Manual.Shots;
@@ -30,14 +34,19 @@ internal sealed class Stage : IDisposable
 
     private readonly SampleGame _modlist;
     private readonly MainWindow _window;
+    private readonly UserData _data;
+
+    // what the picture is of
+    private Window _pictured;
 
     private Stage(SampleGame game)
     {
         _modlist = game;
         var modlist = _modlist.Write();
-        var data = new UserData(_modlist.Settings("modlists.xml"), _modlist.Settings("settings.xml"), _modlist.Settings("gui.xml"), () => [modlist]);
-        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+        _data = new UserData(_modlist.Settings("modlists.xml"), _modlist.Settings("settings.xml"), _modlist.Settings("gui.xml"), () => [modlist]);
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), _data);
         _window = new MainWindow { ViewModel = main, Width = 1400, Height = 900, RequestedThemeVariant = ThemeVariant.Dark };
+        _pictured = _window;
     }
 
     /// <summary>What to draw over the picture once it is taken.</summary>
@@ -104,6 +113,27 @@ internal sealed class Stage : IDisposable
         await Until(() => Project.Traits?.Summary is not null, $"the Traits of {name}").ConfigureAwait(true);
     }
 
+    /// <summary>Selects several records by name, the first being the one shown.</summary>
+    public async Task SelectAll(params IReadOnlyList<string> names)
+    {
+        await Select(names[0]).ConfigureAwait(true);
+        var records = Project.Records!;
+        records.SelectedRows = [.. names.Select(n => records.Rows.Single(r => r.Name == n))];
+        await Until(() => Project.Traits is { Working: false, Summary: not null }, "the Traits of the selection").ConfigureAwait(true);
+    }
+
+    /// <summary>Opens the first drop-down under a section's title.</summary>
+    public async Task OpenDropDown(string section) => (await DropDown(section).ConfigureAwait(true)).IsDropDownOpen = true;
+
+    private async Task<SearchComboBox> DropDown(string section)
+    {
+        SearchComboBox? Box() => _window.GetVisualDescendants()
+            .SkipWhile(v => v is not TextBlock { IsEffectivelyVisible: true } title || title.Text != section)
+            .OfType<SearchComboBox>().FirstOrDefault(b => b is { IsLoaded: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true });
+        await Until(() => Box() is not null, $"a drop-down under {section}").ConfigureAwait(true);
+        return Box()!;
+    }
+
     /// <summary>Brings a panel to the front, as the View menu does.</summary>
     public void ShowPanel(string id) => Project.ShowPanel.Execute(id).Subscribe();
 
@@ -159,6 +189,39 @@ internal sealed class Stage : IDisposable
     /// <summary>The record list's panel.</summary>
     public RecordListView Records => _window.GetVisualDescendants().OfType<RecordListView>().Single();
 
+    /// <summary>Picks a Trait in the first drop-down under a section's title, as a click in its list does.</summary>
+    public async Task<Control> Choose(string section, string label)
+    {
+        var box = await DropDown(section).ConfigureAwait(true);
+        box.SelectedItem = box.ItemsSource!.OfType<TraitOptionViewModel>().Single(o => o.Label == label);
+        await Until(() => box.SelectedItem is TraitOptionViewModel option && option.Label == label && Project.Traits is { Working: false }, $"{label} to be picked").ConfigureAwait(true);
+        return box;
+    }
+
+    /// <summary>Takes the picture of the dialog a new project starts with.</summary>
+    public async Task ShowModlistPicker()
+    {
+        var picker = new ModlistPickerViewModel(_data.Library(), _data.Modlists);
+        picker.Selected = picker.Choices.Single();
+        await Picture(new ModlistPickerWindow { ViewModel = picker }).ConfigureAwait(true);
+    }
+
+    /// <summary>Takes the picture of the export dialog, once it has its plan.</summary>
+    public async Task ShowExport(string folder, string name)
+    {
+        var export = new ExportViewModel(Project.Session!, folder, name);
+        await Picture(new ExportWindow { ViewModel = export }).ConfigureAwait(true);
+        await Until(() => !export.Working, "the export plan").ConfigureAwait(true);
+    }
+
+    private async Task Picture(Window dialog)
+    {
+        dialog.RequestedThemeVariant = ThemeVariant.Dark;
+        _pictured = dialog;
+        dialog.Show(_window);
+        await Until(() => dialog.IsLoaded, "the dialog").ConfigureAwait(true);
+    }
+
     public static async Task Until(Func<bool> condition, string what)
     {
         var waited = Stopwatch.StartNew();
@@ -194,7 +257,7 @@ internal sealed class Stage : IDisposable
     // the compositor's own picture, which unlike a render target holds what OpenGL controls drew
     private async Task<byte[]> Frame()
     {
-        var visual = ElementComposition.GetElementVisual(_window)!;
+        var visual = ElementComposition.GetElementVisual(_pictured)!;
         using var shot = await visual.Compositor.CreateCompositionVisualSnapshot(visual, 1).ConfigureAwait(true);
         using var png = new MemoryStream();
         shot.Save(png, PngBitmapEncoderOptions.Default);

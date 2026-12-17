@@ -29,6 +29,8 @@ PatchStudio.Program.BuildAvaloniaApp().With(symbols).Start(
     {
         // a popup with a surface of its own is not in a picture of the window
         app.Styles.Add(new Style(s => s.OfType<Popup>()) { Setters = { new Setter(Popup.ShouldUseOverlayLayerProperty, true) } });
+        // a blinking caret never lets the window settle
+        app.Styles.Add(new Style(s => s.OfType<TextBox>()) { Setters = { new Setter(TextBox.CaretBlinkIntervalProperty, TimeSpan.Zero) } });
         using var done = new CancellationTokenSource();
         Dispatcher.UIThread.Post(async () =>
         {

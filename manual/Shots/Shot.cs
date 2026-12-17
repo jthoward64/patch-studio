@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Resources;
 using PatchStudio.Views.Controls;
+using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Manual.Shots;
 
@@ -22,6 +23,34 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
         {
             await stage.Search("cuirass").ConfigureAwait(true);
             await stage.Select(SkyrimSample.Cuirass).ConfigureAwait(true);
+        }),
+        new("overview", FalloutSample.Create, [LinkedMod.Fis, LinkedMod.FallUIIcons, LinkedMod.FallUIInventory, LinkedMod.ComplexSorter], async stage =>
+        {
+            await stage.Search("caravan").ConfigureAwait(true);
+            await stage.SelectAll(FalloutSample.Outfit, "Caravan Hand Coveralls", "Caravan Chest Piece").ConfigureAwait(true);
+            await Show3D(stage).ConfigureAwait(true);
+            await stage.ScrollTo("FallUI Item Sorter (FIS)").ConfigureAwait(true);
+            await stage.OpenDropDown("FallUI Item Sorter (FIS)").ConfigureAwait(true);
+        }),
+        new("first-patch-modlist", SkyrimSample.Create, [], stage => stage.ShowModlistPicker()),
+        new("first-patch-select", SkyrimSample.Create, [], async stage =>
+        {
+            await Boots(stage).ConfigureAwait(true);
+            await Show3D(stage).ConfigureAwait(true);
+        }),
+        new("first-patch-trait", SkyrimSample.Create, [], async stage =>
+        {
+            await Boots(stage).ConfigureAwait(true);
+            var material = await stage.Choose("Armor material", "Leather").ConfigureAwait(true);
+            await stage.ScrollTo("Vanilla").ConfigureAwait(true);
+            stage.Marks.Outline(material);
+            stage.Marks.Crop(material.FindAncestorOfType<TraitsDocumentView>()!);
+        }),
+        new("first-patch-export", SkyrimSample.Create, [], async stage =>
+        {
+            await Boots(stage).ConfigureAwait(true);
+            await stage.Choose("Armor material", "Leather").ConfigureAwait(true);
+            await stage.ShowExport("/home/you/Documents/PatchStudio/My Patch", "My Patch").ConfigureAwait(true);
         }),
         new("model-3d", SkyrimSample.Create, [], async stage =>
         {
@@ -87,6 +116,12 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
     {
         await stage.Search("hunter").ConfigureAwait(true);
         await stage.Select(SkyrimSample.Tunic).ConfigureAwait(true);
+    }
+
+    private static async Task Boots(Stage stage)
+    {
+        await stage.Search("hunter").ConfigureAwait(true);
+        await stage.Select(SkyrimSample.Boots).ConfigureAwait(true);
     }
 
     private static async Task Show3D(Stage stage)

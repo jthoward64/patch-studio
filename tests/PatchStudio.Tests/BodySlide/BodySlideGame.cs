@@ -23,13 +23,14 @@ internal static class BodySlideGame
     }
 
     /// <summary>As <see cref="Make"/>, the boots with a mesh that draws and sliders Waist, which moves its first vertices by up to 10, and Hips, which moves none.</summary>
-    public static SkyrimMo2 WithSliders()
+    /// <param name="weights">Whether the boots have a mesh for each end of the weight slider, as Fallout 4's outfits do not.</param>
+    public static SkyrimMo2 WithSliders(bool weights = true)
     {
         var game = Make();
         game.Files("Earlier", $"{Root}/SliderSets/boots.osp", $"""
-            <SliderSetInfo version="1"><SliderSet name="Boots"><DataFolder>S</DataFolder><SourceFile>s.nif</SourceFile><OutputPath>meshes</OutputPath><OutputFile>boots</OutputFile><Shape target="S">StormcloakFSLEEVES:0</Shape>
+            <SliderSetInfo version="1"><SliderSet name="Boots"><DataFolder>S</DataFolder><SourceFile>s.nif</SourceFile><OutputPath>meshes</OutputPath><OutputFile GenWeights="{(weights ? "true" : "false")}">boots</OutputFile><Shape target="S">StormcloakFSLEEVES:0</Shape>
             <Slider name="Laces" zap="true"><Data name="SLaces" target="S" local="true">Laces.bsd</Data></Slider>
-            <Slider name="Waist" small="10" big="20"><Data name="SWaist" target="S" local="true">Waist.bsd</Data></Slider>
+            <Slider name="Waist" {(weights ? "small=\"10\" big=\"20\"" : "default=\"20\"")}><Data name="SWaist" target="S" local="true">Waist.bsd</Data></Slider>
             <Slider name="Hips"><Data name="SHips" target="S" local="true">Hips.bsd</Data></Slider></SliderSet></SliderSetInfo>
             """);
         string Shape(string file) => game.Tree.Path($"MO2/mods/Earlier/{Root}/ShapeData/S/{file}");

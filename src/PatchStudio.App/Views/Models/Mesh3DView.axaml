@@ -35,6 +35,11 @@ SPDX-License-Identifier: GPL-3.0-only
       </ComboBox>
       <TextBlock Text="{Binding Only.Label, FallbackValue={x:Null}}" ToolTip.Tip="{Binding Only.Paths, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis"
                  IsVisible="{Binding Only, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <DockPanel HorizontalSpacing="8" IsVisible="{Binding HasWeights}">
+        <TextBlock Text="{Binding WeightLabel}" MinWidth="76" VerticalAlignment="Center" />
+        <Slider Name="Weight" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Weight}" VerticalAlignment="Center"
+                AutomationProperties.Name="{Binding WeightLabel}" />
+      </DockPanel>
       <StackPanel Spacing="2" IsVisible="{Binding CanShowRays}">
         <WrapPanel Name="RayLegend" ItemSpacing="12" IsVisible="{Binding ShowRays}">
           <StackPanel Orientation="Horizontal" Spacing="4">

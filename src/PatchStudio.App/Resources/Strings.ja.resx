@@ -5521,10 +5521,16 @@
     <value>スライダーを検索</value>
   </data>
   <data name="OutfitLowWeight" xml:space="preserve">
-    <value>ウェイト 0</value>
+    <value>低ウェイト</value>
   </data>
   <data name="OutfitHighWeight" xml:space="preserve">
-    <value>ウェイト 100</value>
+    <value>高ウェイト</value>
+  </data>
+  <data name="OutfitCopyToHigh" xml:space="preserve">
+    <value>すべてのスライダーを低ウェイトから高ウェイトへコピー</value>
+  </data>
+  <data name="OutfitCopyToLow" xml:space="preserve">
+    <value>すべてのスライダーを高ウェイトから低ウェイトへコピー</value>
   </data>
   <data name="OutfitNoZaps" xml:space="preserve">
     <value>この衣装にザップはありません。</value>

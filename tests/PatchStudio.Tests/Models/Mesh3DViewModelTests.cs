@@ -210,10 +210,11 @@ public sealed class Mesh3DViewModelTests
     });
 
     [Fact]
-    public Task ASubjectThatLooksOtherwiseIsDrawnAgainWithTheCameraWhereItIsInEitherWeight() => Headless.Run(async () =>
+    public Task ASubjectThatLooksOtherwiseIsDrawnAgainWithTheCameraWhereItIsAtTheWeightChosen() => Headless.Run(async () =>
     {
-        ModelFile heavy = new(ModelPart.Model, "dress_1.nif") { Weight = 100 }, light = new(ModelPart.Model, "dress_0.nif") { Weight = 0 };
-        FakeSubject Dress(string name, int look) => new(name) { Look = look, Meshes = [heavy, light], Drawn = (_, _) => [new RenderPart(null!, null, null)] };
+        ModelFile dress = new(ModelPart.Model, "dress_1.nif") { LowPath = "dress_0.nif" };
+        static RenderPart Part(float height) => new(new MeshPart("Dress", new[] { 0, 0, height }, ReadOnlyMemory<float>.Empty, ReadOnlyMemory<float>.Empty, ReadOnlyMemory<uint>.Empty, null!), null, null);
+        FakeSubject Dress(string name, int look) => new(name) { Look = look, Meshes = [dress], Drawn = (f, _) => [Part(f.Path == "dress_0.nif" ? 10 : 30)] };
         using var mesh = new Mesh3DViewModel(false, () => MaleFemaleGender.Female, new Orbit()) { IsShown = true };
         async Task<bool> KeepsAfter(Action act)
         {
@@ -224,12 +225,16 @@ public sealed class Mesh3DViewModelTests
         }
 
         (await KeepsAfter(() => mesh.Show(Dress("Dress", 1))).ConfigureAwait(true)).ShouldBeFalse();
-        mesh.Choices.Select(c => c.Label).ShouldBe([Resources.Formats.Format(Resources.Formats.ModelWeight, 100), Resources.Formats.Format(Resources.Formats.ModelWeight, 0)]);
-        Shows(mesh, heavy).ShouldBeTrue();
+        float Height() => mesh.Parts.Single().Part.Positions.Span[2];
+        (mesh.HasChoice, mesh.HasWeights, mesh.Weight, Height()).ShouldBe((false, true, 100, 30));
         (await KeepsAfter(() => mesh.Show(Dress("Dress", 2))).ConfigureAwait(true)).ShouldBeTrue();
-        (await KeepsAfter(() => mesh.Selected = Of(mesh, light)).ConfigureAwait(true)).ShouldBeTrue();
+        (await KeepsAfter(() => mesh.Weight = 25).ConfigureAwait(true)).ShouldBeTrue();
+        Height().ShouldBe(15);
         (await KeepsAfter(() => mesh.Show(Dress("Boots", 2))).ConfigureAwait(true)).ShouldBeFalse();
-        Shows(mesh, light).ShouldBeTrue();
+        (mesh.Weight, Height()).ShouldBe((25, 15));
+        mesh.Show(new FakeSubject("Ground") { Meshes = [Ground] });
+        await Ui.Until(() => Shows(mesh, Ground), "a mesh of one weight").ConfigureAwait(true);
+        mesh.HasWeights.ShouldBeFalse();
     });
 
     private static bool Shows(Mesh3DViewModel mesh, ModelFile file) => mesh.Selected?.Files is [var only] && only == file;

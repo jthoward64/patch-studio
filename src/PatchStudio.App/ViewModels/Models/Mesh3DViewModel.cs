@@ -20,6 +20,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
     private readonly Subject<MeshGroup?> _draws = new();
     private string? _listError;
     private IReadOnlyList<ModelFile> _body = [];
+    private IReadOnlyList<WeightedPart> _drawn = [];
     private ISubject? _shown;
     private (object, MeshChoice)? _framed;
     // set while the panel picks a mesh itself, which leaves the user's choice alone
@@ -74,15 +75,25 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
             var wearer = ShowBody && g.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
             var cast = ShowRays && rays && g.Sex is { } raySex ? subject.RaysAsync(raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
             var skin = ShowSkin;
-            var parts = await Task.WhenAll([.. g.Files.Select(f => subject.DrawAsync(f, skin)), cast, .. wearer.Select(f => subject.DrawAsync(f, skin))]).ConfigureAwait(false);
-            return (IReadOnlyList<RenderPart>)[.. parts.SelectMany(p => p)];
+            static async Task<IEnumerable<WeightedPart>> Drawn(Task<IReadOnlyList<RenderPart>> high, Task<IReadOnlyList<RenderPart>>? low)
+            {
+                var ends = await Task.WhenAll(high, low ?? Task.FromResult<IReadOnlyList<RenderPart>>([])).ConfigureAwait(false);
+                return WeightedPart.Of(ends[0], ends[1]);
+            }
+            var parts = await Task.WhenAll(
+            [
+                .. g.Files.Select(f => Drawn(subject.DrawAsync(f, skin), f.LowPath is { } low ? subject.DrawAsync(f with { Path = low, LowPath = null }, skin) : null)),
+                Drawn(cast, null),
+                .. wearer.Select(f => Drawn(subject.DrawAsync(f, skin), null)),
+            ]).ConfigureAwait(false);
+            return (IReadOnlyList<WeightedPart>)[.. parts.SelectMany(p => p)];
         });
         _subscriptions.Add(drawings.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
-            // the weights of one outfit are one framing, so they can be compared
-            var framed = a.Result is { Count: > 0 } && a.Request is { } group && _shown is { Look: not null, Key: var key } ? (key, group.Kind with { Weight = null }) : default((object, MeshChoice)?);
+            var framed = a.Result is { Count: > 0 } && a.Request is { } group && _shown is { Look: not null, Key: var key } ? (key, group.Kind) : default((object, MeshChoice)?);
             (KeepsView, _framed) = (framed is not null && framed.Equals(_framed), framed);
-            (Parts, Working) = (a.Result ?? [], false);
+            _drawn = a.Result ?? [];
+            (Parts, Working) = (AtWeight(), false);
             Message = ProblemText.Optional(a.Error) ?? (a.Request is null ? _listError : null) ?? (Parts.Count == 0 ? Strings.ModelNone : null);
         }));
     }
@@ -129,6 +140,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
                 Choice = value.Kind;
             }
             this.RaisePropertyChanged(nameof(IsWorn));
+            this.RaisePropertyChanged(nameof(HasWeights));
             this.RaisePropertyChanged(nameof(CanShowRays));
         }
     }
@@ -153,6 +165,31 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
 
     /// <summary>Whether the meshes drawn are worn, an armor addon's models for one sex, so a body and mesh shape rays go with them.</summary>
     public bool IsWorn => Selected?.Sex is not null;
+
+    /// <summary>Whether the meshes drawn differ by the wearer's weight.</summary>
+    public bool HasWeights => Selected?.HasWeights ?? false;
+
+    /// <summary>The wearer's weight, from 0 to 100.</summary>
+    public int Weight
+    {
+        get;
+        set
+        {
+            if (value == field)
+            {
+                return;
+            }
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(WeightLabel));
+            if (_drawn.Any(p => p.Low is not null))
+            {
+                KeepsView = true;
+                Parts = AtWeight();
+            }
+        }
+    } = 100;
+
+    public string WeightLabel => Formats.Format(Formats.ModelWeight, Weight);
 
     /// <summary>Whether the body the chosen mesh is worn over is drawn with it.</summary>
     public bool ShowBody
@@ -234,6 +271,8 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
     }
 
     private bool HasRays { get; }
+
+    private IReadOnlyList<RenderPart> AtWeight() => [.. _drawn.Select(p => p.At(Weight))];
 
     public void Show(ISubject? subject) => _requests.Request(subject);
 

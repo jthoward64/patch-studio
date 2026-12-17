@@ -24,8 +24,8 @@ public sealed record ModelFile(ModelPart Part, string Path, string? Skeleton = n
     /// <summary>For an <see cref="ModelPart.Addon"/>, the editor ID of the race the armor addon is for.</summary>
     public string? Race { get; init; }
 
-    /// <summary>The end of the weight slider it is for, 0 or 100, where each has a mesh of its own; null where that is not told.</summary>
-    public int? Weight { get; init; }
+    /// <summary>Its mesh at the lowest weight, relative to the data folder, where <see cref="Path"/> is only that at the highest; null where it is one mesh or that is not told.</summary>
+    public string? LowPath { get; init; }
 
     /// <summary>Whether the game puts it on the wearer the item is measured on.</summary>
     public bool Worn { get; init; }
@@ -38,7 +38,7 @@ public sealed record ModelFile(ModelPart Part, string Path, string? Skeleton = n
 
     /// <summary>Equal when every part is, its lists compared item by item.</summary>
     public bool Equals(ModelFile? other) =>
-        other is not null && Part == other.Part && Addon == other.Addon && Worn == other.Worn && Key([this]) == Key([other]);
+        other is not null && Part == other.Part && Addon == other.Addon && Worn == other.Worn && LowPath == other.LowPath && Key([this]) == Key([other]);
 
     public override int GetHashCode() => HashCode.Combine(Part, Path, Sex, Addon);
 

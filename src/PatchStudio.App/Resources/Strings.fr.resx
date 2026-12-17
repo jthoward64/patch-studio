@@ -5521,10 +5521,16 @@
     <value>Rechercher des curseurs</value>
   </data>
   <data name="OutfitLowWeight" xml:space="preserve">
-    <value>Poids 0</value>
+    <value>Poids faible</value>
   </data>
   <data name="OutfitHighWeight" xml:space="preserve">
-    <value>Poids 100</value>
+    <value>Poids haut</value>
+  </data>
+  <data name="OutfitCopyToHigh" xml:space="preserve">
+    <value>Copier tous les curseurs du poids faible vers le poids haut</value>
+  </data>
+  <data name="OutfitCopyToLow" xml:space="preserve">
+    <value>Copier tous les curseurs du poids haut vers le poids faible</value>
   </data>
   <data name="OutfitNoZaps" xml:space="preserve">
     <value>Cette tenue n’a pas de zaps.</value>

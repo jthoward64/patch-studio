@@ -5575,10 +5575,16 @@
     <value>Search sliders</value>
   </data>
   <data name="OutfitLowWeight" xml:space="preserve">
-    <value>Weight 0</value>
+    <value>Low Weight</value>
   </data>
   <data name="OutfitHighWeight" xml:space="preserve">
-    <value>Weight 100</value>
+    <value>High Weight</value>
+  </data>
+  <data name="OutfitCopyToHigh" xml:space="preserve">
+    <value>Copy all sliders from low to high weight</value>
+  </data>
+  <data name="OutfitCopyToLow" xml:space="preserve">
+    <value>Copy all sliders from high to low weight</value>
   </data>
   <data name="OutfitNoZaps" xml:space="preserve">
     <value>This outfit has no zaps.</value>

@@ -13,6 +13,13 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="TextBlock.set">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <Style Selector="Slider.high">
+      <Setter Property="Grid.Column" Value="3" />
+    </Style>
+    <Style Selector="Slider.high.only">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
   </UserControl.Styles>
   <Panel>
     <TextBlock Name="Hint" Classes="secondary" Text="{x:Static res:Strings.OutfitSettingsEmpty}" TextWrapping="Wrap" IsVisible="{Binding !HasOutfit}" />
@@ -50,8 +57,12 @@ SPDX-License-Identifier: GPL-3.0-only
               <TextBox Name="SliderSearch" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.OutfitSlidersSearch}" AutomationProperties.Name="{x:Static res:Strings.OutfitSlidersSearch}" />
             </DockPanel>
             <Grid DockPanel.Dock="Top" ColumnDefinitions="2*,2*,56,2*,56,32" ColumnSpacing="8" Margin="12,0" IsVisible="{Binding HasWeights}">
-              <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Classes="secondary" Text="{x:Static res:Strings.OutfitLowWeight}" />
-              <TextBlock Grid.Column="3" Grid.ColumnSpan="2" Classes="secondary" Text="{x:Static res:Strings.OutfitHighWeight}" />
+              <TextBlock Grid.Column="1" Classes="secondary" Text="{x:Static res:Strings.OutfitLowWeight}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Name="CopyToHigh" Grid.Column="2" Content="→" Theme="{DynamicResource BorderlessButton}" Padding="4,0" HorizontalAlignment="Right" Command="{Binding CopyToHigh}"
+                      ToolTip.Tip="{x:Static res:Strings.OutfitCopyToHigh}" AutomationProperties.Name="{x:Static res:Strings.OutfitCopyToHigh}" />
+              <TextBlock Grid.Column="3" Classes="secondary" Text="{x:Static res:Strings.OutfitHighWeight}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Name="CopyToLow" Grid.Column="4" Content="←" Theme="{DynamicResource BorderlessButton}" Padding="4,0" HorizontalAlignment="Right" Command="{Binding CopyToLow}"
+                      ToolTip.Tip="{x:Static res:Strings.OutfitCopyToLow}" AutomationProperties.Name="{x:Static res:Strings.OutfitCopyToLow}" />
             </Grid>
             <ListBox Name="Sliders" ItemsSource="{Binding Sliders}" IsEnabled="{Binding CanChange}" AutomationProperties.Name="{x:Static res:Strings.OutfitSliders}">
               <ListBox.ItemTemplate>
@@ -62,7 +73,7 @@ SPDX-License-Identifier: GPL-3.0-only
                             AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{x:Static res:Strings.OutfitLowWeight}" />
                     <NumericUpDown Grid.Column="2" Value="{Binding Small}" Minimum="-1000" Maximum="1000" FormatString="0.##" ShowButtonSpinner="False" VerticalAlignment="Center" IsVisible="{Binding $parent[ListBox].((vm:OutfitSettingsViewModel)DataContext).HasWeights}"
                                    AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{x:Static res:Strings.OutfitLowWeight}" />
-                    <Slider Grid.Column="3" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding BigTrack}" VerticalAlignment="Center"
+                    <Slider Classes="high" Classes.only="{Binding !$parent[ListBox].((vm:OutfitSettingsViewModel)DataContext).HasWeights}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding BigTrack}" VerticalAlignment="Center"
                             AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{x:Static res:Strings.OutfitHighWeight}" />
                     <NumericUpDown Grid.Column="4" Value="{Binding Big}" Minimum="-1000" Maximum="1000" FormatString="0.##" ShowButtonSpinner="False" VerticalAlignment="Center"
                                    AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{x:Static res:Strings.OutfitHighWeight}" />

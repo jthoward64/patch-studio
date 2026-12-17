@@ -5521,10 +5521,16 @@
     <value>搜索滑块</value>
   </data>
   <data name="OutfitLowWeight" xml:space="preserve">
-    <value>体重 0</value>
+    <value>最小重量</value>
   </data>
   <data name="OutfitHighWeight" xml:space="preserve">
-    <value>体重 100</value>
+    <value>最大重量</value>
+  </data>
+  <data name="OutfitCopyToHigh" xml:space="preserve">
+    <value>将所有滑块从最小重量复制到最大重量</value>
+  </data>
+  <data name="OutfitCopyToLow" xml:space="preserve">
+    <value>将所有滑块从最大重量复制到最小重量</value>
   </data>
   <data name="OutfitNoZaps" xml:space="preserve">
     <value>这件服装没有 Zap 选项。</value>
@@ -5533,6 +5539,6 @@
     <value>勾选：移除此部分</value>
   </data>
   <data name="ModelWeight" xml:space="preserve">
-    <value>体重 {0}</value>
+    <value>重量 {0}</value>
   </data>
 </root>

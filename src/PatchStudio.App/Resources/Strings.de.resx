@@ -5521,10 +5521,16 @@
     <value>Regler suchen</value>
   </data>
   <data name="OutfitLowWeight" xml:space="preserve">
-    <value>Gewicht 0</value>
+    <value>Unteres Gewicht</value>
   </data>
   <data name="OutfitHighWeight" xml:space="preserve">
-    <value>Gewicht 100</value>
+    <value>Oberes Gewicht</value>
+  </data>
+  <data name="OutfitCopyToHigh" xml:space="preserve">
+    <value>Alle Regler vom unteren auf das obere Gewicht kopieren</value>
+  </data>
+  <data name="OutfitCopyToLow" xml:space="preserve">
+    <value>Alle Regler vom oberen auf das untere Gewicht kopieren</value>
   </data>
   <data name="OutfitNoZaps" xml:space="preserve">
     <value>Dieses Outfit hat keine Zaps.</value>

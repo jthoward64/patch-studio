@@ -144,7 +144,7 @@ public sealed class CustomOutfitsTests
         mesh.IsShown = true;
         float Height() => mesh.Parts.Count == 0 ? float.NaN : mesh.Parts.Single(p => p.Part.Name == "StormcloakFSLEEVES:0").Part.Positions.Span[2];
         await Ui.Until(() => mesh.Parts.Count > 0, "the outfit drawn", () => $"{mesh.Message}").ConfigureAwait(true);
-        mesh.Choices.Select(c => c.Label).ShouldBe([Formats.Format(Formats.ModelWeight, 100), Formats.Format(Formats.ModelWeight, 0)]);
+        (mesh.HasChoice, mesh.HasWeights, mesh.Weight).ShouldBe((false, true, 100));
         var before = Height();
 
         settings.Sliders.Single(s => s.Name == "Waist").BigTrack = 70;
@@ -152,12 +152,70 @@ public sealed class CustomOutfitsTests
         await Ui.Until(() => Math.Abs(Height() - before - 5) < 0.01, "the slider drawn", () => $"{Height() - before} {mesh.Message}").ConfigureAwait(true);
         mesh.KeepsView.ShouldBeTrue();
         await Ui.Until(() => Custom(project)[Boots].Sliders.Count == 1, "the drag at rest").ConfigureAwait(true);
-        mesh.Selected = mesh.Choices[1];
-        await Ui.Until(() => Math.Abs(Height() - before + 1) < 0.01, "the other weight", () => $"{Height() - before}").ConfigureAwait(true);
+        mesh.Weight = 0;
+        (Height() - before).ShouldBe(-1, 0.01);
+        mesh.Weight = 50;
+        (Height() - before).ShouldBe(2, 0.01);
 
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
-        mesh.Selected = mesh.Choices[0];
+        mesh.Weight = 100;
         await Ui.Until(() => Math.Abs(Height() - before) < 0.01, "the undone slider", () => $"{Height() - before}").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task EitherEndOfEverySliderIsCopiedToTheOtherInOneStep() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.WithSliders();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, settings) = await Added(project).ConfigureAwait(true);
+        var boots = list.Rows.Single(r => r.Outfit.Id == Boots);
+        await list.Add.Execute(boots).ToTask().ConfigureAwait(true);
+        (list.Selected, list.SelectedRows) = (boots, [boots]);
+        await Ui.Until(() => settings.CanChange && settings.Sliders.Count == 2, "the sliders").ConfigureAwait(true);
+        var waist = settings.Sliders.Single(s => s.Name == "Waist");
+        settings.Search = "hips";
+
+        waist.Small = 35;
+        await settings.CopyToHigh.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => waist.Big == 35, "low copied to high").ConfigureAwait(true);
+        // the move not sent yet is a step of its own, and a slider alike at both ends stays the preset's
+        Of(project, Boots).Sliders.ShouldBe(new Dictionary<string, SliderValue> { ["Waist"] = new(35, 35) });
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => (waist.Small, waist.Big) == (35, 20), "the copy undone").ConfigureAwait(true);
+
+        await settings.CopyToLow.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => (waist.Small, waist.Big) == (20, 20), "high copied to low").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AnOutfitOfOneMeshHasOneValueForEachSliderAndNoWeightToChoose() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        using var game = BodySlideGame.WithSliders(weights: false);
+        using var project = ProjectSetup.Open(game.Write());
+        project.BodySlideCache = game.Tree.Path("cache");
+        var (list, settings) = await Added(project).ConfigureAwait(true);
+        var boots = list.Rows.Single(r => r.Outfit.Id == Boots);
+        await list.Add.Execute(boots).ToTask().ConfigureAwait(true);
+        var window = new Window { Width = 1600, Height = 900, Content = new ProjectView { DataContext = project } };
+        window.Show();
+        (list.Selected, list.SelectedRows) = (boots, [boots]);
+        IEnumerable<Slider> Tracks() => window.GetVisualDescendants().OfType<OutfitSettingsView>().SingleOrDefault()?.FindControl<ListBox>("Sliders")?.GetVisualDescendants().OfType<Slider>().Where(s => s.IsEffectivelyVisible) ?? [];
+        await Ui.Until(() => Tracks().Count() == 2, "a track for each slider", () => $"{Tracks().Count()}").ConfigureAwait(true);
+        settings.HasWeights.ShouldBeFalse();
+        Tracks().ShouldAllBe(t => Grid.GetColumn(t) == 1 && Grid.GetColumnSpan(t) == 3);
+        window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "CopyToHigh").IsEffectivelyVisible.ShouldBeFalse();
+
+        var mesh = project.Mesh3D!;
+        mesh.IsShown = true;
+        await Ui.Until(() => mesh.Parts.Count > 0, "the outfit drawn", () => $"{mesh.Message}").ConfigureAwait(true);
+        mesh.HasWeights.ShouldBeFalse();
+        float Height() => mesh.Parts.Single(p => p.Part.Name == "StormcloakFSLEEVES:0").Part.Positions.Span[2];
+        var before = Height();
+        Tracks().Single(t => t.DataContext is SliderRow { Name: "Waist" }).Value = 70;
+        await Ui.Until(() => Math.Abs(Height() - before - 5) < 0.01, "the slider drawn", () => $"{Height() - before} {mesh.Message}").ConfigureAwait(true);
+        errors.Logged.Where(e => !e.Contains("DockCapability", StringComparison.Ordinal)).Distinct().ShouldBeEmpty();
+        window.Close();
     });
 
     [Fact]

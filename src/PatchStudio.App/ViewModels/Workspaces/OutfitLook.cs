@@ -29,14 +29,14 @@ internal sealed class OutfitLook
 
     public OutfitId Outfit => _build.Outfit.Id;
 
-    /// <summary>Its meshes, that of the highest weight first.</summary>
+    /// <summary>Its mesh, with one for each end of the weight slider where it has them.</summary>
     public IReadOnlyList<ModelFile> Files =>
         _build.Outfit.Files(morphs: false).ToList() is [var low, var high]
-            ? [new(ModelPart.Model, high) { Weight = 100 }, new(ModelPart.Model, low) { Weight = 0 }]
+            ? [new(ModelPart.Model, high) { LowPath = low }]
             : [new(ModelPart.Model, _build.Outfit.Files(morphs: false).Single())];
 
     /// <summary>Done once nothing of it is being built or drawn, whether that went well or not.</summary>
-    public Task Settled => Task.WhenAny(Volatile.Read(ref _drawing));
+    public Task Settled => Volatile.Read(ref _drawing);
 
     /// <returns>Null when the outfit cannot be built so.</returns>
     /// <param name="outfit">The outfit.</param>
@@ -51,7 +51,7 @@ internal sealed class OutfitLook
     public Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file, bool skin)
     {
         var drawing = DrawnAsync(file, skin);
-        Volatile.Write(ref _drawing, drawing);
+        Volatile.Write(ref _drawing, Task.WhenAll(Volatile.Read(ref _drawing), Task.WhenAny(drawing)));
         return drawing;
     }
 

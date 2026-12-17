@@ -5521,10 +5521,16 @@
     <value>Поиск ползунков</value>
   </data>
   <data name="OutfitLowWeight" xml:space="preserve">
-    <value>Вес 0</value>
+    <value>Низкий вес</value>
   </data>
   <data name="OutfitHighWeight" xml:space="preserve">
-    <value>Вес 100</value>
+    <value>Высокий вес</value>
+  </data>
+  <data name="OutfitCopyToHigh" xml:space="preserve">
+    <value>Скопировать все ползунки с низкого веса на высокий</value>
+  </data>
+  <data name="OutfitCopyToLow" xml:space="preserve">
+    <value>Скопировать все ползунки с высокого веса на низкий</value>
   </data>
   <data name="OutfitNoZaps" xml:space="preserve">
     <value>У этого наряда нет запов.</value>

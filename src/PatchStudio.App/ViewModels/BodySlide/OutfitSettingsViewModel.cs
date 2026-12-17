@@ -42,6 +42,8 @@ internal sealed class OutfitSettingsViewModel : ReactiveObject, IDisposable
             Send();
             Update(s => s with { Sliders = new Dictionary<string, SliderValue>(), Zaps = new Dictionary<string, bool>() });
         }, this.WhenAnyValue(s => s.CanChange));
+        CopyToHigh = ReactiveCommand.Create(() => Copy(s => new(null, (float?)s.Small)), this.WhenAnyValue(s => s.CanChange));
+        CopyToLow = ReactiveCommand.Create(() => Copy(s => new((float?)s.Big, null)), this.WhenAnyValue(s => s.CanChange));
         // a drag comes to rest before it is an undo step
         _subscriptions.Add(_moves.Throttle(TimeSpan.FromMilliseconds(400)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Send()));
     }
@@ -135,6 +137,12 @@ internal sealed class OutfitSettingsViewModel : ReactiveObject, IDisposable
     /// <summary>Takes back every slider and zap the user set.</summary>
     public ReactiveCommand<Unit, Unit> ResetAll { get; }
 
+    /// <summary>Sets every slider at the highest weight to what it is at the lowest.</summary>
+    public ReactiveCommand<Unit, Unit> CopyToHigh { get; }
+
+    /// <summary>Sets every slider at the lowest weight to what it is at the highest.</summary>
+    public ReactiveCommand<Unit, Unit> CopyToLow { get; }
+
     private OutfitSettings Settings => (_outfit is { } outfit ? Of(outfit.Id) : null) ?? new();
 
     /// <returns>The settings of an outfit, with what the project does not have yet; null when the layer does not have it.</returns>
@@ -197,6 +205,8 @@ internal sealed class OutfitSettingsViewModel : ReactiveObject, IDisposable
         Add.Dispose();
         Remove.Dispose();
         ResetAll.Dispose();
+        CopyToHigh.Dispose();
+        CopyToLow.Dispose();
     }
 
     private bool Has(OutfitId outfit) => _layer?.Choices.Custom?.ContainsKey(outfit) ?? false;
@@ -255,6 +265,17 @@ internal sealed class OutfitSettingsViewModel : ReactiveObject, IDisposable
     {
         Send();
         Update(s => s with { Sliders = s.Sliders.Where(v => v.Key != slider).ToDictionary() });
+    }
+
+    // every slider whose ends differ, also those the search leaves out
+    private void Copy(Func<SliderRow, SliderValue> to)
+    {
+        var copied = _sliders.Where(s => s.Small != s.Big).ToDictionary(s => s.Name, to);
+        Send();
+        if (copied.Count > 0)
+        {
+            Update(s => s with { Sliders = SliderDraft.With(s.Sliders, copied) });
+        }
     }
 
     private void SetZap(string zap, bool on) => Update(s => s with { Zaps = new Dictionary<string, bool>(s.Zaps) { [zap] = on } });

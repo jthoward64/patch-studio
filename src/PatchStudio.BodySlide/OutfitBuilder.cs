@@ -25,7 +25,7 @@ public sealed class OutfitBuilder(ProjectSession session, BodySlideProgram progr
     /// <summary>What is to be built, worked out from the modlist as it was read and the files as they are now.</summary>
     /// <param name="mod">The exported mod's folder.</param>
     public BuildStatus Status(string mod) =>
-        BuildStatus.Of(session.Records.Data, BodySlideData.Of(session.Records.Data), session.Project.Enabled(session.LayerOrder), new BuiltMod(mod), program.Version());
+        BuildStatus.Of(session.Records.Data, BodySlideData.Of(session.Records.Data), session.Project.Enabled(session.LayerOrder), new BuiltMod(mod), program.Version(), session.FilesOf);
 
     /// <param name="status">What to build, as <see cref="Status"/> gave it.</param>
     /// <param name="mod">The exported mod's folder.</param>
@@ -45,29 +45,13 @@ public sealed class OutfitBuilder(ProjectSession session, BodySlideProgram progr
         foreach (var run in status.Todo.GroupBy(t => (t.Build.Preset.Id, t.Build.Morphs)).SelectMany(g => g.Chunk(AtOnce)))
         {
             var before = done;
-            Run([.. run.Select(r => r.Build)], run.ToDictionary(r => r.Build.Outfit.Id, r => r.Recipe), started => progress?.Report(before + started));
+            var recipes = run.ToDictionary(r => r.Build.Outfit.Id, r => r.Recipe);
+            Halved([.. run.Select(r => r.Build)], (builds, started) => Placed(builds, recipes, started), started => progress?.Report(before + started), failed, cancel);
             done += run.Length;
             progress?.Report(done);
         }
         var gone = built.Place(session.Project.Id, mod, status.Gone.ToDictionary(g => g, _ => (BuiltPart?)null));
         return new(count, status.Gone.Count - gone.Count, failed, [.. kept, .. gone]);
-
-        void Run(IReadOnlyList<OutfitBuild> builds, IReadOnlyDictionary<OutfitId, string> recipes, Action<int> started)
-        {
-            cancel.ThrowIfCancellationRequested();
-            if (Placed(builds, recipes, started))
-            {
-                return;
-            }
-            // it crashed on one of them, which the others are parted from
-            if (builds.Count == 1)
-            {
-                failed.Add((builds[0], ""));
-                return;
-            }
-            Run([.. builds.Take(builds.Count / 2)], recipes, _ => { });
-            Run([.. builds.Skip(builds.Count / 2)], recipes, _ => { });
-        }
 
         bool Placed(IReadOnlyList<OutfitBuild> builds, IReadOnlyDictionary<OutfitId, string> recipes, Action<int> started)
         {
@@ -91,6 +75,53 @@ public sealed class OutfitBuilder(ProjectSession session, BodySlideProgram progr
                 output.Discard();
             }
         }
+    }
+
+    /// <summary>Builds outfits into a folder of the caller's and leaves the mod as it is, for a tool that needs files another layer's have since
+    /// replaced there.</summary>
+    /// <param name="builds">The outfits.</param>
+    /// <param name="folder">An empty folder.</param>
+    /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>Those that were not built, and why; what they left in the folder may not be whole.</returns>
+    /// <exception cref="BuildFailedException">BodySlide does not start, or the drive is full.</exception>
+    /// <exception cref="PatchStudio.VirtualFolder.MountException">The outfits' files cannot be mounted for it.</exception>
+    public IReadOnlyList<(OutfitBuild Build, string Reason)> Into(IReadOnlyList<OutfitBuild> builds, string folder, CancellationToken cancel = default)
+    {
+        var failed = new List<(OutfitBuild, string)>();
+        foreach (var run in builds.GroupBy(b => (b.Preset.Id, b.Morphs)).SelectMany(g => g.Chunk(AtOnce)))
+        {
+            Halved(
+                run,
+                (some, started) =>
+                {
+                    if (Once(some, folder, started, cancel) is not { } made)
+                    {
+                        return false;
+                    }
+                    failed.AddRange(made.Where(m => m.Reason is not null).Select(m => (m.Build, m.Reason!)));
+                    return true;
+                },
+                _ => { }, failed, cancel);
+        }
+        return failed;
+    }
+
+    // when it crashes on one of them, the others are parted from it
+    private static void Halved(
+        OutfitBuild[] builds, Func<IReadOnlyList<OutfitBuild>, Action<int>, bool> built, Action<int> started, List<(OutfitBuild, string)> failed, CancellationToken cancel)
+    {
+        cancel.ThrowIfCancellationRequested();
+        if (built(builds, started))
+        {
+            return;
+        }
+        if (builds.Length == 1)
+        {
+            failed.Add((builds[0], ""));
+            return;
+        }
+        Halved([.. builds.Take(builds.Length / 2)], built, _ => { }, failed, cancel);
+        Halved([.. builds.Skip(builds.Length / 2)], built, _ => { }, failed, cancel);
     }
 
     /// <returns>Each outfit, with why it was not built; null when BodySlide ended without saying how it went.</returns>

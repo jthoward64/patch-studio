@@ -4749,9 +4749,6 @@
   <data name="BodySlideMoreProblems" xml:space="preserve">
     <value>其他问题：{0}</value>
   </data>
-  <data name="BodySlideNotBuilt" xml:space="preserve">
-    <value>未构建</value>
-  </data>
   <data name="BodySlideOutOfDate" xml:space="preserve">
     <value>部分已过时</value>
   </data>
@@ -4764,19 +4761,196 @@
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>模组列表中没有 BodySlide 服装</value>
   </data>
-  <data name="BodySlideModTitle" xml:space="preserve">
-    <value>要为构建的服装创建模组吗？</value>
-  </data>
-  <data name="BodySlideModIntro" xml:space="preserve">
-    <value>构建的服装将放入 {1} 中名为 {0} 的模组。请在模组管理器中启用它以在游戏中使用。</value>
-  </data>
-  <data name="BodySlideModConfirm" xml:space="preserve">
-    <value>创建模组</value>
-  </data>
   <data name="BodySlidePickProgram" xml:space="preserve">
     <value>选择 BodySlide</value>
   </data>
-  <data name="BodySlidePickFolder" xml:space="preserve">
-    <value>选择存放构建服装的文件夹</value>
+  <data name="LayerNotBuilt" xml:space="preserve">
+    <value>未构建</value>
+  </data>
+  <data name="BuiltModTitle" xml:space="preserve">
+    <value>要为构建的文件创建模组吗？</value>
+  </data>
+  <data name="BuiltModIntro" xml:space="preserve">
+    <value>构建的文件将放入 {1} 中名为 {0} 的模组。请在模组管理器中启用它以在游戏中使用。</value>
+  </data>
+  <data name="BuiltModConfirm" xml:space="preserve">
+    <value>创建模组</value>
+  </data>
+  <data name="BuiltModPickFolder" xml:space="preserve">
+    <value>选择存放构建文件的文件夹</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>添加 PGPatcher 图层…</value>
+  </data>
+  <data name="PgPatcherAddTip" xml:space="preserve">
+    <value>为视差、复杂材质和 PBR 修补网格并放入新图层</value>
+  </data>
+  <data name="PgPatcherSettings" xml:space="preserve">
+    <value>PGPatcher 设置…</value>
+  </data>
+  <data name="PgPatcherBuild" xml:space="preserve">
+    <value>修补网格</value>
+  </data>
+  <data name="PgPatcherBuildFresh" xml:space="preserve">
+    <value>从头修补网格</value>
+  </data>
+  <data name="PgPatcherTitle" xml:space="preserve">
+    <value>PGPatcher 设置</value>
+  </data>
+  <data name="PgPatcherSave" xml:space="preserve">
+    <value>保存(_S)</value>
+  </data>
+  <data name="PgPatcherPatches" xml:space="preserve">
+    <value>修补</value>
+  </data>
+  <data name="PgPatcherMeshes" xml:space="preserve">
+    <value>网格</value>
+  </data>
+  <data name="PgPatcherOrder" xml:space="preserve">
+    <value>模组顺序</value>
+  </data>
+  <data name="PgPatcherParallax" xml:space="preserve">
+    <value>视差</value>
+  </data>
+  <data name="PgPatcherComplexMaterial" xml:space="preserve">
+    <value>复杂材质</value>
+  </data>
+  <data name="PgPatcherTruePbr" xml:space="preserve">
+    <value>TruePBR（仅限 Community Shaders）</value>
+  </data>
+  <data name="PgPatcherUpgrade" xml:space="preserve">
+    <value>将视差升级为复杂材质</value>
+  </data>
+  <data name="PgPatcherUpgradeTip" xml:space="preserve">
+    <value>仅在网格需要时；需同时启用视差和复杂材质</value>
+  </data>
+  <data name="PgPatcherFixLighting" xml:space="preserve">
+    <value>修复网格光照（仅限 ENB）</value>
+  </data>
+  <data name="PgPatcherFixLightingTip" xml:space="preserve">
+    <value>修复发光的网格</value>
+  </data>
+  <data name="PgPatcherDisablePrePatched" xml:space="preserve">
+    <value>禁用预先修补的材质</value>
+  </data>
+  <data name="PgPatcherDisablePrePatchedTip" xml:space="preserve">
+    <value>在缺少所需纹理时</value>
+  </data>
+  <data name="PgPatcherFixSubsurface" xml:space="preserve">
+    <value>修复原版次表面散射</value>
+  </data>
+  <data name="PgPatcherFixSubsurfaceTip" xml:space="preserve">
+    <value>主要用于植物</value>
+  </data>
+  <data name="PgPatcherHairFlow" xml:space="preserve">
+    <value>添加头发流向贴图（仅限 Community Shaders）</value>
+  </data>
+  <data name="PgPatcherBounds" xml:space="preserve">
+    <value>重新计算边界（PGPatcher 2.3 或更高版本）</value>
+  </data>
+  <data name="PgPatcherBoundsTip" xml:space="preserve">
+    <value>适用于已修补的网格及使用它们的树木和草</value>
+  </data>
+  <data name="PgPatcherMeshesHint" xml:space="preserve">
+    <value>每行一个网格路径，例如 meshes/armor/*。* 代表任意文本。</value>
+  </data>
+  <data name="PgPatcherOnly" xml:space="preserve">
+    <value>仅修补这些网格（留空则全部修补）</value>
+  </data>
+  <data name="PgPatcherNever" xml:space="preserve">
+    <value>从不修补这些网格</value>
+  </data>
+  <data name="PgPatcherOrderIntro" xml:space="preserve">
+    <value>PGPatcher 使用模组顺序中胜出的模组的纹理。若某个模组需另行处理，请添加例外。</value>
+  </data>
+  <data name="PgPatcherAddMod" xml:space="preserve">
+    <value>添加例外(_A)</value>
+  </data>
+  <data name="PgPatcherRemoveMod" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="PgPatcherPickMod" xml:space="preserve">
+    <value>选择模组</value>
+  </data>
+  <data name="PgPatcherPlace" xml:space="preserve">
+    <value>处理方式</value>
+  </data>
+  <data name="PgPatcherWins" xml:space="preserve">
+    <value>优先于</value>
+  </data>
+  <data name="PgPatcherLoses" xml:space="preserve">
+    <value>让位于</value>
+  </data>
+  <data name="PgPatcherIgnored" xml:space="preserve">
+    <value>被忽略</value>
+  </data>
+  <data name="PgPatcherModIncomplete" xml:space="preserve">
+    <value>请为每个例外选择两个不同的模组，或一个要忽略的模组</value>
+  </data>
+  <data name="PgPatcherModTwice" xml:space="preserve">
+    <value>{0} 有多个例外</value>
+  </data>
+  <data name="PgPatcherPickProgram" xml:space="preserve">
+    <value>选择 PGPatcher.exe</value>
+  </data>
+  <data name="PgPatcherOutfits" xml:space="preserve">
+    <value>正在构建待修补的服装…</value>
+  </data>
+  <data name="PgPatcherPreparing" xml:space="preserve">
+    <value>正在准备 PGPatcher…</value>
+  </data>
+  <data name="PgPatcherPatching" xml:space="preserve">
+    <value>正在修补网格…</value>
+  </data>
+  <data name="PgPatcherTaking" xml:space="preserve">
+    <value>正在将已修补的网格添加到模组…</value>
+  </data>
+  <data name="PgPatcherNoWine" xml:space="preserve">
+    <value>PGPatcher 需要 Wine。请安装 Flatpak {0}</value>
+  </data>
+  <data name="PgPatcherNoBodySlide" xml:space="preserve">
+    <value>PGPatcher 需要尚未构建的服装。请先从其 BodySlide 图层构建</value>
+  </data>
+  <data name="PgPatcherRunning" xml:space="preserve">
+    <value>另一个 PatchStudio 正在运行 PGPatcher</value>
+  </data>
+  <data name="PgPatcherStopped" xml:space="preserve">
+    <value>PGPatcher 在完成前停止</value>
+  </data>
+  <data name="PgPatcherNoRoom" xml:space="preserve">
+    <value>驱动器空间不足，无法修补网格</value>
+  </data>
+  <data name="PgPatcherNoticeTitle" xml:space="preserve">
+    <value>部分内容未修补</value>
+  </data>
+  <data name="PgPatcherNoticeIntro" xml:space="preserve">
+    <value>模组中已修补的文件：{0}。PGPatcher 报告或未提供给它的内容：</value>
+  </data>
+  <data name="PgPatcherLeftOut" xml:space="preserve">
+    <value>{0}：已排除，因为 PGPatcher 无法与其一起运行</value>
+  </data>
+  <data name="PgPatcherDetail" xml:space="preserve">
+    <value>运行于 {0:g}，{1} 个文件，{2} 条记录</value>
+  </data>
+  <data name="PgPatcherOutOfDate" xml:space="preserve">
+    <value>需要更新</value>
+  </data>
+  <data name="PgPatcherSettingsChanged" xml:space="preserve">
+    <value>图层设置此后已更改</value>
+  </data>
+  <data name="PgPatcherOutfitsChanged" xml:space="preserve">
+    <value>其下的服装此后已更改</value>
+  </data>
+  <data name="PgPatcherBroken" xml:space="preserve">
+    <value>模组中缺少部分已修补的文件</value>
+  </data>
+  <data name="PgPatcherEdited" xml:space="preserve">
+    <value>文件已更改</value>
+  </data>
+  <data name="PgPatcherHidden" xml:space="preserve">
+    <value>位于 BodySlide 下方</value>
+  </data>
+  <data name="PgPatcherHiddenReason" xml:space="preserve">
+    <value>上方 BodySlide 图层的服装不会被修补。请将此图层移到其上方</value>
   </data>
 </root>

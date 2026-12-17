@@ -23,6 +23,7 @@ using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Import;
 using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.Patchers;
+using PatchStudio.ViewModels.PgPatcher;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Settings;
 using PatchStudio.ViewModels.Synthesis;
@@ -30,6 +31,7 @@ using PatchStudio.Views;
 using PatchStudio.Views.BodySlide;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Import;
+using PatchStudio.Views.PgPatcher;
 using PatchStudio.Views.Projects;
 using PatchStudio.Views.Settings;
 using PatchStudio.Views.Synthesis;
@@ -181,6 +183,28 @@ public sealed class DialogScreenshots
             choices.Selected = choices.Outfits[0];
             await Ui.Until(() => window.IsVisible, "the page").ConfigureAwait(true);
             Shots.Save(window, $"bodyslide-{page}-{theme}");
+        }
+        window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task PgPatcherSettings(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        var settings = new PgPatcherViewModel(["Noble Skyrim", "Rugged Rocks", "Skyland"], MeshPatching.Default with
+        {
+            Mods = [new("Rugged Rocks", ModPlace.Above, "Skyland"), new("Noble Skyrim", ModPlace.Ignored)],
+        });
+        settings.AddMod.Execute().Subscribe();
+        var window = new PgPatcherWindow(settings) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        var tabs = window.GetVisualDescendants().OfType<TabControl>().Single();
+        foreach (var (index, page) in new[] { (0, "patches"), (1, "meshes"), (2, "order") })
+        {
+            tabs.SelectedIndex = index;
+            await Ui.Until(() => window.IsVisible, "the page").ConfigureAwait(true);
+            Shots.Save(window, $"pgpatcher-{page}-{theme}");
         }
         window.Close();
     });

@@ -56,6 +56,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
     private readonly RecipeRunner _recipes;
     private readonly Synthesis.SynthesisRunner _synthesis;
+    private readonly PgPatcher.PgPatcherRunner _pgPatcher;
     private readonly BodySlide.BodySlideRunner _bodySlide;
     private readonly Tools.ModlistWatch _watch;
     private readonly IconFiles? _icons;
@@ -107,8 +108,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
         AskBodySlide = new(ShowNotice);
+        AskPgPatcher = new(ShowNotice);
+        BuiltMod = new(ShowProblems);
+        PgPatcher = new(modlist?.Source is Core.Modlists.Sources.AmethystProfile amethyst ? [System.IO.Path.Combine(amethyst.StagingDirectory, "Applications")] : []);
         _bodySlide = new BodySlide.BodySlideRunner(
-            () => Session, ChangeAsync, _working, ShowProblems, _watch, AskBodySlide, () => BodySlidePrograms, () => BodySlideCache, () => Layers!.Refresh());
+            () => Session, ChangeAsync, _working, ShowProblems, _watch, AskBodySlide, BuiltMod, () => BodySlidePrograms, () => BodySlideCache, () => Layers!.Refresh());
+        _pgPatcher = new PgPatcher.PgPatcherRunner(
+            () => Session, ChangeAsync, _working, ShowProblems, _watch, AskPgPatcher, BuiltMod, () => PgPatcher, () => (BodySlidePrograms.Find(), BodySlideCache), () => Layers!.Refresh());
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RerunStale = ReactiveCommand.CreateFromTask(RerunStaleAsync, canStart);
@@ -122,7 +128,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
-            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide);
+            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide, _pgPatcher);
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -140,7 +146,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     _runtimeWork.OnNext(w is null ? null : new BusyWork(w.What, w.Done, Timed: w.Timed));
                 }
             });
-            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, ToolVersion = run => global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache) }, working));
+            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, ToolVersion = VersionOf }, working));
             var queries = new ProjectQueries(Open);
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct, filters)
@@ -395,8 +401,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks which Trait groups a pass of a run's follow-ons reaches to apply: false to drop the run.</summary>
     public Interaction<FollowOnsViewModel, bool> AskFollowOns { get; } = new();
 
+    // the version a layer's program would run at now; null when that cannot be told
+    private string? VersionOf(LayerRun run) =>
+        run.Generator == global::PatchStudio.PgPatcher.MeshPatcher.Generator ? PgPatcher.Find()?.Version()
+            : global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache);
+
     private Task RerunAsync(string layer) =>
-        Session is { } session && session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Run is { } run && session.GeneratorOf(run).Kind == GeneratorKind.Synthesis
+        Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Patching is not null ? _pgPatcher.BuildAsync(layer, fresh: false)
+            : Session is { } session && session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Run is { } run && session.GeneratorOf(run).Kind == GeneratorKind.Synthesis
             ? _synthesis.RerunAsync(layer)
             : _recipes.RerunAsync(layer);
 
@@ -448,6 +460,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>What BodySlide layers ask the user.</summary>
     public BodySlide.BodySlideQuestions AskBodySlide { get; }
+
+    /// <summary>What PGPatcher layers ask the user.</summary>
+    public PgPatcher.PgPatcherQuestions AskPgPatcher { get; }
+
+    /// <summary>Finds the mod built files go into.</summary>
+    public Tools.BuiltModFolder BuiltMod { get; }
+
+    /// <summary>What PGPatcher runs with.</summary>
+    internal PgPatcher.PgPatcherSetup PgPatcher { get; set; }
 
     /// <summary>Finds BodySlide.</summary>
     internal BodySlide.BodySlidePrograms BodySlidePrograms { get; set; } = BodySlide.BodySlidePrograms.Installed;

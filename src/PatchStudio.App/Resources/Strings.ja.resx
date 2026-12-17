@@ -4749,9 +4749,6 @@
   <data name="BodySlideMoreProblems" xml:space="preserve">
     <value>その他の問題: {0}</value>
   </data>
-  <data name="BodySlideNotBuilt" xml:space="preserve">
-    <value>未ビルド</value>
-  </data>
   <data name="BodySlideOutOfDate" xml:space="preserve">
     <value>一部が古い状態</value>
   </data>
@@ -4764,19 +4761,196 @@
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>MOD リストに BodySlide の衣装がありません</value>
   </data>
-  <data name="BodySlideModTitle" xml:space="preserve">
-    <value>ビルドした衣装用の MOD を作成しますか?</value>
-  </data>
-  <data name="BodySlideModIntro" xml:space="preserve">
-    <value>ビルドした衣装は {1} の MOD「{0}」に入ります。ゲームで使うには MOD マネージャーで有効にしてください。</value>
-  </data>
-  <data name="BodySlideModConfirm" xml:space="preserve">
-    <value>MOD を作成</value>
-  </data>
   <data name="BodySlidePickProgram" xml:space="preserve">
     <value>BodySlide を選択</value>
   </data>
-  <data name="BodySlidePickFolder" xml:space="preserve">
-    <value>ビルドした衣装のフォルダーを選択</value>
+  <data name="LayerNotBuilt" xml:space="preserve">
+    <value>未ビルド</value>
+  </data>
+  <data name="BuiltModTitle" xml:space="preserve">
+    <value>ビルドしたファイル用の MOD を作成しますか?</value>
+  </data>
+  <data name="BuiltModIntro" xml:space="preserve">
+    <value>ビルドしたファイルは {1} の MOD「{0}」に入ります。ゲームで使うには MOD マネージャーで有効にしてください。</value>
+  </data>
+  <data name="BuiltModConfirm" xml:space="preserve">
+    <value>MOD を作成</value>
+  </data>
+  <data name="BuiltModPickFolder" xml:space="preserve">
+    <value>ビルドしたファイルのフォルダーを選択</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>PGPatcher レイヤーを追加…</value>
+  </data>
+  <data name="PgPatcherAddTip" xml:space="preserve">
+    <value>視差、コンプレックスマテリアル、PBR 用にメッシュをパッチし、新しいレイヤーに入れます</value>
+  </data>
+  <data name="PgPatcherSettings" xml:space="preserve">
+    <value>PGPatcher の設定…</value>
+  </data>
+  <data name="PgPatcherBuild" xml:space="preserve">
+    <value>メッシュをパッチ</value>
+  </data>
+  <data name="PgPatcherBuildFresh" xml:space="preserve">
+    <value>メッシュを最初からパッチ</value>
+  </data>
+  <data name="PgPatcherTitle" xml:space="preserve">
+    <value>PGPatcher の設定</value>
+  </data>
+  <data name="PgPatcherSave" xml:space="preserve">
+    <value>保存(_S)</value>
+  </data>
+  <data name="PgPatcherPatches" xml:space="preserve">
+    <value>パッチ</value>
+  </data>
+  <data name="PgPatcherMeshes" xml:space="preserve">
+    <value>メッシュ</value>
+  </data>
+  <data name="PgPatcherOrder" xml:space="preserve">
+    <value>MOD の順序</value>
+  </data>
+  <data name="PgPatcherParallax" xml:space="preserve">
+    <value>視差</value>
+  </data>
+  <data name="PgPatcherComplexMaterial" xml:space="preserve">
+    <value>コンプレックスマテリアル</value>
+  </data>
+  <data name="PgPatcherTruePbr" xml:space="preserve">
+    <value>TruePBR（Community Shaders のみ）</value>
+  </data>
+  <data name="PgPatcherUpgrade" xml:space="preserve">
+    <value>視差をコンプレックスマテリアルに変換</value>
+  </data>
+  <data name="PgPatcherUpgradeTip" xml:space="preserve">
+    <value>必要なメッシュのみ。視差とコンプレックスマテリアルの両方が必要です</value>
+  </data>
+  <data name="PgPatcherFixLighting" xml:space="preserve">
+    <value>メッシュの光り方を修正（ENB のみ）</value>
+  </data>
+  <data name="PgPatcherFixLightingTip" xml:space="preserve">
+    <value>光ってしまうメッシュを直します</value>
+  </data>
+  <data name="PgPatcherDisablePrePatched" xml:space="preserve">
+    <value>パッチ済みマテリアルを無効化</value>
+  </data>
+  <data name="PgPatcherDisablePrePatchedTip" xml:space="preserve">
+    <value>必要なテクスチャがない場合のみ</value>
+  </data>
+  <data name="PgPatcherFixSubsurface" xml:space="preserve">
+    <value>バニラの表面下散乱を修正</value>
+  </data>
+  <data name="PgPatcherFixSubsurfaceTip" xml:space="preserve">
+    <value>主に植物用です</value>
+  </data>
+  <data name="PgPatcherHairFlow" xml:space="preserve">
+    <value>髪のフローマップを追加（Community Shaders のみ）</value>
+  </data>
+  <data name="PgPatcherBounds" xml:space="preserve">
+    <value>境界を再計算（PGPatcher 2.3 以降）</value>
+  </data>
+  <data name="PgPatcherBoundsTip" xml:space="preserve">
+    <value>パッチしたメッシュと、それを使う木や草が対象です</value>
+  </data>
+  <data name="PgPatcherMeshesHint" xml:space="preserve">
+    <value>1 行に 1 つメッシュのパスを入力します（例: meshes/armor/*）。* は任意の文字列を表します。</value>
+  </data>
+  <data name="PgPatcherOnly" xml:space="preserve">
+    <value>これらのメッシュだけをパッチ（空ならすべて）</value>
+  </data>
+  <data name="PgPatcherNever" xml:space="preserve">
+    <value>これらのメッシュは常にパッチしない</value>
+  </data>
+  <data name="PgPatcherOrderIntro" xml:space="preserve">
+    <value>PGPatcher は MOD の順序で優先される MOD のテクスチャを使います。別の扱いにしたい MOD には例外を追加してください。</value>
+  </data>
+  <data name="PgPatcherAddMod" xml:space="preserve">
+    <value>例外を追加(_A)</value>
+  </data>
+  <data name="PgPatcherRemoveMod" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="PgPatcherPickMod" xml:space="preserve">
+    <value>MOD を選択</value>
+  </data>
+  <data name="PgPatcherPlace" xml:space="preserve">
+    <value>扱い</value>
+  </data>
+  <data name="PgPatcherWins" xml:space="preserve">
+    <value>次の MOD より優先</value>
+  </data>
+  <data name="PgPatcherLoses" xml:space="preserve">
+    <value>次の MOD に譲る</value>
+  </data>
+  <data name="PgPatcherIgnored" xml:space="preserve">
+    <value>無視する</value>
+  </data>
+  <data name="PgPatcherModIncomplete" xml:space="preserve">
+    <value>例外ごとに異なる 2 つの MOD、または無視する MOD を 1 つ選んでください</value>
+  </data>
+  <data name="PgPatcherModTwice" xml:space="preserve">
+    <value>{0} に複数の例外があります</value>
+  </data>
+  <data name="PgPatcherPickProgram" xml:space="preserve">
+    <value>PGPatcher.exe を選択</value>
+  </data>
+  <data name="PgPatcherOutfits" xml:space="preserve">
+    <value>パッチする衣装をビルド中…</value>
+  </data>
+  <data name="PgPatcherPreparing" xml:space="preserve">
+    <value>PGPatcher を準備中…</value>
+  </data>
+  <data name="PgPatcherPatching" xml:space="preserve">
+    <value>メッシュをパッチ中…</value>
+  </data>
+  <data name="PgPatcherTaking" xml:space="preserve">
+    <value>パッチしたメッシュを MOD に追加中…</value>
+  </data>
+  <data name="PgPatcherNoWine" xml:space="preserve">
+    <value>PGPatcher には Wine が必要です。Flatpak の {0} をインストールしてください</value>
+  </data>
+  <data name="PgPatcherNoBodySlide" xml:space="preserve">
+    <value>PGPatcher に必要な衣装がまだビルドされていません。先に BodySlide レイヤーからビルドしてください</value>
+  </data>
+  <data name="PgPatcherRunning" xml:space="preserve">
+    <value>PGPatcher は別の PatchStudio で実行中です</value>
+  </data>
+  <data name="PgPatcherStopped" xml:space="preserve">
+    <value>PGPatcher は完了前に停止しました</value>
+  </data>
+  <data name="PgPatcherNoRoom" xml:space="preserve">
+    <value>ドライブの空き容量が足りず、メッシュをパッチできません</value>
+  </data>
+  <data name="PgPatcherNoticeTitle" xml:space="preserve">
+    <value>一部はパッチされませんでした</value>
+  </data>
+  <data name="PgPatcherNoticeIntro" xml:space="preserve">
+    <value>MOD 内のパッチ済みファイル: {0}。PGPatcher が報告したもの、または渡さなかったもの:</value>
+  </data>
+  <data name="PgPatcherLeftOut" xml:space="preserve">
+    <value>{0}: PGPatcher が一緒に動作しないため除外しました</value>
+  </data>
+  <data name="PgPatcherDetail" xml:space="preserve">
+    <value>{0:g} に実行、{1} 個のファイル、{2} 件のレコード</value>
+  </data>
+  <data name="PgPatcherOutOfDate" xml:space="preserve">
+    <value>要更新</value>
+  </data>
+  <data name="PgPatcherSettingsChanged" xml:space="preserve">
+    <value>その後レイヤーの設定が変更されました</value>
+  </data>
+  <data name="PgPatcherOutfitsChanged" xml:space="preserve">
+    <value>その後、下の衣装が変更されました</value>
+  </data>
+  <data name="PgPatcherBroken" xml:space="preserve">
+    <value>一部のパッチ済みファイルが MOD にありません</value>
+  </data>
+  <data name="PgPatcherEdited" xml:space="preserve">
+    <value>ファイル変更あり</value>
+  </data>
+  <data name="PgPatcherHidden" xml:space="preserve">
+    <value>BodySlide より下</value>
+  </data>
+  <data name="PgPatcherHiddenReason" xml:space="preserve">
+    <value>上にある BodySlide レイヤーの衣装はパッチされません。このレイヤーをその上に移動してください</value>
   </data>
 </root>

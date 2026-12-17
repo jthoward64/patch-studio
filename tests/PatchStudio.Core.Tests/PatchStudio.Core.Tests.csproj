@@ -6,6 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PatchStudio.BodySlide\PatchStudio.BodySlide.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\..\src\PatchStudio.PgPatcher\PatchStudio.PgPatcher.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Synthesis\PatchStudio.Synthesis.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Synthesis.Json\PatchStudio.Synthesis.Json.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.VirtualFolder\PatchStudio.VirtualFolder.csproj" />

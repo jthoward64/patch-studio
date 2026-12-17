@@ -388,7 +388,7 @@ public sealed class ProjectSession
         var inputs = run.Inputs;
         var below = inputs.Below;
         var frameworks = below is not null && state.Frameworks.RuleFilesPrint(below.Types) != below.Frameworks;
-        var over = inputs.OverLayers ? FilesBelow(state, layer) : [];
+        var over = inputs.OverLayers ? InputsBelow(state, layer) : [];
         var files = inputs.Files.Any(f => InputFingerprints.File(Modlist, over, f.Key) != f.Value) || inputs.Listings.Any(f => InputFingerprints.Listing(Modlist, over, f.Key) != f.Value);
         List<StaleReason> reasons =
         [
@@ -504,6 +504,12 @@ public sealed class ProjectSession
     private IReadOnlyList<LayerFiles> FilesBelow(SessionState state, string? again) =>
         [.. LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order).Enabled(state.Frameworks.Order).Select(FilesOf).Where(f => f.Count > 0)];
 
+    // PGPatcher takes over files of outfits below and has missing ones built, so whether those are in the mod tells nothing
+    private IReadOnlyList<LayerFiles> InputsBelow(SessionState state, string? again) =>
+        state.Project.Layers.FirstOrDefault(l => l.Id == again) is { Patching: not null }
+            ? [.. LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order).Enabled(state.Frameworks.Order).Where(l => l.Outfits is null).Select(FilesOf).Where(f => f.Count > 0)]
+            : FilesBelow(state, again);
+
     /// <summary>Inputs of reading these files and folders as the modlist and the layers below leave them.</summary>
     /// <param name="files">The files, there or not.</param>
     /// <param name="folders">The folders, with those under them.</param>
@@ -516,7 +522,7 @@ public sealed class ProjectSession
         {
             Modlist.Data.Stamped(files.Concat(folders.SelectMany(f => InputFingerprints.FilesOf(Modlist, DataPath.Normalize(f)))), before);
         }
-        var below = FilesBelow(again);
+        var below = InputsBelow(_history.State, again);
         static Dictionary<string, string> Printed(IEnumerable<string> paths, Func<string, string> print) =>
             paths.Select(DataPath.Normalize).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(p => p, print, StringComparer.OrdinalIgnoreCase);
         return RunInputs.None with
@@ -575,8 +581,8 @@ public sealed class ProjectSession
     public LayerFiles FilesOf(RulesLayer layer)
     {
         ArgumentNullException.ThrowIfNull(layer);
-        return layer.Outfits is null ? layer.Files
-            : BuiltFolder is { } folder ? _built.In(folder).GetValueOrDefault(layer.Id, LayerFiles.None)
+        return !layer.Builds ? layer.Files
+            : BuiltFolder is { } folder ? _built.Of(folder, layer)
             : LayerFiles.None;
     }
 

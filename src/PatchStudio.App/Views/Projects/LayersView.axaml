@@ -10,7 +10,7 @@ SPDX-License-Identifier: GPL-3.0-only
              x:DataType="vm:LayersViewModel"
              DragDrop.AllowDrop="True">
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="8" LineSpacing="6" Margin="0,0,0,6">
       <DropDownButton Content="{x:Static res:Strings.LayersAdd}" ToolTip.Tip="{x:Static res:Strings.LayersAddTip}">
         <DropDownButton.Flyout>
           <MenuFlyout ItemsSource="{Binding Targets}">
@@ -26,7 +26,8 @@ SPDX-License-Identifier: GPL-3.0-only
       </DropDownButton>
       <Button Content="{x:Static res:Strings.SynthesisAdd}" ToolTip.Tip="{x:Static res:Strings.SynthesisAddTip}" Command="{Binding AddSynthesis}" />
       <Button Name="AddBodySlide" Content="{x:Static res:Strings.BodySlideAdd}" ToolTip.Tip="{x:Static res:Strings.BodySlideAddTip}" Command="{Binding AddBodySlide}" />
-    </StackPanel>
+      <Button Name="AddPgPatcher" Content="{x:Static res:Strings.PgPatcherAdd}" ToolTip.Tip="{x:Static res:Strings.PgPatcherAddTip}" Command="{Binding AddPgPatcher}" IsVisible="{Binding OffersPgPatcher}" />
+    </WrapPanel>
     <TextBlock DockPanel.Dock="Bottom" Classes="warning" Text="{Binding Error}" TextWrapping="Wrap"
                IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
     <TreeView Name="Tree" ItemsSource="{Binding Sections}" AutomationProperties.Name="{x:Static res:Strings.PanelLayers}">
@@ -99,6 +100,9 @@ SPDX-License-Identifier: GPL-3.0-only
                 <MenuItem Name="RetypeMenu" Header="{x:Static res:Strings.LayersRetype}" IsVisible="{Binding Retypes}" />
                 <MenuItem Header="{x:Static res:Strings.BodySlideChoose}" IsVisible="{Binding IsBodySlide}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ChooseOutfits}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.BodySlideBuild}" IsVisible="{Binding IsBodySlide}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).BuildOutfits}" />
+                <MenuItem Header="{x:Static res:Strings.PgPatcherSettings}" IsVisible="{Binding IsPgPatcher}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetPatching}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.PgPatcherBuild}" IsVisible="{Binding IsPgPatcher}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).PatchMeshes}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.PgPatcherBuildFresh}" IsVisible="{Binding IsPgPatcher}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).PatchFresh}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersSelectRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SelectRecords}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersShowEdits}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ShowEdits}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersFilterRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).FilterRecords}" CommandParameter="{Binding}" />

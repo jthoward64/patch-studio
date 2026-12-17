@@ -448,15 +448,25 @@ internal sealed class MainWindowViewModel : ReactiveObject
         await ShowExport.Handle(export).ConfigureAwait(true);
     }
 
-    private ProjectViewModel ProjectFor(string? path, Project project, bool readOnly, Modlist? modlist, Project? saved = null) =>
-        new(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit, Layers = _data.Layers }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved)
+    private ProjectViewModel ProjectFor(string? path, Project project, bool readOnly, Modlist? modlist, Project? saved = null)
+    {
+        var opened = new ProjectViewModel(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit, Layers = _data.Layers }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved)
         {
             BodySlidePrograms = new(() => _settings.BodySlide, KeepBodySlide),
         };
+        opened.PgPatcher = opened.PgPatcher with { Programs = new(() => _settings.PgPatcher, KeepPgPatcher) };
+        return opened;
+    }
 
     private void KeepBodySlide(string program)
     {
         _settings.BodySlide = program;
+        _settings.Save();
+    }
+
+    private void KeepPgPatcher(string program)
+    {
+        _settings.PgPatcher = program;
         _settings.Save();
     }
 

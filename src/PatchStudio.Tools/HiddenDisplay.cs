@@ -43,7 +43,7 @@ public sealed class HiddenDisplay : IDisposable
         // the compositor takes one program without arguments
         var start = Path.Combine(_runtime, "start");
         File.WriteAllText(start, $"#!/bin/sh\nexec {string.Join(' ', command.Arguments.Prepend(command.Program).Select(Quoted))}\n");
-        File.SetUnixFileMode(start, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        File.SetUnixFileMode(start, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         var environment = new Dictionary<string, string?>(command.Environment)
         {
             ["DISPLAY"] = null,

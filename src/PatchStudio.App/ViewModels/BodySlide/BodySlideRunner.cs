@@ -5,7 +5,6 @@ using System.Reactive;
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Export;
-using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -23,6 +22,7 @@ namespace PatchStudio.ViewModels.BodySlide;
 /// <param name="problems">Shows what went wrong.</param>
 /// <param name="watch">Moves the project to the modlist as it is now.</param>
 /// <param name="questions">What it asks the user.</param>
+/// <param name="folder">Finds the mod the files go into.</param>
 /// <param name="programs">Finds BodySlide, and keeps the one the user chose.</param>
 /// <param name="cache">Where runs' folders are made.</param>
 /// <param name="built">Told once files were built.</param>
@@ -33,6 +33,7 @@ internal sealed class BodySlideRunner(
     Action<string[]> problems,
     ModlistWatch watch,
     BodySlideQuestions questions,
+    BuiltModFolder folder,
     Func<BodySlidePrograms> programs,
     Func<string> cache,
     Action built)
@@ -62,7 +63,7 @@ internal sealed class BodySlideRunner(
     /// <summary>Builds what the project's BodySlide layers are missing.</summary>
     public async Task BuildAsync()
     {
-        if (await ProgramAsync().ConfigureAwait(true) is not { } program || session() is not { } asked || await FolderAsync(asked).ConfigureAwait(true) is not { } folder)
+        if (await ProgramAsync().ConfigureAwait(true) is not { } program || session() is not { } asked || await folder.FindAsync(asked).ConfigureAwait(true) is not { } mod)
         {
             return;
         }
@@ -77,7 +78,7 @@ internal sealed class BodySlideRunner(
             }
             work.Say(Strings.BodySlideReading);
             var builder = new OutfitBuilder(open, program, cache());
-            var status = await Task.Run(() => builder.Status(folder), cancel.Token).ConfigureAwait(true);
+            var status = await Task.Run(() => builder.Status(mod), cancel.Token).ConfigureAwait(true);
             var total = status.Todo.Count;
             var building = true;
             void Say(int done)
@@ -92,7 +93,7 @@ internal sealed class BodySlideRunner(
             BuildOutcome outcome;
             try
             {
-                outcome = await Task.Run(() => builder.Build(status, folder, new Progress<int>(Say), cancel.Token), CancellationToken.None).ConfigureAwait(true);
+                outcome = await Task.Run(() => builder.Build(status, mod, new Progress<int>(Say), cancel.Token), CancellationToken.None).ConfigureAwait(true);
             }
             finally
             {
@@ -158,7 +159,7 @@ internal sealed class BodySlideRunner(
             .. wrong.Take(Listed).Select(BodySlideText.Of),
             .. wrong.Count > Listed ? [Formats.Format(Formats.BodySlideMoreProblems, wrong.Count - Listed)] : Array.Empty<string>(),
         ];
-        var tag = todo > 0 && there == 0 ? Strings.BodySlideNotBuilt
+        var tag = todo > 0 && there == 0 ? Strings.LayerNotBuilt
             : todo > 0 || gone > 0 ? Strings.BodySlideOutOfDate
             : wrong.Exists(p => p.Stops) ? Strings.BodySlideIncomplete
             : null;
@@ -206,37 +207,4 @@ internal sealed class BodySlideRunner(
         known.Keep(path);
         return new(path);
     }
-
-    // the mod the files go into, which the user is told of before it is made
-    private async Task<string?> FolderAsync(ProjectSession open)
-    {
-        if (open.BuiltFolder is { } folder)
-        {
-            return folder;
-        }
-        if (open.Records.Data.Source.ModsDirectory is not { } mods)
-        {
-            if (await questions.Folder.Handle(Unit.Default).ConfigureAwait(true) is not { } picked)
-            {
-                return null;
-            }
-            if (Takes(picked, open.Project.Id))
-            {
-                return picked;
-            }
-            problems([ProblemText.Of(new ForeignFolder(picked))]);
-            return null;
-        }
-        var name = open.Installed is { Mods: [var installed, ..] } ? installed : FileNames.Safe(open.Project.Name);
-        var mod = Enumerable.Range(2, int.MaxValue - 2).Select(i => $"{name} {i}").Prepend(name).First(n => Takes(Path.Combine(mods, n), open.Project.Id));
-        var target = Path.Combine(mods, mod);
-        return ExportedMods.ProjectOf(target) == open.Project.Id
-            || await questions.NewMod.AskAsync(new Confirmation(
-                Strings.BodySlideModTitle, Formats.Format(Formats.BodySlideModIntro, mod, mods), Strings.BodySlideModConfirm)).ConfigureAwait(true)
-            ? target
-            : null;
-    }
-
-    // neither someone else's files nor another project's
-    private static bool Takes(string folder, Guid project) => !ExportedMods.Foreign(folder) && (ExportedMods.ProjectOf(folder) ?? project) == project;
 }

@@ -4749,9 +4749,6 @@
   <data name="BodySlideMoreProblems" xml:space="preserve">
     <value>Más problemas: {0}</value>
   </data>
-  <data name="BodySlideNotBuilt" xml:space="preserve">
-    <value>Sin generar</value>
-  </data>
   <data name="BodySlideOutOfDate" xml:space="preserve">
     <value>Parcialmente desactualizado</value>
   </data>
@@ -4764,19 +4761,196 @@
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>La lista de mods no tiene atuendos de BodySlide</value>
   </data>
-  <data name="BodySlideModTitle" xml:space="preserve">
-    <value>¿Crear un mod para los atuendos generados?</value>
-  </data>
-  <data name="BodySlideModIntro" xml:space="preserve">
-    <value>Los atuendos generados van a un mod llamado {0} en {1}. Actívalo en tu gestor de mods para usarlos en el juego.</value>
-  </data>
-  <data name="BodySlideModConfirm" xml:space="preserve">
-    <value>Crear mod</value>
-  </data>
   <data name="BodySlidePickProgram" xml:space="preserve">
     <value>Elegir BodySlide</value>
   </data>
-  <data name="BodySlidePickFolder" xml:space="preserve">
-    <value>Elegir una carpeta para los atuendos generados</value>
+  <data name="LayerNotBuilt" xml:space="preserve">
+    <value>Sin generar</value>
+  </data>
+  <data name="BuiltModTitle" xml:space="preserve">
+    <value>¿Crear un mod para los archivos generados?</value>
+  </data>
+  <data name="BuiltModIntro" xml:space="preserve">
+    <value>Los archivos generados van a un mod llamado {0} en {1}. Actívalo en tu gestor de mods para usarlos en el juego.</value>
+  </data>
+  <data name="BuiltModConfirm" xml:space="preserve">
+    <value>Crear mod</value>
+  </data>
+  <data name="BuiltModPickFolder" xml:space="preserve">
+    <value>Elegir una carpeta para los archivos generados</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>Añadir capa de PGPatcher…</value>
+  </data>
+  <data name="PgPatcherAddTip" xml:space="preserve">
+    <value>Parchear mallas para parallax, complex material y PBR en una capa nueva</value>
+  </data>
+  <data name="PgPatcherSettings" xml:space="preserve">
+    <value>Ajustes de PGPatcher…</value>
+  </data>
+  <data name="PgPatcherBuild" xml:space="preserve">
+    <value>Parchear mallas</value>
+  </data>
+  <data name="PgPatcherBuildFresh" xml:space="preserve">
+    <value>Parchear mallas desde cero</value>
+  </data>
+  <data name="PgPatcherTitle" xml:space="preserve">
+    <value>Ajustes de PGPatcher</value>
+  </data>
+  <data name="PgPatcherSave" xml:space="preserve">
+    <value>_Guardar</value>
+  </data>
+  <data name="PgPatcherPatches" xml:space="preserve">
+    <value>Parches</value>
+  </data>
+  <data name="PgPatcherMeshes" xml:space="preserve">
+    <value>Mallas</value>
+  </data>
+  <data name="PgPatcherOrder" xml:space="preserve">
+    <value>Orden de mods</value>
+  </data>
+  <data name="PgPatcherParallax" xml:space="preserve">
+    <value>Parallax</value>
+  </data>
+  <data name="PgPatcherComplexMaterial" xml:space="preserve">
+    <value>Complex material</value>
+  </data>
+  <data name="PgPatcherTruePbr" xml:space="preserve">
+    <value>TruePBR (solo Community Shaders)</value>
+  </data>
+  <data name="PgPatcherUpgrade" xml:space="preserve">
+    <value>Convertir parallax en complex material</value>
+  </data>
+  <data name="PgPatcherUpgradeTip" xml:space="preserve">
+    <value>Donde una malla lo necesite; requiere Parallax y Complex material</value>
+  </data>
+  <data name="PgPatcherFixLighting" xml:space="preserve">
+    <value>Corregir la iluminación de mallas (solo ENB)</value>
+  </data>
+  <data name="PgPatcherFixLightingTip" xml:space="preserve">
+    <value>Corrige las mallas que brillan</value>
+  </data>
+  <data name="PgPatcherDisablePrePatched" xml:space="preserve">
+    <value>Desactivar materiales ya parcheados</value>
+  </data>
+  <data name="PgPatcherDisablePrePatchedTip" xml:space="preserve">
+    <value>Donde faltan las texturas que necesitan</value>
+  </data>
+  <data name="PgPatcherFixSubsurface" xml:space="preserve">
+    <value>Corregir la dispersión subsuperficial original</value>
+  </data>
+  <data name="PgPatcherFixSubsurfaceTip" xml:space="preserve">
+    <value>Sobre todo para plantas</value>
+  </data>
+  <data name="PgPatcherHairFlow" xml:space="preserve">
+    <value>Añadir mapas de flujo del pelo (solo Community Shaders)</value>
+  </data>
+  <data name="PgPatcherBounds" xml:space="preserve">
+    <value>Recalcular límites (PGPatcher 2.3 o posterior)</value>
+  </data>
+  <data name="PgPatcherBoundsTip" xml:space="preserve">
+    <value>De las mallas parcheadas, y de los árboles y la hierba que las usan</value>
+  </data>
+  <data name="PgPatcherMeshesHint" xml:space="preserve">
+    <value>Una ruta de malla por línea, como meshes/armor/*. Un * equivale a cualquier texto.</value>
+  </data>
+  <data name="PgPatcherOnly" xml:space="preserve">
+    <value>Parchear solo estas mallas (todas si está vacío)</value>
+  </data>
+  <data name="PgPatcherNever" xml:space="preserve">
+    <value>No parchear nunca estas mallas</value>
+  </data>
+  <data name="PgPatcherOrderIntro" xml:space="preserve">
+    <value>PGPatcher usa las texturas del mod que gana en el orden de mods. Añade una excepción para un mod que deba tratar de otro modo.</value>
+  </data>
+  <data name="PgPatcherAddMod" xml:space="preserve">
+    <value>_Añadir excepción</value>
+  </data>
+  <data name="PgPatcherRemoveMod" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="PgPatcherPickMod" xml:space="preserve">
+    <value>Elegir un mod</value>
+  </data>
+  <data name="PgPatcherPlace" xml:space="preserve">
+    <value>Cómo se trata</value>
+  </data>
+  <data name="PgPatcherWins" xml:space="preserve">
+    <value>gana a</value>
+  </data>
+  <data name="PgPatcherLoses" xml:space="preserve">
+    <value>pierde ante</value>
+  </data>
+  <data name="PgPatcherIgnored" xml:space="preserve">
+    <value>se ignora</value>
+  </data>
+  <data name="PgPatcherModIncomplete" xml:space="preserve">
+    <value>Elige dos mods distintos para cada excepción, o uno que ignorar</value>
+  </data>
+  <data name="PgPatcherModTwice" xml:space="preserve">
+    <value>{0} tiene más de una excepción</value>
+  </data>
+  <data name="PgPatcherPickProgram" xml:space="preserve">
+    <value>Elegir PGPatcher.exe</value>
+  </data>
+  <data name="PgPatcherOutfits" xml:space="preserve">
+    <value>Generando atuendos para parchear…</value>
+  </data>
+  <data name="PgPatcherPreparing" xml:space="preserve">
+    <value>Preparando PGPatcher…</value>
+  </data>
+  <data name="PgPatcherPatching" xml:space="preserve">
+    <value>Parcheando mallas…</value>
+  </data>
+  <data name="PgPatcherTaking" xml:space="preserve">
+    <value>Añadiendo las mallas parcheadas al mod…</value>
+  </data>
+  <data name="PgPatcherNoWine" xml:space="preserve">
+    <value>PGPatcher necesita Wine. Instala el Flatpak {0}</value>
+  </data>
+  <data name="PgPatcherNoBodySlide" xml:space="preserve">
+    <value>PGPatcher necesita atuendos aún sin generar. Genéralos antes desde su capa de BodySlide</value>
+  </data>
+  <data name="PgPatcherRunning" xml:space="preserve">
+    <value>PGPatcher ya se está ejecutando desde otro PatchStudio</value>
+  </data>
+  <data name="PgPatcherStopped" xml:space="preserve">
+    <value>PGPatcher se detuvo antes de terminar</value>
+  </data>
+  <data name="PgPatcherNoRoom" xml:space="preserve">
+    <value>La unidad está demasiado llena para parchear mallas</value>
+  </data>
+  <data name="PgPatcherNoticeTitle" xml:space="preserve">
+    <value>No se parcheó todo</value>
+  </data>
+  <data name="PgPatcherNoticeIntro" xml:space="preserve">
+    <value>Archivos parcheados en el mod: {0}. PGPatcher avisó de esto o no lo recibió:</value>
+  </data>
+  <data name="PgPatcherLeftOut" xml:space="preserve">
+    <value>{0}: se omitió porque PGPatcher no funciona con él</value>
+  </data>
+  <data name="PgPatcherDetail" xml:space="preserve">
+    <value>Ejecutada el {0:g}, {1} archivos, {2} registros</value>
+  </data>
+  <data name="PgPatcherOutOfDate" xml:space="preserve">
+    <value>Desactualizado</value>
+  </data>
+  <data name="PgPatcherSettingsChanged" xml:space="preserve">
+    <value>Los ajustes de la capa cambiaron desde entonces</value>
+  </data>
+  <data name="PgPatcherOutfitsChanged" xml:space="preserve">
+    <value>Los atuendos de debajo cambiaron desde entonces</value>
+  </data>
+  <data name="PgPatcherBroken" xml:space="preserve">
+    <value>Faltan archivos parcheados en el mod</value>
+  </data>
+  <data name="PgPatcherEdited" xml:space="preserve">
+    <value>Archivo cambiado</value>
+  </data>
+  <data name="PgPatcherHidden" xml:space="preserve">
+    <value>Debajo de BodySlide</value>
+  </data>
+  <data name="PgPatcherHiddenReason" xml:space="preserve">
+    <value>Los atuendos de una capa de BodySlide superior no se parchean. Mueve esta capa por encima</value>
   </data>
 </root>

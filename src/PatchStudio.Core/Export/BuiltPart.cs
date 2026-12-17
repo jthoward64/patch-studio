@@ -13,6 +13,9 @@ public sealed record BuiltPart(string Recipe, IReadOnlyDictionary<string, LayerF
     /// <summary>The ID of the layer that has them built.</summary>
     public string Layer { get; init; } = "";
 
+    /// <summary>The key of the one part a layer has that counts whole, such as PGPatcher's, whose meshes refer to each other and to its records.</summary>
+    public static string KeyOf(string layer) => "layer:" + layer;
+
     /// <summary>Files just built, read once each.</summary>
     /// <param name="recipe">As <see cref="Recipe"/>.</param>
     /// <param name="folder">The folder they are in, laid out like the data folder.</param>

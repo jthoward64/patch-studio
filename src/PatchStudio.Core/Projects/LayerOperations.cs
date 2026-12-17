@@ -67,6 +67,10 @@ public static class LayerOperations
     public static Project Choose(Project project, string layer, OutfitChoices outfits) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Outfits is not null ? l with { Outfits = outfits } : l)] };
 
+    /// <summary>The project with how a PGPatcher layer patches meshes replaced.</summary>
+    public static Project Choose(Project project, string layer, MeshPatching patching) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Patching is not null ? l with { Patching = patching } : l)] };
+
     /// <summary>Moves the layer to the bottom of the stack, keeping whether it is enabled.</summary>
     public static Project MoveToBottom(Project project, string layer) =>
         StackOrder.Layers(project.Stack).FirstOrDefault(l => l.Layer == layer) is { } item ? project with { Stack = [item, .. Without(project.Stack, layer)] } : project;

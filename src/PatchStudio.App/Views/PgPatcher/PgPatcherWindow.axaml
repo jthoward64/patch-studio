@@ -1,0 +1,82 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.PgPatcher"
+        xmlns:c="using:PatchStudio.Views.Controls"
+        x:Class="PatchStudio.Views.PgPatcher.PgPatcherWindow"
+        x:DataType="vm:PgPatcherViewModel"
+        Title="{x:Static res:Strings.PgPatcherTitle}"
+        Width="760" Height="500" MinWidth="560" MinHeight="380"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Name="Use" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save" IsEnabled="{Binding CanSave}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+      <TextBlock Name="Problem" Classes="warning" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+    </DockPanel>
+    <TabControl Name="Tabs">
+      <TabItem Header="{x:Static res:Strings.PgPatcherPatches}">
+        <ScrollViewer>
+          <ItemsControl Name="Options" ItemsSource="{Binding Options}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MeshOptionRow">
+                <CheckBox IsChecked="{Binding IsOn}" IsEnabled="{Binding IsEnabled}" Content="{Binding Name}" ToolTip.Tip="{Binding Tip}" ToolTip.ShowOnDisabled="True" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{x:Static res:Strings.PgPatcherMeshes}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="hint" Text="{x:Static res:Strings.PgPatcherMeshesHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,*" RowSpacing="4">
+            <TextBlock Text="{x:Static res:Strings.PgPatcherOnly}" TextWrapping="Wrap" />
+            <TextBox Name="Only" Grid.Row="1" Text="{Binding Only}" AcceptsReturn="True" VerticalAlignment="Stretch" VerticalContentAlignment="Top" AutomationProperties.Name="{x:Static res:Strings.PgPatcherOnly}" />
+            <TextBlock Grid.Column="1" Text="{x:Static res:Strings.PgPatcherNever}" TextWrapping="Wrap" />
+            <TextBox Name="Never" Grid.Column="1" Grid.Row="1" Text="{Binding Never}" AcceptsReturn="True" VerticalAlignment="Stretch" VerticalContentAlignment="Top" AutomationProperties.Name="{x:Static res:Strings.PgPatcherNever}" />
+          </Grid>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="{x:Static res:Strings.PgPatcherOrder}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.PgPatcherOrderIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <Button Name="AddMod" DockPanel.Dock="Top" Content="{x:Static res:Strings.PgPatcherAddMod}" Command="{Binding AddMod}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+          <ScrollViewer>
+            <ItemsControl Name="Mods" ItemsSource="{Binding Mods}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PlacedModRow">
+                  <Grid ColumnDefinitions="*,150,*,Auto" ColumnSpacing="8" Margin="0,0,0,6">
+                    <c:SearchComboBox ItemsSource="{Binding Mods}" SelectedItem="{Binding Mod}" PlaceholderText="{x:Static res:Strings.PgPatcherPickMod}" HorizontalAlignment="Stretch"
+                                      TextSearch.TextBinding="{Binding ., DataType=x:String}" AutomationProperties.Name="{x:Static res:Strings.PgPatcherPickMod}">
+                      <c:SearchComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" /></DataTemplate>
+                      </c:SearchComboBox.ItemTemplate>
+                    </c:SearchComboBox>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Places}" SelectedItem="{Binding Place}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.PgPatcherPlace}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PlaceRow"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <c:SearchComboBox ItemsSource="{Binding Mods}" SelectedItem="{Binding Other}" PlaceholderText="{x:Static res:Strings.PgPatcherPickMod}" HorizontalAlignment="Stretch"
+                                      TextSearch.TextBinding="{Binding ., DataType=x:String}" AutomationProperties.Name="{x:Static res:Strings.PgPatcherPickMod}" Grid.Column="2" IsVisible="{Binding NeedsOther}">
+                      <c:SearchComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" /></DataTemplate>
+                      </c:SearchComboBox.ItemTemplate>
+                    </c:SearchComboBox>
+                    <Button Grid.Column="3" Content="{x:Static res:Strings.PgPatcherRemoveMod}" Command="{Binding Remove}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

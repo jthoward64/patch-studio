@@ -4749,9 +4749,6 @@
   <data name="BodySlideMoreProblems" xml:space="preserve">
     <value>Ещё проблем: {0}</value>
   </data>
-  <data name="BodySlideNotBuilt" xml:space="preserve">
-    <value>Не собрано</value>
-  </data>
   <data name="BodySlideOutOfDate" xml:space="preserve">
     <value>Частично устарело</value>
   </data>
@@ -4764,19 +4761,196 @@
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>В списке модов нет нарядов BodySlide</value>
   </data>
-  <data name="BodySlideModTitle" xml:space="preserve">
-    <value>Создать мод для собранных нарядов?</value>
-  </data>
-  <data name="BodySlideModIntro" xml:space="preserve">
-    <value>Собранные наряды помещаются в мод {0} в папке {1}. Включите его в менеджере модов, чтобы они появились в игре.</value>
-  </data>
-  <data name="BodySlideModConfirm" xml:space="preserve">
-    <value>Создать мод</value>
-  </data>
   <data name="BodySlidePickProgram" xml:space="preserve">
     <value>Выберите BodySlide</value>
   </data>
-  <data name="BodySlidePickFolder" xml:space="preserve">
-    <value>Выберите папку для собранных нарядов</value>
+  <data name="LayerNotBuilt" xml:space="preserve">
+    <value>Не собрано</value>
+  </data>
+  <data name="BuiltModTitle" xml:space="preserve">
+    <value>Создать мод для собранных файлов?</value>
+  </data>
+  <data name="BuiltModIntro" xml:space="preserve">
+    <value>Собранные файлы помещаются в мод {0} в папке {1}. Включите его в менеджере модов, чтобы они появились в игре.</value>
+  </data>
+  <data name="BuiltModConfirm" xml:space="preserve">
+    <value>Создать мод</value>
+  </data>
+  <data name="BuiltModPickFolder" xml:space="preserve">
+    <value>Выберите папку для собранных файлов</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>Добавить слой PGPatcher…</value>
+  </data>
+  <data name="PgPatcherAddTip" xml:space="preserve">
+    <value>Пропатчить меши для parallax, complex material и PBR в новый слой</value>
+  </data>
+  <data name="PgPatcherSettings" xml:space="preserve">
+    <value>Настройки PGPatcher…</value>
+  </data>
+  <data name="PgPatcherBuild" xml:space="preserve">
+    <value>Пропатчить меши</value>
+  </data>
+  <data name="PgPatcherBuildFresh" xml:space="preserve">
+    <value>Пропатчить меши с нуля</value>
+  </data>
+  <data name="PgPatcherTitle" xml:space="preserve">
+    <value>Настройки PGPatcher</value>
+  </data>
+  <data name="PgPatcherSave" xml:space="preserve">
+    <value>_Сохранить</value>
+  </data>
+  <data name="PgPatcherPatches" xml:space="preserve">
+    <value>Патчи</value>
+  </data>
+  <data name="PgPatcherMeshes" xml:space="preserve">
+    <value>Меши</value>
+  </data>
+  <data name="PgPatcherOrder" xml:space="preserve">
+    <value>Порядок модов</value>
+  </data>
+  <data name="PgPatcherParallax" xml:space="preserve">
+    <value>Parallax</value>
+  </data>
+  <data name="PgPatcherComplexMaterial" xml:space="preserve">
+    <value>Complex material</value>
+  </data>
+  <data name="PgPatcherTruePbr" xml:space="preserve">
+    <value>TruePBR (только Community Shaders)</value>
+  </data>
+  <data name="PgPatcherUpgrade" xml:space="preserve">
+    <value>Преобразовывать parallax в complex material</value>
+  </data>
+  <data name="PgPatcherUpgradeTip" xml:space="preserve">
+    <value>Там, где это нужно мешу; требует Parallax и Complex material</value>
+  </data>
+  <data name="PgPatcherFixLighting" xml:space="preserve">
+    <value>Исправлять освещение мешей (только ENB)</value>
+  </data>
+  <data name="PgPatcherFixLightingTip" xml:space="preserve">
+    <value>Исправляет светящиеся меши</value>
+  </data>
+  <data name="PgPatcherDisablePrePatched" xml:space="preserve">
+    <value>Отключать заранее пропатченные материалы</value>
+  </data>
+  <data name="PgPatcherDisablePrePatchedTip" xml:space="preserve">
+    <value>Там, где нет нужных им текстур</value>
+  </data>
+  <data name="PgPatcherFixSubsurface" xml:space="preserve">
+    <value>Исправлять подповерхностное рассеивание игры</value>
+  </data>
+  <data name="PgPatcherFixSubsurfaceTip" xml:space="preserve">
+    <value>В основном для растений</value>
+  </data>
+  <data name="PgPatcherHairFlow" xml:space="preserve">
+    <value>Добавлять карты потока волос (только Community Shaders)</value>
+  </data>
+  <data name="PgPatcherBounds" xml:space="preserve">
+    <value>Пересчитывать границы (PGPatcher 2.3 и новее)</value>
+  </data>
+  <data name="PgPatcherBoundsTip" xml:space="preserve">
+    <value>Пропатченных мешей, а также использующих их деревьев и травы</value>
+  </data>
+  <data name="PgPatcherMeshesHint" xml:space="preserve">
+    <value>По одному пути к мешу на строку, например meshes/armor/*. Знак * заменяет любой текст.</value>
+  </data>
+  <data name="PgPatcherOnly" xml:space="preserve">
+    <value>Патчить только эти меши (все, если пусто)</value>
+  </data>
+  <data name="PgPatcherNever" xml:space="preserve">
+    <value>Никогда не патчить эти меши</value>
+  </data>
+  <data name="PgPatcherOrderIntro" xml:space="preserve">
+    <value>PGPatcher берёт текстуры мода, который побеждает в порядке модов. Добавьте исключение для мода, с которым нужно поступать иначе.</value>
+  </data>
+  <data name="PgPatcherAddMod" xml:space="preserve">
+    <value>_Добавить исключение</value>
+  </data>
+  <data name="PgPatcherRemoveMod" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="PgPatcherPickMod" xml:space="preserve">
+    <value>Выберите мод</value>
+  </data>
+  <data name="PgPatcherPlace" xml:space="preserve">
+    <value>Как с ним поступать</value>
+  </data>
+  <data name="PgPatcherWins" xml:space="preserve">
+    <value>побеждает</value>
+  </data>
+  <data name="PgPatcherLoses" xml:space="preserve">
+    <value>уступает</value>
+  </data>
+  <data name="PgPatcherIgnored" xml:space="preserve">
+    <value>не учитывается</value>
+  </data>
+  <data name="PgPatcherModIncomplete" xml:space="preserve">
+    <value>Выберите для каждого исключения два разных мода или один, который не учитывать</value>
+  </data>
+  <data name="PgPatcherModTwice" xml:space="preserve">
+    <value>У {0} больше одного исключения</value>
+  </data>
+  <data name="PgPatcherPickProgram" xml:space="preserve">
+    <value>Выберите PGPatcher.exe</value>
+  </data>
+  <data name="PgPatcherOutfits" xml:space="preserve">
+    <value>Сборка нарядов для патча…</value>
+  </data>
+  <data name="PgPatcherPreparing" xml:space="preserve">
+    <value>Подготовка PGPatcher…</value>
+  </data>
+  <data name="PgPatcherPatching" xml:space="preserve">
+    <value>Патч мешей…</value>
+  </data>
+  <data name="PgPatcherTaking" xml:space="preserve">
+    <value>Добавление пропатченных мешей в мод…</value>
+  </data>
+  <data name="PgPatcherNoWine" xml:space="preserve">
+    <value>Для PGPatcher нужен Wine. Установите Flatpak {0}</value>
+  </data>
+  <data name="PgPatcherNoBodySlide" xml:space="preserve">
+    <value>PGPatcher нужны ещё не собранные наряды. Сначала соберите их из слоя BodySlide</value>
+  </data>
+  <data name="PgPatcherRunning" xml:space="preserve">
+    <value>PGPatcher уже запущен из другого PatchStudio</value>
+  </data>
+  <data name="PgPatcherStopped" xml:space="preserve">
+    <value>PGPatcher остановился, не закончив работу</value>
+  </data>
+  <data name="PgPatcherNoRoom" xml:space="preserve">
+    <value>На диске слишком мало места для патча мешей</value>
+  </data>
+  <data name="PgPatcherNoticeTitle" xml:space="preserve">
+    <value>Пропатчено не всё</value>
+  </data>
+  <data name="PgPatcherNoticeIntro" xml:space="preserve">
+    <value>Пропатченных файлов в моде: {0}. PGPatcher сообщил или не получил:</value>
+  </data>
+  <data name="PgPatcherLeftOut" xml:space="preserve">
+    <value>{0}: пропущен, так как PGPatcher с ним не работает</value>
+  </data>
+  <data name="PgPatcherDetail" xml:space="preserve">
+    <value>Запуск {0:g}, файлов: {1}, записей: {2}</value>
+  </data>
+  <data name="PgPatcherOutOfDate" xml:space="preserve">
+    <value>Неактуально</value>
+  </data>
+  <data name="PgPatcherSettingsChanged" xml:space="preserve">
+    <value>Настройки слоя с тех пор изменились</value>
+  </data>
+  <data name="PgPatcherOutfitsChanged" xml:space="preserve">
+    <value>Наряды ниже с тех пор изменились</value>
+  </data>
+  <data name="PgPatcherBroken" xml:space="preserve">
+    <value>Некоторых пропатченных файлов больше нет в моде</value>
+  </data>
+  <data name="PgPatcherEdited" xml:space="preserve">
+    <value>Файл изменён</value>
+  </data>
+  <data name="PgPatcherHidden" xml:space="preserve">
+    <value>Ниже BodySlide</value>
+  </data>
+  <data name="PgPatcherHiddenReason" xml:space="preserve">
+    <value>Наряды слоя BodySlide выше не патчатся. Переместите этот слой выше него</value>
   </data>
 </root>

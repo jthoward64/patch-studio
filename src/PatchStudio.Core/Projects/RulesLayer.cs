@@ -36,8 +36,14 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <summary>What a BodySlide layer has built; null for any other layer.</summary>
     public OutfitChoices? Outfits { get; init; }
 
+    /// <summary>How a PGPatcher layer patches meshes; null for any other layer.</summary>
+    public MeshPatching? Patching { get; init; }
+
+    /// <summary>Whether its files are built into the exported mod, which holds the only copy of them.</summary>
+    public bool Builds => Outfits is not null || Patching is not null;
+
     /// <summary>Whether it is made by hand, and Edits go into it.</summary>
-    public bool TakesEdits => Run is null && Outfits is null;
+    public bool TakesEdits => Run is null && !Builds;
 
     /// <summary>Everything it holds on disk, by the name of the folder for it.</summary>
     internal IEnumerable<(string Name, LayerFiles Files)> Held => new[] { (FilesName, Files), (StateName, State) }.Where(h => h.Item2.Count > 0);
@@ -55,7 +61,7 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
-        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Mask.SequenceEqual(other.Mask)
+        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Equals(Patching, other.Patching) && Mask.SequenceEqual(other.Mask)
         && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second))
         && Files.Equals(other.Files) && State.Equals(other.State);
 

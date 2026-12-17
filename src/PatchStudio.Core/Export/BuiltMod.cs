@@ -61,10 +61,12 @@ public sealed class BuiltMod(string folder)
     /// <summary>Puts built parts in and takes others out. Stopped at any point, <see cref="Repair"/> leaves each part as it was, as it was to be, or
     /// gone, never mixed.</summary>
     /// <param name="project">The project it is the mod of.</param>
-    /// <param name="made">The folder the new files are in, laid out like the data folder and best on the mod's drive; they are moved out of it.</param>
-    /// <param name="changes">The new parts by key, null for one to take out; any other stays.</param>
+    /// <param name="made">The folder the new files are in, laid out like the data folder and best on the mod's drive; they are moved out of it. A file the
+    /// part has already and that is not there stays as it is.</param>
+    /// <param name="changes">The new parts by key, null for one to take out; any other stays. One can take over a file another gives up.</param>
+    /// <param name="together">Whether nothing changes unless all of it can.</param>
     /// <returns>Why parts were left as they were: <see cref="BuiltFileEdited"/>, or <see cref="NotOurs"/> for a file in the way that no export wrote.</returns>
-    public IReadOnlyList<Problem> Place(Guid project, string made, IReadOnlyDictionary<string, BuiltPart?> changes)
+    public IReadOnlyList<Problem> Place(Guid project, string made, IReadOnlyDictionary<string, BuiltPart?> changes, bool together = false)
     {
         ArgumentNullException.ThrowIfNull(changes);
         if (ExportedMods.Foreign(folder))
@@ -77,9 +79,10 @@ public sealed class BuiltMod(string folder)
         var problems = new List<Problem>();
         var taken = new List<KeyValuePair<string, BuiltPart?>>();
         HashSet<string> claimed = [with(StringComparer.OrdinalIgnoreCase)];
+        var given = Given(old, changes);
         foreach (var change in changes)
         {
-            if (InTheWay(old.GetValueOrDefault(change.Key), change.Value, claimed, exported) is { } problem)
+            if (InTheWay(old.GetValueOrDefault(change.Key), change.Value, claimed, given, exported) is { } problem)
             {
                 problems.Add(problem);
                 continue;
@@ -87,7 +90,7 @@ public sealed class BuiltMod(string folder)
             taken.Add(change);
             claimed.UnionWith(change.Value?.Files.Keys ?? []);
         }
-        if (taken.Count == 0)
+        if (taken.Count == 0 || (together && problems.Count > 0))
         {
             return problems;
         }
@@ -104,7 +107,7 @@ public sealed class BuiltMod(string folder)
                 next[key] = part;
             }
         }
-        Disk.Flush(taken.SelectMany(t => t.Value?.Files.Keys ?? []).Take(1).Select(f => Path.Combine(made, f)));
+        Disk.Flush(taken.SelectMany(t => t.Value?.Files.Keys ?? []).Select(f => Path.Combine(made, f)).Where(File.Exists).Take(1));
         BuiltRecord.Write(JournalPath, next);
         try
         {
@@ -113,7 +116,7 @@ public sealed class BuiltMod(string folder)
             {
                 Delete(path);
             }
-            foreach (var path in taken.SelectMany(t => t.Value?.Files.Keys ?? []))
+            foreach (var path in taken.SelectMany(t => t.Value?.Files.Keys.Where(f => !Stays(old.GetValueOrDefault(t.Key), t.Value, made, f)) ?? []))
             {
                 var target = Path.Combine(folder, path);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -173,8 +176,19 @@ public sealed class BuiltMod(string folder)
         Finish(settled);
     }
 
+    private static bool Stays(BuiltPart? was, BuiltPart part, string made, string path) =>
+        was is not null && was.Files.TryGetValue(path, out var file) && file == part.Files[path] && !File.Exists(Path.Combine(made, path));
+
+    // the files parts give up that are theirs still; only of those sure to change, as they take nothing new
+    private HashSet<string> Given(IReadOnlyDictionary<string, BuiltPart> old, IReadOnlyDictionary<string, BuiltPart?> changes) =>
+    [
+        with(StringComparer.OrdinalIgnoreCase),
+        .. changes.Where(c => old.TryGetValue(c.Key, out var was) && StateOf(was) != BuiltState.Edited && c.Value?.Files.Keys.Any(f => !was.Files.ContainsKey(f)) != true)
+            .SelectMany(c => old[c.Key].Files.Keys.Where(f => c.Value?.Files.ContainsKey(f) != true)),
+    ];
+
     // why a part cannot be put in or taken out; null when it can
-    private Problem? InTheWay(BuiltPart? was, BuiltPart? part, HashSet<string> claimed, ExportedFolder exported)
+    private Problem? InTheWay(BuiltPart? was, BuiltPart? part, HashSet<string> claimed, HashSet<string> given, ExportedFolder exported)
     {
         foreach (var (path, file) in was?.Files ?? new Dictionary<string, LayerFile>())
         {
@@ -184,7 +198,7 @@ public sealed class BuiltMod(string folder)
                 return new BuiltFileEdited(path);
             }
         }
-        return part?.Files.Keys.FirstOrDefault(f => claimed.Contains(f) || (was?.Files.ContainsKey(f) != true && !exported.Wrote(f) && Path.Exists(Path.Combine(folder, f)))) is { } foreign
+        return part?.Files.Keys.FirstOrDefault(f => claimed.Contains(f) || (was?.Files.ContainsKey(f) != true && !given.Contains(f) && !exported.Wrote(f) && Path.Exists(Path.Combine(folder, f)))) is { } foreign
             ? new NotOurs(foreign)
             : null;
     }

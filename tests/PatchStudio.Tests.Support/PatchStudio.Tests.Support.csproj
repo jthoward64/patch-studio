@@ -6,6 +6,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\..\src\PatchStudio.Tools\PatchStudio.Tools.csproj" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />

@@ -137,6 +137,68 @@ public sealed class BuiltModTests : IDisposable
     }
 
     [Fact]
+    public void APartCanTakeOverFilesAnotherGivesUpAndKeepsThoseOfItsOwnThatWereNotMadeAgain()
+    {
+        Place(("dress", "1", ["meshes/d_0.nif", "meshes/d_1.nif"]), ("patched", "1", ["meshes/p.nif", "meshes/q.nif"]));
+        var old = Built.Parts;
+        var (made, changes) = Make(("patched", "2", ["meshes/d_0.nif", "meshes/q.nif"]));
+        changes["dress"] = old["dress"] with { Files = old["dress"].Files.Where(f => f.Key != "meshes/d_0.nif").ToDictionary() };
+        changes["patched"] = changes["patched"]! with { Files = changes["patched"]!.Files.Append(KeyValuePair.Create("meshes/p.nif", old["patched"].Files["meshes/p.nif"])).ToDictionary() };
+
+        Built.Place(Project, made, changes).ShouldBeEmpty();
+
+        (Read("meshes/d_0.nif"), Read("meshes/d_1.nif")).ShouldBe(("patched 2 meshes/d_0.nif", "dress 1 meshes/d_1.nif"));
+        (Read("meshes/p.nif"), Read("meshes/q.nif")).ShouldBe(("patched 1 meshes/p.nif", "patched 2 meshes/q.nif"));
+        Built.States().Values.ShouldAllBe(s => s == BuiltState.Whole);
+
+        // given up only where that is sure to happen
+        File.WriteAllText(Path.Combine(Mod, "meshes/d_1.nif"), "by hand");
+        Place(("patched", "3", ["meshes/d_1.nif"]), ("dress", null, [])).ShouldBe([new NotOurs("meshes/d_1.nif"), new BuiltFileEdited("meshes/d_1.nif")]);
+        Read("meshes/d_1.nif").ShouldBe("by hand");
+    }
+
+    [Fact]
+    public void ChangesThatGoTogetherAreAllLeftWhenOneCannotBeMade()
+    {
+        Place(("dress", "1", ["meshes/d.nif"]));
+        _tree.File("mod/meshes/theirs.nif", "theirs");
+        var (made, changes) = Make(("dress", "2", ["meshes/d.nif"]), ("hat", "1", ["meshes/theirs.nif"]));
+
+        Built.Place(Project, made, changes, together: true).ShouldBe([new NotOurs("meshes/theirs.nif")]);
+
+        Read("meshes/d.nif").ShouldBe("dress 1 meshes/d.nif");
+        Built.Parts.Keys.ShouldBe(["dress"]);
+    }
+
+    [Fact]
+    public void ATakeoverStoppedAfterAnyStepLeavesNoFileThatBelongsToNoPart()
+    {
+        string[] patched = ["meshes/d_0.nif", "meshes/r.nif"];
+        for (var step = 0; step <= 3; step++)
+        {
+            Directory.CreateDirectory(Mod);
+            Directory.Delete(Mod, recursive: true);
+            Place(("dress", "1", ["meshes/d_0.nif", "meshes/d_1.nif"]));
+            var dress = Built.Parts["dress"];
+            var (made, changes) = Make(("patched", "1", patched));
+            var next = new Dictionary<string, BuiltPart> { ["dress"] = dress with { Files = dress.Files.Where(f => f.Key != "meshes/d_0.nif").ToDictionary() }, ["patched"] = changes["patched"]! };
+            BuiltRecord.Write(Path.Combine(Mod, BuiltMod.Journal), next);
+            List<Action> steps =
+            [
+                .. patched.Select(f => (Action)(() => File.Move(Path.Combine(made, f), Path.Combine(Mod, f), overwrite: true))),
+                () => BuiltRecord.Write(Path.Combine(Mod, BuiltMod.Record), next),
+            ];
+            steps.Take(step).ToList().ForEach(s => s());
+
+            Built.Repair();
+
+            Built.States().Values.ShouldAllBe(s => s == BuiltState.Whole, $"step {step}");
+            Files().ShouldBe(Built.Parts.Values.SelectMany(p => p.Files.Keys).Order(StringComparer.Ordinal), $"step {step}");
+            Built.Parts.ContainsKey("patched").ShouldBe(step >= 2, $"step {step}");
+        }
+    }
+
+    [Fact]
     public void AStoppedSwapIsSettledByTheNextOne()
     {
         Place(("dress", "1", ["meshes/d.nif"]));

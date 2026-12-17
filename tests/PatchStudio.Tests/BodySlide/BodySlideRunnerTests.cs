@@ -39,7 +39,7 @@ public sealed class BodySlideRunnerTests
             context.SetOutput(true);
         });
         var (asked, allowed) = (new List<Confirmation>(), false);
-        using var making = project.AskBodySlide.NewMod.RegisterHandler(context =>
+        using var making = project.BuiltMod.NewMod.RegisterHandler(context =>
         {
             asked.Add(context.Input);
             context.SetOutput(allowed);
@@ -51,7 +51,7 @@ public sealed class BodySlideRunnerTests
 
         await project.Layers.AddBodySlide.Execute().ToTask().ConfigureAwait(true);
 
-        await Ui.Until(() => Row()?.Build?.Tag == Strings.BodySlideNotBuilt, "the layer not built", () => Row()?.Build?.ToString() ?? "no row").ConfigureAwait(true);
+        await Ui.Until(() => Row()?.Build?.Tag == Strings.LayerNotBuilt, "the layer not built", () => Row()?.Build?.ToString() ?? "no row").ConfigureAwait(true);
         Row()!.Retypes.ShouldBeFalse();
         Row()!.Build!.Reasons!.ShouldContain(Formats.Format(Formats.BodySlideTied, "meshes/dress", 2));
         await project.Layers.BuildOutfits.Execute().ToTask().ConfigureAwait(true);

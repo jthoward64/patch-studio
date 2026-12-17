@@ -117,14 +117,16 @@ public sealed class CoreSettingsTests
     }
 
     [Fact]
-    public void TheChosenBodySlideIsKept()
+    public void TheChosenProgramsAreKept()
     {
         using var tree = new TempTree();
         var settings = CoreSettings.Load(tree.Path("settings.xml"));
         settings.BodySlide.ShouldBeNull();
-        settings.BodySlide = "/tools/BodySlide";
+        settings.PgPatcher.ShouldBeNull();
+        (settings.BodySlide, settings.PgPatcher) = ("/tools/BodySlide", "/tools/PGPatcher.exe");
         settings.Save();
 
-        CoreSettings.Load(tree.Path("settings.xml")).BodySlide.ShouldBe("/tools/BodySlide");
+        var kept = CoreSettings.Load(tree.Path("settings.xml"));
+        (kept.BodySlide, kept.PgPatcher).ShouldBe(("/tools/BodySlide", "/tools/PGPatcher.exe"));
     }
 }

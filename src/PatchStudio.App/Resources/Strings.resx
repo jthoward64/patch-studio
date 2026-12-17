@@ -4800,9 +4800,6 @@
   <data name="BodySlideMoreProblems" xml:space="preserve">
     <value>More problems: {0}</value>
   </data>
-  <data name="BodySlideNotBuilt" xml:space="preserve">
-    <value>Not built</value>
-  </data>
   <data name="BodySlideOutOfDate" xml:space="preserve">
     <value>Partly out of date</value>
   </data>
@@ -4815,19 +4812,196 @@
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>The modlist has no BodySlide outfits</value>
   </data>
-  <data name="BodySlideModTitle" xml:space="preserve">
-    <value>Create a Mod for Built Outfits?</value>
-  </data>
-  <data name="BodySlideModIntro" xml:space="preserve">
-    <value>Built outfits go into a mod named {0} in {1}. Enable it in your mod manager to use them in game.</value>
-  </data>
-  <data name="BodySlideModConfirm" xml:space="preserve">
-    <value>Create Mod</value>
-  </data>
   <data name="BodySlidePickProgram" xml:space="preserve">
     <value>Choose BodySlide</value>
   </data>
-  <data name="BodySlidePickFolder" xml:space="preserve">
-    <value>Choose a Folder for Built Outfits</value>
+  <data name="LayerNotBuilt" xml:space="preserve">
+    <value>Not built</value>
+  </data>
+  <data name="BuiltModTitle" xml:space="preserve">
+    <value>Create a Mod for Built Files?</value>
+  </data>
+  <data name="BuiltModIntro" xml:space="preserve">
+    <value>Built files go into a mod named {0} in {1}. Enable it in your mod manager to use them in game.</value>
+  </data>
+  <data name="BuiltModConfirm" xml:space="preserve">
+    <value>Create Mod</value>
+  </data>
+  <data name="BuiltModPickFolder" xml:space="preserve">
+    <value>Choose a Folder for Built Files</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>Add PGPatcher Layer…</value>
+  </data>
+  <data name="PgPatcherAddTip" xml:space="preserve">
+    <value>Patch meshes for parallax, complex material and PBR into a new layer</value>
+  </data>
+  <data name="PgPatcherSettings" xml:space="preserve">
+    <value>PGPatcher Settings…</value>
+  </data>
+  <data name="PgPatcherBuild" xml:space="preserve">
+    <value>Patch Meshes</value>
+  </data>
+  <data name="PgPatcherBuildFresh" xml:space="preserve">
+    <value>Patch Meshes From Scratch</value>
+  </data>
+  <data name="PgPatcherTitle" xml:space="preserve">
+    <value>PGPatcher Settings</value>
+  </data>
+  <data name="PgPatcherSave" xml:space="preserve">
+    <value>_Save</value>
+  </data>
+  <data name="PgPatcherPatches" xml:space="preserve">
+    <value>Patches</value>
+  </data>
+  <data name="PgPatcherMeshes" xml:space="preserve">
+    <value>Meshes</value>
+  </data>
+  <data name="PgPatcherOrder" xml:space="preserve">
+    <value>Mod Order</value>
+  </data>
+  <data name="PgPatcherParallax" xml:space="preserve">
+    <value>Parallax</value>
+  </data>
+  <data name="PgPatcherComplexMaterial" xml:space="preserve">
+    <value>Complex material</value>
+  </data>
+  <data name="PgPatcherTruePbr" xml:space="preserve">
+    <value>TruePBR (Community Shaders only)</value>
+  </data>
+  <data name="PgPatcherUpgrade" xml:space="preserve">
+    <value>Upgrade parallax to complex material</value>
+  </data>
+  <data name="PgPatcherUpgradeTip" xml:space="preserve">
+    <value>Where a mesh needs it; takes both Parallax and Complex material</value>
+  </data>
+  <data name="PgPatcherFixLighting" xml:space="preserve">
+    <value>Fix mesh lighting (ENB only)</value>
+  </data>
+  <data name="PgPatcherFixLightingTip" xml:space="preserve">
+    <value>Fixes meshes that glow</value>
+  </data>
+  <data name="PgPatcherDisablePrePatched" xml:space="preserve">
+    <value>Disable pre-patched materials</value>
+  </data>
+  <data name="PgPatcherDisablePrePatchedTip" xml:space="preserve">
+    <value>Where the textures they need are missing</value>
+  </data>
+  <data name="PgPatcherFixSubsurface" xml:space="preserve">
+    <value>Fix vanilla subsurface scattering</value>
+  </data>
+  <data name="PgPatcherFixSubsurfaceTip" xml:space="preserve">
+    <value>Mostly for plants</value>
+  </data>
+  <data name="PgPatcherHairFlow" xml:space="preserve">
+    <value>Add hair flow maps (Community Shaders only)</value>
+  </data>
+  <data name="PgPatcherBounds" xml:space="preserve">
+    <value>Recalculate bounds (PGPatcher 2.3 or later)</value>
+  </data>
+  <data name="PgPatcherBoundsTip" xml:space="preserve">
+    <value>Of patched meshes, and of the trees and grass using them</value>
+  </data>
+  <data name="PgPatcherMeshesHint" xml:space="preserve">
+    <value>One mesh path per line, such as meshes/armor/*. A * stands for any text.</value>
+  </data>
+  <data name="PgPatcherOnly" xml:space="preserve">
+    <value>Patch only these meshes (all when empty)</value>
+  </data>
+  <data name="PgPatcherNever" xml:space="preserve">
+    <value>Never patch these meshes</value>
+  </data>
+  <data name="PgPatcherOrderIntro" xml:space="preserve">
+    <value>PGPatcher uses the textures of the mod that wins in your mod order. Add an exception for a mod it should treat otherwise.</value>
+  </data>
+  <data name="PgPatcherAddMod" xml:space="preserve">
+    <value>_Add Exception</value>
+  </data>
+  <data name="PgPatcherRemoveMod" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="PgPatcherPickMod" xml:space="preserve">
+    <value>Pick a mod</value>
+  </data>
+  <data name="PgPatcherPlace" xml:space="preserve">
+    <value>How it is treated</value>
+  </data>
+  <data name="PgPatcherWins" xml:space="preserve">
+    <value>wins over</value>
+  </data>
+  <data name="PgPatcherLoses" xml:space="preserve">
+    <value>loses to</value>
+  </data>
+  <data name="PgPatcherIgnored" xml:space="preserve">
+    <value>is ignored</value>
+  </data>
+  <data name="PgPatcherModIncomplete" xml:space="preserve">
+    <value>Pick two different mods for each exception, or one to ignore</value>
+  </data>
+  <data name="PgPatcherModTwice" xml:space="preserve">
+    <value>{0} has more than one exception</value>
+  </data>
+  <data name="PgPatcherPickProgram" xml:space="preserve">
+    <value>Choose PGPatcher.exe</value>
+  </data>
+  <data name="PgPatcherOutfits" xml:space="preserve">
+    <value>Building outfits to patch…</value>
+  </data>
+  <data name="PgPatcherPreparing" xml:space="preserve">
+    <value>Preparing PGPatcher…</value>
+  </data>
+  <data name="PgPatcherPatching" xml:space="preserve">
+    <value>Patching meshes…</value>
+  </data>
+  <data name="PgPatcherTaking" xml:space="preserve">
+    <value>Adding the patched meshes to the mod…</value>
+  </data>
+  <data name="PgPatcherNoWine" xml:space="preserve">
+    <value>PGPatcher needs Wine. Install the Flatpak {0}</value>
+  </data>
+  <data name="PgPatcherNoBodySlide" xml:space="preserve">
+    <value>PGPatcher needs outfits that are not built yet. Build them from their BodySlide layer first</value>
+  </data>
+  <data name="PgPatcherRunning" xml:space="preserve">
+    <value>PGPatcher is already running from another PatchStudio</value>
+  </data>
+  <data name="PgPatcherStopped" xml:space="preserve">
+    <value>PGPatcher stopped before it was done</value>
+  </data>
+  <data name="PgPatcherNoRoom" xml:space="preserve">
+    <value>The drive is too full to patch meshes</value>
+  </data>
+  <data name="PgPatcherNoticeTitle" xml:space="preserve">
+    <value>Not Everything Was Patched</value>
+  </data>
+  <data name="PgPatcherNoticeIntro" xml:space="preserve">
+    <value>Patched files in the mod: {0}. PGPatcher reported, or was not shown:</value>
+  </data>
+  <data name="PgPatcherLeftOut" xml:space="preserve">
+    <value>{0}: left out, as PGPatcher does not run with it</value>
+  </data>
+  <data name="PgPatcherDetail" xml:space="preserve">
+    <value>Ran {0:g}, {1} files, {2} records</value>
+  </data>
+  <data name="PgPatcherOutOfDate" xml:space="preserve">
+    <value>Out of date</value>
+  </data>
+  <data name="PgPatcherSettingsChanged" xml:space="preserve">
+    <value>The layer's settings changed since</value>
+  </data>
+  <data name="PgPatcherOutfitsChanged" xml:space="preserve">
+    <value>The outfits below it changed since</value>
+  </data>
+  <data name="PgPatcherBroken" xml:space="preserve">
+    <value>Some patched files are gone from the mod</value>
+  </data>
+  <data name="PgPatcherEdited" xml:space="preserve">
+    <value>File changed</value>
+  </data>
+  <data name="PgPatcherHidden" xml:space="preserve">
+    <value>Below BodySlide</value>
+  </data>
+  <data name="PgPatcherHiddenReason" xml:space="preserve">
+    <value>Outfits of a BodySlide layer above are not patched. Move this layer above it</value>
   </data>
 </root>

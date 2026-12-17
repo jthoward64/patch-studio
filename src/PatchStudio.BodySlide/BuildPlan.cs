@@ -13,7 +13,8 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
 {
     /// <param name="data">What the modlist has.</param>
     /// <param name="layers">The enabled layers, lowest first.</param>
-    public static BuildPlan Of(BodySlideData data, IEnumerable<RulesLayer> layers)
+    /// <param name="files">The files a layer gives, as <see cref="Core.Patching.ProjectSession.FilesOf"/> tells; those it holds itself when null.</param>
+    public static BuildPlan Of(BodySlideData data, IEnumerable<RulesLayer> layers, Func<RulesLayer, LayerFiles>? files = null)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(layers);
@@ -28,7 +29,7 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
                 continue;
             }
             var preset = PresetOf(data, layer.Id, choices, problems);
-            var above = all.Skip(at + 1).SelectMany(l => l.Files.List.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var above = all.Skip(at + 1).Where(l => l.Outfits is null).SelectMany(l => (files?.Invoke(l) ?? l.Files).List.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var (output, outfit) in Chosen(data, layer.Id, choices, problems))
             {
                 builds[output] = outfit is { Mesh: not null } && preset is not null

@@ -1,0 +1,144 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using PatchStudio.Core.Projects;
+using PatchStudio.PgPatcher;
+using PatchStudio.Resources;
+using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.PgPatcher;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.Views.PgPatcher;
+using Shouldly;
+
+namespace PatchStudio.Tests.PgPatcher;
+
+/// <summary>PGPatcher layers from the Layers panel: set up, run into a mod of the project's, told when out of date, and why a run gave nothing. The program is
+/// a script.</summary>
+public sealed class PgPatcherRunnerTests
+{
+    [Fact]
+    public Task ALayerIsAddedPatchedAndTellsWhenItsSettingsChangeAndWhyARunFailed() => Headless.Run(async () =>
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "PGPatcher is a shell script");
+        using var game = new SkyrimMo2();
+        game.Files("Rocks", "meshes/rock.nif", "rock");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        project.Layers.OffersPgPatcher.ShouldBeTrue();
+        string? kept = null;
+        project.PgPatcher = new([]) { Programs = new(() => kept, p => kept = p), Cache = game.Tree.Path("cache"), Host = f => new ShellHost(f) };
+        project.BodySlideCache = game.Tree.Path("outfits");
+        var lighting = true;
+        using var setting = project.AskPgPatcher.Settings.RegisterHandler(context =>
+        {
+            context.Input.Options.Single(o => o.Option == MeshOption.FixMeshLighting).IsOn = lighting;
+            context.SetOutput(true);
+        });
+        using var picking = project.AskPgPatcher.Program.RegisterHandler(context => context.SetOutput(Script(game)));
+        using var making = project.BuiltMod.NewMod.RegisterHandler(context => context.SetOutput(true));
+        var told = new List<NoticeList>();
+        using var telling = project.ShowNotice.RegisterHandler(context =>
+        {
+            told.Add(context.Input);
+            context.SetOutput(System.Reactive.Unit.Default);
+        });
+        LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsPgPatcher);
+        LayerRow Row() => Found()!;
+        Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found()?.Build}; {string.Join("; ", project.Problems.Select(p => p.Text))}");
+
+        await project.Layers.AddPgPatcher.Execute().ToTask().ConfigureAwait(true);
+        await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
+        (Row().Retypes, Row().Reruns).ShouldBe((false, false));
+
+        await project.Layers.PatchMeshes.Execute(Row()).ToTask().ConfigureAwait(true);
+        await Tagged(null).ConfigureAwait(true);
+        kept.ShouldNotBeNull();
+        var mesh = game.Tree.Path("MO2/mods/Test/meshes/rock.nif");
+        (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("--autostart\n");
+        told.ShouldHaveSingleItem().Lines.ShouldBe(["Unable to process texture: a.dds"]);
+        Row().Below.ShouldNotBeNull();
+
+        lighting = false;
+        await project.Layers.SetPatching.Execute(Row()).ToTask().ConfigureAwait(true);
+        await Tagged(Strings.PgPatcherOutOfDate).ConfigureAwait(true);
+        Row().Build!.Reasons.ShouldBe(Strings.PgPatcherSettingsChanged);
+        game.Tree.File("refuse", "");
+        await project.Layers.PatchMeshes.Execute(Row()).ToTask().ConfigureAwait(true);
+        project.Problems.Select(p => p.Text).ShouldContain(t => t.Contains("no good", StringComparison.Ordinal));
+        File.Delete(game.Tree.Path("refuse"));
+
+        await project.Layers.PatchMeshes.Execute(Row()).ToTask().ConfigureAwait(true);
+        await Tagged(null).ConfigureAwait(true);
+        (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("--autostart-update\n");
+        await project.Layers.PatchFresh.Execute(Row()).ToTask().ConfigureAwait(true);
+        (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("--autostart\n");
+
+        await File.AppendAllTextAsync(kept!, "\n# another version", TestContext.Current.CancellationToken).ConfigureAwait(true);
+        project.Layers.Refresh();
+        await Ui.Until(() => Row().IsStale, "the new version told").ConfigureAwait(true);
+        await project.RerunStale.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !Row().IsStale, "the layer run again", () => Row().Stale ?? "").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task TheWindowKeepsWhatDiffersFromPgPatchersOwnAndAsksForWholeExceptions() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        var before = new MeshPatching { Only = ["meshes/a/*"], Mods = [new("Gone", ModPlace.Ignored)] };
+        var settings = new PgPatcherViewModel(["A", "B"], before);
+        settings.Patching.ShouldBe(before);
+        new PgPatcherViewModel([], MeshPatching.Default).Patching.ShouldBe(MeshPatching.Default);
+        var window = new PgPatcherWindow(settings);
+        window.Show();
+        var tabs = window.GetVisualDescendants().OfType<TabControl>().Single();
+        T Find<T>(string name)
+            where T : Control => window.GetVisualDescendants().OfType<T>().Single(c => c.Name == name);
+
+        await Ui.Until(() => window.GetVisualDescendants().OfType<CheckBox>().Count() == Enum.GetValues<MeshOption>().Length, "the switches").ConfigureAwait(true);
+        var boxes = window.GetVisualDescendants().OfType<CheckBox>().ToDictionary(c => (string)c.Content!);
+        boxes[Strings.PgPatcherUpgrade].IsEnabled.ShouldBeTrue();
+        boxes[Strings.PgPatcherParallax].IsChecked = false;
+        boxes[Strings.PgPatcherUpgrade].IsEnabled.ShouldBeFalse();
+        tabs.SelectedIndex = 1;
+        await Ui.Until(() => window.GetVisualDescendants().OfType<TextBox>().Any(t => t.Name == "Never"), "the meshes").ConfigureAwait(true);
+        Find<TextBox>("Never").Text.ShouldBe(string.Join('\n', MeshDefaults.Never));
+        Find<TextBox>("Never").Text = " b.nif \n\nB.nif\n";
+        Find<TextBox>("Only").Text = "";
+        tabs.SelectedIndex = 2;
+        await Ui.Until(() => window.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "AddMod"), "the exceptions").ConfigureAwait(true);
+        settings.AddMod.Execute().Subscribe();
+        Find<Button>("Use").IsEnabled.ShouldBeFalse();
+        Find<TextBlock>("Problem").Text.ShouldBe(Strings.PgPatcherModIncomplete);
+        (settings.Mods[1].Mod, settings.Mods[1].Other) = ("A", "A");
+        settings.CanSave.ShouldBeFalse();
+        settings.Mods[1].Other = "B";
+        Find<Button>("Use").IsEnabled.ShouldBeTrue();
+        settings.AddMod.Execute().Subscribe();
+        (settings.Mods[2].Mod, settings.Mods[2].Place) = ("A", settings.Mods[2].Places[2]);
+        settings.Problem.ShouldBe(Formats.Format(Formats.PgPatcherModTwice, "A"));
+        settings.Mods[2].Remove.Execute().Subscribe();
+
+        settings.Patching.ShouldBe(new MeshPatching
+        {
+            Options = new Dictionary<MeshOption, bool> { [MeshOption.Parallax] = false },
+            Never = ["b.nif"],
+            Mods = [new("Gone", ModPlace.Ignored), new("A", ModPlace.Above, "B")],
+        });
+        errors.Logged.ShouldBeEmpty();
+        window.Close();
+    });
+
+    // patches every mesh with how it was started, and waits on a dialog once done
+    private static string Script(SkyrimMo2 game) => game.Tree.File("apps/PGPatcher/PGPatcher.exe", $$"""
+        cd "$(dirname "$0")"
+        out=$(grep -o '"dir":"[^"]*"' cfg/settings.json | tail -1 | cut -d'"' -f4)
+        [ -e '{{game.Tree.Path("refuse")}}' ] && { echo "[2026-01-01 00:00:00.000] [critical] no good"; sleep 600; }
+        mkdir -p log "$out/meshes"; echo "$1" > "$out/meshes/rock.nif"
+        echo "[2026-01-01 00:00:00.000] [error] Unable to process texture: a.dds" >> log/PGPatcher.log
+        echo "[2026-01-01 00:00:00.000] [info] PGPatcher took 1 seconds to complete" >> log/PGPatcher.log
+        sleep 600
+        """);
+}

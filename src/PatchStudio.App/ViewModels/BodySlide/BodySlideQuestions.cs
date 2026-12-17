@@ -15,10 +15,4 @@ internal sealed record BodySlideQuestions(Interaction<NoticeList, Unit> Notice)
 
     /// <summary>Asks for BodySlide's program; null when the user does not go on.</summary>
     public Interaction<Unit, string?> Program { get; } = new();
-
-    /// <summary>Asks for a folder for the built files; null when the user does not go on.</summary>
-    public Interaction<Unit, string?> Folder { get; } = new();
-
-    /// <summary>Asks whether to make a mod for the built files.</summary>
-    public Interaction<Confirmation, bool> NewMod { get; } = new();
 }

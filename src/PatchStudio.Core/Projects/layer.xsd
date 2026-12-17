@@ -7,10 +7,11 @@ SPDX-License-Identifier: GPL-3.0-only
            targetNamespace="urn:patchstudio:project" elementFormDefault="qualified">
   <xs:import namespace="urn:patchstudio:types"/>
 
-  <!-- a layer: made by hand, holding its content, or generated, naming its run and the content the run gave, or of BodySlide, holding what is built -->
+  <!-- a layer: made by hand, holding its content, or generated, naming its run and the content the run gave, or of BodySlide, holding what is built; one of PGPatcher has its settings first -->
   <xs:element name="layer">
     <xs:complexType>
       <xs:sequence>
+        <xs:element name="pgPatcher" type="p:PgPatcher" minOccurs="0"/>
         <xs:choice>
           <xs:element name="run" type="p:Run"/>
           <xs:element name="bodySlide" type="p:BodySlide"/>
@@ -105,6 +106,46 @@ SPDX-License-Identifier: GPL-3.0-only
       </xs:element>
     </xs:sequence>
     <xs:attribute name="morphs" type="xs:boolean"/>
+  </xs:complexType>
+
+  <!-- how a PGPatcher layer patches meshes; what is not there is as PGPatcher has it -->
+  <xs:complexType name="PgPatcher">
+    <xs:sequence>
+      <xs:element name="option" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:NCName" use="required"/>
+          <xs:attribute name="on" type="xs:boolean" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="only" type="p:Meshes" minOccurs="0"/>
+      <xs:element name="never" type="p:Meshes" minOccurs="0"/>
+      <!-- a mod not taken in mod order -->
+      <xs:element name="mod" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+          <xs:attribute name="place" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="Above"/>
+                <xs:enumeration value="Below"/>
+                <xs:enumeration value="Ignored"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="other" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Meshes">
+    <xs:sequence>
+      <xs:element name="mesh" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="path" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
   </xs:complexType>
 
   <xs:complexType name="InFile">

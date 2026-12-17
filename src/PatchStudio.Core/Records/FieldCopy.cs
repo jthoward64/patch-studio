@@ -46,12 +46,20 @@ public static class FieldCopy
             {
                 continue;
             }
-            field.SetValue(mask, field.FieldType == typeof(bool) ? true : Activator.CreateInstance(Nullable.GetUnderlyingType(field.FieldType) ?? field.FieldType, true, true));
+            field.SetValue(mask, Whole(field.FieldType));
         }
         var crystal = maskType.GetMethod("GetCrystal")!.Invoke(mask, [])!;
         mixin.GetMethods().First(m => m.Name == "DeepCopyIn" && m.GetParameters() is [_, _, _, { ParameterType.Name: "TranslationCrystal" }])
             .Invoke(null, [record, source, null, crystal]);
     }
+
+    // a mask's value for all of a field: one for men and one for women where a record has both
+    private static object Whole(Type mask) =>
+        Nullable.GetUnderlyingType(mask) is { } inner ? Whole(inner)
+        : mask == typeof(bool) ? true
+        : mask.IsGenericType && mask.GetGenericTypeDefinition() == typeof(GenderedItem<>) && mask.GetGenericArguments() is [var part]
+            ? Activator.CreateInstance(mask, Whole(part), Whole(part))!
+        : Activator.CreateInstance(mask, true, true)!;
 
     // a mask entry: a bool for a plain field, an item with an overall verdict for one with parts
     private static bool Same(object? value) => value switch

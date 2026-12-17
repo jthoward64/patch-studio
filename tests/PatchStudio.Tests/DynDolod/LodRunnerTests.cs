@@ -139,6 +139,18 @@ public sealed class LodRunnerTests
         settings.Worlds.All.Execute().Subscribe();
         Find<Button>("Use").IsEffectivelyEnabled.ShouldBeTrue();
         settings.Settings.Worlds.ShouldBe(["One", "Two"]);
+
+        window.GetVisualDescendants().OfType<TabControl>().Single().SelectedIndex = 1;
+        await Ui.Until(() => window.GetVisualDescendants().OfType<RadioButton>().Any(), "the worlds").ConfigureAwait(true);
+        Find<RadioButton>("Custom").IsChecked.ShouldBe(true);
+        Find<ItemsControl>("Worlds").IsEffectivelyVisible.ShouldBeTrue();
+        Find<RadioButton>("Told").IsChecked = true;
+        Find<ItemsControl>("Worlds").IsEffectivelyVisible.ShouldBeFalse();
+        settings.Settings.Worlds.ShouldBeNull();
+        // the same worlds as the preset, but picked
+        settings.Worlds.Worlds.Single(w => w.Name == "Two").IsOn = false;
+        Find<RadioButton>("Custom").IsChecked = true;
+        settings.Settings.Worlds.ShouldBe(["One"]);
         errors.Logged.ShouldBeEmpty();
         window.Close();
     });

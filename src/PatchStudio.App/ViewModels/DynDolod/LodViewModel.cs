@@ -4,6 +4,7 @@
 using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Tools;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.DynDolod;
@@ -38,8 +39,8 @@ internal sealed class LodViewModel : ReactiveObject
             new("Low", Strings.LodLow), new("Medium", Strings.LodMedium), new("High", Strings.LodHigh),
         ];
         Quality = Qualities.FirstOrDefault(q => q.Quality == settings.Quality) ?? Qualities[0];
-        Options = [.. Switches.Select(s => new LodSwitchRow(s.Name, s.Tip, Value(s.Sets[0].Option) is { } value ? value == s.Sets[0].On : s.Default))];
-        Worlds = new(worlds, settings.Worlds ?? preset.On(worlds));
+        Options = [.. Switches.Select(s => new SwitchRow(s.Name, s.Tip, Value(s.Sets[0].Option) is { } value ? value == s.Sets[0].On : s.Default))];
+        Worlds = new(worlds, Strings.WorldsPreset, preset.On(worlds), settings.Worlds);
     }
 
     public IReadOnlyList<LodQualityRow> Qualities { get; }
@@ -50,9 +51,9 @@ internal sealed class LodViewModel : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public IReadOnlyList<LodSwitchRow> Options { get; }
+    public IReadOnlyList<SwitchRow> Options { get; }
 
-    public LodWorldList Worlds { get; }
+    public WorldChoice Worlds { get; }
 
     /// <summary>What it comes to; what the user set up in DynDOLOD itself stays.</summary>
     public LodSettings Settings
@@ -69,13 +70,11 @@ internal sealed class LodViewModel : ReactiveObject
                     options[option] = value;
                 }
             }
-            var now = _before with { Quality = Quality.Quality, Options = options, Worlds = Chosen() };
+            var now = _before with { Quality = Quality.Quality, Options = options, Worlds = Worlds.Custom };
             // the rules are those of the quality, candles and glow they were loaded for
             return now.LoadsAs(_before) ? now : now with { Rules = null };
         }
     }
-
-    private IReadOnlyList<string>? Chosen() => Worlds.On is var on && on.SequenceEqual(_preset.On(Worlds.Worlds.Select(w => w.Name))) ? null : on;
 
     private string? Value(string option) => _before.Options.GetValueOrDefault(option) ?? _preset.Options.GetValueOrDefault(option);
 }

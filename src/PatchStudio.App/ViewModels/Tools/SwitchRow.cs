@@ -3,13 +3,13 @@
 
 using ReactiveUI.Reactive;
 
-namespace PatchStudio.ViewModels.DynDolod;
+namespace PatchStudio.ViewModels.Tools;
 
 /// <summary>A world or an option that is on or off.</summary>
 /// <param name="name">What it is called.</param>
 /// <param name="tip">What it does or needs; null when its name says it.</param>
 /// <param name="on">Whether it starts on.</param>
-internal sealed class LodSwitchRow(string name, string? tip, bool on) : ReactiveObject
+internal sealed class SwitchRow(string name, string? tip, bool on) : ReactiveObject
 {
     public string Name => name;
 

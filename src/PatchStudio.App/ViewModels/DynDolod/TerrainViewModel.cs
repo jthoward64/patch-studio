@@ -4,6 +4,7 @@
 using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Tools;
 
 namespace PatchStudio.ViewModels.DynDolod;
 
@@ -28,15 +29,15 @@ internal sealed class TerrainViewModel
         _before = settings;
         Levels = [.. TerrainOptions.Levels.Select(l => new TerrainLevelRow(l, option => Value(TerrainOptions.Of(option, l))))];
         _were = [.. Switches.Select(s => s.Options.All(o => Value(o) == s.On))];
-        Options = [.. Switches.Zip(_were, (s, on) => new LodSwitchRow(s.Name, s.Tip, on))];
-        Worlds = new(worlds, settings.Worlds ?? worlds);
+        Options = [.. Switches.Zip(_were, (s, on) => new SwitchRow(s.Name, s.Tip, on))];
+        Worlds = new(worlds, Strings.WorldsAll, worlds, settings.Worlds);
     }
 
     public IReadOnlyList<TerrainLevelRow> Levels { get; }
 
-    public IReadOnlyList<LodSwitchRow> Options { get; }
+    public IReadOnlyList<SwitchRow> Options { get; }
 
-    public LodWorldList Worlds { get; }
+    public WorldChoice Worlds { get; }
 
     /// <summary>What it comes to; what the user set up in xLODGen itself stays.</summary>
     public TerrainSettings Settings
@@ -55,7 +56,7 @@ internal sealed class TerrainViewModel
                     options[option] = value;
                 }
             }
-            return new() { Options = options, Worlds = Worlds.Worlds.All(w => w.IsOn) ? null : Worlds.On };
+            return new() { Options = options, Worlds = Worlds.Custom };
         }
     }
 

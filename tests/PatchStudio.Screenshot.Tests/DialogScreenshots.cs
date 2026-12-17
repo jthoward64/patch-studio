@@ -234,6 +234,9 @@ public sealed class DialogScreenshots
             await Ui.Until(() => window.IsVisible, "the page").ConfigureAwait(true);
             Shots.Save(window, $"dyndolod-{page}-{theme}");
         }
+        settings.Worlds.IsCustom = true;
+        await Ui.Until(() => window.IsVisible, "the worlds").ConfigureAwait(true);
+        Shots.Save(window, $"dyndolod-custom-{theme}");
         window.Close();
         var question = new LodQuestionWindow(new LodQuestion(
             "TexGen", "Found stitched object LOD textures from earlier TexGen generation installed in game folder.\n\nIt is recommended to uninstall them first.", ["Ignore", "Exit TexGen"]))
@@ -261,6 +264,9 @@ public sealed class DialogScreenshots
             await Ui.Until(() => window.IsVisible, "the page").ConfigureAwait(true);
             Shots.Save(window, $"xlodgen-{page}-{theme}");
         }
+        settings.Worlds.IsCustom = true;
+        await Ui.Until(() => window.IsVisible, "the worlds").ConfigureAwait(true);
+        Shots.Save(window, $"xlodgen-custom-{theme}");
         window.Close();
     });
 

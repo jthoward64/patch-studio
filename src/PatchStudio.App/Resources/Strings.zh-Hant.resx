@@ -5109,6 +5109,15 @@
   <data name="LodNone" xml:space="preserve">
     <value>全不選(_N)</value>
   </data>
+  <data name="WorldsCustom" xml:space="preserve">
+    <value>自訂(_U)</value>
+  </data>
+  <data name="WorldsAll" xml:space="preserve">
+    <value>所有世界(_L)</value>
+  </data>
+  <data name="WorldsPreset" xml:space="preserve">
+    <value>沿用預設(_P)</value>
+  </data>
   <data name="LodPickProgram" xml:space="preserve">
     <value>選擇 DynDOLODx64.exe</value>
   </data>

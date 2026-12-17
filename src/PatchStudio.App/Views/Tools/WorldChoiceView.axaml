@@ -5,18 +5,22 @@ SPDX-License-Identifier: GPL-3.0-only
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="using:PatchStudio.Resources"
-             xmlns:vm="using:PatchStudio.ViewModels.DynDolod"
-             x:Class="PatchStudio.Views.DynDolod.LodWorldsView"
-             x:DataType="vm:LodWorldList">
+             xmlns:vm="using:PatchStudio.ViewModels.Tools"
+             x:Class="PatchStudio.Views.Tools.WorldChoiceView"
+             x:DataType="vm:WorldChoice">
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,0,0,8">
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
+      <RadioButton Name="Told" GroupName="Worlds" Content="{Binding Source}" IsChecked="{Binding IsTold}" />
+      <RadioButton Name="Custom" GroupName="Worlds" Content="{x:Static res:Strings.WorldsCustom}" IsChecked="{Binding IsCustom}" />
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,0,0,8" IsVisible="{Binding IsCustom}">
       <Button Name="All" Content="{x:Static res:Strings.LodAll}" Command="{Binding All}" />
       <Button Name="None" Content="{x:Static res:Strings.LodNone}" Command="{Binding None}" />
     </StackPanel>
-    <ScrollViewer>
+    <ScrollViewer IsVisible="{Binding IsCustom}">
       <ItemsControl Name="Worlds" ItemsSource="{Binding Worlds}">
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:LodSwitchRow">
+          <DataTemplate x:DataType="vm:SwitchRow">
             <CheckBox IsChecked="{Binding IsOn}"><TextBlock Text="{Binding Name}" /></CheckBox>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

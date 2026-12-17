@@ -33,6 +33,7 @@ public sealed class TerrainRunnerTests
         project.DynDolod = new([]) { Terrain = new(() => kept, p => kept = p), Cache = game.Tree.Path("cache"), Host = f => new ShellHost(f) };
         using var setting = project.AskDynDolod.Terrain.RegisterHandler(context =>
         {
+            context.Input.Worlds.IsCustom = true;
             context.Input.Worlds.Worlds.Single(w => w.Name == "Other").IsOn = false;
             context.SetOutput(true);
         });
@@ -89,6 +90,9 @@ public sealed class TerrainRunnerTests
 
         settings.Worlds.None.Execute().Subscribe();
         window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Use").IsEffectivelyEnabled.ShouldBeFalse();
+        settings.Worlds.IsTold = true;
+        window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Use").IsEffectivelyEnabled.ShouldBeTrue();
+        settings.Settings.Worlds.ShouldBeNull();
         errors.Logged.ShouldBeEmpty();
         window.Close();
     });

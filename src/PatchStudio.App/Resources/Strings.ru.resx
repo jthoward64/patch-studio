@@ -5109,6 +5109,15 @@
   <data name="LodNone" xml:space="preserve">
     <value>С_нять выбор</value>
   </data>
+  <data name="WorldsCustom" xml:space="preserve">
+    <value>Св_ой выбор</value>
+  </data>
+  <data name="WorldsAll" xml:space="preserve">
+    <value>Все м_иры</value>
+  </data>
+  <data name="WorldsPreset" xml:space="preserve">
+    <value>_Как в наборе настроек</value>
+  </data>
   <data name="LodPickProgram" xml:space="preserve">
     <value>Выберите DynDOLODx64.exe</value>
   </data>

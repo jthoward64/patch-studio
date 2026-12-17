@@ -5160,6 +5160,15 @@
   <data name="LodNone" xml:space="preserve">
     <value>Select _None</value>
   </data>
+  <data name="WorldsCustom" xml:space="preserve">
+    <value>C_ustom</value>
+  </data>
+  <data name="WorldsAll" xml:space="preserve">
+    <value>A_ll worlds</value>
+  </data>
+  <data name="WorldsPreset" xml:space="preserve">
+    <value>As in the _preset</value>
+  </data>
   <data name="LodPickProgram" xml:space="preserve">
     <value>Choose DynDOLODx64.exe</value>
   </data>

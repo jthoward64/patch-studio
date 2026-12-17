@@ -5109,6 +5109,15 @@
   <data name="LodNone" xml:space="preserve">
     <value>選択を解除(_N)</value>
   </data>
+  <data name="WorldsCustom" xml:space="preserve">
+    <value>カスタム(_U)</value>
+  </data>
+  <data name="WorldsAll" xml:space="preserve">
+    <value>すべてのワールド(_L)</value>
+  </data>
+  <data name="WorldsPreset" xml:space="preserve">
+    <value>プリセットのまま(_P)</value>
+  </data>
   <data name="LodPickProgram" xml:space="preserve">
     <value>DynDOLODx64.exe を選択</value>
   </data>

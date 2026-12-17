@@ -166,12 +166,30 @@
     <value>建議的原版關鍵字</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>依據物品資料與名稱產生的重量等級、欄位、武器類型與商人關鍵字</value>
+    <value>依據物品資料與名稱產生的重量等級、欄位、武器類型、商人與保暖關鍵字</value>
   </data>
   <data name="MaterialName" xml:space="preserve">
     <value>依名稱定材質</value>
   </data>
   <data name="MaterialDescription" xml:space="preserve">
     <value>護甲或武器名稱中所指材質的材質關鍵字</value>
+  </data>
+  <data name="ReasonWarmMaterial" xml:space="preserve">
+    <value>{0} 是保暖材質</value>
+  </data>
+  <data name="ReasonHooded" xml:space="preserve">
+    <value>附兜帽</value>
+  </data>
+  <data name="ReasonBodyArmor" xml:space="preserve">
+    <value>身體護甲</value>
+  </data>
+  <data name="RegionArms" xml:space="preserve">
+    <value>手臂</value>
+  </data>
+  <data name="MeshShapeName" xml:space="preserve">
+    <value>寒冷護甲</value>
+  </data>
+  <data name="MeshShapeDescription" xml:space="preserve">
+    <value>為露出手臂的身體護甲加上寒冷關鍵字</value>
   </data>
 </root>

@@ -166,12 +166,30 @@
     <value>バニラkeywordの提案</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>アイテムのデータと名前から得られる、重量クラス、スロット、武器タイプ、ベンダーのキーワード</value>
+    <value>アイテムのデータと名前から得られる、重量クラス、スロット、武器タイプ、ベンダー、暖かさのキーワード</value>
   </data>
   <data name="MaterialName" xml:space="preserve">
     <value>名前から素材</value>
   </data>
   <data name="MaterialDescription" xml:space="preserve">
     <value>アーマーや武器の名前が示す素材の素材キーワード</value>
+  </data>
+  <data name="ReasonWarmMaterial" xml:space="preserve">
+    <value>{0}は暖かい素材</value>
+  </data>
+  <data name="ReasonHooded" xml:space="preserve">
+    <value>フード付き</value>
+  </data>
+  <data name="ReasonBodyArmor" xml:space="preserve">
+    <value>胴体アーマー</value>
+  </data>
+  <data name="RegionArms" xml:space="preserve">
+    <value>腕</value>
+  </data>
+  <data name="MeshShapeName" xml:space="preserve">
+    <value>寒いアーマー</value>
+  </data>
+  <data name="MeshShapeDescription" xml:space="preserve">
+    <value>腕が露出する胴体アーマーに寒さのキーワード</value>
   </data>
 </root>

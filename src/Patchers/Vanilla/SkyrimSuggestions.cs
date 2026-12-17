@@ -47,12 +47,16 @@ internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<Ke
     protected override IEnumerable<string> EditorIds =>
     [
         .. Weights, .. BySlot.SelectMany(s => new[] { s.Armor, s.Clothing }), .. Jewelry.Select(j => j.Keyword), .. Vendors,
-        .. Kinds.Select(k => k.Keyword), "WeapTypeWarhammer",
+        .. Kinds.Select(k => k.Keyword), "WeapTypeWarhammer", Warmth.Warm,
     ];
 
     protected override IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record, bool running) => record.Record switch
     {
-        IArmorGetter armor => Armor(armor, (BipedObjectFlag)BipedSlotFlags.Of(record.BipedSlots ?? new HashSet<int>())),
+        IArmorGetter armor =>
+        [
+            .. Armor(armor, (BipedObjectFlag)BipedSlotFlags.Of(record.BipedSlots ?? new HashSet<int>())),
+            .. Warmth.WarmBy(record) is { } reason ? [(Warmth.Warm, reason)] : Array.Empty<(string, string)>(),
+        ],
         IWeaponGetter weapon => Weapon(weapon, record.Name),
         _ => [],
     };

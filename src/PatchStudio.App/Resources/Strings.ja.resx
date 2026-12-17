@@ -4569,4 +4569,28 @@
   <data name="ExportPlanFiles" xml:space="preserve">
     <value>レイヤーのファイル：{0}件</value>
   </data>
+  <data name="ModlistChecking" xml:space="preserve">
+    <value>modlist の変更を確認中…</value>
+  </data>
+  <data name="ModlistChangedTitle" xml:space="preserve">
+    <value>modlist が変更されました</value>
+  </data>
+  <data name="ModlistChangedIntro" xml:space="preserve">
+    <value>このプロジェクトを開いた後に modlist が変更されました。{0} は開いたときの modlist で実行されます。変更を反映するには、プロジェクトを保存して開き直してください。</value>
+  </data>
+  <data name="ModlistChangedMod" xml:space="preserve">
+    <value>mod：{0}</value>
+  </data>
+  <data name="ModlistChangedModOrder" xml:space="preserve">
+    <value>mod の順序</value>
+  </data>
+  <data name="ModlistChangedPlugin" xml:space="preserve">
+    <value>plugin：{0}</value>
+  </data>
+  <data name="ModlistChangedLoadOrder" xml:space="preserve">
+    <value>ロード順</value>
+  </data>
+  <data name="ModlistChangedFiles" xml:space="preserve">
+    <value>その他のファイル：{0}件</value>
+  </data>
 </root>

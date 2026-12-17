@@ -4569,4 +4569,28 @@
   <data name="ExportPlanFiles" xml:space="preserve">
     <value>Fichiers des calques : {0}</value>
   </data>
+  <data name="ModlistChecking" xml:space="preserve">
+    <value>Recherche de changements dans la liste de mods…</value>
+  </data>
+  <data name="ModlistChangedTitle" xml:space="preserve">
+    <value>Liste de mods modifiée</value>
+  </data>
+  <data name="ModlistChangedIntro" xml:space="preserve">
+    <value>La liste de mods a changé depuis l’ouverture de ce projet. {0} s’exécutera avec la liste de mods telle qu’elle était alors. Pour utiliser les changements, enregistrez le projet et rouvrez-le.</value>
+  </data>
+  <data name="ModlistChangedMod" xml:space="preserve">
+    <value>Mod : {0}</value>
+  </data>
+  <data name="ModlistChangedModOrder" xml:space="preserve">
+    <value>Ordre des mods</value>
+  </data>
+  <data name="ModlistChangedPlugin" xml:space="preserve">
+    <value>Plugin : {0}</value>
+  </data>
+  <data name="ModlistChangedLoadOrder" xml:space="preserve">
+    <value>Ordre de chargement</value>
+  </data>
+  <data name="ModlistChangedFiles" xml:space="preserve">
+    <value>Autres fichiers : {0}</value>
+  </data>
 </root>

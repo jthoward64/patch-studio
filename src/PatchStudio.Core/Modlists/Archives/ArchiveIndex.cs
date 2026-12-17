@@ -34,13 +34,17 @@ public sealed class ArchiveIndex
     public static ArchiveIndex Build(DataSource source, DataFileIndex loose, PluginLoadOrder order) =>
         Build(LoadedArchives.Select(source, loose, order), archive => ArchiveContents.List(source.Release, archive));
 
-    /// <summary>The index of a source with fewer mods than this one's: this one when the same archives load, else built again.</summary>
-    public ArchiveIndex For(DataSource subset, DataFileIndex loose, PluginLoadOrder order)
+    /// <summary>The index of another source: this one when the same archives load unchanged, else built again.</summary>
+    /// <param name="other">The source.</param>
+    /// <param name="loose">Its loose files.</param>
+    /// <param name="order">Its load order.</param>
+    /// <param name="changed">Where the files are that changed since this index read them; null for none.</param>
+    public ArchiveIndex For(DataSource other, DataFileIndex loose, PluginLoadOrder order, IReadOnlySet<string>? changed = null)
     {
-        var loaded = LoadedArchives.Select(subset, loose, order);
-        return loaded.Select(a => a.FullPath).SequenceEqual(Archives.Select(a => a.FullPath), StringComparer.Ordinal)
+        var loaded = LoadedArchives.Select(other, loose, order);
+        return loaded.Select(a => a.FullPath).SequenceEqual(Archives.Select(a => a.FullPath), StringComparer.Ordinal) && !loaded.Any(a => changed?.Contains(a.FullPath) is true)
             ? this
-            : Build(loaded, archive => ArchiveContents.List(subset.Release, archive));
+            : Build(loaded, archive => ArchiveContents.List(other.Release, archive));
     }
 
     /// <param name="archives">Lowest priority first.</param>

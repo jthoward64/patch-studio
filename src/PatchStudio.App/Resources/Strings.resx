@@ -4620,4 +4620,28 @@
   <data name="ExportPlanFiles" xml:space="preserve">
     <value>Files from layers: {0}</value>
   </data>
+  <data name="ModlistChecking" xml:space="preserve">
+    <value>Checking the modlist for changes…</value>
+  </data>
+  <data name="ModlistChangedTitle" xml:space="preserve">
+    <value>Modlist Changed</value>
+  </data>
+  <data name="ModlistChangedIntro" xml:space="preserve">
+    <value>The modlist changed since this project was opened. {0} will run on the modlist as it was then. To use the changes, save the project and open it again.</value>
+  </data>
+  <data name="ModlistChangedMod" xml:space="preserve">
+    <value>Mod: {0}</value>
+  </data>
+  <data name="ModlistChangedModOrder" xml:space="preserve">
+    <value>Mod order</value>
+  </data>
+  <data name="ModlistChangedPlugin" xml:space="preserve">
+    <value>Plugin: {0}</value>
+  </data>
+  <data name="ModlistChangedLoadOrder" xml:space="preserve">
+    <value>Load order</value>
+  </data>
+  <data name="ModlistChangedFiles" xml:space="preserve">
+    <value>Other files: {0}</value>
+  </data>
 </root>

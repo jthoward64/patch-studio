@@ -24,15 +24,18 @@ public sealed class PluginLoadOrder
     /// <summary>Implicit masters, then Creation Club plugins, then <c>plugins.txt</c>; each plugin needs its masters active above it.</summary>
     public static PluginLoadOrder Build(DataSource source, DataFileIndex index) => Build(source, index, null);
 
-    /// <summary>The load order of a source with fewer mods than this one's, each plugin's masters read only where this order had not read its file.</summary>
-    public PluginLoadOrder For(DataSource subset, DataFileIndex index)
+    /// <summary>The load order of another source, each plugin's masters read only where this order had not read its file.</summary>
+    /// <param name="other">The source.</param>
+    /// <param name="index">Its files.</param>
+    /// <param name="changed">Where the files are that changed since this order read them; null for none.</param>
+    public PluginLoadOrder For(DataSource other, DataFileIndex index, IReadOnlySet<string>? changed = null)
     {
         Dictionary<string, IReadOnlyList<ModKey>?> read = [with(StringComparer.Ordinal)];
-        foreach (var plugin in Plugins.Where(p => p.File is not null))
+        foreach (var plugin in Plugins.Where(p => p.File is { } file && changed?.Contains(file.FullPath) is not true))
         {
             read[plugin.File!.Value.FullPath] = plugin.Problem == PluginProblem.Unreadable ? null : plugin.Masters;
         }
-        return Build(subset, index, read);
+        return Build(other, index, read);
     }
 
     // read: masters already read, by the plugin file's full path; null for one that did not read

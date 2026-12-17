@@ -4569,4 +4569,28 @@
   <data name="ExportPlanFiles" xml:space="preserve">
     <value>Dateien aus Ebenen: {0}</value>
   </data>
+  <data name="ModlistChecking" xml:space="preserve">
+    <value>Modliste wird auf Änderungen geprüft…</value>
+  </data>
+  <data name="ModlistChangedTitle" xml:space="preserve">
+    <value>Modliste geändert</value>
+  </data>
+  <data name="ModlistChangedIntro" xml:space="preserve">
+    <value>Die Modliste hat sich geändert, seit dieses Projekt geöffnet wurde. {0} wird mit der Modliste von damals ausgeführt. Um die Änderungen zu verwenden, speichern Sie das Projekt und öffnen Sie es erneut.</value>
+  </data>
+  <data name="ModlistChangedMod" xml:space="preserve">
+    <value>Mod: {0}</value>
+  </data>
+  <data name="ModlistChangedModOrder" xml:space="preserve">
+    <value>Mod-Reihenfolge</value>
+  </data>
+  <data name="ModlistChangedPlugin" xml:space="preserve">
+    <value>Plugin: {0}</value>
+  </data>
+  <data name="ModlistChangedLoadOrder" xml:space="preserve">
+    <value>Ladereihenfolge</value>
+  </data>
+  <data name="ModlistChangedFiles" xml:space="preserve">
+    <value>Andere Dateien: {0}</value>
+  </data>
 </root>

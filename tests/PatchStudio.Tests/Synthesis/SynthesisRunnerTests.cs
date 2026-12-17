@@ -86,11 +86,21 @@ public sealed class SynthesisRunnerTests
 
         (seen, factor) = ("\"Factor\": 3", "5.0");
         asked = null;
+        game.Files("Armory", "meshes/added.nif", "added");
+        notices.Clear();
         await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
 
         asked.ShouldNotBeNull().Text.ShouldContain("\"Factor\": 5.0");
         await Ui.Until(() => session.Replay.AllOn[cuirass.FormKey].Any(e => e.Edit.Change == new SetField(RecordField.Weight, 50)), "the layer run again").ConfigureAwait(true);
         session.Project.Layers.Count.ShouldBe(2);
+        notices.Select(n => n.Title).ShouldBe([Strings.ModlistChangedTitle, Strings.ToolChangedTitle]);
+        (notices[0].Intro, notices[0].Lines.ShouldHaveSingleItem()).ShouldBe((Formats.Format(Formats.ModlistChangedIntro, "SynthesisFixture"), Formats.Format(Formats.ModlistChangedFiles, 1)));
+
+        // the same changes are told once
+        notices.Clear();
+        seen = "\"Factor\": 5";
+        await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
+        notices.Select(n => n.Title).ShouldBe([Strings.ToolChangedTitle]);
     });
 
     [Fact]

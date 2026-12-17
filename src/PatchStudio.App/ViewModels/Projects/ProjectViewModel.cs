@@ -94,7 +94,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
         _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, (layer, step) => RerunIntoAsync(layer, step), _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems);
         _synthesis = new Synthesis.SynthesisRunner(
-            () => Session, new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems), c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
+            () => Session, new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, new Tools.ModlistWatch(() => modlist!.Open().Source, ShowNotice)), c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RerunStale = ReactiveCommand.CreateFromTask(RerunStaleAsync, canStart);

@@ -19,12 +19,14 @@ namespace PatchStudio.ViewModels.Tools;
 /// <param name="working">Where the work reports how far it is, and null once it ends.</param>
 /// <param name="notice">Tells of the modlist's own files a run changed, and of those it deleted that the modlist keeps.</param>
 /// <param name="problems">Shows what went wrong.</param>
+/// <param name="watch">Tells when the modlist changed since the project was opened.</param>
 internal sealed class ToolLayers(
     Func<GeneratedStep, Task> generate,
     Func<string, GeneratedStep, bool, Task<bool>> rerun,
     IObserver<BusyWork?> working,
     Interaction<NoticeList, System.Reactive.Unit> notice,
-    Action<string[]> problems)
+    Action<string[]> problems,
+    ModlistWatch watch)
 {
     /// <summary>Sets a tool up and runs it into a new layer, or again into its own.</summary>
     /// <param name="session">The project.</param>
@@ -46,6 +48,7 @@ internal sealed class ToolLayers(
             {
                 return;
             }
+            await watch.TellAsync(session, name, work).ConfigureAwait(true);
             work.Say(Formats.Format(Formats.ToolRunning, name));
             var runner = new ToolRunner(session, cache);
             var output = await Task.Run(() => runner.Run(ready, again, c => changed = c, cancel.Token), cancel.Token).ConfigureAwait(true);

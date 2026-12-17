@@ -15,15 +15,16 @@ public sealed class GameData
 {
     private readonly ConcurrentDictionary<string, Lazy<IGameArchive>> _openArchives = [with(StringComparer.Ordinal)];
     // by the file read from, taken before its first open, so a file changed after that never matches what was read
-    private readonly ConcurrentDictionary<string, FileStamp?> _stamps = [with(StringComparer.Ordinal)];
+    private readonly ConcurrentDictionary<string, FileStamp?> _stamps;
     private readonly Lazy<DataFolderTree> _tree;
     private readonly Lazy<DataFileSystem> _fileSystem;
     private readonly Lazy<Mutagen.Bethesda.Strings.Language> _language;
     private readonly Lazy<Reading.PluginGroups> _pluginGroups;
 
-    private GameData(DataSource source, DataFileIndex loose, PluginLoadOrder loadOrder, ArchiveIndex archives)
+    private GameData(DataSource source, DataFileIndex loose, PluginLoadOrder loadOrder, ArchiveIndex archives, ConcurrentDictionary<string, FileStamp?> stamps)
     {
         Source = source;
+        _stamps = stamps;
         Loose = loose;
         LoadOrder = loadOrder;
         Archives = archives;
@@ -64,13 +65,40 @@ public sealed class GameData
     {
         progress?.Report(OpenStage.ScanningFiles);
         var loose = DataFileIndex.Build(source);
+        var stamps = PluginsAndArchives(loose);
         progress?.Report(OpenStage.ReadingLoadOrder);
         var loadOrder = PluginLoadOrder.Build(source, loose);
         progress?.Report(OpenStage.IndexingArchives);
         var archives = ArchiveIndex.Build(source, loose, loadOrder);
         Logged(source, loose, loadOrder, archives);
-        return new GameData(source, loose, loadOrder, archives);
+        return new GameData(source, loose, loadOrder, archives, stamps);
     }
+
+    /// <summary>The modlist read again as it is now, from what this one read of the plugins and archives that did not change.</summary>
+    /// <param name="source">Where the modlist's files are now.</param>
+    public GameData ReadAgain(DataSource source)
+    {
+        var loose = DataFileIndex.Build(source);
+        var stamps = PluginsAndArchives(loose);
+        var changed = ChangedFiles();
+        var loadOrder = LoadOrder.For(source, loose, changed);
+        var archives = Archives.For(source, loose, loadOrder, changed);
+        Logged(source, loose, loadOrder, archives);
+        return new GameData(source, loose, loadOrder, archives, stamps);
+    }
+
+    /// <summary>Where the files are on disk that are no longer as they were when first read, of those read so far, every plugin and archive among them.</summary>
+    internal IReadOnlySet<string> ChangedFiles() =>
+        _stamps.AsParallel().Where(s => FileStamp.Of(s.Key) != s.Value).Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
+
+    // the files the load order is read from, stamped before they are
+    private static ConcurrentDictionary<string, FileStamp?> PluginsAndArchives(DataFileIndex loose)
+    {
+        var files = loose.Files.Where(f => !f.Path.Contains('/', StringComparison.Ordinal) && Read.Contains(Path.GetExtension(f.Path))).Select(f => f.FullPath);
+        return new(files.AsParallel().Select(f => KeyValuePair.Create(f, FileStamp.Of(f))), StringComparer.Ordinal);
+    }
+
+    private static readonly HashSet<string> Read = [with(StringComparer.OrdinalIgnoreCase), ".esm", ".esp", ".esl", ".bsa", ".ba2"];
 
     /// <summary>The same data without the named mods, from what this one scanned and read: its loose files, its plugins' masters and, while the same
     /// archives load, their contents.</summary>
@@ -81,7 +109,7 @@ public sealed class GameData
         var loadOrder = LoadOrder.For(source, loose);
         var archives = Archives.For(source, loose, loadOrder);
         Logged(source, loose, loadOrder, archives);
-        return new GameData(source, loose, loadOrder, archives);
+        return new GameData(source, loose, loadOrder, archives, _stamps);
     }
 
     private static void Logged(DataSource source, DataFileIndex loose, PluginLoadOrder loadOrder, ArchiveIndex archives)

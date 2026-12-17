@@ -4569,4 +4569,28 @@
   <data name="ExportPlanFiles" xml:space="preserve">
     <value>Файлов из слоёв: {0}</value>
   </data>
+  <data name="ModlistChecking" xml:space="preserve">
+    <value>Проверка изменений в списке модов…</value>
+  </data>
+  <data name="ModlistChangedTitle" xml:space="preserve">
+    <value>Список модов изменён</value>
+  </data>
+  <data name="ModlistChangedIntro" xml:space="preserve">
+    <value>Список модов изменился после открытия этого проекта. {0} будет работать со списком модов, каким он был тогда. Чтобы учесть изменения, сохраните проект и откройте его снова.</value>
+  </data>
+  <data name="ModlistChangedMod" xml:space="preserve">
+    <value>Мод: {0}</value>
+  </data>
+  <data name="ModlistChangedModOrder" xml:space="preserve">
+    <value>Порядок модов</value>
+  </data>
+  <data name="ModlistChangedPlugin" xml:space="preserve">
+    <value>Plugin: {0}</value>
+  </data>
+  <data name="ModlistChangedLoadOrder" xml:space="preserve">
+    <value>Порядок загрузки</value>
+  </data>
+  <data name="ModlistChangedFiles" xml:space="preserve">
+    <value>Другие файлы: {0}</value>
+  </data>
 </root>

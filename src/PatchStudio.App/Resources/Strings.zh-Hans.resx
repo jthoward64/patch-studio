@@ -4569,4 +4569,28 @@
   <data name="ExportPlanFiles" xml:space="preserve">
     <value>来自图层的文件：{0} 个</value>
   </data>
+  <data name="ModlistChecking" xml:space="preserve">
+    <value>正在检查 modlist 是否有更改…</value>
+  </data>
+  <data name="ModlistChangedTitle" xml:space="preserve">
+    <value>modlist 已更改</value>
+  </data>
+  <data name="ModlistChangedIntro" xml:space="preserve">
+    <value>打开此项目后，modlist 已更改。{0} 将使用打开时的 modlist 运行。要使用这些更改，请保存项目并重新打开。</value>
+  </data>
+  <data name="ModlistChangedMod" xml:space="preserve">
+    <value>mod：{0}</value>
+  </data>
+  <data name="ModlistChangedModOrder" xml:space="preserve">
+    <value>mod 顺序</value>
+  </data>
+  <data name="ModlistChangedPlugin" xml:space="preserve">
+    <value>plugin：{0}</value>
+  </data>
+  <data name="ModlistChangedLoadOrder" xml:space="preserve">
+    <value>加载顺序</value>
+  </data>
+  <data name="ModlistChangedFiles" xml:space="preserve">
+    <value>其他文件：{0} 个</value>
+  </data>
 </root>

@@ -47,16 +47,18 @@ public sealed class ProjectSession
         // Mutagen's first mod of a game takes a second to set up, which needs nothing from the data
         _ = Task.Run(() => RecordKinds.For(source.Release));
         var stages = new OpenStageLog(progress, Log.For("Opening"));
-        var data = GameData.Load(source, stages);
-        var installed = InstalledOutput.Find(data, project.OutputName(EspWriter.Id), project.Id);
-        if (installed is not null)
-        {
-            data = data.Excluding(installed.Mods);
-        }
+        var (data, installed) = WithoutOutput(GameData.Load(source, stages), project);
         var session = new ProjectSession(data, project, patchers, stages, options, working, installed);
         stages.Done();
         return session;
     }
+
+    /// <summary>Reads the modlist again and says how it differs from what the project was opened on, the project's own export aside.</summary>
+    /// <param name="now">Where the modlist's files are now.</param>
+    public ModlistChanges ChangesIn(DataSource now) => ModlistChanges.Between(Modlist.Data, WithoutOutput(Modlist.Data.ReadAgain(now), Project).Data);
+
+    private static (GameData Data, InstalledOutput? Output) WithoutOutput(GameData data, Project project) =>
+        InstalledOutput.Find(data, project.OutputName(EspWriter.Id), project.Id) is { } installed ? (data.Excluding(installed.Mods), installed) : (data, null);
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="project">The project as saved.</param>

@@ -4569,4 +4569,28 @@
   <data name="ExportPlanFiles" xml:space="preserve">
     <value>Archivos de capas: {0}</value>
   </data>
+  <data name="ModlistChecking" xml:space="preserve">
+    <value>Comprobando si cambió la lista de mods…</value>
+  </data>
+  <data name="ModlistChangedTitle" xml:space="preserve">
+    <value>Lista de mods cambiada</value>
+  </data>
+  <data name="ModlistChangedIntro" xml:space="preserve">
+    <value>La lista de mods cambió desde que se abrió este proyecto. {0} se ejecutará con la lista de mods tal como estaba entonces. Para usar los cambios, guarda el proyecto y vuelve a abrirlo.</value>
+  </data>
+  <data name="ModlistChangedMod" xml:space="preserve">
+    <value>Mod: {0}</value>
+  </data>
+  <data name="ModlistChangedModOrder" xml:space="preserve">
+    <value>Orden de los mods</value>
+  </data>
+  <data name="ModlistChangedPlugin" xml:space="preserve">
+    <value>Plugin: {0}</value>
+  </data>
+  <data name="ModlistChangedLoadOrder" xml:space="preserve">
+    <value>Orden de carga</value>
+  </data>
+  <data name="ModlistChangedFiles" xml:space="preserve">
+    <value>Otros archivos: {0}</value>
+  </data>
 </root>

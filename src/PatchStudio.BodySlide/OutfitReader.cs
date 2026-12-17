@@ -24,13 +24,20 @@ internal sealed class OutfitReader(Func<string, bool> exists, string shapeData)
             .Select(g => (g.Key, Outfit(g.Key, g.Last(), old)));
     }
 
+    /// <returns>The outfit of the name as <see cref="Read"/> takes it from the file; null when it has none.</returns>
+    public static XElement? Find(XElement? root, string name) =>
+        root?.Elements("SliderSet").LastOrDefault(s => name.Equals((string?)s.Attribute("name"), StringComparison.OrdinalIgnoreCase));
+
     private Outfit? Outfit(OutfitId id, XElement set, bool old)
     {
         var outputFile = set.Element("OutputFile");
-        if (string.IsNullOrWhiteSpace(outputFile?.Value) || SliderXml.Within($"{set.Element("OutputPath")?.Value}/{outputFile.Value}") is not { } output)
+        if (string.IsNullOrWhiteSpace(outputFile?.Value) || SliderXml.Within($"{set.Element("OutputPath")?.Value}/{outputFile.Value}") is not { } given)
         {
             return null;
         }
+        // one spelling for the folders all outfits share, which are another each where case counts
+        var file = Path.GetFileName(given);
+        var output = string.Concat(given[..^file.Length].Select(char.ToLowerInvariant)) + file;
         var folder = set.Element(old ? "SetFolder" : "DataFolder")?.Value ?? "";
         var folders = Folders(set.Elements(old ? "BaseShapeName" : "Shape"), folder);
         var sliders = set.Elements("Slider").Where(s => s.Attribute("name") is not null && s.Element(Data(old)) is not null).ToList();
@@ -49,7 +56,10 @@ internal sealed class OutfitReader(Func<string, bool> exists, string shapeData)
         }
         var mesh = set.Element("SourceFile")?.Value is { Length: > 0 } source ? In(folder, source) : null;
         return new Outfit(
-            id, output, weights, !outputFile.Flag("PreventMorphFile"), [.. Zaps(sliders, weights)], mesh is not null && exists(mesh) ? mesh : null, [.. found], [.. missing]);
+            id, output, weights, !outputFile.Flag("PreventMorphFile"), [.. Zaps(sliders, weights)], mesh is not null && exists(mesh) ? mesh : null, [.. found], [.. missing])
+        {
+            Definition = OutfitRecipes.Hash($"{old}{set.ToString(SaveOptions.DisableFormatting)}"),
+        };
     }
 
     // as given when it leaves the data folder, where nothing is found

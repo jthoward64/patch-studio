@@ -17,6 +17,13 @@ internal static class PresetReader
             .DistinctBy(p => (string)p.Attribute("name")!, StringComparer.Ordinal)
             .Select(p => new Preset(new PresetId(file, (string)p.Attribute("name")!), [.. p.Elements("Group").Select(g => (string?)g.Attribute("name")).OfType<string>()], Sliders(p)));
 
+    /// <returns>The preset under another name, as <see cref="Read"/> takes it.</returns>
+    public static XElement Write(string name, Preset preset) => new(
+        "Preset", new XAttribute("name", name), new XAttribute("set", name),
+        preset.Sliders.SelectMany(s => new[] { (s.Key, Size: "small", Value: s.Value.Small), (s.Key, Size: "big", Value: s.Value.Big) })
+            .Where(s => s.Value is not null)
+            .Select(s => new XElement("SetSlider", new XAttribute("name", s.Key), new XAttribute("size", s.Size), new XAttribute("value", s.Value!.Value))));
+
     private static Dictionary<string, SliderValue> Sliders(XElement preset)
     {
         var sliders = new Dictionary<string, SliderValue>(StringComparer.Ordinal);

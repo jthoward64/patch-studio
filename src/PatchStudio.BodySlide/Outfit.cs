@@ -18,6 +18,9 @@ namespace PatchStudio.BodySlide;
 public sealed record Outfit(
     OutfitId Id, string Output, bool Weights, bool Morphs, IReadOnlyList<Zap> Zaps, string? Mesh, IReadOnlyList<string> Data, IReadOnlyList<string> Missing)
 {
+    /// <summary>Another once anything of it in its file changes.</summary>
+    public string Definition { get; init; } = "";
+
     /// <summary>The files a build writes, relative to the data folder.</summary>
     /// <param name="morphs">Whether morphs are built.</param>
     public IEnumerable<string> Files(bool morphs)

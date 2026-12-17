@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\PatchStudio.Tools\PatchStudio.Tools.csproj" />
+    <ProjectReference Include="..\PatchStudio.VirtualFolder\PatchStudio.VirtualFolder.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />

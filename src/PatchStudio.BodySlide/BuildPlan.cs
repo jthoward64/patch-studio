@@ -7,8 +7,9 @@ namespace PatchStudio.BodySlide;
 
 /// <summary>What a project's BodySlide layers come to together: each file built once, as the topmost layer that chooses it has it.</summary>
 /// <param name="Builds">The outfits built, by what they write.</param>
+/// <param name="Stopped">What is chosen but cannot be built, by what it writes.</param>
 /// <param name="Problems">What is wrong, by layer, lowest first.</param>
-public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<BuildProblem> Problems)
+public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<string> Stopped, IReadOnlyList<BuildProblem> Problems)
 {
     /// <param name="data">What the modlist has.</param>
     /// <param name="layers">The enabled layers, lowest first.</param>
@@ -33,7 +34,7 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
                     : null;
             }
         }
-        return new([.. builds.Values.OfType<OutfitBuild>().OrderBy(b => b.Outfit.Output, StringComparer.OrdinalIgnoreCase)], problems);
+        return new([.. builds.Values.OfType<OutfitBuild>().OrderBy(b => b.Outfit.Output, StringComparer.OrdinalIgnoreCase)], [.. builds.Where(b => b.Value is null).Select(b => b.Key)], problems);
     }
 
     private static Preset? PresetOf(BodySlideData data, string layer, OutfitChoices choices, List<BuildProblem> problems)

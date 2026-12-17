@@ -39,5 +39,7 @@ internal sealed class BodySlideMods : IDisposable
         </SliderSet>
         """;
 
-    public BodySlideData Read(string modList = "+Mod\n") => BodySlideData.Read(GameData.Load(TestAmethyst.Profile(Tree, modList)));
+    public GameData Load(string modList = "+Mod\n") => GameData.Load(TestAmethyst.Profile(Tree, modList));
+
+    public BodySlideData Read(string modList = "+Mod\n") => BodySlideData.Read(Load(modList));
 }

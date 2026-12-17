@@ -10,6 +10,13 @@ namespace PatchStudio.Core.Export;
 /// <param name="Files">The files, by path in the data folder with forward slashes.</param>
 public sealed record BuiltPart(string Recipe, IReadOnlyDictionary<string, LayerFile> Files)
 {
+    /// <summary>Files just built, read once each.</summary>
+    /// <param name="recipe">As <see cref="Recipe"/>.</param>
+    /// <param name="folder">The folder they are in, laid out like the data folder.</param>
+    /// <param name="files">Their paths in it.</param>
+    public static BuiltPart Of(string recipe, string folder, IEnumerable<string> files) =>
+        new(recipe, files.ToDictionary(f => f, f => LayerFile.Of(Path.Combine(folder, f)), StringComparer.OrdinalIgnoreCase));
+
     /// <inheritdoc/>
     public bool Equals(BuiltPart? other) =>
         other is not null && Recipe == other.Recipe && Files.Count == other.Files.Count && Files.All(f => other.Files.TryGetValue(f.Key, out var file) && file == f.Value);

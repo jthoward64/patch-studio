@@ -47,10 +47,23 @@ public sealed class ModlistFolder : IDisposable
             .. modlist.Select(f => ($"{DataName}/{f.Path}", new FolderFile(f.Real))),
             .. over.SelectMany(l => l.Files).Select(f => ($"{DataName}/{f.Key}", new FolderFile(f.Value.Real, f.Value.File.Written))),
         ];
+        return Mount(files, [.. modlist.Select(f => f.Real)], folder, copies);
+    }
+
+    /// <summary>Mounts only these files as a data folder.</summary>
+    /// <param name="files">The files, by path in the data folder.</param>
+    /// <param name="folder">As the other takes it.</param>
+    /// <param name="copies">As the other takes it.</param>
+    /// <exception cref="MountException">It cannot be mounted.</exception>
+    public static ModlistFolder Mount(IEnumerable<(string Path, FolderFile File)> files, string folder, string copies) =>
+        Mount([.. files.Select(f => ($"{DataName}/{f.Path}", f.File))], [], folder, copies);
+
+    private static ModlistFolder Mount(List<(string Path, FolderFile File)> files, IReadOnlyList<string> real, string folder, string copies)
+    {
         var mounted = MountedFolder.Mount(
             Path.Combine(AppContext.BaseDirectory, "PatchStudio.VirtualFolder.Helper" + (OperatingSystem.IsWindows() ? ".exe" : "")),
             Directory.CreateDirectory(Path.Combine(folder, CacheFolder.Mounted)).FullName, copies, files);
-        return new ModlistFolder(mounted, [.. modlist.Select(f => f.Real)]);
+        return new ModlistFolder(mounted, real);
     }
 
     /// <summary>What was done in the data folder so far, by path there.</summary>

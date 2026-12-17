@@ -105,8 +105,11 @@ public sealed class ToolRunner(ProjectSession session, string cache)
         }
     }
 
+    // names differing only in case are one file, as last written
     private static Dictionary<string, WrittenFile> In(string folder) =>
-        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), f => new WrittenFile(f), StringComparer.OrdinalIgnoreCase);
+        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+            .GroupBy(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(f => f.Key, f => new WrittenFile(f.MaxBy(File.GetLastWriteTimeUtc)!), StringComparer.OrdinalIgnoreCase);
 
     private static void Discard(LayerFolder folder, LayerFiles taken)
     {

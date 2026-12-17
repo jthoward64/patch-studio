@@ -25,10 +25,25 @@ internal sealed class ShellTool(string script, ModlistShown shown = ModlistShown
 
     public override ToolReads Reads => reads ?? ToolReads.RecordsAlone;
 
-    protected override ToolCommand Command(ToolRun run) => new("/bin/sh", ["-c", script], run.Data ?? run.Folder)
+    /// <summary>Scripts started after the first, each once the one before ended.</summary>
+    public IReadOnlyList<string> Then { get; init; } = [];
+
+    public Action<ToolRun>? Inputs { get; init; }
+
+    public Func<ToolRun, string, string?>? Fails { get; init; }
+
+    public Action<ToolRun>? Made { get; init; }
+
+    protected override void CheckInputs(ToolRun run) => Inputs?.Invoke(run);
+
+    protected override string? Failure(ToolRun run, string printed) => Fails?.Invoke(run, printed);
+
+    protected override void CheckOutput(ToolRun run) => Made?.Invoke(run);
+
+    protected override IEnumerable<ToolCommand> Commands(ToolRun run) => Then.Prepend(script).Select(s => new ToolCommand("/bin/sh", ["-c", s], run.Data ?? run.Folder)
     {
         Environment = new Dictionary<string, string?> { ["OUT"] = run.Output, ["STATE"] = run.State, ["OWN"] = run.Folder },
-    };
+    });
 
     protected override ToolRecords Records(ToolRun run) => records?.Invoke(run) ?? base.Records(run);
 }

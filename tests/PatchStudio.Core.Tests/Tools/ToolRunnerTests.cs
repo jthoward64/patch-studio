@@ -118,17 +118,84 @@ public sealed class ToolRunnerTests
     }
 
     [Fact]
+    public void AToolThatLogsAFailureAndWaitsForEverIsStoppedAndNothingOfItIsKept()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
+        using var tree = new TempTree();
+        var (session, _) = Open(tree);
+        var child = tree.Path("child");
+        var tool = new ShellTool($"echo half > half.txt; echo printed; sleep 600 & echo $! > {child}; echo 'failed: Boots' > \"$OWN/log.txt\"; wait")
+        {
+            Then = [$"touch {tree.Path("second")}"],
+            Fails = (run, _) => Path.Combine(run.Folder, "log.txt") is var log && File.Exists(log) && File.ReadAllText(log).TrimEnd() is { Length: > 0 } said ? said : null,
+        };
+
+        var failed = Should.Throw<ToolFailedException>(() => new ToolRunner(session, tree.Path("cache")).Run(tool, cancel: TestContext.Current.CancellationToken));
+
+        (failed.Message, failed.Output).ShouldBe(("failed: Boots", "printed"));
+        var id = int.Parse(File.ReadAllText(child), System.Globalization.CultureInfo.InvariantCulture);
+        SpinWait.SpinUntil(() => !Running(id), TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        File.Exists(tree.Path("second")).ShouldBeFalse();
+        Directory.EnumerateFileSystemEntries(tree.Path("cache/runs")).ShouldBeEmpty();
+        Directory.EnumerateFileSystemEntries(tree.Path("layers")).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AToolThatEndsWellIsStillFailedByWhatItPrintedByMissingInputsOrByWhatItMade()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
+        using var tree = new TempTree();
+        var (session, _) = Open(tree);
+        string Failed(ShellTool tool) =>
+            Should.Throw<ToolFailedException>(() => new ToolRunner(session, tree.Path("cache")).Run(tool, cancel: TestContext.Current.CancellationToken)).Message;
+        var ran = tree.Path("ran");
+
+        Failed(new ShellTool("echo wrong") { Fails = (_, printed) => printed.Contains("wrong", StringComparison.Ordinal) ? "said so" : null }).ShouldBe("said so");
+        Failed(new ShellTool($"touch {ran}")
+        {
+            Inputs = run => _ = File.Exists(Path.Combine(run.Data!, "textures/a.dds")) && !File.Exists(Path.Combine(run.Data!, "preset.xml")) ? throw new ToolFailedException("no preset") : 0,
+        }).ShouldBe("no preset");
+        File.Exists(ran).ShouldBeFalse();
+        Failed(new ShellTool("echo a > a.nif") { Made = run => _ = File.Exists(Path.Combine(run.Data!, "b.nif")) ? 0 : throw new ToolFailedException("no b.nif") }).ShouldBe("no b.nif");
+        Directory.EnumerateFileSystemEntries(tree.Path("layers")).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void SeveralStartsMakeOneResultAndNamesDifferingOnlyInCaseAreOneFileAsLastWritten()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
+        using var tree = new TempTree();
+        var (session, _) = Open(tree);
+        var tool = new ShellTool("echo 1 > one.txt; echo early > \"$OUT/A.nif\"; touch -d 2020-01-01 \"$OUT/A.nif\"; echo s > \"$STATE/S\"")
+        {
+            Then = ["cat one.txt > two.txt; echo late > \"$OUT/a.nif\"; echo t > \"$STATE/s\"; touch -d 2020-01-01 \"$STATE/s\""],
+        };
+
+        var output = new ToolRunner(session, tree.Path("cache")).Run(tool, cancel: TestContext.Current.CancellationToken);
+
+        output.Files.List.Count.ShouldBe(3);
+        (Text(output.Files, "one.txt"), Text(output.Files, "two.txt"), Text(output.Files, "a.nif")).ShouldBe(("1\n", "1\n", "late\n"));
+        output.State.Texts().Values.ShouldBe(["s\n"]);
+
+        static string Text(LayerFiles files, string path)
+        {
+            using var reader = new StreamReader(files.Open(path).Unwrap());
+            return reader.ReadToEnd();
+        }
+    }
+
+    [Fact]
     public void AProgramEndsWhenItDoesThoughOneItLeftRunningCouldStillPrint()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var watch = Stopwatch.StartNew();
 
-        var (code, printed) = ToolProcess.Run(new ToolCommand("/bin/sh", ["-c", "sleep 20 & echo done"], tree.Root), TestContext.Current.CancellationToken);
+        var (code, printed) = ToolProcess.Run(new ToolCommand("/bin/sh", ["-c", "sleep 20 & echo done"], tree.Root), cancel: TestContext.Current.CancellationToken);
 
         (code, printed).ShouldBe((0, "done"));
         watch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(15));
-        Should.Throw<ToolFailedException>(() => ToolProcess.Run(new ToolCommand(tree.Path("missing"), [], tree.Root), TestContext.Current.CancellationToken));
+        Should.Throw<ToolFailedException>(() => ToolProcess.Run(new ToolCommand(tree.Path("missing"), [], tree.Root), cancel: TestContext.Current.CancellationToken));
     }
 
     [Fact]

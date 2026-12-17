@@ -107,6 +107,17 @@ public sealed class ToolStalenessTests
     }
 
     [Fact]
+    public void AnotherVersionOfTheToolMakesItsLayerStale()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
+        using var tree = new TempTree();
+        var project = Ran(tree, Meshes);
+
+        Open(tree, project, _ => "1").StalenessOf("t").Stale.ShouldBeFalse();
+        Open(tree, project, _ => "2").StalenessOf("t").Reasons.ShouldBe([StaleReason.Generator]);
+    }
+
+    [Fact]
     public void AListingOfAFoldersOwnFilesDoesNotCountThoseInFoldersUnderIt()
     {
         using var tree = new TempTree();
@@ -159,6 +170,6 @@ public sealed class ToolStalenessTests
         plugin.WriteToBinary(tree.Path($"{Mods}/Base/{name}"));
     }
 
-    private static ProjectSession Open(TempTree tree, Project project) =>
-        new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, [], options: SessionOptions.Default with { Layers = tree.Path("layers") });
+    private static ProjectSession Open(TempTree tree, Project project, Func<LayerRun, string?>? version = null) =>
+        new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, [], options: SessionOptions.Default with { Layers = tree.Path("layers"), ToolVersion = version });
 }

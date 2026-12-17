@@ -16,4 +16,7 @@ internal interface IRecordPanel : INotifyPropertyChanged, IDisposable
     bool IsPinned { get; set; }
 
     void Show(RecordKind kind, RecordSummary record);
+
+    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
+    void Move((RecordKind Kind, RecordSummary Record)? shown);
 }

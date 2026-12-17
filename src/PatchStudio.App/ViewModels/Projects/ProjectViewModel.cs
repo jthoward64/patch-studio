@@ -30,7 +30,14 @@ namespace PatchStudio.ViewModels.Projects;
 /// <summary>An open project: its file, its modlist, the records it shows and the Traits applied to them.</summary>
 internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposable
 {
-    private readonly Task<ProjectSession>? _session;
+    // replaced as the project moves to the modlist read again
+    private Task<ProjectSession>? _session;
+    // what is heard of the session open now
+    private readonly SerialDisposable _hearing = new();
+    // whether the views are being given the records of the modlist read again
+    private bool _moving;
+    // counts the times they were
+    private int _moves;
     private readonly CompositeDisposable _subscriptions = [];
     private bool _disposed;
     // what the project opened with, held before its session does and until whatever takes it over does
@@ -49,6 +56,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
     private readonly RecipeRunner _recipes;
     private readonly Synthesis.SynthesisRunner _synthesis;
+    private readonly Tools.ModlistWatch _watch;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
     private readonly Func<bool>? _syncsOn;
@@ -92,9 +100,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
-        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, (layer, step) => RerunIntoAsync(layer, step), _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems);
+        _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, (layer, step) => RerunIntoAsync(layer, step), _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems, FollowPluginsAsync);
+        _watch = new Tools.ModlistWatch(() => Session, () => modlist!.Open().Source, TakeAsync, ShowNotice);
+        ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, _watch, () => Session);
         _synthesis = new Synthesis.SynthesisRunner(
-            () => Session, new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, new Tools.ModlistWatch(() => modlist!.Open().Source, ShowNotice)), c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
+            () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RerunStale = ReactiveCommand.CreateFromTask(RerunStaleAsync, canStart);
@@ -127,7 +137,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 }
             });
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, ToolVersion = run => global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache) }, working));
-            var queries = new ProjectQueries(_session);
+            var queries = new ProjectQueries(Open);
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct, filters)
             {
@@ -153,7 +163,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 ["Mesh3D"] = () => new Mesh3DViewModel(queries.MeshFilesAsync, queries.DrawAsync, queries.BodyFilesAsync, options.MeshShape ? queries.RaysAsync : null, previewSex, linked),
                 ["Texture"] = () => new TextureViewerViewModel(queries.ModelsAsync, queries.FullTextureAsync),
             });
-            SelectionTraits = new TraitsTab(Strings.EditorTitle, _session, Records.WhenAnyValue(r => r.SelectedRows)
+            SelectionTraits = new TraitsTab(Strings.EditorTitle, Open, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Merge(_rebuilt.Where(t => Holds(t, Records.SelectedRows)).Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
@@ -161,7 +171,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _presets = presets;
             _icons = icons;
             CurrentTraits = SelectionTraits;
-            var references = new ReferenceQueries(_session);
+            var references = new ReferenceQueries(Open);
             References = new ReferencesViewModel(references.RowsAsync, ChangeReferencesAsync, references.BasesAsync, KeepReferences);
             _subscriptions.Add(References);
             _subscriptions.Add(Observable.Switch(this.WhenAnyValue(p => p.CurrentTraits).Select(tab => tab?.ShownTargets ?? Observable.Return(new TraitsTarget([]))))
@@ -180,6 +190,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .Merge(_changed.Select(r => r?.Changed).Merge(_rebuilt).Where(Touches).Select(_ => Records.Selected))
                 .WhereNotNull()
+                .Where(_ => !_moving)
                 .Subscribe(row =>
                 {
                     Inspector.Show(row.Kind, row.Record);
@@ -188,7 +199,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             // models and textures come from the load order alone, so project changes leave them be
             _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
                 .WhereNotNull()
-                .DistinctUntilChanged(row => (row.Kind, row.Record.FormKey))
+                .Where(_ => !_moving)
+                .DistinctUntilChanged(row => (row.Kind, row.Record.FormKey, _moves))
                 .Subscribe(row => Panels.Focus(row.Kind, row.Record)));
         }
         _leftOff = new LeftOffKeeper(this, leftOff);
@@ -223,8 +235,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Ends once opening has, with the session; null when it failed, the project closed first or the modlist cannot be read.</summary>
-    public Task<ProjectSession?> Opened { get; } = Task.FromResult<ProjectSession?>(null);
+    /// <summary>Ends once opening has, with a <see cref="Session"/> unless it failed, the project closed first or the modlist cannot be read.</summary>
+    public Task Opened { get; } = Task.CompletedTask;
 
     /// <summary>What opening the project is doing and how much of it is done, while it is.</summary>
     public BusyWork? OpenWork => Opening is { } stage ? new BusyWork(OpenStages.Text(stage), OpenStages.Done(stage)) : null;
@@ -298,7 +310,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// installed patcher writes.</summary>
     public async Task SummarizeRebindAsync()
     {
-        if (await Opened.ConfigureAwait(true) is not { } session)
+        await Opened.ConfigureAwait(true);
+        if (Session is not { } session)
         {
             return;
         }
@@ -387,15 +400,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private async Task RerunStaleAsync()
     {
         HashSet<string> done = [with(StringComparer.Ordinal)];
-        while (!_disposed && Session is { } session && await Task.Run(() => LowestStale(session, done)).ConfigureAwait(true) is { } layer)
+        while (!_disposed && await StaleAsync(session => LowestStale(session, done)).ConfigureAwait(true) is { } layer)
         {
             done.Add(layer);
             await RerunAsync(layer).ConfigureAwait(true);
-            if (!_disposed && await Task.Run(() => session.StalenessOf(layer).Stale).ConfigureAwait(true))
+            if (!_disposed && await StaleAsync(session => session.StalenessOf(layer).Stale ? layer : null).ConfigureAwait(true) is not null)
             {
                 return;
             }
         }
+
+        // asked of the session open then, which a rerun may have replaced
+        Task<string?> StaleAsync(Func<ProjectSession, string?> find) => Session is { } session ? Task.Run(() => find(session)) : Task.FromResult<string?>(null);
     }
 
     private static string? LowestStale(ProjectSession session, HashSet<string> done) =>
@@ -410,7 +426,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         var source = EditsSource.Layer(layer);
         var sources = _changed.Select(_ => source).Merge(_rebuilt.Select(_ => source)).StartWith(source);
-        using var edits = new EditsViewModel(_session, sources, Observable.Return(true), Act, ShowProblems) { OffersTraits = false };
+        using var edits = new EditsViewModel(Open, sources, Observable.Return(true), Act, ShowProblems) { OffersTraits = false };
         await ShowLayerEdits.Handle(new LayerEdits(name, edits)).ConfigureAwait(true);
     }
 
@@ -425,6 +441,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks whether to run a Synthesis patcher that can write to disk itself.</summary>
     public Interaction<Confirmation, bool> AskSynthesisWrites { get; } = new();
+
+    /// <summary>Runs tools into the project's layers.</summary>
+    internal Tools.ToolLayers ToolLayers { get; }
 
     /// <summary>Where Synthesis keeps checkouts, builds and runs; for tests to keep their own.</summary>
     internal string SynthesisCache { get; set; } = Synthesis.SynthesisRunner.DefaultCache;
@@ -574,6 +593,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _leftOff.Dispose();
         _disposed = true;
         _subscriptions.Dispose();
+        _hearing.Dispose();
         _changed.Dispose();
         _rebuilt.Dispose();
         _runtimeWork.Dispose();
@@ -599,7 +619,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     }
 
     [SuppressMessage("Design", "CA1031", Justification = "The session is open whatever filling the views does; a failure there is shown, not left in an unobserved task")]
-    private ProjectSession? EndOpening(Task<ProjectSession> opened)
+    private void EndOpening(Task<ProjectSession> opened)
     {
         if (_disposed)
         {
@@ -607,37 +627,149 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             {
                 opened.Result.Close();
             }
-            return null;
+            return;
         }
         Opening = null;
         if (opened.IsFaulted)
         {
             ShowProblems([ProblemText.Of(opened.Exception.GetBaseException())]);
-            return null;
+            return;
         }
-        Session = opened.Result;
-        var session = Session;
+        var session = opened.Result;
+        Hear(session);
         session.Folder = Path;
-        _awaitingFrameworks = session.FrameworksPending ? null : [];
-        _subscriptions.Add(Observable.FromEventPattern(h => session.Rebuilt += h, h => session.Rebuilt -= h)
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(_ => Rebuilt(session)));
-        _subscriptions.Add(Observable.FromEventPattern(h => session.Placed += h, h => session.Placed -= h)
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(_ => Placed(session)));
         try
         {
             Layers.Refresh();
-            Records?.Offer([Core.Records.RecordKinds.All(Strings.RecordTypesAll), .. Session.Records.Kinds]);
-            Records?.OfferFrameworks(Session.Frameworks);
-            Refresh(Session.Now);
-            _ = _leftOff.RestoreAsync(Session);
+            Records?.Offer([Core.Records.RecordKinds.All(Strings.RecordTypesAll), .. session.Records.Kinds]);
+            Records?.OfferFrameworks(session.Frameworks);
+            Refresh(session.Now);
+            _ = _leftOff.RestoreAsync(session);
         }
         catch (Exception e)
         {
             ShowProblems([ProblemText.Of(e)]);
         }
-        return Session;
+    }
+
+    private Task<ProjectSession> Open() => _session!;
+
+    // makes the session the one open
+    private void Hear(ProjectSession session)
+    {
+        Session = session;
+        _awaitingFrameworks = session.FrameworksPending ? null : [];
+        _hearing.Disposable = new CompositeDisposable(
+            Observable.FromEventPattern(h => session.Rebuilt += h, h => session.Rebuilt -= h)
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(_ => Rebuilt(session)),
+            Observable.FromEventPattern(h => session.Placed += h, h => session.Placed -= h)
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(_ => Placed(session)));
+    }
+
+    // a run of Recipes reads records alone
+    private async Task<bool> FollowPluginsAsync()
+    {
+        using var cancel = new CancellationTokenSource();
+        using var stop = ReactiveCommand.Create(cancel.Cancel);
+        void Say(string? text)
+        {
+            if (!_disposed)
+            {
+                _working.OnNext(text is null ? null : new BusyWork(text, null, stop));
+            }
+        }
+        try
+        {
+            return await _watch.FollowPluginsAsync(new Tools.ToolWork(Say, cancel.Token)).ConfigureAwait(true) && !_disposed;
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+        finally
+        {
+            Say(null);
+        }
+    }
+
+    // puts the session opened on the modlist read again in place of this one, between changes; every change made meanwhile goes with it
+    private async Task TakeAsync(ModlistSwitch found)
+    {
+        var taken = false;
+        try
+        {
+            await _changes.InTurnAsync(async () =>
+            {
+                var before = Session!;
+                await Task.Run(() => before.HandOver(found.Next)).ConfigureAwait(true);
+                if (_disposed)
+                {
+                    return;
+                }
+                taken = true;
+                _session = Task.FromResult(found.Next);
+                Hear(found.Next);
+                await MoveViewsAsync(found.Next).ConfigureAwait(true);
+            }).ConfigureAwait(true);
+        }
+        finally
+        {
+            if (!taken)
+            {
+                found.Next.Close();
+            }
+        }
+        if (!taken)
+        {
+            throw new OperationCanceledException();
+        }
+    }
+
+    // every view shows what it did, as the modlist read again has it; nothing read of the one before stays shown or held
+    [SuppressMessage("Design", "CA1031", Justification = "The project is on the modlist read again whatever filling the views does; a failure there is shown")]
+    private async Task MoveViewsAsync(ProjectSession session)
+    {
+        _moving = true;
+        try
+        {
+            Layers.Refresh();
+            Refresh(session.Now);
+            if (Records is not { } records)
+            {
+                return;
+            }
+            records.OfferFrameworks(session.Frameworks);
+            await records.MoveAsync().ConfigureAwait(true);
+            var focused = records.Selected is { } row ? (row.Kind, row.Record) : ((RecordKind, RecordSummary)?)null;
+            Inspector!.Move(focused);
+            Previews!.Move(focused);
+            SelectionTraits!.Move(TraitsTarget.Of(records.SelectedRows));
+            var showing = Panels!.Showing;
+            Panels.Move(await Task.Run(() => showing.Select(s => session.Catalog(s.Kind).Find(s.Record.FormKey)).OfType<RecordSummary>().DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey))
+                .ConfigureAwait(true));
+            foreach (var tab in _kept.ToList())
+            {
+                if (tab.Kept is var (type, kept))
+                {
+                    tab.Move(new TraitsTarget(await LeftOffRestore.RowsAsync(records, session, type, kept).ConfigureAwait(true)));
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception e)
+        {
+            ShowProblems([ProblemText.Of(e)]);
+        }
+        finally
+        {
+            _moves++;
+            _moving = false;
+        }
     }
 
     // Execute runs a command whatever its canExecute says
@@ -667,7 +799,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             ShowProblems([Strings.ProjectReadOnly]);
             return Task.CompletedTask;
         }
-        return OfferingAsync(Session!, change);
+        return OfferingAsync(change);
     }
 
     /// <summary>Puts what a run gave in place of a generated layer's content, then shows which records that gained, lost and changed and takes that
@@ -678,7 +810,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <returns>Whether the new content was kept.</returns>
     private async Task<bool> RerunIntoAsync(string layer, GeneratedStep step, bool filesChanged = false)
     {
-        if (Session is not { } session)
+        if (Session is null)
         {
             return false;
         }
@@ -688,7 +820,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             before = s.Replay;
             return after = s.Rerun(layer, step, p);
         }).ConfigureAwait(true);
-        if (before is null || after is null || ReferenceEquals(before, after) || session.LatestStep is not { } rerun)
+        if (before is null || after is null || ReferenceEquals(before, after) || Session is not { LatestStep: { } rerun } session)
         {
             return false;
         }
@@ -731,18 +863,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             ShowProblems([Strings.ProjectReadOnly]);
             return;
         }
-        var session = Session!;
         List<GeneratedStep> going = [.. steps];
         while (true)
         {
             List<string> ids = [];
             try
             {
-                await ApplyAsync(session, (s, p) => s.Generate([.. (ids = [.. LayerOperations.NewIds(s.Project, going.Count)]).Zip(going)], p)).ConfigureAwait(true);
+                await ApplyAsync((s, p) => s.Generate([.. (ids = [.. LayerOperations.NewIds(s.Project, going.Count)]).Zip(going)], p)).ConfigureAwait(true);
                 return;
             }
             catch (InexpressibleStepException refused) when (refused.NewLayer && ids.Contains(refused.Layer))
             {
+                var session = Session!;
                 var offer = new LayerOfferViewModel(refused, session.Project, session.LayerOrder, session.Writers);
                 if (offer.Options.Count == 0)
                 {
@@ -759,14 +891,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     }
 
     // a change the active layer cannot hold goes, once the user picks one, into a layer that can
-    private async Task OfferingAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change)
+    private async Task OfferingAsync(Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change)
     {
         try
         {
-            await ApplyAsync(session, change).ConfigureAwait(true);
+            await ApplyAsync(change).ConfigureAwait(true);
         }
         catch (InexpressibleStepException refused)
         {
+            var session = Session!;
             var offer = new LayerOfferViewModel(refused, session.Project, session.LayerOrder, session.Writers);
             if (offer.Options.Count == 0)
             {
@@ -776,16 +909,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             {
                 return;
             }
-            var before = session.LatestStep;
-            await ApplyAsync(session, (s, p) => s.Edit(offer.Apply, p)).ConfigureAwait(true);
-            await ApplyAsync(session, change).ConfigureAwait(true);
-            session.Join(before);
+            var before = Session!.LatestStep;
+            await ApplyAsync((s, p) => s.Edit(offer.Apply, p)).ConfigureAwait(true);
+            await ApplyAsync(change).ConfigureAwait(true);
+            Session!.Join(before);
         }
     }
 
     // what a change left is shown before the panels hear of it, applied between
-    private Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null) =>
-        _changes.ApplyAsync(session, change, (replay, now, createdChanged) =>
+    private Task ApplyAsync(Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null) =>
+        _changes.ApplyAsync(() => Session!, change, (replay, now, createdChanged) =>
         {
             Refresh(now);
             if (createdChanged)
@@ -793,7 +926,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 Records?.Reload();
             }
             applied?.Invoke();
-            AwaitFrameworks(session, replay);
+            AwaitFrameworks(Session!, replay);
             _changed.OnNext(replay);
         });
 
@@ -869,7 +1002,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var title = target.Rows is [var row]
             ? Session?.Records.PlacedKinds.Contains(row.Kind) == true ? row.Record.FormKey.ToString() : row.Name
             : Formats.Format(Formats.TraitsSelection, target.Rows.Count);
-        var tab = new TraitsTab(title, _session!, _changed.Select(_ => target).Merge(_rebuilt.Where(t => Holds(t, target.Rows)).Select(_ => target)).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!, _syncsOn);
+        TraitsTab? tab = null;
+        TraitsTarget Now() => tab?.Asked ?? target;
+        tab = new TraitsTab(title, Open, _changed.Select(_ => Now()).Merge(_rebuilt.Where(t => Holds(t, Now().Rows)).Select(_ => Now())).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!, _syncsOn)
+        {
+            Kept = target.Kind is { } kind ? (kind.Name, [.. target.Rows.Select(r => r.Record.FormKey)]) : null,
+        };
         _kept.Add(tab);
         return tab;
     }

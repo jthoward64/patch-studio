@@ -38,15 +38,15 @@ internal sealed class SynthesisRunner(
     /// <summary>Asks for a patcher and its settings, then runs it into a new layer.</summary>
     public async Task AddAsync()
     {
-        if (session() is not { } open || !await HasToolsAsync(git: true, gitNeeded: false).ConfigureAwait(true))
+        if (session()?.Records.Data.Source.Release.ToCategory() is not { } game || !await HasToolsAsync(git: true, gitNeeded: false).ConfigureAwait(true))
         {
             return;
         }
         var listed = await registry(CancellationToken.None).ConfigureAwait(true);
-        var picker = new SynthesisPickerViewModel(listed, open.Records.Data.Source.Release.ToCategory().ToString());
+        var picker = new SynthesisPickerViewModel(listed, game.ToString());
         if (await askPatcher.Handle(picker).ConfigureAwait(true) && picker.Source is { } source)
         {
-            await RunAsync(open, source, null, null).ConfigureAwait(true);
+            await RunAsync(source, null, null).ConfigureAwait(true);
         }
     }
 
@@ -56,7 +56,7 @@ internal sealed class SynthesisRunner(
         if (session() is { } open && open.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } made && SynthesisLayers.SourceOf(made) is { } source
             && await HasToolsAsync(source.Repository is not null, source.Repository is not null).ConfigureAwait(true))
         {
-            await RunAsync(open, source, made.Run!.Settings.GetValueOrDefault("settings") as string, layer).ConfigureAwait(true);
+            await RunAsync(source, made.Run!.Settings.GetValueOrDefault("settings") as string, layer).ConfigureAwait(true);
         }
     }
 
@@ -68,11 +68,11 @@ internal sealed class SynthesisRunner(
             || await askTools.Handle(new SynthesisToolsViewModel(found, tools, gitNeeded, File.Exists("/.flatpak-info"))).ConfigureAwait(true);
     }
 
-    private Task RunAsync(ProjectSession open, PatcherSource source, string? settings, string? again) =>
-        layers.RunAsync(open, source.Name, again, work => PrepareAsync(open, source, settings, work), cache());
+    private Task RunAsync(PatcherSource source, string? settings, string? again) =>
+        layers.RunAsync(source.Name, again, work => PrepareAsync(source, settings, work), cache());
 
     // builds the patcher, then asks for its settings
-    private async Task<ITool?> PrepareAsync(ProjectSession open, PatcherSource source, string? settings, ToolWork work)
+    private async Task<ITool?> PrepareAsync(PatcherSource source, string? settings, ToolWork work)
     {
         work.Say(Formats.Format(Formats.SynthesisBuilding, source.Name));
         var builds = new SynthesisLayers(cache());
@@ -81,6 +81,10 @@ internal sealed class SynthesisRunner(
         try
         {
             work.Say(null);
+            if (session() is not { } open)
+            {
+                return null;
+            }
             var asked = new SynthesisSettingsViewModel(patcher, new SynthesisModlist(open), settings);
             if ((!asked.HasSettings || await askSettings.Handle(asked).ConfigureAwait(true)) && (!patcher.WritesToDisk || await MayWriteAsync(source).ConfigureAwait(true)))
             {

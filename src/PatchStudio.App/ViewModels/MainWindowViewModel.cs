@@ -469,7 +469,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
     // the installed rules' changes the user picks, as one undo step once the project opens
     private async Task TakeInRulesAsync(ProjectViewModel project)
     {
-        if (await project.Opened.ConfigureAwait(true) is { } session)
+        await project.Opened.ConfigureAwait(true);
+        if (project.Session is { } session)
         {
             await TakeInAsync(project, session, Strings.TakingInRules, ImportGenerator.Rules, () => session.RuleFiles(), taken => Formats.Format(Formats.NewProjectTookIn,
                 taken.Rules, taken.Files, Punctuation.List(taken.Whole.Select(f => f.Mod ?? f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)), taken.Left)).ConfigureAwait(true);

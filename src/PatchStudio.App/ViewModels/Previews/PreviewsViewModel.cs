@@ -14,13 +14,13 @@ namespace PatchStudio.ViewModels.Previews;
 internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
+    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)?> _requests = new();
 
     /// <param name="read">The previews of a record.</param>
     /// <param name="files">Reads icons.</param>
     public PreviewsViewModel(Func<RecordKind, RecordSummary, Task<RecordPreviews>> read, IconFiles files)
     {
-        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest((r, _) => read(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest(async (r, _) => r is var (kind, record) ? await read(kind, record).ConfigureAwait(false) : null).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
             Working = false;
             var shown = a.Result?.Shown ?? [];
@@ -35,7 +35,7 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
                 cards.Add(keywords);
             }
             Previews = [.. cards.Select(s => new PreviewViewModel(s, files))];
-            Message = ProblemText.Optional(a.Error) ?? (shown.Count > 0 ? null : a.Result!.Covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind);
+            Message = ProblemText.Optional(a.Error) ?? (shown.Count > 0 ? null : a.Result is not { } read ? Strings.InspectorEmpty : read.Covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind);
         }));
     }
 
@@ -67,6 +67,9 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
     }
 
     public void Show(RecordKind kind, RecordSummary record) => _requests.Request((kind, record));
+
+    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
+    public void Move((RecordKind Kind, RecordSummary Record)? shown) => _requests.Again(shown);
 
     public void Dispose()
     {

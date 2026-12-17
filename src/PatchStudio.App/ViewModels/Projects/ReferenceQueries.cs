@@ -8,13 +8,13 @@ using PatchStudio.ViewModels.Traits;
 namespace PatchStudio.ViewModels.Projects;
 
 /// <summary>The placed references of base objects, and what to swap their bases for, read off the UI thread.</summary>
-/// <param name="session">The project, once open.</param>
-internal sealed class ReferenceQueries(Task<ProjectSession> session)
+/// <param name="session">The project as it is open now, once it is.</param>
+internal sealed class ReferenceQueries(Func<Task<ProjectSession>> session)
 {
     // the references of a tab's base objects; a tab of references or of nothing has none
     public async Task<IReadOnlyList<ReferenceRowViewModel>> RowsAsync(TraitsTarget target)
     {
-        var open = await session.ConfigureAwait(false);
+        var open = await session().ConfigureAwait(false);
         if (target is not { Kind: { } kind, Rows.Count: > 0 } || open.Records.PlacedKinds.Contains(kind))
         {
             return [];
@@ -43,7 +43,7 @@ internal sealed class ReferenceQueries(Task<ProjectSession> session)
     // the records of the types the references' base objects are, so a chair is swapped for furniture
     public async Task<IReadOnlyList<LinkChoice>> BasesAsync(IReadOnlyList<IndexedReference> references)
     {
-        var open = await session.ConfigureAwait(false);
+        var open = await session().ConfigureAwait(false);
         return await Task.Run(() => (IReadOnlyList<LinkChoice>)[.. open.Records.Resolve([.. references.Select(r => r.Base).Distinct()], []).Values
             .Select(r => r.Kind).Distinct().SelectMany(k => open.Catalog(k).Records)
             .Select(r => new LinkChoice(r.FormKey, LinkChoice.Of(r))).OrderBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)]).ConfigureAwait(false);

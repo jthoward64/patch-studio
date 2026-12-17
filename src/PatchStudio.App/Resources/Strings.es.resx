@@ -4576,7 +4576,7 @@
     <value>Lista de mods cambiada</value>
   </data>
   <data name="ModlistChangedIntro" xml:space="preserve">
-    <value>La lista de mods cambió desde que se abrió este proyecto. {0} se ejecutará con la lista de mods tal como estaba entonces. Para usar los cambios, guarda el proyecto y vuelve a abrirlo.</value>
+    <value>La lista de mods cambió desde que se abrió este proyecto. El proyecto usa ahora la lista de mods cambiada.</value>
   </data>
   <data name="ModlistChangedMod" xml:space="preserve">
     <value>Mod: {0}</value>
@@ -4598,5 +4598,14 @@
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
     <value>Sus archivos siguen cambiando. Si el gestor de mods aún está trabajando, espera a que termine y vuelve a ejecutar.</value>
+  </data>
+  <data name="ModlistChangedGone" xml:space="preserve">
+    <value>Registros que el proyecto cambia y que ya no están en la lista de mods: {0}</value>
+  </data>
+  <data name="ModlistRefusedTitle" xml:space="preserve">
+    <value>La lista de mods no se puede usar</value>
+  </data>
+  <data name="ModlistRefusedIntro" xml:space="preserve">
+    <value>La lista de mods cambió desde que se abrió este proyecto, pero no se puede usar tal como está ahora. La ejecución no se inició y el proyecto conserva la lista de mods como estaba.</value>
   </data>
 </root>

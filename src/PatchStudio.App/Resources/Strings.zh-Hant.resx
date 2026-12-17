@@ -4576,7 +4576,7 @@
     <value>modlist 已變更</value>
   </data>
   <data name="ModlistChangedIntro" xml:space="preserve">
-    <value>開啟此專案後，modlist 已變更。{0} 將使用開啟時的 modlist 執行。若要使用這些變更，請儲存專案並重新開啟。</value>
+    <value>開啟此專案後，modlist 已變更。專案現在使用變更後的 modlist。</value>
   </data>
   <data name="ModlistChangedMod" xml:space="preserve">
     <value>mod：{0}</value>
@@ -4598,5 +4598,14 @@
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
     <value>其檔案仍在變動。如果 mod 管理器仍在工作，請等待其完成，然後重新執行。</value>
+  </data>
+  <data name="ModlistChangedGone" xml:space="preserve">
+    <value>專案變更的記錄中已不在 modlist 中的：{0} 筆</value>
+  </data>
+  <data name="ModlistRefusedTitle" xml:space="preserve">
+    <value>無法使用 modlist</value>
+  </data>
+  <data name="ModlistRefusedIntro" xml:space="preserve">
+    <value>開啟此專案後，modlist 已變更，但目前的狀態無法使用。執行未開始，專案仍使用變更前的 modlist。</value>
   </data>
 </root>

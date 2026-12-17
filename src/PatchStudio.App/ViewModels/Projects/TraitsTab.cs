@@ -25,7 +25,7 @@ namespace PatchStudio.ViewModels.Projects;
 /// <remarks>Fields set by hand apply to the records the tab last showed.</remarks>
 internal sealed class TraitsTab : IDisposable
 {
-    private readonly Task<ProjectSession> _session;
+    private readonly Func<Task<ProjectSession>> _session;
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
     private readonly ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> _plan;
     private readonly CompositeDisposable _subscriptions = [];
@@ -40,7 +40,7 @@ internal sealed class TraitsTab : IDisposable
     private int _suggestionsFor;
 
     /// <param name="title">What the tab is called.</param>
-    /// <param name="session">The project, once open.</param>
+    /// <param name="session">The project as it is open now, once it is.</param>
     /// <param name="targets">The records to show, each time they or the project change.</param>
     /// <param name="act">Records project actions as one undo step.</param>
     /// <param name="plan">Records as one undo step the actions worked out from the project as the changes asked before leave it.</param>
@@ -49,7 +49,7 @@ internal sealed class TraitsTab : IDisposable
     /// <param name="folds">What is folded away, shared with the project's other Traits tabs.</param>
     /// <param name="presets">The user's presets.</param>
     /// <param name="syncsOn">Whether the Outfit view's Sync may turn itself on where women's and men's keywords match; on when null.</param>
-    public TraitsTab(string title, Task<ProjectSession> session, IObservable<TraitsTarget> targets, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
+    public TraitsTab(string title, Func<Task<ProjectSession>> session, IObservable<TraitsTarget> targets, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
         ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> plan, IconFiles icons, Action<string[]> problems, Folds folds, UserPresets presets,
         Func<bool>? syncsOn = null)
     {
@@ -111,6 +111,16 @@ internal sealed class TraitsTab : IDisposable
         }));
     }
 
+    /// <summary>The records as the modlist read again has them, shown at once so nothing read of the modlist before stays.</summary>
+    public void Move(TraitsTarget target)
+    {
+        Asked = target;
+        _requests.Again(target);
+    }
+
+    /// <summary>The type and records a tab of their own was opened on, whether or not the modlist has them now; null for the selection's.</summary>
+    public (string Kind, IReadOnlyList<FormKey> Records)? Kept { get; init; }
+
     public string Title { get; }
 
     /// <summary>The records the tab was last asked to show, which it may not show yet.</summary>
@@ -152,7 +162,7 @@ internal sealed class TraitsTab : IDisposable
         {
             return (TraitSelection.None, []);
         }
-        var session = await _session.ConfigureAwait(false);
+        var session = await _session().ConfigureAwait(false);
         return await Task.Run(() =>
         {
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
@@ -175,7 +185,7 @@ internal sealed class TraitsTab : IDisposable
     // whether every record shown puts meshes on its wearer and none on a man, as a woman's model alone does
     private async Task<bool> MenWearNothingAsync(CancellationToken cancel)
     {
-        var session = await _session.ConfigureAwait(false);
+        var session = await _session().ConfigureAwait(false);
         if (_shown is not { Kind: { } kind, Rows.Count: > 0 } shown)
         {
             return false;
@@ -187,7 +197,7 @@ internal sealed class TraitsTab : IDisposable
 
     private async Task<bool> SexesDifferAsync(CancellationToken cancel)
     {
-        var session = await _session.ConfigureAwait(false);
+        var session = await _session().ConfigureAwait(false);
         if (_shown is not { Kind: { } kind } shown)
         {
             return false;
@@ -200,7 +210,7 @@ internal sealed class TraitsTab : IDisposable
     // the Traits mesh shape suggests for the first record shown, when every record shown is built from the same meshes; nothing where it is not measured
     private async Task<string?> SlotPieceAsync(CancellationToken cancel)
     {
-        var session = await _session.ConfigureAwait(false);
+        var session = await _session().ConfigureAwait(false);
         if (_shown is not { Kind: { } kind, Rows.Count: > 0 } shown)
         {
             return null;
@@ -213,7 +223,7 @@ internal sealed class TraitsTab : IDisposable
 
     private async Task<IReadOnlyDictionary<string, string>?> SuggestedFactsAsync(MaleFemaleGender sex, CancellationToken cancel)
     {
-        var session = await _session.ConfigureAwait(false);
+        var session = await _session().ConfigureAwait(false);
         if (_shown is not { Kind: { } kind, Rows: [var first, ..] } shown)
         {
             return null;
@@ -256,13 +266,13 @@ internal sealed class TraitsTab : IDisposable
     // the tab lists one record type, so its mods are all of that type
     private async Task<ObjectModPropertyUse> PropertyUseAsync(string name)
     {
-        var session = await _session.ConfigureAwait(false);
+        var session = await _session().ConfigureAwait(false);
         return _shown.Kind is { } kind ? await Task.Run(() => session.Records.ObjectModPropertyUse(kind.Name, name)).ConfigureAwait(false) : ObjectModPropertyUse.None;
     }
 
     private async Task<IReadOnlyList<RecordSummary>> RecordsAsync(RecordKind kind)
     {
-        var session = await _session.ConfigureAwait(false);
+        var session = await _session().ConfigureAwait(false);
         return await Task.Run(() => session.Catalog(kind).Records).ConfigureAwait(false);
     }
 
@@ -273,7 +283,7 @@ internal sealed class TraitsTab : IDisposable
         {
             return ([], []);
         }
-        var session = await _session.ConfigureAwait(false);
+        var session = await _session().ConfigureAwait(false);
         return await Task.Run(() =>
         {
             var records = session.Contexts(kind, target.Rows.Select(r => r.Record));
@@ -283,14 +293,14 @@ internal sealed class TraitsTab : IDisposable
 
     private async Task<IReadOnlyList<(DistributePick Pick, string Label)>> DistributeChoicesAsync(string recordType, Core.Projects.DistributionPlace place)
     {
-        var session = await _session.ConfigureAwait(false);
+        var session = await _session().ConfigureAwait(false);
         return await Task.Run(() => DistributeChoices.Of(session, session.Records.Kind(recordType), place)).ConfigureAwait(false);
     }
 
     // worked out from the project's own rules as they stand when the change is made
     private async Task DistributeAsync(Func<IReadOnlyList<Contract.Rules.Rule>, IReadOnlyList<ProjectAction>> change)
     {
-        var session = await _session.ConfigureAwait(true);
+        var session = await _session().ConfigureAwait(true);
         var actions = change(session.Replay.Rules);
         if (actions.Count > 0)
         {
@@ -306,7 +316,7 @@ internal sealed class TraitsTab : IDisposable
         {
             return new ManualEditStep([], []);
         }
-        var session = await _session.ConfigureAwait(true);
+        var session = await _session().ConfigureAwait(true);
         var step = await Task.Run(() =>
             {
                 var now = session.Now;
@@ -332,7 +342,7 @@ internal sealed class TraitsTab : IDisposable
 
     private async Task ClearEditsAsync()
     {
-        var session = await _session.ConfigureAwait(true);
+        var session = await _session().ConfigureAwait(true);
         await _act.Execute(ManualEdits.Clear(session.Hand, _shown.Rows.Select(r => r.Record.FormKey).ToHashSet()));
     }
 }

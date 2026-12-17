@@ -3,6 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive.Linq;
+using System.Runtime.CompilerServices;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
@@ -21,19 +22,29 @@ using PatchStudio.ViewModels.Projects.Filters;
 namespace PatchStudio.ViewModels.Projects;
 
 /// <summary>What the project's panels read of the session: records, previews, meshes, textures and icons, each off the UI thread.</summary>
-/// <param name="opening">The project, once open.</param>
-internal sealed class ProjectQueries(Task<ProjectSession> opening)
+/// <param name="opening">The project as it is open now, once it is.</param>
+internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
 {
-    // each generation half the budget, so at most thumbnails, the 3D view's textures and its drawn meshes 64 MB each, and movies and skin patterns 32 MB, are kept
-    private readonly TaskGenerations<(string Path, int Size), DdsImage?> _thumbnails = new(32L << 20, image => image?.Bgra.Length ?? 0);
-    private readonly TaskGenerations<string, RgbaImage?> _drawnTextures = new(32L << 20, image => image?.Rgba.Length ?? 0, StringComparer.OrdinalIgnoreCase);
-    private readonly TaskGenerations<(int Width, int Height), RgbaImage> _checkers = new(16L << 20, image => image.Rgba.Length);
-    private readonly TaskGenerations<(ModelFile File, bool Skin), IReadOnlyList<RenderPart>> _drawings = new(32L << 20, parts => parts.Sum(p => p.Bytes));
-    private readonly TaskGenerations<string, SwfMovie?> _movies = new(16L << 20, m => m?.Bytes ?? 0, StringComparer.OrdinalIgnoreCase);
+    // what was read of a session's modlist, gone with it
+    private readonly ConditionalWeakTable<ProjectSession, ReadFiles> _read = [];
+
+    private sealed class ReadFiles
+    {
+        // each generation half the budget, so at most thumbnails, the 3D view's textures and its drawn meshes 64 MB each, and movies and skin patterns 32 MB, are kept
+        public TaskGenerations<(string Path, int Size), DdsImage?> Thumbnails { get; } = new(32L << 20, image => image?.Bgra.Length ?? 0);
+
+        public TaskGenerations<string, RgbaImage?> DrawnTextures { get; } = new(32L << 20, image => image?.Rgba.Length ?? 0, StringComparer.OrdinalIgnoreCase);
+
+        public TaskGenerations<(int Width, int Height), RgbaImage> Checkers { get; } = new(16L << 20, image => image.Rgba.Length);
+
+        public TaskGenerations<(ModelFile File, bool Skin), IReadOnlyList<RenderPart>> Drawings { get; } = new(32L << 20, parts => parts.Sum(p => p.Bytes));
+
+        public TaskGenerations<string, SwfMovie?> Movies { get; } = new(16L << 20, m => m?.Bytes ?? 0, StringComparer.OrdinalIgnoreCase);
+    }
 
     public async Task<InspectedRecord> InspectAsync(RecordKind kind, RecordSummary record)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() =>
         {
             session.Contexts(kind, [record]);
@@ -44,19 +55,19 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
 
     public async Task<IReadOnlyList<ModelInfo>> ModelsAsync(RecordKind kind, RecordSummary record)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => ModelAssets.Of(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<ModelFile>> MeshFilesAsync(RecordKind kind, RecordSummary record)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => ModelAssets.Files(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<ModelFile>> BodyFilesAsync(RecordKind kind, RecordSummary record)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => ModelAssets.Body(session, session.Contexts(kind, [record]).Single())).ConfigureAwait(false);
     }
 
@@ -75,7 +86,7 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
 
     public async Task<IReadOnlyList<RenderPart>> RaysAsync(RecordKind kind, RecordSummary record, MaleFemaleGender sex)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() =>
         {
             var results = MeshShapeDebug.Results(session, session.Contexts(kind, [record]).Single(), sex);
@@ -96,10 +107,11 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
     // meshes and textures come from the load order alone, so a mesh drawn once is drawn the same again, its parts the same objects
     /// <param name="file">The mesh.</param>
     /// <param name="skin">Whether skin is drawn with its own textures rather than a pattern standing in for it.</param>
-    public Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file, bool skin = false) =>
-        _drawings.Get((file, skin), async key =>
+    public async Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file, bool skin = false)
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await _read.GetOrCreateValue(session).Drawings.Get((file, skin), async key =>
         {
-            var session = await opening.ConfigureAwait(false);
             var parts = await Task.Run(() => ModelAssets.Geometry(session, key.File)).ConfigureAwait(false);
             // shapes the game leaves undrawn, such as an author's hidden helper shell or ground plane, are not drawn either
             return await Task.WhenAll(parts.Where(p => p.Shape.Drawn).Select(async part =>
@@ -108,28 +120,26 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
                 if (part.Shape.Skin && !key.Skin)
                 {
                     var size = part.Shape.Textures is [{ Length: > 0 } texture, ..] ? await Task.Run(() => Untrusted(() => ModelAssets.TextureSize(session, texture))).ConfigureAwait(false) : null;
-                    return new RenderPart(part, await CheckerAsync(size ?? (1024, 1024)).ConfigureAwait(false), null);
+                    return new RenderPart(part, await CheckerAsync(session, size ?? (1024, 1024)).ConfigureAwait(false), null);
                 }
-                var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(d) : Task.FromResult<RgbaImage?>(null);
-                var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? DrawnTexture(n) : Task.FromResult<RgbaImage?>(null);
+                var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(session, d) : Task.FromResult<RgbaImage?>(null);
+                var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? DrawnTexture(session, n) : Task.FromResult<RgbaImage?>(null);
                 return new RenderPart(part, await diffuse.ConfigureAwait(false), await normal.ConfigureAwait(false));
             })).ConfigureAwait(false);
-        });
+        }).ConfigureAwait(false);
+    }
 
-    private Task<RgbaImage> CheckerAsync((int Width, int Height) size) =>
-        _checkers.Get(size, s => Task.Run(() => RgbaImage.Of(TestPattern.Checker(s.Width, s.Height, 1024))));
+    private Task<RgbaImage> CheckerAsync(ProjectSession session, (int Width, int Height) size) =>
+        _read.GetOrCreateValue(session).Checkers.Get(size, s => Task.Run(() => RgbaImage.Of(TestPattern.Checker(s.Width, s.Height, 1024))));
 
     // a texture that is missing or does not decode, for whatever reason, leaves its shape untextured
     [SuppressMessage("Design", "CA1031", Justification = "Third-party texture data can fail to decode in any way; the shape is drawn without it")]
-    private async Task<RgbaImage?> DrawnTexture(string path)
+    private async Task<RgbaImage?> DrawnTexture(ProjectSession session, string path)
     {
         try
         {
-            return await _drawnTextures.Get(path, async key =>
-            {
-                var session = await opening.ConfigureAwait(false);
-                return await Task.Run(() => ModelAssets.Texture(session, key, 1024) is { } image ? RgbaImage.Of(image) : null).ConfigureAwait(false);
-            }).ConfigureAwait(false);
+            return await _read.GetOrCreateValue(session).DrawnTextures.Get(
+                path, key => Task.Run(() => ModelAssets.Texture(session, key, 1024) is { } image ? RgbaImage.Of(image) : null)).ConfigureAwait(false);
         }
         catch (Exception)
         {
@@ -138,43 +148,42 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
     }
 
     // thumbnails are small and repeat across shapes and records
-    public Task<DdsImage?> TextureAsync(string path, int maxSize) =>
-        _thumbnails.Get((path.ToUpperInvariant(), maxSize), async _ =>
-        {
-            var session = await opening.ConfigureAwait(false);
-            return await Task.Run(() => ModelAssets.Texture(session, path, maxSize)).ConfigureAwait(false);
-        });
+    public async Task<DdsImage?> TextureAsync(string path, int maxSize)
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await _read.GetOrCreateValue(session).Thumbnails.Get(
+            (path.ToUpperInvariant(), maxSize), _ => Task.Run(() => ModelAssets.Texture(session, path, maxSize))).ConfigureAwait(false);
+    }
 
     // icon files are few and shared by many records
-    public Task<SwfMovie?> MovieAsync(string path) =>
-        _movies.Get(path, async key =>
-        {
-            var session = await opening.ConfigureAwait(false);
-            return await Task.Run(() => IconAssets.Movie(session, key)).ConfigureAwait(false);
-        });
+    public async Task<SwfMovie?> MovieAsync(string path)
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await _read.GetOrCreateValue(session).Movies.Get(path, key => Task.Run(() => IconAssets.Movie(session, key))).ConfigureAwait(false);
+    }
 
     public async Task<string?> SvgAsync(string path)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => IconAssets.Svg(session, path)).ConfigureAwait(false);
     }
 
     // one texture is viewed at a time, so it is not kept
     public async Task<DdsImage?> FullTextureAsync(string path)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => ModelAssets.Texture(session, path)).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<OutfitGroup>> OutfitsAsync()
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => Outfits.Of(session)).ConfigureAwait(false);
     }
 
     public async Task<RecordPreviews> PreviewAsync(RecordKind kind, RecordSummary record)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() =>
         {
             session.Contexts(kind, [record]);
@@ -185,19 +194,19 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
 
     public async Task<IReadOnlySet<FormKey>> SameMeshesAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, bool textures)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => SameMeshes.As(session.Records, kind, records, textures)).ConfigureAwait(false);
     }
 
     public async Task<RecordFacts> FactsAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, CancellationToken cancel)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => session.FactsOn(kind, records, cancel), cancel).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlySet<FormKey>> LayerRecordsAsync(string layer)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => session.ContentOf(layer).Records).ConfigureAwait(false);
     }
 
@@ -206,25 +215,25 @@ internal sealed class ProjectQueries(Task<ProjectSession> opening)
 
     public async Task<IReadOnlyList<IRecordContext>> ListedAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => session.Listed(kind, records)).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<IReadOnlyList<FormKey>>> StacksAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, bool textures)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => SameMeshes.Stacks(session.Records, kind, records, textures)).ConfigureAwait(false);
     }
 
     public async Task<RaceSupport> RacesAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => ArmorRaces.Of(session.Records, kind, records)).ConfigureAwait(false);
     }
 
     public async Task<RecordCatalog> ReadAsync(RecordKind kind)
     {
-        var session = await opening.ConfigureAwait(false);
+        var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => session.Catalog(kind)).ConfigureAwait(false);
     }
 }

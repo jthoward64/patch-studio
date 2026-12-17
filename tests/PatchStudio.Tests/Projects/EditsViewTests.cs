@@ -246,7 +246,7 @@ public sealed class EditsViewTests
         var flipped = typed with { Made = typed.Made with { Edit = typed.Made.Edit with { Change = new SetRecordFlag(RecordFlagKind.InitiallyDisabled, true) } } };
         List<string[]> shown = [];
         using var edits = new ViewModels.Projects.EditsViewModel(
-            Task.FromException<Core.Patching.ProjectSession>(new InvalidOperationException("the project would not open")),
+            () => Task.FromException<Core.Patching.ProjectSession>(new InvalidOperationException("the project would not open")),
             Observable.Never<ViewModels.Projects.EditsSource>(), Observable.Return(false), project.Act, shown.Add);
 
         await edits.TypeAsync(typed, "35").ConfigureAwait(true);

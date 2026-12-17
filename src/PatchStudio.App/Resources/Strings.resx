@@ -4627,7 +4627,7 @@
     <value>Modlist Changed</value>
   </data>
   <data name="ModlistChangedIntro" xml:space="preserve">
-    <value>The modlist changed since this project was opened. {0} will run on the modlist as it was then. To use the changes, save the project and open it again.</value>
+    <value>The modlist changed since this project was opened. The project now uses the changed modlist.</value>
   </data>
   <data name="ModlistChangedMod" xml:space="preserve">
     <value>Mod: {0}</value>
@@ -4649,5 +4649,14 @@
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
     <value>Its files keep changing. If the mod manager is still working, wait for it to finish, then run again.</value>
+  </data>
+  <data name="ModlistChangedGone" xml:space="preserve">
+    <value>Records the project changes that are no longer in the modlist: {0}</value>
+  </data>
+  <data name="ModlistRefusedTitle" xml:space="preserve">
+    <value>Modlist Cannot Be Used</value>
+  </data>
+  <data name="ModlistRefusedIntro" xml:space="preserve">
+    <value>The modlist changed since this project was opened, but it cannot be used as it is now. The run did not start, and the project keeps the modlist as it was.</value>
   </data>
 </root>

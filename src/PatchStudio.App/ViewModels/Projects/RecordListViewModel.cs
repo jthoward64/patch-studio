@@ -53,6 +53,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     private CancellationTokenSource? _submitting;
     // the rows selected in the list itself, before their stacks are added
     private IReadOnlyList<RecordRowViewModel> _picked = [];
+    // ends once the records are listed from the modlist read again
+    private TaskCompletionSource? _moving;
     // a record to select once listed
     private (RecordKind Kind, FormKey Record)? _revealing;
     // records to select once every type is listed
@@ -169,6 +171,19 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     /// <summary>Reads the shown type's records again, as when the project creates or takes away records.</summary>
     /// <remarks>The rows are replaced, so the selection is lost.</remarks>
     public void Reload() => _reloads.OnNext(Unit.Default);
+
+    /// <summary>Reads the shown type's records again from the modlist read again, keeping the filters, the records selected and focused and the scroll,
+    /// but for records gone; ends once they are listed.</summary>
+    public Task MoveAsync()
+    {
+        if (Kind is null)
+        {
+            return Task.CompletedTask;
+        }
+        _moving ??= new TaskCompletionSource();
+        _reloads.OnNext(Unit.Default);
+        return _moving.Task;
+    }
 
     /// <summary>The filter chips every row shown passes, and the values on offer to add.</summary>
     public RecordFilters Filters { get; }
@@ -574,6 +589,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
     {
         _submitting?.Cancel();
         _submitting?.Dispose();
+        _moving?.TrySetCanceled();
         _subscriptions.Dispose();
         _rows.Dispose();
         _marks.Dispose();
@@ -681,21 +697,42 @@ internal sealed class RecordListViewModel : ReactiveObject, IDisposable
 
     private void Show(RecordCatalog? catalog, string? error)
     {
+        var moved = Interlocked.Exchange(ref _moving, null);
+        var (selected, focused, top) = moved is null ? (null, null, null) : (_picked.Select(r => r.Record.FormKey).ToHashSet(), Selected?.Record.FormKey, Top);
+        var filter = moved is null ? null : Filters.Snapshot("", StackSameMeshes, MatchTextures);
         Reading = null;
         Error = error;
         SelectedRows = [];
         _listed = catalog;
         Unreadable = catalog is { Unreadable.Count: > 0 } ? Formats.Format(Formats.UnreadablePlugins, catalog.Unreadable.Count) : null;
+        if (filter is not null)
+        {
+            Filters.Show(null);
+        }
         Filters.Show(catalog);
+        if (filter is not null)
+        {
+            Filters.Apply(filter);
+        }
         _marked = null;
         _rows.Edit(rows =>
         {
             rows.Clear();
             rows.AddRange(catalog?.Records.Select(r => new RecordRowViewModel(catalog.KindOf(r), r, _slotNames) { Edited = _edited(r.FormKey), Flag = _flags(r.FormKey) }) ?? []);
         });
+        if (selected is not null)
+        {
+            Selected = focused is { } key ? Find([key]) is [var row, ..] ? row : null : null;
+            SelectedRows = Find(selected);
+        }
+        if (top is { } first && moved is not null)
+        {
+            ScrollTo(first);
+        }
         RefreshListed();
         _stackRequests.OnNext(Unit.Default);
         RevealListed();
+        moved?.SetResult();
     }
 
     private void RevealListed()

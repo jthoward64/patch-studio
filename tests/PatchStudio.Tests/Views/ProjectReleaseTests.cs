@@ -48,6 +48,37 @@ public sealed class ProjectReleaseTests
         window.Close();
     });
 
+    [Fact]
+    public Task AProjectMovedToItsChangedModlistLetsTheOneBeforeGoWhileItsPanelsShowIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        (plate.Name, plate.Keywords) = ("Plate Cuirass", [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))]);
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        var window = new MainWindow { ViewModel = main, Width = 1400, Height = 900 };
+        window.Show();
+        await Ui.Until(() => window.IsLoaded, "the window to load").ConfigureAwait(true);
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.AskToSave.RegisterHandler(context => context.SetOutput(false));
+        var before = await Opened(main, window).ConfigureAwait(true);
+        var project = main.Project!;
+        using var telling = project.ShowNotice.RegisterHandler(context => context.SetOutput(System.Reactive.Unit.Default));
+
+        plate.Name = "Plate Harness";
+        game.Write();
+        await project.ToolLayers.RunAsync("Nothing", null, _ => Task.FromResult<PatchStudio.Tools.ITool?>(new Fakes.MadeFileTool(_ => 0)), game.Tree.Path("tools")).ConfigureAwait(true);
+
+        await Ui.Until(() =>
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            return !before.IsAlive;
+        }, "the modlist before let go").ConfigureAwait(true);
+        var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.DataContext == project.Records && g.SelectedItem is ViewModels.Projects.RecordRowViewModel);
+        ((ViewModels.Projects.RecordRowViewModel)grid.SelectedItem!).Record.Name.ShouldBe("Plate Harness");
+        window.Close();
+    });
+
     // a new project with its armor selected and on screen, and a weak reference to its session
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static async Task<WeakReference> Opened(MainWindowViewModel main, Window window)

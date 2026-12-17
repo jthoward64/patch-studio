@@ -20,20 +20,20 @@ namespace PatchStudio.ViewModels.Projects;
 internal sealed class EditsViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly Task<ProjectSession> _session;
+    private readonly Func<Task<ProjectSession>> _session;
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
     private readonly ReactiveCommand<(EditRowViewModel Row, string Text), Unit> _type;
     private readonly ReactiveCommand<EditRowViewModel, Unit> _flip;
     private readonly ReactiveCommand<EditRowViewModel, Unit> _editRow;
     private readonly System.Reactive.Subjects.Subject<string> _traitAsked = new();
 
-    /// <param name="session">The project, once open.</param>
+    /// <param name="session">The project as it is open now, once it is.</param>
     /// <param name="sources">The Edits to show, each time they or the project change.</param>
     /// <param name="shown">Whether the view is in sight; Edits are read only then.</param>
     /// <param name="act">Records project actions as one undo step.</param>
     /// <param name="problems">Shows failures.</param>
     public EditsViewModel(
-        Task<ProjectSession> session, IObservable<EditsSource> sources, IObservable<bool> shown, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
+        Func<Task<ProjectSession>> session, IObservable<EditsSource> sources, IObservable<bool> shown, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
         Action<string[]> problems)
     {
         (_session, _act) = (session, act);
@@ -41,7 +41,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         var wanted = sources.Select((source, given) => (Target: source, Given: given)).CombineLatest(shown).Where(t => t.Second).Select(t => t.First)
             .DistinctUntilChanged(t => t.Given).Select(t => t.Target);
         _subscriptions.Add(wanted.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Status = Strings.EditsWorking));
-        _subscriptions.Add(wanted.Latest((source, cancel) => RowsAsync(session, source, cancel))
+        _subscriptions.Add(wanted.Latest((source, cancel) => RowsAsync(session(), source, cancel))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
@@ -53,7 +53,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             async () =>
             {
                 var rows = SelectedRows.Where(r => r.IsManual).Select(r => r.Made).ToList();
-                var open = await session.ConfigureAwait(true);
+                var open = await session().ConfigureAwait(true);
                 await act.Execute(ManualEdits.TakeBack(open.Hand, rows));
             },
             manual);
@@ -168,7 +168,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         }
         var manual = rows.Where(r => r.IsManual).ToList();
         var values = manual.Select(r => r.Value).Distinct().ToList();
-        var session = await _session.ConfigureAwait(true);
+        var session = await _session().ConfigureAwait(true);
         var ask = change switch
         {
             SetRecordFlag => new EditValueViewModel(manual[0].Change, EditValueKind.Flag, []) { IsOn = manual.All(r => ((SetRecordFlag)r.Made.Edit.Change).On) },
@@ -217,7 +217,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     // the record panel's own change, made to the rows' records alone as one undo step
     private async Task ChangeAsync(List<EditRowViewModel> rows, ManualChange change)
     {
-        var session = await _session.ConfigureAwait(true);
+        var session = await _session().ConfigureAwait(true);
         var step = await Task.Run(() =>
         {
             var now = session.Now;

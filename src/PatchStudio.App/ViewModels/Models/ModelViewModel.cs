@@ -17,7 +17,7 @@ internal sealed class ModelViewModel : ReactiveObject, IRecordPanel
     private const int ThumbnailSize = 192;
 
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
+    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)?> _requests = new();
 
     /// <param name="read">The meshes of a record and their shapes.</param>
     /// <param name="texture">A texture at thumbnail size; null when the data folder lacks it.</param>
@@ -25,12 +25,12 @@ internal sealed class ModelViewModel : ReactiveObject, IRecordPanel
     public ModelViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelInfo>>> read, Func<string, int, Task<DdsImage?>> texture, Action<string> open)
     {
         OpenTexture = ReactiveCommand.Create(open);
-        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest((r, _) => read(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest(async (r, _) => r is var (kind, record) ? await read(kind, record).ConfigureAwait(false) : null).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
             Working = false;
             var models = a.Result ?? [];
             Meshes = [.. models.Select(m => new MeshViewModel(m, path => texture(path, ThumbnailSize)))];
-            Message = ProblemText.Optional(a.Error) ?? (models.Count == 0 ? Strings.ModelNone : null);
+            Message = ProblemText.Optional(a.Error) ?? (models.Count > 0 ? null : a.Request is null ? Strings.InspectorEmpty : Strings.ModelNone);
         }));
     }
 
@@ -72,6 +72,9 @@ internal sealed class ModelViewModel : ReactiveObject, IRecordPanel
     }
 
     public void Show(RecordKind kind, RecordSummary record) => _requests.Request((kind, record));
+
+    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
+    public void Move((RecordKind Kind, RecordSummary Record)? shown) => _requests.Again(shown);
 
     public void Dispose()
     {

@@ -25,6 +25,7 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="showResult">Shows what a run did; true to flag the records whose suggestions clashed.</param>
 /// <param name="remembered">What each type was last run with, kept as each runs.</param>
 /// <param name="problems">Shows why a run cannot start.</param>
+/// <param name="follow">Moves the project to the modlist as it is now when a plugin changed; false when the run is not to start.</param>
 internal sealed class RecipeRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
@@ -36,12 +37,18 @@ internal sealed class RecipeRunner(
     Interaction<FollowOnsViewModel, bool> askFollowOns,
     Interaction<RecipeRunResult, bool> showResult,
     RunSettings remembered,
-    Action<string[]> problems)
+    Action<string[]> problems,
+    Func<Task<bool>> follow)
 {
     /// <summary>Asks which Recipes to run on the records and how, then runs them.</summary>
     public async Task AskAndRunAsync(IReadOnlyList<RecordRowViewModel> rows)
     {
-        if (rows.Count == 0 || session() is not { } open)
+        if (rows.Count == 0 || session() is null || !await follow().ConfigureAwait(true) || session() is not { } open)
+        {
+            return;
+        }
+        rows = await Task.Run(() => Now(open, rows)).ConfigureAwait(true);
+        if (rows.Count == 0)
         {
             return;
         }
@@ -58,7 +65,7 @@ internal sealed class RecipeRunner(
     /// <summary>Asks which Recipes to run and how, then runs them on every record of each listed type the picked type suggests for.</summary>
     public async Task AskAndRunEverywhereAsync()
     {
-        if (session() is not { } open)
+        if (session() is null || !await follow().ConfigureAwait(true) || session() is not { } open)
         {
             return;
         }
@@ -75,6 +82,14 @@ internal sealed class RecipeRunner(
             await RunAsync(asked.Selected.Records, s => s.EveryRecord(type), _ => null, asked, null, Generated, true, None).ConfigureAwait(true);
         }
     }
+
+    // the rows as the modlist open now has their records; those it lacks are left out
+    private static IReadOnlyList<RecordRowViewModel> Now(ProjectSession open, IReadOnlyList<RecordRowViewModel> rows) =>
+    [
+        .. rows.Select(row => open.Catalog(row.Kind).Find(row.Record.FormKey) is not { } record ? null
+                : ReferenceEquals(record, row.Record) ? row : new RecordRowViewModel(row.Kind, record, new Dictionary<int, string>()))
+            .OfType<RecordRowViewModel>(),
+    ];
 
     // a new run into any type of layer, the active one's type first
     private RunRecipesViewModel Asking(ProjectSession open, IReadOnlyDictionary<string, int> records)
@@ -102,7 +117,7 @@ internal sealed class RecipeRunner(
     /// <param name="layer">The generated layer's ID.</param>
     public async Task RerunAsync(string layer)
     {
-        if (session() is not { } open || open.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Run: { } made } generated)
+        if (session() is null || !await follow().ConfigureAwait(true) || session() is not { } open || open.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Run: { } made } generated)
         {
             return;
         }

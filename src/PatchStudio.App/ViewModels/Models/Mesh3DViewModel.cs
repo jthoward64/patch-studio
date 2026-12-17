@@ -16,7 +16,7 @@ namespace PatchStudio.ViewModels.Models;
 internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
+    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)?> _requests = new();
     private readonly Subject<MeshGroup?> _draws = new();
     private string? _listError;
     private IReadOnlyList<ModelFile> _body = [];
@@ -42,10 +42,12 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
         _linked = linked;
         HasRays = rays is not null;
         var lists = _requests.Requests.Do(r => (_shown, Working) = (r, true))
-            .Latest(async (r, _) => (Files: await files(r.Kind, r.Record).ConfigureAwait(false), Body: await body(r.Kind, r.Record).ConfigureAwait(false)));
+            .Latest(async (r, _) => r is var (kind, record)
+                ? (Files: await files(kind, record).ConfigureAwait(false), Body: await body(kind, record).ConfigureAwait(false))
+                : (Files: [], Body: []));
         _subscriptions.Add(lists.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
-            _listError = ProblemText.Optional(a.Error);
+            _listError = ProblemText.Optional(a.Error) ?? (a.Request is null ? Strings.InspectorEmpty : null);
             _body = a.Result.Body ?? [];
             Files = a.Result.Files ?? [];
             Choices = MeshGroup.Of(Files);
@@ -233,6 +235,9 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
     private bool HasRays { get; }
 
     public void Show(RecordKind kind, RecordSummary record) => _requests.Request((kind, record));
+
+    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
+    public void Move((RecordKind Kind, RecordSummary Record)? shown) => _requests.Again(shown);
 
     public void Dispose()
     {

@@ -26,11 +26,10 @@ public sealed class ProjectOpeningTests
         }
         project.Records!.PropertyChanged += Offered;
 
-        var session = await project.Opened.ConfigureAwait(true);
+        await project.Opened.ConfigureAwait(true);
         project.Records.PropertyChanged -= Offered;
 
-        session.ShouldNotBeNull();
-        project.Session.ShouldBeSameAs(session);
+        project.Session.ShouldNotBeNull();
         project.Problems.ShouldHaveSingleItem().Text.ShouldContain(Failure);
         await Ui.Until(() => project.Records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
     });

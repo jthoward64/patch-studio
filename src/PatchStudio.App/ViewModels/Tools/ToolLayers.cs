@@ -19,22 +19,23 @@ namespace PatchStudio.ViewModels.Tools;
 /// <param name="working">Where the work reports how far it is, and null once it ends.</param>
 /// <param name="notice">Tells of the modlist's own files a run changed, and of those it deleted that the modlist keeps.</param>
 /// <param name="problems">Shows what went wrong.</param>
-/// <param name="watch">Tells when the modlist changed since the project was opened.</param>
+/// <param name="watch">Moves the project to the modlist as it is now.</param>
+/// <param name="session">The open project; null while it opens.</param>
 internal sealed class ToolLayers(
     Func<GeneratedStep, Task> generate,
     Func<string, GeneratedStep, bool, Task<bool>> rerun,
     IObserver<BusyWork?> working,
     Interaction<NoticeList, System.Reactive.Unit> notice,
     Action<string[]> problems,
-    ModlistWatch watch)
+    ModlistWatch watch,
+    Func<ProjectSession?> session)
 {
     /// <summary>Sets a tool up and runs it into a new layer, or again into its own.</summary>
-    /// <param name="session">The project.</param>
     /// <param name="name">What the tool is called.</param>
     /// <param name="again">The layer it runs into again; null for a new one.</param>
     /// <param name="prepare">Sets the tool up, asking the user for what it needs; null when they do not go on. The tool is disposed after the run.</param>
     /// <param name="cache">Where runs' folders are made.</param>
-    public async Task RunAsync(ProjectSession session, string name, string? again, Func<ToolWork, Task<ITool?>> prepare, string cache)
+    public async Task RunAsync(string name, string? again, Func<ToolWork, Task<ITool?>> prepare, string cache)
     {
         using var cancel = new CancellationTokenSource();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
@@ -48,9 +49,12 @@ internal sealed class ToolLayers(
             {
                 return;
             }
-            await watch.TellAsync(session, name, work).ConfigureAwait(true);
+            if (!await watch.FollowAsync(work).ConfigureAwait(true) || session() is not { } open)
+            {
+                return;
+            }
             work.Say(Formats.Format(Formats.ToolRunning, name));
-            var runner = new ToolRunner(session, cache);
+            var runner = new ToolRunner(open, cache);
             var output = await Task.Run(() => runner.Run(ready, again, c => changed = c, cancel.Token), cancel.Token).ConfigureAwait(true);
             var step = output.Step();
             // until the layer holds them

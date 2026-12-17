@@ -4576,7 +4576,7 @@
     <value>Modliste geändert</value>
   </data>
   <data name="ModlistChangedIntro" xml:space="preserve">
-    <value>Die Modliste hat sich geändert, seit dieses Projekt geöffnet wurde. {0} wird mit der Modliste von damals ausgeführt. Um die Änderungen zu verwenden, speichern Sie das Projekt und öffnen Sie es erneut.</value>
+    <value>Die Modliste hat sich geändert, seit dieses Projekt geöffnet wurde. Das Projekt verwendet jetzt die geänderte Modliste.</value>
   </data>
   <data name="ModlistChangedMod" xml:space="preserve">
     <value>Mod: {0}</value>
@@ -4598,5 +4598,14 @@
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
     <value>Ihre Dateien ändern sich noch. Wenn der Mod-Manager noch arbeitet, warten Sie, bis er fertig ist, und starten Sie die Ausführung dann erneut.</value>
+  </data>
+  <data name="ModlistChangedGone" xml:space="preserve">
+    <value>Vom Projekt geänderte Datensätze, die nicht mehr in der Modliste sind: {0}</value>
+  </data>
+  <data name="ModlistRefusedTitle" xml:space="preserve">
+    <value>Modliste nicht verwendbar</value>
+  </data>
+  <data name="ModlistRefusedIntro" xml:space="preserve">
+    <value>Die Modliste hat sich geändert, seit dieses Projekt geöffnet wurde, kann aber in ihrem jetzigen Zustand nicht verwendet werden. Die Ausführung wurde nicht gestartet, und das Projekt behält die Modliste von vorher.</value>
   </data>
 </root>

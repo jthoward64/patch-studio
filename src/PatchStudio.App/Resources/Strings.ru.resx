@@ -4576,7 +4576,7 @@
     <value>Список модов изменён</value>
   </data>
   <data name="ModlistChangedIntro" xml:space="preserve">
-    <value>Список модов изменился после открытия этого проекта. {0} будет работать со списком модов, каким он был тогда. Чтобы учесть изменения, сохраните проект и откройте его снова.</value>
+    <value>Список модов изменился после открытия этого проекта. Теперь проект использует изменённый список модов.</value>
   </data>
   <data name="ModlistChangedMod" xml:space="preserve">
     <value>Мод: {0}</value>
@@ -4598,5 +4598,14 @@
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
     <value>Его файлы всё ещё меняются. Если менеджер модов ещё работает, дождитесь окончания и запустите снова.</value>
+  </data>
+  <data name="ModlistChangedGone" xml:space="preserve">
+    <value>Записи, которые меняет проект и которых больше нет в списке модов: {0}</value>
+  </data>
+  <data name="ModlistRefusedTitle" xml:space="preserve">
+    <value>Список модов нельзя использовать</value>
+  </data>
+  <data name="ModlistRefusedIntro" xml:space="preserve">
+    <value>Список модов изменился после открытия этого проекта, но в нынешнем виде его нельзя использовать. Запуск не начался, и проект сохраняет прежний список модов.</value>
   </data>
 </root>

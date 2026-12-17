@@ -13,6 +13,8 @@ internal sealed class ShownRequests<T> : IDisposable
     // guards the flag and the held request, and passes requests on one at a time
     private readonly Lock _gate = new();
     private bool _shown;
+    // whether any request was passed on, so the panel holds what one gave
+    private bool _passed;
     private (bool Holding, T Request) _held;
 
     public IObservable<T> Requests => _requests;
@@ -35,7 +37,7 @@ internal sealed class ShownRequests<T> : IDisposable
                 {
                     var held = _held.Request;
                     _held = default;
-                    _requests.OnNext(held);
+                    Pass(held);
                 }
             }
         }
@@ -47,13 +49,34 @@ internal sealed class ShownRequests<T> : IDisposable
         {
             if (_shown)
             {
-                _requests.OnNext(request);
+                Pass(request);
             }
             else
             {
                 _held = (true, request);
             }
         }
+    }
+
+    /// <summary>Passes the request on although the panel is out of view when it holds what an earlier one gave, which this one replaces.</summary>
+    public void Again(T request)
+    {
+        lock (_gate)
+        {
+            if (_passed)
+            {
+                _held = default;
+                Pass(request);
+                return;
+            }
+        }
+        Request(request);
+    }
+
+    private void Pass(T request)
+    {
+        _passed = true;
+        _requests.OnNext(request);
     }
 
     public void Dispose() => _requests.Dispose();

@@ -91,16 +91,19 @@ public sealed class SynthesisRunnerTests
         await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
 
         asked.ShouldNotBeNull().Text.ShouldContain("\"Factor\": 5.0");
+        project.Session.ShouldNotBeSameAs(session);
+        session = project.Session!;
         await Ui.Until(() => session.Replay.AllOn[cuirass.FormKey].Any(e => e.Edit.Change == new SetField(RecordField.Weight, 50)), "the layer run again").ConfigureAwait(true);
         session.Project.Layers.Count.ShouldBe(2);
         notices.Select(n => n.Title).ShouldBe([Strings.ModlistChangedTitle, Strings.ToolChangedTitle]);
-        (notices[0].Intro, notices[0].Lines.ShouldHaveSingleItem()).ShouldBe((Formats.Format(Formats.ModlistChangedIntro, "SynthesisFixture"), Formats.Format(Formats.ModlistChangedFiles, 1)));
+        (notices[0].Intro, notices[0].Lines.ShouldHaveSingleItem()).ShouldBe((Strings.ModlistChangedIntro, Formats.Format(Formats.ModlistChangedFiles, 1)));
 
-        // the same changes are told once
+        // nothing changed since the run before
         notices.Clear();
         seen = "\"Factor\": 5";
         await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
         notices.Select(n => n.Title).ShouldBe([Strings.ToolChangedTitle]);
+        project.Session.ShouldBeSameAs(session);
     });
 
     [Fact]

@@ -15,7 +15,7 @@ namespace PatchStudio.ViewModels.Inspection;
 internal sealed class InspectorViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
+    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)?> _requests = new();
     // fields shown otherwise than by default
     private readonly HashSet<string> _toggled = [with(StringComparer.Ordinal)];
     private InspectedRecord? _inspected;
@@ -24,8 +24,8 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
     public InspectorViewModel(Func<RecordKind, RecordSummary, Task<InspectedRecord>> read)
     {
         _subscriptions.Add(_requests.Requests
-            .Do(r => (Status, Error) = (Formats.Format(Formats.Reading, r.Record.Name ?? r.Record.EditorId ?? r.Record.FormKey.ToString()), null))
-            .Latest((r, _) => read(r.Kind, r.Record))
+            .Do(r => (Status, Error) = (r is { Record: var record } ? Formats.Format(Formats.Reading, record.Name ?? record.EditorId ?? record.FormKey.ToString()) : null, null))
+            .Latest(async (r, _) => r is var (kind, record) ? await read(kind, record).ConfigureAwait(false) : null)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => Loaded(a.Result, ProblemText.Optional(a.Error))));
         _subscriptions.Add(this.WhenAnyValue(i => i.ChangedOnly, i => i.HideHousekeeping, (_, _) => true)
@@ -92,9 +92,19 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
 
     public void Show(RecordKind kind, RecordSummary record)
     {
-        Title = record.Name is { Length: > 0 } name ? $"{name}  {record.FormKey}" : $"{record.EditorId}  {record.FormKey}";
+        Title = TitleOf(record);
         _requests.Request((kind, record));
     }
+
+    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
+    public void Move((RecordKind Kind, RecordSummary Record)? shown)
+    {
+        Title = shown is var (_, record) ? TitleOf(record) : null;
+        _requests.Again(shown);
+    }
+
+    private static string TitleOf(RecordSummary record) =>
+        record.Name is { Length: > 0 } name ? $"{name}  {record.FormKey}" : $"{record.EditorId}  {record.FormKey}";
 
     public void Dispose()
     {

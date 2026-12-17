@@ -19,13 +19,18 @@ internal sealed class ChangeQueue : IDisposable
     /// <summary>What the change running is doing; null while none is asked.</summary>
     public IObservable<BusyWork?> Changing => _changing;
 
-    /// <param name="session">The project.</param>
+    /// <param name="session">The project as it is open once the change's turn comes.</param>
     /// <param name="change">The change.</param>
     /// <param name="shown">
     /// Shows what the change left, given the session as the change left it and whether it changed the records the project created; runs on the UI
     /// thread before the next change starts, and not once the queue is disposed.
     /// </param>
-    public Task ApplyAsync(ProjectSession session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action<ReplayResult, SessionSnapshot, bool> shown)
+    public Task ApplyAsync(Func<ProjectSession> session, Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action<ReplayResult, SessionSnapshot, bool> shown) =>
+        InTurnAsync(() => RunAsync(session(), change, shown));
+
+    /// <summary>Does other work on the project between its changes, after those asked before it and before any asked after.</summary>
+    /// <param name="work">The work, started on the UI thread; not once the queue is disposed.</param>
+    public Task InTurnAsync(Func<Task> work)
     {
         _asked++;
         _changing.OnNext(new BusyWork(Strings.UpdatingProject, null));
@@ -38,7 +43,7 @@ internal sealed class ChangeQueue : IDisposable
                 await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
                 if (!_disposed)
                 {
-                    await RunAsync(session, change, shown).ConfigureAwait(true);
+                    await work().ConfigureAwait(true);
                 }
             }
             finally

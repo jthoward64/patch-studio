@@ -4576,7 +4576,7 @@
     <value>modlist 已更改</value>
   </data>
   <data name="ModlistChangedIntro" xml:space="preserve">
-    <value>打开此项目后，modlist 已更改。{0} 将使用打开时的 modlist 运行。要使用这些更改，请保存项目并重新打开。</value>
+    <value>打开此项目后，modlist 已更改。项目现在使用更改后的 modlist。</value>
   </data>
   <data name="ModlistChangedMod" xml:space="preserve">
     <value>mod：{0}</value>
@@ -4598,5 +4598,14 @@
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
     <value>其文件仍在变化。如果模组管理器仍在工作，请等待其完成，然后重新运行。</value>
+  </data>
+  <data name="ModlistChangedGone" xml:space="preserve">
+    <value>项目更改的记录中已不在 modlist 中的：{0} 条</value>
+  </data>
+  <data name="ModlistRefusedTitle" xml:space="preserve">
+    <value>无法使用 modlist</value>
+  </data>
+  <data name="ModlistRefusedIntro" xml:space="preserve">
+    <value>打开此项目后，modlist 已更改，但目前的状态无法使用。运行未开始，项目仍使用更改前的 modlist。</value>
   </data>
 </root>

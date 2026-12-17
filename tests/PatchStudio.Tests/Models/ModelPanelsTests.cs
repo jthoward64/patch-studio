@@ -57,6 +57,10 @@ public sealed class ModelPanelsTests
 
         public void Show(RecordKind kind, RecordSummary record) => Shown.Add(record.EditorId!);
 
+        public void Move((RecordKind Kind, RecordSummary Record)? shown) => Moved.Add(shown?.Record);
+
+        public List<RecordSummary?> Moved { get; } = [];
+
         public void Dispose() => Disposed = true;
     }
 }

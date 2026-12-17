@@ -15,7 +15,7 @@ namespace PatchStudio.ViewModels.Models;
 internal sealed class TextureViewerViewModel : ReactiveObject, IRecordPanel
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)> _requests = new();
+    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)?> _requests = new();
     private readonly Subject<string?> _loads = new();
     private string? _listError;
     private string? _wanted;
@@ -26,9 +26,9 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IRecordPanel
     /// <param name="texture">A texture at full size; null when the data folder lacks it.</param>
     public TextureViewerViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelInfo>>> models, Func<string, Task<DdsImage?>> texture)
     {
-        _subscriptions.Add(_requests.Requests.Latest((r, _) => models(r.Kind, r.Record)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Latest(async (r, _) => r is var (kind, record) ? await models(kind, record).ConfigureAwait(false) : null).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
-            _listError = ProblemText.Optional(a.Error);
+            _listError = ProblemText.Optional(a.Error) ?? (a.Request is null ? Strings.InspectorEmpty : null);
             Paths = a.Result is { } found ? TexturesOf(found) : [];
             _picking = true;
             Selected = Find(_wanted) ?? (Kind is { } kind ? Paths.FirstOrDefault(p => TextureKinds.Of(p) == kind) : null) ?? (Paths.Count > 0 ? Paths[0] : null);
@@ -105,6 +105,13 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IRecordPanel
     {
         _wanted = null;
         _requests.Request((kind, record));
+    }
+
+    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
+    public void Move((RecordKind Kind, RecordSummary Record)? shown)
+    {
+        _wanted = Selected;
+        _requests.Again(shown);
     }
 
     /// <summary>Shows one of the focused record's textures, now or once its textures are read.</summary>

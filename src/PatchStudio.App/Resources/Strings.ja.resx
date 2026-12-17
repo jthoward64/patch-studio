@@ -4576,7 +4576,7 @@
     <value>modlist が変更されました</value>
   </data>
   <data name="ModlistChangedIntro" xml:space="preserve">
-    <value>このプロジェクトを開いた後に modlist が変更されました。{0} は開いたときの modlist で実行されます。変更を反映するには、プロジェクトを保存して開き直してください。</value>
+    <value>このプロジェクトを開いた後に modlist が変更されました。プロジェクトは変更後の modlist を使用しています。</value>
   </data>
   <data name="ModlistChangedMod" xml:space="preserve">
     <value>mod：{0}</value>
@@ -4598,5 +4598,14 @@
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
     <value>modlist のファイルがまだ変更され続けています。MOD マネージャーが処理中の場合は、完了してからもう一度実行してください。</value>
+  </data>
+  <data name="ModlistChangedGone" xml:space="preserve">
+    <value>プロジェクトが変更するレコードのうち、modlist にもう存在しないもの：{0}件</value>
+  </data>
+  <data name="ModlistRefusedTitle" xml:space="preserve">
+    <value>modlist を使用できません</value>
+  </data>
+  <data name="ModlistRefusedIntro" xml:space="preserve">
+    <value>このプロジェクトを開いた後に modlist が変更されましたが、現在の状態では使用できません。実行は開始されず、プロジェクトは変更前の modlist を使い続けます。</value>
   </data>
 </root>

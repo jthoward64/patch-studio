@@ -81,14 +81,15 @@ public sealed class RunRecipesEverywhereTests
 
         await project.Layers.Rerun.Execute(Row()).ToTask().ConfigureAwait(true);
 
+        project.Session.ShouldNotBeSameAs(session);
+        session = project.Session!;
         await Ui.Until(() => session.Replay.Traits.ContainsKey(made), "the new armor marked", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
         fixture.TakeAsked().ShouldBe([fixture.Plain, fixture.Other, made], ignoreOrder: true);
         session.Replay.Traits[fixture.Plain].Keys.ShouldBe(["a:marked"]);
         var rerun = session.Project.Layers.Single(l => l.Id == layer);
         rerun.Run!.AllRecords.ShouldBeTrue();
         rerun.Run.Inputs.Asked.ShouldBe([fixture.Plain, fixture.Other, made], ignoreOrder: true);
-        // run on the plugins as they were when the project was opened
-        session.StalenessOf(layer).Reasons.ShouldBe([StaleReason.LoadOrder]);
+        await Ui.Until(() => !Row().IsStale, "the run's layer fresh").ConfigureAwait(true);
     });
 
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, Fixture fixture)

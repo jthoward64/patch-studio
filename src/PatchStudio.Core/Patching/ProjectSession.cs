@@ -57,6 +57,9 @@ public sealed class ProjectSession
     /// <param name="now">Where the modlist's files are now.</param>
     public ModlistChanges ChangesIn(DataSource now) => ReadAgain(now).Changes;
 
+    /// <summary>Whether an active plugin's file is no longer as the session read it.</summary>
+    public bool PluginsChanged => InputFingerprints.PluginsNow(Modlist.Data) != InputFingerprints.PluginsRead(Modlist.Data);
+
     /// <summary>Reads the modlist again as the project would open on it.</summary>
     /// <param name="now">Where the modlist's files are now.</param>
     internal ModlistReading ReadAgain(DataSource now)

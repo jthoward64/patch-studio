@@ -3,6 +3,7 @@
 
 using System.ComponentModel;
 using System.Globalization;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.ViewModels.Models;
@@ -15,6 +16,8 @@ namespace PatchStudio.ViewModels.Models;
 internal sealed class ModelPanels(IReadOnlyDictionary<string, Func<IRecordPanel>> make) : IDisposable
 {
     private readonly Dictionary<string, IRecordPanel> _panels = [with(StringComparer.Ordinal)];
+    // what each panel was last asked to show
+    private readonly Dictionary<IRecordPanel, (RecordKind Kind, RecordSummary Record)> _showing = [];
     private (RecordKind Kind, RecordSummary Record)? _focus;
 
     /// <returns>The kind a panel ID names.</returns>
@@ -41,7 +44,7 @@ internal sealed class ModelPanels(IReadOnlyDictionary<string, Func<IRecordPanel>
         panel.PropertyChanged += Unpinned;
         if (_focus is { } focus)
         {
-            panel.Show(focus.Kind, focus.Record);
+            Show(panel, focus);
         }
         return panel;
     }
@@ -56,8 +59,35 @@ internal sealed class ModelPanels(IReadOnlyDictionary<string, Func<IRecordPanel>
         _focus = (kind, record);
         foreach (var panel in _panels.Values.Where(p => !p.IsPinned))
         {
-            panel.Show(kind, record);
+            Show(panel, (kind, record));
         }
+    }
+
+    /// <summary>The records the panels show and the one focused, each once.</summary>
+    public IReadOnlyList<(RecordKind Kind, RecordSummary Record)> Showing =>
+        [.. (_focus is { } focus ? _showing.Values.Prepend(focus) : _showing.Values).DistinctBy(s => (s.Kind, s.Record.FormKey))];
+
+    /// <summary>Shows in every panel, pinned or out of view too, its record as the modlist read again has it, and nothing once it is gone.</summary>
+    /// <param name="found">Each record of <see cref="Showing"/> the modlist still has.</param>
+    public void Move(IReadOnlyDictionary<FormKey, RecordSummary> found)
+    {
+        _focus = Moved(_focus);
+        foreach (var panel in _panels.Values)
+        {
+            var shown = Moved(_showing.TryGetValue(panel, out var was) ? was : null);
+            if (shown is { } now)
+            {
+                _showing[panel] = now;
+            }
+            else if (!_showing.Remove(panel))
+            {
+                continue;
+            }
+            panel.Move(shown);
+        }
+
+        (RecordKind, RecordSummary)? Moved((RecordKind Kind, RecordSummary Record)? shown) =>
+            shown is var (kind, record) && found.TryGetValue(record.FormKey, out var now) ? (kind, now) : null;
     }
 
     /// <summary>Lets go of a panel closed for good.</summary>
@@ -66,6 +96,7 @@ internal sealed class ModelPanels(IReadOnlyDictionary<string, Func<IRecordPanel>
         if (_panels.Remove(id, out var panel))
         {
             panel.PropertyChanged -= Unpinned;
+            _showing.Remove(panel);
             panel.Dispose();
         }
     }
@@ -82,7 +113,13 @@ internal sealed class ModelPanels(IReadOnlyDictionary<string, Func<IRecordPanel>
     {
         if (e.PropertyName == nameof(IRecordPanel.IsPinned) && sender is IRecordPanel { IsPinned: false } panel && _focus is { } focus)
         {
-            panel.Show(focus.Kind, focus.Record);
+            Show(panel, focus);
         }
+    }
+
+    private void Show(IRecordPanel panel, (RecordKind Kind, RecordSummary Record) record)
+    {
+        _showing[panel] = record;
+        panel.Show(record.Kind, record.Record);
     }
 }

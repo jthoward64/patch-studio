@@ -679,7 +679,7 @@ public sealed class RecordListViewModelTests
         using var game = Armory(out _);
         var modlist = game.Write();
         var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), [])).ConfigureAwait(true);
-        var queries = new ProjectQueries(Task.FromResult(session));
+        var queries = new ProjectQueries(() => Task.FromResult(session));
         var armor = session.Records.Kind("Armor");
         var weapon = session.Records.Kind("Weapon");
         var weapons = new TaskCompletionSource();
@@ -721,7 +721,7 @@ public sealed class RecordListViewModelTests
         using var game = Armory(out var plate);
         var modlist = game.Write();
         var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), [])).ConfigureAwait(true);
-        var queries = new ProjectQueries(Task.FromResult(session));
+        var queries = new ProjectQueries(() => Task.FromResult(session));
         var weapon = session.Records.Kind("Weapon");
         var weapons = new TaskCompletionSource();
         var sword = session.Catalog(weapon).Records.Single().FormKey;
@@ -748,7 +748,7 @@ public sealed class RecordListViewModelTests
         ProjectSession session, RecordKind held, Task gate, Func<RecordKind, IReadOnlyList<RecordSummary>, Task<IReadOnlyList<IRecordContext>>> listed,
         Func<RecordKind, IReadOnlyList<RecordSummary>, CancellationToken, Task<RecordFacts>> facts)
     {
-        var queries = new ProjectQueries(Task.FromResult(session));
+        var queries = new ProjectQueries(() => Task.FromResult(session));
         return new RecordListViewModel(
             async kind =>
             {

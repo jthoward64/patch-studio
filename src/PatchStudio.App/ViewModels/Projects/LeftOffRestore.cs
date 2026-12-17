@@ -48,7 +48,7 @@ internal static class LeftOffRestore
         List<TraitsTab?> kept = [];
         foreach (var tab in state.Kept)
         {
-            var rows = await RowsAsync(list, session, tab).ConfigureAwait(true);
+            var rows = await RowsAsync(list, session, tab.Kind, tab.Records).ConfigureAwait(true);
             cancel.ThrowIfCancellationRequested();
             var opened = rows.Count == 0 ? null : project.Keep(new TraitsTarget(rows));
             if (opened is not null)
@@ -91,19 +91,19 @@ internal static class LeftOffRestore
     }
 
     // the rows the list has for them, else rows of the records as the plugins have them, in the order kept
-    private static async Task<IReadOnlyList<RecordRowViewModel>> RowsAsync(RecordListViewModel list, ProjectSession session, KeptLeftOff kept)
+    public static async Task<IReadOnlyList<RecordRowViewModel>> RowsAsync(RecordListViewModel list, ProjectSession session, string type, IReadOnlyList<FormKey> records)
     {
-        if (session.Records.PlacedKinds.FirstOrDefault(k => k.Name == kept.Kind) is { } placed)
+        if (session.Records.PlacedKinds.FirstOrDefault(k => k.Name == type) is { } placed)
         {
             var index = await session.Records.ReferencesAsync().ConfigureAwait(true);
-            return [.. kept.Records.Select(index.Find).OfType<IndexedReference>().Where(r => r.Kind == kept.Kind).Select(r => new RecordRowViewModel(placed, r.Summary, new Dictionary<int, string>()))];
+            return [.. records.Select(index.Find).OfType<IndexedReference>().Where(r => r.Kind == type).Select(r => new RecordRowViewModel(placed, r.Summary, new Dictionary<int, string>()))];
         }
-        if (session.Records.FindKind(kept.Kind) is not { } kind)
+        if (session.Records.FindKind(type) is not { } kind)
         {
             return [];
         }
-        var listed = list.Kind == kind ? list.Find(kept.Records).ToDictionary(r => r.Record.FormKey) : [];
+        var listed = list.Kind == kind ? list.Find(records).ToDictionary(r => r.Record.FormKey) : [];
         var catalog = await Task.Run(() => session.Catalog(kind)).ConfigureAwait(true);
-        return [.. kept.Records.Select(catalog.Find).OfType<RecordSummary>().Select(s => listed.GetValueOrDefault(s.FormKey) ?? new RecordRowViewModel(kind, s, new Dictionary<int, string>()))];
+        return [.. records.Select(catalog.Find).OfType<RecordSummary>().Select(s => listed.GetValueOrDefault(s.FormKey) ?? new RecordRowViewModel(kind, s, new Dictionary<int, string>()))];
     }
 }

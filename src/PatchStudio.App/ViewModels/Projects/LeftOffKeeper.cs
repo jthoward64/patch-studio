@@ -97,13 +97,13 @@ internal sealed class LeftOffKeeper : IDisposable
 
     private static LeftOff Capture(RecordListViewModel list, TraitsTab selection, ProjectViewModel project)
     {
-        List<TraitsTab> kept = [.. project.Kept.Where(t => t.Asked.Kind is not null)];
+        List<TraitsTab> kept = [.. project.Kept.Where(t => t.Kept is not null)];
         return new LeftOff(
             new RecordsLeftOff(
                 list.Kind?.Name, list.Filters.Snapshot("", list.StackSameMeshes, list.MatchTextures), list.Search,
                 [.. list.SelectedRows.Select(r => r.Record.FormKey)], list.Selected?.Record.FormKey, list.Top, list.Sort),
             Tab(selection),
-            [.. kept.Select(t => new KeptLeftOff(t.Asked.Kind!.Name, [.. t.Asked.Rows.Select(r => r.Record.FormKey)], Tab(t)))],
+            [.. kept.Select(t => new KeptLeftOff(t.Kept!.Value.Kind, t.Kept.Value.Records, Tab(t)))],
             kept.IndexOf(project.CurrentTraits!) is >= 0 and var active ? active : null);
     }
 

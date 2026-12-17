@@ -46,6 +46,7 @@ internal static class ProjectSetup
         project.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
         project.AskFollowOns.RegisterHandler(context => context.SetOutput(true));
         project.AskRerunKeep.RegisterHandler(context => context.SetOutput(true));
+        project.ShowNotice.RegisterHandler(context => context.SetOutput(System.Reactive.Unit.Default));
         if (kind is not null)
         {
             PickKind(project, kind);

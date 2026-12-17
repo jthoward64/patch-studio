@@ -40,5 +40,6 @@ ignores both folders.
 Menus and flyouts open inside the window, so that a shot of it includes them. Two runs on one machine give the same
 pixels; another machine's fonts may not.
 
-A shot can outline controls, number them and crop to them (`stage.Marks`). It marks the controls themselves, wherever the
+A shot can outline controls, number them, in order or by the step of the page that uses them, and crop to them
+(`stage.Marks`). It marks the controls themselves, wherever the
 layout puts them, and fails when one does not show.

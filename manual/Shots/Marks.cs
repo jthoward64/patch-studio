@@ -40,6 +40,15 @@ internal sealed class Marks
         }
     }
 
+    /// <summary>Draws a box around each control a step of the page uses, with the step's number.</summary>
+    public void Step(int number, params ReadOnlySpan<Visual> controls)
+    {
+        foreach (var control in controls)
+        {
+            _outlined.Add((control, number));
+        }
+    }
+
     /// <summary>Keeps only the part of the picture holding these controls.</summary>
     public void Crop(params IEnumerable<Visual> controls) => _kept.AddRange(controls);
 

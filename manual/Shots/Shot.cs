@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Resources;
@@ -32,11 +33,19 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
             await stage.ScrollTo("FallUI Item Sorter (FIS)").ConfigureAwait(true);
             await stage.OpenDropDown("FallUI Item Sorter (FIS)").ConfigureAwait(true);
         }),
-        new("first-patch-modlist", SkyrimSample.Create, [], stage => stage.ShowModlistPicker()),
+        new("first-patch-modlist", SkyrimSample.Create, [], async stage =>
+        {
+            await stage.ShowModlistPicker().ConfigureAwait(true);
+            stage.Marks.Step(2, stage.Shown<ListBoxItem>(i => i.IsSelected));
+            stage.Marks.Step(3, stage.Shown<Button>(b => Equals(b.Content, Strings.Choose)));
+        }),
         new("first-patch-select", SkyrimSample.Create, [], async stage =>
         {
             await Boots(stage).ConfigureAwait(true);
             await Show3D(stage).ConfigureAwait(true);
+            stage.Marks.Step(1, stage.Records.GetVisualDescendants().OfType<SearchComboBox>().First());
+            stage.Marks.Step(2, stage.Records.FindControl<TextBox>("Search")!);
+            stage.Marks.Step(3, stage.Shown<DataGridRow>(r => r.DataContext == stage.Project.Records!.Selected));
         }),
         new("first-patch-trait", SkyrimSample.Create, [], async stage =>
         {
@@ -51,6 +60,10 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
             await Boots(stage).ConfigureAwait(true);
             await stage.Choose("Armor material", "Leather").ConfigureAwait(true);
             await stage.ShowExport("/home/you/Documents/PatchStudio/My Patch", "My Patch").ConfigureAwait(true);
+            stage.Marks.Step(2, stage.Shown<TextBox>(t => AutomationProperties.GetName(t) == Strings.ExportName));
+            stage.Marks.Step(3, stage.Shown<TextBox>(t => AutomationProperties.GetName(t) == Strings.ExportFolder));
+            stage.Marks.Outline(stage.Shown<Button>(b => Equals(b.Content, Strings.ExportModFolder)));
+            stage.Marks.Step(4, stage.Shown<Button>(b => Equals(b.Content, Strings.ExportRun)));
         }),
         new("model-3d", SkyrimSample.Create, [], async stage =>
         {

@@ -186,6 +186,9 @@ internal sealed class Stage : IDisposable
         menu.ShowAt(grid.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == name && t.IsEffectivelyVisible));
     }
 
+    /// <summary>The one control like this showing in what the picture is of.</summary>
+    public T Shown<T>(Func<T, bool> like) where T : Control => _pictured.GetVisualDescendants().OfType<T>().Single(c => c.IsEffectivelyVisible && like(c));
+
     /// <summary>The record list's panel.</summary>
     public RecordListView Records => _window.GetVisualDescendants().OfType<RecordListView>().Single();
 
@@ -194,7 +197,7 @@ internal sealed class Stage : IDisposable
     {
         var box = await DropDown(section).ConfigureAwait(true);
         box.SelectedItem = box.ItemsSource!.OfType<TraitOptionViewModel>().Single(o => o.Label == label);
-        await Until(() => box.SelectedItem is TraitOptionViewModel option && option.Label == label && Project.Traits is { Working: false }, $"{label} to be picked").ConfigureAwait(true);
+        await Until(() => box.SelectedItem is TraitOptionViewModel option && option.Label == label && Project is { CanUndo: true, Busy.Working: false, Traits.Working: false }, $"{label} to be picked").ConfigureAwait(true);
         return box;
     }
 

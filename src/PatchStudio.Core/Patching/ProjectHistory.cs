@@ -110,5 +110,10 @@ internal sealed class ProjectHistory(Project opened, int limit = ProjectHistory.
     }
 
     /// <summary>A history as it stood: the project then, and its steps, the latest first.</summary>
-    public sealed record HistoryMark(Project Current, IReadOnlyList<ProjectDiff> Done, IReadOnlyList<ProjectDiff> Undone);
+    public sealed record HistoryMark(Project Current, IReadOnlyList<ProjectDiff> Done, IReadOnlyList<ProjectDiff> Undone)
+    {
+        /// <summary>Whether the other is the same project with the same steps.</summary>
+        public bool SameAs(HistoryMark other) =>
+            ReferenceEquals(Current, other.Current) && Done.SequenceEqual(other.Done, ReferenceEqualityComparer.Instance) && Undone.SequenceEqual(other.Undone, ReferenceEqualityComparer.Instance);
+    }
 }

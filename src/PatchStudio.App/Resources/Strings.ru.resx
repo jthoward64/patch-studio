@@ -4593,4 +4593,10 @@
   <data name="ModlistChangedFiles" xml:space="preserve">
     <value>Другие файлы: {0}</value>
   </data>
+  <data name="ProblemNeededPluginNotLoading" xml:space="preserve">
+    <value>Проект изменяет записи плагина, который больше не загружается. {0}</value>
+  </data>
+  <data name="ProblemModlistStillChanging" xml:space="preserve">
+    <value>Его файлы всё ещё меняются. Если менеджер модов ещё работает, дождитесь окончания и запустите снова.</value>
+  </data>
 </root>

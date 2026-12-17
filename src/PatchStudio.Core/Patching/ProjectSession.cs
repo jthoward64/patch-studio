@@ -31,7 +31,7 @@ public sealed class ProjectSession
     // which record types frameworks reading across records may leave otherwise below than live, by the layers below
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionFrameworks, System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, ReadersApart>> _readersApart = [];
     private readonly ReadBack _readBack = new();
-    private readonly Func<LayerRun, string?>? _toolVersion;
+    private readonly Opening _opening;
 
     /// <summary>Loads the modlist's data and opens the project on it.</summary>
     /// <param name="source">The modlist's data folder.</param>
@@ -55,7 +55,48 @@ public sealed class ProjectSession
 
     /// <summary>Reads the modlist again and says how it differs from what the project was opened on, the project's own export aside.</summary>
     /// <param name="now">Where the modlist's files are now.</param>
-    public ModlistChanges ChangesIn(DataSource now) => ModlistChanges.Between(Modlist.Data, WithoutOutput(Modlist.Data.ReadAgain(now), Project).Data);
+    public ModlistChanges ChangesIn(DataSource now) => ReadAgain(now).Changes;
+
+    /// <summary>Reads the modlist again as the project would open on it.</summary>
+    /// <param name="now">Where the modlist's files are now.</param>
+    internal ModlistReading ReadAgain(DataSource now)
+    {
+        var (data, output) = WithoutOutput(Modlist.Data.ReadAgain(now), Project);
+        return Compared(data, output);
+    }
+
+    /// <summary>The modlist read again for another session on the project, as it differs from this one's.</summary>
+    internal ModlistReading Compared(GameData data, InstalledOutput? output) => new(data, output, ModlistChanges.Between(Modlist.Data, data));
+
+    /// <summary>The project opened on the modlist read again, with its undo and redo, this session left as it is until <see cref="HandOver"/>.</summary>
+    /// <param name="reading">What <see cref="ReadAgain"/> gave.</param>
+    /// <param name="progress">Told each step as it starts.</param>
+    internal ProjectSession On(ModlistReading reading, IProgress<OpenStage>? progress)
+    {
+        // the next one reads both as it opens
+        KeepRecordTypes();
+        if (_meshShape is { IsValueCreated: true } meshShape)
+        {
+            meshShape.Value.SaveAddedValues();
+        }
+        return new ProjectSession(_opening, reading.Data, reading.Output, _history.Marked(), progress) { Folder = Folder };
+    }
+
+    /// <summary>Gives the project over to a session <see cref="ModlistSwitch"/> opened on the modlist read again, with every change made since, and lets go
+    /// of what this one holds; a failure leaves this one as it was. After it this session takes no change, but for where forms stand in plugins, which it
+    /// passes on.</summary>
+    /// <param name="next">The session.</param>
+    public void HandOver(ProjectSession next)
+    {
+        ArgumentNullException.ThrowIfNull(next);
+        _history.HandOver(next._history);
+        next.Folder = Folder;
+        if (_meshShape is { IsValueCreated: true } meshShape)
+        {
+            meshShape.Value.Retire();
+        }
+        Close();
+    }
 
     private static (GameData Data, InstalledOutput? Output) WithoutOutput(GameData data, Project project) =>
         InstalledOutput.Find(data, project.OutputName(EspWriter.Id), project.Id) is { } installed ? (data.Excluding(installed.Mods), installed) : (data, null);
@@ -70,11 +111,16 @@ public sealed class ProjectSession
     public ProjectSession(
         GameData data, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null,
         IProgress<RuntimeWork?>? working = null, InstalledOutput? output = null)
+        : this(new Opening([.. patchers], options ?? SessionOptions.Default, working), data, output, new(project, [], []), progress)
     {
+    }
+
+    private ProjectSession(Opening opening, GameData data, InstalledOutput? output, ProjectHistory.HistoryMark history, IProgress<OpenStage>? progress)
+    {
+        _opening = opening;
+        var (installed, options, working) = opening;
         Installed = output;
-        LayerRoot = options?.Layers ?? LayerFolder.DefaultRoot;
-        options ??= SessionOptions.Default;
-        _toolVersion = options.ToolVersion;
+        LayerRoot = options.Layers ?? LayerFolder.DefaultRoot;
         progress?.Report(OpenStage.ReadingRecordTypes);
         // kept for the modlist the project is bound to, which a project without one has not
         var caches = options.Caches is { } root && options.Modlist != Guid.Empty ? Path.Combine(root, options.Modlist.ToString("N")) : null;
@@ -98,7 +144,6 @@ public sealed class ProjectSession
         Skeletons = new Skeletons(Modlist.OpenFile, data.Source.Release, () => Records.Records(races, Records.Catalog(races).Records).Values.SelectMany(ModelFiles.SkeletonsOf));
         _recordTypes = new Caching.RecordTypesCache(caches is null ? null : Path.Combine(caches, "record-types.bin"));
         _records = new SessionRecords(Records, Modlist, _recordTypes.Read(), () => Replay);
-        IReadOnlyList<IPatcher> installed = [.. patchers];
         List<IPatcher> offered =
         [
             .. installed,
@@ -108,7 +153,7 @@ public sealed class ProjectSession
         ];
         progress?.Report(OpenStage.OpeningPatchers);
         _history = new SessionHistory(
-            project, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits, project.PluginsOnly, () => _records.CreatedNow), options.UndoLimit,
+            history, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits, history.Current.PluginsOnly, () => _records.CreatedNow), options.UndoLimit,
             () => Writers);
         _export = new SessionExport(data, Records, Modlist, _records, () => _history.State);
         _intake = new RuleIntake(_records, Modlist, () => Patchers);
@@ -132,6 +177,9 @@ public sealed class ProjectSession
             }));
         }
     }
+
+    // what every session on the project is opened with, whatever its modlist
+    private sealed record Opening(IReadOnlyList<IPatcher> Patchers, SessionOptions Options, IProgress<RuntimeWork?>? Working);
 
     /// <summary>The project's folder; null until it has one.</summary>
     public string? Folder { get => Volatile.Read(ref field); set => Volatile.Write(ref field, value); }
@@ -261,7 +309,7 @@ public sealed class ProjectSession
     private static List<string> Counted(Project project, LayerOrder order, string? again) => [.. LayerOperations.ReadBy(project, again, order).Enabled(order).Select(l => l.Id)];
 
     private BelowInputs BelowOf(SessionState state, IReadOnlyList<string> layers, IReadOnlySet<string>? types) =>
-        new(types, InputFingerprints.Plugins(Modlist.Data), state.Frameworks.RuleFilesPrint(types), state.Replay.LayerPrints.Below(layers, types));
+        new(types, InputFingerprints.PluginsRead(Modlist.Data), state.Frameworks.RuleFilesPrint(types), state.Replay.LayerPrints.Below(layers, types));
 
     /// <summary>Every rule the runtime frameworks have installed, in the order they patch, each with its framework, mod and line.</summary>
     public IReadOnlyList<RecordRule> InstalledRules() => _history.State.Frameworks.InstalledRules();
@@ -339,7 +387,7 @@ public sealed class ProjectSession
         List<StaleReason> reasons =
         [
             .. GeneratorOf(run).Version(run) != run.Version ? [StaleReason.Generator] : Array.Empty<StaleReason>(),
-            .. below is not null && InputFingerprints.Plugins(Modlist.Data) != below.Plugins ? [StaleReason.LoadOrder] : Array.Empty<StaleReason>(),
+            .. below is not null && InputFingerprints.PluginsNow(Modlist.Data) != below.Plugins ? [StaleReason.LoadOrder] : Array.Empty<StaleReason>(),
             .. below is not null && state.Replay.LayerPrints.Below(Counted(state.Project, state.Frameworks.Order, layer), below.Types) != below.Layers ? [StaleReason.Records] : Array.Empty<StaleReason>(),
             .. frameworks || files ? [StaleReason.Files] : Array.Empty<StaleReason>(),
         ];
@@ -372,7 +420,7 @@ public sealed class ProjectSession
     public IGenerator GeneratorOf(LayerRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return Generators.Of(run.Generator, Patchers, _toolVersion);
+        return Generators.Of(run.Generator, Patchers, _opening.Options.ToolVersion);
     }
 
     /// <summary>Records read and found, wherever they are.</summary>

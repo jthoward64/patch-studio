@@ -4644,4 +4644,10 @@
   <data name="ModlistChangedFiles" xml:space="preserve">
     <value>Other files: {0}</value>
   </data>
+  <data name="ProblemNeededPluginNotLoading" xml:space="preserve">
+    <value>The project changes records of a plugin that no longer loads. {0}</value>
+  </data>
+  <data name="ProblemModlistStillChanging" xml:space="preserve">
+    <value>Its files keep changing. If the mod manager is still working, wait for it to finish, then run again.</value>
+  </data>
 </root>

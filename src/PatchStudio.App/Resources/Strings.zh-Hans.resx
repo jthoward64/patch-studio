@@ -4593,4 +4593,10 @@
   <data name="ModlistChangedFiles" xml:space="preserve">
     <value>其他文件：{0} 个</value>
   </data>
+  <data name="ProblemNeededPluginNotLoading" xml:space="preserve">
+    <value>项目更改了某个不再加载的插件中的记录。{0}</value>
+  </data>
+  <data name="ProblemModlistStillChanging" xml:space="preserve">
+    <value>其文件仍在变化。如果模组管理器仍在工作，请等待其完成，然后重新运行。</value>
+  </data>
 </root>

@@ -32,8 +32,8 @@ public static class ProjectRecords
     /// <summary>Whether the Edit is on a record the project creates or names one, which only a writer that creates records can write.</summary>
     public static bool Names(Edit edit) => edit.Target.ModKey == Plugin || Forms(edit.Change).Any(f => f.ModKey == Plugin);
 
-    // the forms a change names besides its target
-    private static IEnumerable<FormKey> Forms(Change change) => change switch
+    /// <summary>The forms a change names besides its target.</summary>
+    internal static IEnumerable<FormKey> Forms(Change change) => change switch
     {
         AddKeyword { Keyword: KeywordForm form } => [form.FormKey],
         RemoveKeyword { Keyword: KeywordForm form } => [form.FormKey],

@@ -4593,4 +4593,10 @@
   <data name="ModlistChangedFiles" xml:space="preserve">
     <value>Autres fichiers : {0}</value>
   </data>
+  <data name="ProblemNeededPluginNotLoading" xml:space="preserve">
+    <value>Le projet modifie des enregistrements d’un plugin qui ne se charge plus. {0}</value>
+  </data>
+  <data name="ProblemModlistStillChanging" xml:space="preserve">
+    <value>Ses fichiers changent encore. Si le gestionnaire de mods travaille toujours, attendez qu’il ait terminé, puis relancez l’exécution.</value>
+  </data>
 </root>

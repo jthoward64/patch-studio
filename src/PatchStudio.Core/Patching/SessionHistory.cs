@@ -33,22 +33,25 @@ internal sealed class SessionHistory
     // cancels the latest rebuild once it runs; called and cleared only under the lock
     private Action? _cancelRebuild;
     private Task _rebuilt = Task.CompletedTask;
+    // what took the history over, which alone changes it from then on; under the lock
+    private SessionHistory? _next;
 
-    /// <param name="project">The project as saved.</param>
+    /// <param name="from">The project with its steps, none for one as saved.</param>
     /// <param name="records">The session's records.</param>
     /// <param name="modlist">The modlist.</param>
     /// <param name="frameworks">Opens the frameworks on the project's Edits by record.</param>
     /// <param name="undoLimit">The most steps kept for undo.</param>
     /// <param name="writers">Every writer, the built-in ones first, which decide what a layer of their target can hold.</param>
     public SessionHistory(
-        Project project, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks, int undoLimit = ProjectHistory.DefaultLimit,
+        ProjectHistory.HistoryMark from, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks, int undoLimit = ProjectHistory.DefaultLimit,
         Func<IReadOnlyList<Contract.IWriter>>? writers = null)
     {
         _writers = writers ?? (() => [.. State.Frameworks.Patchers.Writers]);
-        _history = new ProjectHistory(project, undoLimit);
+        _history = new ProjectHistory(from.Current, undoLimit);
+        _history.Restore(from);
         _files.Keep(_history.Layers);
         (_records, _replay, _modlist) = (records, new ReplayEngine(records.Known, modlist, records.Of, f => records.Resolved(f)?.RecordType), modlist);
-        State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), project, [], CanUndo: false, CanRedo: false);
+        State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), from.Current, [], CanUndo: false, CanRedo: false);
     }
 
     /// <summary>The replay and frameworks now; take it once and read only it.</summary>
@@ -74,6 +77,52 @@ internal sealed class SessionHistory
 
     /// <summary>Lets go of the layers' files, which go with it unless a project folder has them or something else holds them.</summary>
     public void Close() => _files.Dispose();
+
+    /// <summary>The project with its steps as they stand.</summary>
+    public ProjectHistory.HistoryMark Marked()
+    {
+        lock (_lock)
+        {
+            return _history.Marked();
+        }
+    }
+
+    /// <summary>Gives the history over to one made from it, with what changed since, and takes no change after; a failure leaves both as they were.</summary>
+    /// <param name="next">The history made from <see cref="Marked"/>.</param>
+    public void HandOver(SessionHistory next)
+    {
+        lock (_lock)
+        {
+            Open();
+            next.Follow(_history.Marked(), State.EditVersion);
+            _next = next;
+            _rebuild++;
+            _cancelRebuild?.Invoke();
+            _cancelRebuild = null;
+        }
+    }
+
+    // the history made the one given where it differs, and the count of changes carried on from the one it comes from
+    private void Follow(ProjectHistory.HistoryMark mark, long version)
+    {
+        lock (_lock)
+        {
+            if (!_history.Marked().SameAs(mark))
+            {
+                Change(() => _history.Restore(mark));
+            }
+            State = State with { EditVersion = Math.Max(State.EditVersion, version) + 1 };
+        }
+    }
+
+    // the caller holds the lock
+    private void Open()
+    {
+        if (_next is not null)
+        {
+            throw new InvalidOperationException("The project moved to the modlist read again; this session takes no more changes");
+        }
+    }
 
     /// <summary>Replays the actions as loaded.</summary>
     public ReplayResult Start() => Change(() => { });
@@ -251,10 +300,20 @@ internal sealed class SessionHistory
     /// <summary>Changes where the project's own forms stand in its plugins; not a step undo takes back.</summary>
     public void Place(Func<IdRegistry, IdRegistry> change)
     {
+        SessionHistory? next;
         lock (_lock)
         {
-            _history.Place(change(_history.Current.Ids));
-            State = State with { Project = _history.Current };
+            next = _next;
+            if (next is null)
+            {
+                _history.Place(change(_history.Current.Ids));
+                State = State with { Project = _history.Current };
+            }
+        }
+        if (next is not null)
+        {
+            next.Place(change);
+            return;
         }
         Placed?.Invoke(this, EventArgs.Empty);
     }
@@ -289,6 +348,7 @@ internal sealed class SessionHistory
     {
         lock (_lock)
         {
+            Open();
             _history.Join(since);
             _files.Keep(_history.Layers);
         }
@@ -395,6 +455,7 @@ internal sealed class SessionHistory
     {
         lock (_lock)
         {
+            Open();
             var mark = _history.Marked();
             SessionState state;
             try

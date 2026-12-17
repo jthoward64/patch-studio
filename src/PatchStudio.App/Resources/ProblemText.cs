@@ -68,6 +68,8 @@ internal static class ProblemText
             CannotOverride p => Formats.Format(Formats.ProblemCannotOverride, formName(p.Record), p.RecordType),
             LinkCleared p => Formats.Format(Formats.ProblemLinkCleared, formName(p.Record)),
             NotOurs p => Formats.Format(Formats.ProblemNotOurs, p.Path),
+            NeededPluginNotLoading p => Formats.Format(Formats.ProblemNeededPluginNotLoading, PluginText.Of(p.Plugin)),
+            ModlistStillChanging => Strings.ProblemModlistStillChanging,
             LayerFileGone p => Formats.Format(Formats.ProblemLayerFileGone, p.Path),
             LayerFileChanged p => Formats.Format(Formats.ProblemLayerFileChanged, p.Path),
             ForeignFolder p => Formats.Format(Formats.ProblemForeignFolder, p.Folder),

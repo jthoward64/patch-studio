@@ -10,6 +10,8 @@ namespace PatchStudio.Core.Caching;
 /// <summary>A file kept between sessions: a header naming what it was written for, then a payload trusted only while its hash matches.</summary>
 public static class CacheFile
 {
+    private static long _writes;
+
     /// <summary>The payload, when the file is there, was written for this header and is whole.</summary>
     /// <param name="path">The file.</param>
     /// <param name="header">What it must have been written for.</param>
@@ -64,7 +66,7 @@ public static class CacheFile
     public static bool Write(string path, string header, Action<BinaryWriter> write) => Untrusted.Try(() =>
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temporary = $"{path}.{Environment.ProcessId}.tmp";
+        var temporary = $"{path}.{Environment.ProcessId}.{Interlocked.Increment(ref _writes)}.tmp";
         try
         {
             using (var stream = File.Create(temporary))

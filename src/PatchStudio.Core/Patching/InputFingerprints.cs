@@ -5,6 +5,7 @@ using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
+using PatchStudio.Core.Caching;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
 
@@ -62,7 +63,12 @@ internal static class InputFingerprints
         listing.EndsWith(Shallow, StringComparison.Ordinal) ? (listing[..^Shallow.Length].TrimEnd('/'), false) : (listing, true);
 
     /// <summary>A hash of the game and each active plugin in order with its stamp, as the files stand now.</summary>
-    public static string Plugins(GameData data) => Hash(Caching.LoadOrderStamp.Of(data, 0) ?? string.Join('\n', data.LoadOrder.Active.Select(p => p.ModKey.FileName)));
+    public static string PluginsNow(GameData data) => Plugins(data, LoadOrderStamp.Of(data, 0));
+
+    /// <summary>The same hash of the plugins as the data was read from them, which is what a run on it reads.</summary>
+    public static string PluginsRead(GameData data) => Plugins(data, LoadOrderStamp.AsRead(data, 0));
+
+    private static string Plugins(GameData data, string? stamp) => Hash(stamp ?? string.Join('\n', data.LoadOrder.Active.Select(p => p.ModKey.FileName)));
 
     /// <summary>Inputs of reading only these files, such as an import's.</summary>
     public static RunInputs OfFiles(ModlistContext modlist, IEnumerable<string> paths) =>

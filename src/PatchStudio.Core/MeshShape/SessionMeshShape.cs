@@ -84,6 +84,12 @@ public sealed class SessionMeshShape(ProjectSession session, long generation = S
     /// <summary>Writes the measured values to their file now rather than shortly after the last was added.</summary>
     public void SaveValues() => _values.Save();
 
+    /// <inheritdoc cref="MeshShapeValues.SaveAdded"/>
+    public void SaveAddedValues() => _values.SaveAdded();
+
+    /// <inheritdoc cref="MeshShapeValues.Retire"/>
+    public void Retire() => _values.Retire();
+
     // checks are records, whose text names every value, so equal checks give equal keys
     private static string ChecksKey(IReadOnlyList<MeshShapeCheck> checks)
     {

@@ -4593,4 +4593,10 @@
   <data name="ModlistChangedFiles" xml:space="preserve">
     <value>其他檔案：{0} 個</value>
   </data>
+  <data name="ProblemNeededPluginNotLoading" xml:space="preserve">
+    <value>專案變更了某個不再載入的外掛中的記錄。{0}</value>
+  </data>
+  <data name="ProblemModlistStillChanging" xml:space="preserve">
+    <value>其檔案仍在變動。如果 mod 管理器仍在工作，請等待其完成，然後重新執行。</value>
+  </data>
 </root>

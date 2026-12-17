@@ -62,6 +62,28 @@ public sealed class MeshShapeValuesTests
     }
 
     [Fact]
+    public void ARetiredSessionsValuesNeverReplaceThoseKeptSince()
+    {
+        using var game = new Wearing();
+        var old = game.Run();
+        old.Value(new Share("front", Front), Front);
+        old.MeshShape.SaveAddedValues();
+        var next = game.Run();
+        old.Value(new Share("old", Back), Back);
+        old.MeshShape.Retire();
+        next.Value(new Share("next", Back), Back);
+        next.MeshShape.SaveAddedValues();
+
+        old.MeshShape.SaveValues();
+        old.MeshShape.SaveAddedValues();
+
+        var later = game.Run();
+        later.Value(new Share("front", Front), Front);
+        later.Value(new Share("next", Back), Back);
+        later.Worked.ShouldBe(0);
+    }
+
+    [Fact]
     public void ABodyKeepsTheMeshAndSkeletonItIsMadeFrom()
     {
         using var game = new Wearing();

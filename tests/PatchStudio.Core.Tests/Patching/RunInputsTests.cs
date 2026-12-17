@@ -257,6 +257,27 @@ public sealed class RunInputsTests
 
     // an armory of armor, a weapon and a crafting recipe, a session reading it, and a Recipe reading the boots, a mesh named after the record, a folder
     // and, when asked to, the crafting recipe
+    [Fact]
+    public void ARunOnPluginsChangedSinceTheyWereReadIsStaleThenAndOnceTheProjectIsOpenedAgain()
+    {
+        using var setup = new Setup();
+        setup.Generate("before", setup.Run(null, setup.Cuirass));
+        setup.Session.StalenessOf("before").Stale.ShouldBeFalse();
+
+        setup.Other.Armors.AddNew("Gloves");
+        setup.Other.WriteToBinary(setup.Game.Tree.Path("MO2/mods/Other/Other.esp"));
+        setup.Generate("after", setup.Run(null, setup.Cuirass));
+
+        using var tree = new TempTree();
+        ProjectFolder.Save(tree.Path("P"), setup.Session.Project);
+        var again = new ProjectSession(GameData.Load(setup.Modlist.Open().Source), ProjectFolder.Load(tree.Path("P")).Unwrap().Project, [setup.Reading]);
+        foreach (var layer in new[] { "before", "after" })
+        {
+            setup.Session.StalenessOf(layer).Reasons.ShouldBe([StaleReason.LoadOrder]);
+            again.StalenessOf(layer).Reasons.ShouldBe([StaleReason.LoadOrder]);
+        }
+    }
+
     private sealed class Setup : IDisposable
     {
         public Setup()

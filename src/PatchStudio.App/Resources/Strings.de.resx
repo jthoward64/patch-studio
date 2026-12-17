@@ -4593,4 +4593,10 @@
   <data name="ModlistChangedFiles" xml:space="preserve">
     <value>Andere Dateien: {0}</value>
   </data>
+  <data name="ProblemNeededPluginNotLoading" xml:space="preserve">
+    <value>Das Projekt ändert Datensätze eines Plugins, das nicht mehr geladen wird. {0}</value>
+  </data>
+  <data name="ProblemModlistStillChanging" xml:space="preserve">
+    <value>Ihre Dateien ändern sich noch. Wenn der Mod-Manager noch arbeitet, warten Sie, bis er fertig ist, und starten Sie die Ausführung dann erneut.</value>
+  </data>
 </root>

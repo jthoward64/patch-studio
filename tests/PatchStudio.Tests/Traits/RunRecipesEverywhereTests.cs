@@ -87,7 +87,8 @@ public sealed class RunRecipesEverywhereTests
         var rerun = session.Project.Layers.Single(l => l.Id == layer);
         rerun.Run!.AllRecords.ShouldBeTrue();
         rerun.Run.Inputs.Asked.ShouldBe([fixture.Plain, fixture.Other, made], ignoreOrder: true);
-        await Ui.Until(() => !Row().IsStale, "the run's layer fresh").ConfigureAwait(true);
+        // run on the plugins as they were when the project was opened
+        session.StalenessOf(layer).Reasons.ShouldBe([StaleReason.LoadOrder]);
     });
 
     private static async Task<ProjectViewModel> Opened(SkyrimMo2 game, Fixture fixture)

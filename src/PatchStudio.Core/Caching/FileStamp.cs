@@ -13,7 +13,19 @@ public readonly record struct FileStamp(long Length, long Ticks)
     public static FileStamp? Of(string path)
     {
         var info = new FileInfo(path);
-        var target = info.ResolveLinkTarget(returnFinalTarget: true) as FileInfo ?? info;
-        return target.Exists ? new FileStamp(target.Length, target.LastWriteTimeUtc.Ticks) : null;
+        if (!info.Exists)
+        {
+            return null;
+        }
+        try
+        {
+            var target = info.ResolveLinkTarget(returnFinalTarget: true) as FileInfo ?? info;
+            return target.Exists ? new FileStamp(target.Length, target.LastWriteTimeUtc.Ticks) : null;
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            // gone since
+            return null;
+        }
     }
 }

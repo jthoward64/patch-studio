@@ -78,7 +78,7 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
-                DroppedPlugins = [.. (a.Result ?? []).Select(Describe)];
+                DroppedPlugins = [.. (a.Result ?? []).Select(PluginText.Of)];
                 LoadError = ProblemText.Optional(a.Error) ?? LoadError;
             }));
     }
@@ -192,13 +192,6 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
 
     private static Func<ModRowViewModel, bool> Matching(string filter) =>
         row => row.Name.Contains(filter, StringComparison.OrdinalIgnoreCase);
-
-    private static string Describe(Plugin plugin) => plugin.Problem switch
-    {
-        PluginProblem.Unreadable => Formats.Format(Formats.PluginUnreadable, plugin.ModKey.FileName),
-        PluginProblem.MasterNotLoaded => Formats.Format(Formats.PluginMasterNotLoaded, plugin.ModKey.FileName, plugin.Master?.FileName),
-        _ => Formats.Format(Formats.PluginMissing, plugin.ModKey.FileName),
-    };
 
     private void Loaded(ModlistContents? contents, string? error)
     {

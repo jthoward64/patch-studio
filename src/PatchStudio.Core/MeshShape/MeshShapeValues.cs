@@ -17,6 +17,7 @@ namespace PatchStudio.Core.MeshShape;
 /// <param name="path">The file kept between sessions; null keeps values only in memory.</param>
 /// <param name="context">What every value depends on besides the files its cast read, such as the order skeletons are tried in.</param>
 /// <param name="saveAfter">How long after a value is added the file is written, so values added together are written once.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "The source only cancels a delay and holds nothing to let go of")]
 public sealed class MeshShapeValues(GameData data, string? path, Func<string> context, TimeSpan saveAfter)
 {
     // raised whenever what the file holds changes shape
@@ -28,6 +29,9 @@ public sealed class MeshShapeValues(GameData data, string? path, Func<string> co
     // held while the file is written or cleared, so a write never puts back values cleared
     private readonly Lock _saving = new();
     private int _pending;
+    // under _saving
+    private bool _retired;
+    private readonly CancellationTokenSource _retiring = new();
 
     // read from the file on first use
     private ConcurrentDictionary<string, Entry> Entries
@@ -92,7 +96,7 @@ public sealed class MeshShapeValues(GameData data, string? path, Func<string> co
         }
         if (path is not null && Interlocked.Exchange(ref _pending, 1) == 0)
         {
-            _ = Task.Delay(saveAfter).ContinueWith(_ => Save(), TaskScheduler.Default);
+            _ = Task.Delay(saveAfter, _retiring.Token).ContinueWith(_ => Save(), CancellationToken.None, TaskContinuationOptions.NotOnCanceled, TaskScheduler.Default);
         }
     }
 
@@ -105,10 +109,33 @@ public sealed class MeshShapeValues(GameData data, string? path, Func<string> co
         }
         lock (_saving)
         {
+            if (_retired)
+            {
+                return;
+            }
             Interlocked.Exchange(ref _pending, 0);
             var kept = Entries.Where(e => Holds(e.Value)).Select(e => (e.Key, e.Value.Inputs, Values: Snapshot(e.Value))).ToList();
             CacheFile.Write(path, _header.Value, writer => Write(writer, kept));
         }
+    }
+
+    /// <summary>Writes the file now when a value was added since it was last written.</summary>
+    public void SaveAdded()
+    {
+        if (Volatile.Read(ref _pending) != 0)
+        {
+            Save();
+        }
+    }
+
+    /// <summary>Never writes the file again, which values of the same modlist read since are kept in.</summary>
+    public void Retire()
+    {
+        lock (_saving)
+        {
+            _retired = true;
+        }
+        _retiring.Cancel();
     }
 
     /// <summary>Forgets every value, in memory and in the file.</summary>

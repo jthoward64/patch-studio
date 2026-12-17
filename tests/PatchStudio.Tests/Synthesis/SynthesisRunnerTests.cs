@@ -29,7 +29,7 @@ public sealed class SynthesisRunnerTests
         project.SynthesisCache = game.Tree.Path("synthesis");
         project.SynthesisRegistryAsync = _ => Task.FromResult<IReadOnlyList<RegistryPatcher>>(
             [new RegistryPatcher("https://example.invalid/r.git", "R/R.csproj", "Remote", "", ["Fallout4"], "abc")]);
-        var (seen, factor) = ("\"Factor\": 2.0", "3.0");
+        var (seen, factor) = ("\"Factor\": 2", "3.0");
         SynthesisPickerViewModel? picked = null;
         SynthesisSettingsViewModel? asked = null;
         using var picking = project.AskSynthesisPatcher.RegisterHandler(context =>
@@ -42,6 +42,7 @@ public sealed class SynthesisRunnerTests
         using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
         {
             asked = context.Input;
+            context.Input.IsJson = true;
             context.Input.Text.ShouldContain(seen);
             context.Input.Text = System.Text.RegularExpressions.Regex.Replace(context.Input.Text, "\"Factor\": [0-9.]+", $"\"Factor\": {factor}")
                 .Replace("\"Touch\": \"\"", "\"Touch\": \"textures/cuirass.dds\"", StringComparison.Ordinal);
@@ -82,7 +83,7 @@ public sealed class SynthesisRunnerTests
         (notice.Title, notice.Intro).ShouldBe((Strings.SynthesisChangedTitle, Formats.Format(Formats.SynthesisChangedFiles, "SynthesisFixture", 1)));
         notice.Lines.ShouldBe([touched]);
 
-        (seen, factor) = ("\"Factor\": 3.0", "5.0");
+        (seen, factor) = ("\"Factor\": 3", "5.0");
         asked = null;
         await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
 
@@ -90,6 +91,73 @@ public sealed class SynthesisRunnerTests
         await Ui.Until(() => session.Replay.AllOn[cuirass.FormKey].Any(e => e.Edit.Change == new SetField(RecordField.Weight, 50)), "the layer run again").ConfigureAwait(true);
         session.Project.Layers.Count.ShouldBe(2);
     });
+
+    [Fact]
+    public Task WhatTheFormSetsReachesThePatcherAndRunAgainOpensTheFormOnIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass").Weight = 10;
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
+        project.SynthesisCache = game.Tree.Path("synthesis");
+        using var picking = project.AskSynthesisPatcher.RegisterHandler(context =>
+        {
+            context.Input.FromFolder = true;
+            context.Input.Folder = FixturePatchers.Folder("SynthesisFixture");
+            context.SetOutput(true);
+        });
+        using var warning = project.AskSynthesisWrites.RegisterHandler(context => context.SetOutput(true));
+        SynthesisSettingsViewModel? asked = null;
+        var run = true;
+        using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
+        {
+            asked = context.Input;
+            if (run)
+            {
+                Fill(asked);
+                asked.Check().ShouldBeTrue(asked.Error);
+            }
+            context.SetOutput(run);
+        });
+
+        await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+
+        var layer = project.Session!.Project.Active.ShouldNotBeNull();
+        System.Text.Encoding.UTF8.GetString(layer.Files["PatchStudioFixture/settings.txt"]).ReplaceLineEndings("\n").TrimEnd().ShouldBe(Reported);
+        LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
+        await Ui.Until(() => Row() is { Reruns: true }, "the layer's row").ConfigureAwait(true);
+        var ran = asked!.Json;
+        (run, asked) = (false, null);
+        await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
+        asked.ShouldNotBeNull().IsJson.ShouldBeFalse();
+        asked.Row<SynthesisNumberViewModel>("Rounds").Number.ShouldBe(3);
+        System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(asked.Json), System.Text.Json.Nodes.JsonNode.Parse(ran)).ShouldBeTrue(asked.Json);
+    });
+
+    // what the fixture writes of the settings Fill gives it
+    private const string Reported = """
+        Rounds 3
+        Seed 18446744073709551615
+        Reach 0.3
+        Style Ornate
+        Extra deep 9
+        Revision 7
+        Since 2026-01-02
+        """;
+
+    private static void Fill(SynthesisSettingsViewModel form)
+    {
+        form.Row<ToggleSettingViewModel>("Report").IsOn = true;
+        form.Row<SynthesisNumberViewModel>("Rounds").Number = 3;
+        form.Row<SynthesisNumberViewModel>("Seed").Number = ulong.MaxValue;
+        form.Row<SynthesisNumberViewModel>("Reach").Number = 0.3m;
+        var look = form.Row<ChoiceSettingViewModel>("Look");
+        look.Selected = look.Choices.Single(c => c.Label == "Ornate");
+        var extra = form.Row<SynthesisGroupViewModel>("Extra");
+        extra.Rows.Row<TextSettingViewModel>("Prefix").Text = "deep";
+        extra.Rows.Row<SynthesisGroupViewModel>("Inner").Rows.Row<SynthesisNumberViewModel>("Depth").Number = 9;
+    }
 
     [Fact]
     public Task RunningAgainAPatcherThatChangesAModFileSaysSoBeforeAskingToKeepAndTheQuestionSaysTheFilesStayChanged() => Headless.Run(async () =>
@@ -110,6 +178,7 @@ public sealed class SynthesisRunnerTests
         });
         using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
         {
+            context.Input.IsJson = true;
             context.Input.Text = System.Text.RegularExpressions.Regex.Replace(context.Input.Text, "\"Factor\": [0-9.]+", $"\"Factor\": {factor}")
                 .Replace("\"Touch\": \"\"", "\"Touch\": \"textures/cuirass.dds\"", StringComparison.Ordinal);
             context.SetOutput(true);
@@ -158,6 +227,7 @@ public sealed class SynthesisRunnerTests
         });
         using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
         {
+            context.Input.IsJson = true;
             context.Input.Text = context.Input.Text.Replace("\"Touch\": \"\"", "\"Touch\": \"textures/cuirass.dds\"", StringComparison.Ordinal)
                 .Replace("\"Fail\": false", "\"Fail\": true", StringComparison.Ordinal);
             context.SetOutput(true);

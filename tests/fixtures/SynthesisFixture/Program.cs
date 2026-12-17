@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Synthesis;
+using Mutagen.Bethesda.Synthesis.Settings;
 
 namespace SynthesisFixture;
 
@@ -19,7 +20,7 @@ public static class Program
             .Run(args);
 
     // doubles every armor's weight, sets its enchantment amount, adds a keyword of its own, writes a file into the data folder, appends to the data file named in its
-    // settings, and then fails when told to
+    // settings, writes its other settings out when told to, and then fails when told to
     public static void RunPatch(IPatcherState<ISkyrimMod, ISkyrimModGetter> state)
     {
         foreach (var armor in state.LoadOrder.PriorityOrder.Armor().WinningOverrides())
@@ -35,6 +36,10 @@ public static class Program
         if (_settings.Value.Touch.Length > 0)
         {
             File.AppendAllText(Path.Combine(state.DataFolderPath, _settings.Value.Touch), "touched");
+        }
+        if (_settings.Value.Report)
+        {
+            File.WriteAllLines(Path.Combine(state.DataFolderPath, "PatchStudioFixture", "settings.txt"), _settings.Value.Lines());
         }
         if (_settings.Value.Fail)
         {
@@ -52,4 +57,52 @@ public sealed class Settings
     public string Touch { get; set; } = "";
 
     public bool Fail { get; set; }
+
+    public bool Report { get; set; }
+
+    [SynthesisTooltip("How many times")]
+    public int Rounds { get; set; } = 1;
+
+    public ulong Seed { get; set; }
+
+    public float Reach { get; set; } = float.MaxValue;
+
+    [SynthesisSettingName("Look")]
+    public Style Style { get; set; }
+
+    public Extra Extra { get; set; } = new();
+
+    [SynthesisIgnoreSetting]
+    public int Revision { get; set; } = 7;
+
+    public DateTime Since { get; set; } = new(2026, 1, 2);
+
+    public IEnumerable<string> Lines() =>
+    [
+        $"Rounds {Rounds}",
+        $"Seed {Seed}",
+        $"Reach {Reach}",
+        $"Style {Style}",
+        $"Extra {Extra.Prefix} {Extra.Inner.Depth}",
+        $"Revision {Revision}",
+        $"Since {Since:yyyy-MM-dd}",
+    ];
+}
+
+public enum Style
+{
+    Plain,
+    Ornate,
+}
+
+public sealed class Extra
+{
+    public string Prefix { get; set; } = "x";
+
+    public Inner Inner { get; set; } = new();
+}
+
+public sealed class Inner
+{
+    public int Depth { get; set; } = 1;
 }

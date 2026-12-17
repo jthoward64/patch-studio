@@ -4482,6 +4482,18 @@
   <data name="SynthesisSettingsBad" xml:space="preserve">
     <value>Settings could not be read: {0}</value>
   </data>
+  <data name="SynthesisSettingsJson" xml:space="preserve">
+    <value>Edit as _JSON</value>
+  </data>
+  <data name="SynthesisSettingsReset" xml:space="preserve">
+    <value>Reset to _Defaults</value>
+  </data>
+  <data name="SynthesisSettingsResetTip" xml:space="preserve">
+    <value>Restore the patcher's default settings</value>
+  </data>
+  <data name="SynthesisSettingsRaw" xml:space="preserve">
+    <value>Only editable as JSON</value>
+  </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>_Run</value>
   </data>

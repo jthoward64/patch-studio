@@ -90,7 +90,7 @@ internal sealed class SynthesisRunner(
             working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisBuilding, source.Name), null, stop));
             patcher = await Task.Run(() => layers.Prepare(source, cancel.Token), cancel.Token).ConfigureAwait(true);
             working.OnNext(null);
-            var asked = new SynthesisSettingsViewModel(patcher, SynthesisLayers.SettingsOf(patcher, settings));
+            var asked = new SynthesisSettingsViewModel(patcher, settings);
             if (asked.HasSettings && !await askSettings.Handle(asked).ConfigureAwait(true))
             {
                 return;
@@ -102,8 +102,8 @@ internal sealed class SynthesisRunner(
                 return;
             }
             working.OnNext(new BusyWork(Formats.Format(Formats.SynthesisRunning, source.Name), null, stop));
-            var ran = patcher;
-            var step = await Task.Run(() => layers.Run(ran, asked.Text, again, c => changed = c, cancel.Token), cancel.Token).ConfigureAwait(true);
+            var (ran, json) = (patcher, asked.Json);
+            var step = await Task.Run(() => layers.Run(ran, json, again, c => changed = c, cancel.Token), cancel.Token).ConfigureAwait(true);
             working.OnNext(null);
             var filesChanged = changed.Count > 0;
             await ShowChangedAsync(source, changed).ConfigureAwait(true);

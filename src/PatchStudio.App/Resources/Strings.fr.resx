@@ -4431,6 +4431,18 @@
   <data name="SynthesisSettingsBad" xml:space="preserve">
     <value>Ces réglages ne se lisent pas : {0}</value>
   </data>
+  <data name="SynthesisSettingsJson" xml:space="preserve">
+    <value>Modifier en _JSON</value>
+  </data>
+  <data name="SynthesisSettingsReset" xml:space="preserve">
+    <value>_Réinitialiser</value>
+  </data>
+  <data name="SynthesisSettingsResetTip" xml:space="preserve">
+    <value>Rétablir les réglages par défaut du patcher</value>
+  </data>
+  <data name="SynthesisSettingsRaw" xml:space="preserve">
+    <value>Modifiable uniquement en JSON</value>
+  </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>_Lancer</value>
   </data>

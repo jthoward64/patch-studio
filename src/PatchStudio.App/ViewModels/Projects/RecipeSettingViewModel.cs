@@ -2,18 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
-using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
 /// <summary>A setting a run of a Recipe type asks, on its default.</summary>
-internal abstract class RecipeSettingViewModel(RecipeSetting setting) : ReactiveObject
+internal abstract class RecipeSettingViewModel(RecipeSetting setting) : SettingRowViewModel(setting.Label, setting.Description)
 {
     public string Id => setting.Id;
-
-    public string Label => setting.Label;
-
-    public string? Description => setting.Description;
 
     /// <summary>The value picked, as <see cref="RecipeAsk.Settings"/> carries it.</summary>
     public abstract object Value { get; }

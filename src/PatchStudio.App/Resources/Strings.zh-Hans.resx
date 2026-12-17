@@ -4431,6 +4431,18 @@
   <data name="SynthesisSettingsBad" xml:space="preserve">
     <value>无法读取这些设置：{0}</value>
   </data>
+  <data name="SynthesisSettingsJson" xml:space="preserve">
+    <value>以 JSON 编辑(_J)</value>
+  </data>
+  <data name="SynthesisSettingsReset" xml:space="preserve">
+    <value>恢复默认值(_D)</value>
+  </data>
+  <data name="SynthesisSettingsResetTip" xml:space="preserve">
+    <value>恢复补丁器的默认设置</value>
+  </data>
+  <data name="SynthesisSettingsRaw" xml:space="preserve">
+    <value>只能以 JSON 编辑</value>
+  </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>运行(_R)</value>
   </data>

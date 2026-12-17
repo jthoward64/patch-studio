@@ -21,16 +21,17 @@ internal static class FieldNames
         _ => Words(name),
     };
 
-    // ArmorRating as "Armor rating", EditorID as "Editor ID", ActsLike44 as "Acts like 44"
-    private static string Words(string name)
+    /// <returns>A name from code as words: <c>ArmorRating</c> as "Armor rating", <c>EditorID</c> as "Editor ID", <c>ActsLike44</c> as "Acts like 44".</returns>
+    public static string Words(string name)
     {
+        name = name.Replace('_', ' ').Trim();
         var words = new List<string>();
         var start = 0;
         for (var i = 1; i <= name.Length; i++)
         {
             if (i == name.Length || Boundary(name, i))
             {
-                words.Add(name[start..i]);
+                words.Add(name[start..i].Trim());
                 start = i;
             }
         }
@@ -39,7 +40,7 @@ internal static class FieldNames
         {
             var word = words[i];
             var acronym = word.Length > 1 && word.All(c => char.IsUpper(c) || char.IsDigit(c));
-            text.Append(i == 0 ? "" : " ").Append(i == 0 || acronym ? word : char.ToLowerInvariant(word[0]) + word[1..]);
+            text.Append(i == 0 ? "" : " ").Append(acronym ? word : i == 0 ? char.ToUpperInvariant(word[0]) + word[1..] : char.ToLowerInvariant(word[0]) + word[1..]);
         }
         return text.ToString();
     }
@@ -49,6 +50,7 @@ internal static class FieldNames
         char before = name[i - 1], at = name[i];
         return (char.IsUpper(at) && (char.IsLower(before) || char.IsDigit(before)))
             || (char.IsUpper(at) && char.IsUpper(before) && i + 1 < name.Length && char.IsLower(name[i + 1]))
-            || (char.IsDigit(at) && char.IsLetter(before));
+            || (char.IsDigit(at) && char.IsLetter(before))
+            || (at == ' ' && before != ' ');
     }
 }

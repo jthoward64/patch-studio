@@ -23,5 +23,14 @@ internal sealed partial class SynthesisSettingsWindow : Window
         }
     }
 
+    // the switch stays on JSON that does not read, which its binding does not see
+    private void Switched(object? sender, RoutedEventArgs e)
+    {
+        if (sender is CheckBox json && DataContext is SynthesisSettingsViewModel settings)
+        {
+            json.SetCurrentValue(CheckBox.IsCheckedProperty, settings.IsJson);
+        }
+    }
+
     private void Cancel(object? sender, RoutedEventArgs e) => Close(false);
 }

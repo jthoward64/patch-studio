@@ -5,21 +5,53 @@ SPDX-License-Identifier: GPL-3.0-only
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:PatchStudio.Resources"
+        xmlns:c="using:PatchStudio.Views.Controls"
         xmlns:vm="using:PatchStudio.ViewModels.Synthesis"
         x:Class="PatchStudio.Views.Synthesis.SynthesisSettingsWindow"
         x:DataType="vm:SynthesisSettingsViewModel"
         Title="{Binding Title}"
         Width="640" Height="520" MinWidth="420" MinHeight="320"
         WindowStartupLocation="CenterOwner">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:SynthesisNumberViewModel">
+      <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
+        <NumericUpDown Value="{Binding Number}" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Increment="{Binding Increment}"
+                       ParsingNumberStyle="{Binding Typed}" ClipValueToMinMax="True" PlaceholderText="{Binding Held}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Label}" />
+      </c:FieldRow>
+    </DataTemplate>
+    <DataTemplate DataType="vm:SynthesisGroupViewModel">
+      <StackPanel Spacing="{StaticResource FormRowSpacing}">
+        <ToggleButton Theme="{StaticResource FoldToggle}" IsChecked="{Binding IsOpen}" ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Label}">
+          <TextBlock Classes="cardtitle" Text="{Binding Label}" />
+        </ToggleButton>
+        <c:SettingRows ItemsSource="{Binding Rows}" IsVisible="{Binding IsOpen}" Margin="{StaticResource SettingGroupIndent}" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:SynthesisRawViewModel">
+      <c:FieldRow Label="{Binding Label}" ToolTip.Tip="{Binding Description}">
+        <TextBlock Classes="hint" Text="{x:Static res:Strings.SynthesisSettingsRaw}" VerticalAlignment="Center" />
+      </c:FieldRow>
+    </DataTemplate>
+  </Window.DataTemplates>
   <DockPanel Margin="{StaticResource DialogPadding}">
-    <TextBlock DockPanel.Dock="Top" Classes="hint" Text="{x:Static res:Strings.SynthesisSettingsHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
-      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.SynthesisRun}" Click="Use" IsDefault="True"
-              MinWidth="{StaticResource DialogButtonWidth}" />
-      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
-    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="{StaticResource DialogButtonSpacing}">
+        <Button Content="{x:Static res:Strings.SynthesisSettingsReset}" Command="{Binding Reset}" ToolTip.Tip="{x:Static res:Strings.SynthesisSettingsResetTip}" />
+        <CheckBox Content="{x:Static res:Strings.SynthesisSettingsJson}" IsChecked="{Binding IsJson}" Click="Switched" ToolTip.Tip="{x:Static res:Strings.SynthesisSettingsHint}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.SynthesisRun}" Click="Use" IsDefault="True"
+                MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+    </DockPanel>
     <TextBlock DockPanel.Dock="Bottom" Classes="danger" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-    <TextBox Text="{Binding Text}" AcceptsReturn="True" AcceptsTab="True" FontFamily="monospace" TextWrapping="NoWrap"
-             AutomationProperties.Name="{Binding Title}" />
+    <Panel>
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !IsJson}">
+        <c:SettingRows ItemsSource="{Binding Rows}" Grid.IsSharedSizeScope="True" Margin="{StaticResource ScrollGutter}" />
+      </ScrollViewer>
+      <TextBox Text="{Binding Text}" AcceptsReturn="True" AcceptsTab="True" FontFamily="monospace" TextWrapping="NoWrap" IsVisible="{Binding IsJson}"
+               AutomationProperties.Name="{Binding Title}" />
+    </Panel>
   </DockPanel>
 </Window>

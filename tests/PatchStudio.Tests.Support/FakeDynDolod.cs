@@ -32,6 +32,7 @@ public static class FakeDynDolod
               window TForm; label 'Old <b>textures</b> found'; button '&Ignore'; button 'Exit TexGen'; wait
               [ "$pressed" = '&Ignore' ] || ended
             fi
+            cat "$data/meshes/architecture/wall.nif" "$data/textures/farm/wall.dds" "$data/scripts/a.pex" > "$seen/models" 2> /dev/null
             mkdir -p TexGen_Output/textures/lod; echo "$(cat "$data/meshes/lod/rock.nif") texture" > TexGen_Output/textures/lod/rock.dds
             window TfrmMain; window TMessageForm; label done; button 'Exit TexGen'; button 'Zip and Exit'; wait
             echo '[00:01] Error: odd rock' > Logs/TexGen_SSE_log.txt; echo '[00:02] [1F] [DoTexGen] TexGen completed successfully' > Logs/TexGen_SSE_Debug_log.txt

@@ -10,7 +10,7 @@ namespace PatchStudio.DynDolod;
 /// <summary>How a DynDOLOD or xLODGen layer's files in the exported mod stand.</summary>
 /// <param name="Built">What the mod has of its run; null for nothing.</param>
 /// <param name="Settings">Whether the layer asks for something else since.</param>
-/// <param name="Changed">Whether something distant detail is made from changed.</param>
+/// <param name="Changed">Whether something it is made from changed, apart from the files its run noted, which its staleness tells.</param>
 public sealed record LodStatus(WholeBuild? Built, bool Settings, bool Changed)
 {
     /// <summary>The setting of a run that keeps what it read.</summary>

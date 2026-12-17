@@ -26,6 +26,8 @@ internal sealed class LodRun : IDisposable
     private readonly LodInputs.Known _known;
     private readonly string _print;
     private readonly LayerPins _pinned;
+    private readonly LodSources _sources;
+    private readonly List<FolderReads> _reads = [];
 
     /// <param name="session">The project.</param>
     /// <param name="layer">The layer's ID.</param>
@@ -36,7 +38,7 @@ internal sealed class LodRun : IDisposable
     /// <param name="cancel">Stops it.</param>
     public LodRun(ProjectSession session, string layer, string mod, ToolCache kept, LodSources sources, bool shown, CancellationToken cancel)
     {
-        (_session, _layer, _mod, _kept, _built) = (session, layer, mod, kept, new BuiltMod(mod));
+        (_session, _layer, _mod, _kept, _sources, _built) = (session, layer, mod, kept, sources, new BuiltMod(mod));
         _built.Repair();
         session.BuiltFolder = mod;
         WholeBuilds.ThrowIfEdited(_built, layer);
@@ -105,6 +107,7 @@ internal sealed class LodRun : IDisposable
         {
             throw new LodFailedException(LodFailure.Stopped, failed.Message);
         }
+        _reads.Add(mounted.Reads());
     }
 
     /// <summary>A folder as their arguments name it, ending as one.</summary>
@@ -151,6 +154,8 @@ internal sealed class LodRun : IDisposable
                     [LodStatus.Read] = _print,
                 },
                 DateTimeOffset.Now);
+            var (files, folders) = LodInputs.Noted(_sources, _reads);
+            run = run with { Inputs = _session.FileInputsBelow(files, folders, _layer) };
             return new(new GeneratedStep(name, EspWriter.Id, run, []), all.Count, [.. _known.Left.Where(l => !l.Equals(Path.GetFileName(_mod), StringComparison.OrdinalIgnoreCase))], errors);
         }
         finally

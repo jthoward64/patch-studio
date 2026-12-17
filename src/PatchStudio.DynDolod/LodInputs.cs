@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
+using PatchStudio.VirtualFolder;
 
 namespace PatchStudio.DynDolod;
 
@@ -41,9 +42,30 @@ internal static class LodInputs
             .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)]);
     });
 
-    /// <summary>Another once something changes that shows far away: plugins with worlds, the files and Edits of the layers below, or files for distant detail.</summary>
+    /// <summary>Another once something changes that shows far away: plugins with worlds, the Edits of the layers below, or files that count without a run noting them.</summary>
     public static string Print(ProjectSession session, string layer, LodSources sources) => Hash(string.Join('\n', new[] { Of(session.Records.Data).Print(sources), session.EditsBelow(layer, sources.Types) }
-        .Concat(session.FilesBelow(layer).SelectMany(f => f.List).Where(f => sources.Counts(f.Key)).Select(f => $"{f.Key.ToUpperInvariant()}|{f.Value.Sha256}"))));
+        .Concat(session.FilesBelow(layer).SelectMany(f => f.List).Where(f => !sources.Noted && sources.Counts(f.Key)).Select(f => $"{f.Key.ToUpperInvariant()}|{f.Value.Sha256}"))));
+
+    /// <summary>The files a run depends on by what it looked at: plugins are told by their records, archives by the files looked for in them, and scripts only run in the game.</summary>
+    public static (IReadOnlyCollection<string> Files, IReadOnlyCollection<string> Folders) Noted(LodSources sources, IEnumerable<FolderReads> reads)
+    {
+        HashSet<string> files = [with(StringComparer.OrdinalIgnoreCase)], folders = [with(StringComparer.OrdinalIgnoreCase)];
+        if (!sources.Noted)
+        {
+            return (files, folders);
+        }
+        foreach (var run in reads)
+        {
+            files.UnionWith(run.Read.Where(Matters));
+            // of a folder that is not there nothing else is looked for
+            files.UnionWith(run.Missing.Where(m => Matters(m) && Path.HasExtension(m)));
+            folders.UnionWith(run.Missing.Where(m => Matters(m) && !Path.HasExtension(m)));
+            folders.UnionWith(run.Listed.Where(sources.Counts).Select(f => InputFingerprints.ListingOf(f, nested: false)));
+        }
+        return (files, folders);
+    }
+
+    private static bool Matters(string path) => path.Contains('/', StringComparison.Ordinal) && !path.StartsWith("scripts/", StringComparison.OrdinalIgnoreCase);
 
     private static string PrintOf(GameData data, LodSources sources)
     {
@@ -55,7 +77,7 @@ internal static class LodInputs
                 text[$"0{plugin.Place.ToString("d5", CultureInfo.InvariantCulture)}"] = Line(data, file.Path);
             }
         });
-        Parallel.ForEach(sources.Folders.SelectMany(f => data.FilesUnder(f)), path => text["1" + path.ToUpperInvariant()] = Line(data, path));
+        Parallel.ForEach(sources.Noted ? [] : sources.Folders.SelectMany(f => data.FilesUnder(f)), path => text["1" + path.ToUpperInvariant()] = Line(data, path));
         // a plugin's place tells only which comes first
         return Hash(string.Join('\n', text.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => t.Value)));
     }

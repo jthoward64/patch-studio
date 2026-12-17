@@ -64,6 +64,9 @@ public sealed class LodMakerTests : IDisposable
 
         _game.Files("Detail", "textures/armor.dds", "another armor");
         Status(Open(session.Project)).ShouldBe((true, false, false));
+        // looked at, but only run in the game
+        _game.Files("Detail", "scripts/a.pex", "script");
+        Status(Open(session.Project)).ShouldBe((true, false, false));
         _game.Files("Detail", "meshes/lod/rock.nif", "another rock");
         Status(Open(session.Project)).ShouldBe((true, false, true));
         session.Edit(p => LayerOperations.Choose(p, "d", new LodSettings { Quality = "High" }));
@@ -185,10 +188,35 @@ public sealed class LodMakerTests : IDisposable
 
     private string Made(string path) => File.ReadAllText(Path.Combine(Mod, path));
 
+    [Fact]
+    public void AModelItReadAndOneItLookedForCountWhereverTheyAre()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
+        _game.Files("Detail", "meshes/architecture/wall.nif", "wall");
+        var session = Open(LodSettings.Default);
+        Run(session);
+        Status(session).ShouldBe((true, false, false));
+
+        _game.Files("Detail", "textures/farm/other/door.dds", "its folder was not there");
+        Status(Open(session.Project)).ShouldBe((true, false, true));
+        session = Open(session.Project);
+        Run(session);
+        Status(session).ShouldBe((true, false, false));
+        _game.Files("Detail", "textures/farm/gate.dds", "not looked for");
+        Status(Open(session.Project)).ShouldBe((true, false, false));
+        _game.Files("Detail", "textures/farm/wall.dds", "looked for");
+        Status(Open(session.Project)).ShouldBe((true, false, true));
+
+        session = Open(session.Project);
+        Run(session);
+        _game.Files("Detail", "meshes/architecture/wall.nif", "another wall");
+        Status(Open(session.Project)).ShouldBe((true, false, true));
+    }
+
     private static (bool Built, bool Settings, bool Changed) Status(ProjectSession session)
     {
         var status = LodStatus.Of(session, session.Project.Layers.Single(l => l.Id == "d"));
-        return (status.Built is { Broken: false, Edited: null }, status.Settings, status.Changed);
+        return (status.Built is { Broken: false, Edited: null }, status.Settings, status.Changed || session.StalenessOf("d").Reasons.Contains(StaleReason.Files));
     }
 
     private ProjectSession Open(LodSettings settings, params ProjectAction[] below)

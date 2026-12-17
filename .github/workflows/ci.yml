@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+# SPDX-License-Identifier: GPL-3.0-only
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# a newer push to a pull request replaces its run; every commit on main keeps its own, as a release takes its packages
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  # days a package is kept: 90 is the most GitHub allows
+  KEEP: ${{ github.event_name == 'push' && 90 || 7 }}
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      # Windows runners would check text out with CRLF
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/lfs
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet build PatchStudio.slnx -c Release
+      - run: dotnet test --solution PatchStudio.slnx -c Release --no-build
+
+  manual:
+    name: Manual
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/lfs
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore
+      - run: dotnet docfx manual/docfx.json --warningsAsErrors
+      - uses: actions/upload-artifact@v7
+        with:
+          name: manual
+          path: manual/_site
+          if-no-files-found: error
+          retention-days: ${{ env.KEEP }}
+
+  windows:
+    name: Windows package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/lfs
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet publish src/PatchStudio.App -c Release -r win-x64 --self-contained -p:PublishTrimmed=false -o package/PatchStudio
+      - run: 7z a ../PatchStudio-windows-x64.7z PatchStudio
+        working-directory: package
+      - uses: actions/upload-artifact@v7
+        with:
+          path: PatchStudio-windows-x64.7z
+          archive: false
+          if-no-files-found: error
+          retention-days: ${{ env.KEEP }}
+
+  flatpak:
+    name: Flatpak
+    # flatpak-builder takes LFS files from 1.4.6, which 24.04 does not have
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/lfs
+      - name: Install flatpak-builder
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      - name: Build
+        run: |
+          # the manifest builds this repository's main
+          git update-ref refs/heads/main HEAD
+          build/flatpak/build.sh --disable-rofiles-fuse --default-branch=stable
+      - name: Bundle
+        run: >-
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+          artifacts/flatpak/repo PatchStudio.flatpak dev.jthoward.PatchStudio stable
+      - uses: actions/upload-artifact@v7
+        with:
+          path: PatchStudio.flatpak
+          archive: false
+          if-no-files-found: error
+          retention-days: ${{ env.KEEP }}

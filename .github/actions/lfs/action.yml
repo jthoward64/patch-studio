@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+# SPDX-License-Identifier: GPL-3.0-only
+name: LFS files
+description: Replaces the checkout's LFS pointers with their files, from a cache where it can, as downloads count against the account's LFS quota
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      with:
+        path: .git/lfs
+        # the pointers, as nothing has replaced them yet
+        key: lfs-${{ runner.os }}-${{ hashFiles('src/Patchers/Kit/Data/*.bin.gz', 'manual/images/*.webp') }}
+    - run: git lfs pull
+      shell: bash

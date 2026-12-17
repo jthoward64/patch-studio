@@ -31,6 +31,7 @@ public sealed class CoreSettings
         BodySlide = (string?)file.Root?.Element(Namespace + "bodySlide")?.Attribute("program");
         PgPatcher = (string?)file.Root?.Element(Namespace + "pgPatcher")?.Attribute("program");
         XLodGen = (string?)file.Root?.Element(Namespace + "xLodGen")?.Attribute("program");
+        FasterNgio = (string?)file.Root?.Element(Namespace + "fasterNgio")?.Attribute("program");
         Programs =
         [
             .. (file.Root?.Element(Namespace + "programs")?.Elements(Namespace + "program") ?? [])
@@ -69,6 +70,9 @@ public sealed class CoreSettings
     /// <summary>The xLODGen the user chose; null for one a mod manager installed.</summary>
     public string? XLodGen { get; set; }
 
+    /// <summary>The FasterNGIO the user chose; null for one a mod manager installed.</summary>
+    public string? FasterNgio { get; set; }
+
     /// <summary>The programs the user added to run into layers, each name once.</summary>
     public IReadOnlyList<CustomProgram> Programs { get; set; }
 
@@ -84,6 +88,7 @@ public sealed class CoreSettings
             PgPatcher is { } patcher ? new XElement(Namespace + "pgPatcher", new XAttribute("program", patcher)) : null,
             DynDolod is { } detail ? new XElement(Namespace + "dynDolod", new XAttribute("program", detail)) : null,
             XLodGen is { } terrain ? new XElement(Namespace + "xLodGen", new XAttribute("program", terrain)) : null,
+            FasterNgio is { } grass ? new XElement(Namespace + "fasterNgio", new XAttribute("program", grass)) : null,
             Programs.Count > 0
                 ? new XElement(Namespace + "programs", Programs.Select(p =>
                     new XElement(Namespace + "program", new XAttribute("name", p.Name), new XAttribute("path", p.Path), new XAttribute("arguments", p.Arguments))))

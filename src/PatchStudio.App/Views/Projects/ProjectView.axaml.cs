@@ -178,6 +178,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new DynDolod.LodWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskDynDolod.Terrain.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new DynDolod.TerrainWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskDynDolod.Grass.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new DynDolod.GrassWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskDynDolod.Message.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner ? await new DynDolod.LodQuestionWindow(context.Input).ShowDialog<string?>(owner).ConfigureAwait(true) : null)),
             project.AskPrograms.Programs.RegisterHandler(async context =>

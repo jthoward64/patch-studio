@@ -43,21 +43,19 @@ internal static class LodInputs
             .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)]);
     });
 
-    /// <summary>Another once something changes that shows far away: plugins with worlds, the Edits of the layers below, or files that count without a run noting them.</summary>
+    /// <summary>Another once something changes that shows far away: plugins with records it counts, the Edits of the layers below, or files that count without a run noting them.</summary>
     public static string Print(ProjectSession session, string layer, LodSources sources) => Hash(string.Join('\n', new[] { Of(session.Records.Data).Print(sources), session.EditsBelow(layer, sources.Types) }
         .Concat(session.FilesBelow(layer).SelectMany(f => f.List).Where(f => !sources.Noted && sources.Counts(f.Key)).Select(f => $"{f.Key.ToUpperInvariant()}|{f.Value.Sha256}"))));
 
-    /// <summary>The files a run depends on by what it looked at: plugins are told by their records, archives by the files looked for in them, and scripts only run in the game.</summary>
-    public static ToolReads Noted(LodSources sources, IEnumerable<FolderReads> reads) => sources.Noted ? ToolReads.Of(reads, Matters, sources.Counts) : new(false, [], []);
-
-    private static bool Matters(string path) => path.Contains('/', StringComparison.Ordinal) && !path.StartsWith("scripts/", StringComparison.OrdinalIgnoreCase);
+    /// <summary>The files a run depends on by what it looked at.</summary>
+    public static ToolReads Noted(LodSources sources, IEnumerable<FolderReads> reads) => sources.Noted ? ToolReads.Of(reads, sources.Matters, sources.Counts) : new(false, [], []);
 
     private static string PrintOf(GameData data, LodSources sources)
     {
         var text = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
         Parallel.ForEach(data.LoadOrder.Active.Select((p, i) => (p.File, Place: i)), plugin =>
         {
-            if (plugin.File is { } file && HasWorlds(file.FullPath))
+            if (plugin.File is { } file && HasGroup(file.FullPath, sources.Groups))
             {
                 text[$"0{plugin.Place.ToString("d5", CultureInfo.InvariantCulture)}"] = Line(data, file.Path);
             }
@@ -75,8 +73,8 @@ internal static class LodInputs
 
     private static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..32];
 
-    /// <summary>Whether a plugin has a group of worlds, told by the headers of its groups.</summary>
-    private static bool HasWorlds(string path)
+    /// <summary>Whether a plugin has one of the groups, told by the headers of its groups.</summary>
+    private static bool HasGroup(string path, IReadOnlyList<string> groups)
     {
         const int header = 24;
         Span<byte> read = stackalloc byte[header];
@@ -84,7 +82,7 @@ internal static class LodInputs
         // its first record counts its header apart, a group counts its own
         for (var first = true; plugin.ReadAtLeast(read, header, throwOnEndOfStream: false) == header; first = false)
         {
-            if (!first && read[8..12].SequenceEqual("WRLD"u8))
+            if (!first && groups.Contains(Encoding.ASCII.GetString(read[8..12])))
             {
                 return true;
             }

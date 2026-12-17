@@ -22,5 +22,29 @@ internal sealed record LodSources(IReadOnlyList<string> Folders, bool Noted, IRe
         ["lodsettings", "textures/dlc01/landscape", "textures/dlc02/landscape", "textures/landscape"], Noted: false,
         new HashSet<string>(StringComparer.Ordinal) { "Cell", "Landscape", "LandscapeTexture", "TextureSet", "Worldspace" });
 
+    /// <summary>For a grass cache: where grass grows, and what it grows around.</summary>
+    public static LodSources Grass { get; } = new(
+        ["grass", "meshes/landscape"], Noted: true,
+        new HashSet<string>(Detail.Types, StringComparer.Ordinal) { "Flora", "TalkingActivator" })
+    {
+        Groups = ["WRLD", "GRAS", "LTEX"],
+        ReadsSettings = true,
+        Makes = "grass/",
+    };
+
+    /// <summary>The groups of records that make a plugin count.</summary>
+    public IReadOnlyList<string> Groups { get; init; } = ["WRLD"];
+
+    /// <summary>Whether it reads INI files beside the plugins.</summary>
+    public bool ReadsSettings { get; init; }
+
+    /// <summary>The folder it writes into, whose files tell nothing it reads; null when it writes elsewhere.</summary>
+    public string? Makes { get; init; }
+
+    /// <summary>Whether a file it read or looked for counts: plugins are told by their records, archives by the files looked for in them, and scripts only run in the game.</summary>
+    public bool Matters(string path) => path.Contains('/', StringComparison.Ordinal)
+        ? !path.StartsWith("scripts/", StringComparison.OrdinalIgnoreCase) && (Makes is null || !path.StartsWith(Makes, StringComparison.OrdinalIgnoreCase))
+        : ReadsSettings && path.EndsWith(".ini", StringComparison.OrdinalIgnoreCase);
+
     public bool Counts(string path) => Folders.Any(f => path.Equals(f, StringComparison.OrdinalIgnoreCase) || path.StartsWith(f + "/", StringComparison.OrdinalIgnoreCase));
 }

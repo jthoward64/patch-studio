@@ -5247,6 +5247,75 @@
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>LOD-Dateien in der Mod: {0}. xLODGen meldete oder bekam nicht zu sehen:</value>
   </data>
+  <data name="GrassAdd" xml:space="preserve">
+    <value>Grascache-Ebene hinzufügen…</value>
+  </data>
+  <data name="GrassAddTip" xml:space="preserve">
+    <value>Erstellt den Grascache für No Grass In Objects in einer neuen Ebene, ohne das Spiel zu starten</value>
+  </data>
+  <data name="GrassSettings" xml:space="preserve">
+    <value>Grascache-Einstellungen…</value>
+  </data>
+  <data name="GrassBuild" xml:space="preserve">
+    <value>Grascache erzeugen</value>
+  </data>
+  <data name="GrassTitle" xml:space="preserve">
+    <value>Grascache-Einstellungen</value>
+  </data>
+  <data name="GrassIntro" xml:space="preserve">
+    <value>Lass diese Ebene unter einer DynDOLOD-Ebene, die den Cache für fernes Gras liest. Alles andere folgt GrassControl.ini.</value>
+  </data>
+  <data name="GrassAsInGame" xml:space="preserve">
+    <value>_Gras wie das Spiel verteilen</value>
+  </data>
+  <data name="GrassAsInGameTip" xml:space="preserve">
+    <value>In Blöcken, statt dem bemalten Boden weich zu folgen</value>
+  </data>
+  <data name="GrassGraphicsCard" xml:space="preserve">
+    <value>G_rafikkarte verwenden</value>
+  </data>
+  <data name="GrassGraphicsCardTip" xml:space="preserve">
+    <value>Um Gras in Objekten zu finden. Nicht immer schneller. Kann die Karte es nicht, übernimmt der Prozessor</value>
+  </data>
+  <data name="GrassWorldsTold" xml:space="preserve">
+    <value>A_us GrassControl.ini</value>
+  </data>
+  <data name="GrassPickProgram" xml:space="preserve">
+    <value>FasterNGIO auswählen</value>
+  </data>
+  <data name="GrassPreparing" xml:space="preserve">
+    <value>Grascache wird vorbereitet…</value>
+  </data>
+  <data name="GrassGenerating" xml:space="preserve">
+    <value>Grascache wird mit FasterNGIO erzeugt…</value>
+  </data>
+  <data name="GrassWorld" xml:space="preserve">
+    <value>Gras von {0} wird erzeugt…</value>
+  </data>
+  <data name="GrassTaking" xml:space="preserve">
+    <value>Grascache wird zur Mod hinzugefügt…</value>
+  </data>
+  <data name="GrassRunning" xml:space="preserve">
+    <value>Ein anderes PatchStudio erzeugt bereits einen Grascache</value>
+  </data>
+  <data name="GrassStopped" xml:space="preserve">
+    <value>FasterNGIO wurde beendet, bevor es fertig war</value>
+  </data>
+  <data name="GrassNoRoom" xml:space="preserve">
+    <value>Das Laufwerk ist zu voll, um einen Grascache zu erzeugen</value>
+  </data>
+  <data name="GrassNoticeTitle" xml:space="preserve">
+    <value>Grascache mit Meldungen erzeugt</value>
+  </data>
+  <data name="GrassNoticeIntro" xml:space="preserve">
+    <value>Grascache-Dateien in der Mod: {0}. FasterNGIO meldete oder konnte nicht erledigen:</value>
+  </data>
+  <data name="GrassSkipped" xml:space="preserve">
+    <value>{0}: hat womöglich kein Gras, wo es das Land der umgebenden Welt nutzt, das FasterNGIO noch nicht lesen kann</value>
+  </data>
+  <data name="GrassBroken" xml:space="preserve">
+    <value>Einige Grascache-Dateien fehlen in der Mod</value>
+  </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>{0} beschaffen</value>
   </data>

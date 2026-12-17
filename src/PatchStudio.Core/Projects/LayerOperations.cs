@@ -83,6 +83,10 @@ public static class LayerOperations
     public static Project Choose(Project project, string layer, TerrainSettings settings) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Terrain is not null ? l with { Terrain = settings } : l)] };
 
+    /// <summary>The project with how a grass cache layer makes the cache replaced.</summary>
+    public static Project Choose(Project project, string layer, GrassSettings settings) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Grass is not null ? l with { Grass = settings } : l)] };
+
     /// <summary>Moves the layer to the bottom of the stack, keeping whether it is enabled.</summary>
     public static Project MoveToBottom(Project project, string layer) =>
         StackOrder.Layers(project.Stack).FirstOrDefault(l => l.Layer == layer) is { } item ? project with { Stack = [item, .. Without(project.Stack, layer)] } : project;

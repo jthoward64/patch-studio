@@ -272,6 +272,22 @@ public sealed class DialogScreenshots
 
     [Theory]
     [MemberData(nameof(Themes))]
+    public Task GrassCacheSettings(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        var worlds = new GrassWorlds(["DLC2SolstheimWorld", "RiftenWorld", "Tamriel"], ["DLC2SolstheimWorld", "Tamriel"], []);
+        foreach (var (custom, page) in new[] { (false, "told"), (true, "custom") })
+        {
+            var window = new GrassWindow(new GrassViewModel(worlds, new GrassSettings { Worlds = custom ? ["Tamriel"] : null })) { RequestedThemeVariant = Shots.Theme(theme) };
+            window.Show();
+            await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
+            Shots.Save(window, $"grass-{page}-{theme}");
+            window.Close();
+        }
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
     public Task PandoraPatches(string theme) => Headless.Run(async () =>
     {
         Shots.Folder();

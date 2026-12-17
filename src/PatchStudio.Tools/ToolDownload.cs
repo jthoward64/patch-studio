@@ -21,4 +21,13 @@ public sealed record ToolDownload(string Name, string Version, Uri File, long Si
         "BodySlide", "6.0.0",
         new("https://github.com/ChrisDKN/BodySlide-and-Outfit-Studio-Appimage/releases/download/v6.0.0-Appimage.1/BodySlide-and-Outfit-Studio-6.0.0-Appimage.1-x86_64.tar.zst"), 65374993,
         "85bc7dde4611141c4b5daed9670a74368256e07336f9edcf8a773071e9a2c730", "BodySlide");
+
+    /// <summary>FasterNGIO for this system.</summary>
+    public static ToolDownload FasterNgio { get; } = OperatingSystem.IsWindows()
+        ? new(
+            "FasterNGIO", "1.6", new("https://github.com/panthuncia/FasterNGIO/releases/download/1.6/FasterNGIO-Windows.zip"), 19416366,
+            "e00f93c8ed978ae183630f8618082db06b8e59c9d15f2e719a2e58943643b5a2", "FasterNGIO.exe")
+        : new(
+            "FasterNGIO", "1.6", new("https://github.com/panthuncia/FasterNGIO/releases/download/1.6/FasterNGIO-Linux.zip"), 5726485,
+            "77b6efbd5bb716d1be2411a726739fcc52e6e38df43a75e49c829df213a40a4a", "FasterNGIO");
 }

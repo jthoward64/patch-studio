@@ -44,7 +44,7 @@ public sealed class TerrainMaker(ProjectSession session, TerrainProgram program,
         var settings = session.Project.Layers.First(l => l.Id == layer).Terrain ?? TerrainSettings.Default;
         using var kept = LodRun.Hold(cache, host);
         progress?.Report(new(LodStage.Preparing));
-        using var run = new LodRun(session, layer, mod, kept, LodSources.Terrain, shown, cancel);
+        using var run = new LodRun(session, layer, mod, kept, LodSources.Terrain, shown ? ProgramWindows.Drawn : ProgramWindows.Undrawn, cancel);
         var app = new LodCopy(program.Folder, program.Files(), Path.Combine(kept.Root, "xlodgen"), null, [], cancel);
         TerrainOptions.Write(run.Settings, settings);
         progress?.Report(new(shown ? LodStage.TerrainOpen : LodStage.Terrain));

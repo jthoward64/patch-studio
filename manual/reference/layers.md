@@ -24,6 +24,19 @@ The first time, choose **Add**, pick the program and fill in its arguments if it
 > PatchStudio does not press any buttons for you, and **Rerun Stale Layers…** leaves these layers alone, because
 > there may be work in them you did by hand.
 
+**Add Grass Cache Layer…** makes the grass cache that No Grass In Objects uses, which otherwise means leaving the game
+running for hours. It uses [FasterNGIO](https://github.com/panthuncia/FasterNGIO), which PatchStudio can download for
+you, and usually takes a few minutes. Your `GrassControl.ini` is followed, including the worlds it lists or skips, and in
+the layer's settings you can choose the worlds yourself instead.
+
+You can leave an older grass cache enabled in your mod manager. The new files are used in place of the old ones, and where
+grass no longer grows, the layer hides what the old cache still had. FasterNGIO cannot yet make all the grass of worlds
+that share the land of another, such as Riften and Solitude, so there the old files stay in use. Without an older cache
+those places may have no grass, and PatchStudio lists the worlds it concerns when it is done.
+
+> [!TIP]
+> If you also use DynDOLOD with grass, keep the grass cache layer below the DynDOLOD layer and generate it first.
+
 ## Markers
 
 | Marker | Meaning |

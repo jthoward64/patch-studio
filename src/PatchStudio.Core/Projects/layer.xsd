@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="pandora" type="p:Pandora" minOccurs="0"/>
         <xs:element name="dynDolod" type="p:DynDolod" minOccurs="0"/>
         <xs:element name="xLodGen" type="p:XLodGen" minOccurs="0"/>
+        <xs:element name="fasterNgio" type="p:FasterNgio" minOccurs="0"/>
         <xs:choice>
           <xs:element name="run" type="p:Run"/>
           <xs:element name="bodySlide" type="p:BodySlide"/>
@@ -187,6 +188,18 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:element name="worlds" type="p:LodWorlds" minOccurs="0"/>
       <xs:element name="option" type="p:LodOption" minOccurs="0" maxOccurs="unbounded"/>
     </xs:sequence>
+  </xs:complexType>
+
+  <!-- how a grass cache layer makes the cache -->
+  <xs:complexType name="FasterNgio">
+    <xs:sequence>
+      <!-- the worlds it makes it for; those GrassControl.ini tells without it -->
+      <xs:element name="worlds" type="p:LodWorlds" minOccurs="0"/>
+    </xs:sequence>
+    <!-- whether grass grows where the game would grow it -->
+    <xs:attribute name="asInGame" type="xs:boolean"/>
+    <!-- whether the graphics card finds the grass inside objects -->
+    <xs:attribute name="onGraphicsCard" type="xs:boolean"/>
   </xs:complexType>
 
   <xs:complexType name="LodWorlds">

@@ -5247,6 +5247,75 @@
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>Fichiers de LOD dans le mod : {0}. xLODGen a signalé, ou n'a pas vu :</value>
   </data>
+  <data name="GrassAdd" xml:space="preserve">
+    <value>Ajouter une couche de cache d'herbe…</value>
+  </data>
+  <data name="GrassAddTip" xml:space="preserve">
+    <value>Crée le cache d'herbe pour No Grass In Objects dans une nouvelle couche, sans lancer le jeu</value>
+  </data>
+  <data name="GrassSettings" xml:space="preserve">
+    <value>Réglages du cache d'herbe…</value>
+  </data>
+  <data name="GrassBuild" xml:space="preserve">
+    <value>Générer le cache d'herbe</value>
+  </data>
+  <data name="GrassTitle" xml:space="preserve">
+    <value>Réglages du cache d'herbe</value>
+  </data>
+  <data name="GrassIntro" xml:space="preserve">
+    <value>Gardez cette couche sous une couche DynDOLOD, qui lit le cache pour l'herbe lointaine. Tout le reste suit GrassControl.ini.</value>
+  </data>
+  <data name="GrassAsInGame" xml:space="preserve">
+    <value>Placer l'_herbe comme le jeu</value>
+  </data>
+  <data name="GrassAsInGameTip" xml:space="preserve">
+    <value>Par blocs, au lieu de suivre en douceur le sol peint</value>
+  </data>
+  <data name="GrassGraphicsCard" xml:space="preserve">
+    <value>Utiliser la _carte graphique</value>
+  </data>
+  <data name="GrassGraphicsCardTip" xml:space="preserve">
+    <value>Pour trouver l'herbe dans les objets. Pas toujours plus rapide. Le processeur prend le relais si la carte ne peut pas</value>
+  </data>
+  <data name="GrassWorldsTold" xml:space="preserve">
+    <value>_D'après GrassControl.ini</value>
+  </data>
+  <data name="GrassPickProgram" xml:space="preserve">
+    <value>Choisir FasterNGIO</value>
+  </data>
+  <data name="GrassPreparing" xml:space="preserve">
+    <value>Préparation du cache d'herbe…</value>
+  </data>
+  <data name="GrassGenerating" xml:space="preserve">
+    <value>Génération du cache d'herbe avec FasterNGIO…</value>
+  </data>
+  <data name="GrassWorld" xml:space="preserve">
+    <value>Génération de l'herbe de {0}…</value>
+  </data>
+  <data name="GrassTaking" xml:space="preserve">
+    <value>Ajout du cache d'herbe au mod…</value>
+  </data>
+  <data name="GrassRunning" xml:space="preserve">
+    <value>Un autre PatchStudio génère déjà un cache d'herbe</value>
+  </data>
+  <data name="GrassStopped" xml:space="preserve">
+    <value>FasterNGIO s'est arrêté avant d'avoir terminé</value>
+  </data>
+  <data name="GrassNoRoom" xml:space="preserve">
+    <value>Le disque est trop plein pour générer un cache d'herbe</value>
+  </data>
+  <data name="GrassNoticeTitle" xml:space="preserve">
+    <value>Cache d'herbe généré avec des messages</value>
+  </data>
+  <data name="GrassNoticeIntro" xml:space="preserve">
+    <value>Fichiers du cache d'herbe dans le mod : {0}. FasterNGIO a signalé, ou n'a pas pu faire :</value>
+  </data>
+  <data name="GrassSkipped" xml:space="preserve">
+    <value>{0} : peut ne pas avoir d'herbe là où il utilise le terrain du monde qui l'entoure, que FasterNGIO ne sait pas encore lire</value>
+  </data>
+  <data name="GrassBroken" xml:space="preserve">
+    <value>Des fichiers du cache d'herbe ont disparu du mod</value>
+  </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>Obtenir {0}</value>
   </data>

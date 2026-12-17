@@ -124,7 +124,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
         _lod = new DynDolod.LodRunners(
             new DynDolod.DynDolodRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
-            new DynDolod.TerrainRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads));
+            new DynDolod.TerrainRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
+            new DynDolod.GrassRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads));
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RerunStale = ReactiveCommand.CreateFromTask(RerunStaleAsync, canStart);
@@ -416,6 +417,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         run.Generator == global::PatchStudio.PgPatcher.MeshPatcher.Generator ? PgPatcher.Find()?.Version()
             : run.Generator == global::PatchStudio.DynDolod.LodMaker.Generator ? DynDolod.Find()?.Version()
             : run.Generator == global::PatchStudio.DynDolod.TerrainMaker.Generator ? DynDolod.FindTerrain()?.Version()
+            : run.Generator == global::PatchStudio.DynDolod.GrassMaker.Generator ? DynDolod.FindGrass()?.Version()
             : run.Generator == PatchStudio.Tools.CustomTool.Made ? Programs.Of(run)?.Version()
             : run.Generator == global::PatchStudio.Pandora.BehaviorPatcher.Generator ? global::PatchStudio.Pandora.BehaviorPatcher.Version
             : global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache);
@@ -493,10 +495,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>What PGPatcher layers ask the user.</summary>
     public PgPatcher.PgPatcherQuestions AskPgPatcher { get; }
 
-    /// <summary>What DynDOLOD and xLODGen layers ask the user.</summary>
+    /// <summary>What DynDOLOD, xLODGen and grass cache layers ask the user.</summary>
     public DynDolod.LodQuestions AskDynDolod { get; }
 
-    /// <summary>What DynDOLOD and xLODGen run with.</summary>
+    /// <summary>What DynDOLOD, xLODGen and FasterNGIO run with.</summary>
     internal DynDolod.LodSetup DynDolod { get; set; }
 
     /// <summary>What running the user's programs asks the user.</summary>

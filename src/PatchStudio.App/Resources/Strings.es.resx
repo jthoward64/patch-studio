@@ -5247,6 +5247,75 @@
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>Archivos de LOD en el mod: {0}. xLODGen informó, o no se le mostró:</value>
   </data>
+  <data name="GrassAdd" xml:space="preserve">
+    <value>Añadir capa de caché de hierba…</value>
+  </data>
+  <data name="GrassAddTip" xml:space="preserve">
+    <value>Crea la caché de hierba para No Grass In Objects en una capa nueva, sin iniciar el juego</value>
+  </data>
+  <data name="GrassSettings" xml:space="preserve">
+    <value>Configuración de la caché de hierba…</value>
+  </data>
+  <data name="GrassBuild" xml:space="preserve">
+    <value>Generar caché de hierba</value>
+  </data>
+  <data name="GrassTitle" xml:space="preserve">
+    <value>Configuración de la caché de hierba</value>
+  </data>
+  <data name="GrassIntro" xml:space="preserve">
+    <value>Deja esta capa debajo de una capa de DynDOLOD, que lee la caché para la hierba lejana. Todo lo demás sigue GrassControl.ini.</value>
+  </data>
+  <data name="GrassAsInGame" xml:space="preserve">
+    <value>Colocar la _hierba como el juego</value>
+  </data>
+  <data name="GrassAsInGameTip" xml:space="preserve">
+    <value>En bloques, en lugar de seguir con suavidad el suelo pintado</value>
+  </data>
+  <data name="GrassGraphicsCard" xml:space="preserve">
+    <value>_Usar la tarjeta gráfica</value>
+  </data>
+  <data name="GrassGraphicsCardTip" xml:space="preserve">
+    <value>Para encontrar hierba dentro de objetos. No siempre es más rápido. Si la tarjeta no puede, lo hace el procesador</value>
+  </data>
+  <data name="GrassWorldsTold" xml:space="preserve">
+    <value>_De GrassControl.ini</value>
+  </data>
+  <data name="GrassPickProgram" xml:space="preserve">
+    <value>Elegir FasterNGIO</value>
+  </data>
+  <data name="GrassPreparing" xml:space="preserve">
+    <value>Preparando la caché de hierba…</value>
+  </data>
+  <data name="GrassGenerating" xml:space="preserve">
+    <value>Generando la caché de hierba con FasterNGIO…</value>
+  </data>
+  <data name="GrassWorld" xml:space="preserve">
+    <value>Generando la hierba de {0}…</value>
+  </data>
+  <data name="GrassTaking" xml:space="preserve">
+    <value>Añadiendo la caché de hierba al mod…</value>
+  </data>
+  <data name="GrassRunning" xml:space="preserve">
+    <value>Otro PatchStudio ya está generando una caché de hierba</value>
+  </data>
+  <data name="GrassStopped" xml:space="preserve">
+    <value>FasterNGIO se detuvo antes de terminar</value>
+  </data>
+  <data name="GrassNoRoom" xml:space="preserve">
+    <value>La unidad está demasiado llena para generar una caché de hierba</value>
+  </data>
+  <data name="GrassNoticeTitle" xml:space="preserve">
+    <value>Caché de hierba generada con mensajes</value>
+  </data>
+  <data name="GrassNoticeIntro" xml:space="preserve">
+    <value>Archivos de caché de hierba en el mod: {0}. FasterNGIO informó, o no pudo hacer:</value>
+  </data>
+  <data name="GrassSkipped" xml:space="preserve">
+    <value>{0}: puede no tener hierba donde usa el terreno del mundo que lo rodea, que FasterNGIO aún no puede leer</value>
+  </data>
+  <data name="GrassBroken" xml:space="preserve">
+    <value>Faltan en el mod algunos archivos de la caché de hierba</value>
+  </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>Obtener {0}</value>
   </data>

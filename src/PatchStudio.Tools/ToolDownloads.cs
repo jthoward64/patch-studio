@@ -41,13 +41,18 @@ public sealed class ToolDownloads(HttpClient http, string folder)
             var unpacked = Path.Combine(work, "files");
             Directory.CreateDirectory(unpacked);
             await UnpackAsync(tool, archive, unpacked, cancel).ConfigureAwait(false);
-            if (Find(unpacked, tool) is null)
+            if (Find(unpacked, tool) is not { } program)
             {
                 throw new InvalidDataException($"{tool.Program} is not in {tool.File}");
             }
             if (Directory.Exists(kept))
             {
                 Directory.Delete(kept, recursive: true);
+            }
+            if (!OperatingSystem.IsWindows())
+            {
+                // a .zip made on Windows does not say it is a program
+                File.SetUnixFileMode(program, File.GetUnixFileMode(program) | UnixFileMode.UserExecute);
             }
             Directory.Move(unpacked, kept);
             return Find(kept, tool)!;

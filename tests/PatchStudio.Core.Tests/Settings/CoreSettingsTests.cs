@@ -126,11 +126,11 @@ public sealed class CoreSettingsTests
         settings.DynDolod.ShouldBeNull();
         settings.Programs.ShouldBeEmpty();
         settings.Programs = [new("xEdit", "/tools/SSEEdit.exe", "-D:\"{data}\""), new("Script", "/tools/run.sh", "")];
-        (settings.BodySlide, settings.PgPatcher, settings.DynDolod, settings.XLodGen) = ("/tools/BodySlide", "/tools/PGPatcher.exe", "/tools/DynDOLODx64.exe", "/tools/xLODGenx64.exe");
+        (settings.BodySlide, settings.PgPatcher, settings.DynDolod, settings.XLodGen, settings.FasterNgio) = ("/tools/BodySlide", "/tools/PGPatcher.exe", "/tools/DynDOLODx64.exe", "/tools/xLODGenx64.exe", "/tools/FasterNGIO");
         settings.Save();
 
         var kept = CoreSettings.Load(tree.Path("settings.xml"));
-        (kept.BodySlide, kept.PgPatcher, kept.DynDolod, kept.XLodGen).ShouldBe(("/tools/BodySlide", "/tools/PGPatcher.exe", "/tools/DynDOLODx64.exe", "/tools/xLODGenx64.exe"));
+        (kept.BodySlide, kept.PgPatcher, kept.DynDolod, kept.XLodGen, kept.FasterNgio).ShouldBe(("/tools/BodySlide", "/tools/PGPatcher.exe", "/tools/DynDOLODx64.exe", "/tools/xLODGenx64.exe", "/tools/FasterNGIO"));
         kept.Programs.ShouldBe(settings.Programs);
     }
 }

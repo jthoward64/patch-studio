@@ -9,7 +9,7 @@ namespace PatchStudio.Core.Projects;
 
 internal static class LayerXml
 {
-    /// <summary>The layer's file: for a generated layer its run and the name of its content, which must have one, for a BodySlide layer its choices, else its content too; the settings of a PGPatcher, Pandora or DynDOLOD layer come first.</summary>
+    /// <summary>The layer's file: for a generated layer its run and the name of its content, which must have one, for a BodySlide layer its choices, else its content too; the settings of a layer another program builds come first.</summary>
     public static XElement ToXml(RulesLayer layer) => new(
         Name("layer"),
         new XAttribute("id", layer.Id),
@@ -19,6 +19,7 @@ internal static class LayerXml
         layer.Behaviors is { } behaviors ? BehaviorPatchingXml.ToXml(behaviors) : null,
         layer.Lod is { } lod ? LodSettingsXml.ToXml(lod) : null,
         layer.Terrain is { } terrain ? TerrainSettingsXml.ToXml(terrain) : null,
+        layer.Grass is { } grass ? GrassSettingsXml.ToXml(grass) : null,
         layer.Run is { } run
             ? RunElement(run, ContentHash(layer) ?? throw new InvalidOperationException($"Layer {layer.Id}'s content has no name yet"))
             : layer.Outfits is { } outfits ? OutfitChoicesXml.ToXml(outfits)
@@ -109,6 +110,7 @@ internal static class LayerXml
         var behaviors = element.Element(Name(BehaviorPatchingXml.Element)) is { } applied ? BehaviorPatchingXml.FromXml(applied) : null;
         var lod = element.Element(Name(LodSettingsXml.Element)) is { } distant ? LodSettingsXml.FromXml(distant) : null;
         var terrain = element.Element(Name(TerrainSettingsXml.Element)) is { } land ? TerrainSettingsXml.FromXml(land) : null;
+        var grass = element.Element(Name(GrassSettingsXml.Element)) is { } grown ? GrassSettingsXml.FromXml(grown) : null;
         LayerRun? run = null;
         if (element.Element(Name("run")) is { } ran)
         {
@@ -124,7 +126,7 @@ internal static class LayerXml
         var created = element.Element(Name("created"))?.Elements(Name("createRecord")).Select(Created).ToList() ?? [];
         return !lenient && (rules.Contains(null) || created.Contains(null) || mask.Contains(null))
             ? null
-            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Outfits = outfits, Patching = patching, Behaviors = behaviors, Lod = lod, Terrain = terrain, Mask = [.. mask.OfType<MaskEntry>()], Carried = carried ?? [] };
+            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Outfits = outfits, Patching = patching, Behaviors = behaviors, Lod = lod, Terrain = terrain, Grass = grass, Mask = [.. mask.OfType<MaskEntry>()], Carried = carried ?? [] };
     }
 
     private static MaskEntry? Masked(XElement e)

@@ -291,6 +291,9 @@ internal static class Formats
     public static readonly CompositeFormat TerrainLevelName = CompositeFormat.Parse(Strings.TerrainLevelName);
     public static readonly CompositeFormat TerrainWorld = CompositeFormat.Parse(Strings.TerrainWorld);
     public static readonly CompositeFormat TerrainNoticeIntro = CompositeFormat.Parse(Strings.TerrainNoticeIntro);
+    public static readonly CompositeFormat GrassWorld = CompositeFormat.Parse(Strings.GrassWorld);
+    public static readonly CompositeFormat GrassNoticeIntro = CompositeFormat.Parse(Strings.GrassNoticeIntro);
+    public static readonly CompositeFormat GrassSkipped = CompositeFormat.Parse(Strings.GrassSkipped);
     public static readonly CompositeFormat LodNoWine = CompositeFormat.Parse(Strings.LodNoWine);
     public static readonly CompositeFormat LodNoticeIntro = CompositeFormat.Parse(Strings.LodNoticeIntro);
     public static readonly CompositeFormat LodLeftOut = CompositeFormat.Parse(Strings.LodLeftOut);

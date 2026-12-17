@@ -26,7 +26,7 @@ public sealed class ToolDownloadsTests : IDisposable
 
         program.ShouldBe(_tree.Path("tools/Tool/1.0/app/Tool.exe"));
         (await File.ReadAllTextAsync(program, TestContext.Current.CancellationToken)).ShouldBe("outer");
-        if (!OperatingSystem.IsWindows() && extension == ".tar.zst")
+        if (!OperatingSystem.IsWindows())
         {
             File.GetUnixFileMode(program).HasFlag(UnixFileMode.UserExecute).ShouldBeTrue();
         }

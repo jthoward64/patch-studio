@@ -8,25 +8,24 @@ public sealed class ToolCache : IDisposable
 {
     private readonly FileStream _held;
 
-    private ToolCache(string root, Func<string, IWindowsHost> host)
+    private ToolCache(string root, Func<string, IWindowsHost>? host)
     {
         Root = Directory.CreateDirectory(root).FullName;
         _held = new FileStream(Path.Combine(Root, "lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         // what a run that was killed left
         Clean();
-        Host = host(Root);
+        Host = host?.Invoke(Root);
     }
 
     public string Root { get; }
 
-    public IWindowsHost Host { get; }
+    public IWindowsHost Host => field ?? throw new InvalidOperationException("No Windows program runs in it");
 
     /// <param name="root">The folder.</param>
-    /// <param name="host">Makes what Windows programs run on, given a folder for what it keeps, the only one they see.</param>
+    /// <param name="host">Makes what Windows programs run on, given a folder for what it keeps, the only one they see; null when none runs in it.</param>
     /// <returns>Null while another PatchStudio uses it.</returns>
-    public static ToolCache? Hold(string root, Func<string, IWindowsHost> host)
+    public static ToolCache? Hold(string root, Func<string, IWindowsHost>? host)
     {
-        ArgumentNullException.ThrowIfNull(host);
         try
         {
             return new(root, host);

@@ -51,7 +51,7 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
         }
         using var kept = LodRun.Hold(cache, host);
         progress?.Report(new(LodStage.Preparing));
-        using var run = new LodRun(session, layer, mod, kept, LodSources.Detail, shown, cancel);
+        using var run = new LodRun(session, layer, mod, kept, LodSources.Detail, shown ? ProgramWindows.Drawn : ProgramWindows.Undrawn, cancel);
         var app = new LodCopy(program.Folder, program.Files(), Path.Combine(kept.Root, "app"), LodFolders.Cache, LodFolders.Outputs, cancel);
         var (made, over) = (Path.Combine(app.Folder, LodFolders.TexGenOutput), Path.Combine(app.Folder, LodFolders.Output));
         try

@@ -5247,6 +5247,75 @@
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>模組中的 LOD 檔案：{0}。xLODGen 回報了以下內容，或未向其顯示：</value>
   </data>
+  <data name="GrassAdd" xml:space="preserve">
+    <value>新增草地快取圖層…</value>
+  </data>
+  <data name="GrassAddTip" xml:space="preserve">
+    <value>無需啟動遊戲，為 No Grass In Objects 產生草地快取並放入新圖層</value>
+  </data>
+  <data name="GrassSettings" xml:space="preserve">
+    <value>草地快取設定…</value>
+  </data>
+  <data name="GrassBuild" xml:space="preserve">
+    <value>產生草地快取</value>
+  </data>
+  <data name="GrassTitle" xml:space="preserve">
+    <value>草地快取設定</value>
+  </data>
+  <data name="GrassIntro" xml:space="preserve">
+    <value>請將此圖層放在 DynDOLOD 圖層之下，後者會讀取快取來產生遠景草地。其他一切均遵循 GrassControl.ini。</value>
+  </data>
+  <data name="GrassAsInGame" xml:space="preserve">
+    <value>依遊戲的方式放置草地(_G)</value>
+  </data>
+  <data name="GrassAsInGameTip" xml:space="preserve">
+    <value>以方塊放置，而不是平滑地沿著地面塗繪</value>
+  </data>
+  <data name="GrassGraphicsCard" xml:space="preserve">
+    <value>使用顯示卡(_R)</value>
+  </data>
+  <data name="GrassGraphicsCardTip" xml:space="preserve">
+    <value>用於尋找物體內部的草。不一定更快。顯示卡無法處理時改用處理器</value>
+  </data>
+  <data name="GrassWorldsTold" xml:space="preserve">
+    <value>來自 GrassControl.ini(_F)</value>
+  </data>
+  <data name="GrassPickProgram" xml:space="preserve">
+    <value>選擇 FasterNGIO</value>
+  </data>
+  <data name="GrassPreparing" xml:space="preserve">
+    <value>正在準備草地快取…</value>
+  </data>
+  <data name="GrassGenerating" xml:space="preserve">
+    <value>正在用 FasterNGIO 產生草地快取…</value>
+  </data>
+  <data name="GrassWorld" xml:space="preserve">
+    <value>正在產生 {0} 的草地…</value>
+  </data>
+  <data name="GrassTaking" xml:space="preserve">
+    <value>正在將草地快取新增到模組…</value>
+  </data>
+  <data name="GrassRunning" xml:space="preserve">
+    <value>另一個 PatchStudio 正在產生草地快取</value>
+  </data>
+  <data name="GrassStopped" xml:space="preserve">
+    <value>FasterNGIO 在完成之前停止了</value>
+  </data>
+  <data name="GrassNoRoom" xml:space="preserve">
+    <value>磁碟機空間不足，無法產生草地快取</value>
+  </data>
+  <data name="GrassNoticeTitle" xml:space="preserve">
+    <value>草地快取已產生，但有訊息</value>
+  </data>
+  <data name="GrassNoticeIntro" xml:space="preserve">
+    <value>模組中的草地快取檔案：{0}。FasterNGIO 回報了以下內容，或未能完成：</value>
+  </data>
+  <data name="GrassSkipped" xml:space="preserve">
+    <value>{0}：使用外圍世界地形的地方可能沒有草，FasterNGIO 尚無法讀取這些地形</value>
+  </data>
+  <data name="GrassBroken" xml:space="preserve">
+    <value>模組中缺少部分草地快取檔案</value>
+  </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>取得 {0}</value>
   </data>

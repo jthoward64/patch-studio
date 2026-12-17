@@ -27,7 +27,7 @@ internal sealed class DynDolodRunner(
 
     protected override (string Title, string File, Uri Page) Wanted => (Strings.LodPickProgram, LodProgram.FileName, new("https://dyndolod.info/"));
 
-    protected override CompositeFormat Reported => Formats.LodNoticeIntro;
+    protected override (string Title, CompositeFormat Intro) Notice => (Strings.LodNoticeTitle, Formats.LodNoticeIntro);
 
     protected override LodSettings? Of(RulesLayer layer) => layer.Lod;
 

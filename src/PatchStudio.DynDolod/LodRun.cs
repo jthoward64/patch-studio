@@ -32,9 +32,9 @@ internal sealed class LodRun : IDisposable
     /// <param name="mod">The exported mod's folder.</param>
     /// <param name="kept">The folder they run in, as <see cref="Hold"/> gives it.</param>
     /// <param name="sources">What they read.</param>
-    /// <param name="shown">Whether the user sees their windows.</param>
+    /// <param name="windows">What becomes of their windows; null when they are no Windows programs.</param>
     /// <param name="cancel">Stops it.</param>
-    public LodRun(ProjectSession session, string layer, string mod, ToolCache kept, LodSources sources, bool shown, CancellationToken cancel)
+    public LodRun(ProjectSession session, string layer, string mod, ToolCache kept, LodSources sources, ProgramWindows? windows, CancellationToken cancel)
     {
         (_session, _layer, _mod, _kept, _sources, _built) = (session, layer, mod, kept, sources, new BuiltMod(mod));
         _built.Repair();
@@ -46,7 +46,10 @@ internal sealed class LodRun : IDisposable
         var plugins = BelowPlugins.Write(session.PluginBelow(layer), order, _known.Data.Language, kept.Run("below"));
         File.WriteAllLines(Path.Combine(Settings, "plugins.txt"), order.Select(p => p.FileName.String).Concat(plugins).Select(p => "*" + p));
         ProgramIni.Write(_known.Data.Source, Settings);
-        kept.Host.Prepare(shown ? ProgramWindows.Drawn : ProgramWindows.Undrawn, cancel: cancel);
+        if (windows is { } needed)
+        {
+            kept.Host.Prepare(needed, cancel: cancel);
+        }
         _pinned = new LayerPins(session.FilesBelow(layer));
         Files = Shown(_known.Data, [.. _pinned.Files, .. plugins.Select(p => (p, new FolderFile(Path.Combine(kept.Run("below"), p))))]);
     }
@@ -64,10 +67,10 @@ internal sealed class LodRun : IDisposable
     /// <param name="cache">The folder.</param>
     /// <param name="host">As <see cref="ToolCache.Hold"/> takes it.</param>
     /// <exception cref="LodFailedException">Another PatchStudio has it, or Wine is not installed.</exception>
-    public static ToolCache Hold(string cache, Func<string, IWindowsHost> host)
+    public static ToolCache Hold(string cache, Func<string, IWindowsHost>? host)
     {
         var kept = ToolCache.Hold(cache, host) ?? throw new LodFailedException(LodFailure.Running);
-        if (kept.Host.Installed)
+        if (host is null || kept.Host.Installed)
         {
             return kept;
         }
@@ -85,9 +88,7 @@ internal sealed class LodRun : IDisposable
     public void Start(string exe, List<(string Path, FolderFile File)> files, IReadOnlyList<string> more, Func<IReadOnlyList<ToolWindow>, ToolAction?>? act, Func<string?> stuck, CancellationToken cancel)
     {
         var run = Path.GetFileNameWithoutExtension(exe).ToUpperInvariant();
-        var game = Path.Combine(_session.Records.Data.Source.GameDirectory, "SkyrimSE.exe");
-        using var mounted = ModlistFolder.Mount(
-            files, _kept.Run(run), _kept.Run(run + "-written"), File.Exists(game) ? [(Path.GetFileName(game), new FolderFile(game))] : []);
+        using var mounted = Mount(run, files);
         string[] arguments = ["-sse", $"-d:{PathOf(mounted.Folder)}", $"-m:{PathOf(Settings)}", $"-p:{PathOf(Settings)}plugins.txt", .. more];
         try
         {
@@ -105,8 +106,20 @@ internal sealed class LodRun : IDisposable
         {
             throw new LodFailedException(LodFailure.Stopped, failed.Message);
         }
-        _reads.Add(mounted.Reads());
+        Note(mounted);
     }
+
+    /// <summary>Shows one of them a data folder.</summary>
+    /// <param name="name">What its folders are called, once for each time one runs.</param>
+    /// <param name="files">The data folder.</param>
+    public ModlistFolder Mount(string name, List<(string Path, FolderFile File)> files)
+    {
+        var game = Path.Combine(_session.Records.Data.Source.GameDirectory, "SkyrimSE.exe");
+        return ModlistFolder.Mount(files, _kept.Run(name), _kept.Run(name + "-written"), File.Exists(game) ? [(Path.GetFileName(game), new FolderFile(game))] : []);
+    }
+
+    /// <summary>Takes what one looked at there for what the layer is made from.</summary>
+    public void Note(ModlistFolder shown) => _reads.Add(shown.Reads());
 
     /// <summary>A folder as their arguments name it, ending as one.</summary>
     public string PathOf(string folder)

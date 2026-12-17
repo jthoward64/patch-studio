@@ -5247,6 +5247,75 @@
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>模组中的 LOD 文件：{0}。xLODGen 报告了以下内容，或未向其显示：</value>
   </data>
+  <data name="GrassAdd" xml:space="preserve">
+    <value>添加草地缓存图层…</value>
+  </data>
+  <data name="GrassAddTip" xml:space="preserve">
+    <value>无需启动游戏，为 No Grass In Objects 生成草地缓存并放入新图层</value>
+  </data>
+  <data name="GrassSettings" xml:space="preserve">
+    <value>草地缓存设置…</value>
+  </data>
+  <data name="GrassBuild" xml:space="preserve">
+    <value>生成草地缓存</value>
+  </data>
+  <data name="GrassTitle" xml:space="preserve">
+    <value>草地缓存设置</value>
+  </data>
+  <data name="GrassIntro" xml:space="preserve">
+    <value>请将此图层放在 DynDOLOD 图层之下，后者会读取缓存来生成远景草地。其他一切均遵循 GrassControl.ini。</value>
+  </data>
+  <data name="GrassAsInGame" xml:space="preserve">
+    <value>按游戏的方式放置草地(_G)</value>
+  </data>
+  <data name="GrassAsInGameTip" xml:space="preserve">
+    <value>按方块放置，而不是平滑地沿着地面涂绘</value>
+  </data>
+  <data name="GrassGraphicsCard" xml:space="preserve">
+    <value>使用显卡(_R)</value>
+  </data>
+  <data name="GrassGraphicsCardTip" xml:space="preserve">
+    <value>用于查找物体内部的草。不一定更快。显卡无法处理时改用处理器</value>
+  </data>
+  <data name="GrassWorldsTold" xml:space="preserve">
+    <value>来自 GrassControl.ini(_F)</value>
+  </data>
+  <data name="GrassPickProgram" xml:space="preserve">
+    <value>选择 FasterNGIO</value>
+  </data>
+  <data name="GrassPreparing" xml:space="preserve">
+    <value>正在准备草地缓存…</value>
+  </data>
+  <data name="GrassGenerating" xml:space="preserve">
+    <value>正在用 FasterNGIO 生成草地缓存…</value>
+  </data>
+  <data name="GrassWorld" xml:space="preserve">
+    <value>正在生成 {0} 的草地…</value>
+  </data>
+  <data name="GrassTaking" xml:space="preserve">
+    <value>正在将草地缓存添加到模组…</value>
+  </data>
+  <data name="GrassRunning" xml:space="preserve">
+    <value>另一个 PatchStudio 正在生成草地缓存</value>
+  </data>
+  <data name="GrassStopped" xml:space="preserve">
+    <value>FasterNGIO 在完成之前停止了</value>
+  </data>
+  <data name="GrassNoRoom" xml:space="preserve">
+    <value>驱动器空间不足，无法生成草地缓存</value>
+  </data>
+  <data name="GrassNoticeTitle" xml:space="preserve">
+    <value>草地缓存已生成，但有消息</value>
+  </data>
+  <data name="GrassNoticeIntro" xml:space="preserve">
+    <value>模组中的草地缓存文件：{0}。FasterNGIO 报告了以下内容，或未能完成：</value>
+  </data>
+  <data name="GrassSkipped" xml:space="preserve">
+    <value>{0}：使用外围世界地形的地方可能没有草，FasterNGIO 尚无法读取这些地形</value>
+  </data>
+  <data name="GrassBroken" xml:space="preserve">
+    <value>模组中缺少部分草地缓存文件</value>
+  </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>获取 {0}</value>
   </data>

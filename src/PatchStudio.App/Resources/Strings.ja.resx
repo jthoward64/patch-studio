@@ -5247,6 +5247,75 @@
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>MOD 内の LOD ファイル: {0}。xLODGen の報告、または見せなかったもの:</value>
   </data>
+  <data name="GrassAdd" xml:space="preserve">
+    <value>草キャッシュレイヤーを追加…</value>
+  </data>
+  <data name="GrassAddTip" xml:space="preserve">
+    <value>No Grass In Objects 用の草キャッシュを、ゲームを起動せずに新しいレイヤーに作成します</value>
+  </data>
+  <data name="GrassSettings" xml:space="preserve">
+    <value>草キャッシュの設定…</value>
+  </data>
+  <data name="GrassBuild" xml:space="preserve">
+    <value>草キャッシュを生成</value>
+  </data>
+  <data name="GrassTitle" xml:space="preserve">
+    <value>草キャッシュの設定</value>
+  </data>
+  <data name="GrassIntro" xml:space="preserve">
+    <value>このレイヤーは、遠景の草のためにキャッシュを読み込む DynDOLOD レイヤーより下に置いてください。その他はすべて GrassControl.ini に従います。</value>
+  </data>
+  <data name="GrassAsInGame" xml:space="preserve">
+    <value>ゲームと同じように草を配置(_G)</value>
+  </data>
+  <data name="GrassAsInGameTip" xml:space="preserve">
+    <value>地面の塗りに滑らかに沿わず、ブロック状に配置します</value>
+  </data>
+  <data name="GrassGraphicsCard" xml:space="preserve">
+    <value>グラフィックカードを使用(_R)</value>
+  </data>
+  <data name="GrassGraphicsCardTip" xml:space="preserve">
+    <value>オブジェクト内の草を探すのに使います。必ずしも速くはなりません。使えない場合はプロセッサーで処理します</value>
+  </data>
+  <data name="GrassWorldsTold" xml:space="preserve">
+    <value>GrassControl.ini に従う(_F)</value>
+  </data>
+  <data name="GrassPickProgram" xml:space="preserve">
+    <value>FasterNGIO を選択</value>
+  </data>
+  <data name="GrassPreparing" xml:space="preserve">
+    <value>草キャッシュを準備中…</value>
+  </data>
+  <data name="GrassGenerating" xml:space="preserve">
+    <value>FasterNGIO で草キャッシュを生成中…</value>
+  </data>
+  <data name="GrassWorld" xml:space="preserve">
+    <value>{0} の草を生成中…</value>
+  </data>
+  <data name="GrassTaking" xml:space="preserve">
+    <value>草キャッシュを MOD に追加中…</value>
+  </data>
+  <data name="GrassRunning" xml:space="preserve">
+    <value>別の PatchStudio がすでに草キャッシュを生成しています</value>
+  </data>
+  <data name="GrassStopped" xml:space="preserve">
+    <value>FasterNGIO は完了前に停止しました</value>
+  </data>
+  <data name="GrassNoRoom" xml:space="preserve">
+    <value>ドライブの空きが足りず、草キャッシュを生成できません</value>
+  </data>
+  <data name="GrassNoticeTitle" xml:space="preserve">
+    <value>草キャッシュを生成しました (メッセージあり)</value>
+  </data>
+  <data name="GrassNoticeIntro" xml:space="preserve">
+    <value>MOD 内の草キャッシュファイル: {0}。FasterNGIO の報告、またはできなかったこと:</value>
+  </data>
+  <data name="GrassSkipped" xml:space="preserve">
+    <value>{0}: 周囲のワールドの地形を使う場所には草がない場合があります (FasterNGIO はまだ読み込めません)</value>
+  </data>
+  <data name="GrassBroken" xml:space="preserve">
+    <value>一部の草キャッシュファイルが MOD から失われています</value>
+  </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>{0} を入手</value>
   </data>

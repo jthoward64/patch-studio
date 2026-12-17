@@ -28,6 +28,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <Button Name="AddBodySlide" Content="{x:Static res:Strings.BodySlideAdd}" ToolTip.Tip="{x:Static res:Strings.BodySlideAddTip}" Command="{Binding AddBodySlide}" />
       <Button Name="AddPgPatcher" Content="{x:Static res:Strings.PgPatcherAdd}" ToolTip.Tip="{x:Static res:Strings.PgPatcherAddTip}" Command="{Binding AddPgPatcher}" IsVisible="{Binding OffersPgPatcher}" />
       <Button Name="AddPandora" Content="{x:Static res:Strings.PandoraAdd}" ToolTip.Tip="{x:Static res:Strings.PandoraAddTip}" Command="{Binding AddPandora}" IsVisible="{Binding OffersPandora}" />
+      <Button Name="AddGrass" Content="{x:Static res:Strings.GrassAdd}" ToolTip.Tip="{x:Static res:Strings.GrassAddTip}" Command="{Binding AddGrass}" IsVisible="{Binding OffersLod}" />
       <Button Name="AddTerrain" Content="{x:Static res:Strings.TerrainAdd}" ToolTip.Tip="{x:Static res:Strings.TerrainAddTip}" Command="{Binding AddTerrain}" IsVisible="{Binding OffersLod}" />
       <Button Name="AddDynDolod" Content="{x:Static res:Strings.LodAdd}" ToolTip.Tip="{x:Static res:Strings.LodAddTip}" Command="{Binding AddDynDolod}" IsVisible="{Binding OffersLod}" />
       <Button Name="AddProgram" Content="{x:Static res:Strings.ProgramAdd}" ToolTip.Tip="{x:Static res:Strings.ProgramAddTip}" Command="{Binding AddProgram}" />
@@ -114,6 +115,8 @@ SPDX-License-Identifier: GPL-3.0-only
                 <MenuItem Header="{x:Static res:Strings.TerrainSettings}" IsVisible="{Binding IsTerrain}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.TerrainSetUp}" IsVisible="{Binding IsTerrain}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetUpLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LodBuild}" IsVisible="{Binding IsLod}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).GenerateLod}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.GrassSettings}" IsVisible="{Binding IsGrass}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetLod}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.GrassBuild}" IsVisible="{Binding IsGrass}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).GenerateLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersSelectRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SelectRecords}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersShowEdits}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ShowEdits}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersFilterRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).FilterRecords}" CommandParameter="{Binding}" />

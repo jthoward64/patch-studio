@@ -23,7 +23,7 @@ internal static class LodRunner
     /// <summary>How each enabled one stands, by ID.</summary>
     /// <remarks>Reads the files it built and the modlist's; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
-        open.Project.Enabled(open.LayerOrder).Where(l => l.Lod is not null || l.Terrain is not null).ToDictionary(l => l.Id, l => StateOf(l, LodStatus.Of(open, l)), StringComparer.Ordinal);
+        open.Project.Enabled(open.LayerOrder).Where(l => l.Lod is not null || l.Terrain is not null || l.Grass is not null).ToDictionary(l => l.Id, l => StateOf(l, LodStatus.Of(open, l)), StringComparer.Ordinal);
 
     private static LayerBuild StateOf(RulesLayer layer, LodStatus status) => LayerBuild.Of(
         status.Built is { } built ? Formats.Format(Formats.PandoraDetail, layer.Run!.Ran.LocalDateTime, built.Files) : null,
@@ -31,7 +31,7 @@ internal static class LodRunner
             (status.Built is null, Strings.LayerNotBuilt, null),
             (status.Settings, Strings.PgPatcherOutOfDate, Strings.PgPatcherSettingsChanged),
             (status.Changed, Strings.PgPatcherOutOfDate, Strings.LodChanged),
-            (status.Built?.Broken ?? false, Strings.PgPatcherOutOfDate, Strings.LodBroken),
+            (status.Built?.Broken ?? false, Strings.PgPatcherOutOfDate, layer.Grass is null ? Strings.LodBroken : Strings.GrassBroken),
             (status.Built?.Edited is not null, Strings.PgPatcherEdited, status.Built?.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
         ]);
 }
@@ -61,8 +61,11 @@ internal abstract class LodRunner<TSettings, TProgram>(
     /// <summary>What the window that asks for the program says, the file it wants, and its page.</summary>
     protected abstract (string Title, string File, Uri Page) Wanted { get; }
 
-    /// <summary>What says how many files it made, before what it reported.</summary>
-    protected abstract System.Text.CompositeFormat Reported { get; }
+    /// <summary>The version to download; null when its authors do not let anyone.</summary>
+    protected virtual PatchStudio.Tools.ToolDownload? Download => null;
+
+    /// <summary>What comes before what it reported: a title, and how many files it made.</summary>
+    protected abstract (string Title, System.Text.CompositeFormat Intro) Notice { get; }
 
     /// <inheritdoc/>
     public async Task AddAsync()
@@ -114,10 +117,16 @@ internal abstract class LodRunner<TSettings, TProgram>(
 
     protected abstract (TSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel);
 
+    /// <summary>How a run stands.</summary>
+    protected virtual string TextOf(LodProgress progress) => LodText.Of(progress);
+
+    /// <summary>Why one gave nothing.</summary>
+    protected virtual string TextOf(LodFailedException failed) => LodText.Of(failed);
+
     private LayerMade Made(LodOutcome outcome)
     {
-        string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.LodLeftOut, m)), .. outcome.Errors];
-        return new(outcome.Step, lines.Length == 0 ? null : new(Strings.LodNoticeTitle, Formats.Format(Reported, outcome.Files), lines));
+        string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.LodLeftOut, m)), .. outcome.Skipped.Select(w => Formats.Format(Formats.GrassSkipped, w)), .. outcome.Errors];
+        return new(outcome.Step, lines.Length == 0 ? null : new(Notice.Title, Formats.Format(Notice.Intro, outcome.Files), lines));
     }
 
     private async Task RunAsync(string layer, Func<With, string, IProgress<LodProgress>, CancellationToken, LayerMade> run)
@@ -129,8 +138,8 @@ internal abstract class LodRunner<TSettings, TProgram>(
         var with = setup();
         await builds.RunAsync(
             layer,
-            (open, mod, progress, cancel) => run(new(open, program, with, q => Ask(q, cancel)), mod, new Stages(progress), cancel),
-            failed => failed is LodFailedException making ? LodText.Of(making) : null).ConfigureAwait(true);
+            (open, mod, progress, cancel) => run(new(open, program, with, q => Ask(q, cancel)), mod, new Stages(progress, TextOf), cancel),
+            failed => failed is LodFailedException making ? TextOf(making) : null).ConfigureAwait(true);
     }
 
     // the run waits off the UI thread for what the user answers on it
@@ -147,7 +156,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
         {
             return found;
         }
-        using var asked = new ToolProgramViewModel(Name, Wanted.Title, Wanted.File, Wanted.Page, null, downloads());
+        using var asked = new ToolProgramViewModel(Name, Wanted.Title, Wanted.File, Wanted.Page, Download, downloads());
         return await questions.Program.Handle(asked).ConfigureAwait(true) is { } path ? Keep(known, path) : null;
     }
 
@@ -158,8 +167,8 @@ internal abstract class LodRunner<TSettings, TProgram>(
     /// <param name="Ask">Asks the user about a message.</param>
     internal sealed record With(ProjectSession Open, TProgram Program, LodSetup Setup, Func<LodQuestion, string?> Ask);
 
-    private sealed class Stages(IProgress<(string, double?)> progress) : IProgress<LodProgress>
+    private sealed class Stages(IProgress<(string, double?)> progress, Func<LodProgress, string> text) : IProgress<LodProgress>
     {
-        public void Report(LodProgress value) => progress.Report((LodText.Of(value), value.Share));
+        public void Report(LodProgress value) => progress.Report((text(value), value.Share));
     }
 }

@@ -18,6 +18,9 @@ public enum LodStage
     /// <summary>xLODGen is at work.</summary>
     Terrain,
 
+    /// <summary>FasterNGIO is at work.</summary>
+    Grass,
+
     /// <summary>The user has TexGen and DynDOLOD open.</summary>
     Open,
 

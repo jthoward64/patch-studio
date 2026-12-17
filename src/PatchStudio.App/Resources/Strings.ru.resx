@@ -5247,6 +5247,75 @@
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>Файлов LOD в моде: {0}. xLODGen сообщил, или ему не показано:</value>
   </data>
+  <data name="GrassAdd" xml:space="preserve">
+    <value>Добавить слой кэша травы…</value>
+  </data>
+  <data name="GrassAddTip" xml:space="preserve">
+    <value>Создать кэш травы для No Grass In Objects в новом слое, не запуская игру</value>
+  </data>
+  <data name="GrassSettings" xml:space="preserve">
+    <value>Настройки кэша травы…</value>
+  </data>
+  <data name="GrassBuild" xml:space="preserve">
+    <value>Создать кэш травы</value>
+  </data>
+  <data name="GrassTitle" xml:space="preserve">
+    <value>Настройки кэша травы</value>
+  </data>
+  <data name="GrassIntro" xml:space="preserve">
+    <value>Держите этот слой ниже слоя DynDOLOD, который читает кэш для дальней травы. Всё остальное берётся из GrassControl.ini.</value>
+  </data>
+  <data name="GrassAsInGame" xml:space="preserve">
+    <value>_Размещать траву как в игре</value>
+  </data>
+  <data name="GrassAsInGameTip" xml:space="preserve">
+    <value>Блоками, а не плавно по раскраске земли</value>
+  </data>
+  <data name="GrassGraphicsCard" xml:space="preserve">
+    <value>Использовать в_идеокарту</value>
+  </data>
+  <data name="GrassGraphicsCardTip" xml:space="preserve">
+    <value>Для поиска травы внутри объектов. Не всегда быстрее. Если видеокарта не может, работает процессор</value>
+  </data>
+  <data name="GrassWorldsTold" xml:space="preserve">
+    <value>Из _GrassControl.ini</value>
+  </data>
+  <data name="GrassPickProgram" xml:space="preserve">
+    <value>Выберите FasterNGIO</value>
+  </data>
+  <data name="GrassPreparing" xml:space="preserve">
+    <value>Подготовка кэша травы…</value>
+  </data>
+  <data name="GrassGenerating" xml:space="preserve">
+    <value>Создание кэша травы в FasterNGIO…</value>
+  </data>
+  <data name="GrassWorld" xml:space="preserve">
+    <value>Создание травы: {0}…</value>
+  </data>
+  <data name="GrassTaking" xml:space="preserve">
+    <value>Добавление кэша травы в мод…</value>
+  </data>
+  <data name="GrassRunning" xml:space="preserve">
+    <value>Другой PatchStudio уже создаёт кэш травы</value>
+  </data>
+  <data name="GrassStopped" xml:space="preserve">
+    <value>FasterNGIO остановился, не закончив</value>
+  </data>
+  <data name="GrassNoRoom" xml:space="preserve">
+    <value>На диске слишком мало места для создания кэша травы</value>
+  </data>
+  <data name="GrassNoticeTitle" xml:space="preserve">
+    <value>Кэш травы создан с сообщениями</value>
+  </data>
+  <data name="GrassNoticeIntro" xml:space="preserve">
+    <value>Файлов кэша травы в моде: {0}. FasterNGIO сообщил, или не смог сделать:</value>
+  </data>
+  <data name="GrassSkipped" xml:space="preserve">
+    <value>{0}: может не быть травы там, где используется земля окружающего мира, которую FasterNGIO пока не читает</value>
+  </data>
+  <data name="GrassBroken" xml:space="preserve">
+    <value>Часть файлов кэша травы пропала из мода</value>
+  </data>
   <data name="ToolGetTitle" xml:space="preserve">
     <value>Получить {0}</value>
   </data>

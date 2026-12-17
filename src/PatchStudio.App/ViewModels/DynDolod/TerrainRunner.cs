@@ -27,7 +27,7 @@ internal sealed class TerrainRunner(
 
     protected override (string Title, string File, Uri Page) Wanted => (Strings.TerrainPickProgram, TerrainProgram.FileName, new("https://dyndolod.info/Help/xLODGen"));
 
-    protected override CompositeFormat Reported => Formats.TerrainNoticeIntro;
+    protected override (string Title, CompositeFormat Intro) Notice => (Strings.LodNoticeTitle, Formats.TerrainNoticeIntro);
 
     protected override TerrainSettings? Of(RulesLayer layer) => layer.Terrain;
 

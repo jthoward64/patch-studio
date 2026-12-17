@@ -57,6 +57,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </xs:sequence>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
       <xs:attribute name="active" type="xs:nonNegativeInteger"/>
+      <xs:attribute name="layer" type="xs:string"/>
     </xs:complexType>
   </xs:element>
 

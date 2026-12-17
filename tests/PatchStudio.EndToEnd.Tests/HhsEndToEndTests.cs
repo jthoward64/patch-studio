@@ -27,7 +27,7 @@ public sealed class HhsEndToEndTests
         var session = Open(tree);
 
         Height(session).ShouldBe((7.5, new RuleSource("Meshes/Shoes/Heels.txt", 1)));
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer("heels", "Heels", "hhs")));
+        session.AddLayer(_ => new RulesLayer("heels", "Heels", "hhs"));
         session.Do([new AddRule(new Edit(heels, new SetField(RecordField.HeelHeight, 9.25)))]).Problems.ShouldBeEmpty();
         var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
 
@@ -48,7 +48,7 @@ public sealed class HhsEndToEndTests
             .Single(s => s.Trait.QualifiedName == "hhs:HeelHeight");
 
         (State().Value, State().Applied, State().GivenBy!.Single().Rule).ShouldBe((TraitValue.Of(7.5), 0, new RuleSource("Meshes/Shoes/Heels.txt", 1)));
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer("heels", "Heels", "hhs")));
+        session.AddLayer(_ => new RulesLayer("heels", "Heels", "hhs"));
         session.Do([new ApplyTrait("hhs:HeelHeight", [heels], Value: TraitValue.Of(9.25))]).Problems.ShouldBeEmpty();
         await session.Settled();
         (State().Value, State().Applied).ShouldBe((TraitValue.Of(9.25), 1));

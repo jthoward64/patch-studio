@@ -82,7 +82,7 @@ public sealed class LayersPanelTests
         IReadOnlyList<InstalledRow> InstalledOf(string target) => [.. layers.Sections.Single(s => s.Target == target).Children.OfType<InstalledRow>()];
         await Ui.Until(() => layers.Sections.Any(s => s.Target == "kid") && InstalledOf("kid").Count > 0, "KID's installed file").ConfigureAwait(true);
         // the SPID section shown once, so its installed files are known
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer("spid", "spid", "spid")));
+        session.AddLayer(_ => new RulesLayer("spid", "spid", "spid"));
         layers.Refresh();
         await Ui.Until(() => layers.Sections.Any(s => s.Target == "spid"), "the SPID section").ConfigureAwait(true);
         await Task.Delay(300, CancellationToken.None).ConfigureAwait(true);
@@ -91,7 +91,7 @@ public sealed class LayersPanelTests
         await session.Settled().ConfigureAwait(true);
 
         layers.Refresh();
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer("spid", "spid", "spid")));
+        session.AddLayer(_ => new RulesLayer("spid", "spid", "spid"));
         layers.Refresh();
         await Task.Delay(500, CancellationToken.None).ConfigureAwait(true);
         await Ui.Until(() => InstalledOf("kid").Count == 0, "KID's installed file hidden").ConfigureAwait(true);
@@ -111,7 +111,7 @@ public sealed class LayersPanelTests
         {
             for (var i = 0; i < 300; i++)
             {
-                session.Edit(p => LayerOperations.Add(p, new RulesLayer("second", "Second", EspWriter.Id)));
+                session.AddLayer(_ => new RulesLayer("second", "Second", EspWriter.Id));
                 session.Edit(p => LayerOperations.Delete(p, "second"));
             }
         });
@@ -276,6 +276,41 @@ public sealed class LayersPanelTests
 
         errors.Logged.ShouldBeEmpty();
     });
+
+    [Fact]
+    public Task DoubleClickingALayerMakesItActiveAndItsCheckBoxOnlySwitchesIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        using var project = await Opened(game).ConfigureAwait(true);
+        var layers = project.Layers;
+        await layers.Add.Execute(layers.Targets[0]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Plugin(layers).Count == 2, "the second layer").ConfigureAwait(true);
+        var lower = Plugin(layers)[1].Id;
+        var panel = new Window { Content = new LayersView { DataContext = layers }, Width = 400, Height = 600 };
+        panel.Show();
+        await Ui.Until(() => Item(panel, Plugin(layers)[1]) is { Bounds.Height: > 0 }, "the row on screen").ConfigureAwait(true);
+
+        DoubleClick(panel, Item(panel, Plugin(layers)[1])!.GetVisualDescendants().OfType<CheckBox>().First());
+        await project.Session!.Settled().ConfigureAwait(true);
+        project.Session.ActiveLayer.ShouldNotBe(lower);
+
+        await Ui.Until(() => Item(panel, Plugin(layers)[1]) is { Bounds.Height: > 0 }, "the row on screen again").ConfigureAwait(true);
+        DoubleClick(panel, Item(panel, Plugin(layers)[1])!.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == Plugin(layers)[1].Name));
+        await Ui.Until(() => Plugin(layers)[1].IsActive, "the lower layer active").ConfigureAwait(true);
+        project.Session.ActiveLayer.ShouldBe(lower);
+        panel.Close();
+    });
+
+    private static void DoubleClick(Window panel, Control on)
+    {
+        var at = on.TranslatePoint(new Point(on.Bounds.Width / 2, on.Bounds.Height / 2), panel)!.Value;
+        for (var i = 0; i < 2; i++)
+        {
+            panel.MouseDown(at, MouseButton.Left);
+            panel.MouseUp(at, MouseButton.Left);
+        }
+    }
 
     [Fact]
     public Task ALayerDroppedOnARowOfItsSectionMovesAboveBelowOrIntoItAndAnotherSectionRefusesIt() => Headless.Run(async () =>

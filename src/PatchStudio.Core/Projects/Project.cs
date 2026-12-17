@@ -11,8 +11,7 @@ namespace PatchStudio.Core.Projects;
 /// <param name="Modlist">The modlist it patches; null for none bound.</param>
 /// <param name="Layers">Every layer, in no order; <paramref name="Stack"/> orders them.</param>
 /// <param name="Stack">The layers in game order, lowest first, in folders.</param>
-/// <param name="ActiveLayer">The ID of the layer edits go into; null for none.</param>
-public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyList<RulesLayer> Layers, IReadOnlyList<StackItem> Stack, string? ActiveLayer)
+public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyList<RulesLayer> Layers, IReadOnlyList<StackItem> Stack)
 {
     /// <summary>The ID <see cref="Of"/> gives its one layer.</summary>
     public const string FirstLayer = "1";
@@ -38,12 +37,12 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>Where the project's own forms stand in its exported plugins, given on the first export that carries each and kept.</summary>
     public IdRegistry Ids { get; init; } = IdRegistry.Empty;
 
-    /// <summary>A project with one empty Plugin layer, active.</summary>
+    /// <summary>A project with one empty Plugin layer.</summary>
     public static Project New(string name, ModlistIdentity? modlist) => Of([], name, modlist);
 
-    /// <summary>A project whose one Plugin layer, active, holds what the actions leave.</summary>
+    /// <summary>A project whose one Plugin layer holds what the actions leave.</summary>
     public static Project Of(IReadOnlyList<ProjectAction> actions, string name = "Project", ModlistIdentity? modlist = null) =>
-        LayerEdits.Apply(new(name, modlist, [new RulesLayer(FirstLayer, name, EspWriter.Id)], [new LayerItem(FirstLayer)], FirstLayer), FirstLayer, actions);
+        LayerEdits.Apply(new(name, modlist, [new RulesLayer(FirstLayer, name, EspWriter.Id)], [new LayerItem(FirstLayer)]), FirstLayer, actions);
 
     /// <summary>The enabled layers in game order, lowest first, those of one section in stack order.</summary>
     public IReadOnlyList<RulesLayer> Enabled(LayerOrder order) => InOrder(order, l => l.Enabled);
@@ -68,14 +67,10 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <param name="target">The target's writer ID.</param>
     public string OutputName(string target) => Export.FileNames.Safe(OutputNames.GetValueOrDefault(target) ?? Name);
 
-    /// <summary>The layer edits go into.</summary>
-    public RulesLayer? Active => Layers.FirstOrDefault(l => l.Id == ActiveLayer);
-
     /// <summary>Whether the projects hold the same layers, stack and settings.</summary>
     public bool SameAs(Project other) =>
         Name == other.Name
         && Modlist == other.Modlist
-        && ActiveLayer == other.ActiveLayer
         && LowerRange == other.LowerRange
         && PluginsOnly == other.PluginsOnly
         && Stack.SequenceEqual(other.Stack)

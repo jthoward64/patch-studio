@@ -274,6 +274,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="session">The open project; null until it opens, or when no modlist is bound.</param>
     /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
     /// <param name="change">Runs a change to the project as the project view does, offering another layer when one is refused.</param>
+    /// <param name="activate">Makes a layer active.</param>
     /// <param name="changed">Ticks after each change to the project.</param>
     /// <param name="rerun">Runs a generated layer again.</param>
     /// <param name="select">Selects records in the record list.</param>
@@ -287,7 +288,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="programs">Adds and runs layers of the user's programs.</param>
     /// <param name="canRerun">Whether a layer can be run again now, such as while no other work runs; always when null.</param>
     public LayersViewModel(
-        Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed,
+        Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, Func<string, Task> activate, IObservable<Unit> changed,
         Func<string, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
         Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null, BodySlide.BodySlideRunner? bodySlide = null,
         PgPatcher.PgPatcherRunner? pgPatcher = null, Pandora.PandoraRunner? pandora = null, DynDolod.LodRunners? lod = null, CustomPrograms.ProgramRunner? programs = null)
@@ -327,8 +328,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         _refresh = changed.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Refresh());
         // a run of changes asks once, after the last
         _stale = _staleRequests.Throttle(TimeSpan.FromMilliseconds(250)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Stale());
-        Add = ReactiveCommand.CreateFromTask<LayerTarget>(t => Edit(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), t.Name, t.Target))));
-        Activate = ReactiveCommand.CreateFromTask<LayerRow>(r => Edit(p => LayerOperations.Activate(p, r.Id)));
+        Add = ReactiveCommand.CreateFromTask<LayerTarget>(t => Change((s, p) => s.AddLayer(id => new RulesLayer(id, t.Name, t.Target), p)));
+        Activate = ReactiveCommand.CreateFromTask<LayerRow>(r => r.IsActive ? Task.CompletedTask : activate(r.Id));
         Delete = ReactiveCommand.CreateFromTask<LayerRow>(r => Edit(p => LayerOperations.Delete(p, r.Id)));
         MoveUp = ReactiveCommand.CreateFromTask<LayerRow>(r => Edit(p => LayerOperations.MoveWithin(p, r.Id, 1)));
         MoveDown = ReactiveCommand.CreateFromTask<LayerRow>(r => Edit(p => LayerOperations.MoveWithin(p, r.Id, -1)));
@@ -661,10 +662,12 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         return await AskName.AskAsync(asked).ConfigureAwait(true) && asked.Text.Trim() is { Length: > 0 } name ? name : null;
     }
 
-    private Task Edit(Func<Project, Project> change)
+    private Task Edit(Func<Project, Project> change) => Change((s, p) => s.Edit(change, p));
+
+    private Task Change(Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change)
     {
         Error = null;
-        return _session() is null ? Task.CompletedTask : _change((s, p) => s.Edit(change, p));
+        return _session() is null ? Task.CompletedTask : _change(change);
     }
 
     /// <summary>Reads the layers again, as when the project opens.</summary>
@@ -680,7 +683,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         LayerTreeRow Row(StackItem item) => item switch
         {
             LayerItem l when byId.TryGetValue(l.Layer, out var layer) =>
-                new LayerRow(layer.Id, layer.Name, layer.Target, project.ActiveLayer == layer.Id, l.Enabled, (id, on) => _ = Edit(p => LayerOperations.SetEnabled(p, id, on)))
+                new LayerRow(layer.Id, layer.Name, layer.Target, session?.ActiveLayer == layer.Id, l.Enabled, (id, on) => _ = Edit(p => LayerOperations.SetEnabled(p, id, on)))
                 {
                     Run = layer.Run,
                     Stale = layer.Run is null ? null : _staleness.GetValueOrDefault(layer.Id),

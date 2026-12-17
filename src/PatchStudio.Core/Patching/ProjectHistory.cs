@@ -16,7 +16,27 @@ internal sealed class ProjectHistory(Project opened, int limit = ProjectHistory.
     private readonly LinkedList<ProjectDiff> _done = [];
     private readonly Stack<ProjectDiff> _undone = [];
 
-    public Project Current { get; private set; } = opened;
+    public Project Current
+    {
+        get;
+        private set
+        {
+            ActiveLayer = LayerOperations.StillActive(ActiveLayer, field, value);
+            field = value;
+        }
+    } = opened;
+
+    /// <summary>The ID of the layer edits go into, which no step changes: one gone gives way to the layer below it; null when there are no layers.</summary>
+    public string? ActiveLayer { get; private set; } = LayerOperations.FirstActive(opened);
+
+    /// <summary>Makes the layer the active one, as no step; nothing when the project has no such layer.</summary>
+    public void Activate(string layer)
+    {
+        if (Current.Layers.Any(l => l.Id == layer))
+        {
+            ActiveLayer = layer;
+        }
+    }
 
     public bool CanUndo => _done.Count > 0;
 
@@ -83,20 +103,20 @@ internal sealed class ProjectHistory(Project opened, int limit = ProjectHistory.
     /// <summary>Renames the project throughout, so no undo or redo names it otherwise.</summary>
     public void Rename(string name)
     {
-        var (_, done, undone) = Marked();
-        Restore(new(Current with { Name = name }, [.. done.Select(s => s.Renamed(name))], [.. undone.Select(s => s.Renamed(name))]));
+        var (_, _, done, undone) = Marked();
+        Restore(new(Current with { Name = name }, ActiveLayer, [.. done.Select(s => s.Renamed(name))], [.. undone.Select(s => s.Renamed(name))]));
     }
 
     /// <summary>Gives the project the registry, as no step: undo and redo keep it.</summary>
     public void Place(IdRegistry ids) => Current = Current with { Ids = ids };
 
     /// <summary>The history as it stands, to go back to with <see cref="Restore"/>.</summary>
-    public HistoryMark Marked() => new(Current, [.. _done.Reverse()], [.. _undone]);
+    public HistoryMark Marked() => new(Current, ActiveLayer, [.. _done.Reverse()], [.. _undone]);
 
     /// <summary>Puts the history back as it stood when marked.</summary>
     public void Restore(HistoryMark mark)
     {
-        Current = mark.Current;
+        (Current, ActiveLayer) = (mark.Current, mark.ActiveLayer);
         _done.Clear();
         _undone.Clear();
         foreach (var step in mark.Done.Reverse())
@@ -109,11 +129,11 @@ internal sealed class ProjectHistory(Project opened, int limit = ProjectHistory.
         }
     }
 
-    /// <summary>A history as it stood: the project then, and its steps, the latest first.</summary>
-    public sealed record HistoryMark(Project Current, IReadOnlyList<ProjectDiff> Done, IReadOnlyList<ProjectDiff> Undone)
+    /// <summary>A history as it stood: the project then, its active layer, and its steps, the latest first.</summary>
+    public sealed record HistoryMark(Project Current, string? ActiveLayer, IReadOnlyList<ProjectDiff> Done, IReadOnlyList<ProjectDiff> Undone)
     {
-        /// <summary>Whether the other is the same project with the same steps.</summary>
+        /// <summary>Whether the other is the same project with the same active layer and steps.</summary>
         public bool SameAs(HistoryMark other) =>
-            ReferenceEquals(Current, other.Current) && Done.SequenceEqual(other.Done, ReferenceEqualityComparer.Instance) && Undone.SequenceEqual(other.Undone, ReferenceEqualityComparer.Instance);
+            ReferenceEquals(Current, other.Current) && ActiveLayer == other.ActiveLayer && Done.SequenceEqual(other.Done, ReferenceEqualityComparer.Instance) && Undone.SequenceEqual(other.Undone, ReferenceEqualityComparer.Instance);
     }
 }

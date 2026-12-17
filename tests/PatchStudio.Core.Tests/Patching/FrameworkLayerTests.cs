@@ -23,7 +23,7 @@ public sealed class FrameworkLayerTests
     public async Task AFrameworkLayersEditIsAppliedByItsFrameworkReadingTheLayerAsWrittenAndIsTheLayersOwn()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"));
+        var session = game.Open(Layered);
         var rule = new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))));
 
         session.Do([rule]);
@@ -45,7 +45,7 @@ public sealed class FrameworkLayerTests
     public async Task AChangePublishesAtOnceWithItsFrameworkPendingAndTheRebuildPublishesOnceTheFrameworkReadsIt()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"));
+        var session = game.Open(Layered);
         using var hold = new ManualResetEventSlim();
         session.Rebuilding = () => hold.Wait(TestContext.Current.CancellationToken);
         var rebuilt = 0;
@@ -69,7 +69,7 @@ public sealed class FrameworkLayerTests
     public async Task ANewerChangeCancelsTheRebuildRunningSoTheFrameworksReadOnlyTheLatest()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"));
+        var session = game.Open(Layered);
         using var hold = new ManualResetEventSlim();
         session.Rebuilding = () => hold.Wait(TestContext.Current.CancellationToken);
         var rebuilt = 0;
@@ -97,7 +97,7 @@ public sealed class FrameworkLayerTests
     public async Task AFrameworkThatReadsNothingInGameHasItsLayersEditsAppliedAsTheProjectsOwn()
     {
         using var game = new Game();
-        var project = new Project("P", null, [new RulesLayer("w", "Written", "writes")], [new LayerItem("w")], "w");
+        var project = new Project("P", null, [new RulesLayer("w", "Written", "writes")], [new LayerItem("w")]);
         var session = game.Open(project, new WriterOnly("writes"));
 
         session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
@@ -112,9 +112,9 @@ public sealed class FrameworkLayerTests
     public async Task APluginLayersFiltersDoNotSeeAFrameworkLayersEditsAsFrameworksApplyThemInGameAfterEveryPlugin()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"));
+        var session = game.Open(Layered);
         session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
-        session.Edit(p => LayerOperations.Activate(p, "p"));
+        session.Activate("p");
 
         session.Do([new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(game.Keyword))]), [new SetName("Marked")]))]);
         await session.Settled();
@@ -127,7 +127,7 @@ public sealed class FrameworkLayerTests
     public async Task TakingATraitOffInAFrameworkLayerTakesTheRecordOutOfTheLayersRuleWithoutWaitingOnTheFramework()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"));
+        var session = game.Open(Layered);
         var tag = session.Patchers.Traits.ShouldHaveSingleItem().QualifiedName;
         session.Do([new ApplyTrait(tag, [game.Hood])]);
         await session.Settled();
@@ -135,7 +135,7 @@ public sealed class FrameworkLayerTests
 
         session.Do([new RemoveTrait(tag, [game.Hood])]);
 
-        session.Project.Active!.Rules.ShouldBeEmpty();
+        session.Active!.Rules.ShouldBeEmpty();
         await session.Settled();
         session.Baseline(Game.Context(session, game.Hood)).ShouldBeEmpty();
         session.Replay.Traits.ContainsKey(game.Hood).ShouldBeFalse();
@@ -145,7 +145,7 @@ public sealed class FrameworkLayerTests
     public void AChangeTheActiveLayersWriterCannotExpressIsRefusedLeavingTheProjectAsItWasAndNamesTheTargetsThatCan()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"));
+        var session = game.Open(Layered);
 
         var refused = Should.Throw<InexpressibleStepException>(() => session.Do([new AddRule(new Edit(game.Hood, new SetName("Cowl")))]));
 
@@ -153,10 +153,10 @@ public sealed class FrameworkLayerTests
         refused.Edits.ShouldBe([new Edit(game.Hood, new SetName("Cowl"))]);
         refused.Targets.ShouldContain(EspWriter.Id);
         refused.Targets.ShouldNotContain(Framework);
-        session.Project.Active!.Rules.ShouldBeEmpty();
+        session.Active!.Rules.ShouldBeEmpty();
         session.CanUndo.ShouldBeFalse();
         session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
-        session.Project.Active!.Rules.ShouldHaveSingleItem();
+        session.Active!.Rules.ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class FrameworkLayerTests
         var project = new Project(
             "P", null,
             [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("fa", "A", "a"), new RulesLayer("fb", "B", "b", [Rule.For(new Edit(game.Boots, tag))], [])],
-            [new LayerItem("p"), new LayerItem("fb"), new LayerItem("fa")], "fa");
+            [new LayerItem("p"), new LayerItem("fb"), new LayerItem("fa")]);
         var session = game.Open(project, new LineFramework("a", game.Keyword), new LineFramework("b", game.Keyword));
 
         var through = session.ThroughActive([Game.Context(session, game.Boots)]);
@@ -183,7 +183,7 @@ public sealed class FrameworkLayerTests
         var made = new FormKey(ProjectRecords.Plugin, 0x800);
         var create = new CreateRecord("Keyword", made, "MadeKw");
         var tag = new Edit(game.Hood, new AddKeyword(new KeywordForm(made)));
-        Project Holding(IReadOnlyList<Rule> rules) => Layered(active: "f") with
+        Project Holding(IReadOnlyList<Rule> rules) => Layered with
         {
             Layers = [new RulesLayer("p", "Plugin", EspWriter.Id, [], [create]), new RulesLayer("f", "Lines", Framework, rules, [])],
         };
@@ -195,7 +195,7 @@ public sealed class FrameworkLayerTests
         refused.Edits.ShouldBe([tag]);
         refused.Targets.ShouldContain(EspWriter.Id);
         refused.Targets.ShouldNotContain(Framework);
-        session.Project.Active!.Rules.ShouldBeEmpty();
+        session.Active!.Rules.ShouldBeEmpty();
 
         var held = game.Open(Holding([Rule.For(tag)]));
         held.Plan().Unexpressed.Select(e => e.Edit).ShouldBe([tag]);
@@ -206,7 +206,8 @@ public sealed class FrameworkLayerTests
     public async Task RetypingALayerKeepsWhatTheNewTargetExpressesAndMovesTheRestIntoALayerOfItsOldTargetAsOneUndoStep()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "p"));
+        var session = game.Open(Layered);
+        session.Activate("p");
         var keyword = new AddKeyword(new KeywordForm(game.Keyword));
         session.Do([new AddRule(new Edit(game.Boots, keyword))]);
         session.Do([new AddRule(new Rule(Rule.For(new Edit(game.Hood, keyword)).Filter, [keyword, new SetName("Cowl")]))]);
@@ -220,7 +221,7 @@ public sealed class FrameworkLayerTests
         var rest = session.Project.Layers.Single(l => l.Id is not ("p" or "f"));
         rest.Target.ShouldBe(EspWriter.Id);
         rest.Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("Cowl")]);
-        session.Project.ActiveLayer.ShouldBe("p");
+        session.ActiveLayer.ShouldBe("p");
         session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(game.Hood, new SetName("Cowl"))]);
         session.Replay.Written.Select(w => w.Edit.Edit.Target).ShouldBe([game.Boots, game.Hood], ignoreOrder: true);
 
@@ -240,7 +241,7 @@ public sealed class FrameworkLayerTests
                 new RulesLayer("f", "Lines", Framework, [Rule.For(new Edit(game.Hood, new SetName("Cowl")))], []),
                 new RulesLayer("g", "Gone", "gone", [Rule.For(new Edit(game.Boots, new SetName("Shoes")))], []),
             ],
-            [new LayerItem("f"), new LayerItem("g")], "f");
+            [new LayerItem("f"), new LayerItem("g")]);
 
         var session = game.Open(project);
 
@@ -262,11 +263,11 @@ public sealed class FrameworkLayerTests
     public async Task AFrameworkLayerBelowAPluginLayerInTheStackStillSeesThePluginLayersEditsAsInGame()
     {
         using var game = new Game();
-        var project = new Project("P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("f"), new LayerItem("p")], "p");
+        var project = new Project("P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("f"), new LayerItem("p")]);
         var session = game.Open(project);
         var keyword = new AddKeyword(new KeywordForm(game.Keyword));
         session.Do([new AddRule(new Edit(game.Hood, keyword))]);
-        session.Edit(p => LayerOperations.Activate(p, "f"));
+        session.Activate("f");
 
         session.Do([new AddRule(new Rule(new AllOf([new RecordTypeIs("Armor"), new HasKeyword(new KeywordForm(game.Keyword))]), [keyword]))]);
         await session.Settled();
@@ -385,9 +386,9 @@ public sealed class FrameworkLayerTests
     public void TheStackIsInSectionsPluginFirstThenEachFrameworkEachWithOnlyItsLayersAndItsInstalledFilesAroundTheProjects()
     {
         using var game = new Game();
-        var project = Layered(active: "p") with
+        var project = Layered with
         {
-            Layers = [.. Layered(active: "p").Layers, new RulesLayer("q", "Second", EspWriter.Id)],
+            Layers = [.. Layered.Layers, new RulesLayer("q", "Second", EspWriter.Id)],
             Stack = [new LayerItem("f"), new FolderItem("x", "Folder", [new LayerItem("p"), new LayerItem("q")])],
         };
         var session = game.Open(project);
@@ -422,7 +423,7 @@ public sealed class FrameworkLayerTests
     {
         using var game = new Game();
         game.Install("Lines/Installed_lines.txt", $"{game.Boots} {game.Keyword}\n");
-        var session = game.Open(Layered(active: "f"));
+        var session = game.Open(Layered);
         session.Baseline(Game.Context(session, game.Boots)).ShouldHaveSingleItem();
         session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
         await session.Settled();
@@ -441,7 +442,7 @@ public sealed class FrameworkLayerTests
 
         using var reopened = new Game();
         reopened.Install("Lines/Installed_lines.txt", $"{reopened.Boots} {reopened.Keyword}\n");
-        var plugins = reopened.Open(Layered(active: "f") with { PluginsOnly = true });
+        var plugins = reopened.Open(Layered with { PluginsOnly = true });
         plugins.Baseline(Game.Context(plugins, reopened.Boots)).ShouldBeEmpty();
         plugins.LayerSections(plugins.Project).Select(s => s.Target).ShouldBe([EspWriter.Id, Framework]);
     }
@@ -452,12 +453,13 @@ public sealed class FrameworkLayerTests
         using var game = new Game();
         var run = new LayerRun("x:tag", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
         Edit Tag(FormKey record) => new(record, new AddKeyword(new KeywordForm(game.Keyword)));
-        var project = Layered(active: "g") with
+        var project = Layered with
         {
-            Layers = [.. Layered("g").Layers, new RulesLayer("g", "Run", EspWriter.Id, [Rule.For(Tag(game.Hood))], []) { Run = run }],
+            Layers = [.. Layered.Layers, new RulesLayer("g", "Run", EspWriter.Id, [Rule.For(Tag(game.Hood))], []) { Run = run }],
             Stack = [new LayerItem("p"), new LayerItem("g"), new LayerItem("f")],
         };
         var session = game.Open(project);
+        session.Activate("g");
         session.Replay.Edits.ShouldHaveSingleItem().Edit.ShouldBe(Tag(game.Hood));
 
         var refused = Should.Throw<InexpressibleStepException>(() => session.Do([new AddRule(Tag(game.Boots))]));
@@ -478,9 +480,9 @@ public sealed class FrameworkLayerTests
         var tag = new AddKeyword(new KeywordForm(game.Keyword));
         var rule = new Rule(new AnyOf([new FormIs(game.Hood), new FormIs(game.Boots)]), [tag, new SetName("Tagged")]);
         var run = new LayerRun("x", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
-        var project = Layered(active: "g") with
+        var project = Layered with
         {
-            Layers = [.. Layered("g").Layers, new RulesLayer("g", "Run", EspWriter.Id, [rule], []) { Run = run }],
+            Layers = [.. Layered.Layers, new RulesLayer("g", "Run", EspWriter.Id, [rule], []) { Run = run }],
             Stack = [new LayerItem("p"), new LayerItem("g"), new LayerItem("f")],
         };
         var session = game.Open(project);
@@ -513,7 +515,7 @@ public sealed class FrameworkLayerTests
     {
         using var game = new Game();
         var rule = Rule.For(new Edit(game.Hood, new SetName("Hood")));
-        var project = Layered(active: "p") with
+        var project = Layered with
         {
             Layers = [new RulesLayer("p", "Plugin", EspWriter.Id, [rule], []) { Mask = [new MaskEntry(game.Hood)] }, new RulesLayer("g", "Other", EspWriter.Id, [rule], [])],
             Stack = [new LayerItem("p"), new LayerItem("g")],
@@ -530,9 +532,9 @@ public sealed class FrameworkLayerTests
     {
         using var game = new Game();
         var run = new LayerRun("x", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
-        var project = Layered(active: "p") with
+        var project = Layered with
         {
-            Layers = [.. Layered("p").Layers, new RulesLayer("g", "Run", EspWriter.Id, [Rule.For(new Edit(game.Hood, new SetName("Hood"))), Rule.For(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))], []) { Run = run }],
+            Layers = [.. Layered.Layers, new RulesLayer("g", "Run", EspWriter.Id, [Rule.For(new Edit(game.Hood, new SetName("Hood"))), Rule.For(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))], []) { Run = run }],
             Stack = [new LayerItem("p"), new LayerItem("g"), new LayerItem("f")],
         };
         var session = game.Open(project);
@@ -551,14 +553,14 @@ public sealed class FrameworkLayerTests
     public async Task ALayerItsFrameworkReadsBackOtherwiseThanItsEditsMeanCountsTheRecordsOnceTheFrameworkReadIt()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, leftOut: game.Boots));
+        var session = game.Open(Layered, new LineFramework(Framework, game.Keyword, leftOut: game.Boots));
         var tag = new AddKeyword(new KeywordForm(game.Keyword));
 
         session.Do([new AddRule(new Edit(game.Hood, tag)), new AddRule(new Edit(game.Boots, tag))]);
         await session.Settled();
 
         session.Unused(["p", "f"], CancellationToken.None).ShouldBe([("p", 0, 0, 0), ("f", 0, 0, 1)]);
-        var written = game.Open(Layered(active: "f"));
+        var written = game.Open(Layered);
         written.Do([new AddRule(new Edit(game.Hood, tag)), new AddRule(new Edit(game.Boots, tag))]);
         await written.Settled();
         written.Unused(["f"], CancellationToken.None).ShouldBe([("f", 0, 0, 0)]);
@@ -568,7 +570,7 @@ public sealed class FrameworkLayerTests
     public async Task ASnapshotKeepsReadingTheStateItWasTakenFromOnceAChangeAndTheFrameworksRebuildPublish()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"));
+        var session = game.Open(Layered);
         var hood = session.Resolved([game.Hood])[0];
         var now = session.Now;
 
@@ -585,7 +587,7 @@ public sealed class FrameworkLayerTests
     public async Task TheFrameworksReadOnlyTheFilesAWriterSaysItWrote()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, stray: game.Boots));
+        var session = game.Open(Layered, new LineFramework(Framework, game.Keyword, stray: game.Boots));
 
         session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
         await session.Settled();
@@ -600,7 +602,7 @@ public sealed class FrameworkLayerTests
     public async Task AFileAWriterSaysItWroteButDidNotIsAProblemOnTheLayer()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, phantom: true));
+        var session = game.Open(Layered, new LineFramework(Framework, game.Keyword, phantom: true));
 
         session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
         await session.Settled();
@@ -613,7 +615,7 @@ public sealed class FrameworkLayerTests
     public async Task AWriterThatFailsPartwayIsTheLayersOneProblemRatherThanTheFilesItLeftBehind()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, fails: true));
+        var session = game.Open(Layered, new LineFramework(Framework, game.Keyword, fails: true));
 
         session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword))))]);
         await session.Settled();
@@ -627,7 +629,7 @@ public sealed class FrameworkLayerTests
     public async Task ARecordReadBackOtherwiseIsCountedAgainOnceAChangeReachesIt()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, leftOut: game.Boots));
+        var session = game.Open(Layered, new LineFramework(Framework, game.Keyword, leftOut: game.Boots));
         var tag = new AddRule(new Edit(game.Boots, new AddKeyword(new KeywordForm(game.Keyword))));
         session.Do([new AddRule(new Edit(game.Hood, new AddKeyword(new KeywordForm(game.Keyword)))), tag]);
         await session.Settled();
@@ -645,11 +647,11 @@ public sealed class FrameworkLayerTests
     public async Task ALayerWhoseFrameworkGivesNothingIsNotReadOtherwiseWhereALaterFrameworkTakesTheSameKeywordOff()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, skipsHeld: true), new Remover(game.Keyword));
+        var session = game.Open(Layered, new LineFramework(Framework, game.Keyword, skipsHeld: true), new Remover(game.Keyword));
         var tag = new AddKeyword(new KeywordForm(game.Keyword));
 
         session.Do([new AddRule(new Edit(game.Hood, tag))]);
-        session.Edit(p => LayerOperations.Activate(p, "p"));
+        session.Activate("p");
         session.Do([new AddRule(new Edit(game.Hood, tag))]);
         await session.Settled();
 
@@ -661,11 +663,11 @@ public sealed class FrameworkLayerTests
     public async Task ALayerWhoseFrameworkSkipsWhatTheRecordAlreadyHoldsIsNotCountedAsReadOtherwise()
     {
         using var game = new Game();
-        var session = game.Open(Layered(active: "f"), new LineFramework(Framework, game.Keyword, skipsHeld: true));
+        var session = game.Open(Layered, new LineFramework(Framework, game.Keyword, skipsHeld: true));
         var tag = new AddKeyword(new KeywordForm(game.Keyword));
 
         session.Do([new AddRule(new Edit(game.Hood, tag)), new AddRule(new Edit(game.Boots, tag))]);
-        session.Edit(p => LayerOperations.Activate(p, "p"));
+        session.Activate("p");
         session.Do([new AddRule(new Edit(game.Hood, tag))]);
         await session.Settled();
 
@@ -684,7 +686,7 @@ public sealed class FrameworkLayerTests
                 new RulesLayer("a", "Low", EspWriter.Id, [new Rule(new FormIs(game.Hood), [new SetName("Low"), tag]), new Rule(new FormIs(game.Boots), [new SetName("Boots")])], []),
                 new RulesLayer("b", "High", EspWriter.Id, [new Rule(new FormIs(game.Hood), [new SetName("High")]), new Rule(new FormIs(game.Boots), [new AddNameTag(NameTagPosition.Suffix, "[X]")])], []),
             ],
-            [new LayerItem("a"), new LayerItem("b")], "b");
+            [new LayerItem("a"), new LayerItem("b")]);
         var session = game.Open(project);
 
         session.OverriddenEdits("a").Select(e => e.Edit).ShouldBe([new Edit(game.Hood, new SetName("Low"))]);
@@ -695,8 +697,8 @@ public sealed class FrameworkLayerTests
         session.Layers(game.Hood, "Edits").Layers[0].Record.ShouldBeAssignableTo<IArmorGetter>()!.Name!.String.ShouldBe("Low");
     }
 
-    private static Project Layered(string active) => new(
-        "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")], active);
+    private static Project Layered => new(
+        "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Framework)], [new LayerItem("p"), new LayerItem("f")]);
 
     private sealed class Game : IDisposable
     {

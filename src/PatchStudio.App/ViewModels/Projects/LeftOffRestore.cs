@@ -21,6 +21,11 @@ internal static class LeftOffRestore
     /// <param name="cancel">Stops restoring, as when the project closes.</param>
     public static async Task RunAsync(ProjectViewModel project, ProjectSession session, LeftOff state, CompositeDisposable waiting, CancellationToken cancel)
     {
+        if (state.Layer is { } layer && layer != session.ActiveLayer)
+        {
+            await project.ActivateAsync(layer).ConfigureAwait(true);
+            cancel.ThrowIfCancellationRequested();
+        }
         var list = project.Records!;
         var saved = state.Records;
         (list.StackSameMeshes, list.MatchTextures, list.Search, list.Sort) = (saved.Filter.Group, saved.Filter.Textures, saved.Search, saved.Sort);

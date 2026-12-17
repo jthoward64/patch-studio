@@ -395,7 +395,7 @@ public sealed class RealModlistResponsivenessTests
         var (undos, layers) = (session.Actions.Count, session.Project.Layers.Count);
         bool Settled() => !project.Busy!.Working && records.ListSettled && session.Settled().IsCompleted;
         Task? adding = null;
-        await steps.Run("add a KID layer", () => adding = project.EditAsync(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), "kid", "kid"))),
+        await steps.Run("add a KID layer", () => adding = project.Layers.Add.Execute(new LayerTarget("kid", "kid")).ToTask(),
             () => adding is { IsCompleted: true } && Settled()).ConfigureAwait(true);
         foreach (var (row, step) in picked.Zip(["apply a Trait to 1 in a KID layer", "apply it to another in the KID layer"]))
         {

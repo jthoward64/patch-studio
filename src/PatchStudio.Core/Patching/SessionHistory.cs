@@ -51,7 +51,7 @@ internal sealed class SessionHistory
         _history.Restore(from);
         _files.Keep(_history.Layers);
         (_records, _replay, _modlist) = (records, new ReplayEngine(records.Known, modlist, records.Of, f => records.Resolved(f)?.RecordType), modlist);
-        State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), from.Current, [], CanUndo: false, CanRedo: false);
+        State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), from.Current, _history.ActiveLayer, [], CanUndo: false, CanRedo: false);
     }
 
     /// <summary>The replay and frameworks now; take it once and read only it.</summary>
@@ -145,7 +145,7 @@ internal sealed class SessionHistory
             () =>
             {
                 var project = _history.Current;
-                var active = layer = project.Active ?? throw new InvalidOperationException("The project has no layer to record into");
+                var active = layer = project.Layers.FirstOrDefault(l => l.Id == _history.ActiveLayer) ?? throw new InvalidOperationException("The project has no layer to record into");
                 if (!active.TakesEdits && step.Any(a => a is not (SetFlag or DismissSuggestion or MaskEdits)))
                 {
                     throw new InexpressibleStepException(active.Id, [], false, [active.Target]) { Generated = true };
@@ -171,10 +171,11 @@ internal sealed class SessionHistory
         return Change(
             () =>
             {
-                var project = _history.Current;
+                var (project, active) = (_history.Current, _history.ActiveLayer);
                 foreach (var (id, step) in steps)
                 {
-                    var into = LayerOperations.Add(project, new RulesLayer(id, step.Name, step.Target));
+                    var into = LayerOperations.Add(project, new RulesLayer(id, step.Name, step.Target), active);
+                    active = id;
                     IReadOnlyList<ProjectAction> With(IReadOnlyList<ProjectAction> resolved) => LayerEdits.Apply(into, id, resolved).Actions(State.Frameworks.Order);
                     var resolved = TraitGestures.Resolve(
                         step.Actions, [], (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
@@ -182,6 +183,10 @@ internal sealed class SessionHistory
                     project = filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = step.Run, Carried = step.Carried, Files = step.Files, State = step.State } : l)] };
                 }
                 _history.Do(project);
+                if (active is not null)
+                {
+                    _history.Activate(active);
+                }
             },
             progress,
             state =>
@@ -297,6 +302,21 @@ internal sealed class SessionHistory
     /// <summary>Makes the project what the change leaves, as one undo step: a layer operation of <see cref="LayerOperations"/>, say.</summary>
     public ReplayResult Edit(Func<Project, Project> change, IProgress<ChangeProgress>? progress = null) => Change(() => _history.Do(change(_history.Current)), progress);
 
+    /// <summary>Adds a layer as <see cref="LayerOperations.Add"/> places it and makes it active; undoing the step takes the layer away.</summary>
+    /// <param name="make">Makes the layer with the ID it is given.</param>
+    /// <param name="progress">Told how far the change is.</param>
+    public ReplayResult AddLayer(Func<string, RulesLayer> make, IProgress<ChangeProgress>? progress = null) => Change(
+        () =>
+        {
+            var layer = make(LayerOperations.NewId(_history.Current));
+            _history.Do(LayerOperations.Add(_history.Current, layer, _history.ActiveLayer));
+            _history.Activate(layer.Id);
+        },
+        progress);
+
+    /// <summary>Makes the layer the one edits go into; not a step undo takes back.</summary>
+    public ReplayResult Activate(string layer, IProgress<ChangeProgress>? progress = null) => Change(() => _history.Activate(layer), progress);
+
     /// <summary>Changes where the project's own forms stand in its plugins; not a step undo takes back.</summary>
     public void Place(Func<IdRegistry, IdRegistry> change)
     {
@@ -390,7 +410,7 @@ internal sealed class SessionHistory
     {
         var project = _history.Current;
         var writers = _writers();
-        var retyped = LayerRetype.Retype(project, layers, target, State.Replay.ByLayer, writers, Holds);
+        var retyped = LayerRetype.Retype(project, layers, target, State.Replay.ByLayer, writers, Holds, _history.ActiveLayer);
         var moved = retyped.Layers.Count > project.Layers.Count;
         if (moved && project.Layers.FirstOrDefault(l => layers.Contains(l.Id) && l.Run is not null) is { } generated)
         {
@@ -405,7 +425,7 @@ internal sealed class SessionHistory
     {
         var state = State;
         var project = state.Project;
-        var retyped = LayerRetype.Retype(project, layers, target, state.Replay.ByLayer, _writers(), Holds);
+        var retyped = LayerRetype.Retype(project, layers, target, state.Replay.ByLayer, _writers(), Holds, state.ActiveLayer);
         var made = retyped.Layers.Where(l => !project.Layers.Any(o => o.Id == l.Id)).ToList();
         return (made.Sum(l => l.Rules.Count), made.Sum(l => l.Created.Count), made.FirstOrDefault()?.Target);
     }
@@ -489,13 +509,13 @@ internal sealed class SessionHistory
     // works out off the lock what suggestions and a new run read through the active layer, unless a later change came first; the caller holds the lock
     private void Warm(SessionState state)
     {
-        if (state.Project.Enabled(state.Frameworks.Order) is [.., var top] && top.Id != state.Project.ActiveLayer)
+        if (state.Project.Enabled(state.Frameworks.Order) is [.., var top] && top.Id != state.ActiveLayer)
         {
             _ = Task.Run(() =>
             {
                 if (ReferenceEquals(State.Replay, state.Replay))
                 {
-                    Below(state, LayerOperations.ReadBy(state.Project, null, state.Frameworks.Order)).Warm();
+                    Below(state, LayerOperations.ReadBy(state.Project, null, state.ActiveLayer, state.Frameworks.Order)).Warm();
                 }
             }, CancellationToken.None);
         }
@@ -577,7 +597,7 @@ internal sealed class SessionHistory
         var replay = _replay.Apply(actions, frameworks.Patchers, recreated, progress, LayerMasks.Of(project)).With(createProblems).Touching(Annotated(before.Project, project));
         _records.Resolve(replay.Changed ?? replay.EditsOn.Select(e => e.Key));
         Log.For("Replay").Replayed(actions.Count, replay.EditsOn.Count, replay.Changed?.Count ?? replay.EditsOn.Count, replay.Problems.Count, started);
-        return new SessionState(replay, before.EditVersion + 1, frameworks, project, actions, _history.CanUndo, _history.CanRedo);
+        return new SessionState(replay, before.EditVersion + 1, frameworks, project, _history.ActiveLayer, actions, _history.CanUndo, _history.CanRedo);
     }
 
     // the records whose flag or dismissed suggestions differ between the projects

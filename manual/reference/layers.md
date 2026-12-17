@@ -52,7 +52,7 @@ Hover over a marker for the details.
 
 | Item | What it does |
 | --- | --- |
-| **Make Active** | sends new changes to this layer |
+| **Make Active** | sends new changes to this layer, as does double-clicking it |
 | **Rename…** | renames it |
 | **Move Up**, **Move Down** | reorders it (Alt+Up, Alt+Down) |
 | **Change Type** | changes what it is exported as |

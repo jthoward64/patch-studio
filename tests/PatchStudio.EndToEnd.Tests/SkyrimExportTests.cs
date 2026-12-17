@@ -402,7 +402,7 @@ public sealed class SkyrimExportTests
 
         var refused = Should.Throw<InexpressibleStepException>(() => session.Do(located));
         session.Do([new AddRule(new Edit(cellar.FormKey, new SetLink(RecordLink.Location, hold.FormKey)))]);
-        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        session.Activate(Project.FirstLayer);
         session.Do(located);
         var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
 

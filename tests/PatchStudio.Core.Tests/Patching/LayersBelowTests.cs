@@ -47,7 +47,7 @@ public sealed class LayersBelowTests
         var random = new Lcg(seed);
         var sessions = Sessions();
         string[] ids = ["1", "2", "3", "4"];
-        var history = new ProjectHistory(new Project("P", null, [.. ids.Select(i => new RulesLayer(i, i, EspWriter.Id))], [.. ids.Select(i => new LayerItem(i))], "1"));
+        var history = new ProjectHistory(new Project("P", null, [.. ids.Select(i => new RulesLayer(i, i, EspWriter.Id))], [.. ids.Select(i => new LayerItem(i))]));
         var engine = new ReplayEngine(Find, null, OfType);
         var (cuts, replayed, crossed, replayedRecords, crossingRecords) = (0, 0, 0, 0, 0);
         // each cut's view of the replay before, by its layers, whose crossing records the next keeps where the change did not touch them
@@ -128,7 +128,7 @@ public sealed class LayersBelowTests
     {
         var sessions = Sessions();
         var cuirass = _armors[0].FormKey;
-        var project = new Project("P", null, [new RulesLayer("1", "1", EspWriter.Id), new RulesLayer("2", "2", EspWriter.Id)], [new LayerItem("1"), new LayerItem("2")], "1");
+        var project = new Project("P", null, [new RulesLayer("1", "1", EspWriter.Id), new RulesLayer("2", "2", EspWriter.Id)], [new LayerItem("1"), new LayerItem("2")]);
         project = LayerEdits.Apply(project, "1", [new AddRule(new Rule(new FormIs(cuirass), [new HasTrait("p:heavy")]))]);
         project = LayerEdits.Apply(project, "2", [new AddRule(new Rule(new FormIs(cuirass), [new NotTrait("p:heavy")]))]);
         var engine = new ReplayEngine(Find, null, OfType);

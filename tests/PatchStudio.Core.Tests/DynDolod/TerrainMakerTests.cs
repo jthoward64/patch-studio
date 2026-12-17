@@ -121,8 +121,13 @@ public sealed class TerrainMakerTests : IDisposable
         return (status.Built is { Broken: false, Edited: null }, status.Settings, status.Changed);
     }
 
-    private ProjectSession Open(TerrainSettings settings) => Open(new Project(
-        "P", null, [new RulesLayer("t", "Terrain", EspWriter.Id) { Terrain = settings }, new RulesLayer("d", "Detail", EspWriter.Id) { Lod = LodSettings.Default }], [new LayerItem("t"), new LayerItem("d")], "t"));
+    private ProjectSession Open(TerrainSettings settings)
+    {
+        var session = Open(new Project(
+            "P", null, [new RulesLayer("t", "Terrain", EspWriter.Id) { Terrain = settings }, new RulesLayer("d", "Detail", EspWriter.Id) { Lod = LodSettings.Default }], [new LayerItem("t"), new LayerItem("d")]));
+        session.Activate("t");
+        return session;
+    }
 
     private ProjectSession Open(Project project) =>
         new(GameData.Load((_modlist ??= _game.Write()).Open().Source), project, BuiltPatchers.All) { Folder = Tree.Dir("project"), BuiltFolder = Mod };

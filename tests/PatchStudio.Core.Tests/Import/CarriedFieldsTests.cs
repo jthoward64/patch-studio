@@ -97,7 +97,7 @@ public sealed class CarriedFieldsTests
             Carried = [stored],
             Mask = [new MaskEntry(Made, new AddKeyword(new KeywordForm(Made)))],
         };
-        var source = new Project("Source", null, [generated], [new LayerItem("g")], "g");
+        var source = new Project("Source", null, [generated], [new LayerItem("g")]);
         ProjectArchive.Export(source, tree.Path("Source.zip"));
         var target = Project.Of([new CreateRecord("Armor", Made, "PS_Here")], "Target");
 

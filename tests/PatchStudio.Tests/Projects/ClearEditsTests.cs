@@ -39,7 +39,7 @@ public sealed class ClearEditsTests
         IReadOnlyList<RulesLayer> Layers() => project.Session!.Project.Layers;
         IReadOnlyList<Rule> In(string layer) => Layers().Single(l => l.Id == layer).Rules;
         var before = Layers();
-        project.Session!.Project.ActiveLayer.ShouldBe("g");
+        project.Session!.ActiveLayer.ShouldBe("g");
         var robe = project.Records!.ActedOn(project.Records.Rows.Single(r => r.Name == "Robe"));
 
         await project.ClearEditsIn.Execute(robe).ToTask().ConfigureAwait(true);

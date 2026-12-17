@@ -11,7 +11,8 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Selection">The Traits tab following the selection.</param>
 /// <param name="Kept">The kept Traits tabs, in the order opened.</param>
 /// <param name="Active">The index in <paramref name="Kept"/> of the Traits tab in front; null for the selection's.</param>
-internal sealed record LeftOff(RecordsLeftOff Records, TabLeftOff Selection, IReadOnlyList<KeptLeftOff> Kept, int? Active);
+/// <param name="Layer">The ID of the layer edits go into; null for the one a project opens with.</param>
+internal sealed record LeftOff(RecordsLeftOff Records, TabLeftOff Selection, IReadOnlyList<KeptLeftOff> Kept, int? Active, string? Layer);
 
 /// <param name="Kind">The record type listed; null for none.</param>
 /// <param name="Filter">The chips and how records sharing meshes are grouped.</param>

@@ -68,7 +68,7 @@ public sealed class EditsViewTests
         await edits.RemoveFromLayer.Execute().ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => edits.Rows.Count == 0, "the Edit left out", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
-        var layer = project.Session!.Project.Active.ShouldNotBeNull();
+        var layer = project.Session!.Active.ShouldNotBeNull();
         (layer.Run is not null, layer.Mask.Single().Part).ShouldBe((true, ChangeParts.Of(new SetField(RecordField.Weight, 9))));
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => edits.Rows.Count == 1, "the Edit back").ConfigureAwait(true);

@@ -72,10 +72,10 @@ public sealed class RuntimeRunsTests
         gem.Name = "Gem";
         var expanded = new ConcurrentDictionary<FormKey, int>();
         var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Swords(expanded)]);
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
-        session.Edit(p => LayerOperations.Activate(p, "top"));
+        session.AddLayer(_ => new RulesLayer("top", "Top", EspWriter.Id));
+        session.Activate("top");
         session.Do([new AddRule(new Edit(sword.FormKey, new SetName("Blade")))]);
-        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        session.Activate(Project.FirstLayer);
         IRecordContext Context(string type, FormKey record) =>
             session.Contexts(session.Records.Kind(type), session.Records.Catalog(session.Records.Kind(type)).Records.Where(r => r.FormKey == record)).Single();
         var (armor, misc) = (Context("Armor", cuirass.FormKey), Context("MiscItem", gem.FormKey));
@@ -127,11 +127,11 @@ public sealed class RuntimeRunsTests
         var keyword = armory.Keywords.AddNew("Kw");
         var project = new Project(
             "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Lines.Id), new RulesLayer("top", "Top", EspWriter.Id)],
-            [new LayerItem("p"), new LayerItem("f"), new LayerItem("top")], "top");
+            [new LayerItem("p"), new LayerItem("f"), new LayerItem("top")]);
         var session = new ProjectSession(GameData.Load(game.Write().Open().Source), project, [new Lines()]);
         session.Do([new AddRule(new Edit(sword.FormKey, new SetName("Blade")))]);
         await session.Settled();
-        session.Edit(p => LayerOperations.Activate(p, "f"));
+        session.Activate("f");
         using var hold = new ManualResetEventSlim();
         session.Rebuilding = () => hold.Wait(TestContext.Current.CancellationToken);
         session.Do([new AddRule(new Edit(hood.FormKey, new AddKeyword(new KeywordForm(keyword.FormKey))))]);

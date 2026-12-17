@@ -22,7 +22,7 @@ public sealed class LayerOfferTests
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         var session = project.Session!;
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), "Keywords", "kid")));
+        session.AddLayer(id => new RulesLayer(id, "Keywords", "kid"));
         LayerOfferViewModel? offered = null;
         using var handler = project.AskLayer.RegisterHandler(context =>
         {
@@ -36,8 +36,8 @@ public sealed class LayerOfferTests
         offered.ShouldNotBeNull().Intro.ShouldBe(Formats.Format(Formats.LayerOfferIntro, "Keywords", "Keyword Item Distributor (KID)"));
         offered.Options.Select(o => o.Text).ShouldContain(Punctuation.Labeled("Test", Strings.WriterPlugin));
         offered.Options.Select(o => o.Target?.Id).ShouldContain(EspWriter.Id);
-        session.Project.ActiveLayer.ShouldBe(Project.FirstLayer);
-        session.Project.Active!.Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("Plate")]);
+        session.ActiveLayer.ShouldBe(Project.FirstLayer);
+        session.Active!.Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("Plate")]);
         session.Project.Layers.Single(l => l.Target == "kid").Rules.ShouldBeEmpty();
         session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(cuirass.FormKey, new SetName("Plate"))]);
     });
@@ -51,7 +51,7 @@ public sealed class LayerOfferTests
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         var session = project.Session!;
         var run = new LayerRun("x:tag", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer("run", "Rated", EspWriter.Id) { Run = run }));
+        session.AddLayer(_ => new RulesLayer("run", "Rated", EspWriter.Id) { Run = run });
         LayerOfferViewModel? offered = null;
         using var handler = project.AskLayer.RegisterHandler(context =>
         {
@@ -66,15 +66,15 @@ public sealed class LayerOfferTests
         offered.Options.ShouldAllBe(o => o.Layer != "run");
         offered.Selected.ShouldNotBeNull().Target.ShouldNotBeNull().Id.ShouldBe(EspWriter.Id);
         var stack = StackOrder.Layers(session.Project.Stack).Select(l => l.Layer).ToList();
-        stack.IndexOf(session.Project.ActiveLayer!).ShouldBe(stack.IndexOf("run") + 1);
-        session.Project.Active!.Run.ShouldBeNull();
+        stack.IndexOf(session.ActiveLayer!).ShouldBe(stack.IndexOf("run") + 1);
+        session.Active!.Run.ShouldBeNull();
         session.Project.Layers.Single(l => l.Id == "run").Rules.ShouldBeEmpty();
         session.Replay.Edits.Select(e => e.Edit).ShouldBe([new Edit(cuirass.FormKey, new SetName("Plate"))]);
 
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
 
         session.Project.Layers.Select(l => l.Id).ShouldBe([Project.FirstLayer, "run"], ignoreOrder: true);
-        session.Project.ActiveLayer.ShouldBe("run");
+        session.ActiveLayer.ShouldBe("run");
         session.Replay.Edits.ShouldBeEmpty();
     });
 }

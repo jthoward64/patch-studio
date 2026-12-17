@@ -63,18 +63,45 @@ public sealed class ProjectHistoryTests
     public void RenamingNamesEveryStepSoUndoAndRedoKeepTheName()
     {
         var history = new ProjectHistory(Opened);
-        history.Do(Opened with { ActiveLayer = null });
-        history.Do(Opened with { ActiveLayer = "x" });
+        history.Do(Opened with { LowerRange = false });
+        history.Do(Opened with { LowerRange = true });
         history.Undo();
 
         history.Rename("Armory");
 
         history.Current.Name.ShouldBe("Armory");
         history.Undo();
-        (history.Current.Name, history.Current.ActiveLayer).ShouldBe(("Armory", Opened.ActiveLayer));
+        (history.Current.Name, history.Current.LowerRange).ShouldBe(("Armory", Opened.LowerRange));
         history.Redo();
         history.Redo();
-        (history.Current.Name, history.Current.ActiveLayer).ShouldBe(("Armory", "x"));
+        (history.Current.Name, history.Current.LowerRange).ShouldBe(("Armory", true));
+    }
+
+    [Fact]
+    public void TheActiveLayerIsNoStepUndoAndRedoLeaveItAndOneGoneGivesWayToTheOneBelowIt()
+    {
+        static Project With(params string[] ids) => new("P", null, [.. ids.Select(i => new RulesLayer(i, i, EspWriter.Id))], [.. ids.Select(i => new LayerItem(i))]);
+        var history = new ProjectHistory(With("a", "b"));
+        history.ActiveLayer.ShouldBe("b");
+
+        history.Activate("a");
+        history.Activate("gone");
+
+        (history.ActiveLayer, history.CanUndo).ShouldBe(("a", false));
+        history.Do(With("a", "b", "c"));
+        history.ActiveLayer.ShouldBe("a");
+        history.Activate("c");
+        var mark = history.Marked();
+        history.Undo();
+        history.ActiveLayer.ShouldBe("b");
+        history.Redo();
+        history.ActiveLayer.ShouldBe("b");
+        history.Restore(mark);
+        history.ActiveLayer.ShouldBe("c");
+        history.Do(With());
+        history.ActiveLayer.ShouldBeNull();
+        history.Undo();
+        history.ActiveLayer.ShouldBe("c");
     }
 
     [Theory]
@@ -130,7 +157,7 @@ public sealed class ProjectHistoryTests
                 },
                 4 when project.Layers.Count > 1 => project with { Layers = [.. project.Layers.Where(l => l != layer)] },
                 5 => project with { Layers = [.. project.Layers.Select(l => l == layer ? l with { Name = "r" + random.Next(1000) } : l)] },
-                6 => project with { Layers = [.. project.Layers.Reverse()], ActiveLayer = layer.Id },
+                6 => project with { Layers = [.. project.Layers.Reverse()] },
                 _ => LayerEdits.Apply(project, layer.Id, [new AddRule(Rule()), new CreateRecord("Location", new FormKey(mod, (uint)(0x900 + random.Next(40))), "PS_" + random.Next(1000))]),
             };
         }

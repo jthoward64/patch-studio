@@ -17,11 +17,11 @@ internal static class LayerRetype
     /// <param name="edits">The Edits of each layer, by layer ID.</param>
     /// <param name="writers">Every writer, most preferred first.</param>
     /// <param name="holds">Whether a writer can express an Edit.</param>
+    /// <param name="active">The active layer's ID; null for none.</param>
     public static Project Retype(
-        Project project, IReadOnlyCollection<string> layers, string target, ILookup<string, AppliedEdit> edits, IReadOnlyList<IWriter> writers, Func<IWriter, Edit, bool> holds)
+        Project project, IReadOnlyCollection<string> layers, string target, ILookup<string, AppliedEdit> edits, IReadOnlyList<IWriter> writers, Func<IWriter, Edit, bool> holds, string? active)
     {
         var writer = writers.FirstOrDefault(w => w.Info.Id == target) ?? throw new ArgumentException($"No writer {target}", nameof(target));
-        var active = project.ActiveLayer;
         foreach (var id in layers)
         {
             var layer = project.Layers.First(l => l.Id == id);
@@ -42,9 +42,9 @@ internal static class LayerRetype
             }
             var into = new[] { layer.Target }.Concat(writers.Select(w => w.Info.Id))
                 .First(t => writers.FirstOrDefault(w => w.Info.Id == t) is { } w && (created.Count == 0 || w.Info.CreatesRecords) && rest.All(e => holds(w, e)));
-            project = LayerOperations.Add(project, new RulesLayer(LayerOperations.NewId(project), layer.Name, into, moved, created));
+            project = LayerOperations.Add(project, new RulesLayer(LayerOperations.NewId(project), layer.Name, into, moved, created), active);
         }
-        return project with { ActiveLayer = active };
+        return project;
     }
 
     // a rule whose Edits the writer all expresses stays whole; else its changes split by whether the writer expresses what each makes, with the

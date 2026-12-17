@@ -48,7 +48,7 @@ internal static class ProjectSteps
             }
             var (undos, layers) = (session.Actions.Count, session.Project.Layers.Count);
             Task? adding = null;
-            await steps.Run($"add a {writer.Info.Id} layer", () => adding = project.EditAsync(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), writer.Info.Id, writer.Info.Id))),
+            await steps.Run($"add a {writer.Info.Id} layer", () => adding = project.Layers.Add.Execute(new LayerTarget(writer.Info.Id, writer.Info.Id)).ToTask(),
                 () => adding is { IsCompleted: true } && Settled(project, records)).ConfigureAwait(true);
             await steps.Run($"apply a Trait to 1 in a {writer.Info.Id} layer", () => project.Act.Execute([new ApplyTrait(trait.QualifiedName, [row.Record.FormKey])]).Subscribe(),
                 () => row.Edited && Settled(project, records)).ConfigureAwait(true);
@@ -94,7 +94,7 @@ internal static class ProjectSteps
         await steps.Run("layers: move it up", () => doing = panel.MoveUp.Execute(Row()).ToTask(), Done).ConfigureAwait(true);
         await steps.Run("layers: switch it off", () => Row().IsEnabled = false, () => !Row().IsEnabled && Settled(project, records)).ConfigureAwait(true);
         await steps.Run("layers: switch it on", () => Row().IsEnabled = true, () => Row().IsEnabled && Settled(project, records)).ConfigureAwait(true);
-        var active = session.Project.ActiveLayer;
+        var active = session.ActiveLayer;
         await steps.Run("layers: make another active", () => doing = panel.Activate.Execute(panel.Sections.SelectMany(Rows).First(r => r.Id != active)).ToTask(), Done)
             .ConfigureAwait(true);
         await steps.Run("layers: delete the layer", () => doing = panel.Delete.Execute(Row()).ToTask(), Done).ConfigureAwait(true);

@@ -217,7 +217,7 @@ public sealed class MainWindowViewModelTests
         var modlist = game.Write();
         var zip = game.Tree.Path("Other" + ProjectArchive.Extension);
         var other = Project.Of([new AddRule(new Edit(plate.FormKey, new SetName("Plate")))], "Other") is var made
-            ? LayerOperations.Add(made, new RulesLayer("2", "Left out", EspWriter.Id, [Rule.For(new Edit(plate.FormKey, new SetField(RecordField.Weight, 9)))], []))
+            ? LayerOperations.Add(made, new RulesLayer("2", "Left out", EspWriter.Id, [Rule.For(new Edit(plate.FormKey, new SetField(RecordField.Weight, 9)))], []), null)
             : null!;
         ProjectArchive.Export(other, zip);
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
@@ -873,7 +873,7 @@ public sealed class MainWindowViewModelTests
         saved.Name.ShouldBe(project.ModlistName);
         saved.Modlist.ShouldNotBeNull().Names(modlist, Mutagen.Bethesda.GameRelease.SkyrimSE).ShouldBeTrue();
         var layer = saved.Layers.ShouldHaveSingleItem();
-        (layer.Target, saved.ActiveLayer, saved.Stack.ShouldHaveSingleItem()).ShouldBe((Core.Export.EspWriter.Id, layer.Id, new LayerItem(layer.Id)));
+        (layer.Target, project.Session!.ActiveLayer, saved.Stack.ShouldHaveSingleItem()).ShouldBe((Core.Export.EspWriter.Id, layer.Id, new LayerItem(layer.Id)));
         project.Session!.InstalledRules().ShouldNotBeEmpty();
     });
 

@@ -34,7 +34,7 @@ public sealed class RerunTests
     {
         using var setup = new Setup();
         setup.Generate(setup.Run(null, setup.Cuirass, setup.Boots), RunInputs.None);
-        setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        setup.Session.Activate(Project.FirstLayer);
 
         Suggested(setup.Run("run", setup.Cuirass)).ShouldBeEmpty();
 
@@ -47,11 +47,11 @@ public sealed class RerunTests
     public void ANewRunReadsTheRecordsItIsAskedAboutAndThoseTheyLinkToThroughTheActiveLayerAndNotTheLayersAboveIt()
     {
         using var setup = new Setup();
-        setup.Session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
+        setup.Session.AddLayer(_ => new RulesLayer("top", "Top", EspWriter.Id));
         setup.Session.Do([new AddRule(new Edit(setup.Boots, new AddKeyword(new KeywordForm(setup.Seen))))]);
         Suggested(setup.Run(null, setup.Cuirass)).ShouldBe([("linking:copied", setup.Cuirass)]);
 
-        setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        setup.Session.Activate(Project.FirstLayer);
 
         Suggested(setup.Run(null, setup.Cuirass)).ShouldBeEmpty();
     }
@@ -69,10 +69,10 @@ public sealed class RerunTests
 
         Shown().ShouldBe([("linking:copied", setup.Cuirass)]);
         Shown().ShouldBe(Suggested(setup.Run(null, setup.Cuirass)));
-        setup.Session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
+        setup.Session.AddLayer(_ => new RulesLayer("top", "Top", EspWriter.Id));
         setup.Session.Do([new AddRule(new Edit(setup.Boots, new RemoveKeyword(new KeywordForm(setup.Seen))))]);
         Shown().ShouldBeEmpty();
-        setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        setup.Session.Activate(Project.FirstLayer);
         Shown().ShouldBe([("linking:copied", setup.Cuirass)]);
     }
 
@@ -91,7 +91,7 @@ public sealed class RerunTests
         session.Generate("run", new GeneratedStep(
             "Run", EspWriter.Id, new LayerRun(RecipeRunType.SuggestionsId, "x", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch), RecipeRuns.Actions([first])));
         var own = first.Made.OfType<CreateRecord>().Single().Record;
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
+        session.AddLayer(_ => new RulesLayer("top", "Top", EspWriter.Id));
         session.Do([new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, 0x901), "PS_High")]);
         making.Seen.Clear();
 

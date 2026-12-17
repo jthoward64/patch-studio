@@ -81,7 +81,7 @@ public sealed class NewRecordTests
         await project.Records.NewLocation.Execute(project.Records.Rows[0]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Session!.Replay.Edits.Count(e => e.Edit.Change is SetLink { Link: RecordLink.Location }) == 2, "both cells in the new location").ConfigureAwait(true);
 
-        var hamlet = project.Session!.Project.Active!.Created.Single(c => c.EditorId == "PS_Hamlet").Record;
+        var hamlet = project.Session!.Active!.Created.Single(c => c.EditorId == "PS_Hamlet").Record;
         lastAsked!.Kind.Name.ShouldBe("Location");
         lastAsked.Cells.ShouldNotBeNull();
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe(
@@ -134,7 +134,7 @@ public sealed class NewRecordTests
         await records.NewRecord.Execute().ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => records.Selected?.Record.EditorId == "PS_New", "the new record listed and selected", () => records.Selected?.Record.EditorId ?? "none").ConfigureAwait(true);
-        var created = project.Project.Active!.Created.Single().Record;
+        var created = project.Session!.Active!.Created.Single().Record;
         project.Project.Actions(TestOrder.Plain)[0].ShouldBe(new CreateRecord(type, created, "PS_New"));
         project.Session!.Replay.Edits.Select(e => e.Edit).ShouldBe(records.Kind!.Named ? [new Edit(created, new SetName("Fresh"))] : []);
     });
@@ -197,7 +197,7 @@ public sealed class NewRecordTests
         await project.Records.DeleteRecords.Execute(row).ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => project.Records.Rows.Count == 0, "the location gone from the list", () => string.Join(", ", ProjectSetup.Listed(project))).ConfigureAwait(true);
-        project.Session!.Project.Active!.Created.ShouldBeEmpty();
+        project.Session!.Active!.Created.ShouldBeEmpty();
         project.Session.Replay.Edits.ShouldBeEmpty();
     });
 }

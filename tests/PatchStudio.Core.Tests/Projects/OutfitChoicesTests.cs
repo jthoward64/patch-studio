@@ -74,7 +74,8 @@ public sealed class OutfitChoicesTests
     public void ChangingThemIsUndoneAndRedoneAndTheLayerTakesNoEdits()
     {
         using var tree = new TempTree();
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "")), With(OutfitChoices.None) with { ActiveLayer = "b" }, []);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "")), With(OutfitChoices.None), []);
+        session.Activate("b");
         OutfitChoices? Now() => session.Project.Layers.First(l => l.Id == "b").Outfits;
 
         session.Edit(p => LayerOperations.Choose(p, "b", Choices));
@@ -88,5 +89,5 @@ public sealed class OutfitChoicesTests
     }
 
     private static Project With(OutfitChoices choices) =>
-        new("P", null, [new RulesLayer("hand", "Hand", EspWriter.Id), new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("hand"), new LayerItem("b")], "hand");
+        new("P", null, [new RulesLayer("hand", "Hand", EspWriter.Id), new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("hand"), new LayerItem("b")]);
 }

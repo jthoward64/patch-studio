@@ -75,11 +75,11 @@ public sealed class ToolStalenessTests
         using var tree = new TempTree();
         var session = Open(tree, Ran(tree, Meshes));
         bool Stale() => session.StalenessOf("t").Stale;
-        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        session.Activate(Project.FirstLayer);
 
         Generate(session, "textures", RunFiles.Made(session.LayerRoot, ("textures/a.dds", "layer")));
         Stale().ShouldBeFalse();
-        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        session.Activate(Project.FirstLayer);
         Generate(session, "meshes", RunFiles.Made(session.LayerRoot, ("MESHES/deep/a.nif", "layer")));
         Stale().ShouldBeTrue();
         session.Edit(p => LayerOperations.SetEnabled(p, "meshes", false));
@@ -93,7 +93,7 @@ public sealed class ToolStalenessTests
         session.Undo();
         Stale().ShouldBeFalse();
         // a layer above is not read
-        session.Edit(p => LayerOperations.Activate(p, "t"));
+        session.Activate("t");
         Generate(session, "above", RunFiles.Made(session.LayerRoot, ("meshes/deep/a.nif", "above")));
         Stale().ShouldBeFalse();
 
@@ -110,7 +110,7 @@ public sealed class ToolStalenessTests
         var (meshes, records) = (Open(other, Ran(other, Meshes)), Open(tree, Ran(tree, ToolReads.RecordsAlone)));
         foreach (var session in new[] { meshes, records })
         {
-            session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+            session.Activate(Project.FirstLayer);
             session.Do([new AddRule(new Edit(Boots, new SetName("Edited")))]);
         }
 

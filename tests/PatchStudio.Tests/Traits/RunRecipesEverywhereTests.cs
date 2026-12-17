@@ -41,7 +41,7 @@ public sealed class RunRecipesEverywhereTests
         (shown.Types.Single(t => t.Id == "a:armor").Records, shown.Types.Single(t => t.Id == "a:weapons").Records).ShouldBe((3, 1));
         await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
         fixture.TakeAsked().ShouldBe([fixture.Plain, fixture.Other, made], ignoreOrder: true);
-        session.Project.Active!.Run.ShouldNotBeNull().AllRecords.ShouldBeTrue();
+        session.Active!.Run.ShouldNotBeNull().AllRecords.ShouldBeTrue();
         foreach (var armor in new[] { fixture.Plain, fixture.Other, made })
         {
             session.Replay.Traits[armor].Keys.ShouldBe(["a:marked"]);
@@ -56,7 +56,7 @@ public sealed class RunRecipesEverywhereTests
         var fixture = Fixture.Add(game);
         using var project = await Opened(game, fixture).ConfigureAwait(true);
         var session = project.Session!;
-        var hand = session.Project.ActiveLayer!;
+        var hand = session.ActiveLayer!;
         using var asked = project.AskRunRecipes.RegisterHandler(context =>
         {
             context.Input.Selected = context.Input.Types.Single(t => t.Id == "a:armor");
@@ -64,7 +64,7 @@ public sealed class RunRecipesEverywhereTests
         });
         await project.RunRecipes.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer").ConfigureAwait(true);
-        var layer = session.Project.Active!.Id;
+        var layer = session.Active!.Id;
         fixture.TakeAsked().Count.ShouldBe(2);
         LayerRow? Shown() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer);
         LayerRow Row() => Shown()!;
@@ -75,7 +75,7 @@ public sealed class RunRecipesEverywhereTests
         project.Layers.Refresh();
         await Ui.Until(() => Row().IsStale, "the run's layer stale").ConfigureAwait(true);
         Row().Stale.ShouldBe(Strings.StaleLoadOrder);
-        session.Edit(p => LayerOperations.Activate(p, hand));
+        session.Activate(hand);
         var made = new FormKey(ProjectRecords.Plugin, 0x800);
         await project.Act.Execute([new CreateRecord("Armor", made, "PS_Made")]).ToTask().ConfigureAwait(true);
 

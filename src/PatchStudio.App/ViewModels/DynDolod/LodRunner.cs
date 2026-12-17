@@ -72,7 +72,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
     {
         if (await ChosenAsync(null).ConfigureAwait(true) is { } settings)
         {
-            await change((s, p) => s.Edit(project => LayerOperations.Add(project, Set(new RulesLayer(LayerOperations.NewId(project), Name, EspWriter.Id), settings)), p)).ConfigureAwait(true);
+            await change((s, p) => s.AddLayer(id => Set(new RulesLayer(id, Name, EspWriter.Id), settings), p)).ConfigureAwait(true);
         }
     }
 

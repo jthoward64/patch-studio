@@ -17,7 +17,7 @@ public sealed class GrassSettingsTests
         var run = new LayerRun("tool:fasterngio", "1", new Dictionary<string, object> { [LayerRun.BuiltSetting] = "b1" }, DateTimeOffset.UnixEpoch);
         foreach (var (settings, ran) in new (GrassSettings, LayerRun?)[] { (set, run), (set, null), (GrassSettings.Default, null), (new() { Worlds = [] }, run) })
         {
-            var project = new Project("P", null, [new RulesLayer("g", "Grass", EspWriter.Id) { Grass = settings, Run = ran }], [new LayerItem("g")], null);
+            var project = new Project("P", null, [new RulesLayer("g", "Grass", EspWriter.Id) { Grass = settings, Run = ran }], [new LayerItem("g")]);
             ProjectFolder.Save(tree.Path("P"), project);
 
             var read = ProjectFolder.Load(tree.Path("P")).Unwrap().Project;

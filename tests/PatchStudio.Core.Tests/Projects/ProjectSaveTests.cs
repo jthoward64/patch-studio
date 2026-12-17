@@ -138,7 +138,7 @@ public sealed class ProjectSaveTests
                 Carried = [Stored(10)],
             },
         ];
-        return new Project("P", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "hand") { Flags = new Dictionary<FormKey, FlagKind> { [Cuirass] = FlagKind.Done } };
+        return new Project("P", null, layers, [.. layers.Select(l => new LayerItem(l.Id))]) { Flags = new Dictionary<FormKey, FlagKind> { [Cuirass] = FlagKind.Done } };
     }
 
     private static Armor Stored(float weight) => new(Cuirass, SkyrimRelease.SkyrimSE) { EditorID = "Cuirass", Weight = weight };

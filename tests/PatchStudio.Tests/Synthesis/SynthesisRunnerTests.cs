@@ -73,7 +73,7 @@ public sealed class SynthesisRunnerTests
         picked.ShouldNotBeNull().HasRegistry.ShouldBeFalse();
         await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
         var session = project.Session!;
-        var layer = session.Project.Active.ShouldNotBeNull();
+        var layer = session.Active.ShouldNotBeNull();
         (layer.Name, layer.Target, layer.Run!.Generator.StartsWith("synthesis:", StringComparison.Ordinal)).ShouldBe(("SynthesisFixture", EspWriter.Id, true));
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 30));
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
@@ -151,7 +151,7 @@ public sealed class SynthesisRunnerTests
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
 
-        var layer = project.Session!.Project.Active.ShouldNotBeNull();
+        var layer = project.Session!.Active.ShouldNotBeNull();
         layer.Files.Texts()["PatchStudioFixture/settings.txt"].ReplaceLineEndings("\n").TrimEnd().ShouldBe($"""
             {Reported}
             Tag {tag.FormKey}
@@ -258,7 +258,7 @@ public sealed class SynthesisRunnerTests
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
         var session = project.Session!;
-        var layer = session.Project.Active.ShouldNotBeNull();
+        var layer = session.Active.ShouldNotBeNull();
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
         await Ui.Until(() => Row() is { Reruns: true }, "the layer's row").ConfigureAwait(true);
         asked.Clear();

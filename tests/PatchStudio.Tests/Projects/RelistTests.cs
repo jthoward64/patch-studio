@@ -44,8 +44,7 @@ public sealed class RelistTests
         var session = project.Session!;
         await project.Session!.Settled().ConfigureAwait(true);
         var keyword = session.Modlist.FindKeyword("RelistShiny")!.Value;
-        session.Edit(p => LayerOperations.Activate(LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), "Keywords", "kid")), p.Layers[^1].Id));
-        session.Edit(p => LayerOperations.Activate(p, p.Layers[^1].Id));
+        session.AddLayer(id => new RulesLayer(id, "Keywords", "kid"));
         hood.Name = "stale";
 
         await project.Act.Execute([new AddRule(new Edit(plate.Record.FormKey, new AddKeyword(new KeywordForm(keyword))))]).ToTask().ConfigureAwait(true);

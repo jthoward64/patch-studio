@@ -192,7 +192,7 @@ public sealed class SynthesisRunTests
         File.AppendAllText(Path.Combine(source, "Program.cs"), "\n");
         SpinWait.SpinUntil(() => session.StalenessOf("s").Stale, TimeSpan.FromSeconds(10));
         session.StalenessOf("s").Reasons.ShouldBe([StaleReason.Generator]);
-        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        session.Activate(Project.FirstLayer);
         session.Do([new AddRule(new Edit(cuirass.FormKey, new SetField(RecordField.Weight, 25)))]);
         session.StalenessOf("s").Reasons.ShouldBe([StaleReason.Generator, StaleReason.Records]);
     }

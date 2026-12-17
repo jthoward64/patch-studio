@@ -104,7 +104,8 @@ internal sealed class LeftOffKeeper : IDisposable
                 [.. list.SelectedRows.Select(r => r.Record.FormKey)], list.Selected?.Record.FormKey, list.Top, list.Sort),
             Tab(selection),
             [.. kept.Select(t => new KeptLeftOff(t.Kept!.Value.Kind, t.Kept.Value.Records, Tab(t)))],
-            kept.IndexOf(project.CurrentTraits!) is >= 0 and var active ? active : null);
+            kept.IndexOf(project.CurrentTraits!) is >= 0 and var active ? active : null,
+            project.Session?.ActiveLayer);
     }
 
     private static TabLeftOff Tab(TraitsTab tab) => new(tab.Document.View, tab.Traits.Outfit.ForMen, tab.Traits.Outfit.Sync);
@@ -123,6 +124,7 @@ internal sealed class LeftOffKeeper : IDisposable
             list.Changed.Where(e => ListProperties.Contains(e.PropertyName)).Select(_ => Unit.Default),
             list.Filters.Changed.Where(e => e.PropertyName == nameof(RecordFilters.ButtonText)).Select(_ => Unit.Default),
             project.Changed.Where(e => e.PropertyName == nameof(ProjectViewModel.CurrentTraits)).Select(_ => Unit.Default),
+            project.Layers.Changed.Where(e => e.PropertyName == nameof(LayersViewModel.Sections)).Select(_ => Unit.Default),
             kept,
             tabs);
     }

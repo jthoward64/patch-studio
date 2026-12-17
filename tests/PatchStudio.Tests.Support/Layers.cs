@@ -12,7 +12,7 @@ public static class Layers
     /// <param name="session">The project.</param>
     /// <param name="target">The writer ID of the layer's target.</param>
     public static void IntoNewLayer(this ProjectSession session, string target) =>
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), target, target)));
+        session.AddLayer(id => new RulesLayer(id, target, target));
 
     /// <summary>Takes the rule files in as the App does, a new generated layer per framework.</summary>
     /// <returns>The replay once every layer is in.</returns>

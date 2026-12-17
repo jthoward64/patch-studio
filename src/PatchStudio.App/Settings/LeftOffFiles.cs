@@ -59,7 +59,8 @@ internal sealed class LeftOffFiles(string folder)
                 sort is null ? null : new ColumnSort((string)sort.Attribute("column")!, (bool)sort.Attribute("descending")!)),
             Tab(root.Element(Namespace + "selection")!),
             [.. root.Elements(Namespace + "kept").Select(k => new KeptLeftOff((string)k.Attribute("kind")!, Keys(k.Elements(Namespace + "record")), Tab(k)))],
-            (int?)root.Attribute("active"));
+            (int?)root.Attribute("active"),
+            (string?)root.Attribute("layer"));
     }
 
     private static TabLeftOff Tab(XElement tab) =>
@@ -76,6 +77,7 @@ internal sealed class LeftOffFiles(string folder)
         return new XElement(
             Namespace + "leftOff",
             state.Active is { } active ? new XAttribute("active", active) : null,
+            state.Layer is { } layer ? new XAttribute("layer", layer) : null,
             new XElement(
                 Namespace + "records",
                 records.Kind is { } kind ? new XAttribute("kind", kind) : null,

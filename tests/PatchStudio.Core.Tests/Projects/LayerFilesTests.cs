@@ -253,7 +253,7 @@ public sealed class LayerFilesTests
     }
 
     private static Project With(LayerFiles files) => new(
-        "P", null, [new RulesLayer("t", "Tool", EspWriter.Id) { Run = new LayerRun("x:tool", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch), Files = files }], [new LayerItem("t")], "t");
+        "P", null, [new RulesLayer("t", "Tool", EspWriter.Id) { Run = new LayerRun("x:tool", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch), Files = files }], [new LayerItem("t")]);
 
     internal static ProjectSession Open(TempTree tree, string? layers = null)
     {

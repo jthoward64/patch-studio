@@ -4,7 +4,9 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using PatchStudio.Settings;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Projects.Filters;
@@ -85,7 +87,8 @@ public sealed class LeftOffTests
             new RecordsLeftOff("Armor", new SavedFilter("", []), "", [gone, plate], gone, gone, null),
             none,
             [new KeptLeftOff("Armor", [gone], none), new KeptLeftOff("NoSuchType", [plate], none), new KeptLeftOff("Armor", [gone, plate], new TabLeftOff(TraitsDocumentView.Edits, false, false))],
-            2));
+            2,
+            "gone"));
 
         using var project = ProjectSetup.Open(modlist, kind: null, path: path, leftOff: files);
         var records = project.Records!;
@@ -93,6 +96,7 @@ public sealed class LeftOffTests
 
         records.Selected!.Name.ShouldBe("Plate Cuirass");
         records.Rows.Count.ShouldBe(4);
+        project.Session!.ActiveLayer.ShouldBe(Project.FirstLayer);
         var tab = project.Kept.Single();
         (tab.Title, tab.Document.View).ShouldBe(("Plate Cuirass", TraitsDocumentView.Edits));
         project.CurrentTraits.ShouldBeSameAs(tab);
@@ -118,6 +122,28 @@ public sealed class LeftOffTests
         project.Dispose();
 
         files.Load(path)!.Records.Search.ShouldBe("plate");
+    });
+
+    [Fact]
+    public Task TheActiveLayerComesBackAsLeftWithoutAnUndoStepOrAnUnsavedChangeEvenInAReadOnlyProject() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _, out _);
+        var modlist = game.Write();
+        var files = Files();
+        var path = game.Tree.Path("Armory.patchstudio");
+        var two = LayerOperations.Add(Project.New("Test", null), new RulesLayer("top", "Top", EspWriter.Id), null);
+        using (var first = ProjectSetup.Open(modlist, path: path, leftOff: files, readOnly: true, project: two))
+        {
+            await Ui.Until(() => first.Session is not null && first.Records!.Rows.Count == 4, "the armors listed").ConfigureAwait(true);
+            first.Session!.ActiveLayer.ShouldBe("top");
+            await first.ActivateAsync(Project.FirstLayer).ConfigureAwait(true);
+            (first.Session.ActiveLayer, first.IsDirty, first.CanUndo).ShouldBe((Project.FirstLayer, false, false));
+            await Ui.Until(() => files.Load(path)?.Layer == Project.FirstLayer, "kept while the project is open").ConfigureAwait(true);
+        }
+
+        using var reopened = ProjectSetup.Open(modlist, kind: null, path: path, leftOff: files, project: two);
+        await Ui.Until(() => reopened.Session?.ActiveLayer == Project.FirstLayer, "the lower layer active again").ConfigureAwait(true);
+        (reopened.IsDirty, reopened.CanUndo).ShouldBe((false, false));
     });
 
     [Fact]

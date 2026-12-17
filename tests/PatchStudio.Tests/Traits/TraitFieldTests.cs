@@ -45,8 +45,8 @@ public sealed class TraitFieldTests
         await Type(field, Shown(9.25)).ConfigureAwait(true);
         await project.Session!.Settled().ConfigureAwait(true);
         await Ui.Until(() => field.Row.IsOwn && field.Field.Text == Shown(9.25), "the height HHS reads from the layer", () => field.Field.Text).ConfigureAwait(true);
-        project.Session.Project.Active!.Target.ShouldBe("hhs");
-        project.Session.Project.Active.Rules.ShouldHaveSingleItem().Changes.ShouldBe([new HasTrait("hhs:HeelHeight", Value: TraitValue.Of(9.25))]);
+        project.Session.Active!.Target.ShouldBe("hhs");
+        project.Session.Active.Rules.ShouldHaveSingleItem().Changes.ShouldBe([new HasTrait("hhs:HeelHeight", Value: TraitValue.Of(9.25))]);
 
         await Type(field, "").ConfigureAwait(true);
         await project.Session.Settled().ConfigureAwait(true);

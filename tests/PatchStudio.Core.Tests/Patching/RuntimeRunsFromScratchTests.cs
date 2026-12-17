@@ -48,13 +48,14 @@ public sealed class RuntimeRunsFromScratchTests
         var (created, belowCompared, ask) = (0, 0, new SuggestionAsk([.. session.Patchers.Recipes], Running: true));
         string[] kinds = ["Armor", "Weapon", "MiscItem"];
 
-        session.Edit(p => LayerOperations.Add(LayerOperations.Add(p, new RulesLayer("t", "T", Tags)), new RulesLayer("2", "2", EspWriter.Id)));
+        session.AddLayer(_ => new RulesLayer("t", "T", Tags));
+        session.AddLayer(_ => new RulesLayer("2", "2", EspWriter.Id));
 
         for (var step = 0; step < 80; step++)
         {
             var project = session.Project;
             var layers = project.Layers;
-            var active = layers.Single(l => l.Id == project.ActiveLayer);
+            var active = layers.Single(l => l.Id == session.ActiveLayer);
             List<FormKey> records = [.. kinds.SelectMany(k => session.Catalog(session.Records.Kind(k)).Records.Select(r => r.FormKey))];
             var record = records[random.Next(records.Count)];
             var keyword = keywords[random.Next(2)];
@@ -69,11 +70,10 @@ public sealed class RuntimeRunsFromScratchTests
                     (refused is null or InexpressibleStepException).ShouldBeTrue(refused?.ToString());
                     break;
                 case 9:
-                    var id = LayerOperations.NewId(project);
-                    session.Edit(p => LayerOperations.Activate(LayerOperations.Add(p, new RulesLayer(id, id, random.Next(2) == 0 ? EspWriter.Id : Tags)), id));
+                    session.AddLayer(id => new RulesLayer(id, id, random.Next(2) == 0 ? EspWriter.Id : Tags));
                     break;
                 case 10 or 11:
-                    session.Edit(p => LayerOperations.Activate(p, layers[random.Next(layers.Count)].Id));
+                    session.Activate(layers[random.Next(layers.Count)].Id);
                     break;
                 case 12:
                     var toggled = layers[random.Next(layers.Count)].Id;
@@ -107,7 +107,7 @@ public sealed class RuntimeRunsFromScratchTests
                     session.Do([new AddRule(new Edit(item, new AddKeyword(keyword)))]);
                     break;
                 default:
-                    session.Edit(p => LayerOperations.Activate(p, layers[random.Next(layers.Count)].Id));
+                    session.Activate(layers[random.Next(layers.Count)].Id);
                     break;
             }
             await session.Settled();

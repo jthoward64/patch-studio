@@ -25,7 +25,7 @@ public sealed class LodSettingsTests
         var run = new LayerRun("tool:dyndolod", "1", new Dictionary<string, object> { [LayerRun.BuiltSetting] = "b1" }, DateTimeOffset.UnixEpoch);
         foreach (var (settings, ran) in new (LodSettings, LayerRun?)[] { (set, run), (set, null), (LodSettings.Default, null), (new() { Worlds = [], Rules = [] }, run) })
         {
-            var project = new Project("P", null, [new RulesLayer("m", "Detail", EspWriter.Id) { Lod = settings, Run = ran }], [new LayerItem("m")], null);
+            var project = new Project("P", null, [new RulesLayer("m", "Detail", EspWriter.Id) { Lod = settings, Run = ran }], [new LayerItem("m")]);
             ProjectFolder.Save(tree.Path("P"), project);
 
             var read = ProjectFolder.Load(tree.Path("P")).Unwrap().Project;

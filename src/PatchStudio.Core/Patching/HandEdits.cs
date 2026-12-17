@@ -17,10 +17,14 @@ public sealed record HandEdits(ReplayResult Replay, string? Layer = null, bool O
 
     /// <summary>The Edits a step into the active layer can change, judged by the enabled layers below its place in the game order, whether or not it is
     /// enabled itself.</summary>
-    public static HandEdits Into(ReplayResult replay, Project project, LayerOrder order)
+    /// <param name="replay">The project's Edits.</param>
+    /// <param name="project">The project.</param>
+    /// <param name="activeLayer">The active layer's ID; null for none.</param>
+    /// <param name="order">The order the game applies the project's sections in.</param>
+    public static HandEdits Into(ReplayResult replay, Project project, string? activeLayer, LayerOrder order)
     {
         ArgumentNullException.ThrowIfNull(project);
-        var active = project.Active;
+        var active = project.Layers.FirstOrDefault(l => l.Id == activeLayer);
         var all = project.InGameOrder(order);
         var at = active is null ? all.Count : all.ToList().FindIndex(l => l.Id == active.Id);
         HashSet<string> enabled = [.. project.Enabled(order).Select(l => l.Id)];

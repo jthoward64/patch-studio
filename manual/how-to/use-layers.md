@@ -20,8 +20,8 @@ active layer cannot store what you are doing, PatchStudio asks which layer to pu
 1. In the **Layers** panel, click **Add Layer**.
 2. Choose a type.
 
-The new layer becomes the active one, and your changes are added to it. To switch to a different layer, right-click it
-and choose **Make Active**.
+The new layer becomes the active one, and your changes are added to it. To switch to a different layer, double-click it,
+or right-click it and choose **Make Active**.
 
 ## Arrange Layers
 

@@ -49,8 +49,7 @@ internal sealed class BodySlideRunner(
     {
         if (await ChosenAsync(OutfitChoices.None).ConfigureAwait(true) is { } choices)
         {
-            await change((s, p) => s.Edit(
-                project => LayerOperations.Add(project, new RulesLayer(LayerOperations.NewId(project), "BodySlide", EspWriter.Id) { Outfits = choices }), p)).ConfigureAwait(true);
+            await change((s, p) => s.AddLayer(id => new RulesLayer(id, "BodySlide", EspWriter.Id) { Outfits = choices }, p)).ConfigureAwait(true);
         }
     }
 

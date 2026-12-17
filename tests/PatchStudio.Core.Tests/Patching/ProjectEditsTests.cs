@@ -33,7 +33,7 @@ public sealed class ProjectEditsTests
             new("m", "Masked", EspWriter.Id, [named], []) { Run = run, Mask = [new MaskEntry(Robe)] },
         ];
         var project = new Project(
-            "P", null, layers, [new LayerItem("a"), new LayerItem("b"), new LayerItem("off", Enabled: false), new LayerItem("g"), new LayerItem("m")], "g");
+            "P", null, layers, [new LayerItem("a"), new LayerItem("b"), new LayerItem("off", Enabled: false), new LayerItem("g"), new LayerItem("m")]);
         var order = new LayerOrder([]);
 
         var cleared = ProjectEdits.Clear(project, order, [Robe]);

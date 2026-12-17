@@ -7,31 +7,26 @@ namespace PatchStudio.Core.Projects;
 public static class LayerOperations
 {
     /// <summary>Adds the layer directly above the active one when it has the same target, else above the highest layer of its target, else on
-    /// top, in that one's folder, and makes it active.</summary>
-    public static Project Add(Project project, RulesLayer layer)
+    /// top, in that one's folder.</summary>
+    /// <param name="project">The project.</param>
+    /// <param name="layer">The new layer.</param>
+    /// <param name="active">The active layer's ID; null for none.</param>
+    public static Project Add(Project project, RulesLayer layer, string? active)
     {
         var item = new LayerItem(layer.Id);
         var sameTarget = project.Layers.Where(l => l.Target == layer.Target).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
-        var below = project.ActiveLayer is { } active && sameTarget.Contains(active)
+        var below = active is not null && sameTarget.Contains(active)
             ? active
             : StackOrder.Layers(project.Stack).Select(l => l.Layer).LastOrDefault(sameTarget.Contains);
         var stack = below is not null && Contains(project.Stack, below)
             ? Insert(project.Stack, below, item)
             : [.. project.Stack, item];
-        return project with { Layers = [.. project.Layers, layer], Stack = stack, ActiveLayer = layer.Id };
+        return project with { Layers = [.. project.Layers, layer], Stack = stack };
     }
 
-    /// <summary>Takes the layer out; the active layer becomes the one below it, or the lowest left.</summary>
-    public static Project Delete(Project project, string layer)
-    {
-        var order = StackOrder.Layers(project.Stack).Select(l => l.Layer).ToList();
-        var at = order.IndexOf(layer);
-        var stack = Without(project.Stack, layer);
-        var active = project.ActiveLayer != layer
-            ? project.ActiveLayer
-            : (at > 0 ? order[at - 1] : order.Skip(1).FirstOrDefault());
-        return project with { Layers = [.. project.Layers.Where(l => l.Id != layer)], Stack = stack, ActiveLayer = active };
-    }
+    /// <summary>Takes the layer out.</summary>
+    public static Project Delete(Project project, string layer) =>
+        project with { Layers = [.. project.Layers.Where(l => l.Id != layer)], Stack = Without(project.Stack, layer) };
 
     /// <summary>Moves the layer to directly above another, in that one's folder, keeping whether it is enabled.</summary>
     public static Project MoveAbove(Project project, string layer, string below)
@@ -96,7 +91,27 @@ public static class LayerOperations
     public static Project Rename(Project project, string layer, string name) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer ? l with { Name = name } : l)] };
 
-    public static Project Activate(Project project, string layer) => project with { ActiveLayer = layer };
+    /// <summary>The ID of the layer active as a project opens: the topmost made by hand, else the topmost; null when it has none.</summary>
+    public static string? FirstActive(Project project)
+    {
+        var made = project.Layers.Where(l => l.TakesEdits).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        List<string> order = [.. StackOrder.Layers(project.Stack).Select(l => l.Layer)];
+        return order.LastOrDefault(made.Contains) ?? order.LastOrDefault();
+    }
+
+    /// <summary>The ID of the active layer once a project is another: the same while it is there, else the nearest one left below it, else the
+    /// lowest; null when none is left.</summary>
+    /// <param name="active">The active layer's ID before; null for none.</param>
+    /// <param name="before">The project before.</param>
+    /// <param name="after">The project after.</param>
+    public static string? StillActive(string? active, Project before, Project after)
+    {
+        var left = after.Layers.Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        return active is null ? FirstActive(after)
+            : left.Contains(active) ? active
+            : StackOrder.Layers(before.Stack).Select(l => l.Layer).TakeWhile(l => l != active).LastOrDefault(left.Contains)
+                ?? StackOrder.Layers(after.Stack).Select(l => l.Layer).FirstOrDefault();
+    }
 
     /// <summary>A layer ID the project does not hold yet.</summary>
     public static string NewId(Project project)
@@ -133,10 +148,11 @@ public static class LayerOperations
     /// active layer.</summary>
     /// <param name="project">The project.</param>
     /// <param name="again">The layer run again; null for a new run.</param>
+    /// <param name="active">The active layer's ID; null for none.</param>
     /// <param name="order">The order the game applies the project's sections in.</param>
-    public static Project ReadBy(Project project, string? again, LayerOrder order) =>
+    public static Project ReadBy(Project project, string? again, string? active, LayerOrder order) =>
         again is not null ? Below(project, again, order)
-        : project.ActiveLayer is { } active ? Through(project, active, order)
+        : active is not null ? Through(project, active, order)
         : Keeping(project, []);
 
     /// <summary>The project with every layer but those given switched off.</summary>

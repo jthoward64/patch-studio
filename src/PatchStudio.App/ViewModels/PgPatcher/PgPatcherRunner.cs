@@ -38,8 +38,7 @@ internal sealed class PgPatcherRunner(
     {
         if (await ChosenAsync(MeshPatching.Default).ConfigureAwait(true) is { } patching)
         {
-            await change((s, p) => s.Edit(
-                project => LayerOperations.Add(project, new RulesLayer(LayerOperations.NewId(project), "PGPatcher", EspWriter.Id) { Patching = patching }), p)).ConfigureAwait(true);
+            await change((s, p) => s.AddLayer(id => new RulesLayer(id, "PGPatcher", EspWriter.Id) { Patching = patching }, p)).ConfigureAwait(true);
         }
     }
 

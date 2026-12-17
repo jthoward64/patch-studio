@@ -606,7 +606,7 @@ public sealed class ProjectSessionTests
         session.Do(step.Actions).Problems.ShouldBeEmpty();
 
         step.Skipped.ShouldBeEmpty();
-        var created = session.Project.Active!.Created.Single().Record;
+        var created = session.Active!.Created.Single().Record;
         session.Replay.Edits.Select(e => e.Edit).ShouldBe(
         [
             new Edit(created, new SetName("The Inn")),
@@ -695,13 +695,13 @@ public sealed class ProjectSessionTests
 
         session.Do([new RemoveRecord(den)]);
 
-        session.Project.Active!.Created.ShouldBeEmpty();
-        session.Project.Active.Rules.ShouldBe([both]);
+        session.Active!.Created.ShouldBeEmpty();
+        session.Active.Rules.ShouldBe([both]);
         session.Created.ShouldBeEmpty();
         session.Undo();
-        session.Project.Active!.Created.ShouldHaveSingleItem().Record.ShouldBe(den);
-        session.Project.Active.Rules.Count.ShouldBe(2);
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer(LayerOperations.NewId(p), "Other", EspWriter.Id)));
+        session.Active!.Created.ShouldHaveSingleItem().Record.ShouldBe(den);
+        session.Active.Rules.Count.ShouldBe(2);
+        session.AddLayer(id => new RulesLayer(id, "Other", EspWriter.Id));
         Should.Throw<InvalidOperationException>(() => session.Do([new RemoveRecord(den)]));
         session.Project.Layers.Single(l => l.Id == Project.FirstLayer).Created.ShouldHaveSingleItem();
     }
@@ -766,9 +766,9 @@ public sealed class ProjectSessionTests
         {
             Layers = [.. project.Layers, new RulesLayer("2", "Top", EspWriter.Id)],
             Stack = [new LayerItem(Project.FirstLayer), new LayerItem("2")],
-            ActiveLayer = activeOnTop ? "2" : Project.FirstLayer,
         };
         var session = Open(tree, master, project, new FakePatcher("t", []));
+        session.Activate(activeOnTop ? "2" : Project.FirstLayer);
 
         var first = Edited(session, cuirass.FormKey, "Name 0");
         for (var i = 1; i < 6; i++)
@@ -812,7 +812,6 @@ public sealed class ProjectSessionTests
         {
             Layers = [.. project.Layers, new RulesLayer("2", "Hand", EspWriter.Id)],
             Stack = [new LayerItem(Project.FirstLayer, Enabled: false), new LayerItem("2")],
-            ActiveLayer = "2",
         };
         var session = Open(tree, master, project, new FakePatcher("t", []));
 
@@ -1328,9 +1327,10 @@ public sealed class ProjectSessionTests
                 new RulesLayer("high", "High", EspWriter.Id, [Named("High")], []),
                 new RulesLayer("off", "Off", EspWriter.Id, [Named("Off")], []),
             ],
-            [new LayerItem("low"), new FolderItem("f", "F", [new LayerItem("high"), new LayerItem("off", Enabled: false)])],
-            "low");
+            [new LayerItem("low"), new FolderItem("f", "F", [new LayerItem("high"), new LayerItem("off", Enabled: false)])]);
         var session = Open(tree, master, project, new FakePatcher("p", []));
+        session.Activate("low");
+        session.CanUndo.ShouldBeFalse();
 
         session.Replay.EditsOn[hood.FormKey].Select(e => e.Edit.Change).Last().ShouldBe(new SetName("High"));
         session.Replay.Edits.Select(e => e.Edit.Change).ShouldNotContain(new SetName("Off"));
@@ -1344,7 +1344,7 @@ public sealed class ProjectSessionTests
         session.Actions.ShouldBe([new AddRule(Named("Low")), step, new AddRule(Named("High"))]);
         session.Undo();
         session.SameAs(project).ShouldBeTrue();
-        Should.Throw<InvalidOperationException>(() => Open(tree, master, project with { ActiveLayer = null }, new FakePatcher("p", [])).Do([step]));
+        Should.Throw<InvalidOperationException>(() => Open(tree, master, project with { Layers = [], Stack = [] }, new FakePatcher("p", [])).Do([step]));
     }
 
     [Fact]
@@ -1359,7 +1359,7 @@ public sealed class ProjectSessionTests
         var own = new Rule(new FormIs(boots.FormKey), [new HasTrait("p:tag")]);
         var project = new Project(
             "P", null, [new RulesLayer("low", "Low", EspWriter.Id, [lower], []), new RulesLayer("top", "Top", EspWriter.Id, [own], [])],
-            [new LayerItem("low"), new LayerItem("top")], "top");
+            [new LayerItem("low"), new LayerItem("top")]);
         var session = Open(tree, master, project, new FakePatcher("p", [tag]));
 
         session.Do([new RemoveTrait("p:tag", [hood.FormKey, boots.FormKey])]);
@@ -1380,7 +1380,7 @@ public sealed class ProjectSessionTests
         var lower = Rule.For(new Edit(hood.FormKey, new SetName("Cowl")));
         var project = new Project(
             "P", null, [new RulesLayer("low", "Low", EspWriter.Id, [lower], []), new RulesLayer("top", "Top", EspWriter.Id)],
-            [new LayerItem("low"), new LayerItem("top")], "top");
+            [new LayerItem("low"), new LayerItem("top")]);
         var session = Open(tree, master, project, new FakePatcher("p", []));
 
         Should.Throw<InvalidOperationException>(() => session.Do([new RemoveRule(lower)]));
@@ -1447,8 +1447,9 @@ public sealed class ProjectSessionTests
                 new RulesLayer("off", "Off", EspWriter.Id),
                 new RulesLayer("high", "High", EspWriter.Id, [Rule.For(new Edit(hood.FormKey, new SetName("High")))], []),
             ],
-            [new LayerItem("low"), new LayerItem("off", Enabled: false), new LayerItem("high")], "off");
+            [new LayerItem("low"), new LayerItem("off", Enabled: false), new LayerItem("high")]);
         var session = Open(tree, master, project, new FakePatcher("p", []));
+        session.Activate("off");
         var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
 
         session.ThroughActive([context]).EditsOn[hood.FormKey].Select(e => e.Edit.Change).ShouldBe([new SetName("Low")]);
@@ -1477,17 +1478,17 @@ public sealed class ProjectSessionTests
         var project = new Project(
             "P", null,
             [new RulesLayer("low", "Low", EspWriter.Id), new RulesLayer("high", "High", EspWriter.Id, [Rule.For(new Edit(hood.FormKey, new AddKeyword(new KeywordForm(x))))], [])],
-            [new LayerItem("low"), new LayerItem("high")], "high");
+            [new LayerItem("low"), new LayerItem("high")]);
         var session = Open(tree, master, project, patcher);
         var armors = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records);
         List<(string, FormKey)> Shown() =>
             [.. armors.SelectMany(a => session.Suggest([a], TestContext.Current.CancellationToken)).SelectMany(s => s.Records.Select(r => (s.Trait.QualifiedName, r))).Order()];
         Shown().ShouldBe([("t:y", hood.FormKey), ("t:z", boots.FormKey)]);
 
-        session.Edit(p => LayerOperations.Activate(p, "low"));
+        session.Activate("low");
 
         Shown().ShouldBeEmpty();
-        session.Edit(p => LayerOperations.Activate(p, "high"));
+        session.Activate("high");
         Shown().ShouldBe([("t:y", hood.FormKey), ("t:z", boots.FormKey)]);
     }
 
@@ -1506,7 +1507,7 @@ public sealed class ProjectSessionTests
                 new RulesLayer("syn", "Synthesis", EspWriter.Id),
                 new RulesLayer("high", "High", EspWriter.Id, [Rule.For(new Edit(hood.FormKey, new HasTrait("p:light")))], []),
             ],
-            [new LayerItem("low"), new LayerItem("syn"), new LayerItem("high")], "high");
+            [new LayerItem("low"), new LayerItem("syn"), new LayerItem("high")]);
         var session = Open(tree, master, project, patcher);
 
         var below = session.PluginBelow("syn").Plugin;
@@ -1525,10 +1526,10 @@ public sealed class ProjectSessionTests
         var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
         string? Name() => EffectiveContext.Of(context, [.. session.Replay.EditsOn[hood.FormKey].Select(e => e.Edit)], session.Modlist).Name;
 
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
+        session.AddLayer(_ => new RulesLayer("top", "Top", EspWriter.Id));
         session.Do([new AddRule(new Edit(hood.FormKey, new SetName("High"))), new ApplyTrait("p:tag", [hood.FormKey])]);
         Name().ShouldBe("High [X]");
-        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        session.Activate(Project.FirstLayer);
 
         var through = session.ThroughActive([context]);
         through.Traits.GetValueOrDefault(hood.FormKey).ShouldBeNull();
@@ -1541,7 +1542,6 @@ public sealed class ProjectSessionTests
         session.Undo();
         Name().ShouldBe("High [X]");
         session.Project.Stack.Select(i => ((LayerItem)i).Layer).ShouldBe([Project.FirstLayer, "top"]);
-        session.Undo();
         session.Undo();
         session.Undo();
         session.SameAs(Project.Of([new AddRule(new Edit(hood.FormKey, new SetName("Low")))])).ShouldBeTrue();

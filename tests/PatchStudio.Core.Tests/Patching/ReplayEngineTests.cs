@@ -64,7 +64,7 @@ public sealed class ReplayEngineTests
         var sessions = Sessions();
         // two layers, the second one a framework applies, so edits land in either and the stack is reordered and a layer switched off and on between them
         var history = new ProjectHistory(new Project(
-            "P", null, [new RulesLayer("1", "One", EspWriter.Id), new RulesLayer("2", "Two", Lines.Id)], [new LayerItem("1"), new LayerItem("2")], "1"));
+            "P", null, [new RulesLayer("1", "One", EspWriter.Id), new RulesLayer("2", "Two", Lines.Id)], [new LayerItem("1"), new LayerItem("2")]));
         var engine = new ReplayEngine(Find, null, OfType);
         var previous = engine.Apply([], sessions, []);
         var (undos, redos, recreations, partial, failures, recoveries) = (0, 0, 0, 0, 0, 0);
@@ -259,7 +259,7 @@ public sealed class ReplayEngineTests
                 new RulesLayer("two", "Two", EspWriter.Id, [On(3), On(4)], []),
                 new RulesLayer("three", "Three", EspWriter.Id, [On(5)], []),
             ],
-            [new LayerItem("one"), new LayerItem("two"), new LayerItem("three")], "one");
+            [new LayerItem("one"), new LayerItem("two"), new LayerItem("three")]);
         var engine = new ReplayEngine(Find, null, OfType);
         engine.Apply(project.Actions(TestOrder.Plain), sessions, []);
         HashSet<FormKey> Replayed(Project changed)

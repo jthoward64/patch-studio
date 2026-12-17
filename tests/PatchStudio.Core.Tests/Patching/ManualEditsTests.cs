@@ -97,9 +97,9 @@ public sealed class ManualEditsTests
     {
         var project = new Project(
             "P", null, [new RulesLayer("low", "Low", EspWriter.Id), new RulesLayer("mid", "Mid", EspWriter.Id), new RulesLayer("high", "High", EspWriter.Id)],
-            [new LayerItem("low"), new LayerItem("mid", Enabled: false), new LayerItem("high")], "mid");
+            [new LayerItem("low"), new LayerItem("mid", Enabled: false), new LayerItem("high")]);
 
-        var hand = HandEdits.Into(ReplayResult.None, project, new LayerOrder([]));
+        var hand = HandEdits.Into(ReplayResult.None, project, "mid", new LayerOrder([]));
 
         hand.Layer.ShouldBe("mid");
         hand.Above.ShouldBe(["high"]);

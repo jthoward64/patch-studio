@@ -43,7 +43,7 @@ public sealed class MissingModTraitsTests
         session.Do([new ApplyTrait("outfit:EroticArmor", [top.FormKey])]);
 
         session.Plan().MissingMasters(session.Modlist).ShouldBeEmpty();
-        session.Retype([session.Project.ActiveLayer!], EspWriter.Id);
+        session.Retype([session.ActiveLayer!], EspWriter.Id);
         session.Plan().MissingMasters(session.Modlist).ShouldBe([ModKey.FromFileName("SexLabAroused.esm")]);
     }
 }

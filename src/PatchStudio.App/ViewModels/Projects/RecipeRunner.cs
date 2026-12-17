@@ -95,7 +95,7 @@ internal sealed class RecipeRunner(
     private RunRecipesViewModel Asking(ProjectSession open, IReadOnlyDictionary<string, int> records)
     {
         var targets = WriterText.Targets(open.Patchers.Writers);
-        var active = open.Project.Active;
+        var active = open.Active;
         return new RunRecipesViewModel(open.Patchers, records, remembered.Of, targets, active is { TakesEdits: true } ? active.Target : null);
     }
 

@@ -48,7 +48,7 @@ public sealed class RuleImportTests
         var replay = session.Import([tweaks]);
 
         step.Actions.OfType<AddRule>().ShouldHaveSingleItem().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor"), ownAdded]);
-        session.Project.Active.ShouldNotBeNull().Run.ShouldNotBeNull().Generator.ShouldBe("import:rules");
+        session.Active.ShouldNotBeNull().Run.ShouldNotBeNull().Generator.ShouldBe("import:rules");
         var still = session.LayerProblems.OfType<OriginalsStillActive>().ShouldHaveSingleItem();
         (still.Layer, still.Files.Single(), still.Records).ShouldBe(("SkyPatcher", tweaks.Path, 1));
         replay.All.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, added), new Edit(leather.FormKey, ownAdded)], ignoreOrder: true);

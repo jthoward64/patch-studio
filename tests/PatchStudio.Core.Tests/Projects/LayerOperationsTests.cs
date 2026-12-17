@@ -9,48 +9,58 @@ namespace PatchStudio.Core.Tests.Projects;
 
 public sealed class LayerOperationsTests
 {
-    // a, then a folder holding b and c, then d; b active
+    // a, then a folder holding b and c, then d
     private static readonly Project Stacked = new(
         "P", null, [.. new[] { "a", "b", "c", "d" }.Select(id => new RulesLayer(id, id.ToUpperInvariant(), EspWriter.Id))],
-        [new LayerItem("a"), new FolderItem("f", "F", [new LayerItem("b"), new LayerItem("c", Enabled: false)]), new LayerItem("d")], "b");
+        [new LayerItem("a"), new FolderItem("f", "F", [new LayerItem("b"), new LayerItem("c", Enabled: false)]), new LayerItem("d")]);
 
     private static string Order(Project project) => string.Join(",", StackOrder.Layers(project.Stack).Select(l => l.Enabled ? l.Layer : $"({l.Layer})"));
 
     [Fact]
     public void ANewLayerGoesDirectlyAboveTheActiveOneOfItsTargetInItsFolderElseAboveTheHighestOfItsTargetElseOnTop()
     {
-        var added = LayerOperations.Add(Stacked, new RulesLayer("e", "E", EspWriter.Id));
+        var added = LayerOperations.Add(Stacked, new RulesLayer("e", "E", EspWriter.Id), "b");
 
         Order(added).ShouldBe("a,b,e,(c),d");
         ((FolderItem)added.Stack[1]).Items.Select(i => ((LayerItem)i).Layer).ShouldBe(["b", "e", "c"]);
-        added.ActiveLayer.ShouldBe("e");
-        Order(LayerOperations.Add(Stacked with { ActiveLayer = null }, new RulesLayer("e", "E", EspWriter.Id))).ShouldBe("a,b,(c),d,e");
-        var kid = LayerOperations.Add(Stacked, new RulesLayer("k", "K", "kid"));
+        Order(LayerOperations.Add(Stacked, new RulesLayer("e", "E", EspWriter.Id), null)).ShouldBe("a,b,(c),d,e");
+        var kid = LayerOperations.Add(Stacked, new RulesLayer("k", "K", "kid"), "b");
         Order(kid).ShouldBe("a,b,(c),d,k");
-        Order(LayerOperations.Add(kid with { ActiveLayer = "a" }, new RulesLayer("l", "L", "kid"))).ShouldBe("a,b,(c),d,k,l");
-        var below = kid with { Stack = [new LayerItem("k"), .. Stacked.Stack], ActiveLayer = "a" };
-        Order(LayerOperations.Add(below, new RulesLayer("l", "L", "kid"))).ShouldBe("k,l,a,b,(c),d");
+        Order(LayerOperations.Add(kid, new RulesLayer("l", "L", "kid"), "a")).ShouldBe("a,b,(c),d,k,l");
+        var below = kid with { Stack = [new LayerItem("k"), .. Stacked.Stack] };
+        Order(LayerOperations.Add(below, new RulesLayer("l", "L", "kid"), "a")).ShouldBe("k,l,a,b,(c),d");
     }
 
     [Fact]
     public void TheProjectInGameOrderHasEveryLayerAPluginHoldsBelowEveryLayerAFrameworkAppliesWhereverTheStackPutsThem()
     {
-        var mixed = LayerOperations.Add(Stacked, new RulesLayer("k", "K", "kid")) with { Stack = [new LayerItem("k"), .. Stacked.Stack] };
+        var mixed = LayerOperations.Add(Stacked, new RulesLayer("k", "K", "kid"), "b") with { Stack = [new LayerItem("k"), .. Stacked.Stack] };
 
         mixed.Enabled(TestOrder.Plain).Select(l => l.Id).ShouldBe(["a", "b", "d", "k"]);
         Order(LayerOperations.Through(mixed, "b", TestOrder.Plain)).ShouldBe("(k),a,b,(c),(d)");
     }
 
     [Fact]
-    public void DeletingTheActiveLayerMakesTheOneBelowItActiveAndTheLowestWhenThereIsNone()
+    public void AnActiveLayerDeletedGivesWayToTheOneBelowItAndToTheLowestWhenThereIsNone()
     {
         var deleted = LayerOperations.Delete(Stacked, "b");
 
         Order(deleted).ShouldBe("a,(c),d");
         deleted.Layers.Select(l => l.Id).ShouldBe(["a", "c", "d"]);
-        deleted.ActiveLayer.ShouldBe("a");
-        LayerOperations.Delete(Stacked with { ActiveLayer = "a" }, "a").ActiveLayer.ShouldBe("b");
-        LayerOperations.Delete(Stacked, "d").ActiveLayer.ShouldBe("b");
+        LayerOperations.StillActive("b", Stacked, deleted).ShouldBe("a");
+        LayerOperations.StillActive("a", Stacked, LayerOperations.Delete(Stacked, "a")).ShouldBe("b");
+        LayerOperations.StillActive("b", Stacked, LayerOperations.Delete(Stacked, "d")).ShouldBe("b");
+        LayerOperations.StillActive("b", Stacked, Stacked with { Layers = [], Stack = [] }).ShouldBeNull();
+    }
+
+    [Fact]
+    public void AProjectOpensWithItsTopmostLayerMadeByHandActiveElseItsTopmost()
+    {
+        static RulesLayer Built(RulesLayer layer) => layer with { Outfits = OutfitChoices.None };
+
+        LayerOperations.FirstActive(Stacked).ShouldBe("d");
+        LayerOperations.FirstActive(Stacked with { Layers = [.. Stacked.Layers.Select(l => l.Id == "d" ? Built(l) : l)] }).ShouldBe("c");
+        LayerOperations.FirstActive(Stacked with { Layers = [.. Stacked.Layers.Select(Built)] }).ShouldBe("d");
     }
 
     [Fact]
@@ -65,11 +75,10 @@ public sealed class LayerOperationsTests
     }
 
     [Fact]
-    public void EnablingRenamingActivatingAndTheStackThroughALayer()
+    public void EnablingRenamingAndTheStackThroughALayer()
     {
         Order(LayerOperations.SetEnabled(Stacked, "c", true)).ShouldBe("a,b,c,d");
         LayerOperations.Rename(Stacked, "d", "Top").Layers.Single(l => l.Id == "d").Name.ShouldBe("Top");
-        LayerOperations.Activate(Stacked, "d").ActiveLayer.ShouldBe("d");
         Order(LayerOperations.Through(Stacked, "b", TestOrder.Plain)).ShouldBe("a,b,(c),(d)");
         LayerOperations.NewId(Stacked).ShouldBe("5");
         LayerOperations.NewId(Stacked with { Layers = [new RulesLayer("1", "1", EspWriter.Id)] }).ShouldBe("2");
@@ -82,7 +91,7 @@ public sealed class LayerOperationsTests
         var mixed = new Project(
             "P", null,
             [new RulesLayer("a", "A", EspWriter.Id), new RulesLayer("k", "K", "kid"), new RulesLayer("b", "B", EspWriter.Id), new RulesLayer("l", "L", "kid"), new RulesLayer("c", "C", EspWriter.Id)],
-            [new LayerItem("a"), new LayerItem("k"), new LayerItem("b"), new LayerItem("l"), new LayerItem("c")], "a");
+            [new LayerItem("a"), new LayerItem("k"), new LayerItem("b"), new LayerItem("l"), new LayerItem("c")]);
 
         Order(LayerOperations.MoveWithin(mixed, "a", 1)).ShouldBe("k,b,a,l,c");
         Order(LayerOperations.MoveWithin(mixed, "k", 1)).ShouldBe("a,b,l,k,c");

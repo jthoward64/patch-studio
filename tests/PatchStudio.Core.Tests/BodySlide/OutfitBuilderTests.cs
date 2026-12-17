@@ -265,7 +265,7 @@ public sealed class OutfitBuilderTests : IDisposable
     private static void Choose(ProjectSession session, OutfitChoices choices) => session.Edit(p => LayerOperations.Choose(p, "b", choices));
 
     private ProjectSession Open(OutfitChoices choices) =>
-        new(_mods.Load(), new Project("P", null, [new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("b")], "b"), []) { Folder = _mods.Tree.Path("project") };
+        new(_mods.Load(), new Project("P", null, [new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("b")]), []) { Folder = _mods.Tree.Path("project") };
 
     private OutfitBuilder Builder(ProjectSession session) => new(session, Program, _mods.Tree.Path("cache"));
 

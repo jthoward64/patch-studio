@@ -39,7 +39,7 @@ public sealed class ExportViewModelTests
         Plate(game);
         var session = Open(game);
         session.Generate("files", RunFiles.Step(RunFiles.Made(game.Tree.Path("layers"), ("meshes/a.nif", "a"), ("meshes/b.nif", "b"))));
-        session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        session.Activate(Project.FirstLayer);
         session.Generate("same", RunFiles.Step(RunFiles.Made(game.Tree.Path("layers"), ("Meshes/A.nif", "other"))));
         var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
         var canExport = false;

@@ -288,18 +288,23 @@ public sealed class MeshPatcherTests : IDisposable
 
     private ProjectSession Open(params ProjectAction[] below) => Open("+Mod\n", MeshPatching.Default, below);
 
-    private ProjectSession Open(string modList, MeshPatching patching, params ProjectAction[] below) => new(
-        _mods.Load(modList),
-        new Project(
-            "P", null,
-            [
-                new RulesLayer("r", "Records", EspWriter.Id) { Rules = [.. below.OfType<AddRule>().Select(a => a.Rule)] },
-                new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = new() { Preset = new("Slim.xml", "Slim"), Outfits = new HashSet<OutfitId> { Dress } } },
-                new RulesLayer("m", "Meshes", EspWriter.Id) { Patching = patching },
-            ],
-            [new LayerItem("r"), new LayerItem("b"), new LayerItem("m")], "m"),
-        [])
-    { Folder = Tree.Path("project") };
+    private ProjectSession Open(string modList, MeshPatching patching, params ProjectAction[] below)
+    {
+        var session = new ProjectSession(
+            _mods.Load(modList),
+            new Project(
+                "P", null,
+                [
+                    new RulesLayer("r", "Records", EspWriter.Id) { Rules = [.. below.OfType<AddRule>().Select(a => a.Rule)] },
+                    new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = new() { Preset = new("Slim.xml", "Slim"), Outfits = new HashSet<OutfitId> { Dress } } },
+                    new RulesLayer("m", "Meshes", EspWriter.Id) { Patching = patching },
+                ],
+                [new LayerItem("r"), new LayerItem("b"), new LayerItem("m")]),
+            [])
+        { Folder = Tree.Path("project") };
+        session.Activate("m");
+        return session;
+    }
 
     private MeshPatcher Patcher(ProjectSession session) =>
         new(session, PgPatcherProgram.Find([Tree.Path("apps")])!, BodySlide, Tree.Path("pg"), Tree.Path("cache"), f => new ShellHost(f));

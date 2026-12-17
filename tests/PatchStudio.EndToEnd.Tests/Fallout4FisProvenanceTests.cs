@@ -57,7 +57,7 @@ public sealed class Fallout4FisProvenanceTests
     {
         using var setup = new Setup();
         setup.Generate(setup.Run(null));
-        setup.Session.Edit(p => LayerOperations.Add(p, new RulesLayer("top", "Top", EspWriter.Id)));
+        setup.Session.AddLayer(_ => new RulesLayer("top", "Top", EspWriter.Id));
         setup.Session.Do([new ApplyTrait("fis:HolotapeT", [setup.Tape])]).Problems.ShouldBeEmpty();
         setup.Name().ShouldBe("[HolotapeT] Patrol Log");
 

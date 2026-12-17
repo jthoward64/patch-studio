@@ -32,8 +32,7 @@ internal sealed class PandoraRunner(
     {
         if (await ChosenAsync(null).ConfigureAwait(true) is { } patching)
         {
-            await change((s, p) => s.Edit(
-                project => LayerOperations.Add(project, new RulesLayer(LayerOperations.NewId(project), "Pandora", EspWriter.Id) { Behaviors = patching }), p)).ConfigureAwait(true);
+            await change((s, p) => s.AddLayer(id => new RulesLayer(id, "Pandora", EspWriter.Id) { Behaviors = patching }, p)).ConfigureAwait(true);
         }
     }
 

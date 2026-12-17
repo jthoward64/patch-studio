@@ -141,7 +141,7 @@ public sealed class BehaviorPatcherTests : IDisposable
     private GameData Load(string modList) => GameData.Load(TestAmethyst.Profile(_tree, modList));
 
     private ProjectSession Open(BehaviorPatching patching, Project? project = null) => new(
-        Load("+Mod\n"), project ?? new Project("P", null, [new RulesLayer("m", "Behaviors", EspWriter.Id) { Behaviors = patching }], [new LayerItem("m")], "m"), [])
+        Load("+Mod\n"), project ?? new Project("P", null, [new RulesLayer("m", "Behaviors", EspWriter.Id) { Behaviors = patching }], [new LayerItem("m")]), [])
     { Folder = _tree.Path("project"), BuiltFolder = Directory.Exists(Mod) ? Mod : null };
 
     private BehaviorOutcome Run(ProjectSession session)

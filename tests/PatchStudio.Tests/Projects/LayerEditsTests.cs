@@ -83,7 +83,7 @@ public sealed class LayerEditsTests
         await Rename(project, plate, "High").ConfigureAwait(true);
 
         await Ui.Until(() => Row(project, hand.Id).Unused == Formats.Format(Formats.LayersOverriddenEdits, 1), "the hand layer's name Edit decided again above").ConfigureAwait(true);
-        var above = project.Session!.Project.ActiveLayer!;
+        var above = project.Session!.ActiveLayer!;
         Row(project, above).HasUnused.ShouldBeFalse();
 
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
@@ -138,7 +138,7 @@ public sealed class LayerEditsTests
         await Rename(project, plate, "Low").ConfigureAwait(true);
         await project.Layers.Add.Execute(project.Layers.Targets[0]).ToTask().ConfigureAwait(true);
         var session = project.Session!;
-        var above = session.Project.ActiveLayer!;
+        var above = session.ActiveLayer!;
 
         var step = ManualEdits.SetName(session.Contexts(session.Records.Kind("Armor"), [project.Records!.Rows.Single().Record]), session.Hand, "High", session.Writers);
         await project.Act.Execute(step.Actions).ToTask().ConfigureAwait(true);

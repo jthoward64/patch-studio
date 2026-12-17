@@ -64,7 +64,7 @@ public sealed class ProjectFolderTests
         ];
         var project = new Project(
             "Armor & <Co>", new ModlistIdentity(Mutagen.Bethesda.GameRelease.SkyrimSE, ModlistManager.Mo2, "Default", "Skyrim Main", "Skyrim: Main"),
-            layers, [new LayerItem("a1"), new FolderItem("f", "Rules", [new LayerItem("k2"), new LayerItem("off", Enabled: false)])], "k2")
+            layers, [new LayerItem("a1"), new FolderItem("f", "Rules", [new LayerItem("k2"), new LayerItem("off", Enabled: false)])])
         {
             OutputNames = new Dictionary<string, string> { [EspWriter.Id] = "Armor Patch", ["kid"] = "Armor" },
             LowerRange = false,
@@ -86,12 +86,10 @@ public sealed class ProjectFolderTests
         loaded.Project.Dismissals.Keys.ShouldBe([Cuirass, Boots], ignoreOrder: true);
         loaded.Project.Dismissals[Boots].ShouldBe(["outfit:AND_Thong"]);
         loaded.Project.Enabled(TestOrder.Plain).Select(l => l.Id).ShouldBe(["a1", "k2"]);
-        loaded.Project.Active.ShouldNotBeNull().Target.ShouldBe("kid");
         Project[] different =
         [
             project with { Name = "Other" },
             project with { Modlist = null },
-            project with { ActiveLayer = "a1" },
             project with { LowerRange = null },
             project with { PluginsOnly = false },
             project with { OutputNames = new Dictionary<string, string>() },
@@ -123,7 +121,7 @@ public sealed class ProjectFolderTests
             new RulesLayer("r1", "Rate", EspWriter.Id, content, [new CreateRecord("Keyword", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Rated")]) { Run = run },
             new RulesLayer("r2", "Rate again", EspWriter.Id, content, [new CreateRecord("Keyword", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Rated")]) { Run = run with { Ran = run.Ran.AddHours(1), AllRecords = true, Unfollowed = new HashSet<string> { "Survival", "Item type" } } },
         ];
-        var project = new Project("Runs", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "hand");
+        var project = new Project("Runs", null, layers, [.. layers.Select(l => new LayerItem(l.Id))]);
 
         ProjectFolder.Save(path, project);
 
@@ -214,7 +212,7 @@ public sealed class ProjectFolderTests
     {
         using var tree = new TempTree();
         var path = tree.Path("P");
-        var two = new Project("P", null, [new RulesLayer("a", "A", EspWriter.Id), new RulesLayer("b", "B", "kid")], [new LayerItem("a"), new LayerItem("b")], "a");
+        var two = new Project("P", null, [new RulesLayer("a", "A", EspWriter.Id), new RulesLayer("b", "B", "kid")], [new LayerItem("a"), new LayerItem("b")]);
 
         ProjectFolder.Save(path, two);
         Directory.GetFiles(tree.Path("P/layers")).Select(Path.GetFileName).ShouldBe(["a.xml", "b.xml"], ignoreOrder: true);
@@ -268,7 +266,7 @@ public sealed class ProjectFolderTests
     public void AProjectsZipUnpacksIntoANewFolderAsTheSameProjectButNotIntoOneHoldingOtherFiles()
     {
         using var tree = new TempTree();
-        var project = new Project("Zipped", null, [new RulesLayer("a", "A", "kid", [Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(Heavy))))], [new CreateRecord("Location", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Den")])], [new LayerItem("a")], "a")
+        var project = new Project("Zipped", null, [new RulesLayer("a", "A", "kid", [Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(Heavy))))], [new CreateRecord("Location", FormKey.Factory("000800:PatchStudioProject.esp"), "PS_Den")])], [new LayerItem("a")])
         {
             Ids = new IdRegistry(new Dictionary<uint, PartId> { [0x800] = new(0, 0x801) }, new Dictionary<string, PartId> { ["PS_Tag"] = new(1, 0x802) }),
         };

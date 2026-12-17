@@ -53,11 +53,11 @@ internal sealed class LayerOfferViewModel : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>The project with the chosen layer active, added first when new.</summary>
-    public Project Apply(Project project) => Selected switch
+    /// <summary>Makes the chosen layer active, added first when new.</summary>
+    public ReplayResult Apply(ProjectSession session, IProgress<ChangeProgress> progress) => Selected switch
     {
-        { Layer: { } layer } => LayerOperations.Activate(project, layer),
-        { Target: { } target } => LayerOperations.Add(project, new RulesLayer(LayerOperations.NewId(project), WriterText.Name(target), target.Id)),
-        _ => project,
+        { Layer: { } layer } => session.Activate(layer, progress),
+        { Target: { } target } => session.AddLayer(id => new RulesLayer(id, WriterText.Name(target), target.Id), progress),
+        _ => session.Replay,
     };
 }

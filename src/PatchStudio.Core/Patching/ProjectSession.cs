@@ -116,7 +116,7 @@ public sealed class ProjectSession
     public ProjectSession(
         GameData data, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null,
         IProgress<RuntimeWork?>? working = null, InstalledOutput? output = null)
-        : this(new Opening([.. patchers], options ?? SessionOptions.Default, working), data, output, new(project, [], []), progress)
+        : this(new Opening([.. patchers], options ?? SessionOptions.Default, working), data, output, new(project, LayerOperations.FirstActive(project), [], []), progress)
     {
     }
 
@@ -295,7 +295,7 @@ public sealed class ProjectSession
             ask.Running ? new RunRecords(state.Project, Modlist.Release, again) : null, cancel);
         // a patcher reads files through its own modlist whenever it likes, so every file the run's patchers have read counts
         List<FileReads> files = [recorder.Read, .. ask.Recipes.Select(r => r.Patcher.Id).Distinct().Select(state.Frameworks.Patchers.ReadBy).OfType<FileReads>()];
-        var counted = Counted(state.Project, state.Frameworks.Order, again);
+        var counted = Counted(state, again);
         var types = Types(recorder.Types, again is null ? null : state.Project.Layers.FirstOrDefault(l => l.Id == again)?.Run?.Inputs.Below);
         return run with
         {
@@ -312,7 +312,7 @@ public sealed class ProjectSession
         before is { Types: null } ? null : new HashSet<string>(before?.Types is { } was ? read.Concat(was) : read, StringComparer.Ordinal);
 
     // the enabled layers a run counts, in game order
-    private static List<string> Counted(Project project, LayerOrder order, string? again) => [.. LayerOperations.ReadBy(project, again, order).Enabled(order).Select(l => l.Id)];
+    private static List<string> Counted(SessionState state, string? again) => [.. LayerOperations.ReadBy(state.Project, again, state.ActiveLayer, state.Frameworks.Order).Enabled(state.Frameworks.Order).Select(l => l.Id)];
 
     private BelowInputs BelowOf(SessionState state, IReadOnlyList<string> layers, IReadOnlySet<string>? types) =>
         new(types, InputFingerprints.PluginsRead(Modlist.Data), state.Frameworks.RuleFilesPrint(types), state.Replay.LayerPrints.Below(layers, types));
@@ -394,7 +394,7 @@ public sealed class ProjectSession
         [
             .. GeneratorOf(run).Version(run) != run.Version ? [StaleReason.Generator] : Array.Empty<StaleReason>(),
             .. below is not null && InputFingerprints.PluginsNow(Modlist.Data) != below.Plugins ? [StaleReason.LoadOrder] : Array.Empty<StaleReason>(),
-            .. below is not null && state.Replay.LayerPrints.Below(Counted(state.Project, state.Frameworks.Order, layer), below.Types) != below.Layers ? [StaleReason.Records] : Array.Empty<StaleReason>(),
+            .. below is not null && state.Replay.LayerPrints.Below(Counted(state, layer), below.Types) != below.Layers ? [StaleReason.Records] : Array.Empty<StaleReason>(),
             .. frameworks || files ? [StaleReason.Files] : Array.Empty<StaleReason>(),
         ];
         return new Staleness(reasons);
@@ -420,7 +420,7 @@ public sealed class ProjectSession
         record.ModKey == ProjectRecords.Plugin ? _records.Known(record)?.RecordType is not { } type || type == recordType : Modlist.IsRecordType(record, recordType) != false;
 
     // the layers a run counts: those below the layer run again, or for a new run those through the active one
-    private LayersBelow Counting(SessionState state, string? again) => _history.Below(state, LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order));
+    private LayersBelow Counting(SessionState state, string? again) => _history.Below(state, LayerOperations.ReadBy(state.Project, again, state.ActiveLayer, state.Frameworks.Order));
 
     /// <summary>What made a generated layer's run.</summary>
     public IGenerator GeneratorOf(LayerRun run)
@@ -482,7 +482,7 @@ public sealed class ProjectSession
     public RunInputs NewLayerInputs(string? again = null)
     {
         var state = _history.State;
-        return RunInputs.None with { Below = BelowOf(state, Counted(state.Project, state.Frameworks.Order, again), null) };
+        return RunInputs.None with { Below = BelowOf(state, Counted(state, again), null) };
     }
 
     /// <summary>Another once the Edits of the layers a layer reads change on records of some types.</summary>
@@ -491,7 +491,7 @@ public sealed class ProjectSession
     internal string EditsBelow(string again, IReadOnlySet<string> types)
     {
         var state = _history.State;
-        return state.Replay.LayerPrints.Below(Counted(state.Project, state.Frameworks.Order, again), types);
+        return state.Replay.LayerPrints.Below(Counted(state, again), types);
     }
 
     /// <summary>The enabled Plugin layers a layer reads, written in memory as one plugin, as a Synthesis patcher starts from them.</summary>
@@ -501,7 +501,7 @@ public sealed class ProjectSession
     {
         var state = _history.State;
         var order = state.Frameworks.Order;
-        var read = own && again is not null ? LayerOperations.Through(state.Project, again, order) : LayerOperations.ReadBy(state.Project, again, order);
+        var read = own && again is not null ? LayerOperations.Through(state.Project, again, order) : LayerOperations.ReadBy(state.Project, again, state.ActiveLayer, order);
         var layers = read.Enabled(order).Select(l => l.Id).Select(id => state.Project.Layers.First(l => l.Id == id)).Where(l => l.Framework is null).ToList();
         var plugin = layers.Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
         return _export.PluginOf(
@@ -514,12 +514,12 @@ public sealed class ProjectSession
     public IReadOnlyList<LayerFiles> FilesBelow(string? again = null) => FilesBelow(_history.State, again);
 
     private IReadOnlyList<LayerFiles> FilesBelow(SessionState state, string? again) =>
-        [.. LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order).Enabled(state.Frameworks.Order).Select(FilesOf).Where(f => f.Count > 0)];
+        [.. LayerOperations.ReadBy(state.Project, again, state.ActiveLayer, state.Frameworks.Order).Enabled(state.Frameworks.Order).Select(FilesOf).Where(f => f.Count > 0)];
 
     // PGPatcher takes over files of outfits below and has missing ones built, so whether those are in the mod tells nothing
     private IReadOnlyList<LayerFiles> InputsBelow(SessionState state, string? again) =>
         state.Project.Layers.FirstOrDefault(l => l.Id == again) is { Patching: not null }
-            ? [.. LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order).Enabled(state.Frameworks.Order).Where(l => l.Outfits is null).Select(FilesOf).Where(f => f.Count > 0)]
+            ? [.. LayerOperations.ReadBy(state.Project, again, state.ActiveLayer, state.Frameworks.Order).Enabled(state.Frameworks.Order).Where(l => l.Outfits is null).Select(FilesOf).Where(f => f.Count > 0)]
             : FilesBelow(state, again);
 
     /// <summary>Inputs of reading these files and folders as the modlist and the layers below leave them.</summary>
@@ -742,6 +742,18 @@ public sealed class ProjectSession
 
     /// <summary>Makes the project what the change leaves, as one undo step: a layer operation of <see cref="LayerOperations"/>, say.</summary>
     public ReplayResult Edit(Func<Project, Project> change, IProgress<ChangeProgress>? progress = null) => _history.Edit(change, progress);
+
+    /// <inheritdoc cref="SessionHistory.AddLayer"/>
+    public ReplayResult AddLayer(Func<string, RulesLayer> make, IProgress<ChangeProgress>? progress = null) => _history.AddLayer(make, progress);
+
+    /// <inheritdoc cref="SessionHistory.Activate"/>
+    public ReplayResult Activate(string layer, IProgress<ChangeProgress>? progress = null) => _history.Activate(layer, progress);
+
+    /// <summary>The ID of the layer edits go into; null when the project has no layers.</summary>
+    public string? ActiveLayer => _history.State.ActiveLayer;
+
+    /// <summary>The layer edits go into.</summary>
+    public RulesLayer? Active => _history.State.Active;
 
     /// <summary>Puts what a run or an import gave into a new generated layer, as <see cref="SessionHistory.Generate"/> does.</summary>
     /// <param name="id">The new layer's ID.</param>

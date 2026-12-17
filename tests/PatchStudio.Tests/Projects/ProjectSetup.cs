@@ -28,14 +28,15 @@ internal static class ProjectSetup
     /// <param name="path">The project file, as though saved; null for a project never saved.</param>
     /// <param name="leftOff">Where the user left off in each project; a new folder when null.</param>
     /// <param name="runs">What each type of Recipe run was last run with; none, in a new file, when null.</param>
+    /// <param name="project">The project; a new one when null.</param>
     public static ProjectViewModel Open(
         Modlist modlist, string? layouts = null, SessionOptions? options = null, string? kind = "Armor", IReadOnlyList<IPatcher>? patchers = null, bool readOnly = false,
         SavedFilters? filters = null, UserPresets? presets = null, string? path = null, LeftOffFiles? leftOff = null,
-        RunSettings? runs = null)
+        RunSettings? runs = null, Project? project = null)
     {
         options ??= SessionOptions.Default;
-        var project = new ProjectViewModel(
-            path, Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test")), readOnly, modlist, patchers ?? BuiltPatchers.All,
+        var opened = new ProjectViewModel(
+            path, project ?? Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test")), readOnly, modlist, patchers ?? BuiltPatchers.All,
             options with { Layers = options.Layers ?? Path.Combine(Path.GetTempPath(), "patchstudio-layers-" + Guid.NewGuid().ToString("N")) },
             new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
             filters ?? SavedFilters.Load(Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml")),
@@ -43,15 +44,15 @@ internal static class ProjectSetup
             runs ?? RunSettings.Load(Path.Combine(Path.GetTempPath(), "patchstudio-runs-" + Guid.NewGuid().ToString("N"), "runs.xml")),
             leftOff ?? new LeftOffFiles(Path.Combine(Path.GetTempPath(), "patchstudio-leftoff-" + Guid.NewGuid().ToString("N"))),
             () => MaleFemaleGender.Male);
-        project.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
-        project.AskFollowOns.RegisterHandler(context => context.SetOutput(true));
-        project.AskRerunKeep.RegisterHandler(context => context.SetOutput(true));
-        project.ShowNotice.RegisterHandler(context => context.SetOutput(System.Reactive.Unit.Default));
+        opened.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
+        opened.AskFollowOns.RegisterHandler(context => context.SetOutput(true));
+        opened.AskRerunKeep.RegisterHandler(context => context.SetOutput(true));
+        opened.ShowNotice.RegisterHandler(context => context.SetOutput(System.Reactive.Unit.Default));
         if (kind is not null)
         {
-            PickKind(project, kind);
+            PickKind(opened, kind);
         }
-        return project;
+        return opened;
     }
 
     /// <summary>Picks a record type once the project offers its types, as a user picks one, unless one is picked by then.</summary>

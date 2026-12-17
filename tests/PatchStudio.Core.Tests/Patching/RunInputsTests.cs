@@ -34,7 +34,7 @@ public sealed class RunInputsTests
 
         using var tree = new TempTree();
         var layer = new RulesLayer("r", "Run", EspWriter.Id, [], []) { Run = new LayerRun("t", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = inputs } };
-        ProjectFolder.Save(tree.Path("P"), new Project("P", null, [layer], [new LayerItem("r")], "r"));
+        ProjectFolder.Save(tree.Path("P"), new Project("P", null, [layer], [new LayerItem("r")]));
         var content = Directory.GetFiles(tree.Path("P/runs"), "*.xml").Single();
         XDocument.Load(content).Root!.Elements().Single(e => e.Name.LocalName == "inputs").Attribute("types")!.Value.ShouldBe("Armor,ConstructibleObject");
         ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single().Run!.Inputs.SameAs(inputs).ShouldBeTrue();
@@ -48,7 +48,7 @@ public sealed class RunInputsTests
         setup.Session.StalenessOf("run").Stale.ShouldBeFalse();
         var before = setup.Session.Project.Layers.Single(l => l.Id == "run");
 
-        setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        setup.Session.Activate(Project.FirstLayer);
         setup.Session.Do([new AddRule(new Edit(setup.Cuirass, new SetField(RecordField.Weight, 3)))]);
 
         setup.Session.StalenessOf("run").Reasons.ShouldBe([StaleReason.Records]);
@@ -109,7 +109,7 @@ public sealed class RunInputsTests
     {
         using var setup = new Setup();
         setup.Generate("run", setup.Run(null, setup.Cuirass, setup.Helmet));
-        setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        setup.Session.Activate(Project.FirstLayer);
 
         setup.Session.Do([new AddRule(new Edit(setup.Boots, new SetName("Read")))]);
 
@@ -136,7 +136,7 @@ public sealed class RunInputsTests
         setup.Generate("armor", setup.Run(null, setup.Cuirass));
         setup.Reading.Crafting = true;
         setup.Generate("crafting", setup.Run(null, setup.Cuirass));
-        setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        setup.Session.Activate(Project.FirstLayer);
 
         setup.Session.Do([new AddRule(new Edit(setup.Sword, new SetName("Blade")))]);
 
@@ -156,7 +156,7 @@ public sealed class RunInputsTests
         using var setup = new Setup();
         var session = setup.Session;
         session.Do([new AddRule(new Edit(setup.Cuirass, new SetField(RecordField.Weight, 3)))]);
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer("2", "Two", EspWriter.Id)));
+        session.AddLayer(_ => new RulesLayer("2", "Two", EspWriter.Id));
         session.Do([new AddRule(new Edit(setup.Cuirass, new SetName("Two")))]);
         setup.Generate("run", setup.Run(null, setup.Cuirass));
         bool Stale() => session.StalenessOf("run").Stale;
@@ -177,7 +177,7 @@ public sealed class RunInputsTests
         session.Undo();
         Stale().ShouldBeFalse();
 
-        session.Edit(p => LayerOperations.Activate(p, "2"));
+        session.Activate("2");
         session.Do([new AddRule(new Edit(setup.Cuirass, new SetField(RecordField.Value, 9)))]);
         Stale().ShouldBeTrue();
         session.Undo();
@@ -207,7 +207,7 @@ public sealed class RunInputsTests
         session.Generate("run", new GeneratedStep("Run", EspWriter.Id, made, []));
         session.StalenessOf("run").Stale.ShouldBeFalse();
 
-        session.Edit(p => LayerOperations.Add(p, new RulesLayer("above", "Above", EspWriter.Id)));
+        session.AddLayer(_ => new RulesLayer("above", "Above", EspWriter.Id));
         session.Do([new ApplyTrait("tags:chem", [cuirass.FormKey])]);
 
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldBe([new SetName("[Chem]")]);
@@ -221,7 +221,7 @@ public sealed class RunInputsTests
         setup.Session.Generate("synth", new GeneratedStep(
             "Synth", EspWriter.Id, new LayerRun("synthesis:x", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = setup.Session.NewLayerInputs() }, []));
         setup.Session.StalenessOf("synth").Stale.ShouldBeFalse();
-        setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        setup.Session.Activate(Project.FirstLayer);
 
         setup.Session.Do([new AddRule(new Edit(setup.Sword, new SetName("Blade")))]);
 
@@ -236,7 +236,7 @@ public sealed class RunInputsTests
         setup.Generate("run", setup.Run(null, setup.Cuirass));
         var imported = LayerRun.Imported("import:rules", new Dictionary<string, object>()) with { Inputs = setup.Session.FileInputs(["meshes/armory/cuirass.nif"]) };
         setup.Session.Generate("import", new GeneratedStep("Import", EspWriter.Id, imported, []));
-        setup.Session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
+        setup.Session.Activate(Project.FirstLayer);
         setup.Session.Do([new AddRule(new Edit(setup.Sword, new SetName("Blade")))]);
         setup.Session.StalenessOf("import").Stale.ShouldBeFalse();
         using var tree = new TempTree();

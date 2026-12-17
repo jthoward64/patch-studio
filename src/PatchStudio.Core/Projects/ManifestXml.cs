@@ -13,7 +13,6 @@ internal static class ManifestXml
         Name("project"),
         new XAttribute("id", project.Id),
         new XAttribute("name", project.Name),
-        project.ActiveLayer is { } active ? new XAttribute("activeLayer", active) : null,
         project.LowerRange is { } lower ? new XAttribute("lowerRange", lower) : null,
         project.PluginsOnly ? new XAttribute("pluginsOnly", true) : null,
         project.Modlist is { } modlist ? ModlistIdentityXml.ToXml(modlist) : null,
@@ -48,8 +47,7 @@ internal static class ManifestXml
             (string?)root.Attribute("name") ?? fallbackName,
             modlist,
             [],
-            root.Element(Name("stack")) is { } stack ? StackXml.FromXml(stack) : [],
-            (string?)root.Attribute("activeLayer"))
+            root.Element(Name("stack")) is { } stack ? StackXml.FromXml(stack) : [])
         {
             Id = (Guid)root.Attribute("id")!,
             OutputNames = outputs,

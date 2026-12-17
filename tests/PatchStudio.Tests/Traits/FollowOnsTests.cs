@@ -36,7 +36,7 @@ public sealed class FollowOnsTests
         await Ui.Until(() => project.Session!.Replay.Traits.GetValueOrDefault(fixture.Armor)?.Count == 3, "the chain applied").ConfigureAwait(true);
         asked.ShouldBe([[Group("Sturdiness")], [Group("Toughness")]]);
         fixture.Asked.ShouldBe(once);
-        project.Session!.Project.Active!.Run!.Unfollowed.ShouldBeEmpty();
+        project.Session!.Active!.Run!.Unfollowed.ShouldBeEmpty();
     });
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class FollowOnsTests
         project.Session!.Replay.Traits[fixture.Armor].Keys.ShouldBe(["c:heavy"]);
         asked.ShouldBe([[Group("Sturdiness")]]);
         fixture.Asked.ShouldBeGreaterThan(once);
-        project.Session.Project.Active!.Run!.Unfollowed.ShouldBe(["Sturdiness"]);
+        project.Session.Active!.Run!.Unfollowed.ShouldBe(["Sturdiness"]);
     });
 
     [Fact]
@@ -106,7 +106,7 @@ public sealed class FollowOnsTests
         });
         await RunChain(project).ConfigureAwait(true);
         await Ui.Until(() => session.Replay.Traits.ContainsKey(fixture.Armor), "the run's Trait").ConfigureAwait(true);
-        var made = session.Project.Active!;
+        var made = session.Active!;
         await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.Reruns), "the run's row").ConfigureAwait(true);
         var row = project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.Id == made.Id);
         asked.Clear();

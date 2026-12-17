@@ -30,7 +30,7 @@ public sealed class ProjectMergeTests
             new RulesLayer("2", "Uses", "kid", [Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(Made)))), Linking(Made)], []),
             new RulesLayer("3", "Left", EspWriter.Id, [Rule.For(new Edit(Cuirass, new SetName("Left")))], []),
         ];
-        var source = new Project("Source", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "1")
+        var source = new Project("Source", null, layers, [.. layers.Select(l => new LayerItem(l.Id))])
         {
             Flags = new Dictionary<FormKey, FlagKind> { [Made] = FlagKind.Suspect },
         };
@@ -70,7 +70,7 @@ public sealed class ProjectMergeTests
                 },
             },
         ];
-        var source = new Project("Source", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "1");
+        var source = new Project("Source", null, layers, [.. layers.Select(l => new LayerItem(l.Id))]);
 
         var merged = ProjectMerge.Merge(Project.Of([new CreateRecord("Keyword", Here, "PS_Here")], "Target"), source, new HashSet<string> { "1", "2" }, GameRelease.SkyrimSE);
 
@@ -97,7 +97,7 @@ public sealed class ProjectMergeTests
                 },
             },
         ];
-        var source = new Project("Source", null, layers, [.. layers.Select(l => new LayerItem(l.Id))], "1");
+        var source = new Project("Source", null, layers, [.. layers.Select(l => new LayerItem(l.Id))]);
         HashSet<string> picked = ["2", "3"];
 
         var empty = ProjectMerge.Merge(Project.New("Target", null), source, picked, GameRelease.SkyrimSE);

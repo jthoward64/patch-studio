@@ -9,7 +9,8 @@ using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects;
 
-/// <summary>The project's layers by section; a layer is dragged by its handle within its section, and moved with Alt+Up and Alt+Down.</summary>
+/// <summary>The project's layers by section; a layer is dragged by its handle within its section, moved with Alt+Up and Alt+Down, and made active
+/// with a double click.</summary>
 internal sealed partial class LayersView : UserControl
 {
     private static readonly DataFormat<string> Dragged = DataFormat.CreateStringApplicationFormat("PatchStudio.Layer");
@@ -20,6 +21,7 @@ internal sealed partial class LayersView : UserControl
         AddHandler(PointerPressedEvent, Pressed, RoutingStrategies.Tunnel);
         AddHandler(DragDrop.DragOverEvent, Over);
         AddHandler(DragDrop.DropEvent, Dropped);
+        AddHandler(DoubleTappedEvent, DoubleClicked);
         AddHandler(KeyDownEvent, Keyed, RoutingStrategies.Tunnel);
         AddHandler(ContextRequestedEvent, Opening, RoutingStrategies.Tunnel);
     }
@@ -36,6 +38,15 @@ internal sealed partial class LayersView : UserControl
         using var data = new DataTransfer();
         data.Add(DataTransferItem.Create(Dragged, row.Id));
         await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Move).ConfigureAwait(true);
+    }
+
+    private void DoubleClicked(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is Control { DataContext: LayerRow row } source && source.FindAncestorOfType<CheckBox>(includeSelf: true) is null && Layers is { } layers)
+        {
+            layers.Activate.Execute(row).Subscribe();
+            e.Handled = true;
+        }
     }
 
     private void Over(object? sender, DragEventArgs e) =>

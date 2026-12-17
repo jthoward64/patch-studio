@@ -137,7 +137,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, RerunStale.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions, ClearEditsIn.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
-        Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
+        Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, ActivateAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
             canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide, _pgPatcher, _pandora, _lod, _programs);
         if (modlist?.Source.ReadGame() is { } game)
@@ -921,6 +921,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks whether to keep what running a layer again put in it.</summary>
     public Interaction<Confirmation, bool> AskRerunKeep { get; } = new();
 
+    /// <summary>Makes the layer the one edits go into, in a read-only project too, as it changes nothing in it.</summary>
+    public Task ActivateAsync(string layer) => _disposed ? Task.CompletedTask : ApplyAsync((s, p) => s.Activate(layer, p));
+
     /// <summary>Makes the project what the change leaves, as one undo step.</summary>
     public Task EditAsync(Func<Project, Project> change) => ChangeAsync((s, p) => s.Edit(change, p));
 
@@ -987,7 +990,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 return;
             }
             var before = Session!.LatestStep;
-            await ApplyAsync((s, p) => s.Edit(offer.Apply, p)).ConfigureAwait(true);
+            await ApplyAsync(offer.Apply).ConfigureAwait(true);
             await ApplyAsync(change).ConfigureAwait(true);
             Session!.Join(before);
         }

@@ -26,8 +26,11 @@ public sealed class SessionSnapshot
     /// <summary>The project, as it is saved.</summary>
     public Project Project => State.Project;
 
+    /// <summary>The ID of the layer edits go into; null when the project has no layers.</summary>
+    public string? ActiveLayer => State.ActiveLayer;
+
     /// <summary>The project's Edits, with those of the active layer a step into it can change.</summary>
-    public HandEdits Hand => HandEdits.Into(State.Replay, State.Project, State.Frameworks.Order);
+    public HandEdits Hand => HandEdits.Into(State.Replay, State.Project, State.ActiveLayer, State.Frameworks.Order);
 
     /// <summary>Whether the frameworks still read the framework layers as an earlier change left them, their rebuild running.</summary>
     public bool FrameworksPending => State.FrameworksPending;

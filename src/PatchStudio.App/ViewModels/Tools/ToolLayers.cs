@@ -77,6 +77,14 @@ internal sealed class ToolLayers(
         catch (OperationCanceledException)
         {
         }
+        catch (ToolUnavailableException missing)
+        {
+            problems([missing.Message]);
+        }
+        catch (NothingMadeException)
+        {
+            problems([Formats.Format(Formats.ToolNothing, name)]);
+        }
         catch (ToolFailedException failed)
         {
             problems([Formats.Format(Formats.ToolFailed, name, failed.Message), .. Errors(failed.Output)]);

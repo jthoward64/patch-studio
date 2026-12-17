@@ -22,8 +22,10 @@ public sealed class ShellHost(string folder) : IWindowsHost
         ToolProcess.Run(display is null ? made : display.On(made), cancel: cancel);
     }
 
+    public void TellGame(string game, string folder, CancellationToken cancel = default) => File.WriteAllText(Path.Combine(LocalAppData, "game.txt"), $"{game}={folder}");
+
     // a script says itself what the helper would of its windows, and reads what is pressed
-    public ToolCommand Command(string program, IReadOnlyList<string> arguments) => Path.GetFileName(program) == "PatchStudio.Tools.Windows.exe"
+    public ToolCommand Command(string program, IReadOnlyList<string> arguments, params IReadOnlyList<string> folders) => Path.GetFileName(program) == "PatchStudio.Tools.Windows.exe"
         ? new("/bin/sh", arguments, folder) { Environment = new Dictionary<string, string?> { ["PRESSED"] = "1" } }
         : new("/bin/sh", [program, .. arguments], folder);
 }

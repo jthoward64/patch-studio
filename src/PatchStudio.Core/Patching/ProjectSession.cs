@@ -496,13 +496,16 @@ public sealed class ProjectSession
 
     /// <summary>The enabled Plugin layers a layer reads, written in memory as one plugin, as a Synthesis patcher starts from them.</summary>
     /// <param name="again">The layer run again, which reads those below it; null for a new layer, which reads those through the active one.</param>
-    public PluginBelow PluginBelow(string? again = null)
+    /// <param name="own">Whether what the layer run again made counts too.</param>
+    public PluginBelow PluginBelow(string? again = null, bool own = false)
     {
         var state = _history.State;
-        var layers = Counted(state.Project, state.Frameworks.Order, again).Select(id => state.Project.Layers.First(l => l.Id == id)).Where(l => l.Framework is null).ToList();
+        var order = state.Frameworks.Order;
+        var read = own && again is not null ? LayerOperations.Through(state.Project, again, order) : LayerOperations.ReadBy(state.Project, again, order);
+        var layers = read.Enabled(order).Select(l => l.Id).Select(id => state.Project.Layers.First(l => l.Id == id)).Where(l => l.Framework is null).ToList();
         var plugin = layers.Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
         return _export.PluginOf(
-            [.. Counting(state, again).All().Where(e => e.Origin.Own()?.Layer is { } layer && plugin.Contains(layer)).Select(e => e.Edit)],
+            [.. _history.Below(state, read).All().Where(e => e.Origin.Own()?.Layer is { } layer && plugin.Contains(layer)).Select(e => e.Edit)],
             layers.SelectMany(l => l.Created).Select(c => c.Record).ToHashSet());
     }
 

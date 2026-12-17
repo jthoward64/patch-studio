@@ -33,8 +33,9 @@ public sealed class ModlistFolder : IDisposable
     /// <param name="over">Files of layers over the modlist's, lowest first, at their recorded times.</param>
     /// <param name="folder">The run's folder, which holds the mount; the caller removes it.</param>
     /// <param name="copies">An empty folder for the content of files the run writes; the caller removes it.</param>
+    /// <param name="plugins">Plugins beside those, by name in a folder of their own.</param>
     /// <exception cref="MountException">It cannot be mounted.</exception>
-    public static ModlistFolder Mount(GameData data, IEnumerable<PinnedFiles> over, string folder, string copies)
+    public static ModlistFolder Mount(GameData data, IEnumerable<PinnedFiles> over, string folder, string copies, params IEnumerable<string> plugins)
     {
         ArgumentNullException.ThrowIfNull(data);
         List<(string Path, string Real)> modlist =
@@ -46,6 +47,7 @@ public sealed class ModlistFolder : IDisposable
         [
             .. modlist.Select(f => ($"{DataName}/{f.Path}", new FolderFile(f.Real))),
             .. over.SelectMany(l => l.Files).Select(f => ($"{DataName}/{f.Key}", new FolderFile(f.Value.Real, f.Value.File.Written))),
+            .. plugins.Select(p => ($"{DataName}/{Path.GetFileName(p)}", new FolderFile(p))),
         ];
         return Mount(files, [.. modlist.Select(f => f.Real)], folder, copies);
     }

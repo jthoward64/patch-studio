@@ -59,6 +59,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly PgPatcher.PgPatcherRunner _pgPatcher;
     private readonly Pandora.PandoraRunner _pandora;
     private readonly DynDolod.LodRunners _lod;
+    private readonly CustomPrograms.ProgramRunner _programs;
     private readonly BodySlide.BodySlideRunner _bodySlide;
     private readonly Tools.ModlistWatch _watch;
     private readonly IconFiles? _icons;
@@ -109,6 +110,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, _watch, () => Session);
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
+        _programs = new CustomPrograms.ProgramRunner(() => Session, ToolLayers, AskPrograms, () => Programs, ShowProblems);
         AskBodySlide = new(AskProgram, ShowNotice);
         AskPgPatcher = new(AskProgram, ShowNotice);
         BuiltMod = new(ShowProblems);
@@ -136,7 +138,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
-            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide, _pgPatcher, _pandora, _lod);
+            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide, _pgPatcher, _pandora, _lod, _programs);
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -414,6 +416,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         run.Generator == global::PatchStudio.PgPatcher.MeshPatcher.Generator ? PgPatcher.Find()?.Version()
             : run.Generator == global::PatchStudio.DynDolod.LodMaker.Generator ? DynDolod.Find()?.Version()
             : run.Generator == global::PatchStudio.DynDolod.TerrainMaker.Generator ? DynDolod.FindTerrain()?.Version()
+            : run.Generator == PatchStudio.Tools.CustomTool.Made ? Programs.Of(run)?.Version()
             : run.Generator == global::PatchStudio.Pandora.BehaviorPatcher.Generator ? global::PatchStudio.Pandora.BehaviorPatcher.Version
             : global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache);
 
@@ -443,8 +446,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Task<string?> StaleAsync(Func<ProjectSession, string?> find) => Session is { } session ? Task.Run(() => find(session)) : Task.FromResult<string?>(null);
     }
 
+    // one of the user's programs opens its window and can hold work done by hand, so it runs only when asked to
     private static string? LowestStale(ProjectSession session, HashSet<string> done) =>
-        session.Project.Enabled(session.LayerOrder).Where(l => l.Run is not null && !done.Contains(l.Id)).Select(l => l.Id).FirstOrDefault(l => session.StalenessOf(l).Stale);
+        session.Project.Enabled(session.LayerOrder).Where(l => l.Run is { } run && run.Generator != PatchStudio.Tools.CustomTool.Made && !done.Contains(l.Id)).Select(l => l.Id).FirstOrDefault(l => session.StalenessOf(l).Stale);
 
     // read again after each change while shown, so the list follows the layer
     private async Task ShowEditsAsync(string layer, string name)
@@ -494,6 +498,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>What DynDOLOD and xLODGen run with.</summary>
     internal DynDolod.LodSetup DynDolod { get; set; }
+
+    /// <summary>What running the user's programs asks the user.</summary>
+    public CustomPrograms.ProgramQuestions AskPrograms { get; } = new();
+
+    /// <summary>The user's programs, and what they run with.</summary>
+    internal CustomPrograms.ProgramSetup Programs { get; set; } = new(() => [], _ => { });
 
     /// <summary>Finds the mod built files go into.</summary>
     public Tools.BuiltModFolder BuiltMod { get; }

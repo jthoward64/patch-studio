@@ -93,7 +93,9 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
 
     /// <summary>For a generated layer, what made it, at which version.</summary>
     public string? Made => Run is { } run
-        ? Formats.Format(global::PatchStudio.Synthesis.SynthesisLayers.Writes(run) ? Formats.LayersRunFromWrites : Formats.LayersRunFrom, run.Generator, run.Version)
+        ? Formats.Format(
+            global::PatchStudio.Synthesis.SynthesisLayers.Writes(run) ? Formats.LayersRunFromWrites : Formats.LayersRunFrom,
+            PatchStudio.Tools.CustomTool.Of(run)?.Name ?? run.Generator, run.Version)
         : null;
 
     /// <summary>Why the generated layer is stale; null while it is not, or not yet worked out.</summary>
@@ -123,6 +125,9 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
 
     /// <summary>Whether xLODGen makes the layer.</summary>
     public bool IsTerrain { get; init; }
+
+    /// <summary>Whether one of the user's programs makes the layer.</summary>
+    public bool IsProgram => Run?.Generator == PatchStudio.Tools.CustomTool.Made;
 
     /// <summary>Whether it is made for far away.</summary>
     public bool IsLod => IsDynDolod || IsTerrain;
@@ -188,8 +193,8 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>What made the layer, for a generated one.</summary>
     public IGenerator? Generator { get; init; }
 
-    /// <summary>Whether it can be run again; PGPatcher, Pandora, DynDOLOD and xLODGen have actions of their own for that.</summary>
-    public bool Reruns => !IsBuilt && (Generator?.Reruns ?? false);
+    /// <summary>Whether it can be run again; PGPatcher, Pandora, DynDOLOD, xLODGen and the user's programs have actions of their own for that.</summary>
+    public bool Reruns => !IsBuilt && !IsProgram && (Generator?.Reruns ?? false);
 
     public bool IsEnabled
     {
@@ -276,12 +281,13 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="pgPatcher">Adds and runs PGPatcher layers.</param>
     /// <param name="pandora">Adds and runs Pandora layers.</param>
     /// <param name="lod">Adds and runs DynDOLOD and xLODGen layers.</param>
+    /// <param name="programs">Adds and runs layers of the user's programs.</param>
     /// <param name="canRerun">Whether a layer can be run again now, such as while no other work runs; always when null.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed,
         Func<string, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
         Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null, BodySlide.BodySlideRunner? bodySlide = null,
-        PgPatcher.PgPatcherRunner? pgPatcher = null, Pandora.PandoraRunner? pandora = null, DynDolod.LodRunners? lod = null)
+        PgPatcher.PgPatcherRunner? pgPatcher = null, Pandora.PandoraRunner? pandora = null, DynDolod.LodRunners? lod = null, CustomPrograms.ProgramRunner? programs = null)
     {
         (_bodySlide, _pgPatcher, _pandora, _lod) = (bodySlide, pgPatcher, pandora, lod);
         AddBodySlide = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync() ?? Task.CompletedTask, canRerun);
@@ -299,6 +305,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         SetLod = ReactiveCommand.CreateFromTask<LayerRow>(r => LodOf(r)?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
         GenerateLod = ReactiveCommand.CreateFromTask<LayerRow>(r => LodOf(r)?.BuildAsync(r.Id) ?? Task.CompletedTask, canRerun);
         SetUpLod = ReactiveCommand.CreateFromTask<LayerRow>(r => LodOf(r)?.SetUpAsync(r.Id) ?? Task.CompletedTask, canRerun);
+        AddProgram = ReactiveCommand.CreateFromTask(() => programs?.AddAsync() ?? Task.CompletedTask, canRerun);
+        RunFromScratch = ReactiveCommand.CreateFromTask<LayerRow>(r => programs?.RerunAsync(r.Id, last: false) ?? Task.CompletedTask, canRerun);
+        RunFromLast = ReactiveCommand.CreateFromTask<LayerRow>(r => programs?.RerunAsync(r.Id, last: true) ?? Task.CompletedTask, canRerun);
         AddSynthesis = ReactiveCommand.CreateFromTask(() => addSynthesis?.Invoke() ?? Task.CompletedTask);
         SelectRecords = ReactiveCommand.Create<LayerRow>(r =>
         {
@@ -349,7 +358,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, ChooseOutfits.ThrownExceptions, BuildOutfits.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchMeshes.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, ApplyBehaviors.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, SetLod.ThrownExceptions, GenerateLod.ThrownExceptions, SetUpLod.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, ChooseOutfits.ThrownExceptions, BuildOutfits.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchMeshes.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, ApplyBehaviors.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, SetLod.ThrownExceptions, GenerateLod.ThrownExceptions, SetUpLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -429,6 +438,15 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Opens DynDOLOD or xLODGen for the user to set its layer up.</summary>
     public ReactiveCommand<LayerRow, Unit> SetUpLod { get; }
+
+    /// <summary>Runs one of the user's programs into a new layer.</summary>
+    public ReactiveCommand<Unit, Unit> AddProgram { get; }
+
+    /// <summary>Runs the program that made the layer again, showing it only the layers below.</summary>
+    public ReactiveCommand<LayerRow, Unit> RunFromScratch { get; }
+
+    /// <summary>Runs the program that made the layer again, showing it what the layer holds too.</summary>
+    public ReactiveCommand<LayerRow, Unit> RunFromLast { get; }
 
     /// <summary>Whether DynDOLOD and xLODGen layers can be made for the project's game.</summary>
     public bool OffersLod

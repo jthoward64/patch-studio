@@ -1,0 +1,34 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.CustomPrograms"
+        x:Class="PatchStudio.Views.CustomPrograms.PluginUsesWindow"
+        x:DataType="vm:PluginUsesViewModel"
+        Title="{x:Static res:Strings.PluginUsesTitle}"
+        Width="560" SizeToContent="Height" MaxHeight="600" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="{StaticResource DialogFooterMargin}">
+      <Button Name="Go" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PluginUsesContinue}" Click="Continue" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.PluginUsesDrop}" Click="Drop" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Intro}" TextWrapping="Wrap" Margin="0,0,0,12" />
+    <ScrollViewer>
+      <ItemsControl Name="Plugins" ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PluginUseRow">
+            <StackPanel Margin="0,0,0,12" Spacing="2">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <RadioButton Content="{x:Static res:Strings.PluginUsesFile}" IsChecked="{Binding IsFile}" />
+              <RadioButton Content="{x:Static res:Strings.PluginUsesRecords}" IsChecked="{Binding IsRecords}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

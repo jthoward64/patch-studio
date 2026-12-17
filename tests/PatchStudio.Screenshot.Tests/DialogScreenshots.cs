@@ -20,6 +20,9 @@ using PatchStudio.Tests;
 using PatchStudio.Tests.BodySlide;
 using PatchStudio.Tests.Projects;
 using PatchStudio.Tests.Views;
+using PatchStudio.Tools;
+using PatchStudio.ViewModels.CustomPrograms;
+using PatchStudio.Views.CustomPrograms;
 using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Import;
@@ -296,6 +299,17 @@ public sealed class DialogScreenshots
         await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
         Shots.Save(window, $"tool-download-{theme}");
         window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task CustomPrograms(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        var programs = new ProgramsViewModel([new("SSEEdit", "/home/user/Tools/SSEEdit/SSEEdit64.exe", "-D:\"{data}\" -P:\"{plugins}\""), new("My Script", "/home/user/Tools/script.sh", "{output}")]);
+        await Show(new ProgramsWindow(programs), $"custom-programs-{theme}", theme).ConfigureAwait(true);
+        var uses = new PluginUsesViewModel("SSEEdit", new Dictionary<string, PluginUse> { ["Conflict Patch.esp"] = PluginUse.Records, ["Another.esp"] = PluginUse.File });
+        await Show(new PluginUsesWindow(uses), $"custom-program-plugins-{theme}", theme).ConfigureAwait(true);
     });
 
     // two patchers' mesh shape Recipes over three Trait groups, as the outfit and SAKR patchers give them, beside always-on and weapon-only ones

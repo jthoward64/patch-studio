@@ -5265,4 +5265,94 @@
   <data name="ToolGetChanged" xml:space="preserve">
     <value>Die heruntergeladene Datei ist nicht die erwartete und wurde verworfen</value>
   </data>
+  <data name="ProgramAdd" xml:space="preserve">
+    <value>Programm ausführen…</value>
+  </data>
+  <data name="ProgramAddTip" xml:space="preserve">
+    <value>Führt ein eigenes Programm auf der Modliste aus und behält, was es erstellt, in einer neuen Ebene</value>
+  </data>
+  <data name="ProgramsTitle" xml:space="preserve">
+    <value>Programme</value>
+  </data>
+  <data name="ProgramsIntro" xml:space="preserve">
+    <value>Das Programm öffnet sich auf deiner Modliste mit den Ebenen darunter. Sobald du es schließt, kommt das, was es in den Datenordner geschrieben hat, in die Ebene, und deine Mods bleiben, wie sie sind.</value>
+  </data>
+  <data name="ProgramsAdd" xml:space="preserve">
+    <value>_Hinzufügen</value>
+  </data>
+  <data name="ProgramsRemove" xml:space="preserve">
+    <value>_Entfernen</value>
+  </data>
+  <data name="ProgramsName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ProgramsPath" xml:space="preserve">
+    <value>Programm</value>
+  </data>
+  <data name="ProgramsPick" xml:space="preserve">
+    <value>Programm auswählen</value>
+  </data>
+  <data name="ProgramsArguments" xml:space="preserve">
+    <value>Argumente (optional)</value>
+  </data>
+  <data name="ProgramsArgumentsHelp" xml:space="preserve">
+    <value>{data} ist der Datenordner, {output} ein leerer Ordner zum Schreiben, {plugins} die plugins.txt und {ini} der Ordner mit den INIs des Spiels. Setze Text mit Leerzeichen in gerade Anführungszeichen.</value>
+  </data>
+  <data name="ProgramsNone" xml:space="preserve">
+    <value>Noch keine Programme</value>
+  </data>
+  <data name="ProgramsIncomplete" xml:space="preserve">
+    <value>Gib jedem Programm einen Namen und eine Datei</value>
+  </data>
+  <data name="ProgramsTwice" xml:space="preserve">
+    <value>Zwei Programme heißen {0}</value>
+  </data>
+  <data name="ProgramRun" xml:space="preserve">
+    <value>Ausführen</value>
+  </data>
+  <data name="ProgramFromScratch" xml:space="preserve">
+    <value>Von Grund auf</value>
+  </data>
+  <data name="ProgramFromScratchTip" xml:space="preserve">
+    <value>Das Programm sieht nur die Ebenen darunter. Der Inhalt dieser Ebene wird ersetzt</value>
+  </data>
+  <data name="ProgramFromLast" xml:space="preserve">
+    <value>Vom letzten Ergebnis aus</value>
+  </data>
+  <data name="ProgramFromLastTip" xml:space="preserve">
+    <value>Das Programm sieht auch den Inhalt dieser Ebene, sodass du damit weitermachen kannst</value>
+  </data>
+  <data name="ProgramGone" xml:space="preserve">
+    <value>{0} ist nicht unter {1}</value>
+  </data>
+  <data name="ProgramNoWine" xml:space="preserve">
+    <value>{0} benötigt Wine. Installiere das Flatpak {1}</value>
+  </data>
+  <data name="ProgramBusy" xml:space="preserve">
+    <value>Ein anderes PatchStudio führt bereits ein Programm aus</value>
+  </data>
+  <data name="ProgramExit" xml:space="preserve">
+    <value>{0} endete mit Fehlercode {1}. Was es geschrieben hat, wurde behalten</value>
+  </data>
+  <data name="ToolNothing" xml:space="preserve">
+    <value>{0} hat nichts geschrieben, daher wurde keine Ebene geändert</value>
+  </data>
+  <data name="PluginUsesTitle" xml:space="preserve">
+    <value>Geschriebene Plugins</value>
+  </data>
+  <data name="PluginUsesIntro" xml:space="preserve">
+    <value>{0} hat diese Plugins geschrieben. Wähle, was die Ebene mit jedem macht. Die nächsten Läufe machen dasselbe.</value>
+  </data>
+  <data name="PluginUsesFile" xml:space="preserve">
+    <value>Als eigenes Plugin behalten</value>
+  </data>
+  <data name="PluginUsesRecords" xml:space="preserve">
+    <value>Seine Änderungen ins Plugin des Projekts übernehmen</value>
+  </data>
+  <data name="PluginUsesContinue" xml:space="preserve">
+    <value>_Weiter</value>
+  </data>
+  <data name="PluginUsesDrop" xml:space="preserve">
+    <value>Lauf _verwerfen</value>
+  </data>
 </root>

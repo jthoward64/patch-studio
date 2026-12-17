@@ -44,12 +44,17 @@ public sealed class ToolRunner(ProjectSession session, string cache)
                 return pinned;
             }
             var mine = tool.Shown == ModlistShown.BelowAndOwn && Layer(again) is { } last ? Pinned(last.Files) : null;
+            var data = session.Records.Data;
+            var plugins = tool.ShowsRecords
+                ? BelowPlugins.Write(session.PluginBelow(again, own: mine is not null), [.. data.LoadOrder.Active.Select(p => p.ModKey)], data.Language, Path.Combine(folder, "below")).Select(p => Path.Combine(folder, "below", p)).ToList()
+                : [];
             using var modlist = tool.Shown == ModlistShown.None
                 ? null
                 : ModlistFolder.Mount(
-                    session.Records.Data, [.. session.FilesBelow(again).Select(Pinned), .. mine is null ? Array.Empty<PinnedFiles>() : [mine]], folder, files.Beside("written/copies"));
+                    data, [.. session.FilesBelow(again).Select(Pinned), .. mine is null ? Array.Empty<PinnedFiles>() : [mine]], folder, files.Beside("written/copies"), plugins);
+            var run = new ToolRun(session, again, folder, modlist?.Folder, output, states, cancel) { Plugins = [.. plugins.Select(p => (Path.GetFileName(p), p))] };
             var stamps = new FileStamps(modlist?.Real ?? []);
-            var made = Watched(stamps, changed, () => tool.Run(new ToolRun(session, again, folder, modlist?.Folder, output, states, cancel)));
+            var made = Watched(stamps, changed, () => tool.Run(run));
             cancel.ThrowIfCancellationRequested();
             var changes = modlist?.Changes() ?? new FolderChanges(new Dictionary<string, FolderFile>(), []);
             var left = changes.Written.ToDictionary(w => w.Key, w => new WrittenFile(w.Value.Real, w.Value.Written), StringComparer.OrdinalIgnoreCase);
@@ -62,9 +67,11 @@ public sealed class ToolRunner(ProjectSession session, string cache)
             {
                 left[path] = real;
             }
+            var taken = tool.Take(run, left);
+            made = made with { Actions = [.. made.Actions, .. taken.Actions], Stored = [.. made.Stored, .. taken.Stored] };
             written = LayerFiles.Take(left, own, files, cancel);
             kept = LayerFiles.Take(In(states), states, state, cancel);
-            var reads = tool.Reads;
+            var reads = ReferenceEquals(tool.Reads, ToolReads.Noted) && modlist is not null ? ToolReads.Of([modlist.Reads()]) : tool.Reads;
             var inputs = session.FileInputsBelow(reads.Files, reads.Folders, again, stamps.Before) with { Below = reads.Records ? records.Below : null };
             return new ToolOutput(tool.Name, new LayerRun(tool.Generator, tool.Version, tool.Settings, DateTimeOffset.Now) { Inputs = inputs }, made, written, kept, [.. changes.Deleted.Where(d => mine?.Files.ContainsKey(d) != true)]);
         }

@@ -274,6 +274,12 @@ internal static class Formats
     public static readonly CompositeFormat ToolGetIntro = CompositeFormat.Parse(Strings.ToolGetIntro);
     public static readonly CompositeFormat ToolGetIntroPage = CompositeFormat.Parse(Strings.ToolGetIntroPage);
     public static readonly CompositeFormat ToolGetDetail = CompositeFormat.Parse(Strings.ToolGetDetail);
+    public static readonly CompositeFormat ProgramsTwice = CompositeFormat.Parse(Strings.ProgramsTwice);
+    public static readonly CompositeFormat ProgramGone = CompositeFormat.Parse(Strings.ProgramGone);
+    public static readonly CompositeFormat ProgramNoWine = CompositeFormat.Parse(Strings.ProgramNoWine);
+    public static readonly CompositeFormat ProgramExit = CompositeFormat.Parse(Strings.ProgramExit);
+    public static readonly CompositeFormat ToolNothing = CompositeFormat.Parse(Strings.ToolNothing);
+    public static readonly CompositeFormat PluginUsesIntro = CompositeFormat.Parse(Strings.PluginUsesIntro);
     public static readonly CompositeFormat PandoraOnThere = CompositeFormat.Parse(Strings.PandoraOnThere);
     public static readonly CompositeFormat PandoraOffThere = CompositeFormat.Parse(Strings.PandoraOffThere);
     public static readonly CompositeFormat PandoraOrderDiffers = CompositeFormat.Parse(Strings.PandoraOrderDiffers);

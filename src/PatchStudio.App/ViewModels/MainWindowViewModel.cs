@@ -456,7 +456,14 @@ internal sealed class MainWindowViewModel : ReactiveObject
         };
         opened.PgPatcher = opened.PgPatcher with { Programs = new(() => _settings.PgPatcher, KeepPgPatcher) };
         opened.DynDolod = opened.DynDolod with { Programs = new(() => _settings.DynDolod, KeepDynDolod), Terrain = new(() => _settings.XLodGen, KeepXLodGen) };
+        opened.Programs = new(() => _settings.Programs, KeepPrograms);
         return opened;
+    }
+
+    private void KeepPrograms(IReadOnlyList<CustomProgram> programs)
+    {
+        _settings.Programs = programs;
+        _settings.Save();
     }
 
     private void KeepBodySlide(string program)

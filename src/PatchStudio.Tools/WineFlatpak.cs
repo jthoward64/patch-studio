@@ -90,8 +90,15 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
     }
 
     /// <inheritdoc/>
+    // the sandbox ends with its first program, and the registry with it unless it was written
+    public void TellGame(string game, string folder, CancellationToken cancel = default) => ToolProcess.Run(
+        Flatpak(["--command=sh"], ["-c", "wine reg add \"$1\" /v 'Installed Path' /d \"$2\" /f && wineserver -w", "sh", $@"HKLM\Software\Wow6432Node\Bethesda Softworks\{game}", folder + @"\"]),
+        cancel: cancel);
+
+    /// <inheritdoc/>
     /// <remarks>One of Wine's own goes by its name.</remarks>
-    public ToolCommand Command(string program, IReadOnlyList<string> arguments) => Flatpak([], [program, .. arguments]);
+    public ToolCommand Command(string program, IReadOnlyList<string> arguments, params IReadOnlyList<string> folders) =>
+        Flatpak([.. folders.Select(f => $"--filesystem={f}")], [program, .. arguments]);
 
     private ToolCommand Flatpak(IReadOnlyList<string> options, IReadOnlyList<string> arguments) => new(
         ProgramPath.Find("flatpak") ?? "flatpak",

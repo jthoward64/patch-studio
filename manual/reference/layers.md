@@ -11,6 +11,19 @@ change them.
 [Synthesis](https://github.com/Mutagen-Modding/Synthesis) patcher on your modlist, putting its changes in a plugin layer
 of their own.
 
+**Run Program…** opens a program you already use, such as xEdit, on your modlist together with the layers below. You work
+in it as usual, and once you close it, whatever it wrote in the data folder becomes a new layer. The files of your mods
+are left as they are. If the program wrote a plugin, PatchStudio asks whether to keep it as a plugin of its own or to
+put its changes into the project's plugin, and remembers your answer for the next run.
+
+The first time, choose **Add**, pick the program and fill in its arguments if it needs any. `{data}`, `{output}`,
+`{plugins}` and `{ini}` stand for folders and files of the run, so for xEdit you would write
+`-D:"{data}" -P:"{plugins}"`. Windows programs run through Wine on Linux, which needs the `org.winehq.Wine` Flatpak.
+
+> [!TIP]
+> PatchStudio does not press any buttons for you, and **Rerun Stale Layers…** leaves these layers alone, because
+> there may be work in them you did by hand.
+
 ## Markers
 
 | Marker | Meaning |
@@ -34,5 +47,6 @@ Hover over a marker for the details.
 | **Show Its Edits** | lists its changes |
 | **Filter to Layer Records** | shows only those records in the **Records** panel |
 | **Run Again…** | redoes a generated layer |
+| **Run** | opens the program of a **Run Program…** layer again, **From Scratch** or **From the Last Result** |
 | **Move to New Folder…** | files it in a folder |
 | **Delete Layer** | removes it |

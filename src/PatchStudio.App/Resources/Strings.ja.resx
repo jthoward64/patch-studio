@@ -5265,4 +5265,94 @@
   <data name="ToolGetChanged" xml:space="preserve">
     <value>ダウンロードしたファイルが想定と異なるため、保存しませんでした</value>
   </data>
+  <data name="ProgramAdd" xml:space="preserve">
+    <value>プログラムを実行…</value>
+  </data>
+  <data name="ProgramAddTip" xml:space="preserve">
+    <value>お持ちのプログラムを MOD リストに対して実行し、作成されたものを新しいレイヤーに保存します</value>
+  </data>
+  <data name="ProgramsTitle" xml:space="preserve">
+    <value>プログラム</value>
+  </data>
+  <data name="ProgramsIntro" xml:space="preserve">
+    <value>プログラムは、下のレイヤーを含む MOD リストに対して開きます。閉じると、データフォルダーに書き込まれたものがレイヤーに入り、MOD はそのまま残ります。</value>
+  </data>
+  <data name="ProgramsAdd" xml:space="preserve">
+    <value>追加(_A)</value>
+  </data>
+  <data name="ProgramsRemove" xml:space="preserve">
+    <value>削除(_M)</value>
+  </data>
+  <data name="ProgramsName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="ProgramsPath" xml:space="preserve">
+    <value>プログラム</value>
+  </data>
+  <data name="ProgramsPick" xml:space="preserve">
+    <value>プログラムを選択</value>
+  </data>
+  <data name="ProgramsArguments" xml:space="preserve">
+    <value>引数 (省略可)</value>
+  </data>
+  <data name="ProgramsArgumentsHelp" xml:space="preserve">
+    <value>{data} はデータフォルダー、{output} は書き込み用の空のフォルダー、{plugins} は plugins.txt、{ini} はゲームの INI があるフォルダーです。空白を含む文字は半角の引用符で囲んでください。</value>
+  </data>
+  <data name="ProgramsNone" xml:space="preserve">
+    <value>プログラムはまだありません</value>
+  </data>
+  <data name="ProgramsIncomplete" xml:space="preserve">
+    <value>すべてのプログラムに名前とファイルを指定してください</value>
+  </data>
+  <data name="ProgramsTwice" xml:space="preserve">
+    <value>{0} という名前のプログラムが 2 つあります</value>
+  </data>
+  <data name="ProgramRun" xml:space="preserve">
+    <value>実行</value>
+  </data>
+  <data name="ProgramFromScratch" xml:space="preserve">
+    <value>最初から</value>
+  </data>
+  <data name="ProgramFromScratchTip" xml:space="preserve">
+    <value>プログラムには下のレイヤーだけが見えます。このレイヤーの内容は置き換えられます</value>
+  </data>
+  <data name="ProgramFromLast" xml:space="preserve">
+    <value>前回の結果から</value>
+  </data>
+  <data name="ProgramFromLastTip" xml:space="preserve">
+    <value>プログラムにはこのレイヤーの内容も見えるので、続きから作業できます</value>
+  </data>
+  <data name="ProgramGone" xml:space="preserve">
+    <value>{0} が {1} にありません</value>
+  </data>
+  <data name="ProgramNoWine" xml:space="preserve">
+    <value>{0} には Wine が必要です。Flatpak の {1} をインストールしてください</value>
+  </data>
+  <data name="ProgramBusy" xml:space="preserve">
+    <value>別の PatchStudio がすでにプログラムを実行しています</value>
+  </data>
+  <data name="ProgramExit" xml:space="preserve">
+    <value>{0} はエラーコード {1} で終了しました。書き込まれたものは保存されました</value>
+  </data>
+  <data name="ToolNothing" xml:space="preserve">
+    <value>{0} は何も書き込まなかったため、レイヤーは変更されていません</value>
+  </data>
+  <data name="PluginUsesTitle" xml:space="preserve">
+    <value>書き込まれた plugin</value>
+  </data>
+  <data name="PluginUsesIntro" xml:space="preserve">
+    <value>{0} が次の plugin を書き込みました。レイヤーでの扱いをそれぞれ選んでください。次回以降の実行でも同じように扱われます。</value>
+  </data>
+  <data name="PluginUsesFile" xml:space="preserve">
+    <value>個別の plugin として残す</value>
+  </data>
+  <data name="PluginUsesRecords" xml:space="preserve">
+    <value>変更をプロジェクトの plugin に入れる</value>
+  </data>
+  <data name="PluginUsesContinue" xml:space="preserve">
+    <value>続行(_C)</value>
+  </data>
+  <data name="PluginUsesDrop" xml:space="preserve">
+    <value>実行を破棄(_D)</value>
+  </data>
 </root>

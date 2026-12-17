@@ -16,8 +16,6 @@ internal sealed class LodRun : IDisposable
     // less left on the drive, and the last files may not be whole
     private const long Room = 64L << 20;
 
-    private const string Ini = "Skyrim";
-
     private readonly ProjectSession _session;
     private readonly string _layer;
     private readonly string _mod;
@@ -47,7 +45,7 @@ internal sealed class LodRun : IDisposable
         var order = _known.Data.LoadOrder.Active.Select(p => p.ModKey).ToList();
         var plugins = BelowPlugins.Write(session.PluginBelow(layer), order, _known.Data.Language, kept.Run("below"));
         File.WriteAllLines(Path.Combine(Settings, "plugins.txt"), order.Select(p => p.FileName.String).Concat(plugins).Select(p => "*" + p));
-        WriteIni(_known.Data.Source, Settings);
+        ProgramIni.Write(_known.Data.Source, Settings);
         kept.Host.Prepare(shown ? ProgramWindows.Drawn : ProgramWindows.Undrawn, cancel: cancel);
         _pinned = new LayerPins(session.FilesBelow(layer));
         Files = Shown(_known.Data, [.. _pinned.Files, .. plugins.Select(p => (p, new FolderFile(Path.Combine(kept.Run("below"), p))))]);
@@ -154,7 +152,7 @@ internal sealed class LodRun : IDisposable
                     [LodStatus.Read] = _print,
                 },
                 DateTimeOffset.Now);
-            var (files, folders) = LodInputs.Noted(_sources, _reads);
+            var (_, files, folders) = LodInputs.Noted(_sources, _reads);
             run = run with { Inputs = _session.FileInputsBelow(files, folders, _layer) };
             return new(new GeneratedStep(name, EspWriter.Id, run, []), all.Count, [.. _known.Left.Where(l => !l.Equals(Path.GetFileName(_mod), StringComparison.OrdinalIgnoreCase))], errors);
         }
@@ -182,26 +180,4 @@ internal sealed class LodRun : IDisposable
     public static List<(string Path, FolderFile File)> In(string folder) => Directory.Exists(folder)
         ? [.. Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Select(f => (Path.GetRelativePath(folder, f).Replace('\\', '/'), new FolderFile(f)))]
         : [];
-
-    // the names it looks for; the game's defaults stand in for the user's
-    private static void WriteIni(DataSource source, string folder)
-    {
-        var files = source.IniFiles.Where(File.Exists).ToList();
-        foreach (var file in files.Where(f => Path.GetFileName(f).EndsWith("_Default.ini", StringComparison.OrdinalIgnoreCase)))
-        {
-            File.Copy(file, Path.Combine(folder, $"{Ini}.ini"), overwrite: true);
-        }
-        foreach (var file in files.Where(f => !Path.GetFileName(f).EndsWith("_Default.ini", StringComparison.OrdinalIgnoreCase)))
-        {
-            File.Copy(file, Path.Combine(folder, Path.GetFileName(file).EndsWith("Custom.ini", StringComparison.OrdinalIgnoreCase) ? $"{Ini}Custom.ini" : $"{Ini}.ini"), overwrite: true);
-            if (Path.Combine(Path.GetDirectoryName(file)!, $"{Ini}Prefs.ini") is var screen && File.Exists(screen))
-            {
-                File.Copy(screen, Path.Combine(folder, $"{Ini}Prefs.ini"), overwrite: true);
-            }
-        }
-        foreach (var missing in new[] { $"{Ini}.ini", $"{Ini}Prefs.ini" }.Select(n => Path.Combine(folder, n)).Where(f => !File.Exists(f)))
-        {
-            File.WriteAllText(missing, "");
-        }
-    }
 }

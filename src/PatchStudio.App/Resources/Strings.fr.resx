@@ -5265,4 +5265,94 @@
   <data name="ToolGetChanged" xml:space="preserve">
     <value>Le fichier téléchargé n'est pas celui attendu, il n'a donc pas été conservé</value>
   </data>
+  <data name="ProgramAdd" xml:space="preserve">
+    <value>Lancer un programme…</value>
+  </data>
+  <data name="ProgramAddTip" xml:space="preserve">
+    <value>Lance un de vos programmes sur la liste de mods et garde ce qu’il crée dans une nouvelle couche</value>
+  </data>
+  <data name="ProgramsTitle" xml:space="preserve">
+    <value>Programmes</value>
+  </data>
+  <data name="ProgramsIntro" xml:space="preserve">
+    <value>Le programme s’ouvre sur votre liste de mods avec les couches inférieures. Une fois fermé, ce qu’il a écrit dans le dossier de données va dans la couche et vos mods restent tels quels.</value>
+  </data>
+  <data name="ProgramsAdd" xml:space="preserve">
+    <value>A_jouter</value>
+  </data>
+  <data name="ProgramsRemove" xml:space="preserve">
+    <value>Re_tirer</value>
+  </data>
+  <data name="ProgramsName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="ProgramsPath" xml:space="preserve">
+    <value>Programme</value>
+  </data>
+  <data name="ProgramsPick" xml:space="preserve">
+    <value>Choisir un programme</value>
+  </data>
+  <data name="ProgramsArguments" xml:space="preserve">
+    <value>Arguments (facultatif)</value>
+  </data>
+  <data name="ProgramsArgumentsHelp" xml:space="preserve">
+    <value>{data} est le dossier de données, {output} un dossier vide où écrire, {plugins} le plugins.txt et {ini} le dossier des INI du jeu. Mettez entre guillemets droits le texte avec des espaces.</value>
+  </data>
+  <data name="ProgramsNone" xml:space="preserve">
+    <value>Aucun programme pour l’instant</value>
+  </data>
+  <data name="ProgramsIncomplete" xml:space="preserve">
+    <value>Donnez à chaque programme un nom et un fichier</value>
+  </data>
+  <data name="ProgramsTwice" xml:space="preserve">
+    <value>Deux programmes s’appellent {0}</value>
+  </data>
+  <data name="ProgramRun" xml:space="preserve">
+    <value>Lancer</value>
+  </data>
+  <data name="ProgramFromScratch" xml:space="preserve">
+    <value>À partir de zéro</value>
+  </data>
+  <data name="ProgramFromScratchTip" xml:space="preserve">
+    <value>Le programme ne voit que les couches inférieures. Le contenu de cette couche est remplacé</value>
+  </data>
+  <data name="ProgramFromLast" xml:space="preserve">
+    <value>À partir du dernier résultat</value>
+  </data>
+  <data name="ProgramFromLastTip" xml:space="preserve">
+    <value>Le programme voit aussi le contenu de cette couche, pour que vous puissiez continuer</value>
+  </data>
+  <data name="ProgramGone" xml:space="preserve">
+    <value>{0} n’est pas à l’emplacement {1}</value>
+  </data>
+  <data name="ProgramNoWine" xml:space="preserve">
+    <value>{0} a besoin de Wine. Installez le Flatpak {1}</value>
+  </data>
+  <data name="ProgramBusy" xml:space="preserve">
+    <value>Un autre PatchStudio exécute déjà un programme</value>
+  </data>
+  <data name="ProgramExit" xml:space="preserve">
+    <value>{0} s’est terminé avec le code d’erreur {1}. Ce qu’il a écrit a été gardé</value>
+  </data>
+  <data name="ToolNothing" xml:space="preserve">
+    <value>{0} n’a rien écrit, aucune couche n’a donc été modifiée</value>
+  </data>
+  <data name="PluginUsesTitle" xml:space="preserve">
+    <value>Plugins écrits</value>
+  </data>
+  <data name="PluginUsesIntro" xml:space="preserve">
+    <value>{0} a écrit ces plugins. Choisissez ce que la couche fait de chacun. Les prochaines exécutions feront de même.</value>
+  </data>
+  <data name="PluginUsesFile" xml:space="preserve">
+    <value>Le garder comme plugin à part</value>
+  </data>
+  <data name="PluginUsesRecords" xml:space="preserve">
+    <value>Mettre ses changements dans le plugin du projet</value>
+  </data>
+  <data name="PluginUsesContinue" xml:space="preserve">
+    <value>_Continuer</value>
+  </data>
+  <data name="PluginUsesDrop" xml:space="preserve">
+    <value>_Abandonner l’exécution</value>
+  </data>
 </root>

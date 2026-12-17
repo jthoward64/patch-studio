@@ -1,0 +1,57 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.CustomPrograms"
+        x:Class="PatchStudio.Views.CustomPrograms.ProgramsWindow"
+        x:DataType="vm:ProgramsViewModel"
+        Title="{x:Static res:Strings.ProgramsTitle}"
+        Width="720" Height="440" MinWidth="560" MinHeight="340"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Name="Run" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.SynthesisRun}" Click="RunPicked" IsDefault="True" IsEnabled="{Binding HasSelected}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Name="Keep" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+      <TextBlock Name="Problem" Classes="warning" Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+    </DockPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.ProgramsIntro}" TextWrapping="Wrap" Margin="0,0,0,12" />
+    <Grid ColumnDefinitions="200,*" ColumnSpacing="12">
+      <DockPanel>
+        <WrapPanel DockPanel.Dock="Bottom" ItemSpacing="4" LineSpacing="4" Margin="0,8,0,0">
+          <Button Name="Add" Content="{x:Static res:Strings.ProgramsAdd}" Command="{Binding Add}" />
+          <Button Name="Remove" Content="{x:Static res:Strings.ProgramsRemove}" Command="{Binding Remove}" />
+        </WrapPanel>
+        <Panel>
+          <ListBox Name="List" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{x:Static res:Strings.ProgramsTitle}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProgramRow">
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Text="{x:Static res:Strings.ProgramsNone}" IsVisible="{Binding !Rows.Count}" Classes="secondary" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+      </DockPanel>
+      <Panel Grid.Column="1" IsVisible="{Binding HasSelected}">
+        <StackPanel Spacing="4" DataContext="{Binding Selected}" x:DataType="vm:ProgramRow">
+          <TextBlock Text="{x:Static res:Strings.ProgramsName}" />
+          <TextBox Name="ProgramName" Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ProgramsName}" />
+          <TextBlock Text="{x:Static res:Strings.ProgramsPath}" Margin="0,8,0,0" />
+          <DockPanel>
+            <Button Name="Pick" DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportBrowse}" Click="Browse" Margin="8,0,0,0" />
+            <TextBox Name="ProgramPath" Text="{Binding Path}" AutomationProperties.Name="{x:Static res:Strings.ProgramsPath}" />
+          </DockPanel>
+          <TextBlock Text="{x:Static res:Strings.ProgramsArguments}" Margin="0,8,0,0" />
+          <TextBox Name="ProgramArguments" Text="{Binding Arguments}" AutomationProperties.Name="{x:Static res:Strings.ProgramsArguments}" />
+          <TextBlock Classes="hint" Text="{x:Static res:Strings.ProgramsArgumentsHelp}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Panel>
+    </Grid>
+  </DockPanel>
+</Window>

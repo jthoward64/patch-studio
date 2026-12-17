@@ -31,6 +31,11 @@ public sealed class CoreSettings
         BodySlide = (string?)file.Root?.Element(Namespace + "bodySlide")?.Attribute("program");
         PgPatcher = (string?)file.Root?.Element(Namespace + "pgPatcher")?.Attribute("program");
         XLodGen = (string?)file.Root?.Element(Namespace + "xLodGen")?.Attribute("program");
+        Programs =
+        [
+            .. (file.Root?.Element(Namespace + "programs")?.Elements(Namespace + "program") ?? [])
+                .Select(p => new CustomProgram((string)p.Attribute("name")!, (string)p.Attribute("path")!, (string?)p.Attribute("arguments") ?? "")),
+        ];
         DynDolod = (string?)file.Root?.Element(Namespace + "dynDolod")?.Attribute("program");
     }
 
@@ -64,6 +69,9 @@ public sealed class CoreSettings
     /// <summary>The xLODGen the user chose; null for one a mod manager installed.</summary>
     public string? XLodGen { get; set; }
 
+    /// <summary>The programs the user added to run into layers, each name once.</summary>
+    public IReadOnlyList<CustomProgram> Programs { get; set; }
+
     public static CoreSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>
@@ -75,7 +83,11 @@ public sealed class CoreSettings
             BodySlide is { } program ? new XElement(Namespace + "bodySlide", new XAttribute("program", program)) : null,
             PgPatcher is { } patcher ? new XElement(Namespace + "pgPatcher", new XAttribute("program", patcher)) : null,
             DynDolod is { } detail ? new XElement(Namespace + "dynDolod", new XAttribute("program", detail)) : null,
-            XLodGen is { } terrain ? new XElement(Namespace + "xLodGen", new XAttribute("program", terrain)) : null));
+            XLodGen is { } terrain ? new XElement(Namespace + "xLodGen", new XAttribute("program", terrain)) : null,
+            Programs.Count > 0
+                ? new XElement(Namespace + "programs", Programs.Select(p =>
+                    new XElement(Namespace + "program", new XAttribute("name", p.Name), new XAttribute("path", p.Path), new XAttribute("arguments", p.Arguments))))
+                : null));
 
     /// <summary>The loaded patchers the user has not turned off.</summary>
     public IEnumerable<LoadedPatcher> EnabledPatchers(PatcherLoadResult loaded) => loaded.Loaded.Where(p => !DisabledPatchers.Contains(p.Patcher.Manifest.Id));

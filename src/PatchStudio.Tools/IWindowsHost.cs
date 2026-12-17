@@ -25,8 +25,15 @@ public interface IWindowsHost
     /// <exception cref="ToolFailedException">It cannot be made ready.</exception>
     void Prepare(ProgramWindows windows, HiddenDisplay? display = null, CancellationToken cancel = default);
 
+    /// <summary>Tells its programs where the game is, where the game's own setup does.</summary>
+    /// <param name="game">The game, as its setup names it.</param>
+    /// <param name="folder">Its folder, as its programs name it.</param>
+    /// <param name="cancel">Stops it.</param>
+    void TellGame(string game, string folder, CancellationToken cancel = default);
+
     /// <summary>How a program is started.</summary>
     /// <param name="program">Its path.</param>
     /// <param name="arguments">Its arguments.</param>
-    ToolCommand Command(string program, IReadOnlyList<string> arguments);
+    /// <param name="folders">Folders of this computer it reads and writes, beside the one all its programs see.</param>
+    ToolCommand Command(string program, IReadOnlyList<string> arguments, params IReadOnlyList<string> folders);
 }

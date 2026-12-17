@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
-using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Projects;
+using PatchStudio.Tools;
 
 namespace PatchStudio.Synthesis;
 
@@ -25,17 +24,6 @@ public static class SynthesisContent
         {
             content.Add(record, output.Before(record.FormKey, record.Registration.GetterType));
         }
-        return ([.. content.Actions.Select(a => Named(a, output.Defined))], content.Stored);
+        return ([.. content.Actions.Select(a => DefinedKeywords.Named(a, output.Defined))], content.Stored);
     }
-
-    private static ProjectAction Named(ProjectAction action, IReadOnlyDictionary<FormKey, string> defined) => action is AddRule add && defined.Count > 0
-        ? new AddRule(add.Rule with { Changes = [.. add.Rule.Changes.Select(c => Named(c, defined))] })
-        : action;
-
-    private static Change Named(Change change, IReadOnlyDictionary<FormKey, string> defined) => change switch
-    {
-        AddKeyword { Keyword: KeywordForm form } when defined.TryGetValue(form.FormKey, out var editorId) => new AddKeyword(new RuntimeKeyword(editorId)),
-        RemoveKeyword { Keyword: KeywordForm form } when defined.TryGetValue(form.FormKey, out var editorId) => new RemoveKeyword(new RuntimeKeyword(editorId)),
-        _ => change,
-    };
 }

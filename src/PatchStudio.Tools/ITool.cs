@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Projects;
+
 namespace PatchStudio.Tools;
 
 /// <summary>A tool set up for one run, whose files and records go into generated layers.</summary>
@@ -23,6 +25,16 @@ public interface ITool
 
     /// <summary>What its output depends on, asked once it ran.</summary>
     ToolReads Reads { get; }
+
+    /// <summary>Whether the records of the layers <see cref="Shown"/> names are shown to it too, as plugins in its data folder.</summary>
+    bool ShowsRecords => false;
+
+    /// <summary>Takes what it wrote, once it ran.</summary>
+    /// <param name="run">The run.</param>
+    /// <param name="written">The files that go into the layer, by path in the data folder; those taken out of it do not.</param>
+    /// <returns>The records made of them.</returns>
+    /// <exception cref="ToolFailedException">They are not what was asked for; nothing of the run is kept.</exception>
+    ToolRecords Take(ToolRun run, IDictionary<string, WrittenFile> written) => ToolRecords.None;
 
     /// <summary>Runs it, which writes its files into <see cref="ToolRun.Data"/> or <see cref="ToolRun.Output"/>.</summary>
     /// <returns>The records it made.</returns>

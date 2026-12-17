@@ -5265,4 +5265,94 @@
   <data name="ToolGetChanged" xml:space="preserve">
     <value>下載的檔案與預期不符，因此未保留</value>
   </data>
+  <data name="ProgramAdd" xml:space="preserve">
+    <value>執行程式…</value>
+  </data>
+  <data name="ProgramAddTip" xml:space="preserve">
+    <value>在模組清單上執行你自己的程式，並將其產生的內容儲存到新圖層</value>
+  </data>
+  <data name="ProgramsTitle" xml:space="preserve">
+    <value>程式</value>
+  </data>
+  <data name="ProgramsIntro" xml:space="preserve">
+    <value>程式會在包含下方圖層的模組清單上開啟。關閉後，它寫入資料資料夾的內容會進入圖層，你的模組保持不變。</value>
+  </data>
+  <data name="ProgramsAdd" xml:space="preserve">
+    <value>新增(_A)</value>
+  </data>
+  <data name="ProgramsRemove" xml:space="preserve">
+    <value>移除(_M)</value>
+  </data>
+  <data name="ProgramsName" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="ProgramsPath" xml:space="preserve">
+    <value>程式</value>
+  </data>
+  <data name="ProgramsPick" xml:space="preserve">
+    <value>選擇程式</value>
+  </data>
+  <data name="ProgramsArguments" xml:space="preserve">
+    <value>參數（選填）</value>
+  </data>
+  <data name="ProgramsArgumentsHelp" xml:space="preserve">
+    <value>{data} 是資料資料夾，{output} 是用於寫入的空資料夾，{plugins} 是 plugins.txt，{ini} 是遊戲 INI 所在的資料夾。含空格的文字請加半形引號。</value>
+  </data>
+  <data name="ProgramsNone" xml:space="preserve">
+    <value>還沒有程式</value>
+  </data>
+  <data name="ProgramsIncomplete" xml:space="preserve">
+    <value>請為每個程式指定名稱和檔案</value>
+  </data>
+  <data name="ProgramsTwice" xml:space="preserve">
+    <value>有兩個程式都叫 {0}</value>
+  </data>
+  <data name="ProgramRun" xml:space="preserve">
+    <value>執行</value>
+  </data>
+  <data name="ProgramFromScratch" xml:space="preserve">
+    <value>從頭開始</value>
+  </data>
+  <data name="ProgramFromScratchTip" xml:space="preserve">
+    <value>程式只看到下方圖層。此圖層的內容會被取代</value>
+  </data>
+  <data name="ProgramFromLast" xml:space="preserve">
+    <value>從上次的結果開始</value>
+  </data>
+  <data name="ProgramFromLastTip" xml:space="preserve">
+    <value>程式也能看到此圖層的內容，因此可以繼續處理</value>
+  </data>
+  <data name="ProgramGone" xml:space="preserve">
+    <value>{0} 不在 {1}</value>
+  </data>
+  <data name="ProgramNoWine" xml:space="preserve">
+    <value>{0} 需要 Wine。請安裝 Flatpak {1}</value>
+  </data>
+  <data name="ProgramBusy" xml:space="preserve">
+    <value>另一個 PatchStudio 正在執行程式</value>
+  </data>
+  <data name="ProgramExit" xml:space="preserve">
+    <value>{0} 以錯誤代碼 {1} 結束。它寫入的內容已保留</value>
+  </data>
+  <data name="ToolNothing" xml:space="preserve">
+    <value>{0} 沒有寫入任何內容，因此圖層沒有變化</value>
+  </data>
+  <data name="PluginUsesTitle" xml:space="preserve">
+    <value>寫入的 plugin</value>
+  </data>
+  <data name="PluginUsesIntro" xml:space="preserve">
+    <value>{0} 寫入了這些 plugin。請選擇圖層如何處理每個 plugin。之後的執行會照此處理。</value>
+  </data>
+  <data name="PluginUsesFile" xml:space="preserve">
+    <value>保留為單獨的 plugin</value>
+  </data>
+  <data name="PluginUsesRecords" xml:space="preserve">
+    <value>將其變更放入專案的 plugin</value>
+  </data>
+  <data name="PluginUsesContinue" xml:space="preserve">
+    <value>繼續(_C)</value>
+  </data>
+  <data name="PluginUsesDrop" xml:space="preserve">
+    <value>捨棄執行(_D)</value>
+  </data>
 </root>

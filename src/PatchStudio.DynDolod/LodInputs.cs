@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
+using PatchStudio.Tools;
 using PatchStudio.VirtualFolder;
 
 namespace PatchStudio.DynDolod;
@@ -47,23 +48,7 @@ internal static class LodInputs
         .Concat(session.FilesBelow(layer).SelectMany(f => f.List).Where(f => !sources.Noted && sources.Counts(f.Key)).Select(f => $"{f.Key.ToUpperInvariant()}|{f.Value.Sha256}"))));
 
     /// <summary>The files a run depends on by what it looked at: plugins are told by their records, archives by the files looked for in them, and scripts only run in the game.</summary>
-    public static (IReadOnlyCollection<string> Files, IReadOnlyCollection<string> Folders) Noted(LodSources sources, IEnumerable<FolderReads> reads)
-    {
-        HashSet<string> files = [with(StringComparer.OrdinalIgnoreCase)], folders = [with(StringComparer.OrdinalIgnoreCase)];
-        if (!sources.Noted)
-        {
-            return (files, folders);
-        }
-        foreach (var run in reads)
-        {
-            files.UnionWith(run.Read.Where(Matters));
-            // of a folder that is not there nothing else is looked for
-            files.UnionWith(run.Missing.Where(m => Matters(m) && Path.HasExtension(m)));
-            folders.UnionWith(run.Missing.Where(m => Matters(m) && !Path.HasExtension(m)));
-            folders.UnionWith(run.Listed.Where(sources.Counts).Select(f => InputFingerprints.ListingOf(f, nested: false)));
-        }
-        return (files, folders);
-    }
+    public static ToolReads Noted(LodSources sources, IEnumerable<FolderReads> reads) => sources.Noted ? ToolReads.Of(reads, Matters, sources.Counts) : new(false, [], []);
 
     private static bool Matters(string path) => path.Contains('/', StringComparison.Ordinal) && !path.StartsWith("scripts/", StringComparison.OrdinalIgnoreCase);
 

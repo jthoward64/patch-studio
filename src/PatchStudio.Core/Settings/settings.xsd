@@ -62,6 +62,23 @@ SPDX-License-Identifier: GPL-3.0-only
             <xs:attribute name="program" type="xs:string" use="required"/>
           </xs:complexType>
         </xs:element>
+        <xs:element name="programs" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="program" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="name" type="xs:string" use="required"/>
+                  <xs:attribute name="path" type="xs:string" use="required"/>
+                  <xs:attribute name="arguments" type="xs:string"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="Program">
+            <xs:selector xpath="s:program"/>
+            <xs:field xpath="@name"/>
+          </xs:unique>
+        </xs:element>
       </xs:sequence>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
     </xs:complexType>

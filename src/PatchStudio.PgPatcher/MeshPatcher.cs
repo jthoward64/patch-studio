@@ -125,7 +125,7 @@ public sealed class MeshPatcher(
             var (state, meshes) = (all.Where(f => IsState(f.Key)).ToList(), all.Where(f => !IsState(f.Key)).ToList());
             // what it changed is told by the records it saw, not by those of a mod it was not shown
             var shown = left.Count == 0 ? session.Records : new RecordResolver(data, session.Records.Kinds);
-            var records = PatchedRecords.Of(session, layer, [.. state.Where(f => !Is(f.Key, UpdateCache)).Select(f => (f.Key, f.Value.Real))], shown, below);
+            var records = PluginRecords.Of(session, layer, [.. state.Where(f => !Is(f.Key, UpdateCache)).Select(f => (f.Key, f.Value.Real))], shown, below);
             var part = Part(id, layer, meshes, built.Parts.GetValueOrDefault(key), mod, made.Location, cancel);
             WholeBuilds.Place(built, session.Project.Id, part, made.Location);
             Keep(state, kept.State(session.Project.Id, layer), id);

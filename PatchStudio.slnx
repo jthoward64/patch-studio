@@ -4,6 +4,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/PatchStudio.App/PatchStudio.App.csproj" />
+    <Project Path="src/PatchStudio.BodySlide/PatchStudio.BodySlide.csproj" />
     <Project Path="src/PatchStudio.Contract/PatchStudio.Contract.csproj" />
     <Project Path="src/PatchStudio.Core/PatchStudio.Core.csproj" />
     <Project Path="src/PatchStudio.RecordFiles.Fallout4/PatchStudio.RecordFiles.Fallout4.csproj" />

@@ -1,0 +1,94 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Xml.Linq;
+
+namespace PatchStudio.BodySlide;
+
+/// <summary>Reads the outfits of a slider set file.</summary>
+/// <param name="exists">Whether the modlist has a file BodySlide can read, relative to the data folder.</param>
+/// <param name="shapeData">The path of <c>ShapeData</c>, relative to the data folder.</param>
+internal sealed class OutfitReader(Func<string, bool> exists, string shapeData)
+{
+    /// <param name="file">The file's path under <c>SliderSets</c>.</param>
+    /// <param name="root">What it holds.</param>
+    /// <returns>Each outfit; null in place of one whose output would be written nowhere or outside the data folder.</returns>
+    public IEnumerable<(OutfitId Id, Outfit? Outfit)> Read(string file, XElement root)
+    {
+        var old = (int)root.Number("version") < 1;
+        return root.Elements("SliderSet")
+            .Where(s => s.Attribute("name") is not null)
+            // the last of a name is the one BodySlide keeps
+            .GroupBy(s => new OutfitId(file, (string)s.Attribute("name")!))
+            .Select(g => (g.Key, Outfit(g.Key, g.Last(), old)));
+    }
+
+    private Outfit? Outfit(OutfitId id, XElement set, bool old)
+    {
+        var outputFile = set.Element("OutputFile");
+        if (string.IsNullOrWhiteSpace(outputFile?.Value) || SliderXml.Within($"{set.Element("OutputPath")?.Value}/{outputFile.Value}") is not { } output)
+        {
+            return null;
+        }
+        var folder = set.Element(old ? "SetFolder" : "DataFolder")?.Value ?? "";
+        var folders = Folders(set.Elements(old ? "BaseShapeName" : "Shape"), folder);
+        var sliders = set.Elements("Slider").Where(s => s.Attribute("name") is not null && s.Element(Data(old)) is not null).ToList();
+        var weights = outputFile.Flag("GenWeights", true);
+        var found = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        var missing = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var data in sliders.SelectMany(s => s.Elements(Data(old))))
+        {
+            if (folders.TryGetValue((string?)data.Attribute("target") ?? "", out var shared) && FileOf(data.Value) is { } name)
+            {
+                var candidates = (data.Flag("local") ? [folder] : shared).Select(f => In(f, name)).ToList();
+                // the first that is there is the one read
+                var there = candidates.FirstOrDefault(exists);
+                (there is null ? missing : found).Add(there ?? candidates[0]);
+            }
+        }
+        var mesh = set.Element("SourceFile")?.Value is { Length: > 0 } source ? In(folder, source) : null;
+        return new Outfit(
+            id, output, weights, !outputFile.Flag("PreventMorphFile"), [.. Zaps(sliders, weights)], mesh is not null && exists(mesh) ? mesh : null, [.. found], [.. missing]);
+    }
+
+    // as given when it leaves the data folder, where nothing is found
+    private string In(string folder, string file)
+    {
+        var path = $"{shapeData}/{folder}/{file}";
+        return SliderXml.Within(path) ?? path;
+    }
+
+    // the folders data of other projects is looked for in, by the target shapes name
+    private static Dictionary<string, string[]> Folders(IEnumerable<XElement> shapes, string folder)
+    {
+        var folders = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (var shape in shapes.Where(s => s.Value.Length > 0))
+        {
+            var given = ((string?)shape.Attribute("DataFolder"))?.Split(';', StringSplitOptions.RemoveEmptyEntries) ?? [];
+            folders.TryAdd((string?)shape.Attribute("target") ?? shape.Value, given.Length > 0 ? given : [folder]);
+        }
+        return folders;
+    }
+
+    // a .bsd is one slider's data, any other file holds many, the slider's own named after the last slash
+    private static string? FileOf(string data)
+    {
+        if (data.Length <= 4)
+        {
+            return null;
+        }
+        if (data.EndsWith(".bsd", StringComparison.OrdinalIgnoreCase))
+        {
+            return data;
+        }
+        var split = data.LastIndexOfAny(['/', '\\']);
+        return split > 0 ? data[..split] : null;
+    }
+
+    private static IEnumerable<Zap> Zaps(IEnumerable<XElement> sliders, bool weights) =>
+        sliders.Where(s => s.Flag("zap") && !s.Flag("uv") && !s.Flag("hidden") && !s.Flag("clamp"))
+            .DistinctBy(s => (string)s.Attribute("name")!, StringComparer.Ordinal)
+            .Select(s => new Zap((string)s.Attribute("name")!, s.Flag("invert") ? s.Number(weights ? "big" : "default") < 100 : s.Number(weights ? "big" : "default") > 0));
+
+    private static string Data(bool old) => old ? "datafile" : "Data";
+}

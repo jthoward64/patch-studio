@@ -1,0 +1,26 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.BodySlide;
+
+/// <summary>An outfit BodySlide can build.</summary>
+/// <param name="Id">Which it is.</param>
+/// <param name="Output">The mesh it builds, relative to the data folder with forward slashes, without extension or weight; outfits with the same one exclude each
+/// other, in any case.</param>
+/// <param name="Weights">Whether it builds a mesh for each end of the weight slider.</param>
+/// <param name="Morphs">Whether it builds a morph file when asked to.</param>
+/// <param name="Zaps">The parts of it the user can take away.</param>
+/// <param name="Mesh">The mesh it is made from, relative to the data folder; null when the modlist lacks it, and nothing can be built.</param>
+/// <param name="Data">The files with what its sliders do, relative to the data folder.</param>
+/// <param name="Missing">Those of them the modlist lacks, whose sliders BodySlide leaves out without a word.</param>
+public sealed record Outfit(
+    OutfitId Id, string Output, bool Weights, bool Morphs, IReadOnlyList<Zap> Zaps, string? Mesh, IReadOnlyList<string> Data, IReadOnlyList<string> Missing)
+{
+    /// <summary>The files a build writes, relative to the data folder.</summary>
+    /// <param name="morphs">Whether morphs are built.</param>
+    public IEnumerable<string> Files(bool morphs)
+    {
+        string[] meshes = Weights ? [$"{Output}_0.nif", $"{Output}_1.nif"] : [$"{Output}.nif"];
+        return morphs && Morphs ? [.. meshes, $"{Output}.tri"] : meshes;
+    }
+}

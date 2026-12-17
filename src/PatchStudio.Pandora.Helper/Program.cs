@@ -21,8 +21,8 @@ if (args is not [var data, var output, var list, var log])
 using var problems = new FileTarget("problems") { FileName = log, Layout = "${message}${onexception: ${exception:format=Message}}" };
 var logging = new LoggingConfiguration();
 logging.AddRule(LogLevel.Error, LogLevel.Fatal, problems);
-// what it only skips as it is there already is no problem
-logging.AddRule(new LoggingRule("*", LogLevel.Warn, LogLevel.Warn, problems) { FilterDefaultAction = FilterResult.Ignore, Filters = { new WhenMethodFilter(said => said.FormattedMessage.Contains("FAILED", StringComparison.Ordinal) ? FilterResult.Log : FilterResult.Ignore) } });
+// what it skips as it is there already is no problem, nor is a folder of animations without a list
+logging.AddRule(new LoggingRule("*", LogLevel.Warn, LogLevel.Warn, problems) { FilterDefaultAction = FilterResult.Ignore, Filters = { new WhenMethodFilter(said => said.FormattedMessage is var text && text.Contains("FAILED", StringComparison.Ordinal) && !text.StartsWith("FNIS Parser > Scan", StringComparison.Ordinal) && !text.StartsWith("FNIS Parser > Process", StringComparison.Ordinal) ? FilterResult.Log : FilterResult.Ignore) } });
 LogManager.Configuration = logging;
 var logger = LogManager.GetLogger("helper");
 

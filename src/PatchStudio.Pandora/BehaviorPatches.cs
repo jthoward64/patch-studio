@@ -54,12 +54,28 @@ public static class BehaviorPatches
         foreach (var patch in data.FilesUnder(folder).GroupBy(f => f[(folder.Length + 1)..].Split('/')[0], StringComparer.OrdinalIgnoreCase))
         {
             var place = $"{folder}/{patch.Key}";
-            if (data.LoosePath($"{place}/{info}") is { } real && Told(real, patch.Key, read) is var (code, name, author))
+            if (InfoOf(data, place, info, patch.First()) is var (real, of) && Told(real, patch.Key, read) is var (code, name, author))
             {
-                var mod = data.TryGet($"{place}/{info}", out var file) && file.Source.Value is DataFile { Layer.Mod.Name: var from } ? from : null;
-                yield return new(code, name, author, mod, place, patch.Any(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)));
+                var mod = data.TryGet(of, out var file) && file.Source.Value is DataFile { Layer.Mod.Name: var from } ? from : null;
+                yield return new(code, name, author, mod, place, real, patch.Any(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)));
             }
         }
+    }
+
+    // Amethyst leaves out every info.xml, so it is looked for beside another file of the patch too
+    private static (string Real, string Of)? InfoOf(GameData data, string place, string info, string other)
+    {
+        if (data.LoosePath($"{place}/{info}") is { } shown)
+        {
+            return (shown, $"{place}/{info}");
+        }
+        var folder = data.LoosePath(other);
+        for (var up = other[(place.Length + 1)..].Split('/').Length; folder is not null && up > 0; up--)
+        {
+            folder = Path.GetDirectoryName(folder);
+        }
+        var found = folder is null ? null : Directory.EnumerateFiles(folder, info, new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive }).FirstOrDefault();
+        return found is null ? null : (found, other);
     }
 
     private static (string, string, string)? Told(string real, string folder, Func<string, string, (string, string, string)?> read)

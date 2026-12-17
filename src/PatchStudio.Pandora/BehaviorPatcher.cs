@@ -78,7 +78,8 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         var over = pinned.Files.Where(f => BehaviorInputs.Shows(f.Path)).ToList();
         var taken = over.Select(f => f.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var files = data.FilesUnder("").Where(f => BehaviorInputs.Shows(f) && !taken.Contains(f)).Select(f => (Path: f, Real: data.LoosePath(f))).Where(f => f.Real is not null)
-            .Select(f => (f.Path, new FolderFile(f.Real!))).Concat(over);
+            .Select(f => (f.Path, new FolderFile(f.Real!)))
+            .Concat(applied.Select(p => ($"{p.Folder}/{Path.GetFileName(p.Info)}", new FolderFile(p.Info)))).Concat(over);
         using var shown = ModlistFolder.Mount(files, run, Directory.CreateDirectory(Path.Combine(run, "written")).FullName);
         var (list, log) = (Path.Combine(run, "patches"), Path.Combine(run, "problems"));
         File.WriteAllLines(

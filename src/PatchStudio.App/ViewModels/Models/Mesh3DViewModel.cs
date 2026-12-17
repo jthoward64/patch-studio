@@ -6,44 +6,40 @@ using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Assets;
-using PatchStudio.Core.Records;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Workspaces;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Models;
 
 /// <summary>The focused record's chosen meshes, with their textures, and the body they are worn over, to draw in 3D.</summary>
-internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
+internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)?> _requests = new();
+    private readonly ShownRequests<ISubject?> _requests = new();
     private readonly Subject<MeshGroup?> _draws = new();
     private string? _listError;
     private IReadOnlyList<ModelFile> _body = [];
-    private (RecordKind Kind, RecordSummary Record)? _shown;
+    private ISubject? _shown;
     // set while the panel picks a mesh itself, which leaves the user's choice alone
     private bool _picking;
     private readonly Orbit _linked;
 
-    /// <param name="files">The meshes a record is drawn from.</param>
     /// <param name="draw">A mesh's shapes with their textures, skin with its own when asked.</param>
-    /// <param name="body">The body a record is worn over.</param>
-    /// <param name="rays">The mesh shape rays patchers cast for a record on a wearer of that sex; null where none are cast.</param>
+    /// <param name="rays">Whether patchers cast mesh shape rays.</param>
     /// <param name="previewSex">Whose mesh to draw first when a record has one for each.</param>
     /// <param name="linked">The camera of every 3D view linked to the others.</param>
     public Mesh3DViewModel(
-        Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> files,
         Func<ModelFile, bool, Task<IReadOnlyList<RenderPart>>> draw,
-        Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelFile>>> body,
-        Func<RecordKind, RecordSummary, MaleFemaleGender, Task<IReadOnlyList<RenderPart>>>? rays,
+        bool rays,
         Func<MaleFemaleGender> previewSex,
         Orbit linked)
     {
         _linked = linked;
-        HasRays = rays is not null;
+        HasRays = rays;
         var lists = _requests.Requests.Do(r => (_shown, Working) = (r, true))
-            .Latest(async (r, _) => r is var (kind, record)
-                ? (Files: await files(kind, record).ConfigureAwait(false), Body: await body(kind, record).ConfigureAwait(false))
+            .Latest(async (r, _) => r is not null
+                ? (Files: await r.MeshesAsync().ConfigureAwait(false), Body: await r.BodyAsync().ConfigureAwait(false))
                 : (Files: [], Body: []));
         _subscriptions.Add(lists.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
@@ -77,7 +73,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
                 return [];
             }
             var wearer = ShowBody && g.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
-            var cast = ShowRays && rays is not null && g.Sex is { } raySex && _shown is { } shown ? rays(shown.Kind, shown.Record, raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
+            var cast = ShowRays && rays && g.Sex is { } raySex && _shown is { } shown ? shown.RaysAsync(raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
             var skin = ShowSkin;
             var parts = await Task.WhenAll([.. g.Files.Select(f => draw(f, skin)), cast, .. wearer.Select(f => draw(f, skin))]).ConfigureAwait(false);
             return (IReadOnlyList<RenderPart>)[.. parts.SelectMany(p => p)];
@@ -234,10 +230,10 @@ internal sealed class Mesh3DViewModel : ReactiveObject, IRecordPanel
 
     private bool HasRays { get; }
 
-    public void Show(RecordKind kind, RecordSummary record) => _requests.Request((kind, record));
+    public void Show(ISubject? subject) => _requests.Request(subject);
 
-    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
-    public void Move((RecordKind Kind, RecordSummary Record)? shown) => _requests.Again(shown);
+    /// <summary>Shows the subject as the modlist read again has it, also out of view; nothing when null.</summary>
+    public void Move(ISubject? shown) => _requests.Again(shown);
 
     public void Dispose()
     {

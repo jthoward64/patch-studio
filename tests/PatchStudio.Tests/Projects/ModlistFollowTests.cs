@@ -205,7 +205,7 @@ public sealed class ModlistFollowTests
         var records = project.Records!;
         records.Filters.Open = true;
         ProjectSetup.Select(project, [.. records.Find([game.Boots])]);
-        List<IRecordPanel> panels = [.. Panels.Select(id => project.Panels!.For(id)!)];
+        List<ISubjectPanel> panels = [.. Panels.Select(id => project.Panels!.For(id)!)];
         panels[^1].IsPinned = true;
         var tab = project.Keep(new TraitsTarget(records.Find([game.Hat])));
         Show(true);

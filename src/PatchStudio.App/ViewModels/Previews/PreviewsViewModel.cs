@@ -4,8 +4,8 @@
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using PatchStudio.Core.Patching;
-using PatchStudio.Core.Records;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Workspaces;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Previews;
@@ -14,13 +14,12 @@ namespace PatchStudio.ViewModels.Previews;
 internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)?> _requests = new();
+    private readonly ShownRequests<ISubject?> _requests = new();
 
-    /// <param name="read">The previews of a record.</param>
     /// <param name="files">Reads icons.</param>
-    public PreviewsViewModel(Func<RecordKind, RecordSummary, Task<RecordPreviews>> read, IconFiles files)
+    public PreviewsViewModel(IconFiles files)
     {
-        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest(async (r, _) => r is var (kind, record) ? await read(kind, record).ConfigureAwait(false) : null).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest(async (r, _) => r is null ? null : await r.PreviewAsync().ConfigureAwait(false)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
             Working = false;
             var shown = a.Result?.Shown ?? [];
@@ -66,10 +65,10 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
         set => _requests.IsShown = value;
     }
 
-    public void Show(RecordKind kind, RecordSummary record) => _requests.Request((kind, record));
+    public void Show(ISubject? subject) => _requests.Request(subject);
 
-    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
-    public void Move((RecordKind Kind, RecordSummary Record)? shown) => _requests.Again(shown);
+    /// <summary>Shows the subject as the modlist read again has it, also out of view; nothing when null.</summary>
+    public void Move(ISubject? shown) => _requests.Again(shown);
 
     public void Dispose()
     {

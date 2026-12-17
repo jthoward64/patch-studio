@@ -29,6 +29,9 @@ public sealed class SessionSnapshot
     /// <summary>The ID of the layer edits go into; null when the project has no layers.</summary>
     public string? ActiveLayer => State.ActiveLayer;
 
+    /// <summary>The layer edits go into.</summary>
+    public RulesLayer? Active => State.Active;
+
     /// <summary>The project's Edits, with those of the active layer a step into it can change.</summary>
     public HandEdits Hand => HandEdits.Into(State.Replay, State.Project, State.ActiveLayer, State.Frameworks.Order);
 

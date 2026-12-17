@@ -1,11 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
-using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Assets;
-using PatchStudio.Core.Records;
+using PatchStudio.Tests.Fakes;
 using PatchStudio.ViewModels.Models;
 using Shouldly;
 
@@ -13,7 +11,6 @@ namespace PatchStudio.Tests.Models;
 
 public sealed class Mesh3DViewModelTests
 {
-    private static readonly RecordKind Armor = new(typeof(IArmorGetter), "Armor", "ARMO");
     private static readonly ModelFile Male = new(ModelPart.Addon, "male.nif", Sex: MaleFemaleGender.Male) { Addon = "CuirassAA" };
     private static readonly ModelFile Female = new(ModelPart.Addon, "female.nif", Sex: MaleFemaleGender.Female) { Addon = "CuirassAA" };
     private static readonly ModelFile Ground = new(ModelPart.Ground, "ground.nif");
@@ -24,21 +21,19 @@ public sealed class Mesh3DViewModelTests
         var sex = MaleFemaleGender.Female;
         var files = new Dictionary<string, IReadOnlyList<ModelFile>> { ["Both"] = [Male, Female], ["Ground"] = [Ground] };
         using var mesh = new Mesh3DViewModel(
-            (_, record) => Task.FromResult(files[record.EditorId!]),
             (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
-            (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            true,
             () => sex, new Orbit());
         mesh.IsShown = true;
 
-        mesh.Show(Armor, Record("Both", 1));
+        mesh.Show(new FakeSubject("Both") { Meshes = files["Both"] });
         await Ui.Until(() => Shows(mesh, Female), "the female mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
         sex = MaleFemaleGender.Male;
-        mesh.Show(Armor, Record("Both", 2));
+        mesh.Show(new FakeSubject("Both") { Meshes = files["Both"] });
         await Ui.Until(() => Shows(mesh, Male), "the male mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
         mesh.HasChoice.ShouldBeTrue();
         mesh.Only.ShouldBeNull();
-        mesh.Show(Armor, Record("Ground", 3));
+        mesh.Show(new FakeSubject("Ground") { Meshes = files["Ground"] });
         await Ui.Until(() => Shows(mesh, Ground), "the only mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
         mesh.HasChoice.ShouldBeFalse();
         mesh.Only.ShouldNotBeNull().Files.ShouldBe([Ground]);
@@ -52,17 +47,15 @@ public sealed class Mesh3DViewModelTests
         var helmetFemale = new ModelFile(ModelPart.Addon, "helmetorc_f.nif", Sex: MaleFemaleGender.Female) { Addon = "HelmetOrcAA" };
         var sex = MaleFemaleGender.Male;
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([wig, helmetMale, helmetFemale]),
             (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
-            (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            true,
             () => sex, new Orbit());
         mesh.IsShown = true;
 
-        mesh.Show(Armor, Record("Wig", 1));
+        mesh.Show(new FakeSubject("Wig") { Meshes = [wig, helmetMale, helmetFemale] });
         await Ui.Until(() => Shows(mesh, wig), "the worn wig though no man's is worn", () => $"{mesh.Selected}").ConfigureAwait(true);
         sex = MaleFemaleGender.Female;
-        mesh.Show(Armor, Record("Wig", 2));
+        mesh.Show(new FakeSubject("Wig") { Meshes = [wig, helmetMale, helmetFemale] });
         await Ui.Until(() => Shows(mesh, wig), "the worn wig", () => $"{mesh.Selected}").ConfigureAwait(true);
     });
 
@@ -71,21 +64,15 @@ public sealed class Mesh3DViewModelTests
     {
         var cast = new List<string>();
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([Female]),
             (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
-            (_, record, _) =>
-            {
-                cast.Add(record.EditorId!);
-                return Task.FromResult<IReadOnlyList<RenderPart>>([]);
-            },
+            true,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.ShowRays = true;
         mesh.IsShown = true;
 
-        mesh.Show(Armor, Record("First", 1));
+        mesh.Show(new FakeSubject("First") { Meshes = [Female], Cast = cast.Add });
         await Ui.Until(() => cast.Count == 1 && !mesh.Working, "the first record drawn").ConfigureAwait(true);
-        mesh.Show(Armor, Record("Second", 2));
+        mesh.Show(new FakeSubject("Second") { Meshes = [Female], Cast = cast.Add });
 
         await Ui.Until(() => cast.Count == 2 && !mesh.Working, "the second record drawn", () => string.Join(", ", cast)).ConfigureAwait(true);
         cast.ShouldBe(["First", "Second"]);
@@ -96,16 +83,14 @@ public sealed class Mesh3DViewModelTests
     {
         var part = new RenderPart(null!, null!, null);
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([Female]),
             (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([part]),
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
-            null,
+            false,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
 
         mesh.CanShowRays.ShouldBeFalse();
         mesh.ShowRays = true;
-        mesh.Show(Armor, Record("Both", 1));
+        mesh.Show(new FakeSubject("Both") { Meshes = [Female] });
         await Ui.Until(() => mesh.Parts.Count > 0, "the mesh drawn", () => $"{mesh.Parts.Count}").ConfigureAwait(true);
         mesh.Parts.ShouldBe([part]);
     });
@@ -115,21 +100,19 @@ public sealed class Mesh3DViewModelTests
     {
         var files = new Dictionary<string, IReadOnlyList<ModelFile>> { ["Both"] = [Male, Female, Ground], ["Ground"] = [Ground] };
         using var mesh = new Mesh3DViewModel(
-            (_, record) => Task.FromResult(files[record.EditorId!]),
             (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
-            (_, _, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
+            true,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
 
-        mesh.Show(Armor, Record("Both", 1));
+        mesh.Show(new FakeSubject("Both") { Meshes = files["Both"] });
         await Ui.Until(() => Shows(mesh, Female), "the female mesh", () => $"{mesh.Selected}").ConfigureAwait(true);
         mesh.IsWorn.ShouldBeTrue();
         mesh.CanShowRays.ShouldBeTrue();
         mesh.Selected = Of(mesh, Ground);
         mesh.IsWorn.ShouldBeFalse();
         mesh.CanShowRays.ShouldBeFalse();
-        mesh.Show(Armor, Record("Ground", 2));
+        mesh.Show(new FakeSubject("Ground") { Meshes = files["Ground"] });
         await Ui.Until(() => mesh.Files.Count == 1, "the ground mesh alone", () => $"{mesh.Files.Count}").ConfigureAwait(true);
         mesh.IsWorn.ShouldBeFalse();
         mesh.CanShowRays.ShouldBeFalse();
@@ -147,27 +130,25 @@ public sealed class Mesh3DViewModelTests
             ["MoreRaces"] = [Female with { Race = "NordRace" }, khajiitFemale with { Path = "other.nif" }],
         };
         using var mesh = new Mesh3DViewModel(
-            (_, record) => Task.FromResult(files[record.EditorId!]),
             (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
-            null,
+            false,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
-        mesh.Show(Armor, Record("Both", 1));
+        mesh.Show(new FakeSubject("Both") { Meshes = files["Both"] });
         await Ui.Until(() => Shows(mesh, Female), "the preview sex's mesh").ConfigureAwait(true);
         mesh.Choice.ShouldBeNull();
 
         mesh.Selected = Of(mesh, Male);
-        mesh.Show(Armor, Record("Ground", 2));
+        mesh.Show(new FakeSubject("Ground") { Meshes = files["Ground"] });
         await Ui.Until(() => Shows(mesh, Ground), "the ground mesh, all there is").ConfigureAwait(true);
         mesh.Choice.ShouldBe(MeshChoice.Of(Male));
-        mesh.Show(Armor, Record("Both", 3));
+        mesh.Show(new FakeSubject("Both") { Meshes = files["Both"] });
         await Ui.Until(() => Shows(mesh, Male), "the male mesh again", () => $"{mesh.Selected}").ConfigureAwait(true);
 
-        mesh.Show(Armor, Record("Races", 4));
+        mesh.Show(new FakeSubject("Races") { Meshes = files["Races"] });
         await Ui.Until(() => mesh.Files.Count == 2 && mesh.Selected?.Files[0].Path == "female.nif", "a woman's mesh, there being no man's").ConfigureAwait(true);
         mesh.Selected = Of(mesh, khajiitFemale);
-        mesh.Show(Armor, Record("MoreRaces", 5));
+        mesh.Show(new FakeSubject("MoreRaces") { Meshes = files["MoreRaces"] });
         await Ui.Until(() => mesh.Selected?.Files[0].Path == "other.nif", "the Khajiit mesh again", () => $"{mesh.Selected}").ConfigureAwait(true);
     });
 
@@ -176,10 +157,8 @@ public sealed class Mesh3DViewModelTests
     {
         var linked = new Orbit();
         Mesh3DViewModel View() => new(
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
             (_, _) => Task.FromResult<IReadOnlyList<RenderPart>>([]),
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
-            null,
+            false,
             () => MaleFemaleGender.Female,
             linked);
         using var first = View();
@@ -208,7 +187,6 @@ public sealed class Mesh3DViewModelTests
         var khajiit = new ModelFile(ModelPart.Addon, "ursine_khajiit_0.nif", Sex: MaleFemaleGender.Male) { Addon = "UrsineAA", Race = "KhajiitRace" };
         var drawn = new List<string>();
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([armor, bra, khajiit, Ground]),
             (f, _) =>
             {
                 lock (drawn)
@@ -217,12 +195,11 @@ public sealed class Mesh3DViewModelTests
                 }
                 return Task.FromResult<IReadOnlyList<RenderPart>>([]);
             },
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
-            null,
+            false,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
 
-        mesh.Show(Armor, Record("UrsineBra", 1));
+        mesh.Show(new FakeSubject("UrsineBra") { Meshes = [armor, bra, khajiit, Ground] });
 
         await Ui.Until(() => mesh.Selected is not null && !mesh.Working, "the worn meshes drawn").ConfigureAwait(true);
         mesh.Choices.Select(g => g.Label).ShouldBe([Resources.Strings.SexFemale, Resources.Punctuation.Qualified(Resources.Strings.SexMale, "Khajiit"), Resources.Strings.ModelGround]);
@@ -235,7 +212,6 @@ public sealed class Mesh3DViewModelTests
     {
         var asked = new List<bool>();
         using var mesh = new Mesh3DViewModel(
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([Female]),
             (_, skin) =>
             {
                 lock (asked)
@@ -244,11 +220,10 @@ public sealed class Mesh3DViewModelTests
                 }
                 return Task.FromResult<IReadOnlyList<RenderPart>>([]);
             },
-            (_, _) => Task.FromResult<IReadOnlyList<ModelFile>>([]),
-            null,
+            false,
             () => MaleFemaleGender.Female, new Orbit());
         mesh.IsShown = true;
-        mesh.Show(Armor, Record("Plate", 1));
+        mesh.Show(new FakeSubject("Plate") { Meshes = [Female] });
         await Ui.Until(() => asked.Count == 1 && !mesh.Working, "drawn with the pattern").ConfigureAwait(true);
 
         mesh.ShowSkin = true;
@@ -260,6 +235,4 @@ public sealed class Mesh3DViewModelTests
     private static bool Shows(Mesh3DViewModel mesh, ModelFile file) => mesh.Selected?.Files is [var only] && only == file;
 
     private static MeshGroup Of(Mesh3DViewModel mesh, ModelFile file) => mesh.Choices.Single(g => g.Files.Contains(file));
-
-    private static RecordSummary Record(string editorId, uint id) => new(new FormKey(ModKey.FromFileName("Armory.esp"), id), editorId, null, []);
 }

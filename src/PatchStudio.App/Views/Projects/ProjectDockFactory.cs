@@ -130,9 +130,8 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         {
             dockable.Context = dockable switch
             {
-                RecordsPanel => project.Records,
+                RecordsPanel or TraitsPanel => project.Workspaces,
                 LayersPanel => project.Layers,
-                TraitsPanel => project.Document,
                 InspectorPanel => project.Inspector,
                 PreviewsPanel => project.Previews,
                 ModelsPanel => project.Panels?.For(dockable.Id),
@@ -140,6 +139,25 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
                 _ => dockable.Context,
             };
             Kept(dockable);
+        }
+        Name(layout);
+    }
+
+    /// <summary>Titles the panels holding the workspace's list and editor as the one shown names them.</summary>
+    public void Name(IDockable layout)
+    {
+        if (project.Workspaces?.Current is not { } workspace)
+        {
+            return;
+        }
+        foreach (var dockable in Dockables(layout))
+        {
+            dockable.Title = dockable switch
+            {
+                RecordsPanel => workspace.ListTitle,
+                TraitsPanel => workspace.EditorTitle,
+                _ => dockable.Title,
+            };
         }
     }
 
@@ -301,14 +319,14 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
                 case PreviewsPanel when project.Previews is { } previews:
                     previews.IsShown = shown;
                     break;
-                case ModelsPanel { Context: IRecordPanel models }:
+                case ModelsPanel { Context: ISubjectPanel models }:
                     models.IsShown = shown;
                     break;
                 case ReferencesPanel when project.References is { } references:
                     references.IsShown = shown;
                     break;
-                case TraitsPanel when project.SelectionTraits is { } selection:
-                    selection.IsShown = shown;
+                case TraitsPanel when project.Workspaces is { } workspaces:
+                    workspaces.IsEditorShown = shown;
                     break;
                 case KeptTraitsPanel kept:
                     kept.Tab.IsShown = shown;

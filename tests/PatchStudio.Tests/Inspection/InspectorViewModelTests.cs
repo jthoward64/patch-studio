@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Tests.Fakes;
 using System.Reactive.Threading.Tasks;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -10,7 +11,6 @@ using PatchStudio.Contract.Rules;
 using Mutagen.Bethesda;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Projects;
-using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Inspection;
@@ -20,9 +20,8 @@ namespace PatchStudio.Tests.Inspection;
 
 public sealed class InspectorViewModelTests
 {
-    private static readonly RecordKind Armor = new(typeof(IArmorGetter), "Armor", "ARMO");
-
-    private static readonly RecordSummary Cuirass = new(new FormKey(ModKey.FromFileName("Armory.esp"), 0x800), "Cuirass", "Cuirass", [ModKey.FromFileName("Armory.esp")]);
+    private static FakeSubject Cuirass(IReadOnlyList<string> layers, IReadOnlyList<InspectedField> fields) =>
+        new("Cuirass") { Inspected = () => Task.FromResult(new InspectedRecord(new FormKey(ModKey.FromFileName("Armory.esp"), 0x800), layers, fields)) };
 
     [Fact]
     public Task EachFieldShowsItsEffectiveValueAndWhatSetItAndEachLayersValueOnceOpened() => Headless.Run(async () =>
@@ -39,9 +38,9 @@ public sealed class InspectorViewModelTests
             ]),
             new("BodyTemplate", [null, null, null], [null, null, null], 0, [Field("ArmorType", ["HeavyArmor", "HeavyArmor", "HeavyArmor"], 0), Field("FirstPersonFlags", ["Body", "Body", "Body"], 0)]),
         ];
-        using var inspector = new InspectorViewModel((_, record) => Task.FromResult(new InspectedRecord(record.FormKey, layers, fields))) { ChangedOnly = false, IsShown = true };
+        using var inspector = new InspectorViewModel { ChangedOnly = false, IsShown = true };
 
-        inspector.Show(Armor, Cuirass);
+        inspector.Show(Cuirass(layers, fields));
         await Ui.Until(() => inspector.Rows.Count > 0, "the cuirass's fields").ConfigureAwait(true);
 
         Shown(inspector).ShouldBe(
@@ -87,9 +86,9 @@ public sealed class InspectorViewModelTests
             ]),
             new("BodyTemplate", [null, null], [null, null], 0, [Field("ArmorType", ["HeavyArmor", "HeavyArmor"], 0), Field("FirstPersonFlags", ["Body", "Body"], 0)]),
         ];
-        using var inspector = new InspectorViewModel((_, record) => Task.FromResult(new InspectedRecord(record.FormKey, layers, fields))) { ChangedOnly = false, IsShown = true };
+        using var inspector = new InspectorViewModel { ChangedOnly = false, IsShown = true };
 
-        inspector.Show(Armor, Cuirass);
+        inspector.Show(Cuirass(layers, fields));
         await Ui.Until(() => inspector.Rows.Count > 0, "the cuirass's fields").ConfigureAwait(true);
         Shown(inspector)[1].ShouldBe(("", Formats.Format(Formats.InspectorRemoved, "ArmorHeavy (06BBD2:Skyrim.esm)"), "Edits", true, false));
 
@@ -110,17 +109,17 @@ public sealed class InspectorViewModelTests
     public Task AnEmptyListSaysWhyNothingIsShown() => Headless.Run(async () =>
     {
         IReadOnlyList<string> layers = ["Armory.esp"];
-        using var inspector = new InspectorViewModel((_, record) => Task.FromResult(new InspectedRecord(record.FormKey, layers, [Field("ArmorRating", [.. layers.Select(_ => "30")], 0)])))
+        using var inspector = new InspectorViewModel
         {
             IsShown = true,
         };
 
-        inspector.Show(Armor, Cuirass);
+        inspector.Show(Cuirass(layers, [Field("ArmorRating", [.. layers.Select(_ => "30")], 0)]));
         await Ui.Until(() => inspector.Empty is not null, "why nothing is shown").ConfigureAwait(true);
         inspector.Empty.ShouldBe(Formats.Format(Formats.InspectorOnlyOneLayer, "Armory.esp"));
 
         layers = ["Armory.esp", "Patch.esp"];
-        inspector.Show(Armor, Cuirass);
+        inspector.Show(Cuirass(layers, [Field("ArmorRating", [.. layers.Select(_ => "30")], 0)]));
         await Ui.Until(() => inspector.Empty == Formats.Format(Formats.InspectorNothingChanged, "Armory.esp"), "nothing changed after the origin", () => $"{inspector.Empty}").ConfigureAwait(true);
 
         inspector.ChangedOnly = false;
@@ -137,15 +136,18 @@ public sealed class InspectorViewModelTests
     public Task ReadsNothingWhileHiddenThenOnlyTheLatestRecordOnceShown() => Headless.Run(async () =>
     {
         var read = new List<string>();
-        using var inspector = new InspectorViewModel((_, record) =>
+        using var inspector = new InspectorViewModel();
+        FakeSubject Piece(string name) => new(name)
         {
-            read.Add(record.EditorId!);
-            return Task.FromResult(new InspectedRecord(record.FormKey, ["Armory.esp"], []));
-        });
-        static RecordSummary Piece(string name, uint id) => new(new FormKey(ModKey.FromFileName("Armory.esp"), id), name, name, [ModKey.FromFileName("Armory.esp")]);
+            Inspected = () =>
+            {
+                read.Add(name);
+                return Task.FromResult(new InspectedRecord(new FormKey(ModKey.FromFileName("Armory.esp"), 0x800), ["Armory.esp"], []));
+            },
+        };
 
-        inspector.Show(Armor, Piece("Cuirass", 0x800));
-        inspector.Show(Armor, Piece("Boots", 0x801));
+        inspector.Show(Piece("Cuirass"));
+        inspector.Show(Piece("Boots"));
         read.ShouldBeEmpty();
         inspector.IsShown = true;
         await Ui.Until(() => read.Count > 0, "the shown inspector's read").ConfigureAwait(true);

@@ -5,28 +5,27 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using PatchStudio.Core.Assets;
-using PatchStudio.Core.Records;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Workspaces;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Models;
 
 /// <summary>One of the focused record's textures at full size.</summary>
-internal sealed class TextureViewerViewModel : ReactiveObject, IRecordPanel
+internal sealed class TextureViewerViewModel : ReactiveObject, ISubjectPanel
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)?> _requests = new();
+    private readonly ShownRequests<ISubject?> _requests = new();
     private readonly Subject<string?> _loads = new();
     private string? _listError;
     private string? _wanted;
     // set while the panel picks a texture itself, which leaves the user's kind alone
     private bool _picking;
 
-    /// <param name="models">The meshes of a record and their shapes.</param>
     /// <param name="texture">A texture at full size; null when the data folder lacks it.</param>
-    public TextureViewerViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelInfo>>> models, Func<string, Task<DdsImage?>> texture)
+    public TextureViewerViewModel(Func<string, Task<DdsImage?>> texture)
     {
-        _subscriptions.Add(_requests.Requests.Latest(async (r, _) => r is var (kind, record) ? await models(kind, record).ConfigureAwait(false) : null).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Latest(async (r, _) => r is null ? null : await r.ModelsAsync().ConfigureAwait(false)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
             _listError = ProblemText.Optional(a.Error) ?? (a.Request is null ? Strings.InspectorEmpty : null);
             Paths = a.Result is { } found ? TexturesOf(found) : [];
@@ -101,14 +100,14 @@ internal sealed class TextureViewerViewModel : ReactiveObject, IRecordPanel
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public void Show(RecordKind kind, RecordSummary record)
+    public void Show(ISubject? subject)
     {
         _wanted = null;
-        _requests.Request((kind, record));
+        _requests.Request(subject);
     }
 
-    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
-    public void Move((RecordKind Kind, RecordSummary Record)? shown)
+    /// <summary>Shows the subject as the modlist read again has it, also out of view; nothing when null.</summary>
+    public void Move(ISubject? shown)
     {
         _wanted = Selected;
         _requests.Again(shown);

@@ -21,10 +21,10 @@ SPDX-License-Identifier: GPL-3.0-only
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding Project.Redo, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveProject}" />
     <KeyBinding Gesture="Ctrl+Alt+S" Command="{Binding Export}" />
-    <KeyBinding Gesture="Ctrl+E" Command="{Binding Project.Records.SelectNext, FallbackValue={x:Null}}" />
-    <KeyBinding Gesture="Ctrl+Q" Command="{Binding Project.Records.SelectPrevious, FallbackValue={x:Null}}" />
-    <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding Project.Records.DoneAndNext, FallbackValue={x:Null}}" />
-    <KeyBinding Gesture="Ctrl+Shift+Q" Command="{Binding Project.Records.DoneAndPrevious, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+E" Command="{Binding Project.Workspaces.Current.List.SelectNext, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Q" Command="{Binding Project.Workspaces.Current.List.SelectPrevious, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding Project.Workspaces.Current.List.DoneAndNext, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+Q" Command="{Binding Project.Workspaces.Current.List.DoneAndPrevious, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+K" Command="{Binding Project.OpenPresets, FallbackValue={x:Null}}" />
   </Window.KeyBindings>
   <DockPanel>

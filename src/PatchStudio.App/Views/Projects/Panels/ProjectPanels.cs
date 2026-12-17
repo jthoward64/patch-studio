@@ -17,7 +17,7 @@ internal abstract class PanelTool : Tool, IDeferredContentPresentation
     bool IDeferredContentPresentation.DeferContentPresentation => false;
 }
 
-/// <summary>The record list.</summary>
+/// <summary>The workspace's list.</summary>
 internal sealed class RecordsPanel : PanelTool
 {
     /// <summary>The ids of the record list's hidden columns.</summary>
@@ -28,7 +28,7 @@ internal sealed class RecordsPanel : PanelTool
     } = new HashSet<string> { "Plugin" };
 }
 
-/// <summary>The Traits and suggestions for the selection, the layout's one document.</summary>
+/// <summary>The workspace's editor, the layout's one document.</summary>
 internal sealed class TraitsPanel : Document, IDeferredContentPresentation
 {
     bool IDeferredContentPresentation.DeferContentPresentation => false;

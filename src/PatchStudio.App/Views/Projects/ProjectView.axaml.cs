@@ -122,6 +122,7 @@ internal sealed partial class ProjectView : UserControl
                 h => ((INotifyCollectionChanged)project.Kept).CollectionChanged += h, h => ((INotifyCollectionChanged)project.Kept).CollectionChanged -= h)
             .SelectMany(e => e.EventArgs.NewItems?.OfType<TraitsTab>() ?? []);
         _requests = StableCompositeDisposable.Create(
+            project.Workspaces is { } workspaces ? workspaces.WhenAnyValue(w => w.Current).Skip(1).Subscribe(_ => factory.Name(layout)) : Disposable.Empty,
             kept.Subscribe(tab => factory.SetActiveDockable(factory.Keep(layout, tab))),
             project.ResetLayout.Subscribe(_ => Lay(project, project.Layouts.Default)),
             project.ApplyLayout.Subscribe(c => Lay(project, c)),

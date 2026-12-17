@@ -14,12 +14,13 @@ using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using PatchStudio.Settings;
 using PatchStudio.ViewModels.Projects.Filters;
+using PatchStudio.ViewModels.Workspaces;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
 
 /// <summary>The records of one type, searchable; a project can show several side by side.</summary>
-internal sealed class RecordListViewModel : ReactiveObject, IDisposable
+internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
     private readonly SourceList<RecordRowViewModel> _rows = new();

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Tests.Fakes;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
@@ -9,7 +10,6 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Core.Projects;
-using PatchStudio.Core.Records;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Previews;
 using PatchStudio.Tests.Projects;
@@ -20,8 +20,6 @@ namespace PatchStudio.Tests.Previews;
 
 public sealed class PreviewsViewModelTests
 {
-    private static readonly RecordKind Armor = new(typeof(IArmorGetter), "Armor", "ARMO");
-
     [Fact]
     public Task SkyUIsPreviewFollowsTheProjectsChangesBeforeAnyExport() => Headless.Run(async () =>
     {
@@ -47,13 +45,13 @@ public sealed class PreviewsViewModelTests
     public Task SaysItIsWorkingFromAReadUntilItsAnswer() => Headless.Run(async () =>
     {
         var answer = new TaskCompletionSource<RecordPreviews>();
-        using var previews = new PreviewsViewModel((_, _) => answer.Task, new IconFiles(_ => Task.FromResult<SwfMovie?>(null), _ => Task.FromResult<string?>(null)))
+        using var previews = new PreviewsViewModel(new IconFiles(_ => Task.FromResult<SwfMovie?>(null), _ => Task.FromResult<string?>(null)))
         {
             IsShown = true,
         };
         previews.Working.ShouldBeFalse();
 
-        previews.Show(Armor, new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 0x800), "Cuirass", "Cuirass", [ModKey.FromFileName("Armory.esp")]));
+        previews.Show(new FakeSubject("Cuirass") { Previewed = () => answer.Task });
         previews.Working.ShouldBeTrue();
         answer.SetResult(new RecordPreviews(Covered: true, []));
 
@@ -144,11 +142,10 @@ public sealed class PreviewsViewModelTests
     public Task SaysWhetherNothingShownIsTheRecordOrItsKind(bool covered) => Headless.Run(async () =>
     {
         using var previews = new PreviewsViewModel(
-            (_, _) => Task.FromResult(new RecordPreviews(covered, [])),
             new IconFiles(_ => Task.FromResult<SwfMovie?>(null), _ => Task.FromResult<string?>(null)));
         previews.IsShown = true;
 
-        previews.Show(Armor, new RecordSummary(new FormKey(ModKey.FromFileName("Armory.esp"), 1), "Cuirass", null, []));
+        previews.Show(new FakeSubject("Cuirass") { Previewed = () => Task.FromResult(new RecordPreviews(covered, [])) });
         var expected = covered ? Strings.PreviewsNone : Strings.PreviewsNoneForKind;
         await Ui.Until(() => previews.Message == expected, expected, () => $"{previews.Message}").ConfigureAwait(true);
     });

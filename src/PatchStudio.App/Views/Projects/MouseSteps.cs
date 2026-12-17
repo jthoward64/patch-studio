@@ -4,16 +4,16 @@
 using System.Reactive.Linq;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Workspaces;
 
 namespace PatchStudio.Views.Projects;
 
-/// <summary>The mouse's back and forward buttons step through the record list as Ctrl+Q and Ctrl+E do, and with Shift as Ctrl+Shift+Q and Ctrl+Shift+E.</summary>
+/// <summary>The mouse's back and forward buttons step through the workspace's list as Ctrl+Q and Ctrl+E do, and with Shift as Ctrl+Shift+Q and Ctrl+Shift+E.</summary>
 internal static class MouseSteps
 {
     /// <param name="window">Where the buttons are pressed.</param>
-    /// <param name="list">The record list stepped through; null while none is open.</param>
-    public static void Attach(InputElement window, Func<RecordListViewModel?> list) =>
+    /// <param name="list">The list stepped through; null while none is open.</param>
+    public static void Attach(InputElement window, Func<IWorkspaceList?> list) =>
         // seen on the way down, before a control under the pointer can take the press
         window.AddHandler(InputElement.PointerPressedEvent, (_, e) =>
         {
@@ -23,19 +23,19 @@ internal static class MouseSteps
                 PointerUpdateKind.XButton1Pressed => false,
                 _ => (bool?)null,
             };
-            if (forward is not { } next || list() is not { } records)
+            if (forward is not { } next || list() is not { } items)
             {
                 return;
             }
             var done = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
             var step = (next, done) switch
             {
-                (true, false) => records.SelectNext,
-                (false, false) => records.SelectPrevious,
-                (true, true) => records.DoneAndNext,
-                (false, true) => records.DoneAndPrevious,
+                (true, false) => items.SelectNext,
+                (false, false) => items.SelectPrevious,
+                (true, true) => items.DoneAndNext,
+                (false, true) => items.DoneAndPrevious,
             };
-            step.Execute().Subscribe();
+            step?.Execute().Subscribe();
             e.Handled = true;
         }, RoutingStrategies.Tunnel);
 }

@@ -5,27 +5,26 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using PatchStudio.Core.Assets;
-using PatchStudio.Core.Records;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Workspaces;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Models;
 
 /// <summary>The meshes the focused record is drawn from, each shape's textures, and thumbnails of them.</summary>
-internal sealed class ModelViewModel : ReactiveObject, IRecordPanel
+internal sealed class ModelViewModel : ReactiveObject, ISubjectPanel
 {
     private const int ThumbnailSize = 192;
 
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)?> _requests = new();
+    private readonly ShownRequests<ISubject?> _requests = new();
 
-    /// <param name="read">The meshes of a record and their shapes.</param>
     /// <param name="texture">A texture at thumbnail size; null when the data folder lacks it.</param>
     /// <param name="open">Shows a texture at full size.</param>
-    public ModelViewModel(Func<RecordKind, RecordSummary, Task<IReadOnlyList<ModelInfo>>> read, Func<string, int, Task<DdsImage?>> texture, Action<string> open)
+    public ModelViewModel(Func<string, int, Task<DdsImage?>> texture, Action<string> open)
     {
         OpenTexture = ReactiveCommand.Create(open);
-        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest(async (r, _) => r is var (kind, record) ? await read(kind, record).ConfigureAwait(false) : null).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest(async (r, _) => r is null ? null : await r.ModelsAsync().ConfigureAwait(false)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
         {
             Working = false;
             var models = a.Result ?? [];
@@ -71,10 +70,10 @@ internal sealed class ModelViewModel : ReactiveObject, IRecordPanel
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public void Show(RecordKind kind, RecordSummary record) => _requests.Request((kind, record));
+    public void Show(ISubject? subject) => _requests.Request(subject);
 
-    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
-    public void Move((RecordKind Kind, RecordSummary Record)? shown) => _requests.Again(shown);
+    /// <summary>Shows the subject as the modlist read again has it, also out of view; nothing when null.</summary>
+    public void Move(ISubject? shown) => _requests.Again(shown);
 
     public void Dispose()
     {

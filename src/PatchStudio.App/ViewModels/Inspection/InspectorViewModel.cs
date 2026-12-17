@@ -5,8 +5,8 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Inspection.Filters;
-using PatchStudio.Core.Records;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Workspaces;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Inspection;
@@ -15,17 +15,16 @@ namespace PatchStudio.ViewModels.Inspection;
 internal sealed class InspectorViewModel : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _subscriptions = [];
-    private readonly ShownRequests<(RecordKind Kind, RecordSummary Record)?> _requests = new();
+    private readonly ShownRequests<ISubject?> _requests = new();
     // fields shown otherwise than by default
     private readonly HashSet<string> _toggled = [with(StringComparer.Ordinal)];
     private InspectedRecord? _inspected;
 
-    /// <param name="read">Reads a record across its override chain.</param>
-    public InspectorViewModel(Func<RecordKind, RecordSummary, Task<InspectedRecord>> read)
+    public InspectorViewModel()
     {
         _subscriptions.Add(_requests.Requests
-            .Do(r => (Status, Error) = (r is { Record: var record } ? Formats.Format(Formats.Reading, record.Name ?? record.EditorId ?? record.FormKey.ToString()) : null, null))
-            .Latest(async (r, _) => r is var (kind, record) ? await read(kind, record).ConfigureAwait(false) : null)
+            .Do(r => (Status, Error) = (r is null ? null : Formats.Format(Formats.Reading, r.Name), null))
+            .Latest(async (r, _) => r is null ? null : await r.InspectAsync().ConfigureAwait(false))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => Loaded(a.Result, ProblemText.Optional(a.Error))));
         _subscriptions.Add(this.WhenAnyValue(i => i.ChangedOnly, i => i.HideHousekeeping, (_, _) => true)
@@ -90,21 +89,18 @@ internal sealed class InspectorViewModel : ReactiveObject, IDisposable
         set => _requests.IsShown = value;
     }
 
-    public void Show(RecordKind kind, RecordSummary record)
+    public void Show(ISubject? subject)
     {
-        Title = TitleOf(record);
-        _requests.Request((kind, record));
+        Title = subject?.Title;
+        _requests.Request(subject);
     }
 
-    /// <summary>Shows the record as the modlist read again has it, also out of view; nothing when null.</summary>
-    public void Move((RecordKind Kind, RecordSummary Record)? shown)
+    /// <summary>Shows the subject as the modlist read again has it, also out of view; nothing when null.</summary>
+    public void Move(ISubject? shown)
     {
-        Title = shown is var (_, record) ? TitleOf(record) : null;
+        Title = shown?.Title;
         _requests.Again(shown);
     }
-
-    private static string TitleOf(RecordSummary record) =>
-        record.Name is { Length: > 0 } name ? $"{name}  {record.FormKey}" : $"{record.EditorId}  {record.FormKey}";
 
     public void Dispose()
     {

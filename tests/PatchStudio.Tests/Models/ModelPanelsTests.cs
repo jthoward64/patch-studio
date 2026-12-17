@@ -1,33 +1,30 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Core.Records;
+using PatchStudio.Tests.Fakes;
 using PatchStudio.ViewModels.Models;
+using PatchStudio.ViewModels.Workspaces;
 using ReactiveUI.Reactive;
 using Shouldly;
 
 namespace PatchStudio.Tests.Models;
 
-/// <summary>Model, mesh and texture panels by ID, each showing the focused record unless pinned.</summary>
+/// <summary>Model, mesh and texture panels by ID, each showing the focused subject unless pinned.</summary>
 public sealed class ModelPanelsTests
 {
-    private static readonly RecordKind Armor = new(typeof(IArmorGetter), "Armor", "ARMO");
-
     [Fact]
-    public void UnpinnedPanelsFollowTheFocusAPinnedOneKeepsItsRecordUntilUnpinned()
+    public void UnpinnedPanelsFollowTheFocusAPinnedOneKeepsItsSubjectUntilUnpinned()
     {
-        using var panels = new ModelPanels(new Dictionary<string, Func<IRecordPanel>> { ["Mesh3D"] = () => new FakePanel() });
+        using var panels = new ModelPanels(new Dictionary<string, Func<ISubjectPanel>> { ["Mesh3D"] = () => new FakePanel() });
         var first = (FakePanel)panels.For("Mesh3D")!;
-        panels.Focus(Armor, Record("Iron"));
+        panels.Focus(new FakeSubject("Iron"));
         var copy = (FakePanel)panels.For(panels.NextId("Mesh3D"))!;
         panels.NextId("Mesh3D").ShouldBe("Mesh3D:3");
         copy.Shown.ShouldBe(["Iron"]);
 
         copy.IsPinned = true;
-        panels.Focus(Armor, Record("Steel"));
-        panels.Focus(Armor, Record("Glass"));
+        panels.Focus(new FakeSubject("Steel"));
+        panels.Focus(new FakeSubject("Glass"));
         copy.IsPinned = false;
 
         first.Shown.ShouldBe(["Iron", "Steel", "Glass"]);
@@ -39,9 +36,23 @@ public sealed class ModelPanelsTests
         panels.NextId("Mesh3D").ShouldBe("Mesh3D:2");
     }
 
-    private static RecordSummary Record(string editorId) => new(new FormKey(ModKey.FromFileName("Armory.esp"), (uint)editorId.Length), editorId, null, []);
+    [Fact]
+    public void WithNothingInFocusUnpinnedPanelsEmptyAndOnlyWhatAPinnedOneShowsMovesToTheModlistReadAgain()
+    {
+        using var panels = new ModelPanels(new Dictionary<string, Func<ISubjectPanel>> { ["Mesh3D"] = () => new FakePanel() });
+        var (following, pinned) = ((FakePanel)panels.For("Mesh3D")!, (FakePanel)panels.For("Mesh3D:2")!);
+        panels.Focus(new FakeSubject("Iron"));
+        pinned.IsPinned = true;
 
-    private sealed class FakePanel : ReactiveObject, IRecordPanel
+        panels.Focus(null);
+
+        panels.Showing.Select(s => s.Name).ShouldBe(["Iron"]);
+        panels.Move(new Dictionary<object, ISubject> { ["Iron"] = new FakeSubject("Iron again") });
+        following.Shown.ShouldBe(["Iron", "nothing"]);
+        pinned.Shown.ShouldBe(["Iron", "moved Iron again"]);
+    }
+
+    private sealed class FakePanel : ReactiveObject, ISubjectPanel
     {
         public List<string> Shown { get; } = [];
 
@@ -55,11 +66,9 @@ public sealed class ModelPanelsTests
             set => this.RaiseAndSetIfChanged(ref field, value);
         }
 
-        public void Show(RecordKind kind, RecordSummary record) => Shown.Add(record.EditorId!);
+        public void Show(ISubject? subject) => Shown.Add(subject?.Name ?? "nothing");
 
-        public void Move((RecordKind Kind, RecordSummary Record)? shown) => Moved.Add(shown?.Record);
-
-        public List<RecordSummary?> Moved { get; } = [];
+        public void Move(ISubject? shown) => Shown.Add($"moved {shown?.Name}");
 
         public void Dispose() => Disposed = true;
     }

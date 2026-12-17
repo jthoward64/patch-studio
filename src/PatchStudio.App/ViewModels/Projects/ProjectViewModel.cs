@@ -23,6 +23,7 @@ using PatchStudio.ViewModels.Inspection;
 using PatchStudio.ViewModels.Models;
 using PatchStudio.ViewModels.Previews;
 using PatchStudio.ViewModels.Traits;
+using PatchStudio.ViewModels.Workspaces;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -164,7 +165,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             {
                 Clears = records => Session is { } open ? ProjectEdits.Clear(open.Project, open.LayerOrder, records) : null,
             };
-            Inspector = new InspectorViewModel(queries.InspectAsync);
+            Inspector = new InspectorViewModel();
             // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then the record list reading its records
             Busy = new BusyOverlay(Observable.CombineLatest(
                 this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _working, _changes.Changing, Records.WhenAnyValue(r => r.Status),
@@ -172,17 +173,17 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     opening ?? runtime ?? suggesting ?? changing ?? (reading is null ? null : new BusyWork(reading, null))));
             _subscriptions.Add(Busy);
             var icons = new IconFiles(queries.MovieAsync, queries.SvgAsync);
-            Previews = new PreviewsViewModel(queries.PreviewAsync, icons);
+            Previews = new PreviewsViewModel(icons);
             var linked = new Orbit();
-            Panels = new ModelPanels(new Dictionary<string, Func<IRecordPanel>>(StringComparer.Ordinal)
+            Panels = new ModelPanels(new Dictionary<string, Func<ISubjectPanel>>(StringComparer.Ordinal)
             {
-                ["Model"] = () => new ModelViewModel(queries.ModelsAsync, queries.TextureAsync, path =>
+                ["Model"] = () => new ModelViewModel(queries.TextureAsync, path =>
                 {
                     Texture!.Open(path);
                     ShowPanel.Run("Texture");
                 }),
-                ["Mesh3D"] = () => new Mesh3DViewModel(queries.MeshFilesAsync, queries.DrawAsync, queries.BodyFilesAsync, options.MeshShape ? queries.RaysAsync : null, previewSex, linked),
-                ["Texture"] = () => new TextureViewerViewModel(queries.ModelsAsync, queries.FullTextureAsync),
+                ["Mesh3D"] = () => new Mesh3DViewModel(queries.DrawAsync, options.MeshShape, previewSex, linked),
+                ["Texture"] = () => new TextureViewerViewModel(queries.FullTextureAsync),
             });
             SelectionTraits = new TraitsTab(Strings.EditorTitle, Open, Records.WhenAnyValue(r => r.SelectedRows)
                 .Merge(_changed.Select(_ => Records.SelectedRows))
@@ -208,21 +209,19 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Records.DeleteRecords.Subscribe(rows =>
                 Act.Run([.. rows.Select(r => r.Record.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Distinct().Select(k => new RemoveRecord(k))])));
             _subscriptions.Add(Records.ClearEdits.Subscribe(rows => ClearEditsIn.Run(rows)));
-            _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
-                .Merge(_changed.Select(r => r?.Changed).Merge(_rebuilt).Where(Touches).Select(_ => Records.Selected))
-                .WhereNotNull()
-                .Where(_ => !_moving)
-                .Subscribe(row =>
-                {
-                    Inspector.Show(row.Kind, row.Record);
-                    Previews!.Show(row.Kind, row.Record);
-                }));
+            Workspaces = new WorkspaceSwitch(
+            [
+                new RecordWorkspace(Records, SelectionTraits, queries, _changed.Select(r => r?.Changed).Merge(_rebuilt).Where(Touches).Select(_ => Unit.Default)),
+            ]);
+            var focuses = Workspaces.Focuses.Where(_ => !_moving).Publish();
+            _subscriptions.Add(focuses.Subscribe(subject =>
+            {
+                Inspector.Show(subject);
+                Previews!.Show(subject);
+            }));
             // models and textures come from the load order alone, so project changes leave them be
-            _subscriptions.Add(Records.WhenAnyValue(r => r.Selected)
-                .WhereNotNull()
-                .Where(_ => !_moving)
-                .DistinctUntilChanged(row => (row.Kind, row.Record.FormKey, _moves))
-                .Subscribe(row => Panels.Focus(row.Kind, row.Record)));
+            _subscriptions.Add(focuses.DistinctUntilChanged(subject => (subject?.Key, _moves)).Subscribe(Panels.Focus));
+            _subscriptions.Add(focuses.Connect());
         }
         _leftOff = new LeftOffKeeper(this, leftOff);
     }
@@ -626,6 +625,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks for another panel of a kind, by the kind's panel ID.</summary>
     public ReactiveCommand<string, string> NewPanel { get; } = ReactiveCommand.Create<string, string>(kind => kind);
 
+    /// <summary>The workspaces the active layer picks from; null when the modlist cannot be read.</summary>
+    public WorkspaceSwitch? Workspaces { get; }
+
     /// <summary>The Traits for the selected records; null when the modlist cannot be read.</summary>
     public TraitsViewModel? Traits => SelectionTraits?.Traits;
 
@@ -818,14 +820,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 return;
             }
             records.OfferFrameworks(session.Frameworks);
-            await records.MoveAsync().ConfigureAwait(true);
-            var focused = records.Selected is { } row ? (row.Kind, row.Record) : ((RecordKind, RecordSummary)?)null;
+            await Workspaces!.MoveAsync().ConfigureAwait(true);
+            var focused = Workspaces.Current.Focused;
             Inspector!.Move(focused);
             Previews!.Move(focused);
-            SelectionTraits!.Move(TraitsTarget.Of(records.SelectedRows));
             var showing = Panels!.Showing;
-            Panels.Move(await Task.Run(() => showing.Select(s => session.Catalog(s.Kind).Find(s.Record.FormKey)).OfType<RecordSummary>().DistinctBy(r => r.FormKey).ToDictionary(r => r.FormKey))
-                .ConfigureAwait(true));
+            Panels.Move(await Task.Run(() => showing.Select(s => s.In(session)).OfType<ISubject>().ToDictionary(s => s.Key)).ConfigureAwait(true));
             foreach (var tab in _kept.ToList())
             {
                 if (tab.Kept is var (type, kept))
@@ -1168,6 +1168,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var (session, replay) = (Session!, now.Replay);
         IsDirty = !now.Project.SameAs(Saved);
         CanUndo = now.CanUndo;
+        Workspaces?.Follow(now.Active);
         CanRedo = now.CanRedo;
         ShowAllProblems(session, replay);
         var flags = now.Project.Flags;

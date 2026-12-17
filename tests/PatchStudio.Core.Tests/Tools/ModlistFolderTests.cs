@@ -32,6 +32,14 @@ public sealed class ModlistFolderTests
         File.WriteAllText(modlist.Folder + @"\SKSE\Plugins\joined.json", "joined");
         File.WriteAllText(At("../beside.txt"), "not in the data folder");
 
+        File.Exists(At("textures/none.dds")).ShouldBeFalse();
+        File.Exists(At("textures/none.dds?")).ShouldBeFalse();
+        Directory.GetFiles(At("textures")).ShouldNotBeEmpty();
+        var reads = modlist.Reads();
+        (string.Join(' ', reads.Read), string.Join(' ', reads.Listed)).ShouldBe(("Base.bsa textures/a.dds", "textures"));
+        reads.Missing.ShouldContain("textures/none.dds");
+        reads.Missing.ShouldNotContain(m => m.EndsWith('?', StringComparison.Ordinal));
+
         var changes = modlist.Changes();
         changes.Deleted.ShouldBe(["Base.bsa", "textures/b.dds"]);
         changes.Written.ToDictionary(w => w.Key, w => File.ReadAllText(w.Value.Real))

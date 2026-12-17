@@ -26,6 +26,10 @@ public sealed class OpenFile : IDisposable
     public int Read(Span<byte> buffer, long offset)
     {
         var handle = Handle();
+        if (handle == _real)
+        {
+            _file.Seen = true;
+        }
         var read = 0;
         while (read < buffer.Length && RandomAccess.Read(handle, buffer[read..], offset + read) is > 0 and var some)
         {

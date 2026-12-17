@@ -39,6 +39,9 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
     private const uint FolderType = 4;
     private const uint FileType = 8;
     private const ulong Remembered = 3600;
+    // Wine takes a folder with this name in it for one that finds names in any case, and does not list it to look for another spelling
+    private const string AnyCase = ".ciopfs";
+    private const ulong AnyCaseNode = ulong.MaxValue - 1;
 
     private readonly Nodes _nodes = new(overlay.Root);
     private readonly ConcurrentDictionary<ulong, OpenFile> _files = new();
@@ -185,7 +188,13 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
 
     private int Lookup(ulong folder, Entry entry, string name, ref Answering answer)
     {
-        if (overlay.Find(entry, name) is not { } found)
+        if (name == AnyCase)
+        {
+            answer.Add(new EntryAnswer(
+                AnyCaseNode, 0, Remembered, Remembered, 0, 0, new Attributes(AnyCaseNode, 0, 0, 0, 0, 0, 0, 0, 0, FileMode, 1, Native.User, Native.Group, 0, PageSize, 0)));
+            return 0;
+        }
+        if (overlay.LookUp(entry, name) is not { } found)
         {
             // no node: the kernel may go by the name not being there
             answer.Add(new EntryAnswer(0, 0, _nameSeconds, 0, 0, 0, default));

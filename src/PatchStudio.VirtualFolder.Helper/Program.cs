@@ -31,9 +31,16 @@ static void Answered(BinaryReader from, BinaryWriter to, Overlay overlay)
 {
     try
     {
-        while (from.ReadByte() == Messages.AskChanges)
+        while (true)
         {
-            Messages.WriteChanges(to, overlay.Changes());
+            if (from.ReadByte() == Messages.AskReads)
+            {
+                Messages.WriteReads(to, overlay.Reads());
+            }
+            else
+            {
+                Messages.WriteChanges(to, overlay.Changes());
+            }
         }
     }
     catch (IOException)

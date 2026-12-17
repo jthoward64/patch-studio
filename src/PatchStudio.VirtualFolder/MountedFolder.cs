@@ -65,18 +65,24 @@ public sealed class MountedFolder : IDisposable
 
     /// <summary>What was done to the files so far; what is written is on disk until the folder for copies is removed.</summary>
     /// <exception cref="MountException">The helper stopped.</exception>
-    public FolderChanges Changes()
+    public FolderChanges Changes() => Asked(Messages.AskChanges, Answer.Changes, Messages.ReadChanges);
+
+    /// <summary>What was looked at so far.</summary>
+    /// <exception cref="MountException">The helper stopped.</exception>
+    public FolderReads Reads() => Asked(Messages.AskReads, Answer.Reads, Messages.ReadReads);
+
+    private T Asked<T>(byte question, Answer answer, Func<BinaryReader, T> read)
     {
         lock (_talking)
         {
             Talk(
                 to =>
                 {
-                    to.Write(Messages.AskChanges);
+                    to.Write(question);
                     to.Flush();
                 },
-                Answer.Changes);
-            return Messages.ReadChanges(_from);
+                answer);
+            return read(_from);
         }
     }
 

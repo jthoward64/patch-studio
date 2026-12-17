@@ -77,6 +77,17 @@ public sealed class ModlistFolder : IDisposable
             [.. changes.Deleted.Where(InData).Select(d => d[(DataName.Length + 1)..]).Order(StringComparer.OrdinalIgnoreCase)]);
     }
 
+    /// <summary>What was looked at in the data folder so far, by path there.</summary>
+    /// <exception cref="MountException">What serves the folder stopped.</exception>
+    public FolderReads Reads()
+    {
+        var reads = _mounted.Reads();
+        // Wine looks for each missing file again with a question mark after it, which no name on Windows has
+        return new FolderReads(Inside(reads.Read), Inside(reads.Missing.Where(m => !m.EndsWith('?', StringComparison.Ordinal))), Inside(reads.Listed.Select(f => f + "/")));
+
+        static string[] Inside(IEnumerable<string> paths) => [.. paths.Where(InData).Select(p => p[(DataName.Length + 1)..].TrimEnd('/'))];
+    }
+
     private static bool InData(string path) => path.StartsWith(DataName + "/", StringComparison.OrdinalIgnoreCase);
 
     public void Dispose() => _mounted.Dispose();

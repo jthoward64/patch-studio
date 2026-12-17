@@ -18,14 +18,19 @@ public enum Answer
     Missing,
 
     Changes,
+
+    Reads,
 }
 
 /// <summary>What the app and the helper say to each other over the helper's standard input and output: first the folder to mount, answered once it is
-/// there or cannot be, then any number of questions for the changes. The helper unmounts and ends when its input does.</summary>
+/// there or cannot be, then any number of questions for the changes and what was read. The helper unmounts and ends when its input does.</summary>
 public static class Messages
 {
     /// <summary>The app asks what was changed so far.</summary>
     public const byte AskChanges = 1;
+
+    /// <summary>The app asks what was looked at so far.</summary>
+    public const byte AskReads = 2;
 
     public static BinaryWriter Writer(Stream stream) => new(new BufferedStream(stream, 1 << 16), Encoding.UTF8);
 
@@ -66,12 +71,26 @@ public static class Messages
         {
             Write(to, path, file);
         }
-        to.Write(changes.Deleted.Count);
-        foreach (var path in changes.Deleted)
-        {
-            to.Write(path);
-        }
+        Write(to, changes.Deleted);
         to.Flush();
+    }
+
+    public static void WriteReads(BinaryWriter to, FolderReads reads)
+    {
+        ArgumentNullException.ThrowIfNull(to);
+        ArgumentNullException.ThrowIfNull(reads);
+        to.Write((byte)Answer.Reads);
+        Write(to, reads.Read);
+        Write(to, reads.Missing);
+        Write(to, reads.Listed);
+        to.Flush();
+    }
+
+    /// <summary>What was looked at, after its <see cref="Answer.Reads"/>.</summary>
+    public static FolderReads ReadReads(BinaryReader from)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        return new FolderReads(Paths(from), Paths(from), Paths(from));
     }
 
     /// <summary>The changes, after their <see cref="Answer.Changes"/>.</summary>
@@ -84,12 +103,26 @@ public static class Messages
             var (path, file) = Read(from);
             written[path] = file;
         }
-        var deleted = new string[from.ReadInt32()];
-        for (var i = 0; i < deleted.Length; i++)
+        return new FolderChanges(written, Paths(from));
+    }
+
+    private static void Write(BinaryWriter to, IReadOnlyList<string> paths)
+    {
+        to.Write(paths.Count);
+        foreach (var path in paths)
         {
-            deleted[i] = from.ReadString();
+            to.Write(path);
         }
-        return new FolderChanges(written, deleted);
+    }
+
+    private static string[] Paths(BinaryReader from)
+    {
+        var paths = new string[from.ReadInt32()];
+        for (var i = 0; i < paths.Length; i++)
+        {
+            paths[i] = from.ReadString();
+        }
+        return paths;
     }
 
     private static IEnumerable<(string Path, FolderFile File)> Files(BinaryReader from)

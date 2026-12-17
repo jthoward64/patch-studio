@@ -29,6 +29,9 @@ public sealed class Entry
 
     public bool IsFolder => Children is not null;
 
+    // whether its content on disk was read, or the folder listed
+    internal bool Seen { get; set; }
+
     // the file on disk the virtual folder started with, never written to
     internal string? Real { get; }
 
@@ -83,6 +86,7 @@ public sealed class Entry
             var copy = Path.Combine(copies, Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
             if (keepContent && Real is { } real)
             {
+                Seen = true;
                 File.Copy(real, copy, overwrite: true);
                 // the copy took over the real file's permissions, which may not let it be written
                 if (OperatingSystem.IsWindows())

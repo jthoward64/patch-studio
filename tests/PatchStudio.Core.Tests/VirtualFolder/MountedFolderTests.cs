@@ -44,6 +44,48 @@ public sealed class MountedFolderTests : IDisposable
         _tree.Dispose();
     }
 
+    [Fact]
+    public void ItTellsWhatWasReadLookedForAndListed()
+    {
+        var before = Mounted.Reads();
+        (before.Read.Count, before.Listed.Count).ShouldBe((0, 0));
+        new FileInfo(Path.Combine(Data, "Plugin.esp")).Length.ShouldBeGreaterThan(0);
+        Mounted.Reads().Read.ShouldBeEmpty();
+
+        File.ReadAllText(Path.Combine(Data, "textures/ARMOR/A.dds"));
+        File.Exists(Path.Combine(Data, "textures/armor/a_n.dds")).ShouldBeFalse();
+        File.Exists(Path.Combine(Data, "textures\\armor\\a_m.dds")).ShouldBeFalse();
+        File.WriteAllText(Path.Combine(Data, "new.txt"), "mine");
+        File.ReadAllText(Path.Combine(Data, "new.txt")).ShouldBe("mine");
+        // written without its content being looked at
+        File.WriteAllText(Path.Combine(Data, "Textures/b.dds"), "over");
+        Directory.GetFiles(Path.Combine(Data, "Textures")).ShouldNotBeEmpty();
+
+        var reads = Mounted.Reads();
+        reads.Read.ShouldBe(["Data/Textures/Armor/a.dds"]);
+        reads.Missing.ShouldContain("Data/Textures/Armor/a_n.dds", StringComparer.OrdinalIgnoreCase);
+        reads.Missing.ShouldContain("Data/textures/armor/a_m.dds", StringComparer.OrdinalIgnoreCase);
+        reads.Listed.ShouldBe(["Data/Textures"]);
+    }
+
+    [Fact]
+    public void WhatIsReadBeforeItIsWrittenOverOrDeletedStillCounts()
+    {
+        File.AppendAllText(Path.Combine(Data, "Plugin.esp"), "more");
+        File.ReadAllText(Path.Combine(Data, "textures/b.dds"));
+        File.Delete(Path.Combine(Data, "textures/b.dds"));
+
+        Mounted.Reads().Read.ShouldBe(["Data/Plugin.esp", "Data/Textures/b.dds"]);
+    }
+
+    [Fact]
+    public void WineIsToldThatNamesAreFoundInAnyCaseWithoutAFileToSee()
+    {
+        File.Exists(Path.Combine(Data, "Textures/.ciopfs")).ShouldBeTrue();
+        Directory.GetFileSystemEntries(Data).Select(Path.GetFileName).ShouldBe(["Plugin.esp", "Textures"], ignoreOrder: true);
+        Mounted.Reads().Missing.ShouldNotContain(m => m.Contains("ciopfs"));
+    }
+
     /// <summary>Wine takes files of one number for one file, whichever mount they are on.</summary>
     [Fact]
     public void NoFileOrFolderHasTheNumberOfOneInAnotherMount()

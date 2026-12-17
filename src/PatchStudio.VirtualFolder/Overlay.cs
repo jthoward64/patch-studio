@@ -11,6 +11,7 @@ public sealed class Overlay
     private readonly string _copies;
     // the files the folder started with that were deleted, or replaced by a rename
     private readonly List<Entry> _removed = [];
+    private readonly HashSet<string> _missing = [with(StringComparer.OrdinalIgnoreCase)];
     private long _lastId;
 
     /// <param name="files">Each file's path in the folder and what is behind it. The last of one path is the one there, and a folder wins over
@@ -41,12 +42,29 @@ public sealed class Overlay
         }
     }
 
+    /// <summary>As <see cref="Find"/> for a program, which <see cref="Reads"/> tells of when nothing has it.</summary>
+    public Entry? LookUp(Entry folder, string name)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        ArgumentNullException.ThrowIfNull(name);
+        lock (_tree)
+        {
+            var found = Walk(folder, Parts(name));
+            if (found is null)
+            {
+                _missing.Add(PathOf(folder) + string.Join('/', Parts(name)));
+            }
+            return found;
+        }
+    }
+
     /// <summary>What a folder holds now, in no order.</summary>
     public IReadOnlyList<Entry> List(Entry folder)
     {
         ArgumentNullException.ThrowIfNull(folder);
         lock (_tree)
         {
+            folder.Seen = true;
             return [.. folder.Children!.Values];
         }
     }
@@ -152,6 +170,39 @@ public sealed class Overlay
             return new FolderChanges(written, [.. away.Select(HomePath).Where(p => Walk(Root, Parts(p)) is not { IsFolder: false }).Order(StringComparer.Ordinal)]);
         }
     }
+
+    /// <summary>What was looked at since the folder was made.</summary>
+    public FolderReads Reads()
+    {
+        lock (_tree)
+        {
+            var (read, listed) = (_removed.Where(e => e.Seen).Select(HomePath).ToList(), new List<string>());
+            Look(Root, read, listed);
+            return new FolderReads([.. read.Order(StringComparer.Ordinal)], [.. _missing.Order(StringComparer.Ordinal)], [.. listed.Order(StringComparer.Ordinal)]);
+        }
+    }
+
+    private static void Look(Entry folder, List<string> read, List<string> listed)
+    {
+        if (folder is { Seen: true } && (folder.Home is not null || folder.Parent is null))
+        {
+            listed.Add(folder.Parent is null ? "" : HomePath(folder));
+        }
+        foreach (var entry in folder.Children!.Values)
+        {
+            if (entry.IsFolder)
+            {
+                Look(entry, read, listed);
+            }
+            else if (entry is { Seen: true, Home: not null })
+            {
+                read.Add(HomePath(entry));
+            }
+        }
+    }
+
+    // ending with a slash, but for the top folder
+    private static string PathOf(Entry folder) => folder.Parent is { } above ? $"{PathOf(above)}{folder.Name}/" : "";
 
     // moved: whether a folder above is not where it started
     private static void Compare(Entry folder, string path, bool moved, Dictionary<string, FolderFile> written, List<Entry> away)

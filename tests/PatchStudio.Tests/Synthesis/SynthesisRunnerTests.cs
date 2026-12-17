@@ -144,6 +144,11 @@ public sealed class SynthesisRunnerTests
         Extra deep 9
         Revision 7
         Since 2026-01-02
+        Names second, first
+        Counts 4
+        Rules Iron(7: a b)
+        Weights Ornate=1.5
+        Places Whiterun=5
         """;
 
     private static void Fill(SynthesisSettingsViewModel form)
@@ -157,6 +162,20 @@ public sealed class SynthesisRunnerTests
         var extra = form.Row<SynthesisGroupViewModel>("Extra");
         extra.Rows.Row<TextSettingViewModel>("Prefix").Text = "deep";
         extra.Rows.Row<SynthesisGroupViewModel>("Inner").Rows.Row<SynthesisNumberViewModel>("Depth").Number = 9;
+        var names = form.Row<SynthesisListViewModel>("Names").Order;
+        names.Added<TextSettingViewModel>().Text = "second";
+        names.MoveUp.Execute().Subscribe();
+        form.Row<SynthesisListViewModel>("Counts").Order.Added<SynthesisNumberViewModel>().Number = 4;
+        var rule = form.Row<SynthesisListViewModel>("Rules").Order.Added<SynthesisGroupViewModel>().Rows;
+        rule.Row<TextSettingViewModel>("Called").Text = "Iron";
+        rule.Row<SynthesisNumberViewModel>("Rate").Number = 7;
+        var words = rule.Row<SynthesisListViewModel>("Words").Order;
+        words.Added<TextSettingViewModel>().Text = "a";
+        words.Added<TextSettingViewModel>().Text = "b";
+        form.Row<SynthesisGroupViewModel>("Weights").Rows.Row<SynthesisNumberViewModel>("Ornate").Number = 1.5m;
+        var places = form.Row<SynthesisListViewModel>("Places").Order;
+        places.Added<SynthesisGroupViewModel>().Rows.Row<SynthesisNumberViewModel>("Depth").Number = 5;
+        places.Selected!.Key = "Whiterun";
     }
 
     [Fact]

@@ -39,12 +39,12 @@ public sealed class RunEditsTests
         var records = open.Contexts(project.Records!.Kind!, [.. project.Records.Rows.Select(r => r.Record)]);
         await project.Act.Execute(ManualEdits.SetField(records, open.Hand, RecordField.ArmorRating, 3, open.Writers).Actions).ToTask().ConfigureAwait(true);
         var first = new RunRecipesViewModel(open.Patchers, new Dictionary<string, int> { ["Armor"] = 2 }, runs.Of).Types.Single(t => t.Id == "x:rate").Settings.OfType<TableSettingViewModel>().Single();
-        first.Rows.Select(r => r.Row).ShouldBe(Rules.Default);
+        first.Order.Rows.Select(r => r.Row).ShouldBe(Rules.Default);
         using var asked = project.AskRunRecipes.RegisterHandler(context =>
         {
             var type = context.Input.Types.Single(t => t.Id == "x:rate");
             context.Input.Selected = type;
-            var rows = type.Settings.OfType<TableSettingViewModel>().Single();
+            var rows = type.Settings.OfType<TableSettingViewModel>().Single().Order;
             rows.Selected = rows.Rows[0];
             rows.Add.Execute().Subscribe();
             ((ToggleCellViewModel)rows.Rows[0].Cells[2]).IsOn = false;
@@ -63,6 +63,6 @@ public sealed class RunEditsTests
         TableRow[] kept = [new(["whole", "7", "false"]), new(["half", "18", "true"])];
         RunSettings.Load(tree.Path("runs.xml")).Of("x:rate")["rules"].ShouldBeAssignableTo<IReadOnlyList<TableRow>>().ShouldBe(kept);
         new RunRecipesViewModel(open.Patchers, new Dictionary<string, int> { ["Armor"] = 2 }, runs.Of).Types.Single(t => t.Id == "x:rate").Settings.OfType<TableSettingViewModel>().Single()
-            .Rows.Select(r => r.Row).ShouldBe(kept);
+            .Order.Rows.Select(r => r.Row).ShouldBe(kept);
     });
 }

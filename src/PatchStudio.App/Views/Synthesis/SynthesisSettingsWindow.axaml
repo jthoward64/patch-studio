@@ -21,10 +21,32 @@ SPDX-License-Identifier: GPL-3.0-only
     </DataTemplate>
     <DataTemplate DataType="vm:SynthesisGroupViewModel">
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
-        <ToggleButton Theme="{StaticResource FoldToggle}" IsChecked="{Binding IsOpen}" ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Label}">
-          <TextBlock Classes="cardtitle" Text="{Binding Label}" />
+        <ToggleButton Theme="{StaticResource FoldToggle}" IsChecked="{Binding IsOpen}" ToolTip.Tip="{Binding Description}" AutomationProperties.Name="{Binding Title}">
+          <TextBlock Classes="cardtitle" Text="{Binding Title}" />
         </ToggleButton>
         <c:SettingRows ItemsSource="{Binding Rows}" IsVisible="{Binding IsOpen}" Margin="{StaticResource SettingGroupIndent}" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:SynthesisListViewModel">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="label" Text="{Binding Label}" ToolTip.Tip="{Binding Description}" IsVisible="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <c:RowButtons DataContext="{Binding Order}" />
+        <c:FieldList ItemsSource="{Binding Order.Rows}" SelectedItem="{Binding Order.Selected}" MaxHeight="400" Grid.IsSharedSizeScope="True"
+                     IsVisible="{Binding !!Order.Rows.Count}" AutomationProperties.Name="{Binding Label}">
+          <c:FieldList.Styles>
+            <!-- an entry has no label of its own to leave room for -->
+            <Style Selector="c|FieldRow[Label=] /template/ TextBlock#PART_Label"><Setter Property="IsVisible" Value="False" /></Style>
+          </c:FieldList.Styles>
+          <c:FieldList.ItemTemplate>
+            <DataTemplate x:DataType="vm:SynthesisItemViewModel">
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBox Text="{Binding Key}" IsVisible="{Binding Keyed}" Width="160" Margin="0,0,8,0" VerticalAlignment="Top"
+                         PlaceholderText="{x:Static res:Strings.SynthesisSettingsKey}" AutomationProperties.Name="{x:Static res:Strings.SynthesisSettingsKey}" />
+                <ContentControl Grid.Column="1" Content="{Binding Row}" HorizontalContentAlignment="Stretch" />
+              </Grid>
+            </DataTemplate>
+          </c:FieldList.ItemTemplate>
+        </c:FieldList>
       </StackPanel>
     </DataTemplate>
     <DataTemplate DataType="vm:SynthesisRawViewModel">

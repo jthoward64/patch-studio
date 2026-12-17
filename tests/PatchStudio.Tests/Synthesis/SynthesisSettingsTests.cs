@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using PatchStudio.Resources;
 using PatchStudio.Synthesis;
+using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Synthesis;
 using PatchStudio.Views.Synthesis;
 using Shouldly;
@@ -155,6 +156,61 @@ public sealed class SynthesisSettingsTests : IDisposable
 
         (await answer.ConfigureAwait(true)).ShouldBeTrue();
         owner.Close();
+        errors.Logged.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task EntriesOfADictionaryNeedNamesOfTheirOwn() => Headless.Run(() =>
+    {
+        var settings = new SynthesisSettingsViewModel(_patcher, """{ "Places": { "Riften": { "Depth": 2 } } }""");
+        var places = settings.Row<SynthesisListViewModel>("Places").Order;
+        places.Added<SynthesisGroupViewModel>();
+        places.Selected!.Key = "Riften";
+
+        settings.Check().ShouldBeFalse();
+        settings.Error.ShouldBe(Formats.Format(Formats.SynthesisSettingsRepeated, "Riften"));
+        settings.IsJson = true;
+        settings.IsJson.ShouldBeFalse();
+        places.Selected.Key = "Solitude";
+
+        settings.Check().ShouldBeTrue(settings.Error);
+        places.Selected = places.Rows[0];
+        places.Remove.Execute().Subscribe();
+        settings.Json.ShouldContain("Solitude");
+        settings.Json.ShouldNotContain("Riften");
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task TheWindowAddsToAListSelectsTheEntryBeingEditedAndNamesObjectsByWhatTheyHold() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        var settings = new SynthesisSettingsViewModel(_patcher, """{ "Names": ["one", "two"], "Rules": [{ "Called": "Iron", "Words": ["deep"] }, {}] }""");
+        var window = new SynthesisSettingsWindow(settings) { Height = 2000 };
+        window.Show();
+        await Ui.Until(() => Shown<TextBox>(window).Any(t => t.Text == "two"), "the list's entries").ConfigureAwait(true);
+        var names = settings.Row<SynthesisListViewModel>("Names").Order;
+
+        Shown<TextBox>(window).Single(t => t.Text == "two").Focus();
+        names.Selected.ShouldBe(names.Rows[1]);
+        Shown<Button>(window).Single(b => Equals(b.Content, Strings.TableMoveUp) && b.Command == names.MoveUp).Command!.Execute(null);
+        names.Rows.Select(r => ((TextSettingViewModel)r.Row).Text).ShouldBe(["two", "one"]);
+        names.Selected.ShouldBe(names.Rows[0]);
+
+        var rules = settings.Row<SynthesisListViewModel>("Rules").Order;
+        Shown<TextBlock>(window).ShouldContain(t => t.Text == "Iron");
+        Shown<TextBlock>(window).ShouldContain(t => t.Text == Strings.SynthesisSettingsUnnamed);
+        Shown<TextBox>(window).ShouldNotContain(t => t.Text == "deep");
+        var iron = (SynthesisGroupViewModel)rules.Rows[0].Row;
+        iron.IsOpen = true;
+        await Ui.Until(() => Shown<TextBox>(window).Any(t => t.Text == "deep"), "the object's own list").ConfigureAwait(true);
+        Shown<TextBox>(window).Single(t => t.Text == "Iron").Text = "Steel";
+        await Ui.Until(() => Shown<TextBlock>(window).Any(t => t.Text == "Steel"), "the object's new name").ConfigureAwait(true);
+        Shown<TextBox>(window).Single(t => t.Text == "deep").Focus();
+        iron.Rows.Row<SynthesisListViewModel>("Words").Order.Selected.ShouldNotBeNull();
+        rules.Selected.ShouldBe(rules.Rows[0]);
+
+        window.Close();
         errors.Logged.ShouldBeEmpty();
     });
 

@@ -120,7 +120,19 @@ public sealed class GroupType : SettingType
     /// <summary>A new one's JSON; null when the patcher cannot make one without arguments.</summary>
     public JsonNode? Default { get; set; }
 
-    public override JsonNode? Blank => Default?.DeepClone();
+    public override JsonNode? Blank => Default?.DeepClone() ?? new JsonObject(Members.Select(m => KeyValuePair.Create(m.Key, m.Type is GroupType ? null : m.Type.Blank)));
+}
+
+/// <summary>A list, set or dictionary, as rows the user adds and removes.</summary>
+/// <param name="item">What each holds.</param>
+/// <param name="keyed">Whether each has a name of its own, as in a dictionary keyed by text.</param>
+public sealed class ListType(SettingType item, bool keyed) : SettingType
+{
+    public SettingType Item => item;
+
+    public bool Keyed => keyed;
+
+    public override JsonNode? Blank => keyed ? new JsonObject() : new JsonArray();
 }
 
 /// <summary>Something only its JSON shows.</summary>

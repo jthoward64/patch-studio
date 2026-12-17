@@ -31,10 +31,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Description}" />
         <TextBlock Classes="secondary" Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <StackPanel Orientation="Horizontal" Spacing="4">
-          <Button Content="{x:Static res:Strings.TableAddRow}" Command="{Binding Add}" />
-          <Button Content="{x:Static res:Strings.TableRemoveRow}" Command="{Binding Remove}" />
-          <Button Content="{x:Static res:Strings.TableMoveUp}" Command="{Binding MoveUp}" />
-          <Button Content="{x:Static res:Strings.TableMoveDown}" Command="{Binding MoveDown}" />
+          <c:RowButtons DataContext="{Binding Order}" />
           <Button Content="{x:Static res:Strings.TableReset}" Command="{Binding Reset}" ToolTip.Tip="{x:Static res:Strings.TableResetTip}" />
         </StackPanel>
         <ItemsControl ItemsSource="{Binding Columns}" Margin="12,0,0,0">
@@ -50,8 +47,8 @@ SPDX-License-Identifier: GPL-3.0-only
             </DataTemplate>
           </ItemsControl.DataTemplates>
         </ItemsControl>
-        <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" MaxHeight="320" AutomationProperties.Name="{Binding Label}">
-          <ListBox.ItemTemplate>
+        <c:FieldList ItemsSource="{Binding Order.Rows}" SelectedItem="{Binding Order.Selected}" MaxHeight="320" AutomationProperties.Name="{Binding Label}">
+          <c:FieldList.ItemTemplate>
             <DataTemplate x:DataType="vm:TableRowViewModel">
               <ItemsControl ItemsSource="{Binding Cells}">
                 <ItemsControl.ItemsPanel>
@@ -74,8 +71,8 @@ SPDX-License-Identifier: GPL-3.0-only
                 </ItemsControl.DataTemplates>
               </ItemsControl>
             </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+          </c:FieldList.ItemTemplate>
+        </c:FieldList>
       </StackPanel>
     </DataTemplate>
     <DataTemplate DataType="vm:TextSettingViewModel">

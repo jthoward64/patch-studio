@@ -21,11 +21,15 @@ public abstract class SettingNode(SettingMember member, JsonNode? start)
     /// <summary>Whether it holds something other than it was read with.</summary>
     public bool Changed => !JsonNode.DeepEquals(Write(), start);
 
+    /// <summary>The names more than one entry of a dictionary in it has.</summary>
+    public virtual IEnumerable<string> Repeated() => [];
+
     /// <param name="member">Which setting.</param>
     /// <param name="value">What it holds.</param>
     public static SettingNode Of(SettingMember member, JsonNode? value) => member.Type switch
     {
         GroupType group => new GroupNode(member, group, value),
+        ListType list => new ListNode(member, list, value),
         _ => new ValueNode(member, value),
     };
 }

@@ -8,23 +8,37 @@ namespace PatchStudio.Synthesis.Settings;
 /// <summary>An object's settings. What its JSON holds besides them is written back as it was.</summary>
 public sealed class GroupNode : SettingNode
 {
+    private readonly GroupType _type;
+
     // made when first asked for, since an empty object of a type holding itself never ends
     private readonly Lazy<IReadOnlyList<SettingNode>> _members;
 
     public GroupNode(SettingMember member, GroupType type, JsonNode? start)
         : base(member, start)
     {
-        Type = type;
+        _type = type;
         var held = start as JsonObject;
         _members = new(() => [.. type.Members.Select(m => Of(m, held is not null && held.TryGetPropertyValue(m.Key, out var value) ? value : m.Default))]);
     }
-
-    public GroupType Type { get; }
 
     public IReadOnlyList<SettingNode> Members => _members.Value;
 
     /// <summary>Whether the JSON has an object here rather than null.</summary>
     public bool Held => Start is JsonObject;
+
+    /// <summary>What tells it from others of its type: the members the patcher names it by, else its first text; null when those are empty.</summary>
+    public string? Name
+    {
+        get
+        {
+            var held = _members.IsValueCreated ? Write() as JsonObject : Start as JsonObject;
+            var keys = _type.NamedBy.Count > 0 ? _type.NamedBy : [.. _type.Members.Where(m => m.Type is TextType).Select(m => m.Key).Take(1)];
+            List<string> names = [.. keys.Select(k => held?[k]?.ToString()).OfType<string>().Where(n => !string.IsNullOrWhiteSpace(n))];
+            return names.Count > 0 ? string.Join(" ", names) : null;
+        }
+    }
+
+    public override IEnumerable<string> Repeated() => _members.IsValueCreated ? Members.SelectMany(m => m.Repeated()) : [];
 
     public override JsonNode? Write()
     {

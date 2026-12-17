@@ -4443,6 +4443,15 @@
   <data name="SynthesisSettingsRaw" xml:space="preserve">
     <value>Можно изменить только как JSON</value>
   </data>
+  <data name="SynthesisSettingsUnnamed" xml:space="preserve">
+    <value>Без имени</value>
+  </data>
+  <data name="SynthesisSettingsKey" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="SynthesisSettingsRepeated" xml:space="preserve">
+    <value>Две строки называются «{0}»</value>
+  </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>_Запустить</value>
   </data>

@@ -4443,6 +4443,15 @@
   <data name="SynthesisSettingsRaw" xml:space="preserve">
     <value>JSON でのみ編集できます</value>
   </data>
+  <data name="SynthesisSettingsUnnamed" xml:space="preserve">
+    <value>名前なし</value>
+  </data>
+  <data name="SynthesisSettingsKey" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="SynthesisSettingsRepeated" xml:space="preserve">
+    <value>「{0}」という名前の行が 2 つあります</value>
+  </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>実行(_R)</value>
   </data>

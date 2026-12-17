@@ -31,6 +31,36 @@ internal sealed class Listed
     public List<string> Names { get; set; } = ["one", "two"];
 }
 
+[ObjectNameMember(nameof(Called))]
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812", Justification = "Newtonsoft.Json makes it as an entry of a list")]
+internal sealed class Rule(string called)
+{
+    public string Note { get; set; } = "";
+
+    public string Called { get; set; } = called;
+
+    public List<int> Steps { get; set; } = [];
+}
+
+internal sealed class Collected
+{
+    public List<string> Names { get; set; } = ["one"];
+
+    public HashSet<int> Counts { get; set; } = [3];
+
+    public Inner[] Inners { get; set; } = [];
+
+    public List<Rule>? Rules { get; set; }
+
+    public Dictionary<Mood, float> Weights { get; set; } = new() { [Mood.Grim] = 2 };
+
+    public Dictionary<string, Inner> Named { get; set; } = [];
+
+    public Dictionary<int, string> Numbered { get; set; } = new() { [4] = "four" };
+
+    public List<DateTime> Dates { get; set; } = [];
+}
+
 internal sealed class Linked
 {
     public Mutagen.Bethesda.Plugins.FormKey Form { get; set; }

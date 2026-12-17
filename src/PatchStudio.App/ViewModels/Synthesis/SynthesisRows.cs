@@ -16,13 +16,21 @@ internal static class SynthesisRows
 {
     public static IReadOnlyList<SettingRowViewModel> Of(IEnumerable<SettingNode> settings) => [.. settings.Select(Of)];
 
-    public static SettingRowViewModel Of(SettingNode setting)
+    public static SettingRowViewModel Of(SettingNode setting) =>
+        Of(setting, setting.Member.Label ?? FieldNames.Words(setting.Member.Name), setting is GroupNode { Held: true });
+
+    /// <summary>The row of an entry of a list, which its place labels.</summary>
+    /// <param name="setting">What the entry holds.</param>
+    /// <param name="isOpen">Whether an object's settings show at first.</param>
+    public static SettingRowViewModel Item(SettingNode setting, bool isOpen) => Of(setting, "", isOpen);
+
+    private static SettingRowViewModel Of(SettingNode setting, string label, bool isOpen)
     {
-        var label = setting.Member.Label ?? FieldNames.Words(setting.Member.Name);
         var description = setting.Member.Description;
         return (setting, setting.Member.Type) switch
         {
-            (GroupNode group, _) => new SynthesisGroupViewModel(group, label, description),
+            (GroupNode group, _) => new SynthesisGroupViewModel(group, label, description, isOpen),
+            (ListNode list, _) => new SynthesisListViewModel(list, label, description),
             (ValueNode value, ToggleType) => Toggle(value, label, description),
             (ValueNode value, TextType) => Text(value, label, description),
             (ValueNode value, NumberType type) => new SynthesisNumberViewModel(value, type, label, description),

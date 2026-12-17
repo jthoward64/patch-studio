@@ -4443,6 +4443,15 @@
   <data name="SynthesisSettingsRaw" xml:space="preserve">
     <value>Solo se puede editar como JSON</value>
   </data>
+  <data name="SynthesisSettingsUnnamed" xml:space="preserve">
+    <value>Sin nombre</value>
+  </data>
+  <data name="SynthesisSettingsKey" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="SynthesisSettingsRepeated" xml:space="preserve">
+    <value>Dos filas se llaman «{0}»</value>
+  </data>
   <data name="SynthesisRun" xml:space="preserve">
     <value>_Ejecutar</value>
   </data>

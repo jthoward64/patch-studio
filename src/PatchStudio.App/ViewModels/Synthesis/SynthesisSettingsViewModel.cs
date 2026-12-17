@@ -56,13 +56,13 @@ internal sealed class SynthesisSettingsViewModel : ReactiveObject
             {
                 return;
             }
+            if (value ? !Named() : !Show(Text))
+            {
+                return;
+            }
             if (value)
             {
                 Text = Json;
-            }
-            else if (!Show(Text))
-            {
-                return;
             }
             this.RaiseAndSetIfChanged(ref _isJson, value);
         }
@@ -88,7 +88,7 @@ internal sealed class SynthesisSettingsViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> Reset { get; }
 
     /// <summary>Whether the settings read as the patcher's; says why not otherwise.</summary>
-    public bool Check() => Reads(() => SynthesisLayers.SettingsOf(_patcher, Json));
+    public bool Check() => Named() && Reads(() => SynthesisLayers.SettingsOf(_patcher, Json));
 
     // fills the form; false when the JSON does not read, leaving the form as it was
     private bool Show(string? json) => Reads(() =>
@@ -101,6 +101,17 @@ internal sealed class SynthesisSettingsViewModel : ReactiveObject
             null => [],
         };
     });
+
+    // two entries of one name would be written as one
+    private bool Named()
+    {
+        if (_isJson || _settings?.Repeated().FirstOrDefault() is not { } repeated)
+        {
+            return true;
+        }
+        Error = Formats.Format(Formats.SynthesisSettingsRepeated, repeated);
+        return false;
+    }
 
     private bool Reads(Action read)
     {

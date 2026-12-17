@@ -77,6 +77,16 @@ public sealed class Settings
 
     public DateTime Since { get; set; } = new(2026, 1, 2);
 
+    public List<string> Names { get; set; } = ["first"];
+
+    public HashSet<int> Counts { get; set; } = [];
+
+    public List<Rule> Rules { get; set; } = [];
+
+    public Dictionary<Style, float> Weights { get; set; } = [];
+
+    public Dictionary<string, Inner> Places { get; set; } = [];
+
     public IEnumerable<string> Lines() =>
     [
         $"Rounds {Rounds}",
@@ -86,6 +96,11 @@ public sealed class Settings
         $"Extra {Extra.Prefix} {Extra.Inner.Depth}",
         $"Revision {Revision}",
         $"Since {Since:yyyy-MM-dd}",
+        $"Names {string.Join(", ", Names)}",
+        $"Counts {string.Join(", ", Counts)}",
+        $"Rules {string.Join(", ", Rules.Select(r => $"{r.Called}({r.Rate}: {string.Join(" ", r.Words)})"))}",
+        $"Weights {string.Join(", ", Weights.Select(w => $"{w.Key}={w.Value}"))}",
+        $"Places {string.Join(", ", Places.Select(p => $"{p.Key}={p.Value.Depth}"))}",
     ];
 }
 
@@ -93,6 +108,16 @@ public enum Style
 {
     Plain,
     Ornate,
+}
+
+[SynthesisObjectNameMember(nameof(Called))]
+public sealed class Rule
+{
+    public string Called { get; set; } = "";
+
+    public int Rate { get; set; } = 1;
+
+    public List<string> Words { get; set; } = [];
 }
 
 public sealed class Extra

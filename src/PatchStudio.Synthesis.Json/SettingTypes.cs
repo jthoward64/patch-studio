@@ -18,30 +18,46 @@ internal sealed class SettingTypes(JsonSerializer serializer, Func<object, strin
     private readonly Dictionary<Type, GroupType> _groups = [];
 
     /// <param name="type">The type.</param>
-    /// <param name="own">The converter the member holding it names; null for none.</param>
-    public SettingType Of(Type type, JsonConverter? own = null)
+    /// <param name="member">The member holding it; null for none.</param>
+    public SettingType Of(Type type, JsonProperty? member = null)
     {
         var bare = Nullable.GetUnderlyingType(type) ?? type;
         var nullable = bare != type;
         var contract = serializer.ContractResolver.ResolveContract(bare);
-        var converter = own ?? contract.Converter ?? serializer.Converters.FirstOrDefault(c => c.CanConvert(bare));
+        var converter = member?.Converter ?? contract.Converter ?? serializer.Converters.FirstOrDefault(c => c.CanConvert(bare));
         if (bare.IsEnum && converter is StringEnumConverter names)
         {
-            return new ChoiceType([.. Enum.GetValues(bare).Cast<object>().Select(v => Text(names, v)).Distinct()], nullable);
+            return new ChoiceType(Names(bare, names), nullable);
         }
-        if (converter is not null || bare.IsEnum)
+        if (converter is not null || bare.IsEnum || member?.ItemConverter is not null)
         {
             return new RawType();
         }
-        return Type.GetTypeCode(bare) switch
+        return (Type.GetTypeCode(bare), contract) switch
         {
-            TypeCode.Boolean when !nullable => new ToggleType(),
-            TypeCode.String => new TextType(),
-            >= TypeCode.SByte and <= TypeCode.Decimal and var code => new NumberType(code, nullable),
-            _ when contract is JsonObjectContract described && !nullable && bare is { IsAbstract: false } && bare != typeof(object) => Group(bare, described),
+            (TypeCode.Boolean, _) when !nullable => new ToggleType(),
+            (TypeCode.String, _) => new TextType(),
+            (var code and >= TypeCode.SByte and <= TypeCode.Decimal, _) => new NumberType(code, nullable),
+            (_, JsonArrayContract { IsMultidimensionalArray: false, CollectionItemType: { } item }) => List(Of(item), keyed: false),
+            (_, JsonDictionaryContract { DictionaryValueType: { } value, DictionaryKeyType: { } key }) => Dictionary(key, Of(value)),
+            (_, JsonObjectContract described) when !nullable && !bare.IsAbstract && bare != typeof(object) => Group(bare, described),
             _ => new RawType(),
         };
     }
+
+    // one keyed by an enum has a setting for each value rather than entries to add
+    private SettingType Dictionary(Type key, SettingType value) =>
+        key == typeof(string) ? List(value, keyed: true)
+        : !key.IsEnum ? new RawType()
+        : new GroupType { Default = new JsonObject(), Members = [.. Names(key, new StringEnumConverter()).Select(n => new SettingMember(n, n, n, null, value, Unset(value)))] };
+
+    // an entry only its JSON shows could be added but not filled in
+    private static SettingType List(SettingType item, bool keyed) => item is RawType ? item : new ListType(item, keyed);
+
+    // an object stays null until opened, since one can hold another of its own type without end
+    private static JsonNode? Unset(SettingType type) => type is GroupType ? null : type.Blank;
+
+    private IReadOnlyList<string> Names(Type type, StringEnumConverter names) => [.. Enum.GetValues(type).Cast<object>().Select(v => Text(names, v)).Distinct()];
 
     private GroupType Group(Type type, JsonObjectContract contract)
     {
@@ -56,10 +72,10 @@ internal sealed class SettingTypes(JsonSerializer serializer, Func<object, strin
         [
             .. shown.Select(p =>
             {
-                var takes = Of(p.PropertyType!, p.Converter);
+                var takes = Of(p.PropertyType!, p);
                 return new SettingMember(
                     p.PropertyName!, p.UnderlyingName!, p.AttributeProvider.Text("SettingName", "Name"), Description(p.AttributeProvider), takes,
-                    held is not null && held.TryGetPropertyValue(p.PropertyName!, out var value) ? value : takes.Blank);
+                    held is not null && held.TryGetPropertyValue(p.PropertyName!, out var value) ? value : Unset(takes));
             }),
         ];
         group.NamedBy = [.. type.Texts("ObjectNameMember", "Name").Select(n => shown.Find(p => p.UnderlyingName == n)?.PropertyName).OfType<string>()];

@@ -131,6 +131,73 @@ public sealed class SettingsTreeTests
     }
 
     [Fact]
+    public void ListsAndDictionariesTakeWhatTheirEntriesDoAndTheRestStayJson()
+    {
+        var members = Reader.Describe(typeof(Collected)).ShouldBeOfType<GroupType>().Members.ToDictionary(m => m.Name, m => m.Type);
+
+        members["Names"].ShouldBeOfType<ListType>().Item.ShouldBeOfType<TextType>();
+        members["Counts"].ShouldBeOfType<ListType>().Item.ShouldBeOfType<NumberType>();
+        members["Inners"].ShouldBeOfType<ListType>().Item.ShouldBeOfType<GroupType>();
+        members["Rules"].ShouldBeOfType<ListType>().Item.ShouldBeOfType<GroupType>().NamedBy.ShouldBe(["Called"]);
+        (members["Names"] is ListType { Keyed: true }, members["Named"] is ListType { Keyed: true }).ShouldBe((false, true));
+        members["Weights"].ShouldBeOfType<GroupType>().Members.Select(m => m.Key).ShouldBe(["Merry", "very grim"]);
+        members["Numbered"].ShouldBeOfType<RawType>();
+        members["Dates"].ShouldBeOfType<RawType>();
+    }
+
+    [Fact]
+    public void AnUneditedListOrDictionaryWritesBackWhatItReadNullAndMissingKeysIncluded()
+    {
+        var json = Reader.Write(new Collected { Inners = [new(), new() { Depth = 4 }], Named = new() { ["a"] = new() } });
+        var tree = Read<Collected>(json);
+        Visit(tree);
+
+        JsonNode.DeepEquals(JsonNode.Parse(SettingsTree.Write(tree)), JsonNode.Parse(json)).ShouldBeTrue(SettingsTree.Write(tree));
+        ((Collected)Reader.Read(typeof(Collected), SettingsTree.Write(tree))).Rules.ShouldBeNull();
+    }
+
+    [Fact]
+    public void EntriesAddedMovedAndRemovedReachThePatchersObject()
+    {
+        var tree = (GroupNode)Read<Collected>(Reader.Write(new Collected()));
+        var names = (ListNode)Node(tree, "Names");
+        names.Items = [Filled(names, "two"), .. names.Items];
+        var counts = (ListNode)Node(tree, "Counts");
+        counts.Items = [];
+        var rules = (ListNode)Node(tree, "Rules");
+        var rule = rules.New();
+        var group = (GroupNode)rule.Setting;
+        group.Name.ShouldBeNull();
+        Set(group, "Note", JsonValue.Create("a note"));
+        group.Name.ShouldBeNull();
+        Set(group, "Called", JsonValue.Create("First"));
+        group.Name.ShouldBe("First");
+        var steps = (ListNode)Node(group, "Steps");
+        steps.Items = [Filled(steps, 5), Filled(steps, 6)];
+        rules.Items = [rule];
+        Set((GroupNode)Node(tree, "Weights"), "Merry", JsonValue.Create(0.5f));
+        var named = (ListNode)Node(tree, "Named");
+        var (a, b) = (named.New(), named.New());
+        (a.Key, b.Key) = ("a", "a");
+        Set((GroupNode)b.Setting, "Depth", JsonValue.Create(8));
+        named.Items = [a, b];
+        tree.Repeated().ShouldBe(["a"]);
+        b.Key = "b";
+        tree.Repeated().ShouldBeEmpty();
+
+        var back = (Collected)Reader.Read(typeof(Collected), SettingsTree.Write(tree));
+
+        back.Names.ShouldBe(["two", "one"]);
+        back.Counts.ShouldBeEmpty();
+        var made = back.Rules.ShouldNotBeNull().ShouldHaveSingleItem();
+        (made.Called, made.Note).ShouldBe(("First", "a note"));
+        made.Steps.ShouldBe([5, 6]);
+        back.Weights.ShouldBe(new Dictionary<Mood, float> { [Mood.Merry] = 0.5f, [Mood.Grim] = 2 }, ignoreOrder: true);
+        back.Named.ToDictionary(n => n.Key, n => n.Value.Depth).ShouldBe(new Dictionary<string, int> { ["a"] = 1, ["b"] = 8 }, ignoreOrder: true);
+        back.Numbered[4].ShouldBe("four");
+    }
+
+    [Fact]
     public void TextThatIsNotTheSettingsSaysSo()
     {
         Should.Throw<SettingsFormatException>(() => Reader.Read(typeof(Everything), "{"));
@@ -147,10 +214,17 @@ public sealed class SettingsTreeTests
 
     private static void Set(GroupNode group, string name, JsonNode? value) => ((ValueNode)Node(group, name)).Value = value;
 
+    private static ListItem Filled(ListNode list, JsonNode value)
+    {
+        var item = list.New();
+        ((ValueNode)item.Setting).Value = value;
+        return item;
+    }
+
     // opens every group, so each member is written rather than the JSON it came from
     private static void Visit(SettingNode node)
     {
-        foreach (var member in (node as GroupNode)?.Members ?? [])
+        foreach (var member in node is ListNode list ? list.Items.Select(i => i.Setting) : (node as GroupNode)?.Members ?? [])
         {
             Visit(member);
         }

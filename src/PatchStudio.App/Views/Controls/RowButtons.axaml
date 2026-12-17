@@ -1,0 +1,17 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:vm="using:PatchStudio.ViewModels.Projects"
+             x:Class="PatchStudio.Views.Controls.RowButtons"
+             x:DataType="vm:OrderedRows">
+  <StackPanel Orientation="Horizontal" Spacing="4">
+    <Button Content="{x:Static res:Strings.TableAddRow}" Command="{Binding Add}" />
+    <Button Content="{x:Static res:Strings.TableRemoveRow}" Command="{Binding Remove}" />
+    <Button Content="{x:Static res:Strings.TableMoveUp}" Command="{Binding MoveUp}" />
+    <Button Content="{x:Static res:Strings.TableMoveDown}" Command="{Binding MoveDown}" />
+  </StackPanel>
+</UserControl>

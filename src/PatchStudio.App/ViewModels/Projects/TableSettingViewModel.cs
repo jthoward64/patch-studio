@@ -1,9 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Collections.ObjectModel;
 using System.Reactive;
-using System.Reactive.Linq;
 using PatchStudio.Contract;
 using ReactiveUI.Reactive;
 
@@ -20,67 +18,21 @@ internal sealed class TableSettingViewModel : RecipeSettingViewModel
         : base(setting)
     {
         _setting = setting;
-        Fill(remembered ?? setting.Default);
-        var selected = this.WhenAnyValue(t => t.Selected);
-        Add = ReactiveCommand.Create(() =>
-        {
-            var row = Row(new TableRow([]));
-            Rows.Insert(Selected is { } at ? Rows.IndexOf(at) + 1 : Rows.Count, row);
-            Selected = row;
-        });
-        Remove = ReactiveCommand.Create(() =>
-        {
-            var at = Rows.IndexOf(Selected!);
-            Rows.RemoveAt(at);
-            Selected = Rows.Count == 0 ? null : Rows[Math.Min(at, Rows.Count - 1)];
-        }, selected.Select(s => s is not null));
-        MoveUp = ReactiveCommand.Create(() => Move(-1), selected.Select(s => s is not null && Rows.IndexOf(s) > 0));
-        MoveDown = ReactiveCommand.Create(() => Move(1), selected.Select(s => s is not null && Rows.IndexOf(s) < Rows.Count - 1));
-        Reset = ReactiveCommand.Create(() => Fill(setting.Default));
+        Order = new(() => Task.FromResult<TableRowViewModel?>(Row(new TableRow([]))));
+        Order.Fill((remembered ?? setting.Default).Select(Row));
+        Reset = ReactiveCommand.Create(() => Order.Fill(setting.Default.Select(Row)));
     }
 
     public IReadOnlyList<TableColumn> Columns => _setting.Columns;
 
-    public ObservableCollection<TableRowViewModel> Rows { get; } = [];
-
-    public TableRowViewModel? Selected
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>Adds an empty row after the selected one, or at the end.</summary>
-    public ReactiveCommand<Unit, Unit> Add { get; }
-
-    public ReactiveCommand<Unit, Unit> Remove { get; }
-
-    public ReactiveCommand<Unit, Unit> MoveUp { get; }
-
-    public ReactiveCommand<Unit, Unit> MoveDown { get; }
+    public OrderedRows<TableRowViewModel> Order { get; }
 
     /// <summary>Puts the setting's own rows back.</summary>
     public ReactiveCommand<Unit, Unit> Reset { get; }
 
-    public override object Value => (IReadOnlyList<TableRow>)[.. Rows.Select(r => r.Row)];
-
-    private void Fill(IReadOnlyList<TableRow> rows)
-    {
-        Selected = null;
-        Rows.Clear();
-        foreach (var row in rows)
-        {
-            Rows.Add(Row(row));
-        }
-    }
+    public override object Value => (IReadOnlyList<TableRow>)[.. Order.Rows.Select(r => r.Row)];
 
     private TableRowViewModel Row(TableRow row) => new([.. _setting.Columns.Select((c, i) => TableCellViewModel.For(c, i < row.Cells.Count ? row.Cells[i] : null))]);
-
-    private void Move(int by)
-    {
-        var at = Rows.IndexOf(Selected!);
-        Rows.Move(at, at + by);
-        this.RaisePropertyChanged(nameof(Selected));
-    }
 }
 
 /// <summary>A row of a table setting.</summary>

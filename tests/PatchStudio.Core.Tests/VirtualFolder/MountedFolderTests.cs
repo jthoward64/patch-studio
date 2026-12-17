@@ -239,6 +239,25 @@ public sealed class MountedFolderTests : IDisposable
     }
 
     [Fact]
+    public void AFileThatIsALinkHasTheSizeTimeAndWholeContentOfTheFileItPointsAt()
+    {
+        Assert.SkipUnless(CanMount, "fusermount3 or /dev/fuse is missing");
+        var (text, time) = (new string('x', 5000), new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+        var (real, link) = (_tree.File("real", text), _tree.Path("link"));
+        File.SetLastWriteTimeUtc(real, time);
+        File.CreateSymbolicLink(link, real);
+        using var mounted = MountedFolder.Mount(Helper, _tree.Dir("linked"), _tree.Dir("linked-copies"), [("a.nif", new FolderFile(link))]);
+        var shown = new FileInfo(Path.Combine(mounted.Folder, "a.nif"));
+
+        (shown.Length, shown.LastWriteTimeUtc).ShouldBe((5000, time));
+        File.ReadAllText(shown.FullName).ShouldBe(text);
+        File.AppendAllText(shown.FullName, "more");
+
+        File.ReadAllText(mounted.Changes().Written["a.nif"].Real).ShouldBe(text + "more");
+        File.ReadAllText(real).ShouldBe(text);
+    }
+
+    [Fact]
     public void AHelperKilledLeavesNothingMountedAndIsToldApart()
     {
         using (var helper = Process.GetProcessById(Mounted.HelperId))

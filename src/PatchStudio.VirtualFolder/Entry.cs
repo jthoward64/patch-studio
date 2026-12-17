@@ -41,12 +41,13 @@ public sealed class Entry
 
     internal Dictionary<string, Entry>? Children { get; }
 
-    /// <summary>A file's size and last write time; null when its file on disk is gone.</summary>
+    /// <summary>A file's size and last write time, those of the file it points at when the one on disk is a link; null when that is gone.</summary>
     public (long Size, DateTime Written)? Stamp()
     {
         lock (_copying)
         {
             var info = new FileInfo(Copy ?? Real!);
+            info = info.LinkTarget is null ? info : info.ResolveLinkTarget(returnFinalTarget: true) as FileInfo ?? info;
             return info.Exists ? (info.Length, _written ?? info.LastWriteTimeUtc) : null;
         }
     }

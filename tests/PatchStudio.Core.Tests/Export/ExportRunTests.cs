@@ -56,6 +56,22 @@ public sealed class ExportRunTests
     }
 
     [Fact]
+    public void NamesAFileCannotHoldAreWrittenWithUnderscores()
+    {
+        using var tree = new TempTree();
+        var session = Session(tree);
+        session.Rename("MO2 / P");
+
+        var folder = Write(session, tree.Path("out"), "MO2 / P", false);
+        var zipped = Write(session, tree.Path("zip"), "What? A: patch", true);
+
+        folder.Problems.ShouldBeEmpty();
+        folder.Files.ShouldBe(["MO2 _ P.esp", "meta.ini"]);
+        zipped.Files.ShouldBe(["What_ A_ patch.zip"]);
+        File.Exists(tree.Path("out/MO2 _ P.esp")).ShouldBeTrue();
+    }
+
+    [Fact]
     public void WritesTheExportIntoOneArchiveNamedForIt()
     {
         using var tree = new TempTree();

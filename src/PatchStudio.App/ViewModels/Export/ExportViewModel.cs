@@ -79,7 +79,7 @@ internal sealed class ExportViewModel : ReactiveObject
         UseModFolder = ReactiveCommand.Create(
             () =>
             {
-                (Folder, Zip) = (Path.Combine(ModsDirectory!, Name), false);
+                (Folder, Zip) = (Path.Combine(ModsDirectory!, FileNames.Safe(Name)), false);
             },
             this.WhenAnyValue(e => e.Name, n => ModsDirectory is not null && n.Trim().Length > 0));
         this.WhenAnyValue(e => e.SelectedOutput).Subscribe(_ => this.RaisePropertyChanged(nameof(OutputText)));

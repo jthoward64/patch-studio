@@ -439,7 +439,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private async Task ExportAsync()
     {
         var project = Project!;
-        var name = project.Project.Name;
+        var name = Core.Export.FileNames.Safe(project.Project.Name);
         var folder = project.Path is { } saved
             ? Path.Combine(Path.GetDirectoryName(saved)!, name + " Export")
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PatchStudio", name);

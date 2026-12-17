@@ -66,7 +66,7 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
 
     /// <summary>The name a target writes its file under, without extension.</summary>
     /// <param name="target">The target's writer ID.</param>
-    public string OutputName(string target) => OutputNames.GetValueOrDefault(target) ?? Name;
+    public string OutputName(string target) => Export.FileNames.Safe(OutputNames.GetValueOrDefault(target) ?? Name);
 
     /// <summary>The layer edits go into.</summary>
     public RulesLayer? Active => Layers.FirstOrDefault(l => l.Id == ActiveLayer);

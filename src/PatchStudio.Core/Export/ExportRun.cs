@@ -120,7 +120,7 @@ public static class ExportRun
     // listed beside what earlier exports to the folder wrote, which stays; the last archive stays until the new one is whole
     private static ExportResult Zipped(ExportResult result, MemoryFiles output, string folder, string name)
     {
-        var archive = name + ".zip";
+        var archive = FileNames.Safe(name) + ".zip";
         if (!Clear(folder, archive))
         {
             return result with { Files = [], Problems = [.. result.Problems, new NotOurs(archive)], Complete = false };

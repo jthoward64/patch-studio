@@ -8,6 +8,7 @@
     <ProjectReference Include="..\..\src\PatchStudio.Synthesis\PatchStudio.Synthesis.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Synthesis.Json\PatchStudio.Synthesis.Json.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.VirtualFolder\PatchStudio.VirtualFolder.csproj" />
+    <ProjectReference Include="..\..\src\PatchStudio.VirtualFolder.Helper\PatchStudio.VirtualFolder.Helper.csproj" />
     <ProjectReference Include="..\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
     <ProjectReference Include="..\fixtures\PatchStudio.Tests.Patcher\PatchStudio.Tests.Patcher.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>

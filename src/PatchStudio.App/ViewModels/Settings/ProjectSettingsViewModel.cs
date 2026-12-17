@@ -45,7 +45,7 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
         Name = _name;
         Outputs =
         [
-            .. session.LayerSections().Select(s => new OutputNameRow(
+            .. session.LayerSections(settings).Select(s => new OutputNameRow(
                 s.Target, s.Target == EspWriter.Id ? Strings.WriterPlugin : s.Writer is { } w ? WriterText.Name(w) : s.Target, settings.OutputNames.GetValueOrDefault(s.Target) ?? "")),
         ];
         foreach (var row in Outputs)

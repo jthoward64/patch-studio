@@ -498,7 +498,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             FolderItem f => new FolderRow(f.Id, f.Name) { Children = [.. f.Items.Select(Row)], Expansion = _expansion },
             _ => throw new ArgumentException($"No row for {item}", nameof(item)),
         };
-        var sections = (session?.LayerSections() ?? LayerSections.Of(project, null, [])).Reverse().ToList();
+        var sections = (session?.LayerSections(project) ?? LayerSections.Of(project, null, [])).Reverse().ToList();
         if (session is null)
         {
             Sections =

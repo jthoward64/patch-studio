@@ -101,6 +101,32 @@ public sealed class LayersPanelTests
     });
 
     [Fact]
+    public Task TheLayersAreListedWhileAChangeOnAWorkerAddsAndDeletesOne() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        using var project = await Opened(game).ConfigureAwait(true);
+        var session = project.Session!;
+        var changes = Task.Run(() =>
+        {
+            for (var i = 0; i < 300; i++)
+            {
+                session.Edit(p => LayerOperations.Add(p, new RulesLayer("second", "Second", EspWriter.Id)));
+                session.Edit(p => LayerOperations.Delete(p, "second"));
+            }
+        });
+
+        while (!changes.IsCompleted)
+        {
+            project.Layers.Refresh();
+        }
+
+        await changes.ConfigureAwait(true);
+        project.Layers.Refresh();
+        Plugin(project.Layers).ShouldHaveSingleItem();
+    });
+
+    [Fact]
     public Task LayersMoveWithinTheirSectionAreRenamedAndDeletedEachAsOneUndoStep() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

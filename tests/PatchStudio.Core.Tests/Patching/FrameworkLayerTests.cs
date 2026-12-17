@@ -392,7 +392,7 @@ public sealed class FrameworkLayerTests
         };
         var session = game.Open(project);
 
-        var sections = session.LayerSections();
+        var sections = session.LayerSections(session.Project);
 
         sections.Select(s => (s.Target, s.Patcher)).ShouldBe([(EspWriter.Id, null), (Framework, Framework)]);
         sections[0].Items.ShouldBe([new FolderItem("x", "Folder", [new LayerItem("p"), new LayerItem("q")])]);
@@ -407,11 +407,11 @@ public sealed class FrameworkLayerTests
     public void AFrameworkWhoseDllTheModlistHasHasASectionBeforeTheProjectHasALayerOfIt()
     {
         using var without = new Game();
-        without.Open(Project.New("P", null)).LayerSections().Select(s => s.Target).ShouldBe([EspWriter.Id]);
+        without.Open(Project.New("P", null)).LayerSections(Project.New("P", null)).Select(s => s.Target).ShouldBe([EspWriter.Id]);
 
         using var game = new Game();
         game.Install($"SKSE/Plugins/{Framework}");
-        var sections = game.Open(Project.New("P", null)).LayerSections();
+        var sections = game.Open(Project.New("P", null)).LayerSections(Project.New("P", null));
 
         sections.Select(s => (s.Target, s.Patcher)).ShouldBe([(EspWriter.Id, null), (Framework, Framework)]);
         sections[1].Items.ShouldBeEmpty();
@@ -443,7 +443,7 @@ public sealed class FrameworkLayerTests
         reopened.Install("Lines/Installed_lines.txt", $"{reopened.Boots} {reopened.Keyword}\n");
         var plugins = reopened.Open(Layered(active: "f") with { PluginsOnly = true });
         plugins.Baseline(Game.Context(plugins, reopened.Boots)).ShouldBeEmpty();
-        plugins.LayerSections().Select(s => s.Target).ShouldBe([EspWriter.Id, Framework]);
+        plugins.LayerSections(plugins.Project).Select(s => s.Target).ShouldBe([EspWriter.Id, Framework]);
     }
 
     [Fact]

@@ -163,7 +163,6 @@ One of:
 - Poison
 - Potion
 - Ingredient
-- Book
 - Recipe
 - Scroll
 - Spell Tome
@@ -179,7 +178,7 @@ One of:
 - Ore Ingot
 - Tool
 
-Also any of: No Sale.
+Also any of: Book, No Sale.
 
 #### Other
 

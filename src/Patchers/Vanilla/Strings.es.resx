@@ -153,6 +153,18 @@
   <data name="ReasonStaff" xml:space="preserve">
     <value>Bastón</value>
   </data>
+  <data name="ReasonScroll" xml:space="preserve">
+    <value>Pergamino</value>
+  </data>
+  <data name="ReasonKey" xml:space="preserve">
+    <value>Llave</value>
+  </data>
+  <data name="ReasonSoulGem" xml:space="preserve">
+    <value>Gema de alma</value>
+  </data>
+  <data name="ReasonTeachesSpell" xml:space="preserve">
+    <value>Enseña un hechizo</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Arma</value>
   </data>

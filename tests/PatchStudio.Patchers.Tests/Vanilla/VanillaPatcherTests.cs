@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Layout;
@@ -444,7 +445,7 @@ public sealed class VanillaPatcherTests
         var material = recipes.Single(r => r.Info.Name == "material");
 
         recipe.Type.ShouldBeNull();
-        recipe.RecordTypes.ShouldBe(["Armor", "Weapon"], ignoreOrder: true);
+        recipe.RecordTypes.ShouldBe(["Ammunition", "Armor", "Book", "Key", "Scroll", "SoulGem", "Weapon"], ignoreOrder: true);
         recipe.Suggest(modlist.Context(cuirass), RecipeAsks.Shown()).Select(s => (s.Trait, s.Reason)).ShouldBe(
         [
             ("vanilla:ArmorHeavy", "Armor type is HeavyArmor"),
@@ -526,6 +527,70 @@ public sealed class VanillaPatcherTests
 
         recipe.Suggest(context, RecipeAsks.Shown()).Select(s => s.Trait).ShouldContain("vanilla:ClothingRing");
         recipe.Suggest(moved, RecipeAsks.Shown()).Select(s => s.Trait).ShouldBe(["vanilla:ClothingBody", "vanilla:VendorItemClothing"]);
+    }
+
+    [Fact]
+    public void SuggestsAVendorKeywordForAnItemWithoutAnyByTheKindOfItsRecord()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "VendorItemArrow", "VendorItemBook", "VendorItemKey", "VendorItemScroll", "VendorItemSoulGem", "VendorItemSpellTome" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        var bound = master.Keywords.AddNew("WeapTypeBoundArrow");
+        var artifact = master.Keywords.AddNew("VendorItemDaedricArtifact");
+        var mod = new Skyrim.SkyrimMod(ModKey.FromFileName("Mod.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        var powder = mod.Keywords.AddNew("MOD_VendorItem_Powder");
+        var arrow = mod.Ammunitions.AddNew("Arrow");
+        var boundArrow = mod.Ammunitions.AddNew("BoundArrow");
+        boundArrow.Keywords = [bound.ToLink()];
+        var trapArrow = mod.Ammunitions.AddNew("TrapArrow");
+        trapArrow.Flags |= Skyrim.Ammunition.Flag.NonPlayable;
+        var key = mod.Keys.AddNew("Key");
+        var unnamed = mod.Keys.AddNew("Unnamed");
+        var scroll = mod.Scrolls.AddNew("Scroll");
+        var thrown = mod.Scrolls.AddNew("Thrown");
+        thrown.Keywords = [powder.ToLink()];
+        var gem = mod.SoulGems.AddNew("Gem");
+        var star = mod.SoulGems.AddNew("Star");
+        star.Keywords = [artifact.ToLink()];
+        var tome = mod.Books.AddNew("Tome");
+        tome.Teaches = new Skyrim.BookSpell { Spell = mod.Spells.AddNew("Spell").ToLink() };
+        var novel = mod.Books.AddNew("Novel");
+        (arrow.Name, boundArrow.Name, trapArrow.Name, key.Name, scroll.Name) = ("Arrow", "Bound Arrow", "Trap Arrow", "Key", "Scroll");
+        (thrown.Name, gem.Name, star.Name, tome.Name, novel.Name) = ("Powder", "Gem", "Star", "Tome", "Novel");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master, mod);
+        var session = BuiltPatchers.Open("vanilla", modlist);
+        var recipe = session.Recipes.Single(r => r.Info.Name == "suggest");
+        IEnumerable<string> Suggested(IMajorRecordGetter record) => recipe.Suggest(modlist.Context(record), RecipeAsks.Shown()).Select(s => s.Trait);
+
+        Suggested(arrow).ShouldBe(["vanilla:VendorItemArrow"]);
+        Suggested(key).ShouldBe(["vanilla:VendorItemKey"]);
+        Suggested(scroll).ShouldBe(["vanilla:VendorItemScroll"]);
+        Suggested(gem).ShouldBe(["vanilla:VendorItemSoulGem"]);
+        Suggested(tome).ShouldBe(["vanilla:VendorItemBook", "vanilla:VendorItemSpellTome"]);
+        foreach (var none in new IMajorRecordGetter[] { boundArrow, trapArrow, unnamed, thrown, star, novel })
+        {
+            Suggested(none).ShouldBeEmpty(none.EditorID);
+        }
+    }
+
+    [Fact]
+    public void ASpellTomeKeepsItsBookVendorKeyword()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        var book = master.Keywords.AddNew("VendorItemBook");
+        var recipe = master.Keywords.AddNew("VendorItemRecipe");
+        var spell = master.Keywords.AddNew("VendorItemSpellTome");
+        var tome = master.Books.AddNew("Tome");
+        tome.Keywords = [book.ToLink(), recipe.ToLink()];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+
+        BuiltPatchers.Open("vanilla", modlist).Traits.Single(t => t.Info.Name == "VendorItemSpellTome").Expand(modlist.Context(tome)).ShouldBe(
+        [
+            new Edit(tome.FormKey, new RemoveKeyword(new KeywordForm(recipe.FormKey))),
+            new Edit(tome.FormKey, new AddKeyword(new KeywordForm(spell.FormKey))),
+        ]);
     }
 
     [Fact]

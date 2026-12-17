@@ -156,6 +156,18 @@
   <data name="ReasonStaff" xml:space="preserve">
     <value>杖</value>
   </data>
+  <data name="ReasonScroll" xml:space="preserve">
+    <value>巻物</value>
+  </data>
+  <data name="ReasonKey" xml:space="preserve">
+    <value>鍵</value>
+  </data>
+  <data name="ReasonSoulGem" xml:space="preserve">
+    <value>魂石</value>
+  </data>
+  <data name="ReasonTeachesSpell" xml:space="preserve">
+    <value>呪文を教える</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>武器</value>
   </data>

@@ -153,6 +153,18 @@
   <data name="ReasonStaff" xml:space="preserve">
     <value>法杖</value>
   </data>
+  <data name="ReasonScroll" xml:space="preserve">
+    <value>卷轴</value>
+  </data>
+  <data name="ReasonKey" xml:space="preserve">
+    <value>钥匙</value>
+  </data>
+  <data name="ReasonSoulGem" xml:space="preserve">
+    <value>灵魂石</value>
+  </data>
+  <data name="ReasonTeachesSpell" xml:space="preserve">
+    <value>教授一个法术</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>武器</value>
   </data>

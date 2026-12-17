@@ -156,6 +156,18 @@
   <data name="ReasonStaff" xml:space="preserve">
     <value>Посох</value>
   </data>
+  <data name="ReasonScroll" xml:space="preserve">
+    <value>Свиток</value>
+  </data>
+  <data name="ReasonKey" xml:space="preserve">
+    <value>Ключ</value>
+  </data>
+  <data name="ReasonSoulGem" xml:space="preserve">
+    <value>Камень душ</value>
+  </data>
+  <data name="ReasonTeachesSpell" xml:space="preserve">
+    <value>Обучает заклинанию</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Оружие</value>
   </data>

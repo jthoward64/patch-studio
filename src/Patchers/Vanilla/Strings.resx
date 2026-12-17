@@ -159,6 +159,18 @@
   <data name="ReasonStaff" xml:space="preserve">
     <value>Staff</value>
   </data>
+  <data name="ReasonScroll" xml:space="preserve">
+    <value>Scroll</value>
+  </data>
+  <data name="ReasonKey" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="ReasonSoulGem" xml:space="preserve">
+    <value>Soul gem</value>
+  </data>
+  <data name="ReasonTeachesSpell" xml:space="preserve">
+    <value>Teaches a spell</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Weapon</value>
   </data>

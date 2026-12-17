@@ -8,6 +8,7 @@ using Avalonia.VisualTree;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Modlists;
 using PatchStudio.Views.Controls;
+using PatchStudio.Views.Models;
 using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Manual.Shots;
@@ -113,11 +114,7 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
         {
             await Boots(stage).ConfigureAwait(true);
             await stage.Choose("Armor material", "Leather").ConfigureAwait(true);
-            var layers = stage.Project.Layers;
-            layers.Add.Execute(layers.Targets.Single(t => t.Name.Contains("(KID)", StringComparison.Ordinal))).Subscribe();
-            await Stage.Until(() => stage.Project is { Busy.Working: false, Traits.Working: false }, "the KID layer").ConfigureAwait(true);
-            await stage.Select(SkyrimSample.Tunic).ConfigureAwait(true);
-            await stage.Choose("Armor material", "Leather").ConfigureAwait(true);
+            await AddKidLayer(stage).ConfigureAwait(true);
             stage.ShowPanel("Layers");
             await stage.Steady<TextBlock>(t => t.Text == Strings.LayersLoadOrder, "the layers").ConfigureAwait(true);
             var view = stage.Shown<LayersView>(_ => true);
@@ -137,6 +134,42 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
                 stage.Shown<DataGridColumnHeader>(h => Equals(h.Content, Strings.ColumnNexus)),
                 stage.Shown<DataGridRow>(r => r.DataContext is ModRowViewModel { Name: "Balanced Gear" }),
             ]);
+        }),
+        new("meshes-side-by-side", SkyrimSample.Create, [], async stage =>
+        {
+            // the made-up outfits have no male meshes
+            await stage.Search("iron armor").ConfigureAwait(true);
+            await stage.Select("Iron Armor").ConfigureAwait(true);
+            await stage.SideBySide().ConfigureAwait(true);
+        }),
+        new("model-textures", SkyrimSample.Create, [], async stage =>
+        {
+            await Hunter(stage).ConfigureAwait(true);
+            stage.ShowPanel("Model");
+            await Stage.Until(() => stage.Project.Model is { Working: false, Meshes.Count: > 0 } model && model.Meshes.SelectMany(m => m.Shapes).SelectMany(s => s.Textures).All(t => t.Image is not null || t.Error is not null), "the textures").ConfigureAwait(true);
+            await stage.Steady<ModelView>(_ => true, "the meshes").ConfigureAwait(true);
+            var view = stage.Shown<ModelView>(_ => true);
+            // the panel is mostly empty below the textures
+            stage.Marks.Crop(view.GetVisualDescendants().OfType<Control>().Where(c => c is TextBlock or Image or Button && c.IsEffectivelyVisible && c.Bounds is { Width: > 0, Height: > 0 }));
+        }),
+        new("import-menu", SkyrimSample.Create, [], async stage =>
+        {
+            await Hunter(stage).ConfigureAwait(true);
+            // the rule file entries are listed once the patchers are asked
+            await Stage.Until(() => stage.Main.ImportSources.Count > 1, "the import entries").ConfigureAwait(true);
+            await stage.OpenMenu(Strings.MenuFile, Strings.MenuImport).ConfigureAwait(true);
+            await stage.Steady<MenuItem>(i => Equals(i.Header, Strings.ImportPlugin), "the import menu").ConfigureAwait(true);
+            stage.Marks.Crop(stage.Window.GetVisualDescendants().OfType<MenuItem>().Where(i => i.IsEffectivelyVisible));
+        }),
+        new("export-preview", SkyrimSample.Create, [], async stage =>
+        {
+            await Boots(stage).ConfigureAwait(true);
+            await stage.Choose("Armor material", "Leather").ConfigureAwait(true);
+            await AddKidLayer(stage).ConfigureAwait(true);
+            var export = await stage.ShowExport("/home/you/Documents/PatchStudio/My Patch", "My Patch").ConfigureAwait(true);
+            export.ShowPreview = true;
+            await Stage.Until(() => export is { Working: false, HasOutput: true }, "the preview").ConfigureAwait(true);
+            export.SelectedOutput = export.Output.Single(f => f.Path.EndsWith("_KID.ini", StringComparison.Ordinal));
         }),
         new("skyui-preview", SkyrimSample.Create, [LinkedMod.SkyUI], async stage =>
         {
@@ -183,6 +216,16 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
 
     // the Editor panel holding this control
     private static void CropEditor(Stage stage, Visual control) => stage.Marks.Crop(control.FindAncestorOfType<TraitsDocumentView>()!);
+
+    // a second layer, with one change of its own
+    private static async Task AddKidLayer(Stage stage)
+    {
+        var layers = stage.Project.Layers;
+        layers.Add.Execute(layers.Targets.Single(t => t.Name.Contains("(KID)", StringComparison.Ordinal))).Subscribe();
+        await Stage.Until(() => stage.Project is { Busy.Working: false, Traits.Working: false }, "the KID layer").ConfigureAwait(true);
+        await stage.Select(SkyrimSample.Tunic).ConfigureAwait(true);
+        await stage.Choose("Armor material", "Leather").ConfigureAwait(true);
+    }
 
     private static async Task Hunter(Stage stage)
     {

@@ -14,13 +14,16 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Patchers;
 using PatchStudio.ViewModels;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels.Export;
+using PatchStudio.ViewModels.Models;
 using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Traits.Layout;
 using PatchStudio.Views;
 using PatchStudio.Views.Controls;
 using PatchStudio.Views.Export;
+using PatchStudio.Views.Models;
 using PatchStudio.Views.Projects;
 using PatchStudio.Views.Settings;
 
@@ -56,6 +59,10 @@ internal sealed class Stage : IDisposable
     public Marks Marks { get; } = new();
 
     public ProjectViewModel Project => _window.ViewModel!.Project!;
+
+    public MainWindowViewModel Main => _window.ViewModel!;
+
+    public Window Window => _window;
 
     public static async Task<Stage> Open(Func<SampleGame> sample)
     {
@@ -136,7 +143,11 @@ internal sealed class Stage : IDisposable
         records.SelectedRows = [row];
         records.Selected = row;
         records.ScrollTo(row.Record.FormKey);
-        await Until(() => Project.Traits?.Summary is not null, $"the Traits of {name}").ConfigureAwait(true);
+        // the Editor keeps the last record's controls until it has this one's
+        await Until(
+            () => Project.Traits is { Working: false, Summary: not null }
+                && _window.GetVisualDescendants().OfType<Views.Projects.TraitsDocumentView>().Any(v => v.GetVisualDescendants().OfType<TextBox>().Any(t => t.Text == name)),
+            $"the Traits of {name}").ConfigureAwait(true);
     }
 
     /// <summary>Selects several records by name, the first being the one shown.</summary>
@@ -163,6 +174,14 @@ internal sealed class Stage : IDisposable
 
     /// <summary>Brings a panel to the front, as the View menu does.</summary>
     public void ShowPanel(string id) => Project.ShowPanel.Execute(id).Subscribe();
+
+    /// <summary>Loads a built-in panel layout and waits for its two 3D views, as View &gt; Load Panel Layout does.</summary>
+    public async Task SideBySide()
+    {
+        Project.ReadLayoutMenu();
+        Project.ApplyLayout.Execute(Project.LayoutMenu.Single(l => l.Name == Strings.LayoutPreviews).Choice).Subscribe();
+        await Until(() => _window.GetVisualDescendants().OfType<Mesh3DView>().Count(v => v is { IsEffectivelyVisible: true, DataContext: Mesh3DViewModel { Working: false, Parts.Count: > 0 } }) == 2, "both meshes").ConfigureAwait(true);
+    }
 
     /// <summary>Scrolls a panel until the section of this title is at its top, or as near it as the panel scrolls.</summary>
     public async Task ScrollTo(string title)
@@ -273,11 +292,12 @@ internal sealed class Stage : IDisposable
     }
 
     /// <summary>Takes the picture of the export dialog, once it has its plan.</summary>
-    public async Task ShowExport(string folder, string name)
+    public async Task<ExportViewModel> ShowExport(string folder, string name)
     {
         var export = new ExportViewModel(Project.Session!, folder, name);
         await Picture(new ExportWindow { ViewModel = export }).ConfigureAwait(true);
         await Until(() => !export.Working, "the export plan").ConfigureAwait(true);
+        return export;
     }
 
     /// <summary>Takes the picture of the settings on their Modlists page, once the mods are read.</summary>

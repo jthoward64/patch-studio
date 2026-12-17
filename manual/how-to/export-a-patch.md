@@ -1,6 +1,33 @@
 # Export a Patch
 
-Writing a project's files and installing them in a mod manager.
+Saving a project keeps your work, but the game sees nothing until you export it.
 
-> [!NOTE]
-> This page is not written yet.
+1. Choose **File > Export…**.
+2. Give the patch a **Name** and choose an **Output folder**. With Mod Organizer 2 or Amethyst, **Use Mod Folder**
+   points it at a new mod in your mod manager.
+3. Click **Export**.
+4. Enable the new mod in your mod manager, move its plugin to the end of the load order and deploy if your manager needs
+   it.
+
+> [!TIP]
+> Some mod managers may not pick up mods added directly to their stage, sometimes you may need to export your mod to a ZIP
+> the first time you install it. **Use Mod Folder** should work fine from then on
+
+> [!TIP]
+> Read any warnings at the bottom of the window after exporting. A change which could not be written is listed there.
+
+You get a plugin, the rule files of any framework layers, or both, depending on the layers in your project. Turn on
+**Preview Output** to read the files before you write them.
+
+![The Export window with the output preview open, showing the line written to a KID file](../images/export-preview.webp)
+
+The plugin and rule files are named after your project, which you can rename under **Settings > Configure PatchStudio… >
+Project**. The **Name** in this window is used for the `.zip` file, or for the new mod when you click **Use Mod Folder**.
+
+PatchStudio will only write to an empty folder or one holding an earlier export, so it never overwrites anyone else's
+files. Exporting again replaces what it wrote before.
+
+## Options
+
+**Export as .zip archive** writes a single file to install or share. **Flag as light plugins** saves a plugin slot. **As
+Spriggit text** writes the plugin as text, which is handy if you keep your patch in git.

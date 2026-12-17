@@ -28,7 +28,7 @@ public sealed class Skeletons(Func<string, Stream?> open, GameRelease release, F
     /// <param name="bones">The shape's bones.</param>
     /// <param name="preferred">The skeleton of the race that wears the shape, relative to the data folder.</param>
     /// <param name="read">Given each skeleton file looked at; null when not wanted.</param>
-    /// <returns>The preferred skeleton when no race's has every bone.</returns>
+    /// <returns>When no race's has every bone, the preferred skeleton, or without one, the first race's with the most of them; null when none has any.</returns>
     public Skeleton? For(IReadOnlyCollection<string> bones, string? preferred, ICollection<string>? read = null)
     {
         if (preferred is not null)
@@ -40,15 +40,25 @@ public sealed class Skeletons(Func<string, Stream?> open, GameRelease release, F
         {
             return first;
         }
+        var (best, most) = (first, 0);
         foreach (var path in Races)
         {
             read?.Add(path);
-            if (Get(path) is { } skeleton && Has(skeleton, bones))
+            if (Get(path) is not { } skeleton)
+            {
+                continue;
+            }
+            var has = bones.Count(b => skeleton.TryGet(b, out _));
+            if (has == bones.Count)
             {
                 return skeleton;
             }
+            if (first is null && has > most)
+            {
+                (best, most) = (skeleton, has);
+            }
         }
-        return first;
+        return best;
     }
 
     /// <summary>The skeletons a shape the preferred one lacks bones for is tried on, in order.</summary>

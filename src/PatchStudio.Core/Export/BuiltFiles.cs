@@ -20,7 +20,7 @@ internal sealed class BuiltFiles
     public LayerFiles Of(string folder, RulesLayer layer)
     {
         var all = In(folder);
-        return layer.Patching is null || (all.Parts.TryGetValue(BuiltPart.KeyOf(layer.Id), out var part) && part.Recipe == layer.Run?.Built)
+        return !layer.BuildsWhole || (all.Parts.TryGetValue(BuiltPart.KeyOf(layer.Id), out var part) && part.Recipe == layer.Run?.Built)
             ? all.Files.GetValueOrDefault(layer.Id, LayerFiles.None)
             : LayerFiles.None;
     }

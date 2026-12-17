@@ -1,0 +1,95 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Core;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Tools;
+using PatchStudio.VirtualFolder;
+
+namespace PatchStudio.Pandora;
+
+/// <summary>Runs Pandora for a layer of a project: over the modlist and the layers below, into the project's exported mod.</summary>
+/// <param name="session">The project.</param>
+/// <param name="cache">Where runs' folders are made.</param>
+public sealed class BehaviorPatcher(ProjectSession session, string cache)
+{
+    // its notes to itself beside what it makes
+    private const string Notes = "Pandora_Engine/";
+
+    private static readonly string Helper = Path.Combine(AppContext.BaseDirectory, "PatchStudio.Pandora.Helper" + (OperatingSystem.IsWindows() ? ".exe" : ""));
+
+    /// <summary>What its layers name their generator by.</summary>
+    public static string Generator { get; } = ToolGenerator.Of("pandora");
+
+    /// <summary>The version of Pandora in PatchStudio.</summary>
+    public static string Version { get; } = "5.0.0";
+
+    /// <summary>Applies the patches, and puts the files into the mod whole or not at all.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="mod">The exported mod's folder.</param>
+    /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>What the layer is to take; until it does, it counts as not built.</returns>
+    /// <exception cref="BehaviorFailedException">It gave nothing.</exception>
+    /// <exception cref="ProblemException">A file of a layer below is gone or changed, or a file in the mod is in the way.</exception>
+    /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
+    public BehaviorOutcome Run(string layer, string mod, CancellationToken cancel = default)
+    {
+        var patching = session.Project.Layers.First(l => l.Id == layer).Behaviors ?? BehaviorPatching.Default;
+        var built = new BuiltMod(mod);
+        built.Repair();
+        session.BuiltFolder = mod;
+        WholeBuilds.ThrowIfEdited(built, layer);
+
+        var (data, left) = BehaviorInputs.Without(session.Records.Data);
+        var patches = BehaviorPatches.Of(data);
+        var applied = BehaviorPatches.Applied(patches, patching);
+        var print = BehaviorInputs.Print(data, applied, session.FilesBelow(layer));
+        var run = Directory.CreateDirectory(Path.Combine(cache, "pandora", Guid.NewGuid().ToString("N"))).FullName;
+        var made = LayerFolder.In(session.LayerRoot);
+        try
+        {
+            var errors = Applied(data, applied, layer, run, made.Location, cancel);
+            var files = Directory.EnumerateFiles(made.Location, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(made.Location, f).Replace('\\', '/'))
+                .Where(f => !f.StartsWith(Notes, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (files.Count == 0)
+            {
+                throw new BehaviorFailedException("");
+            }
+            var part = BuiltPart.Of(Guid.NewGuid().ToString("N"), made.Location, files) with { Layer = layer };
+            WholeBuilds.Place(built, session.Project.Id, part, made.Location);
+            var ran = new LayerRun(
+                Generator, Version, new Dictionary<string, object>(StringComparer.Ordinal) { [LayerRun.BuiltSetting] = part.Recipe, [BehaviorStatus.Read] = print }, DateTimeOffset.Now);
+            return new(
+                new GeneratedStep("Pandora", EspWriter.Id, ran, []), files.Count, left,
+                [.. patches.Where(p => p.HasCode && !patching.Off.Contains(p.Code, StringComparer.OrdinalIgnoreCase)).Select(p => p.Name)], errors);
+        }
+        finally
+        {
+            made.Discard();
+            Directory.Delete(run, recursive: true);
+        }
+    }
+
+    private List<string> Applied(Core.Modlists.GameData data, IReadOnlyList<BehaviorPatch> applied, string layer, string run, string output, CancellationToken cancel)
+    {
+        using var pinned = new LayerPins(session.FilesBelow(layer));
+        var over = pinned.Files.Where(f => BehaviorInputs.Shows(f.Path)).ToList();
+        var taken = over.Select(f => f.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var files = data.FilesUnder("").Where(f => BehaviorInputs.Shows(f) && !taken.Contains(f)).Select(f => (Path: f, Real: data.LoosePath(f))).Where(f => f.Real is not null)
+            .Select(f => (f.Path, new FolderFile(f.Real!))).Concat(over);
+        using var shown = ModlistFolder.Mount(files, run, Directory.CreateDirectory(Path.Combine(run, "written")).FullName);
+        var (list, log) = (Path.Combine(run, "patches"), Path.Combine(run, "problems"));
+        File.WriteAllLines(
+            list, [.. applied.Select(p => Path.Combine(shown.Folder, p.Folder)), Path.Combine(AppContext.BaseDirectory, "pandora", BehaviorPatches.PandoraFolder, BehaviorPatches.Own)]);
+        var (exit, printed) = ToolProcess.Run(
+            new ToolCommand(Helper, [shown.Folder, output, list, log], run)
+            {
+                Environment = new Dictionary<string, string?> { [AppRuntime.Variable] = AppRuntime.Root },
+            },
+            cancel: cancel);
+        List<string> errors = File.Exists(log) ? [.. File.ReadLines(log).Where(l => l.Length > 0).Select(l => l.Replace(shown.Folder + Path.DirectorySeparatorChar, "", StringComparison.Ordinal)).Distinct(StringComparer.Ordinal)] : [];
+        return exit == 0 ? errors : throw new BehaviorFailedException(errors.Count > 0 ? errors[^1] : printed.Split('\n')[0].Trim());
+    }
+}

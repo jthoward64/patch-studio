@@ -57,10 +57,7 @@ public sealed class MeshPatcher(
         built.Repair();
         session.BuiltFolder = mod;
         var key = BuiltPart.KeyOf(layer);
-        if (built.States().GetValueOrDefault(key) == BuiltState.Edited)
-        {
-            throw new ProblemException(new BuiltFileEdited(built.Parts[key].Files.First(f => Path.Combine(mod, f.Key) is var real && File.Exists(real) && !f.Value.Is(real)).Key));
-        }
+        WholeBuilds.ThrowIfEdited(built, layer);
         using var kept = new PatcherCache(cache, host);
         if (!kept.Host.Installed)
         {
@@ -88,7 +85,7 @@ public sealed class MeshPatcher(
                 kept.Host.Prepare(display, cancel);
                 WritePlugins(kept.Host, order.Select(p => p.FileName.String).Concat(plugins));
                 WriteIni(kept.Host, data);
-                using var pinned = new Pins(session.FilesBelow(layer));
+                using var pinned = new LayerPins(session.FilesBelow(layer));
                 var ranks = ModRanks.Of(data, patching.Mods);
                 List<(string Path, FolderFile File)> files =
                 [
@@ -130,7 +127,7 @@ public sealed class MeshPatcher(
             var shown = left.Count == 0 ? session.Records : new RecordResolver(data, session.Records.Kinds);
             var records = PatchedRecords.Of(session, layer, [.. state.Where(f => !Is(f.Key, UpdateCache)).Select(f => (f.Key, f.Value.Real))], shown, below);
             var part = Part(id, layer, meshes, built.Parts.GetValueOrDefault(key), mod, made.Location, cancel);
-            Place(built, key, part, made.Location);
+            WholeBuilds.Place(built, session.Project.Id, part, made.Location);
             Keep(state, kept.State(session.Project.Id, layer), id);
             var run = new LayerRun(
                 Generator, program.Version(),
@@ -268,22 +265,6 @@ public sealed class MeshPatcher(
         return new BuiltPart(id, part.ToDictionary(StringComparer.OrdinalIgnoreCase)) { Layer = layer };
     }
 
-    // the outfits give up the files it rewrote, in the same step
-    private void Place(BuiltMod built, string key, BuiltPart part, string made)
-    {
-        Dictionary<string, BuiltPart?> changes = new(StringComparer.OrdinalIgnoreCase) { [key] = part };
-        foreach (var (other, its) in built.Parts.Where(p => !p.Key.Equals(key, StringComparison.OrdinalIgnoreCase) && p.Value.Files.Keys.Any(part.Files.ContainsKey)))
-        {
-            var rest = its.Files.Where(f => !part.Files.ContainsKey(f.Key)).ToDictionary(StringComparer.OrdinalIgnoreCase);
-            // one that counts whole goes whole
-            changes[other] = rest.Count == 0 || other == BuiltPart.KeyOf(its.Layer) ? null : its with { Files = rest };
-        }
-        if (built.Place(session.Project.Id, made, changes, together: true) is [var problem, ..])
-        {
-            throw new ProblemException(problem);
-        }
-    }
-
     private static void Keep(IEnumerable<KeyValuePair<string, FolderFile>> state, string folder, string id)
     {
         Directory.CreateDirectory(folder);
@@ -304,33 +285,5 @@ public sealed class MeshPatcher(
             File.Delete(old);
         }
         File.WriteAllText(mark, id.ToString(CultureInfo.InvariantCulture));
-    }
-
-    // the files of the layers below, kept where they are while they are mounted
-    private sealed class Pins : IDisposable
-    {
-        private readonly List<PinnedFiles> _pinned = [];
-
-        public Pins(IEnumerable<LayerFiles> layers)
-        {
-            try
-            {
-                foreach (var layer in layers)
-                {
-                    _pinned.Add(layer.Pin().Unwrap());
-                }
-            }
-            catch
-            {
-                Dispose();
-                throw;
-            }
-        }
-
-        // a later layer's over an earlier one's
-        public IEnumerable<(string Path, FolderFile File)> Files => _pinned.SelectMany(p => p.Files).GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase)
-            .Select(f => f.Last()).Select(f => (f.Key, new FolderFile(f.Value.Real, f.Value.File.Written)));
-
-        public void Dispose() => _pinned.ForEach(p => p.Dispose());
     }
 }

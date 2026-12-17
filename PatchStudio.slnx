@@ -7,6 +7,8 @@
     <Project Path="src/PatchStudio.BodySlide/PatchStudio.BodySlide.csproj" />
     <Project Path="src/PatchStudio.Contract/PatchStudio.Contract.csproj" />
     <Project Path="src/PatchStudio.Core/PatchStudio.Core.csproj" />
+    <Project Path="src/PatchStudio.Pandora.Helper/PatchStudio.Pandora.Helper.csproj" />
+    <Project Path="src/PatchStudio.Pandora/PatchStudio.Pandora.csproj" />
     <Project Path="src/PatchStudio.PgPatcher/PatchStudio.PgPatcher.csproj" />
     <Project Path="src/PatchStudio.RecordFiles.Fallout4/PatchStudio.RecordFiles.Fallout4.csproj" />
     <Project Path="src/PatchStudio.RecordFiles.Skyrim/PatchStudio.RecordFiles.Skyrim.csproj" />

@@ -12,6 +12,9 @@ namespace PatchStudio.Core.Export;
 /// <param name="folder">The mod's folder.</param>
 public sealed class BuiltMod(string folder)
 {
+    /// <summary>The mod's folder.</summary>
+    public string Folder => folder;
+
     /// <summary>The list's name in the mod's folder.</summary>
     public const string Record = ".patchstudio-built";
 

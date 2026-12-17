@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:complexType>
       <xs:sequence>
         <xs:element name="pgPatcher" type="p:PgPatcher" minOccurs="0"/>
+        <xs:element name="pandora" type="p:Pandora" minOccurs="0"/>
         <xs:choice>
           <xs:element name="run" type="p:Run"/>
           <xs:element name="bodySlide" type="p:BodySlide"/>
@@ -136,6 +137,25 @@ SPDX-License-Identifier: GPL-3.0-only
         </xs:complexType>
       </xs:element>
     </xs:sequence>
+  </xs:complexType>
+
+  <!-- which patches a Pandora layer applies; without it all, by name -->
+  <xs:complexType name="Pandora">
+    <xs:sequence>
+      <xs:element name="off" type="p:Patch" minOccurs="0" maxOccurs="unbounded"/>
+      <!-- patches not in it come after, by name -->
+      <xs:element name="order" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="patch" type="p:Patch" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Patch">
+    <xs:attribute name="code" type="xs:string" use="required"/>
   </xs:complexType>
 
   <xs:complexType name="Meshes">

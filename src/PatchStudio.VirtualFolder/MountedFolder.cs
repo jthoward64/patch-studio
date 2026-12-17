@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Text;
 
 namespace PatchStudio.VirtualFolder;
@@ -92,11 +91,9 @@ public sealed class MountedFolder : IDisposable
             CreateNoWindow = true,
             WorkingDirectory = Path.GetDirectoryName(Path.GetFullPath(helper)),
         };
-        // a helper without a runtime of its own runs on the app's, wherever that is installed
-        var root = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
-        if (Directory.Exists(Path.Combine(root, "host", "fxr")))
+        if (AppRuntime.Root is { } root)
         {
-            start.Environment["DOTNET_ROOT"] = root;
+            start.Environment[AppRuntime.Variable] = root;
         }
         try
         {

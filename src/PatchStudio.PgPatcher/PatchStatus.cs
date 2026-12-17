@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.BodySlide;
-using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Tools;
 
 namespace PatchStudio.PgPatcher;
 
@@ -32,19 +32,17 @@ public sealed record PatchStatus(bool Built, int Files, string? Edited, bool Bro
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(layer);
         var hidden = session.Project.Enabled(session.LayerOrder).SkipWhile(l => l.Id != layer.Id).Any(l => l.Outfits is not null);
-        var part = session.BuiltFolder is { } folder ? new BuiltMod(folder).Parts.GetValueOrDefault(BuiltPart.KeyOf(layer.Id)) : null;
-        if (layer.Run is not { } run || part is null || part.Recipe != run.Built)
+        if (WholeBuild.Of(session, layer) is not { } whole)
         {
             return new(false, 0, null, false, false, false, hidden);
         }
-        var files = part.Files.AsParallel().Select(f => (Path: f.Key, File: f.Value, Real: Path.Combine(session.BuiltFolder!, f.Key))).Select(f => (f.Path, There: File.Exists(f.Real), Same: f.File.Is(f.Real))).ToList();
         return new(
             true,
-            part.Files.Count,
-            files.Where(f => f.There && !f.Same).Select(f => f.Path).Min(StringComparer.Ordinal),
-            files.Exists(f => !f.There),
-            (run.Settings.GetValueOrDefault(Asked) as string) != PrintOf(layer.Patching ?? MeshPatching.Default),
-            (run.Settings.GetValueOrDefault(Below) as string) != OutfitsBelow.Of(session, layer.Id, bodySlide?.Version() ?? "").Print,
+            whole.Files,
+            whole.Edited,
+            whole.Broken,
+            (layer.Run!.Settings.GetValueOrDefault(Asked) as string) != PrintOf(layer.Patching ?? MeshPatching.Default),
+            (layer.Run!.Settings.GetValueOrDefault(Below) as string) != OutfitsBelow.Of(session, layer.Id, bodySlide?.Version() ?? "").Print,
             hidden);
     }
 

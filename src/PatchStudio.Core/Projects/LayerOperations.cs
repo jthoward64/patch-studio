@@ -71,6 +71,10 @@ public static class LayerOperations
     public static Project Choose(Project project, string layer, MeshPatching patching) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Patching is not null ? l with { Patching = patching } : l)] };
 
+    /// <summary>The project with which patches a Pandora layer applies replaced.</summary>
+    public static Project Choose(Project project, string layer, BehaviorPatching patching) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Behaviors is not null ? l with { Behaviors = patching } : l)] };
+
     /// <summary>Moves the layer to the bottom of the stack, keeping whether it is enabled.</summary>
     public static Project MoveToBottom(Project project, string layer) =>
         StackOrder.Layers(project.Stack).FirstOrDefault(l => l.Layer == layer) is { } item ? project with { Stack = [item, .. Without(project.Stack, layer)] } : project;

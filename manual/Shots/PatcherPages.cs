@@ -159,6 +159,9 @@ internal static class PatcherPages
             case TraitList l:
                 Options(text, "Any of", l.Traits, traits);
                 break;
+            case TraitField f:
+                text.Append(CultureInfo.InvariantCulture, $"\n{Sentence(traits[f.Trait].Description ?? "")}\n");
+                break;
             case TraitRadios r:
                 Options(text, "One of", r.Traits, traits);
                 break;
@@ -250,7 +253,7 @@ internal static class PatcherPages
             case TraitSelect select when select.Sections.Any(s => s.Name is not null):
                 children.AddRange(select.Sections.Select(s => (s.Name ?? "", (TraitNode)new TraitSelect(null, s.Traits))));
                 break;
-            case TraitCheckboxes or TraitRadios or TraitList or TraitSelect:
+            case TraitCheckboxes or TraitRadios or TraitList or TraitField or TraitSelect:
                 own.AddRange(TraitLayouts.Traits(node).Select(n => Escape(traits[n].DisplayName)));
                 break;
             default:

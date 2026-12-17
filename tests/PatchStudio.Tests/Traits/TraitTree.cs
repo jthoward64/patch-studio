@@ -38,6 +38,10 @@ internal static class TraitTree
     public static TraitChecksViewModel? Checks(TraitsViewModel traits, string trait) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitChecksViewModel>().FirstOrDefault(c => c.Rows.Any(r => r.State.Trait.Trait.Info.Name == trait));
 
+    /// <returns>The box typing the value of the Trait with that name, anywhere in the panel's layouts.</returns>
+    public static TraitFieldViewModel? Field(TraitsViewModel traits, string trait) =>
+        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitFieldViewModel>().FirstOrDefault(f => f.Row.State.Trait.Trait.Info.Name == trait);
+
     /// <returns>The dropdown offering an entry with that label, anywhere in the panel's layouts.</returns>
     public static TraitDropdownViewModel? Select(TraitsViewModel traits, string label) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitSelectViewModel>().Select(s => s.Dropdown).FirstOrDefault(d => d.Options.Any(o => o.Label == label));

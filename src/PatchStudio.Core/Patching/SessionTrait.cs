@@ -15,6 +15,16 @@ public sealed record SessionTrait(string QualifiedName, PatcherManifest Patcher,
 
     /// <summary>The full name of <see cref="Group"/>.</summary>
     public string GroupName => Trait.Info.GroupName ?? Group;
+
+    /// <summary>This Trait set to a value; itself where it takes none, or not that one.</summary>
+    /// <param name="value">The value; null for none.</param>
+    public SessionTrait With(TraitValue? value) => value is not null && SetTo(value) is { } set ? this with { Trait = set } : this;
+
+    /// <summary>Whether this Trait can be set to a value.</summary>
+    /// <param name="value">The value.</param>
+    public bool Takes(TraitValue value) => SetTo(value) is not null;
+
+    private ITrait? SetTo(TraitValue value) => Trait is IValueTrait valued ? Untrusted.Try(() => valued.SetTo(value)) : null;
 }
 
 /// <param name="QualifiedName">The Recipe's name, qualified by its patcher.</param>

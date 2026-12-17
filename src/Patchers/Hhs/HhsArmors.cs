@@ -18,6 +18,12 @@ internal static class HhsArmors
             .Where(a => a.Record is not null)
             .Select(a => (a.Addon, (IReadOnlyList<string>)[.. Meshes(a.Record!)]));
 
+    /// <summary>The armor's world models on women.</summary>
+    public static IEnumerable<string> Womens(IRecordContext armor, IModlistContext modlist) =>
+        armor.Record is not IArmorGetter record ? []
+        : record.Armatures.Select(a => (modlist.Record(a.ArmorAddon.FormKey, "ArmorAddon")?.Record as IArmorAddonGetter)?.WorldModel?.Female?.File)
+            .OfType<string>().Where(m => m.Length > 0);
+
     public static IEnumerable<string> Meshes(IArmorAddonGetter addon) =>
         new[] { addon.WorldModel?.Male?.File, addon.WorldModel?.Female?.File }.OfType<string>().Where(m => m.Length > 0)
             .DistinctBy(HhsPaths.Key, StringComparer.Ordinal);

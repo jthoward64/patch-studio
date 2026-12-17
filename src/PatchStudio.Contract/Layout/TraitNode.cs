@@ -31,6 +31,11 @@ public sealed record TraitRadios(string? Name, IReadOnlyList<string> Traits) : T
 /// <param name="WarnOnReplace">Warns when a Trait the records' plugins gave has been taken off.</param>
 public sealed record TraitList(string? Name, IReadOnlyList<string> Traits, bool WarnOnReplace = false) : TraitNode(Name);
 
+/// <summary>A box typing the value of an <see cref="IValueTrait"/>, empty for none.</summary>
+/// <param name="Name">Shown as a label before it.</param>
+/// <param name="Trait">The Trait.</param>
+public sealed record TraitField(string? Name, string Trait) : TraitNode(Name);
+
 /// <summary>A dropdown choosing one Trait or none; they should share an exclusive group.</summary>
 /// <param name="Name">Shown as a label before it.</param>
 /// <param name="Sections">Its options, under a heading per named section; a Trait may be in several.</param>

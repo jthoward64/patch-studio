@@ -30,4 +30,22 @@
   <data name="WriterNoMesh" xml:space="preserve">
     <value>{0}: jedes ihrer Meshes trägt eine andere Rüstung oder erhält eine andere Höhe; keine Datei geschrieben</value>
   </data>
+  <data name="TraitHeelHeight" xml:space="preserve">
+    <value>Absatzhöhe</value>
+  </data>
+  <data name="TraitHeelHeightDescription" xml:space="preserve">
+    <value>Wie weit HHS den Träger anhebt, in Spieleinheiten; 0 für flache Schuhe</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Absatzhöhen</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Damenschuhe, deren HHS-Höhe nicht zu ihrem Mesh passt</value>
+  </data>
+  <data name="ReasonFlat" xml:space="preserve">
+    <value>flach geformt; HHS hebt um {0} an</value>
+  </data>
+  <data name="ReasonHeels" xml:space="preserve">
+    <value>Absätze {0} hoch geformt; HHS hebt um {1} an</value>
+  </data>
 </root>

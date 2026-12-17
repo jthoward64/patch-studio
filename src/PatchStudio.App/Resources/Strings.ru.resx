@@ -4548,4 +4548,7 @@
   <data name="LayersMisread" xml:space="preserve">
     <value>Прочитан иначе</value>
   </data>
+  <data name="TraitValueRefused" xml:space="preserve">
+    <value>{0}: значение не поддерживается</value>
+  </data>
 </root>

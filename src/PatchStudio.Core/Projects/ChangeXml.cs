@@ -77,6 +77,7 @@ internal static class ChangeXml
             [
                 ("trait", c.Trait), .. Optional(("recipe", c.Recipe)), .. Optional(("source", c.Because?.Rule.Path)), .. Optional(("line", c.Because is { } b ? Whole(b.Rule.Line) : null)),
                 .. Optional(("reason", c.Because?.Reason)),
+                .. Optional(("number", c.Value is NumberValue number ? number.Value.ToString("R", CultureInfo.InvariantCulture) : null)), .. Optional(("text", c.Value is TextValue text ? text.Value : null)),
             ]),
         NotTrait c => Element("notTrait", ("trait", c.Trait)),
         CarryField c => Element("carryField", ("field", c.Field)),
@@ -142,7 +143,8 @@ internal static class ChangeXml
         "addToEffectValues" when Form(e, "effect") is { } effect => new AddToEffectValues(effect, RealOf(e, "magnitude"), WholeOf(e, "area"), WholeOf(e, "duration")),
         "frameworkAction" when Text(e, "framework") is { } framework && Text(e, "key") is { } key && Text(e, "value") is { } value =>
             new FrameworkAction(framework, key, value),
-        "hasTrait" when Text(e, "trait") is { } trait => new HasTrait(trait, Text(e, "recipe"), Because(e)),
+        "hasTrait" when Text(e, "trait") is { } trait => new HasTrait(
+            trait, Text(e, "recipe"), Because(e), ValueOf(e)),
         "notTrait" when Text(e, "trait") is { } trait => new NotTrait(trait),
         "carryField" when Text(e, "field") is { } field => new CarryField(field),
         _ => null,
@@ -220,6 +222,11 @@ internal static class ChangeXml
 
     private static RuleReason? Because(XElement e) =>
         Text(e, "source") is { } source && WholeOf(e, "line") is { } line && Text(e, "reason") is { } reason ? new RuleReason(new RuleSource(source, line), reason) : null;
+
+    private static TraitValue? ValueOf(XElement e) =>
+        double.TryParse(Text(e, "number"), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? TraitValue.Of(number)
+        : Text(e, "text") is { } text ? TraitValue.Of(text)
+        : null;
 
     private static float? RealOf(XElement e, string attribute) => float.TryParse(Text(e, attribute), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
 

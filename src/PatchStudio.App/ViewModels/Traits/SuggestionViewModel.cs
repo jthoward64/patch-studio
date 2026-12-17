@@ -20,7 +20,10 @@ internal sealed class SuggestionViewModel(IReadOnlyList<SuggestionState> states,
     /// <summary>What suggests it.</summary>
     public IReadOnlyList<SuggestionState> States => states;
 
-    public string DisplayName => First.Trait.Trait.Info.DisplayName;
+    /// <summary>The Trait's name, with the value it would be set to.</summary>
+    public string DisplayName => states.Select(s => s.Value).Distinct().ToList() is [var value]
+        ? TraitValues.Named(First.Trait.Trait.Info.DisplayName, value)
+        : Punctuation.Labeled(First.Trait.Trait.Info.DisplayName, Strings.TraitsMixed);
 
     /// <summary>Says which Trait is suggested, for a line under a select or list.</summary>
     public string Line => Formats.Format(Formats.SuggestedTrait, DisplayName);
@@ -38,7 +41,7 @@ internal sealed class SuggestionViewModel(IReadOnlyList<SuggestionState> states,
     public string? ClashWarning => clash is null ? null : Formats.Format(Formats.SuggestionClash, clash);
 
     public ReactiveCommand<Unit, Unit> Accept { get; } = ReactiveCommand.Create(() => act(
-        [.. states.GroupBy(s => (Recipe: s.Recipe.QualifiedName, s.Because)).Select(g => new ApplyTrait(g.First().Trait.QualifiedName, [.. g.SelectMany(s => s.Records).Distinct()], g.Key.Recipe, g.Key.Because))]));
+        [.. states.GroupBy(s => (Recipe: s.Recipe.QualifiedName, s.Because, s.Value)).Select(g => new ApplyTrait(g.First().Trait.QualifiedName, [.. g.SelectMany(s => s.Records).Distinct()], g.Key.Recipe, g.Key.Because, g.Key.Value))]));
 
     public ReactiveCommand<Unit, Unit> Dismiss { get; } = ReactiveCommand.Create(() => act(
         [.. states.GroupBy(s => s.Recipe.QualifiedName).Select(g => new DismissSuggestion(g.Key, g.First().Trait.QualifiedName, [.. g.SelectMany(s => s.Records).Distinct()]))]));

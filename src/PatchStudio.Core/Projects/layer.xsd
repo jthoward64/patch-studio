@@ -526,6 +526,9 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="source" type="xs:string"/>
           <xs:attribute name="line" type="xs:positiveInteger"/>
           <xs:attribute name="reason" type="xs:string"/>
+          <!-- what a Trait taking a value is set to, one of them -->
+          <xs:attribute name="number" type="xs:double"/>
+          <xs:attribute name="text" type="xs:string"/>
         </xs:complexType>
       </xs:element>
       <xs:element name="notTrait" type="p:TraitChange"/>

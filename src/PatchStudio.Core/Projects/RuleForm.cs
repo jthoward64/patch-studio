@@ -107,7 +107,7 @@ public sealed record RuleForm(
                 case RemoveKeyword { Keyword: var keyword } when Id(keyword, modlist) is { } id:
                     remove.Add(id);
                     break;
-                case HasTrait has when has.Recipe is null:
+                case HasTrait { Recipe: null, Value: null } has:
                     traits.Add(has.Trait);
                     break;
                 default:

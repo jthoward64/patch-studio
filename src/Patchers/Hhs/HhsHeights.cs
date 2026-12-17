@@ -52,9 +52,12 @@ internal sealed partial class HhsHeights
     /// <param name="mesh">The mesh as a record's model names it, relative to <c>Meshes</c> or the data folder.</param>
     public HhsHeight? Of(string mesh) => _meshes.GetOrAdd(HhsPaths.Key(mesh), (_, model) => Find(model), mesh) is { Value: not 0 } height ? height : null;
 
-    /// <summary>Whether a <c>.txt</c> beside the mesh would be read, no JSON entry or extra data deciding it first.</summary>
-    public bool TextDecides(string mesh) =>
-        _settings.Text && !_json.ContainsKey(HhsPaths.Key(mesh)) && (!_settings.ExtraData || _modlist.MeshFloat(HhsPaths.Mesh(mesh), "HHS") is null or 0);
+    /// <summary>Whether a <c>.txt</c> beside the mesh would decide its height, no JSON entry or extra data deciding it first; one at 0 does not where
+    /// the folder has one of the mesh's name, read next.</summary>
+    /// <param name="mesh">The mesh, as for <see cref="Of"/>.</param>
+    /// <param name="height">The height the <c>.txt</c> would hold.</param>
+    public bool TextDecides(string mesh, double height) =>
+        _settings.Text && (height != 0 || Text(HhsPaths.Named(HhsPaths.Mesh(mesh))) is null) && !_json.ContainsKey(HhsPaths.Key(mesh)) && (!_settings.ExtraData || _modlist.MeshFloat(HhsPaths.Mesh(mesh), "HHS") is null or 0);
 
     private HhsHeight? Find(string mesh)
     {

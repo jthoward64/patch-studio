@@ -58,6 +58,11 @@ public sealed class ReplayResult
     /// <summary>The Traits applied to each record, by qualified name, with the Recipe that applied each.</summary>
     public IReadOnlyDictionary<FormKey, IReadOnlyDictionary<string, string?>> Traits => State.Traits;
 
+    /// <summary>What a Trait applied to the record is set to; null when it is not applied or takes no value.</summary>
+    /// <param name="record">The record.</param>
+    /// <param name="trait">The Trait's qualified name.</param>
+    public Contract.TraitValue? ValueOf(FormKey record, string trait) => State.Outcomes.GetValueOrDefault(record)?.TraitValues.GetValueOrDefault(trait);
+
     /// <summary>Traits or records the installed patchers and modlist no longer provide, and rules naming nothing.</summary>
     public IReadOnlyList<Problem> Problems { get; }
 

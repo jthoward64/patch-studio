@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Projects;
@@ -40,10 +41,10 @@ public static class TraitGestures
             switch (step[i])
             {
                 case ApplyTrait apply:
-                    Set(apply.Trait, apply.Records, on: true, apply.Recipe, apply.Because);
+                    Set(apply.Trait, apply.Records, on: true, apply.Recipe, apply.Because, apply.Value);
                     break;
                 case RemoveTrait remove:
-                    Set(remove.Trait, remove.Records, on: false, null, null);
+                    Set(remove.Trait, remove.Records, on: false, null, null, null);
                     break;
                 case RestoreKeyword restore:
                     foreach (var taken in TakeBack(Live(), restore.Records, c => c is RemoveKeyword removed && removed.Keyword == restore.Keyword).ToList())
@@ -58,22 +59,28 @@ public static class TraitGestures
         }
         return resolved;
 
-        void Set(string trait, IReadOnlyList<FormKey> records, bool on, string? recipe, RuleReason? because)
+        void Set(string trait, IReadOnlyList<FormKey> records, bool on, string? recipe, RuleReason? because, TraitValue? value)
         {
             if (records.Count == 0)
             {
                 return;
             }
             // a rule naming many records keeps them, an override for these following it, so one record's change does not copy the whole rule
-            foreach (var taken in TakeBack([.. Live().Where(r => FormSets.Named(r.Filter)?.Forms is not { Count: > Few })], records, c => on ? c is NotTrait not && not.Trait == trait : c is HasTrait has && has.Trait == trait).ToList())
+            foreach (var taken in TakeBack([.. Live().Where(r => FormSets.Named(r.Filter)?.Forms is not { Count: > Few })], records, Undoes).ToList())
             {
                 Resolved(taken);
             }
+            bool Undoes(Change change) => change switch
+            {
+                NotTrait not => on && not.Trait == trait,
+                HasTrait has => has.Trait == trait && (!on || has.Value != value),
+                _ => false,
+            };
             var after = replay(resolved, records.ToHashSet());
-            var left = records.Where(r => (after.Traits.GetValueOrDefault(r)?.ContainsKey(trait) ?? false) != on).ToList();
+            var left = records.Where(r => (after.Traits.GetValueOrDefault(r)?.ContainsKey(trait) ?? false) != on || (on && after.ValueOf(r, trait) != value)).ToList();
             if (left.Count > 0)
             {
-                Resolved(new AddRule(new Rule(FormSets.Filter(left), [on ? new HasTrait(trait, recipe, because) : new NotTrait(trait)])));
+                Resolved(new AddRule(new Rule(FormSets.Filter(left), [on ? new HasTrait(trait, recipe, because, value) : new NotTrait(trait)])));
             }
             foreach (var kept in on ? [] : (given?.Invoke(trait, records, resolved) ?? []).GroupBy(k => k.Keyword))
             {

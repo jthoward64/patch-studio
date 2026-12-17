@@ -13,20 +13,18 @@ namespace PatchStudio.Patchers.Hhs;
 /// Writes an armor's heel height as HHS writes one itself (text.cpp CreateHeightFile): a <c>.txt</c> beside each of its addons' meshes holding
 /// <c>Height = </c> and the height, the first text file HHS reads.
 /// </summary>
-internal sealed class HhsWriter(IModlistContext modlist) : IWriter
+internal sealed class HhsWriter(IModlistContext modlist, Lazy<HhsHeights> installed) : IWriter
 {
-    private readonly Lazy<HhsHeights> _installed = new(() => new HhsHeights(modlist));
-
     // the armors of the load order using each mesh, found once
     private readonly Lazy<ILookup<string, FormKey>> _users = new(() => Users(modlist));
 
     public WriterInfo Info { get; } = HhsFramework.Identity.Writer(Strings.WriterDescription);
 
-    // a height HHS reads as one, on an armor with meshes no JSON entry or extra data decides first
+    // a height HHS reads as written, on an armor with meshes no JSON entry or extra data decides first
     public bool CanExpress(Edit edit, IRecordContext target) =>
-        edit.Change is SetField { Field: RecordField.HeelHeight, Value: var height } && height != 0 && double.IsFinite(height) && HhsHeight.Of((float)height) == height
+        edit.Change is SetField { Field: RecordField.HeelHeight, Value: var height } && double.IsFinite(height) && HhsHeight.Of((float)height) == height
         && Text(height).All(c => char.IsAsciiDigit(c) || c is '.' or '-')
-        && target.RecordType == "Armor" && Meshes(target) is { Count: > 0 } meshes && HhsArmors.Addons(target, modlist).SelectMany(a => a.Meshes).All(_installed.Value.TextDecides);
+        && target.RecordType == "Armor" && Meshes(target) is { Count: > 0 } meshes && HhsArmors.Addons(target, modlist).SelectMany(a => a.Meshes).All(m => installed.Value.TextDecides(m, height));
 
     public WriteResult Write(WriteRequest request)
     {

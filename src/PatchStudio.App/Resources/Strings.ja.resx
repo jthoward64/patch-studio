@@ -4548,4 +4548,7 @@
   <data name="LayersMisread" xml:space="preserve">
     <value>読み違い</value>
   </data>
+  <data name="TraitValueRefused" xml:space="preserve">
+    <value>{0}：対応していない値です</value>
+  </data>
 </root>

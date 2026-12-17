@@ -4,6 +4,7 @@
 using Microsoft.Extensions.Logging;
 using Mutagen.Bethesda;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Layout;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Hhs;
@@ -13,8 +14,20 @@ public sealed class HhsPatcher() : GamePatcher(HhsFramework.Identity, GameCatego
 {
     public override RuleFilePlaces? RuleFilePlaces { get; } = new([HhsFramework.Folder], [HhsFramework.Folder]);
 
-    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
-        modlist.FileExists($"F4SE/Plugins/{HhsFramework.Dll}")
-            ? PatcherOpening.Opened(new PatcherSession([], writers: [new HhsWriter(modlist)], runtimeLayers: () => [new HhsRuntimeLayer(modlist, new HhsHeights(modlist))]))
-            : Openings.Needs(Manifest.Name);
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log)
+    {
+        if (!modlist.FileExists($"F4SE/Plugins/{HhsFramework.Dll}"))
+        {
+            return Openings.Needs(Manifest.Name);
+        }
+        var heights = new Lazy<HhsHeights>(() => new HhsHeights(modlist));
+        var writer = new HhsWriter(modlist, heights);
+        IReadOnlyList<ITrait> traits = [new HeelHeightTrait(modlist)];
+        return PatcherOpening.Opened(new PatcherSession(
+            traits,
+            modlist.Coverage is { } coverage ? [new HeelShapeRecipe(coverage, modlist, heights, writer)] : null,
+            writers: [writer],
+            runtimeLayers: () => [new HhsRuntimeLayer(modlist, heights.Value)],
+            layout: TraitLayouts.ByCategory(traits)));
+    }
 }

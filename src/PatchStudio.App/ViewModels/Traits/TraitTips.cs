@@ -39,5 +39,5 @@ internal static class TraitTips
         var rules => Formats.Format(Formats.TraitsAppliedByMany, rules.Count),
     };
 
-    private static string? Locked(TraitState state) => state.Toggle() is null ? Strings.TraitsLocked : null;
+    private static string? Locked(TraitState state) => state.Trait.Trait is not Contract.IValueTrait && state.Toggle() is null ? Strings.TraitsLocked : null;
 }

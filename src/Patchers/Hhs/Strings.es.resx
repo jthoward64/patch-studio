@@ -30,4 +30,22 @@
   <data name="WriterNoMesh" xml:space="preserve">
     <value>{0}: cada una de sus mallas la lleva otra armadura o recibe otra altura; no se escribió ningún archivo</value>
   </data>
+  <data name="TraitHeelHeight" xml:space="preserve">
+    <value>Altura del tacón</value>
+  </data>
+  <data name="TraitHeelHeightDescription" xml:space="preserve">
+    <value>Cuánto eleva HHS a quien la lleva, en unidades del juego; 0 para calzado plano</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Alturas de tacón</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Calzado de mujer cuya altura de HHS no encaja con su malla</value>
+  </data>
+  <data name="ReasonFlat" xml:space="preserve">
+    <value>forma plana; HHS eleva {0}</value>
+  </data>
+  <data name="ReasonHeels" xml:space="preserve">
+    <value>tacones con forma de {0} de alto; HHS eleva {1}</value>
+  </data>
 </root>

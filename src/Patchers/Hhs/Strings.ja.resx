@@ -30,4 +30,22 @@
   <data name="WriterNoMesh" xml:space="preserve">
     <value>{0}: どのメッシュも別の防具が使うか別の高さが与えられるため、ファイルは書かれない</value>
   </data>
+  <data name="TraitHeelHeight" xml:space="preserve">
+    <value>ヒールの高さ</value>
+  </data>
+  <data name="TraitHeelHeightDescription" xml:space="preserve">
+    <value>HHS が着用者を持ち上げる高さ（ゲーム内単位）。平らな靴は 0</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>ヒールの高さ</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>HHS の高さがメッシュに合わない女性用の靴</value>
+  </data>
+  <data name="ReasonFlat" xml:space="preserve">
+    <value>形状は平ら。HHS は {0} 持ち上げる</value>
+  </data>
+  <data name="ReasonHeels" xml:space="preserve">
+    <value>ヒールの形状は高さ {0}。HHS は {1} 持ち上げる</value>
+  </data>
 </root>

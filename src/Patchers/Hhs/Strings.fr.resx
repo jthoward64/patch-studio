@@ -30,4 +30,22 @@
   <data name="WriterNoMesh" xml:space="preserve">
     <value>{0} : chacun de ses maillages est porté par une autre armure ou reçoit une autre hauteur ; aucun fichier écrit</value>
   </data>
+  <data name="TraitHeelHeight" xml:space="preserve">
+    <value>Hauteur du talon</value>
+  </data>
+  <data name="TraitHeelHeightDescription" xml:space="preserve">
+    <value>De combien HHS élève qui la porte, en unités du jeu ; 0 pour des chaussures plates</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Hauteurs de talon</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Chaussures de femme dont la hauteur HHS ne correspond pas au maillage</value>
+  </data>
+  <data name="ReasonFlat" xml:space="preserve">
+    <value>forme plate ; HHS élève de {0}</value>
+  </data>
+  <data name="ReasonHeels" xml:space="preserve">
+    <value>talons de forme haute de {0} ; HHS élève de {1}</value>
+  </data>
 </root>

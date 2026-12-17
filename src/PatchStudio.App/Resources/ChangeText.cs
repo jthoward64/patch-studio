@@ -92,7 +92,7 @@ internal static class ChangeText
             RenameObjectTemplates rename => Set(Formats.Format(Formats.ChangeObjectTemplates, rename.From), rename.To),
             AddNamingRuleEntry { Keywords.Count: 0 } entry => Act(Strings.ChangeAddNamingEntry, Formats.Format(Formats.ChangeNamingEntryAll, entry.Text, entry.Set + 1)),
             AddNamingRuleEntry entry => Act(Strings.ChangeAddNamingEntry, Formats.Format(Formats.ChangeNamingEntry, entry.Text, Punctuation.List(entry.Keywords.Select(Keyword)), entry.Set + 1)),
-            HasTrait has => Act(Strings.ChangeApplyTrait, Trait(has.Trait)),
+            HasTrait has => Act(Strings.ChangeApplyTrait, TraitValues.Named(Trait(has.Trait), has.Value)),
             NotTrait not => Act(Strings.ChangeRemoveTrait, Trait(not.Trait)),
             CarryField carry => Act(Strings.ChangeCarryField, carry.Field),
             AddEffect add => Set(Formats.Format(add.First ? Formats.ChangeAddEffectFirst : Formats.ChangeAddEffectOf, formName(add.Effect)), EffectValues(add.Magnitude, add.Area, add.Duration)),

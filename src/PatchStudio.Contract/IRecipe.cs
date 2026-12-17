@@ -83,4 +83,5 @@ public sealed record RecipeAsk(IModlistContext Modlist, IReadOnlySet<string> Dis
 /// <param name="Sex">Whose meshes it was measured on; null when it does not depend on them.</param>
 /// <param name="Fallback">Whether it is a default: left out where another of its exclusive group is suggested, and built on only once nothing else would replace it.</param>
 /// <param name="Rule">The installed rule line that decided it, whose <paramref name="Reason"/> is the same for every record it decides; null when none did.</param>
-public sealed record Suggestion(string Trait, string Reason, MaleFemaleGender? Sex = null, bool Fallback = false, RuleSource? Rule = null);
+/// <param name="Value">What to set an <see cref="IValueTrait"/> to; null for any other Trait.</param>
+public sealed record Suggestion(string Trait, string Reason, MaleFemaleGender? Sex = null, bool Fallback = false, RuleSource? Rule = null, TraitValue? Value = null);

@@ -17,9 +17,10 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Pass">Which time Recipes were asked when it was suggested: 0 for the record as it stands, later for following from other suggestions.</param>
 /// <param name="Clash">The qualified name of another suggested Trait of its exclusive group; null when none.</param>
 /// <param name="Rule">The installed rule line that decided it, the same for each of the records; null when none did.</param>
+/// <param name="Value">What it would be set to, the same for each of the records; null for a Trait taking no value.</param>
 public sealed record SuggestionState(
     SessionRecipe Recipe, SessionTrait Trait, IReadOnlyList<FormKey> Records, string Reason, MaleFemaleGender? Sex = null, int Pass = 0, string? Clash = null,
-    RuleSource? Rule = null)
+    RuleSource? Rule = null, TraitValue? Value = null)
 {
     /// <summary>The installed rule that decided it with its reason; null when none did.</summary>
     public RuleReason? Because => Rule is { } rule ? new RuleReason(rule, Reason) : null;
@@ -71,13 +72,13 @@ public static class SuggestionStates
         var groups = sessions.Traits.Where(t => t.Trait.Info.ExclusiveGroup is not null).ToLookup(t => t.Trait.Info.ExclusiveGroup!, StringComparer.Ordinal);
         var skipped = sessions.Traits.Where(t => ask.Skipped.Contains(t.Group)).ToLookup(t => t.Group, StringComparer.Ordinal);
         // a suggestion from the women's meshes and one from the men's are separate rows, as are those of different rule lines
-        var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, int Pass, string? Clash, RuleSource? Rule), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
+        var byTrait = recipes.Select(_ => new Dictionary<(string Trait, MaleFemaleGender? Sex, int Pass, string? Clash, RuleSource? Rule, TraitValue? Value), (SessionTrait Trait, List<FormKey> Records, string Reason)>()).ToList();
         var finished = 0;
         foreach (var (record, found) in RecordsInParallel.Of(records, cancel).Select(r => (r, Finished(Suggest(sessions, groups, skipped, replay, ask, r, modlist, cancel)))))
         {
             foreach (var f in found)
             {
-                var key = (f.Suggestion.Trait, f.Suggestion.Sex, f.Pass, f.Clash, f.Suggestion.Rule);
+                var key = (f.Suggestion.Trait, f.Suggestion.Sex, f.Pass, f.Clash, f.Suggestion.Rule, f.Suggestion.Value);
                 if (!byTrait[f.Recipe].TryGetValue(key, out var entry))
                 {
                     byTrait[f.Recipe][key] = entry = (f.Trait, [], f.Suggestion.Reason);
@@ -85,7 +86,7 @@ public static class SuggestionStates
                 entry.Records.Add(record.FormKey);
             }
         }
-        return [.. recipes.SelectMany((recipe, i) => byTrait[i].Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex, e.Key.Pass, e.Key.Clash, e.Key.Rule)))];
+        return [.. recipes.SelectMany((recipe, i) => byTrait[i].Select(e => new SuggestionState(recipe, e.Value.Trait, e.Value.Records, e.Value.Reason, e.Key.Sex, e.Key.Pass, e.Key.Clash, e.Key.Rule, e.Key.Value)))];
 
         List<Found> Finished(List<Found> found)
         {
@@ -113,13 +114,13 @@ public static class SuggestionStates
             suggested.Contains(r.FormKey) || (replay.Traits.GetValueOrDefault(r.FormKey)?.ContainsKey(trait.QualifiedName) ?? false) || Present(trait, r));
     }
 
-    /// <summary>Accepts the suggestions but those that clash: one action per Recipe, Trait and rule line deciding it, for every record any is suggested for.</summary>
+    /// <summary>Accepts the suggestions but those that clash: one action per Recipe, Trait, value and rule line deciding it, for every record any is suggested for.</summary>
     /// <param name="states">Suggestions, such as those for several batches of records.</param>
     public static IReadOnlyList<ApplyTrait> Accepting(IEnumerable<SuggestionState> states) =>
         [
             .. states.Where(s => s.Clash is null)
-                .GroupBy(s => (Recipe: s.Recipe.QualifiedName, Trait: s.Trait.QualifiedName, s.Because))
-                .Select(g => new ApplyTrait(g.Key.Trait, [.. g.SelectMany(s => s.Records).Distinct()], g.Key.Recipe, g.Key.Because)),
+                .GroupBy(s => (Recipe: s.Recipe.QualifiedName, Trait: s.Trait.QualifiedName, s.Because, s.Value))
+                .Select(g => new ApplyTrait(g.Key.Trait, [.. g.SelectMany(s => s.Records).Distinct()], g.Key.Recipe, g.Key.Because, g.Key.Value)),
         ];
 
     // record by record, so the coverage one record's Recipes share is still cached when the next Recipe asks
@@ -158,7 +159,7 @@ public static class SuggestionStates
                 var suggested = Untrusted.Try(() => recipes[i].Recipe.Suggest(context, asked).ToList()) ?? [];
                 foreach (var suggestion in suggested)
                 {
-                    if (sessions.FindTrait(suggestion.Trait) is { } trait && !applied.Contains(suggestion.Trait)
+                    if (sessions.FindTrait(suggestion.Trait)?.With(suggestion.Value) is { } trait && Settable(trait) && !applied.Contains(suggestion.Trait)
                         && (ask.Sex is null || suggestion.Sex is null || suggestion.Sex == ask.Sex)
                         && !had.Contains(trait.Group)
                         && !(pass > 0 && ask.Unfollowed.Contains(trait.Group))
@@ -215,6 +216,9 @@ public static class SuggestionStates
     // the Trait, or another of its exclusive group, is on the record
     private static bool Held(SessionTrait trait, ILookup<string, SessionTrait> groups, IRecordContext context) =>
         (trait.Trait.Info.ExclusiveGroup is { } group ? groups[group] : [trait]).Any(t => Present(t, context));
+
+    // a Trait taking a value is suggested only set to one it takes
+    private static bool Settable(SessionTrait trait) => trait.Trait is not IValueTrait;
 
     private static bool Present(SessionTrait trait, IRecordContext context) => Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, context);
 

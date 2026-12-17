@@ -289,7 +289,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         var search = Search.Trim();
         Searching = search.Length > 0;
         var tips = new GroupTips(_rows.Select(r => r.State.Trait));
-        var groups = _rows.Where(r => Searching && r.Matches(search))
+        var fields = _layouts.Values.SelectMany(l => l.Nodes).OfType<TraitFieldViewModel>().DistinctBy(f => f.Row).ToDictionary(f => f.Row);
+        var groups = _rows.Where(r => Searching && r.Matches(search) && (r.State.Trait.Trait is not IValueTrait || fields.ContainsKey(r)))
             .ByPatcher(r => r.State.Trait.Patcher)
             .GroupBy(r => Title(r.State.Trait))
             .Select(g =>
@@ -298,13 +299,15 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
                 {
                     _knownGroups[g.Key] = group = new TraitGroupViewModel(g.Key, tips.Of(g.Key));
                 }
-                CollectionSync.To(group.Rows, [.. g]);
+                CollectionSync.To(group.Rows, [.. g.Where(r => !fields.ContainsKey(r))]);
+                CollectionSync.To(group.Fields, [.. g.Select(fields.GetValueOrDefault).OfType<TraitFieldViewModel>()]);
                 return group;
             })
             .ToList();
         foreach (var unshown in _knownGroups.Values.Except(groups))
         {
             unshown.Rows.Clear();
+            unshown.Fields.Clear();
         }
         CollectionSync.To(Groups, groups);
         Empty = Searching ? Groups.Count == 0 : Layouts.Count == 0;

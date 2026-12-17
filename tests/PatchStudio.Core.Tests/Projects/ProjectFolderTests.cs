@@ -29,6 +29,9 @@ public sealed class ProjectFolderTests
             new AddRule(new Rule(new AnyOf([new FormIs(Cuirass), new FormIs(Boots)]), [new HasTrait("vanilla:heavy")])),
             new AddRule(new Rule(new FormIs(Cuirass), [new HasTrait("outfit:AND_Bra", "outfit:suggest")])),
             new AddRule(new Rule(new FormIs(Boots), [new HasTrait("fis:Settings", "fis:suggest", new RuleReason(new RuleSource("Complex Sorter/Plugins/FIS2.ini", 295), "Rule <x> & \"y\""))])),
+            new AddRule(new Rule(new FormIs(Boots), [new HasTrait("hhs:HeelHeight", "hhs:heels", Value: TraitValue.Of(0.1))])),
+            new AddRule(new Rule(new FormIs(Cuirass), [new HasTrait("x:label", Value: TraitValue.Of("Rusty <x> & \"y\""))])),
+            new AddRule(new Rule(new FormIs(Boots), [new HasTrait("x:label", Value: TraitValue.Of(""))])),
             new DismissSuggestion("outfit:suggest", "outfit:AND_Thong", [Cuirass, Boots]),
             new ReplaceRule(
                 new Rule(new AnyOf([new FormIs(Cuirass), new FormIs(Boots)]), [new HasTrait("vanilla:heavy")]),

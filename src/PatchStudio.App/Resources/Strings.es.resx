@@ -4548,4 +4548,7 @@
   <data name="LayersMisread" xml:space="preserve">
     <value>Mal leída</value>
   </data>
+  <data name="TraitValueRefused" xml:space="preserve">
+    <value>{0}: valor no admitido</value>
+  </data>
 </root>

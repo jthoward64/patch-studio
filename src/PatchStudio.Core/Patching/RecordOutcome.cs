@@ -23,6 +23,9 @@ internal sealed record RecordOutcome(
     /// <summary>The layer of the step that last applied each Trait of <see cref="Traits"/>.</summary>
     public IReadOnlyDictionary<string, string?> TraitLayers { get; init; } = new Dictionary<string, string?>();
 
+    /// <summary>The values of those of <see cref="Traits"/> set to one.</summary>
+    public IReadOnlyDictionary<string, TraitValue> TraitValues { get; init; } = new Dictionary<string, TraitValue>();
+
     /// <summary>Pairs of layers, the lower first, such that the layers up to the lower one leave the record other than the Edits and Traits here of those
     /// layers: Traits the lower one applied the upper one took out, or Traits of both expand together.</summary>
     public IReadOnlyList<(string? Lower, string? Upper)> Crossings { get; init; } = [];

@@ -4548,4 +4548,7 @@
   <data name="LayersMisread" xml:space="preserve">
     <value>讀回有誤</value>
   </data>
+  <data name="TraitValueRefused" xml:space="preserve">
+    <value>{0}：不支援的值</value>
+  </data>
 </root>

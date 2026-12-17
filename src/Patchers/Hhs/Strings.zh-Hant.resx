@@ -30,4 +30,22 @@
   <data name="WriterNoMesh" xml:space="preserve">
     <value>{0}：其每個網格都被另一件護甲使用或被給予另一高度；未寫入檔案</value>
   </data>
+  <data name="TraitHeelHeight" xml:space="preserve">
+    <value>鞋跟高度</value>
+  </data>
+  <data name="TraitHeelHeightDescription" xml:space="preserve">
+    <value>HHS 抬高穿戴者的高度（遊戲單位）；平底鞋為 0</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>鞋跟高度</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>HHS 高度與網格不符的女鞋</value>
+  </data>
+  <data name="ReasonFlat" xml:space="preserve">
+    <value>形狀為平底；HHS 抬高 {0}</value>
+  </data>
+  <data name="ReasonHeels" xml:space="preserve">
+    <value>鞋跟形狀高 {0}；HHS 抬高 {1}</value>
+  </data>
 </root>

@@ -30,4 +30,22 @@
   <data name="WriterNoMesh" xml:space="preserve">
     <value>{0}: no file written; every mesh is used by another armor or has another height</value>
   </data>
+  <data name="TraitHeelHeight" xml:space="preserve">
+    <value>Heel height</value>
+  </data>
+  <data name="TraitHeelHeightDescription" xml:space="preserve">
+    <value>How far HHS raises the wearer, in game units; 0 for flat shoes</value>
+  </data>
+  <data name="RecipeName" xml:space="preserve">
+    <value>Heel Heights</value>
+  </data>
+  <data name="RecipeDescription" xml:space="preserve">
+    <value>Women's shoes whose HHS height does not fit their mesh</value>
+  </data>
+  <data name="ReasonFlat" xml:space="preserve">
+    <value>shaped flat; HHS lifts {0}</value>
+  </data>
+  <data name="ReasonHeels" xml:space="preserve">
+    <value>heels shaped {0} high; HHS lifts {1}</value>
+  </data>
 </root>

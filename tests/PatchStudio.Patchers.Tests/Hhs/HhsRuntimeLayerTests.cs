@@ -139,17 +139,20 @@ public sealed class HhsRuntimeLayerTests
     }
 
     [Fact]
-    public void ItRefusesNoHeightAndArmorsWithAMeshAJsonEntryOrExtraDataDecides()
+    public void ItRefusesAHeightOfNoneAFileInTheFolderWouldReplaceAndArmorsWithAMeshAJsonEntryOrExtraDataDecides()
     {
         var (heels, _) = Armor("Heels", "Shoes\\Heels.nif");
         var (decided, _) = Armor("Decided", "Shoes\\Decided.nif");
         var (bare, _) = Armor("Bare");
+        var (named, _) = Armor("Named", "Shoes\\Named.nif");
         var modlist = Modlist();
+        modlist.Files[$"{Folder}/Named.txt"] = "Height = 4";
         modlist.MeshFloats[("Meshes/Shoes/Decided.nif", "HHS")] = 2;
         var writer = BuiltPatchers.Open("hhs", modlist).Writers.ShouldHaveSingleItem();
         bool Can(IMajorRecordGetter armor, double height) => writer.CanExpress(new Edit(armor.FormKey, new SetField(RecordField.HeelHeight, height)), modlist.Context(armor));
 
-        (Can(heels, 3), Can(heels, -1.5), Can(heels, 0), Can(heels, 1e-30), Can(decided, 3), Can(bare, 3)).ShouldBe((true, true, false, false, false, false));
+        (Can(heels, 3), Can(heels, -1.5), Can(heels, 0), Can(heels, 1e-30), Can(decided, 3), Can(bare, 3)).ShouldBe((true, true, true, false, false, false));
+        (Can(named, 3), Can(named, 0)).ShouldBe((true, false));
         writer.CanExpress(new Edit(heels.FormKey, new SetField(RecordField.Weight, 3)), modlist.Context(heels)).ShouldBeFalse();
     }
 

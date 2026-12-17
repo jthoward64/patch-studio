@@ -67,6 +67,7 @@ internal sealed class TraitNodeBuilder(
         TraitCheckboxes checkboxes => Checks(checkboxes, checkboxes.Traits, false, path, nested, covered),
         TraitRadios radios => Checks(radios, radios.Traits, true, path, nested, covered),
         TraitList list => List(list, path, covered),
+        TraitField field => Field(field, path, covered),
         TraitSelect select => Select(select, path, enabled, covered),
         TraitPair pair => Pair(pair, path, enabled, covered),
         TraitChoice choice => Choice(choice, path, enabled, covered),
@@ -149,6 +150,16 @@ internal sealed class TraitNodeBuilder(
         node.Dropdown.Update(entries, value, e => pick(e.Key), enabled, sidecar, (on ?? other) is { } held ? held.Applied > 0 : options.Any(o => o.Applied > 0));
         node.Suggested.Show([.. options.Select(o => o.Trait.QualifiedName)], suggested);
         return node.Update(Rows(select.Toggles ?? [], covered), refinement, Warning(select.WarnOnReplace, options));
+    }
+
+    private TraitFieldViewModel? Field(TraitField field, string path, bool covered)
+    {
+        if (State(field.Trait) is not { Trait.Trait: IValueTrait } state)
+        {
+            return null;
+        }
+        var made = Row(state, covered);
+        return Node(path, field, () => new TraitFieldViewModel(field.Name, made, plan)).Update(made);
     }
 
     // the Traits some of the records have as chips, the rest to add

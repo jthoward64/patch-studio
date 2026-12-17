@@ -294,6 +294,29 @@ SPDX-License-Identifier: GPL-3.0-only
         </c:SearchComboBox>
       </DockPanel>
     </DataTemplate>
+    <DataTemplate DataType="lvm:TraitFieldViewModel">
+      <c:FieldRow Label="{Binding Field.Label}" LabelTip="{Binding Tip}" Classes.set="{Binding Row.IsSet}" Classes.own="{Binding Row.IsOwn}">
+        <c:FieldRow.Note>
+          <StackPanel>
+            <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Help}" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="warning" FontSize="11" Text="{Binding Refused, StringFormat='⚠ {0}'}" IsVisible="{Binding Refused, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Row.Suggestion, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock Classes="suggested" Text="{Binding Row.Suggestion.Line}" ToolTip.Tip="{Binding Row.Suggestion.Tip}" VerticalAlignment="Center" />
+              <ContentControl Content="{Binding Row.Suggestion}" />
+            </StackPanel>
+          </StackPanel>
+        </c:FieldRow.Note>
+        <DockPanel>
+          <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Row.Missing}" IsVisible="{Binding Row.ShowsMissing}" />
+          <TextBox Text="{Binding Field.Text}" PlaceholderText="{Binding Field.Placeholder}" MinWidth="{StaticResource SelectMinWidth}" ToolTip.Tip="{Binding Row.Tip}"
+                   AutomationProperties.Name="{Binding Field.Label}">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding Field.Commit}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+        </DockPanel>
+      </c:FieldRow>
+    </DataTemplate>
     <DataTemplate DataType="lvm:TraitSelectViewModel">
       <StackPanel Spacing="{StaticResource FormRowSpacing}">
         <c:FieldRow Label="{Binding Name}" LabelTip="{Binding Tip}" Classes.set="{Binding Dropdown.IsSet}" Classes.own="{Binding Dropdown.IsOwn}" AutomationProperties.Name="{Binding Name}">
@@ -587,6 +610,7 @@ SPDX-License-Identifier: GPL-3.0-only
               <DataTemplate x:DataType="vm:TraitGroupViewModel">
                 <StackPanel Margin="0,0,0,8" Spacing="2">
                   <TextBlock Classes="heading" Text="{Binding Title}" ToolTip.Tip="{Binding Tip}" />
+                  <ItemsControl ItemsSource="{Binding Fields}" IsVisible="{Binding !!Fields.Count}" />
                   <ItemsControl ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>

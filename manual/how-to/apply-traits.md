@@ -29,6 +29,10 @@ drop-downs have a few related tick boxes on the same line.
 Where there are too many Traits to show as tick boxes, you get a list of the ones the record has. Add to it with
 **Add…**, which you can type in to search, and remove an entry with its ×.
 
+A few Traits take a number or some text instead of being on or off, such as the **Heel height** of Fallout 4 shoes. Type
+the value into the box and press Enter to set it. Emptying the box takes off the one your project set, so the box goes
+back to whatever your load order gives the item.
+
 Some patchers nest their choices, showing more controls depending on what you pick. FallUI Item Sorter, for example,
 asks for a **Tab** first and then narrows down to a **Tag**. Its **Guess** button picks the tab for you from the item.
 The tags are listed in sections, and you can type the name of a section as well as a tag to search for it. Where an item
@@ -44,7 +48,7 @@ it to change which one comes first.
 Hold Ctrl or Shift to select several records, and the **Editor** shows the Traits of all of them together. Setting one
 applies it to every selected record that it fits. All the records need to be of the same type.
 
-Where the records differ, a tick box is partly filled, a drop-down reads **Mixed** and a list entry has a + to give it
+Where the records differ, a tick box is partly filled, a drop-down or box reads **Mixed** and a list entry has a + to give it
 to the rest of them.
 
 ![Two pieces of armor selected in the Editor, with the Slot and Armor material drop-downs reading Mixed](../images/apply-traits-mixed.webp)

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Projects;
 
@@ -20,7 +21,7 @@ internal static class ActionText
 
     public static string Of(ProjectAction action) => action switch
     {
-        ApplyTrait a => $"apply Trait {a.Trait}{(a.Recipe is { } recipe ? $" of {recipe}" : "")} to {Records(a.Records)}",
+        ApplyTrait a => $"apply Trait {a.Trait}{a.Value switch { NumberValue n => string.Create(System.Globalization.CultureInfo.InvariantCulture, $" = {n.Value}"), TextValue t => $" = {t.Value}", null => "" }}{(a.Recipe is { } recipe ? $" of {recipe}" : "")} to {Records(a.Records)}",
         RemoveTrait a => $"remove Trait {a.Trait} from {Records(a.Records)}",
         AddRule a => $"add {Of(a.Rule)}",
         RemoveRule a => $"remove {Of(a.Rule)}",

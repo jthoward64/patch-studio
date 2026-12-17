@@ -16,4 +16,7 @@ internal sealed class TraitGroupViewModel(string title, string? tip)
 
     /// <summary>Its Traits that are shown; updated in place.</summary>
     public ObservableCollection<TraitRowViewModel> Rows { get; } = [];
+
+    /// <summary>Those of its Traits shown that take a value; updated in place.</summary>
+    public ObservableCollection<Layout.TraitFieldViewModel> Fields { get; } = [];
 }

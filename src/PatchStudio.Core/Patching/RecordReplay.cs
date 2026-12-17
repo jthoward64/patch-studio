@@ -66,6 +66,8 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
         {
             Ops = _ops,
             TraitLayers = _traits.Count == 0 ? NoLayers : _traits.ToDictionary(t => t.Name, t => t.Layer, StringComparer.Ordinal),
+            TraitValues = _traits.Any(t => t.Value is not null)
+                ? _traits.Where(t => t.Value is not null).ToDictionary(t => t.Name, t => t.Value!, StringComparer.Ordinal) : NoValues,
             Crossings = Crossings(),
         };
     }
@@ -81,7 +83,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
                 {
                     _problems.Add(new TraitMissing(has.Trait));
                 }
-                Assert(has.Trait, trait, has.Recipe, rule, position, Runtime(step), step.Layer?.Id);
+                Assert(has, trait, rule, position, Runtime(step), step.Layer?.Id);
                 break;
             case NotTrait not:
                 if (Displace(t => t.Name == not.Trait, step.Layer?.Id) > 0)
@@ -101,11 +103,12 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
     }
 
     // applying a Trait takes off the others in its exclusive group, and asserting it again moves it to this position
-    private void Assert(string name, SessionTrait? trait, string? recipe, Rule rule, int position, RuleLayer? runtime, string? layer)
+    private void Assert(HasTrait has, SessionTrait? trait, Rule rule, int position, RuleLayer? runtime, string? layer)
     {
+        var name = has.Trait;
         var group = trait?.Trait.Info.ExclusiveGroup;
         Displace(t => t.Name == name || (group is not null && t.Trait?.Trait.Info.ExclusiveGroup == group), layer);
-        _traits.Add(new InForce(name, trait, recipe, rule, position, runtime, layer));
+        _traits.Add(new InForce(name, trait?.With(has.Value), has.Recipe, has.Value, rule, position, runtime, layer));
         _view = null;
     }
 
@@ -131,6 +134,8 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
 
     private static readonly IReadOnlyDictionary<string, string?> NoLayers = new Dictionary<string, string?>();
 
+    private static readonly IReadOnlyDictionary<string, TraitValue> NoValues = new Dictionary<string, TraitValue>();
+
     private RuleLayer? Runtime(ReplayStep step) => step.Layer is { Framework: { } framework } layer && sessions.AppliesAtRuntime(framework) ? layer : null;
 
     private EffectiveContext View() => _view ??= EffectiveContext.Of(record, Edits().Where(e => e.Runtime is null).Select(e => e.Edit.Edit), modlist);
@@ -152,5 +157,5 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
         return [.. expanded.Concat(_changes.Select(c => (c.Position, Kind: 1, c.Edit, c.Runtime))).OrderBy(e => e.Position).ThenBy(e => e.Kind).Select(e => (e.Edit, e.Runtime))];
     }
 
-    private readonly record struct InForce(string Name, SessionTrait? Trait, string? Recipe, Rule Rule, int Position, RuleLayer? Runtime, string? Layer);
+    private readonly record struct InForce(string Name, SessionTrait? Trait, string? Recipe, TraitValue? Value, Rule Rule, int Position, RuleLayer? Runtime, string? Layer);
 }

@@ -6,7 +6,8 @@ using System.Collections.Concurrent;
 namespace PatchStudio.VirtualFolder.Helper.Fuse;
 
 /// <summary>The numbers the kernel knows entries by. A file has one, however its name is cased. A folder has one for each spelling of its path, since
-/// the kernel allows a folder one name at a time and would move it from one spelling to the other.</summary>
+/// the kernel allows a folder one name at a time and would move it from one spelling to the other. Another mount has others: Wine tells files apart by
+/// their number alone.</summary>
 internal sealed class Nodes
 {
     public const ulong Root = 1;
@@ -16,9 +17,14 @@ internal sealed class Nodes
 
     private readonly ConcurrentDictionary<ulong, Entry> _entries = new();
     private readonly ConcurrentDictionary<(ulong Folder, string Name), ulong> _folders = new();
-    private ulong _lastFolder = FirstFolder;
+    private readonly ulong _mount = (ulong)System.Security.Cryptography.RandomNumberGenerator.GetInt32(1, 1 << 21) << 40;
+    private ulong _lastFolder;
 
-    public Nodes(Entry root) => _entries[Root] = root;
+    public Nodes(Entry root)
+    {
+        _lastFolder = FirstFolder + _mount;
+        _entries[Root] = root;
+    }
 
     public Entry? this[ulong node] => _entries.GetValueOrDefault(node);
 
@@ -29,8 +35,9 @@ internal sealed class Nodes
     {
         if (!entry.IsFolder)
         {
-            _entries.TryAdd((ulong)entry.Id, entry);
-            return (ulong)entry.Id;
+            var file = _mount + (ulong)entry.Id;
+            _entries.TryAdd(file, entry);
+            return file;
         }
         return _folders.AddOrUpdate((folder, name), _ => Add(entry), (_, had) => _entries[had] == entry ? had : Add(entry));
     }

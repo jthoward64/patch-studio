@@ -44,6 +44,23 @@ public sealed class MountedFolderTests : IDisposable
         _tree.Dispose();
     }
 
+    /// <summary>Wine takes files of one number for one file, whichever mount they are on.</summary>
+    [Fact]
+    public void NoFileOrFolderHasTheNumberOfOneInAnotherMount()
+    {
+        _tree.File("ModA/other", "");
+        var there = Numbers(Data, Path.Combine(Data, "Plugin.esp"));
+        using var other = MountedFolder.Mount(Helper, _tree.Dir("other mount"), _tree.Dir("other copies"), [("Data/Plugin.esp", new FolderFile(_tree.Path("ModA/other")))]);
+
+        Numbers(Path.Combine(other.Folder, "Data"), Path.Combine(other.Folder, "Data/Plugin.esp")).Intersect(there).ShouldBeEmpty();
+
+        static string[] Numbers(params string[] paths)
+        {
+            using var stat = Process.Start(new ProcessStartInfo("stat", ["-c", "%i", .. paths]) { RedirectStandardOutput = true })!;
+            return stat.StandardOutput.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        }
+    }
+
     [Fact]
     public void FilesAreListedReadAndFoundUnderAnySpelling()
     {

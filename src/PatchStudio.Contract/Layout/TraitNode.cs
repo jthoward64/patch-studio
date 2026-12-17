@@ -33,26 +33,40 @@ public sealed record TraitList(string? Name, IReadOnlyList<string> Traits, bool 
 
 /// <summary>A dropdown choosing one Trait or none; they should share an exclusive group.</summary>
 /// <param name="Name">Shown as a label before it.</param>
-/// <param name="Traits">Its options.</param>
+/// <param name="Sections">Its options, under a heading per named section; a Trait may be in several.</param>
 /// <param name="Sidecar">A button beside it whose pick is a Trait name.</param>
 /// <param name="Refinement">More specific choices shown under it, enabled while it is set to none.</param>
 /// <param name="WarnOnReplace">Warns when its value replaces one the records' plugins gave, such as an item's type.</param>
 /// <param name="Toggles">Traits any number of which can be on, shown as checkboxes on its line; null for none.</param>
 public sealed record TraitSelect(
-    string? Name, IReadOnlyList<string> Traits, TraitSidecar? Sidecar = null, TraitNode? Refinement = null, bool WarnOnReplace = false, IReadOnlyList<string>? Toggles = null)
-    : TraitNode(Name);
+    string? Name, IReadOnlyList<TraitOptions> Sections, TraitSidecar? Sidecar = null, TraitNode? Refinement = null, bool WarnOnReplace = false, IReadOnlyList<string>? Toggles = null)
+    : TraitNode(Name)
+{
+    /// <summary>A dropdown of options under no heading.</summary>
+    /// <param name="name">Shown as a label before it.</param>
+    /// <param name="traits">Its options.</param>
+    /// <param name="Sidecar">A button beside it whose pick is a Trait name.</param>
+    /// <param name="Refinement">More specific choices shown under it, enabled while it is set to none.</param>
+    /// <param name="WarnOnReplace">Warns when its value replaces one the records' plugins gave, such as an item's type.</param>
+    /// <param name="Toggles">Traits any number of which can be on, shown as checkboxes on its line; null for none.</param>
+    public TraitSelect(
+        string? name, IReadOnlyList<string> traits, TraitSidecar? Sidecar = null, TraitNode? Refinement = null, bool WarnOnReplace = false, IReadOnlyList<string>? Toggles = null)
+        : this(name, [new TraitOptions(null, traits)], Sidecar, Refinement, WarnOnReplace, Toggles)
+    {
+    }
+
+    /// <summary>Every option once, in the order first listed.</summary>
+    public IReadOnlyList<string> Traits { get; } = [.. Sections.SelectMany(s => s.Traits).Distinct(StringComparer.Ordinal)];
+}
 
 /// <summary>
-/// Two dropdowns writing the two slots of an ordered pair, with a button between them swapping which list fills the
-/// first slot. The second is enabled once the first slot is set.
+/// Two dropdowns writing the two slots of an ordered pair, one under the other, with a button swapping what the slots
+/// hold. The second is enabled once the first slot is set.
 /// </summary>
-/// <param name="Name">Shown as a subheader.</param>
-/// <param name="FirstName">The list shown on the left, which fills the first slot until swapped.</param>
-/// <param name="First">Its options.</param>
-/// <param name="SecondName">The list shown on the right.</param>
-/// <param name="Second">Its options.</param>
-public sealed record TraitPair(string? Name, string FirstName, IReadOnlyList<SlotOption> First, string SecondName, IReadOnlyList<SlotOption> Second)
-    : TraitNode(Name);
+/// <param name="First">Fills the first slot.</param>
+/// <param name="Second">Fills the second slot.</param>
+/// <param name="Options">What can be in either slot, as the Trait that puts it in each.</param>
+public sealed record TraitPair(TraitSelect First, TraitSelect Second, IReadOnlyList<SlotOption> Options) : TraitNode((string?)null);
 
 /// <summary>A dropdown of branches showing only the chosen one; the branch holding a Trait the records have is chosen.</summary>
 /// <param name="Name">Shown as a label before it.</param>

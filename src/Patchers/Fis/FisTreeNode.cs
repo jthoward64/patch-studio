@@ -17,6 +17,9 @@ internal sealed record FisTreeNode(
     {
     }
 
+    /// <summary>Which tags it shows beside its own, wherever else they are; null for none.</summary>
+    public Func<string, bool>? Also { get; init; }
+
     /// <summary>It and every group under it, in tree order.</summary>
     public IEnumerable<FisTreeNode> All => [this, .. Children.SelectMany(c => c.All)];
 }

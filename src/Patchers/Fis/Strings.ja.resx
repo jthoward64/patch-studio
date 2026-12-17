@@ -21,23 +21,23 @@
   <data name="GuessLabel" xml:space="preserve">
     <value>推測</value>
   </data>
-  <data name="NodeGroup" xml:space="preserve">
-    <value>グループ</value>
+  <data name="NodeAll" xml:space="preserve">
+    <value>すべて</value>
   </data>
   <data name="NodeOther" xml:space="preserve">
     <value>その他</value>
-  </data>
-  <data name="NodeSpecific" xml:space="preserve">
-    <value>特定</value>
-  </data>
-  <data name="NodeSubgroup" xml:space="preserve">
-    <value>サブグループ</value>
   </data>
   <data name="NodeTab" xml:space="preserve">
     <value>タブ</value>
   </data>
   <data name="NodeTag" xml:space="preserve">
     <value>タグ</value>
+  </data>
+  <data name="NodeSecondTag" xml:space="preserve">
+    <value>2つ目のタグ</value>
+  </data>
+  <data name="NodeUnder" xml:space="preserve">
+    <value>{0}：{1}</value>
   </data>
   <data name="NodeUnlisted" xml:space="preserve">
     <value>未掲載</value>

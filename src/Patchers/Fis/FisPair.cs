@@ -3,7 +3,7 @@
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>A taggroup split into two lists, the first filling the first tag slot until swapped.</summary>
+/// <summary>A taggroup split into two lists, one tag of each commonly shown together.</summary>
 internal sealed record FisPair(string FirstName, IReadOnlyList<string> First, string SecondName, IReadOnlyList<string> Second)
 {
     public IEnumerable<string> Tags => First.Concat(Second);

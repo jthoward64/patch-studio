@@ -10,7 +10,7 @@ public static class TraitLayouts
     public static TraitNode ByCategory(IEnumerable<ITrait> traits) =>
         new TraitSection(null, [.. traits.GroupBy(t => t.Info.Category).Select(g => new TraitCheckboxes(g.Key, [.. g.Select(t => t.Info.Name)]))]);
 
-    /// <summary>Every Trait a node and the nodes under it name, both slots of a pair's options and branch defaults included.</summary>
+    /// <summary>Every Trait a node and the nodes under it name, both slots of a pair included.</summary>
     public static IEnumerable<string> Traits(TraitNode node) => node switch
     {
         TraitSection section => section.Children.SelectMany(Traits),
@@ -18,7 +18,7 @@ public static class TraitLayouts
         TraitRadios radios => radios.Traits,
         TraitList list => list.Traits,
         TraitSelect select => select.Traits.Concat(select.Toggles ?? []).Concat(select.Refinement is { } refinement ? Traits(refinement) : []),
-        TraitPair pair => pair.First.Concat(pair.Second).SelectMany(o => new[] { o.FirstSlot, o.SecondSlot }),
-        TraitChoice choice => choice.Branches.SelectMany(b => b.Default is { } d ? Traits(b.Content).Prepend(d) : Traits(b.Content)),
+        TraitPair pair => Traits(pair.First).Concat(Traits(pair.Second)),
+        TraitChoice choice => choice.Branches.SelectMany(b => Traits(b.Content)),
     };
 }

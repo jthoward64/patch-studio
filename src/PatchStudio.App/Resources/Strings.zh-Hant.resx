@@ -1722,9 +1722,6 @@
   <data name="TraitsUsedOnNone" xml:space="preserve">
     <value>此載入順序中沒有任何項目使用它</value>
   </data>
-  <data name="TraitsSlots" xml:space="preserve">
-    <value>欄位</value>
-  </data>
   <data name="TraitsReplaces" xml:space="preserve">
     <value>取代 plugin 的 {0}</value>
   </data>
@@ -1735,7 +1732,7 @@
     <value>交換</value>
   </data>
   <data name="TraitsSwapTip" xml:space="preserve">
-    <value>交換由哪份清單填入第一個欄位</value>
+    <value>交換兩個欄位</value>
   </data>
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>正在計算建議：{1} 筆記錄中的 {0} 筆</value>

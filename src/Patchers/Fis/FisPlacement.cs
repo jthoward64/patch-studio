@@ -35,9 +35,12 @@ internal sealed class FisPlacement
 
     /// <summary>
     /// The tags a group of the tree shows: its FIS taggroups' own, then those in no taggroup that name one of its taggroups
-    /// this modlist does not define, or that it takes.
+    /// this modlist does not define, or that it takes, then those it shows wherever else they are.
     /// </summary>
     public IEnumerable<string> Tags(FisTreeNode node) =>
+        node.Also is { } also ? Own(node).Union(_config.Tags.All.Select(t => t.Keyword).Where(also), StringComparer.Ordinal) : Own(node);
+
+    private IEnumerable<string> Own(FisTreeNode node) =>
         node.Groups.SelectMany(id => _config.Categories.Group(id)?.Tags ?? []).Concat(_taken.GetValueOrDefault(node) ?? []).Distinct(StringComparer.Ordinal);
 
     /// <summary>The tab an addon's taggroup shows under: the first whose category a FIS tab listing it shows, else the tab of none.</summary>
@@ -47,7 +50,7 @@ internal sealed class FisPlacement
         return FisTree.Tabs.FirstOrDefault(t => t.Category is { } category && sources.Contains(category)) ?? FisTree.Tabs.First(t => t.Category is null);
     }
 
-    /// <summary>The name of the first group showing a tag, in tree order and then the addons' taggroups.</summary>
+    /// <summary>The name of the first group a tag is in, in tree order and then the addons' taggroups, else the first also showing it.</summary>
     public string? Category(string tag) => _categories.Value.GetValueOrDefault(tag);
 
     private Dictionary<string, string> Categories()
@@ -55,7 +58,7 @@ internal sealed class FisPlacement
         var categories = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var node in Nodes)
         {
-            foreach (var tag in Tags(node))
+            foreach (var tag in Own(node))
             {
                 categories.TryAdd(tag, node.Name);
             }
@@ -67,10 +70,18 @@ internal sealed class FisPlacement
                 categories.TryAdd(tag, _config.Names.Text(group.Name!));
             }
         }
+        foreach (var node in Nodes.Where(n => n.Also is not null))
+        {
+            foreach (var tag in Tags(node))
+            {
+                categories.TryAdd(tag, node.Name);
+            }
+        }
         return categories;
     }
 
-    private IEnumerable<FisTaggroup> Within(FisTaggroup group) => Within(group, []);
+    /// <summary>A taggroup and every one under it, each once.</summary>
+    public IEnumerable<FisTaggroup> Within(FisTaggroup group) => Within(group, []);
 
     private IEnumerable<FisTaggroup> Within(FisTaggroup group, HashSet<string> seen)
     {

@@ -190,7 +190,7 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
             await stage.Select(FalloutSample.Rifle).ConfigureAwait(true);
             await stage.Press("Guess").ConfigureAwait(true);
             // the rows a guess fills come after it
-            await stage.ScrollTo("Group").ConfigureAwait(true);
+            await stage.ScrollTo("Tag").ConfigureAwait(true);
             await stage.ScrollTo("FallUI Item Sorter (FIS)").ConfigureAwait(true);
         }),
         new("apply-traits-mixed", SkyrimSample.Create, [], async stage =>

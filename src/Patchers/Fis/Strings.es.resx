@@ -21,23 +21,23 @@
   <data name="GuessLabel" xml:space="preserve">
     <value>Suposición</value>
   </data>
-  <data name="NodeGroup" xml:space="preserve">
-    <value>Grupo</value>
+  <data name="NodeAll" xml:space="preserve">
+    <value>Todas</value>
   </data>
   <data name="NodeOther" xml:space="preserve">
     <value>Otro</value>
-  </data>
-  <data name="NodeSpecific" xml:space="preserve">
-    <value>Específico</value>
-  </data>
-  <data name="NodeSubgroup" xml:space="preserve">
-    <value>Subgrupo</value>
   </data>
   <data name="NodeTab" xml:space="preserve">
     <value>Pestaña</value>
   </data>
   <data name="NodeTag" xml:space="preserve">
     <value>Etiqueta</value>
+  </data>
+  <data name="NodeSecondTag" xml:space="preserve">
+    <value>Segunda etiqueta</value>
+  </data>
+  <data name="NodeUnder" xml:space="preserve">
+    <value>{0}: {1}</value>
   </data>
   <data name="NodeUnlisted" xml:space="preserve">
     <value>Sin listar</value>

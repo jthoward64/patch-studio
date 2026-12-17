@@ -171,7 +171,8 @@ internal static class PatcherPages
                 }
                 break;
             case TraitPair p:
-                text.Append(CultureInfo.InvariantCulture, $"\nA pair chosen from {Escape(p.FirstName)} ({Join(p.First.Select(o => traits[o.FirstSlot].DisplayName))}) and {Escape(p.SecondName)} ({Join(p.Second.Select(o => traits[o.FirstSlot].DisplayName))}).\n");
+                Node(text, p.First, traits, null, level);
+                Node(text, p.Second, traits, null, level);
                 break;
             case TraitChoice c:
                 Tree(text, c, traits);
@@ -184,16 +185,16 @@ internal static class PatcherPages
     // a branch per line with its Traits, its own branches nested under it; a long tree folds each top branch away
     private static void Tree(StringBuilder text, TraitChoice choice, Dictionary<string, TraitInfo> traits)
     {
-        var folded = choice.Branches.Sum(b => Lines(b, traits, 0).Count) > Unfolded;
+        var tree = choice.Branches.Where(b => !ListsTheRest(b, choice)).Select(b => (b.Name, Lines: Lines(b.Name, b.Content, traits, 0))).ToList();
+        var folded = tree.Sum(b => b.Lines.Count) > Unfolded;
         text.Append('\n');
-        foreach (var branch in choice.Branches)
+        foreach (var (name, lines) in tree)
         {
-            var lines = Lines(branch, traits, 0);
             if (folded && lines.Count > 1)
             {
                 // the summary stands for the branch's own line, less its name
-                var own = lines[0][$"- {Escape(branch.Name)}".Length..].TrimStart(':', ' ');
-                text.Append("\n<details>\n<summary>").Append(Escape(branch.Name)).Append("</summary>\n\n");
+                var own = lines[0][$"- {Escape(name)}".Length..].TrimStart(':', ' ');
+                text.Append("\n<details>\n<summary>").Append(Escape(name)).Append("</summary>\n\n");
                 if (own.Length > 0)
                 {
                     text.Append(own).Append(".\n\n");
@@ -208,16 +209,29 @@ internal static class PatcherPages
         }
     }
 
-    private static List<string> Lines(TraitBranch branch, Dictionary<string, TraitInfo> traits, int depth)
+    // a branch offering everything the others do
+    private static bool ListsTheRest(TraitBranch branch, TraitChoice choice) =>
+        choice.Branches.Count > 2
+        && TraitLayouts.Traits(branch.Content).ToHashSet(StringComparer.Ordinal) is var own
+        && choice.Branches.Where(b => !ReferenceEquals(b, branch)).All(b => own.IsSupersetOf(First(b.Content)));
+
+    private static IEnumerable<string> First(TraitNode node) => TraitLayouts.Traits(node is TraitPair pair ? pair.First : node);
+
+    private static List<string> Lines(string name, TraitNode content, Dictionary<string, TraitInfo> traits, int depth)
     {
-        List<string> own = branch.Default is { } preset ? [Escape(traits[preset].DisplayName)] : [];
-        List<TraitBranch> children = [];
-        Gather(branch.Content, traits, own, children);
-        var line = $"{new string(' ', depth * 2)}- {Escape(branch.Name)}{(own.Count > 0 ? ": " + string.Join(", ", own.Distinct()) : "")}";
-        return [line, .. children.SelectMany(c => Lines(c, traits, depth + 1))];
+        List<string> own = [];
+        List<(string Name, TraitNode Content)> children = [];
+        Gather(content, traits, own, children);
+        var line = $"{new string(' ', depth * 2)}- {Escape(name)}{(own.Count > 0 ? ": " + string.Join(", ", own.Distinct()) : "")}";
+        List<string> lines = [line, .. children.SelectMany(c => Lines(c.Name, c.Content, traits, depth + 1))];
+        if (content is TraitPair { Second: var second })
+        {
+            lines.Add($"{new string(' ', (depth + 1) * 2)}- {Escape(second.Name ?? "")}: any from {string.Join(", ", second.Sections.Select(s => Escape(s.Name ?? "")))}");
+        }
+        return lines;
     }
 
-    private static void Gather(TraitNode node, Dictionary<string, TraitInfo> traits, List<string> own, List<TraitBranch> children)
+    private static void Gather(TraitNode node, Dictionary<string, TraitInfo> traits, List<string> own, List<(string Name, TraitNode Content)> children)
     {
         switch (node)
         {
@@ -228,10 +242,13 @@ internal static class PatcherPages
                 }
                 break;
             case TraitChoice choice:
-                children.AddRange(choice.Branches);
+                children.AddRange(choice.Branches.Select(b => (b.Name, b.Content)));
                 break;
             case TraitPair pair:
-                own.Add($"a pair from {Escape(pair.FirstName)} ({Join(pair.First.Select(o => traits[o.FirstSlot].DisplayName))}) and {Escape(pair.SecondName)} ({Join(pair.Second.Select(o => traits[o.FirstSlot].DisplayName))})");
+                Gather(pair.First, traits, own, children);
+                break;
+            case TraitSelect select when select.Sections.Any(s => s.Name is not null):
+                children.AddRange(select.Sections.Select(s => (s.Name ?? "", (TraitNode)new TraitSelect(null, s.Traits))));
                 break;
             case TraitCheckboxes or TraitRadios or TraitList or TraitSelect:
                 own.AddRange(TraitLayouts.Traits(node).Select(n => Escape(traits[n].DisplayName)));
@@ -281,8 +298,6 @@ internal static class PatcherPages
     }
 
     private static string Sentence(string text) => Escape(text) is var escaped && escaped.EndsWith('.', StringComparison.Ordinal) ? escaped : escaped + ".";
-
-    private static string Join(IEnumerable<string> names) => string.Join(", ", names.Select(Escape));
 
     private static string Escape(string text) =>
         text.ReplaceLineEndings(" ").Replace("<", "&lt;", StringComparison.Ordinal).Replace("|", "\\|", StringComparison.Ordinal).Replace("*", "\\*", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal);

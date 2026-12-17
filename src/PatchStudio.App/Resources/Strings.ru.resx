@@ -1713,9 +1713,6 @@
   <data name="TraitsUsedOnNone" xml:space="preserve">
     <value>В этом порядке загрузки ничто это не использует</value>
   </data>
-  <data name="TraitsSlots" xml:space="preserve">
-    <value>Слоты</value>
-  </data>
   <data name="TraitsReplaces" xml:space="preserve">
     <value>Заменяет {0} из plugin</value>
   </data>
@@ -1726,7 +1723,7 @@
     <value>Поменять</value>
   </data>
   <data name="TraitsSwapTip" xml:space="preserve">
-    <value>Поменять, какой список занимает первый слот</value>
+    <value>Поменять два слота местами</value>
   </data>
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>Подбор предложений: записей {0} из {1}</value>

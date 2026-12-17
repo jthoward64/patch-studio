@@ -3,6 +3,7 @@
 
 using System.Collections;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -11,10 +12,11 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace PatchStudio.Views.Controls;
 
-/// <summary>A drop-down whose list narrows to the items whose <see cref="TextSearch.TextBindingProperty"/> text holds what is typed.</summary>
+/// <summary>A drop-down whose list narrows to the items whose <see cref="TextSearch.TextBindingProperty"/> text or section holds what is typed.</summary>
 [TemplatePart("PART_Search", typeof(TextBox))]
 [TemplatePart("PART_List", typeof(ListBox))]
 [PseudoClasses(":dropdownopen", ":pressed")]
@@ -41,10 +43,14 @@ internal sealed class SearchComboBox : TemplatedControl
     public static readonly StyledProperty<string> SearchProperty =
         AvaloniaProperty.Register<SearchComboBox, string>(nameof(Search), "", defaultBindingMode: BindingMode.TwoWay);
 
+    public static readonly StyledProperty<BindingBase?> SectionBindingProperty =
+        AvaloniaProperty.Register<SearchComboBox, BindingBase?>(nameof(SectionBinding));
+
     public static readonly DirectProperty<SearchComboBox, IReadOnlyList<object>> MatchesProperty =
         AvaloniaProperty.RegisterDirect<SearchComboBox, IReadOnlyList<object>>(nameof(Matches), c => c.Matches);
 
     private readonly ItemText _text = new();
+    private readonly ItemText _section = new();
     private TextBox? _search;
     private ListBox? _list;
 
@@ -91,7 +97,15 @@ internal sealed class SearchComboBox : TemplatedControl
         set => SetValue(SearchProperty, value);
     }
 
-    /// <summary>The items the drop-down lists for <see cref="Search"/>.</summary>
+    /// <summary>The section of an item, from the item; items of one follow each other under its name. Null for a list without sections.</summary>
+    [AssignBinding]
+    public BindingBase? SectionBinding
+    {
+        get => GetValue(SectionBindingProperty);
+        set => SetValue(SectionBindingProperty, value);
+    }
+
+    /// <summary>The items the drop-down lists for <see cref="Search"/>, with a <see cref="SearchSection"/> before each section's first.</summary>
     public IReadOnlyList<object> Matches
     {
         get;
@@ -111,10 +125,12 @@ internal sealed class SearchComboBox : TemplatedControl
         base.OnApplyTemplate(e);
         _search?.KeyDown -= SearchKeyDown;
         _list?.Tapped -= ListTapped;
+        _list?.ContainerPrepared -= RowPrepared;
         _search = e.NameScope.Find<TextBox>("PART_Search");
         _list = e.NameScope.Find<ListBox>("PART_List");
         _search?.KeyDown += SearchKeyDown;
         _list?.Tapped += ListTapped;
+        _list?.ContainerPrepared += RowPrepared;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -127,6 +143,11 @@ internal sealed class SearchComboBox : TemplatedControl
         else if (change.Property == TextSearch.TextBindingProperty)
         {
             _text.Use(change.GetNewValue<BindingBase?>());
+            Filter();
+        }
+        else if (change.Property == SectionBindingProperty)
+        {
+            _section.Use(change.GetNewValue<BindingBase?>());
             Filter();
         }
         else if (change.Property == IsDropDownOpenProperty)
@@ -151,7 +172,8 @@ internal sealed class SearchComboBox : TemplatedControl
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (!e.Handled && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        // a press in the list bubbles here too
+        if (!e.Handled && e.Source is Visual pressed && (pressed == this || this.IsVisualAncestorOf(pressed)) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             PseudoClasses.Set(":pressed", true);
             IsDropDownOpen = !IsDropDownOpen;
@@ -193,7 +215,16 @@ internal sealed class SearchComboBox : TemplatedControl
     {
         if (e.Key is Key.Down or Key.Up && _list is not null && Matches.Count > 0)
         {
-            Highlight(Matches[Math.Clamp(_list.SelectedIndex + (e.Key == Key.Down ? 1 : -1), 0, Matches.Count - 1)]);
+            var step = e.Key == Key.Down ? 1 : -1;
+            var at = _list.SelectedIndex + step;
+            while (at >= 0 && at < Matches.Count && Matches[at] is SearchSection)
+            {
+                at += step;
+            }
+            if (at >= 0 && at < Matches.Count)
+            {
+                Highlight(Matches[at]);
+            }
             e.Handled = true;
         }
         else if (e.Key == Key.Enter)
@@ -208,7 +239,21 @@ internal sealed class SearchComboBox : TemplatedControl
         }
     }
 
-    private void ListTapped(object? sender, TappedEventArgs e) => Pick(_list?.SelectedItem);
+    private void ListTapped(object? sender, TappedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(true) is { IsEffectivelyEnabled: true })
+        {
+            Pick(_list?.SelectedItem);
+        }
+    }
+
+    // rows are reused between headings and items
+    private void RowPrepared(object? sender, ContainerPreparedEventArgs e)
+    {
+        var heading = Matches.ElementAtOrDefault(e.Index) as SearchSection;
+        e.Container.IsEnabled = heading is null;
+        AutomationProperties.SetHeadingLevel(e.Container, heading is null ? 0 : 1);
+    }
 
     private void Pick(object? item)
     {
@@ -224,11 +269,29 @@ internal sealed class SearchComboBox : TemplatedControl
     {
         var highlighted = _list?.SelectedItem;
         var search = Search.Trim();
-        Matches = [.. (ItemsSource ?? Array.Empty<object>()).Cast<object>().Where(i => search.Length == 0 || _text.Of(i).Contains(search, StringComparison.CurrentCultureIgnoreCase))];
+        var matches = new List<object>();
+        var under = "";
+        foreach (var item in (ItemsSource ?? Array.Empty<object>()).Cast<object>())
+        {
+            var section = SectionBinding is null ? "" : _section.Of(item);
+            if (search.Length > 0 && !Holds(_text.Of(item), search) && !Holds(section, search))
+            {
+                continue;
+            }
+            if (section != under && section.Length > 0)
+            {
+                matches.Add(new SearchSection(section));
+            }
+            under = section;
+            matches.Add(item);
+        }
+        Matches = matches;
         Highlight(highlighted is not null && Matches.Contains(highlighted) ? highlighted : First());
     }
 
-    private object? First() => Matches.Count > 0 ? Matches[0] : null;
+    private static bool Holds(string text, string search) => text.Contains(search, StringComparison.CurrentCultureIgnoreCase);
+
+    private object? First() => Matches.FirstOrDefault(m => m is not SearchSection);
 
     private void Highlight(object? item)
     {
@@ -239,6 +302,11 @@ internal sealed class SearchComboBox : TemplatedControl
         _list.SelectedItem = item;
         if (item is not null)
         {
+            // the heading over a section's first item comes into view with it
+            if (_list.SelectedIndex > 0 && Matches[_list.SelectedIndex - 1] is SearchSection heading)
+            {
+                _list.ScrollIntoView(heading);
+            }
             _list.ScrollIntoView(item);
         }
     }

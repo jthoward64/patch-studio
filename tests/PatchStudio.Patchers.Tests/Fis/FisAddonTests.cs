@@ -121,13 +121,7 @@ public sealed class FisAddonTests
         var session = BuiltPatchers.Open("fis", modlist);
 
         session.Traits.Single(t => t.Info.Name == "PackHoodie").Info.Category.ShouldBe("My Pack");
-        // its own lone tag is no default, since choosing it is also how its packs are reached
-        var packs = Branch(session.Layout, "Apparel", "Clothing Packs");
-        packs.Default.ShouldBeNull();
-        var parts = packs.Content.ShouldBeOfType<TraitSection>().Children;
-        parts[0].ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["Vtaw6Bikini"]);
-        var pack = parts[1].ShouldBeOfType<TraitChoice>().Branches.ShouldHaveSingleItem();
-        (pack.Name, pack.Default).ShouldBe(("My Pack", "PackHoodie"));
+        Sections(session.Layout, "Apparel").ShouldBe([("Clothing", "PackHat"), ("Clothing Packs", "Vtaw6Bikini"), ("Clothing Packs: My Pack", "PackHoodie")]);
     }
 
     [Fact]
@@ -139,8 +133,38 @@ public sealed class FisAddonTests
         var session = BuiltPatchers.Open("fis", modlist);
 
         Placed(modlist).ShouldBe([("Pistol", "Pistols"), ("Rifle", "Valuables & Collectibles"), ("SGT1", "Weapon Parts"), ("Unheard", "FIS")]);
-        Branch(session.Layout, "Mods").Content.ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["SGT1"]);
-        Branch(session.Layout, "Other").Content.ShouldBeOfType<TraitSelect>().Traits.ShouldBe(["Unheard"]);
+        Sections(session.Layout, "Mods").ShouldBe([("Weapon Parts", "SGT1")]);
+        Sections(session.Layout, "Other").ShouldBe([("Unlisted", "Unheard")]);
+    }
+
+    [Fact]
+    public void ATagShowsInEveryGroupItFitsAndKeepsTheOneFisFilesItInAsItsCategory()
+    {
+        var modlist = Modlist();
+        modlist.Files["Interface/ItemSorter/FIS/FIS Categories.xml"] = """
+            <TagCategories>
+              <taggroups>
+                <taggroup id="heavies" name="«Heavy»" tags="Fire" />
+                <taggroup id="energy" name="«Energy»" tags="LaserRifle" />
+                <taggroup id="armors" name="«Armor»" tags="Helm,Robot" />
+                <taggroup id="headwear" name="«Headwear»" tags="Helm" />
+                <taggroup id="gearsets" name="«Gear Sets»" tags="Brotherhood" />
+                <taggroup id="ammo_energy" name="«Energy»" tags="AmmoEnergy" />
+              </taggroups>
+            </TagCategories>
+            """;
+        modlist.Files[AddonFolder + "Mine.xml"] = Tags(string.Concat(
+            "Fire LaserRifle Helm Robot RobotArmL Brotherhood AmmoEnergy Enclave".Split(' ').Select(t => $"""<tag keyword="{t}" icon="Mine.{t}" />""")));
+
+        var session = BuiltPatchers.Open("fis", modlist);
+
+        Sections(session.Layout, "Weapons").ShouldBe([("Rifles", "LaserRifle"), ("Heavy Guns", "Fire"), ("Energy", "LaserRifle")]);
+        Sections(session.Layout, "Apparel").ShouldBe([("Armor", "Robot"), ("Armor: Parts", "Helm"), ("Headwear", "Helm"), ("Gear Sets", "Brotherhood,Enclave")]);
+        Sections(session.Layout, "Ammo").ShouldBe([("Energy", "AmmoEnergy,Fire")]);
+        Sections(session.Layout, "Mods").ShouldBe([("Robot Parts", "RobotArmL")]);
+        Sections(session.Layout, "Other").ShouldBe([("Quests & Factions", "Enclave,Robot,Brotherhood"), ("Symbols", "Fire"), ("Unlisted", "Pistol,Rifle")]);
+        Placed(modlist).Where(p => p.Tag is "Fire" or "LaserRifle" or "Brotherhood" or "Enclave")
+            .ShouldBe([("Fire", "Heavy Guns"), ("LaserRifle", "Energy"), ("Brotherhood", "Gear Sets"), ("Enclave", "Quests & Factions")]);
     }
 
     [Fact]
@@ -176,15 +200,12 @@ public sealed class FisAddonTests
     private static bool Shows(TestModlist modlist, Weapon rifle) =>
         BuiltPatchers.Open("fis", modlist).Traits.Single(t => t.Info.Name == "Rifle").IsPresent(modlist.Context(rifle));
 
-    // the branch at a path of names from the tab choice down, through choices a lone branch was folded out of
-    private static TraitBranch Branch(TraitNode layout, params string[] path)
+    // a tab's sections, each its name and tags
+    private static IEnumerable<(string? Name, string Tags)> Sections(TraitNode layout, string tab)
     {
-        var branch = layout.ShouldBeOfType<TraitChoice>().Branches.Single(b => b.Name == path[0]);
-        foreach (var name in path.Skip(1))
-        {
-            branch = branch.Content.ShouldBeOfType<TraitChoice>().Branches.Single(b => b.Name == name);
-        }
-        return branch;
+        var content = layout.ShouldBeOfType<TraitChoice>().Branches.Single(b => b.Name == tab).Content;
+        var select = content is TraitPair pair ? pair.First : content.ShouldBeOfType<TraitSelect>();
+        return select.Sections.Select(s => (s.Name, string.Join(",", s.Traits)));
     }
 
     private static List<(string Tag, string? Category)> Placed(TestModlist modlist) =>

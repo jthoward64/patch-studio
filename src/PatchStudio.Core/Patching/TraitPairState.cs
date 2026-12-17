@@ -8,123 +8,111 @@ using PatchStudio.Core.Projects;
 namespace PatchStudio.Core.Patching;
 
 /// <summary>
-/// What each selected record holds in a pair's two slots, and what picking from one of its lists records: each record
-/// keeps its own order and its own tag from the other list, and a record a pick leaves as it is gets no action.
+/// What each selected record holds in a pair's two slots, and what picking for one of them records: each record keeps
+/// what its other slot holds, and a record a pick leaves as it is gets no action.
 /// </summary>
 public sealed class TraitPairState
 {
     private readonly Func<string, TraitState?> _state;
-    private readonly TraitState? _fallback;
-    private readonly Dictionary<FormKey, (SlotOption? First, SlotOption? Second)> _held = [];
+    private readonly Dictionary<FormKey, (string? First, string? Second)> _held = [];
+    private readonly Dictionary<string, string> _toFirst = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, string> _toSecond = [with(StringComparer.Ordinal)];
+    private readonly List<TraitState> _appliedFirst;
+    private readonly List<TraitState> _appliedSecond;
 
-    /// <param name="first">The first list's options that apply to the records.</param>
-    /// <param name="second">The second list's options that apply to the records.</param>
-    /// <param name="state">The selection's state of a Trait, by the name a <see cref="SlotOption"/> gives.</param>
-    /// <param name="fallback">Applied where a pick leaves a record's first slot empty.</param>
-    public TraitPairState(IReadOnlyList<SlotOption> first, IReadOnlyList<SlotOption> second, Func<string, TraitState?> state, TraitState? fallback)
-    {
-        (First, Second, _state, _fallback) = (first, second, state, fallback);
-        var all = first.Concat(second).ToList();
-        foreach (var record in all.SelectMany(o => state(o.FirstSlot)?.Records ?? []).Distinct())
-        {
-            _held[record] = (all.FirstOrDefault(o => Has(o.FirstSlot, record)), all.FirstOrDefault(o => Has(o.SecondSlot, record)));
-        }
-    }
-
-    /// <summary>The pair's options whose Traits apply to the records.</summary>
     /// <param name="pair">The layout's pair.</param>
-    /// <param name="state">The selection's state of a Trait, by the name a <see cref="SlotOption"/> gives.</param>
-    /// <param name="fallback">Applied where a pick leaves a record's first slot empty.</param>
-    public static TraitPairState Of(TraitPair pair, Func<string, TraitState?> state, TraitState? fallback) =>
-        new([.. pair.First.Where(o => state(o.FirstSlot) is not null)], [.. pair.Second.Where(o => state(o.FirstSlot) is not null)], state, fallback);
-
-    /// <summary>The first list's options that apply to the records.</summary>
-    public IReadOnlyList<SlotOption> First { get; }
-
-    /// <summary>The second list's options that apply to the records.</summary>
-    public IReadOnlyList<SlotOption> Second { get; }
-
-    /// <summary>Whether every record holding a tag of the pair holds the second list's first.</summary>
-    public bool Swapped => _held.Values.Where(h => h.First is not null).ToList() is { Count: > 0 } held && held.All(h => Second.Contains(h.First));
-
-    /// <summary>Whether every record holds a tag in both slots, so each can have its order swapped.</summary>
-    public bool CanSwap => _held.Count > 0 && _held.Values.All(h => h.First is not null && h.Second is not null);
-
-    /// <summary>The list's tag the records hold, in either slot; null for none.</summary>
-    /// <param name="second">Whether the list is the second.</param>
-    /// <param name="mixed">Set when the records hold different ones.</param>
-    public SlotOption? Value(bool second, out bool mixed)
+    /// <param name="state">The selection's state of a Trait, by the name the pair gives; null for one that applies to none of the records.</param>
+    public TraitPairState(TraitPair pair, Func<string, TraitState?> state)
     {
-        var values = _held.Keys.Select(r => From(second, r)).Distinct().ToList();
-        mixed = values.Count > 1;
-        return values.Count == 1 ? values[0] : null;
+        _state = state;
+        foreach (var option in pair.Options.Where(o => state(o.FirstSlot) is not null && state(o.SecondSlot) is not null))
+        {
+            _toFirst[option.SecondSlot] = option.FirstSlot;
+            _toSecond[option.FirstSlot] = option.SecondSlot;
+        }
+        var first = States(pair.First);
+        var second = States(pair.Second);
+        // Traits that apply to the same records usually share one list of them
+        foreach (var record in first.Concat(second).Select(s => s.State.Records).Distinct(ReferenceEqualityComparer.Instance).Cast<IEnumerable<FormKey>>().SelectMany(r => r))
+        {
+            _held.TryAdd(record, default);
+        }
+        foreach (var (name, held) in first)
+        {
+            foreach (var record in held.PresentOn.Where(r => _held[r].First is null))
+            {
+                _held[record] = (name, null);
+            }
+        }
+        foreach (var (name, held) in second)
+        {
+            foreach (var record in held.PresentOn.Where(r => _held[r].Second is null))
+            {
+                _held[record] = (_held[record].First, name);
+            }
+        }
+        _appliedFirst = [.. first.Select(s => s.State).Where(s => s.Applied > 0)];
+        _appliedSecond = [.. second.Select(s => s.State).Where(s => s.Applied > 0)];
     }
 
-    /// <summary>The actions putting <paramref name="option"/> in place of each record's tag from the list.</summary>
-    /// <param name="second">Whether the list is the second.</param>
-    /// <param name="option">The tag picked; null to take the list's tag off.</param>
-    public IReadOnlyList<ProjectAction> Pick(bool second, SlotOption? option) => Plan(record =>
+    /// <summary>Whether any record holds something in the first slot, without which the second cannot be filled.</summary>
+    public bool HasFirst => _held.Values.Any(h => h.First is not null);
+
+    /// <summary>Whether every record holds something in both slots that can go in the other.</summary>
+    public bool CanSwap =>
+        _held.Count > 0 && _held.Values.All(h => h is { First: { } first, Second: { } second } && _toSecond.ContainsKey(first) && _toFirst.ContainsKey(second));
+
+    /// <summary>The actions putting a Trait in every record's first slot; one the second slot holds already moves up from it.</summary>
+    /// <param name="trait">The Trait picked; null to empty the slot, which moves the second slot's up.</param>
+    public IReadOnlyList<ProjectAction> PickFirst(string? trait) => Plan(held =>
     {
-        var first = _held[record].First;
-        if (From(second, record) == option)
-        {
-            return null;
-        }
-        // the other list keeps the first slot where it holds it; elsewhere the pick takes it
-        var otherFirst = first is not null && Lists(!second).Contains(first);
-        var other = From(!second, record);
-        return option is not null
-            ? otherFirst ? (first, option) : (option, other)
-            : otherFirst ? (first, null) : (other, null);
+        var raised = held.Second is { } second ? _toFirst.GetValueOrDefault(second) : null;
+        return held.First == trait ? held
+            : trait is null ? (raised, null)
+            : (trait, raised == trait ? null : held.Second);
     });
 
-    /// <summary>The actions swapping each record's two tags; none unless <see cref="CanSwap"/>.</summary>
-    public IReadOnlyList<ProjectAction> Swap() => CanSwap ? Plan(record => (_held[record].Second, _held[record].First)) : [];
+    /// <summary>The actions putting a Trait in the second slot of every record whose first is set.</summary>
+    /// <param name="trait">The Trait picked; null to empty the slot.</param>
+    public IReadOnlyList<ProjectAction> PickSecond(string? trait) => Plan(held => held.First is null ? held : (held.First, trait));
 
-    private List<ProjectAction> Plan(Func<FormKey, (SlotOption? First, SlotOption? Second)?> wanted)
+    /// <summary>The actions swapping each record's two slots; none unless <see cref="CanSwap"/>.</summary>
+    public IReadOnlyList<ProjectAction> Swap() => CanSwap ? Plan(held => (_toFirst[held.Second!], _toSecond[held.First!])) : [];
+
+    private List<(string Name, TraitState State)> States(TraitSelect select) =>
+        [.. select.Traits.Select(t => (Name: t, State: _state(t))).Where(s => s.State is not null).Select(s => (s.Name, s.State!))];
+
+    private List<ProjectAction> Plan(Func<(string? First, string? Second), (string? First, string? Second)> wanted)
     {
         var removes = new Dictionary<TraitState, List<FormKey>>();
         var applies = new Dictionary<TraitState, List<FormKey>>();
         static void Add(Dictionary<TraitState, List<FormKey>> into, TraitState trait, FormKey record) =>
             (into.TryGetValue(trait, out var records) ? records : into[trait] = []).Add(record);
-        foreach (var record in _held.Keys)
+        void Fill(string? trait, List<TraitState> applied, FormKey record)
         {
-            if (wanted(record) is not var (first, second))
+            if (trait is not null && _state(trait) is { } apply)
             {
-                continue;
+                Add(applies, apply, record);
+                return;
             }
-            var (heldFirst, heldSecond) = _held[record];
-            var firstChanged = first != heldFirst;
-            if (firstChanged)
+            foreach (var old in applied.Where(s => s.AppliedOn.Contains(record)))
             {
-                if ((first is not null ? _state(first.FirstSlot) : _fallback) is { } apply)
-                {
-                    Add(applies, apply, record);
-                }
-                else
-                {
-                    foreach (var applied in Applied(record, o => o.FirstSlot))
-                    {
-                        Add(removes, applied, record);
-                    }
-                }
+                Add(removes, old, record);
             }
-            if (second != heldSecond)
+        }
+        foreach (var (record, held) in _held)
+        {
+            var (first, second) = wanted(held);
+            if (first != held.First)
             {
-                if (second is not null && _state(second.SecondSlot) is { } apply)
-                {
-                    Add(applies, apply, record);
-                }
-                else
-                {
-                    foreach (var applied in Applied(record, o => o.SecondSlot))
-                    {
-                        Add(removes, applied, record);
-                    }
-                }
+                Fill(first, _appliedFirst, record);
+            }
+            if (second != held.Second)
+            {
+                Fill(second, _appliedSecond, record);
             }
             // a second slot the plugin gave goes with an applied first, so it is kept by applying it
-            else if (firstChanged && second is not null && _state(second.SecondSlot) is { } kept && !kept.AppliedOn.Contains(record))
+            else if (first != held.First && second is not null && _state(second) is { } kept && !kept.AppliedOn.Contains(record))
             {
                 Add(applies, kept, record);
             }
@@ -135,18 +123,4 @@ public sealed class TraitPairState
             .. applies.Select(a => (ProjectAction)new ApplyTrait(a.Key.Trait.QualifiedName, a.Value)),
         ];
     }
-
-    private IEnumerable<TraitState> Applied(FormKey record, Func<SlotOption, string> slot) =>
-        First.Concat(Second).Select(o => _state(slot(o))).OfType<TraitState>().Where(s => s.AppliedOn.Contains(record));
-
-    private SlotOption? From(bool second, FormKey record)
-    {
-        var (first, badge) = _held[record];
-        var list = Lists(second);
-        return first is not null && list.Contains(first) ? first : badge is not null && list.Contains(badge) ? badge : null;
-    }
-
-    private IReadOnlyList<SlotOption> Lists(bool second) => second ? Second : First;
-
-    private bool Has(string trait, FormKey record) => _state(trait)?.PresentOn.Contains(record) ?? false;
 }

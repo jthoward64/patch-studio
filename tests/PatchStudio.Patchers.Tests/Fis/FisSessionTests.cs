@@ -157,35 +157,43 @@ public sealed class FisSessionTests
     }
 
     [Fact]
-    public void LaysTagsOutByTheTreeWithTheOverlay()
+    public void LaysTagsOutAsATabAndATagInSections()
     {
         var (_, session) = Open();
 
         var root = session.Layout.ShouldBeOfType<TraitChoice>();
+
         root.Name.ShouldBe("Tab");
-
-        root.Branches.Select(b => b.Name).ShouldBe(["Weapons", "Apparel", "Aid", "Other"]);
+        root.Branches.Select(b => b.Name).ShouldBe(["Weapons", "Apparel", "Aid", "Other", "All"]);
         root.Branches[0].Icon.ShouldNotBeNull().Class.ShouldBe("m_M8r.Pistol");
-        var guns = root.Branches[0].Content.ShouldBeOfType<TraitChoice>();
-        guns.Branches.Select(b => (b.Name, b.Default, b.Content.ShouldBeOfType<TraitSelect>().Traits.Single())).ShouldBe([("Melee", "Melee", "Melee"), ("Pistols", "Pistol", "Pistol")]);
+        var weapons = root.Branches[0].Content.ShouldBeOfType<TraitSelect>();
+        weapons.Name.ShouldBe("Tag");
+        Sections(weapons).ShouldBe(["Melee: Melee", "Pistols: Pistol"]);
+        Sections(root.Branches[2].Content.ShouldBeOfType<TraitSelect>()).ShouldBe(["Food: Food,Stew"]);
+        Sections(root.Branches[3].Content.ShouldBeOfType<TraitSelect>()).ShouldBe(["Quests & Factions: Quest", "Unlisted: Odd"]);
+        Sections(root.Branches[4].Content.ShouldBeOfType<TraitSelect>()).ShouldBe(
+        [
+            "Melee (Weapons): Melee", "Pistols (Weapons): Pistol", "Armor (Apparel): Armor,FullArmor,VaultSuit,ProtectionSuit", "Armor: Sets (Apparel): SetLeather",
+            "Armor: Parts (Apparel): LegL", "Power Armor (Apparel): PowerArmor", "Power Armor: Type (Apparel): T45", "Power Armor: Parts (Apparel): PowerLegL",
+            "Food (Aid): Food,Stew", "Quests & Factions (Other): Quest", "Unlisted (Other): Odd",
+        ]);
+    }
 
-        var apparel = root.Branches[1].Content.ShouldBeOfType<TraitChoice>();
-        apparel.Branches.Select(b => (b.Name, b.Default)).ShouldBe([("Armor", "Armor"), ("Power Armor", "PowerArmor")]);
-        var pair = apparel.Branches[1].Content.ShouldBeOfType<TraitPair>();
-        (pair.FirstName, pair.SecondName).ShouldBe(("Type", "Parts"));
-        pair.First.ShouldBe([new SlotOption("T45", "T45#2")]);
-        pair.Second.ShouldBe([new SlotOption("PowerLegL", "PowerLegL#2")]);
-        var armor = apparel.Branches[0].Content.ShouldBeOfType<TraitChoice>();
-        armor.Branches.Select(b => (b.Name, b.Default)).ShouldBe([("Sets & Parts", null), ("Full Armor", "FullArmor"), ("Vault Suit", "VaultSuit"), ("Other", "ProtectionSuit")]);
-        var other = armor.Branches[3].Content.ShouldBeOfType<TraitSelect>();
-        (other.Name, other.Traits.Single()).ShouldBe(("Tag", "ProtectionSuit"));
-        armor.Branches[0].Content.ShouldBeOfType<TraitPair>().First.ShouldBe([new SlotOption("SetLeather", "SetLeather#2")]);
+    [Fact]
+    public void ApparelOffersASecondTagFromTheArmorLists()
+    {
+        var (_, session) = Open();
 
-        var food = root.Branches[2].Content.ShouldBeOfType<TraitChoice>().Branches.ShouldHaveSingleItem();
-        (food.Default, food.Content.ShouldBeOfType<TraitSelect>().Traits.Single()).ShouldBe(("Food", "Stew"));
+        var pair = session.Layout.ShouldBeOfType<TraitChoice>().Branches.Single(b => b.Name == "Apparel").Content.ShouldBeOfType<TraitPair>();
 
-        root.Branches[3].Content.ShouldBeOfType<TraitChoice>().Branches.Select(b => (b.Name, b.Content.ShouldBeOfType<TraitSelect>().Traits.Single()))
-            .ShouldBe([("Quests & Factions", "Quest"), ("Unlisted", "Odd")]);
+        Sections(pair.First).ShouldBe(
+        [
+            "Armor: Armor,FullArmor,VaultSuit,ProtectionSuit", "Armor: Sets: SetLeather", "Armor: Parts: LegL",
+            "Power Armor: PowerArmor", "Power Armor: Type: T45", "Power Armor: Parts: PowerLegL",
+        ]);
+        pair.Second.Name.ShouldBe("Second tag");
+        Sections(pair.Second).ShouldBe(["Armor: Sets: SetLeather#2", "Armor: Parts: LegL#2", "Power Armor: Type: T45#2", "Power Armor: Parts: PowerLegL#2"]);
+        pair.Options.ShouldBe([new("SetLeather", "SetLeather#2"), new("LegL", "LegL#2"), new("T45", "T45#2"), new("PowerLegL", "PowerLegL#2")]);
     }
 
     [Fact]
@@ -216,6 +224,8 @@ public sealed class FisSessionTests
         leg.Badge.Layers.ShouldBe([0xFF8000]);
         Trait(session, "Pistol").Info.Icon.ShouldNotBeNull().Layers.ShouldBeNull();
     }
+
+    private static IEnumerable<string> Sections(TraitSelect select) => select.Sections.Select(s => $"{s.Name}: {string.Join(",", s.Traits)}");
 
     private static string? Name(IEnumerable<TraitEdit> edits, string name)
     {

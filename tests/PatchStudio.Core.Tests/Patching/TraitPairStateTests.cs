@@ -11,63 +11,72 @@ namespace PatchStudio.Core.Tests.Patching;
 
 public sealed class TraitPairStateTests
 {
-    private static readonly SlotOption S1 = new("S1", "S1#2");
-    private static readonly SlotOption S2 = new("S2", "S2#2");
-    private static readonly SlotOption P1 = new("P1", "P1#2");
-    private static readonly SlotOption P2 = new("P2", "P2#2");
+    private static readonly string[] Badged = ["S1", "P1", "P2"];
+
+    // Coat can only go first
+    private static readonly TraitPair Layout = new(
+        new TraitSelect("Tag", ["Coat", .. Badged]), new TraitSelect("Second", [.. Badged.Select(b => b + "#2")]), [.. Badged.Select(b => new SlotOption(b, b + "#2"))]);
 
     private readonly FormKey _a = FakeRecords.Armor("PairA", "A").FormKey;
     private readonly FormKey _b = FakeRecords.Armor("PairB", "B").FormKey;
 
     [Fact]
-    public void EachListShowsTheTagEveryRecordHoldsFromItInEitherSlot()
+    public void APickForTheSecondSlotLeavesOutRecordsWithNothingInTheFirst()
     {
-        var pair = Pair(present: [("S1", _a), ("P1#2", _a), ("S2", _b), ("P1#2", _b)]);
+        var pair = Pair(present: [("S1", _a)]);
 
-        pair.Value(false, out var setsMixed).ShouldBeNull();
-        setsMixed.ShouldBeTrue();
-        pair.Value(true, out var partsMixed).ShouldBe(P1);
-        partsMixed.ShouldBeFalse();
-        (pair.Swapped, pair.CanSwap).ShouldBe((false, true));
-    }
-
-    [Fact]
-    public void APickFillsTheSecondSlotWhereTheOtherListHoldsTheFirstAndLeavesTheOtherListAlone()
-    {
-        var pair = Pair(present: [("S1", _a), ("P1#2", _a), ("S2", _b)]);
-
-        pair.Pick(true, P2).Select(Describe).ShouldBe([("apply", "p:P2#2", "_a, _b")]);
+        pair.HasFirst.ShouldBeTrue();
+        pair.PickSecond("P2#2").Select(Describe).ShouldBe([("apply", "p:P2#2", "_a")]);
+        Pair(present: []).HasFirst.ShouldBeFalse();
     }
 
     [Fact]
     public void ReplacingTheFirstSlotKeepsASecondThePluginGaveByApplyingIt()
     {
-        var pair = Pair(present: [("S1", _a), ("P1#2", _a), ("S2", _b)]);
+        var pair = Pair(present: [("S1", _a), ("P1#2", _a), ("Coat", _b)]);
 
-        pair.Pick(false, S2).Select(Describe).ShouldBe([("apply", "p:S2", "_a"), ("apply", "p:P1#2", "_a")]);
+        pair.PickFirst("Coat").Select(Describe).ShouldBe([("apply", "p:Coat", "_a"), ("apply", "p:P1#2", "_a")]);
     }
 
     [Fact]
-    public void TakingAListsTagOffMovesTheOtherListsUpAndRemovesOnlyWhatWasApplied()
+    public void EmptyingTheFirstSlotMovesTheSecondUpAndRemovesOnlyWhatWasApplied()
     {
         var pair = Pair(present: [("S1", _a), ("P1#2", _a)], applied: [("P1#2", _a)]);
 
-        pair.Pick(false, null).Select(Describe).ShouldBe([("remove", "p:P1#2", "_a"), ("apply", "p:P1", "_a")]);
+        pair.PickFirst(null).Select(Describe).ShouldBe([("remove", "p:P1#2", "_a"), ("apply", "p:P1", "_a")]);
+    }
+
+    [Fact]
+    public void PickingForTheFirstSlotWhatTheSecondHoldsMovesItUp()
+    {
+        var pair = Pair(present: [], applied: [("S1", _a), ("P1#2", _a)]);
+
+        pair.PickFirst("P1").Select(Describe).ShouldBe([("remove", "p:P1#2", "_a"), ("apply", "p:P1", "_a, _b")]);
+    }
+
+    [Fact]
+    public void EmptyingTheSecondSlotLeavesTheFirst()
+    {
+        var pair = Pair(present: [], applied: [("S1", _a), ("P1#2", _a)]);
+
+        pair.PickSecond(null).Select(Describe).ShouldBe([("remove", "p:P1#2", "_a")]);
     }
 
     [Fact]
     public void SwappingTurnsEachRecordsOwnPairAround()
     {
-        var pair = Pair(present: [("P1", _a), ("S1#2", _a), ("P2", _b), ("S2#2", _b)]);
+        var pair = Pair(present: [("P1", _a), ("S1#2", _a), ("P2", _b), ("P1#2", _b)]);
 
-        pair.Swapped.ShouldBeTrue();
-        pair.Swap().Select(Describe).ShouldBe([("apply", "p:S1", "_a"), ("apply", "p:P1#2", "_a"), ("apply", "p:S2", "_b"), ("apply", "p:P2#2", "_b")]);
+        pair.CanSwap.ShouldBeTrue();
+        pair.Swap().Select(Describe).ShouldBe([("apply", "p:S1", "_a"), ("apply", "p:P1#2", "_a"), ("apply", "p:P1", "_b"), ("apply", "p:P2#2", "_b")]);
     }
 
-    [Fact]
-    public void SwappingPlansNothingWhereARecordHoldsATagInOneSlotOnly()
+    [Theory]
+    [InlineData("S1", "")]
+    [InlineData("Coat", "P1#2")]
+    public void SwappingPlansNothingWhereARecordsSlotsCannotTradePlaces(string first, string second)
     {
-        var pair = Pair(present: [("P1", _a), ("S1#2", _a), ("S2", _b)]);
+        var pair = Pair(present: [("P1", _a), ("S1#2", _a), (first, _b), (second, _b)]);
 
         pair.CanSwap.ShouldBeFalse();
         pair.Swap().ShouldBeEmpty();
@@ -86,7 +95,7 @@ public sealed class TraitPairStateTests
     {
         var records = new[] { _a, _b };
         var manifest = new FakePatcher("p", []).Manifest;
-        var states = new[] { S1, S2, P1, P2 }.SelectMany(o => new[] { o.FirstSlot, o.SecondSlot }).ToDictionary(
+        var states = TraitLayouts.Traits(Layout).ToDictionary(
             name => name,
             name => new TraitState(
                 new SessionTrait("p:" + name, manifest, new FakeTrait(name, _ => [])),
@@ -94,6 +103,6 @@ public sealed class TraitPairStateTests
                 (applied ?? []).Where(a => a.Trait == name).Select(a => a.Record).ToHashSet(),
                 present.Concat(applied ?? []).Where(p => p.Trait == name).Select(p => p.Record).ToHashSet(),
                 new HashSet<FormKey>()));
-        return new TraitPairState([S1, S2], [P1, P2], states.GetValueOrDefault, null);
+        return new TraitPairState(Layout, states.GetValueOrDefault);
     }
 }

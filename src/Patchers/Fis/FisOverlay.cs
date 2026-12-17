@@ -3,10 +3,10 @@
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>What FIS's own categories leave out: pairs of tag lists, and tags meaning nothing more specific.</summary>
+/// <summary>What FIS's own categories leave out: tag lists for each tag slot, and tags meaning nothing more specific.</summary>
 internal static class FisOverlay
 {
-    /// <summary>Taggroups split into a pair of lists filling the two tag slots; their tags appear in no other taggroup.</summary>
+    /// <summary>Taggroups split into a pair of lists, whose tags can also fill the second tag slot.</summary>
     public static readonly IReadOnlyDictionary<string, FisPair> Pairs = new Dictionary<string, FisPair>(StringComparer.Ordinal)
     {
         ["armors"] = new(
@@ -21,7 +21,7 @@ internal static class FisOverlay
             ["PowerHelm", "PowerArmL", "PowerArmR", "PowerTorso", "PowerLegL", "PowerLegR"]),
     };
 
-    /// <summary>Tags meaning "nothing more specific" in a taggroup: picking one sets aside the rest of it.</summary>
+    /// <summary>Tags meaning "nothing more specific" in a taggroup: listed first in it.</summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Generic = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
     {
         ["armors"] = ["Armor", "FullArmor", "VaultSuit"],

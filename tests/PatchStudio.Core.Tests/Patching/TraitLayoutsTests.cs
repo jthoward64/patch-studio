@@ -24,11 +24,19 @@ public sealed class TraitLayoutsTests
         var layout = new TraitChoice("Tag",
         [
             new TraitBranch("A", new TraitSection(null, [new TraitCheckboxes(null, ["c"]), new TraitRadios(null, ["r"])])),
-            new TraitBranch("B", new TraitSelect(null, ["g"], Refinement: new TraitPair(null, "Left", [new SlotOption("p", "p#2")], "Right", [new SlotOption("q", "q#2")]), Toggles: ["t"])),
-            new TraitBranch("C", new TraitSection(null, []), Default: "d"),
+            new TraitBranch("B", new TraitSelect(null, ["g"], Refinement: new TraitPair(new TraitSelect(null, ["p", "q"]), new TraitSelect(null, ["p#2"]), [new SlotOption("p", "p#2")]), Toggles: ["t"])),
         ]);
 
-        TraitLayouts.Traits(layout).ShouldBe(["c", "r", "g", "t", "p", "p#2", "q", "q#2", "d"]);
+        TraitLayouts.Traits(layout).ShouldBe(["c", "r", "g", "t", "p", "q", "p#2"]);
+    }
+
+    [Fact]
+    public void ASelectListsATraitInSeveralOfItsSectionsOnce()
+    {
+        var select = new TraitSelect("Tag", [new TraitOptions("One", ["a", "b"]), new TraitOptions("Two", ["b", "c"])]);
+
+        select.Traits.ShouldBe(["a", "b", "c"]);
+        new TraitSelect("Tag", ["a"]).Sections.ShouldHaveSingleItem().Name.ShouldBeNull();
     }
 
     [Fact]

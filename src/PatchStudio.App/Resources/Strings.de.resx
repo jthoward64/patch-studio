@@ -1686,9 +1686,6 @@
   <data name="TraitsUsedOnNone" xml:space="preserve">
     <value>Nichts in dieser Ladereihenfolge verwendet es</value>
   </data>
-  <data name="TraitsSlots" xml:space="preserve">
-    <value>Slots</value>
-  </data>
   <data name="TraitsReplaces" xml:space="preserve">
     <value>Ersetzt {0} des Plugins</value>
   </data>
@@ -1699,7 +1696,7 @@
     <value>Tauschen</value>
   </data>
   <data name="TraitsSwapTip" xml:space="preserve">
-    <value>Tauschen, welche Liste den ersten Slot füllt</value>
+    <value>Die beiden Slots tauschen</value>
   </data>
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>Vorschläge werden ermittelt: {0} von {1} Records</value>

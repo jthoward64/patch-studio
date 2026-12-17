@@ -35,7 +35,7 @@ public sealed class TraitSetHighlightTests
             new TraitSelect("Collar", ["High", "Low"]),
             new TraitSelect("Hem", ["Split", "Plain"]),
             new TraitSelect("Sleeve", ["Full", "Cap"]),
-            new TraitPair("Slots", "Outer", [new SlotOption("S1", "S1#2")], "Inner", [new SlotOption("P1", "P1#2")]),
+            new TraitPair(new TraitSelect("Outer", ["S1", "P1"]), new TraitSelect("Inner", ["S1#2", "P1#2"]), [new SlotOption("S1", "S1#2"), new SlotOption("P1", "P1#2")]),
         ]));
 
     // the Hem card's second select has no name but follows a named one
@@ -71,7 +71,7 @@ public sealed class TraitSetHighlightTests
         using var errors = BindingErrors.Capture();
         using var panel = await TraitsWindow.Show([Patcher], applied: Applied).ConfigureAwait(true);
         var window = panel.Window;
-        await Ui.Until(() => Text(window, "Inner") is { IsEffectivelyVisible: true }, "the layout on screen").ConfigureAwait(true);
+        await Ui.Until(() => window.GetVisualDescendants().OfType<FieldRow>().Any(r => r.Label == "Inner" && r.IsEffectivelyVisible), "the layout on screen").ConfigureAwait(true);
 
         Shows(Text(window, "Strapped")!, Look.Set);
         Shows(Text(window, "Buckled")!, Look.Own);
@@ -83,8 +83,8 @@ public sealed class TraitSetHighlightTests
         Shows(Label(window, "Hem"), Look.Plain);
         Dropdown(window, "Sleeve").Selected!.IsEnabled.ShouldBeFalse();
         Shows(Label(window, "Sleeve"), Look.Set);
-        Shows(Text(window, "Outer")!, Look.Own);
-        Shows(Text(window, "Inner")!, Look.Plain);
+        Shows(Label(window, "Outer"), Look.Own);
+        Shows(Label(window, "Inner"), Look.Plain);
         errors.Logged.ShouldBeEmpty();
     });
 

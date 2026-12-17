@@ -65,10 +65,6 @@ internal static class TraitTree
     public static TraitSectionViewModel? Titled(TraitsViewModel traits, string name) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitSectionViewModel>().FirstOrDefault(s => s is TraitCardViewModel or TraitBandViewModel && s.Name == name);
 
-    /// <returns>The first pair of slot dropdowns anywhere in the panel's layouts.</returns>
-    public static TraitPairViewModel? FirstPair(TraitsViewModel traits) =>
-        traits.Layouts.SelectMany(l => Nodes(l.Root)).OfType<TraitPairViewModel>().FirstOrDefault();
-
     /// <returns>The nodes whose name contains that text, anywhere in the panel's layouts.</returns>
     public static IEnumerable<TraitNodeViewModel> Named(TraitsViewModel traits, string text) =>
         traits.Layouts.SelectMany(l => Nodes(l.Root)).Where(n => n.Name?.Contains(text, StringComparison.Ordinal) == true);

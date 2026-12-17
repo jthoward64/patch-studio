@@ -69,7 +69,9 @@ internal sealed class TraitDropdownViewModel : ReactiveObject
         var kept = TraitOptionSameness.Kept(Options, options);
         CollectionSync.To(Options, kept);
         (_pick, IsEnabled, Sidecar, IsOwn) = (pick, enabled, sidecar, own);
-        Show(value is null ? null : kept[IndexOf(options, value)]);
+        var shown = value is null ? null : kept[IndexOf(options, value)];
+        // an entry in several sections stays shown in the one it was picked from
+        Show(_selected is { Key: not null } && _selected.Key == shown?.Key && kept.Exists(o => ReferenceEquals(o, _selected)) ? _selected : shown);
         return this;
     }
 

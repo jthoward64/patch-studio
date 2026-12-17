@@ -1,26 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
-using System.Text.RegularExpressions;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Layout;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>FIS's tags laid out as <see cref="FisTree"/> groups them, with <see cref="FisOverlay"/>'s pairs and generic tags.</summary>
-internal sealed partial class FisLayout
+/// <summary>FIS's tags laid out as a tab and a tag, the tags in sections as <see cref="FisTree"/> groups them.</summary>
+internal sealed class FisLayout
 {
-    private static readonly HashSet<string> PairTags = [.. FisOverlay.Pairs.Values.SelectMany(p => p.Tags)];
-
     private readonly FisConfig _config;
     private readonly FisPlacement _placement;
     private readonly HashSet<string> _reached = [with(StringComparer.Ordinal)];
 
     private FisLayout(FisConfig config, FisPlacement placement) => (_config, _placement) = (config, placement);
 
-    /// <summary>A choice of tab, with a Guess button picking the tab from the record's type, then of group; and for naming rules, tagging by configuration.</summary>
+    /// <summary>A choice of tab, with a Guess button picking the tab from the record's type, then of tag; and for naming rules, tagging by configuration.</summary>
     /// <param name="config">FIS as installed.</param>
     /// <param name="placement">Where each tag shows.</param>
     /// <param name="packs">Whether mods ship Complex Sorter rules, which naming rules can be tagged by.</param>
@@ -40,26 +36,26 @@ internal sealed partial class FisLayout
     {
         var branches = new List<TraitBranch>();
         var byCategory = new Dictionary<string, string>(StringComparer.Ordinal);
+        var all = new List<TraitOptions>();
         foreach (var tab in FisTree.Tabs)
         {
-            var addons = _placement.Addons.Where(a => ReferenceEquals(_placement.Tab(a), tab)).ToList();
-            var groups = tab.Nodes.Select(n => Node(n, addons)).OfType<TraitBranch>().ToList();
-            if (!tab.Nodes.SelectMany(n => n.All).Any(n => n.Addons))
+            var badges = new List<TraitOptions>();
+            var sections = Sections(tab, badges);
+            if (sections.Count == 0)
             {
-                groups.AddRange(addons.Select(a => Group(a.Id, [])).OfType<TraitBranch>());
+                continue;
             }
-            if (tab.Category is null && Unlisted() is { } unlisted)
+            if (tab.Category is { } category)
             {
-                groups.Add(unlisted);
+                byCategory[category] = tab.Name;
             }
-            if (Choice(Strings.NodeGroup, groups, true) is ({ } content, var preset))
-            {
-                if (tab.Category is { } category)
-                {
-                    byCategory[category] = tab.Name;
-                }
-                branches.Add(new TraitBranch(tab.Name, content, Icon(tab.Category is { } c ? _config.Categories.IconTag(c) : null), preset));
-            }
+            all.AddRange(sections.Select(s => s with { Name = Punctuation.Qualified(s.Name!, tab.Name) }));
+            branches.Add(new TraitBranch(tab.Name, Content(sections, badges), Icon(tab.Category is { } c ? _config.Categories.IconTag(c) : null)));
+        }
+        // last, so a record's tag shows under its own tab first
+        if (branches.Count > 1)
+        {
+            branches.Add(new TraitBranch(Strings.NodeAll, new TraitSelect(Strings.NodeTag, all)));
         }
         var guess = new TraitSidecar(
             Strings.GuessLabel,
@@ -68,137 +64,69 @@ internal sealed partial class FisLayout
         return new TraitChoice(Strings.NodeTab, branches, guess);
     }
 
-    private TraitBranch? Node(FisTreeNode node, IReadOnlyList<FisTaggroup> addons)
+    // the second slot is offered where a taggroup is split into lists, for the tags of those
+    private static TraitNode Content(List<TraitOptions> sections, List<TraitOptions> badges)
     {
-        var subgroups = node.Children.Select(c => Node(c, addons)).OfType<TraitBranch>().ToList();
+        var tag = new TraitSelect(Strings.NodeTag, sections);
+        return badges.Count == 0
+            ? tag
+            : new TraitPair(
+                tag,
+                new TraitSelect(Strings.NodeSecondTag, [.. badges.Select(b => b with { Traits = [.. b.Traits.Select(t => FisSlotTrait.NameOf(t, true))] })]),
+                [.. badges.SelectMany(b => b.Traits).Distinct().Select(t => new SlotOption(FisSlotTrait.NameOf(t, false), FisSlotTrait.NameOf(t, true)))]);
+    }
+
+    // sections of one name are one
+    private List<TraitOptions> Sections(FisTreeTab tab, List<TraitOptions> badges)
+    {
+        var addons = _placement.Addons.Where(a => ReferenceEquals(_placement.Tab(a), tab)).ToList();
+        var sections = tab.Nodes.SelectMany(n => Node(n, null, addons, badges)).ToList();
+        if (!tab.Nodes.SelectMany(n => n.All).Any(n => n.Addons))
+        {
+            sections.AddRange(Groups(addons, null));
+        }
+        if (tab.Category is null)
+        {
+            sections.Add(new TraitOptions(Strings.NodeUnlisted, [.. _config.Tags.All.Select(t => t.Keyword).Where(t => !_reached.Contains(t))]));
+        }
+        return [.. sections.Where(s => s.Traits.Count > 0).GroupBy(s => s.Name).Select(g => new TraitOptions(g.Key, [.. g.SelectMany(s => s.Traits).Distinct()]))];
+    }
+
+    // a group's own tags with the generic ones first, the lists it is split into, then its subgroups
+    private List<TraitOptions> Node(FisTreeNode node, string? under, IReadOnlyList<FisTaggroup> addons, List<TraitOptions> badges)
+    {
+        var name = Under(under, node.Name);
+        var split = node.Groups.Select(FisOverlay.Pairs.GetValueOrDefault).FirstOrDefault(p => p is not null);
+        var generic = node.Groups.Select(FisOverlay.Generic.GetValueOrDefault).FirstOrDefault(g => g is not null) ?? [];
+        var tags = Defined(_placement.Tags(node).Where(t => split?.Tags.Contains(t) != true));
+        List<TraitOptions> sections = [new(name, [.. generic.Where(tags.Contains), .. tags.Except(generic)])];
+        if (split is not null)
+        {
+            List<TraitOptions> lists = [new(Under(name, split.FirstName), Defined(split.First)), new(Under(name, split.SecondName), Defined(split.Second))];
+            sections.AddRange(lists);
+            badges.AddRange(lists.Where(l => l.Traits.Count > 0));
+        }
+        sections.AddRange(node.Children.SelectMany(c => Node(c, name, addons, badges)));
         if (node.Addons)
         {
-            subgroups.AddRange(addons.Select(a => Group(a.Id, [])).OfType<TraitBranch>());
+            sections.AddRange(Groups(addons, name));
         }
-        var icon = node.Groups.Select(id => _config.Categories.Group(id)?.IconTag).FirstOrDefault(t => t is not null);
-        return Branch(node.Name, Icon(icon), _placement.Tags(node), node.Groups, subgroups);
+        return sections;
     }
 
-    // an addon's taggroup, with the taggroups it holds as its subgroups
-    private TraitBranch? Group(string id, HashSet<string> seen)
-    {
-        if (!seen.Add(id) || _config.Categories.Group(id) is not { } group)
-        {
-            return null;
-        }
-        var subgroups = group.Groups.Select(g => Group(g, seen)).OfType<TraitBranch>().ToList();
-        return Branch(_config.Names.Text(group.Name ?? id), Icon(group.IconTag), group.Tags, [group.Id], subgroups);
-    }
-
-    // a group's generic tag as the default, its other tags, a pair, and its subgroups under it
-    private TraitBranch? Branch(string name, PreviewIcon? icon, IEnumerable<string> listed, IReadOnlyList<string> groups, List<TraitBranch> children)
-    {
-        var pair = groups.Select(FisOverlay.Pairs.GetValueOrDefault).FirstOrDefault(p => p is not null);
-        var tags = Defined(listed.Where(t => pair is not null ? !pair.Tags.Contains(t) : !PairTags.Contains(t))).ToList();
-        var generic = groups.Select(FisOverlay.Generic.GetValueOrDefault).FirstOrDefault(g => g is not null)?.Where(tags.Contains).ToList() ?? [];
-        var rest = tags.Except(generic).ToList();
-
-        // generic tags after the first are subgroups of their own; so are a pair group's tags outside the pair
-        var subgroups = generic.Skip(1).Select(t => new TraitBranch(Spaced(t), new TraitSection(null, []), FisIcons.For(t, _config), t)).ToList();
-        TraitNode? own;
-        if (pair is not null)
-        {
-            own = new TraitPair(null, pair.FirstName, Options(pair.First), pair.SecondName, Options(pair.Second));
-            if (rest.Count > 0)
-            {
-                subgroups.Add(Tags(Strings.NodeOther, rest));
-            }
-            if (subgroups.Count > 0)
-            {
-                subgroups.Insert(0, new TraitBranch(Strings.FormatNodePair(pair.FirstName, pair.SecondName), own));
-                own = null;
-            }
-        }
-        else
-        {
-            own = rest.Count > 0 ? new TraitSelect(Strings.NodeTag, rest) : null;
-            if (own is not null && subgroups.Count > 0)
-            {
-                subgroups.Insert(0, Tags(Strings.NodeSpecific, rest));
-                own = null;
-            }
-        }
-        subgroups.AddRange(children);
-        var preset = generic.FirstOrDefault() ?? (own is TraitSelect && rest is [var only] && subgroups.Count == 0 ? only : null);
-        var (choice, lifted) = Choice(Strings.NodeSubgroup, subgroups, own is null && preset is null);
-        preset ??= lifted;
-        var content = Content([.. own is null ? [] : new[] { own }, .. choice is null ? Array.Empty<TraitNode>() : [choice]]);
-        if (content is null && preset is null)
-        {
-            return null;
-        }
-        return new TraitBranch(name, content ?? new TraitSection(null, []), icon, preset);
-    }
-
-    // a choice of one branch is just that branch's content; a lone tag's default is handed to the enclosing branch when it may take one
-    private static (TraitNode? Content, string? Default) Choice(string name, List<TraitBranch> branches, bool lift)
-    {
-        if (branches.Count == 0)
-        {
-            return (null, null);
-        }
-        if (branches is [var only] && (only.Default is null || (lift && TraitLayouts.Traits(only.Content).All(t => t == only.Default))))
-        {
-            return (only.Content, only.Default);
-        }
-        var unique = new List<TraitBranch>();
-        foreach (var branch in branches)
-        {
-            unique.Add(branch with { Name = Unique(branch.Name, unique) });
-        }
-        return (new TraitChoice(name, unique), null);
-    }
-
-    // a lone tag is the branch's default, applied by choosing it
-    private static TraitBranch Tags(string name, List<string> tags) => new(name, new TraitSelect(Strings.NodeTag, tags), Default: tags is [var only] ? only : null);
-
-    private static TraitNode? Content(List<TraitNode> parts) => parts switch
-    {
-        [] => null,
-        [var one] => one,
-        _ => new TraitSection(null, parts),
-    };
-
-    private List<SlotOption> Options(IEnumerable<string> tags) =>
-        [.. Defined(tags).Select(t => new SlotOption(FisSlotTrait.NameOf(t, false), FisSlotTrait.NameOf(t, true)))];
-
-    // every tag FallUI knows that no group reached
-    private TraitBranch? Unlisted()
-    {
-        var unlisted = _config.Tags.All.Select(t => t.Keyword).Where(t => !_reached.Contains(t)).ToList();
-        return unlisted.Count > 0 ? Tags(Strings.NodeUnlisted, unlisted) : null;
-    }
+    // addons' taggroups, each with the taggroups it holds
+    private IEnumerable<TraitOptions> Groups(IEnumerable<FisTaggroup> addons, string? under) =>
+        addons.SelectMany(_placement.Within).Select(g => new TraitOptions(Under(under, _config.Names.Text(g.Name ?? g.Id)), Defined(g.Tags)));
 
     private PreviewIcon? Icon(string? tag) => tag is null ? null : FisIcons.For(tag, _config);
 
     // tags FallUI knows, recorded as reached as they are laid out
-    private IEnumerable<string> Defined(IEnumerable<string> tags)
+    private List<string> Defined(IEnumerable<string> tags)
     {
-        foreach (var tag in tags.Where(t => _config.Tags.Get(t) is not null))
-        {
-            _reached.Add(tag);
-            yield return tag;
-        }
+        List<string> defined = [.. tags.Where(t => _config.Tags.Get(t) is not null).Distinct(StringComparer.Ordinal)];
+        _reached.UnionWith(defined);
+        return defined;
     }
 
-    private static string Unique(string name, List<TraitBranch> branches)
-    {
-        var unique = name;
-        for (var i = 2; branches.Any(b => b.Name == unique); i++)
-        {
-            unique = Punctuation.Qualified(name, i.ToString(CultureInfo.CurrentCulture));
-        }
-        return unique;
-    }
-
-    // "FullArmor" as "Full Armor"
-    private static string Spaced(string tag) => Words().Replace(tag, " $1");
-
-    [GeneratedRegex("(?<=[a-z])([A-Z])")]
-    private static partial Regex Words();
+    private static string Under(string? group, string name) => group is null ? name : Strings.FormatNodeUnder(group, name);
 }

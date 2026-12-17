@@ -31,8 +31,9 @@ Where there are too many Traits to show as tick boxes, you get a list of the one
 
 Some patchers nest their choices, showing more controls depending on what you pick. FallUI Item Sorter, for example,
 asks for a **Tab** first and then narrows down to a **Tag**. Its **Guess** button picks the tab for you from the item.
-Where an item can take two tags in either order, you will see two drop-downs side by side with a **Swap** button between
-them to change which one comes first.
+The tags are listed in sections, and you can type the name of a section as well as a tag to search for it. Where an item
+can take two tags in either order, you will see a **Second tag** drop-down under the first, with a **Swap** button beside
+it to change which one comes first.
 
 > [!TIP]
 > A Trait which comes from your load order cannot be unticked, as PatchStudio has nothing of its own to take away. Where

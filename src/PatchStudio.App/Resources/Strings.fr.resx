@@ -1701,9 +1701,6 @@
   <data name="TraitsUsedOnNone" xml:space="preserve">
     <value>Rien dans cet ordre de chargement ne l'utilise</value>
   </data>
-  <data name="TraitsSlots" xml:space="preserve">
-    <value>Emplacements</value>
-  </data>
   <data name="TraitsReplaces" xml:space="preserve">
     <value>Remplace {0} du plugin</value>
   </data>
@@ -1714,7 +1711,7 @@
     <value>Échanger</value>
   </data>
   <data name="TraitsSwapTip" xml:space="preserve">
-    <value>Échange la liste qui remplit le premier emplacement</value>
+    <value>Échange les deux emplacements</value>
   </data>
   <data name="ApplyingSuggestions" xml:space="preserve">
     <value>Calcul des suggestions : {0} enregistrements sur {1}</value>

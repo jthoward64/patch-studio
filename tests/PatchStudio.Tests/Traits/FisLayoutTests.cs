@@ -24,7 +24,7 @@ namespace PatchStudio.Tests.Traits;
 public sealed class FisLayoutTests
 {
     [Fact]
-    public Task GuessingTheTabThenPickingAGroupAppliesItsTagAndUndoClearsTheGroupButKeepsTheTab() => Headless.Run(async () =>
+    public Task GuessingTheTabThenPickingATagAppliesItAndUndoClearsTheTagButKeepsTheTab() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
         using var project = ProjectSetup.Open(FisModlist(tree, "Field Coat"));
@@ -32,48 +32,44 @@ public sealed class FisLayoutTests
         ProjectSetup.Select(project, project.Records!.Rows.Single());
         await Ui.Until(() => TraitTree.Choice(project.Traits!, "Tab") is not null, "FIS's tab choice").ConfigureAwait(true);
         var tab = TraitTree.Choice(project.Traits!, "Tab")!;
-        tab.Dropdown.Options.Select(o => o.Label).ShouldBe(["None", "Weapons", "Apparel"]);
+        tab.Dropdown.Options.Select(o => o.Label).ShouldBe(["None", "Weapons", "Apparel", "All"]);
+        TraitTree.SelectNamed(project.Traits!, "Tag").ShouldBeNull();
 
         await tab.Dropdown.Sidecar!.Pick.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => Picked(project, "Group") is not null, "the guessed tab's groups").ConfigureAwait(true);
-        Picked(project, "Tab").ShouldBe("Apparel");
+        await Ui.Until(() => Tag(project) is not null, "the guessed tab's tags").ConfigureAwait(true);
+        PickedTab(project).ShouldBe("Apparel");
         project.IsDirty.ShouldBeFalse();
-        var group = TraitTree.Choice(project.Traits!, "Group")!.Dropdown;
-        group.Selected = group.Options.Single(o => o.Label == "Armor");
-        await Ui.Until(() => project.IsDirty, "the group's tag to be applied").ConfigureAwait(true);
+        Tag(project)!.Options.Select(o => (o.Section, o.Label)).ShouldBe(
+            [(null, "None"), ("Armor", "[Armor]"), ("Armor", "[VaultSuit]"), ("Armor: Sets", "[SetLeather]"), ("Armor: Parts", "[LegL]")]);
+        Pick(Tag(project)!, "[Armor]");
+        await Ui.Until(() => project.IsDirty, "the tag to be applied").ConfigureAwait(true);
 
-        project.Project.Actions(TestOrder.Plain).ShouldBe([Actions.Applied("fis:Armor", project.Records.Rows.Single().Record.FormKey)], Actions.Comparer);
-        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldContain(new Edit(project.Records.Rows.Single().Record.FormKey, new AddNameTag(NameTagPosition.Prefix, "[Armor]")));
-        await Ui.Until(() => Picked(project, "Tab") == "Apparel" && Picked(project, "Group") == "Armor", "the picks to show the record's tag").ConfigureAwait(true);
+        var record = project.Records.Rows.Single().Record.FormKey;
+        project.Project.Actions(TestOrder.Plain).ShouldBe([Actions.Applied("fis:Armor", record)], Actions.Comparer);
+        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldContain(new Edit(record, new AddNameTag(NameTagPosition.Prefix, "[Armor]")));
+        await Ui.Until(() => PickedTab(project) == "Apparel" && Tag(project)?.Selected?.Label == "[Armor]", "the picks to show the record's tag").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the tag to be undone").ConfigureAwait(true);
         project.Session.Replay.Edits.ShouldBeEmpty();
-        await Ui.Until(() => Picked(project, "Group") == "None", "the group to show the record has no tag", () => $"group {Picked(project, "Group")}").ConfigureAwait(true);
-        Picked(project, "Tab").ShouldBe("Apparel");
+        await Ui.Until(() => Tag(project)?.Selected?.Label == "None", "the record to show no tag", () => $"tag {Tag(project)?.Selected?.Label}").ConfigureAwait(true);
+        PickedTab(project).ShouldBe("Apparel");
     });
 
     [Fact]
-    public Task PickingATabOfOneTagAppliesItAndShowsItAloneInADisabledDropdown() => Headless.Run(async () =>
+    public Task ATagPickedFromAnotherTabThanItsOwnStaysShownThere() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
         using var project = ProjectSetup.Open(FisModlist(tree, "Field Coat"));
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, project.Records!.Rows.Single());
 
-        await Pick(project, "Tab", "Weapons").ConfigureAwait(true);
-        await Ui.Until(() => project.IsDirty && TraitTree.Select(project.Traits!, "[Pistol]")?.Selected?.Label == "[Pistol]", "the tab's one tag to be applied and shown").ConfigureAwait(true);
+        await PickTab(project, "All").ConfigureAwait(true);
+        await Ui.Until(() => Tag(project) is not null, "every tag").ConfigureAwait(true);
+        Tag(project)!.Options.Select(o => o.Section).Distinct().ShouldBe([null, "Pistols (Weapons)", "Armor (Apparel)", "Armor: Sets (Apparel)", "Armor: Parts (Apparel)"]);
+        Pick(Tag(project)!, "[LegL]");
+        await Ui.Until(() => project.IsDirty && Tags(project).Count == 1 && !project.Busy!.Working && !project.Traits!.Working, "the tag to be applied").ConfigureAwait(true);
 
-        var record = project.Records.Rows.Single().Record.FormKey;
-        project.Project.Actions(TestOrder.Plain).ShouldBe([Actions.Applied("fis:Pistol", record)], Actions.Comparer);
-        project.Session!.Replay.Edits.Select(e => e.Edit).ShouldContain(new Edit(record, new AddNameTag(NameTagPosition.Prefix, "[Pistol]")));
-        TraitTree.Choice(project.Traits!, "Group").ShouldBeNull();
-        var tag = TraitTree.Select(project.Traits!, "[Pistol]")!;
-        tag.IsEnabled.ShouldBeFalse();
-        tag.Options.Select(o => o.Label).ShouldBe(["None", "[Pistol]"]);
-
-        await project.Undo.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => !project.IsDirty, "the tag to be undone").ConfigureAwait(true);
-        project.Session.Replay.Edits.ShouldBeEmpty();
+        (PickedTab(project), Tag(project)!.Selected!.Label).ShouldBe(("All", "[LegL]"));
     });
 
     [Fact]
@@ -94,20 +90,23 @@ public sealed class FisLayoutTests
 
         ProjectSetup.Select(project, project.Records.Rows.Single());
 
-        await Ui.Until(() => Picked(project, "Tab") == "Ammo", "the tag under the Ammo tab", () => $"tab {Picked(project, "Tab")}").ConfigureAwait(true);
+        await Ui.Until(() => PickedTab(project) == "Ammo", "the tag under the Ammo tab", () => $"tab {PickedTab(project)}").ConfigureAwait(true);
     });
 
     [Fact]
-    public Task APairsLeftListLeadsTheNameAndSwapExchangesThem() => Headless.Run(async () =>
+    public Task TheSecondTagFollowsTheFirstInTheNameAndSwapExchangesThem() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
         using var project = ProjectSetup.Open(FisModlist(tree, "Field Coat"));
         await HoldBothSlots(project).ConfigureAwait(true);
 
-        // FallUI reads only the first tag in a name, so the left list's tag leads
-        Tags(project).ShouldBe(["[LegL]", "[SetLeather]"]);
-        await Pair(project).Swap.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => Pair(project).Left?.Name == "Sets" && Tags(project).SequenceEqual(["[SetLeather]", "[LegL]"]), "the slots to swap", () => string.Join(" ", Tags(project))).ConfigureAwait(true);
+        Tags(project).ShouldBe(["[SetLeather]", "[LegL]"]);
+        (Tag(project)!.Selected!.Label, Second(project)!.Selected!.Label).ShouldBe(("[SetLeather]", "[LegL]"));
+        await Second(project)!.Sidecar!.Pick.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(
+            () => Tags(project).SequenceEqual(["[LegL]", "[SetLeather]"]) && Tag(project)!.Selected!.Label == "[LegL]" && Second(project)!.Selected!.Label == "[SetLeather]",
+            "the slots to swap",
+            () => string.Join(" ", Tags(project))).ConfigureAwait(true);
     });
 
     [Fact]
@@ -116,17 +115,16 @@ public sealed class FisLayoutTests
         using var tree = new TempTree();
         using var project = ProjectSetup.Open(FisModlist(tree, "Field Coat"));
         await HoldBothSlots(project).ConfigureAwait(true);
-        Tags(project).ShouldBe(["[LegL]", "[SetLeather]"]);
-        var pair = Pair(project);
+        var (second, swap) = (Second(project)!, (ICommand)Second(project)!.Sidecar!.Pick);
 
         await AtRelease.Run(
             project,
-            () => pair.Second.Selected = pair.Second.Options.Single(o => o.Label == "None"),
+            () => Pick(second, "None"),
             () =>
             {
-                if (((ICommand)pair.Swap).CanExecute(null))
+                if (swap.CanExecute(null))
                 {
-                    ((ICommand)pair.Swap).Execute(null);
+                    swap.Execute(null);
                 }
             }).ConfigureAwait(true);
 
@@ -146,49 +144,50 @@ public sealed class FisLayoutTests
             .. window.GetVisualDescendants().OfType<SearchComboBox>().Where(c => c.IsEffectivelyVisible && c.DataContext is TraitDropdownViewModel)
                 .Select(ControlAutomationPeer.CreatePeerForElement),
         ];
-        await Ui.Until(() => Dropdowns().Count >= 5, "the choices and the pair on screen", () => $"{Dropdowns().Count} shown").ConfigureAwait(true);
+        await Ui.Until(() => Dropdowns().Count >= 3, "the tab and both tags on screen", () => $"{Dropdowns().Count} shown").ConfigureAwait(true);
 
         Dropdowns().ShouldAllBe(p => p.GetAutomationControlType() == AutomationControlType.ComboBox);
-        Dropdowns().Select(p => p.GetName()).ShouldBe(["Tab", "Group", "Subgroup", "Parts", "Sets"], ignoreOrder: true);
+        Dropdowns().Select(p => p.GetName()).ShouldBe(["Tab", "Tag", "Second tag"]);
         var names = window.GetVisualDescendants().OfType<SearchComboBox>().Where(c => c.IsEffectivelyVisible).Select(c => (c, ControlAutomationPeer.CreatePeerForElement(c).GetName())).ToList();
         names.Where(n => string.IsNullOrEmpty(n.Item2)).Select(n => n.c.DataContext?.GetType().Name).ShouldBeEmpty();
         window.Close();
     });
 
-    // the armor tagged from both lists, the second list's tag first
+    // the armor with a set's tag and a part's after it
     private static async Task HoldBothSlots(ProjectViewModel project)
     {
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
         ProjectSetup.Select(project, project.Records!.Rows.Single());
-        await Pick(project, "Tab", "Apparel").ConfigureAwait(true);
-        await Pick(project, "Group", "Armor").ConfigureAwait(true);
-        await Ui.Until(() => project.IsDirty, "the group's tag").ConfigureAwait(true);
-        await Pick(project, "Subgroup", "Sets & Parts").ConfigureAwait(true);
-        await Ui.Until(() => TraitTree.FirstPair(project.Traits!) is not null, "the pair").ConfigureAwait(true);
-        (Pair(project).Left?.Name, Pair(project).Right?.Name).ShouldBe(("Sets", "Parts"));
-        Pair(project).Second.Selected = Pair(project).Second.Options.Single(o => o.Label == "[LegL]");
-        await Ui.Until(() => Pair(project).Left?.Name == "Parts", "the list picked first to take the first slot").ConfigureAwait(true);
-        Pair(project).First.Selected = Pair(project).First.Options.Single(o => o.Label == "[SetLeather]");
+        await PickTab(project, "Apparel").ConfigureAwait(true);
+        await Ui.Until(() => Second(project) is not null, "both tags").ConfigureAwait(true);
+        Second(project)!.IsEnabled.ShouldBeFalse();
+        Pick(Tag(project)!, "[SetLeather]");
+        await Ui.Until(() => Second(project)!.IsEnabled, "the second tag to open up").ConfigureAwait(true);
+        ((ICommand)Second(project)!.Sidecar!.Pick).CanExecute(null).ShouldBeFalse();
+        Pick(Second(project)!, "[LegL]");
         await Ui.Until(
-            () => Tags(project).Count == 2 && !project.Busy!.Working && !project.Traits!.Working && ((ICommand)Pair(project).Swap).CanExecute(null),
-            "the pair to show both slots' tags",
+            () => Tags(project).Count == 2 && !project.Busy!.Working && !project.Traits!.Working && ((ICommand)Second(project)!.Sidecar!.Pick).CanExecute(null),
+            "both slots' tags to show",
             () => string.Join(" ", Tags(project))).ConfigureAwait(true);
     }
 
-    private static ViewModels.Traits.Layout.TraitPairViewModel Pair(ProjectViewModel project) => TraitTree.FirstPair(project.Traits!)!;
+    private static TraitDropdownViewModel? Tag(ProjectViewModel project) => TraitTree.SelectNamed(project.Traits!, "Tag")?.Dropdown;
+
+    private static TraitDropdownViewModel? Second(ProjectViewModel project) => TraitTree.SelectNamed(project.Traits!, "Second tag")?.Dropdown;
 
     // the prefix tags the project gives the armor, in the order they are written
     private static List<string> Tags(ProjectViewModel project) =>
         [.. project.Session!.Replay.Edits.Select(e => e.Edit.Change).OfType<AddNameTag>().Select(t => t.Text)];
 
-    private static async Task Pick(ProjectViewModel project, string choice, string label)
+    private static async Task PickTab(ProjectViewModel project, string label)
     {
-        await Ui.Until(() => TraitTree.Choice(project.Traits!, choice) is not null, $"the {choice} choice").ConfigureAwait(true);
-        var dropdown = TraitTree.Choice(project.Traits!, choice)!.Dropdown;
-        dropdown.Selected = dropdown.Options.Single(o => o.Label == label);
+        await Ui.Until(() => TraitTree.Choice(project.Traits!, "Tab") is not null, "the tab choice").ConfigureAwait(true);
+        Pick(TraitTree.Choice(project.Traits!, "Tab")!.Dropdown, label);
     }
 
-    private static string? Picked(ProjectViewModel project, string choice) => TraitTree.Choice(project.Traits!, choice)?.Dropdown.Selected?.Label;
+    private static void Pick(TraitDropdownViewModel dropdown, string label) => dropdown.Selected = dropdown.Options.Single(o => o.Label == label);
+
+    private static string? PickedTab(ProjectViewModel project) => TraitTree.Choice(project.Traits!, "Tab")?.Dropdown.Selected?.Label;
 
     // a Fallout 4 game folder with FIS's tag configuration and one untagged armor
     private static Modlist FisModlist(TempTree tree, string armorName)

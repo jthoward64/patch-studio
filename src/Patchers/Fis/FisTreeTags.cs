@@ -5,7 +5,10 @@ using System.Text.RegularExpressions;
 
 namespace PatchStudio.Patchers.Fis;
 
-/// <summary>Where the FIS picker shows tags in no taggroup: ones addons define, and ones only other addons file.</summary>
+/// <summary>
+/// Where the FIS picker shows tags in no taggroup, ones addons define and ones only other addons file; and as <c>Also</c>,
+/// tags that fit a group beside the one FIS files them in.
+/// </summary>
 internal static partial class FisTreeTags
 {
     public static readonly Func<string, bool> Pistols = In("SPLS", "BPLS", "RVR", "Nailgun");
@@ -67,7 +70,8 @@ internal static partial class FisTreeTags
     public static readonly Func<string, bool> Quests = In(
         "Brotherhood", "Minutemen", "Institute", "Railroad", "VaultTec", "Companion", "Quest", "MainQuest", "DiamondCity", "Goodneighbor", "Cabot", "Robot",
         "FarHarbor", "Acadia", "Atom", "Harbor", "NukaWorld", "Raid", "Vault4", "Storyteller", "Military", "GRS", "MrJC", "SS2Leader", "MAXGoggle",
-        "MAXSmile", "GFH", "Ghoul", "BOG");
+        "MAXSmile", "GFH", "Ghoul", "BOG",
+        "Enclave", "TheLaw");
 
     public static readonly Func<string, bool> Locations = In("Skylane", "Camper", "RedRocket");
 
@@ -81,6 +85,56 @@ internal static partial class FisTreeTags
     public static readonly Func<string, bool> Flags = In("CA", "CN", "DE", "Enc", "FR", "IT", "KZ", "N7", "RU", "UA", "USA", "USSR", "UZ", "VE");
 
     public static readonly Func<string, bool> StoryWealth = In("SW");
+
+    public static readonly Func<string, bool> AlsoFist = In("MetalGlove");
+
+    public static readonly Func<string, bool> AlsoBlade = In("LaserSword", "PlasmaKatana");
+
+    public static readonly Func<string, bool> AlsoPistols = In("LaserPistol", "PlasmaPistol", "InstitutePistol", "RadiumPistol", "ZapPistol", "AlienGun");
+
+    public static readonly Func<string, bool> AlsoShotguns = In("HeavyShotgun", "GaussShotgun");
+
+    public static readonly Func<string, bool> AlsoRifles = In(
+        "LaserRifle", "PlasmaRifle", "GaussRifle", "InstituteRifle", "RadiumRifle", "EnergyRifle", "ZapRifle", "LaserMusket");
+
+    public static readonly Func<string, bool> AlsoHeavy = In("Cryo", "HarpoonGun", "SolarCannon", "BFG");
+
+    public static readonly Func<string, bool> AlsoEnergy = In(
+        "Tesla", "TeslaCannon", "GatlingLaser", "GatlingPlasma", "AlienAtomizer", "AlienDisintegrator", "ProtoGauss", "SolarCannon", "LaserSword", "PlasmaKatana");
+
+    public static readonly Func<string, bool> AlsoHeadwear = t => t.StartsWith("Hg", StringComparison.Ordinal) || t is "Headband" or "Helmet" or "FullHelmet";
+
+    public static readonly Func<string, bool> AlsoAccessories = In("Pack", "PackLow", "Pouch", "Jetpack");
+
+    public static readonly Func<string, bool> AlsoUnderarmor = In("UnderBOS", "VaultOutfit");
+
+    public static readonly Func<string, bool> AlsoGearSets = In("Enclave");
+
+    public static readonly Func<string, bool> AlsoMedicine = In("MedRobot");
+
+    public static readonly Func<string, bool> AlsoChems = In("StealthBoy");
+
+    public static readonly Func<string, bool> AlsoRawFood = In("Meat", "Vegetables", "Leaf", "Shroom");
+
+    public static readonly Func<string, bool> AlsoDrinks = In("Water", "Water2");
+
+    public static readonly Func<string, bool> AlsoValuables = In("Locket", "PocketWatch", "Dogtags");
+
+    public static readonly Func<string, bool> AlsoToys = t => t.StartsWith("Toy", StringComparison.Ordinal) || t is "PoolBall" or "BowlingBall" or "Gnome";
+
+    public static readonly Func<string, bool> AlsoBoardgames = In("Boardgame", "Chess", "Card", "TradeCard", "Postcard");
+
+    public static readonly Func<string, bool> AlsoDevices = In("Pipboy", "Lockpick");
+
+    public static readonly Func<string, bool> AlsoQuestItems = In("MainQuest");
+
+    public static readonly Func<string, bool> AlsoAmmoEnergy = In("Fire", "Energy", "Cryo", "Plasma", "Gamma", "Gauss", "Atom2");
+
+    public static readonly Func<string, bool> AlsoAmmoOther = In("SyringerDart", "Biohazard");
+
+    public static readonly Func<string, bool> AlsoLocations = In("DiamondCity", "Goodneighbor", "FarHarbor", "Acadia", "Harbor", "NukaWorld");
+
+    public static readonly Func<string, bool> AlsoRadio = In("Military", "SettingsRadio");
 
     private static Func<string, bool> In(params string[] tags)
     {

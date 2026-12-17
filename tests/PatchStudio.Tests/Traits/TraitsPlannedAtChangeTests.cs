@@ -40,13 +40,16 @@ public sealed class TraitsPlannedAtChangeTests
     });
 
     [Fact]
-    public Task AChoiceSetToNoneAsItsBranchIsShownTakesTheBranchsDefaultOff() => Headless.Run(async () =>
+    public Task AChoiceSetToNoneAsAPickUnderItIsShownTakesThePickOff() => Headless.Run(async () =>
     {
         using var game = Game();
         using var project = await Open(game).ConfigureAwait(true);
         var choice = TraitTree.Choice(project.Traits!, "Style")!.Dropdown;
 
-        await AtRelease.Run(project, () => choice.Selected = choice.Options.Single(o => o.Label == "Lined"), () => choice.Selected = choice.Options.Single(o => o.Label == "None"))
+        choice.Selected = choice.Options.Single(o => o.Label == "Lined");
+        var lining = TraitTree.SelectNamed(project.Traits!, "Lining")!.Dropdown;
+
+        await AtRelease.Run(project, () => lining.Selected = lining.Options.Single(o => o.Label == "lined"), () => choice.Selected = choice.Options.Single(o => o.Label == "None"))
             .ConfigureAwait(true);
 
         Applied(project).ShouldNotContain("p:lined");
@@ -82,7 +85,7 @@ public sealed class TraitsPlannedAtChangeTests
             [
                 new TraitSelect("Fit", ["snug", "loose"]),
                 new TraitCheckboxes("Extras", ["padded"]),
-                new TraitChoice("Style", [new TraitBranch("Lined", new TraitSection(null, []), Default: "lined")]),
+                new TraitChoice("Style", [new TraitBranch("Lined", new TraitSelect("Lining", ["lined"]))]),
             ]));
         var project = ProjectSetup.Open(game.Write(), patchers: [patcher]);
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);

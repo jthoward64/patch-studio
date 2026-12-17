@@ -48,7 +48,7 @@ internal sealed class TraitNodeBuilder(
         var listed = Traits(layout);
         _unlisted = [.. states.Values.Where(s => s.Trait.Patcher.Id == patcher.Id && !s.PresentOnNone && !listed.Contains(s.Trait.QualifiedName))];
         cache.Layout.Missing = Missing(layout);
-        var root = Build(layout, patcher.Id, true, null, false, cache.Layout.Missing is not null);
+        var root = Build(layout, patcher.Id, true, false, cache.Layout.Missing is not null);
         return root is null || HasCard(layout) ? root : Node(patcher.Id + "#card", null, () => new TraitCardViewModel(null)).Update([root]);
     }
 
@@ -60,23 +60,22 @@ internal sealed class TraitNodeBuilder(
         _ => false,
     };
 
-    // fallback: the nearest enclosing branch default, applied when a dropdown under it is cleared; nested: under a named section or a choice;
-    // covered: a heading above already says the mod its Traits need is missing
-    private TraitNodeViewModel? Build(TraitNode node, string path, bool enabled, TraitState? fallback, bool nested, bool covered) => node switch
+    // nested: under a named section or a choice; covered: a heading above already says the mod its Traits need is missing
+    private TraitNodeViewModel? Build(TraitNode node, string path, bool enabled, bool nested, bool covered) => node switch
     {
-        TraitSection section => Section(section, path, enabled, fallback, nested, covered),
+        TraitSection section => Section(section, path, enabled, nested, covered),
         TraitCheckboxes checkboxes => Checks(checkboxes, checkboxes.Traits, false, path, nested, covered),
         TraitRadios radios => Checks(radios, radios.Traits, true, path, nested, covered),
         TraitList list => List(list, path, covered),
-        TraitSelect select => Select(select, path, enabled, fallback, covered),
-        TraitPair pair => Pair(pair, path, enabled, fallback),
-        TraitChoice choice => Choice(choice, path, enabled, fallback, covered),
+        TraitSelect select => Select(select, path, enabled, covered),
+        TraitPair pair => Pair(pair, path, enabled, covered),
+        TraitChoice choice => Choice(choice, path, enabled, covered),
     };
 
-    private TraitSectionViewModel? Section(TraitSection section, string path, bool enabled, TraitState? fallback, bool nested, bool covered)
+    private TraitSectionViewModel? Section(TraitSection section, string path, bool enabled, bool nested, bool covered)
     {
         var missing = covered || section.Name is null ? null : Missing(section);
-        var children = section.Children.Select((c, i) => Build(c, $"{path}/{i}", enabled, fallback, nested || section.Name is not null, covered || missing is not null))
+        var children = section.Children.Select((c, i) => Build(c, $"{path}/{i}", enabled, nested || section.Name is not null, covered || missing is not null))
             .OfType<TraitNodeViewModel>().ToList();
         if (children.Count == 0)
         {
@@ -104,29 +103,9 @@ internal sealed class TraitNodeBuilder(
         return node;
     }
 
-    private TraitNodeViewModel? Select(TraitSelect select, string path, bool enabled, TraitState? fallback, bool covered)
+    private TraitNodeViewModel? Select(TraitSelect select, string path, bool enabled, bool covered)
     {
-        var options = Fitting(select.Traits);
-        var on = options.FirstOrDefault(s => s.PresentOnAll);
-        var mixed = on is null && options.Any(s => !s.PresentOnNone);
-        var other = on is null && !mixed ? Other(options) : null;
-        var refinement = select.Refinement is { } r ? Build(r, path + "/r", enabled && on is null && !mixed && other is null, fallback, true, covered) : null;
-        if (options.Count == 0)
-        {
-            var alone = select.Toggles is { } t ? Checks(select, t, false, path + "/t", true, covered) : null;
-            return (alone, refinement) switch
-            {
-                (null, var only) => only,
-                (var only, null) => only,
-                var (checks, refined) => Node(path + "/s", null, () => new TraitSectionViewModel(null)).Update([checks, refined]),
-            };
-        }
-        var entries = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
-        entries.AddRange(options.Select(Entry));
-        var value = on is not null ? entries.First(e => e.Key == on.Trait.QualifiedName)
-            : mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false))
-            : other is not null ? Add(entries, new TraitOptionViewModel(null, Formats.Format(Formats.TraitsOther, other.Trait.Trait.Info.DisplayName), enabled: false))
-            : entries[0];
+        string[] names = [.. Fitting(select.Traits).Select(s => s.Trait.QualifiedName)];
         TraitSidecarViewModel? sidecar = null;
         if (select.Sidecar is { } side)
         {
@@ -138,18 +117,36 @@ internal sealed class TraitNodeBuilder(
                 }
             });
         }
+        return Select(select, path, enabled, covered, key => plan(now => key is not null ? Applying(now, key) : [.. Remove(names.Select(now.GetValueOrDefault))]), sidecar);
+    }
+
+    // pick: called with the qualified name of the Trait picked, or null for none; label: what an option shows, its Trait's name when null
+    private TraitNodeViewModel? Select(
+        TraitSelect select, string path, bool enabled, bool covered, Action<string?> pick, TraitSidecarViewModel? sidecar, Func<TraitState, string>? label = null)
+    {
+        var options = Fitting(select.Traits);
+        var on = options.FirstOrDefault(s => s.PresentOnAll);
+        var mixed = on is null && options.Any(s => !s.PresentOnNone);
+        var other = on is null && !mixed ? Other(options) : null;
+        var refinement = select.Refinement is { } r ? Build(r, path + "/r", enabled && on is null && !mixed && other is null, true, covered) : null;
+        if (options.Count == 0)
+        {
+            var alone = select.Toggles is { } t ? Checks(select, t, false, path + "/t", true, covered) : null;
+            return (alone, refinement) switch
+            {
+                (null, var only) => only,
+                (var only, null) => only,
+                var (checks, refined) => Node(path + "/s", null, () => new TraitSectionViewModel(null)).Update([checks, refined]),
+            };
+        }
+        var entries = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
+        entries.AddRange(select.Sections.SelectMany(section => Fitting(section.Traits).Select(s => Entry(s, section.Name, label?.Invoke(s)))));
+        var value = on is not null ? entries.First(e => e.Key == on.Trait.QualifiedName)
+            : mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false))
+            : other is not null ? Add(entries, new TraitOptionViewModel(null, Formats.Format(Formats.TraitsOther, other.Trait.Trait.Info.DisplayName), enabled: false))
+            : entries[0];
         var node = Node(path, select, () => new TraitSelectViewModel(select.Name));
-        string[] names = [.. options.Select(o => o.Trait.QualifiedName)];
-        var fallbackName = fallback?.Trait.QualifiedName;
-        node.Dropdown.Update(
-            entries,
-            value,
-            e => plan(now => e.Key is { } key ? Applying(now, key)
-                : fallbackName is not null ? Applying(now, fallbackName)
-                : [.. Remove(names.Select(now.GetValueOrDefault))]),
-            enabled && !(names is [var lone] && lone == fallbackName),
-            sidecar,
-            (on ?? other) is { } held ? held.Applied > 0 : options.Any(o => o.Applied > 0));
+        node.Dropdown.Update(entries, value, e => pick(e.Key), enabled, sidecar, (on ?? other) is { } held ? held.Applied > 0 : options.Any(o => o.Applied > 0));
         node.Suggested.Show([.. options.Select(o => o.Trait.QualifiedName)], suggested);
         return node.Update(Rows(select.Toggles ?? [], covered), refinement, Warning(select.WarnOnReplace, options));
     }
@@ -181,90 +178,67 @@ internal sealed class TraitNodeBuilder(
     private TraitState? Other(List<TraitState> options) =>
         options.FirstOrDefault()?.Trait.Trait.Info.ExclusiveGroup is { } group ? _unlisted.FirstOrDefault(s => s.Trait.Trait.Info.ExclusiveGroup == group) : null;
 
-    private TraitPairViewModel? Pair(TraitPair pair, string path, bool enabled, TraitState? fallback)
+    private TraitSectionViewModel? Pair(TraitPair pair, string path, bool enabled, bool covered)
     {
-        var held = TraitPairState.Of(pair, State, fallback);
-        if (held.First.Count + held.Second.Count == 0)
+        // a pick or swap can come before the pair shows the last one, so each plans from the slots the change finds
+        void Act(Func<TraitPairState, IReadOnlyList<ProjectAction>> change) =>
+            plan(now => change(new TraitPairState(pair, name => now.GetValueOrDefault(QualifiedNames.Of(patcher.Id, name)))));
+        string? Named(TraitSelect select, string? key) => key is null ? null : select.Traits.First(t => QualifiedNames.Of(patcher.Id, t) == key);
+        var held = new TraitPairState(pair, State);
+        if (Select(pair.First, path + "/1", enabled, covered, key => Act(now => now.PickFirst(Named(pair.First, key))), null) is not { } first)
         {
             return null;
         }
-        // a pick or swap can come before the pair shows the last one, so each plans from the slots the change finds
-        void Act(Func<TraitPairState, IReadOnlyList<ProjectAction>> change) => plan(now => change(TraitPairState.Of(
-            pair, name => now.GetValueOrDefault(QualifiedNames.Of(patcher.Id, name)), fallback is null ? null : now.GetValueOrDefault(fallback.Trait.QualifiedName))));
-        // each list shows the tag every record holds from it, in whichever slot
-        void Fill(TraitDropdownViewModel dropdown, IReadOnlyList<SlotOption> options, bool secondList)
-        {
-            var entries = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
-            entries.AddRange(options.Select(o => Entry(State(o.FirstSlot)!)));
-            var value = held.Value(secondList, out var mixed);
-            var shown = mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false))
-                : value is null ? entries[0]
-                : entries.First(e => e.Key == State(value.FirstSlot)!.Trait.QualifiedName);
-            dropdown.Update(entries, shown, e =>
-            {
-                var option = options.FirstOrDefault(o => State(o.FirstSlot)!.Trait.QualifiedName == e.Key);
-                Act(now => now.Pick(secondList, option));
-            }, enabled, own: options.Any(o => State(o.FirstSlot) is { Applied: > 0 } || State(o.SecondSlot) is { Applied: > 0 }));
-        }
-        var node = Node(path, pair, () => new TraitPairViewModel(pair.Name));
-        Fill(node.First, held.First, false);
-        Fill(node.Second, held.Second, true);
-        return node.Update(pair.FirstName, pair.SecondName, held.Swapped, enabled && held.CanSwap ? () => Act(now => now.Swap()) : null);
+        // the second slot's options read as the first's do
+        var shown = pair.Options.Where(o => State(o.FirstSlot) is not null)
+            .ToDictionary(o => QualifiedNames.Of(patcher.Id, o.SecondSlot), o => State(o.FirstSlot)!.Trait.Trait.Info.DisplayName, StringComparer.Ordinal);
+        var swap = new TraitSidecarViewModel(Strings.TraitsSwap, Strings.TraitsSwapTip, () => Act(now => now.Swap()), enabled && held.CanSwap);
+        var second = Select(
+            pair.Second, path + "/2", enabled && held.HasFirst, covered, key => Act(now => now.PickSecond(Named(pair.Second, key))), swap,
+            s => shown.GetValueOrDefault(s.Trait.QualifiedName) ?? s.Trait.Trait.Info.DisplayName);
+        return Node(path, pair, () => new TraitSectionViewModel(null)).Update(second is null ? [first] : [first, second]);
     }
 
-    private TraitChoiceViewModel? Choice(TraitChoice choice, string path, bool enabled, TraitState? fallback, bool covered)
+    private TraitChoiceViewModel? Choice(TraitChoice choice, string path, bool enabled, bool covered)
     {
-        var shown = new List<(TraitBranch Branch, TraitState? Preset)>();
+        var shown = new List<TraitBranch>();
         var holders = new List<(string Name, bool Own)>();
         foreach (var branch in choice.Branches)
         {
-            var preset = branch.Default is { } name ? State(name) : null;
             var traits = Traits(branch.Content);
-            if (preset is null && !traits.Any(states.ContainsKey))
+            if (!traits.Any(states.ContainsKey))
             {
                 continue;
             }
-            shown.Add((branch, preset));
-            if (preset is { PresentOnNone: false } || traits.Any(t => states.GetValueOrDefault(t) is { PresentOnNone: false }))
+            shown.Add(branch);
+            if (traits.Any(t => states.GetValueOrDefault(t) is { PresentOnNone: false }))
             {
-                holders.Add((branch.Name, preset is { Applied: > 0 } || traits.Any(t => states.GetValueOrDefault(t) is { Applied: > 0 })));
+                holders.Add((branch.Name, traits.Any(t => states.GetValueOrDefault(t) is { Applied: > 0 })));
             }
         }
         if (shown.Count == 0)
         {
             return null;
         }
-        // what the records have sits under several branches: the one the choice's own sidecar picks for them, else the first
+        // what the records have sits under several branches: the one last chosen, else the one the choice's own sidecar picks for them, else the first
+        var last = chosen.TryGetValue(path, out var remembered) && shown.Any(b => b.Name == remembered) ? remembered : null;
         var fitting = holders.Count > 1 && choice.Sidecar is { } guess ? TraitSidecars.Pick(guess, records) : null;
-        var (holding, own) = holders.Any(h => h.Name == fitting) ? holders.First(h => h.Name == fitting) : holders.FirstOrDefault();
+        var (holding, own) = new[] { last, fitting }.OfType<string>().SelectMany(n => holders.Where(h => h.Name == n)).Concat(holders).FirstOrDefault();
         var options = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
-        options.AddRange(shown.Select(s => new TraitOptionViewModel(
-            s.Branch.Name, s.Branch.Name, s.Branch.Icon is { } icon ? () => branchIcon($"{path}/{s.Branch.Name}", icon) : null)));
-        // a branch with a default and nothing under it still shows, empty
+        options.AddRange(shown.Select(b => new TraitOptionViewModel(b.Name, b.Name, b.Icon is { } icon ? () => branchIcon($"{path}/{b.Name}", icon) : null)));
         TraitNodeViewModel? Content(string name) =>
-            shown.FirstOrDefault(s => s.Branch.Name == name) is ({ } branch, var preset)
-                ? Build(branch.Content, $"{path}/{name}", enabled, preset ?? fallback, true, covered)
-                    ?? (preset is null ? null : Node($"{path}/{name}#", null, () => new TraitSectionViewModel(null)))
-                : null;
-        // none takes off what the project put under the choice, back to the enclosing default
+            shown.FirstOrDefault(b => b.Name == name) is { } branch ? Build(branch.Content, $"{path}/{name}", enabled, true, covered) : null;
+        // none takes off what the project put under the choice
         void Choose(string? name)
         {
-            if (name is null)
+            if (name is not null)
             {
-                chosen.Remove(path);
-                var under = Traits(choice);
-                var fallbackName = fallback?.Trait.QualifiedName;
-                plan(now => [.. Remove(under.Select(now.GetValueOrDefault)), .. fallbackName is null ? [] : Applying(now, fallbackName)]);
+                chosen[path] = name;
                 return;
             }
-            // a branch whose default is applied shows by holding it; only a branch picked to browse is remembered
-            if (shown.FirstOrDefault(s => s.Branch.Name == name).Preset is { } preset)
-            {
-                chosen.Remove(path);
-                ApplyNow(preset.Trait.QualifiedName);
-                return;
-            }
-            chosen[path] = name;
+            chosen.Remove(path);
+            var under = Traits(choice);
+            plan(now => [.. Remove(under.Select(now.GetValueOrDefault))]);
         }
         Func<Action<string>, TraitSidecarViewModel>? sidecar = null;
         if (choice.Sidecar is { } side)
@@ -277,7 +251,6 @@ internal sealed class TraitNodeBuilder(
                 }
             });
         }
-        var last = chosen.TryGetValue(path, out var remembered) && shown.Any(s => s.Branch.Name == remembered) ? remembered : null;
         return Node(path, choice, () => new TraitChoiceViewModel(choice.Name)).Update(options, holding ?? last, Content, Choose, sidecar, own);
     }
 
@@ -307,12 +280,16 @@ internal sealed class TraitNodeBuilder(
     // the Traits that apply, best fitting the records first, in the layout's order within each fit
     private List<TraitState> Fitting(IEnumerable<string> traits) => [.. traits.Select(State).OfType<TraitState>().OrderBy(s => s.Fit)];
 
-    private TraitOptionViewModel Entry(TraitState state) =>
-        new(state.Trait.QualifiedName, state.Trait.Trait.Info.DisplayName, state.Trait.Trait.Info.Icon is null ? null : () => traitIcon(state.Trait), usedOn: state.UsedOn, tip: TraitTips.Of(state));
+    private TraitOptionViewModel Entry(TraitState state) => Entry(state, null);
 
+    private TraitOptionViewModel Entry(TraitState state, string? section, string? label = null) =>
+        new(state.Trait.QualifiedName, label ?? state.Trait.Trait.Info.DisplayName, state.Trait.Trait.Info.Icon is null ? null : () => traitIcon(state.Trait),
+            usedOn: state.UsedOn, tip: TraitTips.Of(state), section: section);
+
+    // after the entry for none, before any section
     private static TraitOptionViewModel Add(List<TraitOptionViewModel> entries, TraitOptionViewModel entry)
     {
-        entries.Add(entry);
+        entries.Insert(1, entry);
         return entry;
     }
 

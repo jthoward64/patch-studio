@@ -18,15 +18,13 @@ public sealed record BuildStatus(BuildPlan Plan, IReadOnlyList<(OutfitBuild Buil
     /// <param name="projects">What it has for BodySlide.</param>
     /// <param name="layers">The project's enabled layers, lowest first.</param>
     /// <param name="built">The files built so far.</param>
-    /// <param name="version">What builds them, as <see cref="BodySlideProgram.Version"/> tells.</param>
     /// <param name="files">As <see cref="BuildPlan.Of"/> takes it.</param>
-    public static BuildStatus Of(
-        GameData data, BodySlideData projects, IEnumerable<RulesLayer> layers, BuiltMod built, string version, Func<RulesLayer, LayerFiles>? files = null)
+    public static BuildStatus Of(GameData data, BodySlideData projects, IEnumerable<RulesLayer> layers, BuiltMod built, Func<RulesLayer, LayerFiles>? files = null)
     {
         ArgumentNullException.ThrowIfNull(built);
         List<RulesLayer> all = [.. layers];
         var plan = BuildPlan.Of(projects, all, files);
-        var recipes = new OutfitRecipes(data, version);
+        var recipes = new OutfitRecipes(data);
         var (parts, states) = (built.Parts, built.States());
         BuiltState? StateOf(OutfitBuild build) => states.TryGetValue(build.Outfit.Output, out var state) ? state : null;
         var edited = plan.Builds.Where(b => StateOf(b) == BuiltState.Edited).ToList();

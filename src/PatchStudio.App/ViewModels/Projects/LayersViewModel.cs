@@ -590,11 +590,12 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     private async Task BuildsAsync(ProjectSession session, IReadOnlyList<LayerRow> rows, CancellationToken cancel)
     {
-        if (rows.Count == 0 || _bodySlide is not { } outfits || _pgPatcher is not { } meshes || _pandora is null || _lod is null)
+        if (rows.Count == 0 || _bodySlide is null || _pgPatcher is null || _pandora is null || _lod is null)
         {
             return;
         }
-        var found = await Task.Run(() => outfits.States(session).Concat(meshes.States(session)).Concat(Pandora.PandoraRunner.States(session)).Concat(DynDolod.LodRunner.States(session)).ToDictionary(StringComparer.Ordinal), CancellationToken.None).ConfigureAwait(true);
+        var found = await Task.Run(() => BodySlide.BodySlideRunner.States(session).Concat(PgPatcher.PgPatcherRunner.States(session)).Concat(Pandora.PandoraRunner.States(session))
+            .Concat(DynDolod.LodRunner.States(session)).ToDictionary(StringComparer.Ordinal), CancellationToken.None).ConfigureAwait(true);
         if (cancel.IsCancellationRequested)
         {
             return;

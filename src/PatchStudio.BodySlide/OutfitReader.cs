@@ -24,10 +24,6 @@ internal sealed class OutfitReader(Func<string, bool> exists, string shapeData)
             .Select(g => (g.Key, Outfit(g.Key, g.Last(), old)));
     }
 
-    /// <returns>The outfit of the name as <see cref="Read"/> takes it from the file; null when it has none.</returns>
-    public static XElement? Find(XElement? root, string name) =>
-        root?.Elements("SliderSet").LastOrDefault(s => name.Equals((string?)s.Attribute("name"), StringComparison.OrdinalIgnoreCase));
-
     private Outfit? Outfit(OutfitId id, XElement set, bool old)
     {
         var outputFile = set.Element("OutputFile");

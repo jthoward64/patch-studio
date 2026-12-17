@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.BodySlide;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Tools;
@@ -26,8 +25,7 @@ public sealed record PatchStatus(bool Built, int Files, string? Edited, bool Bro
 
     /// <param name="session">The project.</param>
     /// <param name="layer">A PGPatcher layer of it.</param>
-    /// <param name="bodySlide">What builds outfits; null when it is not found.</param>
-    public static PatchStatus Of(ProjectSession session, RulesLayer layer, BodySlideProgram? bodySlide)
+    public static PatchStatus Of(ProjectSession session, RulesLayer layer)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(layer);
@@ -42,7 +40,7 @@ public sealed record PatchStatus(bool Built, int Files, string? Edited, bool Bro
             whole.Edited,
             whole.Broken,
             (layer.Run!.Settings.GetValueOrDefault(Asked) as string) != PrintOf(layer.Patching ?? MeshPatching.Default),
-            (layer.Run!.Settings.GetValueOrDefault(Below) as string) != OutfitsBelow.Of(session, layer.Id, bodySlide?.Version() ?? "").Print,
+            (layer.Run!.Settings.GetValueOrDefault(Below) as string) != OutfitsBelow.Of(session, layer.Id).Print,
             hidden);
     }
 

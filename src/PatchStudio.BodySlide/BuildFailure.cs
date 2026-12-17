@@ -6,7 +6,7 @@ namespace PatchStudio.BodySlide;
 /// <summary>Why a whole build stopped.</summary>
 public enum BuildFailure
 {
-    /// <summary>BodySlide ended before it built anything.</summary>
+    /// <summary>The helper that builds did not start.</summary>
     DidNotStart,
 
     /// <summary>The drive is full.</summary>

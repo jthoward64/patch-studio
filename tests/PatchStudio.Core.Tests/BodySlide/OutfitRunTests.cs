@@ -2,30 +2,26 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Numerics;
-using NiflySharp;
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Projects;
 using Shouldly;
+using static PatchStudio.Core.Tests.BodySlide.BodySlideMods;
 
 namespace PatchStudio.Core.Tests.BodySlide;
 
 /// <summary>Builds with BodySlide's own code, from a real mesh.</summary>
 public sealed class OutfitRunTests : IDisposable
 {
-    private static readonly byte[] Boots = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "assets", "skyrimse", "outfits", "executioner", "boots_1.nif"));
-
     private static readonly string[] Names = ["One", "Crash", "Two", "Three"];
 
     private readonly BodySlideMods _mods = new();
-    private readonly string _shape;
 
     public OutfitRunTests()
     {
-        _shape = Shape(new MemoryStream(Boots)).Name!.String;
-        Mesh("Shape/shape.nif", Boots);
+        _mods.Mesh("Shape/shape.nif", Boots);
         // both move the first vertices up, by 10 and by enough to tell them from the others
-        Sliders("Shape/Height.bsd", Enumerable.Range(0, 5).Select(i => (i, new Vector3(0, 0, 10))));
-        Sliders("Shape/Cut.bsd", Enumerable.Range(0, 30).Select(i => (i, Vector3.One)));
+        _mods.Sliders("Shape/Height.bsd", Enumerable.Range(0, 5).Select(i => (i, new Vector3(0, 0, 10))));
+        _mods.Sliders("Shape/Cut.bsd", Enumerable.Range(0, 30).Select(i => (i, Vector3.One)));
     }
 
     private string Output => _mods.Tree.Dir("out");
@@ -35,7 +31,7 @@ public sealed class OutfitRunTests : IDisposable
     [Fact]
     public void EachEndOfTheWeightSliderTakesItsOwnValueOfThePreset()
     {
-        _mods.Sets("Mod", "a.osp", Set("Boots", "boots", Slider("Height", "Height.bsd")));
+        _mods.Sets("Mod", "a.osp", RealSet("Boots", "boots", Slider("Height", "Height.bsd")));
 
         Build(Choice(new("a.osp", "Boots"), new(25, 100))).ShouldBe([null]);
 
@@ -47,7 +43,7 @@ public sealed class OutfitRunTests : IDisposable
     [Fact]
     public void AZapTheUserSetTakesItsVerticesAwayAndMorphsAreWrittenWithThePathTheGameLooksFor()
     {
-        _mods.Sets("Mod", "a.osp", Set("Boots", "boots", Slider("Height", "Height.bsd") + Slider("Cut", "Cut.bsd", "zap=\"true\"")));
+        _mods.Sets("Mod", "a.osp", RealSet("Boots", "boots", Slider("Height", "Height.bsd") + Slider("Cut", "Cut.bsd", "zap=\"true\"")));
         var id = new OutfitId("a.osp", "Boots");
 
         Build(Choice(id, new(0, 0)) with { Morphs = true, Zaps = new Dictionary<string, bool> { ["Cut"] = true } }).ShouldBe([null]);
@@ -60,8 +56,8 @@ public sealed class OutfitRunTests : IDisposable
     [Fact]
     public void FilesAreFoundWhateverTheirLetterCaseAndOtherModsData()
     {
-        Sliders("Other/Height.bsd", [(0, new Vector3(0, 0, 10))]);
-        _mods.Sets("Mod", "a.osp", Set("Boots", "boots", Slider("Height", @"..\other\HEIGHT.bsd")).Replace("shape.nif", "SHAPE.NIF", StringComparison.Ordinal));
+        _mods.Sliders("Other/Height.bsd", [(0, new Vector3(0, 0, 10))]);
+        _mods.Sets("Mod", "a.osp", RealSet("Boots", "boots", Slider("Height", @"..\other\HEIGHT.bsd")).Replace("shape.nif", "SHAPE.NIF", StringComparison.Ordinal));
 
         Build(Choice(new("a.osp", "Boots"), new(0, 100))).ShouldBe([null]);
 
@@ -78,8 +74,8 @@ public sealed class OutfitRunTests : IDisposable
     [InlineData(40000, false)]
     public void ABrokenMeshLeavesTheOthersBuilt(int length, bool told)
     {
-        Mesh("Shape/broken.nif", Boots[..length]);
-        _mods.Sets("Mod", "a.osp", Set("Broken", "broken", "").Replace("shape.nif", "broken.nif", StringComparison.Ordinal) + Set("Boots", "boots", ""));
+        _mods.Mesh("Shape/broken.nif", Boots[..length]);
+        _mods.Sets("Mod", "a.osp", RealSet("Broken", "broken", "").Replace("shape.nif", "broken.nif", StringComparison.Ordinal) + RealSet("Boots", "boots", ""));
 
         var reasons = Build(Choice(new("a.osp", "Broken"), new(0, 0)), Choice(new("a.osp", "Boots"), new(0, 0)));
 
@@ -105,7 +101,7 @@ public sealed class OutfitRunTests : IDisposable
         {
             File.SetUnixFileMode(helper, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
-        _mods.Sets("Mod", "a.osp", string.Concat(Names.Select(n => Set(n, n, ""))));
+        _mods.Sets("Mod", "a.osp", string.Concat(Names.Select(n => RealSet(n, n, ""))));
 
         var reasons = new OutfitRun(_mods.Load(), _mods.Tree.Dir("cache"), helper)
             .Build(Builds([.. Names.Select(n => Choice(new("a.osp", n), new(0, 0)))]), Output, cancel: TestContext.Current.CancellationToken);
@@ -134,39 +130,5 @@ public sealed class OutfitRunTests : IDisposable
     private string?[] Build(params Chosen[] chosen) =>
         [.. new OutfitRun(_mods.Load(), _mods.Tree.Dir("cache")).Build(Builds(chosen), Output, cancel: TestContext.Current.CancellationToken).Select(r => r.Reason)];
 
-    private string Set(string name, string output, string sliders) =>
-        BodySlideMods.Set(name, output, sliders).Replace("<Shape target=\"S\">S</Shape>", $"<Shape target=\"S\">{_shape}</Shape>", StringComparison.Ordinal);
-
-    private static string Slider(string name, string file, string attributes = "") =>
-        $"""<Slider name="{name}" small="0" big="0" {attributes}><Data name="S{name}" target="S" local="true">{file}</Data></Slider>""";
-
-    private void Mesh(string path, byte[] content) => _mods.Tree.File($"{TestAmethyst.Skyrim}/profiles/P/mods/Mod/{BodySlideMods.Tool}/ShapeData/{path}", content);
-
-    private void Sliders(string path, IEnumerable<(int Vertex, Vector3 By)> moved)
-    {
-        var all = moved.ToList();
-        using var content = new MemoryStream();
-        using var writer = new BinaryWriter(content);
-        writer.Write(all.Count);
-        foreach (var (vertex, by) in all)
-        {
-            writer.Write(vertex);
-            writer.Write(by.X);
-            writer.Write(by.Y);
-            writer.Write(by.Z);
-        }
-        Mesh(path, content.ToArray());
-    }
-
     private float Moved(string path, List<Vector3> before) => Vertices(File.OpenRead(Path.Combine(Output, path)))[0].Z - before[0].Z;
-
-    private static List<Vector3> Vertices(Stream mesh) => [.. Shape(mesh).VertexPositions];
-
-    private static NiflySharp.Blocks.BSTriShape Shape(Stream mesh)
-    {
-        using (mesh)
-        {
-            return new NifFile(mesh).GetShapes().OfType<NiflySharp.Blocks.BSTriShape>().First();
-        }
-    }
 }

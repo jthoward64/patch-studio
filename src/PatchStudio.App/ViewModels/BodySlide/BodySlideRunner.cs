@@ -1,17 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Runtime.InteropServices;
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
-using PatchStudio.Tools;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Tools;
-using PatchStudio.VirtualFolder;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.BodySlide;
@@ -24,10 +21,8 @@ namespace PatchStudio.ViewModels.BodySlide;
 /// <param name="watch">Moves the project to the modlist as it is now.</param>
 /// <param name="questions">What it asks the user.</param>
 /// <param name="folder">Finds the mod the files go into.</param>
-/// <param name="programs">Finds BodySlide, and keeps the one the user chose.</param>
 /// <param name="cache">Where runs' folders are made.</param>
 /// <param name="built">Told once files were built.</param>
-/// <param name="downloads">Downloads BodySlide.</param>
 internal sealed class BodySlideRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
@@ -36,10 +31,8 @@ internal sealed class BodySlideRunner(
     ModlistWatch watch,
     BodySlideQuestions questions,
     BuiltModFolder folder,
-    Func<BodySlidePrograms> programs,
     Func<string> cache,
-    Action built,
-    Func<ToolDownloads> downloads)
+    Action built)
 {
     /// <summary>Where its runs' folders are made unless told otherwise.</summary>
     public static string DefaultCache => Path.Combine(CacheFolder.Root, "bodyslide");
@@ -65,7 +58,7 @@ internal sealed class BodySlideRunner(
     /// <summary>Builds what the project's BodySlide layers are missing.</summary>
     public async Task BuildAsync()
     {
-        if (await ProgramAsync().ConfigureAwait(true) is not { } program || session() is not { } asked || await folder.FindAsync(asked).ConfigureAwait(true) is not { } mod)
+        if (session() is not { } asked || await folder.FindAsync(asked).ConfigureAwait(true) is not { } mod)
         {
             return;
         }
@@ -79,7 +72,7 @@ internal sealed class BodySlideRunner(
                 return;
             }
             work.Say(Strings.BodySlideReading);
-            var builder = new OutfitBuilder(open, program, cache());
+            var builder = new OutfitBuilder(open, cache());
             var status = await Task.Run(() => builder.Status(mod), cancel.Token).ConfigureAwait(true);
             var total = status.Todo.Count;
             var building = true;
@@ -119,10 +112,6 @@ internal sealed class BodySlideRunner(
         {
             problems([BodySlideText.Of(failed)]);
         }
-        catch (MountException failed)
-        {
-            problems([MountText.Of(failed)]);
-        }
         finally
         {
             work.Say(null);
@@ -132,7 +121,7 @@ internal sealed class BodySlideRunner(
 
     /// <summary>How each enabled BodySlide layer stands, by ID; none when there are no such layers.</summary>
     /// <remarks>Reads the files of the outfits they choose; not for the UI thread.</remarks>
-    public IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open)
+    public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open)
     {
         var enabled = open.Project.Enabled(open.LayerOrder);
         List<RulesLayer> layers = [.. enabled.Where(l => l.Outfits is not null)];
@@ -143,7 +132,7 @@ internal sealed class BodySlideRunner(
         var data = open.Records.Data;
         var mod = new BuiltMod(open.BuiltFolder ?? "");
         var parts = mod.Parts;
-        var status = BuildStatus.Of(data, BodySlideData.Of(data), enabled, mod, programs().Find()?.Version() ?? "");
+        var status = BuildStatus.Of(data, BodySlideData.Of(data), enabled, mod);
         return layers.ToDictionary(l => l.Id, l => StateOf(l.Id, status, parts), StringComparer.Ordinal);
     }
 
@@ -193,24 +182,5 @@ internal sealed class BodySlideRunner(
             return null;
         }
         return await questions.Choices.Handle(asked).ConfigureAwait(true) ? asked.Choices : null;
-    }
-
-    private async Task<BodySlideProgram?> ProgramAsync()
-    {
-        var known = programs();
-        if (await Task.Run(known.Find).ConfigureAwait(true) is { } found)
-        {
-            return found;
-        }
-        // its authors offer it for Windows on a page only
-        var linux = OperatingSystem.IsLinux() && RuntimeInformation.ProcessArchitecture == Architecture.X64;
-        using var asked = new ToolProgramViewModel(
-            "BodySlide", Strings.BodySlidePickProgram, null, new("https://www.nexusmods.com/skyrimspecialedition/mods/201"), linux ? ToolDownload.BodySlide : null, downloads());
-        if (await questions.Program.Handle(asked).ConfigureAwait(true) is not { } path)
-        {
-            return null;
-        }
-        known.Keep(path);
-        return new(path);
     }
 }

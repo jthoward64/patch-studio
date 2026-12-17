@@ -4720,7 +4720,7 @@
     <value>Le disque est trop plein pour générer des tenues</value>
   </data>
   <data name="BodySlideDidNotStart" xml:space="preserve">
-    <value>BodySlide n’a pas démarré</value>
+    <value>Impossible de générer les tenues</value>
   </data>
   <data name="BodySlideReading" xml:space="preserve">
     <value>Lecture des tenues…</value>
@@ -4729,7 +4729,7 @@
     <value>Génération des tenues : {0} sur {1}</value>
   </data>
   <data name="BodySlideNoReason" xml:space="preserve">
-    <value>BodySlide n’a donné aucune raison</value>
+    <value>Aucune raison indiquée</value>
   </data>
   <data name="BodySlideFailedTitle" xml:space="preserve">
     <value>Tenues non générées</value>
@@ -4760,9 +4760,6 @@
   </data>
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>La liste de mods n’a aucune tenue BodySlide</value>
-  </data>
-  <data name="BodySlidePickProgram" xml:space="preserve">
-    <value>Choisir BodySlide</value>
   </data>
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>Non générée</value>
@@ -4907,9 +4904,6 @@
   </data>
   <data name="PgPatcherNoWine" xml:space="preserve">
     <value>PGPatcher a besoin de Wine. Installez le Flatpak {0}</value>
-  </data>
-  <data name="PgPatcherNoBodySlide" xml:space="preserve">
-    <value>PGPatcher a besoin de tenues non générées. Générez-les d'abord depuis leur couche BodySlide</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
     <value>PGPatcher est déjà lancé depuis un autre PatchStudio</value>

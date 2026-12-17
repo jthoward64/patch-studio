@@ -19,7 +19,7 @@ namespace PatchStudio.ViewModels.PgPatcher;
 /// <param name="builds">Runs it into the project's mod.</param>
 /// <param name="questions">What it asks the user.</param>
 /// <param name="setup">What it runs with.</param>
-/// <param name="bodySlide">Finds BodySlide, and where its runs' folders are made.</param>
+/// <param name="outfitsCache">Where runs that build outfits have their folders.</param>
 /// <param name="downloads">Downloads PGPatcher.</param>
 internal sealed class PgPatcherRunner(
     Func<ProjectSession?> session,
@@ -27,7 +27,7 @@ internal sealed class PgPatcherRunner(
     LayerBuilds builds,
     PgPatcherQuestions questions,
     Func<PgPatcherSetup> setup,
-    Func<(BodySlideProgram? Program, string Cache)> bodySlide,
+    Func<string> outfitsCache,
     Func<ToolDownloads> downloads)
 {
     /// <summary>Whether PGPatcher patches the project's game.</summary>
@@ -60,12 +60,12 @@ internal sealed class PgPatcherRunner(
         {
             return;
         }
-        var (with, outfits) = (setup(), bodySlide());
+        var (with, outfits) = (setup(), outfitsCache());
         await builds.RunAsync(
             layer,
             (open, mod, progress, cancel) =>
             {
-                var outcome = new MeshPatcher(open, program, outfits.Program, with.Cache, outfits.Cache, with.Host)
+                var outcome = new MeshPatcher(open, program, new OutfitBuilder(open, outfits), with.Cache, with.Host)
                     .Run(layer, mod, fresh, new Stages(progress), cancel);
                 string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.PgPatcherLeftOut, m)), .. outcome.Errors];
                 return new LayerMade(outcome.Step, lines.Length == 0 ? null : new(Strings.PgPatcherNoticeTitle, Formats.Format(Formats.PgPatcherNoticeIntro, outcome.Files), lines));
@@ -80,10 +80,10 @@ internal sealed class PgPatcherRunner(
 
     /// <summary>How each enabled PGPatcher layer stands, by ID.</summary>
     /// <remarks>Reads the files it built; not for the UI thread.</remarks>
-    public IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open)
+    public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open)
     {
         List<RulesLayer> layers = [.. open.Project.Enabled(open.LayerOrder).Where(l => l.Patching is not null)];
-        return layers.ToDictionary(l => l.Id, l => StateOf(open, l, PatchStatus.Of(open, l, bodySlide().Program)), StringComparer.Ordinal);
+        return layers.ToDictionary(l => l.Id, l => StateOf(open, l, PatchStatus.Of(open, l)), StringComparer.Ordinal);
     }
 
     private static LayerBuild StateOf(ProjectSession open, RulesLayer layer, PatchStatus status) => LayerBuild.Of(

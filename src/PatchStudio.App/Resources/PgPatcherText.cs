@@ -20,7 +20,6 @@ internal static class PgPatcherText
     public static string Of(PatchFailedException failed) => failed.Failure switch
     {
         PatchFailure.NoWine => Formats.Format(Formats.PgPatcherNoWine, WineFlatpak.App),
-        PatchFailure.NoBodySlide => Strings.PgPatcherNoBodySlide,
         PatchFailure.Running => Strings.PgPatcherRunning,
         PatchFailure.NoRoom => Strings.PgPatcherNoRoom,
         _ => failed.Said.Length > 0 ? Punctuation.Labeled(Strings.PgPatcherStopped, failed.Said) : Strings.PgPatcherStopped,

@@ -12,7 +12,8 @@ if (args is not [var asked, var told])
 var request = JsonSerializer.Deserialize(File.ReadAllBytes(asked), BuildRequestJson.Default.BuildRequest)!;
 var log = new StreamWriter(told) { AutoFlush = true };
 var writing = new Lock();
-Parallel.ForEach(request.Outfits.Index(), outfit =>
+// each takes up to several hundred MB, and more at once are hardly faster
+Parallel.ForEach(request.Outfits.Index(), new ParallelOptions { MaxDegreeOfParallelism = Math.Min(Environment.ProcessorCount, 8) }, outfit =>
 {
     Tell($"start {outfit.Index}");
     string? problem;

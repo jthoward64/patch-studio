@@ -4720,7 +4720,7 @@
     <value>磁碟空間不足，無法建置服裝</value>
   </data>
   <data name="BodySlideDidNotStart" xml:space="preserve">
-    <value>BodySlide 未能啟動</value>
+    <value>無法建置服裝</value>
   </data>
   <data name="BodySlideReading" xml:space="preserve">
     <value>正在讀取服裝…</value>
@@ -4729,7 +4729,7 @@
     <value>正在建置服裝：{0}/{1}</value>
   </data>
   <data name="BodySlideNoReason" xml:space="preserve">
-    <value>BodySlide 未說明原因</value>
+    <value>未說明原因</value>
   </data>
   <data name="BodySlideFailedTitle" xml:space="preserve">
     <value>未建置的服裝</value>
@@ -4760,9 +4760,6 @@
   </data>
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>模組清單中沒有 BodySlide 服裝</value>
-  </data>
-  <data name="BodySlidePickProgram" xml:space="preserve">
-    <value>選擇 BodySlide</value>
   </data>
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>未建置</value>
@@ -4907,9 +4904,6 @@
   </data>
   <data name="PgPatcherNoWine" xml:space="preserve">
     <value>PGPatcher 需要 Wine。請安裝 Flatpak {0}</value>
-  </data>
-  <data name="PgPatcherNoBodySlide" xml:space="preserve">
-    <value>PGPatcher 需要尚未建置的服裝。請先從其 BodySlide 圖層建置</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
     <value>另一個 PatchStudio 正在執行 PGPatcher</value>

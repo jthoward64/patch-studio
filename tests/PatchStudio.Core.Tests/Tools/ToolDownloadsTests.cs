@@ -13,12 +13,10 @@ public sealed class ToolDownloadsTests : IDisposable
 
     public void Dispose() => _tree.Dispose();
 
-    [Theory]
-    [InlineData(".zip")]
-    [InlineData(".tar.zst")]
-    public async Task AProgramIsUnpackedOnceAndStartedByTheFileNearestTheTop(string extension)
+    [Fact]
+    public async Task AProgramIsUnpackedOnceAndStartedByTheFileNearestTheTop()
     {
-        using var site = new FakeDownload(extension, ("app/shared/bin/Tool.exe", "inner"), ("app/Tool.exe", "outer"), ("app/data.txt", "data"));
+        using var site = new FakeDownload(("app/shared/bin/Tool.exe", "inner"), ("app/Tool.exe", "outer"), ("app/data.txt", "data"));
         using var http = new HttpClient(site);
         var downloads = new ToolDownloads(http, _tree.Path("tools"));
 
@@ -38,7 +36,7 @@ public sealed class ToolDownloadsTests : IDisposable
     [Fact]
     public async Task NothingIsKeptOfAnotherFileAnArchiveWithoutTheProgramOrARefusal()
     {
-        using var site = new FakeDownload(".zip", ("Tool.exe", "x"));
+        using var site = new FakeDownload(("Tool.exe", "x"));
         using var http = new HttpClient(site);
         var downloads = new ToolDownloads(http, _tree.Path("tools"));
         Task<string> Get(ToolDownload tool) => downloads.GetAsync(tool, cancel: TestContext.Current.CancellationToken);

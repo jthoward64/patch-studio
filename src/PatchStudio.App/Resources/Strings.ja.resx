@@ -4720,7 +4720,7 @@
     <value>ドライブの空き容量が足りず、衣装をビルドできません</value>
   </data>
   <data name="BodySlideDidNotStart" xml:space="preserve">
-    <value>BodySlide が起動しませんでした</value>
+    <value>衣装をビルドできませんでした</value>
   </data>
   <data name="BodySlideReading" xml:space="preserve">
     <value>衣装を読み込み中…</value>
@@ -4729,7 +4729,7 @@
     <value>衣装をビルド中: {0} / {1}</value>
   </data>
   <data name="BodySlideNoReason" xml:space="preserve">
-    <value>BodySlide は理由を示しませんでした</value>
+    <value>理由は示されていません</value>
   </data>
   <data name="BodySlideFailedTitle" xml:space="preserve">
     <value>ビルドできなかった衣装</value>
@@ -4760,9 +4760,6 @@
   </data>
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>MOD リストに BodySlide の衣装がありません</value>
-  </data>
-  <data name="BodySlidePickProgram" xml:space="preserve">
-    <value>BodySlide を選択</value>
   </data>
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>未ビルド</value>
@@ -4907,9 +4904,6 @@
   </data>
   <data name="PgPatcherNoWine" xml:space="preserve">
     <value>PGPatcher には Wine が必要です。Flatpak の {0} をインストールしてください</value>
-  </data>
-  <data name="PgPatcherNoBodySlide" xml:space="preserve">
-    <value>PGPatcher に必要な衣装がまだビルドされていません。先に BodySlide レイヤーからビルドしてください</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
     <value>PGPatcher は別の PatchStudio で実行中です</value>

@@ -17,8 +17,7 @@ internal sealed record OutfitsBelow(IReadOnlyList<OutfitBuild> Builds, string Pr
 {
     /// <param name="session">The project.</param>
     /// <param name="layer">The PGPatcher layer.</param>
-    /// <param name="version">The BodySlide that builds them, as it tells its version; empty when there is none.</param>
-    public static OutfitsBelow Of(ProjectSession session, string layer, string version)
+    public static OutfitsBelow Of(ProjectSession session, string layer)
     {
         List<RulesLayer> below = [.. session.Project.Enabled(session.LayerOrder).TakeWhile(l => l.Id != layer)];
         if (!below.Exists(l => l.Outfits is not null))
@@ -27,7 +26,7 @@ internal sealed record OutfitsBelow(IReadOnlyList<OutfitBuild> Builds, string Pr
         }
         var data = session.Records.Data;
         var builds = BuildPlan.Of(BodySlideData.Of(data), below, session.FilesOf).Builds;
-        var recipes = new OutfitRecipes(data, version);
+        var recipes = new OutfitRecipes(data);
         var print = string.Join('\n', builds.AsParallel().AsOrdered().Select(b => $"{b.Outfit.Output}|{recipes.Of(b)}"));
         return new(builds, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(print)))[..32]);
     }

@@ -18,12 +18,11 @@ namespace PatchStudio.PgPatcher;
 /// <summary>Runs PGPatcher for a layer of a project, with no window shown: over the modlist and the layers below, into the project's exported mod.</summary>
 /// <param name="session">The project.</param>
 /// <param name="program">PGPatcher.</param>
-/// <param name="bodySlide">What builds outfits; null when it is not found.</param>
 /// <param name="cache">Where what runs keep between them is, as <see cref="PatcherCache"/> has it.</param>
-/// <param name="outfitsCache">Where BodySlide's runs' folders are made.</param>
+/// <param name="outfits">Builds the project's outfits.</param>
 /// <param name="host">As <see cref="PatcherCache"/> takes it.</param>
 public sealed class MeshPatcher(
-    ProjectSession session, PgPatcherProgram program, BodySlideProgram? bodySlide, string cache, string outfitsCache, Func<string, IWindowsHost> host)
+    ProjectSession session, PgPatcherProgram program, OutfitBuilder outfits, string cache, Func<string, IWindowsHost> host)
 {
     /// <summary>What its layers name their generator by.</summary>
     public static string Generator { get; } = ToolGenerator.Of("pgpatcher");
@@ -48,7 +47,7 @@ public sealed class MeshPatcher(
     /// <returns>What the layer is to take; until it does, it counts as not built.</returns>
     /// <exception cref="PatchFailedException">It gave nothing.</exception>
     /// <exception cref="ProblemException">A file of a layer below is gone or changed, or a file in the mod is in the way.</exception>
-    /// <exception cref="BuildFailedException">An outfit it needs was not built, as BodySlide does not start or the drive is full.</exception>
+    /// <exception cref="BuildFailedException">An outfit it needs was not built, as the helper does not start or the drive is full.</exception>
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
     public PatchOutcome Run(string layer, string mod, bool fresh = false, IProgress<(PatchStage Stage, double? Share)>? progress = null, CancellationToken cancel = default)
     {
@@ -67,8 +66,8 @@ public sealed class MeshPatcher(
         try
         {
             progress?.Report((PatchStage.Outfits, null));
-            var outfits = OutfitsBelow.Of(session, layer, bodySlide?.Version() ?? "");
-            var rebuilt = Rebuilt(outfits.Missing(built), kept.Run("outfits"), cancel);
+            var dressed = OutfitsBelow.Of(session, layer);
+            var rebuilt = Rebuilt(dressed.Missing(built), kept.Run("outfits"), cancel);
 
             progress?.Report((PatchStage.Preparing, null));
             var (data, left) = Shown(session.Records.Data);
@@ -135,7 +134,7 @@ public sealed class MeshPatcher(
                 {
                     [LayerRun.BuiltSetting] = id,
                     [PatchStatus.Asked] = PatchStatus.PrintOf(patching),
-                    [PatchStatus.Below] = outfits.Print,
+                    [PatchStatus.Below] = dressed.Print,
                 },
                 DateTimeOffset.Now)
             {
@@ -162,7 +161,7 @@ public sealed class MeshPatcher(
         {
             return [];
         }
-        var failed = new OutfitBuilder(session, bodySlide ?? throw new PatchFailedException(PatchFailure.NoBodySlide), outfitsCache).Into(missing, folder, cancel).Select(f => f.Build.Outfit.Id).ToHashSet();
+        var failed = outfits.Into(missing, folder, cancel).Select(f => f.Build.Outfit.Id).ToHashSet();
         return [.. missing.Where(b => !failed.Contains(b.Outfit.Id)).SelectMany(b => b.Files)];
     }
 

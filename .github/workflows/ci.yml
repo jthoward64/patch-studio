@@ -34,6 +34,8 @@ jobs:
       # Windows runners would check text out with CRLF
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
       - uses: ./.github/actions/lfs
       - uses: actions/setup-dotnet@v6
         with:
@@ -62,10 +64,15 @@ jobs:
 
   windows:
     name: Windows package
-    runs-on: ubuntu-24.04
+    # BodySlide's code is compiled for the system it is built on
+    runs-on: windows-2025
     timeout-minutes: 30
     steps:
+      # Windows runners would check text out with CRLF
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
       - uses: ./.github/actions/lfs
       - uses: actions/setup-dotnet@v6
         with:

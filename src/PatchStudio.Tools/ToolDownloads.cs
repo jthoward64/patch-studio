@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Formats.Tar;
 using System.IO.Compression;
 using System.Security.Cryptography;
 
@@ -40,7 +39,7 @@ public sealed class ToolDownloads(HttpClient http, string folder)
             await FetchAsync(tool, archive, progress, cancel).ConfigureAwait(false);
             var unpacked = Path.Combine(work, "files");
             Directory.CreateDirectory(unpacked);
-            await UnpackAsync(tool, archive, unpacked, cancel).ConfigureAwait(false);
+            await ZipFile.ExtractToDirectoryAsync(archive, unpacked, cancel).ConfigureAwait(false);
             if (Find(unpacked, tool) is not { } program)
             {
                 throw new InvalidDataException($"{tool.Program} is not in {tool.File}");
@@ -94,20 +93,6 @@ public sealed class ToolDownloads(HttpClient http, string folder)
             throw new InvalidDataException($"{tool.File} is not the file expected");
         }
         progress?.Report(1);
-    }
-
-    private static async Task UnpackAsync(ToolDownload tool, string archive, string into, CancellationToken cancel)
-    {
-        if (tool.File.AbsolutePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-        {
-            await ZipFile.ExtractToDirectoryAsync(archive, into, cancel).ConfigureAwait(false);
-            return;
-        }
-        var packed = File.OpenRead(archive);
-        await using var closing = packed.ConfigureAwait(false);
-        var tar = new ZstandardStream(packed, CompressionMode.Decompress);
-        await using var reading = tar.ConfigureAwait(false);
-        await TarFile.ExtractToDirectoryAsync(tar, into, overwriteFiles: false, cancel).ConfigureAwait(false);
     }
 
     // an archive can hold it in a folder, and other files of its name further in

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Numerics;
+using NiflySharp;
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Modlists;
 
@@ -10,6 +12,9 @@ namespace PatchStudio.Core.Tests.BodySlide;
 internal sealed class BodySlideMods : IDisposable
 {
     public const string Tool = "CalienteTools/BodySlide";
+
+    /// <summary>A real mesh.</summary>
+    public static byte[] Boots { get; } = System.IO.File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "assets", "skyrimse", "outfits", "executioner", "boots_1.nif"));
 
     public TempTree Tree { get; } = new();
 
@@ -38,6 +43,44 @@ internal sealed class BodySlideMods : IDisposable
           <DataFolder>Shape</DataFolder><SourceFile>shape.nif</SourceFile><OutputPath>meshes</OutputPath><OutputFile>{output}</OutputFile><Shape target="S">S</Shape>{sliders}
         </SliderSet>
         """;
+
+    /// <summary>As <see cref="Set"/>, over the shape of <see cref="Boots"/>.</summary>
+    public static string RealSet(string name, string output, string sliders) =>
+        Set(name, output, sliders).Replace("<Shape target=\"S\">S</Shape>", $"<Shape target=\"S\">{ShapeOf(new MemoryStream(Boots)).Name.String}</Shape>", StringComparison.Ordinal);
+
+    public static string Slider(string name, string file, string attributes = "") =>
+        $"""<Slider name="{name}" small="0" big="0" {attributes}><Data name="S{name}" target="S" local="true">{file}</Data></Slider>""";
+
+    /// <param name="path">Under <c>ShapeData</c>.</param>
+    /// <param name="content">What it holds.</param>
+    public void Mesh(string path, byte[] content) => Tree.File($"{TestAmethyst.Skyrim}/profiles/P/mods/Mod/{Tool}/ShapeData/{path}", content);
+
+    /// <summary>What a slider does, under <c>ShapeData</c>.</summary>
+    public void Sliders(string path, IEnumerable<(int Vertex, Vector3 By)> moved)
+    {
+        var all = moved.ToList();
+        using var content = new MemoryStream();
+        using var writer = new BinaryWriter(content);
+        writer.Write(all.Count);
+        foreach (var (vertex, by) in all)
+        {
+            writer.Write(vertex);
+            writer.Write(by.X);
+            writer.Write(by.Y);
+            writer.Write(by.Z);
+        }
+        Mesh(path, content.ToArray());
+    }
+
+    public static List<Vector3> Vertices(Stream mesh) => [.. ShapeOf(mesh).VertexPositions];
+
+    private static NiflySharp.Blocks.BSTriShape ShapeOf(Stream mesh)
+    {
+        using (mesh)
+        {
+            return new NifFile(mesh).GetShapes().OfType<NiflySharp.Blocks.BSTriShape>().First();
+        }
+    }
 
     public GameData Load(string modList = "+Mod\n") => GameData.Load(TestAmethyst.Profile(Tree, modList));
 

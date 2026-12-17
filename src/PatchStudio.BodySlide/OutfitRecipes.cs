@@ -12,8 +12,7 @@ namespace PatchStudio.BodySlide;
 
 /// <summary>Tells whether an outfit would come out otherwise than before, by everything it is made from.</summary>
 /// <param name="data">The modlist's data.</param>
-/// <param name="version">What builds it, as <see cref="BodySlideProgram.Version"/> tells.</param>
-public sealed class OutfitRecipes(GameData data, string version)
+public sealed class OutfitRecipes(GameData data)
 {
     private readonly ConcurrentDictionary<PresetId, string> _shapes = [];
 
@@ -24,7 +23,7 @@ public sealed class OutfitRecipes(GameData data, string version)
         var outfit = build.Outfit;
         return Hash(string.Join('\n',
         [
-            version,
+            OutfitRun.Version,
             outfit.Definition,
             _shapes.GetOrAdd(build.Preset.Id, _ => Shape(build.Preset)),
             build.Morphs && outfit.Morphs ? "morphs" : "",

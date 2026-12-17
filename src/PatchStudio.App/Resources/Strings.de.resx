@@ -4720,7 +4720,7 @@
     <value>Auf dem Laufwerk ist zu wenig Platz, um Outfits zu bauen</value>
   </data>
   <data name="BodySlideDidNotStart" xml:space="preserve">
-    <value>BodySlide ist nicht gestartet</value>
+    <value>Outfits konnten nicht gebaut werden</value>
   </data>
   <data name="BodySlideReading" xml:space="preserve">
     <value>Outfits werden gelesen…</value>
@@ -4729,7 +4729,7 @@
     <value>Outfits werden gebaut: {0} von {1}</value>
   </data>
   <data name="BodySlideNoReason" xml:space="preserve">
-    <value>BodySlide hat keinen Grund genannt</value>
+    <value>Kein Grund angegeben</value>
   </data>
   <data name="BodySlideFailedTitle" xml:space="preserve">
     <value>Nicht gebaute Outfits</value>
@@ -4760,9 +4760,6 @@
   </data>
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>Die Modliste hat keine BodySlide-Outfits</value>
-  </data>
-  <data name="BodySlidePickProgram" xml:space="preserve">
-    <value>BodySlide wählen</value>
   </data>
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>Nicht gebaut</value>
@@ -4907,9 +4904,6 @@
   </data>
   <data name="PgPatcherNoWine" xml:space="preserve">
     <value>PGPatcher benötigt Wine. Installiere das Flatpak {0}</value>
-  </data>
-  <data name="PgPatcherNoBodySlide" xml:space="preserve">
-    <value>PGPatcher braucht noch nicht gebaute Outfits. Baue sie zuerst über ihre BodySlide-Ebene</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
     <value>PGPatcher läuft bereits in einem anderen PatchStudio</value>

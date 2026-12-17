@@ -4720,7 +4720,7 @@
     <value>No queda espacio en la unidad para generar atuendos</value>
   </data>
   <data name="BodySlideDidNotStart" xml:space="preserve">
-    <value>BodySlide no se inició</value>
+    <value>No se pudieron generar los atuendos</value>
   </data>
   <data name="BodySlideReading" xml:space="preserve">
     <value>Leyendo atuendos…</value>
@@ -4729,7 +4729,7 @@
     <value>Generando atuendos: {0} de {1}</value>
   </data>
   <data name="BodySlideNoReason" xml:space="preserve">
-    <value>BodySlide no dio ningún motivo</value>
+    <value>Sin motivo indicado</value>
   </data>
   <data name="BodySlideFailedTitle" xml:space="preserve">
     <value>Atuendos no generados</value>
@@ -4760,9 +4760,6 @@
   </data>
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>La lista de mods no tiene atuendos de BodySlide</value>
-  </data>
-  <data name="BodySlidePickProgram" xml:space="preserve">
-    <value>Elegir BodySlide</value>
   </data>
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>Sin generar</value>
@@ -4907,9 +4904,6 @@
   </data>
   <data name="PgPatcherNoWine" xml:space="preserve">
     <value>PGPatcher necesita Wine. Instala el Flatpak {0}</value>
-  </data>
-  <data name="PgPatcherNoBodySlide" xml:space="preserve">
-    <value>PGPatcher necesita atuendos aún sin generar. Genéralos antes desde su capa de BodySlide</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
     <value>PGPatcher ya se está ejecutando desde otro PatchStudio</value>

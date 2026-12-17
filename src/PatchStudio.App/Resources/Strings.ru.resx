@@ -4720,7 +4720,7 @@
     <value>На диске недостаточно места для сборки нарядов</value>
   </data>
   <data name="BodySlideDidNotStart" xml:space="preserve">
-    <value>BodySlide не запустился</value>
+    <value>Не удалось собрать наряды</value>
   </data>
   <data name="BodySlideReading" xml:space="preserve">
     <value>Чтение нарядов…</value>
@@ -4729,7 +4729,7 @@
     <value>Сборка нарядов: {0} из {1}</value>
   </data>
   <data name="BodySlideNoReason" xml:space="preserve">
-    <value>BodySlide не указал причину</value>
+    <value>Причина не указана</value>
   </data>
   <data name="BodySlideFailedTitle" xml:space="preserve">
     <value>Несобранные наряды</value>
@@ -4760,9 +4760,6 @@
   </data>
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>В списке модов нет нарядов BodySlide</value>
-  </data>
-  <data name="BodySlidePickProgram" xml:space="preserve">
-    <value>Выберите BodySlide</value>
   </data>
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>Не собрано</value>
@@ -4907,9 +4904,6 @@
   </data>
   <data name="PgPatcherNoWine" xml:space="preserve">
     <value>Для PGPatcher нужен Wine. Установите Flatpak {0}</value>
-  </data>
-  <data name="PgPatcherNoBodySlide" xml:space="preserve">
-    <value>PGPatcher нужны ещё не собранные наряды. Сначала соберите их из слоя BodySlide</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
     <value>PGPatcher уже запущен из другого PatchStudio</value>

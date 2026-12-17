@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Numerics;
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
@@ -10,47 +11,23 @@ using Shouldly;
 
 namespace PatchStudio.Core.Tests.BodySlide;
 
-/// <summary>Builds with a script in BodySlide's place, which reads the project it is handed as BodySlide does and writes into each mesh what it was made from.</summary>
+/// <summary>Builds real meshes into the mod, each told by how far its first vertex moved.</summary>
 public sealed class OutfitBuilderTests : IDisposable
 {
     private static readonly OutfitId Dress = new("a.osp", "Dress");
     private static readonly OutfitId DressMen = new("b.osp", "Dress");
     private static readonly OutfitId Boots = new("a.osp", "Boots, & more; 'x'");
     private readonly BodySlideMods _mods = new();
-    private readonly string _runs;
 
     public OutfitBuilderTests()
     {
-        _mods.Shape("Mod", "Shape/shape.nif");
-        _mods.Sets("Mod", "a.osp", BodySlideMods.Set("Dress", "dress", """<Slider name="Belt" zap="true"><Data target="S" local="true">shape.nif\Belt</Data></Slider>""")
-            + BodySlideMods.Set("Boots, &amp; more; 'x'", "boots"));
-        _mods.Sets("Mod", "b.osp", BodySlideMods.Set("Dress", "men"));
+        _mods.Mesh("Shape/shape.nif", BodySlideMods.Boots);
+        Waist(10);
+        _mods.Sliders("Shape/Belt.bsd", Enumerable.Range(0, 30).Select(v => (v, Vector3.One)));
+        Sets();
         _mods.File("Mod", "SliderPresets/Slim.xml", """<SliderPresets><Preset name="Slim"><SetSlider name="Waist" size="big" value="40"/></Preset></SliderPresets>""");
         _mods.File("Mod", "SliderPresets/Curvy.xml", """<SliderPresets><Preset name="Curvy"><SetSlider name="Waist" size="both" value="90"/></Preset></SliderPresets>""");
-        _runs = _mods.Tree.Path("started");
-        // one mesh a name under SliderSets: "<outfit's number> <preset's values> <zaps> <tri or not>"
-        Program = Script("""
-            app="$BSOS_APPDIR"; out="$BSOS_OUTPUT_DATA_PATH"; root="$BSOS_GAME_DATA_PATH/CalienteTools/BodySlide"; tri=no
-            for a in "$@"; do [ "$a" = -tri ] && tri=yes; done
-            values=$(grep -o 'size="[a-z]*" value="[0-9]*"' "$root"/SliderPresets/*.xml | tr -d '\n')
-            for n in $(grep -o 'Member name="[0-9]*"' "$root"/SliderGroups/*.xml | grep -o '[0-9]*'); do
-              osp="$root/SliderSets/$n.osp"
-              file=$(sed -n 's:.*<OutputFile>\(.*\)</OutputFile>.*:\1:p' "$osp")
-              dir="$out/$(sed -n 's:.*<OutputPath>\(.*\)</OutputPath>.*:\1:p' "$osp" | tr '\\' /)"
-              echo "x: Processing '$n' (1 of 1)..." >> "$app/Log_BS.txt"
-              [ -e "$CRASH" ] && grep -q "$file" "$CRASH" && exit 139
-              if [ -e "$BAD" ] && grep -q "$file" "$BAD"; then bad="$bad $n"; continue; fi
-              mkdir -p "$dir"
-              for w in 0 1; do echo "$(cat "$root/ShapeData/Shape/shape.nif") $values $(grep -o "project=\"$n\"[^/]*" "$app/BuildSelection.xml" | cut -d' ' -f2-)" > "$dir/${file}_$w.nif"; done
-              [ $tri = yes ] && echo tri > "$dir/$file.tri"
-            done
-            for n in $bad; do echo "x: Failed to build '$n': Unable to load input nif" >> "$app/Log_BS.txt"; done
-            [ -n "$bad" ] && sleep 60
-            echo "x: All command-line build sets processed successfully!" >> "$app/Log_BS.txt"
-            """);
     }
-
-    private BodySlideProgram Program { get; set; }
 
     private string Mod => _mods.Tree.Path("out");
 
@@ -59,23 +36,23 @@ public sealed class OutfitBuilderTests : IDisposable
     [Fact]
     public void OnlyWhatChangedIsBuiltAndWhatNoLayerAsksForIsTakenOut()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
         var session = Open(Choices("Slim", Dress, Boots));
 
         Build(session).ShouldBe((2, 0));
-        Read("dress_0.nif").ShouldContain("""size="big" value="40""");
+        ShouldBeMoved("dress_0.nif", 0);
+        ShouldBeMoved("dress_1.nif", 4);
         Files().ShouldBe(["boots_0.nif", "boots_1.nif", "dress_0.nif", "dress_1.nif"]);
         Build(session).ShouldBe((0, 0));
-        Started().ShouldBe(1);
 
         Choose(session, Choices("Slim", Dress, Boots) with { Zaps = new Dictionary<OutfitId, IReadOnlyDictionary<string, bool>> { [Dress] = new Dictionary<string, bool> { ["Belt"] = true } } });
         Build(session).ShouldBe((1, 0));
-        Read("dress_0.nif").ShouldContain("""zap="Belt" choice="true""");
+        Vertices("dress_0.nif").Count.ShouldBe(Vertices("boots_0.nif").Count - 30);
 
         Choose(session, Choices("Curvy", Dress) with { Morphs = true });
         Build(session).ShouldBe((1, 1));
         Files().ShouldBe(["dress.tri", "dress_0.nif", "dress_1.nif"]);
-        Read("dress_1.nif").ShouldContain("""size="small" value="90"size="big" value="90""");
+        ShouldBeMoved("dress_0.nif", 9);
+        ShouldBeMoved("dress_1.nif", 9);
 
         session.Undo();
         Build(session).ShouldBe((2, 0));
@@ -86,7 +63,6 @@ public sealed class OutfitBuilderTests : IDisposable
     [Fact]
     public void OutfitsOfOneNameInTwoFilesAreEachBuiltAsTheirOwn()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
 
         Build(Open(Choices("Slim", Dress, DressMen))).ShouldBe((2, 0));
 
@@ -96,8 +72,7 @@ public sealed class OutfitBuilderTests : IDisposable
     [Fact]
     public void OutfitsThatSpellAFolderDifferentlyAreBuiltIntoOne()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
-        _mods.Sets("Mod", "c.osp", BodySlideMods.Set("Upper", "Upper").Replace("meshes", "Meshes", StringComparison.Ordinal));
+        _mods.Sets("Mod", "c.osp", BodySlideMods.RealSet("Upper", "Upper", "").Replace("meshes", "Meshes", StringComparison.Ordinal));
         var session = Open(Choices("Slim", Dress, new("c.osp", "Upper")));
 
         Build(session).ShouldBe((2, 0));
@@ -110,72 +85,39 @@ public sealed class OutfitBuilderTests : IDisposable
     [Fact]
     public void AChangedSourceIsBuiltAgainAndAnOutfitThatCannotBeBuiltNowKeepsItsLastFiles()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
         Build(Open(Choices("Slim", Dress)));
-        _mods.File("Mod", "ShapeData/Shape/shape.nif", "another shape");
+        Waist(20);
 
         Build(Open(Choices("Slim", Dress))).ShouldBe((1, 0));
-        Read("dress_0.nif").ShouldStartWith("another shape");
+        ShouldBeMoved("dress_1.nif", 8);
 
         var status = Builder(Open(Choices("Gone", Dress))).Status(Mod);
         (status.Todo.Count, status.Gone.Count, status.Plan.Problems.Count).ShouldBe((0, 0, 1));
     }
 
     [Fact]
-    public void AFailedOutfitIsNamedAndTheOthersAreKeptThoughItsDialogWouldWaitForEver()
+    public void AFailedOutfitIsNamedAndTheOthersAreKept()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
-        _mods.Tree.File("bad", "boots");
+        _mods.Mesh("Shape/bad.nif", [1, 2, 3]);
+        Sets(boots: "bad.nif");
         var session = Open(Choices("Slim", Dress, Boots));
         var builder = Builder(session);
 
         var outcome = builder.Build(builder.Status(Mod), Mod, cancel: TestContext.Current.CancellationToken);
 
-        (outcome.Failed.ShouldHaveSingleItem().Build.Outfit.Id, outcome.Failed[0].Reason, outcome.Built).ShouldBe((Boots, "Unable to load input nif", 1));
+        (outcome.Failed.ShouldHaveSingleItem().Build.Outfit.Id, outcome.Failed[0].Reason, outcome.Built).ShouldBe((Boots, "Unable to load input nif: bad.nif", 1));
         Files().ShouldBe(["dress_0.nif", "dress_1.nif"]);
         builder.Status(Mod).Todo.ShouldHaveSingleItem().Build.Outfit.Id.ShouldBe(Boots);
         Leftovers().ShouldBeEmpty();
     }
 
     [Fact]
-    public void BodySlideItselfIsStoppedAtTheDialogOverAMeshItCannotRead()
+    public void AHelperThatDoesNotStartStopsTheBuildAndChangesNothing()
     {
-        Assert.SkipUnless(Environment.GetEnvironmentVariable("BODYSLIDE") is { Length: > 0 }, "BODYSLIDE names no installed BodySlide");
-        Program = new(Environment.GetEnvironmentVariable("BODYSLIDE")!);
-        var builder = Builder(Open(Choices("Slim", Dress, Boots)));
-
-        var outcome = builder.Build(builder.Status(Mod), Mod, cancel: TestContext.Current.CancellationToken);
-
-        outcome.Failed.Select(f => f.Build.Outfit.Id).ShouldBe([Dress, Boots], ignoreOrder: true);
-        outcome.Failed.ShouldAllBe(f => f.Reason.Length > 0);
-        outcome.Built.ShouldBe(0);
-        Leftovers().ShouldBeEmpty();
-    }
-
-    [Fact]
-    public void AnOutfitThatCrashesBodySlideIsFoundAndTheOthersAreBuiltWithoutIt()
-    {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
-        _mods.Tree.File("crash", "dress");
-        var builder = Builder(Open(Choices("Slim", Dress, DressMen, Boots)));
-
-        var outcome = builder.Build(builder.Status(Mod), Mod, cancel: TestContext.Current.CancellationToken);
-
-        (outcome.Failed.ShouldHaveSingleItem().Build.Outfit.Id, outcome.Built).ShouldBe((Dress, 2));
-        Files().ShouldBe(["boots_0.nif", "boots_1.nif", "men_0.nif", "men_1.nif"]);
-        Leftovers().ShouldBeEmpty();
-    }
-
-    [Fact]
-    public void ABodySlideThatDoesNotStartStopsTheBuildAndChangesNothing()
-    {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
-        Program = Script("exit 127");
-        var builder = Builder(Open(Choices("Slim", Dress, Boots)));
+        var builder = new OutfitBuilder(Open(Choices("Slim", Dress, Boots)), _mods.Tree.Path("cache"), _mods.Tree.Path("gone"));
 
         Should.Throw<BuildFailedException>(() => builder.Build(builder.Status(Mod), Mod, cancel: TestContext.Current.CancellationToken)).Failure.ShouldBe(BuildFailure.DidNotStart);
 
-        Started().ShouldBe(1);
         Directory.Exists(Mod).ShouldBeFalse();
         Leftovers().ShouldBeEmpty();
     }
@@ -183,7 +125,6 @@ public sealed class OutfitBuilderTests : IDisposable
     [Fact]
     public void AMeshChangedByHandIsNotBuiltOver()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
         Build(Open(Choices("Slim", Dress, Boots)));
         File.WriteAllText(Path.Combine(Mod, "meshes/dress_0.nif"), "by hand");
         var session = Open(Choices("Curvy", Dress, Boots));
@@ -192,13 +133,12 @@ public sealed class OutfitBuilderTests : IDisposable
         Build(session).ShouldBe((1, 0));
 
         Read("dress_0.nif").ShouldBe("by hand");
-        Read("boots_0.nif").ShouldContain("90");
+        ShouldBeMoved("boots_0.nif", 9);
     }
 
     [Fact]
     public void AProjectOpenedAgainFindsItsBuiltFilesInTheInstalledMod()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
         var session = Open(Choices("Slim", Dress));
         var builder = Builder(session);
         var mods = Path.GetDirectoryName(_mods.Load().Source.Mods.Single().Root)!;
@@ -213,7 +153,6 @@ public sealed class OutfitBuilderTests : IDisposable
     [Fact]
     public void BuiltFilesAreTheirLayersFilesForExportsArchivesAndToolsButStayInTheMod()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
         var session = Open(Choices("Slim", Dress, Boots));
         Build(session);
         var mesh = Read("dress_0.nif");
@@ -237,7 +176,6 @@ public sealed class OutfitBuilderTests : IDisposable
     [Fact]
     public void AFileOfALayerAboveWinsOverTheBuiltOneAndGivesItBackOnceItIsGone()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "BodySlide is a shell script");
         var session = Open(Choices("Slim", Dress));
         Build(session);
         var over = LayerFolder.In(_mods.Tree.Path("layers"));
@@ -249,15 +187,15 @@ public sealed class OutfitBuilderTests : IDisposable
 
         ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
         Read("dress_0.nif").ShouldBe("from a tool");
-        Read("dress_1.nif").ShouldContain("40");
+        ShouldBeMoved("dress_1.nif", 4);
         Build(session).ShouldBe((0, 0));
         Read("dress_0.nif").ShouldBe("from a tool");
 
         session.Undo();
         Build(session).ShouldBe((1, 0));
-        Read("dress_0.nif").ShouldContain("40");
+        ShouldBeMoved("dress_0.nif", 0);
         ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
-        Read("dress_0.nif").ShouldContain("40");
+        ShouldBeMoved("dress_0.nif", 0);
     }
 
     private static OutfitChoices Choices(string preset, params OutfitId[] outfits) => new() { Preset = new($"{preset}.xml", preset), Outfits = outfits.ToHashSet() };
@@ -267,7 +205,7 @@ public sealed class OutfitBuilderTests : IDisposable
     private ProjectSession Open(OutfitChoices choices) =>
         new(_mods.Load(), new Project("P", null, [new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("b")]), []) { Folder = _mods.Tree.Path("project") };
 
-    private OutfitBuilder Builder(ProjectSession session) => new(session, Program, _mods.Tree.Path("cache"));
+    private OutfitBuilder Builder(ProjectSession session) => new(session, _mods.Tree.Path("cache"));
 
     private (int Built, int Removed) Build(ProjectSession session)
     {
@@ -278,17 +216,20 @@ public sealed class OutfitBuilderTests : IDisposable
         return (outcome.Built, outcome.Removed);
     }
 
-    private BodySlideProgram Script(string body)
+    private void Waist(float by) => _mods.Sliders("Shape/Waist.bsd", [(0, new Vector3(0, 0, by))]);
+
+    /// <param name="boots">The mesh the boots are made from.</param>
+    private void Sets(string boots = "shape.nif")
     {
-        var path = _mods.Tree.File("bodyslide", $"#!/bin/sh\necho run >> '{_runs}'\nBAD='{_mods.Tree.Path("bad")}'; CRASH='{_mods.Tree.Path("crash")}'; bad=\n{body}\n");
-        if (!OperatingSystem.IsWindows())
-        {
-            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
-        return new(path);
+        var waist = BodySlideMods.Slider("Waist", "Waist.bsd");
+        _mods.Sets("Mod", "a.osp", BodySlideMods.RealSet("Dress", "dress", waist + BodySlideMods.Slider("Belt", "Belt.bsd", "zap=\"true\""))
+            + BodySlideMods.RealSet("Boots, &amp; more; 'x'", "boots", waist).Replace("shape.nif", boots, StringComparison.Ordinal));
+        _mods.Sets("Mod", "b.osp", BodySlideMods.RealSet("Dress", "men", waist));
     }
 
-    private int Started() => File.ReadAllLines(_runs).Length;
+    private void ShouldBeMoved(string mesh, float by) => (Vertices(mesh)[0].Z - BodySlideMods.Vertices(new MemoryStream(BodySlideMods.Boots))[0].Z).ShouldBe(by, 0.01f);
+
+    private List<Vector3> Vertices(string mesh) => BodySlideMods.Vertices(File.OpenRead(Path.Combine(Mod, "meshes", mesh)));
 
     private string Read(string mesh) => File.ReadAllText(Path.Combine(Mod, "meshes", mesh));
 

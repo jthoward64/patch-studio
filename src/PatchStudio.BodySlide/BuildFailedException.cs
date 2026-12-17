@@ -21,13 +21,13 @@ public sealed class BuildFailedException : Exception
     }
 
     /// <param name="failure">Why.</param>
-    /// <param name="said">What BodySlide or the system said of it; empty for nothing.</param>
+    /// <param name="said">What the system said of it; empty for nothing.</param>
     public BuildFailedException(BuildFailure failure, string said)
         : base($"{failure}: {said}") => (Failure, Said) = (failure, said);
 
     /// <summary>Why.</summary>
     public BuildFailure Failure { get; }
 
-    /// <summary>What BodySlide or the system said of it; empty for nothing.</summary>
+    /// <summary>What the system said of it; empty for nothing.</summary>
     public string Said { get; } = "";
 }

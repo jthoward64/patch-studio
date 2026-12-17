@@ -25,6 +25,9 @@ dotnet test
 The learned mesh shape model (`src/Patchers/Kit/Data/MeshShapeModel.bin.gz`) is in Git LFS: run `git lfs install` once in a
 clone, or the build embeds a pointer and the model will not load.
 
+BodySlide's source is a submodule, compiled with CMake and a C++ compiler into the library that builds outfits: run
+`git submodule update --init --recursive` once in a clone.
+
 Warnings are errors, with `AnalysisLevel` `latest-all` and code style enforced in the build. Fix the code rather than
 suppressing; a genuinely inapplicable rule gets a narrowly scoped suppression with a reason.
 

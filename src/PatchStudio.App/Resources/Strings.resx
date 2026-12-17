@@ -4771,7 +4771,7 @@
     <value>The drive is too full to build outfits</value>
   </data>
   <data name="BodySlideDidNotStart" xml:space="preserve">
-    <value>BodySlide did not start</value>
+    <value>Outfits could not be built</value>
   </data>
   <data name="BodySlideReading" xml:space="preserve">
     <value>Reading outfits…</value>
@@ -4780,7 +4780,7 @@
     <value>Building outfits: {0} of {1}</value>
   </data>
   <data name="BodySlideNoReason" xml:space="preserve">
-    <value>BodySlide gave no reason</value>
+    <value>No reason given</value>
   </data>
   <data name="BodySlideFailedTitle" xml:space="preserve">
     <value>Outfits Not Built</value>
@@ -4811,9 +4811,6 @@
   </data>
   <data name="BodySlideNoOutfits" xml:space="preserve">
     <value>The modlist has no BodySlide outfits</value>
-  </data>
-  <data name="BodySlidePickProgram" xml:space="preserve">
-    <value>Choose BodySlide</value>
   </data>
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>Not built</value>
@@ -4958,9 +4955,6 @@
   </data>
   <data name="PgPatcherNoWine" xml:space="preserve">
     <value>PGPatcher needs Wine. Install the Flatpak {0}</value>
-  </data>
-  <data name="PgPatcherNoBodySlide" xml:space="preserve">
-    <value>PGPatcher needs outfits that are not built yet. Build them from their BodySlide layer first</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
     <value>PGPatcher is already running from another PatchStudio</value>

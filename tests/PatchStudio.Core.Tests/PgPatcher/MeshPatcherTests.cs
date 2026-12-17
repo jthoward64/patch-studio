@@ -65,26 +65,25 @@ public sealed class MeshPatcherTests : IDisposable
             say info "PGPatcher took 1 seconds to complete"
             sleep 600
             """);
-        var script = Tree.File("bodyslide", """
+        Helper = Tree.File("helper", """
             #!/bin/sh
-            root="$BSOS_GAME_DATA_PATH/CalienteTools/BodySlide"
-            for n in $(grep -o 'Member name="[0-9]*"' "$root"/SliderGroups/*.xml | grep -o '[0-9]*'); do
-              echo "x: Processing '$n' (1 of 1)..." >> "$BSOS_APPDIR/Log_BS.txt"; mkdir -p "$BSOS_OUTPUT_DATA_PATH/meshes"
-              file=$(sed -n 's:.*<OutputFile>\(.*\)</OutputFile>.*:\1:p' "$root/SliderSets/$n.osp")
-              for w in 0 1; do echo "$file $w" > "$BSOS_OUTPUT_DATA_PATH/meshes/${file}_$w.nif"; done
+            out=$(grep -o '"Output":"[^"]*"' "$1" | cut -d'"' -f4); n=0
+            for path in $(grep -o '"Path":"[^"]*"' "$1" | cut -d'"' -f4); do
+              echo "start $n" >> "$2"; mkdir -p "$out/$(dirname "$path")"
+              for w in 0 1; do echo "$(basename "$path") $w" > "$out/${path}_$w.nif"; done
+              echo "built $n" >> "$2"; n=$((n + 1))
             done
-            echo "x: All command-line build sets processed successfully!" >> "$BSOS_APPDIR/Log_BS.txt"
             """);
         if (!OperatingSystem.IsWindows())
         {
-            File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            File.SetUnixFileMode(Helper, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
-        BodySlide = new(script);
     }
 
     private TempTree Tree => _mods.Tree;
 
-    private BodySlideProgram BodySlide { get; }
+    // builds an outfit as text, for PGPatcher's script to read
+    private string Helper { get; }
 
     private string Mod => Tree.Path("out");
 
@@ -307,7 +306,9 @@ public sealed class MeshPatcherTests : IDisposable
     }
 
     private MeshPatcher Patcher(ProjectSession session) =>
-        new(session, PgPatcherProgram.Find([Tree.Path("apps")])!, BodySlide, Tree.Path("pg"), Tree.Path("cache"), f => new ShellHost(f));
+        new(session, PgPatcherProgram.Find([Tree.Path("apps")])!, Outfits(session), Tree.Path("pg"), f => new ShellHost(f));
+
+    private OutfitBuilder Outfits(ProjectSession session) => new(session, Tree.Path("cache"), Helper);
 
     private PatchOutcome Run(ProjectSession session, bool fresh = false)
     {
@@ -318,11 +319,11 @@ public sealed class MeshPatcherTests : IDisposable
 
     private int BuildOutfits(ProjectSession session)
     {
-        var builder = new OutfitBuilder(session, BodySlide, Tree.Path("cache"));
+        var builder = Outfits(session);
         return builder.Build(builder.Status(Mod), Mod, cancel: TestContext.Current.CancellationToken).Built;
     }
 
-    private PatchStatus Status(ProjectSession session) => PatchStatus.Of(session, session.Project.Layers.Single(l => l.Id == "m"), BodySlide);
+    private static PatchStatus Status(ProjectSession session) => PatchStatus.Of(session, session.Project.Layers.Single(l => l.Id == "m"));
 
     private string MeshPath(string name) => Path.Combine(Mod, "meshes", name + ".nif");
 

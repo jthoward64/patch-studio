@@ -22,7 +22,7 @@ public sealed class ToolProgramWindowTests
         using var errors = Views.BindingErrors.Capture();
         using var tree = new TempTree();
         var ready = new TaskCompletionSource();
-        using var site = new FakeDownload(".zip", ("Tool.exe", "x")) { Status = HttpStatusCode.NotFound, Ready = ready.Task };
+        using var site = new FakeDownload(("Tool.exe", "x")) { Status = HttpStatusCode.NotFound, Ready = ready.Task };
         using var http = new HttpClient(site);
         using var asked = new ToolProgramViewModel("Tool", "Pick", "Tool.exe", Page, site.Tool, new ToolDownloads(http, tree.Path("tools")));
         var owner = new Window();
@@ -54,7 +54,7 @@ public sealed class ToolProgramWindowTests
     public Task CancellingStopsTheDownloadAndAProgramWithoutOneLinksToItsPage() => Headless.Run(async () =>
     {
         using var tree = new TempTree();
-        using var site = new FakeDownload(".zip", ("Tool.exe", "x")) { Ready = new TaskCompletionSource().Task };
+        using var site = new FakeDownload(("Tool.exe", "x")) { Ready = new TaskCompletionSource().Task };
         using var http = new HttpClient(site);
         var downloads = new ToolDownloads(http, tree.Path("tools"));
         var asked = new ToolProgramViewModel("Tool", "Pick", "Tool.exe", Page, site.Tool, downloads);

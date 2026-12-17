@@ -112,16 +112,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
         _programs = new CustomPrograms.ProgramRunner(() => Session, ToolLayers, AskPrograms, () => Programs, ShowProblems);
-        AskBodySlide = new(AskProgram, ShowNotice);
+        AskBodySlide = new(ShowNotice);
         AskPgPatcher = new(AskProgram, ShowNotice);
         BuiltMod = new(ShowProblems);
         AskDynDolod = new(AskProgram);
         string[] applications = modlist?.Source is Core.Modlists.Sources.AmethystProfile amethyst ? [System.IO.Path.Combine(amethyst.StagingDirectory, "Applications")] : [];
         (PgPatcher, DynDolod) = (new(applications), new(applications));
         _bodySlide = new BodySlide.BodySlideRunner(
-            () => Session, ChangeAsync, _working, ShowProblems, _watch, AskBodySlide, BuiltMod, () => BodySlidePrograms, () => BodySlideCache, () => Layers!.Refresh(), () => Downloads);
+            () => Session, ChangeAsync, _working, ShowProblems, _watch, AskBodySlide, BuiltMod, () => BodySlideCache, () => Layers!.Refresh());
         var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, ShowNotice, _watch, BuiltMod, () => Layers!.Refresh());
-        _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => (BodySlidePrograms.Find(), BodySlideCache), () => Downloads);
+        _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => BodySlideCache, () => Downloads);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
         _lod = new DynDolod.LodRunners(
             new DynDolod.DynDolodRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
@@ -512,10 +512,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>What PGPatcher runs with.</summary>
     internal PgPatcher.PgPatcherSetup PgPatcher { get; set; }
 
-    /// <summary>Finds BodySlide.</summary>
-    internal BodySlide.BodySlidePrograms BodySlidePrograms { get; set; } = BodySlide.BodySlidePrograms.Installed;
-
-    /// <summary>Where BodySlide's runs are; for tests to keep their own.</summary>
+    /// <summary>Where runs that build outfits are; for tests to keep their own.</summary>
     internal string BodySlideCache { get; set; } = BodySlide.BodySlideRunner.DefaultCache;
 
     /// <summary>Runs tools into the project's layers.</summary>

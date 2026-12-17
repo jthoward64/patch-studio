@@ -28,7 +28,6 @@ public sealed class CoreSettings
         QuietPatchers = Ids(patchers, "quiet");
         MeshShape = (bool?)file.Root?.Element(Namespace + "meshShape")?.Attribute("enabled") ?? false;
         OffersMissing = (bool?)file.Root?.Element(Namespace + "missing")?.Attribute("offered") ?? false;
-        BodySlide = (string?)file.Root?.Element(Namespace + "bodySlide")?.Attribute("program");
         PgPatcher = (string?)file.Root?.Element(Namespace + "pgPatcher")?.Attribute("program");
         XLodGen = (string?)file.Root?.Element(Namespace + "xLodGen")?.Attribute("program");
         FasterNgio = (string?)file.Root?.Element(Namespace + "fasterNgio")?.Attribute("program");
@@ -58,9 +57,6 @@ public sealed class CoreSettings
     /// <summary>Whether patchers offer Traits for mods the load order lacks, where they can; off until turned on.</summary>
     public bool OffersMissing { get; set; }
 
-    /// <summary>What starts the BodySlide the user chose; null for one a mod manager installed.</summary>
-    public string? BodySlide { get; set; }
-
     /// <summary>The PGPatcher the user chose; null for one a mod manager installed.</summary>
     public string? PgPatcher { get; set; }
 
@@ -84,7 +80,6 @@ public sealed class CoreSettings
             new XElement(Namespace + "patchers", Elements(DisabledPatchers, "disabled"), Elements(QuietPatchers, "quiet")),
             MeshShape ? new XElement(Namespace + "meshShape", new XAttribute("enabled", true)) : null,
             OffersMissing ? new XElement(Namespace + "missing", new XAttribute("offered", true)) : null,
-            BodySlide is { } program ? new XElement(Namespace + "bodySlide", new XAttribute("program", program)) : null,
             PgPatcher is { } patcher ? new XElement(Namespace + "pgPatcher", new XAttribute("program", patcher)) : null,
             DynDolod is { } detail ? new XElement(Namespace + "dynDolod", new XAttribute("program", detail)) : null,
             XLodGen is { } terrain ? new XElement(Namespace + "xLodGen", new XAttribute("program", terrain)) : null,

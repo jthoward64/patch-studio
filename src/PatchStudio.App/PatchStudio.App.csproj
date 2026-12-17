@@ -40,5 +40,9 @@
     <ProjectReference Include="..\PatchStudio.Synthesis.Json\PatchStudio.Synthesis.Json.csproj" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
+  <ItemGroup>
+    <!-- shipped for the patchers; the alias keeps the app's own code from using it -->
+    <ProjectReference Update="..\Patchers\Kit\PatchStudio.Patchers.Kit.csproj" Aliases="PatchersOnly" />
+  </ItemGroup>
   <Import Project="..\..\build\ThirdPartyNotices.targets" />
 </Project>

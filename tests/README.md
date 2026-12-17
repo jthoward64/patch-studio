@@ -34,8 +34,5 @@ project whose name ends in `.Tests`.
   session takes gigabytes. Its test executable can run under `dotnet-trace collect` for the stacks behind the stalls.
 - `PatchStudio.Tests.Support`: shared helpers and fakes; excluded from coverage, like the fixture patcher.
 
-Where a test host does not ship Kit itself, each patcher loads its own copy and coverlet instruments only one of them,
-so that report's Kit figure is not meaningful.
-
 `assets/` holds meshes redistributed with their authors' permission for the coverage tests, credited in
 `assets/CREDITS.md`.

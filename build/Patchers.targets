@@ -1,7 +1,8 @@
 <Project>
-  <!-- builds every patcher and copies it to patchers/<Name>/ beside the output -->
+  <!-- builds every patcher and copies it to patchers/<Name>/ beside the output, and the Kit they share beside the host -->
   <ItemGroup>
     <ProjectReference Include="$(MSBuildThisFileDirectory)../src/Patchers/*/*.csproj" Exclude="$(MSBuildThisFileDirectory)../src/Patchers/*/PatchStudio.Patchers.*.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/Patchers/Kit/PatchStudio.Patchers.Kit.csproj" />
   </ItemGroup>
   <Target Name="CopyPatchers" AfterTargets="Build">
     <ItemGroup>

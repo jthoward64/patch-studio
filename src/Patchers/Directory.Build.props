@@ -1,7 +1,7 @@
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
-  <!-- patchers load into their own context; the host supplies the contract and Mutagen -->
-  <!-- PatchStudio.Patchers.* projects are libraries patchers share, copied beside each patcher that references one -->
+  <!-- patchers load into their own context; the host supplies the contract, the Kit and Mutagen -->
+  <!-- PatchStudio.Patchers.* projects are libraries patchers share; all but the Kit are copied beside each patcher that references one -->
   <PropertyGroup>
     <PatcherLibrary>$(MSBuildProjectName.StartsWith('PatchStudio.Patchers.'))</PatcherLibrary>
     <RootNamespace>PatchStudio.Patchers.$(MSBuildProjectName)</RootNamespace>
@@ -26,6 +26,6 @@
     <PackageReference Include="Mutagen.Bethesda.Core" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup Condition="'$(PatcherLibrary)' != 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)Kit/PatchStudio.Patchers.Kit.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Kit/PatchStudio.Patchers.Kit.csproj" Private="false" ExcludeAssets="runtime" />
   </ItemGroup>
 </Project>

@@ -6,7 +6,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />
     <ProjectReference Include="..\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
-    <ProjectReference Include="..\..\src\Patchers\Kit\PatchStudio.Patchers.Kit.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Kit/Data/*.json" CopyToOutputDirectory="PreserveNewest" />

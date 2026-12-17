@@ -25,6 +25,7 @@ internal static class RunInputsXml
                         new XAttribute("below", below.Layers),
                     }
                     : null,
+                inputs.OverLayers ? new XAttribute("overLayers", true) : null,
                 inputs.Files.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => new XElement(Name("file"), new XAttribute("path", f.Key), new XAttribute("print", f.Value))),
                 inputs.Listings.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => new XElement(Name("listing"), new XAttribute("folder", f.Key), new XAttribute("print", f.Value))),
                 inputs.Asked.Select(a => a.ToString()).Order(StringComparer.Ordinal).Select(a => new XElement(Name("asked"), new XAttribute("record", a))));
@@ -47,6 +48,9 @@ internal static class RunInputsXml
             below,
             inputs.Elements(Name("file")).ToDictionary(f => (string)f.Attribute("path")!, f => (string?)f.Attribute("print") ?? "", StringComparer.OrdinalIgnoreCase),
             inputs.Elements(Name("listing")).ToDictionary(f => (string)f.Attribute("folder")!, f => (string?)f.Attribute("print") ?? "", StringComparer.OrdinalIgnoreCase),
-            asked);
+            asked)
+        {
+            OverLayers = (bool?)inputs.Attribute("overLayers") ?? false,
+        };
     }
 }

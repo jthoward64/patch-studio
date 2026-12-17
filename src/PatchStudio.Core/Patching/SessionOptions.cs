@@ -21,6 +21,6 @@ public sealed record SessionOptions(
     /// <summary>Where files of layers are kept while the project has no folder; <see cref="Projects.LayerFolder.DefaultRoot"/> when null.</summary>
     public string? Layers { get; init; }
 
-    /// <summary>The version a Synthesis layer's patcher would run at now, from its source as last fetched; null leaves each at the version it ran at.</summary>
-    public Func<Projects.LayerRun, string?>? SynthesisVersion { get; init; }
+    /// <summary>The version the tool that made a layer would run at now, such as a Synthesis patcher's from its source as last fetched; null leaves each at the version it ran at.</summary>
+    public Func<Projects.LayerRun, string?>? ToolVersion { get; init; }
 }

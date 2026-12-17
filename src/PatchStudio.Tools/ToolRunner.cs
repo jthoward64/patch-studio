@@ -26,7 +26,7 @@ public sealed class ToolRunner(ProjectSession session, string cache)
     public ToolOutput Run(ITool tool, string? again = null, Action<IReadOnlyList<string>>? changed = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(tool);
-        var inputs = session.NewLayerInputs(again);
+        var records = session.NewLayerInputs(again);
         var folder = Directory.CreateDirectory(Path.Combine(cache, "runs", Guid.NewGuid().ToString("N"))).FullName;
         var (files, state) = (LayerFolder.In(session.LayerRoot), LayerFolder.In(session.LayerRoot));
         var (written, kept) = (LayerFiles.None, LayerFiles.None);
@@ -34,8 +34,8 @@ public sealed class ToolRunner(ProjectSession session, string cache)
         {
             // beside the layer's files, so taking what was written only renames it
             var own = files.Beside("written");
-            var (output, left) = (files.Beside("written/output"), state.Beside("written"));
-            Restore(again, left);
+            var (output, states) = (files.Beside("written/output"), state.Beside("written"));
+            Restore(again, states);
             using var below = new CompositeDisposable();
             PinnedFiles Pinned(LayerFiles layer)
             {
@@ -48,22 +48,24 @@ public sealed class ToolRunner(ProjectSession session, string cache)
                 ? null
                 : ModlistFolder.Mount(
                     session.Records.Data, [.. session.FilesBelow(again).Select(Pinned), .. mine is null ? Array.Empty<PinnedFiles>() : [mine]], folder, files.Beside("written/copies"));
-            var records = Watched(modlist, changed, () => tool.Run(new ToolRun(session, again, folder, modlist?.Folder, output, left, cancel)));
+            var made = Watched(modlist, changed, () => tool.Run(new ToolRun(session, again, folder, modlist?.Folder, output, states, cancel)));
             cancel.ThrowIfCancellationRequested();
             var changes = modlist?.Changes() ?? new FolderChanges(new Dictionary<string, FolderFile>(), []);
-            var made = changes.Written.ToDictionary(w => w.Key, w => new WrittenFile(w.Value.Real, w.Value.Written), StringComparer.OrdinalIgnoreCase);
+            var left = changes.Written.ToDictionary(w => w.Key, w => new WrittenFile(w.Value.Real, w.Value.Written), StringComparer.OrdinalIgnoreCase);
             var away = changes.Deleted.ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var (path, (real, file)) in mine?.Files.Where(f => !away.Contains(f.Key)) ?? [])
             {
-                made.TryAdd(path, new WrittenFile(real, file.Written));
+                left.TryAdd(path, new WrittenFile(real, file.Written));
             }
             foreach (var (path, real) in In(output))
             {
-                made[path] = real;
+                left[path] = real;
             }
-            written = LayerFiles.Take(made, own, files, cancel);
-            kept = LayerFiles.Take(In(left), left, state, cancel);
-            return new ToolOutput(tool.Name, new LayerRun(tool.Generator, tool.Version, tool.Settings, DateTimeOffset.Now) { Inputs = inputs }, records, written, kept, [.. changes.Deleted.Where(d => mine?.Files.ContainsKey(d) != true)]);
+            written = LayerFiles.Take(left, own, files, cancel);
+            kept = LayerFiles.Take(In(states), states, state, cancel);
+            var reads = tool.Reads;
+            var inputs = session.FileInputsBelow(reads.Files, reads.Folders, again) with { Below = reads.Records ? records.Below : null };
+            return new ToolOutput(tool.Name, new LayerRun(tool.Generator, tool.Version, tool.Settings, DateTimeOffset.Now) { Inputs = inputs }, made, written, kept, [.. changes.Deleted.Where(d => mine?.Files.ContainsKey(d) != true)]);
         }
         finally
         {

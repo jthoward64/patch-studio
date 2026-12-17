@@ -20,6 +20,8 @@ public sealed class SynthesisTool(PreparedPatcher patcher, string settings) : IT
 
     public ModlistShown Shown => ModlistShown.Below;
 
+    public ToolReads Reads => ToolReads.RecordsAlone;
+
     public IReadOnlyDictionary<string, object> Settings
     {
         get

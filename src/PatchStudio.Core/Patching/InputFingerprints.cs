@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using PatchStudio.Core.Modlists;
@@ -15,8 +17,49 @@ internal static class InputFingerprints
     public static string File(ModlistContext modlist, string path) =>
         modlist.Data.Stamp(path) is { Stamp: { } at } ? $"{modlist.ModOf(path)}|{at.Length}|{at.Ticks}" : modlist.Data.TryGet(path, out _) ? $"{modlist.ModOf(path)}|archived" : "";
 
-    /// <summary>A hash of what the folder holds.</summary>
-    public static string Listing(ModlistContext modlist, string folder) => Hash(string.Join('\n', modlist.Data.FilesUnder(folder).Order(StringComparer.OrdinalIgnoreCase)));
+    // a listing of a folder's own files is named by the folder and this, which no file name holds
+    private const string Shallow = "*";
+
+    // what a modlist's data gives for a folder never changes, its stamps being those first seen
+    private static readonly ConditionalWeakTable<GameData, ConcurrentDictionary<string, string>> Listed = [];
+
+    /// <summary>What a listing is kept by.</summary>
+    /// <param name="folder">The folder, normalised.</param>
+    /// <param name="nested">Whether the files in folders under it count.</param>
+    public static string ListingOf(string folder, bool nested) => nested ? folder : folder.Length == 0 ? Shallow : $"{folder}/{Shallow}";
+
+    /// <summary>A hash of the files a listing gives, each with its mod and stamp.</summary>
+    /// <param name="modlist">The modlist.</param>
+    /// <param name="listing">The listing, as <see cref="ListingOf"/> names it.</param>
+    public static string Listing(ModlistContext modlist, string listing) =>
+        Listed.GetOrCreateValue(modlist.Data).GetOrAdd(listing, name =>
+        {
+            var (folder, nested) = FolderOf(name);
+            var files = modlist.Data.FilesUnder(folder, nested).Order(StringComparer.OrdinalIgnoreCase).ToList();
+            return Hash(string.Join('\n', files.AsParallel().AsOrdered().Select(f => $"{f}|{File(modlist, f)}")));
+        });
+
+    /// <summary>The file as a run over the layers below sees it: the topmost one's that holds it, else the modlist's.</summary>
+    public static string File(ModlistContext modlist, IReadOnlyList<LayerFiles> below, string path) =>
+        below.LastOrDefault(l => l.List.ContainsKey(path)) is { } holds ? Held(holds.List[path]) : File(modlist, path);
+
+    /// <summary>The listing as a run over the layers below sees it.</summary>
+    public static string Listing(ModlistContext modlist, IReadOnlyList<LayerFiles> below, string listing)
+    {
+        var (folder, nested) = FolderOf(listing);
+        var over = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (path, file) in below.SelectMany(l => l.List).Where(f => DataPath.IsUnder(f.Key, folder, nested)))
+        {
+            over[path] = Held(file);
+        }
+        var under = Listing(modlist, listing);
+        return over.Count == 0 ? under : Hash(string.Join('\n', over.Select(f => $"{f.Key.ToUpperInvariant()}|{f.Value}").Prepend(under)));
+    }
+
+    private static string Held(LayerFile file) => $"layer|{file.Sha256}|{file.Written.Ticks}";
+
+    private static (string Folder, bool Nested) FolderOf(string listing) =>
+        listing.EndsWith(Shallow, StringComparison.Ordinal) ? (listing[..^Shallow.Length].TrimEnd('/'), false) : (listing, true);
 
     /// <summary>A hash of the game and each active plugin in order with its stamp, as the files stand now.</summary>
     public static string Plugins(GameData data) => Hash(Caching.LoadOrderStamp.Of(data, 0) ?? string.Join('\n', data.LoadOrder.Active.Select(p => p.ModKey.FileName)));

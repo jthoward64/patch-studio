@@ -172,6 +172,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <xs:attribute name="plugins" type="xs:string"/>
     <xs:attribute name="frameworks" type="xs:string"/>
     <xs:attribute name="below" type="xs:string"/>
+    <xs:attribute name="overLayers" type="xs:boolean" default="false"/>
   </xs:complexType>
 
   <xs:simpleType name="ContentHash">

@@ -44,7 +44,7 @@ internal sealed class PatcherFiles(IModlistContext modlist, ILogger log) : Forwa
 
     public override IEnumerable<string> FilesUnder(string folder, bool nested = true)
     {
-        Read.Listing(folder);
+        Read.Listing(folder, nested);
         log.FilesListed(folder);
         return Inner.FilesUnder(folder, nested);
     }
@@ -62,5 +62,5 @@ internal sealed class FileReads
 
     public void File(string path) => _files.TryAdd(Modlists.DataPath.Normalize(path), 0);
 
-    public void Listing(string folder) => _listings.TryAdd(Modlists.DataPath.Normalize(folder), 0);
+    public void Listing(string folder, bool nested) => _listings.TryAdd(InputFingerprints.ListingOf(Modlists.DataPath.Normalize(folder), nested), 0);
 }

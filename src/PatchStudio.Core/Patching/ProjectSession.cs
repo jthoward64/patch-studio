@@ -31,7 +31,7 @@ public sealed class ProjectSession
     // which record types frameworks reading across records may leave otherwise below than live, by the layers below
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionFrameworks, System.Runtime.CompilerServices.ConditionalWeakTable<LayersBelow, ReadersApart>> _readersApart = [];
     private readonly ReadBack _readBack = new();
-    private readonly SynthesisGenerator _synthesis;
+    private readonly Func<LayerRun, string?>? _toolVersion;
 
     /// <summary>Loads the modlist's data and opens the project on it.</summary>
     /// <param name="source">The modlist's data folder.</param>
@@ -72,7 +72,7 @@ public sealed class ProjectSession
         Installed = output;
         LayerRoot = options?.Layers ?? LayerFolder.DefaultRoot;
         options ??= SessionOptions.Default;
-        _synthesis = new SynthesisGenerator(options.SynthesisVersion);
+        _toolVersion = options.ToolVersion;
         progress?.Report(OpenStage.ReadingRecordTypes);
         // kept for the modlist the project is bound to, which a project without one has not
         var caches = options.Caches is { } root && options.Modlist != Guid.Empty ? Path.Combine(root, options.Modlist.ToString("N")) : null;
@@ -332,7 +332,8 @@ public sealed class ProjectSession
         var inputs = run.Inputs;
         var below = inputs.Below;
         var frameworks = below is not null && state.Frameworks.RuleFilesPrint(below.Types) != below.Frameworks;
-        var files = inputs.Files.Any(f => InputFingerprints.File(Modlist, f.Key) != f.Value) || inputs.Listings.Any(f => InputFingerprints.Listing(Modlist, f.Key) != f.Value);
+        var over = inputs.OverLayers ? FilesBelow(state, layer) : [];
+        var files = inputs.Files.Any(f => InputFingerprints.File(Modlist, over, f.Key) != f.Value) || inputs.Listings.Any(f => InputFingerprints.Listing(Modlist, over, f.Key) != f.Value);
         List<StaleReason> reasons =
         [
             .. GeneratorOf(run).Version(run) != run.Version ? [StaleReason.Generator] : Array.Empty<StaleReason>(),
@@ -369,7 +370,7 @@ public sealed class ProjectSession
     public IGenerator GeneratorOf(LayerRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return Generators.Of(run.Generator, Patchers, _synthesis);
+        return Generators.Of(run.Generator, Patchers, _toolVersion);
     }
 
     /// <summary>Records read and found, wherever they are.</summary>
@@ -442,10 +443,26 @@ public sealed class ProjectSession
 
     /// <summary>The files besides records the enabled layers a layer reads hold, layer by layer, lowest first: a file of a later one wins.</summary>
     /// <param name="again">The layer run again, which reads those below it; null for a new layer, which reads those through the active one.</param>
-    public IReadOnlyList<LayerFiles> FilesBelow(string? again = null)
+    public IReadOnlyList<LayerFiles> FilesBelow(string? again = null) => FilesBelow(_history.State, again);
+
+    private static IReadOnlyList<LayerFiles> FilesBelow(SessionState state, string? again) =>
+        [.. LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order).Enabled(state.Frameworks.Order).Where(l => l.Files.Count > 0).Select(l => l.Files)];
+
+    /// <summary>Inputs of reading these files and folders as the modlist and the layers below leave them, as they stand now.</summary>
+    /// <param name="files">The files, there or not.</param>
+    /// <param name="folders">The folders, with those under them.</param>
+    /// <param name="again">The layer run again; null for a new layer, which reads the layers through the active one.</param>
+    public RunInputs FileInputsBelow(IEnumerable<string> files, IEnumerable<string> folders, string? again = null)
     {
-        var state = _history.State;
-        return [.. LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order).Enabled(state.Frameworks.Order).Where(l => l.Files.Count > 0).Select(l => l.Files)];
+        var below = FilesBelow(again);
+        static Dictionary<string, string> Printed(IEnumerable<string> paths, Func<string, string> print) =>
+            paths.Select(DataPath.Normalize).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(p => p, print, StringComparer.OrdinalIgnoreCase);
+        return RunInputs.None with
+        {
+            Files = Printed(files, p => InputFingerprints.File(Modlist, below, p)),
+            Listings = Printed(folders, p => InputFingerprints.Listing(Modlist, below, p)),
+            OverLayers = true,
+        };
     }
 
     /// <summary>Inputs of reading only these files, as their mods and stamps stand now.</summary>

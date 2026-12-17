@@ -16,6 +16,8 @@ public abstract class ProgramTool : ITool
 
     public abstract ModlistShown Shown { get; }
 
+    public abstract ToolReads Reads { get; }
+
     public ToolRecords Run(ToolRun run)
     {
         ArgumentNullException.ThrowIfNull(run);

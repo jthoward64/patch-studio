@@ -8,5 +8,6 @@ public enum GeneratorKind
 {
     Recipes,
     Synthesis,
+    Tool,
     Import,
 }

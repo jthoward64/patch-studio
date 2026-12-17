@@ -8,18 +8,21 @@ namespace PatchStudio.Core.Projects;
 /// <summary>What a run read, each part by its fingerprint when the run read it.</summary>
 /// <param name="Below">What the run read of the modlist and the layers below it as a whole; null for a run that read only files, such as an import.</param>
 /// <param name="Files">Each file read or looked for, by fingerprint: its mod and stamp; empty when absent.</param>
-/// <param name="Listings">Each folder listed, by a hash of what it held.</param>
+/// <param name="Listings">Each folder listed, by a hash of its files and their stamps; one whose own files alone count ends in <c>*</c>.</param>
 /// <param name="Asked">Each record asked about.</param>
 public sealed record RunInputs(
     BelowInputs? Below, IReadOnlyDictionary<string, string> Files, IReadOnlyDictionary<string, string> Listings, IReadOnlySet<FormKey> Asked)
 {
+    /// <summary>Whether the files read and folders listed were those the layers below leave over the modlist's, as a tool sees them.</summary>
+    public bool OverLayers { get; init; }
+
     /// <summary>Inputs of a run that recorded none.</summary>
     public static RunInputs None { get; } =
         new(null, new Dictionary<string, string>(), new Dictionary<string, string>(), new HashSet<FormKey>());
 
     /// <summary>Whether the inputs are the same.</summary>
     public bool SameAs(RunInputs other) =>
-        Below == other.Below && Same(Files, other.Files) && Same(Listings, other.Listings) && Asked.SetEquals(other.Asked);
+        Below == other.Below && OverLayers == other.OverLayers && Same(Files, other.Files) && Same(Listings, other.Listings) && Asked.SetEquals(other.Asked);
 
     private static bool Same<TKey>(IReadOnlyDictionary<TKey, string> a, IReadOnlyDictionary<TKey, string> b) =>
         a.Count == b.Count && a.All(p => b.TryGetValue(p.Key, out var v) && v == p.Value);

@@ -4,6 +4,7 @@
     <PackageReference Include="Mutagen.Bethesda.Skyrim" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\PatchStudio.BodySlide.Helper\PatchStudio.BodySlide.Helper.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.BodySlide\PatchStudio.BodySlide.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Core\PatchStudio.Core.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Pandora.Helper\PatchStudio.Pandora.Helper.csproj" />

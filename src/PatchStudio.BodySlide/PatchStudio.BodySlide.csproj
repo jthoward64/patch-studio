@@ -5,6 +5,9 @@
     <ProjectReference Include="..\PatchStudio.VirtualFolder\PatchStudio.VirtualFolder.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\PatchStudio.BodySlide.Helper\BuildRequest.cs" Link="Helper\BuildRequest.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
   </ItemGroup>
 </Project>

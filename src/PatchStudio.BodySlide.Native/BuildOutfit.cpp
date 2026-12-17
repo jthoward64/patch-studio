@@ -1,0 +1,407 @@
+// SPDX-FileCopyrightText: 2014-2026 Caliente and ousnius
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+// Ported from https://github.com/ousnius/BodySlide-and-Outfit-Studio 4a991233c42c03d2558260481e4dee4fd40a39ec: src/program/BodySlideApp.cpp
+
+#include "BuildOutfit.h"
+#include "Files.h"
+
+#include "NifFile.hpp"
+#include "components/DiffData.h"
+#include "components/SliderSet.h"
+#include "files/TriFile.h"
+#include "utils/PlatformUtil.h"
+
+#include <cmath>
+#include <cstring>
+#include <exception>
+#include <fstream>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+using namespace nifly;
+
+// settings of BodySlide's preview window, which no build reads
+void NormalGenLayer::LoadFromXML(tinyxml2::XMLElement*, std::vector<NormalGenLayer>&) {}
+void NormalGenLayer::SaveToXML(tinyxml2::XMLElement*, const std::vector<NormalGenLayer>&) {}
+
+namespace {
+using ZapIndices = std::unordered_map<std::string, std::vector<uint16_t>>;
+
+struct Preset {
+	std::unordered_map<std::string, float> small;
+	std::unordered_map<std::string, float> big;
+};
+
+float ValueOr(const std::unordered_map<std::string, float>& values, const std::string& slider, float otherwise) {
+	const auto value = values.find(slider);
+	return value == values.end() ? otherwise : value->second;
+}
+
+struct ContinuousRange {
+	uint16_t index = 0;
+	size_t length = 0;
+};
+
+std::vector<ContinuousRange> FindContinuousRanges(const std::vector<uint16_t>& source) {
+	std::vector<ContinuousRange> ranges;
+	for (size_t i = 0; i < source.size(); i++) {
+		if (i > 0 && source[i] == source[i - 1] + 1)
+			ranges.back().length++;
+		else
+			ranges.push_back({source[i], 1});
+	}
+	return ranges;
+}
+
+template<typename T>
+void Erase(std::vector<T>& values, const std::vector<ContinuousRange>& ranges) {
+	for (auto range = ranges.rbegin(); range != ranges.rend(); ++range) {
+		const auto start = values.cbegin() + range->index;
+		values.erase(start, start + range->length);
+	}
+}
+
+bool WriteMorphTRI(const std::string& path, SliderSet& set, NifFile& nif, ZapIndices& zapIndices) {
+	DiffDataSets diffs;
+	set.LoadSetDiffData(diffs);
+
+	TriFile tri;
+	for (auto it = set.ShapesBegin(); it != set.ShapesEnd(); ++it) {
+		auto shape = nif.FindBlockByName<NiShape>(it->first);
+		if (!shape)
+			continue;
+
+		const std::vector<uint16_t>& zapped = zapIndices[it->first];
+		const int vertCount = shape->GetNumVertices() + static_cast<int>(zapped.size());
+		if (vertCount <= 0 || (!zapped.empty() && zapped.back() >= vertCount))
+			continue;
+
+		const auto zapRanges = FindContinuousRanges(zapped);
+		const std::string target = it->second.targetShape;
+
+		for (size_t s = 0; s < set.size(); s++) {
+			const std::string dataName = set[s].TargetDataName(target);
+			if (dataName.empty() || set[s].bClamp || set[s].bZap)
+				continue;
+
+			auto morph = std::make_shared<MorphData>();
+			morph->name = set[s].name;
+
+			std::vector<Vector3> offsets;
+			if (set[s].bUV) {
+				morph->type = MORPHTYPE_UV;
+				std::vector<Vector2> uvs(vertCount);
+				diffs.ApplyUVDiff(dataName, target, 1.0f, &uvs);
+				Erase(uvs, zapRanges);
+				for (auto& uv : uvs)
+					offsets.emplace_back(uv.u, uv.v, 0.0f);
+			}
+			else {
+				morph->type = MORPHTYPE_POSITION;
+				offsets.resize(vertCount);
+				diffs.ApplyDiff(dataName, target, 1.0f, &offsets);
+				Erase(offsets, zapRanges);
+			}
+
+			for (size_t i = 0; i < offsets.size(); i++)
+				if (!offsets[i].IsZero(true))
+					morph->offsets.emplace(static_cast<uint16_t>(i), offsets[i]);
+
+			if (!morph->offsets.empty())
+				tri.AddMorph(it->first, morph);
+		}
+	}
+
+	return tri.Write(path);
+}
+
+void SetTriData(NifFile& nif, const std::string& triPath, bool toRoot) {
+	auto& hdr = nif.GetHeader();
+
+	std::vector<uint32_t> obsoleteIds;
+	for (uint32_t id = 0; id < hdr.GetNumBlocks(); id++) {
+		auto stringExtraData = hdr.GetBlock<NiStringExtraData>(id);
+		if (stringExtraData && stringExtraData->name.get() == "BODYTRI")
+			obsoleteIds.push_back(id);
+	}
+
+	// the highest first, as deleting one moves those after it
+	for (auto it = obsoleteIds.rbegin(); it != obsoleteIds.rend(); ++it)
+		hdr.DeleteBlock(*it);
+
+	NiAVObject* target = nullptr;
+	if (toRoot) {
+		target = nif.GetRootNode();
+	}
+	else {
+		for (auto& shape : nif.GetShapes()) {
+			if (shape->GetNumVertices() > 0) {
+				target = shape;
+				break;
+			}
+		}
+	}
+	if (!target)
+		return;
+
+	auto triExtraData = std::make_unique<NiStringExtraData>();
+	triExtraData->name.get() = "BODYTRI";
+	triExtraData->stringData.get() = triPath;
+	nif.AssignExtraData(target, std::move(triExtraData));
+}
+
+void SetLockedNormalsData(NifFile& nif, SliderSet& set) {
+	auto& hdr = nif.GetHeader();
+
+	for (auto it = set.ShapesBegin(); it != set.ShapesEnd(); ++it) {
+		if (!it->second.lockNormals)
+			continue;
+
+		auto shape = nif.FindBlockByName<NiShape>(it->first);
+		const uint32_t numVerts = shape ? shape->GetNumVertices() : 0;
+		if (numVerts == 0)
+			continue;
+
+		NiIntegersExtraData* lockedNormals = nullptr;
+		for (auto& extraDataRef : shape->extraDataRefs) {
+			auto integersExtraData = hdr.GetBlock<NiIntegersExtraData>(extraDataRef);
+			if (integersExtraData && integersExtraData->name == "LOCKEDNORM") {
+				lockedNormals = integersExtraData;
+				break;
+			}
+		}
+
+		if (!lockedNormals) {
+			auto newExtraData = std::make_unique<NiIntegersExtraData>();
+			newExtraData->name.get() = "LOCKEDNORM";
+			lockedNormals = newExtraData.get();
+			nif.AssignExtraData(shape, std::move(newExtraData));
+		}
+
+		lockedNormals->integersData.resize(numVerts);
+		for (uint32_t i = 0; i < numVerts; i++)
+			lockedNormals->integersData[i] = i;
+	}
+}
+
+// One of the outfit's meshes, at one end of the weight slider.
+struct Weight {
+	NifFile nif;
+	const std::unordered_map<std::string, float>& preset;
+	float SliderData::*otherwise;
+	std::vector<Vector3> verts;
+	std::vector<Vector2> uvs;
+
+	float Value(SliderData& slider) const {
+		const float value = ValueOr(preset, slider.name, slider.*otherwise / 100.0f);
+		return slider.bInvert ? 1.0f - value : value;
+	}
+};
+
+std::string Build(const std::string& project,
+				  const std::string& outfit,
+				  bool fallout,
+				  const std::string& shapeData,
+				  const Preset& preset,
+				  const std::unordered_map<std::string, bool>& zapChoices,
+				  const std::string& output,
+				  const char* morphs) {
+	SliderSet set;
+	SliderSetFile sliderDoc;
+	sliderDoc.Open(project);
+	if (sliderDoc.fail())
+		return "Unable to open slider set file: " + project;
+	if (sliderDoc.GetSet(outfit, set))
+		return "Unable to get slider set from file: " + project;
+	set.SetBaseDataPath(shapeData);
+
+	Weight high{{}, preset.big, &SliderData::defBigValue, {}, {}};
+	Weight low{{}, preset.small, &SliderData::defSmallValue, {}, {}};
+	std::fstream file;
+	PlatformUtil::OpenFileStream(file, set.GetInputFileName(), std::ios::in | std::ios::binary);
+	if (high.nif.Load(file))
+		return "Unable to load input nif: " + set.GetInputFile();
+
+	std::vector<Weight*> weights{&high};
+	if (set.GenWeights()) {
+		low.nif.CopyFrom(high.nif);
+		weights.push_back(&low);
+	}
+
+	DiffDataSets diffs;
+	set.LoadSetDiffData(diffs);
+
+	const auto applyChoice = [&](SliderData& slider, float& value) {
+		const auto choice = zapChoices.find(slider.name);
+		if (!slider.bHidden && choice != zapChoices.end())
+			value = choice->second ? 1.0f : 0.0f;
+	};
+
+	std::vector<size_t> clamps;
+	for (size_t s = 0; s < set.size(); s++) {
+		if (set[s].bClamp) {
+			clamps.push_back(s);
+			continue;
+		}
+		if (!set[s].bZap || set[s].bUV)
+			continue;
+
+		float value = ValueOr(preset.big, set[s].name, set[s].defBigValue / 100.0f);
+		applyChoice(set[s], value);
+		if (value != set[s].defBigValue / 100.0f) {
+			for (auto& zapToggle : set[s].zapToggles) {
+				auto& slider = set[zapToggle];
+				slider.defBigValue = 100.0f - slider.defBigValue;
+				slider.defSmallValue = 100.0f - slider.defSmallValue;
+			}
+		}
+	}
+
+	ZapIndices zapIndices;
+	for (auto it = set.ShapesBegin(); it != set.ShapesEnd(); ++it) {
+		// a shape without UVs keeps those of the one before, as in BodySlide
+		bool read = true;
+		for (auto weight : weights) {
+			auto shape = weight->nif.FindBlockByName<NiShape>(it->first);
+			if (!weight->nif.GetVertsForShape(shape, weight->verts)) {
+				read = false;
+				break;
+			}
+			weight->nif.GetUvsForShape(shape, weight->uvs);
+		}
+		if (!read)
+			continue;
+
+		auto& zapped = zapIndices[it->first];
+		const std::string target = it->second.targetShape;
+
+		for (size_t s = 0; s < set.size(); s++) {
+			const std::string dataName = set[s].TargetDataName(target);
+			if (dataName.empty())
+				continue;
+
+			if (set[s].bZap && !set[s].bUV) {
+				float value = high.Value(set[s]);
+				applyChoice(set[s], value);
+				if (value > 0.0f)
+					diffs.GetDiffIndices(dataName, target, zapped);
+				continue;
+			}
+
+			for (auto weight : weights) {
+				if (set[s].bUV)
+					diffs.ApplyUVDiff(dataName, target, weight->Value(set[s]), &weight->uvs);
+				else
+					diffs.ApplyDiff(dataName, target, weight->Value(set[s]), &weight->verts);
+			}
+		}
+
+		for (auto weight : weights) {
+			for (auto c : clamps)
+				if (set[c].*(weight->otherwise) > 0)
+					diffs.ApplyClamp(set[c].TargetDataName(target), target, &weight->verts);
+
+			auto shape = weight->nif.FindBlockByName<NiShape>(it->first);
+			weight->nif.SetVertsForShape(shape, weight->verts);
+			weight->nif.SetUvsForShape(shape, weight->uvs);
+		}
+	}
+
+	for (auto it = set.ShapesBegin(); it != set.ShapesEnd(); ++it) {
+		const auto& zapped = zapIndices[it->first];
+		for (auto weight : weights) {
+			auto shape = weight->nif.FindBlockByName<NiShape>(it->first);
+			if (!shape || !weight->nif.GetVertsForShape(shape, weight->verts))
+				break;
+
+			if (!it->second.lockNormals)
+				weight->nif.CalcNormalsForShape(shape, false, it->second.smoothSeamNormals);
+			weight->nif.CalcTangentsForShape(shape);
+
+			// the first flag hides it
+			if (set.KeepZappedShapes() && zapped.size() == weight->verts.size())
+				shape->flags |= 1;
+			else if (weight->nif.DeleteVertsForShape(shape, zapped))
+				weight->nif.DeleteShape(shape);
+		}
+	}
+	diffs.Clear();
+
+	if (morphs && !set.PreventMorphFile()) {
+		if (!WriteMorphTRI(output + ".tri", set, high.nif, zapIndices))
+			return "Unable to save tri file: " + output + ".tri";
+
+		for (auto weight : weights) {
+			SetTriData(weight->nif, morphs, fallout);
+			for (auto it = set.ShapesBegin(); it != set.ShapesEnd(); ++it)
+				weight->nif.SetShapeDynamic(it->first);
+			// RaceMenu recalculates those that are not locked
+			if (!fallout)
+				SetLockedNormalsData(weight->nif, set);
+		}
+	}
+
+	NifSaveOptions options;
+	options.optimize = false;
+	for (auto weight : weights) {
+		const std::string path = output + (weights.size() == 1 ? ".nif" : weight == &high ? "_1.nif" : "_0.nif");
+		std::fstream mesh;
+		PlatformUtil::OpenFileStream(mesh, path, std::ios::out | std::ios::binary);
+		if (!mesh || weight->nif.Save(mesh, options) || !mesh.flush())
+			return "Unable to save nif file: " + path;
+	}
+	return {};
+}
+} // namespace
+
+int patchstudio_build_outfit(const char* project,
+							 const char* outfit,
+							 int32_t fallout,
+							 const char* shapeData,
+							 int32_t fileCount,
+							 const char* const* paths,
+							 const char* const* real,
+							 int32_t sliderCount,
+							 const char* const* sliders,
+							 const float* small,
+							 const float* big,
+							 int32_t zapCount,
+							 const char* const* zaps,
+							 const uint8_t* on,
+							 const char* output,
+							 const char* morphs,
+							 char* problem,
+							 int32_t problemSize) {
+	std::string failed;
+	try {
+		Preset preset;
+		for (int32_t i = 0; i < sliderCount; i++) {
+			if (!std::isnan(small[i]))
+				preset.small[sliders[i]] = small[i] / 100.0f;
+			if (!std::isnan(big[i]))
+				preset.big[sliders[i]] = big[i] / 100.0f;
+		}
+		std::unordered_map<std::string, bool> choices;
+		for (int32_t i = 0; i < zapCount; i++)
+			choices[zaps[i]] = on[i] != 0;
+
+		const Files files(fileCount, paths, real);
+		failed = Build(project, outfit, fallout != 0, files.Root() + shapeData, preset, choices, output, morphs);
+	}
+	catch (const std::exception& e) {
+		failed = *e.what() ? e.what() : "Unknown error";
+	}
+	catch (...) {
+		failed = "Unknown error";
+	}
+	if (failed.empty())
+		return 0;
+	if (problemSize > 0) {
+		std::strncpy(problem, failed.c_str(), problemSize - 1);
+		problem[problemSize - 1] = 0;
+	}
+	return 1;
+}

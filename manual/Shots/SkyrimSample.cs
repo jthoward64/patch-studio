@@ -14,6 +14,7 @@ internal static class SkyrimSample
 {
     public const string Boots = "Hunter's Boots";
     public const string Tunic = "Hunter's Tunic";
+    public const string Hood = "Hunter's Hood";
     public const string Cuirass = "Northern Guard's Cuirass";
 
     private const string Wardrobe = "Hunter's Wardrobe";
@@ -35,7 +36,7 @@ internal static class SkyrimSample
         // as in many mods, not every piece has all of its keywords
         var wardrobe = Plugin(game, Wardrobe);
         Armor(game, wardrobe, skyrim, "HunterTunic", Tunic, ArmorType.LightArmor, 5, 140, 24, 32, "body_1", "ArmorLight", "ArmorCuirass");
-        Armor(game, wardrobe, skyrim, "HunterHood", "Hunter's Hood", ArmorType.LightArmor, 1.5f, 65, 11, 31, "hood_1", "ArmorLight", "ArmorHelmet", "ArmorMaterialLeather", "VendorItemArmor");
+        Armor(game, wardrobe, skyrim, "HunterHood", Hood, ArmorType.LightArmor, 1.5f, 65, 11, 31, "hood_1", "ArmorLight", "ArmorHelmet", "ArmorMaterialLeather", "VendorItemArmor");
         Armor(game, wardrobe, skyrim, "HunterGloves", "Hunter's Gloves", ArmorType.LightArmor, 1.5f, 30, 6, 33, "gloves_1", "ArmorLight", "ArmorGauntlets", "ArmorMaterialLeather", "VendorItemArmor");
         Armor(game, wardrobe, skyrim, "HunterBoots", Boots, ArmorType.LightArmor, 1.5f, 30, 6, 37, "boots_1", "ArmorLight", "VendorItemArmor");
         Weapon(wardrobe, skyrim, "HuntingBow", "HunterBow", "Hunter's Bow", 8, 85);

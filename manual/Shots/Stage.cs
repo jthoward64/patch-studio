@@ -7,6 +7,7 @@ using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering.Composition;
 using Avalonia.Styling;
@@ -14,12 +15,14 @@ using Avalonia.VisualTree;
 using PatchStudio.Core.Patchers;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Export;
+using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Traits.Layout;
 using PatchStudio.Views;
 using PatchStudio.Views.Controls;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Projects;
+using PatchStudio.Views.Settings;
 
 namespace PatchStudio.Manual.Shots;
 
@@ -102,6 +105,29 @@ internal sealed class Stage : IDisposable
         await Until(() => records.ListSettled && records.Rows.Count > 0 && records.Rows.Count < all, $"the search for {text}").ConfigureAwait(true);
     }
 
+    /// <summary>Adds a filter typed into the search, as Enter does.</summary>
+    public async Task Filter(string text)
+    {
+        var records = Project.Records!;
+        var chips = records.Filters.Chips.Count;
+        records.Search = text;
+        await records.SubmitSearch().ConfigureAwait(true);
+        await Until(() => records.ListSettled && records.Filters.Chips.Count > chips && records.Rows.Count > 0, $"the filter {text}").ConfigureAwait(true);
+    }
+
+    /// <summary>Opens a section of the open Filters menu, once it has its values.</summary>
+    public async Task Unfold(string title)
+    {
+        var section = Project.Records!.Filters.Sections.Single(s => s.Title == title);
+        await Until(() => section.HasValues, $"the values of {title}").ConfigureAwait(true);
+        section.IsExpanded = true;
+        await Until(() => !section.Pending, $"the counts of {title}").ConfigureAwait(true);
+    }
+
+    /// <summary>Ticks a mod's Exclude box on the settings' Modlists page.</summary>
+    public void Exclude(string mod) => Shown<DataGridRow>(r => r.DataContext is ModRowViewModel row && row.Name == mod)
+        .GetVisualDescendants().OfType<CheckBox>().Single().IsChecked = true;
+
     /// <summary>Selects a record by name, as a click in the list does.</summary>
     public async Task Select(string name)
     {
@@ -125,7 +151,8 @@ internal sealed class Stage : IDisposable
     /// <summary>Opens the first drop-down under a section's title.</summary>
     public async Task OpenDropDown(string section) => (await DropDown(section).ConfigureAwait(true)).IsDropDownOpen = true;
 
-    private async Task<SearchComboBox> DropDown(string section)
+    /// <summary>The first drop-down under a section's title, once it can be used.</summary>
+    public async Task<SearchComboBox> DropDown(string section)
     {
         SearchComboBox? Box() => _window.GetVisualDescendants()
             .SkipWhile(v => v is not TextBlock { IsEffectivelyVisible: true } title || title.Text != section)
@@ -144,6 +171,14 @@ internal sealed class Stage : IDisposable
         await Until(() => Title() is not null, $"the section {title}").ConfigureAwait(true);
         var scroll = Title()!.FindAncestorOfType<ScrollViewer>()!;
         scroll.Offset = scroll.Offset.WithY(scroll.Offset.Y + Title()!.TranslatePoint(default, scroll)!.Value.Y);
+    }
+
+    /// <summary>Folds away the section of this title, as a click on it does.</summary>
+    public async Task Fold(string title)
+    {
+        ToggleButton? Heading() => _window.GetVisualDescendants().OfType<ToggleButton>().FirstOrDefault(b => b.IsEffectivelyVisible && b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == title));
+        await Until(() => Heading() is not null, $"the section {title}").ConfigureAwait(true);
+        Heading()!.IsChecked = false;
     }
 
     /// <summary>Presses the button that says this.</summary>
@@ -189,6 +224,25 @@ internal sealed class Stage : IDisposable
     /// <summary>The one control like this showing in what the picture is of.</summary>
     public T Shown<T>(Func<T, bool> like) where T : Control => _pictured.GetVisualDescendants().OfType<T>().Single(c => c.IsEffectivelyVisible && like(c));
 
+    /// <summary>Waits for a control like this to show in what the picture is of.</summary>
+    public Task Showing<T>(Func<T, bool> like, string what) where T : Control => Until(() => _pictured.GetVisualDescendants().OfType<T>().Any(c => c.IsEffectivelyVisible && like(c)), what);
+
+    /// <summary>Waits for a control like this to show and stop being made anew, as lists refilled in the background do.</summary>
+    public async Task Steady<T>(Func<T, bool> like, string what)
+        where T : Control
+    {
+        T? Found() => _pictured.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c is { IsEffectivelyVisible: true, IsArrangeValid: true } && like(c));
+        var (last, since) = (Found(), Stopwatch.StartNew());
+        await Until(() =>
+        {
+            if (Found() is var now && !ReferenceEquals(now, last))
+            {
+                (last, since) = (now, Stopwatch.StartNew());
+            }
+            return last is not null && since.Elapsed > 4 * Between;
+        }, what).ConfigureAwait(true);
+    }
+
     /// <summary>The record list's panel.</summary>
     public RecordListView Records => _window.GetVisualDescendants().OfType<RecordListView>().Single();
 
@@ -198,6 +252,15 @@ internal sealed class Stage : IDisposable
         var box = await DropDown(section).ConfigureAwait(true);
         box.SelectedItem = box.ItemsSource!.OfType<TraitOptionViewModel>().Single(o => o.Label == label);
         await Until(() => box.SelectedItem is TraitOptionViewModel option && option.Label == label && Project is { CanUndo: true, Busy.Working: false, Traits.Working: false }, $"{label} to be picked").ConfigureAwait(true);
+        return box;
+    }
+
+    /// <summary>Picks an entry that only shows more choices, so edits nothing, in the first drop-down under a section's title.</summary>
+    public async Task<Control> Browse(string section, string label)
+    {
+        var box = await DropDown(section).ConfigureAwait(true);
+        box.SelectedItem = box.ItemsSource!.OfType<TraitOptionViewModel>().Single(o => o.Label == label);
+        await Until(() => box.SelectedItem is TraitOptionViewModel option && option.Label == label && Project.Traits is { Working: false }, $"{label} to be picked").ConfigureAwait(true);
         return box;
     }
 
@@ -215,6 +278,28 @@ internal sealed class Stage : IDisposable
         var export = new ExportViewModel(Project.Session!, folder, name);
         await Picture(new ExportWindow { ViewModel = export }).ConfigureAwait(true);
         await Until(() => !export.Working, "the export plan").ConfigureAwait(true);
+    }
+
+    /// <summary>Takes the picture of the settings on their Modlists page, once the mods are read.</summary>
+    public async Task ShowModlistSettings()
+    {
+        _window.ViewModel!.OpenSettings.Execute().Subscribe();
+        var settings = (await Dialog<SettingsWindow>().ConfigureAwait(true)).ViewModel!;
+        var modlists = settings.Pages.OfType<ModlistsViewModel>().Single();
+        settings.Selected = modlists;
+        await Until(() => modlists.Selected is { IsLoading: false, Mods.Count: > 0 }, "the mods").ConfigureAwait(true);
+    }
+
+    /// <summary>Takes the picture of a dialog the app is opening over its window.</summary>
+    public async Task<T> Dialog<T>()
+        where T : Window
+    {
+        T? Opened() => _window.OwnedWindows.OfType<T>().FirstOrDefault(w => w.IsLoaded);
+        await Until(() => Opened() is not null, "the dialog").ConfigureAwait(true);
+        var dialog = Opened()!;
+        dialog.RequestedThemeVariant = ThemeVariant.Dark;
+        _pictured = dialog;
+        return dialog;
     }
 
     private async Task Picture(Window dialog)

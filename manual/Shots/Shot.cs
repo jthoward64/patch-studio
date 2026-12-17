@@ -6,6 +6,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Modlists;
 using PatchStudio.Views.Controls;
 using PatchStudio.Views.Projects;
 
@@ -79,27 +80,63 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
         {
             await Hunter(stage).ConfigureAwait(true);
             stage.OpenRecordsFlyout("FiltersButton");
+            await stage.Unfold(Strings.ChipRace).ConfigureAwait(true);
             stage.Marks.Outline(stage.Records.FindControl<Button>("FiltersButton")!);
+            stage.Marks.Crop(stage.Records, stage.Shown<ScrollViewer>(v => v.Name == "FacetScroll"));
         }),
         new("record-list", SkyrimSample.Create, [], async stage =>
         {
-            await Hunter(stage).ConfigureAwait(true);
+            await stage.Filter("kw:ArmorLight").ConfigureAwait(true);
+            await stage.Filter("-slot:37").ConfigureAwait(true);
+            await stage.Select(SkyrimSample.Tunic).ConfigureAwait(true);
             var records = stage.Records;
-            Visual[] parts =
-            [
+            stage.Marks.Crop([
                 records.GetVisualDescendants().OfType<SearchComboBox>().First(),
-                records.FindControl<Button>("FiltersButton")!,
-                records.FindControl<Button>("SavedFiltersButton")!,
-                records.FindControl<TextBox>("Search")!,
                 records.FindControl<DropDownButton>("ViewOptions")!,
-            ];
-            stage.Marks.Number(parts);
-            stage.Marks.Crop([.. parts, .. records.GetVisualDescendants().OfType<DataGridRow>().Where(r => r.IsVisible)]);
+                records.FindControl<ItemsControl>("FilterChips")!,
+                .. records.GetVisualDescendants().OfType<DataGridRow>().Where(r => r.IsVisible),
+            ]);
         }),
         new("record-menu", SkyrimSample.Create, [], async stage =>
         {
             await Hunter(stage).ConfigureAwait(true);
             stage.OpenRowMenu();
+        }),
+        new("run-recipes", SkyrimSample.Create, [], async stage =>
+        {
+            await stage.Search("hunter").ConfigureAwait(true);
+            await stage.SelectAll(SkyrimSample.Boots, SkyrimSample.Tunic, SkyrimSample.Hood).ConfigureAwait(true);
+            stage.Project.RunRecipesFor.Execute(stage.Project.Records!.SelectedRows).Subscribe();
+            await stage.Dialog<RunRecipesWindow>().ConfigureAwait(true);
+        }),
+        new("layers", SkyrimSample.Create, [], async stage =>
+        {
+            await Boots(stage).ConfigureAwait(true);
+            await stage.Choose("Armor material", "Leather").ConfigureAwait(true);
+            var layers = stage.Project.Layers;
+            layers.Add.Execute(layers.Targets.Single(t => t.Name.Contains("(KID)", StringComparison.Ordinal))).Subscribe();
+            await Stage.Until(() => stage.Project is { Busy.Working: false, Traits.Working: false }, "the KID layer").ConfigureAwait(true);
+            await stage.Select(SkyrimSample.Tunic).ConfigureAwait(true);
+            await stage.Choose("Armor material", "Leather").ConfigureAwait(true);
+            stage.ShowPanel("Layers");
+            await stage.Steady<TextBlock>(t => t.Text == Strings.LayersLoadOrder, "the layers").ConfigureAwait(true);
+            var view = stage.Shown<LayersView>(_ => true);
+            // the panel is mostly empty below its rows
+            stage.Marks.Crop([
+                .. view.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible),
+                stage.Shown<TextBlock>(t => t.Text == Strings.LayersLoadOrder),
+            ]);
+        }),
+        new("modlist-settings", SkyrimSample.Create, [], async stage =>
+        {
+            await stage.ShowModlistSettings().ConfigureAwait(true);
+            stage.Exclude("Balanced Gear");
+            // the paths above it are the temporary folder's
+            stage.Marks.Crop([
+                stage.Shown<TextBox>(t => t.PlaceholderText == Strings.ModsFilter),
+                stage.Shown<DataGridColumnHeader>(h => Equals(h.Content, Strings.ColumnNexus)),
+                stage.Shown<DataGridRow>(r => r.DataContext is ModRowViewModel { Name: "Balanced Gear" }),
+            ]);
         }),
         new("skyui-preview", SkyrimSample.Create, [LinkedMod.SkyUI], async stage =>
         {
@@ -123,7 +160,29 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
             await stage.ScrollTo("Group").ConfigureAwait(true);
             await stage.ScrollTo("FallUI Item Sorter (FIS)").ConfigureAwait(true);
         }),
+        new("apply-traits-mixed", SkyrimSample.Create, [], async stage =>
+        {
+            await stage.Search("hunter").ConfigureAwait(true);
+            await stage.SelectAll(SkyrimSample.Boots, SkyrimSample.Hood).ConfigureAwait(true);
+            var material = await stage.DropDown("Armor material").ConfigureAwait(true);
+            await stage.ScrollTo("Vanilla").ConfigureAwait(true);
+            stage.Marks.Outline(material);
+            CropEditor(stage, material);
+        }),
+        new("apply-traits-suggestion", SkyrimSample.Create, [], async stage =>
+        {
+            await Boots(stage).ConfigureAwait(true);
+            await Stage.Until(() => stage.Project.Traits is { Working: false, Suggested.Count: > 0 }, "the suggestions").ConfigureAwait(true);
+            var slot = await stage.DropDown("Slot").ConfigureAwait(true);
+            await stage.ScrollTo("Vanilla").ConfigureAwait(true);
+            var suggested = Formats.Format(Formats.SuggestedTrait, "Armor Boots");
+            stage.Marks.Outline(stage.Shown<TextBlock>(t => t.Text == suggested).FindAncestorOfType<StackPanel>()!);
+            CropEditor(stage, slot);
+        }),
     ];
+
+    // the Editor panel holding this control
+    private static void CropEditor(Stage stage, Visual control) => stage.Marks.Crop(control.FindAncestorOfType<TraitsDocumentView>()!);
 
     private static async Task Hunter(Stage stage)
     {

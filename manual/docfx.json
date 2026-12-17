@@ -7,7 +7,8 @@
           "index.md",
           "toc.yml",
           "{getting-started,how-to,reference,patchers}/**/*.{md,yml}"
-        ]
+        ],
+        "exclude": [ "patchers/generated/**" ]
       }
     ],
     "resource": [

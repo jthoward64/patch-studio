@@ -2,5 +2,4 @@
 
 An item's icon on Wheeler's wheel.
 
-> [!NOTE]
-> This page is not written yet.
+[!INCLUDE [Reference](generated/wheeler.md)]

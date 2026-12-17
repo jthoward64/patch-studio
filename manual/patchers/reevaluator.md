@@ -2,5 +2,4 @@
 
 Item values from rules.
 
-> [!NOTE]
-> This page is not written yet.
+[!INCLUDE [Reference](generated/reevaluator.md)]

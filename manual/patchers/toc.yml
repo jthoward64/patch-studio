@@ -1,7 +1,5 @@
 - name: Patchers
   href: index.md
-- name: Advanced Animation Framework (AAF)
-  href: aaf.md
 - name: Base Object Swapper (BOS)
   href: bos.md
 - name: Break It Down

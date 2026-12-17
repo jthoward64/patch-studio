@@ -13,6 +13,18 @@ The site is written to `manual/_site`. Add `--serve` to read it at <http://local
   sidebar.
 - A patcher's page is named by the patcher's ID, `patchers/<id>.md`, and titled with its name in the app.
 
+## Patcher reference
+
+```sh
+manual/patchers.sh
+```
+
+It writes `patchers/generated/<id>.md` from what each patcher offers over the sample games (below), with Traits for mods
+that aren't installed: Traits and their help, Recipes and rule files. A patcher's page pulls its file in with
+`[!INCLUDE]`, so write around that line and never in the generated file, which is committed. Every page in `patchers/`
+is generated for. Where a patcher only checks that its mod is there, `Shots/PatcherPages.cs` stands in an empty file for
+it. It needs the same games and real mods as the screenshots.
+
 ## Screenshots
 
 ```sh

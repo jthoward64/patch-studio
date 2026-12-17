@@ -2,5 +2,4 @@
 
 Changes from and to RobCo Patcher INI files.
 
-> [!NOTE]
-> This page is not written yet.
+[!INCLUDE [Reference](generated/robco.md)]

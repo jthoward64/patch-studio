@@ -2,5 +2,4 @@
 
 Keywords that other mods and frameworks read, grouped by pack.
 
-> [!NOTE]
-> This page is not written yet.
+[!INCLUDE [Reference](generated/packs.md)]

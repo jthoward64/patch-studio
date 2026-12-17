@@ -2,5 +2,4 @@
 
 Where an item appears in SkyUI's crafting menu.
 
-> [!NOTE]
-> This page is not written yet.
+[!INCLUDE [Reference](generated/craftingcategories.md)]

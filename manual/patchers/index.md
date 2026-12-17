@@ -5,7 +5,6 @@ listed here.
 
 | Patcher | Skyrim SE | Fallout 4 |
 |---|---|---|
-| [Advanced Animation Framework (AAF)](aaf.md) |  | Yes |
 | [Base Object Swapper (BOS)](bos.md) | Yes | Yes |
 | [Break It Down](breakitdown.md) | Yes |  |
 | [CCOR Compatibility](ccorcompatibility.md) | Yes |  |

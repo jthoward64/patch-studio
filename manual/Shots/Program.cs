@@ -8,6 +8,11 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using PatchStudio.Manual.Shots;
 
+if (args is ["--patchers", var pages])
+{
+    PatcherPages.Write(pages);
+    return 0;
+}
 if (args is not [var folder, .. var names])
 {
     await Console.Error.WriteLineAsync("usage: PatchStudio.Manual.Shots FOLDER [SHOT...]").ConfigureAwait(false);

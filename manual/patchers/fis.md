@@ -2,5 +2,4 @@
 
 Item name tags that FallUI sorts and displays by.
 
-> [!NOTE]
-> This page is not written yet.
+[!INCLUDE [Reference](generated/fis.md)]

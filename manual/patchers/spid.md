@@ -2,5 +2,4 @@
 
 Keywords, items and more given to NPCs, from and to `_DISTR.ini` files.
 
-> [!NOTE]
-> This page is not written yet.
+[!INCLUDE [Reference](generated/spid.md)]

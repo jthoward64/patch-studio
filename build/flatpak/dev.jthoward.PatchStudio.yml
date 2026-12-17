@@ -9,6 +9,8 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --share=ipc
+  # the Synthesis patcher list, git and NuGet
+  - --share=network
   - --device=dri
   - --filesystem=host
   # ~/.var/app stays hidden under host; launchers and mod managers whose games, prefixes or configs live there
@@ -18,7 +20,25 @@ finish-args:
   - --filesystem=~/.var/app/net.lutris.Lutris
   - --filesystem=~/.var/app/com.usebottles.bottles
   - --filesystem=~/.var/app/org.winehq.Wine
+  # lib, as the extension's bin/dotnet links to /usr/lib/sdk
+  - --env=PATH=/app/bin:/usr/bin:/app/lib/dotnet-sdk/lib
+add-extensions:
+  # optional: builds Synthesis patchers
+  org.freedesktop.Sdk.Extension.dotnet11:
+    directory: lib/dotnet-sdk
+    version: '26.08'
+    no-autodownload: true
 modules:
+  - name: git
+    buildsystem: simple
+    build-commands:
+      - make -j"$FLATPAK_BUILDER_N_JOBS" prefix=/app INSTALL_SYMLINKS=1 NO_PERL=1 NO_PYTHON=1 NO_TCLTK=1 NO_GETTEXT=1 NO_RUST=1 all
+      - make prefix=/app INSTALL_SYMLINKS=1 NO_PERL=1 NO_PYTHON=1 NO_TCLTK=1 NO_GETTEXT=1 NO_RUST=1 install
+      - install -Dm644 -t /app/share/licenses/git COPYING
+    sources:
+      - type: archive
+        url: https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz
+        sha256: f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f
   - name: patchstudio
     buildsystem: simple
     build-options:
@@ -30,7 +50,7 @@ modules:
     build-commands:
       - DOTNET_CLI_HOME="$PWD/.dotnet-home" ./dotnet/dotnet publish src/PatchStudio.App -c Release -r linux-x64 --self-contained
         -p:PublishTrimmed=false --source "$PWD/nuget-sources" -o /app/lib/patchstudio
-      - install -d /app/bin
+      - install -d /app/bin /app/lib/dotnet-sdk
       - ln -s ../lib/patchstudio/PatchStudio /app/bin/patchstudio
       - install -Dm644 -t /app/share/applications ${FLATPAK_ID}.desktop
       - install -Dm644 -t /app/share/icons/hicolor/scalable/apps ${FLATPAK_ID}.svg

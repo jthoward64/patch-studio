@@ -63,6 +63,8 @@ public static class PatcherBuild
         };
         start.Environment["MSBUILDDISABLENODEREUSE"] = "1";
         start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
+        start.Environment["DOTNET_NOLOGO"] = "1";
+        start.Environment["DOTNET_GENERATE_ASPNET_CERTIFICATE"] = "false";
         using var build = Process.Start(start) ?? throw new PatcherBuildException("The .NET SDK did not start", "");
         using var stop = cancel.Register(() => build.Kill(entireProcessTree: true));
         var said = build.StandardOutput.ReadToEndAsync(CancellationToken.None);

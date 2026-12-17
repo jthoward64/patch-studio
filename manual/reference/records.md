@@ -1,6 +1,68 @@
 # Records
 
-The record list: its columns, search, filters, grouping and context menu.
+The **Records** panel lists the records of your modlist, one type at a time, and what you select here is what the other
+panels show. [Find Records](../how-to/find-records.md) walks through searching and filtering.
 
-> [!NOTE]
-> This page is not written yet.
+## The List
+
+Choose the type from the drop-down at the top. **All Types** lists everything together, with a **Record Type** column.
+The other columns depend on the type, and you can choose which ones show by right-clicking a header. Click a header to
+sort by it.
+
+A row is tinted when your project changes the record. When you hover over a name your project has changed, you can see
+what the plugins call it.
+
+## Searching and Filtering
+
+The search box matches names, form IDs and plugins. Press Enter to turn what you typed into a filter, or pick values
+from the **Filters** menu. A `-` in front of a typed filter excludes instead.
+
+| Type | Keeps records |
+| --- | --- |
+| `in:Skyrim.esm` | defined in that plugin |
+| `kw:ArmorHeavy` | with that keyword |
+| `slot:32`, `slot:limbs` | using that slot, or one of that group |
+| `only:body` | using no slots outside those |
+| `race:nord` | with a model for that race |
+| `outfit:GuardOutfit` | which are part of that outfit |
+| `game:KID` | which that framework changes in game |
+| `trait:SAKR` | with Traits from that group |
+| `flag:done` | with that flag |
+| `named:` | which have a name |
+| `playable:` | which the game marks as playable |
+| `edited:` | which your project changes |
+
+Not every filter applies to every type. **Saved Filters** keeps a set of filters under a name, for use in any project,
+and **Clear All** removes the ones in effect.
+
+## Shared Meshes
+
+The **⋯** menu has options for records which look the same. **Group Records Sharing Meshes** shows them as one row, and
+**Require Matching Textures** also keeps apart those whose textures differ. **Show Only Records Sharing These Meshes**
+narrows the list to the matches of your selection.
+
+## Right-Click Menu
+
+| Item | What it does |
+| --- | --- |
+| **Open in a New Editor Tab** | keeps an Editor on these records while you select others |
+| **Run Recipes…** | [runs Recipes](../how-to/run-recipes.md) on the selection |
+| **Clear Edits** | removes your individual changes to these records |
+| **Replace Links…** | swaps one record these link to for another |
+| **Replace Everywhere With…** | replaces links to this record with another record |
+| **Flag** | marks the records as **Done**, **Suspect** or **Important**, or clears the flag |
+| **Copy Name**, **Copy Editor ID**, **Copy FormKey** | copies to the clipboard |
+| **Invert Selection** | selects everything else in the list |
+
+## New Records
+
+Your project can create outfits, leveled item lists, keywords, form lists and locations, using the **+** button beside
+the type or, for a location, the right-click menu on some cells. **Delete Record** removes a record your project
+created.
+
+## Keyboard Shortcuts
+
+| Keys | What they do |
+| --- | --- |
+| Ctrl+E, Ctrl+Q | select the next or previous record |
+| Ctrl+Shift+E, Ctrl+Shift+Q | flag as **Done** and move to the next or previous record |

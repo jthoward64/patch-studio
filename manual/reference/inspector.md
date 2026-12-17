@@ -1,6 +1,13 @@
 # Inspector
 
-Each field of a record, its value, and the plugin or layer that set it.
+The **Inspector** shows the fields of one record, much as xEdit does, with the value each has once everything has
+applied. **Set By** names what last decided it: a plugin, a framework or your project. Values which something changed
+after the record's own plugin are in bold.
 
-> [!NOTE]
-> This page is not written yet.
+Click ▸ beside a field to see what is inside it, or the value each plugin and framework gave it. A struck out value is
+one which something later replaced.
+
+**Changed only** hides the fields nothing has changed, **Hide housekeeping** hides the ones which are rarely of
+interest, and the search box narrows the list by field name or value.
+
+The **Inspector** only reads. To change a record, use the [Editor](editor.md).

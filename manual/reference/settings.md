@@ -1,6 +1,43 @@
 # Settings
 
-Every page of Configure PatchStudio.
+**Settings > Configure PatchStudio…** opens the settings. **Apply** saves your changes and keeps the window open, and
+**Defaults** restores a page's defaults.
 
-> [!NOTE]
-> This page is not written yet.
+## General
+
+You can have PatchStudio reopen your last project at startup, choose the default sex for 3D previews, set the language
+and set how many undo steps are kept. **Turn on Sync when women's and men's keywords match** concerns the
+[Outfit view](editor.md#outfit).
+
+PatchStudio caches things such as coverage measurements so that projects open faster. **Clear Caches** deletes them.
+
+## Project
+
+These settings belong to the open project.
+
+| Setting | What it does |
+| --- | --- |
+| **Name** | the project's name |
+| **File names** | the file name for each output type, where it should differ from the project's name |
+| **IDs from 001** | lets new records use form IDs below 800 |
+| **Load in editor** | whether installed patcher configs are read along with the plugins |
+| **Reclaim IDs** | reuses the IDs of records you have removed |
+
+> [!TIP]
+> Reclaiming IDs can clash with a patch you have already released which uses them.
+
+## Panel Layouts
+
+Save the current arrangement of panels under a name, apply or delete a saved one and choose which is the default.
+
+## Modlists
+
+See [Modlists](modlists.md).
+
+## Patchers
+
+Lists the installed patchers, with why any are not used by the current modlist and any which failed to load. You can
+turn off a patcher entirely, or only its **Suggestions**. Changes apply to projects you open afterwards.
+
+**Coverage checks** measure what armor covers from its meshes. Large modlists need 5-10 GB of memory and some video
+memory for this. **Traits for mods that aren't installed** lets you make patches for mods you don't have.

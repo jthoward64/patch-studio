@@ -17,6 +17,9 @@ public sealed class LayerFolder : ILayerContent
     private StagingFolder? _staging;
     private string _path;
     private int _holds;
+    private int _pins;
+    // temporary folders left for another place while pinned
+    private readonly List<StagingFolder> _left = [];
 
     private LayerFolder(string path, StagingFolder? staging) => (_path, _staging) = (path, staging);
 
@@ -107,6 +110,17 @@ public sealed class LayerFolder : ILayerContent
         return new Holding(this);
     }
 
+    /// <summary>Keeps the files where they are until disposed, a save copying them rather than moving them.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "what is given disposes the hold")]
+    public IPinnedContent Pin()
+    {
+        lock (Gate)
+        {
+            _pins++;
+            return new Pinned(this, _path, Hold());
+        }
+    }
+
     /// <summary>Removes a temporary folder nothing holds.</summary>
     public void Discard() => Drop(0);
 
@@ -125,7 +139,7 @@ public sealed class LayerFolder : ILayerContent
     {
         lock (Gate)
         {
-            if (_staging is null)
+            if (_staging is null || _pins > 0)
             {
                 return false;
             }
@@ -149,6 +163,11 @@ public sealed class LayerFolder : ILayerContent
         lock (Gate)
         {
             (_path, left, _staging) = (target, _staging, null);
+            if (_pins > 0 && left is not null)
+            {
+                _left.Add(left);
+                return;
+            }
         }
         left?.Dispose();
     }
@@ -167,6 +186,36 @@ public sealed class LayerFolder : ILayerContent
             (left, _staging) = (_staging, null);
         }
         left?.Dispose();
+    }
+
+    private void Unpin()
+    {
+        List<StagingFolder> left = [];
+        lock (Gate)
+        {
+            if (--_pins == 0)
+            {
+                left.AddRange(_left);
+                _left.Clear();
+            }
+        }
+        left.ForEach(f => f.Dispose());
+    }
+
+    private sealed class Pinned(LayerFolder folder, string root, IDisposable hold) : IPinnedContent
+    {
+        private LayerFolder? _folder = folder;
+
+        public string PathOf(string path) => Path.Combine(root, path);
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _folder, null) is { } pinned)
+            {
+                pinned.Unpin();
+                hold.Dispose();
+            }
+        }
     }
 
     private sealed class Holding(LayerFolder folder) : IDisposable

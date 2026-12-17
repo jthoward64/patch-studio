@@ -327,7 +327,7 @@ public sealed class OverlayTests : IDisposable
 
     // each file on disk holds its own path there
     private Overlay Over(params (string Path, string Real)[] files) =>
-        new(files.Select(f => (f.Path, _tree.File(f.Real, f.Real))).ToList(), _tree.Dir($"copies-{Guid.NewGuid():N}"));
+        new(files.Select(f => (f.Path, new FolderFile(_tree.File(f.Real, f.Real)))).ToList(), _tree.Dir($"copies-{Guid.NewGuid():N}"));
 
     private Entry At(string path) => _overlay.Find(_overlay.Root, path).ShouldNotBeNull();
 
@@ -352,7 +352,7 @@ public sealed class OverlayTests : IDisposable
         return Encoding.UTF8.GetString(buffer, 0, file.Read(buffer, 0));
     }
 
-    private List<(string Path, string Text)> Written() => [.. _overlay.Changes().Written.Select(w => (w.Key, File.ReadAllText(w.Value)))];
+    private List<(string Path, string Text)> Written() => [.. _overlay.Changes().Written.Select(w => (w.Key, File.ReadAllText(w.Value.Real)))];
 
     private static void Nothing(Overlay overlay)
     {

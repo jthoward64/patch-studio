@@ -440,6 +440,14 @@ public sealed class ProjectSession
             layers.SelectMany(l => l.Created).Select(c => c.Record).ToHashSet());
     }
 
+    /// <summary>The files besides records the enabled layers a layer reads hold, layer by layer, lowest first: a file of a later one wins.</summary>
+    /// <param name="again">The layer run again, which reads those below it; null for a new layer, which reads those through the active one.</param>
+    public IReadOnlyList<LayerFiles> FilesBelow(string? again = null)
+    {
+        var state = _history.State;
+        return [.. LayerOperations.ReadBy(state.Project, again, state.Frameworks.Order).Enabled(state.Frameworks.Order).Where(l => l.Files.Count > 0).Select(l => l.Files)];
+    }
+
     /// <summary>Inputs of reading only these files, as their mods and stamps stand now.</summary>
     public RunInputs FileInputs(IEnumerable<string> paths) => InputFingerprints.OfFiles(Modlist, paths);
 

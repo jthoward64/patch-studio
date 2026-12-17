@@ -3,48 +3,54 @@
 
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
 using PatchStudio.VirtualFolder;
 
 namespace PatchStudio.Tools;
 
-/// <summary>A modlist's loose files and archives, each its winning copy, mounted as the data folder of one run: what the run does to them there never
-/// reaches the modlist's own files.</summary>
+/// <summary>A modlist's loose files and archives, each its winning copy, and files of layers over them, mounted as the data folder of one run: what the
+/// run does to them there never reaches the files themselves.</summary>
 public sealed class ModlistFolder : IDisposable
 {
     // the data folder is inside the mount, so a Windows path joined onto it as text, one name elsewhere, is looked up in the mount too
     private const string DataName = "Data";
 
     private readonly MountedFolder _mounted;
-    private readonly List<(string Path, string Real)> _files;
 
-    private ModlistFolder(MountedFolder mounted, List<(string Path, string Real)> files) =>
-        (_mounted, _files, Folder) = (mounted, files, Path.Combine(mounted.Folder, DataName));
+    private ModlistFolder(MountedFolder mounted, IReadOnlyList<string> real) =>
+        (_mounted, Real, Folder) = (mounted, real, Path.Combine(mounted.Folder, DataName));
 
     /// <summary>The data folder.</summary>
     public string Folder { get; }
 
     /// <summary>The modlist's files on disk.</summary>
-    public IEnumerable<string> Real => _files.Select(f => f.Real);
+    public IReadOnlyList<string> Real { get; }
 
     /// <summary>Whether the program that mounts it is there, a <c>fusermount3</c> on Linux.</summary>
     public static bool CanMount => !OperatingSystem.IsLinux() || ProgramPath.Find("fusermount3") is not null;
 
     /// <param name="data">The modlist's data.</param>
+    /// <param name="over">Files of layers over the modlist's, lowest first, at their recorded times.</param>
     /// <param name="folder">The run's folder, which holds the mount; the caller removes it.</param>
     /// <param name="copies">An empty folder for the content of files the run writes; the caller removes it.</param>
     /// <exception cref="MountException">It cannot be mounted.</exception>
-    public static ModlistFolder Mount(GameData data, string folder, string copies)
+    public static ModlistFolder Mount(GameData data, IEnumerable<PinnedFiles> over, string folder, string copies)
     {
         ArgumentNullException.ThrowIfNull(data);
-        List<(string Path, string Real)> files =
+        List<(string Path, string Real)> modlist =
         [
             .. data.FilesUnder("").Concat(data.Archives.Archives.Select(a => a.Path))
-                .Select(p => (Path: $"{DataName}/{p}", Real: data.LoosePath(p))).Where(p => p.Real is not null).Select(p => (p.Path, p.Real!)),
+                .Select(p => (Path: p, Real: data.LoosePath(p))).Where(p => p.Real is not null).Select(p => (p.Path, p.Real!)),
+        ];
+        List<(string Path, FolderFile File)> files =
+        [
+            .. modlist.Select(f => ($"{DataName}/{f.Path}", new FolderFile(f.Real))),
+            .. over.SelectMany(l => l.Files).Select(f => ($"{DataName}/{f.Key}", new FolderFile(f.Value.Real, f.Value.File.Written))),
         ];
         var mounted = MountedFolder.Mount(
             Path.Combine(AppContext.BaseDirectory, "PatchStudio.VirtualFolder.Helper" + (OperatingSystem.IsWindows() ? ".exe" : "")),
             Directory.CreateDirectory(Path.Combine(folder, CacheFolder.Mounted)).FullName, copies, files);
-        return new ModlistFolder(mounted, files);
+        return new ModlistFolder(mounted, [.. modlist.Select(f => f.Real)]);
     }
 
     /// <summary>What was done in the data folder so far, by path there.</summary>

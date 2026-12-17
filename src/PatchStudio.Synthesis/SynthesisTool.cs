@@ -18,7 +18,7 @@ public sealed class SynthesisTool(PreparedPatcher patcher, string settings) : IT
 
     public string Version => patcher.Version;
 
-    public bool SeesModlist => true;
+    public ModlistShown Shown => ModlistShown.Below;
 
     public IReadOnlyDictionary<string, object> Settings
     {

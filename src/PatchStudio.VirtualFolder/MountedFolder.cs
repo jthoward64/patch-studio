@@ -45,9 +45,9 @@ public sealed class MountedFolder : IDisposable
     /// <param name="helper">The helper program.</param>
     /// <param name="folder">The empty folder to mount on.</param>
     /// <param name="copies">An empty folder, outside that one, for the content of files written to; the caller removes it once done with the changes.</param>
-    /// <param name="files">Each file's path in the folder and the file on disk behind it.</param>
+    /// <param name="files">Each file's path in the folder and what is behind it.</param>
     /// <exception cref="MountException">It cannot be mounted.</exception>
-    public static MountedFolder Mount(string helper, string folder, string copies, IReadOnlyCollection<(string Path, string Real)> files)
+    public static MountedFolder Mount(string helper, string folder, string copies, IReadOnlyCollection<(string Path, FolderFile File)> files)
     {
         ArgumentNullException.ThrowIfNull(helper);
         (folder, copies) = (Path.GetFullPath(folder), Path.GetFullPath(copies));

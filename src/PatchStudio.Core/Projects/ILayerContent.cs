@@ -15,4 +15,7 @@ public interface ILayerContent
 
     /// <summary>Keeps the content from being removed until disposed.</summary>
     IDisposable Hold();
+
+    /// <summary>Keeps every file at one path on disk until disposed.</summary>
+    IPinnedContent Pin();
 }

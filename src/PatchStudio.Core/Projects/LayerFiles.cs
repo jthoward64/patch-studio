@@ -24,11 +24,11 @@ public sealed class LayerFiles(IReadOnlyDictionary<string, LayerFile> list, ILay
     public ILayerContent? Content => content;
 
     /// <summary>Takes files a run wrote into a new layer's folder, reading each once; a path leading out of the data folder is left out.</summary>
-    /// <param name="written">Where each is on disk, by its path in the data folder.</param>
+    /// <param name="written">The files, by their path in the data folder.</param>
     /// <param name="own">The folder of those the run wrote itself, which are moved; any other is copied.</param>
     /// <param name="folder">The layer's folder, empty.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
-    public static LayerFiles Take(IReadOnlyDictionary<string, string> written, string own, LayerFolder folder, CancellationToken cancel = default)
+    public static LayerFiles Take(IReadOnlyDictionary<string, WrittenFile> written, string own, LayerFolder folder, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(written);
         ArgumentNullException.ThrowIfNull(folder);
@@ -38,15 +38,19 @@ public sealed class LayerFiles(IReadOnlyDictionary<string, LayerFile> list, ILay
         {
             var (path, target) = (file.Key.Replace('\\', '/'), Path.Combine(root, file.Key.Replace('\\', '/')));
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            if (Path.GetFullPath(file.Value).StartsWith(mine, StringComparison.Ordinal))
+            if (Path.GetFullPath(file.Value.Real).StartsWith(mine, StringComparison.Ordinal))
             {
-                File.Move(file.Value, target);
+                File.Move(file.Value.Real, target);
             }
             else
             {
-                File.Copy(file.Value, target);
+                File.Copy(file.Value.Real, target);
             }
             Writable(target);
+            if (file.Value.Written is { } at)
+            {
+                File.SetLastWriteTimeUtc(target, at);
+            }
             taken[path] = LayerFile.Of(target);
         }, cancel);
         return taken.IsEmpty ? None : new LayerFiles(taken.ToDictionary(StringComparer.OrdinalIgnoreCase), folder);
@@ -72,6 +76,34 @@ public sealed class LayerFiles(IReadOnlyDictionary<string, LayerFile> list, ILay
 
     /// <summary>Keeps the files' content until disposed; null for none.</summary>
     public IDisposable? Hold() => content?.Hold();
+
+    /// <summary>Keeps every file at a path on disk until disposed.</summary>
+    /// <returns>As <see cref="Open"/> when any file is gone or changed.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the caller disposes what it is given")]
+    public Result<PinnedFiles> Pin()
+    {
+        if (content is null)
+        {
+            return Result.Ok(new PinnedFiles(new Dictionary<string, (string, LayerFile)>(), null));
+        }
+        var pinned = content.Pin();
+        ConcurrentBag<string> apart = [];
+        Each(list, file =>
+        {
+            var real = pinned.PathOf(file.Key);
+            if (!File.Exists(real) || !file.Value.Is(real))
+            {
+                apart.Add(file.Key);
+            }
+        });
+        if (apart.Min(StringComparer.Ordinal) is { } first)
+        {
+            var there = File.Exists(pinned.PathOf(first));
+            pinned.Dispose();
+            return there ? new LayerFileChanged(first) : new LayerFileGone(first);
+        }
+        return Result.Ok(new PinnedFiles(list.ToDictionary(f => f.Key, f => (pinned.PathOf(f.Key), f.Value), StringComparer.OrdinalIgnoreCase), pinned));
+    }
 
     /// <summary>Puts the files into a project's folder, where they are from then on: renamed there when they can be, else copied, each copy read back. One
     /// gone or changed is left out, and reads as gone.</summary>

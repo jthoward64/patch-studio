@@ -83,10 +83,10 @@ public sealed class ToolRunnerTests
         var (session, _) = Open(tree);
         var runner = new ToolRunner(session, tree.Path("cache"));
 
-        runner.Run(new ShellTool("ls -A | wc -l | tr -d ' ' > \"$OUT/seen.txt\"", seesModlist: false), cancel: TestContext.Current.CancellationToken)
+        runner.Run(new ShellTool("ls -A | wc -l | tr -d ' ' > \"$OUT/seen.txt\"", shown: ModlistShown.None), cancel: TestContext.Current.CancellationToken)
             .Files.Texts().ShouldBe(new Dictionary<string, string> { ["seen.txt"] = "0\n" });
         var failed = Should.Throw<ToolFailedException>(() =>
-            runner.Run(new ShellTool("echo half > \"$OUT/half.txt\"; echo 'error: no disc' >&2; exit 3", seesModlist: false), cancel: TestContext.Current.CancellationToken));
+            runner.Run(new ShellTool("echo half > \"$OUT/half.txt\"; echo 'error: no disc' >&2; exit 3", shown: ModlistShown.None), cancel: TestContext.Current.CancellationToken));
 
         failed.Message.ShouldContain("3");
         failed.Output.ShouldBe("error: no disc");

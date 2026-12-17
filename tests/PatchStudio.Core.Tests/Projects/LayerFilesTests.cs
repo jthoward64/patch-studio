@@ -26,7 +26,7 @@ public sealed class LayerFilesTests
         var mod = tree.File("mods/a.dds", "theirs");
 
         var files = LayerFiles.Take(
-            new Dictionary<string, string> { ["meshes/made.nif"] = Path.Combine(written, "1"), ["textures/moved.dds"] = mod, ["../out.txt"] = mod }, written, folder, TestContext.Current.CancellationToken);
+            new Dictionary<string, WrittenFile> { ["meshes/made.nif"] = new(Path.Combine(written, "1")), ["textures/moved.dds"] = new(mod), ["../out.txt"] = new(mod) }, written, folder, TestContext.Current.CancellationToken);
 
         files.Texts().ShouldBe(new Dictionary<string, string> { ["meshes/made.nif"] = "made", ["textures/moved.dds"] = "theirs" }, ignoreOrder: true);
         files.List["meshes/made.nif"].ShouldBe(new LayerFile(4, new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc), Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData("made"u8))));

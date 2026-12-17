@@ -18,7 +18,7 @@ public sealed class ModlistFolderTests
     {
         using var tree = new TempTree();
         var data = Data(tree, ("Base", "textures/a.dds"), ("Other", "textures/a.dds"), ("Base", "textures/b.dds"), ("Base", "Base.bsa"));
-        using var modlist = ModlistFolder.Mount(data, tree.Dir("run"), tree.Dir("written"));
+        using var modlist = ModlistFolder.Mount(data, [], tree.Dir("run"), tree.Dir("written"));
         string At(string path) => Path.Combine(modlist.Folder, path);
 
         (File.ReadAllText(At("textures/a.dds")), File.ReadAllText(At("Base.bsa"))).ShouldBe(("Other textures/a.dds", "Base Base.bsa"));
@@ -34,7 +34,7 @@ public sealed class ModlistFolderTests
 
         var changes = modlist.Changes();
         changes.Deleted.ShouldBe(["Base.bsa", "textures/b.dds"]);
-        changes.Written.ToDictionary(w => w.Key, w => File.ReadAllText(w.Value))
+        changes.Written.ToDictionary(w => w.Key, w => File.ReadAllText(w.Value.Real))
             .ShouldBe(new Dictionary<string, string> { ["moved.dds"] = "Base textures/b.dds", ["SKSE/Plugins/joined.json"] = "joined" }, ignoreOrder: true);
         File.ReadAllText(data.LoosePath("Base.bsa")!).ShouldBe("Base Base.bsa");
     }
@@ -44,7 +44,7 @@ public sealed class ModlistFolderTests
     {
         using var tree = new TempTree();
         var (data, cache) = (Data(tree, ("Base", "textures/a.dds")), tree.Path("cache"));
-        var modlist = ModlistFolder.Mount(data, tree.Dir("cache/run"), tree.Dir("written"));
+        var modlist = ModlistFolder.Mount(data, [], tree.Dir("cache/run"), tree.Dir("written"));
         tree.File("cache/kept.json", "12345");
 
         CacheFolder.Size(cache).ShouldBe(5);

@@ -18,8 +18,8 @@ public interface ITool
     /// <summary>What it is given, as the layer remembers it and a rerun starts from.</summary>
     IReadOnlyDictionary<string, object> Settings { get; }
 
-    /// <summary>Whether it is shown the modlist's files as a data folder, <see cref="ToolRun.Data"/>.</summary>
-    bool SeesModlist { get; }
+    /// <summary>What it is shown as its data folder, <see cref="ToolRun.Data"/>.</summary>
+    ModlistShown Shown { get; }
 
     /// <summary>Runs it, which writes its files into <see cref="ToolRun.Data"/> or <see cref="ToolRun.Output"/>.</summary>
     /// <returns>The records it made.</returns>

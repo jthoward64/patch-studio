@@ -25,13 +25,13 @@ public sealed class LargeLayerTests(ITestOutputHelper output)
         {
             var folder = LayerFolder.In(Path.Combine(root, "layers"));
             var written = folder.Beside("written");
-            Dictionary<string, string> files = [];
+            Dictionary<string, WrittenFile> files = [];
             for (var i = 0; i < Count; i++)
             {
                 (content[0], content[1], content[2]) = ((byte)i, (byte)(i >> 8), (byte)seed);
                 var path = Path.Combine(written, i.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 File.WriteAllBytes(path, content);
-                files[$"meshes/tool/{i / 100}/{i}.nif"] = path;
+                files[$"meshes/tool/{i / 100}/{i}.nif"] = new WrittenFile(path);
             }
             return Timed("take", () => LayerFiles.Take(files, written, folder, TestContext.Current.CancellationToken));
         }

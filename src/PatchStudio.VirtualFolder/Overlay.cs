@@ -13,17 +13,17 @@ public sealed class Overlay
     private readonly List<Entry> _removed = [];
     private long _lastId;
 
-    /// <param name="files">Each file's path in the folder and the file on disk behind it. The last of one path is the one there, and a folder wins over
+    /// <param name="files">Each file's path in the folder and what is behind it. The last of one path is the one there, and a folder wins over
     /// a file of the same path.</param>
     /// <param name="copies">An empty folder for the content of files written to; the caller removes it.</param>
-    public Overlay(IEnumerable<(string Path, string Real)> files, string copies)
+    public Overlay(IEnumerable<(string Path, FolderFile File)> files, string copies)
     {
         ArgumentNullException.ThrowIfNull(files);
         _copies = Path.GetFullPath(copies);
         Root = new Entry(++_lastId, "", null, null, folder: true, original: false);
-        foreach (var (path, real) in files)
+        foreach (var (path, file) in files)
         {
-            Place(path, real);
+            Place(path, file);
         }
     }
 
@@ -146,7 +146,7 @@ public sealed class Overlay
     {
         lock (_tree)
         {
-            var written = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var written = new Dictionary<string, FolderFile>(StringComparer.OrdinalIgnoreCase);
             var away = new List<Entry>(_removed);
             Compare(Root, "", moved: false, written, away);
             return new FolderChanges(written, [.. away.Select(HomePath).Where(p => Walk(Root, Parts(p)) is not { IsFolder: false }).Order(StringComparer.Ordinal)]);
@@ -154,7 +154,7 @@ public sealed class Overlay
     }
 
     // moved: whether a folder above is not where it started
-    private static void Compare(Entry folder, string path, bool moved, Dictionary<string, string> written, List<Entry> away)
+    private static void Compare(Entry folder, string path, bool moved, Dictionary<string, FolderFile> written, List<Entry> away)
     {
         foreach (var entry in folder.Children!.Values)
         {
@@ -168,20 +168,16 @@ public sealed class Overlay
             {
                 away.Add(entry);
             }
-            if (entry.Copy is { } copy)
+            if (entry.Copy is not null || (elsewhere && !string.Equals(HomePath(entry), path + entry.Name, StringComparison.OrdinalIgnoreCase)))
             {
-                written[path + entry.Name] = copy;
-            }
-            else if (elsewhere && !string.Equals(HomePath(entry), path + entry.Name, StringComparison.OrdinalIgnoreCase))
-            {
-                written[path + entry.Name] = entry.Real!;
+                written[path + entry.Name] = entry.Now();
             }
         }
     }
 
     private static string HomePath(Entry entry) => entry.Home is { HomeName: not null } folder ? $"{HomePath(folder)}/{entry.HomeName}" : entry.HomeName!;
 
-    private void Place(string path, string real)
+    private void Place(string path, FolderFile file)
     {
         var parts = Parts(path);
         var folder = Root;
@@ -196,7 +192,7 @@ public sealed class Overlay
         if (!folder.Children!.TryGetValue(parts[^1], out var there) || !there.IsFolder)
         {
             folder.Children.Remove(parts[^1]);
-            folder.Children[parts[^1]] = new Entry(++_lastId, parts[^1], folder, real, folder: false, original: true);
+            folder.Children[parts[^1]] = new Entry(++_lastId, parts[^1], folder, file, folder: false, original: true);
         }
     }
 

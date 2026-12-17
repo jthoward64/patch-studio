@@ -14,7 +14,7 @@ public abstract class ProgramTool : ITool
 
     public abstract IReadOnlyDictionary<string, object> Settings { get; }
 
-    public abstract bool SeesModlist { get; }
+    public abstract ModlistShown Shown { get; }
 
     public ToolRecords Run(ToolRun run)
     {

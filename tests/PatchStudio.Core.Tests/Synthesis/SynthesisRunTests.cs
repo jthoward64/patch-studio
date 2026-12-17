@@ -44,7 +44,7 @@ public sealed class SynthesisRunTests
                 type.GetProperty("Factor")!.SetValue(settings, 3f);
                 return settings;
             });
-            using var modlist = ModlistFolder.Mount(data, tree.Dir(folder), tree.Dir(folder + "-written"));
+            using var modlist = ModlistFolder.Mount(data, [], tree.Dir(folder), tree.Dir(folder + "-written"));
             using var output = SynthesisRun.Run(
                 patcher, data, modlist.Folder, tree.Path(folder), new StableAllocator(kept, new HashSet<uint>(), 0x800), cancel: TestContext.Current.CancellationToken);
             return SynthesisContent.Of(output, GameRelease.SkyrimSE);
@@ -216,7 +216,7 @@ public sealed class SynthesisRunTests
 
         using var patcher = PatcherAssembly.Load(PatcherBuild.Build(source, "SynthesisCleanFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken));
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
-        using var modlist = ModlistFolder.Mount(data, tree.Dir("run"), tree.Dir("written"));
+        using var modlist = ModlistFolder.Mount(data, [], tree.Dir("run"), tree.Dir("written"));
         using var output = SynthesisRun.Run(
             patcher, data, modlist.Folder, tree.Path("run"), new StableAllocator(new Dictionary<string, FormKey>(), new HashSet<uint>(), 0x800),
             cancel: TestContext.Current.CancellationToken);

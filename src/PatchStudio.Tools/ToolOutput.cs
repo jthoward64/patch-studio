@@ -12,7 +12,7 @@ namespace PatchStudio.Tools;
 /// <param name="Records">The records it made.</param>
 /// <param name="Files">The files it wrote, by their path in the data folder.</param>
 /// <param name="State">The files it keeps for its next run.</param>
-/// <param name="Deleted">The modlist's files it deleted from its data folder or moved away, by their path there; the modlist keeps them.</param>
+/// <param name="Deleted">The files of the modlist and the layers below it deleted from its data folder or moved away, by their path there; they stay where they are.</param>
 public sealed record ToolOutput(string Name, LayerRun Run, ToolRecords Records, LayerFiles Files, LayerFiles State, IReadOnlyList<string> Deleted)
 {
     /// <summary>All of it for one layer.</summary>

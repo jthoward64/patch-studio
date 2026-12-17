@@ -17,11 +17,11 @@ public static class RunFiles
     {
         var folder = LayerFolder.In(root);
         var written = folder.Beside("written");
-        Dictionary<string, string> paths = [];
+        Dictionary<string, WrittenFile> paths = [];
         foreach (var (path, text) in files)
         {
-            paths[path] = Path.Combine(written, paths.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            File.WriteAllText(paths[path], text);
+            paths[path] = new WrittenFile(Path.Combine(written, paths.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            File.WriteAllText(paths[path].Real, text);
         }
         return LayerFiles.Take(paths, written, folder);
     }

@@ -11,9 +11,10 @@ public sealed class Entry
     private volatile string? _copy;
     private DateTime? _written;
 
-    internal Entry(long id, string name, Entry? parent, string? real, bool folder, bool original)
+    internal Entry(long id, string name, Entry? parent, FolderFile? file, bool folder, bool original)
     {
-        (Id, Name, Parent, Real) = (id, name, parent, real);
+        (Id, Name, Parent, Real) = (id, name, parent, file?.Real);
+        _written = file?.Written?.ToUniversalTime();
         (Home, HomeName) = original ? (parent, name) : (null, null);
         Children = folder ? [with(StringComparer.OrdinalIgnoreCase)] : null;
     }
@@ -56,6 +57,15 @@ public sealed class Entry
         lock (_copying)
         {
             _written = time.ToUniversalTime();
+        }
+    }
+
+    /// <summary>What is behind a file now.</summary>
+    internal FolderFile Now()
+    {
+        lock (_copying)
+        {
+            return new FolderFile(Copy ?? Real!, _written);
         }
     }
 

@@ -174,7 +174,7 @@ public sealed class MountedFolderTests : IDisposable
         File.WriteAllBytes(Path.Combine(Data, "big.bsa"), bytes);
 
         File.ReadAllBytes(Path.Combine(Data, "BIG.bsa")).ShouldBe(bytes);
-        File.ReadAllBytes(Mounted.Changes().Written["Data/big.bsa"]).ShouldBe(bytes);
+        File.ReadAllBytes(Mounted.Changes().Written["Data/big.bsa"].Real).ShouldBe(bytes);
     }
 
     [Fact]
@@ -216,7 +216,26 @@ public sealed class MountedFolderTests : IDisposable
         Mounted.Dispose();
 
         Directory.EnumerateFileSystemEntries(Mounted.Folder).ShouldBeEmpty();
-        File.ReadAllText(changes.Written["Data/new.txt"]).ShouldBe("kept");
+        File.ReadAllText(changes.Written["Data/new.txt"].Real).ShouldBe("kept");
+    }
+
+    [Fact]
+    public void AFileShowsTheTimeGivenForItAndItsChangesCarryTheTimesSetInTheFolder()
+    {
+        Assert.SkipUnless(CanMount, "fusermount3 or /dev/fuse is missing");
+        var (given, set) = (new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc).AddTicks(1234567), new DateTime(2021, 2, 3, 4, 5, 6, DateTimeKind.Utc).AddTicks(7654321));
+        using var mounted = MountedFolder.Mount(
+            Helper, _tree.Dir("timed"), _tree.Dir("timed-copies"), [("kept.nif", new FolderFile(_tree.File("a", "a"), given)), ("moved.nif", new FolderFile(_tree.File("b", "b"), given))]);
+        string At(string path) => Path.Combine(mounted.Folder, path);
+
+        new FileInfo(At("kept.nif")).LastWriteTimeUtc.ShouldBe(given);
+        File.Move(At("moved.nif"), At("away.nif"));
+        File.WriteAllText(At("made.nif"), "made");
+        File.SetLastWriteTimeUtc(At("made.nif"), set);
+
+        var written = mounted.Changes().Written;
+        written.Keys.ShouldBe(["away.nif", "made.nif"], ignoreOrder: true);
+        (written["away.nif"].Written, written["made.nif"].Written).ShouldBe((given, set));
     }
 
     [Fact]
@@ -265,9 +284,9 @@ public sealed class MountedFolderTests : IDisposable
 
     // each file on disk holds its own path there
     private MountedFolder Mount(params (string Path, string Real)[] files) =>
-        MountedFolder.Mount(Helper, _tree.Dir("mounted"), _tree.Dir("written"), [.. files.Select(f => (f.Path, _tree.File(f.Real, f.Real)))]);
+        MountedFolder.Mount(Helper, _tree.Dir("mounted"), _tree.Dir("written"), [.. files.Select(f => (f.Path, new FolderFile(_tree.File(f.Real, f.Real))))]);
 
-    private List<(string Path, string Text)> Written() => [.. Mounted.Changes().Written.Select(w => (w.Key["Data/".Length..], File.ReadAllText(w.Value)))];
+    private List<(string Path, string Text)> Written() => [.. Mounted.Changes().Written.Select(w => (w.Key["Data/".Length..], File.ReadAllText(w.Value.Real)))];
 
     private void Nothing()
     {

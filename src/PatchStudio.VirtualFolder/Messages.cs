@@ -34,24 +34,23 @@ public static class Messages
     /// <param name="to">The helper's input.</param>
     /// <param name="folder">The empty folder to mount on.</param>
     /// <param name="copies">An empty folder for the content of files written to.</param>
-    /// <param name="files">Each file's path in the folder and the file on disk behind it.</param>
-    public static void WriteMount(BinaryWriter to, string folder, string copies, IReadOnlyCollection<(string Path, string Real)> files)
+    /// <param name="files">Each file's path in the folder and what is behind it.</param>
+    public static void WriteMount(BinaryWriter to, string folder, string copies, IReadOnlyCollection<(string Path, FolderFile File)> files)
     {
         ArgumentNullException.ThrowIfNull(to);
         ArgumentNullException.ThrowIfNull(files);
         to.Write(folder);
         to.Write(copies);
         to.Write(files.Count);
-        foreach (var (path, real) in files)
+        foreach (var (path, file) in files)
         {
-            to.Write(path);
-            to.Write(real);
+            Write(to, path, file);
         }
         to.Flush();
     }
 
     /// <summary>The folder to mount on, the folder for copies, and the files, read as they are taken.</summary>
-    public static (string Folder, string Copies, IEnumerable<(string Path, string Real)> Files) ReadMount(BinaryReader from)
+    public static (string Folder, string Copies, IEnumerable<(string Path, FolderFile File)> Files) ReadMount(BinaryReader from)
     {
         ArgumentNullException.ThrowIfNull(from);
         return (from.ReadString(), from.ReadString(), Files(from));
@@ -63,10 +62,9 @@ public static class Messages
         ArgumentNullException.ThrowIfNull(changes);
         to.Write((byte)Answer.Changes);
         to.Write(changes.Written.Count);
-        foreach (var (path, content) in changes.Written)
+        foreach (var (path, file) in changes.Written)
         {
-            to.Write(path);
-            to.Write(content);
+            Write(to, path, file);
         }
         to.Write(changes.Deleted.Count);
         foreach (var path in changes.Deleted)
@@ -80,10 +78,11 @@ public static class Messages
     public static FolderChanges ReadChanges(BinaryReader from)
     {
         ArgumentNullException.ThrowIfNull(from);
-        var written = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var written = new Dictionary<string, FolderFile>(StringComparer.OrdinalIgnoreCase);
         for (var left = from.ReadInt32(); left > 0; left--)
         {
-            written[from.ReadString()] = from.ReadString();
+            var (path, file) = Read(from);
+            written[path] = file;
         }
         var deleted = new string[from.ReadInt32()];
         for (var i = 0; i < deleted.Length; i++)
@@ -93,11 +92,21 @@ public static class Messages
         return new FolderChanges(written, deleted);
     }
 
-    private static IEnumerable<(string Path, string Real)> Files(BinaryReader from)
+    private static IEnumerable<(string Path, FolderFile File)> Files(BinaryReader from)
     {
         for (var left = from.ReadInt32(); left > 0; left--)
         {
-            yield return (from.ReadString(), from.ReadString());
+            yield return Read(from);
         }
     }
+
+    private static void Write(BinaryWriter to, string path, FolderFile file)
+    {
+        to.Write(path);
+        to.Write(file.Real);
+        to.Write(file.Written?.ToUniversalTime().Ticks ?? -1);
+    }
+
+    private static (string Path, FolderFile File) Read(BinaryReader from) =>
+        (from.ReadString(), new FolderFile(from.ReadString(), from.ReadInt64() is >= 0 and var ticks ? new DateTime(ticks, DateTimeKind.Utc) : null));
 }

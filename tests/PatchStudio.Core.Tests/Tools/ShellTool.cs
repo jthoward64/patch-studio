@@ -7,9 +7,9 @@ namespace PatchStudio.Core.Tests.Tools;
 
 /// <summary>A tool that is a shell script, run in its data folder, with its output, state and own folders in <c>$OUT</c>, <c>$STATE</c> and <c>$OWN</c>.</summary>
 /// <param name="script">The script.</param>
-/// <param name="seesModlist">Whether it is shown the modlist.</param>
+/// <param name="shown">What it is shown.</param>
 /// <param name="records">Reads what records it made.</param>
-internal sealed class ShellTool(string script, bool seesModlist = true, Func<ToolRun, ToolRecords>? records = null) : ProgramTool
+internal sealed class ShellTool(string script, ModlistShown shown = ModlistShown.Below, Func<ToolRun, ToolRecords>? records = null) : ProgramTool
 {
     public override string Name => "Shell";
 
@@ -19,7 +19,7 @@ internal sealed class ShellTool(string script, bool seesModlist = true, Func<Too
 
     public override IReadOnlyDictionary<string, object> Settings { get; } = new Dictionary<string, object> { ["script"] = script };
 
-    public override bool SeesModlist => seesModlist;
+    public override ModlistShown Shown => shown;
 
     protected override ToolCommand Command(ToolRun run) => new("/bin/sh", ["-c", script], run.Data ?? run.Folder)
     {

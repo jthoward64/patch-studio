@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -72,6 +73,10 @@ internal sealed class ToolLayers(
         catch (ToolFailedException failed)
         {
             problems([Formats.Format(Formats.ToolFailed, name, failed.Message), .. Errors(failed.Output)]);
+        }
+        catch (ProblemException failed) when (failed.Problem is LayerFileGone or LayerFileChanged)
+        {
+            problems([Formats.Format(Formats.ToolFailed, name, ProblemText.Of(failed.Problem))]);
         }
         catch (MountException failed)
         {

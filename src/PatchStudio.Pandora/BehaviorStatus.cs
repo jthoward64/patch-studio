@@ -25,8 +25,8 @@ public sealed record BehaviorStatus(WholeBuild? Built, bool Changed)
         {
             return new(null, false);
         }
-        var (data, _) = BehaviorInputs.Without(session.Records.Data);
-        var applied = BehaviorPatches.Applied(BehaviorPatches.Of(data), layer.Behaviors ?? BehaviorPatching.Default);
-        return new(built, (layer.Run!.Settings.GetValueOrDefault(Read) as string) != BehaviorInputs.Print(data, applied, session.FilesBelow(layer.Id)));
+        var known = BehaviorInputs.Of(session.Records.Data);
+        var applied = BehaviorPatches.Applied(known.Patches, layer.Behaviors ?? BehaviorPatching.Default);
+        return new(built, (layer.Run!.Settings.GetValueOrDefault(Read) as string) != BehaviorInputs.Print(known, applied, session.FilesBelow(layer.Id)));
     }
 }

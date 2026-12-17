@@ -57,6 +57,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly RecipeRunner _recipes;
     private readonly Synthesis.SynthesisRunner _synthesis;
     private readonly PgPatcher.PgPatcherRunner _pgPatcher;
+    private readonly Pandora.PandoraRunner _pandora;
     private readonly BodySlide.BodySlideRunner _bodySlide;
     private readonly Tools.ModlistWatch _watch;
     private readonly IconFiles? _icons;
@@ -113,8 +114,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         PgPatcher = new(modlist?.Source is Core.Modlists.Sources.AmethystProfile amethyst ? [System.IO.Path.Combine(amethyst.StagingDirectory, "Applications")] : []);
         _bodySlide = new BodySlide.BodySlideRunner(
             () => Session, ChangeAsync, _working, ShowProblems, _watch, AskBodySlide, BuiltMod, () => BodySlidePrograms, () => BodySlideCache, () => Layers!.Refresh());
-        _pgPatcher = new PgPatcher.PgPatcherRunner(
-            () => Session, ChangeAsync, _working, ShowProblems, _watch, AskPgPatcher, BuiltMod, () => PgPatcher, () => (BodySlidePrograms.Find(), BodySlideCache), () => Layers!.Refresh());
+        var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, ShowNotice, _watch, BuiltMod, () => Layers!.Refresh());
+        _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => (BodySlidePrograms.Find(), BodySlideCache));
+        _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RerunStale = ReactiveCommand.CreateFromTask(RerunStaleAsync, canStart);
@@ -128,7 +130,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
-            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide, _pgPatcher);
+            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide, _pgPatcher, _pandora);
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -404,10 +406,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     // the version a layer's program would run at now; null when that cannot be told
     private string? VersionOf(LayerRun run) =>
         run.Generator == global::PatchStudio.PgPatcher.MeshPatcher.Generator ? PgPatcher.Find()?.Version()
+            : run.Generator == global::PatchStudio.Pandora.BehaviorPatcher.Generator ? global::PatchStudio.Pandora.BehaviorPatcher.Version
             : global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache);
 
     private Task RerunAsync(string layer) =>
         Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Patching is not null ? _pgPatcher.BuildAsync(layer, fresh: false)
+            : Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Behaviors is not null ? _pandora.BuildAsync(layer)
             : Session is { } session && session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Run is { } run && session.GeneratorOf(run).Kind == GeneratorKind.Synthesis
             ? _synthesis.RerunAsync(layer)
             : _recipes.RerunAsync(layer);
@@ -460,6 +464,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>What BodySlide layers ask the user.</summary>
     public BodySlide.BodySlideQuestions AskBodySlide { get; }
+
+    /// <summary>Asks which behavior patches a Pandora layer applies: true to use them.</summary>
+    public Interaction<Pandora.PandoraViewModel, bool> AskBehaviors { get; } = new();
+
+    /// <summary>Where Pandora's runs' folders are made.</summary>
+    internal string PandoraCache { get; set; } = System.IO.Path.Combine(Core.Caching.CacheFolder.Root, "tools");
 
     /// <summary>What PGPatcher layers ask the user.</summary>
     public PgPatcher.PgPatcherQuestions AskPgPatcher { get; }

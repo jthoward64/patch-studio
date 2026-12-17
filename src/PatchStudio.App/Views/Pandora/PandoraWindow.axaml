@@ -1,0 +1,53 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Pandora"
+        x:Class="PatchStudio.Views.Pandora.PandoraWindow"
+        x:DataType="vm:PandoraViewModel"
+        Title="{x:Static res:Strings.PandoraTitle}"
+        Width="760" Height="600" MinWidth="560" MinHeight="380"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Name="Use" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+      <TextBlock Name="Order" Classes="secondary" Text="{Binding OrderDiffers}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+    </DockPanel>
+    <TextBlock Name="Outputs" DockPanel.Dock="Top" Classes="warning" Text="{Binding Outputs}" TextWrapping="Wrap" Margin="0,0,0,8"
+               IsVisible="{Binding Outputs, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.PandoraIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="4" LineSpacing="4" Margin="0,0,0,8">
+      <Button Name="Up" Content="{x:Static res:Strings.PandoraMoveUp}" Command="{Binding MoveUp}" />
+      <Button Name="Down" Content="{x:Static res:Strings.PandoraMoveDown}" Command="{Binding MoveDown}" />
+      <Button Name="ByName" Content="{x:Static res:Strings.PandoraByName}" Command="{Binding SortByName}" />
+      <Button Name="Theirs" Content="{x:Static res:Strings.PandoraTheirs}" ToolTip.Tip="{x:Static res:Strings.PandoraTheirsTip}" Command="{Binding UseTheirs}" IsVisible="{Binding HasTheirs}" />
+    </WrapPanel>
+    <Panel>
+      <ListBox Name="Patches" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
+        <ListBox.KeyBindings>
+          <KeyBinding Gesture="Alt+Up" Command="{Binding MoveUp}" />
+          <KeyBinding Gesture="Alt+Down" Command="{Binding MoveDown}" />
+        </ListBox.KeyBindings>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:BehaviorPatchRow">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+              <CheckBox IsChecked="{Binding IsOn}" IsEnabled="{Binding IsEnabled}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="secondary" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding Difference}" MaxWidth="260" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Text="{x:Static res:Strings.PandoraNone}" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Panel>
+  </DockPanel>
+</Window>

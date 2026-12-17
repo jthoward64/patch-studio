@@ -4953,4 +4953,76 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>上方 BodySlide 图层的服装不会被修补。请将此图层移到其上方</value>
   </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>添加 Pandora 图层…</value>
+  </data>
+  <data name="PandoraAddTip" xml:space="preserve">
+    <value>将模组列表的行为补丁应用到新图层</value>
+  </data>
+  <data name="PandoraSettings" xml:space="preserve">
+    <value>行为补丁…</value>
+  </data>
+  <data name="PandoraBuild" xml:space="preserve">
+    <value>应用行为补丁</value>
+  </data>
+  <data name="PandoraTitle" xml:space="preserve">
+    <value>行为补丁</value>
+  </data>
+  <data name="PandoraIntro" xml:space="preserve">
+    <value>补丁从上到下应用。两个补丁更改同一内容时，以下方的为准。</value>
+  </data>
+  <data name="PandoraMoveUp" xml:space="preserve">
+    <value>上移(_U)</value>
+  </data>
+  <data name="PandoraMoveDown" xml:space="preserve">
+    <value>下移(_D)</value>
+  </data>
+  <data name="PandoraByName" xml:space="preserve">
+    <value>按名称排序(_N)</value>
+  </data>
+  <data name="PandoraTheirs" xml:space="preserve">
+    <value>使用模组列表的选择(_M)</value>
+  </data>
+  <data name="PandoraTheirsTip" xml:space="preserve">
+    <value>模组列表作者运行 Pandora 时的补丁和顺序</value>
+  </data>
+  <data name="PandoraOnThere" xml:space="preserve">
+    <value>在 {0} 中已启用</value>
+  </data>
+  <data name="PandoraOffThere" xml:space="preserve">
+    <value>在 {0} 中已禁用</value>
+  </data>
+  <data name="PandoraOrderDiffers" xml:space="preserve">
+    <value>顺序与 {0} 不同</value>
+  </data>
+  <data name="PandoraUnsupported" xml:space="preserve">
+    <value>不支持：它自带程序</value>
+  </data>
+  <data name="PandoraNone" xml:space="preserve">
+    <value>模组列表中没有行为补丁</value>
+  </data>
+  <data name="PandoraOutputs" xml:space="preserve">
+    <value>{0} 含有另一份 Pandora 输出。请在模组管理器中将其禁用，以便使用此图层的文件。</value>
+  </data>
+  <data name="PandoraOtherOutput" xml:space="preserve">
+    <value>已启用其他输出</value>
+  </data>
+  <data name="PandoraRunning" xml:space="preserve">
+    <value>正在应用行为补丁…</value>
+  </data>
+  <data name="PandoraStopped" xml:space="preserve">
+    <value>Pandora 在完成前停止</value>
+  </data>
+  <data name="PandoraNoticeIntro" xml:space="preserve">
+    <value>模组中的行为文件：{0}。Pandora 报告：</value>
+  </data>
+  <data name="PandoraNotApplied" xml:space="preserve">
+    <value>{0}：已略过，因为它自带程序</value>
+  </data>
+  <data name="PandoraDetail" xml:space="preserve">
+    <value>运行于 {0:g}，{1} 个文件</value>
+  </data>
+  <data name="PandoraChanged" xml:space="preserve">
+    <value>它使用的补丁或动画此后已更改</value>
+  </data>
 </root>

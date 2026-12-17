@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive;
+using PatchStudio.Core;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.VirtualFolder;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Tools;
+
+/// <summary>Runs a program for a layer, its files into the project's mod and its content into the layer.</summary>
+/// <param name="session">The open project; null until it opens.</param>
+/// <param name="change">Runs a change to the project as the project view does.</param>
+/// <param name="working">Told what is being done; null once it is over.</param>
+/// <param name="problems">Shows why a run gave nothing.</param>
+/// <param name="notice">Tells what a run left out.</param>
+/// <param name="watch">Brings the open modlist up to date first.</param>
+/// <param name="folder">Finds the project's mod, asking before one is made.</param>
+/// <param name="built">Called once files in the mod may be others.</param>
+internal sealed class LayerBuilds(
+    Func<ProjectSession?> session,
+    Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
+    IObserver<BusyWork?> working,
+    Action<string[]> problems,
+    Interaction<NoticeList, Unit> notice,
+    ModlistWatch watch,
+    BuiltModFolder folder,
+    Action built)
+{
+    /// <summary>What a run is told: the project, its mod's folder, where to say what it is at and how much of that is done, and when to stop.</summary>
+    internal delegate (GeneratedStep Step, NoticeList? Notice) Program(ProjectSession open, string mod, IProgress<(string Text, double? Share)> progress, CancellationToken cancel);
+
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="run">Runs the program, off the UI thread.</param>
+    /// <param name="said">What to show for an exception of the program's own; null for any other.</param>
+    public async Task RunAsync(string layer, Program run, Func<Exception, string?> said)
+    {
+        if (session() is not { } asked || await folder.FindAsync(asked).ConfigureAwait(true) is not { } mod)
+        {
+            return;
+        }
+        using var cancel = new CancellationTokenSource();
+        using var stop = ReactiveCommand.Create(cancel.Cancel);
+        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop)), cancel.Token);
+        try
+        {
+            if (!await watch.FollowAsync(work).ConfigureAwait(true) || session() is not { } open)
+            {
+                return;
+            }
+            var running = true;
+            var progress = new Progress<(string Text, double? Share)>(now =>
+            {
+                // a report can come after the end
+                if (running)
+                {
+                    working.OnNext(new BusyWork(now.Text, now.Share, stop));
+                }
+            });
+            (GeneratedStep Step, NoticeList? Notice) outcome;
+            try
+            {
+                outcome = await Task.Run(() => run(open, mod, progress, cancel.Token), CancellationToken.None).ConfigureAwait(true);
+            }
+            finally
+            {
+                running = false;
+            }
+            work.Say(null);
+            await change((s, p) => s.Rerun(layer, outcome.Step, p)).ConfigureAwait(true);
+            if (outcome.Notice is { } left)
+            {
+                await notice.Handle(left).ConfigureAwait(true);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (ProblemException failed)
+        {
+            problems([ProblemText.Of(failed.Problem)]);
+        }
+        catch (MountException failed)
+        {
+            problems([MountText.Of(failed)]);
+        }
+        catch (Exception failed) when (said(failed) is not null)
+        {
+            problems([said(failed)!]);
+        }
+        finally
+        {
+            work.Say(null);
+            built();
+        }
+    }
+}

@@ -36,7 +36,7 @@ public sealed class AboutTests
     [Fact]
     public void EveryPackageTheAppShipsIsUnderAnOpenSourceLicence()
     {
-        string[] openSource = ["MIT", "MIT OR Unlicense", "Apache-2.0", "MS-PL", "NCSA", "BSD-3-Clause", "GPL-3.0", "GPL-3.0-only", "GPL-3.0 AND MIT", "Public Domain",
+        string[] openSource = ["MIT", "MIT OR Unlicense", "Apache-2.0", "MS-PL", "NCSA", "BSD-3-Clause", "GPL-3.0", "GPL-3.0-only", "GPL-3.0-or-later", "GPL-3.0 AND MIT", "Public Domain",
             "LicenseRef-GPL-2.0-only-with-mator-exemption"];
         // their nuspecs give no licence expression; each one's licence file, or its upstream repository's at the shipped version, was read
         string[] readByHand =
@@ -44,6 +44,7 @@ public sealed class AboutTests
             "Avalonia.Angle.Windows.Natives", "ILGPU", "Nifly", "Microsoft.DotNet.PlatformAbstractions", "Reloaded.Memory", "K4os.Compression.LZ4",
             "K4os.Compression.LZ4.Streams", "K4os.Hash.xxHash", "Loqui", "Noggog.CSharpExt", "OneOf", "StbImageSharp", "TransparentValueObjects.Abstractions",
             "System.Data.HashFunction.Core", "System.Data.HashFunction.Interfaces", "System.Data.HashFunction.xxHash", "CommandLineParser", "Noggog.SourceGenerators",
+            "FastMember.Signed",
         ];
         var shipped = ShippedPackages.Versions();
         shipped.Count.ShouldBeGreaterThan(50);

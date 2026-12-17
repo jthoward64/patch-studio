@@ -4953,4 +4953,76 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>Outfits einer BodySlide-Ebene darüber werden nicht gepatcht. Verschiebe diese Ebene darüber</value>
   </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>Pandora-Ebene hinzufügen…</value>
+  </data>
+  <data name="PandoraAddTip" xml:space="preserve">
+    <value>Die Verhaltenspatches der Modliste in eine neue Ebene anwenden</value>
+  </data>
+  <data name="PandoraSettings" xml:space="preserve">
+    <value>Verhaltenspatches…</value>
+  </data>
+  <data name="PandoraBuild" xml:space="preserve">
+    <value>Verhaltenspatches anwenden</value>
+  </data>
+  <data name="PandoraTitle" xml:space="preserve">
+    <value>Verhaltenspatches</value>
+  </data>
+  <data name="PandoraIntro" xml:space="preserve">
+    <value>Patches werden von oben nach unten angewendet. Ändern zwei dasselbe, gewinnt der untere.</value>
+  </data>
+  <data name="PandoraMoveUp" xml:space="preserve">
+    <value>Nach _oben</value>
+  </data>
+  <data name="PandoraMoveDown" xml:space="preserve">
+    <value>Nach _unten</value>
+  </data>
+  <data name="PandoraByName" xml:space="preserve">
+    <value>Nach _Name sortieren</value>
+  </data>
+  <data name="PandoraTheirs" xml:space="preserve">
+    <value>Auswahl der _Modliste verwenden</value>
+  </data>
+  <data name="PandoraTheirsTip" xml:space="preserve">
+    <value>Patches und Reihenfolge, wie der Autor der Modliste Pandora ausgeführt hat</value>
+  </data>
+  <data name="PandoraOnThere" xml:space="preserve">
+    <value>In {0} aktiviert</value>
+  </data>
+  <data name="PandoraOffThere" xml:space="preserve">
+    <value>In {0} deaktiviert</value>
+  </data>
+  <data name="PandoraOrderDiffers" xml:space="preserve">
+    <value>Die Reihenfolge weicht von {0} ab</value>
+  </data>
+  <data name="PandoraUnsupported" xml:space="preserve">
+    <value>Nicht unterstützt: bringt ein eigenes Programm mit</value>
+  </data>
+  <data name="PandoraNone" xml:space="preserve">
+    <value>Die Modliste enthält keine Verhaltenspatches</value>
+  </data>
+  <data name="PandoraOutputs" xml:space="preserve">
+    <value>{0} enthält eine andere Pandora-Ausgabe. Deaktiviere sie im Mod-Manager, damit die Dateien dieser Ebene verwendet werden.</value>
+  </data>
+  <data name="PandoraOtherOutput" xml:space="preserve">
+    <value>Andere Ausgabe aktiv</value>
+  </data>
+  <data name="PandoraRunning" xml:space="preserve">
+    <value>Verhaltenspatches werden angewendet…</value>
+  </data>
+  <data name="PandoraStopped" xml:space="preserve">
+    <value>Pandora wurde vorzeitig beendet</value>
+  </data>
+  <data name="PandoraNoticeIntro" xml:space="preserve">
+    <value>Verhaltensdateien in der Mod: {0}. Pandora meldete:</value>
+  </data>
+  <data name="PandoraNotApplied" xml:space="preserve">
+    <value>{0}: ausgelassen, da er ein eigenes Programm mitbringt</value>
+  </data>
+  <data name="PandoraDetail" xml:space="preserve">
+    <value>Ausgeführt {0:g}, {1} Dateien</value>
+  </data>
+  <data name="PandoraChanged" xml:space="preserve">
+    <value>Die verwendeten Patches oder Animationen haben sich seitdem geändert</value>
+  </data>
 </root>

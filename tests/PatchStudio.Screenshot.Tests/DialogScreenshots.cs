@@ -12,6 +12,7 @@ using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
+using PatchStudio.Pandora;
 using PatchStudio.Settings;
 using PatchStudio.Synthesis;
 using PatchStudio.Tests;
@@ -22,6 +23,7 @@ using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Import;
 using PatchStudio.ViewModels.Modlists;
+using PatchStudio.ViewModels.Pandora;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.PgPatcher;
 using PatchStudio.ViewModels.Projects;
@@ -31,6 +33,7 @@ using PatchStudio.Views;
 using PatchStudio.Views.BodySlide;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Import;
+using PatchStudio.Views.Pandora;
 using PatchStudio.Views.PgPatcher;
 using PatchStudio.Views.Projects;
 using PatchStudio.Views.Settings;
@@ -206,6 +209,28 @@ public sealed class DialogScreenshots
             await Ui.Until(() => window.IsVisible, "the page").ConfigureAwait(true);
             Shots.Save(window, $"pgpatcher-{page}-{theme}");
         }
+        window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task PandoraPatches(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        static BehaviorPatch Patch(string name, string author, string mod, bool hasCode = false) => new(name, name, author, mod, name, name, hasCode);
+        BehaviorPatch[] patches =
+        [
+            Patch("Animation Motion Revolution", "alexsylex", "Animation Motion Revolution"), Patch("Attack Behavior", "Distar", "Attack - MCO"),
+            Patch("Jump Behavior Overhaul", "NickNak", "Jump Behavior Overhaul SE"), Patch("Precision", "Ersh", "Precision - Accurate Melee Collisions"),
+            Patch("Skyrim Plus", "Someone", "Behavior Plugins", hasCode: true), Patch("True Directional Movement", "Ersh", "True Directional Movement"),
+        ];
+        var theirs = new BehaviorPatching { Off = ["Precision"], Order = ["True Directional Movement", "Precision"] };
+        var settings = new PandoraViewModel(patches, BehaviorPatching.Default, (theirs, "Pandora Output"), ["Pandora Output"]);
+        settings.Selected = settings.Rows[1];
+        var window = new PandoraWindow(settings) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
+        Shots.Save(window, $"pandora-patches-{theme}");
         window.Close();
     });
 

@@ -1,0 +1,97 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Pandora;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Tools;
+
+namespace PatchStudio.ViewModels.Pandora;
+
+/// <summary>Adds Pandora layers, sets the patches they apply, and runs them.</summary>
+/// <param name="session">The open project; null until it opens.</param>
+/// <param name="change">Runs a change to the project as the project view does.</param>
+/// <param name="builds">Runs it into the project's mod.</param>
+/// <param name="settings">Asks which patches to apply: true to use them.</param>
+/// <param name="cache">Where runs' folders are made.</param>
+internal sealed class PandoraRunner(
+    Func<ProjectSession?> session,
+    Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
+    LayerBuilds builds,
+    Interaction<PandoraViewModel, bool> settings,
+    Func<string> cache)
+{
+    /// <summary>Whether Pandora takes the project's game.</summary>
+    public static bool Patches(ProjectSession open) => open.Records.Data.Source.Release is GameRelease.SkyrimSE or GameRelease.SkyrimSEGog;
+
+    /// <summary>Asks which patches to apply, starting from what the modlist's author does, then adds a layer for them.</summary>
+    public async Task AddAsync()
+    {
+        if (await ChosenAsync(null).ConfigureAwait(true) is { } patching)
+        {
+            await change((s, p) => s.Edit(
+                project => LayerOperations.Add(project, new RulesLayer(LayerOperations.NewId(project), "Pandora", EspWriter.Id) { Behaviors = patching }), p)).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Asks again which patches a layer applies.</summary>
+    public async Task ChooseAsync(string layer)
+    {
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Behaviors is { } before && await ChosenAsync(before).ConfigureAwait(true) is { } patching && patching != before)
+        {
+            await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, patching), p)).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Runs Pandora for a layer.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    public Task BuildAsync(string layer) => builds.RunAsync(
+        layer,
+        (open, mod, progress, cancel) =>
+        {
+            progress.Report((Strings.PandoraRunning, null));
+            var outcome = new BehaviorPatcher(open, cache()).Run(layer, mod, cancel);
+            string[] lines = [.. outcome.Unsupported.Select(p => Formats.Format(Formats.PandoraNotApplied, p)), .. outcome.Errors];
+            return (outcome.Step, lines.Length == 0 ? null : new(Strings.PgPatcherNoticeTitle, Formats.Format(Formats.PandoraNoticeIntro, outcome.Files), lines));
+        },
+        failed => failed is not BehaviorFailedException ? null
+            : failed.Message.Length > 0 ? Punctuation.Labeled(Strings.PandoraStopped, failed.Message) : Strings.PandoraStopped);
+
+    /// <summary>How each enabled Pandora layer stands, by ID.</summary>
+    /// <remarks>Reads the files it built and the modlist's patches; not for the UI thread.</remarks>
+    public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open)
+    {
+        List<RulesLayer> layers = [.. open.Project.Enabled(open.LayerOrder).Where(l => l.Behaviors is not null)];
+        var others = layers.Count == 0 ? [] : PandoraOutputs.Enabled(open.Records.Data.Source);
+        return layers.ToDictionary(l => l.Id, l => StateOf(l, BehaviorStatus.Of(open, l), others), StringComparer.Ordinal);
+    }
+
+    private static LayerBuild StateOf(RulesLayer layer, BehaviorStatus status, IReadOnlyList<string> others) => LayerBuild.Of(
+        status.Built is { } built ? Formats.Format(Formats.PandoraDetail, layer.Run!.Ran.LocalDateTime, built.Files) : null,
+        [
+            (status.Built is null, Strings.LayerNotBuilt, null),
+            (status.Changed, Strings.PgPatcherOutOfDate, Strings.PandoraChanged),
+            (status.Built?.Broken ?? false, Strings.PgPatcherOutOfDate, Strings.PgPatcherBroken),
+            (status.Built?.Edited is not null, Strings.PgPatcherEdited, status.Built?.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
+            (others.Count > 0, Strings.PandoraOtherOutput, others.Count > 0 ? Formats.Format(Formats.PandoraOutputs, Punctuation.List(others)) : null),
+        ]);
+
+    private async Task<BehaviorPatching?> ChosenAsync(BehaviorPatching? before)
+    {
+        if (session() is not { } open)
+        {
+            return null;
+        }
+        var data = open.Records.Data;
+        var asked = await Task.Run(() =>
+        {
+            var patches = BehaviorPatches.Of(data);
+            var theirs = PandoraOutputs.Choose(data.Source, patches);
+            return new PandoraViewModel(patches, before ?? theirs?.Patching ?? BehaviorPatching.Default, theirs, PandoraOutputs.Enabled(data.Source));
+        }).ConfigureAwait(true);
+        return await settings.Handle(asked).ConfigureAwait(true) ? asked.Patching : null;
+    }
+}

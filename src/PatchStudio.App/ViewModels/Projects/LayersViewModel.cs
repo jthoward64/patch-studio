@@ -115,10 +115,16 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>Whether PGPatcher makes the layer.</summary>
     public bool IsPgPatcher { get; init; }
 
-    /// <summary>Whether the layer can take another type.</summary>
-    public bool Retypes => !IsBodySlide && !IsPgPatcher;
+    /// <summary>Whether Pandora makes the layer.</summary>
+    public bool IsPandora { get; init; }
 
-    /// <summary>How the files of a BodySlide or PGPatcher layer stand; null for any other layer, or while not yet worked out.</summary>
+    /// <summary>Whether a program builds its files into the project's mod.</summary>
+    public bool IsBuilt => IsBodySlide || IsPgPatcher || IsPandora;
+
+    /// <summary>Whether the layer can take another type.</summary>
+    public bool Retypes => !IsBuilt;
+
+    /// <summary>How the files of a layer built by a program stand; null for any other layer, or while not yet worked out.</summary>
     public Tools.LayerBuild? Build
     {
         get;
@@ -173,8 +179,8 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>What made the layer, for a generated one.</summary>
     public IGenerator? Generator { get; init; }
 
-    /// <summary>Whether it can be run again; PGPatcher has actions of its own for that.</summary>
-    public bool Reruns => !IsPgPatcher && (Generator?.Reruns ?? false);
+    /// <summary>Whether it can be run again; PGPatcher and Pandora have actions of their own for that.</summary>
+    public bool Reruns => !IsBuilt && (Generator?.Reruns ?? false);
 
     public bool IsEnabled
     {
@@ -245,6 +251,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private CancellationTokenSource _buildPass = new();
     private readonly BodySlide.BodySlideRunner? _bodySlide;
     private readonly PgPatcher.PgPatcherRunner? _pgPatcher;
+    private readonly Pandora.PandoraRunner? _pandora;
 
     /// <param name="session">The open project; null until it opens, or when no modlist is bound.</param>
     /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
@@ -257,14 +264,15 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="showEdits">Shows a layer's Edits, by its ID and name.</param>
     /// <param name="bodySlide">Adds and builds BodySlide layers.</param>
     /// <param name="pgPatcher">Adds and runs PGPatcher layers.</param>
+    /// <param name="pandora">Adds and runs Pandora layers.</param>
     /// <param name="canRerun">Whether a layer can be run again now, such as while no other work runs; always when null.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, IObservable<Unit> changed,
         Func<string, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
         Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null, BodySlide.BodySlideRunner? bodySlide = null,
-        PgPatcher.PgPatcherRunner? pgPatcher = null)
+        PgPatcher.PgPatcherRunner? pgPatcher = null, Pandora.PandoraRunner? pandora = null)
     {
-        (_bodySlide, _pgPatcher) = (bodySlide, pgPatcher);
+        (_bodySlide, _pgPatcher, _pandora) = (bodySlide, pgPatcher, pandora);
         AddBodySlide = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync() ?? Task.CompletedTask, canRerun);
         ChooseOutfits = ReactiveCommand.CreateFromTask<LayerRow>(r => bodySlide?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
         BuildOutfits = ReactiveCommand.CreateFromTask(() => bodySlide?.BuildAsync() ?? Task.CompletedTask, canRerun);
@@ -272,6 +280,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         SetPatching = ReactiveCommand.CreateFromTask<LayerRow>(r => pgPatcher?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
         PatchMeshes = ReactiveCommand.CreateFromTask<LayerRow>(r => pgPatcher?.BuildAsync(r.Id, fresh: false) ?? Task.CompletedTask, canRerun);
         PatchFresh = ReactiveCommand.CreateFromTask<LayerRow>(r => pgPatcher?.BuildAsync(r.Id, fresh: true) ?? Task.CompletedTask, canRerun);
+        AddPandora = ReactiveCommand.CreateFromTask(() => pandora?.AddAsync() ?? Task.CompletedTask, canRerun);
+        SetBehaviors = ReactiveCommand.CreateFromTask<LayerRow>(r => pandora?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
+        ApplyBehaviors = ReactiveCommand.CreateFromTask<LayerRow>(r => pandora?.BuildAsync(r.Id) ?? Task.CompletedTask, canRerun);
         AddSynthesis = ReactiveCommand.CreateFromTask(() => addSynthesis?.Invoke() ?? Task.CompletedTask);
         SelectRecords = ReactiveCommand.Create<LayerRow>(r =>
         {
@@ -322,7 +333,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, ChooseOutfits.ThrownExceptions, BuildOutfits.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchMeshes.ThrownExceptions, PatchFresh.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, ChooseOutfits.ThrownExceptions, BuildOutfits.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchMeshes.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, ApplyBehaviors.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -378,6 +389,22 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Runs PGPatcher for its layer from nothing.</summary>
     public ReactiveCommand<LayerRow, Unit> PatchFresh { get; }
+
+    /// <summary>Sets the behavior patches a new layer applies.</summary>
+    public ReactiveCommand<Unit, Unit> AddPandora { get; }
+
+    /// <summary>Changes the behavior patches a Pandora layer applies.</summary>
+    public ReactiveCommand<LayerRow, Unit> SetBehaviors { get; }
+
+    /// <summary>Runs Pandora for its layer.</summary>
+    public ReactiveCommand<LayerRow, Unit> ApplyBehaviors { get; }
+
+    /// <summary>Whether Pandora takes the project's game.</summary>
+    public bool OffersPandora
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>Whether PGPatcher patches the project's game.</summary>
     public bool OffersPgPatcher
@@ -444,7 +471,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             _ = StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)], Restart(ref _stalePass));
             _ = UnusedAsync(session, [.. Sections.SelectMany(Rows)], Restart(ref _unusedPass));
-            _ = BuildsAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.IsBodySlide || r.IsPgPatcher)], Restart(ref _buildPass));
+            _ = BuildsAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.IsBuilt)], Restart(ref _buildPass));
         }
     }
 
@@ -497,11 +524,11 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     private async Task BuildsAsync(ProjectSession session, IReadOnlyList<LayerRow> rows, CancellationToken cancel)
     {
-        if (rows.Count == 0 || _bodySlide is not { } outfits || _pgPatcher is not { } meshes)
+        if (rows.Count == 0 || _bodySlide is not { } outfits || _pgPatcher is not { } meshes || _pandora is null)
         {
             return;
         }
-        var found = await Task.Run(() => outfits.States(session).Concat(meshes.States(session)).ToDictionary(StringComparer.Ordinal), CancellationToken.None).ConfigureAwait(true);
+        var found = await Task.Run(() => outfits.States(session).Concat(meshes.States(session)).Concat(Pandora.PandoraRunner.States(session)).ToDictionary(StringComparer.Ordinal), CancellationToken.None).ConfigureAwait(true);
         if (cancel.IsCancellationRequested)
         {
             return;
@@ -581,6 +608,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         var session = _session();
         var project = session?.Project ?? _project();
         var byId = project.Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
+        OffersPandora = session is not null && Pandora.PandoraRunner.Patches(session);
         OffersPgPatcher = session is not null && PgPatcher.PgPatcherRunner.Patches(session);
         Targets = session is null ? [] : WriterText.Targets(session.Patchers.Writers);
         LayerTreeRow Row(StackItem item) => item switch
@@ -592,7 +620,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                     Stale = layer.Run is null ? null : _staleness.GetValueOrDefault(layer.Id),
                     IsBodySlide = layer.Outfits is not null,
                     IsPgPatcher = layer.Patching is not null,
-                    Build = layer.Outfits is null && layer.Patching is null ? null : _builds.GetValueOrDefault(layer.Id),
+                    IsPandora = layer.Behaviors is not null,
+                    Build = !layer.Builds ? null : _builds.GetValueOrDefault(layer.Id),
                     Unused = _unused.GetValueOrDefault(layer.Id),
                     Misread = _misread.GetValueOrDefault(layer.Id),
                     Generator = layer.Run is { } made ? session?.GeneratorOf(made) : null,

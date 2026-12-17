@@ -4953,4 +4953,76 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>Les tenues d'une couche BodySlide au-dessus ne sont pas patchées. Placez cette couche au-dessus</value>
   </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>Ajouter une couche Pandora…</value>
+  </data>
+  <data name="PandoraAddTip" xml:space="preserve">
+    <value>Appliquer les patchs de comportement de la liste de mods dans une nouvelle couche</value>
+  </data>
+  <data name="PandoraSettings" xml:space="preserve">
+    <value>Patchs de comportement…</value>
+  </data>
+  <data name="PandoraBuild" xml:space="preserve">
+    <value>Appliquer les patchs de comportement</value>
+  </data>
+  <data name="PandoraTitle" xml:space="preserve">
+    <value>Patchs de comportement</value>
+  </data>
+  <data name="PandoraIntro" xml:space="preserve">
+    <value>Les patchs sont appliqués de haut en bas. Si deux modifient la même chose, celui du bas l'emporte.</value>
+  </data>
+  <data name="PandoraMoveUp" xml:space="preserve">
+    <value>_Monter</value>
+  </data>
+  <data name="PandoraMoveDown" xml:space="preserve">
+    <value>_Descendre</value>
+  </data>
+  <data name="PandoraByName" xml:space="preserve">
+    <value>_Trier par nom</value>
+  </data>
+  <data name="PandoraTheirs" xml:space="preserve">
+    <value>Utiliser le choix de la _liste</value>
+  </data>
+  <data name="PandoraTheirsTip" xml:space="preserve">
+    <value>Les patchs et l'ordre avec lesquels l'auteur de la liste a exécuté Pandora</value>
+  </data>
+  <data name="PandoraOnThere" xml:space="preserve">
+    <value>Activé dans {0}</value>
+  </data>
+  <data name="PandoraOffThere" xml:space="preserve">
+    <value>Désactivé dans {0}</value>
+  </data>
+  <data name="PandoraOrderDiffers" xml:space="preserve">
+    <value>L'ordre diffère de celui de {0}</value>
+  </data>
+  <data name="PandoraUnsupported" xml:space="preserve">
+    <value>Non pris en charge : il contient son propre programme</value>
+  </data>
+  <data name="PandoraNone" xml:space="preserve">
+    <value>La liste de mods ne contient aucun patch de comportement</value>
+  </data>
+  <data name="PandoraOutputs" xml:space="preserve">
+    <value>{0} contient un autre résultat de Pandora. Désactivez-le dans votre gestionnaire de mods pour que les fichiers de cette couche soient utilisés.</value>
+  </data>
+  <data name="PandoraOtherOutput" xml:space="preserve">
+    <value>Autre résultat actif</value>
+  </data>
+  <data name="PandoraRunning" xml:space="preserve">
+    <value>Application des patchs de comportement…</value>
+  </data>
+  <data name="PandoraStopped" xml:space="preserve">
+    <value>Pandora s'est arrêté avant la fin</value>
+  </data>
+  <data name="PandoraNoticeIntro" xml:space="preserve">
+    <value>Fichiers de comportement dans le mod : {0}. Pandora a signalé :</value>
+  </data>
+  <data name="PandoraNotApplied" xml:space="preserve">
+    <value>{0} : ignoré, car il contient son propre programme</value>
+  </data>
+  <data name="PandoraDetail" xml:space="preserve">
+    <value>Exécuté le {0:g}, {1} fichiers</value>
+  </data>
+  <data name="PandoraChanged" xml:space="preserve">
+    <value>Les patchs ou animations utilisés ont changé depuis</value>
+  </data>
 </root>

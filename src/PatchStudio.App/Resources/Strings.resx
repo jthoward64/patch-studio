@@ -5004,4 +5004,76 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>Outfits of a BodySlide layer above are not patched. Move this layer above it</value>
   </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>Add Pandora Layer…</value>
+  </data>
+  <data name="PandoraAddTip" xml:space="preserve">
+    <value>Apply the modlist's behavior patches into a new layer</value>
+  </data>
+  <data name="PandoraSettings" xml:space="preserve">
+    <value>Behavior Patches…</value>
+  </data>
+  <data name="PandoraBuild" xml:space="preserve">
+    <value>Apply Behavior Patches</value>
+  </data>
+  <data name="PandoraTitle" xml:space="preserve">
+    <value>Behavior Patches</value>
+  </data>
+  <data name="PandoraIntro" xml:space="preserve">
+    <value>Patches are applied from top to bottom. Where two change the same thing, the lower one wins.</value>
+  </data>
+  <data name="PandoraMoveUp" xml:space="preserve">
+    <value>Move _Up</value>
+  </data>
+  <data name="PandoraMoveDown" xml:space="preserve">
+    <value>Move _Down</value>
+  </data>
+  <data name="PandoraByName" xml:space="preserve">
+    <value>Sort by _Name</value>
+  </data>
+  <data name="PandoraTheirs" xml:space="preserve">
+    <value>Use the _Modlist's Choice</value>
+  </data>
+  <data name="PandoraTheirsTip" xml:space="preserve">
+    <value>Patches and order as the modlist's author ran Pandora</value>
+  </data>
+  <data name="PandoraOnThere" xml:space="preserve">
+    <value>On in {0}</value>
+  </data>
+  <data name="PandoraOffThere" xml:space="preserve">
+    <value>Off in {0}</value>
+  </data>
+  <data name="PandoraOrderDiffers" xml:space="preserve">
+    <value>The order differs from {0}</value>
+  </data>
+  <data name="PandoraUnsupported" xml:space="preserve">
+    <value>Not supported: it comes with its own program</value>
+  </data>
+  <data name="PandoraNone" xml:space="preserve">
+    <value>The modlist has no behavior patches</value>
+  </data>
+  <data name="PandoraOutputs" xml:space="preserve">
+    <value>{0} has another Pandora output. Turn it off in your mod manager so the files of this layer are used.</value>
+  </data>
+  <data name="PandoraOtherOutput" xml:space="preserve">
+    <value>Other output enabled</value>
+  </data>
+  <data name="PandoraRunning" xml:space="preserve">
+    <value>Applying behavior patches…</value>
+  </data>
+  <data name="PandoraStopped" xml:space="preserve">
+    <value>Pandora stopped before it was done</value>
+  </data>
+  <data name="PandoraNoticeIntro" xml:space="preserve">
+    <value>Behavior files in the mod: {0}. Pandora reported:</value>
+  </data>
+  <data name="PandoraNotApplied" xml:space="preserve">
+    <value>{0}: left out, as it comes with its own program</value>
+  </data>
+  <data name="PandoraDetail" xml:space="preserve">
+    <value>Ran {0:g}, {1} files</value>
+  </data>
+  <data name="PandoraChanged" xml:space="preserve">
+    <value>The patches or animations it uses changed since</value>
+  </data>
 </root>

@@ -42,10 +42,10 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         session.BuiltFolder = mod;
         WholeBuilds.ThrowIfEdited(built, layer);
 
-        var (data, left) = BehaviorInputs.Without(session.Records.Data);
-        var patches = BehaviorPatches.Of(data);
+        var known = BehaviorInputs.Of(session.Records.Data);
+        var (data, left, patches) = known;
         var applied = BehaviorPatches.Applied(patches, patching);
-        var print = BehaviorInputs.Print(data, applied, session.FilesBelow(layer));
+        var print = BehaviorInputs.Print(known, applied, session.FilesBelow(layer));
         var run = Directory.CreateDirectory(Path.Combine(cache, "pandora", Guid.NewGuid().ToString("N"))).FullName;
         var made = LayerFolder.In(session.LayerRoot);
         try

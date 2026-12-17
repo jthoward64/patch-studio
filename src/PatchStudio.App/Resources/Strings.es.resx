@@ -4953,4 +4953,76 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>Los atuendos de una capa de BodySlide superior no se parchean. Mueve esta capa por encima</value>
   </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>Añadir capa de Pandora…</value>
+  </data>
+  <data name="PandoraAddTip" xml:space="preserve">
+    <value>Aplicar los parches de comportamiento de la lista de mods en una capa nueva</value>
+  </data>
+  <data name="PandoraSettings" xml:space="preserve">
+    <value>Parches de comportamiento…</value>
+  </data>
+  <data name="PandoraBuild" xml:space="preserve">
+    <value>Aplicar parches de comportamiento</value>
+  </data>
+  <data name="PandoraTitle" xml:space="preserve">
+    <value>Parches de comportamiento</value>
+  </data>
+  <data name="PandoraIntro" xml:space="preserve">
+    <value>Los parches se aplican de arriba abajo. Si dos cambian lo mismo, gana el de más abajo.</value>
+  </data>
+  <data name="PandoraMoveUp" xml:space="preserve">
+    <value>S_ubir</value>
+  </data>
+  <data name="PandoraMoveDown" xml:space="preserve">
+    <value>_Bajar</value>
+  </data>
+  <data name="PandoraByName" xml:space="preserve">
+    <value>Ordenar por _nombre</value>
+  </data>
+  <data name="PandoraTheirs" xml:space="preserve">
+    <value>Usar la selección de la _lista</value>
+  </data>
+  <data name="PandoraTheirsTip" xml:space="preserve">
+    <value>Los parches y el orden con los que el autor de la lista ejecutó Pandora</value>
+  </data>
+  <data name="PandoraOnThere" xml:space="preserve">
+    <value>Activado en {0}</value>
+  </data>
+  <data name="PandoraOffThere" xml:space="preserve">
+    <value>Desactivado en {0}</value>
+  </data>
+  <data name="PandoraOrderDiffers" xml:space="preserve">
+    <value>El orden es distinto al de {0}</value>
+  </data>
+  <data name="PandoraUnsupported" xml:space="preserve">
+    <value>No compatible: incluye su propio programa</value>
+  </data>
+  <data name="PandoraNone" xml:space="preserve">
+    <value>La lista de mods no tiene parches de comportamiento</value>
+  </data>
+  <data name="PandoraOutputs" xml:space="preserve">
+    <value>{0} contiene otro resultado de Pandora. Desactívalo en tu gestor de mods para que se usen los archivos de esta capa.</value>
+  </data>
+  <data name="PandoraOtherOutput" xml:space="preserve">
+    <value>Otro resultado activo</value>
+  </data>
+  <data name="PandoraRunning" xml:space="preserve">
+    <value>Aplicando parches de comportamiento…</value>
+  </data>
+  <data name="PandoraStopped" xml:space="preserve">
+    <value>Pandora se detuvo antes de terminar</value>
+  </data>
+  <data name="PandoraNoticeIntro" xml:space="preserve">
+    <value>Archivos de comportamiento en el mod: {0}. Pandora avisó de esto:</value>
+  </data>
+  <data name="PandoraNotApplied" xml:space="preserve">
+    <value>{0}: se omitió porque incluye su propio programa</value>
+  </data>
+  <data name="PandoraDetail" xml:space="preserve">
+    <value>Ejecutada el {0:g}, {1} archivos</value>
+  </data>
+  <data name="PandoraChanged" xml:space="preserve">
+    <value>Los parches o animaciones que usa cambiaron desde entonces</value>
+  </data>
 </root>

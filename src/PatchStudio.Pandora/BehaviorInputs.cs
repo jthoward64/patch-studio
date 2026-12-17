@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using PatchStudio.Core.Modlists;
@@ -23,20 +25,37 @@ internal static class BehaviorInputs
     public static bool Shows(string path) =>
         Roots.Any(r => path.StartsWith(r, StringComparison.OrdinalIgnoreCase)) && !Meshes.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The modlist without the mods that hold Pandora's own output.</summary>
-    public static (GameData Data, IReadOnlyList<string> Left) Without(GameData data)
+    private static readonly ConditionalWeakTable<GameData, Known> Read = [];
+
+    /// <summary>What a run takes of a modlist, read once.</summary>
+    /// <param name="Data">The modlist without the mods that hold Pandora's own output.</param>
+    /// <param name="Left">Those mods.</param>
+    /// <param name="Patches">Its patches, by name.</param>
+    public sealed record Known(GameData Data, IReadOnlyList<string> Left, IReadOnlyList<BehaviorPatch> Patches)
     {
-        var left = PandoraOutputs.Enabled(data.Source);
-        return (left.Count == 0 ? data : data.Excluding(left), left);
+        internal ConcurrentDictionary<string, string> Prints { get; } = new(StringComparer.Ordinal);
     }
 
+    public static Known Of(GameData data) => Read.GetValue(data, all =>
+    {
+        var left = PandoraOutputs.Enabled(all.Source);
+        var shown = left.Count == 0 ? all : all.Excluding(left);
+        return new(shown, left, BehaviorPatches.Of(shown));
+    });
+
     /// <summary>Another once the patches applied, their files or the animations listed for FNIS change.</summary>
-    /// <param name="data">The modlist, as <see cref="Without"/> gives it.</param>
+    /// <param name="known">The modlist.</param>
     /// <param name="applied">The patches applied, in order.</param>
     /// <param name="below">The files of the layers below, lowest first.</param>
-    public static string Print(GameData data, IReadOnlyList<BehaviorPatch> applied, IReadOnlyList<LayerFiles> below)
+    public static string Print(Known known, IReadOnlyList<BehaviorPatch> applied, IReadOnlyList<LayerFiles> below)
     {
         var over = below.SelectMany(b => b.List).Where(f => Shows(f.Key)).GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(f => f.Key, f => f.Last().Value.Sha256, StringComparer.OrdinalIgnoreCase);
+        return known.Prints.GetOrAdd(
+            string.Join('\n', applied.Select(p => p.Code).Concat(over.OrderBy(o => o.Key, StringComparer.OrdinalIgnoreCase).Select(o => $"{o.Key}|{o.Value}"))), _ => Print(known.Data, applied, over));
+    }
+
+    private static string Print(GameData data, IReadOnlyList<BehaviorPatch> applied, Dictionary<string, string> over)
+    {
         var meshes = data.FilesUnder("meshes").Concat(over.Keys).Where(Shows).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var lists = meshes.Where(m => Path.GetFileName(m).StartsWith(List, StringComparison.OrdinalIgnoreCase)).ToList();
         var listed = lists.Select(FolderOf).ToHashSet(StringComparer.OrdinalIgnoreCase);

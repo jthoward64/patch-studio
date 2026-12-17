@@ -4953,4 +4953,76 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>Наряды слоя BodySlide выше не патчатся. Переместите этот слой выше него</value>
   </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>Добавить слой Pandora…</value>
+  </data>
+  <data name="PandoraAddTip" xml:space="preserve">
+    <value>Применить патчи поведения из списка модов в новый слой</value>
+  </data>
+  <data name="PandoraSettings" xml:space="preserve">
+    <value>Патчи поведения…</value>
+  </data>
+  <data name="PandoraBuild" xml:space="preserve">
+    <value>Применить патчи поведения</value>
+  </data>
+  <data name="PandoraTitle" xml:space="preserve">
+    <value>Патчи поведения</value>
+  </data>
+  <data name="PandoraIntro" xml:space="preserve">
+    <value>Патчи применяются сверху вниз. Если два меняют одно и то же, побеждает нижний.</value>
+  </data>
+  <data name="PandoraMoveUp" xml:space="preserve">
+    <value>В_верх</value>
+  </data>
+  <data name="PandoraMoveDown" xml:space="preserve">
+    <value>В_низ</value>
+  </data>
+  <data name="PandoraByName" xml:space="preserve">
+    <value>По _имени</value>
+  </data>
+  <data name="PandoraTheirs" xml:space="preserve">
+    <value>_Как в списке модов</value>
+  </data>
+  <data name="PandoraTheirsTip" xml:space="preserve">
+    <value>Патчи и порядок, с которыми автор списка модов запускал Pandora</value>
+  </data>
+  <data name="PandoraOnThere" xml:space="preserve">
+    <value>Включён в {0}</value>
+  </data>
+  <data name="PandoraOffThere" xml:space="preserve">
+    <value>Выключен в {0}</value>
+  </data>
+  <data name="PandoraOrderDiffers" xml:space="preserve">
+    <value>Порядок отличается от {0}</value>
+  </data>
+  <data name="PandoraUnsupported" xml:space="preserve">
+    <value>Не поддерживается: содержит собственную программу</value>
+  </data>
+  <data name="PandoraNone" xml:space="preserve">
+    <value>В списке модов нет патчей поведения</value>
+  </data>
+  <data name="PandoraOutputs" xml:space="preserve">
+    <value>В {0} есть другой результат Pandora. Отключите его в менеджере модов, чтобы использовались файлы этого слоя.</value>
+  </data>
+  <data name="PandoraOtherOutput" xml:space="preserve">
+    <value>Включён другой результат</value>
+  </data>
+  <data name="PandoraRunning" xml:space="preserve">
+    <value>Применение патчей поведения…</value>
+  </data>
+  <data name="PandoraStopped" xml:space="preserve">
+    <value>Pandora остановилась, не закончив работу</value>
+  </data>
+  <data name="PandoraNoticeIntro" xml:space="preserve">
+    <value>Файлов поведения в моде: {0}. Pandora сообщила:</value>
+  </data>
+  <data name="PandoraNotApplied" xml:space="preserve">
+    <value>{0}: пропущен, так как содержит собственную программу</value>
+  </data>
+  <data name="PandoraDetail" xml:space="preserve">
+    <value>Запуск {0:g}, файлов: {1}</value>
+  </data>
+  <data name="PandoraChanged" xml:space="preserve">
+    <value>Используемые патчи или анимации с тех пор изменились</value>
+  </data>
 </root>

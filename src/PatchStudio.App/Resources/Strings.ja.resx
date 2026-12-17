@@ -4953,4 +4953,76 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>上にある BodySlide レイヤーの衣装はパッチされません。このレイヤーをその上に移動してください</value>
   </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>Pandora レイヤーを追加…</value>
+  </data>
+  <data name="PandoraAddTip" xml:space="preserve">
+    <value>MOD リストの動作パッチを適用し、新しいレイヤーに入れます</value>
+  </data>
+  <data name="PandoraSettings" xml:space="preserve">
+    <value>動作パッチ…</value>
+  </data>
+  <data name="PandoraBuild" xml:space="preserve">
+    <value>動作パッチを適用</value>
+  </data>
+  <data name="PandoraTitle" xml:space="preserve">
+    <value>動作パッチ</value>
+  </data>
+  <data name="PandoraIntro" xml:space="preserve">
+    <value>パッチは上から順に適用されます。同じ箇所を変更する場合は下のものが優先されます。</value>
+  </data>
+  <data name="PandoraMoveUp" xml:space="preserve">
+    <value>上へ移動(_U)</value>
+  </data>
+  <data name="PandoraMoveDown" xml:space="preserve">
+    <value>下へ移動(_D)</value>
+  </data>
+  <data name="PandoraByName" xml:space="preserve">
+    <value>名前で並べ替え(_N)</value>
+  </data>
+  <data name="PandoraTheirs" xml:space="preserve">
+    <value>MOD リストの選択を使用(_M)</value>
+  </data>
+  <data name="PandoraTheirsTip" xml:space="preserve">
+    <value>MOD リストの作者が Pandora を実行したときのパッチと順序</value>
+  </data>
+  <data name="PandoraOnThere" xml:space="preserve">
+    <value>{0} ではオン</value>
+  </data>
+  <data name="PandoraOffThere" xml:space="preserve">
+    <value>{0} ではオフ</value>
+  </data>
+  <data name="PandoraOrderDiffers" xml:space="preserve">
+    <value>順序が {0} と異なります</value>
+  </data>
+  <data name="PandoraUnsupported" xml:space="preserve">
+    <value>未対応: 独自のプログラムが含まれています</value>
+  </data>
+  <data name="PandoraNone" xml:space="preserve">
+    <value>MOD リストに動作パッチがありません</value>
+  </data>
+  <data name="PandoraOutputs" xml:space="preserve">
+    <value>{0} に別の Pandora の出力があります。このレイヤーのファイルが使われるように、MOD マネージャーで無効にしてください。</value>
+  </data>
+  <data name="PandoraOtherOutput" xml:space="preserve">
+    <value>別の出力が有効</value>
+  </data>
+  <data name="PandoraRunning" xml:space="preserve">
+    <value>動作パッチを適用中…</value>
+  </data>
+  <data name="PandoraStopped" xml:space="preserve">
+    <value>Pandora は完了前に停止しました</value>
+  </data>
+  <data name="PandoraNoticeIntro" xml:space="preserve">
+    <value>MOD 内の動作ファイル: {0}。Pandora の報告:</value>
+  </data>
+  <data name="PandoraNotApplied" xml:space="preserve">
+    <value>{0}: 独自のプログラムが含まれるため除外しました</value>
+  </data>
+  <data name="PandoraDetail" xml:space="preserve">
+    <value>{0:g} に実行、{1} 個のファイル</value>
+  </data>
+  <data name="PandoraChanged" xml:space="preserve">
+    <value>その後、使用するパッチまたはアニメーションが変更されました</value>
+  </data>
 </root>

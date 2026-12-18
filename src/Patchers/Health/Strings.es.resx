@@ -120,4 +120,19 @@
   <data name="PluginMasterLater" xml:space="preserve">
     <value>{0} necesita {1}, que se carga después. Mueve {1} por encima de {0}.</value>
   </data>
+  <data name="CheckLinksName" xml:space="preserve">
+    <value>Vínculos</value>
+  </data>
+  <data name="CheckLinksDescription" xml:space="preserve">
+    <value>Records ganadores que enlazan a records que ningún plugin activo aporta</value>
+  </data>
+  <data name="CheckLinksOk" xml:space="preserve">
+    <value>Todos los vínculos de los records ganadores se resuelven.</value>
+  </data>
+  <data name="CheckLinksFound" xml:space="preserve">
+    <value>Algunos records ganadores enlazan a records que no existen.</value>
+  </data>
+  <data name="LinksUnresolved" xml:space="preserve">
+    <value>Enlaza a {0}, que ningún plugin activo aporta.</value>
+  </data>
 </root>

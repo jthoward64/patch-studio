@@ -10,7 +10,7 @@ namespace PatchStudio.Core.Records;
 public static class LinkIndexCache
 {
     // raised whenever what the file holds changes shape
-    private const int Format = 2;
+    private const int Format = 3;
 
     /// <summary>The index mapped from the file when it is current, else built from the plugins, written there and mapped.</summary>
     /// <param name="data">The modlist's data.</param>

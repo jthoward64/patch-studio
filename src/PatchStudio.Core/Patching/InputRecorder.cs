@@ -49,6 +49,8 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
 
     public override IEnumerable<FormKey> Keywords => Given(Inner.Keywords);
 
+    public override IReadOnlyList<UnresolvedLink> UnresolvedLinks() => Given(Inner.UnresolvedLinks());
+
     public override IReadOnlySet<ModKey>? GamePlugins => Given(Inner.GamePlugins);
 
     public override bool IsActive(ModKey plugin) => Given(Inner.IsActive(plugin));

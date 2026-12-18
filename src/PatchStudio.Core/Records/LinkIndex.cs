@@ -71,10 +71,19 @@ public sealed class LinkIndex : IDisposable
             unread[i] = new UnreadLinks(plugin, kind.Length > 0 ? kind : null, record.Length > 0 ? FormKey.Factory(record) : null, reader.ReadString());
         }
         Unread = unread;
+        var unseen = new FormKey[reader.ReadInt32()];
+        for (var i = 0; i < unseen.Length; i++)
+        {
+            unseen[i] = FormKey.Factory(reader.ReadString());
+        }
+        Unseen = unseen;
     }
 
     /// <summary>What could not be read, so may link to a form unseen.</summary>
     public IReadOnlyList<UnreadLinks> Unread { get; }
+
+    /// <summary>The forms winning records link to that no record of the types read gives, in order; one may still be a record of another type.</summary>
+    public IReadOnlyList<FormKey> Unseen { get; }
 
     /// <summary>The winning records that link to a form, each once.</summary>
     public IReadOnlyList<LinkingRecord> Of(FormKey target)
@@ -153,6 +162,12 @@ public sealed class LinkIndex : IDisposable
                 }
             }
         }
+        var mods = new ModKey[table.Count];
+        foreach (var (mod, index) in table)
+        {
+            mods[index] = mod;
+        }
+        List<FormKey> unseen = [.. pairs.Select(p => p.Target).Distinct().Select(t => new FormKey(mods[(int)(t >> 32)], (uint)t)).Where(f => !seen.Contains(f)).OrderBy(f => f.ToString(), StringComparer.Ordinal)];
         seen.Clear();
         pairs.Sort();
 
@@ -177,11 +192,6 @@ public sealed class LinkIndex : IDisposable
         {
             writer.Write(referrer);
         }
-        var mods = new ModKey[table.Count];
-        foreach (var (mod, index) in table)
-        {
-            mods[index] = mod;
-        }
         writer.Write(mods.Length);
         foreach (var mod in mods)
         {
@@ -199,6 +209,11 @@ public sealed class LinkIndex : IDisposable
             writer.Write(u.Kind ?? "");
             writer.Write(u.Record?.ToString() ?? "");
             writer.Write(u.Message);
+        }
+        writer.Write(unseen.Count);
+        foreach (var form in unseen)
+        {
+            writer.Write(form.ToString());
         }
     }
 

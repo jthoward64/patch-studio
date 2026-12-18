@@ -31,6 +31,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<FormKey, ReferencePlacement?>? _placement;
     private readonly Func<FormKey, int?>? _timesPlaced;
     private readonly Func<FormKey, int?>? _questsPointingAt;
+    private readonly Lazy<IReadOnlyList<UnresolvedLink>>? _unresolvedLinks;
 
     private readonly Lazy<EditScriptsFolder?> _editScripts;
 
@@ -48,13 +49,15 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="offersMissing">Whether patchers offer Traits for mods the load order lacks.</param>
     /// <param name="timesPlaced">How many references place a base object; null to leave it unknown.</param>
     /// <param name="questsPointingAt">How many quests point at a record; null to leave it unknown.</param>
+    /// <param name="unresolvedLinks">The winning records' links to forms no active plugin gives, found once when first asked; null to find none.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<IMeshShape?>? meshShape = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
         EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, IReadOnlyList<FormKey>>? formsNamed = null,
         Func<FormKey, string, IRecordContext?>? record = null, Func<string, RecordLink, IReadOnlySet<FormKey>?>? linkValues = null,
         Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null, bool offersMissing = false,
-        Func<FormKey, int?>? timesPlaced = null, Func<FormKey, int?>? questsPointingAt = null)
+        Func<FormKey, int?>? timesPlaced = null, Func<FormKey, int?>? questsPointingAt = null, Func<IReadOnlyList<UnresolvedLink>>? unresolvedLinks = null)
     {
+        _unresolvedLinks = unresolvedLinks is null ? null : new(unresolvedLinks);
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
         OffersMissing = offersMissing;
         _formsOf = formsOf;
@@ -131,6 +134,8 @@ public sealed class ModlistContext : IModlistContext
     public GameData Data { get; }
 
     public IReadOnlyList<ModKey> LoadOrder { get; }
+
+    public IReadOnlyList<UnresolvedLink> UnresolvedLinks() => _unresolvedLinks?.Value ?? [];
 
     public IReadOnlyList<ListedPlugin> Plugins => field ??= [.. Data.LoadOrder.Plugins.Select(p => new ListedPlugin(p.ModKey, p.Enabled, p.Masters, p.Problem, p.Master))];
 

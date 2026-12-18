@@ -26,8 +26,9 @@ public sealed class HealthPatcherTests
         {
             session.Traits.ShouldBeEmpty();
             session.Recipes.ShouldBeEmpty();
-            session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["plugins", "patchers", "frameworks", "output", "layers", "rules", "records"]);
-            session.HealthChecks.ShouldAllBe(c => c.Live && c.Run(new HealthAsk(modlist, null)).Findings.Count == 0);
+            session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["plugins", "links", "patchers", "frameworks", "output", "layers", "rules", "records"]);
+            session.HealthChecks.Where(c => !c.Live).Select(c => c.Info.Name).ShouldBe(["links"]);
+            session.HealthChecks.ShouldAllBe(c => c.Run(new HealthAsk(modlist, null)).Findings.Count == 0);
         }
     }
 }

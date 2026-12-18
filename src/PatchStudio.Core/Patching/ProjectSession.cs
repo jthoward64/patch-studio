@@ -142,7 +142,8 @@ public sealed class ProjectSession
         _meshShape = options.MeshShape ? new(() => new SessionMeshShape(this, values: caches is null ? null : Path.Combine(caches, "mesh-shape.bin"))) : null;
         Modlist = new ModlistContext(
             data, Records.Catalog(Records.Kind("Keyword")), _meshShape is { } meshShape ? () => meshShape.Value : null, usage.On, effects, Records.IsRecordType, editorIds.Named,
-            LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf, options.OffersMissing, b => Records.ReferencesAsync().Result.Of(b).Count, quests.Of);
+            LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf, options.OffersMissing, b => Records.ReferencesAsync().Result.Of(b).Count, quests.Of,
+            () => UnresolvedLinks.Of(data, Records.LinksAsync().Result));
         // read ahead, off the session's thread
         _ = Task.Run(() =>
         {

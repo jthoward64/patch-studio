@@ -4,6 +4,7 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Health;
@@ -112,7 +113,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:links", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -147,6 +148,27 @@ public sealed class HealthViewModelTests
         Plugins()!.Findings.Select(f => (f.Finding.Level, f.Finding.Code, f.Text, f.SubjectList)).ShouldBe([
             (HealthLevel.Problem, "MasterLater", "Patch.esp needs Armory.esp, which loads after it. Move Armory.esp above Patch.esp.", "Patch.esp\nArmory.esp"),
             (HealthLevel.Warning, "Missing", "Orphan.esp is enabled but not installed; the game skips it.", "Orphan.esp")]);
+    });
+
+    [Fact]
+    public Task TheLinksCheckRunsWhenAskedAndOpensEachWinningRecordLinkingToAFormNoPluginGives() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var gone = new FormKey(game.Master.ModKey, 0xABC);
+        var plain = game.Mod("Armory").Armors.AddNew("Plain");
+        plain.Keywords = [game.Keyword("ArmorHeavy").ToLink<IKeywordGetter>(), gone.ToLink<IKeywordGetter>()];
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Links() => health.Checks.FirstOrDefault(c => c.Name == "health:links");
+        await Ui.Until(() => Links() is not null, "the links check", () => health.Message ?? "").ConfigureAwait(true);
+        (Links()!.CanRun, Links()!.Text).ShouldBe((true, Strings.HealthNotRun));
+
+        await health.Run.Execute(Links()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Links()!.Findings.Count == 1, "the record's finding", () => health.Message ?? "").ConfigureAwait(true);
+
+        var row = Links()!.Findings[0];
+        (Links()!.Glyph, row.Text, row.SubjectList, row.ActionText).ShouldBe(("⚠", $"Links to {gone}, which no active plugin gives.", "Plain", Strings.HealthActionOpenRecord));
+        row.Finding.Action.ShouldBe(new OpenRecord(plain.FormKey, "Armor"));
     });
 
     [Fact]

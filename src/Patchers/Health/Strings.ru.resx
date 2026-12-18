@@ -120,4 +120,19 @@
   <data name="PluginMasterLater" xml:space="preserve">
     <value>{0} требует {1}, который загружается позже. Переместите {1} выше {0}.</value>
   </data>
+  <data name="CheckLinksName" xml:space="preserve">
+    <value>Ссылки</value>
+  </data>
+  <data name="CheckLinksDescription" xml:space="preserve">
+    <value>Побеждающие records со ссылками на records, которых нет ни в одном активном plugin</value>
+  </data>
+  <data name="CheckLinksOk" xml:space="preserve">
+    <value>Все ссылки побеждающих records разрешаются.</value>
+  </data>
+  <data name="CheckLinksFound" xml:space="preserve">
+    <value>Некоторые побеждающие records ссылаются на отсутствующие records.</value>
+  </data>
+  <data name="LinksUnresolved" xml:space="preserve">
+    <value>Ссылается на {0}, которых нет ни в одном активном plugin.</value>
+  </data>
 </root>

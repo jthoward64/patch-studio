@@ -120,4 +120,19 @@
   <data name="PluginMasterLater" xml:space="preserve">
     <value>{0}には{1}が必要ですが、後に読み込まれます。{1}を{0}より上に移動してください。</value>
   </data>
+  <data name="CheckLinksName" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="CheckLinksDescription" xml:space="preserve">
+    <value>有効なpluginのどれにもないrecordにリンクしている勝ち残りのrecord</value>
+  </data>
+  <data name="CheckLinksOk" xml:space="preserve">
+    <value>勝ち残りのrecordのリンクはすべて解決されます。</value>
+  </data>
+  <data name="CheckLinksFound" xml:space="preserve">
+    <value>存在しないrecordにリンクしている勝ち残りのrecordがあります。</value>
+  </data>
+  <data name="LinksUnresolved" xml:space="preserve">
+    <value>{0}にリンクしていますが、有効なpluginのどれにもありません。</value>
+  </data>
 </root>

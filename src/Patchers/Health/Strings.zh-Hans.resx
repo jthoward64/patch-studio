@@ -120,4 +120,19 @@
   <data name="PluginMasterLater" xml:space="preserve">
     <value>{0} 需要 {1}，但它在其后加载。请将 {1} 移到 {0} 之上。</value>
   </data>
+  <data name="CheckLinksName" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="CheckLinksDescription" xml:space="preserve">
+    <value>链接到任何活动 plugin 都没有的 record 的胜出 record</value>
+  </data>
+  <data name="CheckLinksOk" xml:space="preserve">
+    <value>所有胜出 record 上的链接均可解析。</value>
+  </data>
+  <data name="CheckLinksFound" xml:space="preserve">
+    <value>部分胜出 record 链接到不存在的 record。</value>
+  </data>
+  <data name="LinksUnresolved" xml:space="preserve">
+    <value>链接到 {0}，但任何活动 plugin 都没有它。</value>
+  </data>
 </root>

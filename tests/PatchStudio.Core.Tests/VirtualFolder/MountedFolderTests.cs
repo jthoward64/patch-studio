@@ -106,6 +106,31 @@ public sealed class MountedFolderTests : IDisposable
         }
     }
 
+    /// <summary>Windows programs take a file of one volume serial and index for one file, whichever mount it is on.</summary>
+    [Fact]
+    public void NoFileOrFolderIsTheSameAsOneInAnotherMountMadeAtOnce()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows() && CanMount, NoMounting);
+        _tree.File("ModA/other", "");
+        using var other = MountedFolder.Mount(Helper, _tree.Dir("other mount"), _tree.Dir("other copies"), [("Data/Plugin.esp", new FolderFile(_tree.Path("ModA/other")))]);
+
+        var there = Identities(Mounted.Folder, Data, Path.Combine(Data, "Plugin.esp"));
+        Identities(other.Folder, Path.Combine(other.Folder, "Data"), Path.Combine(other.Folder, "Data/Plugin.esp")).Intersect(there).ShouldBeEmpty();
+
+        static string[] Identities(params string[] paths)
+        {
+            const string Native = "Add-Type -Namespace W -Name F -MemberDefinition '"
+                + "[DllImport(\"kernel32.dll\", CharSet = CharSet.Unicode, SetLastError = true)] public static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string n, uint a, uint s, IntPtr x, uint c, uint f, IntPtr t); "
+                + "[DllImport(\"kernel32.dll\", SetLastError = true)] public static extern bool GetFileInformationByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle h, uint[] i);'; ";
+            var each = string.Join("; ", paths.Select(p => $"$h = [W.F]::CreateFileW('{p}', 0, 7, [IntPtr]::Zero, 3, 0x02000000, [IntPtr]::Zero); $i = New-Object UInt32[] 13; "
+                + "[void][W.F]::GetFileInformationByHandle($h, $i); $h.Dispose(); \"$($i[7]):$($i[11]):$($i[12])\""));
+            using var shell = Process.Start(new ProcessStartInfo("powershell", ["-NoProfile", "-Command", Native + each]) { RedirectStandardOutput = true })!;
+            var said = shell.StandardOutput.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            said.Length.ShouldBe(paths.Length);
+            return said;
+        }
+    }
+
     [Fact]
     public void FilesAreListedReadAndFoundUnderAnySpelling()
     {

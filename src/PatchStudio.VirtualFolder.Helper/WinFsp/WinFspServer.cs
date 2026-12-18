@@ -25,13 +25,16 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
     private readonly DriveInfo _disk = new(Path.GetFullPath(copies));
     private readonly ulong _started = (ulong)DateTime.UtcNow.ToFileTimeUtc();
 
+    // programs take a serial and index alike on two mounts for one file
+    private readonly uint _serial = BitConverter.ToUInt32(System.Security.Cryptography.RandomNumberGenerator.GetBytes(sizeof(uint)));
+
     public override int Init(object Host)
     {
         var host = (FileSystemHost)Host;
         host.SectorSize = Sector;
         host.SectorsPerAllocationUnit = 1;
         host.VolumeCreationTime = _started;
-        host.VolumeSerialNumber = (uint)(_started / 10_000_000);
+        host.VolumeSerialNumber = _serial;
         host.CaseSensitiveSearch = false;
         host.CasePreservedNames = true;
         host.UnicodeOnDisk = true;

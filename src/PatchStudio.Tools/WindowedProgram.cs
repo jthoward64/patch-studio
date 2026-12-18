@@ -6,7 +6,8 @@ namespace PatchStudio.Tools;
 /// <summary>Runs a Windows program that is used through its windows, and presses what it is told to in them.</summary>
 public static class WindowedProgram
 {
-    private const string Helper = "PatchStudio.Tools.Windows.exe";
+    /// <summary>The program that runs and presses, beside the app.</summary>
+    internal const string Helper = "PatchStudio.Tools.Windows.exe";
 
     /// <param name="host">Where it runs, made ready.</param>
     /// <param name="folder">A folder the host's programs see, for the helper that presses.</param>

@@ -13,6 +13,11 @@ public sealed class NativeWindows(string folder) : IWindowsHost
 {
     private const string ShellFolders = @"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders";
 
+    // what the helper is told to run programs on when their windows are not drawn
+    private readonly string _desktop = $"PatchStudio-{Guid.NewGuid():N}";
+
+    private bool _hidden;
+
     private string Profile => Path.Combine(folder, "user");
 
     /// <inheritdoc/>
@@ -31,8 +36,10 @@ public sealed class NativeWindows(string folder) : IWindowsHost
     public string PathOf(string path) => path;
 
     /// <inheritdoc/>
+    /// <remarks>Programs whose windows are not drawn, or that were to run on a hidden display, run on a desktop nobody sees.</remarks>
     public void Prepare(ProgramWindows windows, HiddenDisplay? display = null, CancellationToken cancel = default)
     {
+        _hidden = windows == ProgramWindows.Undrawn || display is not null;
         foreach (var made in (string[])[LocalAppData, Roaming, Path.Combine(Profile, "Documents")])
         {
             Directory.CreateDirectory(made);
@@ -46,10 +53,21 @@ public sealed class NativeWindows(string folder) : IWindowsHost
     }
 
     /// <inheritdoc/>
-    public ToolCommand Command(string program, IReadOnlyList<string> arguments, params IReadOnlyList<string> folders) => new(program, arguments, folder)
+    public ToolCommand Command(string program, IReadOnlyList<string> arguments, params IReadOnlyList<string> folders)
     {
-        Environment = new Dictionary<string, string?> { ["USERPROFILE"] = Profile, ["LOCALAPPDATA"] = LocalAppData, ["APPDATA"] = Roaming },
-    };
+        ArgumentNullException.ThrowIfNull(program);
+        var helped = !_hidden || Path.GetFileName(program) == WindowedProgram.Helper;
+        return new(helped ? program : Path.Combine(AppContext.BaseDirectory, WindowedProgram.Helper), helped ? arguments : ["--run", program, .. arguments], folder)
+        {
+            Environment = new Dictionary<string, string?>
+            {
+                ["USERPROFILE"] = Profile,
+                ["LOCALAPPDATA"] = LocalAppData,
+                ["APPDATA"] = Roaming,
+                ["PATCHSTUDIO_DESKTOP"] = _hidden ? _desktop : null,
+            },
+        };
+    }
 
     private string Followed(string name, string usual)
     {

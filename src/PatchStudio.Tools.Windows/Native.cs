@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -34,12 +35,71 @@ internal static class Native
     // a log in a window can be long, and only grows at its end
     private const int Most = 4096;
 
+    private const uint AllAccess = 0x10000000;
+
+    private const uint UsesHandles = 0x00000100;
+
+    private const uint Unicode = 0x00000400;
+
+    private const uint Still = 259;
+
     private delegate bool Each(IntPtr window, IntPtr state);
+
+    /// <summary>Makes a desktop nobody sees, or opens it, and has the calling thread use it.</summary>
+    public static IntPtr Desktop(string name)
+    {
+        var desktop = CreateDesktopW(name, IntPtr.Zero, IntPtr.Zero, 0, AllAccess, IntPtr.Zero);
+        if (desktop == IntPtr.Zero || !SetThreadDesktop(desktop))
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
+        return desktop;
+    }
+
+    /// <summary>Has the calling thread use a desktop.</summary>
+    public static void Use(IntPtr desktop)
+    {
+        if (!SetThreadDesktop(desktop))
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
+    }
+
+    /// <summary>Starts a program with this one's standard input and output, on the named desktop or this one's.</summary>
+    /// <returns>The process, which the caller closes, and its id.</returns>
+    public static (IntPtr Process, int Id) Start(string commandLine, string? folder, string? desktop)
+    {
+        var start = new StartInfo
+        {
+            Size = Marshal.SizeOf<StartInfo>(),
+            Desktop = desktop,
+            Flags = UsesHandles,
+            Input = GetStdHandle(-10),
+            Output = GetStdHandle(-11),
+            Error = GetStdHandle(-12),
+        };
+        if (!CreateProcessW(null, (commandLine + "\0").ToCharArray(), IntPtr.Zero, IntPtr.Zero, true, Unicode, IntPtr.Zero, folder, ref start, out var started))
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
+        _ = CloseHandle(started.Thread);
+        return (started.Process, started.Id);
+    }
+
+    /// <summary>Its exit code once it ended within the time; null while it runs.</summary>
+    public static int? Ended(IntPtr process, int patience)
+    {
+        _ = WaitForSingleObject(process, (uint)patience);
+        return GetExitCodeProcess(process, out var code) && code != Still ? (int)code : null;
+    }
+
+    public static void Release(IntPtr handle) => CloseHandle(handle);
 
     public static List<IntPtr> Windows(int process)
     {
         var found = new List<IntPtr>();
-        EnumWindows(
+        EnumDesktopWindows(
+            GetThreadDesktop(GetCurrentThreadId()),
             (window, _) =>
             {
                 if (GetWindowThreadProcessId(window, out var owner) != 0 && owner == process && IsWindowVisible(window))
@@ -121,7 +181,60 @@ internal static class Native
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool EnumWindows(Each each, IntPtr state);
+    private static extern bool EnumDesktopWindows(IntPtr desktop, Each each, IntPtr state);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateDesktopW(string name, IntPtr device, IntPtr mode, uint flags, uint access, IntPtr attributes);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetThreadDesktop(IntPtr desktop);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CreateProcessW(
+        string? application, char[] commandLine, IntPtr processAttributes, IntPtr threadAttributes, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint flags,
+        IntPtr environment, string? folder, ref StartInfo start, out Started started);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetStdHandle(int which);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetThreadDesktop(uint thread);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [DllImport("kernel32.dll")]
+    private static extern uint WaitForSingleObject(IntPtr handle, uint patience);
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetExitCodeProcess(IntPtr process, out uint code);
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr handle);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct StartInfo
+    {
+        public int Size;
+        public string? Reserved;
+        public string? Desktop;
+        public string? Title;
+        public int X, Y, Width, Height, Columns, Rows, Fill;
+        public uint Flags;
+        public short Show, Reserved2;
+        public IntPtr Reserved3, Input, Output, Error;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Started
+    {
+        public IntPtr Process, Thread;
+        public int Id, ThreadId;
+    }
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -10,6 +10,10 @@ namespace PatchStudio.Core.Records;
 /// <summary>Where records of a type can be distributed to, as the game's records hold them.</summary>
 public static class Distributables
 {
+    /// <summary>Whether records of the type go in leveled item lists.</summary>
+    public static bool Listed(RecordKind kind) =>
+        KnownGames.All.Any(g => g.Holds.TryGetValue("LeveledItem", out var held) && held.IsAssignableFrom(kind?.Getter ?? throw new ArgumentNullException(nameof(kind))));
+
     /// <summary>The places records of the type can go, in the order offered; none for a type nothing holds.</summary>
     public static IReadOnlyList<DistributionPlace> Places(GameRelease release, RecordKind kind)
     {

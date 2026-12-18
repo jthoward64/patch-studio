@@ -3009,6 +3009,39 @@
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>Добавить в {0}</value>
   </data>
+  <data name="RecordsAddToLootLists" xml:space="preserve">
+    <value>Добавить в списки добычи…</value>
+  </data>
+  <data name="RecordsAddToLootListsTip" xml:space="preserve">
+    <value>Поместить выбранные предметы в новый уровневый список, добавляемый в отмеченные общие списки добычи</value>
+  </data>
+  <data name="AddToLootListsTitle" xml:space="preserve">
+    <value>Добавить в списки добычи</value>
+  </data>
+  <data name="AddToLootListsReading" xml:space="preserve">
+    <value>Чтение списков добычи…</value>
+  </data>
+  <data name="AddToLootListsEmpty" xml:space="preserve">
+    <value>Ни один уровневый список не содержит списков предметов этого типа</value>
+  </data>
+  <data name="AddToLootListsLevelTip" xml:space="preserve">
+    <value>Уровень, на котором новый список добавляется в каждый отмеченный список добычи; предметы в нём на уровне 1</value>
+  </data>
+  <data name="AddToLootListsList" xml:space="preserve">
+    <value>Список добычи</value>
+  </data>
+  <data name="AddToLootListsMods" xml:space="preserve">
+    <value>Моды</value>
+  </data>
+  <data name="AddToLootListsModsTip" xml:space="preserve">
+    <value>Сколько плагинов, кроме его собственного, добавляют в список записи</value>
+  </data>
+  <data name="AddToLootListsHint" xml:space="preserve">
+    <value>Новый список является собственным уровневым списком проекта с предметами на уровне 1 и попадает по разу в каждый отмеченный список</value>
+  </data>
+  <data name="AddToLootListsAdd" xml:space="preserve">
+    <value>_Добавить</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0}: нужно целое число от 1 до {1}</value>
   </data>

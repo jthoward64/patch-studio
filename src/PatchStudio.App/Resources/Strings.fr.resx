@@ -3000,6 +3000,39 @@
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>Ajouter à {0}</value>
   </data>
+  <data name="RecordsAddToLootLists" xml:space="preserve">
+    <value>Ajouter aux listes de butin…</value>
+  </data>
+  <data name="RecordsAddToLootListsTip" xml:space="preserve">
+    <value>Placer les objets sélectionnés dans une nouvelle liste à niveaux ajoutée aux listes de butin générales cochées</value>
+  </data>
+  <data name="AddToLootListsTitle" xml:space="preserve">
+    <value>Ajouter aux listes de butin</value>
+  </data>
+  <data name="AddToLootListsReading" xml:space="preserve">
+    <value>Lecture des listes de butin…</value>
+  </data>
+  <data name="AddToLootListsEmpty" xml:space="preserve">
+    <value>Aucune liste à niveaux ne contient de listes du type de ces objets</value>
+  </data>
+  <data name="AddToLootListsLevelTip" xml:space="preserve">
+    <value>Le niveau auquel la nouvelle liste est ajoutée dans chaque liste de butin cochée ; ses objets y sont au niveau 1</value>
+  </data>
+  <data name="AddToLootListsList" xml:space="preserve">
+    <value>Liste de butin</value>
+  </data>
+  <data name="AddToLootListsMods" xml:space="preserve">
+    <value>Mods</value>
+  </data>
+  <data name="AddToLootListsModsTip" xml:space="preserve">
+    <value>Combien de plugins autres que le sien ajoutent des entrées à la liste</value>
+  </data>
+  <data name="AddToLootListsHint" xml:space="preserve">
+    <value>La nouvelle liste est une liste à niveaux propre au projet, contenant les objets au niveau 1, et va une fois dans chaque liste cochée</value>
+  </data>
+  <data name="AddToLootListsAdd" xml:space="preserve">
+    <value>_Ajouter</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} doit être un nombre entier de 1 à {1}</value>
   </data>

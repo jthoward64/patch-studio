@@ -2979,6 +2979,39 @@
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>Zu {0} hinzufügen</value>
   </data>
+  <data name="RecordsAddToLootLists" xml:space="preserve">
+    <value>Zu Beutelisten hinzufügen…</value>
+  </data>
+  <data name="RecordsAddToLootListsTip" xml:space="preserve">
+    <value>Die ausgewählten Gegenstände in eine neue Levelliste legen, die den angehakten allgemeinen Beutelisten hinzugefügt wird</value>
+  </data>
+  <data name="AddToLootListsTitle" xml:space="preserve">
+    <value>Zu Beutelisten hinzufügen</value>
+  </data>
+  <data name="AddToLootListsReading" xml:space="preserve">
+    <value>Beutelisten werden gelesen…</value>
+  </data>
+  <data name="AddToLootListsEmpty" xml:space="preserve">
+    <value>Keine Levelliste enthält Listen mit Gegenständen dieses Typs</value>
+  </data>
+  <data name="AddToLootListsLevelTip" xml:space="preserve">
+    <value>Die Stufe, auf der die neue Liste jeder angehakten Beuteliste hinzugefügt wird; ihre Gegenstände liegen darin auf Stufe 1</value>
+  </data>
+  <data name="AddToLootListsList" xml:space="preserve">
+    <value>Beuteliste</value>
+  </data>
+  <data name="AddToLootListsMods" xml:space="preserve">
+    <value>Mods</value>
+  </data>
+  <data name="AddToLootListsModsTip" xml:space="preserve">
+    <value>Wie viele Plugins außer dem eigenen der Liste Einträge hinzufügen</value>
+  </data>
+  <data name="AddToLootListsHint" xml:space="preserve">
+    <value>Die neue Liste ist eine Levelliste des Projekts, enthält die Gegenstände auf Stufe 1 und kommt einmal in jede angehakte Liste</value>
+  </data>
+  <data name="AddToLootListsAdd" xml:space="preserve">
+    <value>_Hinzufügen</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} muss eine ganze Zahl von 1 bis {1} sein</value>
   </data>

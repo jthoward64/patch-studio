@@ -3186,6 +3186,39 @@
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>Add to {0}</value>
   </data>
+  <data name="RecordsAddToLootLists" xml:space="preserve">
+    <value>Add to Loot Lists…</value>
+  </data>
+  <data name="RecordsAddToLootListsTip" xml:space="preserve">
+    <value>Put the selected items in a new leveled list added to the broad loot lists you tick</value>
+  </data>
+  <data name="AddToLootListsTitle" xml:space="preserve">
+    <value>Add to Loot Lists</value>
+  </data>
+  <data name="AddToLootListsReading" xml:space="preserve">
+    <value>Reading the loot lists…</value>
+  </data>
+  <data name="AddToLootListsEmpty" xml:space="preserve">
+    <value>No leveled list holds lists of these items' type</value>
+  </data>
+  <data name="AddToLootListsLevelTip" xml:space="preserve">
+    <value>The level the new list is added at in each loot list ticked; its items sit in it at level 1</value>
+  </data>
+  <data name="AddToLootListsList" xml:space="preserve">
+    <value>Loot List</value>
+  </data>
+  <data name="AddToLootListsMods" xml:space="preserve">
+    <value>Mods</value>
+  </data>
+  <data name="AddToLootListsModsTip" xml:space="preserve">
+    <value>How many plugins besides its own add entries to the list</value>
+  </data>
+  <data name="AddToLootListsHint" xml:space="preserve">
+    <value>The new list is a leveled list of the project's own, holding the items at level 1, and goes once into each list ticked</value>
+  </data>
+  <data name="AddToLootListsAdd" xml:space="preserve">
+    <value>_Add</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} must be a whole number from 1 to {1}</value>
   </data>

@@ -3030,6 +3030,39 @@
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>{0} に追加</value>
   </data>
+  <data name="RecordsAddToLootLists" xml:space="preserve">
+    <value>戦利品リストに追加…</value>
+  </data>
+  <data name="RecordsAddToLootListsTip" xml:space="preserve">
+    <value>選択したアイテムを新しいレベルリストに入れ、チェックした広範な戦利品リストに追加</value>
+  </data>
+  <data name="AddToLootListsTitle" xml:space="preserve">
+    <value>戦利品リストに追加</value>
+  </data>
+  <data name="AddToLootListsReading" xml:space="preserve">
+    <value>戦利品リストを読み込み中…</value>
+  </data>
+  <data name="AddToLootListsEmpty" xml:space="preserve">
+    <value>この種類のアイテムのリストを含むレベルリストはありません</value>
+  </data>
+  <data name="AddToLootListsLevelTip" xml:space="preserve">
+    <value>チェックした各戦利品リストに新しいリストを追加するレベル。中のアイテムはレベル 1</value>
+  </data>
+  <data name="AddToLootListsList" xml:space="preserve">
+    <value>戦利品リスト</value>
+  </data>
+  <data name="AddToLootListsMods" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="AddToLootListsModsTip" xml:space="preserve">
+    <value>自身以外にこのリストへ項目を追加しているプラグインの数</value>
+  </data>
+  <data name="AddToLootListsHint" xml:space="preserve">
+    <value>新しいリストはプロジェクト独自のレベルリストで、アイテムをレベル 1 で含み、チェックした各リストに一度ずつ入ります</value>
+  </data>
+  <data name="AddToLootListsAdd" xml:space="preserve">
+    <value>追加(_A)</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} は 1 から {1} までの整数にしてください</value>
   </data>

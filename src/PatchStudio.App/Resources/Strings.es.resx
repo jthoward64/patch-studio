@@ -3027,6 +3027,39 @@
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>Añadir a {0}</value>
   </data>
+  <data name="RecordsAddToLootLists" xml:space="preserve">
+    <value>Añadir a listas de botín…</value>
+  </data>
+  <data name="RecordsAddToLootListsTip" xml:space="preserve">
+    <value>Poner los objetos seleccionados en una nueva lista por nivel añadida a las listas de botín generales que marques</value>
+  </data>
+  <data name="AddToLootListsTitle" xml:space="preserve">
+    <value>Añadir a listas de botín</value>
+  </data>
+  <data name="AddToLootListsReading" xml:space="preserve">
+    <value>Leyendo las listas de botín…</value>
+  </data>
+  <data name="AddToLootListsEmpty" xml:space="preserve">
+    <value>Ninguna lista por nivel contiene listas del tipo de estos objetos</value>
+  </data>
+  <data name="AddToLootListsLevelTip" xml:space="preserve">
+    <value>El nivel al que se añade la nueva lista en cada lista de botín marcada; sus objetos están en ella a nivel 1</value>
+  </data>
+  <data name="AddToLootListsList" xml:space="preserve">
+    <value>Lista de botín</value>
+  </data>
+  <data name="AddToLootListsMods" xml:space="preserve">
+    <value>Mods</value>
+  </data>
+  <data name="AddToLootListsModsTip" xml:space="preserve">
+    <value>Cuántos plugins además del suyo añaden entradas a la lista</value>
+  </data>
+  <data name="AddToLootListsHint" xml:space="preserve">
+    <value>La nueva lista es una lista por nivel propia del proyecto, con los objetos a nivel 1, y entra una vez en cada lista marcada</value>
+  </data>
+  <data name="AddToLootListsAdd" xml:space="preserve">
+    <value>_Añadir</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} debe ser un número entero de 1 a {1}</value>
   </data>

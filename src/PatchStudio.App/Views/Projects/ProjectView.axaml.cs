@@ -135,6 +135,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new NewRecordWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskCreateOutfits.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new CreateOutfitsWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskAddToLootLists.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new AddToLootListsWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.Layers.AskName.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new EditValueWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.Layers.AskRetype.RegisterHandler(async context =>

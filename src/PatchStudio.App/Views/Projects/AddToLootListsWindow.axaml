@@ -1,0 +1,53 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Projects.Placement"
+        x:Class="PatchStudio.Views.Projects.AddToLootListsWindow"
+        x:DataType="vm:AddToLootListsViewModel"
+        Title="{x:Static res:Strings.AddToLootListsTitle}"
+        Width="560" Height="560" MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource FormRowSpacing}" Margin="0,0,0,8">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.NewRecordEditorId}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+        <TextBox Text="{Binding EditorId}" AutomationProperties.Name="{x:Static res:Strings.NewRecordEditorId}" />
+      </DockPanel>
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.DistributeLevel}" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+        <TextBox Text="{Binding Level}" Width="60" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.DistributeLevel}"
+                 ToolTip.Tip="{x:Static res:Strings.AddToLootListsLevelTip}" />
+      </DockPanel>
+      <TextBlock Text="{Binding Empty}" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+      <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !!Lists.Count}">
+        <TextBlock Classes="label" Text="{x:Static res:Strings.AddToLootListsList}" />
+        <TextBlock Grid.Column="1" Classes="label" Text="{x:Static res:Strings.AddToLootListsMods}" ToolTip.Tip="{x:Static res:Strings.AddToLootListsModsTip}" />
+      </Grid>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+      <TextBlock Classes="warning" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+      <TextBlock Classes="hint" Text="{x:Static res:Strings.AddToLootListsHint}" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.AddToLootListsAdd}" Click="Add" IsDefault="True"
+                IsEnabled="{Binding CanCreate}" MinWidth="88" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="88" />
+      </StackPanel>
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding Lists}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:LootListChoice">
+            <Grid ColumnDefinitions="*,Auto">
+              <CheckBox IsChecked="{Binding Tick}" Content="{Binding Label}" AutomationProperties.Name="{Binding Label}" />
+              <TextBlock Grid.Column="1" Text="{Binding Mods}" VerticalAlignment="Center" Margin="8,0" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

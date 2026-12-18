@@ -13,11 +13,7 @@ public static class OutfitNames
     public static string Of(string prefix, IReadOnlyList<string?> pieces, LighterOutfit? lighter)
     {
         ArgumentNullException.ThrowIfNull(pieces);
-        var words = pieces.Select(p => SetWords.Words(p).ToHashSet(StringComparer.Ordinal)).ToList();
-        var stem = SetWords.Parts(pieces is [var first, ..] ? first : null)
-            .Where(w => !SetWords.Piece(w) && words.All(p => p.Contains(w.ToUpperInvariant())))
-            .Select(w => char.ToUpperInvariant(w[0]) + w[1..]);
-        return prefix + string.Concat(stem) + "Outfit" + lighter switch
+        return prefix + SetWords.Shared(pieces) + "Outfit" + lighter switch
         {
             LighterOutfit.WithoutHead => "NoHelmet",
             LighterOutfit.WithoutHeadAndArms => "NoHelmetGloves",

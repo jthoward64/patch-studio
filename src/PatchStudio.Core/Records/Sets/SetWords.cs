@@ -34,6 +34,17 @@ internal static partial class SetWords
     /// <summary>Whether the word, in any case, names a kind of piece, such as HELMET or CUIRASS.</summary>
     public static bool Piece(string word) => Pieces.Contains(word);
 
+    /// <summary>The words all the editor IDs share but piece words, in the first's order and each capitalized: <c>Elven</c> of <c>ArmorElvenCuirass</c> and <c>ArmorElvenBoots</c>.</summary>
+    /// <param name="editorIds">The editor IDs.</param>
+    public static string Shared(IReadOnlyList<string?> editorIds)
+    {
+        ArgumentNullException.ThrowIfNull(editorIds);
+        var words = editorIds.Select(p => Words(p).ToHashSet(StringComparer.Ordinal)).ToList();
+        return string.Concat(Parts(editorIds is [var first, ..] ? first : null)
+            .Where(w => !Piece(w) && words.All(p => p.Contains(w.ToUpperInvariant())))
+            .Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+    }
+
     /// <summary>The words left once piece and variant words and those given are dropped.</summary>
     /// <param name="text">A name or editor ID.</param>
     /// <param name="drop">Further words to drop.</param>

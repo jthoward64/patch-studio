@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Text.RegularExpressions;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Import;
 
@@ -21,10 +20,8 @@ public enum PlaceKind
 }
 
 /// <summary>The modlist's leveled item lists and containers, each with what it holds and from what level; those of development and testing left out.</summary>
-internal sealed partial class PlaceHolders
+internal sealed class PlaceHolders
 {
-    private static readonly string[] Development = ["QA", "TEST", "DEBUG", "LOBOTOTEST"];
-
     private PlaceHolders(IReadOnlyDictionary<FormKey, PlaceKind> kinds, IReadOnlyDictionary<FormKey, IReadOnlyDictionary<FormKey, IReadOnlyList<short>>> held)
     {
         Kinds = kinds;
@@ -52,7 +49,7 @@ internal sealed partial class PlaceHolders
             foreach (var (key, record) in records.Records(kind, catalog.Records))
             {
                 var editorId = record.EditorID ?? "";
-                if (Word().Split(editorId).Any(w => Development.Contains(w, StringComparer.OrdinalIgnoreCase)) || Copy().IsMatch(editorId))
+                if (DevHolders.Is(editorId))
                 {
                     continue;
                 }
@@ -71,11 +68,4 @@ internal sealed partial class PlaceHolders
         }
         return new(kinds, held.ToDictionary(h => h.Key, h => (IReadOnlyDictionary<FormKey, IReadOnlyList<short>>)h.Value.ToDictionary(l => l.Key, l => (IReadOnlyList<short>)l.Value)));
     }
-
-    [GeneratedRegex(@"(duplicate|copy)\d+$", RegexOptions.IgnoreCase)]
-    private static partial Regex Copy();
-
-    // between words of any case, an acronym and the word after it, and a word and its number
-    [GeneratedRegex(@"[\W_]+|(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=\d)")]
-    private static partial Regex Word();
 }

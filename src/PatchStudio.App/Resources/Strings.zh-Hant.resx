@@ -3030,6 +3030,39 @@
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>新增到 {0}</value>
   </data>
+  <data name="RecordsAddToLootLists" xml:space="preserve">
+    <value>新增到戰利品列表…</value>
+  </data>
+  <data name="RecordsAddToLootListsTip" xml:space="preserve">
+    <value>將所選物品放入一個新的等級列表，並新增到你勾選的通用戰利品列表</value>
+  </data>
+  <data name="AddToLootListsTitle" xml:space="preserve">
+    <value>新增到戰利品列表</value>
+  </data>
+  <data name="AddToLootListsReading" xml:space="preserve">
+    <value>正在讀取戰利品列表…</value>
+  </data>
+  <data name="AddToLootListsEmpty" xml:space="preserve">
+    <value>沒有等級列表包含這些物品類型的列表</value>
+  </data>
+  <data name="AddToLootListsLevelTip" xml:space="preserve">
+    <value>新列表在每個勾選的戰利品列表中所處的等級；其中的物品為等級 1</value>
+  </data>
+  <data name="AddToLootListsList" xml:space="preserve">
+    <value>戰利品列表</value>
+  </data>
+  <data name="AddToLootListsMods" xml:space="preserve">
+    <value>模組</value>
+  </data>
+  <data name="AddToLootListsModsTip" xml:space="preserve">
+    <value>除其自身外向該列表新增條目的外掛數</value>
+  </data>
+  <data name="AddToLootListsHint" xml:space="preserve">
+    <value>新列表是專案自己的等級列表，物品為等級 1，並在每個勾選的列表中各加入一次</value>
+  </data>
+  <data name="AddToLootListsAdd" xml:space="preserve">
+    <value>新增(_A)</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} 必須是 1 到 {1} 之間的整數</value>
   </data>

@@ -16,6 +16,7 @@ using PatchStudio.Core.Logging;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
+using PatchStudio.Core.Records.Placement;
 using PatchStudio.Core.Records.Sets;
 using PatchStudio.Logging;
 using PatchStudio.Resources;
@@ -113,6 +114,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
         CreateOutfits = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(CreateOutfitsAsync, canStart);
+        AddToLootLists = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(AddToLootListsAsync, canStart);
         _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, (layer, step) => RerunIntoAsync(layer, step), _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems, FollowPluginsAsync);
         _watch = new Tools.ModlistWatch(() => Session, () => modlist!.Open().Source, TakeAsync, ShowNotice);
         ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, _watch, () => Session, () => _builders!.ReadyAsync(null));
@@ -213,6 +215,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Records.NewRecord.Subscribe(kind => CreateRecord.Run(new NewRecordRequest(kind, []))));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => CreateRecord.Run(new NewRecordRequest(Session!.Records.Kind(RecordLinks.Takes(RecordLink.Location)!), rows))));
             _subscriptions.Add(Records.CreateOutfits.Subscribe(rows => CreateOutfits.Run(rows)));
+            _subscriptions.Add(Records.AddToLootLists.Subscribe(rows => AddToLootLists.Run(rows)));
             _subscriptions.Add(Records.RunRecipes.Subscribe(rows => RunRecipesFor.Run(rows)));
             _subscriptions.Add(Records.ReplaceLinks.Subscribe(rows => ReplaceLinksIn.Run(rows)));
             _subscriptions.Add(Records.ReplaceEverywhere.Subscribe(row => ReplaceEverywhere.Run(row)));
@@ -404,6 +407,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Proposes outfits from the armors and makes those the user takes, as one undo step.</summary>
     public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> CreateOutfits { get; }
 
+    /// <summary>Puts the items in a new leveled list and adds it to the broad loot lists the user ticks, as one undo step.</summary>
+    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> AddToLootLists { get; }
+
     /// <summary>
     /// Asks which run type to run on the records and how, then applies what it picks as one undo step; clashing picks are left, with an offer
     /// to flag their records.
@@ -528,6 +534,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     public Interaction<NewRecordViewModel, bool> AskNewRecord { get; } = new();
 
     public Interaction<Proposals.CreateOutfitsViewModel, bool> AskCreateOutfits { get; } = new();
+
+    public Interaction<Placement.AddToLootListsViewModel, bool> AskAddToLootLists { get; } = new();
 
     /// <summary>Asks which layer a change the active layer cannot hold goes into: true to go on.</summary>
     public Interaction<LayerOfferViewModel, bool> AskLayer { get; } = new();
@@ -1139,6 +1147,41 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         if (made is [var first, ..])
         {
             Records?.Reveal(outfits, first);
+        }
+    }
+
+    private async Task AddToLootListsAsync(IReadOnlyList<RecordRowViewModel> rows)
+    {
+        var session = Session!;
+        if (new TraitsTarget(rows).Kind is not { } kind)
+        {
+            return;
+        }
+        var lists = session.Records.Kind("LeveledItem");
+        (IReadOnlyList<LootList> Broad, IReadOnlyList<RecordSummary> All)? read = null;
+        await WorkAsync(Strings.AddToLootListsReading, async _ => read = await Task.Run(() => (LootLists.Of(session.Records, kind), session.Catalog(lists).Records)).ConfigureAwait(true))
+            .ConfigureAwait(true);
+        if (read is not { } got)
+        {
+            return;
+        }
+        var items = rows.Select(r => r.Record).ToList();
+        using var asked = new Placement.AddToLootListsViewModel(got.Broad, LootSubList.Name([.. items.Select(i => i.EditorId)]), got.All.Select(l => l.EditorId).OfType<string>());
+        if (!await AskAddToLootLists.Handle(asked).ConfigureAwait(true))
+        {
+            return;
+        }
+        var (editorId, level, broad) = asked.Taken;
+        FormKey? made = null;
+        await ChangeAsync((s, p) =>
+        {
+            var (record, actions) = LootSubList.Plan(s.Project, s.Modlist.Release, editorId, [.. items.Select(i => i.FormKey)], broad, level);
+            made = record;
+            return s.Do(actions, p);
+        }).ConfigureAwait(true);
+        if (made is { } list)
+        {
+            Records?.Reveal(lists, list);
         }
     }
 

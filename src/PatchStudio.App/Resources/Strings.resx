@@ -5100,6 +5100,15 @@
   <data name="LodGrassTip" xml:space="preserve">
     <value>Needs a grass cache in the modlist</value>
   </data>
+  <data name="LodGrassFound" xml:space="preserve">
+    <value>A grass cache was found; turn on Grass to use it</value>
+  </data>
+  <data name="LodGrassNone" xml:space="preserve">
+    <value>No grass cache was found in the modlist or the layers below</value>
+  </data>
+  <data name="LodGrassAbove" xml:space="preserve">
+    <value>The grass cache layer {0} is above this one; move it below to use it</value>
+  </data>
   <data name="LodDynamic" xml:space="preserve">
     <value>Moving and switching objects</value>
   </data>

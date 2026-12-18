@@ -5034,6 +5034,15 @@
   <data name="LodGrassTip" xml:space="preserve">
     <value>Braucht einen Gras-Cache in der Modliste</value>
   </data>
+  <data name="LodGrassFound" xml:space="preserve">
+    <value>Ein Grascache wurde gefunden; schalte Gras ein, um ihn zu nutzen</value>
+  </data>
+  <data name="LodGrassNone" xml:space="preserve">
+    <value>Kein Grascache in der Modliste oder den Ebenen darunter gefunden</value>
+  </data>
+  <data name="LodGrassAbove" xml:space="preserve">
+    <value>Die Grascache-Ebene {0} liegt über dieser; verschiebe sie darunter, um sie zu nutzen</value>
+  </data>
   <data name="LodDynamic" xml:space="preserve">
     <value>Bewegte und wechselnde Objekte</value>
   </data>

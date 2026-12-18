@@ -71,7 +71,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
     public async Task<string?> AddAsync()
     {
         var saving = new SaveChoice(adding: true);
-        if (await ChosenAsync(null, saving).ConfigureAwait(true) is not { } settings)
+        if (await ChosenAsync(null, null, saving).ConfigureAwait(true) is not { } settings)
         {
             return null;
         }
@@ -83,7 +83,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
     /// <inheritdoc/>
     public async Task ChooseAsync(string layer)
     {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } found && Of(found) is { } before && await ChosenAsync(before, new SaveChoice(adding: false)).ConfigureAwait(true) is { } settings && !settings.Equals(before))
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } found && Of(found) is { } before && await ChosenAsync(layer, before, new SaveChoice(adding: false)).ConfigureAwait(true) is { } settings && !settings.Equals(before))
         {
             await change((s, p) => s.Edit(project => Choose(project, layer, settings), p)).ConfigureAwait(true);
         }
@@ -114,9 +114,10 @@ internal abstract class LodRunner<TSettings, TProgram>(
     /// <summary>Asks the user for settings; null when they do not go on.</summary>
     /// <param name="open">The project.</param>
     /// <param name="program">The program.</param>
+    /// <param name="layer">The layer; null for a new one.</param>
     /// <param name="before">What the layer sets so far; null for a new one.</param>
     /// <param name="saving">Told how the window was left.</param>
-    protected abstract Task<TSettings?> AskAsync(ProjectSession open, TProgram program, TSettings? before, SaveChoice saving);
+    protected abstract Task<TSettings?> AskAsync(ProjectSession open, TProgram program, string? layer, TSettings? before, SaveChoice saving);
 
     protected abstract LodOutcome Run(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel);
 
@@ -151,8 +152,8 @@ internal abstract class LodRunner<TSettings, TProgram>(
     private string? Ask(LodQuestion question, CancellationToken cancel) =>
         Observable.Start(async () => await questions.Message.Handle(question).ConfigureAwait(true), RxSchedulers.MainThreadScheduler).SelectMany(a => a).ToTask(cancel).GetAwaiter().GetResult();
 
-    private async Task<TSettings?> ChosenAsync(TSettings? before, SaveChoice saving) =>
-        session() is { } open && await ProgramAsync().ConfigureAwait(true) is { } program ? await AskAsync(open, program, before, saving).ConfigureAwait(true) : null;
+    private async Task<TSettings?> ChosenAsync(string? layer, TSettings? before, SaveChoice saving) =>
+        session() is { } open && await ProgramAsync().ConfigureAwait(true) is { } program ? await AskAsync(open, program, layer, before, saving).ConfigureAwait(true) : null;
 
     private async Task<TProgram?> ProgramAsync()
     {

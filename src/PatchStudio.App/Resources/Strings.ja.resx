@@ -5034,6 +5034,15 @@
   <data name="LodGrassTip" xml:space="preserve">
     <value>MOD リストに草キャッシュが必要です</value>
   </data>
+  <data name="LodGrassFound" xml:space="preserve">
+    <value>草キャッシュが見つかりました。使うには「草」をオンにしてください</value>
+  </data>
+  <data name="LodGrassNone" xml:space="preserve">
+    <value>MOD リストにも下のレイヤーにも草キャッシュがありません</value>
+  </data>
+  <data name="LodGrassAbove" xml:space="preserve">
+    <value>草キャッシュのレイヤー {0} がこのレイヤーより上にあります。使うには下へ移動してください</value>
+  </data>
   <data name="LodDynamic" xml:space="preserve">
     <value>動いたり切り替わったりする物体</value>
   </data>

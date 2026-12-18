@@ -11,6 +11,7 @@ using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.DynDolod;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Tools;
 using PatchStudio.Views.DynDolod;
 using Shouldly;
 
@@ -152,6 +153,82 @@ public sealed class LodRunnerTests
         settings.Settings.Worlds.ShouldBe(["One"]);
         errors.Logged.ShouldBeEmpty();
         window.Close();
+    });
+
+    [Fact]
+    public Task GrassIsSuggestedByAGrassCacheLayerBelowAndALayerAboveIsToldToMove() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var (program, grassProgram) = (FakeDynDolod.Write(game.Tree), FakeFasterNgio.Write(game.Tree));
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        project.DynDolod = new([]) { Programs = new(() => program, _ => { }), Grass = new(() => grassProgram, _ => { }), Cache = game.Tree.Path("cache"), GrassCache = game.Tree.Path("grass") };
+        var notes = new List<string?>();
+        SwitchHint? hint = null;
+        using var setting = project.AskDynDolod.Settings.RegisterHandler(context =>
+        {
+            var grass = context.Input.Options.Single(o => o.Name == Strings.LodGrass);
+            hint = grass.Hint;
+            grass.IsOn = true;
+            notes.Add(grass.Note);
+            grass.IsOn = false;
+            notes.Add(grass.Note);
+            context.SetOutput(true);
+        });
+        using var growing = project.AskDynDolod.Grass.RegisterHandler(context => context.SetOutput(true));
+        LayerRow Row(Func<LayerRow, bool> which) => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(which);
+
+        await project.Layers.AddDynDolod.Execute().ToTask().ConfigureAwait(true);
+        hint.ShouldBe(new SwitchHint(false, Strings.LodGrassNone));
+        notes.ShouldBe([Strings.LodGrassNone, null]);
+
+        await project.Layers.AddGrass.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.IsGrass), "the grass layer").ConfigureAwait(true);
+        var grassName = project.Session!.Project.Layers.Single(l => l.Grass is not null).Name;
+        await project.Layers.SetLod.Execute(Row(r => r.IsDynDolod)).ToTask().ConfigureAwait(true);
+        hint.ShouldBe(new SwitchHint(false, Formats.Format(Formats.LodGrassAbove, grassName)));
+
+        await project.Layers.MoveDown.Execute(Row(r => r.IsGrass)).ToTask().ConfigureAwait(true);
+        notes.Clear();
+        await project.Layers.SetLod.Execute(Row(r => r.IsDynDolod)).ToTask().ConfigureAwait(true);
+        hint.ShouldBe(new SwitchHint(true, Strings.LodGrassFound));
+        notes.ShouldBe([null, Strings.LodGrassFound]);
+    });
+
+    [Fact]
+    public Task TheWindowShowsAHintUnderItsOptionWhileTheOptionDisagrees() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        var preset = new LodPreset(new Dictionary<string, string> { ["DoGrass"] = "0" }, []);
+        var settings = new LodViewModel(preset, ["One"], LodSettings.Default, new Dictionary<string, SwitchHint> { ["DoGrass"] = new(true, "found") });
+        var window = new LodWindow(settings);
+        window.Show();
+        TextBlock? Shown() => window.GetVisualDescendants().OfType<TextBlock>().SingleOrDefault(t => t.Text == "found" && t.IsEffectivelyVisible);
+        await Ui.Until(() => Shown() is not null, "the hint").ConfigureAwait(true);
+        settings.Options.Single(o => o.Name == Strings.LodGrass).IsOn = true;
+        await Ui.Until(() => Shown() is null, "the hint gone").ConfigureAwait(true);
+        errors.Logged.ShouldBeEmpty();
+        window.Close();
+    });
+
+    [Fact]
+    public Task GrassIsSuggestedByAGrassCacheInTheModlist() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Files("Grass Cache", "grass/Tamrielx0000y0000.cgid", "cache");
+        var program = FakeDynDolod.Write(game.Tree);
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        project.DynDolod = new([]) { Programs = new(() => program, _ => { }), Cache = game.Tree.Path("cache") };
+        SwitchHint? hint = null;
+        using var setting = project.AskDynDolod.Settings.RegisterHandler(context =>
+        {
+            hint = context.Input.Options.Single(o => o.Name == Strings.LodGrass).Hint;
+            context.SetOutput(false);
+        });
+
+        await project.Layers.AddDynDolod.Execute().ToTask().ConfigureAwait(true);
+        hint.ShouldBe(new SwitchHint(true, Strings.LodGrassFound));
     });
 
     [Fact]

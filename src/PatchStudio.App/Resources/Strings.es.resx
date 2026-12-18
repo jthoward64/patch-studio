@@ -5034,6 +5034,15 @@
   <data name="LodGrassTip" xml:space="preserve">
     <value>Necesita una caché de hierba en la lista de mods</value>
   </data>
+  <data name="LodGrassFound" xml:space="preserve">
+    <value>Se encontró una caché de hierba; activa Hierba para usarla</value>
+  </data>
+  <data name="LodGrassNone" xml:space="preserve">
+    <value>No se encontró ninguna caché de hierba en la lista de mods ni en las capas de abajo</value>
+  </data>
+  <data name="LodGrassAbove" xml:space="preserve">
+    <value>La capa de caché de hierba {0} está encima de esta; muévela debajo para usarla</value>
+  </data>
   <data name="LodDynamic" xml:space="preserve">
     <value>Objetos que se mueven o cambian</value>
   </data>

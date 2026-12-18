@@ -33,7 +33,8 @@ internal sealed class LodViewModel : ReactiveObject
     /// <param name="preset">The preset DynDOLOD has.</param>
     /// <param name="worlds">The worlds it offers.</param>
     /// <param name="settings">What the layer sets over it so far.</param>
-    public LodViewModel(LodPreset preset, IReadOnlyList<string> worlds, LodSettings settings)
+    /// <param name="hints">What was found to say options should be, by option.</param>
+    public LodViewModel(LodPreset preset, IReadOnlyList<string> worlds, LodSettings settings, IReadOnlyDictionary<string, SwitchHint>? hints = null)
     {
         (_preset, _before) = (preset, settings);
         Qualities =
@@ -42,7 +43,7 @@ internal sealed class LodViewModel : ReactiveObject
             new("Low", Strings.LodLow), new("Medium", Strings.LodMedium), new("High", Strings.LodHigh),
         ];
         Quality = Qualities.FirstOrDefault(q => q.Quality == settings.Quality) ?? Qualities[0];
-        Options = [.. Switches.Select(s => new SwitchRow(s.Name, s.Tip, Value(s.Sets[0].Option) is { } value ? value == s.Sets[0].On : s.Default))];
+        Options = [.. Switches.Select(s => new SwitchRow(s.Name, s.Tip, Value(s.Sets[0].Option) is { } value ? value == s.Sets[0].On : s.Default, hints?.GetValueOrDefault(s.Sets[0].Option)))];
         Worlds = new(worlds, Strings.WorldsPreset, preset.On(worlds), settings.Worlds);
     }
 

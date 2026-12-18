@@ -5034,6 +5034,15 @@
   <data name="LodGrassTip" xml:space="preserve">
     <value>模組清單中需要有草快取</value>
   </data>
+  <data name="LodGrassFound" xml:space="preserve">
+    <value>找到了草地快取；開啟「草」即可使用</value>
+  </data>
+  <data name="LodGrassNone" xml:space="preserve">
+    <value>模組清單和下方圖層中都沒有草地快取</value>
+  </data>
+  <data name="LodGrassAbove" xml:space="preserve">
+    <value>草地快取圖層 {0} 在此圖層之上；將其移到下方即可使用</value>
+  </data>
   <data name="LodDynamic" xml:space="preserve">
     <value>會移動或切換的物體</value>
   </data>

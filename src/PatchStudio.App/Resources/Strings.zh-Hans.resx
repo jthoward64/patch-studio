@@ -5034,6 +5034,15 @@
   <data name="LodGrassTip" xml:space="preserve">
     <value>模组列表中需要有草缓存</value>
   </data>
+  <data name="LodGrassFound" xml:space="preserve">
+    <value>找到了草地缓存；开启“草”即可使用</value>
+  </data>
+  <data name="LodGrassNone" xml:space="preserve">
+    <value>模组列表和下方图层中都没有草地缓存</value>
+  </data>
+  <data name="LodGrassAbove" xml:space="preserve">
+    <value>草地缓存图层 {0} 在此图层之上；将其移到下方即可使用</value>
+  </data>
   <data name="LodDynamic" xml:space="preserve">
     <value>会移动或切换的物体</value>
   </data>

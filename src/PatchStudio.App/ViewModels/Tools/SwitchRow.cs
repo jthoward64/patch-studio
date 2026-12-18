@@ -9,15 +9,25 @@ namespace PatchStudio.ViewModels.Tools;
 /// <param name="name">What it is called.</param>
 /// <param name="tip">What it does or needs; null when its name says it.</param>
 /// <param name="on">Whether it starts on.</param>
-internal sealed class SwitchRow(string name, string? tip, bool on) : ReactiveObject
+/// <param name="hint">What was found to say it should be; null for nothing.</param>
+internal sealed class SwitchRow(string name, string? tip, bool on, SwitchHint? hint = null) : ReactiveObject
 {
     public string Name => name;
 
     public string? Tip => tip;
 
+    public SwitchHint? Hint => hint;
+
     public bool IsOn
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Note));
+        }
     } = on;
+
+    /// <summary>What was found, while the switch is not as it says; null otherwise.</summary>
+    public string? Note => hint is { } found && found.Wanted != IsOn ? found.Note : null;
 }

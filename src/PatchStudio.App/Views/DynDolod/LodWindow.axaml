@@ -39,7 +39,11 @@ SPDX-License-Identifier: GPL-3.0-only
             <ItemsControl Name="Options" ItemsSource="{Binding Options}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="toolsvm:SwitchRow">
-                  <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Name}" ToolTip.Tip="{Binding Tip}" />
+                  <StackPanel>
+                    <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Name}" ToolTip.Tip="{Binding Tip}" />
+                    <TextBlock Classes="hint" Text="{Binding Note}" TextWrapping="Wrap" Margin="28,0,0,4"
+                               IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>

@@ -5034,6 +5034,15 @@
   <data name="LodGrassTip" xml:space="preserve">
     <value>Нужен кэш травы в списке модов</value>
   </data>
+  <data name="LodGrassFound" xml:space="preserve">
+    <value>Найден кэш травы; включите «Трава», чтобы использовать его</value>
+  </data>
+  <data name="LodGrassNone" xml:space="preserve">
+    <value>Кэш травы не найден ни в списке модов, ни в слоях ниже</value>
+  </data>
+  <data name="LodGrassAbove" xml:space="preserve">
+    <value>Слой кэша травы {0} находится выше этого; переместите его ниже, чтобы использовать</value>
+  </data>
   <data name="LodDynamic" xml:space="preserve">
     <value>Движущиеся и меняющиеся объекты</value>
   </data>

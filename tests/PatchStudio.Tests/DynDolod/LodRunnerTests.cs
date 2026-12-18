@@ -64,10 +64,10 @@ public sealed class LodRunnerTests
         await project.Layers.AddDynDolod.Execute().ToTask().ConfigureAwait(true);
         await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
         kept.ShouldBe(program);
-        (Found()!.Retypes, Found()!.Reruns).ShouldBe((false, false));
+        (Found()!.Retypes, Found()!.CanBuild).ShouldBe((false, true));
 
         game.Tree.File("ask", "");
-        await project.Layers.GenerateLod.Execute(Found()!).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
         asked.ShouldBe(["Old textures found"]);
         told.ShouldHaveSingleItem().Lines.ShouldBe(["Error: odd rock"]);
@@ -91,7 +91,7 @@ public sealed class LodRunnerTests
 
         project.Problems.ShouldBeEmpty();
         game.Tree.File("die", "");
-        await project.Layers.GenerateLod.Execute(Found()!).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         project.Problems.Select(p => p.Text).ShouldContain(t => t.Contains("no large references", StringComparison.Ordinal));
     });
 

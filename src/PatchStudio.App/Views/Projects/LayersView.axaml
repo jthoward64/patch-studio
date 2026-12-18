@@ -104,10 +104,18 @@ SPDX-License-Identifier: GPL-3.0-only
                       AutomationProperties.Name="{x:Static res:Strings.LayersEnabledTip}" />
             <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{x:Static res:Strings.LayersActive}" IsVisible="{Binding IsActive}" Margin="6,0,0,0"
                        VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.LayersActiveTip}" />
-            <TextBlock DockPanel.Dock="Right" Classes="warning" Text="{x:Static res:Strings.LayersStale}" IsVisible="{Binding IsStale}" Margin="6,0,0,0"
+            <Button DockPanel.Dock="Right" Name="StaleBuild" Theme="{DynamicResource BorderlessButton}" Padding="0" MinHeight="0" Margin="6,0,0,0" VerticalAlignment="Center"
+                    IsVisible="{Binding ShowsStaleBuild}" ToolTip.Tip="{Binding Stale}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Build}" CommandParameter="{Binding}"
+                    AutomationProperties.Name="{x:Static res:Strings.LayersBuild}">
+              <TextBlock Classes="warning" Text="{x:Static res:Strings.LayersStale}" />
+            </Button>
+            <TextBlock DockPanel.Dock="Right" Classes="warning" Text="{x:Static res:Strings.LayersStale}" IsVisible="{Binding ShowsStaleTag}" Margin="6,0,0,0"
                        VerticalAlignment="Center" ToolTip.Tip="{Binding Stale}" />
-            <TextBlock DockPanel.Dock="Right" Classes="warning" Text="{Binding BuildTag}" IsVisible="{Binding HasBuildTag}" Margin="6,0,0,0"
-                       VerticalAlignment="Center" ToolTip.Tip="{Binding BuildReasons}" />
+            <Button DockPanel.Dock="Right" Name="TagBuild" Theme="{DynamicResource BorderlessButton}" Padding="0" MinHeight="0" Margin="6,0,0,0" VerticalAlignment="Center"
+                    IsVisible="{Binding HasBuildTag}" ToolTip.Tip="{Binding BuildReasons}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Build}" CommandParameter="{Binding}"
+                    AutomationProperties.Name="{x:Static res:Strings.LayersBuild}">
+              <TextBlock Classes="warning" Text="{Binding BuildTag}" />
+            </Button>
             <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{x:Static res:Strings.LayersUnused}" IsVisible="{Binding HasUnused}" Margin="6,0,0,0"
                        VerticalAlignment="Center" ToolTip.Tip="{Binding Unused}" />
             <TextBlock DockPanel.Dock="Right" Classes="warning" Text="{x:Static res:Strings.LayersMisread}" IsVisible="{Binding IsMisread}" Margin="6,0,0,0"
@@ -119,29 +127,24 @@ SPDX-License-Identifier: GPL-3.0-only
             </StackPanel>
             <DockPanel.ContextMenu>
               <ContextMenu>
+                <MenuItem Name="BuildItem" Header="{x:Static res:Strings.LayersBuild}" IsVisible="{Binding CanBuild}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Build}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersActivate}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Activate}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersRename}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Rename}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersMoveUp}" InputGesture="Alt+Up" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).MoveUp}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersMoveDown}" InputGesture="Alt+Down" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).MoveDown}" CommandParameter="{Binding}" />
                 <MenuItem Name="RetypeMenu" Header="{x:Static res:Strings.LayersRetype}" IsVisible="{Binding Retypes}" />
-                <MenuItem Header="{x:Static res:Strings.BodySlideBuild}" IsVisible="{Binding IsBodySlide}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).BuildLayer}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.BodySlideBuildAll}" IsVisible="{Binding IsBodySlide}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).BuildOutfits}" />
                 <MenuItem Header="{x:Static res:Strings.PgPatcherSettings}" IsVisible="{Binding IsPgPatcher}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetPatching}" CommandParameter="{Binding}" />
-                <MenuItem Header="{x:Static res:Strings.PgPatcherBuild}" IsVisible="{Binding IsPgPatcher}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).PatchMeshes}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.PgPatcherBuildFresh}" IsVisible="{Binding IsPgPatcher}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).PatchFresh}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.PandoraSettings}" IsVisible="{Binding IsPandora}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetBehaviors}" CommandParameter="{Binding}" />
-                <MenuItem Header="{x:Static res:Strings.PandoraBuild}" IsVisible="{Binding IsPandora}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ApplyBehaviors}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LodSettings}" IsVisible="{Binding IsDynDolod}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LodSetUp}" IsVisible="{Binding IsDynDolod}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetUpLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.TerrainSettings}" IsVisible="{Binding IsTerrain}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.TerrainSetUp}" IsVisible="{Binding IsTerrain}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetUpLod}" CommandParameter="{Binding}" />
-                <MenuItem Header="{x:Static res:Strings.LodBuild}" IsVisible="{Binding IsLod}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).GenerateLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.GrassSettings}" IsVisible="{Binding IsGrass}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetLod}" CommandParameter="{Binding}" />
-                <MenuItem Header="{x:Static res:Strings.GrassBuild}" IsVisible="{Binding IsGrass}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).GenerateLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersSelectRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SelectRecords}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersShowEdits}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ShowEdits}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersFilterRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).FilterRecords}" CommandParameter="{Binding}" />
-                <MenuItem Header="{x:Static res:Strings.LayersRerun}" IsVisible="{Binding Reruns}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Rerun}" CommandParameter="{Binding}" />
                 <MenuItem Name="ProgramMenu" Header="{x:Static res:Strings.ProgramRun}" IsVisible="{Binding IsProgram}">
                   <MenuItem Header="{x:Static res:Strings.ProgramFromScratch}" ToolTip.Tip="{x:Static res:Strings.ProgramFromScratchTip}"
                             Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).RunFromScratch}" CommandParameter="{Binding}" />

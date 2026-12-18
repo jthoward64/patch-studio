@@ -17,5 +17,11 @@ internal sealed partial class LodWindow : Window
 
     private void Save(object? sender, RoutedEventArgs e) => Close(true);
 
+    private void Build(object? sender, RoutedEventArgs e)
+    {
+        ((LodViewModel)DataContext!).Saving.Build = true;
+        Close(true);
+    }
+
     private void Cancel(object? sender, RoutedEventArgs e) => Close(false);
 }

@@ -19,8 +19,15 @@ namespace PatchStudio.ViewModels.CustomPrograms;
 /// <param name="questions">What it asks the user.</param>
 /// <param name="setup">The programs, and what they run with.</param>
 /// <param name="problems">Shows what went wrong.</param>
-internal sealed class ProgramRunner(Func<ProjectSession?> session, ToolLayers layers, ProgramQuestions questions, Func<ProgramSetup> setup, Action<string[]> problems)
+internal sealed class ProgramRunner(Func<ProjectSession?> session, ToolLayers layers, ProgramQuestions questions, Func<ProgramSetup> setup, Action<string[]> problems) : ILayerBuilder
 {
+    // a program opens its window and can hold work done by hand, so it runs only when asked to
+    bool ILayerBuilder.Unattended => false;
+
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Run?.Generator == CustomTool.Made;
+
+    Task ILayerBuilder.BuildAsync(RulesLayer layer) => RerunAsync(layer.Id, last: false);
+
     /// <summary>Asks for a program, then runs it into a new layer.</summary>
     public async Task AddAsync()
     {

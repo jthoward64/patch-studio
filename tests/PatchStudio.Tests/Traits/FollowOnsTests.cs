@@ -107,14 +107,14 @@ public sealed class FollowOnsTests
         await RunChain(project).ConfigureAwait(true);
         await Ui.Until(() => session.Replay.Traits.ContainsKey(fixture.Armor), "the run's Trait").ConfigureAwait(true);
         var made = session.Active!;
-        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.Reruns), "the run's row").ConfigureAwait(true);
+        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.CanBuild), "the run's row").ConfigureAwait(true);
         var row = project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.Id == made.Id);
         asked.Clear();
         untick = false;
 
         using (Picking(project))
         {
-            await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+            await project.Layers.Build.Execute(row).ToTask().ConfigureAwait(true);
         }
 
         await Ui.Until(() => session.Replay.Traits[fixture.Armor].Count == 3, "the chain applied",

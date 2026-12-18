@@ -77,7 +77,7 @@ public sealed class SynthesisRunnerTests
         (layer.Name, layer.Target, layer.Run!.Generator.StartsWith("synthesis:", StringComparison.Ordinal)).ShouldBe(("SynthesisFixture", EspWriter.Id, true));
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 30));
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
-        await Ui.Until(() => Row() is { Reruns: true }, "the layer's row").ConfigureAwait(true);
+        await Ui.Until(() => Row() is { CanBuild: true }, "the layer's row").ConfigureAwait(true);
         Row()!.Made.ShouldBe(Formats.Format(Formats.LayersRunFromWrites, layer.Run.Generator, layer.Run.Version));
         var touched = Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"));
         var notice = notices.ShouldHaveSingleItem();
@@ -88,7 +88,7 @@ public sealed class SynthesisRunnerTests
         asked = null;
         game.Files("Armory", "meshes/added.nif", "added");
         notices.Clear();
-        await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Row()!).ToTask().ConfigureAwait(true);
 
         asked.ShouldNotBeNull().Text.ShouldContain("\"Factor\": 5.0");
         project.Session.ShouldNotBeSameAs(session);
@@ -101,7 +101,7 @@ public sealed class SynthesisRunnerTests
         // nothing changed since the run before
         notices.Clear();
         seen = "\"Factor\": 5";
-        await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Row()!).ToTask().ConfigureAwait(true);
         notices.Select(n => n.Title).ShouldBe([Strings.ToolChangedTitle]);
         project.Session.ShouldBeSameAs(session);
     });
@@ -161,10 +161,10 @@ public sealed class SynthesisRunnerTests
             Skipped Gone.esp
             """);
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
-        await Ui.Until(() => Row() is { Reruns: true }, "the layer's row").ConfigureAwait(true);
+        await Ui.Until(() => Row() is { CanBuild: true }, "the layer's row").ConfigureAwait(true);
         var ran = asked!.Json;
         (run, asked) = (false, null);
-        await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Row()!).ToTask().ConfigureAwait(true);
         asked.ShouldNotBeNull().IsJson.ShouldBeFalse();
         asked.Row<SynthesisNumberViewModel>("Rounds").Number.ShouldBe(3);
         asked.Row<SynthesisListViewModel>("Skipped").Order.Rows.Single().Row.ShouldBeOfType<SynthesisPluginViewModel>().Selected.Plugin.ShouldBe(ModKey.FromFileName("Gone.esp"));
@@ -260,11 +260,11 @@ public sealed class SynthesisRunnerTests
         var session = project.Session!;
         var layer = session.Active.ShouldNotBeNull();
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
-        await Ui.Until(() => Row() is { Reruns: true }, "the layer's row").ConfigureAwait(true);
+        await Ui.Until(() => Row() is { CanBuild: true }, "the layer's row").ConfigureAwait(true);
         asked.Clear();
         factor = "5.0";
 
-        await project.Layers.Rerun.Execute(Row()!).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Row()!).ToTask().ConfigureAwait(true);
 
         asked.ShouldBe([Strings.ToolChangedTitle, Strings.ToolDeletedTitle, Formats.Format(Formats.RerunKeepIntroFilesStay, layer.Name, 0, 0, 1)]);
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 30));

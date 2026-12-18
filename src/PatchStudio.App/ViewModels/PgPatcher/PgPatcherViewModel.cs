@@ -8,11 +8,15 @@ using PatchStudio.PgPatcher;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
+using PatchStudio.ViewModels.Tools;
 namespace PatchStudio.ViewModels.PgPatcher;
 
 /// <summary>Sets how a PGPatcher layer patches meshes: its switches, the meshes it takes, and the mods it treats otherwise than the mod order.</summary>
 internal sealed class PgPatcherViewModel : ReactiveObject
 {
+    /// <summary>How the window was left.</summary>
+    public SaveChoice Saving { get; init; } = new(adding: false);
+
     private readonly IReadOnlyList<string> _mods;
 
     /// <param name="mods">The modlist's mods.</param>

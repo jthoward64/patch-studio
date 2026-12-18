@@ -68,7 +68,7 @@ public sealed class RunRecipesEverywhereTests
         fixture.TakeAsked().Count.ShouldBe(2);
         LayerRow? Shown() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer);
         LayerRow Row() => Shown()!;
-        await Ui.Until(() => Shown() is { Reruns: true }, "the run's row").ConfigureAwait(true);
+        await Ui.Until(() => Shown() is { CanBuild: true }, "the run's row").ConfigureAwait(true);
         Row().IsStale.ShouldBeFalse();
         var plugin = game.Tree.Path("MO2/mods/Armory/Armory.esp");
         File.SetLastWriteTimeUtc(plugin, File.GetLastWriteTimeUtc(plugin).AddMinutes(1));
@@ -79,7 +79,7 @@ public sealed class RunRecipesEverywhereTests
         var made = new FormKey(ProjectRecords.Plugin, 0x800);
         await project.Act.Execute([new CreateRecord("Armor", made, "PS_Made")]).ToTask().ConfigureAwait(true);
 
-        await project.Layers.Rerun.Execute(Row()).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Row()).ToTask().ConfigureAwait(true);
 
         project.Session.ShouldNotBeSameAs(session);
         session = project.Session!;

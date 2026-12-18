@@ -328,6 +328,8 @@ internal static class Formats
     public static readonly CompositeFormat ProblemNeededPluginNotLoading = CompositeFormat.Parse(Strings.ProblemNeededPluginNotLoading);
     public static readonly CompositeFormat ToolRunning = CompositeFormat.Parse(Strings.ToolRunning);
     public static readonly CompositeFormat ProgramWaiting = CompositeFormat.Parse(Strings.ProgramWaiting);
+    public static readonly CompositeFormat BuildBelowLine = CompositeFormat.Parse(Strings.BuildBelowLine);
+    public static readonly CompositeFormat BuildBelowProgram = CompositeFormat.Parse(Strings.BuildBelowProgram);
 
     public static readonly CompositeFormat ToolFailed = CompositeFormat.Parse(Strings.ToolFailed);
 

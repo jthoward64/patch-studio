@@ -189,6 +189,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new PgPatcher.PgPatcherWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskProgram.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner ? await new Tools.ToolProgramWindow(context.Input).ShowDialog<string?>(owner).ConfigureAwait(true) : null)),
+            project.AskBuildBelow.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner ? await new Tools.BuildBelowWindow(context.Input).ShowDialog<bool?>(owner).ConfigureAwait(true) : null)),
             project.BuiltMod.Folder.RegisterHandler(async context =>
             {
                 var picked = TopLevel.GetTopLevel(this)?.StorageProvider is { } folders

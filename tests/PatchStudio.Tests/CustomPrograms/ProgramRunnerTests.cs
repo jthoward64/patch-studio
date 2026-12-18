@@ -59,7 +59,7 @@ public sealed class ProgramRunnerTests
         await Ui.Until(() => Found() is not null, "the layer", Problems).ConfigureAwait(true);
 
         (kept.Single(), asked).ShouldBe((new CustomProgram("program", program, "{data}"), 1));
-        (Found()!.Name, Found()!.Reruns, Found()!.Made).ShouldBe(("program", false, Formats.Format(Formats.LayersRunFrom, "program", kept[0].Version()!)));
+        (Found()!.Name, Found()!.CanBuild, Found()!.Made).ShouldBe(("program", false, Formats.Format(Formats.LayersRunFrom, "program", kept[0].Version()!)));
         project.Session!.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetName("Made Cuirass"));
         Problems().ShouldBe(Formats.Format(Formats.ProgramExit, "program", 4));
         var first = Files();
@@ -78,7 +78,7 @@ public sealed class ProgramRunnerTests
         await File.AppendAllTextAsync(program, "# newer\n", TestContext.Current.CancellationToken).ConfigureAwait(true);
         project.Session.StalenessOf(Found()!.Id).Stale.ShouldBeTrue();
         var run = project.Session.Project.Layers.Single(l => l.Id == Found()!.Id).Run;
-        await project.RerunStale.Execute().ToTask().ConfigureAwait(true);
+        await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
         project.Session!.Project.Layers.Single(l => l.Id == Found()!.Id).Run.ShouldBeSameAs(run);
     });
 

@@ -273,9 +273,6 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>執行配方(_C)…</value>
   </data>
-  <data name="MenuRerunStale" xml:space="preserve">
-    <value>重新執行過時的圖層(_S)…</value>
-  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>匯出(_E)…</value>
   </data>
@@ -4269,9 +4266,6 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>圖層 {0} 匯入的檔案在 modlist 中仍處於啟用狀態，遊戲會在 {1} 筆記錄上再次套用它們。請在模組管理器中關閉：{2}</value>
   </data>
-  <data name="LayersRerun" xml:space="preserve">
-    <value>重新執行…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>從其圖層中移除</value>
   </data>
@@ -4638,9 +4632,6 @@
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>新增由 BodySlide 建置服裝的圖層</value>
   </data>
-  <data name="BodySlideBuild" xml:space="preserve">
-    <value>建置服裝</value>
-  </data>
   <data name="BodySlidePreset" xml:space="preserve">
     <value>預設集</value>
   </data>
@@ -4772,9 +4763,6 @@
   </data>
   <data name="PgPatcherSettings" xml:space="preserve">
     <value>PGPatcher 設定…</value>
-  </data>
-  <data name="PgPatcherBuild" xml:space="preserve">
-    <value>修補網格</value>
   </data>
   <data name="PgPatcherBuildFresh" xml:space="preserve">
     <value>從頭修補網格</value>
@@ -4941,9 +4929,6 @@
   <data name="PandoraSettings" xml:space="preserve">
     <value>行為修補…</value>
   </data>
-  <data name="PandoraBuild" xml:space="preserve">
-    <value>套用行為修補</value>
-  </data>
   <data name="PandoraTitle" xml:space="preserve">
     <value>行為修補</value>
   </data>
@@ -5006,9 +4991,6 @@
   </data>
   <data name="LodSetUp" xml:space="preserve">
     <value>在 DynDOLOD 中設定…</value>
-  </data>
-  <data name="LodBuild" xml:space="preserve">
-    <value>產生 LOD</value>
   </data>
   <data name="LodTitle" xml:space="preserve">
     <value>DynDOLOD 設定</value>
@@ -5222,9 +5204,6 @@
   </data>
   <data name="GrassSettings" xml:space="preserve">
     <value>草地快取設定…</value>
-  </data>
-  <data name="GrassBuild" xml:space="preserve">
-    <value>產生草地快取</value>
   </data>
   <data name="GrassTitle" xml:space="preserve">
     <value>草地快取設定</value>
@@ -5606,5 +5585,35 @@
   </data>
   <data name="LodAdd" xml:space="preserve">
     <value>DynDOLOD(_D)…</value>
+  </data>
+  <data name="MenuBuildAll" xml:space="preserve">
+    <value>全部建置(_B)</value>
+  </data>
+  <data name="ToolAddAndBuild" xml:space="preserve">
+    <value>新增並建置(_B)</value>
+  </data>
+  <data name="ToolAddOnly" xml:space="preserve">
+    <value>僅新增(_O)</value>
+  </data>
+  <data name="LayersBuild" xml:space="preserve">
+    <value>建置</value>
+  </data>
+  <data name="BuildBelowTitle" xml:space="preserve">
+    <value>建置下方的圖層？</value>
+  </data>
+  <data name="BuildBelowIntro" xml:space="preserve">
+    <value>下方的這些圖層未建置或需要更新。現在執行的內容會依其目前狀態讀取它們。</value>
+  </data>
+  <data name="BuildBelowRebuild" xml:space="preserve">
+    <value>先建置(_R)</value>
+  </data>
+  <data name="BuildBelowAnyway" xml:space="preserve">
+    <value>仍然執行(_A)</value>
+  </data>
+  <data name="BuildBelowLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="BuildBelowProgram" xml:space="preserve">
+    <value>{0}: {1}。這是程式，請自行執行。</value>
   </data>
 </root>

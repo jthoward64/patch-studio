@@ -12,6 +12,9 @@ namespace PatchStudio.ViewModels.DynDolod;
 /// <summary>Sets how a DynDOLOD layer makes distant detail.</summary>
 internal sealed class LodViewModel : ReactiveObject
 {
+    /// <summary>How the window was left.</summary>
+    public SaveChoice Saving { get; init; } = new(adding: false);
+
     // what each has in a preset when it is on and when it is off
     private static readonly (string Name, string? Tip, (string Option, string On, string Off)[] Sets, bool Default)[] Switches =
     [

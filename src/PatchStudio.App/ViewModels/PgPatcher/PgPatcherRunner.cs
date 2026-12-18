@@ -28,24 +28,35 @@ internal sealed class PgPatcherRunner(
     PgPatcherQuestions questions,
     Func<PgPatcherSetup> setup,
     Func<string> outfitsCache,
-    Func<ToolDownloads> downloads)
+    Func<ToolDownloads> downloads) : ILayerBuilder
 {
+    bool ILayerBuilder.Unattended => true;
+
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Patching is not null;
+
+    Task ILayerBuilder.BuildAsync(RulesLayer layer) => BuildAsync(layer.Id, fresh: false);
+
     /// <summary>Whether PGPatcher patches the project's game.</summary>
     public static bool Patches(ProjectSession open) => open.Records.Data.Source.Release is GameRelease.SkyrimSE or GameRelease.SkyrimSEGog;
 
     /// <summary>Asks how to patch, then adds a layer for it.</summary>
-    public async Task AddAsync()
+    /// <returns>The new layer's ID when the user asked for it to be built as well; null otherwise.</returns>
+    public async Task<string?> AddAsync()
     {
-        if (await ChosenAsync(MeshPatching.Default).ConfigureAwait(true) is { } patching)
+        var saving = new SaveChoice(adding: true);
+        if (await ChosenAsync(MeshPatching.Default, saving).ConfigureAwait(true) is not { } patching)
         {
-            await change((s, p) => s.AddLayer(id => new RulesLayer(id, "PGPatcher", EspWriter.Id) { Patching = patching }, p)).ConfigureAwait(true);
+            return null;
         }
+        string? added = null;
+        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, "PGPatcher", EspWriter.Id) { Patching = patching }, p)).ConfigureAwait(true);
+        return saving.Build ? added : null;
     }
 
     /// <summary>Asks again how a layer patches.</summary>
     public async Task ChooseAsync(string layer)
     {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Patching is { } before && await ChosenAsync(before).ConfigureAwait(true) is { } patching && patching != before)
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Patching is { } before && await ChosenAsync(before, new SaveChoice(adding: false)).ConfigureAwait(true) is { } patching && patching != before)
         {
             await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, patching), p)).ConfigureAwait(true);
         }
@@ -97,13 +108,13 @@ internal sealed class PgPatcherRunner(
             (status.Hidden, Strings.PgPatcherHidden, Strings.PgPatcherHiddenReason),
         ]);
 
-    private async Task<MeshPatching?> ChosenAsync(MeshPatching before)
+    private async Task<MeshPatching?> ChosenAsync(MeshPatching before, SaveChoice saving)
     {
         if (session() is not { } open)
         {
             return null;
         }
-        var asked = new PgPatcherViewModel(open.Records.Data.Source.Mods.Select(m => m.Name), before);
+        var asked = new PgPatcherViewModel(open.Records.Data.Source.Mods.Select(m => m.Name), before) { Saving = saving };
         return await questions.Settings.Handle(asked).ConfigureAwait(true) ? asked.Patching : null;
     }
 

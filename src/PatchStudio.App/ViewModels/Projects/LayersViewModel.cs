@@ -106,10 +106,18 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsStale));
+            this.RaisePropertyChanged(nameof(ShowsStaleBuild));
+            this.RaisePropertyChanged(nameof(ShowsStaleTag));
         }
     }
 
     public bool IsStale => Stale is not null;
+
+    /// <summary>Whether its stale tag builds it when clicked.</summary>
+    public bool ShowsStaleBuild => IsStale && CanBuild;
+
+    /// <summary>Whether its stale tag only says so, as for one of the user's programs.</summary>
+    public bool ShowsStaleTag => IsStale && !CanBuild;
 
     /// <summary>Whether BodySlide builds the layer's files.</summary>
     public bool IsBodySlide { get; init; }
@@ -196,8 +204,11 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>What made the layer, for a generated one.</summary>
     public IGenerator? Generator { get; init; }
 
-    /// <summary>Whether it can be run again; PGPatcher, Pandora, DynDOLOD, xLODGen, FasterNGIO and the user's programs have actions of their own for that.</summary>
-    public bool Reruns => !IsBuilt && !IsProgram && (Generator?.Reruns ?? false);
+    /// <summary>Whether something builds it.</summary>
+    public bool Builds { get; init; }
+
+    /// <summary>Whether Build builds it; one of the user's programs is run from its own menu.</summary>
+    public bool CanBuild => Builds && !IsProgram;
 
     public bool IsEnabled
     {
@@ -270,13 +281,14 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private readonly PgPatcher.PgPatcherRunner? _pgPatcher;
     private readonly Pandora.PandoraRunner? _pandora;
     private readonly DynDolod.LodRunners? _lod;
+    private readonly Tools.LayerBuilders? _builders;
 
     /// <param name="session">The open project; null until it opens, or when no modlist is bound.</param>
     /// <param name="project">The project as it stands, its layers shown read only while there is no session.</param>
     /// <param name="change">Runs a change to the project as the project view does, offering another layer when one is refused.</param>
     /// <param name="activate">Makes a layer active.</param>
     /// <param name="changed">Ticks after each change to the project.</param>
-    /// <param name="rerun">Runs a generated layer again.</param>
+    /// <param name="builders">Builds layers, asking first about those below that need it.</param>
     /// <param name="select">Selects records in the record list.</param>
     /// <param name="addSynthesis">Runs a Synthesis patcher into a new layer.</param>
     /// <param name="filter">Narrows the record list to a layer's records, by its ID and name.</param>
@@ -289,31 +301,28 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="canRerun">Whether a layer can be run again now, such as while no other work runs; always when null.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, Func<string, Task> activate, IObservable<Unit> changed,
-        Func<string, Task>? rerun = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
+        Tools.LayerBuilders? builders = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
         Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null, BodySlide.BodySlideRunner? bodySlide = null,
         PgPatcher.PgPatcherRunner? pgPatcher = null, Pandora.PandoraRunner? pandora = null, DynDolod.LodRunners? lod = null, CustomPrograms.ProgramRunner? programs = null)
     {
-        (_bodySlide, _pgPatcher, _pandora, _lod) = (bodySlide, pgPatcher, pandora, lod);
+        (_bodySlide, _pgPatcher, _pandora, _lod, _builders) = (bodySlide, pgPatcher, pandora, lod, builders);
         AddBodySlide = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync() ?? Task.CompletedTask, canRerun);
         AddCustomOutfits = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync(custom: true) ?? Task.CompletedTask, canRerun);
-        BuildOutfits = ReactiveCommand.CreateFromTask(() => bodySlide?.BuildAsync() ?? Task.CompletedTask, canRerun);
-        BuildLayer = ReactiveCommand.CreateFromTask<LayerRow>(row => bodySlide?.BuildAsync(row.Id) ?? Task.CompletedTask, canRerun);
-        AddPgPatcher = ReactiveCommand.CreateFromTask(() => pgPatcher?.AddAsync() ?? Task.CompletedTask, canRerun);
+        Build = ReactiveCommand.CreateFromTask<LayerRow>(r => builders?.BuildAsync(r.Id) ?? Task.CompletedTask, canRerun);
+        BuildOutfits = ReactiveCommand.CreateFromTask(() => Guarded(LowestOutfits(), () => bodySlide?.BuildAsync()), canRerun);
+        AddPgPatcher = ReactiveCommand.CreateFromTask(() => Added(pgPatcher is null ? null : pgPatcher.AddAsync), canRerun);
         SetPatching = ReactiveCommand.CreateFromTask<LayerRow>(r => pgPatcher?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
-        PatchMeshes = ReactiveCommand.CreateFromTask<LayerRow>(r => pgPatcher?.BuildAsync(r.Id, fresh: false) ?? Task.CompletedTask, canRerun);
-        PatchFresh = ReactiveCommand.CreateFromTask<LayerRow>(r => pgPatcher?.BuildAsync(r.Id, fresh: true) ?? Task.CompletedTask, canRerun);
-        AddPandora = ReactiveCommand.CreateFromTask(() => pandora?.AddAsync() ?? Task.CompletedTask, canRerun);
+        PatchFresh = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => pgPatcher?.BuildAsync(r.Id, fresh: true)), canRerun);
+        AddPandora = ReactiveCommand.CreateFromTask(() => Added(pandora is null ? null : pandora.AddAsync), canRerun);
         SetBehaviors = ReactiveCommand.CreateFromTask<LayerRow>(r => pandora?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
-        ApplyBehaviors = ReactiveCommand.CreateFromTask<LayerRow>(r => pandora?.BuildAsync(r.Id) ?? Task.CompletedTask, canRerun);
-        AddDynDolod = ReactiveCommand.CreateFromTask(() => lod?.Detail.AddAsync() ?? Task.CompletedTask, canRerun);
-        AddTerrain = ReactiveCommand.CreateFromTask(() => lod?.Terrain.AddAsync() ?? Task.CompletedTask, canRerun);
-        AddGrass = ReactiveCommand.CreateFromTask(() => lod?.Grass.AddAsync() ?? Task.CompletedTask, canRerun);
+        AddDynDolod = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Detail.AddAsync), canRerun);
+        AddTerrain = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Terrain.AddAsync), canRerun);
+        AddGrass = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Grass.AddAsync), canRerun);
         SetLod = ReactiveCommand.CreateFromTask<LayerRow>(r => LodOf(r)?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
-        GenerateLod = ReactiveCommand.CreateFromTask<LayerRow>(r => LodOf(r)?.BuildAsync(r.Id) ?? Task.CompletedTask, canRerun);
-        SetUpLod = ReactiveCommand.CreateFromTask<LayerRow>(r => LodOf(r)?.SetUpAsync(r.Id) ?? Task.CompletedTask, canRerun);
+        SetUpLod = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => LodOf(r)?.SetUpAsync(r.Id)), canRerun);
         AddProgram = ReactiveCommand.CreateFromTask(() => programs?.AddAsync() ?? Task.CompletedTask, canRerun);
-        RunFromScratch = ReactiveCommand.CreateFromTask<LayerRow>(r => programs?.RerunAsync(r.Id, last: false) ?? Task.CompletedTask, canRerun);
-        RunFromLast = ReactiveCommand.CreateFromTask<LayerRow>(r => programs?.RerunAsync(r.Id, last: true) ?? Task.CompletedTask, canRerun);
+        RunFromScratch = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => programs?.RerunAsync(r.Id, last: false)), canRerun);
+        RunFromLast = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => programs?.RerunAsync(r.Id, last: true)), canRerun);
         AddSynthesis = ReactiveCommand.CreateFromTask(() => addSynthesis?.Invoke() ?? Task.CompletedTask);
         SelectRecords = ReactiveCommand.Create<LayerRow>(r =>
         {
@@ -324,7 +333,6 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         });
         FilterRecords = ReactiveCommand.Create<LayerRow>(r => filter?.Invoke(r.Id, r.Name));
         ShowEdits = ReactiveCommand.CreateFromTask<LayerRow>(r => showEdits?.Invoke(r.Id, r.Name) ?? Task.CompletedTask);
-        Rerun = ReactiveCommand.CreateFromTask<LayerRow>(r => rerun?.Invoke(r.Id) ?? Task.CompletedTask, canRerun);
         (_session, _project, _change) = (session, project, change);
         _refresh = changed.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Refresh());
         // a run of changes asks once, after the last
@@ -364,7 +372,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, BuildLayer.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchMeshes.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, ApplyBehaviors.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, GenerateLod.ThrownExceptions, SetUpLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, Rerun.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -406,8 +414,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Adds a layer of outfits for BodySlide to build, each with settings of its own.</summary>
     public ReactiveCommand<Unit, Unit> AddCustomOutfits { get; }
 
-    /// <summary>Builds what a BodySlide layer is missing.</summary>
-    public ReactiveCommand<LayerRow, Unit> BuildLayer { get; }
+    /// <summary>Builds a layer by running what makes it, asking first about the layers below it that need building.</summary>
+    public ReactiveCommand<LayerRow, Unit> Build { get; }
 
     /// <summary>Builds what the BodySlide layers are missing.</summary>
     public ReactiveCommand<Unit, Unit> BuildOutfits { get; }
@@ -418,8 +426,6 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Changes how a PGPatcher layer patches meshes.</summary>
     public ReactiveCommand<LayerRow, Unit> SetPatching { get; }
 
-    /// <summary>Runs PGPatcher for its layer, redoing only what changed since when it can.</summary>
-    public ReactiveCommand<LayerRow, Unit> PatchMeshes { get; }
 
     /// <summary>Runs PGPatcher for its layer from nothing.</summary>
     public ReactiveCommand<LayerRow, Unit> PatchFresh { get; }
@@ -430,8 +436,6 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Changes the behavior patches a Pandora layer applies.</summary>
     public ReactiveCommand<LayerRow, Unit> SetBehaviors { get; }
 
-    /// <summary>Runs Pandora for its layer.</summary>
-    public ReactiveCommand<LayerRow, Unit> ApplyBehaviors { get; }
 
     /// <summary>Sets how a new layer makes distant detail.</summary>
     public ReactiveCommand<Unit, Unit> AddDynDolod { get; }
@@ -445,8 +449,6 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Changes how a DynDOLOD, xLODGen or grass cache layer is made.</summary>
     public ReactiveCommand<LayerRow, Unit> SetLod { get; }
 
-    /// <summary>Runs DynDOLOD, xLODGen or FasterNGIO for its layer.</summary>
-    public ReactiveCommand<LayerRow, Unit> GenerateLod { get; }
 
     /// <summary>Opens DynDOLOD or xLODGen for the user to set its layer up.</summary>
     public ReactiveCommand<LayerRow, Unit> SetUpLod { get; }
@@ -487,8 +489,6 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Narrows the record list to the records the layer's Edits reach.</summary>
     public ReactiveCommand<LayerRow, Unit> FilterRecords { get; }
 
-    /// <summary>Runs a generated layer again, its new content replacing the old.</summary>
-    public ReactiveCommand<LayerRow, Unit> Rerun { get; }
 
     /// <summary>Shows the Edits the layer makes, on records of every type.</summary>
     public ReactiveCommand<LayerRow, Unit> ShowEdits { get; }
@@ -590,6 +590,18 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         }
     }
 
+    private Task Guarded(string? layer, Func<Task?> run) => _builders is null ? run() ?? Task.CompletedTask : _builders.GuardAsync(layer, () => run() ?? Task.CompletedTask);
+
+    private async Task Added(Func<Task<string?>>? add)
+    {
+        if (add is not null && await add().ConfigureAwait(true) is { } layer && _builders is not null)
+        {
+            await _builders.BuildAsync(layer).ConfigureAwait(true);
+        }
+    }
+
+    private string? LowestOutfits() => _session() is { } open ? open.Project.Enabled(open.LayerOrder).FirstOrDefault(l => l.Outfits is not null)?.Id : null;
+
     private DynDolod.ILodRunner? LodOf(LayerRow row) => _lod?.Of(_session()?.Project.Layers.FirstOrDefault(l => l.Id == row.Id));
 
     private async Task BuildsAsync(ProjectSession session, IReadOnlyList<LayerRow> rows, CancellationToken cancel)
@@ -598,8 +610,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             return;
         }
-        var found = await Task.Run(() => BodySlide.BodySlideRunner.States(session).Concat(PgPatcher.PgPatcherRunner.States(session)).Concat(Pandora.PandoraRunner.States(session))
-            .Concat(DynDolod.LodRunner.States(session)).ToDictionary(StringComparer.Ordinal), CancellationToken.None).ConfigureAwait(true);
+        var found = await Task.Run(() => Tools.LayerBuilders.States(session), CancellationToken.None).ConfigureAwait(true);
         if (cancel.IsCancellationRequested)
         {
             return;
@@ -692,6 +703,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 {
                     Run = layer.Run,
                     Stale = layer.Run is null ? null : _staleness.GetValueOrDefault(layer.Id),
+                    Builds = _builders?.Builds(layer) ?? false,
                     IsBodySlide = layer.Outfits is not null,
                     IsPgPatcher = layer.Patching is not null,
                     IsPandora = layer.Behaviors is not null,

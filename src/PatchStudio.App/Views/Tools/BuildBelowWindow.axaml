@@ -1,0 +1,32 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Tools"
+        x:Class="PatchStudio.Views.Tools.BuildBelowWindow"
+        x:DataType="vm:BuildBelow"
+        Title="{x:Static res:Strings.BuildBelowTitle}"
+        Width="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="12" Spacing="{StaticResource FormRowSpacing}">
+    <TextBlock Text="{x:Static res:Strings.BuildBelowIntro}" TextWrapping="Wrap" />
+    <ScrollViewer MaxHeight="240">
+      <ItemsControl Name="Layers" ItemsSource="{Binding Lines}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Name="RebuildFirst" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.BuildBelowRebuild}" Click="Rebuild" IsDefault="True"
+              MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Name="RunAnyway" Content="{x:Static res:Strings.BuildBelowAnyway}" Click="Anyway" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+  </StackPanel>
+</Window>

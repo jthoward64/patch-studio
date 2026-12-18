@@ -45,10 +45,10 @@ public sealed class TerrainRunnerTests
 
         await project.Layers.AddTerrain.Execute().ToTask().ConfigureAwait(true);
         await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
-        (kept, Found()!.IsLod, Found()!.IsDynDolod, Found()!.Reruns).ShouldBe((program, true, false, false));
+        (kept, Found()!.IsLod, Found()!.IsDynDolod, Found()!.CanBuild).ShouldBe((program, true, false, true));
         Settings().ShouldBe(new TerrainSettings { Worlds = ["Tamriel"] });
 
-        await project.Layers.GenerateLod.Execute(Found()!).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
         File.Exists(game.Tree.Path("MO2/mods/Test/meshes/terrain/Tamriel/Tamriel.4.0.0.btr")).ShouldBeTrue();
 

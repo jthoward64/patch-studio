@@ -22,24 +22,35 @@ internal sealed class PandoraRunner(
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
     LayerBuilds builds,
     Interaction<PandoraViewModel, bool> settings,
-    Func<string> cache)
+    Func<string> cache) : ILayerBuilder
 {
+    bool ILayerBuilder.Unattended => true;
+
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Behaviors is not null;
+
+    Task ILayerBuilder.BuildAsync(RulesLayer layer) => BuildAsync(layer.Id);
+
     /// <summary>Whether Pandora takes the project's game.</summary>
     public static bool Patches(ProjectSession open) => open.Records.Data.Source.Release is GameRelease.SkyrimSE or GameRelease.SkyrimSEGog;
 
     /// <summary>Asks which patches to apply, starting from what the modlist's author does, then adds a layer for them.</summary>
-    public async Task AddAsync()
+    /// <returns>The new layer's ID when the user asked for it to be built as well; null otherwise.</returns>
+    public async Task<string?> AddAsync()
     {
-        if (await ChosenAsync(null).ConfigureAwait(true) is { } patching)
+        var saving = new SaveChoice(adding: true);
+        if (await ChosenAsync(null, saving).ConfigureAwait(true) is not { } patching)
         {
-            await change((s, p) => s.AddLayer(id => new RulesLayer(id, "Pandora", EspWriter.Id) { Behaviors = patching }, p)).ConfigureAwait(true);
+            return null;
         }
+        string? added = null;
+        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, "Pandora", EspWriter.Id) { Behaviors = patching }, p)).ConfigureAwait(true);
+        return saving.Build ? added : null;
     }
 
     /// <summary>Asks again which patches a layer applies.</summary>
     public async Task ChooseAsync(string layer)
     {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Behaviors is { } before && await ChosenAsync(before).ConfigureAwait(true) is { } patching && patching != before)
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Behaviors is { } before && await ChosenAsync(before, new SaveChoice(adding: false)).ConfigureAwait(true) is { } patching && patching != before)
         {
             await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, patching), p)).ConfigureAwait(true);
         }
@@ -77,7 +88,7 @@ internal sealed class PandoraRunner(
             (others.Count > 0, Strings.PandoraOtherOutput, others.Count > 0 ? Formats.Format(Formats.PandoraOutputs, Punctuation.List(others)) : null),
         ]);
 
-    private async Task<BehaviorPatching?> ChosenAsync(BehaviorPatching? before)
+    private async Task<BehaviorPatching?> ChosenAsync(BehaviorPatching? before, SaveChoice saving)
     {
         if (session() is not { } open)
         {
@@ -88,7 +99,7 @@ internal sealed class PandoraRunner(
         {
             var patches = BehaviorPatches.Of(data);
             var theirs = PandoraOutputs.Choose(data.Source, patches);
-            return new PandoraViewModel(patches, before ?? theirs?.Patching ?? BehaviorPatching.Default, theirs, PandoraOutputs.Enabled(data.Source));
+            return new PandoraViewModel(patches, before ?? theirs?.Patching ?? BehaviorPatching.Default, theirs, PandoraOutputs.Enabled(data.Source)) { Saving = saving };
         }).ConfigureAwait(true);
         return await settings.Handle(asked).ConfigureAwait(true) ? asked.Patching : null;
     }

@@ -273,9 +273,6 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>_Ejecutar recetas…</value>
   </data>
-  <data name="MenuRerunStale" xml:space="preserve">
-    <value>_Volver a ejecutar las capas desfasadas…</value>
-  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Exportar…</value>
   </data>
@@ -4269,9 +4266,6 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>La capa {0} incorporó archivos que la lista de mods aún tiene activos, así que el juego los vuelve a aplicar en {1} registros. Desactívalos en el gestor de mods: {2}</value>
   </data>
-  <data name="LayersRerun" xml:space="preserve">
-    <value>Ejecutar de nuevo…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>Quitar de su capa</value>
   </data>
@@ -4638,9 +4632,6 @@
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Añade una capa de atuendos que BodySlide genera</value>
   </data>
-  <data name="BodySlideBuild" xml:space="preserve">
-    <value>Generar atuendos</value>
-  </data>
   <data name="BodySlidePreset" xml:space="preserve">
     <value>Preajuste</value>
   </data>
@@ -4772,9 +4763,6 @@
   </data>
   <data name="PgPatcherSettings" xml:space="preserve">
     <value>Ajustes de PGPatcher…</value>
-  </data>
-  <data name="PgPatcherBuild" xml:space="preserve">
-    <value>Parchear mallas</value>
   </data>
   <data name="PgPatcherBuildFresh" xml:space="preserve">
     <value>Parchear mallas desde cero</value>
@@ -4941,9 +4929,6 @@
   <data name="PandoraSettings" xml:space="preserve">
     <value>Parches de comportamiento…</value>
   </data>
-  <data name="PandoraBuild" xml:space="preserve">
-    <value>Aplicar parches de comportamiento</value>
-  </data>
   <data name="PandoraTitle" xml:space="preserve">
     <value>Parches de comportamiento</value>
   </data>
@@ -5006,9 +4991,6 @@
   </data>
   <data name="LodSetUp" xml:space="preserve">
     <value>Configurar en DynDOLOD…</value>
-  </data>
-  <data name="LodBuild" xml:space="preserve">
-    <value>Generar LOD</value>
   </data>
   <data name="LodTitle" xml:space="preserve">
     <value>Configuración de DynDOLOD</value>
@@ -5222,9 +5204,6 @@
   </data>
   <data name="GrassSettings" xml:space="preserve">
     <value>Configuración de la caché de hierba…</value>
-  </data>
-  <data name="GrassBuild" xml:space="preserve">
-    <value>Generar caché de hierba</value>
   </data>
   <data name="GrassTitle" xml:space="preserve">
     <value>Configuración de la caché de hierba</value>
@@ -5606,5 +5585,35 @@
   </data>
   <data name="LodAdd" xml:space="preserve">
     <value>_DynDOLOD…</value>
+  </data>
+  <data name="MenuBuildAll" xml:space="preserve">
+    <value>_Generar todo</value>
+  </data>
+  <data name="ToolAddAndBuild" xml:space="preserve">
+    <value>Añadir y gene_rar</value>
+  </data>
+  <data name="ToolAddOnly" xml:space="preserve">
+    <value>_Solo añadir</value>
+  </data>
+  <data name="LayersBuild" xml:space="preserve">
+    <value>Generar</value>
+  </data>
+  <data name="BuildBelowTitle" xml:space="preserve">
+    <value>¿Generar las capas de abajo?</value>
+  </data>
+  <data name="BuildBelowIntro" xml:space="preserve">
+    <value>Estas capas de abajo no están generadas o están desactualizadas. Lo que se ejecute ahora las leerá tal como están.</value>
+  </data>
+  <data name="BuildBelowRebuild" xml:space="preserve">
+    <value>_Generar primero</value>
+  </data>
+  <data name="BuildBelowAnyway" xml:space="preserve">
+    <value>_Ejecutar igualmente</value>
+  </data>
+  <data name="BuildBelowLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="BuildBelowProgram" xml:space="preserve">
+    <value>{0}: {1}. Es un programa: ejecútalo tú.</value>
   </data>
 </root>

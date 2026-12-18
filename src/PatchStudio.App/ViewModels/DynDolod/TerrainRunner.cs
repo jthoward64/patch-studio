@@ -43,9 +43,9 @@ internal sealed class TerrainRunner(
         return new(path);
     }
 
-    protected override async Task<TerrainSettings?> AskAsync(ProjectSession open, TerrainProgram program, TerrainSettings? before)
+    protected override async Task<TerrainSettings?> AskAsync(ProjectSession open, TerrainProgram program, TerrainSettings? before, SaveChoice saving)
     {
-        var asked = await Task.Run(() => new TerrainViewModel(TerrainProgram.Worlds(open.Records.Data), before ?? TerrainSettings.Default)).ConfigureAwait(true);
+        var asked = await Task.Run(() => new TerrainViewModel(TerrainProgram.Worlds(open.Records.Data), before ?? TerrainSettings.Default) { Saving = saving }).ConfigureAwait(true);
         return await _questions.Terrain.Handle(asked).ConfigureAwait(true) ? asked.Settings : null;
     }
 

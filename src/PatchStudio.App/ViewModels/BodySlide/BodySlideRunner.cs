@@ -35,8 +35,14 @@ internal sealed class BodySlideRunner(
     BuiltModFolder folder,
     Func<string> cache,
     Action built,
-    Func<string, Task> activate)
+    Func<string, Task> activate) : ILayerBuilder
 {
+    bool ILayerBuilder.Unattended => true;
+
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Outfits is not null;
+
+    Task ILayerBuilder.BuildAsync(RulesLayer layer) => BuildAsync(layer.Id);
+
     /// <summary>Where its runs' folders are made unless told otherwise.</summary>
     public static string DefaultCache => Path.Combine(CacheFolder.Root, "bodyslide");
 

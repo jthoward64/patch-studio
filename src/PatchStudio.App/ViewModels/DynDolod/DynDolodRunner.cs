@@ -43,9 +43,9 @@ internal sealed class DynDolodRunner(
         return new(path);
     }
 
-    protected override async Task<LodSettings?> AskAsync(ProjectSession open, LodProgram program, LodSettings? before)
+    protected override async Task<LodSettings?> AskAsync(ProjectSession open, LodProgram program, LodSettings? before, SaveChoice saving)
     {
-        var asked = await Task.Run(() => new LodViewModel(program.Preset(), program.Worlds(open.Records.Data), before ?? LodSettings.Default)).ConfigureAwait(true);
+        var asked = await Task.Run(() => new LodViewModel(program.Preset(), program.Worlds(open.Records.Data), before ?? LodSettings.Default) { Saving = saving }).ConfigureAwait(true);
         return await _questions.Settings.Handle(asked).ConfigureAwait(true) ? asked.Settings : null;
     }
 

@@ -288,9 +288,6 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>Run Re_cipes…</value>
   </data>
-  <data name="MenuRerunStale" xml:space="preserve">
-    <value>Rerun _Stale Layers…</value>
-  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Export…</value>
   </data>
@@ -4320,9 +4317,6 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Layer {0}: imported files are still active and apply twice on {1} records. Disable them in the mod manager: {2}</value>
   </data>
-  <data name="LayersRerun" xml:space="preserve">
-    <value>Run Again…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>Remove From Layer</value>
   </data>
@@ -4692,9 +4686,6 @@
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Add a layer of outfits for BodySlide to build</value>
   </data>
-  <data name="BodySlideBuild" xml:space="preserve">
-    <value>Build Outfits</value>
-  </data>
   <data name="BodySlideTitle" xml:space="preserve">
     <value>BodySlide</value>
   </data>
@@ -4832,9 +4823,6 @@
   </data>
   <data name="PgPatcherSettings" xml:space="preserve">
     <value>PGPatcher Settings…</value>
-  </data>
-  <data name="PgPatcherBuild" xml:space="preserve">
-    <value>Patch Meshes</value>
   </data>
   <data name="PgPatcherBuildFresh" xml:space="preserve">
     <value>Patch Meshes From Scratch</value>
@@ -5004,9 +4992,6 @@
   <data name="PandoraSettings" xml:space="preserve">
     <value>Behavior Patches…</value>
   </data>
-  <data name="PandoraBuild" xml:space="preserve">
-    <value>Apply Behavior Patches</value>
-  </data>
   <data name="PandoraTitle" xml:space="preserve">
     <value>Behavior Patches</value>
   </data>
@@ -5072,9 +5057,6 @@
   </data>
   <data name="LodSetUp" xml:space="preserve">
     <value>Configure in DynDOLOD…</value>
-  </data>
-  <data name="LodBuild" xml:space="preserve">
-    <value>Generate LOD</value>
   </data>
   <data name="LodTitle" xml:space="preserve">
     <value>DynDOLOD Settings</value>
@@ -5291,9 +5273,6 @@
   </data>
   <data name="GrassSettings" xml:space="preserve">
     <value>Grass Cache Settings…</value>
-  </data>
-  <data name="GrassBuild" xml:space="preserve">
-    <value>Generate Grass Cache</value>
   </data>
   <data name="GrassTitle" xml:space="preserve">
     <value>Grass Cache Settings</value>
@@ -5660,5 +5639,35 @@
   </data>
   <data name="RunToolTip" xml:space="preserve">
     <value>Run a patcher, a LOD tool or a program of your own into a new layer</value>
+  </data>
+  <data name="MenuBuildAll" xml:space="preserve">
+    <value>_Build All</value>
+  </data>
+  <data name="ToolAddAndBuild" xml:space="preserve">
+    <value>Add and _Build</value>
+  </data>
+  <data name="ToolAddOnly" xml:space="preserve">
+    <value>Add _Only</value>
+  </data>
+  <data name="LayersBuild" xml:space="preserve">
+    <value>Build</value>
+  </data>
+  <data name="BuildBelowTitle" xml:space="preserve">
+    <value>Build Layers Below?</value>
+  </data>
+  <data name="BuildBelowIntro" xml:space="preserve">
+    <value>These layers below are not built or out of date. What runs now reads them as they are.</value>
+  </data>
+  <data name="BuildBelowRebuild" xml:space="preserve">
+    <value>_Rebuild First</value>
+  </data>
+  <data name="BuildBelowAnyway" xml:space="preserve">
+    <value>Run _Anyway</value>
+  </data>
+  <data name="BuildBelowLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="BuildBelowProgram" xml:space="preserve">
+    <value>{0}: {1}. A program: run it yourself.</value>
   </data>
 </root>

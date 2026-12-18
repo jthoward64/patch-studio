@@ -50,9 +50,9 @@ public sealed class PgPatcherRunnerTests
 
         await project.Layers.AddPgPatcher.Execute().ToTask().ConfigureAwait(true);
         await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
-        (Row().Retypes, Row().Reruns).ShouldBe((false, false));
+        (Row().Retypes, Row().CanBuild).ShouldBe((false, true));
 
-        await project.Layers.PatchMeshes.Execute(Row()).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Row()).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
         kept.ShouldNotBeNull();
         var mesh = game.Tree.Path("MO2/mods/Test/meshes/rock.nif");
@@ -65,11 +65,11 @@ public sealed class PgPatcherRunnerTests
         await Tagged(Strings.ToolOutOfDate).ConfigureAwait(true);
         Row().Build!.Reasons.ShouldBe(Strings.PgPatcherSettingsChanged);
         game.Tree.File("refuse", "");
-        await project.Layers.PatchMeshes.Execute(Row()).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Row()).ToTask().ConfigureAwait(true);
         project.Problems.Select(p => p.Text).ShouldContain(t => t.Contains("no good", StringComparison.Ordinal));
         File.Delete(game.Tree.Path("refuse"));
 
-        await project.Layers.PatchMeshes.Execute(Row()).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Row()).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
         (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("--autostart-update\n");
         await project.Layers.PatchFresh.Execute(Row()).ToTask().ConfigureAwait(true);
@@ -78,7 +78,7 @@ public sealed class PgPatcherRunnerTests
         await File.AppendAllTextAsync(kept!, "\n# another version", TestContext.Current.CancellationToken).ConfigureAwait(true);
         project.Layers.Refresh();
         await Ui.Until(() => Row().IsStale, "the new version told").ConfigureAwait(true);
-        await project.RerunStale.Execute().ToTask().ConfigureAwait(true);
+        await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !Row().IsStale, "the layer run again", () => Row().Stale ?? "").ConfigureAwait(true);
     });
 

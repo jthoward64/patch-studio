@@ -199,11 +199,11 @@ public sealed class RunRecipesTests
         await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => session.Replay.Traits.ContainsKey(fixture.Armor), "the run's Trait").ConfigureAwait(true);
         var made = session.Active!;
-        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.Reruns), "the run's row").ConfigureAwait(true);
+        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.CanBuild), "the run's row").ConfigureAwait(true);
         var row = project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.Id == made.Id);
         on = false;
 
-        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(row).ToTask().ConfigureAwait(true);
 
         reopened.ShouldNotBeNull().Selected.Id.ShouldBe("r:marks");
         reopened.Targets.Single().Target.ShouldBe(made.Target);
@@ -238,22 +238,22 @@ public sealed class RunRecipesTests
         await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => session.Replay.Traits.ContainsKey(fixture.Armor), "the run's Trait").ConfigureAwait(true);
         var made = session.Active!;
-        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.Reruns), "the run's row").ConfigureAwait(true);
+        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.CanBuild), "the run's row").ConfigureAwait(true);
         var row = project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.Id == made.Id);
         var before = session.Project;
 
-        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(row).ToTask().ConfigureAwait(true);
 
         keeps.ShouldBeEmpty();
         on = false;
-        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(row).ToTask().ConfigureAwait(true);
 
         keeps.ShouldHaveSingleItem().Text.ShouldBe(Formats.Format(Formats.RerunKeepIntro, made.Name, 0, 1, 0));
         session.Replay.Traits[fixture.Armor].Keys.ShouldBe(["r:marked"]);
         session.Project.Layers.Single(l => l.Id == made.Id).Run!.Settings["mark"].ShouldBe("true");
 
         keep = true;
-        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(row).ToTask().ConfigureAwait(true);
 
         keeps.Count.ShouldBe(2);
         session.Replay.Traits.ContainsKey(fixture.Armor).ShouldBeFalse();
@@ -277,7 +277,7 @@ public sealed class RunRecipesTests
         await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => session.Replay.Traits.ContainsKey(fixture.Armor), "the run's Trait").ConfigureAwait(true);
         var made = session.Active!;
-        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.Reruns), "the run's row").ConfigureAwait(true);
+        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.CanBuild), "the run's row").ConfigureAwait(true);
         var row = project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.Id == made.Id);
         var flagged = new SetFlag(FlagKind.Flagged, [fixture.Armor]);
         using var kept = project.AskRerunKeep.RegisterHandler(context =>
@@ -287,7 +287,7 @@ public sealed class RunRecipesTests
         });
         on = false;
 
-        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(row).ToTask().ConfigureAwait(true);
 
         session.Project.Flags[fixture.Armor].ShouldBe(FlagKind.Flagged);
         session.Replay.Traits.ContainsKey(fixture.Armor).ShouldBeFalse();
@@ -311,17 +311,17 @@ public sealed class RunRecipesTests
         await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => session.Replay.Traits.ContainsKey(fixture.Armor), "the run's Trait").ConfigureAwait(true);
         var made = session.Active!;
-        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.Reruns), "the run's row").ConfigureAwait(true);
+        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.CanBuild), "the run's row").ConfigureAwait(true);
         var row = project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.Id == made.Id);
 
-        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(row).ToTask().ConfigureAwait(true);
 
         opened.Count.ShouldBe(2);
         opened[1].Types.Select(t => t.Id).ShouldBe(["r:marks"]);
         session.Edit(p => p with { Layers = [.. p.Layers.Select(l => l.Id == made.Id ? l with { Run = l.Run! with { Generator = "r:gone" } } : l)] });
         var before = session.Project;
 
-        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(row).ToTask().ConfigureAwait(true);
 
         opened.Count.ShouldBe(2);
         session.Project.SameAs(before).ShouldBeTrue();
@@ -344,11 +344,11 @@ public sealed class RunRecipesTests
         await project.RunRecipesFor.Execute([.. project.Records!.Rows]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => session.Replay.Traits.ContainsKey(fixture.Armor), "the run's Trait").ConfigureAwait(true);
         var made = session.Active!;
-        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.Reruns), "the run's row").ConfigureAwait(true);
+        await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.Id == made.Id && r.CanBuild), "the run's row").ConfigureAwait(true);
         var row = project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.Id == made.Id);
         var ran = session.Project.Layers.Single(l => l.Id == made.Id).Run!.Ran;
 
-        await project.Layers.Rerun.Execute(row).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(row).ToTask().ConfigureAwait(true);
 
         await Ui.Until(() => session.Project.Layers.Single(l => l.Id == made.Id).Run!.Ran != ran, "the layer run again").ConfigureAwait(true);
         session.Replay.Traits[fixture.Armor].Keys.ShouldBe(["r:marked"]);
@@ -413,7 +413,7 @@ public sealed class RunRecipesTests
                 context.Input.Selected = context.Input.Types.Single(t => t.Id == type);
             }
             opened.Add(context.Input.Selected.Id);
-            rowRerunOffered.Add(project.Layers.Rerun.CanExecute.FirstAsync().Wait());
+            rowRerunOffered.Add(project.Layers.Build.CanExecute.FirstAsync().Wait());
             context.Input.Selected.Settings.OfType<ToggleSettingViewModel>().SingleOrDefault()?.IsOn = true;
             foreach (var group in context.Input.Selected.Groups)
             {
@@ -435,7 +435,7 @@ public sealed class RunRecipesTests
         await Stale("Changed").ConfigureAwait(true);
         opened.Clear();
 
-        await project.RerunStale.Execute().ToTask().ConfigureAwait(true);
+        await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
 
         opened.ShouldBe(["p:guess", "r:marks"]);
         rowRerunOffered.TakeLast(2).ShouldBe([false, false]);
@@ -447,7 +447,7 @@ public sealed class RunRecipesTests
         opened.Clear();
         go = false;
 
-        await project.RerunStale.Execute().ToTask().ConfigureAwait(true);
+        await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
 
         opened.ShouldBe(["p:guess"]);
         runs.ShouldAllBe(l => session.StalenessOf(l).Stale);

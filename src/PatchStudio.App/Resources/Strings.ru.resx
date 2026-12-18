@@ -270,9 +270,6 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>_Запустить рецепты…</value>
   </data>
-  <data name="MenuRerunStale" xml:space="preserve">
-    <value>Перезапустить _устаревшие слои…</value>
-  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Экспорт…</value>
   </data>
@@ -4269,9 +4266,6 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Слой {0} взял файлы, которые всё ещё активны в списке модов, поэтому игра снова применяет их к {1} записям. Отключите их в менеджере модов: {2}</value>
   </data>
-  <data name="LayersRerun" xml:space="preserve">
-    <value>Запустить снова…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>Убрать из его слоя</value>
   </data>
@@ -4638,9 +4632,6 @@
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Добавить слой нарядов, которые соберёт BodySlide</value>
   </data>
-  <data name="BodySlideBuild" xml:space="preserve">
-    <value>Собрать наряды</value>
-  </data>
   <data name="BodySlidePreset" xml:space="preserve">
     <value>Пресет</value>
   </data>
@@ -4772,9 +4763,6 @@
   </data>
   <data name="PgPatcherSettings" xml:space="preserve">
     <value>Настройки PGPatcher…</value>
-  </data>
-  <data name="PgPatcherBuild" xml:space="preserve">
-    <value>Пропатчить меши</value>
   </data>
   <data name="PgPatcherBuildFresh" xml:space="preserve">
     <value>Пропатчить меши с нуля</value>
@@ -4941,9 +4929,6 @@
   <data name="PandoraSettings" xml:space="preserve">
     <value>Патчи поведения…</value>
   </data>
-  <data name="PandoraBuild" xml:space="preserve">
-    <value>Применить патчи поведения</value>
-  </data>
   <data name="PandoraTitle" xml:space="preserve">
     <value>Патчи поведения</value>
   </data>
@@ -5006,9 +4991,6 @@
   </data>
   <data name="LodSetUp" xml:space="preserve">
     <value>Настроить в DynDOLOD…</value>
-  </data>
-  <data name="LodBuild" xml:space="preserve">
-    <value>Создать LOD</value>
   </data>
   <data name="LodTitle" xml:space="preserve">
     <value>Настройки DynDOLOD</value>
@@ -5222,9 +5204,6 @@
   </data>
   <data name="GrassSettings" xml:space="preserve">
     <value>Настройки кэша травы…</value>
-  </data>
-  <data name="GrassBuild" xml:space="preserve">
-    <value>Создать кэш травы</value>
   </data>
   <data name="GrassTitle" xml:space="preserve">
     <value>Настройки кэша травы</value>
@@ -5606,5 +5585,35 @@
   </data>
   <data name="LodAdd" xml:space="preserve">
     <value>_DynDOLOD…</value>
+  </data>
+  <data name="MenuBuildAll" xml:space="preserve">
+    <value>_Собрать всё</value>
+  </data>
+  <data name="ToolAddAndBuild" xml:space="preserve">
+    <value>Добавить и со_брать</value>
+  </data>
+  <data name="ToolAddOnly" xml:space="preserve">
+    <value>_Только добавить</value>
+  </data>
+  <data name="LayersBuild" xml:space="preserve">
+    <value>Собрать</value>
+  </data>
+  <data name="BuildBelowTitle" xml:space="preserve">
+    <value>Собрать слои ниже?</value>
+  </data>
+  <data name="BuildBelowIntro" xml:space="preserve">
+    <value>Эти слои ниже не собраны или неактуальны. То, что запускается сейчас, прочитает их как есть.</value>
+  </data>
+  <data name="BuildBelowRebuild" xml:space="preserve">
+    <value>Сначала _собрать</value>
+  </data>
+  <data name="BuildBelowAnyway" xml:space="preserve">
+    <value>_Запустить всё равно</value>
+  </data>
+  <data name="BuildBelowLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="BuildBelowProgram" xml:space="preserve">
+    <value>{0}: {1}. Это программа: запустите её сами.</value>
   </data>
 </root>

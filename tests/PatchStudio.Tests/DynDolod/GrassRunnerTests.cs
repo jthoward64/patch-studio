@@ -60,11 +60,11 @@ public sealed class GrassRunnerTests
 
         await project.Layers.AddGrass.Execute().ToTask().ConfigureAwait(true);
         await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
-        (kept, downloads, Found()!.IsLod, Found()!.IsBuilt, Found()!.Reruns).ShouldBe((program, true, false, true, false));
+        (kept, downloads, Found()!.IsLod, Found()!.IsBuilt, Found()!.CanBuild).ShouldBe((program, true, false, true, true));
         told.ShouldBe(["City", "Tamriel"]);
         project.Session!.Project.Layers.Single(l => l.Grass is not null).Grass.ShouldBe(GrassSettings.Default);
 
-        await project.Layers.GenerateLod.Execute(Found()!).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
         File.Exists(game.Tree.Path("MO2/mods/Test/Grass/Tamrielx0000y0000.cgid")).ShouldBeTrue();
         notices.ShouldBe([$"{Strings.GrassNoticeTitle}: {Formats.Format(Formats.GrassSkipped, "City")}|odd grass"]);

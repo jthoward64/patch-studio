@@ -273,9 +273,6 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>レシピを実行(_C)…</value>
   </data>
-  <data name="MenuRerunStale" xml:space="preserve">
-    <value>古いレイヤーを再実行(_S)…</value>
-  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>エクスポート(_E)…</value>
   </data>
@@ -4269,9 +4266,6 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>レイヤー {0} は、modlist でまだ有効なファイルを取り込んだため、ゲームは {1} 件のレコードに再び適用します。mod マネージャーで無効にしてください: {2}</value>
   </data>
-  <data name="LayersRerun" xml:space="preserve">
-    <value>再実行…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>そのレイヤーから外す</value>
   </data>
@@ -4638,9 +4632,6 @@
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>BodySlide でビルドする衣装のレイヤーを追加します</value>
   </data>
-  <data name="BodySlideBuild" xml:space="preserve">
-    <value>衣装をビルド</value>
-  </data>
   <data name="BodySlidePreset" xml:space="preserve">
     <value>プリセット</value>
   </data>
@@ -4772,9 +4763,6 @@
   </data>
   <data name="PgPatcherSettings" xml:space="preserve">
     <value>PGPatcher の設定…</value>
-  </data>
-  <data name="PgPatcherBuild" xml:space="preserve">
-    <value>メッシュをパッチ</value>
   </data>
   <data name="PgPatcherBuildFresh" xml:space="preserve">
     <value>メッシュを最初からパッチ</value>
@@ -4941,9 +4929,6 @@
   <data name="PandoraSettings" xml:space="preserve">
     <value>動作パッチ…</value>
   </data>
-  <data name="PandoraBuild" xml:space="preserve">
-    <value>動作パッチを適用</value>
-  </data>
   <data name="PandoraTitle" xml:space="preserve">
     <value>動作パッチ</value>
   </data>
@@ -5006,9 +4991,6 @@
   </data>
   <data name="LodSetUp" xml:space="preserve">
     <value>DynDOLOD で設定…</value>
-  </data>
-  <data name="LodBuild" xml:space="preserve">
-    <value>LOD を生成</value>
   </data>
   <data name="LodTitle" xml:space="preserve">
     <value>DynDOLOD の設定</value>
@@ -5222,9 +5204,6 @@
   </data>
   <data name="GrassSettings" xml:space="preserve">
     <value>草キャッシュの設定…</value>
-  </data>
-  <data name="GrassBuild" xml:space="preserve">
-    <value>草キャッシュを生成</value>
   </data>
   <data name="GrassTitle" xml:space="preserve">
     <value>草キャッシュの設定</value>
@@ -5606,5 +5585,35 @@
   </data>
   <data name="LodAdd" xml:space="preserve">
     <value>DynDOLOD(_D)…</value>
+  </data>
+  <data name="MenuBuildAll" xml:space="preserve">
+    <value>すべてビルド(_B)</value>
+  </data>
+  <data name="ToolAddAndBuild" xml:space="preserve">
+    <value>追加してビルド(_B)</value>
+  </data>
+  <data name="ToolAddOnly" xml:space="preserve">
+    <value>追加のみ(_O)</value>
+  </data>
+  <data name="LayersBuild" xml:space="preserve">
+    <value>ビルド</value>
+  </data>
+  <data name="BuildBelowTitle" xml:space="preserve">
+    <value>下のレイヤーをビルドしますか?</value>
+  </data>
+  <data name="BuildBelowIntro" xml:space="preserve">
+    <value>下にあるこれらのレイヤーは未ビルドか要更新です。今から実行するものは、現在の状態のまま読み込みます。</value>
+  </data>
+  <data name="BuildBelowRebuild" xml:space="preserve">
+    <value>先にビルド(_R)</value>
+  </data>
+  <data name="BuildBelowAnyway" xml:space="preserve">
+    <value>そのまま実行(_A)</value>
+  </data>
+  <data name="BuildBelowLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="BuildBelowProgram" xml:space="preserve">
+    <value>{0}: {1}。プログラムのため、ご自身で実行してください。</value>
   </data>
 </root>

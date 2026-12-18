@@ -9,11 +9,15 @@ using PatchStudio.Pandora;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
+using PatchStudio.ViewModels.Tools;
 namespace PatchStudio.ViewModels.Pandora;
 
 /// <summary>Sets which behavior patches a Pandora layer applies, and in what order.</summary>
 internal sealed class PandoraViewModel : ReactiveObject
 {
+    /// <summary>How the window was left.</summary>
+    public SaveChoice Saving { get; init; } = new(adding: false);
+
     private readonly IReadOnlyList<BehaviorPatch> _patches;
     private readonly BehaviorPatching _before;
     private readonly (BehaviorPatching Patching, string Mod)? _theirs;

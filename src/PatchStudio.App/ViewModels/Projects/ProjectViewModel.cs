@@ -61,6 +61,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly Pandora.PandoraRunner _pandora;
     private readonly DynDolod.LodRunners _lod;
     private readonly CustomPrograms.ProgramRunner _programs;
+    private readonly Tools.LayerBuilders _builders;
     private readonly BodySlide.BodySlideRunner _bodySlide;
     private readonly OutfitWorkspace? _outfits;
     private readonly Tools.ModlistWatch _watch;
@@ -109,7 +110,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
         _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, (layer, step) => RerunIntoAsync(layer, step), _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems, FollowPluginsAsync);
         _watch = new Tools.ModlistWatch(() => Session, () => modlist!.Open().Source, TakeAsync, ShowNotice);
-        ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, _watch, () => Session);
+        ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, _watch, () => Session, () => _builders!.ReadyAsync(null));
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
         _programs = new CustomPrograms.ProgramRunner(() => Session, ToolLayers, AskPrograms, () => Programs, ShowProblems);
@@ -129,19 +130,20 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             new DynDolod.GrassRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads));
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
-        RerunStale = ReactiveCommand.CreateFromTask(RerunStaleAsync, canStart);
+        _builders = new Tools.LayerBuilders(() => Session, [_bodySlide, _pgPatcher, _pandora, _lod, _programs, new GeneratedBuilder(() => Session, _synthesis, _recipes)], AskBuildBelow);
+        BuildAll = ReactiveCommand.CreateFromTask(async () => { await _builders.BuildAllAsync().ConfigureAwait(true); }, canStart);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
         ReplaceEverywhere = ReactiveCommand.CreateFromTask<RecordRowViewModel?>(Links.EverywhereAsync, canStart);
         ClearEditsIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ClearEditsAsync, canStart);
         EditLayers = ReactiveCommand.CreateFromTask<Func<Project, Project>>(EditAsync, canAct);
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, EditLayers.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
-                RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, RerunStale.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions, ClearEditsIn.ThrownExceptions)
+                RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, BuildAll.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions, ClearEditsIn.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
-        Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, ActivateAsync, _changed.Select(_ => Unit.Default), RerunAsync, records => Records?.Choose(records),
+        Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, ActivateAsync, _changed.Select(_ => Unit.Default), _builders, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
-            canStart.CombineLatest(RerunStale.IsExecuting, (start, rerunning) => start && !rerunning), _bodySlide, _pgPatcher, _pandora, _lod, _programs);
+            canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs);
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -404,8 +406,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>As <see cref="RunRecipesFor"/>, on every record of each listed type the picked run type suggests for.</summary>
     public ReactiveCommand<Unit, Unit> RunRecipes { get; }
 
-    /// <summary>Runs every stale generated layer again, lowest in game order first, each once, stopping at one left stale.</summary>
-    public ReactiveCommand<Unit, Unit> RerunStale { get; }
+    /// <summary>Builds every enabled layer that needs it, but programs the user drives, the lowest first, each once, stopping at one a build leaves as it was.</summary>
+    public ReactiveCommand<Unit, Unit> BuildAll { get; }
+
+    /// <summary>Asks, before a run, about the layers below it that need building.</summary>
+    public Interaction<Tools.BuildBelow, bool?> AskBuildBelow { get; } = new();
 
     /// <summary>Asks which Recipes to run and how: true to run them.</summary>
     public Interaction<RunRecipesViewModel, bool> AskRunRecipes { get; } = new();
@@ -422,36 +427,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             : run.Generator == PatchStudio.Tools.CustomTool.Made ? Programs.Of(run)?.Version()
             : run.Generator == global::PatchStudio.Pandora.BehaviorPatcher.Generator ? global::PatchStudio.Pandora.BehaviorPatcher.Version
             : global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache);
-
-    private Task RerunAsync(string layer) =>
-        Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Patching is not null ? _pgPatcher.BuildAsync(layer, fresh: false)
-            : Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Behaviors is not null ? _pandora.BuildAsync(layer)
-            : _lod.Of(Session?.Project.Layers.FirstOrDefault(l => l.Id == layer)) is { } lod ? lod.BuildAsync(layer)
-            : Session is { } session && session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Run is { } run && session.GeneratorOf(run).Kind == GeneratorKind.Synthesis
-            ? _synthesis.RerunAsync(layer)
-            : _recipes.RerunAsync(layer);
-
-    // a layer below another can leave it stale, so staleness is worked out again after each rerun
-    private async Task RerunStaleAsync()
-    {
-        HashSet<string> done = [with(StringComparer.Ordinal)];
-        while (!_disposed && await StaleAsync(session => LowestStale(session, done)).ConfigureAwait(true) is { } layer)
-        {
-            done.Add(layer);
-            await RerunAsync(layer).ConfigureAwait(true);
-            if (!_disposed && await StaleAsync(session => session.StalenessOf(layer).Stale ? layer : null).ConfigureAwait(true) is not null)
-            {
-                return;
-            }
-        }
-
-        // asked of the session open then, which a rerun may have replaced
-        Task<string?> StaleAsync(Func<ProjectSession, string?> find) => Session is { } session ? Task.Run(() => find(session)) : Task.FromResult<string?>(null);
-    }
-
-    // one of the user's programs opens its window and can hold work done by hand, so it runs only when asked to
-    private static string? LowestStale(ProjectSession session, HashSet<string> done) =>
-        session.Project.Enabled(session.LayerOrder).Where(l => l.Run is { } run && run.Generator != PatchStudio.Tools.CustomTool.Made && !done.Contains(l.Id)).Select(l => l.Id).FirstOrDefault(l => session.StalenessOf(l).Stale);
 
     // read again after each change while shown, so the list follows the layer
     private async Task ShowEditsAsync(string layer, string name)

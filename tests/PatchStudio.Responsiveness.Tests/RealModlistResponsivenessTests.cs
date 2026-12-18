@@ -428,6 +428,7 @@ public sealed class RealModlistResponsivenessTests
             context.SetOutput(true);
         });
         using var results = project.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
+        using var below = project.AskBuildBelow.RegisterHandler(context => context.SetOutput(false));
         using var notices = project.ShowNotice.RegisterHandler(context => context.SetOutput(Unit.Default));
         // follow-on passes skipped, no other layer offered, a rerun kept
         using var followOns = project.AskFollowOns.RegisterHandler(context => context.SetOutput(false));
@@ -448,11 +449,11 @@ public sealed class RealModlistResponsivenessTests
             await running!.ConfigureAwait(true);
             // undo steps to take back: the run's, and the rerun's, which replaces the layer's content without adding actions
             var taken = project.Session!.Actions.Count > before ? 1 : 0;
-            if (!reran && project.Layers.Sections.SelectMany(LayerRows).FirstOrDefault(r => r.Run is not null && r.Reruns) is { } made)
+            if (!reran && project.Layers.Sections.SelectMany(LayerRows).FirstOrDefault(r => r.Run is not null && r.CanBuild) is { } made)
             {
                 reran = true;
                 await steps.Run(
-                    $"rerun {id} on {count}", () => running = project.Layers.Rerun.Execute(made).ToTask(),
+                    $"rerun {id} on {count}", () => running = project.Layers.Build.Execute(made).ToTask(),
                     () => running is { IsCompleted: true } && !project.Busy!.Working && records.ListSettled, () => project.Busy!.Shown?.Text ?? "not done")
                     .ConfigureAwait(true);
                 await running!.ConfigureAwait(true);

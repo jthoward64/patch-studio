@@ -17,5 +17,11 @@ internal sealed partial class PandoraWindow : Window
 
     private void Save(object? sender, RoutedEventArgs e) => Close(true);
 
+    private void Build(object? sender, RoutedEventArgs e)
+    {
+        ((PandoraViewModel)DataContext!).Saving.Build = true;
+        Close(true);
+    }
+
     private void Cancel(object? sender, RoutedEventArgs e) => Close(false);
 }

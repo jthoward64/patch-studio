@@ -21,6 +21,7 @@ namespace PatchStudio.ViewModels.Tools;
 /// <param name="problems">Shows what went wrong.</param>
 /// <param name="watch">Moves the project to the modlist as it is now.</param>
 /// <param name="session">The open project; null while it opens.</param>
+/// <param name="ready">Before a run into a new layer, sees to the layers below it; false when the run does not go on.</param>
 internal sealed class ToolLayers(
     Func<GeneratedStep, Task> generate,
     Func<string, GeneratedStep, bool, Task<bool>> rerun,
@@ -28,7 +29,8 @@ internal sealed class ToolLayers(
     Interaction<NoticeList, System.Reactive.Unit> notice,
     Action<string[]> problems,
     ModlistWatch watch,
-    Func<ProjectSession?> session)
+    Func<ProjectSession?> session,
+    Func<Task<bool>> ready)
 {
     /// <summary>Sets a tool up and runs it into a new layer, or again into its own.</summary>
     /// <param name="name">What the tool is called.</param>
@@ -37,6 +39,10 @@ internal sealed class ToolLayers(
     /// <param name="cache">Where runs' folders are made.</param>
     public async Task RunAsync(string name, string? again, Func<ToolWork, Task<ITool?>> prepare, string cache)
     {
+        if (again is null && !await ready().ConfigureAwait(true))
+        {
+            return;
+        }
         using var cancel = new CancellationTokenSource();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop)), cancel.Token, UntilDone);

@@ -7,7 +7,8 @@ namespace PatchStudio.ViewModels.DynDolod;
 internal interface ILodRunner
 {
     /// <summary>Asks for the settings, then adds a layer with them.</summary>
-    Task AddAsync();
+    /// <returns>The new layer's ID when the user asked for it to be built as well; null otherwise.</returns>
+    Task<string?> AddAsync();
 
     /// <summary>Asks again for the settings of a layer.</summary>
     Task ChooseAsync(string layer);

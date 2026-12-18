@@ -11,6 +11,9 @@ namespace PatchStudio.ViewModels.DynDolod;
 /// <summary>Sets how an xLODGen layer makes distant terrain.</summary>
 internal sealed class TerrainViewModel
 {
+    /// <summary>How the window was left.</summary>
+    public SaveChoice Saving { get; init; } = new(adding: false);
+
     private static readonly (string Name, string? Tip, string[] Options, string On, string Off)[] Switches =
     [
         (Strings.TerrainTextures, Strings.TerrainTexturesTip, ["TerrainBuildDiffuseTextures", "TerrainBuildNormalTextures"], "1", "0"),

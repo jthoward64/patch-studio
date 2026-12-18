@@ -255,9 +255,6 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>Rezepte _ausführen…</value>
   </data>
-  <data name="MenuRerunStale" xml:space="preserve">
-    <value>_Veraltete Ebenen erneut ausführen…</value>
-  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>_Exportieren…</value>
   </data>
@@ -4269,9 +4266,6 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Ebene {0} hat Dateien übernommen, die in der Modliste noch aktiv sind, daher wendet das Spiel sie auf {1} Records erneut an. Schalten Sie sie im Mod-Manager ab: {2}</value>
   </data>
-  <data name="LayersRerun" xml:space="preserve">
-    <value>Erneut ausführen…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>Aus seiner Ebene entfernen</value>
   </data>
@@ -4638,9 +4632,6 @@
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Eine Ebene mit Outfits hinzufügen, die BodySlide baut</value>
   </data>
-  <data name="BodySlideBuild" xml:space="preserve">
-    <value>Outfits bauen</value>
-  </data>
   <data name="BodySlidePreset" xml:space="preserve">
     <value>Preset</value>
   </data>
@@ -4772,9 +4763,6 @@
   </data>
   <data name="PgPatcherSettings" xml:space="preserve">
     <value>PGPatcher-Einstellungen…</value>
-  </data>
-  <data name="PgPatcherBuild" xml:space="preserve">
-    <value>Meshes patchen</value>
   </data>
   <data name="PgPatcherBuildFresh" xml:space="preserve">
     <value>Meshes von Grund auf patchen</value>
@@ -4941,9 +4929,6 @@
   <data name="PandoraSettings" xml:space="preserve">
     <value>Verhaltenspatches…</value>
   </data>
-  <data name="PandoraBuild" xml:space="preserve">
-    <value>Verhaltenspatches anwenden</value>
-  </data>
   <data name="PandoraTitle" xml:space="preserve">
     <value>Verhaltenspatches</value>
   </data>
@@ -5006,9 +4991,6 @@
   </data>
   <data name="LodSetUp" xml:space="preserve">
     <value>In DynDOLOD einrichten…</value>
-  </data>
-  <data name="LodBuild" xml:space="preserve">
-    <value>LOD erzeugen</value>
   </data>
   <data name="LodTitle" xml:space="preserve">
     <value>DynDOLOD-Einstellungen</value>
@@ -5222,9 +5204,6 @@
   </data>
   <data name="GrassSettings" xml:space="preserve">
     <value>Grascache-Einstellungen…</value>
-  </data>
-  <data name="GrassBuild" xml:space="preserve">
-    <value>Grascache erzeugen</value>
   </data>
   <data name="GrassTitle" xml:space="preserve">
     <value>Grascache-Einstellungen</value>
@@ -5606,5 +5585,35 @@
   </data>
   <data name="LodAdd" xml:space="preserve">
     <value>_DynDOLOD…</value>
+  </data>
+  <data name="MenuBuildAll" xml:space="preserve">
+    <value>Alle _bauen</value>
+  </data>
+  <data name="ToolAddAndBuild" xml:space="preserve">
+    <value>Hinzufügen und _bauen</value>
+  </data>
+  <data name="ToolAddOnly" xml:space="preserve">
+    <value>Nur _hinzufügen</value>
+  </data>
+  <data name="LayersBuild" xml:space="preserve">
+    <value>Bauen</value>
+  </data>
+  <data name="BuildBelowTitle" xml:space="preserve">
+    <value>Ebenen darunter bauen?</value>
+  </data>
+  <data name="BuildBelowIntro" xml:space="preserve">
+    <value>Diese Ebenen darunter sind nicht gebaut oder nicht aktuell. Was jetzt läuft, liest sie so, wie sie sind.</value>
+  </data>
+  <data name="BuildBelowRebuild" xml:space="preserve">
+    <value>_Zuerst bauen</value>
+  </data>
+  <data name="BuildBelowAnyway" xml:space="preserve">
+    <value>_Trotzdem ausführen</value>
+  </data>
+  <data name="BuildBelowLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="BuildBelowProgram" xml:space="preserve">
+    <value>{0}: {1}. Ein Programm: selbst ausführen.</value>
   </data>
 </root>

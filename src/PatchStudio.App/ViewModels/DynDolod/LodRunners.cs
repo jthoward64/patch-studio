@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Projects;
+using PatchStudio.ViewModels.Tools;
 
 namespace PatchStudio.ViewModels.DynDolod;
 
@@ -9,8 +10,14 @@ namespace PatchStudio.ViewModels.DynDolod;
 /// <param name="Detail">Runs TexGen and DynDOLOD.</param>
 /// <param name="Terrain">Runs xLODGen.</param>
 /// <param name="Grass">Runs FasterNGIO.</param>
-internal sealed record LodRunners(ILodRunner Detail, ILodRunner Terrain, ILodRunner Grass)
+internal sealed record LodRunners(ILodRunner Detail, ILodRunner Terrain, ILodRunner Grass) : ILayerBuilder
 {
+    bool ILayerBuilder.Unattended => true;
+
+    bool ILayerBuilder.Builds(RulesLayer layer) => Of(layer) is not null;
+
+    Task ILayerBuilder.BuildAsync(RulesLayer layer) => Of(layer)?.BuildAsync(layer.Id) ?? Task.CompletedTask;
+
     /// <summary>The one for a layer; null when it is of none of their kinds.</summary>
     public ILodRunner? Of(RulesLayer? layer) => layer switch
     {

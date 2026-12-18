@@ -132,6 +132,7 @@ public sealed class ModlistFollowTests
         project.Problems.ShouldHaveSingleItem().Text.ShouldBe(ProblemText.Of(new RecordGone(game.Boots)));
 
         game.Game.Tree.File(Plugins, On);
+        using var anyway = project.AskBuildBelow.RegisterHandler(context => context.SetOutput(false));
         await RunAsync(project, new MadeFileTool(_ => 0), game).ConfigureAwait(true);
 
         project.Problems.ShouldBeEmpty();

@@ -57,10 +57,10 @@ public sealed class PandoraRunnerTests
 
         await project.Layers.AddPandora.Execute().ToTask().ConfigureAwait(true);
         await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
-        (Found()!.Retypes, Found()!.Reruns).ShouldBe((false, false));
+        (Found()!.Retypes, Found()!.CanBuild).ShouldBe((false, true));
         Found()!.Build!.Reasons.ShouldBe(Formats.Format(Formats.PandoraOutputs, "Theirs"));
 
-        await project.Layers.ApplyBehaviors.Execute(Found()!).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(Strings.PandoraOtherOutput).ConfigureAwait(true);
         (Has("bFromOne"), Has("bFromTwo"), Has("bFromCode")).ShouldBe((true, false, true));
         told.ShouldBeEmpty();
@@ -73,7 +73,7 @@ public sealed class PandoraRunnerTests
         await project.Layers.SetBehaviors.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(Strings.ToolOutOfDate).ConfigureAwait(true);
         Found()!.Build!.Reasons.ShouldStartWith(Strings.PandoraChanged);
-        await project.Layers.ApplyBehaviors.Execute(Found()!).ToTask().ConfigureAwait(true);
+        await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(Strings.PandoraOtherOutput).ConfigureAwait(true);
         Has("bFromTwo").ShouldBeTrue();
         project.Problems.ShouldBeEmpty();

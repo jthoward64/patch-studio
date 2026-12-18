@@ -15,7 +15,11 @@ SPDX-License-Identifier: GPL-3.0-only
         WindowStartupLocation="CenterOwner">
   <DockPanel Margin="{StaticResource DialogPadding}">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
-      <Button Name="Use" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save" IsEnabled="{Binding Worlds.HasAny}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Name="AddAndBuild" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ToolAddAndBuild}" Click="Build" IsEnabled="{Binding Worlds.HasAny}"
+              IsVisible="{Binding Saving.Adding}" IsDefault="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Name="AddOnly" Content="{x:Static res:Strings.ToolAddOnly}" Click="Save" IsEnabled="{Binding Worlds.HasAny}" IsVisible="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Name="Use" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save" IsEnabled="{Binding Worlds.HasAny}"
+              IsVisible="{Binding !Saving.Adding}" IsDefault="{Binding !Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
       <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     </StackPanel>
     <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.TerrainIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />

@@ -261,9 +261,6 @@
   <data name="MenuRunRecipes" xml:space="preserve">
     <value>_Exécuter les recettes…</value>
   </data>
-  <data name="MenuRerunStale" xml:space="preserve">
-    <value>Relancer les calques _périmés…</value>
-  </data>
   <data name="MenuExport" xml:space="preserve">
     <value>E_xporter…</value>
   </data>
@@ -4269,9 +4266,6 @@
   <data name="ProblemOriginalsStillActive" xml:space="preserve">
     <value>Le calque {0} a repris des fichiers que la liste de mods a encore actifs, donc le jeu les applique de nouveau sur {1} enregistrements. Désactivez-les dans le gestionnaire de mods : {2}</value>
   </data>
-  <data name="LayersRerun" xml:space="preserve">
-    <value>Relancer…</value>
-  </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>Retirer de son calque</value>
   </data>
@@ -4638,9 +4632,6 @@
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Ajouter une couche de tenues que BodySlide génère</value>
   </data>
-  <data name="BodySlideBuild" xml:space="preserve">
-    <value>Générer les tenues</value>
-  </data>
   <data name="BodySlidePreset" xml:space="preserve">
     <value>Préréglage</value>
   </data>
@@ -4772,9 +4763,6 @@
   </data>
   <data name="PgPatcherSettings" xml:space="preserve">
     <value>Réglages de PGPatcher…</value>
-  </data>
-  <data name="PgPatcherBuild" xml:space="preserve">
-    <value>Patcher les meshes</value>
   </data>
   <data name="PgPatcherBuildFresh" xml:space="preserve">
     <value>Patcher les meshes à partir de zéro</value>
@@ -4941,9 +4929,6 @@
   <data name="PandoraSettings" xml:space="preserve">
     <value>Patchs de comportement…</value>
   </data>
-  <data name="PandoraBuild" xml:space="preserve">
-    <value>Appliquer les patchs de comportement</value>
-  </data>
   <data name="PandoraTitle" xml:space="preserve">
     <value>Patchs de comportement</value>
   </data>
@@ -5006,9 +4991,6 @@
   </data>
   <data name="LodSetUp" xml:space="preserve">
     <value>Configurer dans DynDOLOD…</value>
-  </data>
-  <data name="LodBuild" xml:space="preserve">
-    <value>Générer les LOD</value>
   </data>
   <data name="LodTitle" xml:space="preserve">
     <value>Réglages de DynDOLOD</value>
@@ -5222,9 +5204,6 @@
   </data>
   <data name="GrassSettings" xml:space="preserve">
     <value>Réglages du cache d'herbe…</value>
-  </data>
-  <data name="GrassBuild" xml:space="preserve">
-    <value>Générer le cache d'herbe</value>
   </data>
   <data name="GrassTitle" xml:space="preserve">
     <value>Réglages du cache d'herbe</value>
@@ -5606,5 +5585,35 @@
   </data>
   <data name="LodAdd" xml:space="preserve">
     <value>_DynDOLOD…</value>
+  </data>
+  <data name="MenuBuildAll" xml:space="preserve">
+    <value>_Tout générer</value>
+  </data>
+  <data name="ToolAddAndBuild" xml:space="preserve">
+    <value>Ajouter et _générer</value>
+  </data>
+  <data name="ToolAddOnly" xml:space="preserve">
+    <value>Ajouter _seulement</value>
+  </data>
+  <data name="LayersBuild" xml:space="preserve">
+    <value>Générer</value>
+  </data>
+  <data name="BuildBelowTitle" xml:space="preserve">
+    <value>Générer les calques en dessous ?</value>
+  </data>
+  <data name="BuildBelowIntro" xml:space="preserve">
+    <value>Ces calques en dessous ne sont pas générés ou sont obsolètes. Ce qui s'exécute maintenant les lira tels quels.</value>
+  </data>
+  <data name="BuildBelowRebuild" xml:space="preserve">
+    <value>_Générer d'abord</value>
+  </data>
+  <data name="BuildBelowAnyway" xml:space="preserve">
+    <value>_Lancer quand même</value>
+  </data>
+  <data name="BuildBelowLine" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="BuildBelowProgram" xml:space="preserve">
+    <value>{0} : {1}. C'est un programme : lancez-le vous-même.</value>
   </data>
 </root>

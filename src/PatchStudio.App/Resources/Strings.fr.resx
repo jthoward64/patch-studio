@@ -4482,6 +4482,9 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Reprendre le champ</value>
   </data>
+  <data name="LayersHealthTip" xml:space="preserve">
+    <value>Résultats dans Vérifications de l'état : {0}</value>
+  </data>
   <data name="LayersRunDetail" xml:space="preserve">
     <value>Exécuté le {0:g}, {1} enregistrements, {2} modifications</value>
   </data>

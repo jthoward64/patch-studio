@@ -4482,6 +4482,9 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>フィールドを引き継ぐ</value>
   </data>
+  <data name="LayersHealthTip" xml:space="preserve">
+    <value>ヘルスチェックの検出結果：{0}件</value>
+  </data>
   <data name="LayersRunDetail" xml:space="preserve">
     <value>{0:g} に実行、{1} 件のレコード、{2} 件の編集</value>
   </data>

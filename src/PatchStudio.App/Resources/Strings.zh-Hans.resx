@@ -4482,6 +4482,9 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>沿用字段</value>
   </data>
+  <data name="LayersHealthTip" xml:space="preserve">
+    <value>健康检查中的发现：{0}</value>
+  </data>
   <data name="LayersRunDetail" xml:space="preserve">
     <value>运行于 {0:g}，{1} 条记录，{2} 项编辑</value>
   </data>

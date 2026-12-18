@@ -312,7 +312,7 @@ public sealed class SynthesisRunnerTests
     });
 
     [Fact]
-    public Task WithNoSynthesisFoundThePickerAsksForItsConfigKeepsItAndTheLayerNamesTheGroupPluginsRunningItsPatcher() => Headless.Run(async () =>
+    public Task WithNoSynthesisFoundThePickerAsksForItsConfigKeepsItAndTheLayerNamesTheGroupPluginsRunningItsPatcherBehindABadgeOnItsRow() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Cuirass");
@@ -355,6 +355,24 @@ public sealed class SynthesisRunnerTests
         Found().Select(f => f.Text).ShouldBe([Formats.Format(Formats.ProblemEarlierOutputActive, layer.Name, item)]);
         Found()[0].Finding.Subjects.ShouldContain(new Contract.Health.LayerSubject(layer.Id));
         project.Problems.ShouldBeEmpty();
+
+        LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
+        await Ui.Until(() => Row() is { HasHealth: true }, "the layer's badge").ConfigureAwait(true);
+        (Row()!.HealthGlyph, Row()!.HealthFails, Row()!.HealthWarns, Row()!.HealthTip).ShouldBe(("✕", true, false, Formats.Format(Formats.LayersHealthTip, 1)));
+        project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Where(r => r.Id != layer.Id).ShouldAllBe(r => !r.HasHealth);
+        await project.Layers.ShowHealthOf.Execute(Row()!).ToTask().ConfigureAwait(true);
+        project.Health.Layer.ShouldBe(layer.Id);
+        project.Health.Checks.SelectMany(c => c.Findings).ShouldAllBe(f => f.Finding.Subjects.Contains(new Contract.Health.LayerSubject(layer.Id)));
+        using (project.AskLayer.RegisterHandler(context =>
+        {
+            context.Input.Selected = context.Input.Options[0];
+            context.SetOutput(true);
+        }))
+        {
+            await project.Health.Acknowledge.Execute(Found()[0]).ToTask().ConfigureAwait(true);
+        }
+        await Ui.Until(() => Row() is { HasHealth: false }, "the badge gone once acknowledged").ConfigureAwait(true);
+        project.Health.ShowLayer(null);
 
         adding = false;
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);

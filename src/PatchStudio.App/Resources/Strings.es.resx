@@ -4482,6 +4482,9 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Llevar campo</value>
   </data>
+  <data name="LayersHealthTip" xml:space="preserve">
+    <value>Hallazgos en Comprobaciones de estado: {0}</value>
+  </data>
   <data name="LayersRunDetail" xml:space="preserve">
     <value>Ejecutada el {0:g}, {1} registros, {2} ediciones</value>
   </data>

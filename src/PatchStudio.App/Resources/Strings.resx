@@ -4533,6 +4533,9 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Carry field</value>
   </data>
+  <data name="LayersHealthTip" xml:space="preserve">
+    <value>Findings in Health Checks: {0}</value>
+  </data>
   <data name="LayersRunDetail" xml:space="preserve">
     <value>Ran {0:g}, {1} records, {2} Edits</value>
   </data>

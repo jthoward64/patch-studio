@@ -4482,6 +4482,9 @@
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Перенести поле</value>
   </data>
+  <data name="LayersHealthTip" xml:space="preserve">
+    <value>Находки в проверках состояния: {0}</value>
+  </data>
   <data name="LayersRunDetail" xml:space="preserve">
     <value>Запуск {0:g}, записей: {1}, правок: {2}</value>
   </data>

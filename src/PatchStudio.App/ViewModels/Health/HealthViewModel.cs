@@ -94,6 +94,13 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     /// <summary>Lists every finding again.</summary>
     public ReactiveCommand<Unit, Unit> ShowAll { get; }
 
+    /// <summary>What the checks found about each layer, by its ID, whichever layer is listed.</summary>
+    public IReadOnlyDictionary<string, LayerHealth> Layers
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = new Dictionary<string, LayerHealth>();
+
     /// <summary>The acknowledgements nothing matches now.</summary>
     public IReadOnlyList<UnusedRowViewModel> Unused
     {
@@ -203,6 +210,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         var before = Worst;
         _reading = reading;
         (Unused, Worst, Message) = (reading?.Unused ?? [], reading?.Worst ?? HealthLevel.Ok, null);
+        Layers = LayerHealth.Of(reading?.Checks ?? []);
         List();
         this.RaisePropertyChanged(nameof(Empty));
         if (Worst > before)
@@ -223,7 +231,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         Checks =
         [
             .. all.Select(c => c.Findings.Where(f => f.Finding.Subjects.Contains(about)).ToList() is var findings
-                    ? c with { Findings = findings, Level = findings.Where(f => !f.IsAcknowledged).Select(f => f.Finding.Level).DefaultIfEmpty(HealthLevel.Ok).Max() }
+                    ? c with { Findings = findings, Level = LayerHealth.LevelOf(findings) }
                     : c)
                 .Where(c => c.Findings.Count > 0),
         ];

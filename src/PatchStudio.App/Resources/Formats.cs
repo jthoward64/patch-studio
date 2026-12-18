@@ -366,6 +366,7 @@ internal static class Formats
 
     public static readonly CompositeFormat ImportLayersGap = CompositeFormat.Parse(Strings.ImportLayersGap);
 
+    public static readonly CompositeFormat LayersHealthTip = CompositeFormat.Parse(Strings.LayersHealthTip);
     public static readonly CompositeFormat LayersRunDetail = CompositeFormat.Parse(Strings.LayersRunDetail);
 
     public static readonly CompositeFormat LayersRunFrom = CompositeFormat.Parse(Strings.LayersRunFrom);

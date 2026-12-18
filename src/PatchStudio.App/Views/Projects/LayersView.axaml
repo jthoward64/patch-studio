@@ -104,6 +104,10 @@ SPDX-License-Identifier: GPL-3.0-only
                       AutomationProperties.Name="{x:Static res:Strings.LayersEnabledTip}" />
             <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{x:Static res:Strings.LayersActive}" IsVisible="{Binding IsActive}" Margin="6,0,0,0"
                        VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.LayersActiveTip}" />
+            <Button DockPanel.Dock="Right" Name="HealthBadge" Theme="{DynamicResource BorderlessButton}" Padding="0" MinHeight="0" Margin="6,0,0,0" VerticalAlignment="Center"
+                    IsVisible="{Binding HasHealth}" Content="{Binding HealthGlyph}" ToolTip.Tip="{Binding HealthTip}" AutomationProperties.Name="{Binding HealthTip}"
+                    Classes.warning="{Binding HealthWarns}" Classes.danger="{Binding HealthFails}"
+                    Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ShowHealthOf}" CommandParameter="{Binding}" />
             <Button DockPanel.Dock="Right" Name="StaleBuild" Theme="{DynamicResource BorderlessButton}" Padding="0" MinHeight="0" Margin="6,0,0,0" VerticalAlignment="Center"
                     IsVisible="{Binding ShowsStaleBuild}" ToolTip.Tip="{Binding Stale}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).Build}" CommandParameter="{Binding}"
                     AutomationProperties.Name="{x:Static res:Strings.LayersBuild}">

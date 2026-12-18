@@ -4,11 +4,13 @@
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using PatchStudio.Contract.Health;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Health;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -113,6 +115,31 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     }
 
     public bool IsStale => Stale is not null;
+
+    /// <summary>What the checks found about the layer, leaving out what the user acknowledged; null for nothing.</summary>
+    public LayerHealth? Health
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasHealth));
+            this.RaisePropertyChanged(nameof(HealthGlyph));
+            this.RaisePropertyChanged(nameof(HealthTip));
+            this.RaisePropertyChanged(nameof(HealthWarns));
+            this.RaisePropertyChanged(nameof(HealthFails));
+        }
+    }
+
+    public bool HasHealth => Health is not null;
+
+    public string? HealthGlyph => Health is { } found ? PatchStudio.ViewModels.Health.HealthGlyph.Of(found.Level) : null;
+
+    public string? HealthTip => Health is { } found ? Formats.Format(Formats.LayersHealthTip, found.Count) : null;
+
+    public bool HealthWarns => Health?.Level == HealthLevel.Warning;
+
+    public bool HealthFails => Health?.Level == HealthLevel.Problem;
 
     /// <summary>Whether its stale tag builds it when clicked.</summary>
     public bool ShowsStaleBuild => IsStale && CanBuild;
@@ -271,6 +298,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private bool _staleWanted;
     // each generated layer's staleness, and each layer's unused part, as last worked out, shown on its rows until worked out again
     private readonly Dictionary<string, string?> _staleness = [with(StringComparer.Ordinal)];
+    private IReadOnlyDictionary<string, LayerHealth> _health = new Dictionary<string, LayerHealth>();
     private readonly Dictionary<string, Tools.LayerBuild> _builds = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, string?> _unused = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, string?> _misread = [with(StringComparer.Ordinal)];
@@ -299,13 +327,16 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="pandora">Adds and runs Pandora layers.</param>
     /// <param name="lod">Adds and runs DynDOLOD, xLODGen and grass cache layers.</param>
     /// <param name="programs">Adds and runs layers of the user's programs.</param>
+    /// <param name="showHealth">Opens Health Checks at what it found about a layer, by its ID.</param>
     /// <param name="canRerun">Whether a layer can be run again now, such as while no other work runs; always when null.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, Func<string, Task> activate, IObservable<Unit> changed,
         Tools.LayerBuilders? builders = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
         Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null, BodySlide.BodySlideRunner? bodySlide = null,
-        PgPatcher.PgPatcherRunner? pgPatcher = null, Pandora.PandoraRunner? pandora = null, DynDolod.LodRunners? lod = null, CustomPrograms.ProgramRunner? programs = null)
+        PgPatcher.PgPatcherRunner? pgPatcher = null, Pandora.PandoraRunner? pandora = null, DynDolod.LodRunners? lod = null, CustomPrograms.ProgramRunner? programs = null,
+        Func<string, Task>? showHealth = null)
     {
+        ShowHealthOf = ReactiveCommand.CreateFromTask<LayerRow>(r => showHealth?.Invoke(r.Id) ?? Task.CompletedTask);
         (_bodySlide, _pgPatcher, _pandora, _lod, _builders) = (bodySlide, pgPatcher, pandora, lod, builders);
         AddBodySlide = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync() ?? Task.CompletedTask, canRerun);
         AddCustomOutfits = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync(custom: true) ?? Task.CompletedTask, canRerun);
@@ -418,6 +449,20 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Builds a layer by running what makes it, asking first about the layers below it that need building.</summary>
     public ReactiveCommand<LayerRow, Unit> Build { get; }
+
+    /// <summary>Opens Health Checks at what it found about the layer.</summary>
+    public ReactiveCommand<LayerRow, Unit> ShowHealthOf { get; }
+
+    /// <summary>Shows on each layer what the checks found about it.</summary>
+    /// <param name="layers">What they found, by layer ID.</param>
+    public void ShowHealth(IReadOnlyDictionary<string, LayerHealth> layers)
+    {
+        _health = layers;
+        foreach (var row in Sections.SelectMany(Rows))
+        {
+            row.Health = layers.GetValueOrDefault(row.Id);
+        }
+    }
 
     /// <summary>Builds what the BodySlide layers are missing.</summary>
     public ReactiveCommand<Unit, Unit> BuildOutfits { get; }
@@ -748,6 +793,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                 {
                     Run = layer.Run,
                     Stale = layer.Run is null ? null : _staleness.GetValueOrDefault(layer.Id),
+                    Health = _health.GetValueOrDefault(layer.Id),
                     Builds = _builders?.Builds(layer) ?? false,
                     IsBodySlide = layer.Outfits is not null,
                     IsPgPatcher = layer.Patching is not null,

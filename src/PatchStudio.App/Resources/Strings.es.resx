@@ -5826,6 +5826,12 @@
   <data name="BuildingLayers" xml:space="preserve">
     <value>Generando capas…</value>
   </data>
+  <data name="BuildNoticesTitle" xml:space="preserve">
+    <value>Notas de la generación</value>
+  </data>
+  <data name="BuildNoticesIntro" xml:space="preserve">
+    <value>Cada capa que dejó algo que conviene saber aparece abajo, bajo su nombre.</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>Estas capas de abajo no están generadas o están desactualizadas. Lo que se ejecute ahora las leerá tal como están.</value>
   </data>

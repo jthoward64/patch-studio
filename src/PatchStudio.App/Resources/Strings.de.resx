@@ -5826,6 +5826,12 @@
   <data name="BuildingLayers" xml:space="preserve">
     <value>Ebenen werden gebaut…</value>
   </data>
+  <data name="BuildNoticesTitle" xml:space="preserve">
+    <value>Hinweise zum Bau</value>
+  </data>
+  <data name="BuildNoticesIntro" xml:space="preserve">
+    <value>Jede Ebene, die etwas Wissenswertes hinterlassen hat, steht unten unter ihrem Namen.</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>Diese Ebenen darunter sind nicht gebaut oder nicht aktuell. Was jetzt läuft, liest sie so, wie sie sind.</value>
   </data>

@@ -5826,6 +5826,12 @@
   <data name="BuildingLayers" xml:space="preserve">
     <value>Génération des calques…</value>
   </data>
+  <data name="BuildNoticesTitle" xml:space="preserve">
+    <value>Notes de génération</value>
+  </data>
+  <data name="BuildNoticesIntro" xml:space="preserve">
+    <value>Chaque calque qui a laissé quelque chose à savoir figure ci-dessous, sous son nom.</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>Ces calques en dessous ne sont pas générés ou sont obsolètes. Ce qui s'exécute maintenant les lira tels quels.</value>
   </data>

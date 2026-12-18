@@ -5826,6 +5826,12 @@
   <data name="BuildingLayers" xml:space="preserve">
     <value>正在构建图层…</value>
   </data>
+  <data name="BuildNoticesTitle" xml:space="preserve">
+    <value>构建说明</value>
+  </data>
+  <data name="BuildNoticesIntro" xml:space="preserve">
+    <value>留下需要了解的信息的图层都列在下方，各自位于其名称之下。</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>下方的这些图层未构建或需要更新。现在运行的内容会按其当前状态读取它们。</value>
   </data>

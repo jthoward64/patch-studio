@@ -73,6 +73,32 @@ public sealed class LayerBuildersTests
     });
 
     [Fact]
+    public Task BuildAllShowsWhatEveryStepLeftInOneWindowOnceTheLastIsBuilt() => Headless.Run(async () =>
+    {
+        using var lab = await Lab.OpenAsync().ConfigureAwait(true);
+        await lab.Project.Layers.AddTerrain.Execute().ToTask().ConfigureAwait(true);
+        await lab.Project.Layers.AddGrass.Execute().ToTask().ConfigureAwait(true);
+        var layers = lab.Project.Session!.Project.Layers;
+        string[] names = [layers.Single(l => l.Terrain is not null).Name, layers.Single(l => l.Grass is not null).Name];
+        List<(NoticeList Notice, bool Built)> told = [];
+        using var telling = lab.Project.ShowNotice.RegisterHandler(context =>
+        {
+            told.Add((context.Input, File.Exists(lab.Game.Tree.Path("MO2/mods/Test/meshes/terrain/Tamriel/Tamriel.4.0.0.btr"))
+                && File.Exists(lab.Game.Tree.Path("MO2/mods/Test/Grass/Tamrielx0000y0000.cgid"))));
+            context.SetOutput(System.Reactive.Unit.Default);
+        });
+
+        await lab.Project.BuildAll.Execute().ToTask().ConfigureAwait(true);
+
+        var (notice, built) = told.ShouldHaveSingleItem();
+        built.ShouldBeTrue();
+        (notice.Title, notice.Intro, notice.Rows.Count).ShouldBe((Strings.BuildNoticesTitle, Strings.BuildNoticesIntro, 0));
+        notice.Sections.ShouldNotBeNull().Select(s => (s.Heading, string.Join('|', s.Notices.Select(n => n.Title))))
+            .ShouldBe([(names[0], Strings.LodNoticeTitle), (names[1], Strings.GrassNoticeTitle)]);
+        notice.Sections[1].Notices[0].Rows.Select(r => r.Text).ShouldContain("odd grass");
+    });
+
+    [Fact]
     public Task AddAndBuildBuildsTheNewLayerAsItIsAdded() => Headless.Run(async () =>
     {
         using var lab = await Lab.OpenAsync(build: true).ConfigureAwait(true);

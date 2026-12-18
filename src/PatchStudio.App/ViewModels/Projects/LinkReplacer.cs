@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core.Patching;
@@ -16,7 +15,7 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="session">The open session; null while none is.</param>
 /// <param name="act">Records actions as one undo step.</param>
 /// <param name="showNotice">Shows the records that may still link to the form.</param>
-internal sealed class LinkReplacer(Func<ProjectSession?> session, Func<IReadOnlyList<ProjectAction>, Task> act, Interaction<NoticeList, Unit> showNotice)
+internal sealed class LinkReplacer(Func<ProjectSession?> session, Func<IReadOnlyList<ProjectAction>, Task> act, Notices showNotice)
 {
     /// <summary>Asks for the form to replace, then for its replacement.</summary>
     public Interaction<PickRecordViewModel, bool> AskForm { get; } = new();
@@ -88,7 +87,7 @@ internal sealed class LinkReplacer(Func<ProjectSession?> session, Func<IReadOnly
         ];
         if (lines.Count > 0)
         {
-            await showNotice.Handle(new NoticeList(Strings.ReplaceLinksNoticeTitle, Formats.Format(Formats.ReplaceLinksNoticeIntro, label), lines)).ConfigureAwait(true);
+            await showNotice.TellAsync(new NoticeList(Strings.ReplaceLinksNoticeTitle, Formats.Format(Formats.ReplaceLinksNoticeIntro, label), lines)).ConfigureAwait(true);
         }
     }
 

@@ -26,7 +26,7 @@ internal sealed class ToolLayers(
     Func<GeneratedStep, Task> generate,
     Func<string, GeneratedStep, bool, Task<bool>> rerun,
     IObserver<BusyWork?> working,
-    Interaction<NoticeList, System.Reactive.Unit> notice,
+    Notices notice,
     Action<string[]> problems,
     ModlistWatch watch,
     Func<ProjectSession?> session,
@@ -132,7 +132,7 @@ internal sealed class ToolLayers(
     {
         if (files.Count > 0)
         {
-            await notice.Handle(new NoticeList(title, Formats.Format(intro, name, files.Count), files)).ConfigureAwait(true);
+            await notice.TellAsync(new NoticeList(title, Formats.Format(intro, name, files.Count), files)).ConfigureAwait(true);
         }
     }
 

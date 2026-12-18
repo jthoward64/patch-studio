@@ -95,8 +95,11 @@ public sealed class SynthesisRunnerTests
         session = project.Session!;
         await Ui.Until(() => session.Replay.AllOn[cuirass.FormKey].Any(e => e.Edit.Change == new SetField(RecordField.Weight, 50)), "the layer run again").ConfigureAwait(true);
         session.Project.Layers.Count.ShouldBe(2);
-        notices.Select(n => n.Title).ShouldBe([Strings.ModlistChangedTitle, Strings.ToolChangedTitle]);
-        (notices[0].Intro, notices[0].Rows.Select(r => r.Text).ShouldHaveSingleItem()).ShouldBe((Strings.ModlistChangedIntro, Formats.Format(Formats.ModlistChangedFiles, 1)));
+        var run = notices.ShouldHaveSingleItem();
+        run.Title.ShouldBe(Strings.BuildNoticesTitle);
+        var part = run.Sections.ShouldNotBeNull().ShouldHaveSingleItem();
+        (part.Heading, string.Join('|', part.Notices.Select(n => n.Title))).ShouldBe((layer.Name, $"{Strings.ModlistChangedTitle}|{Strings.ToolChangedTitle}"));
+        (part.Notices[0].Intro, part.Notices[0].Rows.Select(r => r.Text).ShouldHaveSingleItem()).ShouldBe((Strings.ModlistChangedIntro, Formats.Format(Formats.ModlistChangedFiles, 1)));
 
         // nothing changed since the run before
         notices.Clear();
@@ -247,7 +250,7 @@ public sealed class SynthesisRunnerTests
         List<string> asked = [];
         using var noticing = project.ShowNotice.RegisterHandler(context =>
         {
-            asked.Add(context.Input.Title);
+            asked.Add(string.Join('|', [context.Input.Title, .. context.Input.Sections?.SelectMany(p => p.Notices.Select(n => n.Title)) ?? []]));
             context.SetOutput(System.Reactive.Unit.Default);
         });
         using var keeping = project.AskRerunKeep.RegisterHandler(context =>
@@ -266,7 +269,7 @@ public sealed class SynthesisRunnerTests
 
         await project.Layers.Build.Execute(Row()!).ToTask().ConfigureAwait(true);
 
-        asked.ShouldBe([Strings.ToolChangedTitle, Strings.ToolDeletedTitle, Formats.Format(Formats.RerunKeepIntroFilesStay, layer.Name, 0, 0, 1)]);
+        asked.ShouldBe([$"{Strings.BuildNoticesTitle}|{Strings.ToolChangedTitle}|{Strings.ToolDeletedTitle}", Formats.Format(Formats.RerunKeepIntroFilesStay, layer.Name, 0, 0, 1)]);
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldContain(new SetField(RecordField.Weight, 30));
     });
 

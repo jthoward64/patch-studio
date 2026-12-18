@@ -37,4 +37,29 @@ public sealed class NoticeListWindowTests
         window.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.DataContext is not NoticeRow).Select(b => b.Content).ShouldBe(["Open Summary", Strings.ExportClose]);
         window.Close();
     });
+
+    [Fact]
+    public Task ARunShowsEachPartUnderItsNameWithItsNoticesAndTheirRows() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        var window = new NoticeListWindow(new NoticeList("Run", "What the run left", [], [
+            new NoticeSection("Terrain", [new NoticeList("Terrain notes", "Terrain intro", ["odd dirt"])]),
+            new NoticeSection("Grass", [
+                new NoticeList("Modlist Changed", "Changed intro", ["a mod"]),
+                new NoticeList("Grass notes", "Grass intro", [new NoticeRow("odd grass", "Look at it.", new Uri("https://dyndolod.info/Messages"))])
+                {
+                    Link = new NoticeLink("Open Summary", new Uri("file:///summary.html")),
+                },
+            ]),
+        ]));
+        window.Show();
+        await Ui.Until(() => window.GetVisualDescendants().OfType<SelectableTextBlock>().Any(t => t.Text == "odd grass"), "the last row").ConfigureAwait(true);
+
+        window.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible)
+            .OfType<TextBlock>().Select(t => t.Text)
+            .ShouldBe(["What the run left", Strings.ExportClose, "Terrain", "Terrain notes", "Terrain intro", "odd dirt", "Grass", "Modlist Changed", "Changed intro", "a mod",
+                "Grass notes", "Grass intro", "odd grass", "Look at it.", Strings.NoticeOpenPage, "Open Summary"]);
+        errors.Logged.ShouldBeEmpty();
+        window.Close();
+    });
 }

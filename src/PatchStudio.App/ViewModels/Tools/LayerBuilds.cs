@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
 using PatchStudio.Core;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
@@ -25,7 +24,7 @@ internal sealed class LayerBuilds(
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
     IObserver<BusyWork?> working,
     Action<string[]> problems,
-    Interaction<NoticeList, Unit> notice,
+    Notices notice,
     ModlistWatch watch,
     BuiltModFolder folder,
     Action built)
@@ -81,7 +80,7 @@ internal sealed class LayerBuilds(
             }
             if (outcome.Notice is { } left)
             {
-                await notice.Handle(left).ConfigureAwait(true);
+                await notice.TellAsync(left).ConfigureAwait(true);
             }
         }
         catch (OperationCanceledException)

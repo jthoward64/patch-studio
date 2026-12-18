@@ -14,7 +14,9 @@ namespace PatchStudio.ViewModels.Tools;
 /// <param name="builders">One for each kind of layer that is built, the first that builds a layer building it.</param>
 /// <param name="below">Asks about the layers below a run that need building.</param>
 /// <param name="running">Told of a run of builds, with the way to stop it; null once it is over.</param>
-internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList<ILayerBuilder> builders, Interaction<BuildBelow, bool?> below, IObserver<BusyWork?> running)
+/// <param name="notices">Holds what the builds of a run tell until it is over.</param>
+internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList<ILayerBuilder> builders, Interaction<BuildBelow, bool?> below, IObserver<BusyWork?> running,
+    Notices notices)
 {
     /// <summary>How the files of each enabled layer a program builds into the project's mod stand, by ID.</summary>
     /// <remarks>Reads files; not for the UI thread.</remarks>
@@ -56,8 +58,10 @@ internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList
     /// <summary>Builds a layer, asking first about the layers below it that need building.</summary>
     public async Task BuildAsync(string layer)
     {
+        await using var run = notices.Hold().ConfigureAwait(true);
         if (await ReadyAsync(layer).ConfigureAwait(true) && Find(layer) is { } found && Of(found) is { } builder)
         {
+            notices.Part(found.Name);
             await builder.BuildAsync(found, CancellationToken.None).ConfigureAwait(true);
         }
     }
@@ -105,6 +109,7 @@ internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList
     {
         using var cancel = new CancellationTokenSource();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
+        await using var run = notices.Hold().ConfigureAwait(true);
         running.OnNext(new BusyWork(Strings.BuildingLayers, null, stop));
         try
         {
@@ -112,6 +117,7 @@ internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList
             while (!cancel.IsCancellationRequested && await NeededAsync().ConfigureAwait(true) is { } now && now.FirstOrDefault(n => n.Unattended && !done.Contains(n.Id)) is { } next)
             {
                 done.Add(next.Id);
+                notices.Part(next.Name);
                 if (Find(next.Id) is { } layer && Of(layer) is { } builder)
                 {
                     await builder.BuildAsync(layer, cancel.Token).ConfigureAwait(true);

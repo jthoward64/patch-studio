@@ -9,6 +9,26 @@ SPDX-License-Identifier: GPL-3.0-only
         x:Class="PatchStudio.Views.Projects.NoticeListWindow"
         Width="640" Height="420"
         WindowStartupLocation="CenterOwner">
+  <Window.DataTemplates>
+    <DataTemplate x:DataType="vm:NoticeRow">
+      <StackPanel Spacing="2" Margin="0,0,0,4">
+        <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+        <SelectableTextBlock Classes="secondary" Text="{Binding Help}" TextWrapping="Wrap" IsVisible="{Binding Help, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Button Content="{x:Static res:Strings.NoticeOpenPage}" Click="OpenPage" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Expander Header="{x:Static res:Strings.NoticeDetails}" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+          <ItemsControl ItemsSource="{Binding Details}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,2" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Expander>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:NoticeLink">
+      <Button Content="{Binding Label}" Click="OpenSectionLink" />
+    </DataTemplate>
+  </Window.DataTemplates>
   <DockPanel Margin="{StaticResource DialogPadding}">
     <TextBlock x:Name="Intro" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8" />
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
@@ -16,25 +36,30 @@ SPDX-License-Identifier: GPL-3.0-only
       <Button Content="{x:Static res:Strings.ExportClose}" Click="Dismiss" IsDefault="True" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     </StackPanel>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-      <ItemsControl x:Name="List">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:NoticeRow">
-            <StackPanel Spacing="2" Margin="0,0,0,4">
-              <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-              <SelectableTextBlock Classes="secondary" Text="{Binding Help}" TextWrapping="Wrap" IsVisible="{Binding Help, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-              <Button Content="{x:Static res:Strings.NoticeOpenPage}" Click="OpenPage" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              <Expander Header="{x:Static res:Strings.NoticeDetails}" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"
-                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                <ItemsControl ItemsSource="{Binding Details}">
+      <StackPanel>
+        <ItemsControl x:Name="List" />
+        <ItemsControl x:Name="Sections">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:NoticeSection">
+              <StackPanel Margin="0,0,0,8">
+                <TextBlock Classes="heading" Text="{Binding Heading}" TextWrapping="Wrap" IsVisible="{Binding Heading, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <ItemsControl ItemsSource="{Binding Notices}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,2" /></DataTemplate>
+                    <DataTemplate x:DataType="vm:NoticeList">
+                      <StackPanel Spacing="4" Margin="0,0,0,8">
+                        <TextBlock Classes="cardtitle" Text="{Binding Title}" TextWrapping="Wrap" />
+                        <SelectableTextBlock Text="{Binding Intro}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Rows}" />
+                        <ContentControl Content="{Binding Link}" />
+                      </StackPanel>
+                    </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-              </Expander>
-            </StackPanel>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
     </ScrollViewer>
   </DockPanel>
 </Window>

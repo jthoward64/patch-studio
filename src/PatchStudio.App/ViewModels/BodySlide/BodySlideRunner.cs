@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Export;
@@ -31,7 +30,7 @@ internal sealed class BodySlideRunner(
     IObserver<BusyWork?> working,
     Action<string[]> problems,
     ModlistWatch watch,
-    Interaction<NoticeList, Unit> notice,
+    Notices notice,
     BuiltModFolder folder,
     Func<string> cache,
     Action built,
@@ -144,7 +143,7 @@ internal sealed class BodySlideRunner(
             ];
             if (lines.Length > 0)
             {
-                await notice.Handle(new NoticeList(Strings.BodySlideFailedTitle, Formats.Format(Formats.BodySlideFailedIntro, lines.Length, outcome.Built), lines)).ConfigureAwait(true);
+                await notice.TellAsync(new NoticeList(Strings.BodySlideFailedTitle, Formats.Format(Formats.BodySlideFailedIntro, lines.Length, outcome.Built), lines)).ConfigureAwait(true);
             }
         }
         catch (OperationCanceledException)

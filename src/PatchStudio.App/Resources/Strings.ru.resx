@@ -5826,6 +5826,12 @@
   <data name="BuildingLayers" xml:space="preserve">
     <value>Сборка слоёв…</value>
   </data>
+  <data name="BuildNoticesTitle" xml:space="preserve">
+    <value>Заметки о сборке</value>
+  </data>
+  <data name="BuildNoticesIntro" xml:space="preserve">
+    <value>Ниже под своими названиями перечислены слои, после которых есть что-то, о чём стоит знать.</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>Эти слои ниже не собраны или неактуальны. То, что запускается сейчас, прочитает их как есть.</value>
   </data>

@@ -58,6 +58,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly ChangeQueue _changes = new();
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
     private readonly BehaviorSubject<BusyWork?> _running = new(null);
+    private readonly Notices _notices;
     private readonly Func<MaleFemaleGender> _previewSex;
     private readonly ProjectQueries? _queries;
     private readonly RecipeRunner _recipes;
@@ -117,8 +118,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         CreateOutfits = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(CreateOutfitsAsync, canStart);
         AddToLootLists = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(AddToLootListsAsync, canStart);
         _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, (layer, step) => RerunIntoAsync(layer, step), _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems, FollowPluginsAsync);
-        _watch = new Tools.ModlistWatch(() => Session, () => modlist!.Open().Source, TakeAsync, ShowNotice);
-        ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, _watch, () => Session, () => _builders!.ReadyAsync(null));
+        _notices = new Notices(ShowNotice);
+        _watch = new Tools.ModlistWatch(() => Session, () => modlist!.Open().Source, TakeAsync, _notices);
+        ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, _notices, ShowProblems, _watch, () => Session, () => _builders!.ReadyAsync(null));
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
         _programs = new CustomPrograms.ProgramRunner(() => Session, ToolLayers, AskPrograms, () => Programs, ShowProblems);
@@ -128,8 +130,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         string[] applications = modlist?.Source is Core.Modlists.Sources.AmethystProfile amethyst ? [System.IO.Path.Combine(amethyst.StagingDirectory, "Applications")] : [];
         DynDolod = new(applications);
         _bodySlide = new BodySlide.BodySlideRunner(
-            () => Session, ChangeAsync, _working, ShowProblems, _watch, ShowNotice, BuiltMod, () => BodySlideCache, () => Layers!.Refresh(), ActivateAsync);
-        var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, ShowNotice, _watch, BuiltMod, () => Layers!.Refresh());
+            () => Session, ChangeAsync, _working, ShowProblems, _watch, _notices, BuiltMod, () => BodySlideCache, () => Layers!.Refresh(), ActivateAsync);
+        var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, _notices, _watch, BuiltMod, () => Layers!.Refresh());
         _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => BodySlideCache);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
         _lod = new DynDolod.LodRunners(
@@ -138,9 +140,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             new DynDolod.GrassRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads));
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
-        _builders = new Tools.LayerBuilders(() => Session, [_bodySlide, _pgPatcher, _pandora, _lod, _programs, new GeneratedBuilder(() => Session, _synthesis, _recipes)], AskBuildBelow, _running);
+        _builders = new Tools.LayerBuilders(() => Session, [_bodySlide, _pgPatcher, _pandora, _lod, _programs, new GeneratedBuilder(() => Session, _synthesis, _recipes)], AskBuildBelow, _running, _notices);
         BuildAll = ReactiveCommand.CreateFromTask(async () => { await _builders.BuildAllAsync().ConfigureAwait(true); }, canStart);
-        Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
+        Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), _notices);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
         ReplaceEverywhere = ReactiveCommand.CreateFromTask<RecordRowViewModel?>(Links.EverywhereAsync, canStart);
         ClearEditsIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ClearEditsAsync, canStart);
@@ -352,7 +354,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var now = session.Now;
         var missing = now.Replay.Problems.OfType<Core.Patching.RecordGone>().Count();
         var untargeted = now.Project.Layers.Count(l => session.Writers.All(w => w.Info.Id != l.Target));
-        await ShowNotice.Handle(new NoticeList(
+        await _notices.TellAsync(new NoticeList(
             Strings.RebindTitle, Formats.Format(Formats.RebindSummary, ModlistName, missing, untargeted), Rows: [])).ConfigureAwait(true);
     }
 
@@ -895,6 +897,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var change = LayerChange.Of(before, after, layer);
         var name = session.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Name ?? layer;
         var intro = filesChanged ? Formats.RerunKeepIntroFilesStay : Formats.RerunKeepIntro;
+        if (!change.None)
+        {
+            await _notices.ShowHeldAsync().ConfigureAwait(true);
+        }
         if (change.None || await AskRerunKeep.AskAsync(new Confirmation(
                 Strings.RerunKeepTitle, Formats.Format(intro, name, change.Gained.Count, change.Lost.Count, change.Changed.Count), Strings.RerunKeepConfirm))
             .ConfigureAwait(true))

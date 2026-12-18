@@ -15,7 +15,7 @@ namespace PatchStudio.ViewModels.Tools;
 /// <param name="now">Where the modlist's files are now.</param>
 /// <param name="take">Puts the session opened on the modlist read again in place of the project's, or closes it when it cannot.</param>
 /// <param name="notice">Tells the user.</param>
-internal sealed class ModlistWatch(Func<ProjectSession?> session, Func<DataSource> now, Func<ModlistSwitch, Task> take, Interaction<NoticeList, System.Reactive.Unit> notice)
+internal sealed class ModlistWatch(Func<ProjectSession?> session, Func<DataSource> now, Func<ModlistSwitch, Task> take, Notices notice)
 {
     /// <returns>Whether the run goes on: false when the modlist changed and cannot be used, the project left as it was.</returns>
     /// <param name="work">The run.</param>
@@ -43,7 +43,7 @@ internal sealed class ModlistWatch(Func<ProjectSession?> session, Func<DataSourc
             (told, usable) = (new NoticeList(Strings.ModlistRefusedTitle, Strings.ModlistRefusedIntro, [ProblemText.Of(e)]), false);
         }
         work.Say(null);
-        await notice.Handle(told).ConfigureAwait(true);
+        await notice.TellAsync(told).ConfigureAwait(true);
         return usable;
     }
 

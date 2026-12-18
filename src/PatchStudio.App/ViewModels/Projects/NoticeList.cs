@@ -3,8 +3,8 @@
 
 namespace PatchStudio.ViewModels.Projects;
 
-/// <summary>Rows to read once a piece of work is done, under a title and what they are.</summary>
-internal sealed record NoticeList(string Title, string Intro, IReadOnlyList<NoticeRow> Rows)
+/// <summary>Rows to read once a piece of work is done, under a title and what they are, then what each part of it left.</summary>
+internal sealed record NoticeList(string Title, string Intro, IReadOnlyList<NoticeRow> Rows, IReadOnlyList<NoticeSection>? Sections = null)
 {
     public NoticeLink? Link { get; init; }
 

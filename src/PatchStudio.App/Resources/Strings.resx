@@ -5880,6 +5880,12 @@
   <data name="BuildingLayers" xml:space="preserve">
     <value>Building layers…</value>
   </data>
+  <data name="BuildNoticesTitle" xml:space="preserve">
+    <value>Build Notes</value>
+  </data>
+  <data name="BuildNoticesIntro" xml:space="preserve">
+    <value>Each layer that left something to know about is below, under its name.</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>These layers below are not built or out of date. What runs now reads them as they are.</value>
   </data>

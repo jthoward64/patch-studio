@@ -607,6 +607,46 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     private string? LowestOutfits() => _session() is { } open ? open.Project.Enabled(open.LayerOrder).FirstOrDefault(l => l.Outfits is not null)?.Id : null;
 
+    /// <summary>The row of a layer, wherever it is in the tree; null when the project has no such layer.</summary>
+    public LayerRow? Row(string id) => Sections.SelectMany(Rows).FirstOrDefault(r => r.Id == id);
+
+    /// <summary>Opens a layer's settings with one setting focused.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="highlight">The anchor key of the setting to focus; the settings open with none focused when no setting carries it.</param>
+    /// <returns>False when the project has no such layer or the layer has no settings to open.</returns>
+    public async Task<bool> OpenSettingsAsync(string layer, string? highlight)
+    {
+        if (_session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { } found)
+        {
+            return false;
+        }
+        var opening = found switch
+        {
+            { Patching: not null } => _pgPatcher?.ChooseAsync(layer, highlight),
+            { Behaviors: not null } => _pandora?.ChooseAsync(layer, highlight),
+            _ => _lod?.Of(found)?.ChooseAsync(layer, highlight),
+        };
+        if (opening is null)
+        {
+            return false;
+        }
+        await opening.ConfigureAwait(true);
+        return true;
+    }
+
+    /// <summary>The command adding a layer of the tool.</summary>
+    public ReactiveCommand<Unit, Unit> AddTool(ToolKind tool) => tool switch
+    {
+        ToolKind.DynDolod => AddDynDolod,
+        ToolKind.GrassCache => AddGrass,
+        ToolKind.XLodGen => AddTerrain,
+        ToolKind.Pandora => AddPandora,
+        ToolKind.PgPatcher => AddPgPatcher,
+        ToolKind.BodySlide => AddBodySlide,
+        ToolKind.Custom => AddProgram,
+        _ => throw new ArgumentOutOfRangeException(nameof(tool), tool, null),
+    };
+
     private DynDolod.ILodRunner? LodOf(LayerRow row) => _lod?.Of(_session()?.Project.Layers.FirstOrDefault(l => l.Id == row.Id));
 
     private async Task BuildsAsync(ProjectSession session, IReadOnlyList<LayerRow> rows, CancellationToken cancel)

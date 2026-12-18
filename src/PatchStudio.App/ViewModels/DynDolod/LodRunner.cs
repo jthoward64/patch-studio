@@ -82,9 +82,9 @@ internal abstract class LodRunner<TSettings, TProgram>(
     }
 
     /// <inheritdoc/>
-    public async Task ChooseAsync(string layer)
+    public async Task ChooseAsync(string layer, string? highlight = null)
     {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } found && Of(found) is { } before && await ChosenAsync(layer, before, new SaveChoice(adding: false)).ConfigureAwait(true) is { } settings && !settings.Equals(before))
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } found && Of(found) is { } before && await ChosenAsync(layer, before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } settings && !settings.Equals(before))
         {
             await change((s, p) => s.Edit(project => Choose(project, layer, settings), p)).ConfigureAwait(true);
         }

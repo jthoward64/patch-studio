@@ -4758,6 +4758,9 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Apply</value>
   </data>
+  <data name="HealthFixGone" xml:space="preserve">
+    <value>This fix can no longer be carried out: what it names is no longer in the project or the modlist.</value>
+  </data>
   <data name="RecipeTypeGone" xml:space="preserve">
     <value>Recipes of type {0} cannot run: no installed patcher offers that type.</value>
   </data>

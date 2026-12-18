@@ -4707,6 +4707,9 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>適用(_A)</value>
   </data>
+  <data name="HealthFixGone" xml:space="preserve">
+    <value>この修正はもう実行できません: 対象がプロジェクトにもモッドリストにもありません。</value>
+  </data>
   <data name="RecipeTypeGone" xml:space="preserve">
     <value>種類 {0} のレシピを実行できません: その種類を提供するパッチャーがインストールされていません。</value>
   </data>

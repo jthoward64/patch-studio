@@ -4707,6 +4707,9 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Aplicar</value>
   </data>
+  <data name="HealthFixGone" xml:space="preserve">
+    <value>Esta corrección ya no se puede aplicar: lo que nombra ya no está en el proyecto ni en la lista de mods.</value>
+  </data>
   <data name="RecipeTypeGone" xml:space="preserve">
     <value>Las recetas de tipo {0} no se pueden ejecutar: ningún parcheador instalado ofrece ese tipo.</value>
   </data>

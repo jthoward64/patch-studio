@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-only
         xmlns:c="using:PatchStudio.Views.Controls"
         x:Class="PatchStudio.Views.PgPatcher.PgPatcherWindow"
         x:DataType="vm:PgPatcherViewModel"
+        c:SettingAnchor.Highlight="{Binding Saving.Highlight}"
         Title="{x:Static res:Strings.PgPatcherTitle}"
         Width="760" Height="500" MinWidth="560" MinHeight="380"
         WindowStartupLocation="CenterOwner">

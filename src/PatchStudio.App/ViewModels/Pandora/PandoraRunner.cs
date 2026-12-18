@@ -48,9 +48,11 @@ internal sealed class PandoraRunner(
     }
 
     /// <summary>Asks again which patches a layer applies.</summary>
-    public async Task ChooseAsync(string layer)
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="highlight">The anchor key of the setting to focus.</param>
+    public async Task ChooseAsync(string layer, string? highlight = null)
     {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Behaviors is { } before && await ChosenAsync(before, new SaveChoice(adding: false)).ConfigureAwait(true) is { } patching && patching != before)
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Behaviors is { } before && await ChosenAsync(before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } patching && patching != before)
         {
             await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, patching), p)).ConfigureAwait(true);
         }

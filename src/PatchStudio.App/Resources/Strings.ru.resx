@@ -4707,6 +4707,9 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Применить</value>
   </data>
+  <data name="HealthFixGone" xml:space="preserve">
+    <value>Это исправление больше нельзя выполнить: то, что оно называет, больше нет ни в проекте, ни в списке модов.</value>
+  </data>
   <data name="RecipeTypeGone" xml:space="preserve">
     <value>Рецепты типа {0} нельзя запустить: ни один установленный патчер не предлагает этот тип.</value>
   </data>

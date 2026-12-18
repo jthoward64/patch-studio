@@ -1,0 +1,63 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive;
+using System.Reactive.Linq;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Health;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.Health;
+
+/// <summary>Carries out the fix a health finding offers, in the open project.</summary>
+/// <param name="layers">The project's layers.</param>
+/// <param name="records">The project's record list; null when it has none.</param>
+/// <param name="runRecipesOn">Runs one Recipe type on given records.</param>
+/// <param name="problems">Shows why a fix cannot be carried out.</param>
+internal sealed class FindingActions(
+    LayersViewModel layers, Func<RecordListViewModel?> records, ReactiveCommand<(string Type, IReadOnlyList<FormKey> Records), Unit> runRecipesOn, Action<string[]> problems)
+{
+    /// <summary>Carries out the action, or says it can no longer be when what it names is gone.</summary>
+    public async Task CarryOutAsync(FindingAction action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        if (!await CarriedOutAsync(action).ConfigureAwait(true))
+        {
+            problems([Strings.HealthFixGone]);
+        }
+    }
+
+    private Task<bool> CarriedOutAsync(FindingAction action) => action switch
+    {
+        OpenRecord open => Task.FromResult(Opened(open)),
+        RerunLayer rerun => layers.Row(rerun.Layer) is { } row ? Ran(layers.Build, row) : Task.FromResult(false),
+        MoveLayer move => layers.CanDrop(move.Layer, move.Other)
+            ? Ran(layers.Drop, (move.Layer, move.Other, move.Above ? LayerDrop.Above : LayerDrop.Below))
+            : Task.FromResult(false),
+        OpenLayerSettings settings => layers.OpenSettingsAsync(settings.Layer, settings.Setting),
+        AddToolLayer add => Ran(layers.AddTool(add.Tool), Unit.Default),
+        RunRecipes run => Ran(runRecipesOn, (run.Type, run.Records)),
+    };
+
+    private bool Opened(OpenRecord open)
+    {
+        if (records() is not { } list || list.Kinds.FirstOrDefault(k => k.Name == open.RecordType) is not { } kind)
+        {
+            return false;
+        }
+        if (list.Kind != kind && list.Kind?.IsAll != true)
+        {
+            list.Kind = kind;
+        }
+        list.Reveal(kind, open.Record);
+        return true;
+    }
+
+    private static async Task<bool> Ran<T>(ReactiveCommand<T, Unit> command, T parameter)
+    {
+        await command.Execute(parameter).DefaultIfEmpty();
+        return true;
+    }
+}

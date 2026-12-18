@@ -8,8 +8,10 @@ SPDX-License-Identifier: GPL-3.0-only
         xmlns:tools="using:PatchStudio.Views.Tools"
         xmlns:toolsvm="using:PatchStudio.ViewModels.Tools"
         xmlns:vm="using:PatchStudio.ViewModels.DynDolod"
+        xmlns:c="using:PatchStudio.Views.Controls"
         x:Class="PatchStudio.Views.DynDolod.TerrainWindow"
         x:DataType="vm:TerrainViewModel"
+        c:SettingAnchor.Highlight="{Binding Saving.Highlight}"
         Title="{x:Static res:Strings.TerrainTitle}"
         Width="620" Height="520" MinWidth="480" MinHeight="400"
         WindowStartupLocation="CenterOwner">

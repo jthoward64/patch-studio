@@ -155,6 +155,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, ActivateAsync, _changed.Select(_ => Unit.Default), _builders, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
             canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs);
+        CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, ShowProblems).CarryOutAsync, canStart);
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -423,6 +424,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>As <see cref="RunRecipesFor"/>, on every record of each listed type the picked run type suggests for.</summary>
     public ReactiveCommand<Unit, Unit> RunRecipes { get; }
+
+    /// <summary>Carries out the fix a health finding offers.</summary>
+    public ReactiveCommand<Contract.Health.FindingAction, Unit> CarryOut { get; }
 
     /// <summary>Runs one Recipe type, by its ID, on the records alone into a new layer, as a health finding's fix asks.</summary>
     public ReactiveCommand<(string Type, IReadOnlyList<FormKey> Records), Unit> RunRecipesOn { get; }

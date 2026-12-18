@@ -11,7 +11,9 @@ internal interface ILodRunner
     Task<string?> AddAsync();
 
     /// <summary>Asks again for the settings of a layer.</summary>
-    Task ChooseAsync(string layer);
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="highlight">The anchor key of the setting to focus.</param>
+    Task ChooseAsync(string layer, string? highlight = null);
 
     /// <summary>Runs the program for a layer with no window shown.</summary>
     /// <param name="layer">The layer's ID.</param>

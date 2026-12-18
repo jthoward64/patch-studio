@@ -7,8 +7,10 @@ SPDX-License-Identifier: GPL-3.0-only
         xmlns:res="using:PatchStudio.Resources"
         xmlns:tools="using:PatchStudio.Views.Tools"
         xmlns:vm="using:PatchStudio.ViewModels.DynDolod"
+        xmlns:c="using:PatchStudio.Views.Controls"
         x:Class="PatchStudio.Views.DynDolod.GrassWindow"
         x:DataType="vm:GrassViewModel"
+        c:SettingAnchor.Highlight="{Binding Saving.Highlight}"
         Title="{x:Static res:Strings.GrassTitle}"
         Width="560" Height="480" MinWidth="440" MinHeight="360"
         WindowStartupLocation="CenterOwner">

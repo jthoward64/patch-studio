@@ -116,7 +116,7 @@ public sealed class PandoraRunnerTests
     });
 
     // a variable added to the game's main behavior
-    private static void Patch(SkyrimMo2 game, string code, string name, string variable)
+    internal static void Patch(SkyrimMo2 game, string code, string name, string variable)
     {
         game.Files("Moves", $"Pandora_Engine/mod/{code}/info.xml", $"<mod code=\"{code}\"><name>{name}</name><author>Me</author><site>s</site></mod>");
         game.Files("Moves", $"Pandora_Engine/mod/{code}/patches/0_master.xml", $"""

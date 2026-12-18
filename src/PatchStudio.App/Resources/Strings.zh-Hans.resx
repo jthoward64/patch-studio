@@ -4707,6 +4707,9 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>应用(_A)</value>
   </data>
+  <data name="HealthFixGone" xml:space="preserve">
+    <value>无法再执行此修复：它所指的内容已不在项目或模组列表中。</value>
+  </data>
   <data name="RecipeTypeGone" xml:space="preserve">
     <value>无法运行类型为 {0} 的配方：没有已安装的修补程序提供该类型。</value>
   </data>

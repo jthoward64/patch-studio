@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Health;
 using Shouldly;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Skyrim = Mutagen.Bethesda.Skyrim;
@@ -12,18 +13,21 @@ namespace PatchStudio.Patchers.Tests.Health;
 public sealed class HealthPatcherTests
 {
     [Fact]
-    public void LoadsAsABuiltPatcherAndOpensForBothGamesWithNothingButChecks()
+    public void LoadsAsABuiltPatcherAndOpensForBothGamesWithNothingButItsChecksWhichAreOkWithNoProject()
     {
         BuiltPatchers.Get("health").Manifest.Name.ShouldBe("Health Checks");
 
-        var skyrim = BuiltPatchers.Open("health", new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE)));
-        var fallout = BuiltPatchers.Open("health", new TestModlist(GameRelease.Fallout4, new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4)));
+        var skyrimModlist = new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE));
+        var falloutModlist = new TestModlist(GameRelease.Fallout4, new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4));
+        var skyrim = (BuiltPatchers.Open("health", skyrimModlist), skyrimModlist);
+        var fallout = (BuiltPatchers.Open("health", falloutModlist), falloutModlist);
 
-        foreach (var session in new[] { skyrim, fallout })
+        foreach (var (session, modlist) in new[] { skyrim, fallout })
         {
             session.Traits.ShouldBeEmpty();
             session.Recipes.ShouldBeEmpty();
-            session.HealthChecks.ShouldBeEmpty();
+            session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["patchers", "frameworks", "output", "layers", "rules", "records"]);
+            session.HealthChecks.ShouldAllBe(c => c.Live && c.Run(new HealthAsk(modlist, null)).Findings.Count == 0);
         }
     }
 }

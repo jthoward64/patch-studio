@@ -4764,6 +4764,48 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Apply</value>
   </data>
+  <data name="PanelHealth" xml:space="preserve">
+    <value>Health Checks</value>
+  </data>
+  <data name="HealthNoChecks" xml:space="preserve">
+    <value>No installed patcher has health checks.</value>
+  </data>
+  <data name="HealthNotRun" xml:space="preserve">
+    <value>Not run yet.</value>
+  </data>
+  <data name="HealthAcknowledge" xml:space="preserve">
+    <value>Acknowledge</value>
+  </data>
+  <data name="HealthAcknowledgeKind" xml:space="preserve">
+    <value>Acknowledge All Like This</value>
+  </data>
+  <data name="HealthAcknowledgeCheck" xml:space="preserve">
+    <value>Acknowledge Whole Check</value>
+  </data>
+  <data name="HealthUnacknowledge" xml:space="preserve">
+    <value>Unacknowledge</value>
+  </data>
+  <data name="HealthUnusedHeading" xml:space="preserve">
+    <value>Acknowledged but matching nothing now</value>
+  </data>
+  <data name="HealthForget" xml:space="preserve">
+    <value>Forget</value>
+  </data>
+  <data name="HealthUnusedCheck" xml:space="preserve">
+    <value>{0}: every finding</value>
+  </data>
+  <data name="HealthUnusedCode" xml:space="preserve">
+    <value>{0}: every finding of kind {1}</value>
+  </data>
+  <data name="HealthActionOpenRecord" xml:space="preserve">
+    <value>Open Record</value>
+  </data>
+  <data name="HealthActionMoveLayer" xml:space="preserve">
+    <value>Move Layer</value>
+  </data>
+  <data name="HealthActionOpenSettings" xml:space="preserve">
+    <value>Open Settings…</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>This fix can no longer be carried out: what it names is no longer in the project or the modlist.</value>
   </data>

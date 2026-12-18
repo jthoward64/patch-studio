@@ -30,6 +30,11 @@ public sealed class Acknowledged(IReadOnlyList<Acknowledgement> all, Func<Subjec
     /// <param name="finding">The finding.</param>
     public bool Covers(string check, Finding finding) => all.Any(a => Covers(a, check, finding));
 
+    /// <summary>The acknowledgements that cover the finding of the check: its own, its kind's and its check's.</summary>
+    /// <param name="check">The check's qualified name.</param>
+    /// <param name="finding">The finding.</param>
+    public IReadOnlyList<Acknowledgement> Covering(string check, Finding finding) => [.. all.Where(a => Covers(a, check, finding))];
+
     /// <summary>An acknowledgement of this finding alone, its subjects stamped as they are now.</summary>
     /// <param name="check">The check's qualified name.</param>
     /// <param name="finding">The finding.</param>

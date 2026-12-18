@@ -4713,6 +4713,48 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>適用(_A)</value>
   </data>
+  <data name="PanelHealth" xml:space="preserve">
+    <value>ヘルスチェック</value>
+  </data>
+  <data name="HealthNoChecks" xml:space="preserve">
+    <value>インストールされているパッチャーにヘルスチェックはありません。</value>
+  </data>
+  <data name="HealthNotRun" xml:space="preserve">
+    <value>まだ実行されていません。</value>
+  </data>
+  <data name="HealthAcknowledge" xml:space="preserve">
+    <value>確認済みにする</value>
+  </data>
+  <data name="HealthAcknowledgeKind" xml:space="preserve">
+    <value>同種をすべて確認済みにする</value>
+  </data>
+  <data name="HealthAcknowledgeCheck" xml:space="preserve">
+    <value>チェック全体を確認済みにする</value>
+  </data>
+  <data name="HealthUnacknowledge" xml:space="preserve">
+    <value>確認済みを解除</value>
+  </data>
+  <data name="HealthUnusedHeading" xml:space="preserve">
+    <value>確認済みだが現在どれにも該当しないもの</value>
+  </data>
+  <data name="HealthForget" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="HealthUnusedCheck" xml:space="preserve">
+    <value>{0}: すべての検出結果</value>
+  </data>
+  <data name="HealthUnusedCode" xml:space="preserve">
+    <value>{0}: 種類 {1} のすべての検出結果</value>
+  </data>
+  <data name="HealthActionOpenRecord" xml:space="preserve">
+    <value>レコードを開く</value>
+  </data>
+  <data name="HealthActionMoveLayer" xml:space="preserve">
+    <value>レイヤーを移動</value>
+  </data>
+  <data name="HealthActionOpenSettings" xml:space="preserve">
+    <value>設定を開く…</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>この修正はもう実行できません: 対象がプロジェクトにもモッドリストにもありません。</value>
   </data>

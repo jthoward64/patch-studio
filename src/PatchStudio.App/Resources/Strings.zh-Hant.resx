@@ -4713,6 +4713,48 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>套用(_A)</value>
   </data>
+  <data name="PanelHealth" xml:space="preserve">
+    <value>健康檢查</value>
+  </data>
+  <data name="HealthNoChecks" xml:space="preserve">
+    <value>已安裝的修補程式都沒有健康檢查。</value>
+  </data>
+  <data name="HealthNotRun" xml:space="preserve">
+    <value>尚未執行。</value>
+  </data>
+  <data name="HealthAcknowledge" xml:space="preserve">
+    <value>標記為已知曉</value>
+  </data>
+  <data name="HealthAcknowledgeKind" xml:space="preserve">
+    <value>將同類全部標記為已知曉</value>
+  </data>
+  <data name="HealthAcknowledgeCheck" xml:space="preserve">
+    <value>將整項檢查標記為已知曉</value>
+  </data>
+  <data name="HealthUnacknowledge" xml:space="preserve">
+    <value>取消已知曉</value>
+  </data>
+  <data name="HealthUnusedHeading" xml:space="preserve">
+    <value>已標記但現在不符合任何內容</value>
+  </data>
+  <data name="HealthForget" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="HealthUnusedCheck" xml:space="preserve">
+    <value>{0}：所有發現</value>
+  </data>
+  <data name="HealthUnusedCode" xml:space="preserve">
+    <value>{0}：所有 {1} 類發現</value>
+  </data>
+  <data name="HealthActionOpenRecord" xml:space="preserve">
+    <value>開啟記錄</value>
+  </data>
+  <data name="HealthActionMoveLayer" xml:space="preserve">
+    <value>移動圖層</value>
+  </data>
+  <data name="HealthActionOpenSettings" xml:space="preserve">
+    <value>開啟設定…</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>無法再執行此修正：它所指的內容已不在專案或模組清單中。</value>
   </data>

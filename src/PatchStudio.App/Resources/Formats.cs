@@ -392,6 +392,10 @@ internal static class Formats
     public static readonly CompositeFormat LayerOfferNew = CompositeFormat.Parse(Strings.LayerOfferNew);
     public static readonly CompositeFormat ProblemRecordGone = CompositeFormat.Parse(Strings.ProblemRecordGone);
     public static readonly CompositeFormat ProblemCannotCreate = CompositeFormat.Parse(Strings.ProblemCannotCreate);
+    public static readonly CompositeFormat HealthUnusedCheck = CompositeFormat.Parse(Strings.HealthUnusedCheck);
+
+    public static readonly CompositeFormat HealthUnusedCode = CompositeFormat.Parse(Strings.HealthUnusedCode);
+
     public static readonly CompositeFormat RecipeTypeGone = CompositeFormat.Parse(Strings.RecipeTypeGone);
 
     public static readonly CompositeFormat RerunGeneratorGone = CompositeFormat.Parse(Strings.RerunGeneratorGone);

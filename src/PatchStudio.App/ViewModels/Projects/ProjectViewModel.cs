@@ -7,6 +7,7 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
@@ -156,6 +157,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
             canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs);
         CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, ShowProblems).CarryOutAsync, canStart);
+        Health = new Health.HealthViewModel(
+            this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask());
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -425,6 +428,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>As <see cref="RunRecipesFor"/>, on every record of each listed type the picked run type suggests for.</summary>
     public ReactiveCommand<Unit, Unit> RunRecipes { get; }
 
+    /// <summary>The Health Checks panel.</summary>
+    public Health.HealthViewModel Health { get; }
+
     /// <summary>Carries out the fix a health finding offers.</summary>
     public ReactiveCommand<Contract.Health.FindingAction, Unit> CarryOut { get; }
 
@@ -678,6 +684,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _leftOff.Dispose();
         _disposed = true;
         _subscriptions.Dispose();
+        Health.Dispose();
         _hearing.Dispose();
         _changed.Dispose();
         _rebuilt.Dispose();

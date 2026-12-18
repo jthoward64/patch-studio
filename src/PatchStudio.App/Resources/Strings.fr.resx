@@ -4713,6 +4713,48 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Appliquer</value>
   </data>
+  <data name="PanelHealth" xml:space="preserve">
+    <value>Vérifications de l'état</value>
+  </data>
+  <data name="HealthNoChecks" xml:space="preserve">
+    <value>Aucun patcheur installé n'a de vérifications de l'état.</value>
+  </data>
+  <data name="HealthNotRun" xml:space="preserve">
+    <value>Pas encore exécutée.</value>
+  </data>
+  <data name="HealthAcknowledge" xml:space="preserve">
+    <value>Marquer comme vu</value>
+  </data>
+  <data name="HealthAcknowledgeKind" xml:space="preserve">
+    <value>Marquer tous les semblables comme vus</value>
+  </data>
+  <data name="HealthAcknowledgeCheck" xml:space="preserve">
+    <value>Marquer toute la vérification comme vue</value>
+  </data>
+  <data name="HealthUnacknowledge" xml:space="preserve">
+    <value>Ne plus marquer comme vu</value>
+  </data>
+  <data name="HealthUnusedHeading" xml:space="preserve">
+    <value>Marqués comme vus mais ne correspondant plus à rien</value>
+  </data>
+  <data name="HealthForget" xml:space="preserve">
+    <value>Oublier</value>
+  </data>
+  <data name="HealthUnusedCheck" xml:space="preserve">
+    <value>{0} : tous les résultats</value>
+  </data>
+  <data name="HealthUnusedCode" xml:space="preserve">
+    <value>{0} : tous les résultats de type {1}</value>
+  </data>
+  <data name="HealthActionOpenRecord" xml:space="preserve">
+    <value>Ouvrir l'enregistrement</value>
+  </data>
+  <data name="HealthActionMoveLayer" xml:space="preserve">
+    <value>Déplacer le calque</value>
+  </data>
+  <data name="HealthActionOpenSettings" xml:space="preserve">
+    <value>Ouvrir les paramètres…</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>Cette correction ne peut plus être appliquée : ce qu'elle désigne n'est plus dans le projet ni dans la liste de mods.</value>
   </data>

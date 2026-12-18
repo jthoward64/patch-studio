@@ -4713,6 +4713,48 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Применить</value>
   </data>
+  <data name="PanelHealth" xml:space="preserve">
+    <value>Проверки состояния</value>
+  </data>
+  <data name="HealthNoChecks" xml:space="preserve">
+    <value>Ни у одного установленного патчера нет проверок состояния.</value>
+  </data>
+  <data name="HealthNotRun" xml:space="preserve">
+    <value>Ещё не запускалась.</value>
+  </data>
+  <data name="HealthAcknowledge" xml:space="preserve">
+    <value>Отметить как просмотренное</value>
+  </data>
+  <data name="HealthAcknowledgeKind" xml:space="preserve">
+    <value>Отметить все похожие как просмотренные</value>
+  </data>
+  <data name="HealthAcknowledgeCheck" xml:space="preserve">
+    <value>Отметить всю проверку как просмотренную</value>
+  </data>
+  <data name="HealthUnacknowledge" xml:space="preserve">
+    <value>Снять отметку</value>
+  </data>
+  <data name="HealthUnusedHeading" xml:space="preserve">
+    <value>Отмечено, но сейчас ничему не соответствует</value>
+  </data>
+  <data name="HealthForget" xml:space="preserve">
+    <value>Забыть</value>
+  </data>
+  <data name="HealthUnusedCheck" xml:space="preserve">
+    <value>{0}: все находки</value>
+  </data>
+  <data name="HealthUnusedCode" xml:space="preserve">
+    <value>{0}: все находки типа {1}</value>
+  </data>
+  <data name="HealthActionOpenRecord" xml:space="preserve">
+    <value>Открыть запись</value>
+  </data>
+  <data name="HealthActionMoveLayer" xml:space="preserve">
+    <value>Переместить слой</value>
+  </data>
+  <data name="HealthActionOpenSettings" xml:space="preserve">
+    <value>Открыть настройки…</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>Это исправление больше нельзя выполнить: то, что оно называет, больше нет ни в проекте, ни в списке модов.</value>
   </data>

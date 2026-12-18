@@ -45,6 +45,7 @@ public sealed class ProblemTextTests
         new RuleReadsDifferently(3, Kid, [new EffectHasKeyword(new KeywordForm(Guild))], [new DefinedIn("Dawnguard.esm", TextCase.Exact)]),
         new TraitMissing("sakr:Heavy"), new LayerCannotExpress("Keywords", Kid, [new Edit(Sword, new SetName("Blade"))]), new LayerSupersedes("SkyPatcher", [new Superseded(SupersededKind.File, "SKSE/Plugins/SkyPatcher/armor/a.ini", SupersededReason.Imported) { Mod = "Tweaks" }], 3), new WrittenFilesDiffer("Keywords", ["a_KID.ini"]), new GeneratedKeepsType("Run", Kid),
         new PluginsAfterProject(ModKey.FromFileName("Armor Patch.esp"), [ModKey.FromFileName("Later.esp")]), new RecordGone(Sword), new RuleWithoutTargets(), new CannotCreate(Sword, "PS_Den", "Location"),
+        new FrameworkLinesUnread("SPID", ["line 3: no such form", "line 9: bad filter"], ["a_DISTR.ini"]), new PatcherNotOpened("Kid", new Failed("Access denied")),
         .. Enum.GetValues<CarriedKind>().Select(k => new Carried("Armor", new CarriedChange(k, "Weight"), 2)),
     ];
 

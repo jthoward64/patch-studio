@@ -10,7 +10,7 @@ public interface IProjectView
     IReadOnlyList<ProjectLayer> Layers { get; }
 
     /// <summary>What is wrong with the project as it stands, such as Edits its layers' formats cannot express or plugins loading after its own.</summary>
-    IReadOnlyList<Problem> Problems { get; }
+    IReadOnlyList<ProjectProblem> Problems { get; }
 
     /// <summary>Whether a generated layer is stale, and why.</summary>
     /// <param name="layer">The layer's ID.</param>

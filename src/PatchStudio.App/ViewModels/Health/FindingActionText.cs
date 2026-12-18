@@ -16,5 +16,6 @@ internal static class FindingActionText
         OpenLayerSettings => Strings.HealthActionOpenSettings,
         AddToolLayer => Strings.LayersAdd,
         RunRecipes => Strings.RecordsRunRecipes,
+        RemoveRule => Strings.ProblemsRemoveRule,
     };
 }

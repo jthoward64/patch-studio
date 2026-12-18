@@ -5,7 +5,6 @@ using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Contract;
-using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
@@ -124,10 +123,8 @@ public sealed class DialogScreenshots
     {
         Shots.Folder();
         await Show(new ProblemsWindow(new FakeProblems(
-            new ProblemRowViewModel("Armory.esp: Steel Plate Armor has no model for women"),
-            new ProblemRowViewModel(
-                "Record 00521B:Skyrim.esm: no longer in the modlist, so the project's changes to it are skipped", new Rule(new FormIs(default), [], new RuleSource("SKSE/Plugins/SkyPatcher/npc/Armory.ini", 33)),
-                "SKSE/Plugins/SkyPatcher/npc/Armory.ini:33", "filterByNpcs=Skyrim.esm|0300521B:outfitDefault=Armory.esp|009CD", "/data/Armory.ini"))), $"problems-{theme}", theme).ConfigureAwait(true);
+            "Armory.esp: Steel Plate Armor has no model for women",
+            "Records Matched: the Recipe could not read meshes/armor/bikini.nif")), $"problems-{theme}", theme).ConfigureAwait(true);
         await Show(new RecipeRunResultWindow(new RecipeRunResult(
                 "Apply Suggestions", [new RecipeRunCount("Armor", 9, 12), new RecipeRunCount("Outfit", 2, 4)], 0,
                 ["Steel Plate Fur Bikini: Warm and Cold clash, so neither was applied", "Noble Rags: Rich and Poor clash, so neither was applied"],

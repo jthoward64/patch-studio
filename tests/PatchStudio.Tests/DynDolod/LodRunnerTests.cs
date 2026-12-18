@@ -64,7 +64,7 @@ public sealed class LodRunnerTests
             context.SetOutput(System.Reactive.Unit.Default);
         });
         LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsDynDolod);
-        Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found()?.Build}; {string.Join("; ", project.Problems.Select(p => p.Text))}");
+        Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found()?.Build}; {string.Join("; ", project.Problems)}");
         LodSettings Settings() => project.Session!.Project.Layers.Single(l => l.Lod is not null).Lod!;
 
         await project.Layers.AddDynDolod.Execute().ToTask().ConfigureAwait(true);
@@ -113,7 +113,7 @@ public sealed class LodRunnerTests
         project.Problems.ShouldBeEmpty();
         game.Tree.File("die", "");
         await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
-        project.Problems.Select(p => p.Text).ShouldContain(t => t.Contains("no large references", StringComparison.Ordinal));
+        project.Problems.ShouldContain(t => t.Contains("no large references", StringComparison.Ordinal));
     });
 
     [Fact]

@@ -230,7 +230,7 @@ public sealed class ProjectSession
     public IReadOnlyList<PatcherManifest> RuleSources => _history.State.Frameworks.RuleSources;
 
     /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
-    public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems => _history.State.Frameworks.BaselineProblems;
+    public IReadOnlyList<FrameworkLinesUnread> BaselineProblems => _history.State.Frameworks.BaselineProblems;
 
     /// <summary>The runtime frameworks the editor runs, by name, in the order they patch.</summary>
     public IReadOnlyList<string> Frameworks => _history.State.Frameworks.Names;
@@ -609,8 +609,9 @@ public sealed class ProjectSession
     /// <param name="target">The new target's writer ID.</param>
     public ReplayResult Retype(IReadOnlyCollection<string> layers, string target) => _history.Retype(layers, target);
 
-    /// <summary>Each enabled layer whose writer cannot express all it makes; the export leaves those Edits out.</summary>
-    public IReadOnlyList<Problem> LayerProblems => _history.LayerProblems(_history.State);
+    /// <summary>What is wrong with the enabled layers, each with its layer's ID: what they stand in for that is still active, frameworks that
+    /// failed to write them, files written unreported, and Edits their writers cannot express, which the export leaves out.</summary>
+    public IReadOnlyList<(string Layer, Problem Problem)> LayerProblems => _history.LayerProblems(_history.State);
 
     /// <summary>Takes back the places in its plugins of forms the project no longer has, in any layer, so new forms may take them.</summary>
     public void ReclaimRetiredIds() => _history.Keep(project =>
@@ -688,11 +689,6 @@ public sealed class ProjectSession
     /// <summary>The installed files the section's framework reads before the project's own and those it reads after; none for one no framework reads.</summary>
     public (IReadOnlyList<Import.RuleFile> Below, IReadOnlyList<Import.RuleFile> Above) InstalledAround(LayerSection section) =>
         section.Patcher is { } patcher ? Patching.LayerSections.Around(RuleFiles(patcher), _history.State.Frameworks.Layers.FilesOf(section.Target)) : ([], []);
-
-    /// <summary>What is wrong with the project as it stands: where its output is installed, what its layers cannot express and what a replay
-    /// of it could not do.</summary>
-    /// <param name="replay">The replay.</param>
-    public IReadOnlyList<Problem> StandingProblems(ReplayResult replay) => [.. OutputProblems, .. LayerProblems, .. (replay ?? throw new ArgumentNullException(nameof(replay))).Problems];
 
     /// <summary>What is wrong with where the project's output is installed: plugins loading after its plugin.</summary>
     public IReadOnlyList<Problem> OutputProblems => Installed is { After.Count: > 0 } installed ? [new PluginsAfterProject(installed.Plugins[0], installed.After)] : [];

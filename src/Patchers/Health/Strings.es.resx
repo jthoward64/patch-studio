@@ -15,4 +15,79 @@
   <data name="PatcherName" xml:space="preserve">
     <value>Comprobaciones de estado</value>
   </data>
+  <data name="CheckPatchersName" xml:space="preserve">
+    <value>Parcheadores</value>
+  </data>
+  <data name="CheckPatchersDescription" xml:space="preserve">
+    <value>Todos los parcheadores instalados se abren con la lista de mods</value>
+  </data>
+  <data name="CheckPatchersOk" xml:space="preserve">
+    <value>Se abrieron todos los parcheadores.</value>
+  </data>
+  <data name="CheckPatchersFound" xml:space="preserve">
+    <value>Algunos parcheadores no se abrieron.</value>
+  </data>
+  <data name="CheckFrameworksName" xml:space="preserve">
+    <value>Reglas instaladas</value>
+  </data>
+  <data name="CheckFrameworksDescription" xml:space="preserve">
+    <value>Líneas de reglas instaladas que un framework no puede reproducir y que omite</value>
+  </data>
+  <data name="CheckFrameworksOk" xml:space="preserve">
+    <value>Se leen todas las líneas de reglas instaladas.</value>
+  </data>
+  <data name="CheckFrameworksFound" xml:space="preserve">
+    <value>Algunas líneas de reglas instaladas no se pueden reproducir.</value>
+  </data>
+  <data name="CheckOutputName" xml:space="preserve">
+    <value>Orden de carga de la salida</value>
+  </data>
+  <data name="CheckOutputDescription" xml:space="preserve">
+    <value>Plugins que cargan después del propio del proyecto y pueden deshacer sus cambios</value>
+  </data>
+  <data name="CheckOutputOk" xml:space="preserve">
+    <value>Nada carga después de la salida del proyecto.</value>
+  </data>
+  <data name="CheckOutputFound" xml:space="preserve">
+    <value>Hay plugins que cargan después de la salida del proyecto.</value>
+  </data>
+  <data name="CheckLayersName" xml:space="preserve">
+    <value>Capas</value>
+  </data>
+  <data name="CheckLayersDescription" xml:space="preserve">
+    <value>Lo que las capas sustituyen y sigue activo, y lo que no pueden escribir</value>
+  </data>
+  <data name="CheckLayersOk" xml:space="preserve">
+    <value>Todas las capas escriben como deben.</value>
+  </data>
+  <data name="CheckLayersFound" xml:space="preserve">
+    <value>Conviene revisar algunas capas.</value>
+  </data>
+  <data name="CheckRulesName" xml:space="preserve">
+    <value>Reglas</value>
+  </data>
+  <data name="CheckRulesDescription" xml:space="preserve">
+    <value>Reglas que alcanzan registros que la lista de mods ya no tiene, o ninguno</value>
+  </data>
+  <data name="CheckRulesOk" xml:space="preserve">
+    <value>Todas las reglas alcanzan sus registros.</value>
+  </data>
+  <data name="CheckRulesFound" xml:space="preserve">
+    <value>Algunas reglas no alcanzan nada o alcanzan registros que ya no están.</value>
+  </data>
+  <data name="CheckRecordsName" xml:space="preserve">
+    <value>Registros</value>
+  </data>
+  <data name="CheckRecordsDescription" xml:space="preserve">
+    <value>Registros que el proyecto crea o necesita y no puede</value>
+  </data>
+  <data name="CheckRecordsOk" xml:space="preserve">
+    <value>Todos los registros que crea el proyecto están en orden.</value>
+  </data>
+  <data name="CheckRecordsFound" xml:space="preserve">
+    <value>Conviene revisar algunos registros.</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>No hay ningún proyecto abierto.</value>
+  </data>
 </root>

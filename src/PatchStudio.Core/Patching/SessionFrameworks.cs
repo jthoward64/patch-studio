@@ -117,8 +117,11 @@ internal sealed class SessionFrameworks
         [.. Patchers.Sessions.Where(s => Untrusted.Run(() => s.Session.HasRuntimeLayers).TryGet(out var has, out _) && has).Select(s => s.Patcher)];
 
     /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
-    public IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> BaselineProblems =>
-        [.. Patchers.RuntimeLayers.Select(l => (Layer: l.Info.Name, Problems: ProblemsOf(l))).Where(p => p.Problems.Count > 0)];
+    public IReadOnlyList<FrameworkLinesUnread> BaselineProblems =>
+    [
+        .. Patchers.RuntimeLayers.Select(l => (Layer: l, Lines: ProblemsOf(l))).Where(p => p.Lines.Count > 0)
+            .Select(p => new FrameworkLinesUnread(p.Layer.Info.Name, p.Lines, [.. (Untrusted.Try(() => p.Layer.ProblemFiles) ?? new HashSet<string>()).Order(StringComparer.Ordinal)])),
+    ];
 
     /// <summary>The runtime frameworks run, by name, in the order they patch.</summary>
     public IReadOnlyList<string> Names => [.. Runtime.Layers.Select(l => l.Info.Name)];

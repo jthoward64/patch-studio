@@ -1177,7 +1177,7 @@ public sealed class ProjectSessionTests
         failure.Patcher.Id.ShouldBe("bad");
         failure.Error.ShouldBe(new Failed("unreadable 1"));
         session.Frameworks.ShouldBe(["Fine.dll"]);
-        session.BaselineProblems.Select(p => (p.Layer, string.Join("|", p.Problems))).ShouldBe([("Fine.dll", "a line it cannot reproduce")]);
+        session.BaselineProblems.Select(p => (p.Framework, string.Join("|", p.Lines))).ShouldBe([("Fine.dll", "a line it cannot reproduce")]);
         asked.ShouldBe(1);
     }
 

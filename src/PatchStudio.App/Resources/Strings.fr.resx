@@ -4776,6 +4776,15 @@
   <data name="HealthLevelProblem" xml:space="preserve">
     <value>Quelque chose ne va pas</value>
   </data>
+  <data name="HealthCopyList" xml:space="preserve">
+    <value>Copier la liste</value>
+  </data>
+  <data name="HealthShowAll" xml:space="preserve">
+    <value>Tout afficher</value>
+  </data>
+  <data name="HealthOnlyLayer" xml:space="preserve">
+    <value>Résultats concernant le calque {0}</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>Cette correction ne peut plus être appliquée : ce qu'elle désigne n'est plus dans le projet ni dans la liste de mods.</value>
   </data>

@@ -35,7 +35,7 @@ public sealed class RunRecipesEverywhereTests
 
         shown.ShouldNotBeNull();
         (shown.Types.Single(t => t.Id == "a:armor").Records, shown.Types.Single(t => t.Id == "a:weapons").Records).ShouldBe((3, 1));
-        await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         fixture.TakeAsked().ShouldBe([fixture.Plain, fixture.Other, made], ignoreOrder: true);
         session.Active!.Run.ShouldNotBeNull().AllRecords.ShouldBeTrue();
         foreach (var armor in new[] { fixture.Plain, fixture.Other, made })
@@ -79,7 +79,7 @@ public sealed class RunRecipesEverywhereTests
 
         project.Session.ShouldNotBeSameAs(session);
         session = project.Session!;
-        await Ui.Until(() => session.Replay.Traits.ContainsKey(made), "the new armor marked", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        await Ui.Until(() => session.Replay.Traits.ContainsKey(made), "the new armor marked", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         fixture.TakeAsked().ShouldBe([fixture.Plain, fixture.Other, made], ignoreOrder: true);
         session.Replay.Traits[fixture.Plain].Keys.ShouldBe(["a:marked"]);
         var rerun = session.Project.Layers.Single(l => l.Id == layer);

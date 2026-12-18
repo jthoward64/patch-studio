@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Health;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Export;
@@ -46,7 +47,7 @@ public sealed class SessionProjectViewTests
             new ProjectLayer("off", "Off", EspWriter.Id, Enabled: false),
             new ProjectLayer("b", "BodySlide", EspWriter.Id, Enabled: true, GeneratorKind.Tool, ToolKind.BodySlide),
         ]);
-        view.Problems.ShouldBe([new RecordGone(Gone) { Rule = rule }]);
+        view.Problems.ShouldBe([new ProjectProblem(ProblemArea.Rules, new Finding(HealthLevel.Warning, nameof(RecordGone), new RecordGone(Gone) { Rule = rule }, [], new Contract.Health.RemoveRule(rule)))]);
         view.Layers.Select(l => view.StalenessOf(l.Id).Stale).ShouldAllBe(stale => !stale);
 
         session.AddLayer(id => new RulesLayer(id, "Added", EspWriter.Id));

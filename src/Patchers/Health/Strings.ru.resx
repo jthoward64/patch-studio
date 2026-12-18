@@ -15,4 +15,79 @@
   <data name="PatcherName" xml:space="preserve">
     <value>Проверки состояния</value>
   </data>
+  <data name="CheckPatchersName" xml:space="preserve">
+    <value>Патчеры</value>
+  </data>
+  <data name="CheckPatchersDescription" xml:space="preserve">
+    <value>Каждый установленный патчер открывается на списке модов</value>
+  </data>
+  <data name="CheckPatchersOk" xml:space="preserve">
+    <value>Все патчеры открылись.</value>
+  </data>
+  <data name="CheckPatchersFound" xml:space="preserve">
+    <value>Некоторые патчеры не открылись.</value>
+  </data>
+  <data name="CheckFrameworksName" xml:space="preserve">
+    <value>Установленные правила</value>
+  </data>
+  <data name="CheckFrameworksDescription" xml:space="preserve">
+    <value>Строки установленных правил, которые фреймворк не может воспроизвести и пропускает</value>
+  </data>
+  <data name="CheckFrameworksOk" xml:space="preserve">
+    <value>Все строки установленных правил читаются.</value>
+  </data>
+  <data name="CheckFrameworksFound" xml:space="preserve">
+    <value>Некоторые строки установленных правил нельзя воспроизвести.</value>
+  </data>
+  <data name="CheckOutputName" xml:space="preserve">
+    <value>Порядок загрузки вывода</value>
+  </data>
+  <data name="CheckOutputDescription" xml:space="preserve">
+    <value>Плагины, загружаемые после плагина проекта, которые могут отменить его изменения</value>
+  </data>
+  <data name="CheckOutputOk" xml:space="preserve">
+    <value>После вывода проекта ничего не загружается.</value>
+  </data>
+  <data name="CheckOutputFound" xml:space="preserve">
+    <value>После вывода проекта загружаются плагины.</value>
+  </data>
+  <data name="CheckLayersName" xml:space="preserve">
+    <value>Слои</value>
+  </data>
+  <data name="CheckLayersDescription" xml:space="preserve">
+    <value>То, что слои заменяют и что ещё активно, и то, что они не могут записать</value>
+  </data>
+  <data name="CheckLayersOk" xml:space="preserve">
+    <value>Каждый слой записывается как надо.</value>
+  </data>
+  <data name="CheckLayersFound" xml:space="preserve">
+    <value>Некоторые слои стоит проверить.</value>
+  </data>
+  <data name="CheckRulesName" xml:space="preserve">
+    <value>Правила</value>
+  </data>
+  <data name="CheckRulesDescription" xml:space="preserve">
+    <value>Правила, затрагивающие записи, которых больше нет в списке модов, или никакие</value>
+  </data>
+  <data name="CheckRulesOk" xml:space="preserve">
+    <value>Каждое правило затрагивает свои записи.</value>
+  </data>
+  <data name="CheckRulesFound" xml:space="preserve">
+    <value>Некоторые правила ничего не затрагивают или затрагивают исчезнувшие записи.</value>
+  </data>
+  <data name="CheckRecordsName" xml:space="preserve">
+    <value>Записи</value>
+  </data>
+  <data name="CheckRecordsDescription" xml:space="preserve">
+    <value>Записи, которые проект создаёт или требует, но не может</value>
+  </data>
+  <data name="CheckRecordsOk" xml:space="preserve">
+    <value>Все записи, создаваемые проектом, в порядке.</value>
+  </data>
+  <data name="CheckRecordsFound" xml:space="preserve">
+    <value>Некоторые записи стоит проверить.</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>Ни один проект не открыт.</value>
+  </data>
 </root>

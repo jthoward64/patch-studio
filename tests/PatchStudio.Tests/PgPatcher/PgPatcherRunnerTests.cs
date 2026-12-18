@@ -45,7 +45,7 @@ public sealed class PgPatcherRunnerTests
         });
         LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsPgPatcher);
         LayerRow Row() => Found()!;
-        Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found()?.Build}; {string.Join("; ", project.Problems.Select(p => p.Text))}");
+        Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found()?.Build}; {string.Join("; ", project.Problems)}");
 
         await project.Layers.AddPgPatcher.Execute().ToTask().ConfigureAwait(true);
         await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
@@ -64,7 +64,7 @@ public sealed class PgPatcherRunnerTests
         Row().Build!.Reasons.ShouldBe(Strings.PgPatcherSettingsChanged);
         game.Tree.File("refuse", "");
         await project.Layers.Build.Execute(Row()).ToTask().ConfigureAwait(true);
-        project.Problems.Select(p => p.Text).ShouldContain(t => t.Contains("no good", StringComparison.Ordinal));
+        project.Problems.ShouldContain(t => t.Contains("no good", StringComparison.Ordinal));
         File.Delete(game.Tree.Path("refuse"));
 
         await project.Layers.Build.Execute(Row()).ToTask().ConfigureAwait(true);

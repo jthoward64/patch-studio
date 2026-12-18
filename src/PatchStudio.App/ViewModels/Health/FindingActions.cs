@@ -15,9 +15,14 @@ namespace PatchStudio.ViewModels.Health;
 /// <param name="layers">The project's layers.</param>
 /// <param name="records">The project's record list; null when it has none.</param>
 /// <param name="runRecipesOn">Runs one Recipe type on given records.</param>
+/// <param name="act">Takes steps on the project, as one undo step.</param>
 /// <param name="problems">Shows why a fix cannot be carried out.</param>
 internal sealed class FindingActions(
-    LayersViewModel layers, Func<RecordListViewModel?> records, ReactiveCommand<(string Type, IReadOnlyList<FormKey> Records), Unit> runRecipesOn, Action<string[]> problems)
+    LayersViewModel layers,
+    Func<RecordListViewModel?> records,
+    ReactiveCommand<(string Type, IReadOnlyList<FormKey> Records), Unit> runRecipesOn,
+    ReactiveCommand<IReadOnlyList<Core.Projects.ProjectAction>, Unit> act,
+    Action<string[]> problems)
 {
     /// <summary>Carries out the action, or says it can no longer be when what it names is gone.</summary>
     public async Task CarryOutAsync(FindingAction action)
@@ -39,6 +44,7 @@ internal sealed class FindingActions(
         OpenLayerSettings settings => layers.OpenSettingsAsync(settings.Layer, settings.Setting),
         AddToolLayer add => Ran(layers.AddTool(add.Tool), Unit.Default),
         RunRecipes run => Ran(runRecipesOn, (run.Type, run.Records)),
+        RemoveRule remove => Ran(act, [new Core.Projects.RemoveRule(remove.Rule)]),
     };
 
     private bool Opened(OpenRecord open)

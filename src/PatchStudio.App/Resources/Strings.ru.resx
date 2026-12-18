@@ -4776,6 +4776,15 @@
   <data name="HealthLevelProblem" xml:space="preserve">
     <value>Что-то не так</value>
   </data>
+  <data name="HealthCopyList" xml:space="preserve">
+    <value>Копировать список</value>
+  </data>
+  <data name="HealthShowAll" xml:space="preserve">
+    <value>Показать все</value>
+  </data>
+  <data name="HealthOnlyLayer" xml:space="preserve">
+    <value>Находки по слою {0}</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>Это исправление больше нельзя выполнить: то, что оно называет, больше нет ни в проекте, ни в списке модов.</value>
   </data>

@@ -15,4 +15,79 @@
   <data name="PatcherName" xml:space="preserve">
     <value>ヘルスチェック</value>
   </data>
+  <data name="CheckPatchersName" xml:space="preserve">
+    <value>パッチャー</value>
+  </data>
+  <data name="CheckPatchersDescription" xml:space="preserve">
+    <value>インストール済みのパッチャーがすべて Mod リストで開くか</value>
+  </data>
+  <data name="CheckPatchersOk" xml:space="preserve">
+    <value>すべてのパッチャーが開きました。</value>
+  </data>
+  <data name="CheckPatchersFound" xml:space="preserve">
+    <value>一部のパッチャーが開けませんでした。</value>
+  </data>
+  <data name="CheckFrameworksName" xml:space="preserve">
+    <value>インストール済みルール</value>
+  </data>
+  <data name="CheckFrameworksDescription" xml:space="preserve">
+    <value>フレームワークが再現できず除外するインストール済みルール行</value>
+  </data>
+  <data name="CheckFrameworksOk" xml:space="preserve">
+    <value>インストール済みのルール行はすべて読み込めます。</value>
+  </data>
+  <data name="CheckFrameworksFound" xml:space="preserve">
+    <value>一部のインストール済みルール行を再現できません。</value>
+  </data>
+  <data name="CheckOutputName" xml:space="preserve">
+    <value>出力のロード順</value>
+  </data>
+  <data name="CheckOutputDescription" xml:space="preserve">
+    <value>プロジェクトのプラグインより後に読み込まれ、その変更を打ち消しうるプラグイン</value>
+  </data>
+  <data name="CheckOutputOk" xml:space="preserve">
+    <value>プロジェクトの出力の後に読み込まれるものはありません。</value>
+  </data>
+  <data name="CheckOutputFound" xml:space="preserve">
+    <value>プロジェクトの出力の後に読み込まれるプラグインがあります。</value>
+  </data>
+  <data name="CheckLayersName" xml:space="preserve">
+    <value>レイヤー</value>
+  </data>
+  <data name="CheckLayersDescription" xml:space="preserve">
+    <value>レイヤーが置き換えるもののうちまだ有効なもの、およびレイヤーが書き込めないもの</value>
+  </data>
+  <data name="CheckLayersOk" xml:space="preserve">
+    <value>すべてのレイヤーが正しく書き込みます。</value>
+  </data>
+  <data name="CheckLayersFound" xml:space="preserve">
+    <value>確認したほうがよいレイヤーがあります。</value>
+  </data>
+  <data name="CheckRulesName" xml:space="preserve">
+    <value>ルール</value>
+  </data>
+  <data name="CheckRulesDescription" xml:space="preserve">
+    <value>Mod リストにもうないレコードに及ぶ、または何にも及ばないルール</value>
+  </data>
+  <data name="CheckRulesOk" xml:space="preserve">
+    <value>すべてのルールが対象のレコードに及びます。</value>
+  </data>
+  <data name="CheckRulesFound" xml:space="preserve">
+    <value>何にも及ばない、または消えたレコードに及ぶルールがあります。</value>
+  </data>
+  <data name="CheckRecordsName" xml:space="preserve">
+    <value>レコード</value>
+  </data>
+  <data name="CheckRecordsDescription" xml:space="preserve">
+    <value>プロジェクトが作成または必要とするが、できないレコード</value>
+  </data>
+  <data name="CheckRecordsOk" xml:space="preserve">
+    <value>プロジェクトが作成するレコードはすべて正常です。</value>
+  </data>
+  <data name="CheckRecordsFound" xml:space="preserve">
+    <value>確認したほうがよいレコードがあります。</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>プロジェクトが開かれていません。</value>
+  </data>
 </root>

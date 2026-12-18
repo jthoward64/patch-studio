@@ -129,7 +129,8 @@ public sealed class ModlistFollowTests
         records.Rows.ShouldBeEmpty();
         (records.Selected, records.SelectedRows.Count, kept.Asked.Rows.Count, project.Inspector.Title).ShouldBe((null, 0, 0, null));
         await Ui.Until(() => project.Inspector.Rows.Count == 0 && model.Message == Strings.InspectorEmpty && pinned.Message == Strings.InspectorEmpty, "nothing shown").ConfigureAwait(true);
-        project.Problems.ShouldHaveSingleItem().Text.ShouldBe(ProblemText.Of(new RecordGone(game.Boots)));
+        project.Problems.ShouldBeEmpty();
+        Core.Health.ProjectProblems.Of(project.Session!).Select(p => (p.Finding.Problem as RecordGone)?.Record).ShouldBe([game.Boots]);
 
         game.Game.Tree.File(Plugins, On);
         using var anyway = project.AskBuildBelow.RegisterHandler(context => context.SetOutput(false));

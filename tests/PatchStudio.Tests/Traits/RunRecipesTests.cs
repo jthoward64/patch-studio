@@ -40,7 +40,7 @@ public sealed class RunRecipesTests
 
         await Ui.Until(
             () => project.Session!.Replay.Traits.GetValueOrDefault(fixture.Armor)?.ContainsKey("p:fresh") == true, "the run's Trait",
-            () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+            () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         project.Session!.Replay.Traits[fixture.Armor].Keys.ShouldBe(["p:fresh"]);
         project.Project.Actions(TestOrder.Plain).OfType<AddRule>().SelectMany(a => a.Rule.Changes).ShouldContain(new RemoveKeyword(new KeywordForm(fixture.Old)));
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
@@ -325,7 +325,7 @@ public sealed class RunRecipesTests
 
         opened.Count.ShouldBe(2);
         session.Project.SameAs(before).ShouldBeTrue();
-        project.Problems.Select(p => p.Text).ShouldBe([Formats.Format(Formats.RerunGeneratorGone, made.Name)]);
+        project.Problems.ShouldBe([Formats.Format(Formats.RerunGeneratorGone, made.Name)]);
     });
 
     [Fact]

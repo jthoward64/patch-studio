@@ -4776,6 +4776,15 @@
   <data name="HealthLevelProblem" xml:space="preserve">
     <value>Etwas stimmt nicht</value>
   </data>
+  <data name="HealthCopyList" xml:space="preserve">
+    <value>Liste kopieren</value>
+  </data>
+  <data name="HealthShowAll" xml:space="preserve">
+    <value>Alle anzeigen</value>
+  </data>
+  <data name="HealthOnlyLayer" xml:space="preserve">
+    <value>Befunde zur Ebene {0}</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>Diese Korrektur kann nicht mehr ausgeführt werden: Was sie nennt, ist nicht mehr im Projekt oder in der Modliste.</value>
   </data>

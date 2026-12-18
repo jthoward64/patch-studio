@@ -51,7 +51,7 @@ public sealed class BodySlideRunnerTests
 
         var mod = game.Tree.Path("MO2/mods/Test 2");
         asked.Count.ShouldBe(2);
-        File.Exists(Path.Combine(mod, "meshes/boots_0.nif")).ShouldBeTrue(string.Join("; ", project.Problems.Select(p => p.Text)));
+        File.Exists(Path.Combine(mod, "meshes/boots_0.nif")).ShouldBeTrue(string.Join("; ", project.Problems));
         await Ui.Until(() => Row()?.Build?.Tag == Strings.BodySlideIncomplete, "the conflict left", () => Row()?.Build?.ToString() ?? "").ConfigureAwait(true);
         await editor.SettleTies.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !editor.HasConflicts, "the conflict settled").ConfigureAwait(true);

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.Concurrent;
-using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
 
 namespace PatchStudio.Core.Health;
@@ -13,11 +12,11 @@ internal sealed class ProjectViewRecorder(IProjectView project) : IProjectView
 {
     private readonly ConcurrentDictionary<string, Staleness> _staleness = new(StringComparer.Ordinal);
     private IReadOnlyList<ProjectLayer>? _layers;
-    private IReadOnlyList<Problem>? _problems;
+    private IReadOnlyList<ProjectProblem>? _problems;
 
     public IReadOnlyList<ProjectLayer> Layers => _layers ??= project.Layers;
 
-    public IReadOnlyList<Problem> Problems => _problems ??= project.Problems;
+    public IReadOnlyList<ProjectProblem> Problems => _problems ??= project.Problems;
 
     public ProjectReads Read => new(_layers, _problems, new Dictionary<string, Staleness>(_staleness, StringComparer.Ordinal));
 

@@ -4776,6 +4776,15 @@
   <data name="HealthLevelProblem" xml:space="preserve">
     <value>問題があります</value>
   </data>
+  <data name="HealthCopyList" xml:space="preserve">
+    <value>リストをコピー</value>
+  </data>
+  <data name="HealthShowAll" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
+  <data name="HealthOnlyLayer" xml:space="preserve">
+    <value>レイヤー {0} についての検出結果</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>この修正はもう実行できません: 対象がプロジェクトにもモッドリストにもありません。</value>
   </data>

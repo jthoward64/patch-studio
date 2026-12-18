@@ -71,7 +71,7 @@ public sealed class SynthesisRunnerTests
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
 
         picked.ShouldNotBeNull().HasRegistry.ShouldBeFalse();
-        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         var session = project.Session!;
         var layer = session.Active.ShouldNotBeNull();
         (layer.Name, layer.Target, layer.Run!.Generator.StartsWith("synthesis:", StringComparison.Ordinal)).ShouldBe(("SynthesisFixture", EspWriter.Id, true));
@@ -152,7 +152,7 @@ public sealed class SynthesisRunnerTests
         });
 
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
 
         var layer = project.Session!.Active.ShouldNotBeNull();
         layer.Files.Texts()["PatchStudioFixture/settings.txt"].ReplaceLineEndings("\n").TrimEnd().ShouldBe($"""
@@ -259,7 +259,7 @@ public sealed class SynthesisRunnerTests
             context.SetOutput(false);
         });
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         var session = project.Session!;
         var layer = session.Active.ShouldNotBeNull();
         LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer.Id);
@@ -346,12 +346,15 @@ public sealed class SynthesisRunnerTests
 
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
 
-        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         kept.ShouldBe(picked);
         var layer = project.Session!.Active.ShouldNotBeNull();
         var item = Formats.Format(Formats.ProblemSupersededLacking, Formats.Format(Formats.ProblemSupersededIn, "Synthesis Fixes.esp", "Synthesis Fixes"), "Other");
-        await Ui.Until(() => project.Problems.Count > 0, "the layer's problem").ConfigureAwait(true);
-        project.Problems.Select(p => p.Text).ShouldBe([Formats.Format(Formats.ProblemEarlierOutputActive, layer.Name, item)]);
+        IReadOnlyList<ViewModels.Health.FindingRowViewModel> Found() => project.Health.Checks.FirstOrDefault(c => c.Name == "health:layers")?.Findings ?? [];
+        await Ui.Until(() => Found().Count > 0, "the layer's finding", () => project.Health.Message ?? "").ConfigureAwait(true);
+        Found().Select(f => f.Text).ShouldBe([Formats.Format(Formats.ProblemEarlierOutputActive, layer.Name, item)]);
+        Found()[0].Finding.Subjects.ShouldContain(new Contract.Health.LayerSubject(layer.Id));
+        project.Problems.ShouldBeEmpty();
 
         adding = false;
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);

@@ -15,4 +15,79 @@
   <data name="PatcherName" xml:space="preserve">
     <value>健康检查</value>
   </data>
+  <data name="CheckPatchersName" xml:space="preserve">
+    <value>修补程序</value>
+  </data>
+  <data name="CheckPatchersDescription" xml:space="preserve">
+    <value>每个已安装的修补程序都能在模组列表上打开</value>
+  </data>
+  <data name="CheckPatchersOk" xml:space="preserve">
+    <value>所有修补程序均已打开。</value>
+  </data>
+  <data name="CheckPatchersFound" xml:space="preserve">
+    <value>部分修补程序未能打开。</value>
+  </data>
+  <data name="CheckFrameworksName" xml:space="preserve">
+    <value>已安装的规则</value>
+  </data>
+  <data name="CheckFrameworksDescription" xml:space="preserve">
+    <value>框架无法重现并会略过的已安装规则行</value>
+  </data>
+  <data name="CheckFrameworksOk" xml:space="preserve">
+    <value>所有已安装的规则行均可读取。</value>
+  </data>
+  <data name="CheckFrameworksFound" xml:space="preserve">
+    <value>部分已安装的规则行无法重现。</value>
+  </data>
+  <data name="CheckOutputName" xml:space="preserve">
+    <value>输出的加载顺序</value>
+  </data>
+  <data name="CheckOutputDescription" xml:space="preserve">
+    <value>在项目自身插件之后加载、可能撤销其更改的插件</value>
+  </data>
+  <data name="CheckOutputOk" xml:space="preserve">
+    <value>项目输出之后没有加载任何内容。</value>
+  </data>
+  <data name="CheckOutputFound" xml:space="preserve">
+    <value>有插件在项目输出之后加载。</value>
+  </data>
+  <data name="CheckLayersName" xml:space="preserve">
+    <value>图层</value>
+  </data>
+  <data name="CheckLayersDescription" xml:space="preserve">
+    <value>图层所替代但仍处于启用状态的内容，以及图层无法写入的内容</value>
+  </data>
+  <data name="CheckLayersOk" xml:space="preserve">
+    <value>每个图层都按应有方式写入。</value>
+  </data>
+  <data name="CheckLayersFound" xml:space="preserve">
+    <value>部分图层值得一看。</value>
+  </data>
+  <data name="CheckRulesName" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="CheckRulesDescription" xml:space="preserve">
+    <value>涉及模组列表中已不存在的记录或不涉及任何记录的规则</value>
+  </data>
+  <data name="CheckRulesOk" xml:space="preserve">
+    <value>每条规则都涉及其记录。</value>
+  </data>
+  <data name="CheckRulesFound" xml:space="preserve">
+    <value>部分规则不涉及任何内容，或涉及已不存在的记录。</value>
+  </data>
+  <data name="CheckRecordsName" xml:space="preserve">
+    <value>记录</value>
+  </data>
+  <data name="CheckRecordsDescription" xml:space="preserve">
+    <value>项目创建或需要但无法做到的记录</value>
+  </data>
+  <data name="CheckRecordsOk" xml:space="preserve">
+    <value>项目创建的所有记录均正常。</value>
+  </data>
+  <data name="CheckRecordsFound" xml:space="preserve">
+    <value>部分记录值得一看。</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>没有打开的项目。</value>
+  </data>
 </root>

@@ -29,7 +29,7 @@ public sealed class RunRecipesOnTests
         await project.RunRecipesOn.Execute(("a:armor", [fixture.Plain])).ToTask().ConfigureAwait(true);
 
         shown.ShouldNotBeNull().Types.Select(t => t.Id).ShouldBe(["a:armor"]);
-        await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         fixture.TakeAsked().ShouldBe([fixture.Plain]);
         var layer = session.Active!.Id;
         session.Active.Run.ShouldNotBeNull().AllRecords.ShouldBeFalse();
@@ -48,7 +48,7 @@ public sealed class RunRecipesOnTests
         await project.Layers.Build.Execute(Row()).ToTask().ConfigureAwait(true);
 
         project.Session.ShouldNotBeSameAs(session);
-        await Ui.Until(() => !Row().IsStale, "the run's layer fresh", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        await Ui.Until(() => !Row().IsStale, "the run's layer fresh", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         fixture.TakeAsked().ShouldBe([fixture.Plain]);
         project.Session!.Project.Layers.Single(l => l.Id == layer).Run!.Inputs.Asked.ShouldBe([fixture.Plain]);
         project.Session.Replay.Traits.ContainsKey(fixture.Other).ShouldBeFalse();
@@ -68,9 +68,9 @@ public sealed class RunRecipesOnTests
         });
 
         await project.RunRecipesOn.Execute(("z:gone", [fixture.Plain])).ToTask().ConfigureAwait(true);
-        project.Problems.Select(p => p.Text).ShouldBe([Formats.Format(Formats.RecipeTypeGone, "z:gone")]);
+        project.Problems.ShouldBe([Formats.Format(Formats.RecipeTypeGone, "z:gone")]);
         await project.RunRecipesOn.Execute(("a:armor", [new FormKey(ModKey.FromFileName("Missing.esp"), 0x800)])).ToTask().ConfigureAwait(true);
-        project.Problems.Select(p => p.Text).ShouldBe([Strings.RunRecipesNoRecords]);
+        project.Problems.ShouldBe([Strings.RunRecipesNoRecords]);
 
         askedAtAll.ShouldBeFalse();
         project.Session!.Project.Layers.Count.ShouldBe(1);

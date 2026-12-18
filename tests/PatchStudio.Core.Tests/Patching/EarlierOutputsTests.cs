@@ -68,7 +68,7 @@ public sealed class EarlierOutputsTests
         var output = new ToolRunner(session, tree.Path("cache")).Run(new ShellTool("true"), null, cancel: TestContext.Current.CancellationToken);
         session.Generate("lod", output.Step());
 
-        var supersedes = session.LayerProblems.ShouldHaveSingleItem().ShouldBeOfType<LayerSupersedes>();
+        var supersedes = session.LayerProblems.ShouldHaveSingleItem().Problem.ShouldBeOfType<LayerSupersedes>();
         supersedes.Items.ShouldBe([new Superseded(SupersededKind.Mod, "DynDOLOD Output", SupersededReason.EarlierOutput)]);
         session.Installed.ShouldNotBeNull().Mods.ShouldBe(["Out"]);
     }

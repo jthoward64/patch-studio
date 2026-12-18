@@ -35,7 +35,7 @@ public sealed class FindingActionsTests
         List<string> Order() => [.. project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Select(r => r.Id)];
 
         await CarryOut(new RunRecipes("a:armor", [fixture.Plain])).ConfigureAwait(true);
-        await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         fixture.TakeAsked().ShouldBe([fixture.Plain]);
         var run = session.Active!.Id;
 
@@ -52,14 +52,14 @@ public sealed class FindingActionsTests
         project.Layers.Refresh();
         await Ui.Until(() => project.Layers.Row(run) is { IsStale: true }, "the run's layer stale").ConfigureAwait(true);
         await CarryOut(new RerunLayer(run)).ConfigureAwait(true);
-        await Ui.Until(() => project.Layers.Row(run) is { IsStale: false }, "the run's layer fresh", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        await Ui.Until(() => project.Layers.Row(run) is { IsStale: false }, "the run's layer fresh", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         fixture.TakeAsked().ShouldBe([fixture.Plain]);
         project.Problems.ShouldBeEmpty();
 
         await CarryOut(new RerunLayer("gone")).ConfigureAwait(true);
-        project.Problems.Select(p => p.Text).ShouldBe([Strings.HealthFixGone]);
+        project.Problems.ShouldBe([Strings.HealthFixGone]);
         await CarryOut(new OpenRecord(fixture.Other, "NoSuchType")).ConfigureAwait(true);
-        project.Problems.Select(p => p.Text).ShouldBe([Strings.HealthFixGone]);
+        project.Problems.ShouldBe([Strings.HealthFixGone]);
     });
 
     [Fact]

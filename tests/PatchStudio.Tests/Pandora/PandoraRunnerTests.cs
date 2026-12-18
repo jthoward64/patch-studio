@@ -52,7 +52,7 @@ public sealed class PandoraRunnerTests
             context.SetOutput(System.Reactive.Unit.Default);
         });
         LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsPandora);
-        Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found()?.Build}; {string.Join("; ", project.Problems.Select(p => p.Text))}");
+        Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found()?.Build}; {string.Join("; ", project.Problems)}");
         bool Has(string variable) => File.ReadAllBytes(game.Tree.Path("MO2/mods/Test/" + Master)).AsSpan().IndexOf(System.Text.Encoding.ASCII.GetBytes(variable)) >= 0;
 
         await project.Layers.AddPandora.Execute().ToTask().ConfigureAwait(true);
@@ -76,7 +76,8 @@ public sealed class PandoraRunnerTests
         await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(Strings.PandoraOtherOutput).ConfigureAwait(true);
         Has("bFromTwo").ShouldBeTrue();
-        project.Problems.Select(p => p.Text).ShouldBe([Formats.Format(Formats.ProblemEarlierOutputActive, Found()!.Name, "Theirs")]);
+        project.Problems.ShouldBeEmpty();
+        Core.Health.ProjectProblems.Of(project.Session!).Select(p => ProblemText.Of(p.Finding.Problem)).ShouldBe([Formats.Format(Formats.ProblemEarlierOutputActive, Found()!.Name, "Theirs")]);
     });
 
     [Fact]

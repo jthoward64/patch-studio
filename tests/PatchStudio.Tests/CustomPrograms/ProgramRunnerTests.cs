@@ -53,7 +53,7 @@ public sealed class ProgramRunnerTests
         using var keeping = project.AskRerunKeep.RegisterHandler(context => context.SetOutput(true));
         LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsProgram);
         string[] Files() => [.. project.Session!.Project.Layers.Single(l => l.Id == Found()!.Id).Files.List.Keys.Order(StringComparer.Ordinal)];
-        string Problems() => string.Join("; ", project.Problems.Select(p => p.Text));
+        string Problems() => string.Join("; ", project.Problems);
 
         await project.Layers.AddProgram.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => Found() is not null, "the layer", Problems).ConfigureAwait(true);
@@ -102,7 +102,7 @@ public sealed class ProgramRunnerTests
         using var keeping = project.AskRerunKeep.RegisterHandler(context => context.SetOutput(true));
         LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsProgram);
         string[] Files() => [.. project.Session!.Project.Layers.Single(l => l.Id == Found()!.Id).Files.List.Keys.Order(StringComparer.Ordinal)];
-        string Problems() => string.Join("; ", project.Problems.Select(p => p.Text));
+        string Problems() => string.Join("; ", project.Problems);
         async Task<string> Held()
         {
             await Ui.Until(() => project.Busy!.Shown?.Finish is not null, "waiting for Done", () => project.Busy!.Shown?.Text ?? "nothing shown").ConfigureAwait(true);
@@ -150,7 +150,7 @@ public sealed class ProgramRunnerTests
         {
             await project.Layers.AddProgram.Execute().ToTask().ConfigureAwait(true);
             project.Session!.Project.Layers.Count.ShouldBe(layers);
-            return string.Join("; ", project.Problems.Select(p => p.Text));
+            return string.Join("; ", project.Problems);
         }
 
         (await Told().ConfigureAwait(true)).ShouldBe(Formats.Format(Formats.ToolNothing, "Mine"));

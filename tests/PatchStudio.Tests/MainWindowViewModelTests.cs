@@ -147,13 +147,13 @@ public sealed class MainWindowViewModelTests
         });
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
-        await main.Project!.Act.Execute([new ApplyTrait("gone:Trait", [plate.FormKey])]).ToTask().ConfigureAwait(true);
-        await Ui.Until(() => main.Project.ProblemSummary is not null, "the problem with the gone Trait").ConfigureAwait(true);
+        await main.Project!.CarryOut.Execute(new Contract.Health.RerunLayer("gone")).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project.ProblemSummary is not null, "the fix that cannot be carried out").ConfigureAwait(true);
 
         await main.ReviewProblems.Execute().ToTask().ConfigureAwait(true);
 
         listed.ShouldNotBeNull().ShouldBeSameAs(main.Project);
-        listed.Problems.ShouldContain(p => p.Text.Contains("gone:Trait", StringComparison.Ordinal));
+        listed.Problems.ShouldBe([Strings.HealthFixGone]);
         main.Project.Dispose();
     });
 
@@ -410,7 +410,7 @@ public sealed class MainWindowViewModelTests
         canAct.ShouldBe(false);
         await main.Project.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
         main.Project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
-        main.Project.Problems.Select(p => p.Text).ShouldContain(Resources.Strings.ProjectReadOnly);
+        main.Project.Problems.ShouldContain(Resources.Strings.ProjectReadOnly);
         File.Exists(left).ShouldBeTrue();
         main.Project.Dispose();
     });

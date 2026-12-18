@@ -4827,6 +4827,15 @@
   <data name="HealthLevelProblem" xml:space="preserve">
     <value>Something is wrong</value>
   </data>
+  <data name="HealthCopyList" xml:space="preserve">
+    <value>Copy List</value>
+  </data>
+  <data name="HealthShowAll" xml:space="preserve">
+    <value>Show All</value>
+  </data>
+  <data name="HealthOnlyLayer" xml:space="preserve">
+    <value>Findings about the layer {0}</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>This fix can no longer be carried out: what it names is no longer in the project or the modlist.</value>
   </data>

@@ -41,6 +41,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         Unacknowledge = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row =>
             act([new AcknowledgeFindings(_reading!.Acknowledged.Covering(row.Check, row.Finding), Clear: true)]));
         Forget = ReactiveCommand.CreateFromTask<UnusedRowViewModel>(row => act([new AcknowledgeFindings([row.Acknowledgement], Clear: true)]));
+        ShowAll = ReactiveCommand.Create(() => ShowLayer(null));
         Run = ReactiveCommand.Create<CheckRowViewModel>(row => _requests.OnNext(new Request(_session, row.Name)));
         _subscriptions.Add(Observable.Merge(CarryOut.ThrownExceptions, Acknowledge.ThrownExceptions, AcknowledgeKind.ThrownExceptions, AcknowledgeCheck.ThrownExceptions,
                 Unacknowledge.ThrownExceptions, Forget.ThrownExceptions)
@@ -75,6 +76,23 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
+
+    /// <summary>The layer whose findings alone are listed, by its ID; null to list every finding.</summary>
+    public string? Layer
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Says which layer's findings are listed; null when all are.</summary>
+    public string? Filter
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Lists every finding again.</summary>
+    public ReactiveCommand<Unit, Unit> ShowAll { get; }
 
     /// <summary>The acknowledgements nothing matches now.</summary>
     public IReadOnlyList<UnusedRowViewModel> Unused
@@ -143,6 +161,14 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     /// <summary>Runs a check that runs only when asked.</summary>
     public ReactiveCommand<CheckRowViewModel, Unit> Run { get; }
 
+    /// <summary>Lists only the findings about a layer, or every finding.</summary>
+    /// <param name="layer">The layer's ID; null for every finding.</param>
+    public void ShowLayer(string? layer)
+    {
+        Layer = layer;
+        List();
+    }
+
     public void Dispose()
     {
         _subscriptions.Dispose();
@@ -176,12 +202,32 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         }
         var before = Worst;
         _reading = reading;
-        (Checks, Unused, Worst, Message) = (reading?.Checks ?? [], reading?.Unused ?? [], reading?.Worst ?? HealthLevel.Ok, null);
+        (Unused, Worst, Message) = (reading?.Unused ?? [], reading?.Worst ?? HealthLevel.Ok, null);
+        List();
         this.RaisePropertyChanged(nameof(Empty));
         if (Worst > before)
         {
             _worsened.OnNext(Unit.Default);
         }
+    }
+
+    private void List()
+    {
+        var all = _reading?.Checks ?? [];
+        if (Layer is not { } layer)
+        {
+            (Checks, Filter) = (all, null);
+            return;
+        }
+        var about = new LayerSubject(layer);
+        Checks =
+        [
+            .. all.Select(c => c.Findings.Where(f => f.Finding.Subjects.Contains(about)).ToList() is var findings
+                    ? c with { Findings = findings, Level = findings.Where(f => !f.IsAcknowledged).Select(f => f.Finding.Level).DefaultIfEmpty(HealthLevel.Ok).Max() }
+                    : c)
+                .Where(c => c.Findings.Count > 0),
+        ];
+        Filter = Formats.Format(Formats.HealthOnlyLayer, _session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Name ?? layer);
     }
 
     // a check named runs whether live or not; none named refreshes the live ones

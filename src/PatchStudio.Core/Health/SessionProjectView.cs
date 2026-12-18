@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -22,7 +21,7 @@ public sealed class SessionProjectView(ProjectSession session) : IProjectView
         }
     }
 
-    public IReadOnlyList<Problem> Problems => session.StandingProblems(session.Replay);
+    public IReadOnlyList<ProjectProblem> Problems => ProjectProblems.Of(session);
 
     public Staleness StalenessOf(string layer) => session.StalenessOf(layer);
 

@@ -45,7 +45,7 @@ public sealed class SynthesisOutputsTests
 
         var session = Open(tree, synthesis, sorcerer, local);
 
-        var problems = session.LayerProblems.OfType<LayerSupersedes>().ToList();
+        var problems = session.LayerProblems.Select(p => p.Problem).OfType<LayerSupersedes>().ToList();
         problems.Select(p => p.Layer).ShouldBe(["s", "l"], ignoreOrder: true);
         foreach (var problem in problems)
         {
@@ -55,8 +55,8 @@ public sealed class SynthesisOutputsTests
         }
 
         var all = Open(tree, synthesis, sorcerer, local, Layer("w", SorcererRun(Weapons, "SynPatcher/SynPatcher.csproj")));
-        all.LayerProblems.OfType<LayerSupersedes>().Count().ShouldBe(3);
-        all.LayerProblems.OfType<LayerSupersedes>().SelectMany(p => p.Items).ShouldAllBe(i => i.Lacking.Count == 0);
+        all.LayerProblems.Select(p => p.Problem).OfType<LayerSupersedes>().Count().ShouldBe(3);
+        all.LayerProblems.Select(p => p.Problem).OfType<LayerSupersedes>().SelectMany(p => p.Items).ShouldAllBe(i => i.Lacking.Count == 0);
     }
 
     [Fact]

@@ -23,7 +23,7 @@ internal sealed class SessionHistory
     private readonly Func<LayerRun, ILayerTool?>? _tools;
     // every writer, the built-in ones first
     private readonly Func<IReadOnlyList<Contract.IWriter>> _writers;
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionState, IReadOnlyList<Contract.Problem>> _layerProblems = [];
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionState, IReadOnlyList<(string Layer, Contract.Problem Problem)>> _layerProblems = [];
     // by the layers kept, one per replay
     // each replay's predecessor, which its Changed is relative to
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ReplayResult, ReplayResult> _previous = [];
@@ -433,8 +433,8 @@ internal sealed class SessionHistory
         return (made.Sum(l => l.Rules.Count), made.Sum(l => l.Created.Count), made.FirstOrDefault()?.Target);
     }
 
-    /// <summary>Each enabled layer whose writer cannot express all it makes, now; the export leaves those Edits out.</summary>
-    public IReadOnlyList<Contract.Problem> LayerProblems(SessionState state) => _layerProblems.GetValue(state, s =>
+    /// <summary>What is wrong with the enabled layers in the state, each with its layer's ID.</summary>
+    public IReadOnlyList<(string Layer, Contract.Problem Problem)> LayerProblems(SessionState state) => _layerProblems.GetValue(state, s =>
     {
         var writers = _writers();
         var cannot = Inexpressible(s, writers);
@@ -443,19 +443,21 @@ internal sealed class SessionHistory
         [
             .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run is not null)
                 .Select(l => (Layer: l, Items: Generators.Of(l.Run!.Generator, s.Frameworks.Patchers, _tools).StillActive(l.Run, s.Frameworks.Read, _modlist.Data, runs)))
-                .SelectMany(l => l.Items.GroupBy(i => i.Reason).Select(g => new LayerSupersedes(
+                .SelectMany(l => l.Items.GroupBy(i => i.Reason).Select(g => (l.Layer.Id, (Contract.Problem)new LayerSupersedes(
                     l.Layer.Name,
                     [.. g.Select(i => i.Kind == SupersededKind.Mod ? i : i with { Mod = _modlist.ModOf(i.Name) })],
-                    s.Replay.ByLayer[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count()))),
-            .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Framework is not null).Select(l => l.Framework!).Distinct(StringComparer.Ordinal)
-                .Select(s.Frameworks.Layers.Failure).OfType<Export.WriterFailed>(),
+                    s.Replay.ByLayer[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())))),
+            .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Framework is not null).DistinctBy(l => l.Framework, StringComparer.Ordinal)
+                .Select(l => (l.Id, Failure: s.Frameworks.Layers.Failure(l.Framework!))).Where(l => l.Failure is not null)
+                .Select(l => (l.Id, (Contract.Problem)l.Failure!)),
             .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Framework is not null)
                 .Select(l => (Layer: l, Files: s.Frameworks.Layers.Unreported(l.Framework!)))
                 .Where(l => l.Files.Count > 0)
-                .Select(l => new WrittenFilesDiffer(l.Layer.Name, l.Files)),
+                .Select(l => (l.Layer.Id, (Contract.Problem)new WrittenFilesDiffer(l.Layer.Name, l.Files))),
             .. s.Project.Enabled(s.Frameworks.Order).Select(l => (Layer: l, Edits: cannot.Of(s.Replay, l.Id)))
                 .Where(l => l.Edits.Count > 0)
-                .Select(l => new LayerCannotExpress(l.Layer.Name, writers.FirstOrDefault(w => w.Info.Id == l.Layer.Target)?.Info ?? new Contract.WriterInfo(l.Layer.Target, l.Layer.Target), l.Edits)),
+                .Select(l => (l.Layer.Id, (Contract.Problem)new LayerCannotExpress(
+                    l.Layer.Name, writers.FirstOrDefault(w => w.Info.Id == l.Layer.Target)?.Info ?? new Contract.WriterInfo(l.Layer.Target, l.Layer.Target), l.Edits))),
         ];
     });
 

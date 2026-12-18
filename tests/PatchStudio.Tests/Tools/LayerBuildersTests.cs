@@ -243,7 +243,7 @@ public sealed class LayerBuildersTests
         public LayerRow? Terrain() => Row(r => r.IsTerrain);
 
         public Task Tagged(Func<LayerRow?> row, string? tag) =>
-            Ui.Until(() => row()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{row()?.Build}; {string.Join("; ", Project.Problems.Select(p => p.Text))}");
+            Ui.Until(() => row()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{row()?.Build}; {string.Join("; ", Project.Problems)}");
 
         public void Dispose()
         {

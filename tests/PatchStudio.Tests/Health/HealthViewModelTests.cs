@@ -5,8 +5,10 @@ using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Health;
 using PatchStudio.Core.Health;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
@@ -75,6 +77,57 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => health.Unused.Count == 0, "the acknowledgement forgotten").ConfigureAwait(true);
         project.Session!.Project.Acknowledged.ShouldBeEmpty();
         health.Message.ShouldBeNull();
+    });
+
+    [Fact]
+    public Task ALayersFindingsListAloneUntilShowAllAndAFindingsSubjectsCopyAsALine() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plain = game.Mod("Armory").Armors.AddNew("Plain");
+        plain.Name = "Plain";
+        var onLayer = new Finding(HealthLevel.Warning, "layer", new PatcherText("On the layer"), [new LayerSubject(Project.FirstLayer), new ModSubject("Their Mod")]);
+        var elsewhere = new Finding(HealthLevel.Problem, "other", new PatcherText("Elsewhere"), [new RecordSubject(plain.FormKey, "Armor")]);
+        var check = new FakeCheck("live", live: true, _ => new HealthResult("Two", [onLayer, elsewhere]));
+        using var project = ProjectSetup.Open(game.Write(), patchers: [new FakePatcher("p", [], checks: [check])]);
+        var health = project.Health;
+        await Ui.Until(() => health.Checks.Count == 1, "the check listed", () => health.Message ?? "").ConfigureAwait(true);
+        health.Checks[0].Findings.Select(f => f.SubjectList).ShouldBe(["Plain", $"{project.Session!.Project.Layers[0].Name}\nTheir Mod"], ignoreOrder: true);
+
+        await project.ShowHealthOfAsync(Project.FirstLayer).ConfigureAwait(true);
+
+        (health.Layer, health.Filter).ShouldBe((Project.FirstLayer, Formats.Format(Formats.HealthOnlyLayer, project.Session.Project.Layers[0].Name)));
+        health.Checks.ShouldHaveSingleItem().Findings.Select(f => f.Finding).ShouldBe([onLayer]);
+        health.Checks[0].Level.ShouldBe(HealthLevel.Warning);
+        await health.ShowAll.Execute().ToTask().ConfigureAwait(true);
+        (health.Layer, health.Filter, health.Checks[0].Findings.Count, health.Checks[0].Level).ShouldBe((null, null, 2, HealthLevel.Problem));
+    });
+
+    [Fact]
+    public Task ARuleNamingARecordTheModlistLacksIsARulesFindingWhoseFixTakesTheRuleOut() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Plain");
+        using var project = ProjectSetup.Open(game.Write());
+        var gone = FormKey.Factory("000ABC:Missing.esp");
+        var health = project.Health;
+        await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
+        CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
+        health.Checks.Select(c => c.Name).ShouldBe(["health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        var ok = Rules().Text;
+        Rules().IsOk.ShouldBeTrue();
+
+        await project.Act.Execute([new AddRule(new Edit(gone, new SetName("X")))]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Rules().Findings.Count == 1, "the rule's finding", () => health.Message ?? "").ConfigureAwait(true);
+
+        var row = Rules().Findings[0];
+        (Rules().Glyph, row.Text, row.ActionText, row.Place, row.SubjectList).ShouldBe(("⚠", ProblemText.Of(new RecordGone(gone)), Strings.ProblemsRemoveRule, null, null));
+        Rules().Text.ShouldNotBe(ok);
+        project.Problems.ShouldBeEmpty();
+        await health.CarryOut.Execute(row).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Rules().Findings.Count == 0, "the rule taken out", () => health.Message ?? "").ConfigureAwait(true);
+        project.Session!.Project.Layers.SelectMany(l => l.Rules).ShouldBeEmpty();
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Rules().Findings.Count == 1, "the finding back on undo").ConfigureAwait(true);
     });
 
     [Fact]

@@ -37,7 +37,8 @@ public sealed class ProjectLogTests
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
         await main.Project!.Act.Execute([new ApplyTrait("gone:Trait", [plate.FormKey])]).ToTask().ConfigureAwait(true);
-        await Ui.Until(() => main.Project.ProblemSummary is not null, "the problem with the gone Trait").ConfigureAwait(true);
+        await main.Project!.CarryOut.Execute(new Contract.Health.RerunLayer("gone")).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project.ProblemSummary is not null, "the fix that cannot be carried out").ConfigureAwait(true);
         await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project.IsDirty, "the undo").ConfigureAwait(true);
@@ -54,7 +55,7 @@ public sealed class ProjectLogTests
             "info Project: Undoing",
             "info Project: Unsaved changes to Armory: discard",
             "info Project: Closed project Armory");
-        log.Text.ShouldMatch(@"dbug Project: Problem: .*gone:Trait");
+        log.Text.ShouldContain($"dbug Project: Problem: {Strings.HealthFixGone}");
     });
 
     [Fact]

@@ -55,7 +55,7 @@ public sealed class AllTypesTests
 
         await Ui.Until(
             () => project.Session!.Replay.Traits.ContainsKey(cuirass.FormKey) && project.Session.Replay.Traits.ContainsKey(sword.FormKey), "both tagged",
-            () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+            () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         project.Session!.Replay.Traits[sword.FormKey].Keys.ShouldBe(["p:tag"]);
     });
 

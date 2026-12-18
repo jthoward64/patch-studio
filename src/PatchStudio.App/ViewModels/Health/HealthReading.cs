@@ -5,6 +5,7 @@ using PatchStudio.Contract.Health;
 using PatchStudio.Core.Health;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.ViewModels.Health;
 
@@ -25,14 +26,23 @@ internal sealed record HealthReading(HealthState State, Acknowledged Acknowledge
         var names = SubjectNames.Of(session, [
             .. state.Checks.SelectMany(c => c.Findings).SelectMany(f => f.Subjects),
             .. session.Project.Acknowledged.OfType<FindingAcknowledged>().SelectMany(a => a.Stamps.Keys)]);
+        var lines = new RuleLines(session.Modlist);
         string? Details(IEnumerable<Subject> subjects) => subjects.Select(s => names[s]).ToArray() is { Length: > 0 } named ? Punctuation.List(named) : null;
+        FindingRowViewModel Row(string check, Finding finding)
+        {
+            List<string> named = [.. finding.Subjects.Select(s => names[s])];
+            return finding.Problem.Rule?.Source is { } source
+                ? new(check, finding, Details(finding.Subjects.Where(s => s != new FileSubject(source.Path))), acknowledged.Covers(check, finding), named,
+                    source.ToString(), lines.Of(source), session.Modlist.Data.LoosePath(source.Path))
+                : new(check, finding, Details(finding.Subjects), acknowledged.Covers(check, finding), named);
+        }
         string Title(string check) => state.Checks.FirstOrDefault(c => c.Check.Name == check)?.Check.Info.DisplayName ?? check;
         List<CheckRowViewModel> checks =
         [
             .. state.Checks.Select(c => new CheckRowViewModel(
                     c.Check.Name, c.Check.Info.DisplayName, c.Check.Info.Description, c.Level(acknowledged), TextOf(c), !c.Check.Live,
                     [
-                        .. c.Findings.Select(f => new FindingRowViewModel(c.Check.Name, f, Details(f.Subjects), acknowledged.Covers(c.Check.Name, f)))
+                        .. c.Findings.Select(f => Row(c.Check.Name, f))
                             .OrderBy(f => f.IsAcknowledged).ThenByDescending(f => f.Finding.Level),
                     ]))
                 .OrderByDescending(c => c.Level).ThenBy(c => c.Title, StringComparer.CurrentCulture),

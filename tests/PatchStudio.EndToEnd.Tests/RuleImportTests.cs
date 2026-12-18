@@ -49,7 +49,7 @@ public sealed class RuleImportTests
 
         step.Actions.OfType<AddRule>().ShouldHaveSingleItem().Rule.Changes.ShouldBe([new HasTrait("vanilla:VendorItemArmor"), ownAdded]);
         session.Active.ShouldNotBeNull().Run.ShouldNotBeNull().Generator.ShouldBe("import:rules");
-        var still = session.LayerProblems.OfType<LayerSupersedes>().ShouldHaveSingleItem();
+        var still = session.LayerProblems.Select(p => p.Problem).OfType<LayerSupersedes>().ShouldHaveSingleItem();
         (still.Layer, still.Records).ShouldBe(("SkyPatcher", 1));
         still.Items.ShouldBe([new Superseded(SupersededKind.File, tweaks.Path, SupersededReason.Imported) { Mod = "Tweaks" }]);
         replay.All.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, added), new Edit(leather.FormKey, ownAdded)], ignoreOrder: true);
@@ -77,7 +77,7 @@ public sealed class RuleImportTests
         session.Generate([.. steps.Select((s, i) => ($"f{i}", s))]);
 
         session.Project.Layers.ShouldContain(l => l.Run != null && l.Run.Generator == ImportGenerator.Folder && l.Run.Inputs.Files.Count > 0);
-        session.LayerProblems.OfType<LayerSupersedes>().ShouldBeEmpty();
+        session.LayerProblems.Select(p => p.Problem).OfType<LayerSupersedes>().ShouldBeEmpty();
     }
 
     [Fact]
@@ -92,11 +92,11 @@ public sealed class RuleImportTests
         var session = SkyrimMo2.Open(game.Write(), Project.Of([]));
         var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
         session.Import([.. session.RuleFiles()]);
-        session.LayerProblems.OfType<LayerSupersedes>().ShouldHaveSingleItem();
+        session.LayerProblems.Select(p => p.Problem).OfType<LayerSupersedes>().ShouldHaveSingleItem();
 
         session.Edit(p => p with { PluginsOnly = true });
 
-        session.LayerProblems.OfType<LayerSupersedes>().ShouldBeEmpty();
+        session.LayerProblems.Select(p => p.Problem).OfType<LayerSupersedes>().ShouldBeEmpty();
         session.Baseline(context).Where(e => e.Origin is RuntimeOrigin).ShouldBeEmpty();
         session.Replay.All.Select(e => e.Edit).ShouldBe([new Edit(leather.FormKey, new AddKeyword(new KeywordForm(vendor)))]);
     }

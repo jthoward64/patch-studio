@@ -199,7 +199,7 @@ public sealed class FrameworkLayerTests
 
         var held = game.Open(Holding([Rule.For(tag)]));
         held.Plan().Unexpressed.Select(e => e.Edit).ShouldBe([tag]);
-        held.LayerProblems.OfType<LayerCannotExpress>().ShouldHaveSingleItem().Edits.ShouldBe([tag]);
+        held.LayerProblems.Select(p => p.Problem).OfType<LayerCannotExpress>().ShouldHaveSingleItem().Edits.ShouldBe([tag]);
     }
 
     [Fact]
@@ -245,14 +245,14 @@ public sealed class FrameworkLayerTests
 
         var session = game.Open(project);
 
-        session.LayerProblems.Cast<LayerCannotExpress>().Select(p => (p.Layer, p.Writer.Id, string.Join("|", p.Edits))).ShouldBe(
+        session.LayerProblems.Select(p => p.Problem).Cast<LayerCannotExpress>().Select(p => (p.Layer, p.Writer.Id, string.Join("|", p.Edits))).ShouldBe(
         [
             ("Lines", Framework, new Edit(game.Hood, new SetName("Cowl")).ToString()),
             ("Gone", "gone", new Edit(game.Boots, new SetName("Shoes")).ToString()),
         ]);
         session.Edit(p => p with { Layers = [p.Layers[0], p.Layers[1] with { Rules = [Rule.For(new Edit(game.Boots, new SetName("Boots")))] }] });
         session.Replay.Changed.ShouldBe([game.Boots]);
-        session.LayerProblems.Cast<LayerCannotExpress>().Select(p => (p.Layer, p.Writer.Id, string.Join("|", p.Edits))).ShouldBe(
+        session.LayerProblems.Select(p => p.Problem).Cast<LayerCannotExpress>().Select(p => (p.Layer, p.Writer.Id, string.Join("|", p.Edits))).ShouldBe(
         [
             ("Lines", Framework, new Edit(game.Hood, new SetName("Cowl")).ToString()),
             ("Gone", "gone", new Edit(game.Boots, new SetName("Boots")).ToString()),
@@ -594,7 +594,7 @@ public sealed class FrameworkLayerTests
 
         session.Baseline(session.Resolved([game.Hood])[0]).ShouldHaveSingleItem();
         session.Baseline(session.Resolved([game.Boots])[0]).ShouldBeEmpty();
-        var differ = session.LayerProblems.OfType<WrittenFilesDiffer>().ShouldHaveSingleItem();
+        var differ = session.LayerProblems.Select(p => p.Problem).OfType<WrittenFilesDiffer>().ShouldHaveSingleItem();
         (differ.Layer, differ.Files.Single()).ShouldBe(("Lines", "Lines/stray_lines.txt"));
     }
 
@@ -608,7 +608,7 @@ public sealed class FrameworkLayerTests
         await session.Settled();
 
         session.Baseline(session.Resolved([game.Hood])[0]).ShouldHaveSingleItem();
-        session.LayerProblems.OfType<WrittenFilesDiffer>().ShouldHaveSingleItem().Files.ShouldBe(["Lines/phantom.txt"]);
+        session.LayerProblems.Select(p => p.Problem).OfType<WrittenFilesDiffer>().ShouldHaveSingleItem().Files.ShouldBe(["Lines/phantom.txt"]);
     }
 
     [Fact]
@@ -621,7 +621,7 @@ public sealed class FrameworkLayerTests
         await session.Settled();
 
         session.Baseline(session.Resolved([game.Hood])[0]).ShouldBeEmpty();
-        var failed = session.LayerProblems.ShouldHaveSingleItem().ShouldBeOfType<WriterFailed>();
+        var failed = session.LayerProblems.ShouldHaveSingleItem().Problem.ShouldBeOfType<WriterFailed>();
         failed.Writer.Id.ShouldBe(Framework);
     }
 

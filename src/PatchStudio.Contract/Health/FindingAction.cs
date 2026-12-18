@@ -38,3 +38,7 @@ public sealed record RunRecipes(string Type, IReadOnlyList<FormKey> Records) : F
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Type, Records.Count);
 }
+
+/// <summary>Takes a rule out of the project.</summary>
+/// <param name="Rule">The rule.</param>
+public sealed record RemoveRule(Rules.Rule Rule) : FindingAction;

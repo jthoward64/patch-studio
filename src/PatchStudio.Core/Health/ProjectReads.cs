@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
 
 namespace PatchStudio.Core.Health;
@@ -10,7 +9,7 @@ namespace PatchStudio.Core.Health;
 /// <param name="Layers">The layers; null when not read.</param>
 /// <param name="Problems">The project's problems; null when not read.</param>
 /// <param name="Staleness">Each layer whose staleness was read, with it.</param>
-public sealed record ProjectReads(IReadOnlyList<ProjectLayer>? Layers, IReadOnlyList<Problem>? Problems, IReadOnlyDictionary<string, Staleness> Staleness)
+public sealed record ProjectReads(IReadOnlyList<ProjectLayer>? Layers, IReadOnlyList<ProjectProblem>? Problems, IReadOnlyDictionary<string, Staleness> Staleness)
 {
     /// <summary>Whether the project answers each read the same now.</summary>
     public bool SameIn(IProjectView project) =>

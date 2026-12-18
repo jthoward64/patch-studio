@@ -30,7 +30,7 @@ public sealed class ProjectOpeningTests
         project.Records.PropertyChanged -= Offered;
 
         project.Session.ShouldNotBeNull();
-        project.Problems.ShouldHaveSingleItem().Text.ShouldContain(Failure);
+        project.Problems.ShouldHaveSingleItem().ShouldContain(Failure);
         await Ui.Until(() => project.Records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
     });
 }

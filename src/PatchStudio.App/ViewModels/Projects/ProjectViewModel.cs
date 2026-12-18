@@ -54,7 +54,6 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     // the records the changes since the frameworks last read the project's layers touched, null for any
     private HashSet<FormKey>? _awaitingFrameworks;
     // the frameworks' problems as last shown
-    private IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> _baselineShown = [];
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly ChangeQueue _changes = new();
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
@@ -157,9 +156,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, ActivateAsync, _changed.Select(_ => Unit.Default), _builders, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
             canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs);
-        CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, ShowProblems).CarryOutAsync, canStart);
+        CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, Act, ShowProblems).CarryOutAsync, canStart);
         Health = new Health.HealthViewModel(
-            this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask());
+            this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask());
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -293,8 +292,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
     }
 
-    /// <summary>Traits, Recipes or records the project names that are gone, rule lines not reproduced, and failures.</summary>
-    public IReadOnlyList<ProblemRowViewModel> Problems
+    /// <summary>What went wrong in what was just done.</summary>
+    public IReadOnlyList<string> Problems
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
@@ -428,6 +427,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>As <see cref="RunRecipesFor"/>, on every record of each listed type the picked run type suggests for.</summary>
     public ReactiveCommand<Unit, Unit> RunRecipes { get; }
+
+    /// <summary>Opens the Health Checks panel at the findings about a layer.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    public async Task ShowHealthOfAsync(string layer)
+    {
+        Health.ShowLayer(layer);
+        await ShowPanel.Execute("Health");
+    }
 
     /// <summary>The Health Checks panel.</summary>
     public Health.HealthViewModel Health { get; }
@@ -1239,36 +1246,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         var touched = _awaitingFrameworks;
         _awaitingFrameworks = [];
-        if (!Same(session.BaselineProblems, _baselineShown))
-        {
-            ShowAllProblems(session, session.Replay);
-        }
         _rebuilt.OnNext(touched);
-    }
-
-    private static bool Same(IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> first, IReadOnlyList<(string Layer, IReadOnlyList<string> Problems)> second) =>
-        first.Count == second.Count && first.Zip(second).All(p => p.First.Layer == p.Second.Layer && p.First.Problems.SequenceEqual(p.Second.Problems));
-
-    private void ShowAllProblems(ProjectSession session, ReplayResult replay)
-    {
-        var lines = new RuleLines(session.Modlist);
-        _baselineShown = session.BaselineProblems;
-        ShowProblems(
-        [
-            .. session.Patchers.Failures.Select(f => new ProblemRowViewModel(Formats.Format(Formats.PatchersFailed, f.Patcher.Name, ProblemText.Of(f.Error)))),
-            .. _baselineShown.SelectMany(p => p.Problems.Select(line => new ProblemRowViewModel(Punctuation.Labeled(p.Layer, line)))),
-            .. session.StandingProblems(replay).Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
-        ]);
     }
 
     private void Refresh(SessionSnapshot now)
     {
-        var (session, replay) = (Session!, now.Replay);
+        var replay = now.Replay;
         IsDirty = !now.Project.SameAs(Saved);
         CanUndo = now.CanUndo;
         Workspaces?.Follow(now.Active);
         CanRedo = now.CanRedo;
-        ShowAllProblems(session, replay);
         var flags = now.Project.Flags;
         Records?.Mark(
             record => (replay.Traits.TryGetValue(record, out var traits) && traits.Count > 0) || replay.AllOn[record].Any(e => e.Origin.Own() is { ByHand: true }),
@@ -1306,16 +1293,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     private static BusyWork? Within(BusyWork? run, BusyWork? step) => run is null ? step : step is null ? run : step with { Cancel = run.Cancel };
 
-    private void ShowProblems(string[] problems) => ShowProblems([.. problems.Select(text => new ProblemRowViewModel(text))]);
-
-    private void ShowProblems(ProblemRowViewModel[] problems)
+    private void ShowProblems(string[] problems)
     {
         var log = Log.For(ProjectLog.Category);
         if (problems.Length != Problems.Count)
         {
             log.ProblemCount(problems.Length);
         }
-        foreach (var problem in problems.Select(p => p.Text).Except(Problems.Select(p => p.Text)))
+        foreach (var problem in problems.Except(Problems))
         {
             log.Problem(problem);
         }

@@ -4776,6 +4776,15 @@
   <data name="HealthLevelProblem" xml:space="preserve">
     <value>Hay algo mal</value>
   </data>
+  <data name="HealthCopyList" xml:space="preserve">
+    <value>Copiar lista</value>
+  </data>
+  <data name="HealthShowAll" xml:space="preserve">
+    <value>Mostrar todo</value>
+  </data>
+  <data name="HealthOnlyLayer" xml:space="preserve">
+    <value>Hallazgos sobre la capa {0}</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>Esta corrección ya no se puede aplicar: lo que nombra ya no está en el proyecto ni en la lista de mods.</value>
   </data>

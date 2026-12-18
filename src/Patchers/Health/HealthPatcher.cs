@@ -4,7 +4,6 @@
 using Microsoft.Extensions.Logging;
 using Mutagen.Bethesda;
 using PatchStudio.Contract;
-using PatchStudio.Contract.Health;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Health;
@@ -12,7 +11,5 @@ namespace PatchStudio.Patchers.Health;
 /// <summary>The app's own health checks of a modlist and its project.</summary>
 public sealed class HealthPatcher() : GamePatcher("health", Strings.PatcherName, GameCategory.Skyrim, GameCategory.Fallout4)
 {
-    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) => PatcherOpening.Opened(new PatcherSession([], healthChecks: Checks()));
-
-    private static IReadOnlyList<IHealthCheck> Checks() => [];
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) => PatcherOpening.Opened(new PatcherSession([], healthChecks: ProjectProblemsCheck.All()));
 }

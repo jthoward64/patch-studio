@@ -4776,6 +4776,15 @@
   <data name="HealthLevelProblem" xml:space="preserve">
     <value>有內容出錯</value>
   </data>
+  <data name="HealthCopyList" xml:space="preserve">
+    <value>複製清單</value>
+  </data>
+  <data name="HealthShowAll" xml:space="preserve">
+    <value>全部顯示</value>
+  </data>
+  <data name="HealthOnlyLayer" xml:space="preserve">
+    <value>關於圖層 {0} 的發現</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>無法再執行此修正：它所指的內容已不在專案或模組清單中。</value>
   </data>

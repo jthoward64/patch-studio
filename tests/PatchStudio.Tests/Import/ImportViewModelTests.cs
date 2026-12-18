@@ -58,7 +58,7 @@ public sealed class ImportViewModelTests
         import.Result.ShouldNotBeNull();
         import.Carried.ShouldBe(["Container changed entries: 1 records"]);
         import.HasCarried.ShouldBeTrue();
-        project.Session!.LayerProblems.OfType<LayerSupersedes>().ShouldHaveSingleItem().Items
+        project.Session!.LayerProblems.Select(p => p.Problem).OfType<LayerSupersedes>().ShouldHaveSingleItem().Items
             .ShouldBe([new Superseded(SupersededKind.Plugin, patch.ModKey.FileName.String, SupersededReason.Imported) { Mod = "Patch" }]);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !project.IsDirty, "the import to be undone").ConfigureAwait(true);

@@ -15,4 +15,79 @@
   <data name="PatcherName" xml:space="preserve">
     <value>Vérifications de l'état</value>
   </data>
+  <data name="CheckPatchersName" xml:space="preserve">
+    <value>Patcheurs</value>
+  </data>
+  <data name="CheckPatchersDescription" xml:space="preserve">
+    <value>Chaque patcheur installé s'ouvre sur la liste de mods</value>
+  </data>
+  <data name="CheckPatchersOk" xml:space="preserve">
+    <value>Tous les patcheurs se sont ouverts.</value>
+  </data>
+  <data name="CheckPatchersFound" xml:space="preserve">
+    <value>Certains patcheurs ne se sont pas ouverts.</value>
+  </data>
+  <data name="CheckFrameworksName" xml:space="preserve">
+    <value>Règles installées</value>
+  </data>
+  <data name="CheckFrameworksDescription" xml:space="preserve">
+    <value>Lignes de règles installées qu'un framework ne peut pas reproduire et qu'il ignore</value>
+  </data>
+  <data name="CheckFrameworksOk" xml:space="preserve">
+    <value>Toutes les lignes de règles installées sont lues.</value>
+  </data>
+  <data name="CheckFrameworksFound" xml:space="preserve">
+    <value>Certaines lignes de règles installées ne peuvent pas être reproduites.</value>
+  </data>
+  <data name="CheckOutputName" xml:space="preserve">
+    <value>Ordre de chargement de la sortie</value>
+  </data>
+  <data name="CheckOutputDescription" xml:space="preserve">
+    <value>Plugins chargés après celui du projet, qui peuvent annuler ses modifications</value>
+  </data>
+  <data name="CheckOutputOk" xml:space="preserve">
+    <value>Rien ne se charge après la sortie du projet.</value>
+  </data>
+  <data name="CheckOutputFound" xml:space="preserve">
+    <value>Des plugins se chargent après la sortie du projet.</value>
+  </data>
+  <data name="CheckLayersName" xml:space="preserve">
+    <value>Calques</value>
+  </data>
+  <data name="CheckLayersDescription" xml:space="preserve">
+    <value>Ce que les calques remplacent et qui est encore actif, et ce qu'ils ne peuvent pas écrire</value>
+  </data>
+  <data name="CheckLayersOk" xml:space="preserve">
+    <value>Chaque calque écrit comme il faut.</value>
+  </data>
+  <data name="CheckLayersFound" xml:space="preserve">
+    <value>Certains calques méritent un coup d'œil.</value>
+  </data>
+  <data name="CheckRulesName" xml:space="preserve">
+    <value>Règles</value>
+  </data>
+  <data name="CheckRulesDescription" xml:space="preserve">
+    <value>Règles atteignant des enregistrements que la liste de mods n'a plus, ou aucun</value>
+  </data>
+  <data name="CheckRulesOk" xml:space="preserve">
+    <value>Chaque règle atteint ses enregistrements.</value>
+  </data>
+  <data name="CheckRulesFound" xml:space="preserve">
+    <value>Certaines règles n'atteignent rien, ou des enregistrements disparus.</value>
+  </data>
+  <data name="CheckRecordsName" xml:space="preserve">
+    <value>Enregistrements</value>
+  </data>
+  <data name="CheckRecordsDescription" xml:space="preserve">
+    <value>Enregistrements que le projet crée ou demande sans pouvoir le faire</value>
+  </data>
+  <data name="CheckRecordsOk" xml:space="preserve">
+    <value>Chaque enregistrement créé par le projet est en ordre.</value>
+  </data>
+  <data name="CheckRecordsFound" xml:space="preserve">
+    <value>Certains enregistrements méritent un coup d'œil.</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>Aucun projet n'est ouvert.</value>
+  </data>
 </root>

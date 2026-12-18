@@ -15,4 +15,79 @@
   <data name="PatcherName" xml:space="preserve">
     <value>Zustandsprüfungen</value>
   </data>
+  <data name="CheckPatchersName" xml:space="preserve">
+    <value>Patcher</value>
+  </data>
+  <data name="CheckPatchersDescription" xml:space="preserve">
+    <value>Jeder installierte Patcher öffnet sich auf der Modliste</value>
+  </data>
+  <data name="CheckPatchersOk" xml:space="preserve">
+    <value>Alle Patcher wurden geöffnet.</value>
+  </data>
+  <data name="CheckPatchersFound" xml:space="preserve">
+    <value>Einige Patcher wurden nicht geöffnet.</value>
+  </data>
+  <data name="CheckFrameworksName" xml:space="preserve">
+    <value>Installierte Regeln</value>
+  </data>
+  <data name="CheckFrameworksDescription" xml:space="preserve">
+    <value>Installierte Regelzeilen, die ein Framework nicht nachbilden kann und auslässt</value>
+  </data>
+  <data name="CheckFrameworksOk" xml:space="preserve">
+    <value>Alle installierten Regelzeilen werden gelesen.</value>
+  </data>
+  <data name="CheckFrameworksFound" xml:space="preserve">
+    <value>Einige installierte Regelzeilen lassen sich nicht nachbilden.</value>
+  </data>
+  <data name="CheckOutputName" xml:space="preserve">
+    <value>Ladereihenfolge der Ausgabe</value>
+  </data>
+  <data name="CheckOutputDescription" xml:space="preserve">
+    <value>Plugins, die nach dem des Projekts laden und seine Änderungen zurücknehmen können</value>
+  </data>
+  <data name="CheckOutputOk" xml:space="preserve">
+    <value>Nichts lädt nach der Ausgabe des Projekts.</value>
+  </data>
+  <data name="CheckOutputFound" xml:space="preserve">
+    <value>Plugins laden nach der Ausgabe des Projekts.</value>
+  </data>
+  <data name="CheckLayersName" xml:space="preserve">
+    <value>Ebenen</value>
+  </data>
+  <data name="CheckLayersDescription" xml:space="preserve">
+    <value>Was die Ebenen ersetzen und noch aktiv ist, und was sie nicht schreiben können</value>
+  </data>
+  <data name="CheckLayersOk" xml:space="preserve">
+    <value>Jede Ebene schreibt, wie sie soll.</value>
+  </data>
+  <data name="CheckLayersFound" xml:space="preserve">
+    <value>Einige Ebenen sind einen Blick wert.</value>
+  </data>
+  <data name="CheckRulesName" xml:space="preserve">
+    <value>Regeln</value>
+  </data>
+  <data name="CheckRulesDescription" xml:space="preserve">
+    <value>Regeln, die Datensätze treffen, die die Modliste nicht mehr hat, oder gar keine</value>
+  </data>
+  <data name="CheckRulesOk" xml:space="preserve">
+    <value>Jede Regel trifft ihre Datensätze.</value>
+  </data>
+  <data name="CheckRulesFound" xml:space="preserve">
+    <value>Einige Regeln treffen nichts oder Datensätze, die fehlen.</value>
+  </data>
+  <data name="CheckRecordsName" xml:space="preserve">
+    <value>Datensätze</value>
+  </data>
+  <data name="CheckRecordsDescription" xml:space="preserve">
+    <value>Datensätze, die das Projekt anlegt oder braucht, aber nicht kann</value>
+  </data>
+  <data name="CheckRecordsOk" xml:space="preserve">
+    <value>Jeder Datensatz des Projekts ist in Ordnung.</value>
+  </data>
+  <data name="CheckRecordsFound" xml:space="preserve">
+    <value>Einige Datensätze sind einen Blick wert.</value>
+  </data>
+  <data name="NoProject" xml:space="preserve">
+    <value>Kein Projekt ist geöffnet.</value>
+  </data>
 </root>

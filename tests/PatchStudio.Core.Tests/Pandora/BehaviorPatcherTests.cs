@@ -85,6 +85,21 @@ public sealed class BehaviorPatcherTests : IDisposable
         int Sets() => File.ReadLines(Path.Combine(Mod, "meshes/animationsetdatasinglefile.txt")).Count();
     }
 
+    [Fact]
+    public void AnAnimationListedForFnisReplacedInTheSameModAsksForAnotherRun()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
+        const string Animations = $"{Mods}/Mod/meshes/actors/character/animations/Mine";
+        _tree.File($"{Animations}/FNIS_Mine_List.txt", "");
+        _tree.File($"{Animations}/jump.hkx", "old");
+        var session = Open(BehaviorPatching.Default);
+        Run(session);
+
+        _tree.File($"{Animations}/jump.hkx", "replaced");
+
+        Status(Open(BehaviorPatching.Default, session.Project)).Changed.ShouldBeTrue();
+    }
+
     [Theory]
     [InlineData("+Mod\n+Theirs\n", true)]
     [InlineData("+Mod\n-Theirs\n", false)]

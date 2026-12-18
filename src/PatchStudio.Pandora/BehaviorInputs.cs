@@ -51,19 +51,13 @@ internal static class BehaviorInputs
     private static string Print(GameData data, IReadOnlyList<BehaviorPatch> applied, Dictionary<string, string> over)
     {
         var meshes = data.FilesUnder("meshes").Concat(over.Keys).Where(Shows).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        var lists = meshes.Where(m => Path.GetFileName(m).StartsWith(List, StringComparison.OrdinalIgnoreCase)).ToList();
-        var listed = lists.Select(FolderOf).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var listed = meshes.Where(m => Path.GetFileName(m).StartsWith(List, StringComparison.OrdinalIgnoreCase)).Select(FolderOf).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var text = new StringBuilder();
         foreach (var path in applied.SelectMany(p => data.FilesUnder(p.Folder).Concat(over.Keys.Where(k => k.StartsWith(p.Folder + "/", StringComparison.OrdinalIgnoreCase))).Order(StringComparer.OrdinalIgnoreCase))
-            .Concat(lists.Order(StringComparer.OrdinalIgnoreCase)))
+            .Concat(meshes.Where(m => Under(m, listed)).Order(StringComparer.OrdinalIgnoreCase)))
         {
             var stamp = data.Stamp(path);
             text.Append(CultureInfo.InvariantCulture, $"{path.ToUpperInvariant()}|{over.GetValueOrDefault(path) ?? $"{stamp?.From}|{stamp?.Stamp}"}\n");
-        }
-        // for animations it matters only which there are, and which mod's
-        foreach (var path in meshes.Where(m => Under(m, listed)).Order(StringComparer.OrdinalIgnoreCase))
-        {
-            text.Append(CultureInfo.InvariantCulture, $"{path.ToUpperInvariant()}|{over.GetValueOrDefault(path) ?? (data.TryGet(path, out var file) && file.Source.Value is DataFile { Layer.Mod.Name: var mod } ? mod : "")}\n");
         }
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())))[..32];
     }

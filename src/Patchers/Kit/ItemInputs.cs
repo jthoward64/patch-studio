@@ -19,7 +19,7 @@ namespace PatchStudio.Patchers.Kit;
 /// <param name="Placed">How many times it is placed in the world.</param>
 /// <param name="Quests">How many quests point at it.</param>
 /// <param name="Series">How many other items of its plugin share each of its <see cref="ItemWords.SeriesKeys"/>, nothing
-/// for an empty key.</param>
+/// for an empty key; null when they were not counted, for an output that does not read them.</param>
 public sealed record ItemInputs(
     GameCategory Game,
     string Type,
@@ -33,4 +33,4 @@ public sealed record ItemInputs(
     double Weight,
     int Placed,
     int Quests,
-    IReadOnlyList<int> Series);
+    IReadOnlyList<int>? Series = null);

@@ -133,6 +133,16 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
     }
 
     // the last plugin placing the reference, in a Skyrim or Fallout 4 cell; an exterior cell's worldspace
+    /// <summary>How many times a base object is placed, for <see cref="TimesPlaced"/>; one it lacks is placed nowhere.</summary>
+    public Dictionary<FormKey, int> Placed { get; } = [];
+
+    /// <summary>How many quests point at a record, for <see cref="QuestsPointingAt"/>; one it lacks has none.</summary>
+    public Dictionary<FormKey, int> Quests { get; } = [];
+
+    public int? TimesPlaced(FormKey baseObject) => Placed.GetValueOrDefault(baseObject);
+
+    public int? QuestsPointingAt(FormKey form) => Quests.GetValueOrDefault(form);
+
     public ReferencePlacement? Placement(FormKey reference)
     {
         foreach (var plugin in plugins.Reverse().OfType<Mutagen.Bethesda.Skyrim.ISkyrimModGetter>())

@@ -82,20 +82,28 @@ public sealed class ItemClassifier
         x.AddRange(name.Select((v, i) => (at + i, v * _nameScale)));
         at += name.Length;
         x.Add((at++, Math.Log(1 + item.Quests)));
-        var numbers = Numbers(item);
         for (var i = 0; i < _numbers.Length; i++)
         {
-            x.Add((at + i, (numbers[_numbers[i]] - _mean[i]) / _scale[i]));
+            x.Add((at + i, (Number(item, _numbers[i]) - _mean[i]) / _scale[i]));
         }
         return x;
     }
 
-    private static double[] Numbers(ItemInputs item) =>
-    [
-        Math.Log(1 + Math.Max(item.Value, 0)), Math.Log(1 + Math.Max(item.Weight, 0)), Math.Log(1 + item.Placed), Flag(item.Value == 0), Flag(item.Weight == 0),
-        Flag(item.Keywords.Count == 0), Math.Log(1 + item.Keywords.Count), Flag(item.Game == GameCategory.Fallout4), Flag(item.Type == "Ingestible"),
-        Flag(item.Type == "MiscItem"), Flag(item.Type == "Ingredient"), .. item.Series.Select(s => Math.Log(1 + s)),
-    ];
+    private static double Number(ItemInputs item, int index) => index switch
+    {
+        0 => Math.Log(1 + Math.Max(item.Value, 0)),
+        1 => Math.Log(1 + Math.Max(item.Weight, 0)),
+        2 => Math.Log(1 + item.Placed),
+        3 => Flag(item.Value == 0),
+        4 => Flag(item.Weight == 0),
+        5 => Flag(item.Keywords.Count == 0),
+        6 => Math.Log(1 + item.Keywords.Count),
+        7 => Flag(item.Game == GameCategory.Fallout4),
+        8 => Flag(item.Type == "Ingestible"),
+        9 => Flag(item.Type == "MiscItem"),
+        10 => Flag(item.Type == "Ingredient"),
+        _ => Math.Log(1 + (item.Series ?? throw new ArgumentException("this output reads an item's series", nameof(item)))[index - 11]),
+    };
 
     private static double Flag(bool on) => on ? 1 : 0;
 

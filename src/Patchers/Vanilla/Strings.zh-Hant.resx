@@ -177,6 +177,9 @@
   <data name="ReasonTeachesSpell" xml:space="preserve">
     <value>教授一個法術</value>
   </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>從相似物品學習：可能性 {0}</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>武器</value>
   </data>

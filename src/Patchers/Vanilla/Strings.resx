@@ -180,6 +180,9 @@
   <data name="ReasonTeachesSpell" xml:space="preserve">
     <value>Teaches a spell</value>
   </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>{0} likely based on similar items</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Weapon</value>
   </data>

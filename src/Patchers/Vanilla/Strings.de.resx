@@ -177,6 +177,9 @@
   <data name="ReasonTeachesSpell" xml:space="preserve">
     <value>Lehrt einen Zauber</value>
   </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>aus ähnlichen Gegenständen gelernt: {0} wahrscheinlich</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Waffe</value>
   </data>

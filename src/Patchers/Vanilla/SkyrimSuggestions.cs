@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.RegularExpressions;
-using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
@@ -11,7 +10,7 @@ namespace PatchStudio.Patchers.Vanilla;
 
 /// <summary>Vanilla keywords a Skyrim item's own data and name call for, its material aside.</summary>
 /// <remarks>A keyword whose exclusive group the record already has one of is not suggested.</remarks>
-internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<KeywordTrait> traits, Func<FormKey, string?> editorId)
+internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<KeywordTrait> traits, IModlistContext modlist)
     : KeywordSuggestions(patcher, new RecipeInfo("suggest", Strings.RecipeName, Strings.RecipeSkyrimDescription), traits)
 {
     private static readonly (BipedObjectFlag Slot, string Armor, string Clothing)[] BySlot =
@@ -61,7 +60,7 @@ internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<Ke
             .. Warmth.WarmBy(record) is { } reason ? [(Warmth.Warm, reason)] : Array.Empty<(string, string)>(),
         ],
         IWeaponGetter weapon => Weapon(weapon, record.Name),
-        _ => VendorItems.For(record, editorId),
+        _ => VendorItems.For(record, modlist),
     };
 
     private static IEnumerable<(string EditorId, string Reason)> Armor(IArmorGetter armor, BipedObjectFlag slots)

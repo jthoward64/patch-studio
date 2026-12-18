@@ -11,4 +11,8 @@ the one merchants look for. Items that have another one are left alone, because 
 raw or uncooked is suggested Raw Food. A potion with no value, no weight and no keywords is usually a mod's menu or control
 item, so it gets none.
 
+Misc items without one are harder to tell apart by their data, so a model trained on the base game's and open mods' items
+reads their name, editor ID, mesh, value, weight, how often they are placed and how many quests use them. It suggests a gem,
+ore, hide, animal part, tool, fate card or clutter keyword only where it is at least 90% sure, and the reason says how sure.
+
 [!INCLUDE [Reference](generated/vanilla.md)]

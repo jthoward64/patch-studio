@@ -177,6 +177,9 @@
   <data name="ReasonTeachesSpell" xml:space="preserve">
     <value>呪文を教える</value>
   </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>似たアイテムから学習：可能性 {0}</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>武器</value>
   </data>

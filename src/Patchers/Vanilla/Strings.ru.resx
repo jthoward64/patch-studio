@@ -177,6 +177,9 @@
   <data name="ReasonTeachesSpell" xml:space="preserve">
     <value>Обучает заклинанию</value>
   </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>по похожим предметам: вероятность {0}</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Оружие</value>
   </data>

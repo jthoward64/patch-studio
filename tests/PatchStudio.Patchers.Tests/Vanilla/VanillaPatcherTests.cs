@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Layout;
+using PatchStudio.Patchers.Kit;
 using Shouldly;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
 using Skyrim = Mutagen.Bethesda.Skyrim;
@@ -445,7 +446,7 @@ public sealed class VanillaPatcherTests
         var material = recipes.Single(r => r.Info.Name == "material");
 
         recipe.Type.ShouldBeNull();
-        recipe.RecordTypes.ShouldBe(["Ammunition", "Armor", "Book", "Ingestible", "Key", "Scroll", "SoulGem", "Weapon"], ignoreOrder: true);
+        recipe.RecordTypes.ShouldBe(["Ammunition", "Armor", "Book", "Ingestible", "Key", "MiscItem", "Scroll", "SoulGem", "Weapon"], ignoreOrder: true);
         recipe.Suggest(modlist.Context(cuirass), RecipeAsks.Shown()).Select(s => (s.Trait, s.Reason)).ShouldBe(
         [
             ("vanilla:ArmorHeavy", "Armor type is HeavyArmor"),
@@ -619,6 +620,41 @@ public sealed class VanillaPatcherTests
         Suggested(kit).ShouldBe(["vanilla:VendorItemPotion"]);
         Suggested(menu).ShouldBeEmpty();
         Suggested(sold).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void SuggestsAMiscItemTheVendorKeywordTheItemModelIsSureOfAndNoneWhereItIsLessSure()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in ItemModel.Shipped.Vendor.Classes)
+        {
+            master.Keywords.AddNew(id);
+        }
+        var mod = new Skyrim.SkyrimMod(ModKey.FromFileName("Mod.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        Skyrim.MiscItem Item(string editorId, string name, string mesh, uint value, float weight)
+        {
+            var item = mod.MiscItems.AddNew(editorId);
+            (item.Name, item.Value, item.Weight) = (name, value, weight);
+            item.Model = new Skyrim.Model { File = mesh };
+            return item;
+        }
+        var gem = Item("GemSmithsonite", "Smithsonite", @"clutter\gemstones\smithsonite.nif", 285, 0.1f);
+        var lantern = Item("Lantern01", "Lantern", @"Clutter\Common\CandleLantern01.nif", 1, 2);
+        var claw = Item("dunSkuldafnDiamondClaw", "Diamond Claw", @"Clutter\Ruins\RuinsDragonClawDiamond.nif", 1000, 0.5f);
+        var sold = Item("GemSold", "Smithsonite", @"clutter\gemstones\smithsonite.nif", 285, 0.1f);
+        sold.Keywords = [master.Keywords.First(k => k.EditorID == "VendorItemClutter").ToLink()];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master, mod);
+        (modlist.Placed[gem.FormKey], modlist.Placed[lantern.FormKey], modlist.Placed[claw.FormKey], modlist.Quests[claw.FormKey]) = (2, 739, 2, 1);
+        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.Single(r => r.Info.Name == "suggest");
+        IReadOnlyList<(string Trait, string Reason)> Suggested(IMajorRecordGetter record) =>
+            [.. recipe.Suggest(modlist.Context(record), RecipeAsks.Shown()).Select(s => (s.Trait, s.Reason))];
+
+        Suggested(gem).ShouldHaveSingleItem().Trait.ShouldBe("vanilla:VendorItemGem");
+        Suggested(gem)[0].Reason.ShouldEndWith(" likely based on similar items");
+        Suggested(lantern).ShouldHaveSingleItem().Trait.ShouldBe("vanilla:VendorItemClutter");
+        Suggested(claw).ShouldBeEmpty();
+        Suggested(sold).ShouldBeEmpty();
+        ItemModel.Shipped.Vendor.Classes.ShouldAllBe(c => recipe.Traits.Contains($"vanilla:{c}"));
     }
 
     [Fact]

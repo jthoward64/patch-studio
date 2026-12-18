@@ -13,6 +13,7 @@ using PatchStudio.Core.Import;
 using PatchStudio.Core.Modlists.LoadOrder;
 using PatchStudio.Core.Modlists.ModManagers;
 using PatchStudio.Core.Modlists.VirtualFiles;
+using PatchStudio.Core.NpcAppearance;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -32,7 +33,7 @@ public sealed class ProblemTextTests
         new PatcherText("as the patcher says"), new NotWritable(Sword), new RecordNotFound(Sword), new CannotOverride(Sword, "Cell"), new LinkCleared(Sword),
         .. Enum.GetValues<PluginProblem>().Select(p => new NeededPluginNotLoading(new Plugin(ModKey.FromFileName("Armory.esp"), true, null, [], p, ModKey.FromFileName("Base.esm")))),
         new ModlistStillChanging(),
-        new NotOurs("Out.esp"), new BuiltFileEdited("meshes/a.nif"), new LayerFileGone("meshes/a.nif"), new LayerFileChanged("meshes/a.nif"), new ForeignFolder("/mods/Heavy"), new SpriggitFailed("Out.esp", "bad"), .. Enum.GetValues<UnexpressedCause>().Select(c => new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)), c)),
+        new NotOurs("Out.esp"), new BuiltFileEdited("meshes/a.nif"), new FaceChoiceGone(Sword, Sword.ModKey), new FaceLinkMissing(Sword, Guild), new FaceRaceKept(Sword, Guild, "Faces"), new FaceLinkCleared(Sword, Guild, "Faces"), new FaceGenMissing(Sword, "Faces"), new FaceGenMissing(Sword, null), new LayerFileGone("meshes/a.nif"), new LayerFileChanged("meshes/a.nif"), new ForeignFolder("/mods/Heavy"), new SpriggitFailed("Out.esp", "bad"), .. Enum.GetValues<UnexpressedCause>().Select(c => new Unexpressible(new Edit(Sword, new AddEntry(RecordList.Factions, Guild, 1)), c)),
         new NeedsPlugin(new Edit(Sword, new SetName("Blade"))), new FromWriter(Kid, new NotWritable(Sword)), new WriterFailed(Kid, new Failed("disk full")), new Failed("Access denied"), new NoSession(), new NotInDataFolder("meshes/a.nif"),
         new PatcherAssemblyMissing("patchers/Kid/Kid.dll"), new NoPatcherExported("Kid"), new SeveralPatchersExported("Kid"), new ContractMismatch("Kid", 5, 6),
         new NotWellFormed("a.xml", "bad"), new WrongRoot("a.xml", "project", "modlists"), new NoVersion("a.xml"), new FailsSchema("a.xml", 3, 7, "bad"), new WrittenByNewer("a.xml"), new NotAProject("a"), new NotEmpty("a"), new ProjectFolderGone("a"),

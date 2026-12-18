@@ -11,6 +11,7 @@ using PatchStudio.Core.Import;
 using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists.ModManagers;
 using PatchStudio.Core.Modlists.VirtualFiles;
+using PatchStudio.Core.NpcAppearance;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -69,6 +70,12 @@ internal static class ProblemText
             CannotOverride p => Formats.Format(Formats.ProblemCannotOverride, formName(p.Record), p.RecordType),
             LinkCleared p => Formats.Format(Formats.ProblemLinkCleared, formName(p.Record)),
             BuiltFileEdited p => Formats.Format(Formats.ProblemBuiltFileEdited, p.Path),
+            FaceChoiceGone p => Formats.Format(Formats.ProblemFaceChoiceGone, formName(p.Npc), p.Plugin.FileName),
+            FaceLinkMissing p => Formats.Format(Formats.ProblemFaceLinkMissing, formName(p.Npc), formName(p.Link)),
+            FaceRaceKept p => Formats.Format(Formats.ProblemFaceRaceKept, formName(p.Npc), formName(p.Race), p.Mod),
+            FaceLinkCleared p => Formats.Format(Formats.ProblemFaceLinkCleared, formName(p.Record), formName(p.Link), p.Mod),
+            FaceGenMissing { Mod: { } mod } p => Formats.Format(Formats.ProblemFaceGenMissing, formName(p.Npc), mod),
+            FaceGenMissing p => Formats.Format(Formats.ProblemFaceGenNone, formName(p.Npc)),
             NotOurs p => Formats.Format(Formats.ProblemNotOurs, p.Path),
             NeededPluginNotLoading p => Formats.Format(Formats.ProblemNeededPluginNotLoading, PluginText.Of(p.Plugin)),
             ModlistStillChanging => Strings.ProblemModlistStillChanging,

@@ -3,7 +3,6 @@
 
 using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Games;
 using PatchStudio.Core.Modlists.Reading;
 using PatchStudio.Core.Records;
@@ -22,11 +21,11 @@ internal static class NpcVersions
         var defaults = appearance.Fields.Where(f => f.On).ToList();
 
         var firsts = new ConcurrentDictionary<FormKey, NpcVersion>();
-        Each(reader, kind, overridden.GroupBy(r => r.Overrides[0], r => r.FormKey), (plugin, record) =>
+        PluginVersions.Each(reader, overridden.Select(r => (r.Overrides[0], kind, r.FormKey)), (plugin, record) =>
             firsts[record.FormKey] = new NpcVersion(plugin, appearance.Race(record), appearance.FaceTemplate(record), RecordCopy.WithoutChildren(record), []));
 
         var later = new ConcurrentDictionary<(FormKey Npc, ModKey Plugin), NpcVersion>();
-        Each(reader, kind, overridden.SelectMany(r => r.Overrides.Skip(1).Select(p => (Plugin: p, r.FormKey))).GroupBy(o => o.Plugin, o => o.FormKey), (plugin, record) =>
+        PluginVersions.Each(reader, overridden.SelectMany(r => r.Overrides.Skip(1).Select(p => (p, kind, r.FormKey))), (plugin, record) =>
         {
             if (firsts.TryGetValue(record.FormKey, out var first))
             {
@@ -43,22 +42,4 @@ internal static class NpcVersions
                 r => r.FormKey,
                 IReadOnlyList<NpcVersion> (r) => [firsts[r.FormKey], .. r.Overrides.Skip(1).Select(p => later.GetValueOrDefault((r.FormKey, p))).OfType<NpcVersion>()]);
     }
-
-    // each plugin's versions of the NPCs named for it; a plugin that cannot be opened is left out, as its catalog already reports
-    private static void Each(PluginReader reader, RecordKind kind, IEnumerable<IGrouping<ModKey, FormKey>> byPlugin, Action<ModKey, IMajorRecordGetter> read) =>
-        Parallel.ForEach(byPlugin, group =>
-        {
-            var wanted = group.ToHashSet();
-            if (Untrusted.Try(() => reader.Open(group.Key)) is not { } mod)
-            {
-                return;
-            }
-            using (mod)
-            {
-                foreach (var record in kind.In(mod).Where(r => wanted.Contains(r.FormKey)))
-                {
-                    read(group.Key, record);
-                }
-            }
-        });
 }

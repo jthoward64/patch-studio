@@ -25,6 +25,15 @@ internal interface INpcAppearance
     /// <summary>The NPC's race.</summary>
     FormKey Race(IMajorRecordGetter npc);
 
+    /// <summary>The armor the NPC wears as its body.</summary>
+    FormKey Skin(IMajorRecordGetter npc);
+
+    /// <summary>The form list of the races a head part is for; null for none.</summary>
+    FormKey? RaceList(IMajorRecordGetter headPart);
+
+    /// <summary>The data files a record of <see cref="Reached"/> names, relative to the data folder.</summary>
+    IEnumerable<string> Files(IMajorRecordGetter record);
+
     /// <summary>The NPC or leveled list its face comes from; null when it has its own.</summary>
     FormKey? FaceTemplate(IMajorRecordGetter npc);
 }

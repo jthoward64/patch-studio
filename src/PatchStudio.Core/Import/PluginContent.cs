@@ -3,7 +3,6 @@
 
 using Loqui;
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
@@ -46,7 +45,7 @@ public sealed class PluginContent(GameRelease release)
         if (after.FormKey.ModKey == ProjectRecords.Plugin && before is null)
         {
             _actions.Add(new CreateRecord(type.Name, after.FormKey, after.EditorID ?? ""));
-            fields = [.. FieldCopy.Differing(Blank(type, after.FormKey), after).Where(f => f != "EditorID")];
+            fields = [.. FieldCopy.Differing(RecordBlank.Of(release, type, after.FormKey), after).Where(f => f != "EditorID")];
         }
         else if (before is not null)
         {
@@ -64,13 +63,5 @@ public sealed class PluginContent(GameRelease release)
             _actions.Add(new AddRule(new Rule(new FormIs(after.FormKey), [.. fields.Select(f => new CarryField(f))])));
             _stored.Add(after.DeepCopy());
         }
-    }
-
-    // a record of the type as Mutagen makes a new one, the fields a created record carries being those it sets otherwise
-    private IMajorRecordGetter Blank(Type type, FormKey form)
-    {
-        var made = type.GetConstructors().First(c => c.GetParameters() is [{ ParameterType: var key }, { ParameterType.IsEnum: true }] && key == typeof(FormKey));
-        var releaseType = made.GetParameters()[1].ParameterType;
-        return (IMajorRecordGetter)made.Invoke([form, Enum.Parse(releaseType, release.ToString())]);
     }
 }

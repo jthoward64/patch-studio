@@ -1,0 +1,137 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.NpcAppearance;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.NpcAppearance;
+
+/// <summary>A Skyrim NPC Appearance layer built from a modlist on disk and exported.</summary>
+public sealed class SkyrimFaceBuildTests : IDisposable
+{
+    private static readonly ModKey FaceA = ModKey.FromFileName("FaceA.esp");
+
+    private readonly TempTree _tree = new();
+    private readonly Npc _lydia;
+    private readonly Npc _faendal;
+    private readonly Npc _camilla;
+    private readonly Race _nord;
+    private readonly NpcFaceBuilt _built;
+
+    public SkyrimFaceBuildTests()
+    {
+        var game = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        _nord = game.Races.AddNew("NordRace");
+        _lydia = Person(game, "Lydia");
+        _faendal = Person(game, "Faendal");
+        _camilla = Person(game, "Camilla");
+        game.WriteToBinary(Path.Combine(_tree.Dir("game/Data"), "Skyrim.esm"));
+
+        var faceA = new SkyrimMod(FaceA, SkyrimRelease.SkyrimSE);
+        var races = faceA.FormLists.AddNew("FaceA_HairRaces");
+        var hair = faceA.HeadParts.AddNew("FaceA_Hair");
+        hair.Model = new Model { File = "FaceA\\Hair.nif" };
+        hair.ValidRaces.SetTo(races);
+        var lydia = faceA.Npcs.GetOrAddAsOverride(_lydia);
+        lydia.Height = 1.05f;
+        lydia.Configuration.Flags |= NpcConfiguration.Flag.Female;
+        lydia.HeadParts.Add(hair);
+        var camilla = faceA.Npcs.GetOrAddAsOverride(_camilla);
+        camilla.Height = 0.95f;
+        camilla.HeadParts.Add(new FormKey(FaceA, 0xABC));
+        faceA.Npcs.GetOrAddAsOverride(_faendal).Height = 1.1f;
+        Write("FaceA", faceA, FaceGen(_lydia), Tint(_lydia), "meshes/FaceA/Hair.nif");
+
+        _tree.File("plugins.txt", "*Skyrim.esm\n*FaceA.esp\n");
+        var faces = new NpcFaceChoices
+        {
+            Chosen = new Dictionary<FormKey, NpcFaceChoice>
+            {
+                [_lydia.FormKey] = new(FaceA),
+                [_camilla.FormKey] = new(FaceA),
+                [_faendal.FormKey] = new(ModKey.FromFileName("Gone.esp")),
+            },
+            Mods = new Dictionary<string, FaceModSettings>(StringComparer.OrdinalIgnoreCase) { ["FaceA"] = new() { Added = new HashSet<string>(StringComparer.Ordinal) { "Sex" } } },
+        };
+        var source = new DataSource(
+            GameRelease.SkyrimSE, [DataSource.GameLayer(_tree.Path("game"), IdentityMap.Instance), Layer("FaceA")], _tree.Path("plugins.txt"), [], []);
+        var session = new ProjectSession(
+            GameData.Load(source),
+            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Faces = faces }], [new LayerItem("f")]),
+            _tree.Path("project"),
+            []);
+        session.Activate("f");
+        _built = new NpcFaceBuild(session).Run("f", Mod, TestContext.Current.CancellationToken);
+        session.Rerun("f", _built.Step);
+        ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(Mod)).Problems.ShouldBeEmpty();
+    }
+
+    private string Mod => _tree.Path("out");
+
+    [Fact]
+    public void AMergedFaceTakesItsTickedFieldsAndCopiesOfItsRecordsWithTheRaceAddedToTheirList()
+    {
+        using var written = Written();
+        var lydia = written.Npcs.Single(n => n.FormKey == _lydia.FormKey);
+        var hair = written.HeadParts.Single(h => h.EditorID == "FaceA_Hair");
+
+        (lydia.Height, lydia.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Female)).ShouldBe((1.05f, true));
+        lydia.HeadParts.Select(h => h.FormKey).ShouldBe([hair.FormKey]);
+        written.FormLists.Single(l => l.FormKey == hair.ValidRaces.FormKey).Items.Select(i => i.FormKey).ShouldBe([_nord.FormKey]);
+        written.EnumerateMajorRecords().SelectMany(r => r.EnumerateFormLinks()).Select(l => l.FormKey.ModKey).ShouldNotContain(FaceA);
+    }
+
+    [Fact]
+    public void ItsFaceGenAndTheFilesItsRecordsNameAreCopiedIntoTheMod()
+    {
+        foreach (var file in new[] { FaceGen(_lydia), Tint(_lydia), "meshes/FaceA/Hair.nif" })
+        {
+            File.ReadAllText(Path.Combine(Mod, file)).ShouldBe("FaceA");
+        }
+        _built.Files.ShouldBe(3);
+    }
+
+    [Fact]
+    public void AChoiceNoLongerAnOptionAndAFaceLinkingToARecordNoPluginHasAreLeftAsTheLoadOrderHasThemAndNamed()
+    {
+        using var written = Written();
+
+        written.Npcs.Select(n => n.FormKey).ShouldBe([_lydia.FormKey]);
+        _built.Problems.OfType<FaceChoiceGone>().ShouldBe([new FaceChoiceGone(_faendal.FormKey, ModKey.FromFileName("Gone.esp"))]);
+        _built.Problems.OfType<FaceLinkMissing>().ShouldBe([new FaceLinkMissing(_camilla.FormKey, new FormKey(FaceA, 0xABC))]);
+    }
+
+    public void Dispose() => _tree.Dispose();
+
+    private ISkyrimModDisposableGetter Written() => SkyrimMod.CreateFromBinaryOverlay(Path.Combine(Mod, "P.esp"), SkyrimRelease.SkyrimSE);
+
+    private Npc Person(SkyrimMod mod, string editorId)
+    {
+        var npc = mod.Npcs.AddNew(editorId);
+        npc.Race.SetTo(_nord);
+        npc.Height = 1.0f;
+        return npc;
+    }
+
+    private void Write(string mod, SkyrimMod plugin, params string[] files)
+    {
+        plugin.WriteToBinary(Path.Combine(_tree.Dir($"mods/{mod}"), plugin.ModKey.FileName));
+        foreach (var file in files)
+        {
+            _tree.File($"mods/{mod}/{file}", mod);
+        }
+    }
+
+    private DataLayer Layer(string mod) => new(DataLayerKind.Mod, _tree.Dir($"mods/{mod}"), new ModMetadata(mod), IdentityMap.Instance);
+
+    private static string FaceGen(Npc npc) => $"meshes/actors/character/facegendata/facegeom/{npc.FormKey.ModKey.FileName}/{npc.FormKey.ID:X8}.nif";
+
+    private static string Tint(Npc npc) => $"textures/actors/character/facegendata/facetint/{npc.FormKey.ModKey.FileName}/{npc.FormKey.ID:X8}.dds";
+}

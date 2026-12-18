@@ -68,6 +68,35 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
             ? template
             : null;
 
+    public FormKey Skin(IMajorRecordGetter npc) => ((INpcGetter)npc).Skin.FormKey;
+
+    public FormKey? RaceList(IMajorRecordGetter headPart) => headPart is IHeadPartGetter { ValidRaces.IsNull: false } part ? part.ValidRaces.FormKey : null;
+
+    public IEnumerable<string> Files(IMajorRecordGetter record) => (record switch
+    {
+        IHeadPartGetter part => [Under("Meshes", part.Model?.File), .. part.Parts.Select(p => Under("Meshes", p.FileName))],
+        IArmorAddonGetter addon => [.. new[] { addon.WorldModel?.Male, addon.WorldModel?.Female, addon.FirstPersonModel?.Male, addon.FirstPersonModel?.Female }.Select(m => Under("Meshes", m?.File))],
+        IArtObjectGetter art => [Under("Meshes", art.Model?.File)],
+        ITextureSetGetter set =>
+        [
+            .. new[] { set.Diffuse, set.NormalOrGloss, set.Glow, set.Height, set.Environment, set.Wrinkles, set.Multilayer, set.SmoothSpec }.Select(t => Under("Textures", t)),
+            Under("Materials", set.Material),
+        ],
+        IMaterialSwapGetter swap => swap.Substitutions.Select(s => Under("Materials", s.ReplacementMaterial)),
+        _ => [],
+    }).OfType<string>();
+
+    // the game reads these paths below their folder, whether or not they name it
+    private static string? Under(string folder, string? file)
+    {
+        if (string.IsNullOrWhiteSpace(file))
+        {
+            return null;
+        }
+        var path = file.Replace('\\', '/').TrimStart('/');
+        return $"{folder}/{(path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase) ? path[(folder.Length + 1)..] : path)}";
+    }
+
     private static FormKey Swap(IModelGetter? model) => model?.MaterialSwap.FormKey ?? FormKey.Null;
 
     private static NpcFlagField Flag(string name, bool on, RecordFlagKind kind) => new(name, on, kind, GameRelease.Fallout4);

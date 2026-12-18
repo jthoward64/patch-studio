@@ -4839,6 +4839,24 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}：已保持原样，因为它在 PatchStudio 构建后被更改；若要替换，请从模组中将其删除并重新构建</value>
   </data>
+  <data name="ProblemFaceChoiceGone" xml:space="preserve">
+    <value>{0}：从 {1} 选择的面部已不再是其选项之一，因此保持加载顺序给出的样子</value>
+  </data>
+  <data name="ProblemFaceLinkMissing" xml:space="preserve">
+    <value>{0}：其面部链接到没有任何 plugin 包含的 {1}，因此保持加载顺序给出的样子</value>
+  </data>
+  <data name="ProblemFaceRaceKept" xml:space="preserve">
+    <value>{0}：保留其种族，因为 {1} 来自被合并的 {2}；若要使用该种族，请将 {2} 作为 master</value>
+  </data>
+  <data name="ProblemFaceLinkCleared" xml:space="preserve">
+    <value>{0}：已清除其指向 {1} 的链接，因为 {2} 的该记录不随面部合并</value>
+  </data>
+  <data name="ProblemFaceGenMissing" xml:space="preserve">
+    <value>{0}：{1} 中没有其 FaceGen；游戏会在加载时生成面部，可能导致面部变暗</value>
+  </data>
+  <data name="ProblemFaceGenNone" xml:space="preserve">
+    <value>{0}：没有模组为其提供 FaceGen；游戏会在加载时生成面部，可能导致面部变暗</value>
+  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>添加由 BodySlide 构建服装的图层</value>
   </data>

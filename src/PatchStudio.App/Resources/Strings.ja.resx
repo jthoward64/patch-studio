@@ -4839,6 +4839,24 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}：PatchStudioがビルドした後に変更されたため、そのままにしました。置き換えるには、Modから削除してもう一度ビルドしてください</value>
   </data>
+  <data name="ProblemFaceChoiceGone" xml:space="preserve">
+    <value>{0}：{1}から選んだ顔はもう選択肢にないため、ロード順のままにします</value>
+  </data>
+  <data name="ProblemFaceLinkMissing" xml:space="preserve">
+    <value>{0}：顔がどのpluginにもない{1}を参照しているため、ロード順のままにします</value>
+  </data>
+  <data name="ProblemFaceRaceKept" xml:space="preserve">
+    <value>{0}：{1}は統合される{2}のものなので、種族はそのままです。その種族にするには{2}をmasterとして使ってください</value>
+  </data>
+  <data name="ProblemFaceLinkCleared" xml:space="preserve">
+    <value>{0}：{2}のそのレコードは顔と一緒に統合されないため、{1}への参照を消去しました</value>
+  </data>
+  <data name="ProblemFaceGenMissing" xml:space="preserve">
+    <value>{0}：{1}にFaceGenがありません。ゲームが読み込み時に顔を生成するため、暗くなることがあります</value>
+  </data>
+  <data name="ProblemFaceGenNone" xml:space="preserve">
+    <value>{0}：FaceGenを提供するModがありません。ゲームが読み込み時に顔を生成するため、暗くなることがあります</value>
+  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>BodySlide でビルドする衣装のレイヤーを追加します</value>
   </data>

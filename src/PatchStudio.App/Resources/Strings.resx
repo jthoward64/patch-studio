@@ -4890,6 +4890,24 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}: left as it is, it was changed after PatchStudio built it; delete it from the mod and build again to replace it</value>
   </data>
+  <data name="ProblemFaceChoiceGone" xml:space="preserve">
+    <value>{0}: the face chosen from {1} is no longer one of its options; it is left as the load order has it</value>
+  </data>
+  <data name="ProblemFaceLinkMissing" xml:space="preserve">
+    <value>{0}: its face links to {1}, which no plugin has; it is left as the load order has it</value>
+  </data>
+  <data name="ProblemFaceRaceKept" xml:space="preserve">
+    <value>{0}: keeps its race, as {1} comes from {2}, which is merged; take {2} as a master to give it that race</value>
+  </data>
+  <data name="ProblemFaceLinkCleared" xml:space="preserve">
+    <value>{0}: its link to {1} is cleared, as that record of {2} is not merged with the face</value>
+  </data>
+  <data name="ProblemFaceGenMissing" xml:space="preserve">
+    <value>{0}: {1} has no FaceGen for it; the game makes its face when it loads, which can darken it</value>
+  </data>
+  <data name="ProblemFaceGenNone" xml:space="preserve">
+    <value>{0}: no mod gives FaceGen for it; the game makes its face when it loads, which can darken it</value>
+  </data>
   <data name="BodySlideAdd" xml:space="preserve">
     <value>_BodySlide</value>
   </data>

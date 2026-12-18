@@ -4839,6 +4839,24 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0} : laissé tel quel, car il a été modifié après sa génération par PatchStudio ; supprimez-le du mod et relancez la génération pour le remplacer</value>
   </data>
+  <data name="ProblemFaceChoiceGone" xml:space="preserve">
+    <value>{0} : le visage choisi dans {1} ne fait plus partie de ses options, il reste donc tel que l'ordre de chargement le donne</value>
+  </data>
+  <data name="ProblemFaceLinkMissing" xml:space="preserve">
+    <value>{0} : son visage renvoie à {1}, qu'aucun plugin ne contient, il reste donc tel que l'ordre de chargement le donne</value>
+  </data>
+  <data name="ProblemFaceRaceKept" xml:space="preserve">
+    <value>{0} : garde sa race, car {1} vient de {2}, qui est fusionné ; prenez {2} comme master pour lui donner cette race</value>
+  </data>
+  <data name="ProblemFaceLinkCleared" xml:space="preserve">
+    <value>{0} : son lien vers {1} est effacé, car cet enregistrement de {2} n'est pas fusionné avec le visage</value>
+  </data>
+  <data name="ProblemFaceGenMissing" xml:space="preserve">
+    <value>{0} : {1} n'a pas de FaceGen pour lui ; le jeu crée le visage au chargement, ce qui peut l'assombrir</value>
+  </data>
+  <data name="ProblemFaceGenNone" xml:space="preserve">
+    <value>{0} : aucun mod ne fournit de FaceGen pour lui ; le jeu crée le visage au chargement, ce qui peut l'assombrir</value>
+  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Ajouter une couche de tenues que BodySlide génère</value>
   </data>

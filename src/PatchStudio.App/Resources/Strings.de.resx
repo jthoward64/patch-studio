@@ -4839,6 +4839,24 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}: unverändert gelassen, da die Datei nach dem Erstellen durch PatchStudio geändert wurde; löschen Sie sie aus der Mod und erstellen Sie erneut, um sie zu ersetzen</value>
   </data>
+  <data name="ProblemFaceChoiceGone" xml:space="preserve">
+    <value>{0}: das aus {1} gewählte Gesicht ist keine seiner Optionen mehr, daher bleibt es, wie die Ladereihenfolge es vorgibt</value>
+  </data>
+  <data name="ProblemFaceLinkMissing" xml:space="preserve">
+    <value>{0}: sein Gesicht verweist auf {1}, das kein plugin enthält, daher bleibt es, wie die Ladereihenfolge es vorgibt</value>
+  </data>
+  <data name="ProblemFaceRaceKept" xml:space="preserve">
+    <value>{0}: behält seine Rasse, da {1} aus {2} stammt, das zusammengeführt wird; übernehmen Sie {2} als master, um ihm diese Rasse zu geben</value>
+  </data>
+  <data name="ProblemFaceLinkCleared" xml:space="preserve">
+    <value>{0}: der Verweis auf {1} wird entfernt, da dieser Datensatz aus {2} nicht mit dem Gesicht zusammengeführt wird</value>
+  </data>
+  <data name="ProblemFaceGenMissing" xml:space="preserve">
+    <value>{0}: {1} enthält kein FaceGen dafür; das Spiel erzeugt das Gesicht beim Laden, wodurch es dunkel werden kann</value>
+  </data>
+  <data name="ProblemFaceGenNone" xml:space="preserve">
+    <value>{0}: keine Mod liefert FaceGen dafür; das Spiel erzeugt das Gesicht beim Laden, wodurch es dunkel werden kann</value>
+  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Eine Ebene mit Outfits hinzufügen, die BodySlide baut</value>
   </data>

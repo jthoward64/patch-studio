@@ -231,6 +231,12 @@ internal static class Formats
     public static readonly CompositeFormat ProblemCannotOverride = CompositeFormat.Parse(Strings.ProblemCannotOverride);
     public static readonly CompositeFormat ProblemLinkCleared = CompositeFormat.Parse(Strings.ProblemLinkCleared);
     public static readonly CompositeFormat ProblemBuiltFileEdited = CompositeFormat.Parse(Strings.ProblemBuiltFileEdited);
+    public static readonly CompositeFormat ProblemFaceChoiceGone = CompositeFormat.Parse(Strings.ProblemFaceChoiceGone);
+    public static readonly CompositeFormat ProblemFaceLinkMissing = CompositeFormat.Parse(Strings.ProblemFaceLinkMissing);
+    public static readonly CompositeFormat ProblemFaceRaceKept = CompositeFormat.Parse(Strings.ProblemFaceRaceKept);
+    public static readonly CompositeFormat ProblemFaceLinkCleared = CompositeFormat.Parse(Strings.ProblemFaceLinkCleared);
+    public static readonly CompositeFormat ProblemFaceGenMissing = CompositeFormat.Parse(Strings.ProblemFaceGenMissing);
+    public static readonly CompositeFormat ProblemFaceGenNone = CompositeFormat.Parse(Strings.ProblemFaceGenNone);
     public static readonly CompositeFormat ProblemNotOurs = CompositeFormat.Parse(Strings.ProblemNotOurs);
     public static readonly CompositeFormat ProblemLayerFileGone = CompositeFormat.Parse(Strings.ProblemLayerFileGone);
     public static readonly CompositeFormat ProblemLayerFileChanged = CompositeFormat.Parse(Strings.ProblemLayerFileChanged);

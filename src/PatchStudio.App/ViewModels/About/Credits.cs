@@ -50,6 +50,7 @@ internal static class Credits
         new("Mutagen", "GPL-3.0-only", ["Mutagen.Bethesda.Core", "Mutagen.Bethesda.Kernel", "Mutagen.Bethesda.Skyrim", "Mutagen.Bethesda.Fallout4", "Mutagen.Bethesda.Json"]),
         new("Synthesis", "GPL-3.0-only", ["Mutagen.Bethesda.Synthesis", "Synthesis.Bethesda"]),
         new("Spriggit", "GPL-3.0-only", []),
+        new("EasyNPC by focustense", "GPL-3.0", []),
         new("Pandora Behaviour Engine by Monitor221hz and contributors", "GPL-3.0-or-later", ["Pandora.Library"]),
         new("XML.Cake.NET by Monitor221hz", "GPL-3.0", []),
         new("HKX2 by Monitor221hz, ret2end, krenyy and Katalash, from SoulsFormats by JKAnderson", "GPL-3.0 AND MIT", []),

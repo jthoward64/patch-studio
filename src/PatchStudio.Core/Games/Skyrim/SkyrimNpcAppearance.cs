@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Assets;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
@@ -58,6 +59,13 @@ internal sealed class SkyrimNpcAppearance : INpcAppearance
 
     public FormKey? FaceTemplate(IMajorRecordGetter npc) =>
         npc is INpcGetter { Template.FormKeyNullable: { IsNull: false } template } n && n.Configuration.TemplateFlags.HasFlag(NpcConfiguration.TemplateFlag.Traits) ? template : null;
+
+    public FormKey Skin(IMajorRecordGetter npc) => ((INpcGetter)npc).WornArmor.FormKey;
+
+    public IEnumerable<string> Files(IMajorRecordGetter record) =>
+        record is IAssetLinkContainerGetter assets ? assets.EnumerateAssetLinks(AssetLinkQuery.Listed).Select(a => a.DataRelativePath.Path) : [];
+
+    public FormKey? RaceList(IMajorRecordGetter headPart) => headPart is IHeadPartGetter { ValidRaces.IsNull: false } part ? part.ValidRaces.FormKey : null;
 
     private static IEnumerable<FormKey> Textures(IModelGetter? model) => model?.AlternateTextures?.Select(t => t.NewTexture.FormKey) ?? [];
 

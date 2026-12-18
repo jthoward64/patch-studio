@@ -4839,6 +4839,24 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}: оставлен как есть, так как изменён после сборки в PatchStudio; чтобы заменить его, удалите его из мода и соберите снова</value>
   </data>
+  <data name="ProblemFaceChoiceGone" xml:space="preserve">
+    <value>{0}: лицо, выбранное из {1}, больше не среди его вариантов, поэтому оно остаётся таким, как задаёт порядок загрузки</value>
+  </data>
+  <data name="ProblemFaceLinkMissing" xml:space="preserve">
+    <value>{0}: его лицо ссылается на {1}, которого нет ни в одном plugin, поэтому оно остаётся таким, как задаёт порядок загрузки</value>
+  </data>
+  <data name="ProblemFaceRaceKept" xml:space="preserve">
+    <value>{0}: сохраняет свою расу, так как {1} взята из {2}, который объединяется; чтобы дать ему эту расу, возьмите {2} как master</value>
+  </data>
+  <data name="ProblemFaceLinkCleared" xml:space="preserve">
+    <value>{0}: ссылка на {1} очищена, так как эта запись из {2} не объединяется с лицом</value>
+  </data>
+  <data name="ProblemFaceGenMissing" xml:space="preserve">
+    <value>{0}: в {1} нет FaceGen для него; игра создаёт лицо при загрузке, из-за чего оно может потемнеть</value>
+  </data>
+  <data name="ProblemFaceGenNone" xml:space="preserve">
+    <value>{0}: ни один мод не даёт FaceGen для него; игра создаёт лицо при загрузке, из-за чего оно может потемнеть</value>
+  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Добавить слой нарядов, которые соберёт BodySlide</value>
   </data>

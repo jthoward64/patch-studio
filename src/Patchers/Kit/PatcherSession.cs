@@ -5,7 +5,7 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>A session that offers fixed Traits, Recipes, writers, previews, importers and outfit facts, and runtime layers read when first asked for.</summary>
+/// <summary>A session that offers fixed Traits, Recipes, writers, previews, importers, outfit facts and health checks, and runtime layers read when first asked for.</summary>
 public sealed class PatcherSession(
     IReadOnlyList<ITrait> traits,
     IReadOnlyList<IRecipe>? recipes = null,
@@ -14,7 +14,8 @@ public sealed class PatcherSession(
     IReadOnlyList<IRecordPreview>? previews = null,
     Contract.Layout.TraitNode? layout = null,
     IReadOnlyList<IImporter>? importers = null,
-    IReadOnlyList<Contract.Facts.FactKeywords>? facts = null) : IPatcherSession
+    IReadOnlyList<Contract.Facts.FactKeywords>? facts = null,
+    IReadOnlyList<Contract.Health.IHealthCheck>? healthChecks = null) : IPatcherSession
 {
     public IReadOnlyList<ITrait> Traits => traits;
 
@@ -35,4 +36,6 @@ public sealed class PatcherSession(
     public IReadOnlyList<IImporter> Importers => importers ?? [];
 
     public IReadOnlyList<Contract.Facts.FactKeywords> Facts => facts ?? [];
+
+    public IReadOnlyList<Contract.Health.IHealthCheck> HealthChecks => healthChecks ?? [];
 }

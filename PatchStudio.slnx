@@ -26,6 +26,7 @@
   <Folder Name="/src/Patchers/">
     <Project Path="src/Patchers/CraftingCategories/CraftingCategories.csproj" />
     <Project Path="src/Patchers/Fis/Fis.csproj" />
+    <Project Path="src/Patchers/Health/Health.csproj" />
     <Project Path="src/Patchers/Flm/Flm.csproj" />
     <Project Path="src/Patchers/Hhs/Hhs.csproj" />
     <Project Path="src/Patchers/InventoryInjector/InventoryInjector.csproj" />

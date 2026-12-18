@@ -19,6 +19,8 @@ internal sealed class SkyrimGame : IGame
 
     public IRecordMutator Mutator { get; } = new SkyrimRecordMutator();
 
+    public INpcAppearance NpcAppearance { get; } = new SkyrimNpcAppearance();
+
     public Type Armor => typeof(IArmorGetter);
 
     public IReadOnlySet<Type> Slotted { get; } = new HashSet<Type> { typeof(IArmorGetter), typeof(IArmorAddonGetter) };

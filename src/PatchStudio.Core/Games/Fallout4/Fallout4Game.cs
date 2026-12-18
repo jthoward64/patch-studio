@@ -19,6 +19,8 @@ internal sealed class Fallout4Game : IGame
 
     public IRecordMutator Mutator { get; } = new Fallout4RecordMutator();
 
+    public INpcAppearance NpcAppearance { get; } = new Fallout4NpcAppearance();
+
     public Type Armor => typeof(IArmorGetter);
 
     public IReadOnlySet<Type> Slotted { get; } = new HashSet<Type> { typeof(IArmorGetter), typeof(IArmorAddonGetter) };

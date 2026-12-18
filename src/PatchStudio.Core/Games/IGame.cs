@@ -21,6 +21,9 @@ internal interface IGame
     /// <summary>Writes Edits into the game's records.</summary>
     IRecordMutator Mutator { get; }
 
+    /// <summary>What its NPCs take their look from.</summary>
+    INpcAppearance NpcAppearance { get; }
+
     /// <summary>Whether the record is one of the game's.</summary>
     bool Owns(IMajorRecordGetter record);
 

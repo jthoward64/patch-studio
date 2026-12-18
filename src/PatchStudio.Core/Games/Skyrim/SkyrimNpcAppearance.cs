@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+using Mutagen.Bethesda.Skyrim;
+
+namespace PatchStudio.Core.Games.Skyrim;
+
+internal sealed class SkyrimNpcAppearance : INpcAppearance
+{
+    public IReadOnlyList<NpcField> Fields { get; } = NpcFields.Table(
+        typeof(Npc),
+        new("FaceMorph", On: true),
+        new("FaceParts", On: true),
+        new("TintLayers", On: true),
+        new("TextureLighting", On: true),
+        new("Height", On: true),
+        new("Weight", On: true),
+        Flag("OppositeSexAnimations", on: true, NpcConfiguration.Flag.OppositeGenderAnims),
+        new("HeadParts", On: true, n => ((INpcGetter)n).HeadParts.Select(p => p.FormKey)),
+        new("HairColor", On: true, n => [((INpcGetter)n).HairColor.FormKey]),
+        new("HeadTexture", On: true, n => [((INpcGetter)n).HeadTexture.FormKey]),
+        new("WornArmor", On: true, n => [((INpcGetter)n).WornArmor.FormKey]),
+        Flag("Sex", on: false, NpcConfiguration.Flag.Female));
+
+    public IReadOnlySet<Type> Reached { get; } = new HashSet<Type>
+    {
+        typeof(IHeadPartGetter), typeof(IColorRecordGetter), typeof(ITextureSetGetter), typeof(IArmorGetter), typeof(IArmorAddonGetter), typeof(IFormListGetter), typeof(IArtObjectGetter),
+    };
+
+    public IEnumerable<FormKey> Links(IMajorRecordGetter record) => (record switch
+    {
+        IHeadPartGetter part => [.. part.ExtraParts.Select(p => p.FormKey), part.TextureSet.FormKey, part.Color.FormKey, .. Textures(part.Model)],
+        IArmorGetter armor => [.. armor.Armature.Select(a => a.FormKey), armor.TemplateArmor.FormKey],
+        IArmorAddonGetter addon =>
+        [
+            addon.SkinTexture?.Male?.FormKey ?? FormKey.Null, addon.SkinTexture?.Female?.FormKey ?? FormKey.Null,
+            addon.TextureSwapList?.Male?.FormKey ?? FormKey.Null, addon.TextureSwapList?.Female?.FormKey ?? FormKey.Null,
+            addon.ArtObject.FormKey,
+            .. Textures(addon.WorldModel?.Male), .. Textures(addon.WorldModel?.Female),
+            .. Textures(addon.FirstPersonModel?.Male), .. Textures(addon.FirstPersonModel?.Female),
+        ],
+        IFormListGetter list => list.Items.Select(i => i.FormKey),
+        IArtObjectGetter art => Textures(art.Model),
+        _ => [],
+    }).Where(k => !k.IsNull);
+
+    public IReadOnlyList<string> FaceGenFiles(FormKey npc)
+    {
+        var (plugin, id) = NpcFields.FaceGenParts(npc);
+        return [$"meshes/actors/character/facegendata/facegeom/{plugin}/{id}.nif", $"textures/actors/character/facegendata/facetint/{plugin}/{id}.dds"];
+    }
+
+    public FormKey? FaceTemplate(IMajorRecordGetter npc) =>
+        npc is INpcGetter { Template.FormKeyNullable: { IsNull: false } template } n && n.Configuration.TemplateFlags.HasFlag(NpcConfiguration.TemplateFlag.Traits) ? template : null;
+
+    public void OwnFace(IMajorRecord npc) => ((INpc)npc).Configuration.TemplateFlags &= ~NpcConfiguration.TemplateFlag.Traits;
+
+    private static IEnumerable<FormKey> Textures(IModelGetter? model) => model?.AlternateTextures?.Select(t => t.NewTexture.FormKey) ?? [];
+
+    private static NpcFlagField Flag(string name, bool on, NpcConfiguration.Flag flag) => new(
+        name,
+        on,
+        n => ((INpcGetter)n).Configuration.Flags.HasFlag(flag),
+        (n, value) =>
+        {
+            var configuration = ((INpc)n).Configuration;
+            configuration.Flags = value ? configuration.Flags | flag : configuration.Flags & ~flag;
+        });
+}

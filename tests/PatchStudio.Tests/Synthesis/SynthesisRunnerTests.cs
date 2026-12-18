@@ -82,7 +82,7 @@ public sealed class SynthesisRunnerTests
         var touched = Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"));
         var notice = notices.ShouldHaveSingleItem();
         (notice.Title, notice.Intro).ShouldBe((Strings.ToolChangedTitle, Formats.Format(Formats.ToolChangedFiles, "SynthesisFixture", 1)));
-        notice.Lines.ShouldBe([touched]);
+        notice.Rows.Select(r => r.Text).ShouldBe([touched]);
 
         (seen, factor) = ("\"Factor\": 3", "5.0");
         asked = null;
@@ -96,7 +96,7 @@ public sealed class SynthesisRunnerTests
         await Ui.Until(() => session.Replay.AllOn[cuirass.FormKey].Any(e => e.Edit.Change == new SetField(RecordField.Weight, 50)), "the layer run again").ConfigureAwait(true);
         session.Project.Layers.Count.ShouldBe(2);
         notices.Select(n => n.Title).ShouldBe([Strings.ModlistChangedTitle, Strings.ToolChangedTitle]);
-        (notices[0].Intro, notices[0].Lines.ShouldHaveSingleItem()).ShouldBe((Strings.ModlistChangedIntro, Formats.Format(Formats.ModlistChangedFiles, 1)));
+        (notices[0].Intro, notices[0].Rows.Select(r => r.Text).ShouldHaveSingleItem()).ShouldBe((Strings.ModlistChangedIntro, Formats.Format(Formats.ModlistChangedFiles, 1)));
 
         // nothing changed since the run before
         notices.Clear();
@@ -304,7 +304,7 @@ public sealed class SynthesisRunnerTests
 
         var notice = notices.ShouldHaveSingleItem();
         (notice.Title, notice.Intro).ShouldBe((Strings.ToolChangedTitle, Formats.Format(Formats.ToolChangedFiles, "SynthesisFixture", 1)));
-        notice.Lines.ShouldBe([Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"))]);
+        notice.Rows.Select(r => r.Text).ShouldBe([Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"))]);
         project.Session!.Project.Layers.Count.ShouldBe(1);
     });
 }

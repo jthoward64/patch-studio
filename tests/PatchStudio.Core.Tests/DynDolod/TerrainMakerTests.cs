@@ -43,7 +43,7 @@ public sealed class TerrainMakerTests : IDisposable
 
         var outcome = Run(session, new Told(told.Add));
 
-        (outcome.Files, string.Join('|', outcome.Errors)).ShouldBe((2, "<Error: odd dirt>"));
+        (outcome.Files, string.Join('|', outcome.Messages)).ShouldBe((2, "<Error: odd dirt>"));
         File.ReadAllText(Path.Combine(Mod, "meshes/terrain/Other/Other.4.0.0.btr")).ShouldBe("dirt of Other\n");
         Seen("terrain-presses").ShouldBe("check l 1\npress Generate\nclose m\n");
         Seen("terrain.ini").ShouldStartWith("[SSE LOD Options]\n");

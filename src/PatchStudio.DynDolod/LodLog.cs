@@ -7,10 +7,10 @@ namespace PatchStudio.DynDolod;
 
 /// <summary>What TexGen, DynDOLOD or xLODGen wrote of a run; it does once it ends.</summary>
 /// <param name="Finished">Whether it says it is done.</param>
-/// <param name="Errors">What went wrong, each once.</param>
+/// <param name="Messages">Its errors and warnings, each once.</param>
 /// <param name="Last">The last thing it said.</param>
 /// <param name="Worlds">The worlds it made terrain for.</param>
-internal sealed partial record LodLog(bool Finished, IReadOnlyList<string> Errors, string Last, IReadOnlyList<string> Worlds)
+internal sealed partial record LodLog(bool Finished, IReadOnlyList<string> Messages, string Last, IReadOnlyList<string> Worlds)
 {
     private static readonly string[] Done = ["TexGen completed successfully", "DynDOLOD plugins generated successfully", "LOD generation done."];
 
@@ -19,7 +19,7 @@ internal sealed partial record LodLog(bool Finished, IReadOnlyList<string> Error
     public static LodLog Read(string path, string? debug = null)
     {
         var (finished, last) = (false, "");
-        var errors = new List<string>();
+        var messages = new List<string>();
         var worlds = new List<string>();
         var told = new HashSet<string>(StringComparer.Ordinal);
         foreach (var line in File.Exists(path) ? File.ReadLines(path) : [])
@@ -35,12 +35,12 @@ internal sealed partial record LodLog(bool Finished, IReadOnlyList<string> Error
             {
                 worlds.Add(world.Groups[1].Value);
             }
-            if (Error().IsMatch(said) && told.Add(said))
+            if (Message().IsMatch(said) && told.Add(said))
             {
-                errors.Add(said);
+                messages.Add(said);
             }
         }
-        return new(finished || (File.Exists(debug) && File.ReadLines(debug).Any(l => Done.Any(d => l.EndsWith(d, StringComparison.Ordinal)))), errors, last, worlds);
+        return new(finished || (File.Exists(debug) && File.ReadLines(debug).Any(l => Done.Any(d => l.EndsWith(d, StringComparison.Ordinal)))), messages, last, worlds);
     }
 
     [GeneratedRegex(@"^\[[0-9:]+\]\s*")]
@@ -49,6 +49,6 @@ internal sealed partial record LodLog(bool Finished, IReadOnlyList<string> Error
     [GeneratedRegex(@"^\[([^\]]+)\] Generating Terrain LOD$")]
     private static partial Regex World();
 
-    [GeneratedRegex(@"^(<?Error:|.*<Error:)", RegexOptions.IgnoreCase)]
-    private static partial Regex Error();
+    [GeneratedRegex(@"^(<?(Error|Warning):|.*<(Error|Warning):)", RegexOptions.IgnoreCase)]
+    private static partial Regex Message();
 }

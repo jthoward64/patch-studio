@@ -52,7 +52,7 @@ public sealed class GrassRunnerTests
         var notices = new List<string>();
         using var telling = project.ShowNotice.RegisterHandler(context =>
         {
-            notices.Add($"{context.Input.Title}: {string.Join('|', context.Input.Lines)}");
+            notices.Add($"{context.Input.Title}: {string.Join('|', context.Input.Rows.Select(r => r.Text))}");
             context.SetOutput(System.Reactive.Unit.Default);
         });
         LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsGrass);

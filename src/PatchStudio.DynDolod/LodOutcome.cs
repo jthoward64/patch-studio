@@ -9,8 +9,8 @@ namespace PatchStudio.DynDolod;
 /// <param name="Step">What the layer holds from now on.</param>
 /// <param name="Files">How many files the mod has from it.</param>
 /// <param name="LeftOut">The mods they were not shown, as they hold earlier output.</param>
-/// <param name="Errors">What went wrong along the way, in their own words.</param>
-public sealed record LodOutcome(GeneratedStep Step, int Files, IReadOnlyList<string> LeftOut, IReadOnlyList<string> Errors)
+/// <param name="Messages">Errors and warnings along the way, in their own words.</param>
+public sealed record LodOutcome(GeneratedStep Step, int Files, IReadOnlyList<string> LeftOut, IReadOnlyList<string> Messages)
 {
     /// <summary>The worlds it was to make something for and could not.</summary>
     public IReadOnlyList<string> Skipped { get; init; } = [];

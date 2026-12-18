@@ -5298,6 +5298,39 @@
   <data name="LodLeftOut" xml:space="preserve">
     <value>{0}：已排除，因为其中含有之前的 LOD。请在模组管理器中将其禁用</value>
   </data>
+  <data name="NoticeOpenPage" xml:space="preserve">
+    <value>打开页面</value>
+  </data>
+  <data name="NoticeDetails" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="LodMessageError" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="LodMessageWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="LodMessageDeletedReference" xml:space="preserve">
+    <value>已删除的引用</value>
+  </data>
+  <data name="LodMessageDeletedReferenceHelp" xml:space="preserve">
+    <value>某个 plugin 含有标记为已删除的放置对象，可能导致游戏崩溃。请按 LOOT 的建议，用 xEdit 清理所列的 plugin。</value>
+  </data>
+  <data name="LodMessageUnresolvedFormId" xml:space="preserve">
+    <value>无法解析的 FormID</value>
+  </data>
+  <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
+    <value>某条记录引用了任何已加载 plugin 都没有的记录，常见原因是 plugin 过旧或缺少前置。请用 xEdit 检查 "Error in" 之后的 plugin。</value>
+  </data>
+  <data name="LodMessageMovedLargeReference" xml:space="preserve">
+    <value>已移动的大型引用</value>
+  </data>
+  <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
+    <value>某个大型引用被移到了另一个单元，游戏可能仍在原位置加载它，并在那里出现大型引用错误。</value>
+  </data>
+  <data name="LodMessageOtherHelp" xml:space="preserve">
+    <value>此处未作说明。DynDOLOD 的消息列表中或许有解释。</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>用于生成的世界、网格或贴图此后已更改</value>
   </data>

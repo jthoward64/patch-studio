@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-only
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Projects"
         x:Class="PatchStudio.Views.Projects.NoticeListWindow"
         Width="640" Height="420"
         WindowStartupLocation="CenterOwner">
@@ -16,7 +17,21 @@ SPDX-License-Identifier: GPL-3.0-only
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
       <ItemsControl x:Name="List">
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" /></DataTemplate>
+          <DataTemplate x:DataType="vm:NoticeRow">
+            <StackPanel Spacing="2" Margin="0,0,0,4">
+              <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+              <SelectableTextBlock Classes="secondary" Text="{Binding Help}" TextWrapping="Wrap" IsVisible="{Binding Help, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <Button Content="{x:Static res:Strings.NoticeOpenPage}" Click="OpenPage" IsVisible="{Binding Page, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <Expander Header="{x:Static res:Strings.NoticeDetails}" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <ItemsControl ItemsSource="{Binding Details}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,2" /></DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Expander>
+            </StackPanel>
+          </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>

@@ -9,6 +9,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Tools;
 using ReactiveUI.Reactive;
 
@@ -131,9 +132,18 @@ internal abstract class LodRunner<TSettings, TProgram>(
 
     private LayerMade Made(LodOutcome outcome)
     {
-        string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.LodLeftOut, m)), .. outcome.Skipped.Select(w => Formats.Format(Formats.GrassSkipped, w)), .. outcome.Errors];
-        return new(outcome.Step, lines.Length == 0 ? null : new(Notice.Title, Formats.Format(Notice.Intro, outcome.Files), lines));
+        NoticeRow[] rows =
+        [
+            .. outcome.LeftOut.Select(m => new NoticeRow(Formats.Format(Formats.LodLeftOut, m))),
+            .. outcome.Skipped.Select(w => new NoticeRow(Formats.Format(Formats.GrassSkipped, w))),
+            .. LodMessageGroups.Of(outcome.Messages).Select(Row),
+        ];
+        return new(outcome.Step, rows.Length == 0 ? null : new(Notice.Title, Formats.Format(Notice.Intro, outcome.Files), rows));
     }
+
+    private static NoticeRow Row(LodMessageGroup group) => group.Page is { } page
+        ? new(LodText.Of(group), LodText.Help(group.Kind), page, group.Lines)
+        : new(group.Lines[0]);
 
     private async Task RunAsync(string layer, Func<With, string, IProgress<LodProgress>, CancellationToken, LayerMade> run)
     {

@@ -5298,6 +5298,39 @@
   <data name="LodLeftOut" xml:space="preserve">
     <value>{0}: se dejó fuera, porque contiene LOD anterior. Desactívalo en tu gestor de mods</value>
   </data>
+  <data name="NoticeOpenPage" xml:space="preserve">
+    <value>Abrir página</value>
+  </data>
+  <data name="NoticeDetails" xml:space="preserve">
+    <value>Detalles</value>
+  </data>
+  <data name="LodMessageError" xml:space="preserve">
+    <value>error</value>
+  </data>
+  <data name="LodMessageWarning" xml:space="preserve">
+    <value>advertencia</value>
+  </data>
+  <data name="LodMessageDeletedReference" xml:space="preserve">
+    <value>Referencia eliminada</value>
+  </data>
+  <data name="LodMessageDeletedReferenceHelp" xml:space="preserve">
+    <value>Un plugin contiene objetos colocados marcados como eliminados, lo que puede bloquear el juego. Limpia los plugins indicados con xEdit, como sugiere LOOT.</value>
+  </data>
+  <data name="LodMessageUnresolvedFormId" xml:space="preserve">
+    <value>FormID sin resolver</value>
+  </data>
+  <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
+    <value>Un registro usa otro que ningún plugin cargado tiene, a menudo por un plugin desactualizado o un requisito que falta. Revisa el plugin tras "Error in" con xEdit.</value>
+  </data>
+  <data name="LodMessageMovedLargeReference" xml:space="preserve">
+    <value>Referencia grande movida</value>
+  </data>
+  <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
+    <value>Una referencia grande se movió a otra celda, así que el juego puede seguir cargándola en su lugar anterior y mostrar ahí errores de referencias grandes.</value>
+  </data>
+  <data name="LodMessageOtherHelp" xml:space="preserve">
+    <value>No se explica aquí. La lista de mensajes de DynDOLOD quizá lo explique.</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>Los mundos, mallas o texturas de los que se crea han cambiado desde entonces</value>
   </data>

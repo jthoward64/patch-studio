@@ -5364,6 +5364,39 @@
   <data name="LodLeftOut" xml:space="preserve">
     <value>{0}: left out, as it holds earlier LOD. Turn it off in your mod manager</value>
   </data>
+  <data name="NoticeOpenPage" xml:space="preserve">
+    <value>Open Page</value>
+  </data>
+  <data name="NoticeDetails" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="LodMessageError" xml:space="preserve">
+    <value>error</value>
+  </data>
+  <data name="LodMessageWarning" xml:space="preserve">
+    <value>warning</value>
+  </data>
+  <data name="LodMessageDeletedReference" xml:space="preserve">
+    <value>Deleted reference</value>
+  </data>
+  <data name="LodMessageDeletedReferenceHelp" xml:space="preserve">
+    <value>A plugin holds placed objects flagged deleted, which can crash the game. Clean the plugins named with xEdit, as LOOT suggests.</value>
+  </data>
+  <data name="LodMessageUnresolvedFormId" xml:space="preserve">
+    <value>Unresolved FormID</value>
+  </data>
+  <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
+    <value>A record uses one that no loaded plugin has, often from an outdated plugin or a missing requirement. Check the plugin after "Error in" with xEdit.</value>
+  </data>
+  <data name="LodMessageMovedLargeReference" xml:space="preserve">
+    <value>Moved large reference</value>
+  </data>
+  <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
+    <value>A large reference was moved to another cell, so the game may still load it at its old place and show large reference bugs there.</value>
+  </data>
+  <data name="LodMessageOtherHelp" xml:space="preserve">
+    <value>Not explained here. DynDOLOD's list of messages may explain it.</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>The worlds, meshes or textures it is made from changed since</value>
   </data>

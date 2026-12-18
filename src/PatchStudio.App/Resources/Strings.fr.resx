@@ -5298,6 +5298,39 @@
   <data name="LodLeftOut" xml:space="preserve">
     <value>{0} : laissé de côté, car il contient d'anciens LOD. Désactivez-le dans votre gestionnaire de mods</value>
   </data>
+  <data name="NoticeOpenPage" xml:space="preserve">
+    <value>Ouvrir la page</value>
+  </data>
+  <data name="NoticeDetails" xml:space="preserve">
+    <value>Détails</value>
+  </data>
+  <data name="LodMessageError" xml:space="preserve">
+    <value>erreur</value>
+  </data>
+  <data name="LodMessageWarning" xml:space="preserve">
+    <value>avertissement</value>
+  </data>
+  <data name="LodMessageDeletedReference" xml:space="preserve">
+    <value>Référence supprimée</value>
+  </data>
+  <data name="LodMessageDeletedReferenceHelp" xml:space="preserve">
+    <value>Un plugin contient des objets placés marqués comme supprimés, ce qui peut faire planter le jeu. Nettoyez les plugins cités avec xEdit, comme LOOT le suggère.</value>
+  </data>
+  <data name="LodMessageUnresolvedFormId" xml:space="preserve">
+    <value>FormID non résolu</value>
+  </data>
+  <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
+    <value>Un enregistrement en utilise un qu'aucun plugin chargé ne contient, souvent à cause d'un plugin obsolète ou d'un prérequis manquant. Vérifiez le plugin après « Error in » avec xEdit.</value>
+  </data>
+  <data name="LodMessageMovedLargeReference" xml:space="preserve">
+    <value>Grande référence déplacée</value>
+  </data>
+  <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
+    <value>Une grande référence a été déplacée dans une autre cellule : le jeu peut encore la charger à son ancien emplacement et y montrer les bugs des grandes références.</value>
+  </data>
+  <data name="LodMessageOtherHelp" xml:space="preserve">
+    <value>Non expliqué ici. La liste des messages de DynDOLOD l'explique peut-être.</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>Les mondes, meshes ou textures dont il est issu ont changé depuis</value>
   </data>

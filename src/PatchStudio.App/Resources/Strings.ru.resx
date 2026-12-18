@@ -5298,6 +5298,39 @@
   <data name="LodLeftOut" xml:space="preserve">
     <value>{0}: пропущен, так как содержит прежний LOD. Отключите его в менеджере модов</value>
   </data>
+  <data name="NoticeOpenPage" xml:space="preserve">
+    <value>Открыть страницу</value>
+  </data>
+  <data name="NoticeDetails" xml:space="preserve">
+    <value>Подробности</value>
+  </data>
+  <data name="LodMessageError" xml:space="preserve">
+    <value>ошибка</value>
+  </data>
+  <data name="LodMessageWarning" xml:space="preserve">
+    <value>предупреждение</value>
+  </data>
+  <data name="LodMessageDeletedReference" xml:space="preserve">
+    <value>Удалённая ссылка</value>
+  </data>
+  <data name="LodMessageDeletedReferenceHelp" xml:space="preserve">
+    <value>В plugin есть размещённые объекты с флагом удаления, из-за которых игра может вылететь. Очистите названные plugin в xEdit, как советует LOOT.</value>
+  </data>
+  <data name="LodMessageUnresolvedFormId" xml:space="preserve">
+    <value>Неразрешённый FormID</value>
+  </data>
+  <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
+    <value>Запись использует другую, которой нет ни в одном загруженном plugin, обычно из-за устаревшего plugin или недостающей зависимости. Проверьте plugin после «Error in» в xEdit.</value>
+  </data>
+  <data name="LodMessageMovedLargeReference" xml:space="preserve">
+    <value>Перемещённая большая ссылка</value>
+  </data>
+  <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
+    <value>Большая ссылка перенесена в другую ячейку, поэтому игра может по-прежнему загружать её на старом месте и показывать там ошибки больших ссылок.</value>
+  </data>
+  <data name="LodMessageOtherHelp" xml:space="preserve">
+    <value>Здесь не объясняется. Возможно, это есть в списке сообщений DynDOLOD.</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>Миры, меши или текстуры, из которых он создан, с тех пор изменились</value>
   </data>

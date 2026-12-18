@@ -57,7 +57,7 @@ public sealed class ModlistFollowTests
         project.Session.ShouldNotBeSameAs(before);
         var notice = notices.ShouldHaveSingleItem();
         (notice.Title, notice.Intro).ShouldBe((Strings.ModlistChangedTitle, Strings.ModlistChangedIntro));
-        notice.Lines.ShouldContain(Formats.Format(Formats.ModlistChangedPlugin, "Extra.esp"));
+        notice.Rows.Select(r => r.Text).ShouldContain(Formats.Format(Formats.ModlistChangedPlugin, "Extra.esp"));
         project.Problems.ShouldBeEmpty();
         records.Find([.. records.SelectedRows.Select(r => r.Record.FormKey)]).ShouldBe(records.SelectedRows, ignoreOrder: true);
         records.SelectedRows.Select(r => r.Record.FormKey).ShouldBe([game.Boots, game.Gloves], ignoreOrder: true);
@@ -100,7 +100,7 @@ public sealed class ModlistFollowTests
         project.Session!.Project.Layers.Count.ShouldBe(1);
         var notice = notices.ShouldHaveSingleItem();
         (notice.Title, notice.Intro).ShouldBe((Strings.ModlistRefusedTitle, Strings.ModlistRefusedIntro));
-        notice.Lines.ShouldBe([Formats.Format(Formats.ProblemNeededPluginNotLoading, Formats.Format(Formats.PluginUnreadable, "Armory.esp"))]);
+        notice.Rows.Select(r => r.Text).ShouldBe([Formats.Format(Formats.ProblemNeededPluginNotLoading, Formats.Format(Formats.PluginUnreadable, "Armory.esp"))]);
         await NameAsync(project, game.Hat, "Still works").ConfigureAwait(true);
         Names(project).ShouldBe([(game.Boots, "Mine"), (game.Hat, "Still works")], ignoreOrder: true);
         await Ui.Until(() => !project.Busy!.Working, "the project free").ConfigureAwait(true);
@@ -125,7 +125,7 @@ public sealed class ModlistFollowTests
         game.Game.Tree.File(Plugins, "Armory.esp\n");
         await RunAsync(project, new MadeFileTool(_ => 0), game).ConfigureAwait(true);
 
-        notices.ShouldHaveSingleItem().Lines.ShouldContain(Formats.Format(Formats.ModlistChangedGone, 1));
+        notices.ShouldHaveSingleItem().Rows.Select(r => r.Text).ShouldContain(Formats.Format(Formats.ModlistChangedGone, 1));
         records.Rows.ShouldBeEmpty();
         (records.Selected, records.SelectedRows.Count, kept.Asked.Rows.Count, project.Inspector.Title).ShouldBe((null, 0, 0, null));
         await Ui.Until(() => project.Inspector.Rows.Count == 0 && model.Message == Strings.InspectorEmpty && pinned.Message == Strings.InspectorEmpty, "nothing shown").ConfigureAwait(true);

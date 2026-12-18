@@ -55,7 +55,7 @@ public sealed class GrassMakerTests : IDisposable
 
         var outcome = Run(session, new Told(told.Add));
 
-        (outcome.Files, string.Join('|', outcome.Errors)).ShouldBe((3, "odd grass"));
+        (outcome.Files, string.Join('|', outcome.Messages)).ShouldBe((3, "odd grass"));
         Made().ShouldBe(["Otherx0000y0000.cgid", "Tamrielx0000y0000.cgid", "Tamrielx0001y0001.cgid"]);
         File.ReadAllText(Path.Combine(Mod, "Grass/Tamrielx0000y0000.cgid")).ShouldBe("grass of Tamriel\n");
         File.ReadAllBytes(Path.Combine(Mod, "Grass/Tamrielx0001y0001.cgid")).ShouldBe(new byte[4]);

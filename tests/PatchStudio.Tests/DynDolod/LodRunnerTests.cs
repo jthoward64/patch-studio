@@ -71,7 +71,9 @@ public sealed class LodRunnerTests
         await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
         asked.ShouldBe(["Old textures found"]);
-        told.ShouldHaveSingleItem().Lines.ShouldBe(["Error: odd rock"]);
+        var row = told.ShouldHaveSingleItem().Rows.ShouldHaveSingleItem();
+        (row.Text, row.Help, row.Page).ShouldBe((Punctuation.Labeled(Punctuation.Qualified("odd rock", Strings.LodMessageError), 1), Strings.LodMessageOtherHelp, LodMessageGroups.Index));
+        row.Details.ShouldBe(["Error: odd rock"]);
         File.Exists(game.Tree.Path("MO2/mods/Test/meshes/terrain/rock.bto")).ShouldBeTrue();
 
         File.Delete(game.Tree.Path("ask"));

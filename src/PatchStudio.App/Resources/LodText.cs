@@ -29,4 +29,26 @@ internal static class LodText
         LodFailure.NoRoom => Strings.LodNoRoom,
         _ => failed.Said.Length > 0 ? Punctuation.Labeled(Strings.LodStopped, failed.Said) : Strings.LodStopped,
     };
+
+    /// <summary>A group of messages, with how many there are.</summary>
+    public static string Of(LodMessageGroup group) => Punctuation.Labeled(
+        Punctuation.Qualified(group.Kind is { } kind ? Name(kind) : group.Words, group.IsError ? Strings.LodMessageError : Strings.LodMessageWarning), group.Lines.Count);
+
+    /// <summary>What a kind of message means and what to do.</summary>
+    public static string Help(LodMessageKind? kind) => kind switch
+    {
+        LodMessageKind.DeletedReference => Strings.LodMessageDeletedReferenceHelp,
+        LodMessageKind.UnresolvedFormId => Strings.LodMessageUnresolvedFormIdHelp,
+        LodMessageKind.MovedLargeReference => Strings.LodMessageMovedLargeReferenceHelp,
+        null => Strings.LodMessageOtherHelp,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+    };
+
+    private static string Name(LodMessageKind kind) => kind switch
+    {
+        LodMessageKind.DeletedReference => Strings.LodMessageDeletedReference,
+        LodMessageKind.UnresolvedFormId => Strings.LodMessageUnresolvedFormId,
+        LodMessageKind.MovedLargeReference => Strings.LodMessageMovedLargeReference,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+    };
 }

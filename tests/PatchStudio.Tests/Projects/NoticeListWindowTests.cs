@@ -1,0 +1,38 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.VisualTree;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
+using PatchStudio.Views.Projects;
+using Shouldly;
+
+namespace PatchStudio.Tests.Projects;
+
+public sealed class NoticeListWindowTests
+{
+    [Fact]
+    public Task AGroupShowsItsHelpPageAndFoldedLinesAndAPlainLineOnlyItself() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        var window = new NoticeListWindow(new NoticeList("Title", "Intro", [
+            new NoticeRow("plain"),
+            new NoticeRow("Deleted reference (error): 2", "Clean them.", new Uri("https://dyndolod.info/Messages/Deleted-Reference"), ["one", "two"]),
+        ]));
+        window.Show();
+        await Ui.Until(() => window.GetVisualDescendants().OfType<Expander>().Count() == 2, "both rows").ConfigureAwait(true);
+        var rows = window.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is NoticeRow && p.Parent is ContentPresenter).ToList();
+        static string[] Shown(StackPanel row) => [.. row.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible)
+            .Select(c => c switch { SelectableTextBlock t => t.Text, Button b => b.Content as string, Expander e => e.Header as string, _ => null }).OfType<string>()];
+
+        Shown(rows[0]).ShouldBe(["plain"]);
+        Shown(rows[1]).ShouldBe(["Deleted reference (error): 2", "Clean them.", Strings.NoticeOpenPage, Strings.NoticeDetails]);
+        var details = rows[1].GetVisualDescendants().OfType<Expander>().Single();
+        details.IsExpanded = true;
+        await Ui.Until(() => details.GetVisualDescendants().OfType<SelectableTextBlock>().Count() == 2, "the folded lines").ConfigureAwait(true);
+        details.GetVisualDescendants().OfType<SelectableTextBlock>().Select(t => t.Text).ShouldBe(["one", "two"]);
+        window.Close();
+    });
+}

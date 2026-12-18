@@ -7,7 +7,7 @@ using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects;
 
-/// <summary>Lists what a piece of work left to know about, under its title and what the lines are.</summary>
+/// <summary>Lists what a piece of work left to know about, under its title and what the rows are.</summary>
 internal sealed partial class NoticeListWindow : Window
 {
     public NoticeListWindow() => InitializeComponent();
@@ -17,7 +17,15 @@ internal sealed partial class NoticeListWindow : Window
     {
         Title = notice.Title;
         Intro.Text = notice.Intro;
-        List.ItemsSource = notice.Lines;
+        List.ItemsSource = notice.Rows;
+    }
+
+    private async void OpenPage(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: NoticeRow { Page: { } page } })
+        {
+            await Launcher.LaunchUriAsync(page).ConfigureAwait(true);
+        }
     }
 
     private void Dismiss(object? sender, RoutedEventArgs e) => Close();

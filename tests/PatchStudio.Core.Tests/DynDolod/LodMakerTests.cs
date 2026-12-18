@@ -51,7 +51,7 @@ public sealed class LodMakerTests : IDisposable
         var outcome = Run(session);
 
         (outcome.Files, outcome.LeftOut.Count).ShouldBe((3, 0));
-        outcome.Errors.ShouldBe(["Error: odd rock"]);
+        outcome.Messages.ShouldBe(["Error: odd rock"]);
         Made("textures/lod/rock.dds").ShouldBe("rock texture\n");
         Made("meshes/terrain/rock.bto").ShouldBe("rock texture in detail\n");
         Seen("presses").ShouldBe("Start\nExit TexGen\nAdvanced >>>\nOK\nSave and Exit\n");

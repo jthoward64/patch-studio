@@ -5298,6 +5298,39 @@
   <data name="LodLeftOut" xml:space="preserve">
     <value>{0}: ausgelassen, da sie früheres LOD enthält. Deaktiviere sie in deinem Mod-Manager</value>
   </data>
+  <data name="NoticeOpenPage" xml:space="preserve">
+    <value>Seite öffnen</value>
+  </data>
+  <data name="NoticeDetails" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="LodMessageError" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="LodMessageWarning" xml:space="preserve">
+    <value>Warnung</value>
+  </data>
+  <data name="LodMessageDeletedReference" xml:space="preserve">
+    <value>Gelöschte Referenz</value>
+  </data>
+  <data name="LodMessageDeletedReferenceHelp" xml:space="preserve">
+    <value>Ein plugin enthält platzierte Objekte, die als gelöscht markiert sind; das kann das Spiel abstürzen lassen. Bereinige die genannten plugins mit xEdit, wie LOOT es vorschlägt.</value>
+  </data>
+  <data name="LodMessageUnresolvedFormId" xml:space="preserve">
+    <value>Unaufgelöste FormID</value>
+  </data>
+  <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
+    <value>Ein Datensatz verwendet einen, den kein geladenes plugin hat, oft wegen eines veralteten plugins oder einer fehlenden Voraussetzung. Prüfe das plugin nach "Error in" mit xEdit.</value>
+  </data>
+  <data name="LodMessageMovedLargeReference" xml:space="preserve">
+    <value>Verschobene große Referenz</value>
+  </data>
+  <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
+    <value>Eine große Referenz wurde in eine andere Zelle verschoben; das Spiel lädt sie womöglich weiter an ihrem alten Ort und zeigt dort Fehler großer Referenzen.</value>
+  </data>
+  <data name="LodMessageOtherHelp" xml:space="preserve">
+    <value>Hier nicht erklärt. DynDOLODs Liste der Meldungen erklärt sie vielleicht.</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>Die Welten, Meshes oder Texturen, aus denen es entsteht, haben sich seitdem geändert</value>
   </data>

@@ -134,9 +134,9 @@ internal sealed class LodRun : IDisposable
     /// <param name="version">The program's.</param>
     /// <param name="asked">Tells the settings from others.</param>
     /// <param name="outputs">The folders they wrote into, of which the last wins.</param>
-    /// <param name="errors">What went wrong along the way.</param>
+    /// <param name="messages">Errors and warnings along the way.</param>
     /// <param name="cancel">Stops it.</param>
-    public LodOutcome Take(string name, string generator, string version, string asked, IReadOnlyList<string> outputs, IReadOnlyList<string> errors, CancellationToken cancel)
+    public LodOutcome Take(string name, string generator, string version, string asked, IReadOnlyList<string> outputs, IReadOnlyList<string> messages, CancellationToken cancel)
     {
         _pinned.Dispose();
         if (new DriveInfo(_kept.Root).AvailableFreeSpace < Room)
@@ -167,7 +167,7 @@ internal sealed class LodRun : IDisposable
                 DateTimeOffset.Now);
             var (_, files, folders) = LodInputs.Noted(_sources, _reads);
             run = run with { Inputs = _session.FileInputsBelow(files, folders, _layer) };
-            return new(new GeneratedStep(name, EspWriter.Id, run, []), all.Count, [.. _known.Left.Where(l => !l.Equals(Path.GetFileName(_mod), StringComparison.OrdinalIgnoreCase))], errors);
+            return new(new GeneratedStep(name, EspWriter.Id, run, []), all.Count, [.. _known.Left.Where(l => !l.Equals(Path.GetFileName(_mod), StringComparison.OrdinalIgnoreCase))], messages);
         }
         finally
         {

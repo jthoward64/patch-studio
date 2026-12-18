@@ -76,7 +76,7 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
                 }
             }
             progress?.Report(new(LodStage.Taking));
-            return (settings, run.Take("DynDOLOD", Generator, program.Version(), LodSettingsXml.PrintOf(settings), [made, over], [.. textures.Errors, .. detail.Errors], cancel));
+            return (settings, run.Take("DynDOLOD", Generator, program.Version(), LodSettingsXml.PrintOf(settings), [made, over], [.. textures.Messages, .. detail.Messages], cancel));
         }
         finally
         {

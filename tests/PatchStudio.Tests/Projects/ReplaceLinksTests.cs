@@ -80,7 +80,7 @@ public sealed class ReplaceLinksTests
         IReadOnlyList<string>? notice = null;
         using var shown = project.ShowNotice.RegisterHandler(context =>
         {
-            notice = context.Input.Lines;
+            notice = [.. context.Input.Rows.Select(r => r.Text)];
             context.SetOutput(Unit.Default);
         });
 

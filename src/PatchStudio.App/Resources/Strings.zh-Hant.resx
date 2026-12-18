@@ -5298,6 +5298,39 @@
   <data name="LodLeftOut" xml:space="preserve">
     <value>{0}：已排除，因為其中含有之前的 LOD。請在模組管理器中將其停用</value>
   </data>
+  <data name="NoticeOpenPage" xml:space="preserve">
+    <value>開啟頁面</value>
+  </data>
+  <data name="NoticeDetails" xml:space="preserve">
+    <value>詳細資訊</value>
+  </data>
+  <data name="LodMessageError" xml:space="preserve">
+    <value>錯誤</value>
+  </data>
+  <data name="LodMessageWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="LodMessageDeletedReference" xml:space="preserve">
+    <value>已刪除的參照</value>
+  </data>
+  <data name="LodMessageDeletedReferenceHelp" xml:space="preserve">
+    <value>某個 plugin 含有標記為已刪除的放置物件，可能導致遊戲當機。請依 LOOT 的建議，用 xEdit 清理所列的 plugin。</value>
+  </data>
+  <data name="LodMessageUnresolvedFormId" xml:space="preserve">
+    <value>無法解析的 FormID</value>
+  </data>
+  <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
+    <value>某筆記錄使用了任何已載入 plugin 都沒有的記錄，常見原因是 plugin 過舊或缺少前置。請用 xEdit 檢查 "Error in" 之後的 plugin。</value>
+  </data>
+  <data name="LodMessageMovedLargeReference" xml:space="preserve">
+    <value>已移動的大型參照</value>
+  </data>
+  <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
+    <value>某個大型參照被移到了另一個儲存格，遊戲可能仍在原位置載入它，並在那裡出現大型參照錯誤。</value>
+  </data>
+  <data name="LodMessageOtherHelp" xml:space="preserve">
+    <value>此處未加說明。DynDOLOD 的訊息清單中或許有解釋。</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>用於產生的世界、網格或貼圖此後已變更</value>
   </data>

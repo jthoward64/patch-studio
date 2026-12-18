@@ -55,7 +55,7 @@ public sealed class PgPatcherRunnerTests
         await Tagged(null).ConfigureAwait(true);
         var mesh = game.Tree.Path("MO2/mods/Test/meshes/rock.nif");
         (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("fresh\n");
-        told.ShouldHaveSingleItem().Lines.ShouldBe(["Unable to process texture: a.dds"]);
+        told.ShouldHaveSingleItem().Rows.Select(r => r.Text).ShouldBe(["Unable to process texture: a.dds"]);
         Row().Below.ShouldNotBeNull();
 
         lighting = false;

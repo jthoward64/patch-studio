@@ -5298,6 +5298,39 @@
   <data name="LodLeftOut" xml:space="preserve">
     <value>{0}: 以前の LOD を含むため除外しました。MOD マネージャーで無効にしてください</value>
   </data>
+  <data name="NoticeOpenPage" xml:space="preserve">
+    <value>ページを開く</value>
+  </data>
+  <data name="NoticeDetails" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="LodMessageError" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="LodMessageWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="LodMessageDeletedReference" xml:space="preserve">
+    <value>削除済みリファレンス</value>
+  </data>
+  <data name="LodMessageDeletedReferenceHelp" xml:space="preserve">
+    <value>plugin に削除フラグ付きの配置オブジェクトがあり、ゲームのクラッシュの原因になります。LOOT の提案どおり、挙げられた plugin を xEdit でクリーニングしてください。</value>
+  </data>
+  <data name="LodMessageUnresolvedFormId" xml:space="preserve">
+    <value>未解決の FormID</value>
+  </data>
+  <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
+    <value>レコードが、読み込まれたどの plugin にもないレコードを使っています。古い plugin や前提 mod の不足が主な原因です。"Error in" の後の plugin を xEdit で確認してください。</value>
+  </data>
+  <data name="LodMessageMovedLargeReference" xml:space="preserve">
+    <value>移動されたラージリファレンス</value>
+  </data>
+  <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
+    <value>ラージリファレンスが別のセルに移動されたため、ゲームが元の場所に読み込み、そこでラージリファレンスのバグが出ることがあります。</value>
+  </data>
+  <data name="LodMessageOtherHelp" xml:space="preserve">
+    <value>ここでは説明していません。DynDOLOD のメッセージ一覧に説明があるかもしれません。</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>元になるワールド、メッシュ、テクスチャがその後変更されました</value>
   </data>

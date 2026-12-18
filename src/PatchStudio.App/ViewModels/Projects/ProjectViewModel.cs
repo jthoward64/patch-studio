@@ -351,7 +351,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var missing = now.Replay.Problems.OfType<Core.Patching.RecordGone>().Count();
         var untargeted = now.Project.Layers.Count(l => session.Writers.All(w => w.Info.Id != l.Target));
         await ShowNotice.Handle(new NoticeList(
-            Strings.RebindTitle, Formats.Format(Formats.RebindSummary, ModlistName, missing, untargeted), [])).ConfigureAwait(true);
+            Strings.RebindTitle, Formats.Format(Formats.RebindSummary, ModlistName, missing, untargeted), Rows: [])).ConfigureAwait(true);
     }
 
     /// <summary>Records that the project as it was saved is what the file holds; still unsaved when it changed since.</summary>

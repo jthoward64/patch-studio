@@ -12,14 +12,14 @@ namespace PatchStudio.Core.Health;
 /// <param name="Listings">Each folder listed, by fingerprint.</param>
 /// <param name="HadProject">Whether a project was open.</param>
 /// <param name="Project">What it read of the project; null with none open.</param>
-internal sealed record CheckInputs(
+public sealed record CheckInputs(
     string? Plugins, IReadOnlyDictionary<string, string> Files, IReadOnlyDictionary<string, string> Listings, bool HadProject, ProjectReads? Project)
 {
     /// <summary>The inputs a run read through these recorders.</summary>
     /// <param name="modlist">The modlist the run read, as its data was read.</param>
     /// <param name="read">The modlist as the run was asked through it.</param>
     /// <param name="project">The project as the run was asked through it; null with none open.</param>
-    public static CheckInputs Of(ModlistContext modlist, InputRecorder read, ProjectViewRecorder? project) => new(
+    internal static CheckInputs Of(ModlistContext modlist, InputRecorder read, ProjectViewRecorder? project) => new(
         read.PluginsRead ? InputFingerprints.PluginsRead(modlist.Data) : null,
         read.Read.Files.ToDictionary(f => f, f => InputFingerprints.File(modlist, f), StringComparer.OrdinalIgnoreCase),
         read.Read.Listings.ToDictionary(l => l, l => InputFingerprints.Listing(modlist, l), StringComparer.OrdinalIgnoreCase),

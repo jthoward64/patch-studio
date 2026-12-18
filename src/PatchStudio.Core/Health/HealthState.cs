@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract.Health;
+using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Patching;
+
+namespace PatchStudio.Core.Health;
+
+/// <summary>Where every health check the patchers offer stands.</summary>
+/// <param name="Checks">Each check, in the patchers' order.</param>
+public sealed record HealthState(IReadOnlyList<CheckState> Checks)
+{
+    /// <summary>The patchers' checks, none run yet; a broken one stands as failed.</summary>
+    public static HealthState Of(PatcherSessions patchers) =>
+        new([.. (patchers ?? throw new ArgumentNullException(nameof(patchers))).Sessions.SelectMany(s => SessionCheck.Of(s.Patcher, s.Session))
+            .Select(c => new CheckState(c, c.Broken is { } broken ? Result.Err<HealthResult>(broken) : null))]);
+
+    /// <summary>The worst level of any check.</summary>
+    public HealthLevel Worst => Checks.Select(c => c.Level).DefaultIfEmpty(HealthLevel.Ok).Max();
+
+    /// <summary>Whether it is worse than it was: from ok to worth a look, or to wrong.</summary>
+    public bool WorseThan(HealthState before) => Worst > (before ?? throw new ArgumentNullException(nameof(before))).Worst;
+
+    /// <summary>Runs each live check that has not run or whose reads changed; the others stay as they are.</summary>
+    /// <param name="modlist">The modlist as installed.</param>
+    /// <param name="project">The open project; null with none open.</param>
+    public HealthState Refresh(ModlistContext modlist, IProjectView? project) =>
+        new([.. Checks.AsParallel().AsOrdered().Select(c => c.Check.Live && (c.Inputs is null || c.Inputs.Changed(modlist, project)) ? c.Run(modlist, project) : c)]);
+
+    /// <summary>Runs one check, live or not, as the user asks.</summary>
+    /// <param name="check">Its qualified name.</param>
+    /// <param name="modlist">The modlist as installed.</param>
+    /// <param name="project">The open project; null with none open.</param>
+    public HealthState Run(string check, ModlistContext modlist, IProjectView? project) =>
+        new([.. Checks.Select(c => c.Check.Name == check ? c.Run(modlist, project) : c)]);
+}

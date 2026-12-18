@@ -1,0 +1,91 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Microsoft.Extensions.Logging;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Health;
+using PatchStudio.Core.Health;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Core.Tests.Tools;
+using PatchStudio.Tools;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Health;
+
+public sealed class HealthStateTests
+{
+    private const string Texture = $"{ToolProjects.Mods}/Base/textures/a.dds";
+
+    private static HealthResult Found(HealthLevel level) => new("x", [new Finding(level, "c", new PatcherText("t"), [])]);
+
+    private static HealthResult LooksForTexture(HealthAsk ask) => ask.Modlist.FileExists("textures/a.dds") ? HealthResult.Ok("there") : Found(HealthLevel.Problem);
+
+    [Fact]
+    public void OnlyLiveChecksRunOnTheirOwnAndAgainOnlyWhenWhatTheyReadChanged()
+    {
+        using var tree = new TempTree();
+        var project = Ran(tree);
+        var file = new FakeCheck("file", live: true, LooksForTexture);
+        var nothing = new FakeCheck("nothing", live: true, _ => HealthResult.Ok("fine"));
+        var asked = new FakeCheck("asked", live: false, LooksForTexture);
+        var session = ToolProjects.Open(tree, project);
+        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [file, nothing, asked])], session.Modlist));
+
+        state.Checks.Select(c => (c.Check.Name, c.Result)).ShouldBe([("p:file", null), ("p:nothing", null), ("p:asked", null)]);
+        state = state.Refresh(session.Modlist, null).Refresh(session.Modlist, null);
+        (file.Runs, nothing.Runs, asked.Runs).ShouldBe((1, 1, 0));
+
+        state = state.Run("p:asked", session.Modlist, null);
+        asked.Runs.ShouldBe(1);
+        tree.File(Texture, "changed");
+        var now = ToolProjects.Open(tree, project).Modlist;
+        state.Checks.Select(c => c.Outdated(now, null)).ShouldBe([true, false, true]);
+
+        state = state.Refresh(now, null);
+        (file.Runs, nothing.Runs, asked.Runs).ShouldBe((2, 1, 1));
+    }
+
+    [Fact]
+    public void ItIsWorseOnlyWhenItsWorstLevelRises()
+    {
+        using var tree = new TempTree();
+        var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
+        HealthState With(params HealthLevel[] levels) =>
+            HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [.. levels.Select((l, i) => new FakeCheck($"c{i}", true, _ => Found(l)))])], modlist)).Refresh(modlist, null);
+        var ok = HealthState.Of(PatcherSessions.Open([], modlist));
+
+        ok.Worst.ShouldBe(HealthLevel.Ok);
+        With(HealthLevel.Warning).WorseThan(ok).ShouldBeTrue();
+        With(HealthLevel.Warning, HealthLevel.Problem).Worst.ShouldBe(HealthLevel.Problem);
+        With(HealthLevel.Problem).WorseThan(With(HealthLevel.Warning)).ShouldBeTrue();
+        With(HealthLevel.Warning).WorseThan(With(HealthLevel.Warning)).ShouldBeFalse();
+        With(HealthLevel.Warning).WorseThan(With(HealthLevel.Problem)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AFailingCheckOrAPatcherWhoseChecksCannotBeReadStandsAsWorthALook()
+    {
+        using var tree = new TempTree();
+        var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
+        var throws = new FakeCheck("throws", live: true, _ => throw new InvalidOperationException("broke"));
+
+        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [throws]), new Unreadable()], modlist)).Refresh(modlist, null);
+
+        state.Checks.Select(c => (c.Check.Patcher.Id, c.Level, c.Result!.Problem is not null)).ShouldBe([("p", HealthLevel.Warning, true), ("unreadable", HealthLevel.Warning, true)]);
+        state.Worst.ShouldBe(HealthLevel.Warning);
+    }
+
+    private static Project Ran(TempTree tree) => ToolProjects.Ran(tree, new ToolReads(false, [], ["Meshes"]));
+
+    private sealed class Unreadable : IPatcher, IPatcherSession
+    {
+        public PatcherManifest Manifest { get; } = new("unreadable", "Unreadable", new Version(1, 0), HostContract.Version);
+
+        public IReadOnlyList<ITrait> Traits => [];
+
+        public IReadOnlyList<IHealthCheck> HealthChecks => throw new InvalidOperationException("no checks");
+
+        public PatcherOpening Open(IModlistContext modlist, ILogger log) => PatcherOpening.Opened(this);
+    }
+}

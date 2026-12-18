@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Microsoft.Win32.SafeHandles;
+
 namespace PatchStudio.VirtualFolder;
 
 /// <summary>A file or folder of a virtual folder. It stays the same one when renamed, and keeps its content for who has it open when deleted.</summary>
@@ -10,6 +12,9 @@ public sealed class Entry
     // the copy that holds the file's content once it is changed
     private volatile string? _copy;
     private DateTime? _written;
+    // the real file's handle every open of it shares, and how many opens hold it
+    private SafeFileHandle? _real;
+    private int _holders;
 
     internal Entry(long id, string name, Entry? parent, FolderFile? file, bool folder, bool original)
     {
@@ -61,6 +66,29 @@ public sealed class Entry
         lock (_copying)
         {
             _written = time.ToUniversalTime();
+        }
+    }
+
+    // one handle on the real file for all its opens at once
+    internal SafeFileHandle HoldReal()
+    {
+        lock (_copying)
+        {
+            _real ??= File.OpenHandle(Real!, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            _holders++;
+            return _real;
+        }
+    }
+
+    internal void LetGoReal()
+    {
+        lock (_copying)
+        {
+            if (--_holders == 0)
+            {
+                _real!.Dispose();
+                _real = null;
+            }
         }
     }
 

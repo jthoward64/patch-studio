@@ -11,7 +11,7 @@ public sealed class OpenFile : IDisposable
     private readonly Entry _file;
     private readonly string _copies;
     private readonly Lock _opening = new();
-    // the copy's handle is opened beside the real file's, which a read on another thread may still be using
+    // the real file's handle is the entry's; the copy's is opened beside it, which a read on another thread may still be using
     private SafeFileHandle? _real;
     private SafeFileHandle? _copy;
 
@@ -57,7 +57,10 @@ public sealed class OpenFile : IDisposable
     {
         lock (_opening)
         {
-            _real?.Dispose();
+            if (_real is not null)
+            {
+                _file.LetGoReal();
+            }
             _copy?.Dispose();
             (_real, _copy) = (null, null);
         }
@@ -69,16 +72,9 @@ public sealed class OpenFile : IDisposable
         {
             return _file.Copy is { } copy
                 ? _copy ??= File.OpenHandle(copy, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete)
-                : _real ??= File.OpenHandle(_file.Real!, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                : _real ??= _file.HoldReal();
         }
     }
 
-    public void Dispose()
-    {
-        lock (_opening)
-        {
-            _real?.Dispose();
-            _copy?.Dispose();
-        }
-    }
+    public void Dispose() => Release();
 }

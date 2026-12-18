@@ -137,6 +137,29 @@ public sealed class OverlayTests : IDisposable
     }
 
     [Fact]
+    public void AFileOpenedTwiceHasItsFileOnDiskOpenOnceUntilTheLastLetsGo()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "open files are counted through /proc");
+        var real = _tree.Path("ModA/plugin");
+        int Held() => Directory.GetFiles("/proc/self/fd").Count(fd => new FileInfo(fd).LinkTarget == real);
+
+        var first = _overlay.Open(At("plugin.esp"));
+        var second = _overlay.Open(At("plugin.esp"));
+        Held().ShouldBe(1);
+
+        first.Dispose();
+        Held().ShouldBe(1);
+        var buffer = new byte[16];
+        Encoding.UTF8.GetString(buffer, 0, second.Read(buffer, 0)).ShouldBe("ModA/plugin");
+
+        second.Release();
+        Held().ShouldBe(0);
+        second.Read(buffer, 0).ShouldBe(11);
+        second.Dispose();
+        Held().ShouldBe(0);
+    }
+
+    [Fact]
     public void AFolderMadeByAPathMakesTheFoldersMissingAboveItButNotInAFile()
     {
         _overlay.CreateFolder(_overlay.Root, "MCM\\Config\\Mod", out var made).ShouldBe(Outcome.Done);

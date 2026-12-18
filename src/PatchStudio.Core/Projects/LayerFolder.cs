@@ -23,10 +23,6 @@ public sealed class LayerFolder : ILayerContent
 
     private LayerFolder(string path, StagingFolder? staging) => (_path, _staging) = (path, staging);
 
-    /// <summary>Where files of a project without a folder are kept: <c>$XDG_STATE_HOME/PatchStudio/layers</c> (<c>~/.local/state</c> by default), or the
-    /// local application data folder on Windows.</summary>
-    public static string DefaultRoot => Path.Combine(Path.GetDirectoryName(Logging.LogFolder.Root)!, "layers");
-
     /// <summary>A new temporary folder, which goes with the process unless <see cref="Hold"/> is taken and released or it is discarded first.</summary>
     /// <param name="root">The folder it is made in, best on the drive the project is on.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the folder owns it until released")]

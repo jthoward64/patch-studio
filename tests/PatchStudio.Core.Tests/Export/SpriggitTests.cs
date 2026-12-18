@@ -135,7 +135,7 @@ public sealed class SpriggitTests
         tree.Dir($"{mods}/Base");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), []);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), tree.Path("project"), []);
         var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;

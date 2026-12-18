@@ -29,7 +29,7 @@ public sealed class SkyrimDialogExportTests
         new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE).WriteToBinary(tree.Path("game/Data/Skyrim.esm"));
         story.WriteToBinary(tree.Path("game/Data/Story.esp"));
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.SkyrimSE, tree.Path("game"), tree.File("plugins.txt", "*Story.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All);
 
         session.Do([new AddRule(new Edit(topic.FormKey, new SetName("Tell me a longer story")))]).Problems.ShouldBeEmpty();
         var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");

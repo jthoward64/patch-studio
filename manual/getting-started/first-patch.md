@@ -8,9 +8,14 @@ manager. Steps are the same for either game, and it does not change any of your 
 1. Open PatchStudio and choose **File > New Project…**.
 2. Select your modlist from the list. Use the search box if you have a lot of them.
 3. Leave **Start with** set to **From scratch**, then click **Choose**.
+4. Choose where to keep the project, then click **Save**. PatchStudio makes a folder there for the project, named after
+   your modlist unless you type another name.
 
 > [!TIP]
 > You can star frequently used modlists in the new project menu
+
+> [!TIP]
+> If you make a `PatchStudio` folder in your Documents, the dialog in step 4 starts there.
 
 ![The New Project window, with a modlist selected and Start with set to From scratch](../images/first-patch-modlist.webp)
 
@@ -45,9 +50,9 @@ If you change your mind, press Ctrl+Z to undo.
 
 ## Save the Project
 
-Press Ctrl+S and choose where to save the project. A project is a folder full of XML files representing your project, so
-you can see exactly what is being edited, or even track it in git. You can open your project again later with
-**File > Open Project…** to carry on where you left off.
+Press Ctrl+S to save your changes into the project's folder. A project is a folder full of XML files representing your
+project, so you can see exactly what is being edited, or even track it in git. To move or copy a project, move or copy
+its folder. You can open your project again later with **File > Open Project…** to carry on where you left off.
 
 ## Export the Patch
 

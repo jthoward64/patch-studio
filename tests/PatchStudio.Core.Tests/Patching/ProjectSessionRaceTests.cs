@@ -28,7 +28,7 @@ public sealed class ProjectSessionRaceTests
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), [new FakePatcher("t", [tag])]);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), tree.Path("project"), [new FakePatcher("t", [tag])]);
         var version = session.EditVersion;
         using var held = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
@@ -67,7 +67,7 @@ public sealed class ProjectSessionRaceTests
         tree.Dir($"{mods}/Base");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), []);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), tree.Path("project"), []);
         session.Do([new AddRule(Contract.Rules.Rule.For(new Edit(cuirass, new SetName("Plate"))))]);
         var records = typeof(ProjectSession).GetField("_records", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(session)!;
         var gate = (Lock)records.GetType().GetField("_creating", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(records)!;

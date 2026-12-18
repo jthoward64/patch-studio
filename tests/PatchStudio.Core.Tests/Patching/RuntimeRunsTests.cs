@@ -25,7 +25,7 @@ public sealed class RuntimeRunsTests
         armory.Armors.AddNew("Cuirass");
         var other = armory.Armors.AddNew("Other");
         var expanded = new ConcurrentDictionary<FormKey, int>();
-        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Looking(other.FormKey, expanded)]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), game.Tree.Path("project"), [new Looking(other.FormKey, expanded)]);
         var armor = session.Records.Kind("Armor");
         var asked = session.Contexts(armor, session.Records.Catalog(armor).Records.Where(r => r.FormKey != other.FormKey));
         var ask = new SuggestionAsk([.. session.Patchers.Recipes], Running: true);
@@ -44,7 +44,7 @@ public sealed class RuntimeRunsTests
         var armory = game.Mod("Armory");
         var cuirass = armory.Armors.AddNew("Cuirass");
         var expanded = new ConcurrentDictionary<FormKey, int>();
-        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Looking(cuirass.FormKey, expanded)]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), game.Tree.Path("project"), [new Looking(cuirass.FormKey, expanded)]);
         var armor = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
         string? Named() => session.Effective([armor], TestContext.Current.CancellationToken).Single().Name;
         Named();
@@ -71,7 +71,7 @@ public sealed class RuntimeRunsTests
         var gem = armory.MiscItems.AddNew("Gem");
         gem.Name = "Gem";
         var expanded = new ConcurrentDictionary<FormKey, int>();
-        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Swords(expanded)]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), game.Tree.Path("project"), [new Swords(expanded)]);
         session.AddLayer(_ => new RulesLayer("top", "Top", EspWriter.Id));
         session.Activate("top");
         session.Do([new AddRule(new Edit(sword.FormKey, new SetName("Blade")))]);
@@ -97,7 +97,7 @@ public sealed class RuntimeRunsTests
         cuirass.Name = "Cuirass";
         armory.Weapons.AddNew("Sword").Name = "Sword";
         var expanded = new ConcurrentDictionary<FormKey, int>();
-        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Swords(expanded)]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), game.Tree.Path("project"), [new Swords(expanded)]);
         var armor = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
         var (gem, blade) = (new FormKey(ProjectRecords.Plugin, 0x800), new FormKey(ProjectRecords.Plugin, 0x801));
         string? Named() => session.Effective([armor], TestContext.Current.CancellationToken).Single().Name;
@@ -128,7 +128,7 @@ public sealed class RuntimeRunsTests
         var project = new Project(
             "P", null, [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("f", "Lines", Lines.Id), new RulesLayer("top", "Top", EspWriter.Id)],
             [new LayerItem("p"), new LayerItem("f"), new LayerItem("top")]);
-        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), project, [new Lines()]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), project, game.Tree.Path("project"), [new Lines()]);
         session.Do([new AddRule(new Edit(sword.FormKey, new SetName("Blade")))]);
         await session.Settled();
         session.Activate("f");

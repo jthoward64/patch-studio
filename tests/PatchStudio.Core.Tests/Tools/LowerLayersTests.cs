@@ -81,13 +81,13 @@ public sealed class LowerLayersTests
 
         Run(session, "echo run", null, record: run =>
         {
-            ProjectFolder.Create(tree.Path("P"), session.Project);
+            ProjectFolder.Save(session.Folder, session.Project);
             (File.ReadAllText(Path.Combine(run.Data!, "low.dds")), File.ReadAllText(Path.Combine(run.Data!, "other.dds"))).ShouldBe(("low\n", "low\n"));
         });
 
-        ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single(l => l.Id == "low").Files.Texts()["low.dds"].ShouldBe("low\n");
+        ProjectFolder.Load(session.Folder).Unwrap().Project.Layers.Single(l => l.Id == "low").Files.Texts()["low.dds"].ShouldBe("low\n");
         session.Project.Layers.Single(l => l.Id == "low").Files.Texts()["low.dds"].ShouldBe("low\n");
-        Directory.EnumerateFileSystemEntries(tree.Path("layers")).ShouldBeEmpty();
+        Directory.GetDirectories(session.LayerRoot, ".staging-*").ShouldBeEmpty();
     }
 
     [Fact]
@@ -95,8 +95,8 @@ public sealed class LowerLayersTests
     {
         using var tree = new TempTree();
         var session = Open(tree);
-        Generate(session, "low", RunFiles.Made(tree.Path("layers"), ("low.dds", "low"), ("gone.dds", "gone")));
-        File.Delete(Directory.GetFiles(tree.Path("layers"), "gone.dds", SearchOption.AllDirectories).Single());
+        Generate(session, "low", RunFiles.Made(session.LayerRoot, ("low.dds", "low"), ("gone.dds", "gone")));
+        File.Delete(Directory.GetFiles(session.LayerRoot, "gone.dds", SearchOption.AllDirectories).Single());
 
         Should.Throw<ProblemException>(() => Run(session, "echo run", null)).Problem.ShouldBe(new LayerFileGone("gone.dds"));
 
@@ -113,7 +113,7 @@ public sealed class LowerLayersTests
         session.ExportAs(ExportFormat.Plugin, tree.Path($"{Mods}/Out"), "Out").Problems.ShouldBeEmpty();
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Out.esp\n");
 
-        var reopened = ProjectSession.Open(TestAmethyst.Profile(tree, "+Out\n+Base\n"), session.Project, [], options: Options(tree));
+        var reopened = ProjectSession.Open(TestAmethyst.Profile(tree, "+Out\n+Base\n"), session.Project, tree.Path("project"), []);
 
         Seen(reopened, "run").ShouldBe(["./a.dds plain", "./plain.dds plain"]);
     }
@@ -143,10 +143,8 @@ public sealed class LowerLayersTests
             record?.Invoke(run);
             return ToolRecords.None;
         });
-        return new ToolRunner(session, Path.Combine(Path.GetDirectoryName(session.LayerRoot)!, "cache")).Run(tool, again, cancel: TestContext.Current.CancellationToken);
+        return new ToolRunner(session, Path.Combine(Path.GetDirectoryName(session.Folder)!, "cache")).Run(tool, again, cancel: TestContext.Current.CancellationToken);
     }
-
-    private static SessionOptions Options(TempTree tree) => SessionOptions.Default with { Layers = tree.Path("layers") };
 
     private static ProjectSession Open(TempTree tree)
     {
@@ -157,6 +155,7 @@ public sealed class LowerLayersTests
         tree.File($"{Mods}/Base/a.dds", "plain");
         tree.File($"{Mods}/Base/plain.dds", "plain");
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), [], options: Options(tree));
+        ProjectFolder.Create(tree.Path("project"), Project.Of([]));
+        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), tree.Path("project"), []);
     }
 }

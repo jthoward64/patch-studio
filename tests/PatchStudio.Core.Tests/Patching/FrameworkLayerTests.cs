@@ -282,7 +282,7 @@ public sealed class FrameworkLayerTests
         var project = Project.New("Armor Patch", null);
         var (hood, output) = Installed(tree, ProjectStamp.Description(project.Id));
 
-        var session = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n"), project, []);
+        var session = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n"), project, tree.Path("project"), []);
 
         session.Installed.ShouldBe(new InstalledOutput(["Out"], [output], [ModKey.FromFileName("Later.esp")]), new InstalledOutputComparer());
         Game.Context(session, hood).Name.ShouldBe("Hood");
@@ -300,7 +300,7 @@ public sealed class FrameworkLayerTests
         var source = TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n");
         List<OpenStage> told = [];
 
-        var data = ProjectSession.Open(source, project, [], new Told(told)).Records.Data;
+        var data = ProjectSession.Open(source, project, tree.Path("project"), [], new Told(told)).Records.Data;
 
         told.Count(s => s is OpenStage.ScanningFiles or OpenStage.ReadingLoadOrder or OpenStage.IndexingArchives).ShouldBe(3);
         var without = GameData.Load(source.Excluding(["Out"]));
@@ -325,7 +325,7 @@ public sealed class FrameworkLayerTests
         using var tree = new TempTree();
         var (hood, _) = Installed(tree, description);
 
-        var session = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n"), Project.New("Armor Patch", null), []);
+        var session = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n+Later\n"), Project.New("Armor Patch", null), tree.Path("project"), []);
 
         session.Installed.ShouldBeNull();
         Game.Context(session, hood).Name.ShouldBe("Cowl");
@@ -344,12 +344,12 @@ public sealed class FrameworkLayerTests
         tree.Dir($"{mods}/Out");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var first = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n"), Project.New("Armor Patch", null), []);
+        var first = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n"), Project.New("Armor Patch", null), tree.Path("project"), []);
         first.Do([new AddRule(new Edit(hood.FormKey, new SetName("Cowl")))]).Problems.ShouldBeEmpty();
         first.ExportAs(ExportFormat.Plugin, tree.Path($"{mods}/Out"), "Armor Patch").Problems.ShouldBeEmpty();
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Armor Patch.esp\n");
 
-        var again = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n"), first.Project, []);
+        var again = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n"), first.Project, tree.Path("project"), []);
 
         again.Installed.ShouldNotBeNull().Mods.ShouldBe(["Out"]);
         Game.Context(again, hood.FormKey).Name.ShouldBe("Hood");
@@ -727,7 +727,7 @@ public sealed class FrameworkLayerTests
             _tree.Dir($"{mods}/Base");
             _master.WriteToBinary(_tree.Path($"{mods}/Base/Base.esm"));
             _tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-            return new ProjectSession(GameData.Load(TestAmethyst.Profile(_tree, "+Base\n")), project, patchers.Length > 0 ? patchers : [new LineFramework(Framework, Keyword)]);
+            return new ProjectSession(GameData.Load(TestAmethyst.Profile(_tree, "+Base\n")), project, _tree.Path("project"), patchers.Length > 0 ? patchers : [new LineFramework(Framework, Keyword)]);
         }
 
         public static IRecordContext Context(ProjectSession session, FormKey record)

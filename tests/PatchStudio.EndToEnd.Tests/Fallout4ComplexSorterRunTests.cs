@@ -81,7 +81,7 @@ public sealed class Fallout4ComplexSorterRunTests
             tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"),
             """<TagConfiguration><tags iconLibraryFile="Lib.swf"><tag keyword="Soup" icon="I.Soup" /><tag keyword="Food" icon="I.Food" /></tags></TagConfiguration>""");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*ImmersiveAnimationFramework.esp\n*Gear.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All);
         var ingestible = session.Records.Kind("Ingestible");
         var ask = new SuggestionAsk([.. session.Patchers.Recipes.Where(r => r.Recipe.Type?.Id == "fis:animations")], Running: true);
         List<string> Suggested() =>
@@ -109,7 +109,7 @@ public sealed class Fallout4ComplexSorterRunTests
             tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"),
             """<TagConfiguration><tags iconLibraryFile="Lib.swf"><tag keyword="Soup" icon="I.Soup" /><tag keyword="Food" icon="I.Food" /></tags></TagConfiguration>""");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All);
         var ingestible = session.Records.Kind("Ingestible");
         var type = RecipeRunType.Of(session.Patchers).Single(t => t.Id == RecipeType.ItemSorting);
         var run = session.RunRecipes(
@@ -118,7 +118,7 @@ public sealed class Fallout4ComplexSorterRunTests
         session.Generate("run", new GeneratedStep(
             "Run", Core.Export.EspWriter.Id, new LayerRun(type.Id, type.Version, new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = run.Inputs },
             RecipeRuns.Actions([run])));
-        ProjectSession Reopened() => new(GameData.Load(modlist.Open().Source), session.Project, BuiltPatchers.All);
+        ProjectSession Reopened() => new(GameData.Load(modlist.Open().Source), session.Project, session.Folder, BuiltPatchers.All);
         Reopened().StalenessOf("run").Stale.ShouldBeFalse();
 
         File.WriteAllText(rules, Tagger.Replace("food_stew=[Soup]", "food_stew=[Food]", StringComparison.Ordinal));
@@ -156,7 +156,7 @@ public sealed class Fallout4ComplexSorterRunTests
         tree.Dir("game/Data/Interface/ItemSorter");
         File.WriteAllText(tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"), """<TagConfiguration><tags iconLibraryFile="Lib.swf"></tags></TagConfiguration>""");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All);
         var recipes = session.Records.Kind("ConstructibleObject");
         var ask = new SuggestionAsk([.. session.Patchers.Recipes.Where(r => r.Recipe.Type?.Id == "fis:cs:mover")], Running: true);
         List<string> Suggested() =>
@@ -187,7 +187,7 @@ public sealed class Fallout4ComplexSorterRunTests
             tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"),
             """<TagConfiguration><tags iconLibraryFile="Lib.swf"><tag keyword="Rifle" icon="I.Rifle" /><tag keyword="Pistol" icon="I.Pistol" /></tags></TagConfiguration>""");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Gear.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All);
         var lists = session.Records.Kind("LeveledItem");
         var ask = new SuggestionAsk([.. session.Patchers.Recipes.Where(r => r.Patcher.Id == "fis" && r.Recipe.Type?.Id == RecipeType.ItemSorting)], Running: true);
         List<string> Suggested() =>
@@ -218,7 +218,7 @@ public sealed class Fallout4ComplexSorterRunTests
         tree.Dir("game/Data/Interface/ItemSorter");
         File.WriteAllText(tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"), """<TagConfiguration><tags iconLibraryFile="Lib.swf"></tags></TagConfiguration>""");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Dank_ECO.esp\n*Gear.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All);
         var armor = session.Records.Kind("Armor");
         var ask = new SuggestionAsk([.. session.Patchers.Recipes.Where(r => r.Recipe.Type?.Id == "fis:eco")], Running: true);
         List<string> Suggested() => [.. session.RunRecipes(session.Contexts(armor, session.Records.Catalog(armor).Records), ask, TestContext.Current.CancellationToken).Suggestions.Select(s => s.Trait.QualifiedName)];

@@ -44,7 +44,7 @@ public sealed class LayerFilesTests
         Generate(session, "t", ("a.nif", "first"));
         Rerun(session, "t", ("a.nif", "second"));
 
-        Runs(tree.Path("layers")).ShouldBe(2);
+        Runs(session.LayerRoot).ShouldBe(2);
         session.Undo();
         Texts(session, "t")["a.nif"].ShouldBe("first");
         session.Redo();
@@ -52,10 +52,10 @@ public sealed class LayerFilesTests
         session.Undo();
         session.Edit(p => LayerOperations.Rename(p, "t", "Kept"));
 
-        Runs(tree.Path("layers")).ShouldBe(1);
+        Runs(session.LayerRoot).ShouldBe(1);
         Texts(session, "t")["a.nif"].ShouldBe("first");
         session.Close();
-        Directory.EnumerateFileSystemEntries(tree.Path("layers")).ShouldBeEmpty();
+        Directory.EnumerateFileSystemEntries(session.LayerRoot).ShouldBeEmpty();
     }
 
     [Fact]
@@ -64,10 +64,8 @@ public sealed class LayerFilesTests
         using var tree = new TempTree();
         var (session, path) = (Open(tree), tree.Path("P"));
         Generate(session, "t", ("meshes/a.nif", "first"), ("b.ini", "same"));
-        ProjectFolder.Create(path, session.Project);
-        session.Folder = path;
+        ProjectFolder.Save(path, session.Project);
 
-        Directory.EnumerateFileSystemEntries(tree.Path("layers")).ShouldBeEmpty();
         Rerun(session, "t", ("meshes/a.nif", "second"));
         session.LayerRoot.ShouldBe(Path.Combine(path, "runs"));
         Loaded(path)["meshes/a.nif"].ShouldBe("first");
@@ -173,7 +171,7 @@ public sealed class LayerFilesTests
         session.ExportAs(ExportFormat.Plugin, out_, "Out").Problems.ShouldBeEmpty();
         (Text(out_, "meshes/a.nif"), Text(out_, "b.ini")).ShouldBe(("aaaa", "BBBB"));
 
-        ProjectFolder.Create(tree.Path("P"), session.Project);
+        ProjectFolder.Save(tree.Path("P"), session.Project);
         var kept = Directory.GetFiles(tree.Path("P/runs"), "a.nif", SearchOption.AllDirectories).Single();
         File.Delete(kept);
         File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(kept))!, "b.ini"), "other");
@@ -198,7 +196,7 @@ public sealed class LayerFilesTests
         Generate(session, "t", ("a.ini", "settings"), ("long.txt", new string('x', 600_000)), ("gone.txt", "gone"), ("b.nif", "mesh"));
 
         var (files, result) = ExportPreview.Of(session, ExportFormat.Plugin);
-        File.Delete(Directory.GetFiles(tree.Path("layers"), "gone.txt", SearchOption.AllDirectories).Single());
+        File.Delete(Directory.GetFiles(session.LayerRoot, "gone.txt", SearchOption.AllDirectories).Single());
 
         result.Problems.ShouldBeEmpty();
         files.Select(f => (f.Path, f.Size)).ShouldBe([("a.ini", 8), ("b.nif", 4), ("gone.txt", 4), ("long.txt", 600_000), ("meta.ini", files.Single(f => f.Path == "meta.ini").Size)]);
@@ -256,13 +254,14 @@ public sealed class LayerFilesTests
     private static Project With(LayerFiles files) => new(
         "P", null, [new RulesLayer("t", "Tool", EspWriter.Id) { Run = new LayerRun("x:tool", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch), Files = files }], [new LayerItem("t")]);
 
-    internal static ProjectSession Open(TempTree tree, string? layers = null)
+    internal static ProjectSession Open(TempTree tree, string? folder = null)
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         tree.Dir($"{mods}/Base");
         new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE).WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        return new ProjectSession(
-            GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), [], options: SessionOptions.Default with { Layers = layers ?? tree.Path("layers") });
+        folder ??= tree.Path("P");
+        ProjectFolder.Create(folder, Project.Of([]));
+        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), folder, []);
     }
 }

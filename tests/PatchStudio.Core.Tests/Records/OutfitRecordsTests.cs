@@ -32,7 +32,7 @@ public sealed class OutfitRecordsTests
         var hood = Piece(wardrobe, "LeatherHood", "Leather Hood", "armor/leather/hood.nif", 31);
         var armor = Piece(wardrobe, "LeatherArmor", "Leather Armor", "armor/leather/armor.nif", 32);
         var boots = Piece(wardrobe, "LeatherBoots", "Leather Boots", "armor/leather/boots.nif", 37);
-        var session = new ProjectSession(Data(tree, wardrobe), Project.Of([]), []);
+        var session = new ProjectSession(Data(tree, wardrobe), Project.Of([]), tree.Path("project"), []);
 
         var (made, actions) = OutfitRecords.Plan(session.Project, session.Modlist.Release,
             [new TakenOutfit("LeatherOutfit", [hood.FormKey, armor.FormKey, boots.FormKey]), new TakenOutfit("LeatherOutfitNoHelmet", [armor.FormKey, boots.FormKey])]);

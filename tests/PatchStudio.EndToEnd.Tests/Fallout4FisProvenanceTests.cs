@@ -117,7 +117,7 @@ public sealed class Fallout4FisProvenanceTests
                 _tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"),
                 """<TagConfiguration><tags iconLibraryFile="Lib.swf"><tag keyword="Settings" icon="I.Settings" /><tag keyword="HolotapeT" icon="I.HolotapeT" /><tag keyword="HolotapeV" icon="I.HolotapeV" /></tags></TagConfiguration>""");
             var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, _tree.Path("game"), _tree.File("plugins.txt", "*Gear.esp\n")));
-            Session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+            Session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), _tree.Path("project"), BuiltPatchers.All);
             Type = RecipeRunType.Of(Session.Patchers).Single(t => t.Id == RecipeType.ItemSorting);
         }
 

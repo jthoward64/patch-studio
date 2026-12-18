@@ -72,7 +72,7 @@ public sealed class SkyrimMo2 : IDisposable
     /// <param name="options">How to open it; with mesh shape and every patcher suggesting when null.</param>
     public static ProjectSession Open(Modlist modlist, Project project, SessionOptions? options = null)
     {
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), project, BuiltPatchers.All, options: options ?? SessionOptions.Default with { MeshShape = true });
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), project, Path.Combine(Path.GetDirectoryName(((Mo2Profile)modlist.Source).Instance)!, "project"), BuiltPatchers.All, options: options ?? SessionOptions.Default with { MeshShape = true });
         var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;

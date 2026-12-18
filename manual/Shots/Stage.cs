@@ -86,6 +86,7 @@ internal sealed class Stage : IDisposable
         var main = _window.ViewModel!;
         // over the window's own dialogs, as the handler registered last answers first
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(Path.Combine(_modlist.Projects, context.Input)));
         main.AskToSave.RegisterHandler(context => context.SetOutput(false));
         main.NewProject.Execute().Subscribe();
         await Until(() => main.Project is { Session: not null, Records.Kinds.Count: > 0 }, "the project").ConfigureAwait(true);

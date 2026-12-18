@@ -81,6 +81,6 @@ public sealed class FilesOnlyExportTests
         {
             tree.Dir($"{Mods}/{mod[1..]}");
         }
-        return ProjectSession.Open(TestAmethyst.Profile(tree, mods), project, [], options: SessionOptions.Default with { Layers = tree.Path("layers") });
+        return ProjectSession.Open(TestAmethyst.Profile(tree, mods), project, tree.Path("project"), [], options: SessionOptions.Default);
     }
 }

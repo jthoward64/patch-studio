@@ -100,7 +100,7 @@ public sealed class OutfitChoicesTests
     public void ChangingThemIsUndoneAndRedoneAndTheLayerTakesNoEdits()
     {
         using var tree = new TempTree();
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "")), With(OutfitChoices.None), []);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "")), With(OutfitChoices.None), tree.Path("project"), []);
         session.Activate("b");
         OutfitChoices? Now() => session.Project.Layers.First(l => l.Id == "b").Outfits;
 

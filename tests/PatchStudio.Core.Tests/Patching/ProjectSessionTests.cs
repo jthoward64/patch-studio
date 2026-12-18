@@ -33,7 +33,7 @@ public sealed class ProjectSessionTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var steps = new Steps();
 
-        _ = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n"), steps), Project.Of([]), [], steps);
+        _ = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n"), steps), Project.Of([]), tree.Path("project"), [], steps);
 
         steps.Told.ShouldBe(Enum.GetValues<OpenStage>());
     }
@@ -60,7 +60,7 @@ public sealed class ProjectSessionTests
         }
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Patch.esp\n");
 
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n")), Project.Of([]), []);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Patch\n+Base\n")), Project.Of([]), tree.Path("project"), []);
 
         var armor = session.Modlist.KeywordsUsedOn("Armor").ShouldNotBeNull();
         armor.Keys.ShouldBe([heavy.FormKey]);
@@ -85,7 +85,7 @@ public sealed class ProjectSessionTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]")), new Edit(list.FormKey, new DistributeItem(r.FormKey))]);
-        var session = new ProjectSession(data, Project.Of([]), [new FakePatcher("t", [tag])]);
+        var session = new ProjectSession(data, Project.Of([]), tree.Path("project"), [new FakePatcher("t", [tag])]);
         var armor = session.Records.Kind("Armor");
         var summary = session.Records.Catalog(armor).Records.Single();
         session.Contexts(armor, [summary]).ShouldHaveSingleItem().Name.ShouldBe("Iron Cuirass");
@@ -412,7 +412,7 @@ public sealed class ProjectSessionTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var options = SessionOptions.Default with { Caches = tree.Path("caches"), Modlist = Guid.NewGuid() };
         var project = Project.Of([new AddRule(new Edit(scroll.FormKey, new SetName("Flames")))]);
-        ProjectSession Open() => new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, [], options: options);
+        ProjectSession Open() => new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, tree.Path("project"), [], options: options);
         var first = Open();
         first.Records.Catalogued.Select(k => k.Name).ShouldContain("Activator");
 
@@ -919,7 +919,7 @@ public sealed class ProjectSessionTests
         var second = Exported(session, "second");
         var path = tree.Path("p.patchstudio");
         ProjectFolder.Create(path, session.Project);
-        var reopened = new ProjectSession(session.Records.Data, ProjectFolder.Load(path).Unwrap().Project, [new FakePatcher("t", [])]);
+        var reopened = new ProjectSession(session.Records.Data, ProjectFolder.Load(path).Unwrap().Project, tree.Path("project"), [new FakePatcher("t", [])]);
         reopened.Do([new RemoveRule(Rule.For(zed))]);
         var third = Exported(reopened, "third");
 
@@ -1421,7 +1421,7 @@ public sealed class ProjectSessionTests
         tree.Dir($"{mods}/Base");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), [], options: SessionOptions.Default with { UndoLimit = 2 });
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), tree.Path("project"), [], options: SessionOptions.Default with { UndoLimit = 2 });
 
         foreach (var name in new[] { "a", "b", "c" })
         {
@@ -1598,7 +1598,7 @@ public sealed class ProjectSessionTests
         }
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
-        var session = new ProjectSession(data, project, patchers);
+        var session = new ProjectSession(data, project, tree.Path("project"), patchers);
         var armor = session.Records.Kind("Armor");
         session.Contexts(armor, session.Records.Catalog(armor).Records);
         return session;

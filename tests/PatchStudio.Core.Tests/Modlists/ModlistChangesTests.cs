@@ -94,7 +94,7 @@ public sealed class ModlistChangesTests
         tree.File($"{Mods}/Base/meshes/a.nif", "base");
         tree.File($"{Mods}/Extra/meshes/a.nif", "extra");
         Loads(tree, "*Base.esm\n*A.esp\n*B.esp\n");
-        return ProjectSession.Open(TestAmethyst.Profile(tree, Order), Project.New("Out", null), [], options: SessionOptions.Default with { Layers = tree.Path("layers") });
+        return ProjectSession.Open(TestAmethyst.Profile(tree, Order), Project.New("Out", null), tree.Path("project"), [], options: SessionOptions.Default);
     }
 
     private static void Loads(TempTree tree, string plugins) => tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", plugins);

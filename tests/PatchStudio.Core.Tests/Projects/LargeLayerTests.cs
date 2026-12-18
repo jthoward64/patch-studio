@@ -36,12 +36,12 @@ public sealed class LargeLayerTests(ITestOutputHelper output)
             return Timed("take", () => LayerFiles.Take(files, written, folder, TestContext.Current.CancellationToken));
         }
         using var tree = new TempTree();
-        var session = LayerFilesTests.Open(tree, Path.Combine(root, "layers"));
         var (project, exported) = (Path.Combine(root, "project"), Path.Combine(root, "out"));
+        var session = LayerFilesTests.Open(tree, project);
 
         var first = Made(1);
         session.Generate("t", RunFiles.Step(first));
-        Timed("save", () => ProjectFolder.Create(project, session.Project));
+        Timed("save", () => ProjectFolder.Save(project, session.Project));
         var second = Made(2);
         Timed("rerun", () => session.Rerun("t", RunFiles.Step(second)));
         Timed("compare", () => first.Equals(second)).ShouldBeFalse();

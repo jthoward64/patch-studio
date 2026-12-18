@@ -30,7 +30,7 @@ public sealed class SynthesisRunTests
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
-        var session = new ProjectSession(data, Project.New("P", null), []);
+        var session = new ProjectSession(data, Project.New("P", null), tree.Path("project"), []);
 
         var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken);
         PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken).ShouldBe(built);
@@ -82,7 +82,7 @@ public sealed class SynthesisRunTests
         tree.Dir($"{mods}/Base");
         master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.New("P", null), [], options: SessionOptions.Default with { Layers = tree.Path("layers") });
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.New("P", null), tree.Path("project"), [], options: SessionOptions.Default);
         var repository = tree.Path("repo");
         CopyFolder(FixturePatchers.Folder("SynthesisFixture"), repository);
         foreach (var git in new[] { "init -q", "-c user.email=t@t -c user.name=t add -A", "-c user.email=t@t -c user.name=t commit -q -m fixture" })
@@ -143,7 +143,7 @@ public sealed class SynthesisRunTests
             new AddRule(new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Hand")))),
         ]);
         var session = new ProjectSession(
-            GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), hand, [], options: SessionOptions.Default with { Layers = tree.Path("layers"), ToolVersion = r => SynthesisLayers.CurrentVersion(r, cache) });
+            GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), hand, tree.Path("project"), [], options: SessionOptions.Default with { ToolVersion = r => SynthesisLayers.CurrentVersion(r, cache) });
         var source = tree.Path("patcher");
         CopyFolder(FixturePatchers.Folder("SynthesisFixture"), source);
         var (layers, runner) = (new SynthesisLayers(cache), new ToolRunner(session, cache));

@@ -31,9 +31,6 @@ internal sealed record UserData(string Modlists, string Settings, string Gui, Fu
     /// <summary>Where the user left off in each project, kept beside the stored modlists.</summary>
     public LeftOffFiles LeftOff => new(Path.Combine(Path.GetDirectoryName(Modlists)!, "projects"));
 
-    /// <summary>Where files of layers are kept while their project has no folder; where the app keeps its state when null.</summary>
-    public string? Layers { get; init; }
-
     /// <summary>The panel layouts, kept beside the stored modlists.</summary>
     public LayoutLibrary Layouts => new(Path.GetDirectoryName(Modlists)!);
 

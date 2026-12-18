@@ -82,7 +82,7 @@ public sealed class RerunTests
         using var game = new SkyrimMo2();
         var cuirass = game.Mod("Armory").Armors.AddNew("MadeCuirass").FormKey;
         var making = new Making();
-        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [making]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), game.Tree.Path("project"), [making]);
         var low = new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, 0x900), "PS_Low");
         session.Do([low]);
         RecipeRun Run(string? again) =>
@@ -110,7 +110,7 @@ public sealed class RerunTests
         var boots = armory.Armors.AddNew("UsedBoots").FormKey;
         var tag = armory.Keywords.AddNew("UsedTag").FormKey;
         var listing = new Listing();
-        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [listing]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), game.Tree.Path("project"), [listing]);
         var made = new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, 0x900), "PS_Listed");
         session.Do([made, new AddRule(new Edit(cuirass, new AddKeyword(new KeywordForm(tag))))]);
 
@@ -137,7 +137,7 @@ public sealed class RerunTests
             var (tag, copy, seen) = (armory.Keywords.AddNew("LinkTag"), armory.Keywords.AddNew("LinkCopy"), armory.Keywords.AddNew("LinkSeen"));
             var (cuirass, boots) = (armory.Armors.AddNew("LinkCuirass"), armory.Armors.AddNew("LinkBoots"));
             (Cuirass, Boots, Seen) = (cuirass.FormKey, boots.FormKey, seen.FormKey);
-            Session = new ProjectSession(GameData.Load(_game.Write().Open().Source), Project.New("P", null), [new Linking(Boots, tag.FormKey, copy.FormKey, Seen)]);
+            Session = new ProjectSession(GameData.Load(_game.Write().Open().Source), Project.New("P", null), _game.Tree.Path("project"), [new Linking(Boots, tag.FormKey, copy.FormKey, Seen)]);
         }
 
         public FormKey Cuirass { get; }

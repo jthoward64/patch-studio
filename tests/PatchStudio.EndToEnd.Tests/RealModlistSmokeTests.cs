@@ -28,11 +28,12 @@ public sealed class RealModlistSmokeTests
         var library = new ModlistLibrary(ModlistStore.Load(store!).Unwrap(), ModlistDiscovery.Find());
         library.Entries.ShouldNotBeEmpty();
 
+        using var tree = new TempTree();
         foreach (var modlist in library.Entries.Select(e => e.Modlist))
         {
             var label = modlist.Name ?? modlist.Source.ToString();
             var clock = Stopwatch.StartNew();
-            var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All, options: SessionOptions.Default with { MeshShape = true });
+            var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All, options: SessionOptions.Default with { MeshShape = true });
             var opened = clock.Elapsed;
             var armor = session.Records.Kind("Armor");
             var records = session.Contexts(armor, session.Records.Catalog(armor).Records.Take(Batch));

@@ -59,9 +59,8 @@ public sealed class ToolRunnerTests
             written.Armors.Single().Name!.String.ShouldBe("Tool Boots");
         }
 
-        ProjectFolder.Create(tree.Path("P"), session.Project);
-        session.Folder = tree.Path("P");
-        ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single(l => l.Id == "t").State.Texts()["cache/runs.txt"].ShouldBe("first\n");
+        ProjectFolder.Save(session.Folder, session.Project);
+        ProjectFolder.Load(session.Folder).Unwrap().Project.Layers.Single(l => l.Id == "t").State.Texts()["cache/runs.txt"].ShouldBe("first\n");
         var again = runner.Run(tool, "t", cancel: TestContext.Current.CancellationToken);
         using (again.Step().Hold())
         {
@@ -90,7 +89,7 @@ public sealed class ToolRunnerTests
         failed.Output.ShouldBe("error: no disc");
         Directory.EnumerateFileSystemEntries(tree.Path("cache/runs")).ShouldBeEmpty();
         // only the first run's file is left, which nothing has taken yet
-        Directory.GetDirectories(tree.Path("layers")).ShouldHaveSingleItem();
+        Directory.GetDirectories(session.LayerRoot).ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -112,7 +111,7 @@ public sealed class ToolRunnerTests
         Should.Throw<OperationCanceledException>(() => run.GetAwaiter().GetResult());
         SpinWait.SpinUntil(() => !Running(child), TimeSpan.FromSeconds(10)).ShouldBeTrue();
         Directory.EnumerateFileSystemEntries(tree.Path("cache/runs")).ShouldBeEmpty();
-        Directory.EnumerateFileSystemEntries(tree.Path("layers")).ShouldBeEmpty();
+        Directory.EnumerateFileSystemEntries(session.LayerRoot).ShouldBeEmpty();
     }
 
     [Fact]
@@ -135,7 +134,7 @@ public sealed class ToolRunnerTests
         SpinWait.SpinUntil(() => !Running(id), TimeSpan.FromSeconds(10)).ShouldBeTrue();
         File.Exists(tree.Path("second")).ShouldBeFalse();
         Directory.EnumerateFileSystemEntries(tree.Path("cache/runs")).ShouldBeEmpty();
-        Directory.EnumerateFileSystemEntries(tree.Path("layers")).ShouldBeEmpty();
+        Directory.EnumerateFileSystemEntries(session.LayerRoot).ShouldBeEmpty();
     }
 
     [Fact]
@@ -154,7 +153,7 @@ public sealed class ToolRunnerTests
         }).ShouldBe("no preset");
         File.Exists(ran).ShouldBeFalse();
         Failed(new ShellTool("echo a > a.nif") { Made = run => _ = File.Exists(Path.Combine(run.Data!, "b.nif")) ? 0 : throw new ToolFailedException("no b.nif") }).ShouldBe("no b.nif");
-        Directory.EnumerateFileSystemEntries(tree.Path("layers")).ShouldBeEmpty();
+        Directory.EnumerateFileSystemEntries(session.LayerRoot).ShouldBeEmpty();
     }
 
     [Fact]
@@ -231,6 +230,7 @@ public sealed class ToolRunnerTests
         tree.File($"{Mods}/Base/textures/a.dds", "a");
         tree.File($"{Mods}/Base/textures/b.dds", "b");
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        return (new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), [], options: SessionOptions.Default with { Layers = tree.Path("layers") }), boots.FormKey);
+        ProjectFolder.Create(tree.Path("project"), Project.Of([]));
+        return (new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), tree.Path("project"), []), boots.FormKey);
     }
 }

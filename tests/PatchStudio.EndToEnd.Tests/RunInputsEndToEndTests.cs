@@ -26,7 +26,7 @@ public sealed class RunInputsEndToEndTests
         var modlist = game.Write();
         var reading = new FakePatcher("reading", [], [new FakeRecipe("reads", _ => [], recordTypes: new HashSet<string> { "Armor" })]);
         IReadOnlyList<IPatcher> patchers = [BuiltPatchers.Get("kid"), reading];
-        ProjectSession Open(Project project) => new(GameData.Load(modlist.Open().Source), project, patchers);
+        ProjectSession Open(Project project) => new(GameData.Load(modlist.Open().Source), project, game.Tree.Path("project"), patchers);
         Project Generated(Project project)
         {
             var session = Open(project);

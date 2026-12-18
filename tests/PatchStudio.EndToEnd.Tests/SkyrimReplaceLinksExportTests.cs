@@ -34,7 +34,7 @@ public sealed class SkyrimReplaceLinksExportTests
         tree.Dir("game/Data");
         master.WriteToBinary(tree.Path("game/Data/Skyrim.esm"));
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.SkyrimSE, tree.Path("game"), tree.File("plugins.txt", "")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All);
 
         session.Do(
         [

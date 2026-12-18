@@ -25,7 +25,7 @@ public sealed class RecipeRecordsTests
         var cuirass = armory.Armors.AddNew("Cuirass");
         var boots = armory.Armors.AddNew("Boots");
         var other = armory.Armors.AddNew("Other");
-        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Making(other.FormKey)]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), game.Tree.Path("project"), [new Making(other.FormKey)]);
         session.Do([new CreateRecord("Keyword", new FormKey(ProjectRecords.Plugin, 0x800), "PS_Taken")]);
         var armor = session.Records.Kind("Armor");
         var ask = new SuggestionAsk([.. session.Patchers.Recipes], Running: true);
@@ -69,7 +69,7 @@ public sealed class RecipeRecordsTests
         var armory = game.Mod("Armory");
         armory.Armors.AddNew("Cuirass");
         var other = armory.Armors.AddNew("Other");
-        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [new Making(other.FormKey)]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), game.Tree.Path("project"), [new Making(other.FormKey)]);
         var gone = new FormKey(ProjectRecords.Plugin, ProjectRecords.First(GameRelease.SkyrimSE, null));
         session.Do([new CreateRecord("Keyword", gone, "PS_Gone")]);
         using var tree = new TempTree();

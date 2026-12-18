@@ -94,7 +94,7 @@ public sealed class KeywordVocabularyTests
         tree.File("game/Data/F4SE/Plugins/RobCo_Patcher.ini", "[Patcher]\niEnableIngestiblePatching=1\n");
         tree.File("game/Data/F4SE/Plugins/RobCo_Patcher/ingestible/IAF/Drinks.esp.ini", $"filterByAlchs=Drinks.esp|{cola.FormKey.ID:X}:keywordsToAdd=ImmersiveAnimationFramework.esp|{nuka.FormKey.ID:X}\n");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*ImmersiveAnimationFramework.esp\n*Drinks.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All);
 
         var replay = session.Import([.. session.RuleFiles()]);
 

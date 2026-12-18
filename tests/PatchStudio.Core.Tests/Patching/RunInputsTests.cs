@@ -199,7 +199,7 @@ public sealed class RunInputsTests
             "tags",
             [new FakeTrait("aid", r => [new Edit(r.FormKey, new SetName("[Aid]"))], "first"), new FakeTrait("chem", r => [new Edit(r.FormKey, new SetName("[Chem]"))], "first")],
             [new FakeRecipe("reads", _ => [])]);
-        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), [patcher]);
+        var session = new ProjectSession(GameData.Load(game.Write().Open().Source), Project.New("P", null), game.Tree.Path("project"), [patcher]);
         session.Do([new ApplyTrait("tags:aid", [cuirass.FormKey])]);
         var run = session.RunRecipes(session.Resolved([cuirass.FormKey]), new SuggestionAsk([.. session.Patchers.Recipes], Running: true), TestContext.Current.CancellationToken);
         var version = RecipeRunType.Of(session.Patchers).Single(t => t.Id == RecipeRunType.SuggestionsId).Version;
@@ -241,7 +241,7 @@ public sealed class RunInputsTests
         setup.Session.StalenessOf("import").Stale.ShouldBeFalse();
         using var tree = new TempTree();
         ProjectFolder.Create(tree.Path("P"), setup.Session.Project);
-        ProjectSession Reopened() => new(GameData.Load(setup.Modlist.Open().Source), ProjectFolder.Load(tree.Path("P")).Unwrap().Project, [setup.Reading]);
+        ProjectSession Reopened() => new(GameData.Load(setup.Modlist.Open().Source), ProjectFolder.Load(tree.Path("P")).Unwrap().Project, tree.Path("P"), [setup.Reading]);
 
         var same = Reopened();
         same.StalenessOf("run").Stale.ShouldBeFalse();
@@ -270,7 +270,7 @@ public sealed class RunInputsTests
 
         using var tree = new TempTree();
         ProjectFolder.Create(tree.Path("P"), setup.Session.Project);
-        var again = new ProjectSession(GameData.Load(setup.Modlist.Open().Source), ProjectFolder.Load(tree.Path("P")).Unwrap().Project, [setup.Reading]);
+        var again = new ProjectSession(GameData.Load(setup.Modlist.Open().Source), ProjectFolder.Load(tree.Path("P")).Unwrap().Project, tree.Path("project"), [setup.Reading]);
         foreach (var layer in new[] { "before", "after" })
         {
             setup.Session.StalenessOf(layer).Reasons.ShouldBe([StaleReason.LoadOrder]);
@@ -293,7 +293,7 @@ public sealed class RunInputsTests
             Game.Files("Meshes", "textures/armory/a.dds", "dds");
             Reading = new Reading(Boots, Recipe);
             Modlist = Game.Write();
-            Session = new ProjectSession(GameData.Load(Modlist.Open().Source), Project.New("P", null), [Reading]);
+            Session = new ProjectSession(GameData.Load(Modlist.Open().Source), Project.New("P", null), Game.Tree.Path("project"), [Reading]);
             Session.Resolved([Cuirass, Helmet, Boots, Sword, Recipe]);
         }
 

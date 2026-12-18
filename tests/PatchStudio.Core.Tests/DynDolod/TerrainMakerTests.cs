@@ -126,7 +126,7 @@ public sealed class TerrainMakerTests : IDisposable
     }
 
     private ProjectSession Open(Project project) =>
-        new(GameData.Load((_modlist ??= _game.Write()).Open().Source), project, BuiltPatchers.All) { Folder = Tree.Dir("project"), BuiltFolder = Mod };
+        new(GameData.Load((_modlist ??= _game.Write()).Open().Source), project, Tree.Dir("project"), BuiltPatchers.All) { BuiltFolder = Mod };
 
     private TerrainMaker Maker(ProjectSession session) =>
         new(session, _program, Tree.Path("cache"), f => new ShellHost(f), q => throw new InvalidOperationException(q.Text));

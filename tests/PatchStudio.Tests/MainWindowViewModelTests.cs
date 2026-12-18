@@ -979,6 +979,6 @@ public sealed class MainWindowViewModelTests
         var modlists = game.Tree.Path("config/modlists.xml");
         Directory.CreateDirectory(Path.GetDirectoryName(modlists)!);
         ModlistStore.Save(modlists, new StoredModlists([modlist], [], ReadOnly: false));
-        return new UserData(modlists, game.Tree.Path("config/settings.xml"), game.Tree.Path("config/gui.xml"), () => []) { Layers = game.Tree.Path("layers") };
+        return new UserData(modlists, game.Tree.Path("config/settings.xml"), game.Tree.Path("config/gui.xml"), () => []);
     }
 }

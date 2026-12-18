@@ -58,7 +58,7 @@ internal static class PatcherPages
                 files.Put("Frameworks", plugin, []);
             }
             var session = ProjectSession.Open(
-                files.Write().Open().Source, Project.New("Manual", null), loaded.Loaded.Select(p => p.Patcher),
+                files.Write().Open().Source, Project.New("Manual", null), Path.Combine(files.Projects, "Manual"), loaded.Loaded.Select(p => p.Patcher),
                 options: SessionOptions.Default with { OffersMissing = true });
             foreach (var (manifest, patcher) in session.Patchers.Sessions.Where(s => pages.ContainsKey(s.Patcher.Id)))
             {

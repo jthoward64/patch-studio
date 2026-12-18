@@ -31,7 +31,7 @@ public sealed class ModManagerExportTests
         Directory.CreateSymbolicLink(tree.Path("Skyrim Special Edition/profiles/P/mods/Armory"), "../../Member/mods/Armory");
         File.CreateSymbolicLink(tree.Path("game/Data/Armory.esp"), tree.Path("Skyrim Special Edition/profiles/Member/mods/Armory/Armory.esp"));
 
-        var session = Open(new AmethystProfile(tree.Path("Skyrim Special Edition"), "P", tree.Path("config")));
+        var session = Open(new AmethystProfile(tree.Path("Skyrim Special Edition"), "P", tree.Path("config")), tree.Path("project"));
 
         session.Records.Data.Loose.Files.Single(f => f.Path == "Armory.esp").Layer.Kind.ShouldBe(DataLayerKind.Mod);
         Exported(tree, session, master, plate);
@@ -50,7 +50,7 @@ public sealed class ModManagerExportTests
             files = new[] { new { relPath = "Armory.esp", source = "Armory", target = "", time = 0 } },
         }));
 
-        var session = Open(new VortexDeployment(GameRelease.SkyrimSE, tree.Path("game"), tree.File("plugins.txt", "*Armory.esp\n")));
+        var session = Open(new VortexDeployment(GameRelease.SkyrimSE, tree.Path("game"), tree.File("plugins.txt", "*Armory.esp\n")), tree.Path("project"));
 
         session.Records.Data.Loose.Files.Single(f => f.Path == "Armory.esp").Layer.Name.ShouldBe("Armory");
         session.Records.Data.Source.ModsDirectory.ShouldBe(tree.Path("staging"));
@@ -73,10 +73,10 @@ public sealed class ModManagerExportTests
         return (master, plate);
     }
 
-    private static ProjectSession Open(ModlistSource source)
+    private static ProjectSession Open(ModlistSource source, string folder)
     {
         var modlist = Modlist.Discovered(source);
-        return new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        return new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), folder, BuiltPatchers.All);
     }
 
     // listed once, made heavy, exported against the mod's plugin and read back

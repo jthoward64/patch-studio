@@ -42,7 +42,6 @@ public sealed class ModlistSwitchTests
         session.Do([Named(Hat, "Third")]);
         session.Undo();
         var (step, before, version) = (session.LatestStep, session.Project, session.EditVersion);
-        session.Folder = list.Tree.Path("Saved");
 
         list.Plugin("Base.esm", "Changed");
         list.Plugin("New.esp", "Scarf");
@@ -221,9 +220,9 @@ public sealed class ModlistSwitchTests
         next.Project.Layers.Single(l => l.Id == "kept").Files.Texts()["textures/kept.dds"].ShouldBe("kept");
         next.Redo();
         next.Project.Layers.Single(l => l.Id == "undone").Files.Texts()["textures/undone.dds"].ShouldBe("undone");
-        Directory.GetDirectories(list.Tree.Path("layers")).Length.ShouldBe(2);
+        Directory.GetDirectories(session.LayerRoot).Length.ShouldBe(2);
         next.Close();
-        Directory.GetDirectories(list.Tree.Path("layers")).ShouldBeEmpty();
+        Directory.GetDirectories(session.LayerRoot).ShouldBeEmpty();
     }
 
     [Fact]
@@ -329,7 +328,7 @@ public sealed class ModlistSwitchTests
         public DataSource Now() => TestAmethyst.Profile(Tree, Order);
 
         public ProjectSession Open(Project? project = null) =>
-            ProjectSession.Open(Now(), project ?? Project.New("P", null), [], options: SessionOptions.Default with { Layers = Tree.Path("layers") });
+            ProjectSession.Open(Now(), project ?? Project.New("P", null), Tree.Path("project"), [], options: SessionOptions.Default);
 
         public void Loads(string plugins) => Tree.File($"{Profile}/plugins.txt", plugins);
 

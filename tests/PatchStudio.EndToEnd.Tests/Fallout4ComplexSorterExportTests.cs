@@ -48,7 +48,7 @@ public sealed class Fallout4ComplexSorterExportTests
         tree.Dir("game/Data/Interface/ItemSorter");
         File.WriteAllText(tree.Path("game/Data/Interface/ItemSorter/FIS (FallUI Item Sorter).xml"), """<TagConfiguration><tags iconLibraryFile="Lib.swf"></tags></TagConfiguration>""");
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Dank_ECO.esp\n*Gear.esp\n")));
-        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All);
 
         session.Do([new ApplyTrait("fis:ComplexSorter.WorkbenchKeyword.ECO_BenchModes_Ammo", [recipe.FormKey])]).Problems.ShouldBeEmpty();
         var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");

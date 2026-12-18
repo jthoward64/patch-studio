@@ -132,7 +132,7 @@ public sealed class CustomToolTests : IDisposable
         Should.Throw<ToolFailedException>(() => Run(session, "echo why; exit 3")).Output.ShouldBe("why");
         Should.Throw<OperationCanceledException>(() => Run(session, $"cp '{_tree.Path("Edits.esp")}' .", _ => null));
         Directory.EnumerateFileSystemEntries(_tree.Path("cache/runs")).ShouldBeEmpty();
-        Directory.EnumerateFileSystemEntries(_tree.Path("layers")).ShouldBeEmpty();
+        Directory.EnumerateFileSystemEntries(session.LayerRoot).ShouldBeEmpty();
 
         Run(session, "echo made > made.txt; exit 3").Files.List.Keys.ShouldBe(["made.txt"]);
         _error.ShouldBe(3);
@@ -229,9 +229,7 @@ public sealed class CustomToolTests : IDisposable
         plugin.WriteToBinary(_tree.Path(name), new BinaryWriteParameters { MastersListOrdering = new MastersListOrderingByLoadOrder(master is { } last ? [Boots.ModKey, last] : [Boots.ModKey]) });
     }
 
-    private ProjectSession Reopened(ProjectSession session) => new(GameData.Load(TestAmethyst.Profile(_tree, "+Base\n")), session.Project, [], options: Options);
-
-    private SessionOptions Options => SessionOptions.Default with { Layers = _tree.Path("layers") };
+    private ProjectSession Reopened(ProjectSession session) => new(GameData.Load(TestAmethyst.Profile(_tree, "+Base\n")), session.Project, _tree.Path("project"), []);
 
     private ProjectSession Open()
     {
@@ -241,6 +239,6 @@ public sealed class CustomToolTests : IDisposable
         master.WriteToBinary(_tree.Path($"{Mods}/Base/Base.esm"));
         _tree.File($"{Mods}/Base/textures/a.dds", "a");
         _tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        return new(GameData.Load(TestAmethyst.Profile(_tree, "+Base\n")), Project.Of([]), [], options: Options);
+        return new(GameData.Load(TestAmethyst.Profile(_tree, "+Base\n")), Project.Of([]), _tree.Path("project"), []);
     }
 }

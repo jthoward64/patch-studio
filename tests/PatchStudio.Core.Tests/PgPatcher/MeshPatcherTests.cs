@@ -288,9 +288,8 @@ public sealed class MeshPatcherTests : IDisposable
                     new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = new() { Preset = new("Slim.xml", "Slim"), Outfits = new HashSet<OutfitId> { Dress } } },
                     new RulesLayer("m", "Meshes", EspWriter.Id) { Patching = patching },
                 ],
-                [new LayerItem("r"), new LayerItem("b"), new LayerItem("m")]),
-            [])
-        { Folder = Tree.Path("project") };
+                [new LayerItem("r"), new LayerItem("b"), new LayerItem("m")]), Tree.Path("project"),
+            []);
         session.Activate("m");
         return session;
     }

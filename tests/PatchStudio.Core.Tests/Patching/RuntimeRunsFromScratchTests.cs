@@ -43,7 +43,7 @@ public sealed class RuntimeRunsFromScratchTests
         var data = GameData.Load(game.Write().Open().Source);
         var frameworks = new Frameworks(armory.Weapons.Single(w => w.EditorID == "Bow").FormKey);
         IPatcher[] patchers = [frameworks, frameworks.Readers];
-        var session = new ProjectSession(data, Project.New("P", null), patchers);
+        var session = new ProjectSession(data, Project.New("P", null), game.Tree.Path("project"), patchers);
         var random = new Lcg(seed);
         var (created, belowCompared, ask) = (0, 0, new SuggestionAsk([.. session.Patchers.Recipes], Running: true));
         string[] kinds = ["Armor", "Weapon", "MiscItem"];
@@ -117,7 +117,7 @@ public sealed class RuntimeRunsFromScratchTests
             var again = session.Project.Layers[random.Next(session.Project.Layers.Count)].Id;
             var context = $"seed {seed}, step {step}, below {again}";
 
-            var scratch = new ProjectSession(data, session.Project, patchers);
+            var scratch = new ProjectSession(data, session.Project, game.Tree.Path("project"), patchers);
             await scratch.Settled();
             Shown(session.Effective(Contexts(session, kinds), TestContext.Current.CancellationToken))
                 .ShouldBe(Shown(scratch.Effective(Contexts(scratch, kinds), TestContext.Current.CancellationToken)), context);
@@ -126,7 +126,7 @@ public sealed class RuntimeRunsFromScratchTests
                     context);
             // the layers below as a project of their own, whose live records are what a run below the layer reads
             var lower = LayerOperations.Below(session.Project, again, session.LayerOrder);
-            var below = new ProjectSession(data, lower, patchers);
+            var below = new ProjectSession(data, lower, game.Tree.Path("project"), patchers);
             await below.Settled();
             var kept = Contexts(below, kinds).Select(r => r.FormKey).ToHashSet();
             // frameworks reading across records still list a record only layers above create, and a framework layer above still gives what it

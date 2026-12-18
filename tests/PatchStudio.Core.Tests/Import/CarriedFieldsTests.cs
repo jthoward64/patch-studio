@@ -26,7 +26,7 @@ public sealed class CarriedFieldsTests
     {
         using var tree = new TempTree();
         var (data, cuirass, over) = Modlist(tree);
-        var session = new ProjectSession(data, Project.New("P", null), []);
+        var session = new ProjectSession(data, Project.New("P", null), tree.Path("project"), []);
         var imported = EspImporter.Import(session.Records, Mine, session.Project);
         var run = LayerRun.Imported("import:plugin", new Dictionary<string, object>());
 
@@ -48,7 +48,7 @@ public sealed class CarriedFieldsTests
 
         // with the imported plugin off, only the stored record gives those fields
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var without = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), loaded, []);
+        var without = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), loaded, tree.Path("project"), []);
         var exported = Exported(without, "Out");
         (exported.EnchantmentAmount, exported.RagdollConstraintTemplate, exported.Weight, exported.Name?.String).ShouldBe(((ushort)7, "Mine", 30f, "Iron Cuirass"));
         without.Do([new MaskEdits("i", [new MaskEntry(cuirass.FormKey, new CarryField("EnchantmentAmount"))])]);
@@ -62,7 +62,7 @@ public sealed class CarriedFieldsTests
     {
         using var tree = new TempTree();
         var (data, cuirass, _) = Modlist(tree);
-        var session = new ProjectSession(data, Project.New("P", null), []);
+        var session = new ProjectSession(data, Project.New("P", null), tree.Path("project"), []);
         var imported = EspImporter.Import(session.Records, Mine, session.Project);
         var run = LayerRun.Imported("import:plugin", new Dictionary<string, object>());
 
@@ -75,7 +75,7 @@ public sealed class CarriedFieldsTests
         var loaded = ProjectFolder.Load(tree.Path("project")).Unwrap().Project;
         loaded.Layers.Where(l => l.Run is not null).Select(l => l.Carried.Single().FormKey).ShouldBe([cuirass.FormKey, cuirass.FormKey]);
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var without = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), loaded, []);
+        var without = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), loaded, tree.Path("project"), []);
         without.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
         using var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
         (written.Armors.Single().EnchantmentAmount, written.Armors.Single().RagdollConstraintTemplate).ShouldBe(((ushort)7, "Mine"));
@@ -112,7 +112,7 @@ public sealed class CarriedFieldsTests
         layer.Rules[1].Changes.ShouldBe([new ReplaceLinks(cuirass.FormKey, moved)]);
         layer.Mask.ShouldBe([new MaskEntry(moved, new AddKeyword(new KeywordForm(moved)))]);
         layer.Carried.ShouldHaveSingleItem().FormKey.ShouldBe(moved);
-        var session = new ProjectSession(data, loaded, []);
+        var session = new ProjectSession(data, loaded, tree.Path("project"), []);
         session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
         using var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
         var made = written.Armors.Single(a => a.EditorID == "PS_Made");
@@ -138,7 +138,7 @@ public sealed class CarriedFieldsTests
         mine.Armors.GetOrAddAsOverride(cuirass).Keywords = [tag.ToLink()];
         mine.WriteToBinary(tree.Path($"{mods}/Mine/Mine.esp"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Mine.esp\n");
-        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Mine\n+Base\n")), Project.New("P", null), []);
+        var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Mine\n+Base\n")), Project.New("P", null), tree.Path("project"), []);
 
         var imported = EspImporter.Import(session.Records, Mine, session.Project);
         session.Generate("i", new GeneratedStep("Mine.esp", EspWriter.Id, LayerRun.Imported("import:plugin", new Dictionary<string, object>()), imported.Actions) { Carried = imported.Stored });
@@ -150,7 +150,7 @@ public sealed class CarriedFieldsTests
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldBe([new AddKeyword(new KeywordForm(madeTag))]);
         ProjectFolder.Create(tree.Path("project"), session.Project);
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        var without = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), ProjectFolder.Load(tree.Path("project")).Unwrap().Project, []);
+        var without = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), ProjectFolder.Load(tree.Path("project")).Unwrap().Project, tree.Path("project"), []);
         without.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
         using var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
         var writtenTag = written.Keywords.Single(k => k.EditorID == "MineTag").FormKey;

@@ -180,5 +180,5 @@ public sealed class ToolStalenessTests
     }
 
     private static ProjectSession Open(TempTree tree, Project project, Func<LayerRun, string?>? version = null) =>
-        new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, [], options: SessionOptions.Default with { Layers = tree.Path("layers"), ToolVersion = version });
+        new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, tree.Path("project"), [], options: SessionOptions.Default with { ToolVersion = version });
 }

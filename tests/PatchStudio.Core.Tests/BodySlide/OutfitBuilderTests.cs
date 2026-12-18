@@ -189,7 +189,7 @@ public sealed class OutfitBuilderTests : IDisposable
         var mods = Path.GetDirectoryName(_mods.Load().Source.Mods.Single().Root)!;
         builder.Build(builder.Status(Path.Combine(mods, "Out")), Path.Combine(mods, "Out"), cancel: TestContext.Current.CancellationToken);
 
-        var again = ProjectSession.Open(TestAmethyst.Profile(_mods.Tree, "+Out\n+Mod\n"), session.Project, []);
+        var again = ProjectSession.Open(TestAmethyst.Profile(_mods.Tree, "+Out\n+Mod\n"), session.Project, _mods.Tree.Path("project"), []);
 
         again.BuiltFolder.ShouldBe(Path.Combine(mods, "Out"));
         again.FilesBelow().ShouldHaveSingleItem().List.Keys.ShouldBe(["meshes/dress_0.nif", "meshes/dress_1.nif"], ignoreOrder: true);
@@ -250,7 +250,7 @@ public sealed class OutfitBuilderTests : IDisposable
     private static void Choose(ProjectSession session, OutfitChoices choices) => session.Edit(p => LayerOperations.Choose(p, "b", choices));
 
     private ProjectSession Open(OutfitChoices choices) =>
-        new(_mods.Load(), new Project("P", null, [new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("b")]), []) { Folder = _mods.Tree.Path("project") };
+        new(_mods.Load(), new Project("P", null, [new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("b")]), _mods.Tree.Path("project"), []);
 
     private OutfitBuilder Builder(ProjectSession session) => new(session, _mods.Tree.Path("cache"));
 

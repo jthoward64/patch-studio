@@ -678,7 +678,7 @@ public sealed class RecordListViewModelTests
     {
         using var game = Armory(out _);
         var modlist = game.Write();
-        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), [])).ConfigureAwait(true);
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), game.Tree.Path("project"), [])).ConfigureAwait(true);
         var queries = new ProjectQueries(() => Task.FromResult(session));
         var armor = session.Records.Kind("Armor");
         var weapon = session.Records.Kind("Weapon");
@@ -720,7 +720,7 @@ public sealed class RecordListViewModelTests
     {
         using var game = Armory(out var plate);
         var modlist = game.Write();
-        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), [])).ConfigureAwait(true);
+        var session = await Task.Run(() => new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), game.Tree.Path("project"), [])).ConfigureAwait(true);
         var queries = new ProjectQueries(() => Task.FromResult(session));
         var weapon = session.Records.Kind("Weapon");
         var weapons = new TaskCompletionSource();

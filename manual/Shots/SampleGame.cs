@@ -41,6 +41,9 @@ internal sealed class SampleGame : IDisposable
     public string Data { get; }
 
     /// <summary>A file of the app's settings for this modlist.</summary>
+    /// <summary>Where projects opened on it are made.</summary>
+    public string Projects => _tree.Path("projects");
+
     public string Settings(string name) => Path.Combine(_tree.Dir("settings"), name);
 
     /// <summary>Links a real mod in, below the made-up ones when called before they are added.</summary>

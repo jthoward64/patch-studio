@@ -83,7 +83,7 @@ public sealed class HhsEndToEndTests
     private static ProjectSession Open(TempTree tree)
     {
         var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*Shoes.esp\n")));
-        return new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
+        return new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), tree.Path("project"), BuiltPatchers.All);
     }
 
     // the height the frameworks give the armor, with the file giving it

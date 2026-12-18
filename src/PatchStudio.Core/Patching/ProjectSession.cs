@@ -37,19 +37,20 @@ public sealed class ProjectSession
     /// <summary>Loads the modlist's data and opens the project on it.</summary>
     /// <param name="source">The modlist's data folder.</param>
     /// <param name="project">The project as saved.</param>
+    /// <param name="folder">The project's folder.</param>
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="progress">Told each step as it starts.</param>
     /// <param name="options">Whether mesh shape is measured and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
     /// <param name="working">Told the work runtime layers do over many records, then null once done.</param>
     public static ProjectSession Open(
-        DataSource source, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null,
+        DataSource source, Project project, string folder, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null,
         IProgress<RuntimeWork?>? working = null)
     {
         // Mutagen's first mod of a game takes a second to set up, which needs nothing from the data
         _ = Task.Run(() => RecordKinds.For(source.Release));
         var stages = new OpenStageLog(progress, Log.For("Opening"));
         var (data, installed) = WithoutOutput(GameData.Load(source, stages), project);
-        var session = new ProjectSession(data, project, patchers, stages, options, working, installed);
+        var session = new ProjectSession(data, project, folder, patchers, stages, options, working, installed);
         stages.Done();
         return session;
     }
@@ -83,7 +84,7 @@ public sealed class ProjectSession
         {
             meshShape.Value.SaveAddedValues();
         }
-        return new ProjectSession(_opening, reading.Data, reading.Output, _history.Marked(), progress) { Folder = Folder };
+        return new ProjectSession(_opening, reading.Data, reading.Output, _history.Marked(), progress);
     }
 
     /// <summary>Gives the project over to a session <see cref="ModlistSwitch"/> opened on the modlist read again, with every change made since, and lets go
@@ -94,7 +95,6 @@ public sealed class ProjectSession
     {
         ArgumentNullException.ThrowIfNull(next);
         _history.HandOver(next._history);
-        next.Folder = Folder;
         next.BuiltFolder ??= BuiltFolder;
         if (_meshShape is { IsValueCreated: true } meshShape)
         {
@@ -108,25 +108,25 @@ public sealed class ProjectSession
 
     /// <param name="data">The modlist's data.</param>
     /// <param name="project">The project as saved.</param>
+    /// <param name="folder">The project's folder.</param>
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="progress">Told each step as it starts.</param>
     /// <param name="options">Whether mesh shape is measured and which patchers suggest; <see cref="SessionOptions.Default"/> when null.</param>
     /// <param name="working">Told the work runtime layers do over many records, then null once done.</param>
     /// <param name="output">The installed copy of the project's plugin left out of <paramref name="data"/>; null for none.</param>
     public ProjectSession(
-        GameData data, Project project, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null,
+        GameData data, Project project, string folder, IEnumerable<IPatcher> patchers, IProgress<OpenStage>? progress = null, SessionOptions? options = null,
         IProgress<RuntimeWork?>? working = null, InstalledOutput? output = null)
-        : this(new Opening([.. patchers], options ?? SessionOptions.Default, working), data, output, new(project, LayerOperations.FirstActive(project), [], []), progress)
+        : this(new Opening(folder, [.. patchers], options ?? SessionOptions.Default, working), data, output, new(project, LayerOperations.FirstActive(project), [], []), progress)
     {
     }
 
     private ProjectSession(Opening opening, GameData data, InstalledOutput? output, ProjectHistory.HistoryMark history, IProgress<OpenStage>? progress)
     {
         _opening = opening;
-        var (installed, options, working) = opening;
+        var (_, installed, options, working) = opening;
         Installed = output;
         BuiltFolder = output?.Built;
-        LayerRoot = options.Layers ?? LayerFolder.DefaultRoot;
         progress?.Report(OpenStage.ReadingRecordTypes);
         // kept for the modlist the project is bound to, which a project without one has not
         var caches = options.Caches is { } root && options.Modlist != Guid.Empty ? Path.Combine(root, options.Modlist.ToString("N")) : null;
@@ -185,13 +185,13 @@ public sealed class ProjectSession
     }
 
     // what every session on the project is opened with, whatever its modlist
-    private sealed record Opening(IReadOnlyList<IPatcher> Patchers, SessionOptions Options, IProgress<RuntimeWork?>? Working);
+    private sealed record Opening(string Folder, IReadOnlyList<IPatcher> Patchers, SessionOptions Options, IProgress<RuntimeWork?>? Working);
 
-    /// <summary>The project's folder; null until it has one.</summary>
-    public string? Folder { get => Volatile.Read(ref field); set => Volatile.Write(ref field, value); }
+    /// <summary>The project's folder.</summary>
+    public string Folder => _opening.Folder;
 
-    /// <summary>Where files of layers made now are kept until the project is saved: in its folder once it has one, so saving only renames them.</summary>
-    public string LayerRoot => Folder is { } folder ? Path.Combine(folder, ProjectFolder.RunsFolder) : field;
+    /// <summary>Where files of layers made now are kept until the project is saved, in its folder so saving only renames them.</summary>
+    public string LayerRoot => Path.Combine(Folder, ProjectFolder.RunsFolder);
 
     /// <summary>Lets go of layers' files no project folder has; the session is not to be changed after.</summary>
     public void Close() => _history.Close();

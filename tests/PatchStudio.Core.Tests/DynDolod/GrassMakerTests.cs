@@ -166,7 +166,7 @@ public sealed class GrassMakerTests : IDisposable
     private ProjectSession Open(GrassSettings settings) => Open(new Project("P", null, [new RulesLayer("g", "Grass", EspWriter.Id) { Grass = settings }], [new LayerItem("g")]));
 
     private ProjectSession Open(Project project) =>
-        new(GameData.Load((_modlist ??= _game.Write()).Open().Source), project, BuiltPatchers.All) { Folder = Tree.Dir("project"), BuiltFolder = Mod };
+        new(GameData.Load((_modlist ??= _game.Write()).Open().Source), project, Tree.Dir("project"), BuiltPatchers.All) { BuiltFolder = Mod };
 
     private (LodFailure, string) Failed(ProjectSession session)
     {

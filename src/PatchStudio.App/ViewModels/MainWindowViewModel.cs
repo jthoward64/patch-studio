@@ -451,7 +451,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     private ProjectViewModel ProjectFor(string path, Project project, bool readOnly, Modlist? modlist, Project? saved = null)
     {
-        var opened = new ProjectViewModel(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit, Layers = _data.Layers }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved);
+        var opened = new ProjectViewModel(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved);
         opened.PgPatcher = opened.PgPatcher with { Programs = new(() => _settings.PgPatcher, KeepPgPatcher) };
         opened.DynDolod = opened.DynDolod with { Programs = new(() => _settings.DynDolod, KeepDynDolod), Terrain = new(() => _settings.XLodGen, KeepXLodGen), Grass = new(() => _settings.FasterNgio, KeepFasterNgio) };
         opened.Programs = new(() => _settings.Programs, KeepPrograms);

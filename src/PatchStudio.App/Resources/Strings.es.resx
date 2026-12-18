@@ -5334,6 +5334,150 @@
   <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
     <value>Una referencia grande se movió a otra celda, así que el juego puede seguir cargándola en su lugar anterior y mostrar ahí errores de referencias grandes.</value>
   </data>
+  <data name="LodMessageBadFileNameHelp" xml:space="preserve">
+    <value>El nombre de una textura no sigue la convención habitual, a menudo un mapa normal que no termina en _n, lo que puede indicar que un modelo apunta a la textura equivocada. Revisa el modelo o el conjunto de texturas indicado.</value>
+  </data>
+  <data name="LodMessageBaseRecordNotStaticHelp" xml:space="preserve">
+    <value>Una referencia grande usa un registro base que no es estático, a menudo porque un plugin lo cambió, y el LOD puede parpadear frente al modelo completo. Revisa los plugins que la modifican.</value>
+  </data>
+  <data name="LodMessageBillboardAtlasFullHelp" xml:space="preserve">
+    <value>El atlas de LOD de árboles admite como mucho 256 billboards, así que algunos árboles se quedan sin LOD. Quita los billboards de terceros y créalos con TexGen, o usa el LOD de árboles ultra.</value>
+  </data>
+  <data name="LodMessageBillboardDifferentCrcHelp" xml:space="preserve">
+    <value>TexGen creó un billboard para otro orden de carga, y el modelo o sus texturas han cambiado desde entonces. Vuelve a ejecutar TexGen para este orden de carga.</value>
+  </data>
+  <data name="LodMessageBillboardMissingTextureHelp" xml:space="preserve">
+    <value>Un billboard se creó para otro orden de carga, o TexGen tuvo problemas con las texturas del modelo. Vuelve a ejecutar TexGen y revisa sus mensajes.</value>
+  </data>
+  <data name="LodMessageBillboardNotFoundHelp" xml:space="preserve">
+    <value>Un árbol o una hierba necesita un billboard que no existe. Crea todos los billboards con TexGen y busca este en su registro.</value>
+  </data>
+  <data name="LodMessageCanNotCopyResourceHelp" xml:space="preserve">
+    <value>No se pudo copiar un archivo desde un archivo comprimido o la carpeta de datos. Comprueba que existe y que nada, como un antivirus, bloquea la carpeta de destino.</value>
+  </data>
+  <data name="LodMessageCanNotResolveCellHelp" xml:space="preserve">
+    <value>No se pudo resolver una celda o referencia, normalmente por un error indicado antes. Corrige esos errores y revisa los plugins con xEdit.</value>
+  </data>
+  <data name="LodMessageControllerBlockHelp" xml:space="preserve">
+    <value>Un modelo LOD tiene animación u otras partes que el LOD de objetos no admite. Dale un modelo LOD sin ellas o usa el modelo completo para el LOD dinámico.</value>
+  </data>
+  <data name="LodMessageDisabledLargeReferenceHelp" xml:space="preserve">
+    <value>Una referencia grande desactivada al inicio puede hacer que el LOD parpadee frente al modelo completo. Si ves parpadeo ahí, revisa qué plugin lo causa.</value>
+  </data>
+  <data name="LodMessageDuplicateCellHelp" xml:space="preserve">
+    <value>Dos plugins añaden una celda en el mismo lugar, lo que puede estropear el LOD y la oclusión. Quítala si es un cambio accidental o usa un parche para ambos.</value>
+  </data>
+  <data name="LodMessageDuplicateEditorIdHelp" xml:space="preserve">
+    <value>Dos registros comparten un Editor ID, que debería ser único. Si se nombra el plugin de DynDOLOD, infórmalo en el foro de DynDOLOD con sus registros.</value>
+  </data>
+  <data name="LodMessageDuplicateFormIdHelp" xml:space="preserve">
+    <value>Dos registros de un mismo plugin comparten un FormID, así que el plugin está dañado. Guardarlo de nuevo en el Creation Kit puede arreglarlo.</value>
+  </data>
+  <data name="LodMessageDuplicateReferenceHelp" xml:space="preserve">
+    <value>Una referencia repite el modelo, la posición, la rotación y la escala de otra, así que el LOD solo se crea para la primera. xEdit puede quitar los duplicados del plugin.</value>
+  </data>
+  <data name="LodMessageFoundWithoutHelp" xml:space="preserve">
+    <value>Se encontró un plugin innecesario o problemático con DynDOLOD, o al que le falta otro que lo acompaña. Sigue el consejo del mensaje, que a menudo es quitarlo.</value>
+  </data>
+  <data name="LodMessageHitmeFormIdHelp" xml:space="preserve">
+    <value>El FormID de un registro apunta más allá de la lista de masters del plugin, así que el plugin está dañado. Guardarlo de nuevo en el Creation Kit o xEdit puede arreglarlo.</value>
+  </data>
+  <data name="LodMessageInvalidPluginNameHelp" xml:space="preserve">
+    <value>Un INI de estaciones o de intercambio nombra mal un plugin, a menudo sin su .esm, .esp o .esl. Corrígelo en la línea indicada y avisa al autor del mod.</value>
+  </data>
+  <data name="LodMessageInvalidScriptHelp" xml:space="preserve">
+    <value>Un script compilado está dañado y no funcionará en el juego. Reinstálalo o vuelve a compilarlo; avisa al autor del mod si venía así.</value>
+  </data>
+  <data name="LodMessageLargeReferenceBugsHelp" xml:space="preserve">
+    <value>Estas referencias provocan los errores de referencias grandes, en los que el LOD parpadea frente al modelo completo. Si ves parpadeo ahí, la página de DynDOLOD indica soluciones.</value>
+  </data>
+  <data name="LodMessageLargeReferenceNotInMasterHelp" xml:space="preserve">
+    <value>Una referencia grande solo la marca como grande un plugin distinto del que la añade, lo que puede causar parpadeo o problemas de carga. Quita los datos de referencias grandes sobrantes con xEdit.</value>
+  </data>
+  <data name="LodMessageLargeReferencesInNonMasterHelp" xml:space="preserve">
+    <value>Un plugin que no es master contiene datos de referencias grandes, que el juego ignora. Lo más probable es que sea un cambio accidental y se puede quitar con xEdit.</value>
+  </data>
+  <data name="LodMessageLodGenFailedHelp" xml:space="preserve">
+    <value>LODGen no pudo crear el LOD de objetos de un mundo. Su propio registro en la carpeta Logs de DynDOLOD indica el motivo.</value>
+  </data>
+  <data name="LodMessageMeshNotFoundHelp" xml:space="preserve">
+    <value>No se encontró un modelo, así que no tendrá LOD y puede faltar en el juego. Revisa los requisitos del mod y que sus archivos comprimidos se carguen.</value>
+  </data>
+  <data name="LodMessageNoEditorIdHelp" xml:space="preserve">
+    <value>Un registro de un plugin de DynDOLOD anterior no tiene Editor ID, a menudo por una ejecución que se detuvo o un orden de carga cambiado. Crea un parche de LOD nuevo en vez de actualizarlo.</value>
+  </data>
+  <data name="LodMessageNotInLodFolderHelp" xml:space="preserve">
+    <value>Un modelo LOD está fuera de las carpetas meshes\lod, así que las herramientas pueden no asociarlo a su modelo completo. Avisa al autor del mod.</value>
+  </data>
+  <data name="LodMessageOverwrittenLargeReferenceHelp" xml:space="preserve">
+    <value>Una referencia grande modificada por un plugin posterior puede hacer que el LOD parpadee frente al modelo completo. Si ves parpadeo ahí, revisa qué plugin lo causa.</value>
+  </data>
+  <data name="LodMessageParallaxFlagHelp" xml:space="preserve">
+    <value>Un modelo activa la marca de parallax en un shader que no es de parallax, lo que puede bloquear el juego. Quita la marca en NifSkope.</value>
+  </data>
+  <data name="LodMessagePathNotAllowedHelp" xml:space="preserve">
+    <value>DynDOLOD no se ejecuta desde esta carpeta ni escribe en ella. Mantenlo fuera de Program Files, las carpetas de usuario y las del juego y del gestor de mods, por ejemplo en C:\DynDOLOD.</value>
+  </data>
+  <data name="LodMessagePropertyNotFoundHelp" xml:space="preserve">
+    <value>Un registro asigna una propiedad de script que el script no tiene, a menudo por versiones de mods que no coinciden. Revisa qué mods aportan el script.</value>
+  </data>
+  <data name="LodMessageRecordOverriddenHelp" xml:space="preserve">
+    <value>Un plugin sobrescribe un registro con otro de distinto tipo, lo que puede bloquear el juego o estropear cosas mucho después. Corrige o quita el plugin.</value>
+  </data>
+  <data name="LodMessageRootBlockHelp" xml:space="preserve">
+    <value>La raíz de un modelo no es un BSFadeNode, así que puede ser invisible y queda fuera del LOD dinámico. Convierte la raíz en NifSkope.</value>
+  </data>
+  <data name="LodMessageSameCrcAsFullHelp" xml:space="preserve">
+    <value>Un modelo LOD es una copia exacta de su modelo completo, lo que da un LOD pesado. Avisa al autor del mod; las reglas de mallas lo hacen mejor.</value>
+  </data>
+  <data name="LodMessageScriptNotFoundHelp" xml:space="preserve">
+    <value>No se encontró un script, así que el mod que lo usa puede no funcionar. Revisa los requisitos del mod y que sus archivos comprimidos se carguen.</value>
+  </data>
+  <data name="LodMessageSettingEditorIdHelp" xml:space="preserve">
+    <value>Suele deberse a referencias eliminadas en un plugin. Limpia con xEdit los plugins que sugiere LOOT.</value>
+  </data>
+  <data name="LodMessageTerrainLodIncorrectHelp" xml:space="preserve">
+    <value>El LOD del terreno se creó con un plugin o mod de otro juego instalado. Quítalo y vuelve a crear el LOD del terreno.</value>
+  </data>
+  <data name="LodMessageTexGenOutputHelp" xml:space="preserve">
+    <value>La salida de TexGen de una ejecución anterior o de una versión antigua está en el orden de carga. Quítala y vuelve a ejecutar TexGen para este orden de carga.</value>
+  </data>
+  <data name="LodMessageTextureNotFoundHelp" xml:space="preserve">
+    <value>No se encontró una textura, así que el LOD puede mostrarla mal. Revisa los requisitos del mod y que sus archivos comprimidos se carguen.</value>
+  </data>
+  <data name="LodMessageTextureResolutionHelp" xml:space="preserve">
+    <value>El tamaño de una textura no es potencia de 2 o no es divisible entre 4, lo que puede bloquear o ralentizar el juego si se usa directamente. Cámbiale el tamaño o avisa al autor del mod.</value>
+  </data>
+  <data name="LodMessageTexturesDoNotMatchHelp" xml:space="preserve">
+    <value>Un modelo LOD está desactualizado o su modelo completo se reemplazó sin uno a juego. Instala los DynDOLOD Resources más recientes y modelos LOD hechos para DynDOLOD 3.</value>
+  </data>
+  <data name="LodMessageUnusedDataHelp" xml:space="preserve">
+    <value>Un registro contiene más datos de los que xEdit espera, a menudo por un plugin hecho para una versión más nueva del juego. Comprueba que el plugin es para este juego.</value>
+  </data>
+  <data name="LodMessageWildEditCellHelp" xml:space="preserve">
+    <value>Una celda con valores por defecto y sin contenido, probablemente un cambio accidental del Creation Kit. Es inofensiva salvo que esté muy fuera del mundo; en ese caso quítala con xEdit.</value>
+  </data>
+  <data name="LodMessageWildEditReferenceHelp" xml:space="preserve">
+    <value>Una referencia está cerca del centro del mundo a altura 0, probablemente un cambio accidental del Creation Kit. Quítala con xEdit y avisa al autor del mod.</value>
+  </data>
+  <data name="LodMessageWorldspaceBoundsHelp" xml:space="preserve">
+    <value>Un mundo mide más de 256 celdas de lado, lo que la oclusión no puede cubrir, a menudo por un cambio accidental. Revisa el plugin indicado.</value>
+  </data>
+  <data name="LodMessageWorldspaceInjectedHelp" xml:space="preserve">
+    <value>Un plugin inyecta un mundo en otro plugin, normalmente un parche hecho para otra versión de su master. Instala versiones que coincidan.</value>
+  </data>
+  <data name="LodMessageWorldspaceRenamedHelp" xml:space="preserve">
+    <value>Se cambió el Editor ID de un mundo, así que el juego no encontrará su LOD. Suele ser un mod de otro juego o un parche desactualizado; corrígelo o quítalo.</value>
+  </data>
+  <data name="LodMessageWrongBillboardPathHelp" xml:space="preserve">
+    <value>Un mod tiene un billboard en una ruta equivocada, que solo se usa si no hay ninguno en la correcta. Crea los billboards con TexGen.</value>
+  </data>
+  <data name="LodMessageWrongCellHelp" xml:space="preserve">
+    <value>Una referencia está fuera de la celda a la que pertenece, así que se carga y descarga a la distancia equivocada. Muévela a su celda con xEdit.</value>
+  </data>
+  <data name="LodMessageZeroRadiusHelp" xml:space="preserve">
+    <value>Los límites de un modelo tienen radio 0, así que puede ser invisible. Si se ve bien en el juego, déjalo; si no, actualiza sus límites en NifSkope.</value>
+  </data>
   <data name="LodMessageOtherHelp" xml:space="preserve">
     <value>No se explica aquí. La lista de mensajes de DynDOLOD quizá lo explique.</value>
   </data>

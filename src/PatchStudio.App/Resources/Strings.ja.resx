@@ -5334,6 +5334,150 @@
   <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
     <value>ラージリファレンスが別のセルに移動されたため、ゲームが元の場所に読み込み、そこでラージリファレンスのバグが出ることがあります。</value>
   </data>
+  <data name="LodMessageBadFileNameHelp" xml:space="preserve">
+    <value>テクスチャのファイル名が通常の命名規則に沿っていません。末尾が _n でないノーマルマップが多く、モデルが誤ったテクスチャを参照している可能性があります。挙げられたモデルまたはテクスチャセットを確認してください。</value>
+  </data>
+  <data name="LodMessageBaseRecordNotStaticHelp" xml:space="preserve">
+    <value>ラージリファレンスのベースレコードが静的オブジェクトではありません。plugin による差し替えが多く、LOD が完全なモデルとちらつくことがあります。これを変更している plugin を確認してください。</value>
+  </data>
+  <data name="LodMessageBillboardAtlasFullHelp" xml:space="preserve">
+    <value>ツリー LOD のアトラスに入るビルボードは最大 256 個なので、一部の木にツリー LOD が付きません。サードパーティのビルボードを外して TexGen で作成するか、ウルトラツリー LOD を使ってください。</value>
+  </data>
+  <data name="LodMessageBillboardDifferentCrcHelp" xml:space="preserve">
+    <value>ビルボードは別のロードオーダー用に TexGen で作成され、その後モデルかテクスチャが変わっています。このロードオーダーで TexGen を再実行してください。</value>
+  </data>
+  <data name="LodMessageBillboardMissingTextureHelp" xml:space="preserve">
+    <value>ビルボードが別のロードオーダー用に作成されたか、TexGen がモデルのテクスチャで問題を起こしました。TexGen を再実行し、そのメッセージを確認してください。</value>
+  </data>
+  <data name="LodMessageBillboardNotFoundHelp" xml:space="preserve">
+    <value>木または草に必要なビルボードがありません。すべてのビルボードを TexGen で作成し、そのログでこのビルボードを確認してください。</value>
+  </data>
+  <data name="LodMessageCanNotCopyResourceHelp" xml:space="preserve">
+    <value>アーカイブまたはデータフォルダからファイルをコピーできませんでした。ファイルが存在し、ウイルス対策ソフトなどがコピー先フォルダをブロックしていないか確認してください。</value>
+  </data>
+  <data name="LodMessageCanNotResolveCellHelp" xml:space="preserve">
+    <value>セルまたはリファレンスを解決できませんでした。多くはその前に報告されたエラーが原因です。それらのエラーを直し、plugin を xEdit で確認してください。</value>
+  </data>
+  <data name="LodMessageControllerBlockHelp" xml:space="preserve">
+    <value>LOD モデルに、オブジェクト LOD が対応していないアニメーションなどが含まれています。それらのない LOD モデルを用意するか、ダイナミック LOD に完全なモデルを使ってください。</value>
+  </data>
+  <data name="LodMessageDisabledLargeReferenceHelp" xml:space="preserve">
+    <value>初期状態で無効のラージリファレンスは、LOD が完全なモデルとちらつく原因になります。その場所でちらつきが見えたら、原因の plugin を確認してください。</value>
+  </data>
+  <data name="LodMessageDuplicateCellHelp" xml:space="preserve">
+    <value>2 つの plugin が同じ位置にセルを追加しており、LOD やオクルージョンが壊れることがあります。意図しない変更なら削除し、そうでなければ両者用のパッチを使ってください。</value>
+  </data>
+  <data name="LodMessageDuplicateEditorIdHelp" xml:space="preserve">
+    <value>2 つのレコードが同じ Editor ID を持っていますが、Editor ID は一意であるべきです。DynDOLOD 自身の plugin が挙げられている場合は、ログを添えて DynDOLOD のフォーラムに報告してください。</value>
+  </data>
+  <data name="LodMessageDuplicateFormIdHelp" xml:space="preserve">
+    <value>1 つの plugin 内の 2 つのレコードが同じ FormID を持っており、plugin が壊れています。Creation Kit で保存し直すと直ることがあります。</value>
+  </data>
+  <data name="LodMessageDuplicateReferenceHelp" xml:space="preserve">
+    <value>リファレンスが別のもののモデル、位置、回転、スケールをそのまま繰り返しているため、LOD は最初のものだけに作成されます。xEdit で plugin から重複を削除できます。</value>
+  </data>
+  <data name="LodMessageFoundWithoutHelp" xml:space="preserve">
+    <value>DynDOLOD では不要または問題のある plugin、あるいは対になる plugin が欠けている plugin が見つかりました。メッセージの指示に従ってください。多くの場合は削除です。</value>
+  </data>
+  <data name="LodMessageHitmeFormIdHelp" xml:space="preserve">
+    <value>レコードの FormID が plugin の master 一覧の範囲外を指しており、plugin が壊れています。Creation Kit か xEdit で保存し直すと直ることがあります。</value>
+  </data>
+  <data name="LodMessageInvalidPluginNameHelp" xml:space="preserve">
+    <value>季節またはスワップの INI が plugin 名を誤って記載しています。多くは .esm、.esp、.esl が抜けています。示された行を修正し、mod の作者に知らせてください。</value>
+  </data>
+  <data name="LodMessageInvalidScriptHelp" xml:space="preserve">
+    <value>コンパイル済みスクリプトが壊れており、ゲーム内で動作しません。再インストールするか再コンパイルしてください。最初からその状態なら mod の作者に知らせてください。</value>
+  </data>
+  <data name="LodMessageLargeReferenceBugsHelp" xml:space="preserve">
+    <value>これらのリファレンスはラージリファレンスのバグを起こし、LOD が完全なモデルとちらつきます。その場所でちらつきが見えたら、DynDOLOD のページに対処法があります。</value>
+  </data>
+  <data name="LodMessageLargeReferenceNotInMasterHelp" xml:space="preserve">
+    <value>ラージリファレンスが、それを追加した plugin ではなく別の plugin でのみラージとして定義されており、ちらつきや読み込みの問題を起こすことがあります。余分なラージリファレンスのデータを xEdit で削除してください。</value>
+  </data>
+  <data name="LodMessageLargeReferencesInNonMasterHelp" xml:space="preserve">
+    <value>master ではない plugin がラージリファレンスのデータを持っていますが、ゲームはこれを無視します。意図しない変更の可能性が高く、xEdit で削除できます。</value>
+  </data>
+  <data name="LodMessageLodGenFailedHelp" xml:space="preserve">
+    <value>LODGen がワールドのオブジェクト LOD を作成できませんでした。理由は DynDOLOD の Logs フォルダにある LODGen 自身のログに書かれています。</value>
+  </data>
+  <data name="LodMessageMeshNotFoundHelp" xml:space="preserve">
+    <value>モデルが見つからないため LOD が作られず、ゲーム内でも欠けることがあります。mod の前提条件と、そのアーカイブが読み込まれているかを確認してください。</value>
+  </data>
+  <data name="LodMessageNoEditorIdHelp" xml:space="preserve">
+    <value>以前の DynDOLOD の plugin にあるレコードに Editor ID がありません。中断した実行やロードオーダーの変更が主な原因です。更新ではなく新しい LOD パッチを作成してください。</value>
+  </data>
+  <data name="LodMessageNotInLodFolderHelp" xml:space="preserve">
+    <value>LOD モデルが meshes\lod フォルダの外にあるため、ツールが完全なモデルと対応付けられないことがあります。mod の作者に知らせてください。</value>
+  </data>
+  <data name="LodMessageOverwrittenLargeReferenceHelp" xml:space="preserve">
+    <value>後続の plugin で変更されたラージリファレンスは、LOD が完全なモデルとちらつく原因になります。その場所でちらつきが見えたら、原因の plugin を確認してください。</value>
+  </data>
+  <data name="LodMessageParallaxFlagHelp" xml:space="preserve">
+    <value>モデルが視差ではないシェーダーに視差フラグを設定しており、ゲームのクラッシュの原因になります。NifSkope でフラグを外してください。</value>
+  </data>
+  <data name="LodMessagePathNotAllowedHelp" xml:space="preserve">
+    <value>DynDOLOD はこのフォルダからは実行せず、書き込みもしません。Program Files、ユーザーフォルダ、ゲームや mod マネージャーのフォルダの外、たとえば C:\DynDOLOD に置いてください。</value>
+  </data>
+  <data name="LodMessagePropertyNotFoundHelp" xml:space="preserve">
+    <value>レコードが、スクリプトにないスクリプトプロパティを設定しています。mod のバージョンの不一致が主な原因です。そのスクリプトを提供している mod を確認してください。</value>
+  </data>
+  <data name="LodMessageRecordOverriddenHelp" xml:space="preserve">
+    <value>plugin がレコードを別の種類のレコードで上書きしており、ゲームのクラッシュや、ずっと後の不具合の原因になります。plugin を修正するか削除してください。</value>
+  </data>
+  <data name="LodMessageRootBlockHelp" xml:space="preserve">
+    <value>モデルのルートが BSFadeNode ではないため、見えないことがあり、ダイナミック LOD からも外されます。NifSkope でルートを変換してください。</value>
+  </data>
+  <data name="LodMessageSameCrcAsFullHelp" xml:space="preserve">
+    <value>LOD モデルが完全なモデルの単なるコピーで、重い LOD になります。mod の作者に知らせてください。メッシュルールのほうが適しています。</value>
+  </data>
+  <data name="LodMessageScriptNotFoundHelp" xml:space="preserve">
+    <value>スクリプトが見つからないため、それを使う mod が動作しないことがあります。mod の前提条件と、そのアーカイブが読み込まれているかを確認してください。</value>
+  </data>
+  <data name="LodMessageSettingEditorIdHelp" xml:space="preserve">
+    <value>多くは plugin 内の削除済みリファレンスが原因です。LOOT が提案する plugin を xEdit でクリーニングしてください。</value>
+  </data>
+  <data name="LodMessageTerrainLodIncorrectHelp" xml:space="preserve">
+    <value>別のゲーム用の plugin または mod が入った状態で地形 LOD が作成されました。それを外して地形 LOD を作り直してください。</value>
+  </data>
+  <data name="LodMessageTexGenOutputHelp" xml:space="preserve">
+    <value>以前の実行または古いバージョンの TexGen の出力がロードオーダーに入っています。それを外し、このロードオーダーで TexGen を再実行してください。</value>
+  </data>
+  <data name="LodMessageTextureNotFoundHelp" xml:space="preserve">
+    <value>テクスチャが見つからないため、LOD で正しく表示されないことがあります。mod の前提条件と、そのアーカイブが読み込まれているかを確認してください。</value>
+  </data>
+  <data name="LodMessageTextureResolutionHelp" xml:space="preserve">
+    <value>テクスチャのサイズが 2 のべき乗でないか 4 で割り切れず、直接使われるとクラッシュや動作の低下の原因になります。サイズを変えるか mod の作者に知らせてください。</value>
+  </data>
+  <data name="LodMessageTexturesDoNotMatchHelp" xml:space="preserve">
+    <value>LOD モデルが古いか、対応する LOD モデルなしで完全なモデルが置き換えられています。最新の DynDOLOD Resources と、DynDOLOD 3 用の LOD モデルを入れてください。</value>
+  </data>
+  <data name="LodMessageUnusedDataHelp" xml:space="preserve">
+    <value>レコードに xEdit が想定する以上のデータがあります。新しいバージョンのゲーム向けの plugin が多いです。plugin がこのゲーム用か確認してください。</value>
+  </data>
+  <data name="LodMessageWildEditCellHelp" xml:space="preserve">
+    <value>既定値のままで中身のないセルで、Creation Kit での意図しない変更と思われます。ワールドから大きく外れていなければ無害です。外れている場合は xEdit で削除してください。</value>
+  </data>
+  <data name="LodMessageWildEditReferenceHelp" xml:space="preserve">
+    <value>リファレンスがワールドの中心付近の高さ 0 にあり、Creation Kit での意図しない変更と思われます。xEdit で削除し、mod の作者に知らせてください。</value>
+  </data>
+  <data name="LodMessageWorldspaceBoundsHelp" xml:space="preserve">
+    <value>ワールドの一辺が 256 セルを超えており、オクルージョンでは扱いきれません。意図しない変更が主な原因です。挙げられた plugin を確認してください。</value>
+  </data>
+  <data name="LodMessageWorldspaceInjectedHelp" xml:space="preserve">
+    <value>plugin がワールドを別の plugin に注入しています。多くは master の別バージョン向けに作られたパッチです。互いに合うバージョンを入れてください。</value>
+  </data>
+  <data name="LodMessageWorldspaceRenamedHelp" xml:space="preserve">
+    <value>ワールドの Editor ID が変更されたため、ゲームがその LOD を見つけられません。別のゲーム用の mod や古いパッチが主な原因です。修正するか削除してください。</value>
+  </data>
+  <data name="LodMessageWrongBillboardPathHelp" xml:space="preserve">
+    <value>mod のビルボードが誤ったパスにあり、正しいパスにない場合にのみ使われます。代わりに TexGen でビルボードを作成してください。</value>
+  </data>
+  <data name="LodMessageWrongCellHelp" xml:space="preserve">
+    <value>リファレンスが所属するセルの外にあり、誤った距離で読み込み・解放されます。xEdit で正しいセルに移してください。</value>
+  </data>
+  <data name="LodMessageZeroRadiusHelp" xml:space="preserve">
+    <value>モデルの境界の半径が 0 のため、見えないことがあります。ゲーム内で問題なければそのままで構いません。そうでなければ NifSkope で境界を更新してください。</value>
+  </data>
   <data name="LodMessageOtherHelp" xml:space="preserve">
     <value>ここでは説明していません。DynDOLOD のメッセージ一覧に説明があるかもしれません。</value>
   </data>

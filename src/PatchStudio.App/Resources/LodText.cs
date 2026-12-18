@@ -32,23 +32,71 @@ internal static class LodText
 
     /// <summary>A group of messages, with how many there are.</summary>
     public static string Of(LodMessageGroup group) => Punctuation.Labeled(
-        Punctuation.Qualified(group.Kind is { } kind ? Name(kind) : group.Words, group.IsError ? Strings.LodMessageError : Strings.LodMessageWarning), group.Lines.Count);
+        Punctuation.Qualified(Name(group), group.IsError ? Strings.LodMessageError : Strings.LodMessageWarning), group.Lines.Count);
 
     /// <summary>What a kind of message means and what to do.</summary>
     public static string Help(LodMessageKind? kind) => kind switch
     {
+        LodMessageKind.BadFileName => Strings.LodMessageBadFileNameHelp,
+        LodMessageKind.BaseRecordNotStatic => Strings.LodMessageBaseRecordNotStaticHelp,
+        LodMessageKind.BillboardAtlasFull => Strings.LodMessageBillboardAtlasFullHelp,
+        LodMessageKind.BillboardDifferentCrc => Strings.LodMessageBillboardDifferentCrcHelp,
+        LodMessageKind.BillboardMissingTexture => Strings.LodMessageBillboardMissingTextureHelp,
+        LodMessageKind.BillboardNotFound => Strings.LodMessageBillboardNotFoundHelp,
+        LodMessageKind.CanNotCopyResource => Strings.LodMessageCanNotCopyResourceHelp,
+        LodMessageKind.CanNotResolveCell => Strings.LodMessageCanNotResolveCellHelp,
+        LodMessageKind.ControllerBlock => Strings.LodMessageControllerBlockHelp,
         LodMessageKind.DeletedReference => Strings.LodMessageDeletedReferenceHelp,
-        LodMessageKind.UnresolvedFormId => Strings.LodMessageUnresolvedFormIdHelp,
+        LodMessageKind.DisabledLargeReference => Strings.LodMessageDisabledLargeReferenceHelp,
+        LodMessageKind.DuplicateCell => Strings.LodMessageDuplicateCellHelp,
+        LodMessageKind.DuplicateEditorId => Strings.LodMessageDuplicateEditorIdHelp,
+        LodMessageKind.DuplicateFormId => Strings.LodMessageDuplicateFormIdHelp,
+        LodMessageKind.DuplicateReference => Strings.LodMessageDuplicateReferenceHelp,
+        LodMessageKind.FoundWithout => Strings.LodMessageFoundWithoutHelp,
+        LodMessageKind.HitmeFormId => Strings.LodMessageHitmeFormIdHelp,
+        LodMessageKind.InvalidPluginName => Strings.LodMessageInvalidPluginNameHelp,
+        LodMessageKind.InvalidScript => Strings.LodMessageInvalidScriptHelp,
+        LodMessageKind.LargeReferenceBugs => Strings.LodMessageLargeReferenceBugsHelp,
+        LodMessageKind.LargeReferenceNotInMaster => Strings.LodMessageLargeReferenceNotInMasterHelp,
+        LodMessageKind.LargeReferencesInNonMaster => Strings.LodMessageLargeReferencesInNonMasterHelp,
+        LodMessageKind.LodGenFailed => Strings.LodMessageLodGenFailedHelp,
+        LodMessageKind.MeshNotFound => Strings.LodMessageMeshNotFoundHelp,
         LodMessageKind.MovedLargeReference => Strings.LodMessageMovedLargeReferenceHelp,
+        LodMessageKind.NoEditorId => Strings.LodMessageNoEditorIdHelp,
+        LodMessageKind.NotInLodFolder => Strings.LodMessageNotInLodFolderHelp,
+        LodMessageKind.OverwrittenLargeReference => Strings.LodMessageOverwrittenLargeReferenceHelp,
+        LodMessageKind.ParallaxFlag => Strings.LodMessageParallaxFlagHelp,
+        LodMessageKind.PathNotAllowed => Strings.LodMessagePathNotAllowedHelp,
+        LodMessageKind.PropertyNotFound => Strings.LodMessagePropertyNotFoundHelp,
+        LodMessageKind.RecordOverridden => Strings.LodMessageRecordOverriddenHelp,
+        LodMessageKind.RootBlock => Strings.LodMessageRootBlockHelp,
+        LodMessageKind.SameCrcAsFull => Strings.LodMessageSameCrcAsFullHelp,
+        LodMessageKind.ScriptNotFound => Strings.LodMessageScriptNotFoundHelp,
+        LodMessageKind.SettingEditorId => Strings.LodMessageSettingEditorIdHelp,
+        LodMessageKind.TerrainLodIncorrect => Strings.LodMessageTerrainLodIncorrectHelp,
+        LodMessageKind.TexGenOutput => Strings.LodMessageTexGenOutputHelp,
+        LodMessageKind.TextureNotFound => Strings.LodMessageTextureNotFoundHelp,
+        LodMessageKind.TextureResolution => Strings.LodMessageTextureResolutionHelp,
+        LodMessageKind.TexturesDoNotMatch => Strings.LodMessageTexturesDoNotMatchHelp,
+        LodMessageKind.UnresolvedFormId => Strings.LodMessageUnresolvedFormIdHelp,
+        LodMessageKind.UnusedData => Strings.LodMessageUnusedDataHelp,
+        LodMessageKind.WildEditCell => Strings.LodMessageWildEditCellHelp,
+        LodMessageKind.WildEditReference => Strings.LodMessageWildEditReferenceHelp,
+        LodMessageKind.WorldspaceBounds => Strings.LodMessageWorldspaceBoundsHelp,
+        LodMessageKind.WorldspaceInjected => Strings.LodMessageWorldspaceInjectedHelp,
+        LodMessageKind.WorldspaceRenamed => Strings.LodMessageWorldspaceRenamedHelp,
+        LodMessageKind.WrongBillboardPath => Strings.LodMessageWrongBillboardPathHelp,
+        LodMessageKind.WrongCell => Strings.LodMessageWrongCellHelp,
+        LodMessageKind.ZeroRadius => Strings.LodMessageZeroRadiusHelp,
         null => Strings.LodMessageOtherHelp,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 
-    private static string Name(LodMessageKind kind) => kind switch
+    private static string Name(LodMessageGroup group) => group.Kind switch
     {
         LodMessageKind.DeletedReference => Strings.LodMessageDeletedReference,
         LodMessageKind.UnresolvedFormId => Strings.LodMessageUnresolvedFormId,
         LodMessageKind.MovedLargeReference => Strings.LodMessageMovedLargeReference,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+        _ => group.Words,
     };
 }

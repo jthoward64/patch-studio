@@ -5334,6 +5334,150 @@
   <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
     <value>Большая ссылка перенесена в другую ячейку, поэтому игра может по-прежнему загружать её на старом месте и показывать там ошибки больших ссылок.</value>
   </data>
+  <data name="LodMessageBadFileNameHelp" xml:space="preserve">
+    <value>Имя файла текстуры нарушает обычные правила, часто это карта нормалей без _n в конце, и модель может ссылаться не на ту текстуру. Проверьте названную модель или набор текстур.</value>
+  </data>
+  <data name="LodMessageBaseRecordNotStaticHelp" xml:space="preserve">
+    <value>Большая ссылка использует базовую запись, которая не является статикой, часто потому что plugin её подменил, и LOD может мерцать на фоне полной модели. Проверьте plugin, которые её меняют.</value>
+  </data>
+  <data name="LodMessageBillboardAtlasFullHelp" xml:space="preserve">
+    <value>Атлас LOD деревьев вмещает не больше 256 billboard, поэтому часть деревьев остаётся без LOD. Удалите сторонние billboard и создайте их в TexGen или используйте ultra LOD деревьев.</value>
+  </data>
+  <data name="LodMessageBillboardDifferentCrcHelp" xml:space="preserve">
+    <value>Billboard был создан TexGen для другого порядка загрузки, и модель или её текстуры с тех пор изменились. Запустите TexGen заново для этого порядка загрузки.</value>
+  </data>
+  <data name="LodMessageBillboardMissingTextureHelp" xml:space="preserve">
+    <value>Billboard создан для другого порядка загрузки, или у TexGen возникли проблемы с текстурами модели. Запустите TexGen заново и проверьте его сообщения.</value>
+  </data>
+  <data name="LodMessageBillboardNotFoundHelp" xml:space="preserve">
+    <value>Дереву или траве нужен billboard, которого нет. Создайте все billboard в TexGen и найдите этот в его журнале.</value>
+  </data>
+  <data name="LodMessageCanNotCopyResourceHelp" xml:space="preserve">
+    <value>Не удалось скопировать файл из архива или папки данных. Проверьте, что он существует и что ничто, например антивирус, не блокирует папку назначения.</value>
+  </data>
+  <data name="LodMessageCanNotResolveCellHelp" xml:space="preserve">
+    <value>Не удалось разрешить ячейку или ссылку, обычно из-за ошибки, о которой сообщалось раньше. Исправьте эти ошибки и проверьте plugin в xEdit.</value>
+  </data>
+  <data name="LodMessageControllerBlockHelp" xml:space="preserve">
+    <value>В LOD-модели есть анимация или другие части, которые LOD объектов не поддерживает. Сделайте LOD-модель без них или используйте полную модель для динамического LOD.</value>
+  </data>
+  <data name="LodMessageDisabledLargeReferenceHelp" xml:space="preserve">
+    <value>Изначально отключённая большая ссылка может вызывать мерцание LOD на фоне полной модели. Если там видно мерцание, проверьте, какой plugin его вызывает.</value>
+  </data>
+  <data name="LodMessageDuplicateCellHelp" xml:space="preserve">
+    <value>Два plugin добавляют ячейку в одном месте, что может испортить LOD и окклюзию. Удалите её, если это случайная правка, или используйте патч для обоих.</value>
+  </data>
+  <data name="LodMessageDuplicateEditorIdHelp" xml:space="preserve">
+    <value>Две записи имеют одинаковый Editor ID, хотя он должен быть уникальным. Если назван plugin самого DynDOLOD, сообщите об этом на форуме DynDOLOD, приложив его журналы.</value>
+  </data>
+  <data name="LodMessageDuplicateFormIdHelp" xml:space="preserve">
+    <value>Две записи в одном plugin имеют одинаковый FormID, значит plugin повреждён. Повторное сохранение в Creation Kit может это исправить.</value>
+  </data>
+  <data name="LodMessageDuplicateReferenceHelp" xml:space="preserve">
+    <value>Ссылка повторяет модель, положение, поворот и масштаб другой, поэтому LOD создаётся только для первой. xEdit может удалить дубликаты из plugin.</value>
+  </data>
+  <data name="LodMessageFoundWithoutHelp" xml:space="preserve">
+    <value>Найден plugin, ненужный или проблемный при использовании DynDOLOD, или без парного ему plugin. Следуйте совету в сообщении, чаще всего удалить его.</value>
+  </data>
+  <data name="LodMessageHitmeFormIdHelp" xml:space="preserve">
+    <value>FormID записи указывает за пределы списка master у plugin, значит plugin повреждён. Повторное сохранение в Creation Kit или xEdit может это исправить.</value>
+  </data>
+  <data name="LodMessageInvalidPluginNameHelp" xml:space="preserve">
+    <value>INI сезонов или замен неверно называет plugin, часто без .esm, .esp или .esl. Исправьте указанную строку и сообщите автору mod.</value>
+  </data>
+  <data name="LodMessageInvalidScriptHelp" xml:space="preserve">
+    <value>Скомпилированный скрипт повреждён и не будет работать в игре. Переустановите его или скомпилируйте заново; если он таким поставляется, сообщите автору mod.</value>
+  </data>
+  <data name="LodMessageLargeReferenceBugsHelp" xml:space="preserve">
+    <value>Эти ссылки вызывают ошибки больших ссылок, при которых LOD мерцает на фоне полной модели. Если там видно мерцание, на странице DynDOLOD есть способы исправления.</value>
+  </data>
+  <data name="LodMessageLargeReferenceNotInMasterHelp" xml:space="preserve">
+    <value>Большую ссылку помечает большой только другой plugin, а не тот, что её добавляет, что может вызвать мерцание или проблемы с загрузкой. Удалите лишние данные больших ссылок в xEdit.</value>
+  </data>
+  <data name="LodMessageLargeReferencesInNonMasterHelp" xml:space="preserve">
+    <value>plugin, не являющийся master, содержит данные больших ссылок, которые игра игнорирует. Скорее всего, это случайная правка, её можно удалить в xEdit.</value>
+  </data>
+  <data name="LodMessageLodGenFailedHelp" xml:space="preserve">
+    <value>LODGen не смог создать LOD объектов для мира. Причина указана в его собственном журнале в папке Logs у DynDOLOD.</value>
+  </data>
+  <data name="LodMessageMeshNotFoundHelp" xml:space="preserve">
+    <value>Модель не найдена, поэтому у неё не будет LOD, и в игре её может не быть. Проверьте зависимости mod и что его архивы загружаются.</value>
+  </data>
+  <data name="LodMessageNoEditorIdHelp" xml:space="preserve">
+    <value>У записи в старом plugin DynDOLOD нет Editor ID, часто после прерванного запуска или изменённого порядка загрузки. Создайте новый патч LOD вместо его обновления.</value>
+  </data>
+  <data name="LodMessageNotInLodFolderHelp" xml:space="preserve">
+    <value>LOD-модель лежит вне папок meshes\lod, поэтому инструменты могут не связать её с полной моделью. Сообщите автору mod.</value>
+  </data>
+  <data name="LodMessageOverwrittenLargeReferenceHelp" xml:space="preserve">
+    <value>Большая ссылка, изменённая более поздним plugin, может вызывать мерцание LOD на фоне полной модели. Если там видно мерцание, проверьте, какой plugin его вызывает.</value>
+  </data>
+  <data name="LodMessageParallaxFlagHelp" xml:space="preserve">
+    <value>Модель ставит флаг parallax на шейдер, который не является parallax, из-за чего игра может вылететь. Снимите флаг в NifSkope.</value>
+  </data>
+  <data name="LodMessagePathNotAllowedHelp" xml:space="preserve">
+    <value>DynDOLOD не запускается из этой папки и не пишет в неё. Держите его вне Program Files, папок пользователя, игры и менеджера mod, например в C:\DynDOLOD.</value>
+  </data>
+  <data name="LodMessagePropertyNotFoundHelp" xml:space="preserve">
+    <value>Запись задаёт свойство скрипта, которого в скрипте нет, часто из-за несовместимых версий mod. Проверьте, какие mod предоставляют этот скрипт.</value>
+  </data>
+  <data name="LodMessageRecordOverriddenHelp" xml:space="preserve">
+    <value>plugin переопределяет запись записью другого типа, из-за чего игра может вылететь или что-то сломается гораздо позже. Исправьте или удалите plugin.</value>
+  </data>
+  <data name="LodMessageRootBlockHelp" xml:space="preserve">
+    <value>Корень модели не BSFadeNode, поэтому она может быть невидимой и исключается из динамического LOD. Преобразуйте корень в NifSkope.</value>
+  </data>
+  <data name="LodMessageSameCrcAsFullHelp" xml:space="preserve">
+    <value>LOD-модель является простой копией полной модели, из-за чего LOD получается тяжёлым. Сообщите автору mod; правила мешей справляются с этим лучше.</value>
+  </data>
+  <data name="LodMessageScriptNotFoundHelp" xml:space="preserve">
+    <value>Скрипт не найден, поэтому использующий его mod может не работать. Проверьте зависимости mod и что его архивы загружаются.</value>
+  </data>
+  <data name="LodMessageSettingEditorIdHelp" xml:space="preserve">
+    <value>Обычно вызвано удалёнными ссылками в plugin. Очистите в xEdit те plugin, которые советует LOOT.</value>
+  </data>
+  <data name="LodMessageTerrainLodIncorrectHelp" xml:space="preserve">
+    <value>LOD ландшафта создан, когда был установлен plugin или mod для другой игры. Удалите его и создайте LOD ландшафта заново.</value>
+  </data>
+  <data name="LodMessageTexGenOutputHelp" xml:space="preserve">
+    <value>В порядке загрузки есть вывод TexGen от прошлого запуска или старой версии. Удалите его и запустите TexGen заново для этого порядка загрузки.</value>
+  </data>
+  <data name="LodMessageTextureNotFoundHelp" xml:space="preserve">
+    <value>Текстура не найдена, поэтому LOD может отображать её неправильно. Проверьте зависимости mod и что его архивы загружаются.</value>
+  </data>
+  <data name="LodMessageTextureResolutionHelp" xml:space="preserve">
+    <value>Размер текстуры не степень двойки или не делится на 4, что при прямом использовании может вызвать вылет или замедлить игру. Измените размер или сообщите автору mod.</value>
+  </data>
+  <data name="LodMessageTexturesDoNotMatchHelp" xml:space="preserve">
+    <value>LOD-модель устарела, или её полную модель заменили без подходящей LOD-модели. Установите последние DynDOLOD Resources и LOD-модели, сделанные для DynDOLOD 3.</value>
+  </data>
+  <data name="LodMessageUnusedDataHelp" xml:space="preserve">
+    <value>Запись содержит больше данных, чем ожидает xEdit, часто это plugin для более новой версии игры. Проверьте, что plugin предназначен для этой игры.</value>
+  </data>
+  <data name="LodMessageWildEditCellHelp" xml:space="preserve">
+    <value>Ячейка со значениями по умолчанию и без содержимого, вероятно случайная правка в Creation Kit. Безвредна, если не лежит далеко за пределами мира; иначе удалите её в xEdit.</value>
+  </data>
+  <data name="LodMessageWildEditReferenceHelp" xml:space="preserve">
+    <value>Ссылка находится около центра мира на высоте 0, вероятно случайная правка в Creation Kit. Удалите её в xEdit и сообщите автору mod.</value>
+  </data>
+  <data name="LodMessageWorldspaceBoundsHelp" xml:space="preserve">
+    <value>Мир больше 256 ячеек по стороне, чего окклюзия не может охватить, часто из-за случайной правки. Проверьте названный plugin.</value>
+  </data>
+  <data name="LodMessageWorldspaceInjectedHelp" xml:space="preserve">
+    <value>plugin внедряет мир в другой plugin, обычно это патч для другой версии его master. Установите совместимые версии.</value>
+  </data>
+  <data name="LodMessageWorldspaceRenamedHelp" xml:space="preserve">
+    <value>Editor ID мира изменён, поэтому игра не найдёт его LOD. Часто это mod для другой игры или устаревший патч; исправьте или удалите его.</value>
+  </data>
+  <data name="LodMessageWrongBillboardPathHelp" xml:space="preserve">
+    <value>В mod есть billboard по неверному пути, он используется, только если по правильному пути ничего нет. Создавайте billboard в TexGen.</value>
+  </data>
+  <data name="LodMessageWrongCellHelp" xml:space="preserve">
+    <value>Ссылка лежит вне ячейки, к которой привязана, поэтому загружается и выгружается не на том расстоянии. Перенесите её в свою ячейку в xEdit.</value>
+  </data>
+  <data name="LodMessageZeroRadiusHelp" xml:space="preserve">
+    <value>У границ модели радиус 0, поэтому она может быть невидимой. Если в игре она выглядит нормально, оставьте её; иначе обновите границы в NifSkope.</value>
+  </data>
   <data name="LodMessageOtherHelp" xml:space="preserve">
     <value>Здесь не объясняется. Возможно, это есть в списке сообщений DynDOLOD.</value>
   </data>

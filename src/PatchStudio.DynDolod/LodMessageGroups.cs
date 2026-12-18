@@ -8,16 +8,6 @@ namespace PatchStudio.DynDolod;
 /// <summary>Groups a run's messages by kind, each with DynDOLOD's page for it.</summary>
 public static partial class LodMessageGroups
 {
-    /// <summary>DynDOLOD's list of every message it explains.</summary>
-    public static Uri Index { get; } = new("https://dyndolod.info/Messages");
-
-    private static readonly (LodMessageKind Kind, string Start, string Page)[] Known =
-    [
-        (LodMessageKind.DeletedReference, "Deleted reference", "Deleted-Reference"),
-        (LodMessageKind.UnresolvedFormId, "Unresolved FormID", "Unresolved-Form-ID"),
-        (LodMessageKind.MovedLargeReference, "Moved large reference", "Moved-Large-Reference"),
-    ];
-
     /// <summary>Errors first, then warnings, the largest groups first in each.</summary>
     public static IReadOnlyList<LodMessageGroup> Of(IEnumerable<string> lines) =>
     [
@@ -34,15 +24,12 @@ public static partial class LodMessageGroups
             return (null, line, false, null, line);
         }
         var (body, isError) = (said.Groups[2].Value.TrimEnd('>', ' '), said.Groups[1].Value.Equals("Error", StringComparison.OrdinalIgnoreCase));
-        foreach (var (kind, start, page) in Known)
+        if (LodMessageKinds.Of(body) is { } known)
         {
-            if (body.StartsWith(start, StringComparison.OrdinalIgnoreCase))
-            {
-                return (kind, start, isError, new Uri(Index, $"Messages/{page}"), line);
-            }
+            return (known.Kind, known.Title, isError, known.Page, line);
         }
         var words = string.Join(' ', body.Split(' ').TakeWhile(w => w.Length > 0 && w.All(char.IsLetter)));
-        return (null, words.Length > 0 ? words : body, isError, Index, line);
+        return (null, words.Length > 0 ? words : body, isError, LodMessageKinds.Index, line);
     }
 
     // a message can be wrapped in another of the same severity

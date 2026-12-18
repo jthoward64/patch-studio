@@ -5334,6 +5334,150 @@
   <data name="LodMessageMovedLargeReferenceHelp" xml:space="preserve">
     <value>某個大型參照被移到了另一個儲存格，遊戲可能仍在原位置載入它，並在那裡出現大型參照錯誤。</value>
   </data>
+  <data name="LodMessageBadFileNameHelp" xml:space="preserve">
+    <value>某個材質的檔名不符合慣例命名，常見的是不以 _n 結尾的法線貼圖，這可能表示模型參照了錯誤的材質。請檢查所列的模型或材質組。</value>
+  </data>
+  <data name="LodMessageBaseRecordNotStaticHelp" xml:space="preserve">
+    <value>某個大型參照使用的基礎記錄不是靜態物件，通常是被某個 plugin 替換了，這可能導致 LOD 與完整模型之間閃爍。請檢查修改它的 plugin。</value>
+  </data>
+  <data name="LodMessageBillboardAtlasFullHelp" xml:space="preserve">
+    <value>樹木 LOD 圖集最多容納 256 個看板，因此部分樹木沒有樹木 LOD。請移除第三方看板並用 TexGen 產生，或使用超級樹木 LOD。</value>
+  </data>
+  <data name="LodMessageBillboardDifferentCrcHelp" xml:space="preserve">
+    <value>某個看板是 TexGen 為另一個載入順序產生的，之後模型或其材質已有變動。請為目前的載入順序重新執行 TexGen。</value>
+  </data>
+  <data name="LodMessageBillboardMissingTextureHelp" xml:space="preserve">
+    <value>某個看板是為另一個載入順序產生的，或者 TexGen 處理該模型的材質時出了問題。請重新執行 TexGen 並查看它的訊息。</value>
+  </data>
+  <data name="LodMessageBillboardNotFoundHelp" xml:space="preserve">
+    <value>某棵樹或某種草需要的看板不存在。請用 TexGen 產生所有看板，並在其記錄檔中查找這一個。</value>
+  </data>
+  <data name="LodMessageCanNotCopyResourceHelp" xml:space="preserve">
+    <value>無法從封存檔或資料資料夾複製某個檔案。請確認它存在，並且沒有防毒軟體等程式封鎖目標資料夾。</value>
+  </data>
+  <data name="LodMessageCanNotResolveCellHelp" xml:space="preserve">
+    <value>無法解析某個儲存格或參照，通常是先前回報的錯誤所致。請修正這些錯誤，並用 xEdit 檢查 plugin。</value>
+  </data>
+  <data name="LodMessageControllerBlockHelp" xml:space="preserve">
+    <value>某個 LOD 模型含有物件 LOD 不支援的動畫或其他部分。請為它提供不含這些部分的 LOD 模型，或在動態 LOD 中使用完整模型。</value>
+  </data>
+  <data name="LodMessageDisabledLargeReferenceHelp" xml:space="preserve">
+    <value>初始停用的大型參照可能導致 LOD 與完整模型之間閃爍。如果在那裡看到閃爍，請檢查是哪個 plugin 造成的。</value>
+  </data>
+  <data name="LodMessageDuplicateCellHelp" xml:space="preserve">
+    <value>兩個 plugin 在同一位置新增了儲存格，可能破壞 LOD 和遮蔽。如果是誤改就刪除它，否則請為兩者使用修補檔。</value>
+  </data>
+  <data name="LodMessageDuplicateEditorIdHelp" xml:space="preserve">
+    <value>兩筆記錄使用了同一個 Editor ID，而它應當唯一。如果所列的是 DynDOLOD 自己的 plugin，請附上記錄檔到 DynDOLOD 的論壇回報。</value>
+  </data>
+  <data name="LodMessageDuplicateFormIdHelp" xml:space="preserve">
+    <value>同一個 plugin 中的兩筆記錄使用了同一個 FormID，表示該 plugin 已損壞。在 Creation Kit 中重新儲存可以修正。</value>
+  </data>
+  <data name="LodMessageDuplicateReferenceHelp" xml:space="preserve">
+    <value>某個參照與另一個的模型、位置、旋轉和縮放完全相同，因此只為第一個產生 LOD。可以用 xEdit 從 plugin 中刪除重複項。</value>
+  </data>
+  <data name="LodMessageFoundWithoutHelp" xml:space="preserve">
+    <value>發現了一個在使用 DynDOLOD 時多餘或有問題的 plugin，或者缺少與之搭配的 plugin。請依訊息中的建議處理，通常是將其移除。</value>
+  </data>
+  <data name="LodMessageHitmeFormIdHelp" xml:space="preserve">
+    <value>某筆記錄的 FormID 指向超出 plugin 的 master 清單的位置，表示該 plugin 已損壞。在 Creation Kit 或 xEdit 中重新儲存可能修正。</value>
+  </data>
+  <data name="LodMessageInvalidPluginNameHelp" xml:space="preserve">
+    <value>某個季節或替換 INI 寫錯了 plugin 名稱，通常是缺少 .esm、.esp 或 .esl。請改正所示的行，並告知該 mod 的作者。</value>
+  </data>
+  <data name="LodMessageInvalidScriptHelp" xml:space="preserve">
+    <value>某個已編譯的指令碼已損壞，在遊戲中無法執行。請重新安裝或重新編譯；如果發布時就是這樣，請告知該 mod 的作者。</value>
+  </data>
+  <data name="LodMessageLargeReferenceBugsHelp" xml:space="preserve">
+    <value>這些參照會引發大型參照錯誤，使 LOD 與完整模型之間閃爍。如果在那裡看到閃爍，DynDOLOD 的頁面列有解決辦法。</value>
+  </data>
+  <data name="LodMessageLargeReferenceNotInMasterHelp" xml:space="preserve">
+    <value>某個大型參照僅由新增它的 plugin 之外的另一個 plugin 標記為大型，可能導致閃爍或載入問題。請用 xEdit 刪除多餘的大型參照資料。</value>
+  </data>
+  <data name="LodMessageLargeReferencesInNonMasterHelp" xml:space="preserve">
+    <value>某個非 master 的 plugin 含有大型參照資料，而遊戲會忽略它。這多半是誤改，可以用 xEdit 刪除。</value>
+  </data>
+  <data name="LodMessageLodGenFailedHelp" xml:space="preserve">
+    <value>LODGen 無法為某個世界產生物件 LOD。原因寫在 DynDOLOD 的 Logs 資料夾中它自己的記錄檔裡。</value>
+  </data>
+  <data name="LodMessageMeshNotFoundHelp" xml:space="preserve">
+    <value>找不到某個模型，因此它沒有 LOD，在遊戲中也可能缺失。請檢查該 mod 的前置需求，以及它的封存檔是否已載入。</value>
+  </data>
+  <data name="LodMessageNoEditorIdHelp" xml:space="preserve">
+    <value>舊的 DynDOLOD plugin 中有一筆記錄沒有 Editor ID，通常是執行中斷或載入順序改變所致。請產生新的 LOD 修補檔，而不是更新它。</value>
+  </data>
+  <data name="LodMessageNotInLodFolderHelp" xml:space="preserve">
+    <value>某個 LOD 模型不在 meshes\lod 資料夾中，工具可能無法把它與完整模型對應起來。請告知該 mod 的作者。</value>
+  </data>
+  <data name="LodMessageOverwrittenLargeReferenceHelp" xml:space="preserve">
+    <value>被後載入的 plugin 修改過的大型參照可能導致 LOD 與完整模型之間閃爍。如果在那裡看到閃爍，請檢查是哪個 plugin 造成的。</value>
+  </data>
+  <data name="LodMessageParallaxFlagHelp" xml:space="preserve">
+    <value>某個模型在非視差著色器上設定了視差旗標，可能導致遊戲當機。請在 NifSkope 中清除該旗標。</value>
+  </data>
+  <data name="LodMessagePathNotAllowedHelp" xml:space="preserve">
+    <value>DynDOLOD 不會在此資料夾中執行或寫入。請把它放在 Program Files、使用者資料夾以及遊戲和 mod 管理器資料夾之外，例如 C:\DynDOLOD。</value>
+  </data>
+  <data name="LodMessagePropertyNotFoundHelp" xml:space="preserve">
+    <value>某筆記錄設定了指令碼中並不存在的指令碼屬性，通常是 mod 版本不相符所致。請檢查是哪些 mod 提供了該指令碼。</value>
+  </data>
+  <data name="LodMessageRecordOverriddenHelp" xml:space="preserve">
+    <value>某個 plugin 用另一種類型的記錄覆寫了一筆記錄，可能導致遊戲當機或在很久之後出問題。請修正或移除該 plugin。</value>
+  </data>
+  <data name="LodMessageRootBlockHelp" xml:space="preserve">
+    <value>某個模型的根節點不是 BSFadeNode，因此可能不可見，並被排除在動態 LOD 之外。請在 NifSkope 中轉換根節點。</value>
+  </data>
+  <data name="LodMessageSameCrcAsFullHelp" xml:space="preserve">
+    <value>某個 LOD 模型只是完整模型的直接複製，會使 LOD 很重。請告知該 mod 的作者；網格規則能做得更好。</value>
+  </data>
+  <data name="LodMessageScriptNotFoundHelp" xml:space="preserve">
+    <value>找不到某個指令碼，使用它的 mod 可能無法正常運作。請檢查該 mod 的前置需求，以及它的封存檔是否已載入。</value>
+  </data>
+  <data name="LodMessageSettingEditorIdHelp" xml:space="preserve">
+    <value>通常是某個 plugin 中的已刪除參照所致。請用 xEdit 清理 LOOT 建議的 plugin。</value>
+  </data>
+  <data name="LodMessageTerrainLodIncorrectHelp" xml:space="preserve">
+    <value>地形 LOD 是在安裝了另一款遊戲的 plugin 或 mod 時產生的。請移除它並重新產生地形 LOD。</value>
+  </data>
+  <data name="LodMessageTexGenOutputHelp" xml:space="preserve">
+    <value>載入順序中有先前執行或舊版 TexGen 的輸出。請移除它，並為目前的載入順序重新執行 TexGen。</value>
+  </data>
+  <data name="LodMessageTextureNotFoundHelp" xml:space="preserve">
+    <value>找不到某個材質，LOD 可能顯示不正確。請檢查該 mod 的前置需求，以及它的封存檔是否已載入。</value>
+  </data>
+  <data name="LodMessageTextureResolutionHelp" xml:space="preserve">
+    <value>某個材質的尺寸不是 2 的冪或不能被 4 整除，直接使用時可能導致遊戲當機或變慢。請調整尺寸或告知該 mod 的作者。</value>
+  </data>
+  <data name="LodMessageTexturesDoNotMatchHelp" xml:space="preserve">
+    <value>某個 LOD 模型已過時，或者其完整模型被替換卻沒有搭配的 LOD 模型。請安裝最新的 DynDOLOD Resources 和為 DynDOLOD 3 製作的 LOD 模型。</value>
+  </data>
+  <data name="LodMessageUnusedDataHelp" xml:space="preserve">
+    <value>某筆記錄包含的資料多於 xEdit 預期，通常是為較新版本遊戲製作的 plugin。請確認該 plugin 適用於此遊戲。</value>
+  </data>
+  <data name="LodMessageWildEditCellHelp" xml:space="preserve">
+    <value>一個保持預設值且沒有內容的儲存格，可能是 Creation Kit 中的誤改。除非遠在世界範圍之外，否則無害；若是如此，請用 xEdit 刪除。</value>
+  </data>
+  <data name="LodMessageWildEditReferenceHelp" xml:space="preserve">
+    <value>某個參照位於世界中心附近、高度為 0，可能是 Creation Kit 中的誤改。請用 xEdit 刪除它，並告知該 mod 的作者。</value>
+  </data>
+  <data name="LodMessageWorldspaceBoundsHelp" xml:space="preserve">
+    <value>某個世界的邊長超過 256 個儲存格，超出遮蔽能涵蓋的範圍，通常是誤改所致。請檢查所列的 plugin。</value>
+  </data>
+  <data name="LodMessageWorldspaceInjectedHelp" xml:space="preserve">
+    <value>某個 plugin 將一個世界注入到另一個 plugin 中，通常是為其 master 的其他版本製作的修補檔。請安裝相互對應的版本。</value>
+  </data>
+  <data name="LodMessageWorldspaceRenamedHelp" xml:space="preserve">
+    <value>某個世界的 Editor ID 被改動了，遊戲將找不到它的 LOD。通常是其他遊戲的 mod 或過時的修補檔；請修正或移除。</value>
+  </data>
+  <data name="LodMessageWrongBillboardPathHelp" xml:space="preserve">
+    <value>某個 mod 的看板位於錯誤路徑，只有在正確路徑沒有時才會使用。請改用 TexGen 產生看板。</value>
+  </data>
+  <data name="LodMessageWrongCellHelp" xml:space="preserve">
+    <value>某個參照位於其所屬儲存格之外，因此會在錯誤的距離載入和卸載。請用 xEdit 將它移到對應的儲存格。</value>
+  </data>
+  <data name="LodMessageZeroRadiusHelp" xml:space="preserve">
+    <value>某個模型的邊界半徑為 0，因此可能不可見。如果在遊戲中顯示正常就不必處理；否則請在 NifSkope 中更新其邊界。</value>
+  </data>
   <data name="LodMessageOtherHelp" xml:space="preserve">
     <value>此處未加說明。DynDOLOD 的訊息清單中或許有解釋。</value>
   </data>

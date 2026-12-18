@@ -77,7 +77,7 @@ public sealed class LodRunnerTests
         ran.ShouldNotBeNull();
         project.Busy!.Ran.ShouldBeNull();
         var row = told.ShouldHaveSingleItem().Rows.ShouldHaveSingleItem();
-        (row.Text, row.Help, row.Page).ShouldBe((Punctuation.Labeled(Punctuation.Qualified("odd rock", Strings.LodMessageError), 1), Strings.LodMessageOtherHelp, LodMessageGroups.Index));
+        (row.Text, row.Help, row.Page).ShouldBe((Punctuation.Labeled(Punctuation.Qualified("odd rock", Strings.LodMessageError), 1), Strings.LodMessageOtherHelp, LodMessageKinds.Index));
         row.Details.ShouldBe(["Error: odd rock"]);
         var link = told.Single().Link.ShouldNotBeNull();
         (link.Label, await File.ReadAllTextAsync(link.Target.LocalPath, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe((Strings.LodOpenSummary, "index\n"));

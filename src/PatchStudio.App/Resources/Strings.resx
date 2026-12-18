@@ -4806,6 +4806,15 @@
   <data name="HealthActionOpenSettings" xml:space="preserve">
     <value>Open Settings…</value>
   </data>
+  <data name="HealthLevelOk" xml:space="preserve">
+    <value>All ok</value>
+  </data>
+  <data name="HealthLevelWarning" xml:space="preserve">
+    <value>Something is worth a look</value>
+  </data>
+  <data name="HealthLevelProblem" xml:space="preserve">
+    <value>Something is wrong</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>This fix can no longer be carried out: what it names is no longer in the project or the modlist.</value>
   </data>

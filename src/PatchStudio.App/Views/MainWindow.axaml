@@ -105,6 +105,12 @@ SPDX-License-Identifier: GPL-3.0-only
       <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Padding="4,0" MinHeight="0" Height="20"
               Foreground="{DynamicResource TextWarning}" Content="{Binding Project.ProblemSummary, FallbackValue={x:Null}}" Command="{Binding ReviewProblems}"
               IsVisible="{Binding Project.ProblemSummary, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+      <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Padding="4,0" MinHeight="0" Height="20"
+              Content="{Binding Project.Health.Glyph, FallbackValue={x:Null}}" Command="{Binding Project.ShowPanel, FallbackValue={x:Null}}" CommandParameter="Health"
+              ToolTip.Tip="{Binding Project.Health.Summary, FallbackValue={x:Null}}" AutomationProperties.Name="{Binding Project.Health.Summary, FallbackValue={x:Null}}"
+              Classes.success="{Binding Project.Health.IsOk, FallbackValue=False}" Classes.warning="{Binding Project.Health.IsWarning, FallbackValue=False}"
+              Classes.danger="{Binding Project.Health.IsProblem, FallbackValue=False}" Classes.flash="{Binding Project.Health.IsFlashing, FallbackValue=False}"
+              IsVisible="{Binding Project, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Classes="hint" Text="{Binding PatcherSummary}" VerticalAlignment="Center" />
       <TextBlock Classes="danger" Text="⚠" VerticalAlignment="Center" IsVisible="{Binding Status.IsError, FallbackValue=False}" />
       <TextBlock Classes="success" Text="✓" VerticalAlignment="Center" IsVisible="{Binding Status.IsDone, FallbackValue=False}" />

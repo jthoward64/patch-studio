@@ -4755,6 +4755,15 @@
   <data name="HealthActionOpenSettings" xml:space="preserve">
     <value>Abrir configuración…</value>
   </data>
+  <data name="HealthLevelOk" xml:space="preserve">
+    <value>Todo bien</value>
+  </data>
+  <data name="HealthLevelWarning" xml:space="preserve">
+    <value>Hay algo que conviene revisar</value>
+  </data>
+  <data name="HealthLevelProblem" xml:space="preserve">
+    <value>Hay algo mal</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>Esta corrección ya no se puede aplicar: lo que nombra ya no está en el proyecto ni en la lista de mods.</value>
   </data>

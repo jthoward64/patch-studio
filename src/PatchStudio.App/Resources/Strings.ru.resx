@@ -4755,6 +4755,15 @@
   <data name="HealthActionOpenSettings" xml:space="preserve">
     <value>Открыть настройки…</value>
   </data>
+  <data name="HealthLevelOk" xml:space="preserve">
+    <value>Всё в порядке</value>
+  </data>
+  <data name="HealthLevelWarning" xml:space="preserve">
+    <value>Кое-что стоит проверить</value>
+  </data>
+  <data name="HealthLevelProblem" xml:space="preserve">
+    <value>Что-то не так</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>Это исправление больше нельзя выполнить: то, что оно называет, больше нет ни в проекте, ни в списке модов.</value>
   </data>

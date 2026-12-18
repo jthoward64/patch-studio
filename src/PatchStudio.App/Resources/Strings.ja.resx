@@ -4755,6 +4755,15 @@
   <data name="HealthActionOpenSettings" xml:space="preserve">
     <value>設定を開く…</value>
   </data>
+  <data name="HealthLevelOk" xml:space="preserve">
+    <value>すべて正常</value>
+  </data>
+  <data name="HealthLevelWarning" xml:space="preserve">
+    <value>確認したほうがよい項目があります</value>
+  </data>
+  <data name="HealthLevelProblem" xml:space="preserve">
+    <value>問題があります</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>この修正はもう実行できません: 対象がプロジェクトにもモッドリストにもありません。</value>
   </data>

@@ -4755,6 +4755,15 @@
   <data name="HealthActionOpenSettings" xml:space="preserve">
     <value>開啟設定…</value>
   </data>
+  <data name="HealthLevelOk" xml:space="preserve">
+    <value>一切正常</value>
+  </data>
+  <data name="HealthLevelWarning" xml:space="preserve">
+    <value>有內容值得一看</value>
+  </data>
+  <data name="HealthLevelProblem" xml:space="preserve">
+    <value>有內容出錯</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>無法再執行此修正：它所指的內容已不在專案或模組清單中。</value>
   </data>

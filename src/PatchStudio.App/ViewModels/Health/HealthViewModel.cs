@@ -19,6 +19,8 @@ namespace PatchStudio.ViewModels.Health;
 /// <summary>The Health Checks panel: each check's line and findings, kept current as the project and modlist change.</summary>
 internal sealed class HealthViewModel : ReactiveObject, IDisposable
 {
+    private static readonly TimeSpan FlashFor = TimeSpan.FromSeconds(3);
+
     private readonly CompositeDisposable _subscriptions = [];
     private readonly Subject<Request> _requests = new();
     private readonly Subject<Unit> _worsened = new();
@@ -43,6 +45,16 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(Observable.Merge(CarryOut.ThrownExceptions, Acknowledge.ThrownExceptions, AcknowledgeKind.ThrownExceptions, AcknowledgeCheck.ThrownExceptions,
                 Unacknowledge.ThrownExceptions, Forget.ThrownExceptions)
             .Subscribe(e => Message = ProblemText.Of(e)));
+        _subscriptions.Add(this.WhenAnyValue(h => h.Worst).Subscribe(_ =>
+        {
+            this.RaisePropertyChanged(nameof(Glyph));
+            this.RaisePropertyChanged(nameof(IsOk));
+            this.RaisePropertyChanged(nameof(IsWarning));
+            this.RaisePropertyChanged(nameof(IsProblem));
+            this.RaisePropertyChanged(nameof(Summary));
+        }));
+        _subscriptions.Add(Observable.Switch(_worsened.Select(_ => Observable.Return(true).Concat(Observable.Return(false).Delay(FlashFor, RxSchedulers.MainThreadScheduler))))
+            .Subscribe(on => IsFlashing = on));
         _subscriptions.Add(sessions.Subscribe(session => _requests.OnNext(new Request(_session = session, null))));
         _subscriptions.Add(_requests
             .Select(r => Observable.FromAsync(() => Task.Run(() => Read(r)))
@@ -80,6 +92,31 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
 
     /// <summary>Why the checks could not be read, or a fix not carried out; null when nothing went wrong.</summary>
     public string? Message
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The worst level's glyph, for the status bar.</summary>
+    public string Glyph => HealthGlyph.Of(Worst);
+
+    public bool IsOk => Worst == HealthLevel.Ok;
+
+    public bool IsWarning => Worst == HealthLevel.Warning;
+
+    public bool IsProblem => Worst == HealthLevel.Problem;
+
+    /// <summary>The panel's name and the worst level in words, for the status bar's button.</summary>
+    public string Summary => Punctuation.Labeled(Strings.PanelHealth, Worst switch
+    {
+        HealthLevel.Ok => Strings.HealthLevelOk,
+        HealthLevel.Warning => Strings.HealthLevelWarning,
+        HealthLevel.Problem => Strings.HealthLevelProblem,
+        _ => throw new ArgumentOutOfRangeException(nameof(Worst), Worst, null),
+    });
+
+    /// <summary>Whether the status bar's button flashes: for a few seconds after health got worse.</summary>
+    public bool IsFlashing
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);

@@ -44,4 +44,25 @@ SPDX-License-Identifier: GPL-3.0-only
   <Style Selector="TextBlock.success">
     <Setter Property="Foreground" Value="{DynamicResource TextSuccess}" />
   </Style>
+
+  <Style Selector="Button.success">
+    <Setter Property="Foreground" Value="{DynamicResource TextSuccess}" />
+  </Style>
+  <Style Selector="Button.warning">
+    <Setter Property="Foreground" Value="{DynamicResource TextWarning}" />
+  </Style>
+  <Style Selector="Button.danger">
+    <Setter Property="Foreground" Value="{DynamicResource TextDanger}" />
+  </Style>
+
+  <!-- a status bar button asking for attention once -->
+  <Style Selector="Button.flash">
+    <Style.Animations>
+      <Animation Duration="0:0:1" IterationCount="3">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
 </Styles>

@@ -42,12 +42,16 @@ public sealed class HealthViewModelTests
         health.Checks[0].Findings.Select(f => (f.Finding.Code, f.Glyph, f.Text, f.Details, f.ActionText)).ShouldBe(
             [("worn", "✕", "Worn wrong", "Plain", Strings.HealthActionOpenRecord), ("slots", "⚠", "Slots", "Armory.esp", null)]);
         health.Empty.ShouldBeNull();
+        (health.Glyph, health.IsProblem, health.Summary, health.IsFlashing).ShouldBe(
+            ("✕", true, Punctuation.Labeled(Strings.PanelHealth, Strings.HealthLevelProblem), true));
 
         await health.Acknowledge.Execute(Row("worn")).ToTask().ConfigureAwait(true);
         await Level(HealthLevel.Warning).ConfigureAwait(true);
         health.Checks[0].Findings.Select(f => (f.Finding.Code, f.IsAcknowledged)).ShouldBe([("slots", false), ("worn", true)]);
         await health.AcknowledgeKind.Execute(Row("slots")).ToTask().ConfigureAwait(true);
         await Level(HealthLevel.Ok).ConfigureAwait(true);
+        (health.Glyph, health.IsOk).ShouldBe(("✓", true));
+        await Ui.Until(() => !health.IsFlashing, "the flash over").ConfigureAwait(true);
         project.Session!.Project.Acknowledged.Count.ShouldBe(2);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Level(HealthLevel.Warning).ConfigureAwait(true);

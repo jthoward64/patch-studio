@@ -4755,6 +4755,15 @@
   <data name="HealthActionOpenSettings" xml:space="preserve">
     <value>打开设置…</value>
   </data>
+  <data name="HealthLevelOk" xml:space="preserve">
+    <value>一切正常</value>
+  </data>
+  <data name="HealthLevelWarning" xml:space="preserve">
+    <value>有内容值得一看</value>
+  </data>
+  <data name="HealthLevelProblem" xml:space="preserve">
+    <value>有内容出错</value>
+  </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>无法再执行此修复：它所指的内容已不在项目或模组列表中。</value>
   </data>

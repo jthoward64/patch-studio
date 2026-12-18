@@ -23,6 +23,9 @@ public sealed record DataSource(
     string? ModsDirectory = null,
     string? EditScripts = null)
 {
+    /// <summary>The mods the profile has but leaves off, lowest priority first; none load, so none are in <see cref="Layers"/>.</summary>
+    public IReadOnlyList<DataLayer> Disabled { get; init; } = [];
+
     /// <summary>The programs the mod manager runs for the game, as paths on this host; some may not exist.</summary>
     public IReadOnlyList<string> Executables { get; init; } = [];
 

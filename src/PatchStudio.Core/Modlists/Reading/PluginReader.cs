@@ -43,6 +43,10 @@ public sealed class PluginReader
     public BinaryReadParameters Parameters { get; }
 
     /// <returns>A lazily read view of the plugin; dispose it when done.</returns>
+    /// <remarks>A plugin of a disabled mod the load order does not have is opened from that mod.</remarks>
     public IModDisposeGetter Open(ModKey plugin) =>
-        ModFactory.ImportGetter(new ModPath(plugin, Path.Combine(_fileSystem.DataFolder, plugin.FileName)), _data.Source.Release, Parameters);
+        ModFactory.ImportGetter(
+            new ModPath(plugin, _data.Loose.TryGet(plugin.FileName, out _) ? Path.Combine(_fileSystem.DataFolder, plugin.FileName) : DisabledMods.Of(_data).File(plugin)?.FullPath ?? Path.Combine(_fileSystem.DataFolder, plugin.FileName)),
+            _data.Source.Release,
+            Parameters);
 }

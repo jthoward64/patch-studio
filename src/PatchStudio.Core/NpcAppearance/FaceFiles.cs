@@ -7,9 +7,9 @@ namespace PatchStudio.Core.NpcAppearance;
 
 internal static class FaceFiles
 {
-    /// <summary>The mod's copy of a file, loose or in one of its archives; null when it has none.</summary>
+    /// <summary>The mod's copy of a file, loose or in one of its archives, whether the mod is enabled or not; null when it has none.</summary>
     public static GameFile? Of(GameData data, string path, string mod) =>
-        data.Providers(path).LastOrDefault(f => string.Equals(f.Installed.Layer.Name, mod, StringComparison.OrdinalIgnoreCase));
+        data.Providers(path).Concat(DisabledMods.Of(data).Providers(path)).LastOrDefault(f => string.Equals(f.Installed.Layer.Name, mod, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Writes each file under its data path into a folder laid out like the data folder.</summary>
     public static void Write(GameData data, IReadOnlyDictionary<string, GameFile> files, string folder, CancellationToken cancel) =>

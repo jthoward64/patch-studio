@@ -16,13 +16,14 @@ internal static class ModManagerSource
         var folders = ModFolders(profile.ModsDirectory);
         var (game, written) = rules.GameLayers(profile.GameDirectory);
         var mods = new List<DataLayer>();
+        var disabled = new List<DataLayer>();
         foreach (var mod in ModList.Load(profile.ModListFile))
         {
             var exact = Path.Combine(profile.ModsDirectory, mod.Name);
             var root = Directory.Exists(exact) ? exact : folders.GetValueOrDefault(mod.Name);
-            if (mod.Enabled && root is not null && !rules.IgnoresFolder(Path.GetFileName(root)))
+            if (root is not null && !rules.IgnoresFolder(Path.GetFileName(root)))
             {
-                mods.Add(rules.ModLayer(mod.Name, root));
+                (mod.Enabled ? mods : disabled).Add(rules.ModLayer(mod.Name, root));
             }
         }
         var overwrite = new DataLayer(DataLayerKind.Overwrite, profile.OverwriteDirectory, null, rules.OverwriteMap);
@@ -40,7 +41,8 @@ internal static class ModManagerSource
             profile.PluginsFile,
             managed,
             GameIniFiles.Find(profile.Release, profile.GameDirectory, profile.IniDirectory),
-            profile.ModsDirectory);
+            profile.ModsDirectory)
+        { Disabled = disabled };
     }
 
     private static Dictionary<string, string> ModFolders(string modsDirectory)

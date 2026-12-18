@@ -44,7 +44,9 @@ public sealed class NpcFaceBuild(ProjectSession session)
         WholeBuilds.ThrowIfEdited(built, layer);
 
         var layers = data.LoadOrder.Plugins.Where(p => p.File is not null).ToDictionary(p => p.ModKey, p => p.File!.Value.Layer);
-        string ModOf(ModKey plugin) => layers.GetValueOrDefault(plugin)?.Name ?? plugin.FileName;
+        var disabled = DisabledMods.Of(data);
+        bool Off(ModKey plugin) => disabled.File(plugin) is not null;
+        string ModOf(ModKey plugin) => layers.GetValueOrDefault(plugin)?.Name ?? disabled.ModOf(plugin) ?? plugin.FileName;
         bool OfMod(ModKey plugin, string name) => string.Equals(ModOf(plugin), name, StringComparison.OrdinalIgnoreCase);
         var problems = new List<Problem>();
         var options = NpcOptionFinder.Find(records).ToDictionary(o => o.Npc);
@@ -55,7 +57,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
             {
                 var settings = faces.SettingsOf(option.Mod);
                 var fields = appearance.Fields.Where(f => f.On ? !settings.Removed.Contains(f.Name) : settings.Added.Contains(f.Name)).ToList();
-                chosen.Add(new Chosen(npc, of, option, choice, fields, !settings.KeepAsMaster && layers.GetValueOrDefault(option.Plugin)?.Kind == DataLayerKind.Mod));
+                chosen.Add(new Chosen(npc, of, option, choice, fields, option.Disabled || (!settings.KeepAsMaster && layers.GetValueOrDefault(option.Plugin)?.Kind == DataLayerKind.Mod)));
             }
             else
             {
@@ -72,15 +74,17 @@ public sealed class NpcFaceBuild(ProjectSession session)
             ? c.Merged ? chain.LastOrDefault(p => !OfMod(p, c.Option.Mod)) : chain[^1]
             : default;
         var staying = PluginVersions.Copies(plugins, chosen.Select(c => (Staying(c), npcKind, c.Npc)).Where(s => !s.Item1.IsNull));
-        var chains = Chains(records, appearance);
+        var merged = chosen.Where(c => c.Merged).Select(c => c.Option.Mod).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // a merged face also takes what it reaches in any disabled plugin, as none loads
+        bool Takes(ModKey plugin, string mod) => OfMod(plugin, mod) || (merged.Contains(mod) && Off(plugin));
+        var chains = Chains(records, disabled, appearance);
         var walks = chosen.GroupBy(c => c.Option.Mod, StringComparer.OrdinalIgnoreCase).ToDictionary(
             g => g.Key,
-            g => FaceWalk.Of(plugins, chains, appearance, p => OfMod(p, g.Key), g.SelectMany(c => Linked(c, faceOf[(c.Option.Plugin, c.Npc)]))),
+            g => FaceWalk.Of(plugins, chains, appearance, p => Takes(p, g.Key), g.SelectMany(c => Linked(c, faceOf[(c.Option.Plugin, c.Npc)]))),
             StringComparer.OrdinalIgnoreCase);
         cancel.ThrowIfCancellationRequested();
 
         var allocator = StableAllocator.For(project, release, layer);
-        var merged = chosen.Where(c => c.Merged).Select(c => c.Option.Mod).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var made = merged.Order(StringComparer.OrdinalIgnoreCase).ToDictionary(
             m => m,
             IReadOnlyDictionary<FormKey, FormKey> (m) => walks[m].Versions.OrderBy(v => v.Key.ToString(), StringComparer.Ordinal)
@@ -98,7 +102,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
                 content.Add(copy, null);
                 foreach (var path in appearance.Files(copy))
                 {
-                    if (FaceFiles.Of(data, path, name) is { } file)
+                    if ((FaceFiles.Of(data, path, name) ?? (disabled.Providers(path) is [.., var last] ? last : null)) is { } file)
                     {
                         files[file.Path] = file;
                     }
@@ -122,7 +126,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
             }
             var fields = c.Fields;
             var race = appearance.Race(source);
-            if (c.Merged && fields.Any(f => f.Name == "Race") && OfMod(race.ModKey, c.Option.Mod))
+            if (c.Merged && fields.Any(f => f.Name == "Race") && Takes(race.ModKey, c.Option.Mod))
             {
                 problems.Add(new FaceRaceKept(c.Npc, race, c.Option.Mod));
                 fields = [.. fields.Where(f => f.Name != "Race")];
@@ -194,7 +198,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
         void Remap(IMajorRecord record, FormKey named, string name, IReadOnlySet<FormKey>? reported = null)
         {
             var map = made[name];
-            var cleared = record.EnumerateFormLinks().Select(l => l.FormKey).Where(k => !k.IsNull && !map.ContainsKey(k) && OfMod(k.ModKey, name)).Distinct().ToList();
+            var cleared = record.EnumerateFormLinks().Select(l => l.FormKey).Where(k => !k.IsNull && !map.ContainsKey(k) && Takes(k.ModKey, name)).Distinct().ToList();
             foreach (var link in cleared.Where(k => reported?.Contains(k) ?? true))
             {
                 problems.Add(new FaceLinkCleared(named, link, name));
@@ -206,15 +210,20 @@ public sealed class NpcFaceBuild(ProjectSession session)
     // what the face's ticked linked fields link to
     private static IEnumerable<FormKey> Linked(Chosen chosen, IMajorRecordGetter face) => chosen.Fields.Where(f => f.Linked).SelectMany(f => f.Targets(face));
 
-    // each appearance record's type and the plugins having it, in load order
-    private static Dictionary<FormKey, (RecordKind Kind, IReadOnlyList<ModKey> Plugins)> Chains(RecordResolver records, INpcAppearance appearance)
+    // each appearance record's type and the plugins having it, in load order and then disabled mods' plugins
+    private static Dictionary<FormKey, (RecordKind Kind, IReadOnlyList<ModKey> Plugins)> Chains(RecordResolver records, DisabledMods disabled, INpcAppearance appearance)
     {
         var chains = new Dictionary<FormKey, (RecordKind, IReadOnlyList<ModKey>)>();
         foreach (var kind in records.Kinds.Where(k => appearance.Reached.Contains(k.Getter)))
         {
+            var off = disabled.Having(kind);
             foreach (var record in records.Catalog(kind).Records)
             {
-                chains[record.FormKey] = (kind, record.Overrides);
+                chains[record.FormKey] = (kind, [.. record.Overrides, .. off.GetValueOrDefault(record.FormKey) ?? []]);
+            }
+            foreach (var (key, plugins) in off.Where(o => !chains.ContainsKey(o.Key)))
+            {
+                chains[key] = (kind, plugins);
             }
         }
         return chains;

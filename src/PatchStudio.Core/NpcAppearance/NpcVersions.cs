@@ -4,6 +4,7 @@
 using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Games;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Reading;
 using PatchStudio.Core.Records;
 
@@ -11,12 +12,16 @@ namespace PatchStudio.Core.NpcAppearance;
 
 internal static class NpcVersions
 {
-    /// <summary>Every version of each NPC more than one plugin has, in load order, kept for those an override changes the face of.</summary>
+    /// <summary>Every version of each NPC more than one plugin has, in load order then disabled mods' plugins, kept for those an override changes the face of.</summary>
     /// <remarks>Each plugin is opened once per pass: the first versions, then the overrides, compared as they are read.</remarks>
     public static IReadOnlyDictionary<FormKey, IReadOnlyList<NpcVersion>> Read(RecordResolver records, INpcAppearance appearance)
     {
         var kind = records.Kind("Npc");
-        var overridden = records.Catalog(kind).Records.Where(r => r.Overrides.Count > 1).ToList();
+        var disabled = DisabledMods.Of(records.Data).Having(kind);
+        var overridden = records.Catalog(kind).Records
+            .Select(r => (r.FormKey, Overrides: (IReadOnlyList<ModKey>)[.. r.Overrides, .. disabled.GetValueOrDefault(r.FormKey) ?? []]))
+            .Where(r => r.Overrides.Count > 1)
+            .ToList();
         var reader = new PluginReader(records.Data);
         var defaults = appearance.Fields.Where(f => f.On).ToList();
 

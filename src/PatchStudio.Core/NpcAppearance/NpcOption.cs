@@ -14,4 +14,8 @@ namespace PatchStudio.Core.NpcAppearance;
 /// <param name="Changes">The default fields its version changes from the first plugin's, by Mutagen's names; none for the first.</param>
 /// <param name="Race">Its version's race.</param>
 /// <param name="WillBeRace">With the face mod merged: the race the NPC has without the mod, when the option's mod can be turned off, its race is one only that mod adds and it differs; null otherwise.</param>
-public sealed record NpcOption(ModKey Plugin, string Mod, FaceGenSource FaceGen, string? FaceGenMod, ModKey? SameAs, IReadOnlyList<string> Changes, FormKey Race, FormKey? WillBeRace);
+public sealed record NpcOption(ModKey Plugin, string Mod, FaceGenSource FaceGen, string? FaceGenMod, ModKey? SameAs, IReadOnlyList<string> Changes, FormKey Race, FormKey? WillBeRace)
+{
+    /// <summary>Whether its mod is disabled in the modlist, so its plugin never loads and the face is always merged.</summary>
+    public bool Disabled { get; init; }
+}

@@ -60,7 +60,7 @@ public sealed class Mo2SourceTests
     }
 
     [Fact]
-    public void LayersEnabledModsInPriorityOrderSkippingBackupsAndMissing()
+    public void LayersEnabledModsInPriorityOrderSkippingBackupsAndMissingAndKeepsDisabledOnesApart()
     {
         using var tree = new TempTree();
         var ini = TestMo2.Instance(tree, "+High\n-Disabled\n+Mod_backup2\n+Missing\n*DLC: Dawnguard\n+low\n");
@@ -79,6 +79,7 @@ public sealed class Mo2SourceTests
             (DataLayerKind.Overwrite, "overwrite"),
         ]);
         source.Layers[1].Root.ShouldBe(tree.Path("MO2/mods/Low"), TempTree.PathComparer);
+        source.Disabled.Select(l => (l.Kind, l.Name)).ShouldBe([(DataLayerKind.Mod, "Disabled")]);
     }
 
     [Fact]

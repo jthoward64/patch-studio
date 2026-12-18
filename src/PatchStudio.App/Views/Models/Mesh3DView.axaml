@@ -14,8 +14,8 @@ SPDX-License-Identifier: GPL-3.0-only
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
       <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
-        <ToggleButton Content="{x:Static res:Strings.Mesh3DLinkCamera}" IsChecked="{Binding LinkCamera}" ToolTip.Tip="{x:Static res:Strings.Mesh3DLinkCameraTip}" />
-        <ToggleButton Content="{x:Static res:Strings.PanelPin}" IsChecked="{Binding IsPinned}" ToolTip.Tip="{x:Static res:Strings.PanelPinTip}" />
+        <ToggleButton Content="{x:Static res:Strings.Mesh3DLinkCamera}" IsChecked="{Binding LinkCamera}" ToolTip.Tip="{x:Static res:Strings.Mesh3DLinkCameraTip}" IsVisible="{Binding IsPanel}" />
+        <ToggleButton Content="{x:Static res:Strings.PanelPin}" IsChecked="{Binding IsPinned}" ToolTip.Tip="{x:Static res:Strings.PanelPinTip}" IsVisible="{Binding IsPanel}" />
         <DropDownButton Name="ViewOptions" Content="⋯" ToolTip.Tip="{x:Static res:Strings.Mesh3DViewOptions}" AutomationProperties.Name="{x:Static res:Strings.Mesh3DViewOptions}">
           <DropDownButton.Flyout>
             <MenuFlyout>
@@ -33,8 +33,13 @@ SPDX-License-Identifier: GPL-3.0-only
           <DataTemplate x:DataType="vm:MeshGroup"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Paths}" /></DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
-      <TextBlock Text="{Binding Only.Label, FallbackValue={x:Null}}" ToolTip.Tip="{Binding Only.Paths, FallbackValue={x:Null}}" TextTrimming="CharacterEllipsis"
-                 IsVisible="{Binding Only, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ContentControl Content="{Binding Only}" IsVisible="{Binding Only, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:MeshGroup">
+            <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Paths}" TextTrimming="CharacterEllipsis" />
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
       <DockPanel HorizontalSpacing="8" IsVisible="{Binding HasWeights}">
         <TextBlock Text="{Binding WeightLabel}" MinWidth="76" VerticalAlignment="Center" />
         <Slider Name="Weight" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Weight}" VerticalAlignment="Center"

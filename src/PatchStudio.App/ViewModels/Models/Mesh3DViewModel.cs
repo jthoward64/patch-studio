@@ -30,12 +30,15 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
     /// <param name="rays">Whether patchers cast mesh shape rays.</param>
     /// <param name="previewSex">Whose mesh to draw first when a record has one for each.</param>
     /// <param name="linked">The camera of every 3D view linked to the others.</param>
+    /// <param name="panel">Whether it is a panel of the project, which can be pinned and its camera linked; false for a window's own preview.</param>
     public Mesh3DViewModel(
         bool rays,
         Func<MaleFemaleGender> previewSex,
-        Orbit linked)
+        Orbit linked,
+        bool panel = true)
     {
         _linked = linked;
+        IsPanel = panel;
         HasRays = rays;
         var lists = _requests.Requests.Do(r => (_shown, Working) = (r, true))
             .Latest(async (r, _) => r is not null
@@ -255,6 +258,8 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
             Orbit = value ? _linked : _linked.Copy();
         }
     }
+
+    public bool IsPanel { get; }
 
     /// <summary>Whether the panel is in view; records focused while it is not are read once it is.</summary>
     public bool IsShown

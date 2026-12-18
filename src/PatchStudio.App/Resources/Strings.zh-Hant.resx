@@ -1474,7 +1474,7 @@
     <value>刪除 {0}</value>
   </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
-    <value>連動相機</value>
+    <value>連動相機(_L)</value>
   </data>
   <data name="Mesh3DLinkCameraTip" xml:space="preserve">
     <value>與其他已連動相機的 3D 檢視一起旋轉和縮放</value>
@@ -1489,7 +1489,7 @@
     <value>新增模型檢視(_L)</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>鎖定</value>
+    <value>鎖定(_O)</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>選取其他記錄時仍顯示此記錄</value>

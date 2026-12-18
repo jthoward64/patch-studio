@@ -1474,7 +1474,7 @@
     <value>{0} を削除</value>
   </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
-    <value>カメラを連動</value>
+    <value>カメラを連動(_L)</value>
   </data>
   <data name="Mesh3DLinkCameraTip" xml:space="preserve">
     <value>カメラを連動させた他の3Dビューと一緒に回転・ズームします</value>
@@ -1489,7 +1489,7 @@
     <value>新しいモデルビュー(_L)</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>ロック</value>
+    <value>ロック(_O)</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>別のレコードを選択しても、このレコードを表示し続けます</value>

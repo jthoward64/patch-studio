@@ -1474,7 +1474,7 @@
     <value>Eliminar {0}</value>
   </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
-    <value>Vincular cámara</value>
+    <value>_Vincular cámara</value>
   </data>
   <data name="Mesh3DLinkCameraTip" xml:space="preserve">
     <value>Girar y acercar junto con las demás vistas 3D de cámara vinculada</value>
@@ -1489,7 +1489,7 @@
     <value>Nueva vista de mode_lo</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>Bloquear</value>
+    <value>_Bloquear</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>Seguir mostrando este registro al seleccionar otro</value>

@@ -1468,7 +1468,7 @@
     <value>Удалить {0}</value>
   </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
-    <value>Связать камеру</value>
+    <value>Связать _камеру</value>
   </data>
   <data name="Mesh3DLinkCameraTip" xml:space="preserve">
     <value>Вращать и масштабировать вместе с другими 3D-видами со связанной камерой</value>
@@ -1483,7 +1483,7 @@
     <value>Новый вид мо_дели</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>Заблокировать</value>
+    <value>_Заблокировать</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>Показывать эту запись, даже когда выбрана другая</value>

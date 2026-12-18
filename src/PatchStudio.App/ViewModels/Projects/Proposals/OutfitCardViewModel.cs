@@ -27,6 +27,7 @@ internal sealed class OutfitCardViewModel : ReactiveObject, IDisposable
         (_proposal, _pieces, _prefix) = (proposal, pieces, prefix);
         Roles = [.. proposal.Roles.Select((r, i) => new OutfitRoleViewModel(r, i == 0, Shown))];
         Variants = [new(null), .. Enum.GetValues<LighterOutfit>().Select(k => new OutfitVariantViewModel(k))];
+        Previewed = Variants[0];
         Choose();
         Variants[0].Take = take;
         _choices = Roles.Select(r => r.WhenAnyValue(x => x.Selected)).Merge().Skip(Roles.Count).Subscribe(_ => Choose());
@@ -35,6 +36,8 @@ internal sealed class OutfitCardViewModel : ReactiveObject, IDisposable
     /// <summary>The armor proposed from.</summary>
     public string Title => Label(_proposal.Seed);
 
+    public FormKey Seed => _proposal.Seed;
+
     /// <summary>Whether a role is filled from the mod's other pieces.</summary>
     public bool Mixed => _proposal.Mixed;
 
@@ -42,6 +45,24 @@ internal sealed class OutfitCardViewModel : ReactiveObject, IDisposable
 
     /// <summary>The complete outfit, then those leaving off the head, and the head and arms.</summary>
     public IReadOnlyList<OutfitVariantViewModel> Variants { get; }
+
+    /// <summary>The outfit drawn in the preview: the one last pointed at, else the complete one.</summary>
+    public OutfitVariantViewModel Previewed
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            Wear();
+        }
+    }
+
+    /// <summary>The pieces the preview draws, the armor proposed from first.</summary>
+    public IReadOnlySet<FormKey> Worn
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = new HashSet<FormKey>();
 
     public void Dispose() => _choices.Dispose();
 
@@ -57,7 +78,10 @@ internal sealed class OutfitCardViewModel : ReactiveObject, IDisposable
             variant.Shown = Shown([.. Roles.SelectMany(r => r.Selected.Pieces).Where(kept.Contains)]);
             variant.Propose(OutfitNames.Of(_prefix, named, variant.Kind));
         }
+        Wear();
     }
+
+    private void Wear() => Worn = Previewed.Offered ? Previewed.Pieces : Variants[0].Pieces;
 
     private string Shown(IReadOnlyList<FormKey> pieces) => Punctuation.List(pieces.Select(Label));
 

@@ -56,6 +56,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly ChangeQueue _changes = new();
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
+    private readonly Func<MaleFemaleGender> _previewSex;
+    private readonly ProjectQueries? _queries;
     private readonly RecipeRunner _recipes;
     private readonly Synthesis.SynthesisRunner _synthesis;
     private readonly PgPatcher.PgPatcherRunner _pgPatcher;
@@ -99,6 +101,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         NewerVersion = readOnly;
         ModlistId = modlist?.Id;
         ReadOnly = readOnly || modlist is null;
+        _previewSex = previewSex;
         ModlistName = modlist is null ? null : ModlistNames.Of(modlist);
         Error = modlist is null ? Strings.ProjectUnbound : null;
 
@@ -165,6 +168,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             });
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, path, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, ToolVersion = VersionOf }, working));
             var queries = new ProjectQueries(Open);
+            _queries = queries;
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
             Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters(options.MeshShape), canAct, filters)
             {
@@ -1104,18 +1108,24 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private async Task CreateOutfitsAsync(IReadOnlyList<RecordRowViewModel> rows)
     {
         var session = Session!;
-        var outfits = session.Records.Kind("Outfit");
-        Proposals.CreateOutfitsViewModel? asked = null;
-        await WorkAsync(Strings.CreateOutfitsProposing, async _ => asked = await Task.Run(() =>
+        var (armors, outfits) = (session.Records.Kind("Armor"), session.Records.Kind("Outfit"));
+        (IReadOnlyDictionary<FormKey, IReadOnlyList<OutfitProposal>> Proposals, Dictionary<FormKey, RecordSummary> Pieces, IReadOnlyList<RecordSummary> Outfits)? read = null;
+        await WorkAsync(Strings.CreateOutfitsProposing, async _ => read = await Task.Run(() =>
         {
             var proposals = OutfitProposals.Of(session.Records, session.Modlist.ModOf, [.. rows.Select(r => r.Record)]);
-            var armors = session.Catalog(session.Records.Kind("Armor"));
+            var listed = session.Catalog(armors);
             var pieces = proposals.Values.SelectMany(p => p).SelectMany(p => p.Roles.SelectMany(r => r.Alternatives).SelectMany(a => a).Append(p.Seed)).Distinct()
-                .Select(armors.Find).OfType<RecordSummary>().ToDictionary(r => r.FormKey);
-            return new Proposals.CreateOutfitsViewModel(proposals, pieces, session.Catalog(outfits).Records, session.Project.OutfitPrefix);
+                .Select(listed.Find).OfType<RecordSummary>().ToDictionary(r => r.FormKey);
+            return (proposals, pieces, session.Catalog(outfits).Records);
         }).ConfigureAwait(true)).ConfigureAwait(true);
-        using var _ = asked;
-        if (asked is null || !await AskCreateOutfits.Handle(asked).ConfigureAwait(true))
+        if (read is not { } got)
+        {
+            return;
+        }
+        using var asked = new Proposals.CreateOutfitsViewModel(
+            got.Proposals, got.Pieces, got.Outfits, session.Project.OutfitPrefix, () => new Mesh3DViewModel(false, _previewSex, new Orbit(), panel: false),
+            worn => new WornTogetherSubject(armors, worn, _queries!));
+        if (!await AskCreateOutfits.Handle(asked).ConfigureAwait(true))
         {
             return;
         }

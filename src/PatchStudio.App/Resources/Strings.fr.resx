@@ -1456,7 +1456,7 @@
     <value>Supprimer {0}</value>
   </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
-    <value>Lier la caméra</value>
+    <value>_Lier la caméra</value>
   </data>
   <data name="Mesh3DLinkCameraTip" xml:space="preserve">
     <value>Tourner et zoomer avec les autres vues 3D dont la caméra est liée</value>
@@ -1471,7 +1471,7 @@
     <value>Nouvelle vue de modè_le</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>Verrouiller</value>
+    <value>_Verrouiller</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>Continuer d'afficher cet enregistrement quand un autre est sélectionné</value>

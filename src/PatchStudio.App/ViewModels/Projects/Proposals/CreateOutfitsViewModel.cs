@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Records;
 using PatchStudio.Core.Records.Sets;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Models;
+using PatchStudio.ViewModels.Workspaces;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects.Proposals;
@@ -14,15 +17,20 @@ namespace PatchStudio.ViewModels.Projects.Proposals;
 internal sealed class CreateOutfitsViewModel : ReactiveObject, IDisposable
 {
     private readonly HashSet<string> _existing;
-    private readonly IDisposable _changes;
+    private readonly CompositeDisposable _changes;
 
     /// <param name="proposals">Each selected armor's proposals, best first; a card for each that offers its own choices, the armor's best taken.</param>
     /// <param name="pieces">Every piece the proposals offer, and the armors proposed from.</param>
     /// <param name="outfits">Every outfit, the project's own included, whose editor IDs are taken.</param>
     /// <param name="prefix">The project's outfit prefix.</param>
+    /// <param name="preview">Makes the view drawing the focused card's outfit.</param>
+    /// <param name="wornTogether">The armors as one to draw.</param>
     public CreateOutfitsViewModel(
-        IReadOnlyDictionary<FormKey, IReadOnlyList<OutfitProposal>> proposals, IReadOnlyDictionary<FormKey, RecordSummary> pieces, IReadOnlyList<RecordSummary> outfits, string prefix)
+        IReadOnlyDictionary<FormKey, IReadOnlyList<OutfitProposal>> proposals, IReadOnlyDictionary<FormKey, RecordSummary> pieces, IReadOnlyList<RecordSummary> outfits, string prefix,
+        Func<Mesh3DViewModel> preview, Func<IReadOnlyList<RecordSummary>, ISubject> wornTogether)
     {
+        Preview = preview();
+        Preview.IsShown = true;
         _existing = outfits.Select(o => o.EditorId).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         HashSet<string> shown = [];
         Cards =
@@ -31,11 +39,25 @@ internal sealed class CreateOutfitsViewModel : ReactiveObject, IDisposable
                 .Where(c => shown.Add(Choices(c.proposal)))
                 .Select(c => new OutfitCardViewModel(c.proposal, pieces, prefix, c.best)),
         ];
-        _changes = Cards.SelectMany(c => c.Variants).Select(v => v.WhenAnyValue(x => x.Take, x => x.EditorId, x => x.Pieces)).Merge().Subscribe(_ => Check());
+        Focused = Cards.Count > 0 ? Cards[0] : null;
+        _changes = new CompositeDisposable(
+            Cards.SelectMany(c => c.Variants).Select(v => v.WhenAnyValue(x => x.Take, x => x.EditorId, x => x.Pieces)).Merge().Subscribe(_ => Check()),
+            Observable.Switch(this.WhenAnyValue(x => x.Focused).Select(Worn))
+                .Select(worn => worn.Select(pieces.GetValueOrDefault).OfType<RecordSummary>().OrderBy(r => r.FormKey != Focused?.Seed).ToList())
+                .Subscribe(worn => Preview.Show(worn.Count > 0 ? wornTogether(worn) : null)));
         Check();
     }
 
     public IReadOnlyList<OutfitCardViewModel> Cards { get; }
+
+    /// <summary>The card whose outfit the preview draws.</summary>
+    public OutfitCardViewModel? Focused
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    public Mesh3DViewModel Preview { get; }
 
     /// <summary>Says that no set holds the armors; null when outfits are proposed.</summary>
     public string? Empty => Cards.Count == 0 ? Strings.CreateOutfitsEmpty : null;
@@ -53,11 +75,15 @@ internal sealed class CreateOutfitsViewModel : ReactiveObject, IDisposable
     public void Dispose()
     {
         _changes.Dispose();
+        Preview.Dispose();
         foreach (var card in Cards)
         {
             card.Dispose();
         }
     }
+
+    private static IObservable<IReadOnlySet<FormKey>> Worn(OutfitCardViewModel? card) =>
+        card is null ? Observable.Return<IReadOnlySet<FormKey>>(new HashSet<FormKey>()) : card.WhenAnyValue(x => x.Worn);
 
     // proposals offering the same choices are one card, the best of them choosing first
     private static string Choices(OutfitProposal proposal) =>

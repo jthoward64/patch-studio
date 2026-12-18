@@ -1468,7 +1468,7 @@
     <value>删除 {0}</value>
   </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
-    <value>联动相机</value>
+    <value>联动相机(_L)</value>
   </data>
   <data name="Mesh3DLinkCameraTip" xml:space="preserve">
     <value>与其他已联动相机的 3D 视图一起旋转和缩放</value>
@@ -1483,7 +1483,7 @@
     <value>新建模型视图(_L)</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>锁定</value>
+    <value>锁定(_O)</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>选择其他记录时仍显示此记录</value>

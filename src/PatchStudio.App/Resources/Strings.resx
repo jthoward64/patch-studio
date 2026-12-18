@@ -1498,7 +1498,7 @@
     <value>Delete {0}</value>
   </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
-    <value>Link Camera</value>
+    <value>_Link Camera</value>
   </data>
   <data name="Mesh3DLinkCameraTip" xml:space="preserve">
     <value>Sync rotation and zoom with other linked 3D views</value>
@@ -1513,7 +1513,7 @@
     <value>New Mode_l View</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>Lock</value>
+    <value>L_ock</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>Keep this record shown when the selection changes</value>

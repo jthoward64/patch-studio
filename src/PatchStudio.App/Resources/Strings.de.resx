@@ -1438,7 +1438,7 @@
     <value>{0} löschen</value>
   </data>
   <data name="Mesh3DLinkCamera" xml:space="preserve">
-    <value>Kamera koppeln</value>
+    <value>Kamera _koppeln</value>
   </data>
   <data name="Mesh3DLinkCameraTip" xml:space="preserve">
     <value>Mit den anderen 3D-Ansichten mit gekoppelter Kamera drehen und zoomen</value>
@@ -1453,7 +1453,7 @@
     <value>Neue Mode_llansicht</value>
   </data>
   <data name="PanelPin" xml:space="preserve">
-    <value>Sperren</value>
+    <value>_Sperren</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
     <value>Diesen Datensatz weiter zeigen, wenn ein anderer ausgewählt wird</value>

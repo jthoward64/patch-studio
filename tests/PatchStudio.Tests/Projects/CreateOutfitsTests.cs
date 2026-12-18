@@ -3,6 +3,7 @@
 
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -41,7 +42,14 @@ public sealed class CreateOutfitsTests
             var window = new CreateOutfitsWindow(asked);
             window.Show();
             await Ui.Until(() => window.GetVisualDescendants().OfType<ComboBox>().Any(), "the cards on screen").ConfigureAwait(true);
+            window.GetVisualDescendants().OfType<ToggleButton>().Where(t => t.Content as string is { } text && (text == Strings.Mesh3DLinkCamera || text == Strings.PanelPin))
+                .ShouldAllBe(t => !t.IsVisible);
             window.Close();
+            asked.Focused.ShouldBe(asked.Cards[0]);
+            IEnumerable<string> Drawn() => asked.Preview.Files.Select(f => Path.GetFileName(f.Path)).Distinct().Order(StringComparer.Ordinal);
+            await Ui.Until(() => Drawn().SequenceEqual(["armor.nif", "boots.nif", "hood.nif"]), "the complete outfit drawn", () => string.Join(", ", Drawn())).ConfigureAwait(true);
+            asked.Cards[0].Previewed = asked.Cards[0].Variants[1];
+            await Ui.Until(() => Drawn().SequenceEqual(["armor.nif", "boots.nif"]), "the outfit without head drawn", () => string.Join(", ", Drawn())).ConfigureAwait(true);
 
             asked.Empty.ShouldBeNull();
             var card = asked.Cards[0];

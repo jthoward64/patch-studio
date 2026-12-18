@@ -14,21 +14,21 @@ public static class PandoraOutputs
 
     private static readonly string[] Marks = [Choice, "PreviousOutput.txt"];
 
-    /// <summary>The modlist's mods holding its output, in mod order.</summary>
+    /// <summary>The modlist's layers holding its output, overwrite and the game's own folder among them, lowest first.</summary>
     public static IReadOnlyList<string> Enabled(DataSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        return [.. source.Layers.Where(l => l.Mod is not null && Marks.Any(m => Find(l.Root, m) is not null)).Select(l => l.Name).Distinct(StringComparer.OrdinalIgnoreCase)];
+        return [.. source.Layers.Where(l => Marks.Any(m => Find(l.Root, m) is not null)).Select(l => l.Name).Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
-    /// <summary>The patches the modlist's author had Pandora apply, from the mod holding its output: one the modlist has first, else one turned off.</summary>
+    /// <summary>The patches the modlist's author had Pandora apply, from a layer holding its output: the highest enabled one first, else the mod turned off most recently written.</summary>
     /// <param name="source">The modlist's data.</param>
     /// <param name="patches">The modlist's patches, by name.</param>
-    /// <returns>The choice and the mod it is from; null when no mod holds one.</returns>
+    /// <returns>The choice and the layer it is from; null when none holds one.</returns>
     public static (BehaviorPatching Patching, string Mod)? Choose(DataSource source, IReadOnlyList<BehaviorPatch> patches)
     {
         ArgumentNullException.ThrowIfNull(source);
-        var enabled = source.Layers.Where(l => l.Mod is not null).Reverse().Select(l => (l.Name, File: Find(l.Root, Choice))).ToList();
+        var enabled = Enumerable.Reverse(source.Layers).Select(l => (l.Name, File: Find(l.Root, Choice))).ToList();
         var others = source.ModsDirectory is { } mods && Directory.Exists(mods)
             ? Directory.EnumerateDirectories(mods).Select(m => (Name: Path.GetFileName(m), File: Find(m, Choice))).Where(m => m.File is not null).OrderByDescending(m => File.GetLastWriteTimeUtc(m.File!))
             : Enumerable.Empty<(string, string?)>();

@@ -4984,7 +4984,7 @@
     <value>La liste de mods ne contient aucun patch de comportement</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>{0} contient un autre résultat de Pandora. Désactivez-le dans votre gestionnaire de mods pour que les fichiers de cette couche soient utilisés.</value>
+    <value>{0} contient un autre résultat de Pandora. L'exécution de cette couche le lit, et il peut remplacer les fichiers de cette couche. Désactivez-le ou videz-le dans votre gestionnaire de mods.</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>Autre résultat actif</value>

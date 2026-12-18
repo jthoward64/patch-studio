@@ -4984,7 +4984,7 @@
     <value>Die Modliste enthält keine Verhaltenspatches</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>{0} enthält eine andere Pandora-Ausgabe. Deaktiviere sie im Mod-Manager, damit die Dateien dieser Ebene verwendet werden.</value>
+    <value>{0} enthält eine andere Pandora-Ausgabe. Der Lauf dieser Ebene liest sie, und sie kann die Dateien dieser Ebene überschreiben. Deaktiviere oder leere sie im Mod-Manager.</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>Andere Ausgabe aktiv</value>

@@ -28,20 +28,14 @@ internal static class BehaviorInputs
     private static readonly ConditionalWeakTable<GameData, Known> Read = [];
 
     /// <summary>What a run takes of a modlist, read once.</summary>
-    /// <param name="Data">The modlist without the mods that hold Pandora's own output.</param>
-    /// <param name="Left">Those mods.</param>
+    /// <param name="Data">The modlist.</param>
     /// <param name="Patches">Its patches, by name.</param>
-    public sealed record Known(GameData Data, IReadOnlyList<string> Left, IReadOnlyList<BehaviorPatch> Patches)
+    public sealed record Known(GameData Data, IReadOnlyList<BehaviorPatch> Patches)
     {
         internal ConcurrentDictionary<string, string> Prints { get; } = new(StringComparer.Ordinal);
     }
 
-    public static Known Of(GameData data) => Read.GetValue(data, all =>
-    {
-        var left = PandoraOutputs.Enabled(all.Source);
-        var shown = left.Count == 0 ? all : all.Excluding(left);
-        return new(shown, left, BehaviorPatches.Of(shown));
-    });
+    public static Known Of(GameData data) => Read.GetValue(data, all => new(all, BehaviorPatches.Of(all)));
 
     /// <summary>Another once the patches applied, their files or the animations listed for FNIS change.</summary>
     /// <param name="known">The modlist.</param>

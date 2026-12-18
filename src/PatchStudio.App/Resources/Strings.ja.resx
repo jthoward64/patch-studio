@@ -4984,7 +4984,7 @@
     <value>MOD リストに動作パッチがありません</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>{0} に別の Pandora の出力があります。このレイヤーのファイルが使われるように、MOD マネージャーで無効にしてください。</value>
+    <value>{0} に別の Pandora の出力があります。このレイヤーの実行はそれを読み込み、このレイヤーのファイルを上書きすることがあります。MOD マネージャーで無効にするか、空にしてください。</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>別の出力が有効</value>

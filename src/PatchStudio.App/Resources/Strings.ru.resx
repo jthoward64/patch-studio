@@ -4984,7 +4984,7 @@
     <value>В списке модов нет патчей поведения</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>В {0} есть другой результат Pandora. Отключите его в менеджере модов, чтобы использовались файлы этого слоя.</value>
+    <value>В {0} есть другой результат Pandora. Запуск этого слоя читает его, и он может перекрыть файлы этого слоя. Отключите или очистите его в менеджере модов.</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>Включён другой результат</value>

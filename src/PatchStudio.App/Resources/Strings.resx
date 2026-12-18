@@ -5038,7 +5038,7 @@
     <value>The modlist has no behavior patches</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>{0} has another Pandora output. Turn it off in your mod manager so the files of this layer are used.</value>
+    <value>{0} has another Pandora output. This layer's run reads it, and it can override this layer's files. Turn it off or clear it in your mod manager.</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>Other output enabled</value>

@@ -108,6 +108,25 @@ public sealed class BehaviorPatcherTests : IDisposable
     }
 
     [Fact]
+    public void AnotherOutputInOverwriteOrAModIsWarnedOfAndStillRead()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
+        Variable("Theirs", "three", "Three", "bFromThree");
+        _tree.File($"{Mods}/Theirs/Pandora_Engine/PreviousOutput.txt", "");
+        _tree.File($"{TestAmethyst.Skyrim}/profiles/P/overwrite/Pandora_Engine/ActiveMods.json", """{"one":{"Priority":1,"Active":false}}""");
+        var data = Load("+Mod\n+Theirs\n");
+
+        PandoraOutputs.Enabled(data.Source).ShouldBe(["Theirs", "overwrite"]);
+        PandoraOutputs.Choose(data.Source, BehaviorPatches.Of(data)).ShouldBe((new BehaviorPatching { Off = ["one"] }, "overwrite"));
+        var session = new ProjectSession(data, new Project("P", null, [new RulesLayer("m", "Behaviors", EspWriter.Id) { Behaviors = BehaviorPatching.Default }], [new LayerItem("m")]), [])
+        {
+            Folder = _tree.Path("project"),
+        };
+        Run(session);
+        Has("bFromThree").ShouldBeTrue();
+    }
+
+    [Fact]
     public void PatchesAreListedByNameWithPandorasFormatFirstAndNewOnesComeAfterTheOrder()
     {
         _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/unsaid/info.ini", "name=No Site\nauthor=A\n");

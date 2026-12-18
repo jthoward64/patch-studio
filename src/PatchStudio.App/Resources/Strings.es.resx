@@ -4984,7 +4984,7 @@
     <value>La lista de mods no tiene parches de comportamiento</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>{0} contiene otro resultado de Pandora. Desactívalo en tu gestor de mods para que se usen los archivos de esta capa.</value>
+    <value>{0} contiene otro resultado de Pandora. La ejecución de esta capa lo lee y puede sobrescribir los archivos de esta capa. Desactívalo o vacíalo en tu gestor de mods.</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>Otro resultado activo</value>

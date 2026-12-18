@@ -4984,7 +4984,7 @@
     <value>模组列表中没有行为补丁</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>{0} 含有另一份 Pandora 输出。请在模组管理器中将其禁用，以便使用此图层的文件。</value>
+    <value>{0} 含有另一份 Pandora 输出。此图层运行时会读取它，它也可能覆盖此图层的文件。请在模组管理器中将其禁用或清空。</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>已启用其他输出</value>

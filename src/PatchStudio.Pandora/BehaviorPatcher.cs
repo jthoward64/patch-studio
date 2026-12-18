@@ -45,7 +45,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         WholeBuilds.ThrowIfEdited(built, layer);
 
         var known = BehaviorInputs.Of(session.Records.Data);
-        var (data, left, patches) = known;
+        var (data, patches) = known;
         var applied = BehaviorPatches.Applied(patches, patching);
         var print = BehaviorInputs.Print(known, applied, session.FilesBelow(layer));
         var run = Directory.CreateDirectory(Path.Combine(cache, "pandora", Guid.NewGuid().ToString("N"))).FullName;
@@ -64,7 +64,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
             var ran = new LayerRun(
                 Generator, Version, new Dictionary<string, object>(StringComparer.Ordinal) { [LayerRun.BuiltSetting] = part.Recipe, [BehaviorStatus.Read] = print }, DateTimeOffset.Now);
             return new(
-                new GeneratedStep("Pandora", EspWriter.Id, ran, []), files.Count, left,
+                new GeneratedStep("Pandora", EspWriter.Id, ran, []), files.Count,
                 [.. patches.Where(p => p.HasCode && !patching.Off.Contains(p.Code, StringComparer.OrdinalIgnoreCase)).Select(p => p.Name)], errors);
         }
         finally

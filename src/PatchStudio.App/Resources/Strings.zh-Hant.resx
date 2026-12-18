@@ -4984,7 +4984,7 @@
     <value>模組清單中沒有行為修補</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>{0} 含有另一份 Pandora 輸出。請在模組管理器中將其停用，以便使用此圖層的檔案。</value>
+    <value>{0} 含有另一份 Pandora 輸出。此圖層執行時會讀取它，它也可能覆蓋此圖層的檔案。請在模組管理器中將其停用或清空。</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>已啟用其他輸出</value>

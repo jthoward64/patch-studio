@@ -83,6 +83,11 @@ public sealed class ProblemTextTests
                 + Punctuation.List(["a_KID.ini in Tweaks", "Patch.esp"]));
 
     [Fact]
+    public void AnEarlierOutputALayerMakesAnewIsNamedByItsMod() =>
+        ProblemText.Of(new LayerSupersedes("LOD", [new Superseded(SupersededKind.Mod, "DynDOLOD Output", SupersededReason.EarlierOutput)], 0))
+            .ShouldBe("Layer LOD: the earlier output it makes anew is still active. Disable it in the mod manager: DynDOLOD Output");
+
+    [Fact]
     public void AFileFailingItsSchemaIsNamedWithTheLineAndColumnWhereItFailsWhenKnown()
     {
         ProblemText.Of(new FailsSchema("project.patchstudio", 12, 5, "bad")).ShouldBe(Punctuation.Labeled("project.patchstudio:12:5", "bad"));

@@ -33,7 +33,7 @@ public sealed record WrittenFilesDiffer(string Layer, IReadOnlyList<string> File
 
 /// <summary>A layer standing in for mods, plugins or files the modlist still has active, so the game applies them as well.</summary>
 /// <param name="Layer">The layer's name.</param>
-/// <param name="Items">What is still active, each with the mod installing it.</param>
+/// <param name="Items">What is still active, each with the mod installing it; all for one reason.</param>
 /// <param name="Records">How many records the layer reaches, which what is still active reaches again.</param>
 public sealed record LayerSupersedes(string Layer, IReadOnlyList<Superseded> Items, int Records) : Problem
 {

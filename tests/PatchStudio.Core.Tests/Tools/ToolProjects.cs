@@ -42,5 +42,5 @@ internal static class ToolProjects
     }
 
     internal static ProjectSession Open(TempTree tree, Project project, Func<LayerRun, string?>? version = null) =>
-        new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, tree.Path("project"), [], options: SessionOptions.Default with { ToolVersion = version });
+        new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, tree.Path("project"), [], options: SessionOptions.Default with { Tools = version is null ? null : _ => new LayerTool(version) });
 }

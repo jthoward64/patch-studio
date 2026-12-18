@@ -144,7 +144,7 @@ public sealed class SynthesisRunTests
             new AddRule(new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Hand")))),
         ]);
         var session = new ProjectSession(
-            GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), hand, tree.Path("project"), [], options: SessionOptions.Default with { ToolVersion = r => SynthesisLayers.CurrentVersion(r, cache) });
+            GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), hand, tree.Path("project"), [], options: SessionOptions.Default with { Tools = _ => new LayerTool(r => SynthesisLayers.CurrentVersion(r, cache)) });
         var source = tree.Path("patcher");
         CopyFolder(FixturePatchers.Folder("SynthesisFixture"), source);
         var (layers, runner) = (new SynthesisLayers(cache), new ToolRunner(session, cache));

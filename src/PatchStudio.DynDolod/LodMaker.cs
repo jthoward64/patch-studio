@@ -26,6 +26,10 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
     /// <summary>What its layers name their generator by.</summary>
     public static string Generator { get; } = ToolGenerator.Of(ToolKind.DynDolod);
 
+    /// <summary>DynDOLOD's own earlier output and TexGen's, which a layer makes anew.</summary>
+    public static EarlierOutputs Earlier { get; } =
+        EarlierOutputs.Named(Generator, "DynDOLOD.esm", "DynDOLOD.esp", "Occlusion.esp", "textures/DynDOLOD/LOD/TexGen_SSE.ini");
+
     /// <summary>Makes the detail with no window shown, and puts the files into the mod whole or not at all.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="mod">The exported mod's folder.</param>

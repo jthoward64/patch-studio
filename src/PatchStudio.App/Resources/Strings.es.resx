@@ -4461,6 +4461,9 @@
   <data name="ProblemLayerSupersedes" xml:space="preserve">
     <value>La capa {0} incorporó archivos que la lista de mods aún tiene activos, así que el juego los vuelve a aplicar en {1} registros. Desactívalos en el gestor de mods: {2}</value>
   </data>
+  <data name="ProblemEarlierOutputActive" xml:space="preserve">
+    <value>Capa {0}: la salida anterior que vuelve a crear sigue activa. Desactívala en el gestor de mods: {1}</value>
+  </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{0} en {1}</value>
   </data>

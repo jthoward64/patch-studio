@@ -4,14 +4,15 @@
 using System.Collections.Frozen;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
 
 /// <summary>A program outside PatchStudio, a Synthesis patcher among them, run again whole.</summary>
 /// <param name="kind">What kind it is.</param>
-/// <param name="current">The version a run's tool would run at now; null, or a null answer, leaves the run at its own.</param>
-public sealed class ToolGenerator(GeneratorKind kind, Func<LayerRun, string?>? current = null) : IGenerator
+/// <param name="tools">What the host knows of a run's program; null, or a null answer, leaves the run at its own version with nothing superseded.</param>
+public sealed class ToolGenerator(GeneratorKind kind, Func<LayerRun, ILayerTool?>? tools = null) : IGenerator
 {
     private const string Prefix = "tool:";
 
@@ -46,8 +47,8 @@ public sealed class ToolGenerator(GeneratorKind kind, Func<LayerRun, string?>? c
     public string? Version(LayerRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return current?.Invoke(run) ?? run.Version;
+        return tools?.Invoke(run)?.Version(run) ?? run.Version;
     }
 
-    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read) => [];
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data) => tools?.Invoke(run)?.Supersedes(run, data) ?? [];
 }

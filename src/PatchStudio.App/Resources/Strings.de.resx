@@ -4461,6 +4461,9 @@
   <data name="ProblemLayerSupersedes" xml:space="preserve">
     <value>Ebene {0} hat Dateien übernommen, die in der Modliste noch aktiv sind, daher wendet das Spiel sie auf {1} Records erneut an. Schalten Sie sie im Mod-Manager ab: {2}</value>
   </data>
+  <data name="ProblemEarlierOutputActive" xml:space="preserve">
+    <value>Ebene {0}: Die frühere Ausgabe, die sie neu erstellt, ist noch aktiv. Schalten Sie sie im Mod-Manager ab: {1}</value>
+  </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{0} in {1}</value>
   </data>

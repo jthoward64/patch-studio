@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 
@@ -24,5 +25,5 @@ public sealed class NpcAppearanceGenerator : IGenerator
 
     string? IGenerator.Version(LayerRun run) => Version;
 
-    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read) => [];
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data) => [];
 }

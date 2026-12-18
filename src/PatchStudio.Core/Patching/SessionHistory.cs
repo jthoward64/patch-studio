@@ -20,6 +20,7 @@ internal sealed class SessionHistory
     private readonly SessionRecords _records;
     private readonly ReplayEngine _replay;
     private readonly ModlistContext _modlist;
+    private readonly Func<LayerRun, ILayerTool?>? _tools;
     // every writer, the built-in ones first
     private readonly Func<IReadOnlyList<Contract.IWriter>> _writers;
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionState, IReadOnlyList<Contract.Problem>> _layerProblems = [];
@@ -42,10 +43,12 @@ internal sealed class SessionHistory
     /// <param name="frameworks">Opens the frameworks on the project's Edits by record.</param>
     /// <param name="undoLimit">The most steps kept for undo.</param>
     /// <param name="writers">Every writer, the built-in ones first, which decide what a layer of their target can hold.</param>
+    /// <param name="tools">What the host knows of the program that made a layer.</param>
     public SessionHistory(
         ProjectHistory.HistoryMark from, SessionRecords records, ModlistContext modlist, Func<Func<ILookup<FormKey, AppliedEdit>>, SessionFrameworks> frameworks, int undoLimit = ProjectHistory.DefaultLimit,
-        Func<IReadOnlyList<Contract.IWriter>>? writers = null)
+        Func<IReadOnlyList<Contract.IWriter>>? writers = null, Func<LayerRun, ILayerTool?>? tools = null)
     {
+        _tools = tools;
         _writers = writers ?? (() => [.. State.Frameworks.Patchers.Writers]);
         _history = new ProjectHistory(from.Current, undoLimit);
         _history.Restore(from);
@@ -438,12 +441,11 @@ internal sealed class SessionHistory
         return
         [
             .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run is not null)
-                .Select(l => (Layer: l, Items: Generators.Of(l.Run!.Generator, s.Frameworks.Patchers).StillActive(l.Run, s.Frameworks.Read)))
-                .Where(l => l.Items.Count > 0)
-                .Select(l => new LayerSupersedes(
+                .Select(l => (Layer: l, Items: Generators.Of(l.Run!.Generator, s.Frameworks.Patchers, _tools).StillActive(l.Run, s.Frameworks.Read, _modlist.Data)))
+                .SelectMany(l => l.Items.GroupBy(i => i.Reason).Select(g => new LayerSupersedes(
                     l.Layer.Name,
-                    [.. l.Items.Select(i => i.Kind == SupersededKind.Mod ? i : i with { Mod = _modlist.ModOf(i.Name) })],
-                    s.Replay.ByLayer[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())),
+                    [.. g.Select(i => i.Kind == SupersededKind.Mod ? i : i with { Mod = _modlist.ModOf(i.Name) })],
+                    s.Replay.ByLayer[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count()))),
             .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Framework is not null).Select(l => l.Framework!).Distinct(StringComparer.Ordinal)
                 .Select(s.Frameworks.Layers.Failure).OfType<Export.WriterFailed>(),
             .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Framework is not null)

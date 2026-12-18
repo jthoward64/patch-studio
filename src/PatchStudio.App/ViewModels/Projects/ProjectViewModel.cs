@@ -173,7 +173,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     _runtimeWork.OnNext(w is null ? null : new BusyWork(w.What, w.Done, Timed: w.Timed));
                 }
             });
-            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, path, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, ToolVersion = VersionOf }, working));
+            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, path, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, Tools = ToolOf }, working));
             var queries = new ProjectQueries(Open);
             _queries = queries;
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
@@ -443,16 +443,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks which Trait groups a pass of a run's follow-ons reaches to apply: false to drop the run.</summary>
     public Interaction<FollowOnsViewModel, bool> AskFollowOns { get; } = new();
 
-    // the version a layer's program would run at now; null when that cannot be told
-    private string? VersionOf(LayerRun run) => ToolGenerator.ToolOf(run.Generator) switch
+    // the program that made a layer: the version it would run at now, null when that cannot be told, and its earlier outputs
+    private LayerTool ToolOf(LayerRun run) => ToolGenerator.ToolOf(run.Generator) switch
     {
-        Contract.Projects.ToolKind.PgPatcher => PgPatcher.Version(),
-        Contract.Projects.ToolKind.DynDolod => DynDolod.Find()?.Version(),
-        Contract.Projects.ToolKind.XLodGen => DynDolod.FindTerrain()?.Version(),
-        Contract.Projects.ToolKind.GrassCache => DynDolod.FindGrass()?.Version(),
-        Contract.Projects.ToolKind.Custom => Programs.Of(run)?.Version(),
-        Contract.Projects.ToolKind.Pandora => global::PatchStudio.Pandora.BehaviorPatcher.Version,
-        _ => global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache),
+        Contract.Projects.ToolKind.PgPatcher => new(_ => PgPatcher.Version(), (_, data) => global::PatchStudio.PgPatcher.MeshPatcher.Earlier.In(data)),
+        Contract.Projects.ToolKind.DynDolod => new(_ => DynDolod.Find()?.Version(), (_, data) => global::PatchStudio.DynDolod.LodMaker.Earlier.In(data)),
+        Contract.Projects.ToolKind.XLodGen => new(_ => DynDolod.FindTerrain()?.Version()),
+        Contract.Projects.ToolKind.GrassCache => new(_ => DynDolod.FindGrass()?.Version(), (_, data) => global::PatchStudio.DynDolod.GrassMaker.Earlier.In(data)),
+        Contract.Projects.ToolKind.Custom => new(r => Programs.Of(r)?.Version()),
+        Contract.Projects.ToolKind.Pandora => new(_ => global::PatchStudio.Pandora.BehaviorPatcher.Version, (_, data) => global::PatchStudio.Pandora.PandoraOutputs.Earlier.In(data)),
+        _ => new(r => global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(r, SynthesisCache)),
     };
 
     // read again after each change while shown, so the list follows the layer

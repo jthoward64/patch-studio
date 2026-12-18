@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
@@ -21,5 +22,5 @@ public sealed class RecipeGenerator(PatcherSessions patchers) : IGenerator
         return RecipeRunType.Of(patchers).FirstOrDefault(t => t.Id == run.Generator)?.Version;
     }
 
-    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read) => [];
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data) => [];
 }

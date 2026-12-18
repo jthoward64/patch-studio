@@ -76,7 +76,7 @@ public sealed class PandoraRunnerTests
         await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(Strings.PandoraOtherOutput).ConfigureAwait(true);
         Has("bFromTwo").ShouldBeTrue();
-        project.Problems.ShouldBeEmpty();
+        project.Problems.Select(p => p.Text).ShouldBe([Formats.Format(Formats.ProblemEarlierOutputActive, Found()!.Name, "Theirs")]);
     });
 
     [Fact]

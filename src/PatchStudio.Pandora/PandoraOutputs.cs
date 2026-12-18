@@ -3,6 +3,7 @@
 
 using System.Text.Json;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Pandora;
@@ -12,7 +13,12 @@ public static class PandoraOutputs
 {
     private const string Choice = "ActiveMods.json";
 
+    private const string Folder = "Pandora_Engine";
+
     private static readonly string[] Marks = [Choice, "PreviousOutput.txt"];
+
+    /// <summary>Pandora's earlier output, which a layer makes anew.</summary>
+    public static EarlierOutputs Earlier { get; } = EarlierOutputs.Named(BehaviorPatcher.Generator, [.. Marks.Select(m => $"{Folder}/{m}")]);
 
     /// <summary>The modlist's layers holding its output, overwrite and the game's own folder among them, lowest first.</summary>
     public static IReadOnlyList<string> Enabled(DataSource source)
@@ -76,7 +82,7 @@ public static class PandoraOutputs
     {
         var any = new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive, IgnoreInaccessible = true };
         return Directory.Exists(root)
-            ? Directory.EnumerateDirectories(root, "Pandora_Engine", any).SelectMany(d => Directory.EnumerateFiles(d, name, any)).FirstOrDefault()
+            ? Directory.EnumerateDirectories(root, Folder, any).SelectMany(d => Directory.EnumerateFiles(d, name, any)).FirstOrDefault()
             : null;
     }
 }

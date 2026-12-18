@@ -33,9 +33,13 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
 
     private const string UpdateCache = "PGPatcher_UpdateCache.bin";
     private const string StateOf = "built";
+    private const string Diff = "ParallaxGen_Diff.json";
 
     // what tells a mod holds its own earlier output, DynDOLOD's or VRAMr's, with which it refuses to run
-    private static readonly string[] Refused = ["ParallaxGen_Diff.json", "DynDOLOD.esp", "vramroutput.tmp"];
+    private static readonly string[] Refused = [Diff, "DynDOLOD.esp", "vramroutput.tmp"];
+
+    /// <summary>Its own earlier output, which a layer makes anew.</summary>
+    public static EarlierOutputs Earlier { get; } = EarlierOutputs.Named(Generator, Diff);
 
     /// <summary>Patches the meshes, and puts them into the mod whole or not at all.</summary>
     /// <param name="layer">The layer's ID.</param>

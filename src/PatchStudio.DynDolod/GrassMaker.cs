@@ -31,6 +31,10 @@ public sealed partial class GrassMaker(ProjectSession session, GrassProgram prog
     /// <summary>What its layers name their generator by.</summary>
     public static string Generator { get; } = ToolGenerator.Of(ToolKind.GrassCache);
 
+    /// <summary>An earlier grass cache, which a layer makes anew.</summary>
+    public static EarlierOutputs Earlier { get; } =
+        new(Generator, p => p.StartsWith(Grass + "/", StringComparison.OrdinalIgnoreCase) && p.EndsWith(".cgid", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Makes the cache, and puts the files into the mod whole or not at all. Files of an older one for cells it finds without grass are hidden.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="mod">The exported mod's folder.</param>

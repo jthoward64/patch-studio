@@ -4461,6 +4461,9 @@
   <data name="ProblemLayerSupersedes" xml:space="preserve">
     <value>圖層 {0} 匯入的檔案在 modlist 中仍處於啟用狀態，遊戲會在 {1} 筆記錄上再次套用它們。請在模組管理器中關閉：{2}</value>
   </data>
+  <data name="ProblemEarlierOutputActive" xml:space="preserve">
+    <value>圖層 {0}：它重新產生的舊輸出仍處於啟用狀態。請在模組管理器中關閉：{1}</value>
+  </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{1} 中的 {0}</value>
   </data>

@@ -18,6 +18,7 @@ public sealed record SessionOptions(
     /// <summary>Mesh shape not measured, every patcher suggesting and no missing mods' Traits, as the settings start out.</summary>
     public static SessionOptions Default { get; } = new(false, new HashSet<string>());
 
-    /// <summary>The version the tool that made a layer would run at now, such as a Synthesis patcher's from its source as last fetched; null leaves each at the version it ran at.</summary>
-    public Func<Projects.LayerRun, string?>? ToolVersion { get; init; }
+    /// <summary>What the host knows of the program that made a layer: the version it would run at now, such as a Synthesis patcher's from its source as
+    /// last fetched, and its earlier outputs; null, or a null answer, leaves each run at its own version with nothing superseded.</summary>
+    public Func<Projects.LayerRun, ILayerTool?>? Tools { get; init; }
 }

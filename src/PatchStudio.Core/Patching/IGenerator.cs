@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
@@ -22,5 +23,6 @@ public interface IGenerator
     /// unset.</summary>
     /// <param name="run">The layer's run.</param>
     /// <param name="read">The modlist as the frameworks read it.</param>
-    IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read);
+    /// <param name="data">The modlist's data, the project's own export left out.</param>
+    IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data);
 }

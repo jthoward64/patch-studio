@@ -4461,6 +4461,9 @@
   <data name="ProblemLayerSupersedes" xml:space="preserve">
     <value>Слой {0} взял файлы, которые всё ещё активны в списке модов, поэтому игра снова применяет их к {1} записям. Отключите их в менеджере модов: {2}</value>
   </data>
+  <data name="ProblemEarlierOutputActive" xml:space="preserve">
+    <value>Слой {0}: прежний вывод, который он создаёт заново, всё ещё активен. Отключите его в менеджере модов: {1}</value>
+  </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{0} в {1}</value>
   </data>

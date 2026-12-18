@@ -4461,6 +4461,9 @@
   <data name="ProblemLayerSupersedes" xml:space="preserve">
     <value>Le calque {0} a repris des fichiers que la liste de mods a encore actifs, donc le jeu les applique de nouveau sur {1} enregistrements. Désactivez-les dans le gestionnaire de mods : {2}</value>
   </data>
+  <data name="ProblemEarlierOutputActive" xml:space="preserve">
+    <value>Calque {0} : la sortie précédente qu'il recrée est encore active. Désactivez-la dans le gestionnaire de mods : {1}</value>
+  </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{0} dans {1}</value>
   </data>

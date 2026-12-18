@@ -163,7 +163,7 @@ public sealed class ProjectSession
         progress?.Report(OpenStage.OpeningPatchers);
         _history = new SessionHistory(
             history, _records, Modlist, edits => SessionFrameworks.Open(offered, Modlist, options.QuietPatchers, working, _records.Of, edits, history.Current.PluginsOnly, () => _records.CreatedNow), options.UndoLimit,
-            () => Writers);
+            () => Writers, options.Tools);
         _export = new SessionExport(data, Records, Modlist, _records, () => _history.State, FilesOf);
         _intake = new RuleIntake(_records, Modlist, () => Patchers);
         progress?.Report(OpenStage.Replaying);
@@ -432,7 +432,7 @@ public sealed class ProjectSession
     public IGenerator GeneratorOf(LayerRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return Generators.Of(run.Generator, Patchers, _opening.Options.ToolVersion);
+        return Generators.Of(run.Generator, Patchers, _opening.Options.Tools);
     }
 
     /// <summary>Records read and found, wherever they are.</summary>

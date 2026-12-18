@@ -46,6 +46,9 @@ public sealed class DataFileIndex
         return new DataFileIndex([.. _layers.Where(l => kept.Contains(l.Layer))]);
     }
 
+    /// <summary>The layers holding a file whose data path matches, winning or not, lowest first.</summary>
+    public IEnumerable<DataLayer> Holding(Func<string, bool> path) => _layers.Where(l => l.Files.Any(f => path(f.Path))).Select(l => l.Layer);
+
     /// <param name="path">Relative to the data folder; either separator, any case.</param>
     /// <param name="file">The winning file, when there is one.</param>
     public bool TryGet(string path, out DataFile file) => _files.TryGetValue(DataPath.Normalize(path), out file);

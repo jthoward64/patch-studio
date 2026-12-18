@@ -85,7 +85,10 @@ SPDX-License-Identifier: GPL-3.0-only
     <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
       <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="{StaticResource DialogButtonSpacing}">
         <Button Content="{x:Static res:Strings.SynthesisSettingsReset}" Command="{Binding Reset}" ToolTip.Tip="{x:Static res:Strings.SynthesisSettingsResetTip}" />
-        <CheckBox Content="{x:Static res:Strings.SynthesisSettingsJson}" IsChecked="{Binding IsJson}" Click="Switched" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.SynthesisSettingsHint}" />
+        <c:SegmentedSwitch SelectedValue="{Binding IsJson}" Chosen="Switched" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.SynthesisSettingsHint}">
+          <c:Segment Content="{x:Static res:Strings.SynthesisSettingsForm}" Value="{x:False}" />
+          <c:Segment Content="{x:Static res:Strings.SynthesisSettingsJsonView}" Value="{x:True}" />
+        </c:SegmentedSwitch>
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.SynthesisRun}" Click="Use" IsDefault="True"

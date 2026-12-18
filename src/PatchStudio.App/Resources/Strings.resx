@@ -390,9 +390,6 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>Export failed: {0}</value>
   </data>
-  <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>As _Spriggit text</value>
-  </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Set by {0}, {1}</value>
   </data>
@@ -1557,9 +1554,6 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>_Panels</value>
   </data>
-  <data name="ExportZip" xml:space="preserve">
-    <value>Export as ._zip archive</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>P_review Output</value>
   </data>
@@ -1574,9 +1568,6 @@
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>This is the mod manager's mods folder. Choose a mod folder inside it.</value>
-  </data>
-  <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Mod managers cannot read a .zip inside a mod folder. Export loose files instead.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>_Settings</value>
@@ -4482,9 +4473,6 @@
   <data name="SynthesisSettingsBad" xml:space="preserve">
     <value>Settings could not be read: {0}</value>
   </data>
-  <data name="SynthesisSettingsJson" xml:space="preserve">
-    <value>Edit as _JSON</value>
-  </data>
   <data name="SynthesisSettingsReset" xml:space="preserve">
     <value>Reset to _Defaults</value>
   </data>
@@ -5597,5 +5585,44 @@
   </data>
   <data name="ModelWeight" xml:space="preserve">
     <value>Weight {0}</value>
+  </data>
+  <data name="RecordsMeasured" xml:space="preserve">
+    <value>{0} of {1} checked</value>
+  </data>
+  <data name="ChipPoorFit" xml:space="preserve">
+    <value>Poor Fit</value>
+  </data>
+  <data name="ChipPoorFitTip" xml:space="preserve">
+    <value>Armor the body shows through. Checked only when picked, so slow the first time.</value>
+  </data>
+  <data name="ExportDoneArchive" xml:space="preserve">
+    <value>Wrote {0}</value>
+  </data>
+  <data name="ExportZipType" xml:space="preserve">
+    <value>Zip archive</value>
+  </data>
+  <data name="ExportAs" xml:space="preserve">
+    <value>Export as</value>
+  </data>
+  <data name="ExportAsFolder" xml:space="preserve">
+    <value>F_older</value>
+  </data>
+  <data name="ExportAsZip" xml:space="preserve">
+    <value>_Zip</value>
+  </data>
+  <data name="ExportFormat" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="ExportFormatPlugin" xml:space="preserve">
+    <value>_Plugin</value>
+  </data>
+  <data name="ExportFormatSpriggit" xml:space="preserve">
+    <value>_Spriggit Text</value>
+  </data>
+  <data name="SynthesisSettingsForm" xml:space="preserve">
+    <value>_Form</value>
+  </data>
+  <data name="SynthesisSettingsJsonView" xml:space="preserve">
+    <value>_JSON</value>
   </data>
 </root>

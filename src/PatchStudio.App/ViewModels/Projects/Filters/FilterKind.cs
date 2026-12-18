@@ -34,6 +34,9 @@ internal sealed class FilterKind(
     /// <summary>Whether the listed records can be narrowed by it: whether any of their types can.</summary>
     public bool AppliesTo(RecordCatalog listed) => listed.Kinds.Any(appliesTo);
 
+    /// <summary>Whether records of the type can be narrowed by it.</summary>
+    public bool AppliesTo(RecordKind kind) => appliesTo(kind);
+
     /// <returns>The one test a chip's values make together; null for a kind whose chip takes any of them.</returns>
     public IRowTest? Together(IReadOnlyList<IRowTest> values) => together?.Invoke(values);
 

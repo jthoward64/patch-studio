@@ -29,7 +29,7 @@ public sealed class HhsEndToEndTests
         Height(session).ShouldBe((7.5, new RuleSource("Meshes/Shoes/Heels.txt", 1)));
         session.AddLayer(_ => new RulesLayer("heels", "Heels", "hhs"));
         session.Do([new AddRule(new Edit(heels, new SetField(RecordField.HeelHeight, 9.25)))]).Problems.ShouldBeEmpty();
-        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
 
         result.Problems.ShouldBeEmpty();
         result.Files.ShouldContain("Meshes/Shoes/Heels.txt");
@@ -55,7 +55,7 @@ public sealed class HhsEndToEndTests
         session.Do([new ApplyTrait("hhs:HeelHeight", [heels], Value: TraitValue.Of(0))]).Problems.ShouldBeEmpty();
         await session.Settled();
         State().Value.ShouldBe(TraitValue.Of(0));
-        session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
+        session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out").Problems.ShouldBeEmpty();
 
         (await File.ReadAllTextAsync(tree.Path("out/Meshes/Shoes/Heels.txt"), TestContext.Current.CancellationToken)).ShouldBe("Height = 0");
         File.Copy(tree.Path("out/Meshes/Shoes/Heels.txt"), tree.Path("game/Data/Meshes/Shoes/Heels.txt"), overwrite: true);

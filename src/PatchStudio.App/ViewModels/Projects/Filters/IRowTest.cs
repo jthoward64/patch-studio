@@ -6,6 +6,9 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 /// <summary>Picks the rows with one value of a filter, such as the armors for one race.</summary>
 internal interface IRowTest
 {
+    /// <summary>Whether it is asked last, handed only the rows every other chip passes; a row it was not handed passes.</summary>
+    bool OfTheRest => false;
+
     /// <summary>Whether <see cref="Prepare"/> answers at once for the scope.</summary>
     bool Ready(FilterScope scope);
 

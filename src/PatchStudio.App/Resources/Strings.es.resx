@@ -375,9 +375,6 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>Error al exportar: {0}</value>
   </data>
-  <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>Como texto de _Spriggit</value>
-  </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Dado en el juego por {0}, {1}</value>
   </data>
@@ -1530,9 +1527,6 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>_Paneles</value>
   </data>
-  <data name="ExportZip" xml:space="preserve">
-    <value>Como un único archivo ._zip</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>_Vista previa de la salida</value>
   </data>
@@ -1547,9 +1541,6 @@
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>Esta es la carpeta de mods del gestor de mods. Elegir una carpeta de mod dentro de ella.</value>
-  </data>
-  <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Los gestores de mods no leen un mod desde un .zip en su carpeta. Exportar archivos sueltos en su lugar.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>_Configuración</value>
@@ -4431,9 +4422,6 @@
   <data name="SynthesisSettingsBad" xml:space="preserve">
     <value>Estos ajustes no se pueden leer: {0}</value>
   </data>
-  <data name="SynthesisSettingsJson" xml:space="preserve">
-    <value>Editar como _JSON</value>
-  </data>
   <data name="SynthesisSettingsReset" xml:space="preserve">
     <value>_Restablecer valores</value>
   </data>
@@ -5543,5 +5531,44 @@
   </data>
   <data name="ModelWeight" xml:space="preserve">
     <value>Peso {0}</value>
+  </data>
+  <data name="RecordsMeasured" xml:space="preserve">
+    <value>{0} de {1} comprobados</value>
+  </data>
+  <data name="ChipPoorFit" xml:space="preserve">
+    <value>Mal ajuste</value>
+  </data>
+  <data name="ChipPoorFitTip" xml:space="preserve">
+    <value>Armaduras que el cuerpo atraviesa. Solo se comprueba al elegirlo, así que tarda la primera vez.</value>
+  </data>
+  <data name="ExportDoneArchive" xml:space="preserve">
+    <value>Se escribió {0}</value>
+  </data>
+  <data name="ExportZipType" xml:space="preserve">
+    <value>Archivo ZIP</value>
+  </data>
+  <data name="ExportAs" xml:space="preserve">
+    <value>Exportar como</value>
+  </data>
+  <data name="ExportAsFolder" xml:space="preserve">
+    <value>_Carpeta</value>
+  </data>
+  <data name="ExportAsZip" xml:space="preserve">
+    <value>_Zip</value>
+  </data>
+  <data name="ExportFormat" xml:space="preserve">
+    <value>Formato</value>
+  </data>
+  <data name="ExportFormatPlugin" xml:space="preserve">
+    <value>_Plugin</value>
+  </data>
+  <data name="ExportFormatSpriggit" xml:space="preserve">
+    <value>Texto de _Spriggit</value>
+  </data>
+  <data name="SynthesisSettingsForm" xml:space="preserve">
+    <value>_Formulario</value>
+  </data>
+  <data name="SynthesisSettingsJsonView" xml:space="preserve">
+    <value>_JSON</value>
   </data>
 </root>

@@ -22,10 +22,15 @@ public sealed class VanillaPatcher() : GamePatcher("vanilla", Strings.PatcherNam
         IReadOnlyList<ITrait> all = [.. traits, .. CraftedAt(modlist)];
         return PatcherOpening.Opened(new PatcherSession(
             all,
-            skyrim ? [new SkyrimSuggestions(Manifest.Id, traits), new SkyrimMaterials(Manifest.Id, traits)] : [new Fallout4Suggestions(Manifest.Id, traits)],
+            skyrim ? [new SkyrimSuggestions(Manifest.Id, traits, modlist.KeywordEditorId), new SkyrimMaterials(Manifest.Id, traits), .. Cold(modlist, traits)] : [new Fallout4Suggestions(Manifest.Id, traits)],
             layout: KeywordLayout.Build(all, WarnOn, advanced, (category, section) => section is not null ? null : category == Strings.CategoryCraftedAt ? Strings.HelpCraftedAt : help.GetValueOrDefault(category)),
             facts: VanillaFacts.All));
     }
+
+    private IEnumerable<IRecipe> Cold(IModlistContext modlist, IReadOnlyList<KeywordTrait> traits) =>
+        modlist.MeshShape is { } meshShape && traits.Any(t => t.Info.Name == Warmth.Cold)
+            ? [new MeshShapeRecipe(new RecipeInfo("mesh-shape", Strings.MeshShapeName, Strings.MeshShapeDescription), meshShape, Warmth.ColdRules, id => $"{Manifest.Id}:{id}")]
+            : [];
 
     // a recipe moves to any workbench the load order's recipes are crafted at, a mod's included
     private static IEnumerable<ITrait> CraftedAt(IModlistContext modlist) =>

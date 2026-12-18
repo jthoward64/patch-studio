@@ -266,7 +266,7 @@ public sealed class MeshPatcherTests : IDisposable
 
     private FormKey Exported(ProjectSession session, string name)
     {
-        ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(Mod)).Problems.ShouldBeEmpty();
         using var written = SkyrimMod.CreateFromBinaryOverlay(Path.Combine(Mod, "P.esp"), SkyrimRelease.SkyrimSE);
         var (lever, set) = (written.Activators.Single(), written.TextureSets.Single());
         lever.Name!.String.ShouldBe(name);

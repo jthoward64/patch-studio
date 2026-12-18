@@ -203,18 +203,18 @@ public sealed class OutfitBuilderTests : IDisposable
         var mesh = Read("dress_0.nif");
 
         session.FilesBelow().ShouldHaveSingleItem().Open("meshes/dress_0.nif").Unwrap().Dispose();
-        ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(Mod)).Problems.ShouldBeEmpty();
         ExportedMods.Listed(Mod).ShouldNotContain("meshes/dress_0.nif");
         Read("dress_0.nif").ShouldBe(mesh);
         Build(session).ShouldBe((0, 0));
-        ExportRun.Write(session, ExportFormat.Plugin, _mods.Tree.Path("zips"), "Out", zip: true).Problems.ShouldBeEmpty();
+        ExportRun.Write(session, ExportFormat.Plugin, new ExportArchive(_mods.Tree.Path("zips/Out.zip"))).Problems.ShouldBeEmpty();
         using (var zip = System.IO.Compression.ZipFile.OpenRead(_mods.Tree.Path("zips/Out.zip")))
         {
             zip.Entries.Select(e => e.FullName).ShouldContain("meshes/dress_0.nif");
         }
 
         session.Edit(p => LayerOperations.SetEnabled(p, "b", false));
-        ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(Mod)).Problems.ShouldBeEmpty();
         Directory.Exists(Path.Combine(Mod, "meshes")).ShouldBeFalse();
     }
 
@@ -230,7 +230,7 @@ public sealed class OutfitBuilderTests : IDisposable
         var files = new LayerFiles(new Dictionary<string, LayerFile>(StringComparer.OrdinalIgnoreCase) { ["meshes/dress_0.nif"] = LayerFile.Of(real) }, over);
         session.Edit(p => p with { Layers = [.. p.Layers, new RulesLayer("t", "Tool", EspWriter.Id) { Files = files }], Stack = [.. p.Stack, new LayerItem("t")] });
 
-        ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(Mod)).Problems.ShouldBeEmpty();
         Read("dress_0.nif").ShouldBe("from a tool");
         ShouldBeMoved("dress_1.nif", 4);
         Build(session).ShouldBe((0, 0));
@@ -239,7 +239,7 @@ public sealed class OutfitBuilderTests : IDisposable
         session.Undo();
         Build(session).ShouldBe((1, 0));
         ShouldBeMoved("dress_0.nif", 0);
-        ExportRun.Write(session, ExportFormat.Plugin, Mod, "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(Mod)).Problems.ShouldBeEmpty();
         ShouldBeMoved("dress_0.nif", 0);
     }
 

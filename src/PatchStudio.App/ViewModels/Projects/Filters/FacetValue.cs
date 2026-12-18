@@ -20,8 +20,11 @@ internal sealed class FacetValue(FilterOffer offer, int count, FacetState state,
 
     public int Count => count;
 
+    /// <summary>The count as shown; null for a value not counted.</summary>
+    public string? CountText => offer.Counted ? count.ToString(System.Globalization.CultureInfo.CurrentCulture) : null;
+
     /// <summary>Whether no record left has it, so it is shown faint.</summary>
-    public bool IsEmpty => count == 0;
+    public bool IsEmpty => offer.Counted && count == 0;
 
     public FacetState State => state;
 
@@ -45,8 +48,8 @@ internal sealed class FacetValue(FilterOffer offer, int count, FacetState state,
         _ => Label,
     };
 
-    /// <summary>What clicking it does next.</summary>
-    public string Tip => offer.Kind.Negatable ? Strings.FacetCycleTip : Strings.FacetToggleTip;
+    /// <summary>What clicking it does next, or what a value not counted is.</summary>
+    public string Tip => !offer.Counted && offer.Tip is { } tip ? tip : offer.Kind.Negatable ? Strings.FacetCycleTip : Strings.FacetToggleTip;
 
     public ReactiveCommand<Unit, Unit> Toggle { get; } = ReactiveCommand.Create(() => cycle(offer));
 }

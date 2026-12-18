@@ -613,7 +613,7 @@ public sealed class ProjectSessionTests
             new Edit(created, new SetLink(RecordLink.ParentLocation, hold.FormKey)),
             new Edit(inn.FormKey, new SetLink(RecordLink.Location, created)),
         ], ignoreOrder: true);
-        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
         result.Problems.ShouldBeEmpty();
         using (var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE))
         {
@@ -644,7 +644,7 @@ public sealed class ProjectSessionTests
             new AddRule(new Edit(list.FormKey, new AddToFormList(hall))),
         ]).Problems.ShouldBeEmpty();
 
-        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
 
         result.Problems.ShouldBeEmpty();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
@@ -673,7 +673,7 @@ public sealed class ProjectSessionTests
             new AddRule(new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Fresh")))),
         ]).Problems.ShouldBeEmpty();
 
-        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
 
         result.Problems.ShouldBeEmpty();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);
@@ -873,7 +873,7 @@ public sealed class ProjectSessionTests
         var session = Open(tree, master, Project.Of([new CreateRecord("Location", Local(0x800), "PS_Den"), new CreateRecord("Location", Local(0x801), "PS_Camp")]), new FakePatcher("t", []));
         IReadOnlyDictionary<string, uint> Exported(string name)
         {
-            session.ExportAs(ExportFormat.Plugin, tree.Path(name), "Out", zip: false).Problems.ShouldBeEmpty();
+            session.ExportAs(ExportFormat.Plugin, tree.Path(name), "Out").Problems.ShouldBeEmpty();
             using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path($"{name}/Out.esp"), SkyrimRelease.SkyrimSE);
             return patch.Locations.ToDictionary(l => l.EditorID!, l => l.FormKey.ID);
         }
@@ -907,7 +907,7 @@ public sealed class ProjectSessionTests
         var session = Open(tree, master, new FakePatcher("t", []));
         IReadOnlyDictionary<string, uint> Exported(ProjectSession from, string name)
         {
-            from.ExportAs(ExportFormat.Plugin, tree.Path(name), "Out", zip: false).Problems.ShouldBeEmpty();
+            from.ExportAs(ExportFormat.Plugin, tree.Path(name), "Out").Problems.ShouldBeEmpty();
             using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path($"{name}/Out.esp"), SkyrimRelease.SkyrimSE);
             return patch.Keywords.ToDictionary(k => k.EditorID!, k => k.FormKey.ID);
         }
@@ -940,7 +940,7 @@ public sealed class ProjectSessionTests
         var gone = new FormKey(ProjectRecords.Plugin, 0x800);
         session.Do([new AddRule(new Edit(list.FormKey, new AddToFormList(gone))), new AddRule(new Edit(list.FormKey, new AddToFormList(master.Armors.Single().FormKey)))]);
 
-        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
 
         result.Problems.ShouldHaveSingleItem().ShouldBeOfType<FromWriter>().Problem.ShouldBeOfType<LinkCleared>();
         using var patch = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE);

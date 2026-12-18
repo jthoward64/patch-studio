@@ -163,7 +163,6 @@ One of:
 - Poison
 - Potion
 - Ingredient
-- Book
 - Recipe
 - Scroll
 - Spell Tome
@@ -179,7 +178,7 @@ One of:
 - Ore Ingot
 - Tool
 
-Also any of: No Sale.
+Also any of: Book, No Sale.
 
 #### Other
 
@@ -723,7 +722,7 @@ Any of:
 
 #### Suggested vanilla keywords
 
-Weight class, slot, weapon type and vendor keywords from item data and name.
+Weight class, slot, weapon type, vendor and Warm keywords from item data and name.
 
 #### Material From Name
 

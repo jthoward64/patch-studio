@@ -22,12 +22,14 @@ You get a plugin, the rule files of any framework layers, or both, depending on 
 ![The Export window with the output preview open, showing the line written to a KID file](../images/export-preview.webp)
 
 The plugin and rule files are named after your project, which you can rename under **Settings > Configure PatchStudio… >
-Project**. The **Name** in this window is used for the `.zip` file, or for the new mod when you click **Use Mod Folder**.
+Project**. The **Name** in this window is used for the new mod when you click **Use Mod Folder**.
 
 PatchStudio will only write to an empty folder or one holding an earlier export, so it never overwrites anyone else's
-files. Exporting again replaces what it wrote before.
+files. Exporting again replaces what it wrote before. The project remembers the folder and options you last exported
+with (once you save it), so the next export starts from the same place.
 
 ## Options
 
-**Export as .zip archive** writes a single file to install or share. **Flag as light plugins** saves a plugin slot. **As
-Spriggit text** writes the plugin as text, which is handy if you keep your patch in git.
+Setting **Export as** to **Zip** writes a single file to install or share. The folder and name are hidden while it is
+chosen, and clicking **Export** asks where to save the archive instead. **Flag as light plugins** saves a plugin slot.
+Setting **Format** to **Spriggit Text** writes the plugin as text, which is handy if you keep your patch in git.

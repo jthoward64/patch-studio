@@ -32,6 +32,22 @@ remove it with its ×, or use **Clear All**.
 If you find yourself setting up the same filters often, save them under **Saved Filters**. They are available in every
 project.
 
+### Armor That Fits Poorly
+
+Outfits made for a different body often let the wearer's skin show through the cloth. With **Mesh shape checks** turned
+on in [Settings](../reference/settings.md), the **Poor Fit** filter finds these, for women or for men.
+
+Nothing is measured until you pick it, and the first time can take a minute or two on a large modlist. You can see how
+far it has got beside the search box, and it is quick from then on. Only the armor your other filters leave is
+measured, so narrowing the list to a plugin first makes it faster.
+
+It looks for armor worn over the naked body. Outfits which come with a body of their own are left out, as are hats and
+other headwear. It can miss small gaps, so treat it as a list of armor to look at rather than a guarantee about the
+rest.
+
+> [!TIP]
+> Select what it finds and flag it as **Suspect** to come back to it later.
+
 ## Sort and Group
 
 Click a column header to sort by it, or right-click one to choose which columns show.

@@ -119,7 +119,7 @@ SPDX-License-Identifier: GPL-3.0-only
         </Button>
         </StackPanel>
         <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}" MinWidth="320">
-        <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" />
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Counted}" Classes="secondary" VerticalAlignment="Center" />
         <!-- what changes how rows show rather than which -->
         <DropDownButton Name="ViewOptions" DockPanel.Dock="Right" Content="⋯" ToolTip.Tip="{x:Static res:Strings.RecordsViewOptions}" AutomationProperties.Name="{x:Static res:Strings.RecordsViewOptions}">
           <DropDownButton.Flyout>

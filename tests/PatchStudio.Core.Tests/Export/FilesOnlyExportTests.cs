@@ -24,7 +24,7 @@ public sealed class FilesOnlyExportTests
         var first = WithFiles(tree, "+Base\n");
         first.HeldFiles().ShouldBe(2);
 
-        var result = ExportRun.Write(first, ExportFormat.Plugin, tree.Path(zip ? "zips" : $"{Mods}/Out"), "Out", zip);
+        var result = ExportRun.Write(first, ExportFormat.Plugin, zip ? new ExportArchive(tree.Path("zips/Out.zip")) : new ExportFolder(tree.Path($"{Mods}/Out")));
 
         result.Problems.ShouldBeEmpty();
         if (zip)
@@ -46,8 +46,8 @@ public sealed class FilesOnlyExportTests
     {
         using var tree = new TempTree();
         var (first, other) = (WithFiles(tree, "+Base\n"), WithFiles(tree, "+Base\n"));
-        ExportRun.Write(first, ExportFormat.Plugin, tree.Path($"{Mods}/Out"), "Out", zip: false).Problems.ShouldBeEmpty();
-        ExportRun.Write(first, ExportFormat.Plugin, tree.Path($"{Mods}/Second"), "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportRun.Write(first, ExportFormat.Plugin, new ExportFolder(tree.Path($"{Mods}/Out"))).Problems.ShouldBeEmpty();
+        ExportRun.Write(first, ExportFormat.Plugin, new ExportFolder(tree.Path($"{Mods}/Second"))).Problems.ShouldBeEmpty();
 
         Open(tree, "+Second\n+Out\n+Base\n", first.Project).Installed.ShouldNotBeNull().Mods.ShouldBe(["Out", "Second"], ignoreOrder: true);
         var elsewhere = Open(tree, "+Second\n+Out\n+Base\n", other.Project);
@@ -55,7 +55,7 @@ public sealed class FilesOnlyExportTests
         Read(elsewhere, "meshes/a.nif").ShouldBe("made");
 
         // the folder is the last project's that exported to it
-        ExportRun.Write(other, ExportFormat.Plugin, tree.Path($"{Mods}/Out"), "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportRun.Write(other, ExportFormat.Plugin, new ExportFolder(tree.Path($"{Mods}/Out"))).Problems.ShouldBeEmpty();
         Open(tree, "+Out\n+Base\n", first.Project).Installed.ShouldBeNull();
         Open(tree, "+Out\n+Base\n", other.Project).Installed.ShouldNotBeNull().Mods.ShouldBe(["Out"]);
     }

@@ -34,7 +34,7 @@ public sealed class BreakItDownEndToEndTests
 
         var run = Run(null);
         session.Generate("b", new GeneratedStep("Break It Down", EspWriter.Id, new LayerRun("breakitdown:breakdown", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch), RecipeRuns.Actions([run])));
-        session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
+        session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out").Problems.ShouldBeEmpty();
 
         using (var written = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE))
         {

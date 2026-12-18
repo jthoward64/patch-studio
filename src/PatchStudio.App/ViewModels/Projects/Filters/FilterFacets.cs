@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
@@ -16,12 +17,15 @@ internal static class FilterFacets
     /// <param name="lookups">What the facets ask of the session.</param>
     /// <param name="slotNames">What the game's biped slots are for.</param>
     /// <param name="slotGroups">The game's slots grouped by the part of the body they cover.</param>
-    public static IReadOnlyDictionary<FilterKind, IFacet> For(FilterLookups lookups, IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups)
+    /// <param name="measured">Told how many rows a filter measuring them has looked at, off the UI thread.</param>
+    /// <returns>A facet for each kind; none for one the session cannot answer.</returns>
+    public static IReadOnlyDictionary<FilterKind, IFacet> For(
+        FilterLookups lookups, IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups, Action<int, int>? measured = null)
     {
         // keywords, Traits and frameworks come from one read of the records as the project leaves them, which is costly over many records
         var facts = new SharedRead<RecordFacts>((s, stop) => lookups.Facts(s.Listed.Kind, s.Listed.Records, stop), s => (s.Listed, s.Changes));
         var slots = SlotValues(slotNames, slotGroups);
-        return new Dictionary<FilterKind, IFacet>
+        var facets = new Dictionary<FilterKind, IFacet>
         {
             [FilterKinds.Plugin] = new KindFacet((f, s) => Task.FromResult(Plugins(f, s.Listed)), s => s.Listed),
             [FilterKinds.Framework] = FromFacts(facts, FilterKinds.Framework, r => r.Frameworks, r => r.Frameworks.Values.SelectMany(v => v).Distinct().Order(StringComparer.OrdinalIgnoreCase)),
@@ -41,6 +45,16 @@ internal static class FilterFacets
             [FilterKinds.Playable] = FromRows(row => row.Playable == true ? Yes : [], f => [new RecordOffer(FilterKinds.Playable, "", true, new FacetTest(f, true))]),
             [FilterKinds.Changed] = FromRows(row => row.Edited ? Yes : [], f => [new RecordOffer(FilterKinds.Changed, "", true, new FacetTest(f, true))]),
         };
+        if (lookups.PoorFit is { } poorFit)
+        {
+            // offered without being read, as finding the records with it is what takes long
+            RecordOffer Worn(MaleFemaleGender sex, string name) => new(
+                FilterKinds.PoorFit, name, sex, new MeasuredTest(FilterKinds.PoorFit, (kind, records, cancel) => poorFit(kind, records, sex, cancel), measured ?? ((_, _) => { })),
+                tip: Strings.ChipPoorFitTip, terms: Terms(name), counted: false);
+            var facet = new Facet(new Dictionary<FormKey, IReadOnlySet<object>>(), [Worn(MaleFemaleGender.Female, Strings.OutfitWomen), Worn(MaleFemaleGender.Male, Strings.OutfitMen)]);
+            facets[FilterKinds.PoorFit] = new KindFacet((_, _) => Task.FromResult(facet), _ => true);
+        }
+        return facets;
     }
 
     private static readonly object[] Yes = [true];

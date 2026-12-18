@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Xml.Linq;
+using PatchStudio.Core.Export;
 using static PatchStudio.Core.Projects.ProjectXmlNames;
 
 namespace PatchStudio.Core.Projects;
@@ -22,7 +23,31 @@ internal static class ManifestXml
                 Name("outputs"),
                 project.OutputNames.OrderBy(o => o.Key, StringComparer.Ordinal).Select(o => new XElement(
                     Name("output"), new XAttribute("target", o.Key), new XAttribute("name", o.Value)))),
+        project.LastExport is { } export ? ExportXml(export) : null,
         StackXml.ToXml(project.Stack));
+
+    private static XElement ExportXml(ExportSettings export) => new(
+        Name("export"),
+        new XAttribute("folder", export.Folder),
+        new XAttribute("name", export.Name),
+        new XAttribute("format", export.Format),
+        new XAttribute("zip", export.Zip),
+        new XAttribute("split", export.Split),
+        new XAttribute("light", export.Light),
+        export.SpreadNew is { } spread ? new XAttribute("spreadNew", spread) : null);
+
+    // a newer version's format this one lacks leaves the settings unread
+    private static ExportSettings? Export(XElement? export) =>
+        export is not null && Enum.TryParse<ExportFormat>((string?)export.Attribute("format"), out var format)
+            ? new ExportSettings(
+                (string?)export.Attribute("folder") ?? "",
+                (string?)export.Attribute("name") ?? "",
+                format,
+                (bool?)export.Attribute("zip") ?? false,
+                (bool?)export.Attribute("split") ?? true,
+                (bool?)export.Attribute("light") ?? true,
+                (bool?)export.Attribute("spreadNew"))
+            : null;
 
     /// <param name="root">The manifest.</param>
     /// <param name="lenient">Whether what does not read is skipped, as in a file a newer version wrote, rather than failing the manifest.</param>
@@ -53,6 +78,7 @@ internal static class ManifestXml
             OutputNames = outputs,
             LowerRange = (bool?)root.Attribute("lowerRange"),
             PluginsOnly = (bool?)root.Attribute("pluginsOnly") ?? false,
+            LastExport = Export(root.Element(Name("export"))),
         };
     }
 }

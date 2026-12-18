@@ -54,7 +54,7 @@ public sealed class OutfitKeywordsMeshShapeTests
 
         var replay = session.Do(RecipeRuns.Actions([session.RunRecipes(
             [ListedRecord.Of(session, outfits.Guard)], new SuggestionAsk([session.Patchers.FindRecipe(Recipe)!], Running: true), TestContext.Current.CancellationToken)]));
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();

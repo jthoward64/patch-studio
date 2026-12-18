@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.RegularExpressions;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Vanilla;
 
-/// <summary>Vanilla keywords a Skyrim armor or weapon's own data and name call for, its material aside.</summary>
+/// <summary>Vanilla keywords a Skyrim item's own data and name call for, its material aside.</summary>
 /// <remarks>A keyword whose exclusive group the record already has one of is not suggested.</remarks>
-internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<KeywordTrait> traits)
+internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<KeywordTrait> traits, Func<FormKey, string?> editorId)
     : KeywordSuggestions(patcher, new RecipeInfo("suggest", Strings.RecipeName, Strings.RecipeSkyrimDescription), traits)
 {
     private static readonly (BipedObjectFlag Slot, string Armor, string Clothing)[] BySlot =
@@ -42,19 +43,25 @@ internal sealed partial class SkyrimSuggestions(string patcher, IReadOnlyList<Ke
         (WeaponAnimationType.Staff, "WeapTypeStaff"),
     ];
 
-    public override IReadOnlySet<string> RecordTypes => ItemTypes.ArmorAndWeapon;
+    private static readonly IReadOnlySet<string> Types = new HashSet<string>([.. ItemTypes.ArmorAndWeapon, .. VendorItems.RecordTypes]);
+
+    public override IReadOnlySet<string> RecordTypes => Types;
 
     protected override IEnumerable<string> EditorIds =>
     [
         .. Weights, .. BySlot.SelectMany(s => new[] { s.Armor, s.Clothing }), .. Jewelry.Select(j => j.Keyword), .. Vendors,
-        .. Kinds.Select(k => k.Keyword), "WeapTypeWarhammer",
+        .. Kinds.Select(k => k.Keyword), "WeapTypeWarhammer", Warmth.Warm, .. VendorItems.EditorIds,
     ];
 
     protected override IEnumerable<(string EditorId, string Reason)> Candidates(IRecordContext record, bool running) => record.Record switch
     {
-        IArmorGetter armor => Armor(armor, (BipedObjectFlag)BipedSlotFlags.Of(record.BipedSlots ?? new HashSet<int>())),
+        IArmorGetter armor =>
+        [
+            .. Armor(armor, (BipedObjectFlag)BipedSlotFlags.Of(record.BipedSlots ?? new HashSet<int>())),
+            .. Warmth.WarmBy(record) is { } reason ? [(Warmth.Warm, reason)] : Array.Empty<(string, string)>(),
+        ],
         IWeaponGetter weapon => Weapon(weapon, record.Name),
-        _ => [],
+        _ => VendorItems.For(record, editorId),
     };
 
     private static IEnumerable<(string EditorId, string Reason)> Armor(IArmorGetter armor, BipedObjectFlag slots)

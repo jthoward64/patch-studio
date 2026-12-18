@@ -211,6 +211,94 @@ public sealed class ExportViewModelTests
         first.Armors.Concat(second.Armors).Select(a => a.FormKey).Order().ShouldBe(armors.Order());
     });
 
+    [Fact]
+    public Task AFolderExportIsKeptByTheProjectThroughUndoAndSavingAndTheNextExportStartsFromIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out")
+        {
+            Folder = game.Tree.Path("mine"),
+            Name = "Mine",
+            AsSpriggit = true,
+            LightPlugins = false,
+        };
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+        session.Project.LastExport.ShouldBeNull();
+
+        await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+        session.Undo();
+        ProjectFolder.Save(game.Tree.Path("Saved"), session.Project);
+        var reopened = SkyrimMo2.Open(game.Write(), ProjectFolder.Load(game.Tree.Path("Saved")).Unwrap().Project);
+        var next = new ExportViewModel(reopened, game.Tree.Path("other"), "Other");
+
+        export.Problems.ShouldBeEmpty();
+        var kept = new ExportSettings(game.Tree.Path("mine"), "Mine", ExportFormat.Spriggit, Zip: false, Split: true, Light: false, SpreadNew: null);
+        session.Project.LastExport.ShouldBe(kept);
+        reopened.Project.LastExport.ShouldBe(kept);
+        (next.Folder, next.Name, next.AsSpriggit, next.Zip, next.SplitPlugins, next.LightPlugins, next.SpreadNew)
+            .ShouldBe((game.Tree.Path("mine"), "Mine", true, false, true, false, null));
+    });
+
+    [Fact]
+    public Task AZipExportNeedsNoFolderAsksWhereToSaveBesideTheFolderAndKeepsTheLastFolder() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var export = new ExportViewModel(session, game.Tree.Path("exports/Out"), "My Patch") { Zip = true, Folder = "" };
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+        var picked = game.Tree.Path("elsewhere/Chosen.zip");
+        string? suggested = null;
+        using var pick = export.PickArchive.RegisterHandler(c =>
+        {
+            suggested = c.Input;
+            c.SetOutput(picked);
+        });
+
+        await Ui.Until(() => canExport, "export to be ready with no folder").ConfigureAwait(true);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+
+        suggested.ShouldBe("My Patch.zip");
+        export.Problems.ShouldBeEmpty();
+        export.Result.ShouldBe(Formats.Format(Formats.ExportDoneArchive, picked));
+        File.Exists(picked).ShouldBeTrue();
+        Directory.EnumerateFileSystemEntries(game.Tree.Path("elsewhere")).Select(Path.GetFileName).ShouldBe(["Chosen.zip"]);
+        session.Project.LastExport.ShouldBe(new ExportSettings("", "My Patch", ExportFormat.Plugin, Zip: true, Split: true, Light: true, SpreadNew: null));
+    });
+
+    [Fact]
+    public Task AZipIsSuggestedBesideTheFolderAndCancellingThePickerWritesAndKeepsNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var export = new ExportViewModel(session, game.Tree.Path("exports/Out"), "My Patch") { Zip = true };
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+        string? suggested = null;
+        using var pick = export.PickArchive.RegisterHandler(c =>
+        {
+            suggested = c.Input;
+            c.SetOutput(null);
+        });
+
+        await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+
+        suggested.ShouldBe(game.Tree.Path("exports/My Patch.zip"));
+        export.Result.ShouldBeNull();
+        Directory.Exists(game.Tree.Path("exports")).ShouldBeFalse();
+        session.Project.LastExport.ShouldBeNull();
+    });
+
     private static Armor Plate(SkyrimMo2 game)
     {
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");

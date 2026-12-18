@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.IO.Compression;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
@@ -26,7 +27,7 @@ public sealed class ForeignFolderExportTests
 
         foreach (var format in new[] { ExportFormat.Plugin, ExportFormat.Spriggit })
         {
-            var result = ExportRun.Write(session, format, folder, "Out", zip: false);
+            var result = ExportRun.Write(session, format, new ExportFolder(folder));
 
             result.Files.ShouldBeEmpty();
             result.Problems.ShouldBe([new ForeignFolder(folder)]);
@@ -44,8 +45,8 @@ public sealed class ForeignFolderExportTests
         var session = Heavy(game);
         var folder = game.Tree.Path("ours");
 
-        var first = session.ExportAs(ExportFormat.Plugin, folder, "Out", zip: false);
-        var second = session.ExportAs(ExportFormat.Plugin, folder, "Out", zip: false);
+        var first = session.ExportAs(ExportFormat.Plugin, folder, "Out");
+        var second = session.ExportAs(ExportFormat.Plugin, folder, "Out");
 
         first.Problems.ShouldBeEmpty();
         second.Problems.ShouldBeEmpty();
@@ -61,16 +62,16 @@ public sealed class ForeignFolderExportTests
         var session = Heavy(game);
         var folder = game.Tree.Path("ours");
         session.Retype([Project.FirstLayer], "skypatcher");
-        var config = session.ExportAs(ExportFormat.Plugin, folder, "Out", zip: false);
+        var config = session.ExportAs(ExportFormat.Plugin, folder, "Out");
         config.Problems.ShouldBeEmpty();
         var framework = config.Files.Single(f => f != "meta.ini");
         game.Tree.File("ours/Out.esp", "their plugin");
         game.Tree.File("ours/notes.txt", "their notes");
 
         session.Retype([Project.FirstLayer], EspWriter.Id);
-        var plugin = session.ExportAs(ExportFormat.Plugin, folder, "Out", zip: false);
+        var plugin = session.ExportAs(ExportFormat.Plugin, folder, "Out");
         session.Retype([Project.FirstLayer], "skypatcher");
-        var again = session.ExportAs(ExportFormat.Plugin, folder, "Out", zip: false);
+        var again = session.ExportAs(ExportFormat.Plugin, folder, "Out");
 
         plugin.Problems.ShouldBe([new NotOurs("Out.esp")]);
         plugin.Files.ShouldNotContain("Out.esp");
@@ -84,26 +85,28 @@ public sealed class ForeignFolderExportTests
     }
 
     [Fact]
-    public void AZipNoExportWroteIsLeftAndRefusedWhileOneAnExportWroteIsReplacedBesideTheFolderExportsFiles()
+    public void AnArchiveGoesWhereItWasPickedReplacingTheFileThereAndMarksNoFolder()
     {
         using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
         var session = Heavy(game);
-        game.Tree.File("theirs/Out.zip", "their archive");
+        game.Tree.File("theirs/notes.txt", "their notes");
+        game.Tree.File("theirs/Picked.zip", "their archive");
         var theirs = game.Tree.Path("theirs");
         var ours = game.Tree.Path("ours");
+        session.ExportAs(ExportFormat.Plugin, ours, "Out").Problems.ShouldBeEmpty();
 
-        var refused = session.ExportAs(ExportFormat.Plugin, theirs, "Out", zip: true);
-        session.ExportAs(ExportFormat.Plugin, ours, "Out", zip: false).Problems.ShouldBeEmpty();
-        var first = session.ExportAs(ExportFormat.Plugin, ours, "Out", zip: true);
-        var second = session.ExportAs(ExportFormat.Plugin, ours, "Out", zip: true);
+        var into = ExportRun.Write(session, ExportFormat.Plugin, new ExportArchive(Path.Combine(theirs, "Picked.zip")));
+        var beside = ExportRun.Write(session, ExportFormat.Plugin, new ExportArchive(Path.Combine(ours, "Out.zip")));
 
-        refused.Problems.ShouldBe([new NotOurs("Out.zip")]);
-        refused.Files.ShouldBeEmpty();
-        File.ReadAllText(Path.Combine(theirs, "Out.zip")).ShouldBe("their archive");
-        (first.Problems.Count, second.Problems.Count).ShouldBe((0, 0));
-        second.Files.ShouldBe(["Out.zip"]);
-        ExportedMods.Listed(ours).ShouldBe(["Out.esp", "Out.zip"], ignoreOrder: true);
-        File.Exists(Path.Combine(ours, "Out.esp")).ShouldBeTrue();
+        (into.Problems.Count, beside.Problems.Count).ShouldBe((0, 0));
+        into.Files.ShouldBe(["Picked.zip"]);
+        using (var archive = ZipFile.OpenRead(Path.Combine(theirs, "Picked.zip")))
+        {
+            archive.Entries.Select(e => e.FullName).ShouldBe(["Out.esp", "meta.ini", ExportedMods.Marker]);
+        }
+        Directory.EnumerateFileSystemEntries(theirs).Select(Path.GetFileName).ShouldBe(["notes.txt", "Picked.zip"], ignoreOrder: true);
+        ExportedMods.Listed(ours).ShouldBe(["Out.esp"]);
+        File.Exists(Path.Combine(ours, "Out.zip")).ShouldBeTrue();
     }
 
     // an armor made heavy

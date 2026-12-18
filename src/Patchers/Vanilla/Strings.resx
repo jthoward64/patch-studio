@@ -159,6 +159,27 @@
   <data name="ReasonStaff" xml:space="preserve">
     <value>Staff</value>
   </data>
+  <data name="ReasonScroll" xml:space="preserve">
+    <value>Scroll</value>
+  </data>
+  <data name="ReasonFood" xml:space="preserve">
+    <value>Marked as food</value>
+  </data>
+  <data name="ReasonPoison" xml:space="preserve">
+    <value>Marked as poison</value>
+  </data>
+  <data name="ReasonPotion" xml:space="preserve">
+    <value>Neither food nor poison</value>
+  </data>
+  <data name="ReasonKey" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="ReasonSoulGem" xml:space="preserve">
+    <value>Soul gem</value>
+  </data>
+  <data name="ReasonTeachesSpell" xml:space="preserve">
+    <value>Teaches a spell</value>
+  </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Weapon</value>
   </data>
@@ -169,7 +190,7 @@
     <value>Suggested vanilla keywords</value>
   </data>
   <data name="RecipeSkyrimDescription" xml:space="preserve">
-    <value>Weight class, slot, weapon type and vendor keywords from item data and name</value>
+    <value>Weight class, slot, weapon type, vendor and Warm keywords from item data and name</value>
   </data>
   <data name="HelpCraftedAt" xml:space="preserve">
     <value>Workbench keyword for the recipe. The recipe is listed only at workbenches with this keyword.</value>
@@ -287,5 +308,23 @@
   </data>
   <data name="MaterialDescription" xml:space="preserve">
     <value>Material keywords from armor and weapon names</value>
+  </data>
+  <data name="ReasonWarmMaterial" xml:space="preserve">
+    <value>{0} is a warm material</value>
+  </data>
+  <data name="ReasonHooded" xml:space="preserve">
+    <value>Hooded</value>
+  </data>
+  <data name="ReasonBodyArmor" xml:space="preserve">
+    <value>body armor</value>
+  </data>
+  <data name="RegionArms" xml:space="preserve">
+    <value>arms</value>
+  </data>
+  <data name="MeshShapeName" xml:space="preserve">
+    <value>Cold Armor</value>
+  </data>
+  <data name="MeshShapeDescription" xml:space="preserve">
+    <value>Cold on body armor that leaves the arms bare</value>
   </data>
 </root>

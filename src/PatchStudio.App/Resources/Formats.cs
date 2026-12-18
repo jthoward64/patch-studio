@@ -139,6 +139,7 @@ internal static class Formats
     public static readonly CompositeFormat RecordsSameMeshesAs = CompositeFormat.Parse(Strings.RecordsSameMeshesAs);
     public static readonly CompositeFormat RecordsSameMeshesAsMany = CompositeFormat.Parse(Strings.RecordsSameMeshesAsMany);
     public static readonly CompositeFormat ChipFinding = CompositeFormat.Parse(Strings.ChipFinding);
+    public static readonly CompositeFormat RecordsMeasured = CompositeFormat.Parse(Strings.RecordsMeasured);
     public static readonly CompositeFormat ChipFailed = CompositeFormat.Parse(Strings.ChipFailed);
     public static readonly CompositeFormat ChipOffersFailed = CompositeFormat.Parse(Strings.ChipOffersFailed);
     public static readonly CompositeFormat ChipValuesOr = CompositeFormat.Parse(Strings.ChipValuesOr);
@@ -179,6 +180,7 @@ internal static class Formats
     public static readonly CompositeFormat ExportPlanNotes = CompositeFormat.Parse(Strings.ExportPlanNotes);
     public static readonly CompositeFormat ExportUnexpressed = CompositeFormat.Parse(Strings.ExportUnexpressed);
     public static readonly CompositeFormat ExportDone = CompositeFormat.Parse(Strings.ExportDone);
+    public static readonly CompositeFormat ExportDoneArchive = CompositeFormat.Parse(Strings.ExportDoneArchive);
     public static readonly CompositeFormat ExportFailed = CompositeFormat.Parse(Strings.ExportFailed);
     public static readonly CompositeFormat ProblemNotWritable = CompositeFormat.Parse(Strings.ProblemNotWritable);
     public static readonly CompositeFormat ProblemNotInDataFolder = CompositeFormat.Parse(Strings.ProblemNotInDataFolder);

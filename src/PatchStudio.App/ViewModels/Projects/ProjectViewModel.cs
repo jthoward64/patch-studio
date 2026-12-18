@@ -162,7 +162,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, ToolVersion = VersionOf }, working));
             var queries = new ProjectQueries(Open);
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
-            Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters, canAct, filters)
+            Records = new RecordListViewModel(queries.ReadAsync, queries.ListedAsync, SlotNames.For(game), BipedSlotGroups.For(game), queries.StacksAsync, step => Act.Run(step), queries.Filters(options.MeshShape), canAct, filters)
             {
                 Clears = records => Session is { } open ? ProjectEdits.Clear(open.Project, open.LayerOrder, records) : null,
             };
@@ -743,9 +743,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             Observable.FromEventPattern(h => session.Rebuilt += h, h => session.Rebuilt -= h)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(_ => Rebuilt(session)),
-            Observable.FromEventPattern(h => session.Placed += h, h => session.Placed -= h)
+            Observable.FromEventPattern(h => session.Kept += h, h => session.Kept -= h)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(_ => Placed(session)));
+                .Subscribe(_ => KeptOutsideUndo(session)));
     }
 
     // a run of Recipes reads records alone
@@ -1126,7 +1126,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Records?.Reveal(kind, created);
     }
 
-    private void Placed(ProjectSession session)
+    private void KeptOutsideUndo(ProjectSession session)
     {
         if (!_disposed && Session == session)
         {

@@ -41,7 +41,9 @@ internal static class SkyrimFamilies
         new(Strings.CategoryVendor, "VendorItem", new HashSet<string> { "Ingestible" }, "Vendor", new HashSet<string> { "VendorItemPotion", "VendorItemPoison" }),
         new(Strings.CategoryVendor, "VendorItem", new HashSet<string> { "Ingredient" }, "Vendor", new HashSet<string> { "VendorItemIngredient" }),
         new(Strings.CategoryVendor, "VendorItem", new HashSet<string> { "Book", "Scroll" }, "Vendor",
-            new HashSet<string> { "VendorItemBook", "VendorItemSpellTome", "VendorItemRecipe", "VendorItemScroll" }),
+            new HashSet<string> { "VendorItemSpellTome", "VendorItemRecipe", "VendorItemScroll" }),
+        // the game keeps it beside a book's narrower one
+        new(Strings.CategoryVendor, "VendorItem", new HashSet<string> { "Book", "Scroll" }, Only: new HashSet<string> { "VendorItemBook" }),
         new(Strings.CategoryVendor, "VendorItem", new HashSet<string> { "SoulGem" }, "Vendor", new HashSet<string> { "VendorItemSoulGem" }),
         new(Strings.CategoryVendor, "VendorItem", new HashSet<string> { "Key" }, "Vendor", new HashSet<string> { "VendorItemKey" }),
         new(Strings.CategoryVendor, "VendorItem", new HashSet<string> { "MiscItem", "Light" }, "Vendor"),

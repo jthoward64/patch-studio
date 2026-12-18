@@ -231,7 +231,7 @@ public sealed class MeshShapeValuesTests
             var read = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             MeshShapeAssets.Check(
                 session, [.. ModelAssets.Worn(session, record).Where(f => f.Sex == Female)],
-                NakedBody.Of(session, [.. ModelAssets.Naked(session, record).Where(f => f.Sex == Female)]), new TextureAlphas(session), Front, read);
+                NakedBody.Of(session, [.. ModelAssets.Naked(session, record).Where(f => f.Sex == Female)]), null, new TextureAlphas(session), Front, read);
             return [.. read.Select(p => session.Modlist.Data.Stamp(p) is var (from, stamp) ? (p, from, stamp) : (p, "", null))];
         }
 

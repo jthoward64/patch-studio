@@ -8,10 +8,10 @@ namespace PatchStudio.Tests.Support;
 
 public static class Exports
 {
-    /// <summary>The project renamed, which names the files each target writes, then exported.</summary>
-    public static ExportResult ExportAs(this ProjectSession session, ExportFormat format, string folder, string name, bool zip = false, PluginLayout? layout = null)
+    /// <summary>The project renamed, which names the files each target writes, then exported to the folder.</summary>
+    public static ExportResult ExportAs(this ProjectSession session, ExportFormat format, string folder, string name, PluginLayout? layout = null)
     {
         session.Rename(name);
-        return ExportRun.Write(session, format, folder, name, zip, layout);
+        return ExportRun.Write(session, format, new ExportFolder(folder), layout);
     }
 }

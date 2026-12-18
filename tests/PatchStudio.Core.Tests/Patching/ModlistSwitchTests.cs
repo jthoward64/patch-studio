@@ -199,7 +199,7 @@ public sealed class ModlistSwitchTests
         Should.Throw<InvalidOperationException>(() => session.Do([Named(Hat, "Too late")]));
         Should.Throw<InvalidOperationException>(() => session.Undo());
         var placed = 0;
-        ready.Next.Placed += (_, _) => placed++;
+        ready.Next.Kept += (_, _) => placed++;
         session.Keep(IdRegistry.Empty with { Records = new Dictionary<uint, PartId> { [0x800] = new(0, 0x801) } });
         (placed, ready.Next.Project.Ids.Records[0x800]).ShouldBe((1, new PartId(0, 0x801)));
         ready.Next.Undo();

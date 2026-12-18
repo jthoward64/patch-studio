@@ -375,9 +375,6 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>匯出失敗：{0}</value>
   </data>
-  <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>Spriggit 文字(_S)</value>
-  </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>遊戲中由 {0}、{1} 賦予</value>
   </data>
@@ -1530,9 +1527,6 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>面板(_P)</value>
   </data>
-  <data name="ExportZip" xml:space="preserve">
-    <value>單一 .zip 封存檔(_Z)</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>預覽輸出(_R)</value>
   </data>
@@ -1547,9 +1541,6 @@
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>這是 mod 管理器的 mod 資料夾。請選擇其中的某個 mod 資料夾。</value>
-  </data>
-  <data name="ExportModFolderZip" xml:space="preserve">
-    <value>mod 管理器不會從 mod 資料夾中的 .zip 讀取 mod。請改為匯出散裝檔案。</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>設定(_S)</value>
@@ -4431,9 +4422,6 @@
   <data name="SynthesisSettingsBad" xml:space="preserve">
     <value>無法讀取這些設定：{0}</value>
   </data>
-  <data name="SynthesisSettingsJson" xml:space="preserve">
-    <value>以 JSON 編輯(_J)</value>
-  </data>
   <data name="SynthesisSettingsReset" xml:space="preserve">
     <value>恢復預設值(_D)</value>
   </data>
@@ -5543,5 +5531,44 @@
   </data>
   <data name="ModelWeight" xml:space="preserve">
     <value>重量 {0}</value>
+  </data>
+  <data name="RecordsMeasured" xml:space="preserve">
+    <value>已檢查 {0} / {1}</value>
+  </data>
+  <data name="ChipPoorFit" xml:space="preserve">
+    <value>不合身</value>
+  </data>
+  <data name="ChipPoorFitTip" xml:space="preserve">
+    <value>身體會穿透顯露的護甲。僅在選取時檢查，因此首次較慢。</value>
+  </data>
+  <data name="ExportDoneArchive" xml:space="preserve">
+    <value>已寫出 {0}</value>
+  </data>
+  <data name="ExportZipType" xml:space="preserve">
+    <value>ZIP 壓縮檔</value>
+  </data>
+  <data name="ExportAs" xml:space="preserve">
+    <value>匯出為</value>
+  </data>
+  <data name="ExportAsFolder" xml:space="preserve">
+    <value>資料夾(_O)</value>
+  </data>
+  <data name="ExportAsZip" xml:space="preserve">
+    <value>Zip(_Z)</value>
+  </data>
+  <data name="ExportFormat" xml:space="preserve">
+    <value>格式</value>
+  </data>
+  <data name="ExportFormatPlugin" xml:space="preserve">
+    <value>plugin(_P)</value>
+  </data>
+  <data name="ExportFormatSpriggit" xml:space="preserve">
+    <value>Spriggit 文字(_S)</value>
+  </data>
+  <data name="SynthesisSettingsForm" xml:space="preserve">
+    <value>表單(_F)</value>
+  </data>
+  <data name="SynthesisSettingsJsonView" xml:space="preserve">
+    <value>JSON(_J)</value>
   </data>
 </root>

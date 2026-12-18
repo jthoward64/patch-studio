@@ -48,7 +48,7 @@ public sealed class DsdEndToEndTests
         ProjectFolder.Save(path, session.Project);
         var reopened = SkyrimMo2.Open(game.Write(), ProjectFolder.Load(path).Unwrap().Project);
         reopened.Replay.All.Select(e => e.Edit).ShouldBe([new Edit(lever.FormKey, shown), new Edit(sword.FormKey, new SetName("Blade"))], ignoreOrder: true);
-        var result = reopened.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = reopened.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         result.Problems.ShouldAllBe(p => p is RuleRecordByRecord && ((RuleRecordByRecord)p).Reason == RuleSplitReason.WriterCannotWrite);
         result.Files.ShouldBe(["SKSE/Plugins/DynamicStringDistributor/overwrite/Out.json", "meta.ini"]);

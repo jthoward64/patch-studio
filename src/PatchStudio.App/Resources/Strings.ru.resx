@@ -372,9 +372,6 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>Не удалось экспортировать: {0}</value>
   </data>
-  <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>_Как текст Spriggit</value>
-  </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Даётся в игре: {0}, {1}</value>
   </data>
@@ -1524,9 +1521,6 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>_Панели</value>
   </data>
-  <data name="ExportZip" xml:space="preserve">
-    <value>Одним _архивом .zip</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>Предпросмотр _вывода</value>
   </data>
@@ -1541,9 +1535,6 @@
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>Это папка модов менеджера модов. Выберите папку мода внутри неё.</value>
-  </data>
-  <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Менеджеры модов не читают mod из .zip в его папке. Экспортируйте отдельные файлы.</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>_Настройки</value>
@@ -4431,9 +4422,6 @@
   <data name="SynthesisSettingsBad" xml:space="preserve">
     <value>Эти настройки не читаются: {0}</value>
   </data>
-  <data name="SynthesisSettingsJson" xml:space="preserve">
-    <value>Править как _JSON</value>
-  </data>
   <data name="SynthesisSettingsReset" xml:space="preserve">
     <value>С_бросить</value>
   </data>
@@ -5543,5 +5531,44 @@
   </data>
   <data name="ModelWeight" xml:space="preserve">
     <value>Вес {0}</value>
+  </data>
+  <data name="RecordsMeasured" xml:space="preserve">
+    <value>Проверено: {0} из {1}</value>
+  </data>
+  <data name="ChipPoorFit" xml:space="preserve">
+    <value>Плохая посадка</value>
+  </data>
+  <data name="ChipPoorFitTip" xml:space="preserve">
+    <value>Броня, сквозь которую видно тело. Проверяется только при выборе, поэтому в первый раз медленно.</value>
+  </data>
+  <data name="ExportDoneArchive" xml:space="preserve">
+    <value>Записано: {0}</value>
+  </data>
+  <data name="ExportZipType" xml:space="preserve">
+    <value>ZIP-архив</value>
+  </data>
+  <data name="ExportAs" xml:space="preserve">
+    <value>Экспорт как</value>
+  </data>
+  <data name="ExportAsFolder" xml:space="preserve">
+    <value>_Папка</value>
+  </data>
+  <data name="ExportAsZip" xml:space="preserve">
+    <value>_Zip</value>
+  </data>
+  <data name="ExportFormat" xml:space="preserve">
+    <value>Формат</value>
+  </data>
+  <data name="ExportFormatPlugin" xml:space="preserve">
+    <value>_plugin</value>
+  </data>
+  <data name="ExportFormatSpriggit" xml:space="preserve">
+    <value>_Текст Spriggit</value>
+  </data>
+  <data name="SynthesisSettingsForm" xml:space="preserve">
+    <value>_Форма</value>
+  </data>
+  <data name="SynthesisSettingsJsonView" xml:space="preserve">
+    <value>_JSON</value>
   </data>
 </root>

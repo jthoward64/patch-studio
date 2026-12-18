@@ -346,7 +346,7 @@ public sealed class FrameworkLayerTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var first = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n"), Project.New("Armor Patch", null), []);
         first.Do([new AddRule(new Edit(hood.FormKey, new SetName("Cowl")))]).Problems.ShouldBeEmpty();
-        first.ExportAs(ExportFormat.Plugin, tree.Path($"{mods}/Out"), "Armor Patch", zip: false).Problems.ShouldBeEmpty();
+        first.ExportAs(ExportFormat.Plugin, tree.Path($"{mods}/Out"), "Armor Patch").Problems.ShouldBeEmpty();
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n*Armor Patch.esp\n");
 
         var again = ProjectSession.Open(TestAmethyst.Profile(tree, "+Base\n+Out\n"), first.Project, []);

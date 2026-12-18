@@ -123,7 +123,7 @@ public sealed class SakrMeshShapeTests
 
         var replay = session.Do(RecipeRuns.Actions([session.RunRecipes(
             [ListedRecord.Of(session, bikini)], new SuggestionAsk([session.Patchers.FindRecipe("sakr:mesh-shape")!], Running: true), TestContext.Current.CancellationToken)]));
-        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
 
         replay.Problems.ShouldBeEmpty();
         replay.Traits[bikini].Keys.ShouldContain("sakr:sakr_kwd_braBikini");
@@ -147,7 +147,7 @@ public sealed class SakrMeshShapeTests
 
         var run = session.RunRecipes([ListedRecord.Of(session, bikini)], ask, TestContext.Current.CancellationToken);
         var replay = session.Do(RecipeRuns.Actions([run]));
-        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
 
         replay.Problems.ShouldBeEmpty();
         replay.Traits[bikini].Keys.ShouldContain("sakr:sakr_kwd_braBikini");

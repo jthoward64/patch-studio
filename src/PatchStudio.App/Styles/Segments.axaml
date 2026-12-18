@@ -9,17 +9,22 @@ SPDX-License-Identifier: GPL-3.0-only
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Margin" Value="0,0,-1,2" />
   </Style>
-  <Style Selector="ItemsControl.segments > ContentPresenter:nth-child(1) ToggleButton">
+  <Style Selector="ItemsControl.segments > ContentPresenter:nth-child(1) ToggleButton, ItemsControl.segments > ToggleButton:nth-child(1)">
     <Setter Property="CornerRadius" Value="3,0,0,3" />
   </Style>
   <!-- the last keeps inside the strip, or its rounded end is clipped -->
-  <Style Selector="ItemsControl.segments > ContentPresenter:nth-last-child(1) ToggleButton">
+  <Style Selector="ItemsControl.segments > ContentPresenter:nth-last-child(1) ToggleButton, ItemsControl.segments > ToggleButton:nth-last-child(1)">
     <Setter Property="CornerRadius" Value="0,3,3,0" />
     <Setter Property="Margin" Value="0,0,0,2" />
   </Style>
-  <Style Selector="ItemsControl.segments > ContentPresenter:nth-child(1):nth-last-child(1) ToggleButton">
+  <Style Selector="ItemsControl.segments > ContentPresenter:nth-child(1):nth-last-child(1) ToggleButton, ItemsControl.segments > ToggleButton:nth-child(1):nth-last-child(1)">
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Margin" Value="0,0,0,2" />
+  </Style>
+  <!-- a SegmentedSwitch's segments fill their equal cells -->
+  <Style Selector="ItemsControl.segments > ToggleButton">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
   <!-- a choice some of the selected records have and others do not: outlined, not pressed -->
   <Style Selector="ToggleButton.partial">

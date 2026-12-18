@@ -375,9 +375,6 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>エクスポートに失敗しました：{0}</value>
   </data>
-  <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>Spriggitテキスト(_S)</value>
-  </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>ゲーム内で{0}、{1}により付与</value>
   </data>
@@ -1530,9 +1527,6 @@
   <data name="MenuPanels" xml:space="preserve">
     <value>パネル(_P)</value>
   </data>
-  <data name="ExportZip" xml:space="preserve">
-    <value>1つの.zipアーカイブ(_Z)</value>
-  </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>出力のプレビュー(_R)</value>
   </data>
@@ -1547,9 +1541,6 @@
   </data>
   <data name="ExportModsRoot" xml:space="preserve">
     <value>これはModマネージャーのmodフォルダーです。その中のmodフォルダーを選択してください。</value>
-  </data>
-  <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Modマネージャーはフォルダー内の.zipからmodを読み込みません。代わりにばらのファイルとしてエクスポートしてください。</value>
   </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>設定(_S)</value>
@@ -4431,9 +4422,6 @@
   <data name="SynthesisSettingsBad" xml:space="preserve">
     <value>この設定を読めません: {0}</value>
   </data>
-  <data name="SynthesisSettingsJson" xml:space="preserve">
-    <value>JSON として編集(_J)</value>
-  </data>
   <data name="SynthesisSettingsReset" xml:space="preserve">
     <value>既定値に戻す(_D)</value>
   </data>
@@ -5543,5 +5531,44 @@
   </data>
   <data name="ModelWeight" xml:space="preserve">
     <value>ウェイト {0}</value>
+  </data>
+  <data name="RecordsMeasured" xml:space="preserve">
+    <value>{1}件中{0}件を確認済み</value>
+  </data>
+  <data name="ChipPoorFit" xml:space="preserve">
+    <value>フィット不良</value>
+  </data>
+  <data name="ChipPoorFitTip" xml:space="preserve">
+    <value>体が突き抜けて見えるアーマー。選択したときだけ調べるため、初回は時間がかかります。</value>
+  </data>
+  <data name="ExportDoneArchive" xml:space="preserve">
+    <value>{0}を書き出しました</value>
+  </data>
+  <data name="ExportZipType" xml:space="preserve">
+    <value>ZIPアーカイブ</value>
+  </data>
+  <data name="ExportAs" xml:space="preserve">
+    <value>エクスポート方法</value>
+  </data>
+  <data name="ExportAsFolder" xml:space="preserve">
+    <value>フォルダー(_O)</value>
+  </data>
+  <data name="ExportAsZip" xml:space="preserve">
+    <value>Zip(_Z)</value>
+  </data>
+  <data name="ExportFormat" xml:space="preserve">
+    <value>形式</value>
+  </data>
+  <data name="ExportFormatPlugin" xml:space="preserve">
+    <value>plugin(_P)</value>
+  </data>
+  <data name="ExportFormatSpriggit" xml:space="preserve">
+    <value>Spriggitテキスト(_S)</value>
+  </data>
+  <data name="SynthesisSettingsForm" xml:space="preserve">
+    <value>フォーム(_F)</value>
+  </data>
+  <data name="SynthesisSettingsJsonView" xml:space="preserve">
+    <value>JSON(_J)</value>
   </data>
 </root>

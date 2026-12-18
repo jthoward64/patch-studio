@@ -11,9 +11,10 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 /// <param name="tip">More about it.</param>
 /// <param name="terms">As <see cref="FilterOffer"/> takes it.</param>
 /// <param name="section">As <see cref="FilterOffer"/> takes it.</param>
+/// <param name="counted">As <see cref="FilterOffer"/> takes it.</param>
 internal sealed class RecordOffer(
-    FilterKind kind, string name, object key, IRowTest test, string? tip = null, IReadOnlyList<string>? terms = null, string? section = null)
-    : FilterOffer(kind, name, key, tip, terms, section)
+    FilterKind kind, string name, object key, IRowTest test, string? tip = null, IReadOnlyList<string>? terms = null, string? section = null, bool counted = true)
+    : FilterOffer(kind, name, key, tip, terms, section, counted)
 {
     public IRowTest Test => test;
 

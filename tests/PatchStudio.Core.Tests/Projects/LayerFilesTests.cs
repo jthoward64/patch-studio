@@ -183,7 +183,7 @@ public sealed class LayerFilesTests
         broken.Problems.ShouldBe([new LayerFileChanged("b.ini")]);
         broken.Complete.ShouldBeFalse();
         Text(out_, "meshes/a.nif").ShouldBe("aaaa");
-        var elsewhere = session.ExportAs(ExportFormat.Plugin, tree.Path("zip"), "Out", zip: true);
+        var elsewhere = ExportRun.Write(session, ExportFormat.Plugin, new ExportArchive(tree.Path("zip/Out.zip")));
         elsewhere.Problems.ShouldBe([new LayerFileGone("meshes/a.nif"), new LayerFileChanged("b.ini")], ignoreOrder: true);
         using var zip = ZipFile.OpenRead(tree.Path("zip/Out.zip"));
         zip.Entries.Select(e => e.FullName).ShouldBe(["c.ini", "meta.ini", ExportedMods.Marker], ignoreOrder: true);

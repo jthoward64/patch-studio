@@ -79,7 +79,7 @@ public sealed class ModlistChangesTests
         session.Modlist.OpenFile("meshes/a.nif")!.Dispose();
         session.Generate("files", RunFiles.Step(RunFiles.Made(session.LayerRoot, ("meshes/a.nif", "made"), ("textures/b.dds", "made"))));
 
-        ExportRun.Write(session, ExportFormat.Plugin, tree.Path($"{Mods}/Out"), "Out", zip: false).Problems.ShouldBeEmpty();
+        ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(tree.Path($"{Mods}/Out"))).Problems.ShouldBeEmpty();
         session.ChangesIn(TestAmethyst.Profile(tree, "+Out\n" + Order)).Any.ShouldBeFalse();
 
         tree.File($"{Mods}/Extra/meshes/a.nif", "written since");

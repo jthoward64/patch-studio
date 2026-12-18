@@ -180,4 +180,19 @@
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} supprime des records de ses masters ({1}). Un record supprimé qu'un autre plugin utilise encore peut casser le jeu ; nettoyer le plugin dans xEdit restaure et désactive ceux placés.</value>
   </data>
+  <data name="CheckArchivesName" xml:space="preserve">
+    <value>Archives</value>
+  </data>
+  <data name="CheckArchivesDescription" xml:space="preserve">
+    <value>Archives du dossier de données que le jeu ne charge pas, car aucun plugin actif ne porte leur nom et aucun INI ne les liste</value>
+  </data>
+  <data name="CheckArchivesOk" xml:space="preserve">
+    <value>{0} archives se chargent, et toutes celles du dossier de données en font partie.</value>
+  </data>
+  <data name="CheckArchivesFound" xml:space="preserve">
+    <value>{0} archives se chargent ; certaines du dossier de données non.</value>
+  </data>
+  <data name="ArchiveNotLoaded" xml:space="preserve">
+    <value>{0} n'est pas chargée : aucun plugin actif ne porte son nom et aucun INI ne la liste, donc le jeu ne lit jamais ses fichiers.</value>
+  </data>
 </root>

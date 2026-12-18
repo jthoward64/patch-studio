@@ -7,6 +7,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.MeshShape;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Archives;
 using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Records;
 
@@ -144,6 +145,8 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyList<NewForms> NewForms() => _walk.Value.NewForms;
 
     public IReadOnlyList<DeletedRecord> DeletedRecords() => _walk.Value.Deleted;
+
+    public ArchiveListing Archives => field ??= ArchiveFiles.Of(Data);
 
     public IReadOnlyList<ListedPlugin> Plugins => field ??= [.. Data.LoadOrder.Plugins.Select(p => new ListedPlugin(p.ModKey, p.Enabled, p.Header, p.Problem, p.Master))];
 

@@ -180,4 +180,19 @@
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} 删除了其 master 中的 record：{1} 个。仍被其他 plugin 使用的已删除 record 可能破坏游戏；在 xEdit 中清理该 plugin 会恢复并禁用已放置的 record。</value>
   </data>
+  <data name="CheckArchivesName" xml:space="preserve">
+    <value>存档</value>
+  </data>
+  <data name="CheckArchivesDescription" xml:space="preserve">
+    <value>数据文件夹中游戏不会加载的存档：没有同名的活动 plugin，也没有 INI 列出它们</value>
+  </data>
+  <data name="CheckArchivesOk" xml:space="preserve">
+    <value>加载了 {0} 个存档，数据文件夹中的每个存档都在其中。</value>
+  </data>
+  <data name="CheckArchivesFound" xml:space="preserve">
+    <value>加载了 {0} 个存档；数据文件夹中有些未加载。</value>
+  </data>
+  <data name="ArchiveNotLoaded" xml:space="preserve">
+    <value>{0} 未加载：没有同名的活动 plugin，也没有 INI 列出它，因此游戏从不读取其中的文件。</value>
+  </data>
 </root>

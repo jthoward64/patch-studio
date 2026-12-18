@@ -22,6 +22,9 @@ public interface IModlistContext
     /// <summary>Every plugin the load order lists, in its order, enabled or not, each with its masters and why it cannot load if it cannot.</summary>
     IReadOnlyList<ListedPlugin> Plugins => [];
 
+    /// <summary>The archives in the data folder, loaded and not.</summary>
+    ArchiveListing Archives => new([], []);
+
     /// <summary>Every link of the load order's winning records to a form no active plugin gives, by record and then form; reads every plugin's
     /// records, so it is slow the first time on a modlist.</summary>
     IReadOnlyList<UnresolvedLink> UnresolvedLinks() => [];

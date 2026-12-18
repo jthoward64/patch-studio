@@ -180,4 +180,19 @@
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} löscht Records seiner Master ({1}). Ein gelöschter Record, den ein anderes Plugin noch nutzt, kann das Spiel stören; das Bereinigen des Plugins in xEdit stellt platzierte wieder her und deaktiviert sie.</value>
   </data>
+  <data name="CheckArchivesName" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="CheckArchivesDescription" xml:space="preserve">
+    <value>Archive im Datenordner, die das Spiel nicht lädt, weil kein aktives Plugin nach ihnen benannt ist und keine INI sie auflistet</value>
+  </data>
+  <data name="CheckArchivesOk" xml:space="preserve">
+    <value>{0} Archive werden geladen, und jedes Archiv im Datenordner gehört dazu.</value>
+  </data>
+  <data name="CheckArchivesFound" xml:space="preserve">
+    <value>{0} Archive werden geladen; einige im Datenordner nicht.</value>
+  </data>
+  <data name="ArchiveNotLoaded" xml:space="preserve">
+    <value>{0} wird nicht geladen: Kein aktives Plugin ist danach benannt und keine INI listet es, daher liest das Spiel seine Dateien nie.</value>
+  </data>
 </root>

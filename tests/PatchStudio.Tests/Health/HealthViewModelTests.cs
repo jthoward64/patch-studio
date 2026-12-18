@@ -113,7 +113,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:light", "health:links", "health:dirty", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:light", "health:links", "health:dirty", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -215,6 +215,22 @@ public sealed class HealthViewModelTests
         (Dirty()!.Glyph, row.Finding.Code, row.SubjectList).ShouldBe(("⚠", "DeletedRecords", $"Patch.esp\n{plain.FormKey}"));
         row.Text.ShouldStartWith("Patch.esp deletes records of its masters (1).", Case.Sensitive);
         row.Finding.Subjects.ShouldContain(new RecordSubject(plain.FormKey, "Armor"));
+    });
+
+    [Fact]
+    public Task AnArchiveNamedAfterNoActivePluginIsAWarningNamingIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Plain");
+        game.Files("Orphans", "Orphan.bsa", "not read");
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Archives() => health.Checks.FirstOrDefault(c => c.Name == "health:archives");
+        await Ui.Until(() => Archives()?.Findings.Count == 1, "the archive's finding", () => health.Message ?? "").ConfigureAwait(true);
+
+        (Archives()!.Glyph, Archives()!.Text).ShouldBe(("⚠", "0 archives load; some in the data folder do not."));
+        Archives()!.Findings.Select(f => (f.Finding.Code, f.Text, f.SubjectList)).ShouldBe([
+            ("NoPlugin", "Orphan.bsa is not loaded: no active plugin is named after it and no INI lists it, so the game never reads its files.", "Orphan.bsa")]);
     });
 
     [Fact]

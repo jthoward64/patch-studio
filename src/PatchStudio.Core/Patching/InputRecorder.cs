@@ -38,6 +38,15 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
 
     public override IReadOnlyList<ModKey> LoadOrder => Given(Inner.LoadOrder);
 
+    public override ArchiveListing Archives
+    {
+        get
+        {
+            Read.Listing("", nested: false);
+            return Given(Inner.Archives);
+        }
+    }
+
     public override IReadOnlyList<ListedPlugin> Plugins
     {
         get

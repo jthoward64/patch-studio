@@ -180,4 +180,19 @@
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0}はmasterのrecordを削除しています：{1}個。他のpluginがまだ使う削除済みrecordはゲームを壊すことがあります。xEditでpluginをクリーニングすると、配置されたものは復元されて無効化されます。</value>
   </data>
+  <data name="CheckArchivesName" xml:space="preserve">
+    <value>アーカイブ</value>
+  </data>
+  <data name="CheckArchivesDescription" xml:space="preserve">
+    <value>有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームが読み込まないデータフォルダ内のアーカイブ</value>
+  </data>
+  <data name="CheckArchivesOk" xml:space="preserve">
+    <value>{0}個のアーカイブが読み込まれ、データフォルダ内のアーカイブはすべてその中に含まれます。</value>
+  </data>
+  <data name="CheckArchivesFound" xml:space="preserve">
+    <value>{0}個のアーカイブが読み込まれます。データフォルダ内には読み込まれないものがあります。</value>
+  </data>
+  <data name="ArchiveNotLoaded" xml:space="preserve">
+    <value>{0}は読み込まれません。有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームはそのファイルを読みません。</value>
+  </data>
 </root>

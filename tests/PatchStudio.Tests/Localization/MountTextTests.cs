@@ -14,7 +14,7 @@ public sealed class MountTextTests
     public void EachWayAMountFailsHasItsOwnWordsAndOnlyOneThatCannotBeToldShowsTheSystems()
     {
         MountText.Of(new MountException("inner") { Stopped = true }).ShouldBe(Strings.MountStopped);
-        MountText.Of(new MountException("inner") { NotInstalled = true }).ShouldBe(Strings.MountMissing);
+        MountText.Of(new MountException("inner") { NotInstalled = true }).ShouldBe(OperatingSystem.IsWindows() ? Strings.MountMissingWinFsp : Strings.MountMissing);
         MountText.Of(new MountException("inner")).ShouldContain("inner");
     }
 }

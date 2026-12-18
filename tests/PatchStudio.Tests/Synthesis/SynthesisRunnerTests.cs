@@ -46,7 +46,7 @@ public sealed class SynthesisRunnerTests
             context.Input.IsJson = true;
             context.Input.Text.ShouldContain(seen);
             context.Input.Text = System.Text.RegularExpressions.Regex.Replace(context.Input.Text, "\"Factor\": [0-9.]+", $"\"Factor\": {factor}")
-                .Replace("\"Touch\": \"\"", $"\"Touch\": \"{game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds")}\"", StringComparison.Ordinal);
+                .Replace("\"Touch\": \"\"", $"\"Touch\": \"{game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds").Replace('\\', '/')}\"", StringComparison.Ordinal);
             context.Input.Check().ShouldBeTrue();
             context.SetOutput(true);
         });
@@ -239,7 +239,7 @@ public sealed class SynthesisRunnerTests
         {
             context.Input.IsJson = true;
             context.Input.Text = System.Text.RegularExpressions.Regex.Replace(context.Input.Text, "\"Factor\": [0-9.]+", $"\"Factor\": {factor}")
-                .Replace("\"Touch\": \"\"", $"\"Touch\": \"{game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds")}\"", StringComparison.Ordinal)
+                .Replace("\"Touch\": \"\"", $"\"Touch\": \"{game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds").Replace('\\', '/')}\"", StringComparison.Ordinal)
                 .Replace("\"Delete\": \"\"", "\"Delete\": \"textures/gone.dds\"", StringComparison.Ordinal);
             context.SetOutput(true);
         });
@@ -288,7 +288,7 @@ public sealed class SynthesisRunnerTests
         using var settling = project.AskSynthesisSettings.RegisterHandler(context =>
         {
             context.Input.IsJson = true;
-            context.Input.Text = context.Input.Text.Replace("\"Touch\": \"\"", $"\"Touch\": \"{game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds")}\"", StringComparison.Ordinal)
+            context.Input.Text = context.Input.Text.Replace("\"Touch\": \"\"", $"\"Touch\": \"{game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds").Replace('\\', '/')}\"", StringComparison.Ordinal)
                 .Replace("\"Fail\": false", "\"Fail\": true", StringComparison.Ordinal);
             context.SetOutput(true);
         });

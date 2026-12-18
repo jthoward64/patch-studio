@@ -4,6 +4,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using PatchStudio.ViewModels.Synthesis;
+using PatchStudio.Views.Controls;
 using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Views.Synthesis;
@@ -33,9 +34,9 @@ internal sealed partial class SynthesisSettingsWindow : Window
     // the switch stays on JSON that does not read, which its binding does not see
     private void Switched(object? sender, RoutedEventArgs e)
     {
-        if (sender is CheckBox json && DataContext is SynthesisSettingsViewModel settings)
+        if (sender is SegmentedSwitch json && DataContext is SynthesisSettingsViewModel settings)
         {
-            json.SetCurrentValue(CheckBox.IsCheckedProperty, settings.IsJson);
+            json.SetCurrentValue(SegmentedSwitch.SelectedValueProperty, settings.IsJson);
         }
     }
 

@@ -8,13 +8,13 @@ formats cannot write them.
 
 | Option | What it does |
 | --- | --- |
+| **Export as** | **Folder** for loose files, or **Zip** for one archive, asking where to save it when you click **Export** |
+| **Format** | **Plugin**, or **Spriggit Text** to write the plugin as text files |
 | **Output folder** | where the files are written |
 | **Use Mod Folder** | points the export at a mod of this name in your mod manager |
 | **Name** | the name of the new mod folder |
-| **As Spriggit text** | writes the plugin as text files |
 | **Flag as light plugins** | saves a plugin slot for each plugin small enough |
 | **Split into several plugins** | offered when one plugin would need more masters than the game allows |
-| **Export as .zip archive** | writes one archive instead of loose files, asking where to save it when you click **Export** |
 | **Preview Output** | shows the files which would be written |
 
 If there are more new records than one light plugin can hold, you are asked whether to **Spread across multiple light

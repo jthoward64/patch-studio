@@ -30,6 +30,6 @@ with (once you save it), so the next export starts from the same place.
 
 ## Options
 
-**Export as .zip archive** writes a single file to install or share. The folder and name are hidden while it is on, and
-clicking **Export** asks where to save the archive instead. **Flag as light plugins** saves a plugin slot. **As
-Spriggit text** writes the plugin as text, which is handy if you keep your patch in git.
+Setting **Export as** to **Zip** writes a single file to install or share. The folder and name are hidden while it is
+chosen, and clicking **Export** asks where to save the archive instead. **Flag as light plugins** saves a plugin slot.
+Setting **Format** to **Spriggit Text** writes the plugin as text, which is handy if you keep your patch in git.

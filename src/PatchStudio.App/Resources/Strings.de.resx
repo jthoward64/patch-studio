@@ -351,9 +351,6 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>Export fehlgeschlagen: {0}</value>
   </data>
-  <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>Als Spriggit-_Text</value>
-  </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Im Spiel gegeben von {0}, {1}</value>
   </data>
@@ -1496,9 +1493,6 @@
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>_Panels</value>
-  </data>
-  <data name="ExportZip" xml:space="preserve">
-    <value>Als ein ._zip-Archiv</value>
   </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>Ausgabe-_Vorschau</value>
@@ -4434,9 +4428,6 @@
   <data name="SynthesisSettingsBad" xml:space="preserve">
     <value>Diese Einstellungen lassen sich nicht lesen: {0}</value>
   </data>
-  <data name="SynthesisSettingsJson" xml:space="preserve">
-    <value>Als _JSON bearbeiten</value>
-  </data>
   <data name="SynthesisSettingsReset" xml:space="preserve">
     <value>Auf Stan_dard zurücksetzen</value>
   </data>
@@ -4562,5 +4553,29 @@
   </data>
   <data name="ExportZipType" xml:space="preserve">
     <value>ZIP-Archiv</value>
+  </data>
+  <data name="ExportAs" xml:space="preserve">
+    <value>Exportieren als</value>
+  </data>
+  <data name="ExportAsFolder" xml:space="preserve">
+    <value>_Ordner</value>
+  </data>
+  <data name="ExportAsZip" xml:space="preserve">
+    <value>_Zip</value>
+  </data>
+  <data name="ExportFormat" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="ExportFormatPlugin" xml:space="preserve">
+    <value>_Plugin</value>
+  </data>
+  <data name="ExportFormatSpriggit" xml:space="preserve">
+    <value>_Spriggit-Text</value>
+  </data>
+  <data name="SynthesisSettingsForm" xml:space="preserve">
+    <value>_Formular</value>
+  </data>
+  <data name="SynthesisSettingsJsonView" xml:space="preserve">
+    <value>_JSON</value>
   </data>
 </root>

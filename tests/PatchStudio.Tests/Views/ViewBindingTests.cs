@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -14,6 +15,7 @@ using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Export;
+using PatchStudio.Views.Controls;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Projects;
 using PatchStudio.Views.Traits;
@@ -83,6 +85,35 @@ public sealed class ViewBindingTests
         await Ui.Until(() => export.Plan.CanWrite && export.Plan.Lines.All(l => Shows(window, l)), "the plan on screen").ConfigureAwait(true);
         window.Close();
 
+        errors.Logged.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task TheExportWindowsSwitchesChooseZipAndSpriggitAndAZipHidesTheFolder() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var game = Armory(out var plate);
+        var session = SkyrimMo2.Open(game.Write(), Project.Of([]));
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate])]);
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out");
+        var window = new ExportWindow { ViewModel = export };
+        window.Show();
+        await Ui.Until(() => export.Plan.CanWrite, "the plan").ConfigureAwait(true);
+        Segment Segment(string label) => window.GetVisualDescendants().OfType<Segment>().Single(s => Equals(s.Content, label));
+        var folder = window.GetVisualDescendants().OfType<TextBox>().Single(t => AutomationProperties.GetName(t) == Strings.ExportFolder);
+        folder.IsEffectivelyVisible.ShouldBeTrue();
+
+        Segment(Strings.ExportAsZip).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Segment(Strings.ExportFormatSpriggit).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        (export.Zip, export.AsSpriggit, export.Format).ShouldBe((true, true, Core.Export.ExportFormat.Spriggit));
+        (Segment(Strings.ExportAsZip).IsChecked, Segment(Strings.ExportAsFolder).IsChecked).ShouldBe((true, false));
+        folder.IsEffectivelyVisible.ShouldBeFalse();
+        export.Zip = false;
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        (Segment(Strings.ExportAsFolder).IsChecked, folder.IsEffectivelyVisible).ShouldBe((true, true));
+        window.Close();
         errors.Logged.ShouldBeEmpty();
     });
 

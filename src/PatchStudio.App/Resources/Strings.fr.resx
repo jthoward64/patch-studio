@@ -363,9 +363,6 @@
   <data name="ExportFailed" xml:space="preserve">
     <value>Échec de l'exportation : {0}</value>
   </data>
-  <data name="ExportAsSpriggit" xml:space="preserve">
-    <value>En texte _Spriggit</value>
-  </data>
   <data name="TraitsGivenBy" xml:space="preserve">
     <value>Attribué en jeu par {0}, {1}</value>
   </data>
@@ -1514,9 +1511,6 @@
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>_Panneaux</value>
-  </data>
-  <data name="ExportZip" xml:space="preserve">
-    <value>En une seule archive ._zip</value>
   </data>
   <data name="ExportPreview" xml:space="preserve">
     <value>_Aperçu de la sortie</value>
@@ -4434,9 +4428,6 @@
   <data name="SynthesisSettingsBad" xml:space="preserve">
     <value>Ces réglages ne se lisent pas : {0}</value>
   </data>
-  <data name="SynthesisSettingsJson" xml:space="preserve">
-    <value>Modifier en _JSON</value>
-  </data>
   <data name="SynthesisSettingsReset" xml:space="preserve">
     <value>_Réinitialiser</value>
   </data>
@@ -4562,5 +4553,29 @@
   </data>
   <data name="ExportZipType" xml:space="preserve">
     <value>Archive ZIP</value>
+  </data>
+  <data name="ExportAs" xml:space="preserve">
+    <value>Exporter en</value>
+  </data>
+  <data name="ExportAsFolder" xml:space="preserve">
+    <value>_Dossier</value>
+  </data>
+  <data name="ExportAsZip" xml:space="preserve">
+    <value>_Zip</value>
+  </data>
+  <data name="ExportFormat" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="ExportFormatPlugin" xml:space="preserve">
+    <value>_Plugin</value>
+  </data>
+  <data name="ExportFormatSpriggit" xml:space="preserve">
+    <value>Texte _Spriggit</value>
+  </data>
+  <data name="SynthesisSettingsForm" xml:space="preserve">
+    <value>_Formulaire</value>
+  </data>
+  <data name="SynthesisSettingsJsonView" xml:space="preserve">
+    <value>_JSON</value>
   </data>
 </root>

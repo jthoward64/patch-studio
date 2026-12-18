@@ -125,6 +125,28 @@ public sealed class OutfitTests
     });
 
     [Fact]
+    public Task TheWomenAndMenSwitchAsksForOneSexAtATimeAndFollowsSyncAndWhetherMenAreAsked() => Headless.Run(() =>
+    {
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
+        var window = new Avalonia.Controls.Window { Width = 900, Height = 700, Content = new PatchStudio.Views.Traits.OutfitView { DataContext = outfit } };
+        window.Show();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        PatchStudio.Views.Controls.Segment Segment(string label) =>
+            window.GetVisualDescendants().OfType<PatchStudio.Views.Controls.Segment>().Single(s => Equals(s.Content, label));
+        var (women, men) = (Segment(Strings.OutfitWomen), Segment(Strings.OutfitMen));
+
+        (women.IsChecked, men.IsChecked).ShouldBe((true, false));
+        (women.IsEnabled, men.IsEnabled).ShouldBe((!outfit.Sync, outfit.MenEnabled));
+        outfit.ForMen = true;
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        (women.IsChecked, men.IsChecked).ShouldBe((false, true));
+        women.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        (outfit.ForMen, women.IsChecked, men.IsChecked).ShouldBe((false, true, false));
+        window.Close();
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public void StyleJoinsHarnessAndLeatherToBondageWhileWholeLookAndWealthStandApart()
     {
         using var outfit = new OutfitViewModel(_ => { }, Lookups());

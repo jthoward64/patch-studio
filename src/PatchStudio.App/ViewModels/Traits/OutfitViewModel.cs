@@ -77,7 +77,6 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             if (value != field)
             {
                 this.RaiseAndSetIfChanged(ref field, value);
-                this.RaisePropertyChanged(nameof(ForWomen));
                 Read();
                 Suggest();
             }
@@ -120,12 +119,6 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
 
     public string MenTip => CanMen ? Strings.OutfitMenTip : Strings.OutfitMenNothing;
 
-    /// <summary>Whether women's answers are asked; setting it asks them.</summary>
-    public bool ForWomen
-    {
-        get => !ForMen;
-        set => ForMen = !value;
-    }
 
     /// <summary>Every fact's question, in the order asked; those not asked or not sayable are hidden.</summary>
     public IReadOnlyList<OutfitQuestion> Questions { get; }

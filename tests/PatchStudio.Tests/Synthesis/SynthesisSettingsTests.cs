@@ -155,13 +155,14 @@ public sealed class SynthesisSettingsTests : IDisposable
         settings.Row<SynthesisGroupViewModel>("Extra").IsOpen = false;
         await Ui.Until(() => !Shown<TextBlock>(window).Any(t => t.Text == "Depth"), "the group folded").ConfigureAwait(true);
 
-        var json = Shown<CheckBox>(window).Single(c => Equals(c.Content, Strings.SynthesisSettingsJson));
+        var view = Shown<SegmentedSwitch>(window).Single();
+        var json = Shown<Segment>(window).Single(s => Equals(s.Content, Strings.SynthesisSettingsJsonView));
         window.KeyPressQwerty(PhysicalKey.J, RawInputModifiers.Alt);
-        json.IsChecked.ShouldBe(true);
+        (view.SelectedValue, json.IsChecked).ShouldBe((true, true));
         await Ui.Until(() => Shown<TextBox>(window).Any(t => t.AcceptsReturn), "the JSON").ConfigureAwait(true);
         Shown<TextBox>(window).Single(t => t.AcceptsReturn).Text = "{";
-        window.KeyPressQwerty(PhysicalKey.J, RawInputModifiers.Alt);
-        (json.IsChecked, settings.IsJson).ShouldBe((true, true));
+        window.KeyPressQwerty(PhysicalKey.F, RawInputModifiers.Alt);
+        (view.SelectedValue, json.IsChecked, settings.IsJson).ShouldBe((true, true, true));
         var run = Shown<Button>(window).Single(b => Equals(b.Content, Strings.SynthesisRun));
         run.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Ui.Until(() => Shown<TextBlock>(window).Any(t => t.Text == settings.Error), "why it does not read").ConfigureAwait(true);

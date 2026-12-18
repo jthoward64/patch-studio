@@ -352,7 +352,14 @@ public sealed class OverlayTests : IDisposable
         return Encoding.UTF8.GetString(buffer, 0, file.Read(buffer, 0));
     }
 
-    private List<(string Path, string Text)> Written() => [.. _overlay.Changes().Written.Select(w => (w.Key, File.ReadAllText(w.Value.Real)))];
+    private List<(string Path, string Text)> Written() => [.. _overlay.Changes().Written.Select(w => (w.Key, Shared(w.Value.Real)))];
+
+    // as read while the virtual folder still has it open, which Windows allows only to who shares writing
+    private static string Shared(string path)
+    {
+        using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+        return reader.ReadToEnd();
+    }
 
     private static void Nothing(Overlay overlay)
     {

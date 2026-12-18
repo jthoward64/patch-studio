@@ -122,6 +122,7 @@ public sealed class MountedFolder : IDisposable
         catch (IOException ended)
         {
             _helper.WaitForExit(Patience);
+            Gone();
             lock (_errors)
             {
                 throw new MountException(_errors.Length > 0 ? _errors.ToString().Trim() : "The helper stopped.", ended) { Stopped = true };
@@ -130,6 +131,19 @@ public sealed class MountedFolder : IDisposable
         if (answer != expected)
         {
             throw new MountException(_from.ReadString()) { NotInstalled = answer == Answer.Missing };
+        }
+    }
+
+    // the folder it was mounted on is empty again, also where unmounting takes it away
+    private void Gone()
+    {
+        try
+        {
+            Directory.CreateDirectory(Folder);
+        }
+        catch (IOException)
+        {
+            // still there, its mount on the way out
         }
     }
 
@@ -153,6 +167,7 @@ public sealed class MountedFolder : IDisposable
             _helper.Kill();
             _helper.WaitForExit();
         }
+        Gone();
         _from.Dispose();
         _helper.Dispose();
     }

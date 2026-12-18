@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.VirtualFolder;
-using PatchStudio.VirtualFolder.Helper.Fuse;
+using PatchStudio.VirtualFolder.Helper;
 
 using var input = Console.OpenStandardInput();
 using var output = Console.OpenStandardOutput();
@@ -12,8 +12,7 @@ var (folder, copies, files) = Messages.ReadMount(from);
 var overlay = new Overlay(files, copies);
 try
 {
-    using var mount = OperatingSystem.IsLinux() ? FuseMount.On(folder) : throw new MountException("Folders are only mounted on Linux.");
-    new FuseServer(overlay, copies, mount.Device).Start();
+    using var mount = Serving.Start(folder, overlay, copies);
     to.Write((byte)Answer.Ready);
     to.Flush();
     Answered(from, to, overlay);

@@ -69,6 +69,16 @@ public sealed class Overlay
         }
     }
 
+    /// <summary>Whether a folder holds anything, which does not count as listing it.</summary>
+    public bool Holds(Entry folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        lock (_tree)
+        {
+            return folder.Children is { Count: > 0 };
+        }
+    }
+
     /// <summary>Opens a file.</summary>
     /// <exception cref="IOException">Its file on disk is gone or cannot be read.</exception>
     public OpenFile Open(Entry file)

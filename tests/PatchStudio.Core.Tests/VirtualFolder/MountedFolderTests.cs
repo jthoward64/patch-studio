@@ -11,7 +11,8 @@ namespace PatchStudio.Core.Tests.VirtualFolder;
 /// <summary>A virtual folder really mounted, used with the file calls any patcher makes.</summary>
 public sealed class MountedFolderTests : IDisposable
 {
-    private static readonly string Helper = Path.Combine(AppContext.BaseDirectory, "PatchStudio.VirtualFolder.Helper");
+    private static readonly string Helper = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "PatchStudio.VirtualFolder.Helper.exe" : "PatchStudio.VirtualFolder.Helper");
+    private const string NoMounting = "nothing here mounts folders: fusermount3 and /dev/fuse on Linux, WinFsp on Windows";
 
     private readonly TempTree _tree = new();
     private readonly MountedFolder? _mounted;
@@ -24,14 +25,15 @@ public sealed class MountedFolderTests : IDisposable
         }
     }
 
-    private static bool CanMount =>
-        File.Exists("/dev/fuse") && Environment.GetEnvironmentVariable("PATH")!.Split(':').Any(f => File.Exists(Path.Combine(f, "fusermount3")));
+    private static bool CanMount => OperatingSystem.IsWindows()
+        ? Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\WinFsp", "InstallDir", null) is string
+        : File.Exists("/dev/fuse") && Environment.GetEnvironmentVariable("PATH")!.Split(':').Any(f => File.Exists(Path.Combine(f, "fusermount3")));
 
     private MountedFolder Mounted
     {
         get
         {
-            Assert.SkipUnless(CanMount, "fusermount3 or /dev/fuse is missing");
+            Assert.SkipUnless(CanMount, NoMounting);
             return _mounted!;
         }
     }
@@ -81,6 +83,7 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public void WineIsToldThatNamesAreFoundInAnyCaseWithoutAFileToSee()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Wine runs on Linux");
         File.Exists(Path.Combine(Data, "Textures/.ciopfs")).ShouldBeTrue();
         Directory.GetFileSystemEntries(Data).Select(Path.GetFileName).ShouldBe(["Plugin.esp", "Textures"], ignoreOrder: true);
         Mounted.Reads().Missing.ShouldNotContain(m => m.Contains("ciopfs"));
@@ -90,6 +93,7 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public void NoFileOrFolderHasTheNumberOfOneInAnotherMount()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Wine runs on Linux");
         _tree.File("ModA/other", "");
         var there = Numbers(Data, Path.Combine(Data, "Plugin.esp"));
         using var other = MountedFolder.Mount(Helper, _tree.Dir("other mount"), _tree.Dir("other copies"), [("Data/Plugin.esp", new FolderFile(_tree.Path("ModA/other")))]);
@@ -106,7 +110,7 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public void FilesAreListedReadAndFoundUnderAnySpelling()
     {
-        Directory.EnumerateFiles(Data, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(Data, f))
+        Directory.EnumerateFiles(Data, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(Data, f).Replace('\\', '/'))
             .ShouldBe(["Plugin.esp", "Textures/Armor/a.dds", "Textures/b.dds"], ignoreOrder: true);
         string[] spellings = ["Textures/Armor/a.dds", "textures/armor/A.DDS", "TEXTURES\\Armor/a.dds", "textures\\armor\\a.dds"];
         foreach (var spelling in spellings)
@@ -253,7 +257,11 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public void AnotherProgramSeesTheFolderAndWhatItWritesIsKept()
     {
-        using var shell = Process.Start(new ProcessStartInfo("sh", ["-c", "cat plugin.esp > seen.txt && mv seen.txt textures/moved.txt && rm Plugin.esp"]) { WorkingDirectory = Data })!;
+        using var shell = Process.Start(new ProcessStartInfo(
+            OperatingSystem.IsWindows() ? "cmd" : "sh",
+            OperatingSystem.IsWindows() ? ["/c", @"type plugin.esp > seen.txt && move seen.txt textures\moved.txt && del Plugin.esp"]
+                : ["-c", "cat plugin.esp > seen.txt && mv seen.txt textures/moved.txt && rm Plugin.esp"])
+        { WorkingDirectory = Data })!;
         shell.WaitForExit();
 
         shell.ExitCode.ShouldBe(0);
@@ -281,7 +289,7 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public void AFileShowsTheTimeGivenForItAndItsChangesCarryTheTimesSetInTheFolder()
     {
-        Assert.SkipUnless(CanMount, "fusermount3 or /dev/fuse is missing");
+        Assert.SkipUnless(CanMount, NoMounting);
         var (given, set) = (new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc).AddTicks(1234567), new DateTime(2021, 2, 3, 4, 5, 6, DateTimeKind.Utc).AddTicks(7654321));
         using var mounted = MountedFolder.Mount(
             Helper, _tree.Dir("timed"), _tree.Dir("timed-copies"), [("kept.nif", new FolderFile(_tree.File("a", "a"), given)), ("moved.nif", new FolderFile(_tree.File("b", "b"), given))]);
@@ -300,7 +308,7 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public void AFileThatIsALinkHasTheSizeTimeAndWholeContentOfTheFileItPointsAt()
     {
-        Assert.SkipUnless(CanMount, "fusermount3 or /dev/fuse is missing");
+        Assert.SkipUnless(CanMount, NoMounting);
         var (text, time) = (new string('x', 5000), new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc));
         var (real, link) = (_tree.File("real", text), _tree.Path("link"));
         File.SetLastWriteTimeUtc(real, time);
@@ -326,14 +334,17 @@ public sealed class MountedFolderTests : IDisposable
         }
 
         Should.Throw<MountException>(Mounted.Changes).Stopped.ShouldBeTrue();
-        SpinWait.SpinUntil(() => !File.ReadAllText("/proc/self/mountinfo").Contains(Mounted.Folder, StringComparison.Ordinal), TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        if (OperatingSystem.IsLinux())
+        {
+            SpinWait.SpinUntil(() => !File.ReadAllText("/proc/self/mountinfo").Contains(Mounted.Folder, StringComparison.Ordinal), TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        }
         Directory.EnumerateFileSystemEntries(Mounted.Folder).ShouldBeEmpty();
     }
 
     [Fact]
     public void AFolderThatCannotBeMountedSaysWhy()
     {
-        Assert.SkipUnless(CanMount, "fusermount3 or /dev/fuse is missing");
+        Assert.SkipUnless(CanMount, NoMounting);
         var failed = Should.Throw<MountException>(() => MountedFolder.Mount(Helper, _tree.Path("none"), _tree.Dir("copies"), []));
 
         failed.Message.ShouldContain("none");

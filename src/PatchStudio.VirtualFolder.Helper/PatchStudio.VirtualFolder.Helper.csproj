@@ -6,6 +6,9 @@
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="winfsp.net" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\PatchStudio.VirtualFolder\PatchStudio.VirtualFolder.csproj" />
   </ItemGroup>
 </Project>

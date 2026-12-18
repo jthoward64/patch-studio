@@ -52,6 +52,17 @@ public sealed class OpenFile : IDisposable
         RandomAccess.SetLength(Handle(), length);
     }
 
+    /// <summary>Closes the files on disk it reads and writes, which it opens again when next read or written.</summary>
+    public void Release()
+    {
+        lock (_opening)
+        {
+            _real?.Dispose();
+            _copy?.Dispose();
+            (_real, _copy) = (null, null);
+        }
+    }
+
     private SafeFileHandle Handle()
     {
         lock (_opening)

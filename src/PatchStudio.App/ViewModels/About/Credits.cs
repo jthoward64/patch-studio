@@ -53,6 +53,7 @@ internal static class Credits
         new("Pandora Behaviour Engine by Monitor221hz and contributors", "GPL-3.0-or-later", ["Pandora.Library"]),
         new("XML.Cake.NET by Monitor221hz", "GPL-3.0", []),
         new("HKX2 by Monitor221hz, ret2end, krenyy and Katalash, from SoulsFormats by JKAnderson", "GPL-3.0 AND MIT", []),
+        new("WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos", "GPL-3.0-only", ["winfsp.net"]),
         new("FastMember", "Apache-2.0", ["FastMember.Signed"]),
         new("MemoryPack", "MIT", ["MemoryPack.Core"]),
         new("Nito.HashAlgorithms", "MIT", ["Nito.HashAlgorithms.Core", "Nito.HashAlgorithms.CRC"]),

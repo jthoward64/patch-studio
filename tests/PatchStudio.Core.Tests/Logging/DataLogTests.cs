@@ -38,7 +38,7 @@ public sealed class DataLogTests
 
         var (_, logged) = GlobalLog.Capture(() =>
         {
-            ProjectFolder.Save(path, Project.Of([]));
+            ProjectFolder.Create(path, Project.Of([]));
             return (ProjectFolder.Load(path), ProjectFolder.Load(broken));
         });
 

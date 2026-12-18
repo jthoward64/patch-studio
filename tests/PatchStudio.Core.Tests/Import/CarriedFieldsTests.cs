@@ -41,7 +41,7 @@ public sealed class CarriedFieldsTests
             using var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path($"out/{name}.esp"), SkyrimRelease.SkyrimSE);
             return written.Armors.Single().DeepCopy();
         }
-        ProjectFolder.Save(tree.Path("project"), session.Project);
+        ProjectFolder.Create(tree.Path("project"), session.Project);
         Directory.GetDirectories(tree.Path("project/runs")).ShouldHaveSingleItem();
         var loaded = ProjectFolder.Load(tree.Path("project")).Unwrap().Project;
         loaded.Layers.Single(l => l.Id == "i").Carried.ShouldHaveSingleItem().ShouldBeAssignableTo<IArmorGetter>().ShouldNotBeNull().EnchantmentAmount.ShouldBe((ushort)7);
@@ -68,7 +68,7 @@ public sealed class CarriedFieldsTests
 
         session.Generate("i", new GeneratedStep("Mine.esp", EspWriter.Id, run, imported.Actions) { Carried = imported.Stored });
         session.Generate("j", new GeneratedStep("Mine.esp", EspWriter.Id, run, imported.Actions) { Carried = imported.Stored });
-        ProjectFolder.Save(tree.Path("project"), session.Project);
+        ProjectFolder.Create(tree.Path("project"), session.Project);
 
         Directory.GetFiles(tree.Path("project/runs")).ShouldHaveSingleItem();
         Directory.GetDirectories(tree.Path("project/runs")).ShouldHaveSingleItem();
@@ -102,7 +102,7 @@ public sealed class CarriedFieldsTests
         var target = Project.Of([new CreateRecord("Armor", Made, "PS_Here")], "Target");
 
         var merged = ProjectMerge.Merge(target, ProjectArchive.Read(tree.Path("Source.zip"), tree.Path("layers")).Unwrap().Project, new HashSet<string> { "g" }, GameRelease.SkyrimSE);
-        ProjectFolder.Save(tree.Path("project"), merged);
+        ProjectFolder.Create(tree.Path("project"), merged);
         var loaded = ProjectFolder.Load(tree.Path("project")).Unwrap().Project;
 
         var moved = new FormKey(ProjectRecords.Plugin, ProjectRecords.First(GameRelease.SkyrimSE, null));
@@ -148,7 +148,7 @@ public sealed class CarriedFieldsTests
         created.Select(c => (c.RecordType, c.EditorId, c.Record.ModKey)).ShouldBe([("Keyword", "MineTag", ProjectRecords.Plugin), ("Armor", "MineHood", ProjectRecords.Plugin)], ignoreOrder: true);
         var madeTag = created.Single(c => c.EditorId == "MineTag").Record;
         session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldBe([new AddKeyword(new KeywordForm(madeTag))]);
-        ProjectFolder.Save(tree.Path("project"), session.Project);
+        ProjectFolder.Create(tree.Path("project"), session.Project);
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var without = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), ProjectFolder.Load(tree.Path("project")).Unwrap().Project, []);
         without.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");

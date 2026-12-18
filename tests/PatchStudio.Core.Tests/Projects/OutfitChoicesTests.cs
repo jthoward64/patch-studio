@@ -42,7 +42,7 @@ public sealed class OutfitChoicesTests
         var path = tree.Path("P");
         var project = LayerOperations.Choose(With(OutfitChoices.None), "b", Choices);
 
-        ProjectFolder.Save(path, project);
+        ProjectFolder.Create(path, project);
         var read = ProjectFolder.Load(path).Unwrap().Project;
 
         read.SameAs(project).ShouldBeTrue();
@@ -67,7 +67,7 @@ public sealed class OutfitChoicesTests
     private static OutfitChoices? SavedAndRead(OutfitChoices choices)
     {
         using var tree = new TempTree();
-        ProjectFolder.Save(tree.Path("P"), With(choices));
+        ProjectFolder.Create(tree.Path("P"), With(choices));
         return ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.First(l => l.Id == "b").Outfits;
     }
 

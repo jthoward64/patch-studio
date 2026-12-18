@@ -23,7 +23,7 @@ public sealed class ProjectSaveTests
         using var tree = new TempTree();
         var path = tree.Path("P");
         var project = Generated();
-        ProjectFolder.Save(path, project);
+        ProjectFolder.Create(path, project);
         var before = Stamps(path);
 
         ProjectFolder.Save(path, project);
@@ -45,7 +45,7 @@ public sealed class ProjectSaveTests
     {
         using var tree = new TempTree();
         var path = tree.Path("P");
-        ProjectFolder.Save(path, Generated());
+        ProjectFolder.Create(path, Generated());
         var before = Stamps(path);
         var loaded = ProjectFolder.Load(path).Unwrap().Project;
 
@@ -54,7 +54,7 @@ public sealed class ProjectSaveTests
         Stamps(path).ShouldBe(before);
         var run = loaded.Layers.Single(l => l.Id == "run");
         Path.Combine(path, "runs", LayerXml.ContentHash(run) + ".xml").ShouldBe(Directory.GetFiles(Path.Combine(path, "runs"), "*.xml").ShouldHaveSingleItem());
-        ProjectFolder.Save(tree.Path("Copy"), loaded);
+        ProjectFolder.Create(tree.Path("Copy"), loaded);
         ProjectFolder.Load(tree.Path("Copy")).Unwrap().Project.SameAs(loaded).ShouldBeTrue();
         ProjectFolder.Load(tree.Path("Copy")).Unwrap().Project.Layers.Single(l => l.Id == "run").Carried.Single().FormKey.ShouldBe(Cuirass);
     }
@@ -65,7 +65,7 @@ public sealed class ProjectSaveTests
         using var tree = new TempTree();
         var path = tree.Path("P");
         var project = Generated();
-        ProjectFolder.Save(path, project);
+        ProjectFolder.Create(path, project);
         var annotations = Path.Combine(path, "annotations.xml");
         var written = File.ReadAllText(annotations);
         File.WriteAllText(annotations, written.Replace("<annotations", "<annotations ", StringComparison.Ordinal));
@@ -85,7 +85,7 @@ public sealed class ProjectSaveTests
         using var tree = new TempTree();
         var path = tree.Path("P");
         var project = Generated();
-        ProjectFolder.Save(path, project);
+        ProjectFolder.Create(path, project);
         var runs = Path.Combine(path, "runs");
         using var other = RunContents.Stage(runs, project.Layers.Single(l => l.Id == "run") with { Carried = [Stored(12)] });
 
@@ -102,7 +102,7 @@ public sealed class ProjectSaveTests
         using var tree = new TempTree();
         var path = tree.Path("P");
         var project = Generated();
-        ProjectFolder.Save(path, project);
+        ProjectFolder.Create(path, project);
         Directory.Delete(Path.Combine(path, "runs", LayerXml.ContentHash(project.Layers.Single(l => l.Id == "run"))!), recursive: true);
 
         ProjectFolder.Save(path, project);
@@ -119,7 +119,7 @@ public sealed class ProjectSaveTests
         var same = run with { Id = "same", Carried = [Stored(10)] };
         var other = run with { Id = "other", Carried = [Stored(11)] };
 
-        ProjectFolder.Save(tree.Path("P"), project with { Layers = [.. project.Layers, same, other], Stack = [.. project.Stack, new LayerItem("same"), new LayerItem("other")] });
+        ProjectFolder.Create(tree.Path("P"), project with { Layers = [.. project.Layers, same, other], Stack = [.. project.Stack, new LayerItem("same"), new LayerItem("other")] });
 
         LayerXml.ContentHash(same).ShouldBe(LayerXml.ContentHash(run));
         LayerXml.ContentHash(other).ShouldNotBe(LayerXml.ContentHash(run));

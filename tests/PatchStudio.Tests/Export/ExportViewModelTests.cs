@@ -232,7 +232,7 @@ public sealed class ExportViewModelTests
         await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
         await export.Export.Execute().ToTask().ConfigureAwait(true);
         session.Undo();
-        ProjectFolder.Save(game.Tree.Path("Saved"), session.Project);
+        ProjectFolder.Create(game.Tree.Path("Saved"), session.Project);
         var reopened = SkyrimMo2.Open(game.Write(), ProjectFolder.Load(game.Tree.Path("Saved")).Unwrap().Project);
         var next = new ExportViewModel(reopened, game.Tree.Path("other"), "Other");
 

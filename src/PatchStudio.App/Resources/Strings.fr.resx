@@ -4047,6 +4047,9 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0} : aucun projet PatchStudio ici ; ouvrez le dossier qui contient project.xml</value>
   </data>
+  <data name="ProblemProjectFolderGone" xml:space="preserve">
+    <value>{0} : dossier du projet introuvable ; rien n'a été enregistré</value>
+  </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>Étapes d'annulation conservées</value>
   </data>

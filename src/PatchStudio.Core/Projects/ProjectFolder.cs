@@ -48,7 +48,7 @@ public static class ProjectFolder
         {
             throw new ProblemException(new NotEmpty(folder));
         }
-        Save(folder, project);
+        Write(folder, project, files: true);
     }
 
     /// <returns>A problem when the folder is not a project this version can read; read-only when a newer version wrote any of its files.</returns>
@@ -145,19 +145,26 @@ public static class ProjectFolder
         return Result.Ok(new LoadedProject(project with { Layers = layers, Ids = registry, Flags = flags, Dismissals = dismissals }, newer));
     }
 
-    /// <summary>Writes into the folder, creating it, what changed since the project was last read from or written to it in this process, and removes
+    /// <summary>Writes into the project's folder what changed since the project was last read from or written to it in this process, and removes
     /// the files of layers it no longer holds and run content no layer names; a generated layer's content is written once, under its hash. Each file is
     /// replaced whole, and nothing is removed before what takes its place lasts; files layers hold are in the folder from then on, and those something
     /// else in this process still holds stay.</summary>
-    /// <exception cref="ProblemException">With <see cref="WrittenByNewer"/>: a file the save would write or remove was written by a newer version; nothing
-    /// is written.</exception>
-    public static void Save(string folder, Project project) => Save(folder, project, files: true);
+    /// <exception cref="ProblemException">With <see cref="ProjectFolderGone"/>: the folder holds no project, moved or deleted since; with
+    /// <see cref="WrittenByNewer"/>: a file the save would write or remove was written by a newer version. Either way nothing is written.</exception>
+    public static void Save(string folder, Project project)
+    {
+        if (!IsProject(folder))
+        {
+            throw new ProblemException(new ProjectFolderGone(folder));
+        }
+        Write(folder, project, files: true);
+    }
 
-    /// <inheritdoc cref="Save(string, Project)"/>
+    /// <summary>Writes the project into any folder, creating it, as <see cref="Save(string, Project)"/> writes into its own.</summary>
     /// <param name="folder">The folder.</param>
     /// <param name="project">The project.</param>
     /// <param name="files">Whether the files layers hold go with it; without them the folder is not yet whole.</param>
-    internal static void Save(string folder, Project project, bool files)
+    internal static void Write(string folder, Project project, bool files)
     {
         ArgumentNullException.ThrowIfNull(project);
         folder = Path.GetFullPath(folder);

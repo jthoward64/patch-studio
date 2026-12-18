@@ -54,6 +54,7 @@ internal static class ProblemText
             WrittenByNewer p => Formats.Format(Formats.ProblemWrittenByNewer, p.Path),
             NotEmpty p => Formats.Format(Formats.ProblemNotEmpty, p.Path),
             NotAProject p => Formats.Format(Formats.ProblemNotAProject, p.Path),
+            ProjectFolderGone p => Formats.Format(Formats.ProblemProjectFolderGone, p.Path),
             UnreadablePart p => Part(p),
             UnknownKeywords p => Formats.Format(Formats.ProblemUnknownKeywords, Punctuation.List(p.EditorIds)),
             RuleChangesNothing => Strings.ProblemRuleChangesNothing,

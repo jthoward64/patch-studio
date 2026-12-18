@@ -506,7 +506,7 @@ public sealed class FrameworkLayerTests
         session.Project.Layers.Single(l => l.Id == "g").Mask.Select(m => m.Record).ShouldBe([game.Boots, game.Hood]);
 
         using var tree = new TempTree();
-        ProjectFolder.Save(tree.Path("P"), session.Project);
+        ProjectFolder.Create(tree.Path("P"), session.Project);
         ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single(l => l.Id == "g").Mask.ShouldBe(session.Project.Layers.Single(l => l.Id == "g").Mask);
     }
 

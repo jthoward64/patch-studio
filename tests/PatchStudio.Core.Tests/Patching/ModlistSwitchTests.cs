@@ -238,7 +238,7 @@ public sealed class ModlistSwitchTests
         var next = Moved(session, list).Next;
         Run(next, "after");
 
-        ProjectFolder.Save(list.Tree.Path("Saved"), next.Project);
+        ProjectFolder.Create(list.Tree.Path("Saved"), next.Project);
         var opened = list.Open(ProjectFolder.Load(list.Tree.Path("Saved")).Unwrap().Project);
         foreach (var on in new[] { next, opened })
         {

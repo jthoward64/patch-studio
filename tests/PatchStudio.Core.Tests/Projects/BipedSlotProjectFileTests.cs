@@ -18,7 +18,7 @@ public sealed class BipedSlotProjectFileTests
         var cuirass = FormKey.Factory("000801:Base.esm");
         ProjectAction[] actions = [new AddRule(new Edit(cuirass, new AddBipedSlot(52))), new AddRule(new Edit(cuirass, new RemoveBipedSlot(32)))];
 
-        ProjectFolder.Save(path, Project.Of(actions));
+        ProjectFolder.Create(path, Project.Of(actions));
 
         ProjectFolder.Load(path).Unwrap().Project.Actions(TestOrder.Plain).ShouldBe(actions);
     }

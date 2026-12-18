@@ -47,7 +47,7 @@ public sealed class LowerLayersTests
         Take(session, "low", "echo low > low.dds; touch -d '2020-01-02T03:04:05.123456789Z' low.dds");
         var listed = session.Project.Layers.Single(l => l.Id == "low").Files.List["low.dds"];
         listed.Written.ShouldBe(new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc).AddTicks(1234567));
-        ProjectFolder.Save(tree.Path("P"), session.Project);
+        ProjectFolder.Create(tree.Path("P"), session.Project);
         var kept = Directory.GetFiles(tree.Path("P/runs"), "low.dds", SearchOption.AllDirectories).Single();
         File.SetLastWriteTimeUtc(kept, DateTime.UtcNow);
 
@@ -81,7 +81,7 @@ public sealed class LowerLayersTests
 
         Run(session, "echo run", null, record: run =>
         {
-            ProjectFolder.Save(tree.Path("P"), session.Project);
+            ProjectFolder.Create(tree.Path("P"), session.Project);
             (File.ReadAllText(Path.Combine(run.Data!, "low.dds")), File.ReadAllText(Path.Combine(run.Data!, "other.dds"))).ShouldBe(("low\n", "low\n"));
         });
 

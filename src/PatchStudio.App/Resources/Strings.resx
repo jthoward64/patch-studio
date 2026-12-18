@@ -4098,6 +4098,9 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0}: no PatchStudio project found; open the folder containing project.xml</value>
   </data>
+  <data name="ProblemProjectFolderGone" xml:space="preserve">
+    <value>{0}: project folder not found; nothing was saved</value>
+  </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>Undo steps kept</value>
   </data>

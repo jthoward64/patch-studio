@@ -20,7 +20,7 @@ public static class ProjectArchive
         var folder = Directory.CreateTempSubdirectory("patchstudio-archive-").FullName;
         try
         {
-            ProjectFolder.Save(folder, project, files: false);
+            ProjectFolder.Write(folder, project, files: false);
             AtomicFile.Write(zip, stream =>
             {
                 using var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);

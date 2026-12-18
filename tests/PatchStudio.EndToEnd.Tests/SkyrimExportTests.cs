@@ -53,7 +53,7 @@ public sealed class SkyrimExportTests
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey]), new SetFlag(FlagKind.Done, [plate.FormKey])]);
         var path = game.Tree.Path("Armory");
 
-        ProjectFolder.Save(path, session.Project);
+        ProjectFolder.Create(path, session.Project);
         var loaded = ProjectFolder.Load(path).Unwrap();
         var reopened = SkyrimMo2.Open(modlist, loaded.Project);
 
@@ -62,7 +62,7 @@ public sealed class SkyrimExportTests
         reopened.Replay.Problems.ShouldBeEmpty();
         reopened.Replay.Edits.ShouldBe(session.Replay.Edits);
         reopened.Project.Flags.ShouldBe(session.Project.Flags);
-        ProjectFolder.Save(path + ".again", reopened.Project);
+        ProjectFolder.Create(path + ".again", reopened.Project);
         foreach (var file in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
         {
             File.ReadAllText(path + ".again" + file[path.Length..]).ShouldBe(File.ReadAllText(file), file);

@@ -74,7 +74,7 @@ public sealed class ProjectFolderTests
             Dismissals = built.Dismissals,
         };
 
-        ProjectFolder.Save(path, project);
+        ProjectFolder.Create(path, project);
         var loaded = ProjectFolder.Load(path).Unwrap();
 
         loaded.ReadOnly.ShouldBeFalse();
@@ -123,7 +123,7 @@ public sealed class ProjectFolderTests
         ];
         var project = new Project("Runs", null, layers, [.. layers.Select(l => new LayerItem(l.Id))]);
 
-        ProjectFolder.Save(path, project);
+        ProjectFolder.Create(path, project);
 
         var runs = Directory.GetFiles(Path.Combine(path, "runs"));
         runs.ShouldHaveSingleItem().ShouldEndWith(LayerXml.ContentHash(layers[1]) + ".xml");
@@ -183,13 +183,41 @@ public sealed class ProjectFolderTests
     }
 
     [Fact]
+    public void SavingIntoAFolderNoLongerHoldingTheProjectIsRefusedAndWritesNothing()
+    {
+        using var tree = new TempTree();
+        var project = Project.Of([new AddRule(new Edit(Cuirass, new SetName("Plate")))], "Plate Armor");
+        var edited = Project.Of([new AddRule(new Edit(Cuirass, new SetName("Steel")))], "Plate Armor");
+        var (moved, deleted, emptied) = (tree.Path("moved"), tree.Path("deleted"), tree.Path("emptied"));
+        foreach (var folder in new[] { moved, deleted, emptied })
+        {
+            ProjectFolder.Create(folder, project);
+        }
+        Directory.Move(moved, tree.Path("elsewhere"));
+        Directory.Delete(deleted, recursive: true);
+        File.Delete(Path.Combine(emptied, ProjectFolder.ManifestFile));
+        var elsewhere = Directory.GetFileSystemEntries(tree.Path("elsewhere"), "*", SearchOption.AllDirectories).Length;
+        var left = Directory.GetFileSystemEntries(emptied, "*", SearchOption.AllDirectories);
+
+        foreach (var folder in new[] { moved, deleted, emptied })
+        {
+            Should.Throw<ProblemException>(() => ProjectFolder.Save(folder, edited)).Problem.ShouldBe(new ProjectFolderGone(folder));
+        }
+
+        (Directory.Exists(moved), Directory.Exists(deleted)).ShouldBe((false, false));
+        Directory.GetFileSystemEntries(emptied, "*", SearchOption.AllDirectories).ShouldBe(left);
+        Directory.GetFileSystemEntries(tree.Path("elsewhere"), "*", SearchOption.AllDirectories).Length.ShouldBe(elsewhere);
+        ProjectFolder.Load(tree.Path("elsewhere")).Unwrap().Project.Layers.Single().Rules.Single().Changes.ShouldBe([new SetName("Plate")]);
+    }
+
+    [Fact]
     public void ANameWithAControlCharacterIsSavedAsValidXmlAndReadBackExactly()
     {
         using var tree = new TempTree();
         var path = tree.Path("project");
         var project = Project.Of([new AddRule(new Edit(Cuirass, new SetName("[Mod] Minuteman\u001D (CC)")))], "Names");
 
-        ProjectFolder.Save(path, project);
+        ProjectFolder.Create(path, project);
         var loaded = ProjectFolder.Load(path).Unwrap();
 
         System.Xml.Linq.XDocument.Load(Path.Combine(path, "layers", Project.FirstLayer + ".xml")).Root.ShouldNotBeNull();
@@ -228,7 +256,7 @@ public sealed class ProjectFolderTests
     {
         using var tree = new TempTree();
         var path = tree.Path("P");
-        ProjectFolder.Save(path, Project.Of([]));
+        ProjectFolder.Create(path, Project.Of([]));
         var manifest = File.ReadAllText(tree.Path("P/project.xml"));
         tree.File("P/ids.xml", """<ids xmlns="urn:patchstudio:project" version="9"><keywords><keyword editorId="PS_Tag" part="0" id="FFFFFF"/><keyword editorId="ps_tag" part="0" id="FFFFFE"/><keyword editorId="PS_Bad" part="0" id="xyz"/></keywords><future/></ids>""");
 
@@ -247,7 +275,7 @@ public sealed class ProjectFolderTests
         var path = tree.Path("P");
         var two = new Project("P", null, [new RulesLayer("a", "A", EspWriter.Id), new RulesLayer("b", "B", "kid")], [new LayerItem("a"), new LayerItem("b")]);
 
-        ProjectFolder.Save(path, two);
+        ProjectFolder.Create(path, two);
         Directory.GetFiles(tree.Path("P/layers")).Select(Path.GetFileName).ShouldBe(["a.xml", "b.xml"], ignoreOrder: true);
         ProjectFolder.Save(path, two with { Layers = [two.Layers[0]], Stack = [new LayerItem("a")] });
 
@@ -402,7 +430,7 @@ public sealed class ProjectFolderTests
                 new HasTrait("sakr:Heavy", "sakr:Armor"),
                 new NotTrait("sakr:Heavy"),
             ]);
-        ProjectFolder.Save(path, Project.Of([new AddRule(rule)]));
+        ProjectFolder.Create(path, Project.Of([new AddRule(rule)]));
 
         ProjectFolder.Load(path).Unwrap().Project.Layers.ShouldHaveSingleItem().Rules.ShouldBe([rule]);
     }

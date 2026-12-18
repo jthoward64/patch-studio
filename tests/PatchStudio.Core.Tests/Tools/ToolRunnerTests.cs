@@ -59,7 +59,7 @@ public sealed class ToolRunnerTests
             written.Armors.Single().Name!.String.ShouldBe("Tool Boots");
         }
 
-        ProjectFolder.Save(tree.Path("P"), session.Project);
+        ProjectFolder.Create(tree.Path("P"), session.Project);
         session.Folder = tree.Path("P");
         ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single(l => l.Id == "t").State.Texts()["cache/runs.txt"].ShouldBe("first\n");
         var again = runner.Run(tool, "t", cancel: TestContext.Current.CancellationToken);

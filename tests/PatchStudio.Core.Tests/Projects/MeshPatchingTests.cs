@@ -25,10 +25,11 @@ public sealed class MeshPatchingTests
         var run = new LayerRun("tool:pgpatcher", "1", new Dictionary<string, object> { [LayerRun.BuiltSetting] = "b1" }, DateTimeOffset.UnixEpoch);
         foreach (var (patching, ran) in new (MeshPatching, LayerRun?)[] { (Patching, run), (Patching, null), (MeshPatching.Default, null), (MeshPatching.Default, run) })
         {
+            var folder = tree.Path(Guid.NewGuid().ToString("N"));
             var project = new Project("P", null, [new RulesLayer("m", "Meshes", EspWriter.Id) { Patching = patching, Run = ran }], [new LayerItem("m")]);
-            ProjectFolder.Save(tree.Path("P"), project);
+            ProjectFolder.Create(folder, project);
 
-            var read = ProjectFolder.Load(tree.Path("P")).Unwrap().Project;
+            var read = ProjectFolder.Load(folder).Unwrap().Project;
 
             read.SameAs(project).ShouldBeTrue();
             (read.Layers[0].Patching, read.Layers[0].Run?.Built, read.Layers[0].TakesEdits).ShouldBe((patching, ran?.Built, false));

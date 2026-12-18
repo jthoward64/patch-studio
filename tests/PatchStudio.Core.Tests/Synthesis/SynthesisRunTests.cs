@@ -184,7 +184,7 @@ public sealed class SynthesisRunTests
             (armor.Weight, armor.Name?.String).ShouldBe((40f, "Hand Cuirass"));
             armor.Keywords!.Select(k => written.Keywords.Single(w => w.FormKey == k.FormKey).EditorID).ShouldBe(["PS_Hand"]);
         }
-        ProjectFolder.Save(tree.Path("p.patchstudio"), session.Project);
+        ProjectFolder.Create(tree.Path("p.patchstudio"), session.Project);
         var reloaded = ProjectFolder.Load(tree.Path("p.patchstudio")).Unwrap().Project.Layers.Single(l => l.Id == "s");
         reloaded.Files.List.Keys.ShouldBe(["PatchStudioFixture/written.txt", "SKSE/Plugins/windows.json", "textures/base.dds"], ignoreOrder: true);
         reloaded.Carried.Count.ShouldBe(session.Project.Layers.Single(l => l.Id == "s").Carried.Count);

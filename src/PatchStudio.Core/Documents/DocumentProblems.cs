@@ -33,6 +33,9 @@ public sealed record NotAProject(string Path) : Problem;
 /// <summary>A folder a project was to be written into holds other files.</summary>
 public sealed record NotEmpty(string Path) : Problem;
 
+/// <summary>A project's folder that no longer holds it, moved or deleted since it was opened.</summary>
+public sealed record ProjectFolderGone(string Path) : Problem;
+
 /// <summary>A file that is the right format but missing or garbling part of its content.</summary>
 /// <param name="Path">The file.</param>
 /// <param name="Part">What could not be read.</param>

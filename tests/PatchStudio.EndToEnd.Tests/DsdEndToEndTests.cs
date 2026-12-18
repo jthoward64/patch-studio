@@ -45,7 +45,7 @@ public sealed class DsdEndToEndTests
         session.Import([file]);
         session.Replay.All.Select(e => e.Edit).ShouldBe([new Edit(lever.FormKey, shown), new Edit(sword.FormKey, new SetName("Blade"))], ignoreOrder: true);
         var path = game.Tree.Path("project");
-        ProjectFolder.Save(path, session.Project);
+        ProjectFolder.Create(path, session.Project);
         var reopened = SkyrimMo2.Open(game.Write(), ProjectFolder.Load(path).Unwrap().Project);
         reopened.Replay.All.Select(e => e.Edit).ShouldBe([new Edit(lever.FormKey, shown), new Edit(sword.FormKey, new SetName("Blade"))], ignoreOrder: true);
         var result = reopened.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");

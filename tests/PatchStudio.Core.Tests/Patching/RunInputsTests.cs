@@ -34,7 +34,7 @@ public sealed class RunInputsTests
 
         using var tree = new TempTree();
         var layer = new RulesLayer("r", "Run", EspWriter.Id, [], []) { Run = new LayerRun("t", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = inputs } };
-        ProjectFolder.Save(tree.Path("P"), new Project("P", null, [layer], [new LayerItem("r")]));
+        ProjectFolder.Create(tree.Path("P"), new Project("P", null, [layer], [new LayerItem("r")]));
         var content = Directory.GetFiles(tree.Path("P/runs"), "*.xml").Single();
         XDocument.Load(content).Root!.Elements().Single(e => e.Name.LocalName == "inputs").Attribute("types")!.Value.ShouldBe("Armor,ConstructibleObject");
         ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single().Run!.Inputs.SameAs(inputs).ShouldBeTrue();
@@ -240,7 +240,7 @@ public sealed class RunInputsTests
         setup.Session.Do([new AddRule(new Edit(setup.Sword, new SetName("Blade")))]);
         setup.Session.StalenessOf("import").Stale.ShouldBeFalse();
         using var tree = new TempTree();
-        ProjectFolder.Save(tree.Path("P"), setup.Session.Project);
+        ProjectFolder.Create(tree.Path("P"), setup.Session.Project);
         ProjectSession Reopened() => new(GameData.Load(setup.Modlist.Open().Source), ProjectFolder.Load(tree.Path("P")).Unwrap().Project, [setup.Reading]);
 
         var same = Reopened();
@@ -269,7 +269,7 @@ public sealed class RunInputsTests
         setup.Generate("after", setup.Run(null, setup.Cuirass));
 
         using var tree = new TempTree();
-        ProjectFolder.Save(tree.Path("P"), setup.Session.Project);
+        ProjectFolder.Create(tree.Path("P"), setup.Session.Project);
         var again = new ProjectSession(GameData.Load(setup.Modlist.Open().Source), ProjectFolder.Load(tree.Path("P")).Unwrap().Project, [setup.Reading]);
         foreach (var layer in new[] { "before", "after" })
         {

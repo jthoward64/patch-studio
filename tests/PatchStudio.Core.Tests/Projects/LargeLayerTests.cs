@@ -41,7 +41,7 @@ public sealed class LargeLayerTests(ITestOutputHelper output)
 
         var first = Made(1);
         session.Generate("t", RunFiles.Step(first));
-        Timed("save", () => ProjectFolder.Save(project, session.Project));
+        Timed("save", () => ProjectFolder.Create(project, session.Project));
         var second = Made(2);
         Timed("rerun", () => session.Rerun("t", RunFiles.Step(second)));
         Timed("compare", () => first.Equals(second)).ShouldBeFalse();

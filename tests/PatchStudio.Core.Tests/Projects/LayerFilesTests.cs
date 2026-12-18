@@ -64,7 +64,7 @@ public sealed class LayerFilesTests
         using var tree = new TempTree();
         var (session, path) = (Open(tree), tree.Path("P"));
         Generate(session, "t", ("meshes/a.nif", "first"), ("b.ini", "same"));
-        ProjectFolder.Save(path, session.Project);
+        ProjectFolder.Create(path, session.Project);
         session.Folder = path;
 
         Directory.EnumerateFileSystemEntries(tree.Path("layers")).ShouldBeEmpty();
@@ -98,10 +98,10 @@ public sealed class LayerFilesTests
         {
             var files = RunFiles.Made(shared, ("meshes/a.nif", "first"));
             var project = With(files);
-            ProjectFolder.Save(tree.Path("P"), project);
+            ProjectFolder.Create(tree.Path("P"), project);
 
             Directory.EnumerateFileSystemEntries(shared).ShouldBeEmpty();
-            ProjectFolder.Save(tree.Path("Q"), project);
+            ProjectFolder.Create(tree.Path("Q"), project);
 
             (Loaded(tree.Path("P"))["meshes/a.nif"], Loaded(tree.Path("Q"))["meshes/a.nif"], files.Texts()["meshes/a.nif"]).ShouldBe(("first", "first", "first"));
             Directory.Delete(tree.Path("P"), recursive: true);
@@ -122,8 +122,9 @@ public sealed class LayerFilesTests
     {
         using var tree = new TempTree();
         var project = With(RunFiles.Made(tree.Path("layers"), ("a.nif", "whole")));
-        ProjectFolder.Save(tree.Path("first"), project);
+        ProjectFolder.Create(tree.Path("first"), project);
         var name = Path.GetFileName(Directory.GetDirectories(tree.Path("first/runs")).Single());
+        ProjectFolder.Create(tree.Path("P"), Project.New("P", null));
         tree.File($"P/runs/{name}/files/a.nif", "half!");
         File.SetLastWriteTimeUtc(tree.Path($"P/runs/{name}/files/a.nif"), project.Layers[0].Files.List["a.nif"].Written);
 
@@ -172,7 +173,7 @@ public sealed class LayerFilesTests
         session.ExportAs(ExportFormat.Plugin, out_, "Out").Problems.ShouldBeEmpty();
         (Text(out_, "meshes/a.nif"), Text(out_, "b.ini")).ShouldBe(("aaaa", "BBBB"));
 
-        ProjectFolder.Save(tree.Path("P"), session.Project);
+        ProjectFolder.Create(tree.Path("P"), session.Project);
         var kept = Directory.GetFiles(tree.Path("P/runs"), "a.nif", SearchOption.AllDirectories).Single();
         File.Delete(kept);
         File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(kept))!, "b.ini"), "other");

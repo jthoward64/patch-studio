@@ -849,7 +849,7 @@ public sealed class ProjectSessionTests
         session.Do([new RemoveRecord(den)]);
         Exported(session, "second").Keys.ShouldBe(["PS_Camp"]);
         var path = tree.Path("p.patchstudio");
-        ProjectFolder.Save(path, session.Project);
+        ProjectFolder.Create(path, session.Project);
         var reopened = Open(tree, master, ProjectFolder.Load(path).Unwrap().Project, new FakePatcher("t", []));
 
         var other = Make(reopened, "PS_Cave");
@@ -918,7 +918,7 @@ public sealed class ProjectSessionTests
         session.Do([new AddRule(new Edit(cuirass.FormKey, new AddKeyword(new RuntimeKeyword("PS_Able"))))]);
         var second = Exported(session, "second");
         var path = tree.Path("p.patchstudio");
-        ProjectFolder.Save(path, session.Project);
+        ProjectFolder.Create(path, session.Project);
         var reopened = new ProjectSession(session.Records.Data, ProjectFolder.Load(path).Unwrap().Project, [new FakePatcher("t", [])]);
         reopened.Do([new RemoveRule(Rule.For(zed))]);
         var third = Exported(reopened, "third");

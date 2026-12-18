@@ -198,6 +198,7 @@ internal static class Formats
     public static readonly CompositeFormat ProblemWrittenByNewer = CompositeFormat.Parse(Strings.ProblemWrittenByNewer);
     public static readonly CompositeFormat ProblemNotEmpty = CompositeFormat.Parse(Strings.ProblemNotEmpty);
     public static readonly CompositeFormat ProblemNotAProject = CompositeFormat.Parse(Strings.ProblemNotAProject);
+    public static readonly CompositeFormat ProblemProjectFolderGone = CompositeFormat.Parse(Strings.ProblemProjectFolderGone);
     public static readonly CompositeFormat ProblemLayerMissing = CompositeFormat.Parse(Strings.ProblemLayerMissing);
     public static readonly CompositeFormat ProblemNoModlistInProject = CompositeFormat.Parse(Strings.ProblemNoModlistInProject);
     public static readonly CompositeFormat ProblemUnreadableAction = CompositeFormat.Parse(Strings.ProblemUnreadableAction);

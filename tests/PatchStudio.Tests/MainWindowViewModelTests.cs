@@ -317,6 +317,33 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task SavingAProjectWhoseFolderWasMovedSaysSoKeepsItsChangesAndWritesNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        var (folder, moved) = (game.Tree.Path("Armory"), game.Tree.Path("Moved"));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(folder));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        await main.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project.IsDirty, "the change").ConfigureAwait(true);
+        Directory.Move(folder, moved);
+        var before = Directory.GetFileSystemEntries(moved, "*", SearchOption.AllDirectories).Order().ToList();
+
+        ((ICommand)main.SaveProject).Execute(null);
+        await Ui.Until(() => main.Status is not null, "the refusal to show").ConfigureAwait(true);
+
+        main.Status!.Tone.ShouldBe(StatusTone.Error);
+        main.Status.Text.ShouldBe(Formats.Format(Formats.ProblemProjectFolderGone, folder));
+        Directory.Exists(folder).ShouldBeFalse();
+        Directory.GetFileSystemEntries(moved, "*", SearchOption.AllDirectories).Order().ShouldBe(before);
+        main.Project.IsDirty.ShouldBeTrue();
+        main.Project.Dispose();
+    });
+
+    [Fact]
     public Task ANewProjectSavedAndOpenedAgainKeepsItsChanges() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

@@ -94,7 +94,7 @@ public sealed class ToolStalenessTests
         Generate(session, "above", RunFiles.Made(session.LayerRoot, ("meshes/deep/a.nif", "above")));
         Stale().ShouldBeFalse();
 
-        ProjectFolder.Save(tree.Path("P"), session.Project);
+        ProjectFolder.Create(tree.Path("P"), session.Project);
         Open(tree, ProjectFolder.Load(tree.Path("P")).Unwrap().Project).StalenessOf("t").Stale.ShouldBeFalse();
     }
 

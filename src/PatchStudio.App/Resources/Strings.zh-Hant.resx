@@ -4047,6 +4047,9 @@
   <data name="ProblemNotAProject" xml:space="preserve">
     <value>{0}：此處沒有 PatchStudio 專案；請開啟包含 project.xml 的資料夾</value>
   </data>
+  <data name="ProblemProjectFolderGone" xml:space="preserve">
+    <value>{0}：找不到專案資料夾；未儲存任何內容</value>
+  </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>保留的復原步驟</value>
   </data>

@@ -23,7 +23,6 @@ public sealed class LowerLayersTests
     [Fact]
     public void ARunSeesTheEnabledLayersBelowItOverTheModlistAndNeitherThoseAboveNorItsOwnLastOutput()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var session = Open(tree);
         Take(session, "low", "echo low > a.dds; echo low > b.dds; echo low > low.dds");
@@ -43,7 +42,6 @@ public sealed class LowerLayersTests
     [Fact]
     public void FilesOfLayersBelowHaveTheirRecordedTimeHoweverTheProjectWasCopied()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var session = Open(tree);
         Take(session, "low", "echo low > low.dds; touch -d '2020-01-02T03:04:05.123456789Z' low.dds");
@@ -59,7 +57,6 @@ public sealed class LowerLayersTests
     [Fact]
     public void AToolThatUpdatesItsOutputKeepsWhatItLeavesAndLosesWhatItDeletes()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var session = Open(tree);
         Take(session, "low", "echo low > low.dds");
@@ -78,7 +75,6 @@ public sealed class LowerLayersTests
     [Fact]
     public void SavingTheProjectWhileAToolReadsALayersFilesLeavesThemWhereItReadsThem()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var session = Open(tree);
         Take(session, "low", "echo low > low.dds; echo low > other.dds");
@@ -110,7 +106,6 @@ public sealed class LowerLayersTests
     [Fact]
     public void TheProjectsOwnExportedModIsNotShown()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var session = Open(tree);
         session.Do([new AddRule(new Edit(new FormKey(ModKey.FromFileName("Base.esm"), 0x800), new SetName("Edited")))]);

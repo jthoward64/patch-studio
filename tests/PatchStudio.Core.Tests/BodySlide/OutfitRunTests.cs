@@ -85,9 +85,8 @@ public sealed class OutfitRunTests : IDisposable
     [Fact]
     public void WhenTheHelperCrashesOnlyTheOutfitThatDoesItIsLost()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the helper is a shell script");
         var runs = _mods.Tree.Path("runs");
-        var helper = _mods.Tree.File("helper", $"""
+        var helper = Sh.Runnable(_mods.Tree.File("helper", $"""
             #!/bin/sh
             echo x >> "{runs}"
             last=$(($(grep -o '"Name"' "$1" | wc -l) - 1))
@@ -96,11 +95,7 @@ public sealed class OutfitRunTests : IDisposable
               exit 139
             fi
             for n in $(seq 0 $last); do printf "start $n\nbuilt $n\n" >> "$2"; done
-            """);
-        if (!OperatingSystem.IsWindows())
-        {
-            File.SetUnixFileMode(helper, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
+            """));
         _mods.Sets("Mod", "a.osp", string.Concat(Names.Select(n => RealSet(n, n, ""))));
 
         var reasons = new OutfitRun(_mods.Load(), _mods.Tree.Dir("cache"), helper)

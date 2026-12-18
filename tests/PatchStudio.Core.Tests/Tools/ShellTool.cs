@@ -40,7 +40,7 @@ internal sealed class ShellTool(string script, ModlistShown shown = ModlistShown
 
     protected override void CheckOutput(ToolRun run) => Made?.Invoke(run);
 
-    protected override IEnumerable<ToolCommand> Commands(ToolRun run) => Then.Prepend(script).Select(s => new ToolCommand("/bin/sh", ["-c", s], run.Data ?? run.Folder)
+    protected override IEnumerable<ToolCommand> Commands(ToolRun run) => Then.Prepend(script).Select(s => new ToolCommand(Sh.Program, ["-c", s], run.Data ?? run.Folder)
     {
         Environment = new Dictionary<string, string?> { ["OUT"] = run.Output, ["STATE"] = run.State, ["OWN"] = run.Folder },
     });

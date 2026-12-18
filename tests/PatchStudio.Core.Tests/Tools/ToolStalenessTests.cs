@@ -22,7 +22,6 @@ public sealed class ToolStalenessTests
     [Fact]
     public void AToolThatReadsAFolderAndFilesIsStaleOnceOneIsChangedAddedOrGoneAndNotByAnotherPluginOrFile()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var project = Ran(tree, Meshes);
         StaleReason[] Reasons() => [.. Open(tree, project).StalenessOf("t").Reasons];
@@ -57,7 +56,6 @@ public sealed class ToolStalenessTests
     [Fact]
     public void AFileTheToolReadsThatIsReplacedWhileItRunsMakesItsLayerStale()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var mesh = tree.Path($"{Mods}/Base/meshes/deep/a.nif");
         Ran(tree, Meshes);
@@ -71,7 +69,6 @@ public sealed class ToolStalenessTests
     [Fact]
     public void AFileALayerBelowHoldsCountsWhereTheToolReads()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var session = Open(tree, Ran(tree, Meshes));
         bool Stale() => session.StalenessOf("t").Stale;
@@ -104,7 +101,6 @@ public sealed class ToolStalenessTests
     [Fact]
     public void EditsBelowAndTheLoadOrderCountOnlyForAToolThatReadsRecords()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         using var other = new TempTree();
         var (meshes, records) = (Open(other, Ran(other, Meshes)), Open(tree, Ran(tree, ToolReads.RecordsAlone)));
@@ -123,7 +119,6 @@ public sealed class ToolStalenessTests
     [Fact]
     public void AnotherVersionOfTheToolMakesItsLayerStale()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var project = Ran(tree, Meshes);
 

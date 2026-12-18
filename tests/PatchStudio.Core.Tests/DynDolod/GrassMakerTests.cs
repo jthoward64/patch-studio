@@ -49,7 +49,6 @@ public sealed class GrassMakerTests : IDisposable
     [Fact]
     public void TheCacheGoesIntoTheModHidesWhatIsLeftOfAnOlderOneAndTellsWhenGrassChanges()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         Files(Control, "[RayCastConfig]\nRay-cast-enabled = true\n[GrassConfig]\nUse-grass-cache = true\n");
         var session = Open(GrassSettings.Default);
         var told = new List<LodProgress>();
@@ -80,7 +79,6 @@ public sealed class GrassMakerTests : IDisposable
     [Fact]
     public void TheSettingsOfNoGrassInObjectsCountAndItsOwnFilesOfAnEarlierRunDoNot()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open(GrassSettings.Default);
         Run(session);
         Files(Control, "[GrassConfig]\nGlobal-grass-scale = 2\n");
@@ -100,7 +98,6 @@ public sealed class GrassMakerTests : IDisposable
     [Fact]
     public void WorldsOfYourOwnAreAskedForInPlaceOfThoseTheSettingsTellAndNothingElseOfThemChanges()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open(new GrassSettings { Worlds = ["Other"], AsInGame = true, OnGraphicsCard = true });
 
         var outcome = Run(session);
@@ -134,7 +131,6 @@ public sealed class GrassMakerTests : IDisposable
     [InlineData("Off")]
     public void ObjectsAreLeftAloneWhenTheSettingsSaySo(string value)
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         Files(Control, $"[RayCastConfig]\nRay-cast-enabled = {value}\n");
 
         Run(Open(GrassSettings.Default));
@@ -145,7 +141,6 @@ public sealed class GrassMakerTests : IDisposable
     [Fact]
     public void AFailureAndWorldsThatAreGoneGiveNothing()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open(GrassSettings.Default);
         Tree.File("crash", "");
         Failed(session).ShouldBe((LodFailure.Stopped, "no memory left"));
@@ -158,7 +153,7 @@ public sealed class GrassMakerTests : IDisposable
 
     private void Files(string path, string contents) => _game.Files("Land", path, contents);
 
-    private string Seen(string name) => File.ReadAllText(Tree.Path("seen/" + name));
+    private string Seen(string name) => File.ReadAllText(Tree.Path("seen/" + name)).ReplaceLineEndings("\n");
 
     private IEnumerable<string?> Made() => Directory.EnumerateFiles(Path.Combine(Mod, "Grass")).Select(Path.GetFileName).Order(StringComparer.Ordinal);
 

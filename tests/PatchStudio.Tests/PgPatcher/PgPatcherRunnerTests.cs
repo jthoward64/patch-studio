@@ -22,7 +22,6 @@ public sealed class PgPatcherRunnerTests
     [Fact]
     public Task ALayerIsAddedPatchedAndTellsWhenItsSettingsChangeAndWhyARunFailed() => Headless.Run(async () =>
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "PGPatcher is a shell script");
         using var game = new SkyrimMo2();
         game.Files("Rocks", "meshes/rock.nif", "rock");
         using var project = ProjectSetup.Open(game.Write());

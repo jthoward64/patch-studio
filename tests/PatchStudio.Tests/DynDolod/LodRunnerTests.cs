@@ -23,7 +23,6 @@ public sealed class LodRunnerTests
     [Fact]
     public Task ALayerIsAddedGeneratedAsksSetUpInDynDolodAndTellsWhyARunFailed() => Headless.Run(async () =>
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
         using var game = new SkyrimMo2();
         game.Files("Detail", "meshes/lod/rock.nif", "rock");
         game.Files("Detail", "lodsettings/Tamriel.lod", "t");

@@ -21,7 +21,6 @@ public sealed class TerrainRunnerTests
     [Fact]
     public Task ALayerIsAddedGeneratedAndConfiguredInXLodGen() => Headless.Run(async () =>
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         using var game = new SkyrimMo2();
         game.Files("Land", "textures/landscape/dirt.dds", "dirt");
         game.Files("Land", "lodsettings/Tamriel.lod", "t");

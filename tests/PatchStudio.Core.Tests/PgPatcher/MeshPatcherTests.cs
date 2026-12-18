@@ -65,7 +65,7 @@ public sealed class MeshPatcherTests : IDisposable
             say info "PGPatcher took 1 seconds to complete"
             sleep 600
             """);
-        Helper = Tree.File("helper", """
+        Helper = Sh.Runnable(Tree.File("helper", """
             #!/bin/sh
             out=$(grep -o '"Output":"[^"]*"' "$1" | cut -d'"' -f4); n=0
             for path in $(grep -o '"Path":"[^"]*"' "$1" | cut -d'"' -f4); do
@@ -73,11 +73,7 @@ public sealed class MeshPatcherTests : IDisposable
               for w in 0 1; do echo "$(basename "$path") $w" > "$out/${path}_$w.nif"; done
               echo "built $n" >> "$2"; n=$((n + 1))
             done
-            """);
-        if (!OperatingSystem.IsWindows())
-        {
-            File.SetUnixFileMode(Helper, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
+            """));
     }
 
     private TempTree Tree => _mods.Tree;
@@ -92,7 +88,6 @@ public sealed class MeshPatcherTests : IDisposable
     [Fact]
     public void MeshesOfTheModlistAndOfOutfitsBelowArePatchedOnceHoweverOftenItRunsAndTurningItOffGivesTheOutfitsBack()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "PGPatcher is a shell script");
         var session = Open();
 
         Run(session).Files.ShouldBe(3);
@@ -124,7 +119,6 @@ public sealed class MeshPatcherTests : IDisposable
     [Fact]
     public void ItsRecordsAreTakenOverThoseOfTheLayersBelowAndItsTextureSetsStayTheSameFromRunToRun()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "PGPatcher is a shell script");
         Tree.File("game/Skyrim_Default.ini", "[Archive]\nsResourceArchiveList=Skyrim - Misc.bsa, Skyrim - Interface.bsa\n");
         Plugin(0x800, "Renamed");
         var session = Open(new AddRule(new Edit(_lever, new SetName("Renamed"))));
@@ -153,7 +147,6 @@ public sealed class MeshPatcherTests : IDisposable
     [Fact]
     public void TheModsAreToldInModOrderButForThosePlacedOtherwiseAndAnEarlierOutputIsLeftOut()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "PGPatcher is a shell script");
         foreach (var mod in new[] { "Low", "High", "Off" })
         {
             Tree.File($"{Mods}/{mod}/textures/{mod}.dds", mod);
@@ -186,7 +179,6 @@ public sealed class MeshPatcherTests : IDisposable
     [Fact]
     public void ARunThatFailsOrIsStoppedOrWouldReplaceAFileChangedByHandLeavesEverythingAsItWas()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "PGPatcher is a shell script");
         var session = Open();
         Run(session);
         var (before, run) = (Meshes(), session.Project.Layers.Single(l => l.Id == "m").Run);
@@ -220,7 +212,6 @@ public sealed class MeshPatcherTests : IDisposable
     [Fact]
     public void ALayerTellsWhatChangedSinceItRanAndFilesOfARunItDidNotTakeDoNotCount()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "PGPatcher is a shell script");
         var session = Open();
         Patcher(session).Run("m", Mod, cancel: TestContext.Current.CancellationToken);
         Status(session).Built.ShouldBeFalse();
@@ -244,7 +235,6 @@ public sealed class MeshPatcherTests : IDisposable
     [Fact]
     public void OnlyTheProgramItselfIsCopiedNotWhatIsKeptBesideIt()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "PGPatcher is a shell script");
         foreach (var other in new[] { "cfg/settings.json", "log/PGPatcher.log", "PGLib.pdb", "prefix_proton/pfx/drive_c/a.dll", "prefix/drive_c/a.dll", "PGPatcher_Output/meshes/a.nif" })
         {
             Tree.File($"apps/PGPatcher/{other}", "[x] [critical] an old run's");
@@ -253,7 +243,7 @@ public sealed class MeshPatcherTests : IDisposable
 
         Run(Open());
 
-        Directory.EnumerateFiles(Tree.Path("pg/app"), "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(Tree.Path("pg/app"), f)).Where(f => !f.StartsWith("cfg", StringComparison.Ordinal) && !f.StartsWith("log", StringComparison.Ordinal))
+        Directory.EnumerateFiles(Tree.Path("pg/app"), "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(Tree.Path("pg/app"), f).Replace('\\', '/')).Where(f => !f.StartsWith("cfg", StringComparison.Ordinal) && !f.StartsWith("log", StringComparison.Ordinal))
             .ShouldBe(["PGPatcher.exe", "assets/a.txt"], ignoreOrder: true);
     }
 

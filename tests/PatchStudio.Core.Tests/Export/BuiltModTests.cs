@@ -83,7 +83,9 @@ public sealed class BuiltModTests : IDisposable
         Place(("dress", "1", ["meshes/d.nif"]));
         _tree.File("mod/meshes/theirs.nif", "theirs");
 
-        Place(("hat", "1", ["meshes/theirs.nif"]), ("cape", "1", ["meshes/D.nif", "meshes/d.nif"])).ShouldBe([new NotOurs("meshes/theirs.nif"), new NotOurs("meshes/d.nif")]);
+        // on a file system that ignores case its first name is already the one in the way
+        var inTheWay = OperatingSystem.IsLinux() ? "meshes/d.nif" : "meshes/D.nif";
+        Place(("hat", "1", ["meshes/theirs.nif"]), ("cape", "1", ["meshes/D.nif", "meshes/d.nif"])).ShouldBe([new NotOurs("meshes/theirs.nif"), new NotOurs(inTheWay)]);
         Place(("a", "1", ["meshes/new.nif"]), ("b", "1", ["meshes/NEW.nif"])).ShouldBe([new NotOurs("meshes/NEW.nif")]);
 
         Read("meshes/theirs.nif").ShouldBe("theirs");

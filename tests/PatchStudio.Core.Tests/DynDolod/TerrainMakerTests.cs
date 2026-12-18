@@ -38,7 +38,6 @@ public sealed class TerrainMakerTests : IDisposable
     [Fact]
     public void EveryWorldIsMadeIntoTheModAndItTellsWhenTheGroundChanges()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open(TerrainSettings.Default);
         var told = new List<LodProgress>();
 
@@ -64,7 +63,6 @@ public sealed class TerrainMakerTests : IDisposable
     [Fact]
     public void OnlyTheChosenWorldsAreMadeWithTheLayersOptionsAndADynDolodLayerAboveReadsThem()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
         var session = Open(new TerrainSettings { Worlds = ["other"], Options = new Dictionary<string, string> { ["TerrainQualityLOD4"] = "1" } });
 
         Run(session).Files.ShouldBe(1);
@@ -82,7 +80,6 @@ public sealed class TerrainMakerTests : IDisposable
     [Fact]
     public void ACrashAWorldNobodyAskedForAndNoneItHasGiveNothing()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open(new TerrainSettings { Worlds = ["Tamriel"] });
         Tree.File("crash", "");
         Failed(session).ShouldBe((LodFailure.Stopped, "<Error: odd dirt>"));
@@ -100,7 +97,6 @@ public sealed class TerrainMakerTests : IDisposable
     [Fact]
     public void WhatTheUserGeneratesInItsOwnWindowIsKeptWithItsSettings()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open(new TerrainSettings { Worlds = ["Tamriel"] });
         Maker(session).SetUp("t", Mod, cancel: TestContext.Current.CancellationToken).ShouldBe((new TerrainSettings { Worlds = ["Tamriel"] }, null));
 

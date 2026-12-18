@@ -7,9 +7,11 @@ namespace PatchStudio.Tests.Support;
 /// 1, 1 of them and of City without grass. Files beside its folder change what it does: <c>crash</c> has it give up halfway. What it saw is in <c>seen</c>.</summary>
 public static class FakeFasterNgio
 {
-    /// <summary>Writes it under <c>apps/FasterNGIO</c>, not marked as a program.</summary>
+    /// <summary>Writes it under <c>apps/FasterNGIO</c>, not marked as a program, with what starts it on Windows.</summary>
     /// <returns>The program.</returns>
-    public static string Write(TempTree tree) => tree.File("apps/FasterNGIO/FasterNGIO", $"#!/bin/sh\nworld='{tree.Root}'; seen='{tree.Dir("seen")}'\n" + """
+    public static string Write(TempTree tree) => OperatingSystem.IsWindows() ? Sh.Runnable(Script(tree)) : Script(tree);
+
+    private static string Script(TempTree tree) => tree.File("apps/FasterNGIO/FasterNGIO", $"#!/bin/sh\nworld='{tree.Root}'; seen='{tree.Dir("seen")}'\n" + """
         echo "$@" | sed 's/--data .* --world/--world/' > "$seen/grass-arguments"
         while [ $# -gt 0 ]; do case $1 in --data) data=$2;; --plugins) plugins=$2;; --out) out=$2;; --game-ini-dir) ini=$2;; esac; shift; done
         cat "$plugins" > "$seen/grass-plugins"; ls "$ini" > "$seen/grass-ini"

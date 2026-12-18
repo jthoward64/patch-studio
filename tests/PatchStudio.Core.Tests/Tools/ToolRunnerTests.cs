@@ -23,7 +23,6 @@ public sealed class ToolRunnerTests
     [Fact]
     public void AToolsFilesRecordsAndStateGoIntoALayerAndItsNextRunFindsItsStateAgainAfterASave()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var (session, boots) = Open(tree);
         var runner = new ToolRunner(session, tree.Path("cache"));
@@ -78,7 +77,6 @@ public sealed class ToolRunnerTests
     [Fact]
     public void AToolThatAsksForNoModlistRunsWithoutAMountAndWhatItPrintsIsGivenWhenItFails()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var (session, _) = Open(tree);
         var runner = new ToolRunner(session, tree.Path("cache"));
@@ -98,13 +96,13 @@ public sealed class ToolRunnerTests
     [Fact]
     public void StoppingAToolStopsTheProgramsItStartedAndKeepsNothing()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Git's sh starts a program in the background outside the Windows process tree, where stopping the tool cannot reach it");
         using var tree = new TempTree();
         var (session, _) = Open(tree);
         using var cancel = new CancellationTokenSource();
         var started = tree.Path("started");
         var run = Task.Run(
-            () => new ToolRunner(session, tree.Path("cache")).Run(new ShellTool($"echo half > half.txt; sleep 600 & echo $! > {started}.part; mv {started}.part {started}; wait"), cancel: cancel.Token),
+            () => new ToolRunner(session, tree.Path("cache")).Run(new ShellTool($"echo half > half.txt; sleep 600 & echo $! > '{started}.part'; mv '{started}.part' '{started}'; wait"), cancel: cancel.Token),
             TestContext.Current.CancellationToken);
         SpinWait.SpinUntil(() => File.Exists(started), TimeSpan.FromSeconds(30)).ShouldBeTrue();
         var child = int.Parse(File.ReadAllText(started), System.Globalization.CultureInfo.InvariantCulture);
@@ -120,13 +118,13 @@ public sealed class ToolRunnerTests
     [Fact]
     public void AToolThatLogsAFailureAndWaitsForEverIsStoppedAndNothingOfItIsKept()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Git's sh starts a program in the background outside the Windows process tree, where stopping the tool cannot reach it");
         using var tree = new TempTree();
         var (session, _) = Open(tree);
         var child = tree.Path("child");
-        var tool = new ShellTool($"echo half > half.txt; echo printed; sleep 600 & echo $! > {child}; echo 'failed: Boots' > \"$OWN/log.txt\"; wait")
+        var tool = new ShellTool($"echo half > half.txt; echo printed; sleep 600 & echo $! > '{child}'; echo 'failed: Boots' > \"$OWN/log.txt\"; wait")
         {
-            Then = [$"touch {tree.Path("second")}"],
+            Then = [$"touch '{tree.Path("second")}'"],
             Fails = (run, _) => Path.Combine(run.Folder, "log.txt") is var log && File.Exists(log) && File.ReadAllText(log).TrimEnd() is { Length: > 0 } said ? said : null,
         };
 
@@ -143,7 +141,6 @@ public sealed class ToolRunnerTests
     [Fact]
     public void AToolThatEndsWellIsStillFailedByWhatItPrintedByMissingInputsOrByWhatItMade()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var (session, _) = Open(tree);
         string Failed(ShellTool tool) =>
@@ -151,7 +148,7 @@ public sealed class ToolRunnerTests
         var ran = tree.Path("ran");
 
         Failed(new ShellTool("echo wrong") { Fails = (_, printed) => printed.Contains("wrong", StringComparison.Ordinal) ? "said so" : null }).ShouldBe("said so");
-        Failed(new ShellTool($"touch {ran}")
+        Failed(new ShellTool($"touch '{ran}'")
         {
             Inputs = run => _ = File.Exists(Path.Combine(run.Data!, "textures/a.dds")) && !File.Exists(Path.Combine(run.Data!, "preset.xml")) ? throw new ToolFailedException("no preset") : 0,
         }).ShouldBe("no preset");
@@ -163,7 +160,7 @@ public sealed class ToolRunnerTests
     [Fact]
     public void SeveralStartsMakeOneResultAndNamesDifferingOnlyInCaseAreOneFileAsLastWritten()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "needs a case-sensitive file system");
         using var tree = new TempTree();
         var (session, _) = Open(tree);
         var tool = new ShellTool("echo 1 > one.txt; echo early > \"$OUT/A.nif\"; touch -d 2020-01-01 \"$OUT/A.nif\"; echo s > \"$STATE/S\"")
@@ -187,11 +184,10 @@ public sealed class ToolRunnerTests
     [Fact]
     public void AProgramEndsWhenItDoesThoughOneItLeftRunningCouldStillPrint()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var watch = Stopwatch.StartNew();
 
-        var (code, printed) = ToolProcess.Run(new ToolCommand("/bin/sh", ["-c", "sleep 20 & echo done"], tree.Root), cancel: TestContext.Current.CancellationToken);
+        var (code, printed) = ToolProcess.Run(new ToolCommand(Sh.Program, ["-c", "sleep 20 & echo done"], tree.Root), cancel: TestContext.Current.CancellationToken);
 
         (code, printed).ShouldBe((0, "done"));
         watch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(15));
@@ -201,7 +197,6 @@ public sealed class ToolRunnerTests
     [Fact]
     public void AModsFileChangedPastTheDataFolderIsToldEvenWhenTheToolFails()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the tool is a shell script");
         using var tree = new TempTree();
         var (session, _) = Open(tree);
         var real = tree.Path($"{Mods}/Base/textures/a.dds");

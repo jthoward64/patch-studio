@@ -37,7 +37,6 @@ public sealed class CustomToolTests : IDisposable
     [Fact]
     public void AProgramIsHandedTheModlistAndWhatItWritesIsTheLayersAndItIsStaleOnceAFileItReadChanges()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open();
         Edited(session, "Low Boots");
 
@@ -62,7 +61,6 @@ public sealed class CustomToolTests : IDisposable
     [Fact]
     public void APluginBecomesEditsOrStaysAFileAsAnsweredAndTheAnswerHoldsForTheNextRun()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open();
         Plugin("Edits.esp", "Program Boots", created: true);
         Plugin("Own.esp", "Other Boots", created: false);
@@ -89,7 +87,6 @@ public sealed class CustomToolTests : IDisposable
     [Fact]
     public void FromTheLastResultItFindsItsFilesAndEditsAndFromScratchNeither()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open();
         Plugin("Edits.esp", "Program Boots", created: true);
         Keep(session, Run(session, $"cp '{_tree.Path("Edits.esp")}' .; echo mine > mine.txt", _ => PluginUse.Records));
@@ -112,7 +109,6 @@ public sealed class CustomToolTests : IDisposable
     [Fact]
     public void APluginThatNeedsTheLayersBelowIsTakenAsEditsAndAChangedPluginOfTheModlistStaysAFile()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open();
         session.Do([new AddRule(new Edit(Boots, new SetName("Low Boots")))]);
         var below = session.PluginBelow().Plugin.ModKey;
@@ -129,7 +125,6 @@ public sealed class CustomToolTests : IDisposable
     [Fact]
     public void WritingNothingOrStoppingAtTheQuestionLeavesNoLayerAndAnErrorCodeKeepsWhatWasWritten()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open();
         Plugin("Edits.esp", "Program Boots", created: false);
 
@@ -146,7 +141,6 @@ public sealed class CustomToolTests : IDisposable
     [Fact]
     public void AWindowsProgramFindsTheGameWhereItsSetupSaysAndItsPluginsAmongTheUsersFiles()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         var session = Open();
         var program = new CustomProgram("W", Script("W.exe", """cd "$1"; cp "$2"/game.txt "$2/Skyrim Special Edition/plugins.txt" .; ls "$3/My Games/Skyrim Special Edition" > ini.txt"""),
             $$"""{data} "{{_tree.Path("cache/local")}}" "{{_tree.Path("cache/documents")}}" """);
@@ -166,18 +160,15 @@ public sealed class CustomToolTests : IDisposable
         {
             Script("program", "cd \"$1\"\n" + script);
         }
-        return new("Mine", _tree.Path("program/program"), "{data} {output} {plugins} {ini}");
+        return new("Mine", Sh.Start(_tree.Path("program/program")), "{data} {output} {plugins} {ini}");
     }
 
     private string Script(string name, string script)
     {
         _tree.File($"program/{name}", "#!/bin/sh\n" + script + "\n");
         var path = _tree.Path($"program/{name}");
-        if (!OperatingSystem.IsWindows())
-        {
-            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
-        return path;
+        // one for Windows is started by the host
+        return Path.GetExtension(name) == ".exe" ? path : Sh.Runnable(path);
     }
 
     private ToolOutput Run(ProjectSession session, string script, Func<string, PluginUse?>? answer = null, bool again = false, bool last = false) =>

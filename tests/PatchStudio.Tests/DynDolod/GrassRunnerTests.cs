@@ -23,7 +23,6 @@ public sealed class GrassRunnerTests
     [Fact]
     public Task ALayerIsAddedGeneratedAndSaysWhichWorldsItHasNoGrassFor() => Headless.Run(async () =>
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         using var game = new SkyrimMo2();
         var tamriel = game.Master.Worldspaces.AddNew("Tamriel");
         game.Master.Worldspaces.AddNew("Other");

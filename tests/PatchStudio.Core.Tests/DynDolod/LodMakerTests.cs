@@ -46,7 +46,6 @@ public sealed class LodMakerTests : IDisposable
     [Fact]
     public void DynDolodGetsWhatTexGenMadeAndTheModTakesBothAndTellsWhenWhatItIsMadeFromChanges()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
         var session = Open(LodSettings.Default);
 
         var outcome = Run(session);
@@ -57,7 +56,7 @@ public sealed class LodMakerTests : IDisposable
         Made("meshes/terrain/rock.bto").ShouldBe("rock texture in detail\n");
         Seen("presses").ShouldBe("Start\nExit TexGen\nAdvanced >>>\nOK\nSave and Exit\n");
         Seen("plugins").ShouldBe("*Skyrim.esm\r\n".Replace("\r\n", Environment.NewLine, StringComparison.Ordinal));
-        Seen("preset.ini").ShouldBe("[DynDOLOD]\nPreset=Medium\nDoGrass=0\nLoadCandles=0\nTamriel=1\nOther=0\nTestWorld=1\n\n[Skyrim LODGen]\nLODGen1=tree,Level0\nLODGen2=/,Static LOD4\n");
+        Seen("preset.ini").ReplaceLineEndings("\n").ShouldBe("[DynDOLOD]\nPreset=Medium\nDoGrass=0\nLoadCandles=0\nTamriel=1\nOther=0\nTestWorld=1\n\n[Skyrim LODGen]\nLODGen1=tree,Level0\nLODGen2=/,Static LOD4\n");
         Status(session).ShouldBe((true, false, false));
         session.StalenessOf("d").Reasons.ShouldBeEmpty();
         Directory.Exists(Tree.Path("cache/run")).ShouldBeFalse();
@@ -78,7 +77,6 @@ public sealed class LodMakerTests : IDisposable
     [Fact]
     public void WhatTheLayerSetsGoesOverThePresetAndAnotherQualityIsPressedForItsRules()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
         var session = Open(new LodSettings
         {
             Quality = "High",
@@ -90,15 +88,14 @@ public sealed class LodMakerTests : IDisposable
         Run(session);
 
         Seen("presses").ShouldBe("Start\nExit TexGen\nAdvanced >>>\nHigh\nOK\nSave and Exit\n");
-        Seen("preset.ini").ShouldBe("[DynDOLOD]\nPreset=High\nDoGrass=1\nLoadCandles=0\nTamriel=0\nOther=1\nTestWorld=0\n\n[Skyrim LODGen]\n");
-        Seen("texgen.ini").ShouldStartWith("[TexGen]\nBillboards=0\n");
+        Seen("preset.ini").ReplaceLineEndings("\n").ShouldBe("[DynDOLOD]\nPreset=High\nDoGrass=1\nLoadCandles=0\nTamriel=0\nOther=1\nTestWorld=0\n\n[Skyrim LODGen]\n");
+        Seen("texgen.ini").ReplaceLineEndings("\n").ShouldStartWith("[TexGen]\nBillboards=0\n");
         _program.Worlds(session.Records.Data).ShouldBe(["Other", "Tamriel"]);
     }
 
     [Fact]
     public void EditsOfLayersBelowAreAPluginTheyReadAndOnlyThoseOfPlacedThingsMakeItOutOfDate()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
         var session = Open(LodSettings.Default, new AddRule(new Edit(_lever, new SetName("Renamed"))));
 
         Run(session);
@@ -114,7 +111,6 @@ public sealed class LodMakerTests : IDisposable
     [Fact]
     public void ModsWithEarlierOutputAreNotShown()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
         _game.Files("Old LOD", "DynDOLOD.esp", "old");
         _game.Files("Old LOD", "meshes/old.bto", "old");
         _game.Files("Old Textures", "textures/DynDOLOD/LOD/TexGen_SSE.ini", "old");
@@ -128,7 +124,6 @@ public sealed class LodMakerTests : IDisposable
     [Fact]
     public void AMessageItDoesNotKnowIsAskedAndStoppingLeavesTheModAsItWas()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
         var session = Open(LodSettings.Default);
         Tree.File("ask", "");
         var asked = new List<LodQuestion>();
@@ -161,7 +156,6 @@ public sealed class LodMakerTests : IDisposable
     [Fact]
     public void WhatTheUserSavesInItsOwnWindowsIsTheLayersAndWhatTheyMakeThereCounts()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
         var session = Open(LodSettings.Default);
         Tree.File("close", "");
         Maker(session).SetUp("d", Mod, cancel: TestContext.Current.CancellationToken).ShouldBe((LodSettings.Default, null));
@@ -181,7 +175,7 @@ public sealed class LodMakerTests : IDisposable
 
         File.Delete(Tree.Path("saved.ini"));
         Run(session);
-        Seen("preset.ini").ShouldBe("[DynDOLOD]\nPreset=Low\nDoGrass=1\nLoadCandles=0\nTamriel=0\nOther=1\nTestWorld=1\n\n[Skyrim LODGen]\nLODGen1=mine,Level1\n");
+        Seen("preset.ini").ReplaceLineEndings("\n").ShouldBe("[DynDOLOD]\nPreset=Low\nDoGrass=1\nLoadCandles=0\nTamriel=0\nOther=1\nTestWorld=1\n\n[Skyrim LODGen]\nLODGen1=mine,Level1\n");
     }
 
     private string Seen(string name) => File.ReadAllText(Tree.Path("seen/" + name));
@@ -191,7 +185,6 @@ public sealed class LodMakerTests : IDisposable
     [Fact]
     public void AModelItReadAndOneItLookedForCountWhereverTheyAre()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the programs are shell scripts");
         _game.Files("Detail", "meshes/architecture/wall.nif", "wall");
         var session = Open(LodSettings.Default);
         Run(session);

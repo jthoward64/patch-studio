@@ -14,14 +14,14 @@ public sealed class OutfitPreviewTests : IDisposable
 
     private readonly BodySlideMods _mods = new();
     private readonly string _starts;
+    private readonly string _script;
     private readonly string _helper;
 
     public OutfitPreviewTests()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the helper is a shell script");
         _starts = _mods.Tree.Path("starts");
         // tells why it did not build, so it needs to write no mesh
-        _helper = _mods.Tree.File("helper", $"""
+        _helper = Sh.Runnable(_script = _mods.Tree.File("helper", $"""
             #!/bin/sh
             echo x >> "{_starts}"
             while read -r asked; do
@@ -33,11 +33,7 @@ public sealed class OutfitPreviewTests : IDisposable
               echo "failed 0 for a reason"
               case "$asked" in *'"Name":"Last"'*) exit 0 ;; esac
             done
-            """);
-        if (!OperatingSystem.IsWindows())
-        {
-            File.SetUnixFileMode(_helper, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
+            """));
         _mods.Mesh("Shape/shape.nif", []);
         _mods.Sets("Mod", "a.osp", string.Concat(Names.Select(n => BodySlideMods.RealSet(n, n, ""))));
     }
@@ -91,7 +87,7 @@ public sealed class OutfitPreviewTests : IDisposable
     {
         using var missing = new OutfitPreview(() => _mods.Tree.Dir("cache"), _mods.Tree.Path("gone"));
         Reason(missing, "One").ShouldNotBeEmpty();
-        File.WriteAllText(_helper, "#!/bin/sh\necho no runtime >&2\nexit 1\n");
+        File.WriteAllText(_script, "#!/bin/sh\necho no runtime >&2\nexit 1\n");
         using var broken = new OutfitPreview(() => _mods.Tree.Dir("cache"), _helper);
         Reason(broken, "One").ShouldBe("no runtime");
     }

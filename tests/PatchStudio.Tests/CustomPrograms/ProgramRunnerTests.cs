@@ -25,7 +25,6 @@ public sealed class ProgramRunnerTests
     [Fact]
     public Task AProgramIsAddedRunIntoALayerAndRunAgainFromScratchAndFromTheLastResult() => Headless.Run(async () =>
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         using var game = new SkyrimMo2();
         var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass");
         cuirass.Name = "Cuirass";
@@ -86,7 +85,6 @@ public sealed class ProgramRunnerTests
     [Fact]
     public Task ARunThatCannotStartWritesNothingOrIsDroppedLeavesNoLayerAndSaysWhy() => Headless.Run(async () =>
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "the program is a shell script");
         using var game = new SkyrimMo2();
         new SkyrimMod(ModKey.FromFileName("Made.esp"), SkyrimRelease.SkyrimSE).WriteToBinary(game.Tree.Path("Made.esp"));
         using var project = ProjectSetup.Open(game.Write());
@@ -170,11 +168,6 @@ public sealed class ProgramRunnerTests
     private static string Script(SkyrimMo2 game, string script)
     {
         game.Tree.File("tools/program", "#!/bin/sh\n" + script + "\n");
-        var path = game.Tree.Path("tools/program");
-        if (!OperatingSystem.IsWindows())
-        {
-            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
-        return path;
+        return Sh.Runnable(game.Tree.Path("tools/program"));
     }
 }

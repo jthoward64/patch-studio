@@ -2952,6 +2952,33 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0} (Levelliste in {1})</value>
   </data>
+  <data name="DistributeSuggested" xml:space="preserve">
+    <value>Vorgeschlagen</value>
+  </data>
+  <data name="DistributeSuggestedAt" xml:space="preserve">
+    <value>{0} ({1}, Stufe {2})</value>
+  </data>
+  <data name="DistributeSuggestedIn" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="DistributeSuggestedTip" xml:space="preserve">
+    <value>Enthält ähnliche Gegenstände: {0}</value>
+  </data>
+  <data name="DistributeSuggestedList" xml:space="preserve">
+    <value>Levelliste</value>
+  </data>
+  <data name="DistributeSuggestedVendor" xml:space="preserve">
+    <value>Händler</value>
+  </data>
+  <data name="DistributeSuggestedContainer" xml:space="preserve">
+    <value>Behälter</value>
+  </data>
+  <data name="DistributeSuggestedAdd" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="DistributeSuggestedAddNamed" xml:space="preserve">
+    <value>Zu {0} hinzufügen</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} muss eine ganze Zahl von 1 bis {1} sein</value>
   </data>

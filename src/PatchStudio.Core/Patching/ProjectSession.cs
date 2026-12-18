@@ -12,6 +12,7 @@ using PatchStudio.Core.MeshShape;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
+using PatchStudio.Core.Records.Placement;
 
 namespace PatchStudio.Core.Patching;
 
@@ -197,6 +198,9 @@ public sealed class ProjectSession
     public void Close() => _history.Close();
 
     public RecordResolver Records { get; }
+
+    /// <summary>Where to hand out the modlist's items, read on first use.</summary>
+    public ItemPlaces Places => LazyInitializer.EnsureInitialized(ref field, () => new ItemPlaces(Records));
 
     public ModlistContext Modlist { get; }
 

@@ -3003,6 +3003,33 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0}（{1} のレベルリスト）</value>
   </data>
+  <data name="DistributeSuggested" xml:space="preserve">
+    <value>候補</value>
+  </data>
+  <data name="DistributeSuggestedAt" xml:space="preserve">
+    <value>{0}（{1}、レベル {2}）</value>
+  </data>
+  <data name="DistributeSuggestedIn" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="DistributeSuggestedTip" xml:space="preserve">
+    <value>似たアイテムを含む: {0}</value>
+  </data>
+  <data name="DistributeSuggestedList" xml:space="preserve">
+    <value>レベルリスト</value>
+  </data>
+  <data name="DistributeSuggestedVendor" xml:space="preserve">
+    <value>商人</value>
+  </data>
+  <data name="DistributeSuggestedContainer" xml:space="preserve">
+    <value>コンテナ</value>
+  </data>
+  <data name="DistributeSuggestedAdd" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="DistributeSuggestedAddNamed" xml:space="preserve">
+    <value>{0} に追加</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} は 1 から {1} までの整数にしてください</value>
   </data>

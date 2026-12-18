@@ -2982,6 +2982,33 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0} (уровневый список в {1})</value>
   </data>
+  <data name="DistributeSuggested" xml:space="preserve">
+    <value>Предложено</value>
+  </data>
+  <data name="DistributeSuggestedAt" xml:space="preserve">
+    <value>{0} ({1}, уровень {2})</value>
+  </data>
+  <data name="DistributeSuggestedIn" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="DistributeSuggestedTip" xml:space="preserve">
+    <value>Содержит похожие предметы: {0}</value>
+  </data>
+  <data name="DistributeSuggestedList" xml:space="preserve">
+    <value>уровневый список</value>
+  </data>
+  <data name="DistributeSuggestedVendor" xml:space="preserve">
+    <value>торговец</value>
+  </data>
+  <data name="DistributeSuggestedContainer" xml:space="preserve">
+    <value>контейнер</value>
+  </data>
+  <data name="DistributeSuggestedAdd" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="DistributeSuggestedAddNamed" xml:space="preserve">
+    <value>Добавить в {0}</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0}: нужно целое число от 1 до {1}</value>
   </data>

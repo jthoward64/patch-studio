@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using System.Reactive.Linq;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -17,15 +18,21 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
     private readonly IDisposable _choosing;
     // the type and place whose choices to show, asked again whenever either changes
     private readonly System.Reactive.Subjects.Subject<(string Type, DistributionPlace? Place)> _wanted = new();
+    // the items whose places to suggest, asked again whenever they change; none when they go in no list or container
+    private readonly System.Reactive.Subjects.Subject<(string Type, IReadOnlyList<FormKey> Records)> _placing = new();
+    private readonly IDisposable _suggesting;
+    private IReadOnlyList<DistributeSuggestion> _suggestions = [];
     // the record type the places shown are for
     private string? _shownType;
     private DistributeState _state = DistributeState.None;
     private IReadOnlyList<(DistributePick Pick, string Label)> _choices = [];
 
     /// <param name="choices">What a place offers to give records of a type to.</param>
+    /// <param name="suggested">The places suggested for items of a type.</param>
     /// <param name="change">Makes the actions worked out from the project's own rules as one undo step.</param>
     public DistributeViewModel(
         Func<string, DistributionPlace, Task<IReadOnlyList<(DistributePick Pick, string Label)>>> choices,
+        Func<string, IReadOnlyList<FormKey>, Task<IReadOnlyList<DistributeSuggestion>>> suggested,
         Func<Func<IReadOnlyList<Rule>, IReadOnlyList<ProjectAction>>, Task> change)
     {
         _change = change;
@@ -42,8 +49,32 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
                 }
                 ShowChips();
             });
+        _suggesting = _placing
+            .Latest((p, _) => p.Records.Count > 0 ? suggested(p.Type, p.Records) : Task.FromResult<IReadOnlyList<DistributeSuggestion>>([]))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(a =>
+            {
+                _suggestions = a.Result ?? [];
+                if (a.Error is { } error)
+                {
+                    Message = ProblemText.Of(error);
+                }
+                ShowSuggested();
+            });
+        Suggest = ReactiveCommand.CreateFromTask<DistributeSuggestion>(SuggestAsync);
         Given.Change.ThrownExceptions.Subscribe(e => Message = ProblemText.Of(e));
+        Suggest.ThrownExceptions.Subscribe(e => Message = ProblemText.Of(e));
     }
+
+    /// <summary>The lists, vendors and containers holding items like the selected ones, that the project does not give them to yet.</summary>
+    public IReadOnlyList<DistributeSuggestion> Suggested
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>Gives the records to a suggested place at its level, with the count typed.</summary>
+    public ReactiveCommand<DistributeSuggestion, System.Reactive.Unit> Suggest { get; }
 
     /// <summary>Whether records of the selection's type can be given anywhere.</summary>
     public bool Applies
@@ -127,6 +158,11 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
         {
             Message = null;
         }
+        if (moved || retyped)
+        {
+            _suggestions = [];
+            _placing.OnNext((state.RecordType, state.Places.Any(p => p is DistributionPlace.LeveledList or DistributionPlace.Container) ? state.Records : []));
+        }
         if (retyped)
         {
             // a place picked that the records can still go to stays picked, with its choices
@@ -140,12 +176,26 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
             _shownType = state.RecordType;
         }
         ShowChips();
+        ShowSuggested();
     }
 
     public void Dispose()
     {
         _choosing.Dispose();
         _wanted.Dispose();
+        _suggesting.Dispose();
+        _placing.Dispose();
+        Suggest.Dispose();
+    }
+
+    private void ShowSuggested() => Suggested = [.. _suggestions.Where(s => !_state.Given.Any(g => g.Target.Into == s.Holder))];
+
+    private Task SuggestAsync(DistributeSuggestion suggestion)
+    {
+        var (records, type) = (_state.Records, _state.RecordType);
+        var target = Distributions.Into(suggestion.Holder, suggestion.HolderType, suggestion.Level, Number(Count, Strings.DistributeCount));
+        Message = null;
+        return _change(rules => Distributions.Give(target, records, type, rules));
     }
 
     private void ShowChips() => Given.Show(

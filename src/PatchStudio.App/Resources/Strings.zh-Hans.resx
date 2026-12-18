@@ -2988,6 +2988,33 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0}（{1} 中的等级列表）</value>
   </data>
+  <data name="DistributeSuggested" xml:space="preserve">
+    <value>建议</value>
+  </data>
+  <data name="DistributeSuggestedAt" xml:space="preserve">
+    <value>{0}（{1}，等级 {2}）</value>
+  </data>
+  <data name="DistributeSuggestedIn" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="DistributeSuggestedTip" xml:space="preserve">
+    <value>含有相似物品：{0}</value>
+  </data>
+  <data name="DistributeSuggestedList" xml:space="preserve">
+    <value>等级列表</value>
+  </data>
+  <data name="DistributeSuggestedVendor" xml:space="preserve">
+    <value>商人</value>
+  </data>
+  <data name="DistributeSuggestedContainer" xml:space="preserve">
+    <value>容器</value>
+  </data>
+  <data name="DistributeSuggestedAdd" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="DistributeSuggestedAddNamed" xml:space="preserve">
+    <value>添加到 {0}</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} 必须是 1 到 {1} 之间的整数</value>
   </data>

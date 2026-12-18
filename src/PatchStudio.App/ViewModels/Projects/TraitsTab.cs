@@ -55,7 +55,7 @@ internal sealed class TraitsTab : IDisposable
     {
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
-        _distribute = new DistributeViewModel(DistributeChoicesAsync, DistributeAsync);
+        _distribute = new DistributeViewModel(DistributeChoicesAsync, SuggestedPlacesAsync, DistributeAsync);
         Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(SuggestedFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit, MenWearNothingAsync, SlotPieceAsync));
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets.Select(EditsSource.Of), shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
@@ -295,6 +295,12 @@ internal sealed class TraitsTab : IDisposable
     {
         var session = await _session().ConfigureAwait(false);
         return await Task.Run(() => DistributeChoices.Of(session, session.Records.Kind(recordType), place)).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<DistributeSuggestion>> SuggestedPlacesAsync(string recordType, IReadOnlyList<FormKey> records)
+    {
+        var session = await _session().ConfigureAwait(false);
+        return await Task.Run(() => DistributeSuggestions.Of(session, session.Records.Kind(recordType), records)).ConfigureAwait(false);
     }
 
     // worked out from the project's own rules as they stand when the change is made

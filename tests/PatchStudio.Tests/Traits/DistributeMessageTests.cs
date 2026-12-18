@@ -24,6 +24,7 @@ public sealed class DistributeMessageTests
                 asked.Add(choices);
                 return choices.Task;
             },
+            (_, _) => Task.FromResult<IReadOnlyList<DistributeSuggestion>>([]),
             _ => Task.CompletedTask);
         distribute.Show(new DistributeState("Armor", [armor], [DistributionPlace.LeveledList], [], target => target.ToString()));
         asked.ShouldHaveSingleItem().SetResult([List(0x801, "LItemHelmets")]);

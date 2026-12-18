@@ -91,6 +91,10 @@ internal static class Formats
     public static readonly CompositeFormat DistributeTimes = CompositeFormat.Parse(Strings.DistributeTimes);
     public static readonly CompositeFormat DistributeCommon = CompositeFormat.Parse(Strings.DistributeCommon);
     public static readonly CompositeFormat DistributeWornList = CompositeFormat.Parse(Strings.DistributeWornList);
+    public static readonly CompositeFormat DistributeSuggestedAt = CompositeFormat.Parse(Strings.DistributeSuggestedAt);
+    public static readonly CompositeFormat DistributeSuggestedIn = CompositeFormat.Parse(Strings.DistributeSuggestedIn);
+    public static readonly CompositeFormat DistributeSuggestedTip = CompositeFormat.Parse(Strings.DistributeSuggestedTip);
+    public static readonly CompositeFormat DistributeSuggestedAddNamed = CompositeFormat.Parse(Strings.DistributeSuggestedAddNamed);
     public static readonly CompositeFormat DistributeBadNumber = CompositeFormat.Parse(Strings.DistributeBadNumber);
     public static readonly CompositeFormat NewProjectTookIn = CompositeFormat.Parse(Strings.NewProjectTookIn);
     public static readonly CompositeFormat PatcherImportDone = CompositeFormat.Parse(Strings.PatcherImportDone);

@@ -3000,6 +3000,33 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0} (lista por nivel en {1})</value>
   </data>
+  <data name="DistributeSuggested" xml:space="preserve">
+    <value>Sugeridos</value>
+  </data>
+  <data name="DistributeSuggestedAt" xml:space="preserve">
+    <value>{0} ({1}, nivel {2})</value>
+  </data>
+  <data name="DistributeSuggestedIn" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="DistributeSuggestedTip" xml:space="preserve">
+    <value>Contiene objetos parecidos: {0}</value>
+  </data>
+  <data name="DistributeSuggestedList" xml:space="preserve">
+    <value>lista por nivel</value>
+  </data>
+  <data name="DistributeSuggestedVendor" xml:space="preserve">
+    <value>comerciante</value>
+  </data>
+  <data name="DistributeSuggestedContainer" xml:space="preserve">
+    <value>contenedor</value>
+  </data>
+  <data name="DistributeSuggestedAdd" xml:space="preserve">
+    <value>Añadir</value>
+  </data>
+  <data name="DistributeSuggestedAddNamed" xml:space="preserve">
+    <value>Añadir a {0}</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} debe ser un número entero de 1 a {1}</value>
   </data>

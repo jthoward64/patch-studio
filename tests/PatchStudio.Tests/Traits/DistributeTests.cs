@@ -220,6 +220,47 @@ public sealed class DistributeTests
         (written.EditorID, written.Items.Single().FormKey).ShouldBe(("PS_Helmets", helmet.FormKey));
     });
 
+    [Fact]
+    public Task AnArmorIsSuggestedTheListsHoldingArmorsLikeItAtTheirMiddleLevelAndOneAddedGoesIntoItAndLeavesTheSuggestions() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var goods = game.Mod("Goods");
+        var helmetKind = goods.Keywords.AddNew("ArmorHelmet");
+        Armor Helmet(string editorId, string name)
+        {
+            var helmet = goods.Armors.AddNew(editorId);
+            helmet.Name = name;
+            helmet.Keywords = [helmetKind.ToLink()];
+            return helmet;
+        }
+        LeveledItem List(string editorId, params (Armor Armor, short Level)[] entries)
+        {
+            var list = goods.LeveledItems.AddNew(editorId);
+            list.Entries = [.. entries.Select(e => new LeveledItemEntry { Data = new LeveledItemEntryData { Reference = e.Armor.ToLink<IItemGetter>(), Level = e.Level, Count = 1 } })];
+            return list;
+        }
+        var iron = Helmet("IronHelmet", "Iron Helmet");
+        var steel = Helmet("SteelHelmet", "Steel Helmet");
+        var helm = Helmet("NewIronHelm", "Iron Helm");
+        var helmets = List("LItemHelmets", (iron, 4), (steel, 8));
+        var vendor = List("LItemVendorArmor", (iron, 1));
+        using var project = await Opened(game, "Armor", 3).ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single(r => r.Record.FormKey == helm.FormKey));
+        var distribute = project.Traits!.Distribute;
+        await Ui.Until(() => distribute.Suggested.Count == 2, "the lists holding like helmets").ConfigureAwait(true);
+
+        var suggested = distribute.Suggested[0];
+        suggested.Line.ShouldBe(Formats.Format(Formats.DistributeSuggestedAt, "LItemHelmets", Strings.DistributeSuggestedList, 6));
+        suggested.Tip.ShouldBe(Formats.Format(Formats.DistributeSuggestedTip, Punctuation.List(["Iron Helmet (IronHelmet)", "Steel Helmet (SteelHelmet)"])));
+        distribute.Suggested[1].Line.ShouldBe(Formats.Format(Formats.DistributeSuggestedAt, "LItemVendorArmor", Strings.DistributeSuggestedVendor, 1));
+        distribute.Count = "2";
+        await distribute.Suggest.Execute(suggested).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => distribute.Given.Chips.Count == 1, "the list given the helm").ConfigureAwait(true);
+
+        ProjectReplay.Rules(project.Session!.Project.Actions(TestOrder.Plain)).ShouldBe([Rule.For(new Edit(helmets.FormKey, new DistributeItem(helm.FormKey, 6, 2)))]);
+        distribute.Suggested.ShouldHaveSingleItem().Holder.ShouldBe(vendor.FormKey);
+    });
+
     private static (Armor Helmet, LeveledItem List, Faction Bandits) Goods(SkyrimMo2 game)
     {
         var goods = game.Mod("Goods");

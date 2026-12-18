@@ -2973,6 +2973,33 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0} (liste à niveaux dans {1})</value>
   </data>
+  <data name="DistributeSuggested" xml:space="preserve">
+    <value>Suggérés</value>
+  </data>
+  <data name="DistributeSuggestedAt" xml:space="preserve">
+    <value>{0} ({1}, niveau {2})</value>
+  </data>
+  <data name="DistributeSuggestedIn" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="DistributeSuggestedTip" xml:space="preserve">
+    <value>Contient des objets semblables : {0}</value>
+  </data>
+  <data name="DistributeSuggestedList" xml:space="preserve">
+    <value>liste à niveaux</value>
+  </data>
+  <data name="DistributeSuggestedVendor" xml:space="preserve">
+    <value>marchand</value>
+  </data>
+  <data name="DistributeSuggestedContainer" xml:space="preserve">
+    <value>conteneur</value>
+  </data>
+  <data name="DistributeSuggestedAdd" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="DistributeSuggestedAddNamed" xml:space="preserve">
+    <value>Ajouter à {0}</value>
+  </data>
   <data name="DistributeBadNumber" xml:space="preserve">
     <value>{0} doit être un nombre entier de 1 à {1}</value>
   </data>

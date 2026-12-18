@@ -561,6 +561,20 @@ SPDX-License-Identifier: GPL-3.0-only
                   </WrapPanel>
                 </c:FieldRow>
                 <ContentControl Content="{Binding Distribute.Given}" />
+                <c:FieldRow Classes="top" Label="{x:Static res:Strings.DistributeSuggested}" IsVisible="{Binding !!Distribute.Suggested.Count}">
+                  <ItemsControl ItemsSource="{Binding Distribute.Suggested}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:DistributeSuggestion">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <TextBlock Classes="suggested" Text="{Binding Line}" ToolTip.Tip="{Binding Tip}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <Button Theme="{DynamicResource BorderlessButton}" Content="{x:Static res:Strings.DistributeSuggestedAdd}" Padding="4,0"
+                                  Command="{Binding $parent[ItemsControl].((vm:TraitsViewModel)DataContext).Distribute.Suggest}" CommandParameter="{Binding}"
+                                  AutomationProperties.Name="{Binding AddName}" ToolTip.Tip="{Binding Tip}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </c:FieldRow>
                 <TextBlock Classes="warning" Text="{Binding Distribute.Message}" IsVisible="{Binding Distribute.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
             </StackPanel>

@@ -34,7 +34,7 @@ public sealed class CoreSettings
         Programs =
         [
             .. (file.Root?.Element(Namespace + "programs")?.Elements(Namespace + "program") ?? [])
-                .Select(p => new CustomProgram((string)p.Attribute("name")!, (string)p.Attribute("path")!, (string?)p.Attribute("arguments") ?? "")),
+                .Select(p => new CustomProgram((string)p.Attribute("name")!, (string)p.Attribute("path")!, (string?)p.Attribute("arguments") ?? "", (bool?)p.Attribute("waitForDone") ?? false)),
         ];
         DynDolod = (string?)file.Root?.Element(Namespace + "dynDolod")?.Attribute("program");
     }
@@ -86,7 +86,7 @@ public sealed class CoreSettings
             FasterNgio is { } grass ? new XElement(Namespace + "fasterNgio", new XAttribute("program", grass)) : null,
             Programs.Count > 0
                 ? new XElement(Namespace + "programs", Programs.Select(p =>
-                    new XElement(Namespace + "program", new XAttribute("name", p.Name), new XAttribute("path", p.Path), new XAttribute("arguments", p.Arguments))))
+                    new XElement(Namespace + "program", new XAttribute("name", p.Name), new XAttribute("path", p.Path), new XAttribute("arguments", p.Arguments), new XAttribute("waitForDone", p.WaitForDone))))
                 : null));
 
     /// <summary>The loaded patchers the user has not turned off.</summary>

@@ -5586,4 +5586,16 @@
   <data name="SynthesisSettingsJsonView" xml:space="preserve">
     <value>_JSON</value>
   </data>
+  <data name="BusyDone" xml:space="preserve">
+    <value>Hecho</value>
+  </data>
+  <data name="ProgramsWaitForDone" xml:space="preserve">
+    <value>Esperar a _Hecho</value>
+  </data>
+  <data name="ProgramsWaitForDoneTip" xml:space="preserve">
+    <value>Mantiene sus carpetas al terminar hasta que pulses Hecho, para un programa que delega, como Explorer</value>
+  </data>
+  <data name="ProgramWaiting" xml:space="preserve">
+    <value>{0} ha terminado. Sus carpetas siguen hasta que pulses Hecho.</value>
+  </data>
 </root>

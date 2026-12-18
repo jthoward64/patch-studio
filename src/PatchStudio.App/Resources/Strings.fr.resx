@@ -5586,4 +5586,16 @@
   <data name="SynthesisSettingsJsonView" xml:space="preserve">
     <value>_JSON</value>
   </data>
+  <data name="BusyDone" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="ProgramsWaitForDone" xml:space="preserve">
+    <value>_Attendre Terminé</value>
+  </data>
+  <data name="ProgramsWaitForDoneTip" xml:space="preserve">
+    <value>Garde ses dossiers après sa fin jusqu’à ce que vous cliquiez sur Terminé, pour un programme qui passe la main, comme Explorer</value>
+  </data>
+  <data name="ProgramWaiting" xml:space="preserve">
+    <value>{0} est terminé. Ses dossiers restent jusqu’à ce que vous cliquiez sur Terminé.</value>
+  </data>
 </root>

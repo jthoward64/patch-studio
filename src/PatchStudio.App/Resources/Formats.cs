@@ -326,6 +326,7 @@ internal static class Formats
     public static readonly CompositeFormat ModlistChangedGone = CompositeFormat.Parse(Strings.ModlistChangedGone);
     public static readonly CompositeFormat ProblemNeededPluginNotLoading = CompositeFormat.Parse(Strings.ProblemNeededPluginNotLoading);
     public static readonly CompositeFormat ToolRunning = CompositeFormat.Parse(Strings.ToolRunning);
+    public static readonly CompositeFormat ProgramWaiting = CompositeFormat.Parse(Strings.ProgramWaiting);
 
     public static readonly CompositeFormat ToolFailed = CompositeFormat.Parse(Strings.ToolFailed);
 

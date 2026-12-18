@@ -5586,4 +5586,16 @@
   <data name="SynthesisSettingsJsonView" xml:space="preserve">
     <value>JSON(_J)</value>
   </data>
+  <data name="BusyDone" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="ProgramsWaitForDone" xml:space="preserve">
+    <value>完了を待つ(_W)</value>
+  </data>
+  <data name="ProgramsWaitForDoneTip" xml:space="preserve">
+    <value>終了後も「完了」を押すまでフォルダーを保持します。Explorer のように処理を引き渡すプログラム向けです</value>
+  </data>
+  <data name="ProgramWaiting" xml:space="preserve">
+    <value>{0} は終了しました。「完了」を押すまでフォルダーは残ります。</value>
+  </data>
 </root>

@@ -5586,4 +5586,16 @@
   <data name="SynthesisSettingsJsonView" xml:space="preserve">
     <value>_JSON</value>
   </data>
+  <data name="BusyDone" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="ProgramsWaitForDone" xml:space="preserve">
+    <value>_Ждать «Готово»</value>
+  </data>
+  <data name="ProgramsWaitForDoneTip" xml:space="preserve">
+    <value>Сохраняет его папки после завершения, пока вы не нажмёте «Готово», для программы, которая передаёт работу дальше, как Explorer</value>
+  </data>
+  <data name="ProgramWaiting" xml:space="preserve">
+    <value>{0} завершена. Её папки останутся, пока вы не нажмёте «Готово».</value>
+  </data>
 </root>

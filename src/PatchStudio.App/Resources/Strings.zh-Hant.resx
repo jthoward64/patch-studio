@@ -5586,4 +5586,16 @@
   <data name="SynthesisSettingsJsonView" xml:space="preserve">
     <value>JSON(_J)</value>
   </data>
+  <data name="BusyDone" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="ProgramsWaitForDone" xml:space="preserve">
+    <value>等待「完成」(_W)</value>
+  </data>
+  <data name="ProgramsWaitForDoneTip" xml:space="preserve">
+    <value>結束後保留其資料夾，直到你按下「完成」，適用於像 Explorer 這樣轉交工作的程式</value>
+  </data>
+  <data name="ProgramWaiting" xml:space="preserve">
+    <value>{0} 已結束。其資料夾會保留，直到你按下「完成」。</value>
+  </data>
 </root>

@@ -39,7 +39,7 @@ internal sealed class ToolLayers(
     {
         using var cancel = new CancellationTokenSource();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
-        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop)), cancel.Token);
+        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop)), cancel.Token, UntilDone);
         ITool? tool = null;
         IReadOnlyList<string> changed = [];
         try
@@ -102,6 +102,22 @@ internal sealed class ToolLayers(
             work.Say(null);
             (tool as IDisposable)?.Dispose();
             await ShowAsync(Strings.ToolChangedTitle, Formats.ToolChangedFiles, name, changed).ConfigureAwait(true);
+        }
+
+        // the run waits off the UI thread for the user
+        void UntilDone(string text)
+        {
+            using var pressed = new ManualResetEventSlim();
+            using var done = ReactiveCommand.Create(pressed.Set);
+            working.OnNext(new BusyWork(text, null, stop, Finish: done));
+            try
+            {
+                pressed.Wait(cancel.Token);
+            }
+            finally
+            {
+                working.OnNext(new BusyWork(Formats.Format(Formats.ToolRunning, name), null, stop));
+            }
         }
     }
 

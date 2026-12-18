@@ -50,6 +50,8 @@ SPDX-License-Identifier: GPL-3.0-only
           <TextBlock Text="{x:Static res:Strings.ProgramsArguments}" Margin="0,8,0,0" />
           <TextBox Name="ProgramArguments" Text="{Binding Arguments}" AutomationProperties.Name="{x:Static res:Strings.ProgramsArguments}" />
           <TextBlock Classes="hint" Text="{x:Static res:Strings.ProgramsArgumentsHelp}" TextWrapping="Wrap" />
+          <CheckBox Name="ProgramWaitForDone" Content="{x:Static res:Strings.ProgramsWaitForDone}" IsChecked="{Binding WaitForDone}" Margin="0,8,0,0"
+                    ToolTip.Tip="{x:Static res:Strings.ProgramsWaitForDoneTip}" />
         </StackPanel>
       </Panel>
     </Grid>

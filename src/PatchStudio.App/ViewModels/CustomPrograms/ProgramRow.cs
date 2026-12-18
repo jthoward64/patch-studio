@@ -34,5 +34,11 @@ internal sealed class ProgramRow(CustomProgram program) : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = program.Arguments;
 
-    public CustomProgram Program => new(Name.Trim(), Path.Trim(), Arguments.Trim());
+    public bool WaitForDone
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = program.WaitForDone;
+
+    public CustomProgram Program => new(Name.Trim(), Path.Trim(), Arguments.Trim(), WaitForDone);
 }

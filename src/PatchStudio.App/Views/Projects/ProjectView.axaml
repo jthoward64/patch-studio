@@ -56,8 +56,12 @@ SPDX-License-Identifier: GPL-3.0-only
                     <ProgressBar Maximum="1" Value="{Binding Done, TargetNullValue=0}" IsIndeterminate="{Binding Done, Converter={x:Static ObjectConverters.IsNull}}" />
                     <TextBlock x:Name="TimeLeft" Classes="secondary" Text="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Left}"
                                IsVisible="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Left, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <Button Content="{x:Static res:Strings.BusyCancel}" Command="{Binding Cancel}" HorizontalAlignment="Right"
-                            IsVisible="{Binding Cancel, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                      <Button x:Name="FinishWork" Content="{x:Static res:Strings.BusyDone}" Command="{Binding Finish}"
+                              IsVisible="{Binding Finish, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <Button Content="{x:Static res:Strings.BusyCancel}" Command="{Binding Cancel}"
+                              IsVisible="{Binding Cancel, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
                   </StackPanel>
                 </Border>
               </DataTemplate>

@@ -5640,4 +5640,16 @@
   <data name="SynthesisSettingsJsonView" xml:space="preserve">
     <value>_JSON</value>
   </data>
+  <data name="BusyDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="ProgramsWaitForDone" xml:space="preserve">
+    <value>_Wait for Done</value>
+  </data>
+  <data name="ProgramsWaitForDoneTip" xml:space="preserve">
+    <value>Keep its folders after it ends until you press Done, for a program that hands off, like Explorer</value>
+  </data>
+  <data name="ProgramWaiting" xml:space="preserve">
+    <value>{0} has ended. Its folders stay until you press Done.</value>
+  </data>
 </root>

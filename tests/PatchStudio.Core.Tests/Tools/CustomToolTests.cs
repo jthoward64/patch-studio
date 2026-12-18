@@ -181,7 +181,7 @@ public sealed class CustomToolTests : IDisposable
             _asked.AddRange(asked.Keys);
             var answers = asked.Keys.ToDictionary(k => k, k => answer!(k));
             return answers.ContainsValue(null) ? null : answers.ToDictionary(a => a.Key, a => a.Value!.Value);
-        });
+        }, () => { });
         var output = new ToolRunner(session, _tree.Path("cache")).Run(tool, again ? "p" : null, cancel: TestContext.Current.CancellationToken);
         _error = tool.Error;
         return output;

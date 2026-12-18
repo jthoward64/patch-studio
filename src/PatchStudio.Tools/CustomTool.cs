@@ -18,12 +18,19 @@ namespace PatchStudio.Tools;
 /// <param name="before">The settings of the layer's last run; null for a first one.</param>
 /// <param name="last">Whether it finds what the layer holds from its last run, to go on with.</param>
 /// <param name="ask">Asks what becomes of plugins it wrote, given what was chosen before; null to stop.</param>
+/// <param name="done">Returns once the user says they are done; for a program that waits for Done, called once it ends.</param>
 public sealed partial class CustomTool(
-    CustomProgram program, ToolCache cache, IReadOnlyDictionary<string, object>? before, bool last, Func<IReadOnlyDictionary<string, PluginUse>, IReadOnlyDictionary<string, PluginUse>?> ask) : ITool, IDisposable
+    CustomProgram program,
+    ToolCache cache,
+    IReadOnlyDictionary<string, object>? before,
+    bool last,
+    Func<IReadOnlyDictionary<string, PluginUse>, IReadOnlyDictionary<string, PluginUse>?> ask,
+    Action done) : ITool, IDisposable
 {
     private const string ProgramSetting = "program";
     private const string NameSetting = "name";
     private const string ArgumentsSetting = "arguments";
+    private const string WaitSetting = "waitForDone";
     private const string PluginSetting = "plugin:";
 
     private readonly Dictionary<string, PluginUse> _uses = Uses(before);
@@ -49,6 +56,7 @@ public sealed partial class CustomTool(
         [NameSetting] = program.Name,
         [ProgramSetting] = program.Path,
         [ArgumentsSetting] = program.Arguments,
+        [WaitSetting] = program.WaitForDone ? "true" : "false",
     }.Concat(_uses.Select(u => KeyValuePair.Create(PluginSetting + u.Key, (object)u.Value.ToString()))).ToDictionary(StringComparer.Ordinal);
 
     /// <summary>Its exit code when that tells of an error, though it wrote files, which are kept; null otherwise.</summary>
@@ -56,7 +64,8 @@ public sealed partial class CustomTool(
 
     /// <summary>The program a layer was made by; null for a layer no such program made.</summary>
     public static CustomProgram? Of(LayerRun? run) => run is { Generator: var generator } && generator == Made
-        ? new(run.Settings.GetValueOrDefault(NameSetting) as string ?? "", run.Settings.GetValueOrDefault(ProgramSetting) as string ?? "", run.Settings.GetValueOrDefault(ArgumentsSetting) as string ?? "")
+        ? new(run.Settings.GetValueOrDefault(NameSetting) as string ?? "", run.Settings.GetValueOrDefault(ProgramSetting) as string ?? "", run.Settings.GetValueOrDefault(ArgumentsSetting) as string ?? "",
+            (run.Settings.GetValueOrDefault(WaitSetting) as string) == "true")
         : null;
 
     /// <exception cref="ToolFailedException">It cannot be started.</exception>
@@ -98,6 +107,10 @@ public sealed partial class CustomTool(
         });
         // it keeps settings and logs of its own beside itself
         _ended = ToolProcess.Run(program.ForWindows ? host.Command(Named(program.Path), arguments, folder, run.Output) : new ToolCommand(program.Path, arguments, folder), cancel: run.Cancel);
+        if (program.WaitForDone)
+        {
+            done();
+        }
         return ToolRecords.None;
     }
 

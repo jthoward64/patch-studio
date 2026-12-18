@@ -9,7 +9,9 @@ namespace PatchStudio.Core.Settings;
 /// <param name="Name">What the user calls it.</param>
 /// <param name="Path">Its file.</param>
 /// <param name="Arguments">What it is started with, as on a command line, where the names of <see cref="Places"/> stand for folders and files of a run.</param>
-public sealed record CustomProgram(string Name, string Path, string Arguments)
+/// <param name="WaitForDone">Whether its run goes on once it ends, until the user says they are done, for one that hands its work to another program as
+/// Explorer does.</param>
+public sealed record CustomProgram(string Name, string Path, string Arguments, bool WaitForDone = false)
 {
     /// <summary>What can stand in the arguments: the data folder, an empty folder to write into, <c>plugins.txt</c>, the folder of the game's INI files.</summary>
     public static IReadOnlyList<string> Places { get; } = ["{data}", "{output}", "{plugins}", "{ini}"];

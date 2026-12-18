@@ -5586,4 +5586,16 @@
   <data name="SynthesisSettingsJsonView" xml:space="preserve">
     <value>_JSON</value>
   </data>
+  <data name="BusyDone" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="ProgramsWaitForDone" xml:space="preserve">
+    <value>Auf Fertig _warten</value>
+  </data>
+  <data name="ProgramsWaitForDoneTip" xml:space="preserve">
+    <value>Hält seine Ordner nach dem Ende bereit, bis du Fertig drückst, für ein Programm, das weitergibt, wie Explorer</value>
+  </data>
+  <data name="ProgramWaiting" xml:space="preserve">
+    <value>{0} ist beendet. Seine Ordner bleiben, bis du Fertig drückst.</value>
+  </data>
 </root>

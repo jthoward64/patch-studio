@@ -10,4 +10,5 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Done">How much is done, from 0 to 1; null when that is not known.</param>
 /// <param name="Cancel">Stops it; null when it cannot be stopped.</param>
 /// <param name="Timed">Whether it can run long enough to be told how long it has left.</param>
-internal sealed record BusyWork(string Text, double? Done, ICommand? Cancel = null, bool Timed = false);
+/// <param name="Finish">Says the user is done, for work that waits for them; null otherwise.</param>
+internal sealed record BusyWork(string Text, double? Done, ICommand? Cancel = null, bool Timed = false, ICommand? Finish = null);

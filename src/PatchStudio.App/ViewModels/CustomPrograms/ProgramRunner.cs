@@ -48,14 +48,14 @@ internal sealed class ProgramRunner(Func<ProjectSession?> session, ToolLayers la
         var with = setup();
         CustomTool? ran = null;
         await layers.RunAsync(
-            program.Name, again?.Id, async work => ran = await Task.Run(() => Prepare(program, again, last, with, work.Cancel), work.Cancel).ConfigureAwait(true), with.Cache).ConfigureAwait(true);
+            program.Name, again?.Id, async work => ran = await Task.Run(() => Prepare(program, again, last, with, work), work.Cancel).ConfigureAwait(true), with.Cache).ConfigureAwait(true);
         if (ran?.Error is { } code)
         {
             problems([Formats.Format(Formats.ProgramExit, program.Name, code)]);
         }
     }
 
-    private CustomTool Prepare(CustomProgram program, RulesLayer? again, bool last, ProgramSetup with, CancellationToken cancel)
+    private CustomTool Prepare(CustomProgram program, RulesLayer? again, bool last, ProgramSetup with, ToolWork work)
     {
         if (!File.Exists(program.Path))
         {
@@ -67,7 +67,8 @@ internal sealed class ProgramRunner(Func<ProjectSession?> session, ToolLayers la
             cache.Dispose();
             throw new ToolUnavailableException(Formats.Format(Formats.ProgramNoWine, program.Name, WineFlatpak.App));
         }
-        return new CustomTool(program, cache, again?.Run?.Settings, last, uses => Ask(program.Name, uses, cancel));
+        var done = work.UntilDone ?? throw new InvalidOperationException("Custom programs run where the user can say they are done");
+        return new CustomTool(program, cache, again?.Run?.Settings, last, uses => Ask(program.Name, uses, work.Cancel), () => done(Formats.Format(Formats.ProgramWaiting, program.Name)));
     }
 
     // the run waits off the UI thread for what the user answers on it

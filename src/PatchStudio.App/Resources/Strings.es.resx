@@ -4707,6 +4707,12 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Aplicar</value>
   </data>
+  <data name="RecipeTypeGone" xml:space="preserve">
+    <value>Las recetas de tipo {0} no se pueden ejecutar: ningún parcheador instalado ofrece ese tipo.</value>
+  </data>
+  <data name="RunRecipesNoRecords" xml:space="preserve">
+    <value>Ninguno de los registros en los que ejecutar recetas está en la lista de mods.</value>
+  </data>
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>{0} no se puede volver a ejecutar: la receta que lo creó no está instalada.</value>
   </data>

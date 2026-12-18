@@ -140,6 +140,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             new DynDolod.GrassRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads));
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
+        RunRecipesOn = ReactiveCommand.CreateFromTask<(string Type, IReadOnlyList<FormKey> Records)>(run => _recipes.AskAndRunOnAsync(run.Type, run.Records), canStart);
         _builders = new Tools.LayerBuilders(() => Session, [_bodySlide, _pgPatcher, _pandora, _lod, _programs, new GeneratedBuilder(() => Session, _synthesis, _recipes)], AskBuildBelow, _running, _notices);
         BuildAll = ReactiveCommand.CreateFromTask(async () => { await _builders.BuildAllAsync().ConfigureAwait(true); }, canStart);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), _notices);
@@ -422,6 +423,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>As <see cref="RunRecipesFor"/>, on every record of each listed type the picked run type suggests for.</summary>
     public ReactiveCommand<Unit, Unit> RunRecipes { get; }
+
+    /// <summary>Runs one Recipe type, by its ID, on the records alone into a new layer, as a health finding's fix asks.</summary>
+    public ReactiveCommand<(string Type, IReadOnlyList<FormKey> Records), Unit> RunRecipesOn { get; }
 
     /// <summary>Builds every enabled layer that needs it, but programs the user drives, the lowest first, each once, stopping at one a build leaves as it was.</summary>
     public ReactiveCommand<Unit, Unit> BuildAll { get; }

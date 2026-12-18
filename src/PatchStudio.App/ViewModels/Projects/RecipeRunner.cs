@@ -62,6 +62,36 @@ internal sealed class RecipeRunner(
         }
     }
 
+    /// <summary>Asks how to run one Recipe type, then runs it on the records alone into a new layer; a rerun asks them again.</summary>
+    /// <param name="type">The run type's ID.</param>
+    /// <param name="records">The records; those the modlist lacks are left out.</param>
+    public async Task AskAndRunOnAsync(string type, IReadOnlyList<FormKey> records)
+    {
+        if (session() is null || !await follow().ConfigureAwait(true) || session() is not { } open)
+        {
+            return;
+        }
+        if (RecipeRunType.Of(open.Patchers).FirstOrDefault(t => t.Id == type) is null)
+        {
+            problems([Formats.Format(Formats.RecipeTypeGone, type)]);
+            return;
+        }
+        var resolved = await Task.Run(() => open.Resolved(records)).ConfigureAwait(true);
+        if (resolved.Count == 0)
+        {
+            problems([Strings.RunRecipesNoRecords]);
+            return;
+        }
+        var active = open.Active;
+        var asked = new RunRecipesViewModel(
+            open.Patchers, resolved.CountBy(r => r.RecordType).ToDictionary(), remembered.Of, WriterText.Targets(open.Patchers.Writers),
+            active is { TakesEdits: true } ? active.Target : null, only: type);
+        if (await AskAsync(asked).ConfigureAwait(true))
+        {
+            await RunAsync(resolved.Count, _ => resolved, _ => null, asked, null, Generated, false, None, CancellationToken.None).ConfigureAwait(true);
+        }
+    }
+
     /// <summary>Asks which Recipes to run and how, then runs them on every record of each listed type the picked type suggests for.</summary>
     public async Task AskAndRunEverywhereAsync()
     {

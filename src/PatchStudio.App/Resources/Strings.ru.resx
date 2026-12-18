@@ -4707,6 +4707,12 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Применить</value>
   </data>
+  <data name="RecipeTypeGone" xml:space="preserve">
+    <value>Рецепты типа {0} нельзя запустить: ни один установленный патчер не предлагает этот тип.</value>
+  </data>
+  <data name="RunRecipesNoRecords" xml:space="preserve">
+    <value>Ни одной из записей, к которым нужно применить рецепты, нет в списке модов.</value>
+  </data>
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>{0} нельзя запустить снова: рецепт, который его создал, не установлен.</value>
   </data>

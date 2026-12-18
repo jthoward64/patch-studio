@@ -4707,6 +4707,12 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>適用(_A)</value>
   </data>
+  <data name="RecipeTypeGone" xml:space="preserve">
+    <value>種類 {0} のレシピを実行できません: その種類を提供するパッチャーがインストールされていません。</value>
+  </data>
+  <data name="RunRecipesNoRecords" xml:space="preserve">
+    <value>レシピを実行するレコードがモッドリストに1つもありません。</value>
+  </data>
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>{0} を再実行できません: 作成したレシピがインストールされていません。</value>
   </data>

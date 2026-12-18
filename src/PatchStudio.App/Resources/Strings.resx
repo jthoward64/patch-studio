@@ -4758,6 +4758,12 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Apply</value>
   </data>
+  <data name="RecipeTypeGone" xml:space="preserve">
+    <value>Recipes of type {0} cannot run: no installed patcher offers that type.</value>
+  </data>
+  <data name="RunRecipesNoRecords" xml:space="preserve">
+    <value>None of the records to run Recipes on are in the modlist.</value>
+  </data>
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>{0} cannot be run again: its Recipe is not installed.</value>
   </data>

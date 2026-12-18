@@ -4707,6 +4707,12 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>套用(_A)</value>
   </data>
+  <data name="RecipeTypeGone" xml:space="preserve">
+    <value>無法執行類型為 {0} 的配方：沒有已安裝的修補程式提供該類型。</value>
+  </data>
+  <data name="RunRecipesNoRecords" xml:space="preserve">
+    <value>要執行配方的記錄都不在模組清單中。</value>
+  </data>
   <data name="RerunGeneratorGone" xml:space="preserve">
     <value>無法再次執行 {0}：建立它的配方未安裝。</value>
   </data>

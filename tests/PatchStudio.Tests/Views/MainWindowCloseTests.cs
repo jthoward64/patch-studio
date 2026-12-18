@@ -19,7 +19,7 @@ public sealed class MainWindowCloseTests
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
-        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), MainWindowViewModelTests.Data(game, game.Write()));
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), MainWindowViewModelTests.Data(game.Write()));
         var window = new MainWindow { ViewModel = main, Width = 1200, Height = 800 };
         window.Show();
         await Ui.Until(() => window.IsLoaded, "the main window to load").ConfigureAwait(true);

@@ -36,13 +36,13 @@ internal static class ProjectSetup
     {
         options ??= SessionOptions.Default;
         var opened = new ProjectViewModel(
-            path ?? Path.Combine(Path.GetTempPath(), "patchstudio-project-" + Guid.NewGuid().ToString("N")), project ?? Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test")), readOnly, modlist, patchers ?? BuiltPatchers.All,
+            path ?? TestTemp.Path("project"), project ?? Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test")), readOnly, modlist, patchers ?? BuiltPatchers.All,
             options,
-            new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
-            filters ?? SavedFilters.Load(Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml")),
-            presets ?? UserPresets.Load(Path.Combine(Path.GetTempPath(), "patchstudio-presets-" + Guid.NewGuid().ToString("N"), "presets.xml")),
-            runs ?? RunSettings.Load(Path.Combine(Path.GetTempPath(), "patchstudio-runs-" + Guid.NewGuid().ToString("N"), "runs.xml")),
-            leftOff ?? new LeftOffFiles(Path.Combine(Path.GetTempPath(), "patchstudio-leftoff-" + Guid.NewGuid().ToString("N"))),
+            new LayoutLibrary(layouts ?? TestTemp.Path("layouts")),
+            filters ?? SavedFilters.Load(Path.Combine(TestTemp.Path("filters"), "filters.xml")),
+            presets ?? UserPresets.Load(Path.Combine(TestTemp.Path("presets"), "presets.xml")),
+            runs ?? RunSettings.Load(Path.Combine(TestTemp.Path("runs"), "runs.xml")),
+            leftOff ?? new LeftOffFiles(TestTemp.Path("leftoff")),
             () => MaleFemaleGender.Male);
         opened.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
         opened.AskFollowOns.RegisterHandler(context => context.SetOutput(true));

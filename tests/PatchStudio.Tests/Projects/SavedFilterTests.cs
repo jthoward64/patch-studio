@@ -16,7 +16,7 @@ public sealed class SavedFilterTests
     [Fact]
     public void SavedFiltersAreKeptInTheirFileOneOfANameReplacingTheOneBefore()
     {
-        var path = Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml");
+        var path = Path.Combine(TestTemp.Path("filters"), "filters.xml");
         var store = SavedFilters.Load(path);
         static SavedFilter Heavy(string key) => new("Heavy", [new SavedChip("keyword", false, [new SavedValue(key, key)])]);
 
@@ -67,7 +67,7 @@ public sealed class SavedFilterTests
     [Fact]
     public Task AFilterKeepsShowingRecordsSharingTheseMeshesAndHowTheyAreGrouped() => Headless.Run(async () =>
     {
-        var path = Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml");
+        var path = Path.Combine(TestTemp.Path("filters"), "filters.xml");
         var store = SavedFilters.Load(path);
         using var game = new SkyrimMo2();
         var armory = game.Mod("Armory");
@@ -108,7 +108,7 @@ public sealed class SavedFilterTests
     [Fact]
     public Task AFilterKeepsShowingTheSetOfTheseArmorsAndWhatItLacks() => Headless.Run(async () =>
     {
-        var path = Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml");
+        var path = Path.Combine(TestTemp.Path("filters"), "filters.xml");
         var store = SavedFilters.Load(path);
         using var game = new SkyrimMo2();
         var armory = game.Mod("Armory");

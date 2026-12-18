@@ -8,7 +8,7 @@ namespace PatchStudio.Tests.Projects;
 /// <summary>Saved filters and presets in files of their own, empty to start.</summary>
 internal static class TestFilters
 {
-    public static UserPresets Presets() => UserPresets.Load(Path.Combine(Path.GetTempPath(), "patchstudio-presets-" + Guid.NewGuid().ToString("N"), "presets.xml"));
+    public static UserPresets Presets() => UserPresets.Load(Path.Combine(TestTemp.Path("presets"), "presets.xml"));
 
-    public static SavedFilters New() => SavedFilters.Load(Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml"));
+    public static SavedFilters New() => SavedFilters.Load(Path.Combine(TestTemp.Path("filters"), "filters.xml"));
 }

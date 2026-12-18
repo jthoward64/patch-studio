@@ -25,7 +25,8 @@ public sealed class ProjectBindingTests
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var modlist = game.Write();
         var folder = game.Tree.Path("Armory");
-        var first = Window(game, modlist);
+        var config = TestTemp.Path("config");
+        var first = Window(modlist, config);
         first.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         first.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(folder));
         await first.NewProject.Execute().ToTask().ConfigureAwait(true);
@@ -34,7 +35,7 @@ public sealed class ProjectBindingTests
         await first.SaveProject.Execute().ToTask().ConfigureAwait(true);
         first.Project.Dispose();
 
-        var again = Window(game, modlist);
+        var again = Window(modlist, config);
         var asked = 0;
         again.ChooseModlist.RegisterHandler(context =>
         {
@@ -49,8 +50,8 @@ public sealed class ProjectBindingTests
         again.Project.Session!.Replay.Problems.ShouldBeEmpty();
         again.Project.Dispose();
 
-        File.Delete(game.Tree.Path("config/gui.xml"));
-        var unbound = Window(game, modlist);
+        File.Delete(Path.Combine(config, "gui.xml"));
+        var unbound = Window(modlist, config);
         ModlistPickerViewModel? picker = null;
         unbound.ChooseModlist.RegisterHandler(context =>
         {
@@ -76,7 +77,8 @@ public sealed class ProjectBindingTests
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var modlist = game.Write();
         var folder = game.Tree.Path("Armory");
-        var main = Window(game, modlist);
+        var config = TestTemp.Path("config");
+        var main = Window(modlist, config);
         var answers = new Queue<Modlist?>([modlist, null, modlist]);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(answers.Dequeue()));
         main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(folder));
@@ -92,9 +94,9 @@ public sealed class ProjectBindingTests
         await Ui.Until(() => main.Project?.Session is not null, "the new project").ConfigureAwait(true);
         await main.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
         await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
-        File.Delete(game.Tree.Path("config/gui.xml"));
+        File.Delete(Path.Combine(config, "gui.xml"));
         main.Project.Dispose();
-        var unbound = Window(game, modlist);
+        var unbound = Window(modlist, config);
         unbound.ChooseModlist.RegisterHandler(context => context.SetOutput(answers.Dequeue()));
         unbound.PickProjectToOpen.RegisterHandler(context => context.SetOutput(folder));
         using var unboundNotices = unbound.WhenAnyValue(m => m.Project).WhereNotNull()
@@ -113,10 +115,10 @@ public sealed class ProjectBindingTests
         rebound.ReadOnly.ShouldBeFalse();
         rebound.Session.Replay.Problems.ShouldBeEmpty();
         notice.ShouldNotBeNull().Intro.ShouldBe(Formats.Format(Formats.RebindSummary, ModlistNames.Of(modlist), 0, 0));
-        Window(game, modlist).RecentProjects.ShouldBe([folder]);
+        Window(modlist, config).RecentProjects.ShouldBe([folder]);
         rebound.Dispose();
     });
 
-    private static MainWindowViewModel Window(SkyrimMo2 game, Modlist modlist) =>
-        new(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), MainWindowViewModelTests.Data(game, modlist));
+    private static MainWindowViewModel Window(Modlist modlist, string config) =>
+        new(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), MainWindowViewModelTests.Data(modlist, config));
 }

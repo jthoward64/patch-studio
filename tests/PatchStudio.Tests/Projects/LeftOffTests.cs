@@ -167,7 +167,7 @@ public sealed class LeftOffTests
         Directory.GetFiles(Path.GetDirectoryName(files.PathOf(one))!).Order().ShouldBe(new[] { files.PathOf(one), files.PathOf(other) }.Order());
     });
 
-    private static LeftOffFiles Files() => new(Path.Combine(Path.GetTempPath(), "patchstudio-leftoff-" + Guid.NewGuid().ToString("N")));
+    private static LeftOffFiles Files() => new(TestTemp.Path("leftoff"));
 
     // the plate and the steel plate share meshes
     private static SkyrimMo2 Armory(out FormKey plateKey, out FormKey helmetKey)

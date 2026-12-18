@@ -28,7 +28,7 @@ public sealed class ProjectReleaseTests
         plate.Name = "Plate Cuirass";
         plate.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))];
         var modlist = game.Write();
-        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(modlist));
         var window = new MainWindow { ViewModel = main, Width = 1400, Height = 900 };
         window.Show();
         await Ui.Until(() => window.IsLoaded, "the window to load").ConfigureAwait(true);
@@ -55,7 +55,7 @@ public sealed class ProjectReleaseTests
         using var game = new SkyrimMo2("ArmorHeavy", "ArmorLight");
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
         (plate.Name, plate.Keywords) = ("Plate Cuirass", [new FormLink<IKeywordGetter>(game.Keyword("ArmorLight"))]);
-        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game.Write()));
         var window = new MainWindow { ViewModel = main, Width = 1400, Height = 900 };
         window.Show();
         await Ui.Until(() => window.IsLoaded, "the window to load").ConfigureAwait(true);
@@ -96,11 +96,12 @@ public sealed class ProjectReleaseTests
         return new WeakReference(main.Project.Session);
     }
 
-    private static UserData Data(SkyrimMo2 game, Modlist modlist)
+    private static UserData Data(Modlist modlist)
     {
-        var modlists = game.Tree.Path("config/modlists.xml");
+        var config = TestTemp.Path("config");
+        var modlists = Path.Combine(config, "modlists.xml");
         Directory.CreateDirectory(Path.GetDirectoryName(modlists)!);
         ModlistStore.Save(modlists, new StoredModlists([modlist], [], ReadOnly: false));
-        return new UserData(modlists, game.Tree.Path("config/settings.xml"), game.Tree.Path("config/gui.xml"), () => []);
+        return new UserData(modlists, Path.Combine(config, "settings.xml"), Path.Combine(config, "gui.xml"), () => []);
     }
 }

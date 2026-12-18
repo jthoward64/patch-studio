@@ -96,7 +96,7 @@ public sealed class PresetTests
     [Fact]
     public void UserPresetsAreKeptInTheirFileRenamedInPlaceAndDeleted()
     {
-        var path = Path.Combine(Path.GetTempPath(), "patchstudio-presets-" + Guid.NewGuid().ToString("N"), "presets.xml");
+        var path = Path.Combine(TestTemp.Path("presets"), "presets.xml");
         var store = UserPresets.Load(path);
         store.Save(new Preset("One", new Dictionary<string, string> { ["bra"] = "bra" }));
         store.Save(new Preset("Two", new Dictionary<string, string> { ["shoes"] = "heels" }));

@@ -168,7 +168,8 @@ public sealed class PanelClosingTests
     public Task TheViewMenuListsEveryPanelButTraitsByItsTitle() => Headless.Run(() =>
     {
         using var game = new SkyrimMo2();
-        var data = new UserData(game.Tree.Path("config/modlists.xml"), game.Tree.Path("config/settings.xml"), game.Tree.Path("config/gui.xml"), () => []);
+        var config = TestTemp.Path("config");
+        var data = new UserData(Path.Combine(config, "modlists.xml"), Path.Combine(config, "settings.xml"), Path.Combine(config, "gui.xml"), () => []);
         var window = new MainWindow { ViewModel = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data) };
         var panels = window.GetLogicalDescendants().OfType<MenuItem>().Single(m => Equals(m.Header, Strings.MenuPanels));
 

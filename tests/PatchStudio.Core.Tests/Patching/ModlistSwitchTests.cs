@@ -166,13 +166,14 @@ public sealed class ModlistSwitchTests
         {
             if (++reads <= until)
             {
-                list.Plugin("Base.esm", $"Written {reads}");
+                // a size of its own each time, as Windows can give writes this close the same time
+                list.Plugin("Base.esm", $"Written {new string('!', reads)}");
             }
             return list.Now();
         }
 
         var settled = ModlistSwitch.Prepare(session, () => Writing(2), cancel: TestContext.Current.CancellationToken).ShouldNotBeNull();
-        settled.Next.Resolved([Boots]).Single().Name.ShouldBe("Written 2");
+        settled.Next.Resolved([Boots]).Single().Name.ShouldBe("Written !!");
         settled.Next.Close();
 
         reads = 0;

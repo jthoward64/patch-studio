@@ -49,6 +49,9 @@ jobs:
           gh release download v2.2 --repo winfsp/winfsp --pattern winfsp-2.2.26323.msi
           $installed = Start-Process msiexec -ArgumentList '/i', 'winfsp-2.2.26323.msi', '/qn' -Wait -PassThru
           if ($installed.ExitCode -ne 0) { exit $installed.ExitCode }
+      # PGPatcher is built with the runner's vcpkg
+      - run: echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
+        shell: bash
       - run: dotnet build PatchStudio.slnx -c Release
       - run: dotnet test --solution PatchStudio.slnx -c Release --no-build
 
@@ -86,6 +89,9 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+      # PGPatcher is built with the runner's vcpkg
+      - run: echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
+        shell: bash
       - run: dotnet publish src/PatchStudio.App -c Release -r win-x64 --self-contained -p:PublishTrimmed=false -o package/PatchStudio
       - run: 7z a ../PatchStudio-windows-x64.7z PatchStudio
         working-directory: package

@@ -326,7 +326,7 @@ public sealed class DialogScreenshots
         Shots.Folder();
         using var http = new HttpClient();
         using var asked = new ViewModels.Tools.ToolProgramViewModel(
-            "PGPatcher", "", null, new("https://github.com/hakasapl/PGPatcher"), PatchStudio.Tools.ToolDownload.PgPatcher, new(http, Path.GetTempPath()));
+            "FasterNGIO", "", null, new("https://github.com/panthuncia/FasterNGIO"), PatchStudio.Tools.ToolDownload.FasterNgio, new(http, Path.GetTempPath()));
         var window = new Views.Tools.ToolProgramWindow(asked) { RequestedThemeVariant = Shots.Theme(theme) };
         window.Show();
         await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);

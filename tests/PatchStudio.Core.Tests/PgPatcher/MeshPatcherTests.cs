@@ -42,29 +42,33 @@ public sealed class MeshPatcherTests : IDisposable
         Patches("rock", "dress_0");
         Directory.CreateDirectory(Tree.Path("seen"));
         Tree.File("apps/PGPatcher/assets/a.txt", "asset");
-        Tree.File("apps/PGPatcher/PGPatcher.exe", $$"""
-            cd "$(dirname "$0")" && [ -e assets/a.txt ] || exit 1
-            seen='{{Tree.Path("seen")}}'; world='{{Tree.Root}}'
-            say() { mkdir -p log; echo "[2026-01-01 00:00:00.000] [$1] $2" >> log/PGPatcher.log; }
-            game=$(grep -o '"dir":"[^"]*"' cfg/settings.json | head -1 | cut -d'"' -f4); out=$(grep -o '"dir":"[^"]*"' cfg/settings.json | tail -1 | cut -d'"' -f4)
-            echo "$1" >> "$seen/runs"; cp cfg/*.json "$game/Data/vortex.deployment.json" ../local/*/plugins.txt ../documents/*/*/Skyrim.ini "$seen"; cp "$game"/Data/*.es? "$seen"
+        Program = Sh.Runnable(Tree.File("apps/PGPatcher/pgtools", $$"""
+            #!/bin/sh
+            [ -e assets/a.txt ] && [ "$1" = run ] || exit 1
+            seen='{{Tree.Path("seen")}}'; world='{{Tree.Root}}'; mode=fresh; shift
+            while [ $# -gt 0 ]; do
+              case "$1" in --cfg) cfg=$2; shift ;; --log) log=$2; shift ;; --appdata) appdata=$2; shift ;; --documents) documents=$2; shift ;; --update) mode=update ;; esac
+              shift
+            done
+            say() { echo "[2026-01-01 00:00:00.000] [$1] $2" >> "$log/PGPatcher.log"; }
+            game=$(grep -o '"dir":"[^"]*"' "$cfg/settings.json" | head -1 | cut -d'"' -f4); out=$(grep -o '"dir":"[^"]*"' "$cfg/settings.json" | tail -1 | cut -d'"' -f4)
+            echo "$mode" >> "$seen/runs"; cp "$cfg"/*.json "$game/Data/vortex.deployment.json" "$appdata/plugins.txt" "$documents/Skyrim.ini" "$seen"; cp "$game"/Data/*.es? "$seen"
             (cd "$game/Data" && find . -type f) > "$seen/files"
-            [ -e "$world/refuse" ] && { echo "[2026-01-01 00:00:00.000] [critical] $(cat "$world/refuse")"; sleep 600; }
+            [ -e "$world/refuse" ] && { echo "[2026-01-01 00:00:00.000] [critical] $(cat "$world/refuse")"; exit 1; }
             [ -e "$world/die" ] && exit 3
-            [ -e "$game/Data/ParallaxGen_Diff.json" ] && { say critical "PGPatcher meshes exist"; sleep 600; }
+            [ -e "$game/Data/ParallaxGen_Diff.json" ] && { say critical "PGPatcher meshes exist"; exit 1; }
             say info "Mesh Patcher Progress: 1/2 [50%]"
             for name in $(cat "$world/patches"); do
               from="$game/Data/meshes/$name.nif"; to="$out/meshes/$name.nif"
               [ -e "$from" ] || { say error "no $name"; continue; }
-              [ "$1" = --autostart-update ] && [ "$(cat "$to")" = "patched $(cat "$from")" ] && continue
+              [ "$mode" = update ] && [ "$(cat "$to")" = "patched $(cat "$from")" ] && continue
               mkdir -p "$out/meshes"; echo "patched $(cat "$from")" > "$to"
             done
             [ -d "$out/meshes" ] && for f in "$out"/meshes/*.nif; do grep -qx "$(basename "$f" .nif)" "$world/patches" || rm "$f"; done
             [ -d "$world/made" ] && cp "$world/made/PGPatcher.esp" "$out"
             echo "$(date)" > "$out/PGPatcher_UpdateCache.bin"; echo '{}' > "$out/ParallaxGen_Diff.json"
             say info "PGPatcher took 1 seconds to complete"
-            sleep 600
-            """);
+            """));
         Helper = Sh.Runnable(Tree.File("helper", """
             #!/bin/sh
             out=$(grep -o '"Output":"[^"]*"' "$1" | cut -d'"' -f4); n=0
@@ -80,6 +84,9 @@ public sealed class MeshPatcherTests : IDisposable
 
     // builds an outfit as text, for PGPatcher's script to read
     private string Helper { get; }
+
+    // patches every mesh the patches file names, as pgtools run would
+    private string Program { get; }
 
     private string Mod => Tree.Path("out");
 
@@ -106,7 +113,7 @@ public sealed class MeshPatcherTests : IDisposable
         BuildOutfits(session).ShouldBe(0);
         Patches("rock");
         Run(session, fresh: true).Files.ShouldBe(2);
-        Runs().ShouldBe(["--autostart", "--autostart-update", "--autostart"]);
+        Runs().ShouldBe(["fresh", "update", "fresh"]);
         BuildOutfits(session).ShouldBe(1);
         Meshes().ShouldBe(new Dictionary<string, string> { ["dress_0"] = "dress 0", ["dress_1"] = "dress 1", ["rock"] = "patched rock" });
 
@@ -196,7 +203,7 @@ public sealed class MeshPatcherTests : IDisposable
             var stop = new Told(stage => { if (stage.Share is 0.5) { cancel.Cancel(); } });
             Tree.File("refuse", "");
             File.Delete(refuse);
-            Tree.File("apps/PGPatcher/PGPatcher.exe", "cd \"$(dirname \"$0\")\"; mkdir log; echo '[x] [info] Progress: 1/2 [50%]' > log/PGPatcher.log; sleep 600");
+            Tree.File("apps/PGPatcher/pgtools", "#!/bin/sh\necho '[x] [info] Progress: 1/2 [50%]' > \"$5/PGPatcher.log\"; sleep 600");
             Should.Throw<OperationCanceledException>(() => Patcher(session).Run("m", Mod, progress: stop, cancel: cancel.Token));
         }
         Meshes().ShouldBe(before);
@@ -233,18 +240,13 @@ public sealed class MeshPatcherTests : IDisposable
     }
 
     [Fact]
-    public void OnlyTheProgramItselfIsCopiedNotWhatIsKeptBesideIt()
+    public void ARunWritesNothingBesideTheProgram()
     {
-        foreach (var other in new[] { "cfg/settings.json", "log/PGPatcher.log", "PGLib.pdb", "prefix_proton/pfx/drive_c/a.dll", "prefix/drive_c/a.dll", "PGPatcher_Output/meshes/a.nif" })
-        {
-            Tree.File($"apps/PGPatcher/{other}", "[x] [critical] an old run's");
-        }
-        File.CreateSymbolicLink(Tree.Path("apps/PGPatcher/assets/gone.dll"), Tree.Path("nowhere"));
+        var before = Directory.EnumerateFiles(Tree.Path("apps"), "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).ToList();
 
         Run(Open());
 
-        Directory.EnumerateFiles(Tree.Path("pg/app"), "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(Tree.Path("pg/app"), f).Replace('\\', '/')).Where(f => !f.StartsWith("cfg", StringComparison.Ordinal) && !f.StartsWith("log", StringComparison.Ordinal))
-            .ShouldBe(["PGPatcher.exe", "assets/a.txt"], ignoreOrder: true);
+        Directory.EnumerateFiles(Tree.Path("apps"), "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).ShouldBe(before);
     }
 
     private void Patches(params string[] meshes) => Tree.File("patches", string.Join('\n', meshes) + "\n");
@@ -295,7 +297,7 @@ public sealed class MeshPatcherTests : IDisposable
     }
 
     private MeshPatcher Patcher(ProjectSession session) =>
-        new(session, PgPatcherProgram.Find([Tree.Path("apps")])!, Outfits(session), Tree.Path("pg"), f => new ShellHost(f));
+        new(session, new PgPatcherProgram(Program), Outfits(session), Tree.Path("pg"));
 
     private OutfitBuilder Outfits(ProjectSession session) => new(session, Tree.Path("cache"), Helper);
 

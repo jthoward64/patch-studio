@@ -5,7 +5,6 @@ using System.Globalization;
 using System.Text.Json;
 using Mutagen.Bethesda.Strings;
 using PatchStudio.Core.Projects;
-using PatchStudio.Tools;
 
 namespace PatchStudio.PgPatcher;
 
@@ -28,14 +27,13 @@ internal static class PgSettings
     ];
 
     /// <summary>Writes its settings and how it ranks the mods.</summary>
-    /// <param name="host">Where it runs.</param>
     /// <param name="folder">Its settings folder, emptied first.</param>
     /// <param name="patching">What the layer asks for.</param>
     /// <param name="ranks">As <see cref="ModRanks"/> gives them.</param>
     /// <param name="game">The game's folder, with the data folder in it.</param>
     /// <param name="output">The folder it writes into.</param>
     /// <param name="language">The language names are written in.</param>
-    public static void Write(IWindowsHost host, string folder, MeshPatching patching, IReadOnlyList<(string Mod, bool Counts)> ranks, string game, string output, Language language)
+    public static void Write(string folder, MeshPatching patching, IReadOnlyList<(string Mod, bool Counts)> ranks, string game, string output, Language language)
     {
         if (Directory.Exists(folder))
         {
@@ -43,10 +41,10 @@ internal static class PgSettings
         }
         Directory.CreateDirectory(folder);
         var sections = Switches.GroupBy(s => s.Section).ToDictionary(s => s.Key, s => (object)s.ToDictionary(o => o.Key, o => patching.IsOn(o.Option)));
-        sections["game"] = new Dictionary<string, object> { ["dir"] = host.PathOf(game), ["type"] = 0 };
+        sections["game"] = new Dictionary<string, object> { ["dir"] = game, ["type"] = 0 };
         // the mods are told as Vortex would, by a file in the data folder
         sections["modmanager"] = new Dictionary<string, object> { ["type"] = 1 };
-        sections["output"] = new Dictionary<string, object> { ["dir"] = host.PathOf(output), ["zip"] = false, ["pluginlang"] = language.ToString() };
+        sections["output"] = new Dictionary<string, object> { ["dir"] = output, ["zip"] = false, ["pluginlang"] = language.ToString() };
         sections["processing"] = new Dictionary<string, object>
         {
             ["allowlist"] = Windows(patching.Only ?? []),
@@ -59,12 +57,11 @@ internal static class PgSettings
     }
 
     /// <summary>Writes which mod each file is from, as Vortex lists what it put into the data folder.</summary>
-    /// <param name="host">Where PGPatcher runs.</param>
     /// <param name="path">The file to write.</param>
     /// <param name="staging">An empty folder, which gets one for each mod.</param>
     /// <param name="ranks">As <see cref="ModRanks"/> gives them.</param>
     /// <param name="files">The files of the data folder, with the mod each is from; null for one of the project's layers.</param>
-    public static void WriteSources(IWindowsHost host, string path, string staging, IReadOnlyList<(string Mod, bool Counts)> ranks, IEnumerable<(string Path, string? Mod)> files)
+    public static void WriteSources(string path, string staging, IReadOnlyList<(string Mod, bool Counts)> ranks, IEnumerable<(string Path, string? Mod)> files)
     {
         // plain names: PGPatcher cuts what looks like a Nexus ID off a name, and takes no letters outside ASCII
         var sources = ranks.Index().ToDictionary(r => r.Item.Mod, r => Source(r.Index), StringComparer.OrdinalIgnoreCase);
@@ -75,7 +72,7 @@ internal static class PgSettings
         using var file = File.Create(path);
         using var json = new Utf8JsonWriter(file);
         json.WriteStartObject();
-        json.WriteString("stagingPath", host.PathOf(staging));
+        json.WriteString("stagingPath", staging);
         json.WriteStartArray("files");
         foreach (var (relative, mod) in files)
         {

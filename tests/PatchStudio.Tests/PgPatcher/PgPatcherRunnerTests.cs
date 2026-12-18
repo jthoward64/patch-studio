@@ -27,8 +27,8 @@ public sealed class PgPatcherRunnerTests
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
         project.Layers.OffersPgPatcher.ShouldBeTrue();
-        string? kept = null;
-        project.PgPatcher = new([]) { Programs = new(() => kept, p => kept = p), Cache = game.Tree.Path("cache"), Host = f => new ShellHost(f) };
+        var script = Script(game);
+        project.PgPatcher = new() { Program = new(Sh.Runnable(script)), Cache = game.Tree.Path("cache") };
         project.BodySlideCache = game.Tree.Path("outfits");
         var lighting = true;
         using var setting = project.AskPgPatcher.Settings.RegisterHandler(context =>
@@ -36,7 +36,6 @@ public sealed class PgPatcherRunnerTests
             context.Input.Options.Single(o => o.Option == MeshOption.FixMeshLighting).IsOn = lighting;
             context.SetOutput(true);
         });
-        using var picking = project.AskProgram.RegisterHandler(context => context.SetOutput(Script(game)));
         using var making = project.BuiltMod.NewMod.RegisterHandler(context => context.SetOutput(true));
         var told = new List<NoticeList>();
         using var telling = project.ShowNotice.RegisterHandler(context =>
@@ -54,9 +53,8 @@ public sealed class PgPatcherRunnerTests
 
         await project.Layers.Build.Execute(Row()).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
-        kept.ShouldNotBeNull();
         var mesh = game.Tree.Path("MO2/mods/Test/meshes/rock.nif");
-        (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("--autostart\n");
+        (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("fresh\n");
         told.ShouldHaveSingleItem().Lines.ShouldBe(["Unable to process texture: a.dds"]);
         Row().Below.ShouldNotBeNull();
 
@@ -71,11 +69,11 @@ public sealed class PgPatcherRunnerTests
 
         await project.Layers.Build.Execute(Row()).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
-        (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("--autostart-update\n");
+        (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("update\n");
         await project.Layers.PatchFresh.Execute(Row()).ToTask().ConfigureAwait(true);
-        (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("--autostart\n");
+        (await File.ReadAllTextAsync(mesh, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("fresh\n");
 
-        await File.AppendAllTextAsync(kept!, "\n# another version", TestContext.Current.CancellationToken).ConfigureAwait(true);
+        await File.AppendAllTextAsync(script, "\n# another version", TestContext.Current.CancellationToken).ConfigureAwait(true);
         project.Layers.Refresh();
         await Ui.Until(() => Row().IsStale, "the new version told").ConfigureAwait(true);
         await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
@@ -130,14 +128,17 @@ public sealed class PgPatcherRunnerTests
         window.Close();
     });
 
-    // patches every mesh with how it was started, and waits on a dialog once done
-    private static string Script(SkyrimMo2 game) => game.Tree.File("apps/PGPatcher/PGPatcher.exe", $$"""
-        cd "$(dirname "$0")"
-        out=$(grep -o '"dir":"[^"]*"' cfg/settings.json | tail -1 | cut -d'"' -f4)
-        [ -e '{{game.Tree.Path("refuse")}}' ] && { echo "[2026-01-01 00:00:00.000] [critical] no good"; sleep 600; }
-        mkdir -p log "$out/meshes"; echo "$1" > "$out/meshes/rock.nif"
-        echo "[2026-01-01 00:00:00.000] [error] Unable to process texture: a.dds" >> log/PGPatcher.log
-        echo "[2026-01-01 00:00:00.000] [info] PGPatcher took 1 seconds to complete" >> log/PGPatcher.log
-        sleep 600
+    // patches every mesh with whether it updated, as pgtools run would
+    private static string Script(SkyrimMo2 game) => game.Tree.File("apps/PGPatcher/pgtools", $$"""
+        #!/bin/sh
+        mode=fresh
+        for a; do
+          [ "$last" = --cfg ] && cfg=$a; [ "$last" = --log ] && log=$a; [ "$a" = --update ] && mode=update; last=$a
+        done
+        out=$(grep -o '"dir":"[^"]*"' "$cfg/settings.json" | tail -1 | cut -d'"' -f4)
+        [ -e '{{game.Tree.Path("refuse")}}' ] && { echo "[2026-01-01 00:00:00.000] [critical] no good"; exit 1; }
+        mkdir -p "$out/meshes"; echo "$mode" > "$out/meshes/rock.nif"
+        echo "[2026-01-01 00:00:00.000] [error] Unable to process texture: a.dds" >> "$log/PGPatcher.log"
+        echo "[2026-01-01 00:00:00.000] [info] PGPatcher took 1 seconds to complete" >> "$log/PGPatcher.log"
         """);
 }

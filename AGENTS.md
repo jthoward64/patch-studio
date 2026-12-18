@@ -26,7 +26,8 @@ The learned mesh shape model (`src/Patchers/Kit/Data/MeshShapeModel.bin.gz`) is 
 clone, or the build embeds a pointer and the model will not load.
 
 BodySlide's source is a submodule, compiled with CMake and a C++ compiler into the library that builds outfits: run
-`git submodule update --init --recursive` once in a clone.
+`git submodule update --init --recursive` once in a clone. PGPatcher's source is one too, built into `pgtools` with CMake,
+Ninja and vcpkg: set `VCPKG_ROOT` to a vcpkg checkout (on Windows the Visual Studio C++ build tools are found with vswhere).
 
 Warnings are errors, with `AnalysisLevel` `latest-all` and code style enforced in the build. Fix the code rather than
 suppressing; a genuinely inapplicable rule gets a narrowly scoped suppression with a reason.

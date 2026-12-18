@@ -1,0 +1,506 @@
+[
+    {
+        "type": "git",
+        "url": "https://github.com/microsoft/vcpkg.git",
+        "commit": "9e593bb18ea69cc5095e012465dcd675a822ed0d",
+        "dest": "vcpkg",
+        "disable-shallow-clone": true
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/microsoft/vcpkg-tool/releases/download/2026-07-27/vcpkg-glibc",
+        "sha512": "be59d1fdf3725d2fb4bd1c0b435266726aaff2f87cb2503b775f44fb9b392ab474e6370d7e90e9d07b2c584b7deacc0670f98b477905c2e0d5cba5e01cee93dc",
+        "dest": "vcpkg",
+        "dest-filename": "vcpkg"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/CLIUtils/CLI11/archive/v2.4.2.tar.gz",
+        "sha512": "fdb61c430f5b99a9495fda7f94bfc8d0fb5360c99beeccbcb3b8918713579aac97fa0dcbce296065d9043f141a538c505919c9810fd1d192661e8b48b6a2637a",
+        "dest": "vcpkg-assets",
+        "dest-filename": "fdb61c430f5b99a9495fda7f94bfc8d0fb5360c99beeccbcb3b8918713579aac97fa0dcbce296065d9043f141a538c505919c9810fd1d192661e8b48b6a2637a"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/Microsoft/DirectX-Headers/archive/v1.614.1.tar.gz",
+        "sha512": "934108052b9aa54b888c301f358a9d5b8f9ce1a5902e33b80c3273c963d10984faa7da167f1fed203462fe016e30443cb5e0d014de63fc9c0a81a674f757a7a9",
+        "dest": "vcpkg-assets",
+        "dest-filename": "934108052b9aa54b888c301f358a9d5b8f9ce1a5902e33b80c3273c963d10984faa7da167f1fed203462fe016e30443cb5e0d014de63fc9c0a81a674f757a7a9"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/Microsoft/DirectXMath/archive/oct2024.tar.gz",
+        "sha512": "501a3c8b51cd6d3d4fbcc511c2c37f1d0511bd84d546d5254c2bc81238c11242b9d62c7a153ee110dc9d96a0c7d2544428d8de832c943b680b0cb09d8e3760f2",
+        "dest": "vcpkg-assets",
+        "dest-filename": "501a3c8b51cd6d3d4fbcc511c2c37f1d0511bd84d546d5254c2bc81238c11242b9d62c7a153ee110dc9d96a0c7d2544428d8de832c943b680b0cb09d8e3760f2"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/Microsoft/DirectXTex/archive/oct2024.tar.gz",
+        "sha512": "4ac9307ab6e36aa727afa5bd5bb945fb431c89fa01c9c8283eebf512707acfb15a0d7cd84f72349d4271b0eef2e13bca38a38226c1afafd8f1e36b38c1c4b07f",
+        "dest": "vcpkg-assets",
+        "dest-filename": "4ac9307ab6e36aa727afa5bd5bb945fb431c89fa01c9c8283eebf512707acfb15a0d7cd84f72349d4271b0eef2e13bca38a38226c1afafd8f1e36b38c1c4b07f"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/NixOS/patchelf/releases/download/0.19.0/patchelf-0.19.0-x86_64.tar.gz",
+        "sha512": "2a65c9cbdddcc7952cdbd6e98a2cf3da01386cf0f0b927a6bbcfe8131ecf0bfb17c534246635b5e6a090652ee54c903f9f9c4f3f1d2412dba59f287ae2ae8070",
+        "dest": "vcpkg-assets",
+        "dest-filename": "2a65c9cbdddcc7952cdbd6e98a2cf3da01386cf0f0b927a6bbcfe8131ecf0bfb17c534246635b5e6a090652ee54c903f9f9c4f3f1d2412dba59f287ae2ae8070"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/Ryan-rsm-McKenzie/binary_io/archive/2.0.6.tar.gz",
+        "sha512": "055290ee81e93aa8a8cda567eea848c76a830d78afb1c40bc3ba0e23b41bf80364fc8621ddaf8d48678acc4b5b7fd1ba2075e2bd23995655131954f580bdd4ae",
+        "dest": "vcpkg-assets",
+        "dest-filename": "055290ee81e93aa8a8cda567eea848c76a830d78afb1c40bc3ba0e23b41bf80364fc8621ddaf8d48678acc4b5b7fd1ba2075e2bd23995655131954f580bdd4ae"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/Ryan-rsm-McKenzie/bsa/archive/4.1.0.tar.gz",
+        "sha512": "c488a4f7cffa59064baafd429cf118a8f8a7b5594a0bd49a0ed468572b37af2e7428a83ad83cc7b13b556744a444cb7b8a4591c7018e49cadb1c5d42ae780f51",
+        "dest": "vcpkg-assets",
+        "dest-filename": "c488a4f7cffa59064baafd429cf118a8f8a7b5594a0bd49a0ed468572b37af2e7428a83ad83cc7b13b556744a444cb7b8a4591c7018e49cadb1c5d42ae780f51"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/Ryan-rsm-McKenzie/mmio/archive/2.0.0.tar.gz",
+        "sha512": "a1b0d586c12708233c0379b16a9f60bab27f12cb414736ee245e37888622ac352e834a58808127087788f930311125e2b26e6dad156c72e68143f95910cda48f",
+        "dest": "vcpkg-assets",
+        "dest-filename": "a1b0d586c12708233c0379b16a9f60bab27f12cb414736ee245e37888622ac352e834a58808127087788f930311125e2b26e6dad156c72e68143f95910cda48f"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/algorithm/archive/boost-1.86.0.tar.gz",
+        "sha512": "2ce673ab8693cca338a4499d0dbe0c63b8b4967f017463fefd59a2892a636bf1197b49bf625cef797c93efd0685a5c399daa1d55456c35bcbcd013d47476c72b",
+        "dest": "vcpkg-assets",
+        "dest-filename": "2ce673ab8693cca338a4499d0dbe0c63b8b4967f017463fefd59a2892a636bf1197b49bf625cef797c93efd0685a5c399daa1d55456c35bcbcd013d47476c72b"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/array/archive/boost-1.86.0.tar.gz",
+        "sha512": "a3fe3e7230bd5d82874b4a7c73311f6656c37820eeec5f6186547dde77a43ce5c6264aa0aed87f41399ab50e14988d816d6dd5e66f7ee0fe307c1d15e14d4355",
+        "dest": "vcpkg-assets",
+        "dest-filename": "a3fe3e7230bd5d82874b4a7c73311f6656c37820eeec5f6186547dde77a43ce5c6264aa0aed87f41399ab50e14988d816d6dd5e66f7ee0fe307c1d15e14d4355"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/assert/archive/boost-1.86.0.tar.gz",
+        "sha512": "5774b88d43233d53a3449962c0768ff1362bde7a116130f0d433ae6e9937925f98a7575f6dc11743230940da5d1972664dabdae035722fa2881bcdef5e4bbbfc",
+        "dest": "vcpkg-assets",
+        "dest-filename": "5774b88d43233d53a3449962c0768ff1362bde7a116130f0d433ae6e9937925f98a7575f6dc11743230940da5d1972664dabdae035722fa2881bcdef5e4bbbfc"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/bind/archive/boost-1.86.0.tar.gz",
+        "sha512": "178fa4b8396b6a76c20cff40e029ae1b36d6f0b199636bda1b34ea7c2cb827d6f09e45e364547e30120e63e5e17c8280df62ecdda6e163f83919cc21bfaeb01a",
+        "dest": "vcpkg-assets",
+        "dest-filename": "178fa4b8396b6a76c20cff40e029ae1b36d6f0b199636bda1b34ea7c2cb827d6f09e45e364547e30120e63e5e17c8280df62ecdda6e163f83919cc21bfaeb01a"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/boost/archive/boost-1.86.0.tar.gz",
+        "sha512": "b30b52c81fa3bfaeb5d67ac766ca47c16da829900c3dcf1f7a1ee2913b88de6d8a72287838adb5a63d59a1b72aea6164a693f921a29fefae8e990aa85c413e0d",
+        "dest": "vcpkg-assets",
+        "dest-filename": "b30b52c81fa3bfaeb5d67ac766ca47c16da829900c3dcf1f7a1ee2913b88de6d8a72287838adb5a63d59a1b72aea6164a693f921a29fefae8e990aa85c413e0d"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/cmake/archive/boost-1.86.0.tar.gz",
+        "sha512": "3b0650baa5384df71f4a9be4f54d1b9b34c2ab4f828dbcdf1cc2f5623b5ca2cde6762c72c6f708ef728c9cbbeded12ba632a2b953bf178a3a6b44b4b677cb621",
+        "dest": "vcpkg-assets",
+        "dest-filename": "3b0650baa5384df71f4a9be4f54d1b9b34c2ab4f828dbcdf1cc2f5623b5ca2cde6762c72c6f708ef728c9cbbeded12ba632a2b953bf178a3a6b44b4b677cb621"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/concept_check/archive/boost-1.86.0.tar.gz",
+        "sha512": "5d959efc1dc930454552a7e6b896618c2e24242ff9c3d9e63cd30f1090fa84de0650fcd3226043fa3f6fc76d97fe31b9e19f807a553fb1209efda2fbc168cd10",
+        "dest": "vcpkg-assets",
+        "dest-filename": "5d959efc1dc930454552a7e6b896618c2e24242ff9c3d9e63cd30f1090fa84de0650fcd3226043fa3f6fc76d97fe31b9e19f807a553fb1209efda2fbc168cd10"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/config/archive/boost-1.86.0.tar.gz",
+        "sha512": "d2ca9b1619905c60d7e2d82afab9570e84834e6d8d742e0a10693fd71319c69d8ad3b5a4c4dad007d8df2840aa8a79786e5e9a53ed2c44395bc319995e86bb9e",
+        "dest": "vcpkg-assets",
+        "dest-filename": "d2ca9b1619905c60d7e2d82afab9570e84834e6d8d742e0a10693fd71319c69d8ad3b5a4c4dad007d8df2840aa8a79786e5e9a53ed2c44395bc319995e86bb9e"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/container_hash/archive/boost-1.86.0.tar.gz",
+        "sha512": "3abb573c4dccb23d706abf57d21f3a837baf49d9e976d5b7ff31cd41e0b827528e8218f2e63368440e14d6aeaada23db5bbdc389ba70f1cecf94d899ce3fcf1b",
+        "dest": "vcpkg-assets",
+        "dest-filename": "3abb573c4dccb23d706abf57d21f3a837baf49d9e976d5b7ff31cd41e0b827528e8218f2e63368440e14d6aeaada23db5bbdc389ba70f1cecf94d899ce3fcf1b"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/conversion/archive/boost-1.86.0.tar.gz",
+        "sha512": "16e50594633b77d584c3cea6430cea8eb4797c7b840291a2724ace112cf2cdfc5caa6519c6671c813c53cc295bafbd4cb12940e98668f51da39f0125c57543c2",
+        "dest": "vcpkg-assets",
+        "dest-filename": "16e50594633b77d584c3cea6430cea8eb4797c7b840291a2724ace112cf2cdfc5caa6519c6671c813c53cc295bafbd4cb12940e98668f51da39f0125c57543c2"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/core/archive/boost-1.86.0.tar.gz",
+        "sha512": "36e269dabb7c5c74416d2e55683a7354f47623c726fa95576c8a2c78745e65ce6e9ad5688cc96581f55ba939c00853da30e28d814aef71233080dfcfdb3428f0",
+        "dest": "vcpkg-assets",
+        "dest-filename": "36e269dabb7c5c74416d2e55683a7354f47623c726fa95576c8a2c78745e65ce6e9ad5688cc96581f55ba939c00853da30e28d814aef71233080dfcfdb3428f0"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/crc/archive/boost-1.86.0.tar.gz",
+        "sha512": "86ade360a2c4cd4e6f7e59a474838952a89275917acca1a6fcbabbf408ea82f5fcfe74ed3ff82dc528cd0d631c62d0dc7ae74a6e76ed67d756c44a79c787e9c9",
+        "dest": "vcpkg-assets",
+        "dest-filename": "86ade360a2c4cd4e6f7e59a474838952a89275917acca1a6fcbabbf408ea82f5fcfe74ed3ff82dc528cd0d631c62d0dc7ae74a6e76ed67d756c44a79c787e9c9"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/describe/archive/boost-1.86.0.tar.gz",
+        "sha512": "6dae1a712b2d3270163f37d7d1761e48c860f9339f1acb64e481056f1e9018222d44a176848a7a704e97a94d1c5b514fec7d5fb532ec179deca1d51984f11326",
+        "dest": "vcpkg-assets",
+        "dest-filename": "6dae1a712b2d3270163f37d7d1761e48c860f9339f1acb64e481056f1e9018222d44a176848a7a704e97a94d1c5b514fec7d5fb532ec179deca1d51984f11326"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/detail/archive/boost-1.86.0.tar.gz",
+        "sha512": "1235a8297c101a3f35cba4b74aca7bd9d8ded89fe60cf8d4868ea8a1eebe40ffdb50c385a16c11e3fce6dead37aa979c6bc55aa4bd067dc77fb7d1429daf3860",
+        "dest": "vcpkg-assets",
+        "dest-filename": "1235a8297c101a3f35cba4b74aca7bd9d8ded89fe60cf8d4868ea8a1eebe40ffdb50c385a16c11e3fce6dead37aa979c6bc55aa4bd067dc77fb7d1429daf3860"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/dynamic_bitset/archive/boost-1.86.0.tar.gz",
+        "sha512": "e86fc2ef217bdead342aa50d7e2e629b07b58059aecd99ca9d34414cd83cf1cc0effb707a18c140d9403766266098af03d758b5aaf61933a893430104b5d3b3e",
+        "dest": "vcpkg-assets",
+        "dest-filename": "e86fc2ef217bdead342aa50d7e2e629b07b58059aecd99ca9d34414cd83cf1cc0effb707a18c140d9403766266098af03d758b5aaf61933a893430104b5d3b3e"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/exception/archive/boost-1.86.0.tar.gz",
+        "sha512": "1472e4e59d2397f30bbc32e0d9bc9965d36272fb290a9a923363b396ecd6a4f7d0a7e874eeb3f5d2b3ba5cada279eb10e948df5c96b45994439bbcda76b2105e",
+        "dest": "vcpkg-assets",
+        "dest-filename": "1472e4e59d2397f30bbc32e0d9bc9965d36272fb290a9a923363b396ecd6a4f7d0a7e874eeb3f5d2b3ba5cada279eb10e948df5c96b45994439bbcda76b2105e"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/function/archive/boost-1.86.0.tar.gz",
+        "sha512": "c3ff72eaad404c14cbcb5da18ae434390c5f2baac31809ce1862ecc2b71d76c844864c1147a8365ee51e6fc93cb42342782a3438d4b35f617582fc3cb0ca4580",
+        "dest": "vcpkg-assets",
+        "dest-filename": "c3ff72eaad404c14cbcb5da18ae434390c5f2baac31809ce1862ecc2b71d76c844864c1147a8365ee51e6fc93cb42342782a3438d4b35f617582fc3cb0ca4580"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/function_types/archive/boost-1.86.0.tar.gz",
+        "sha512": "4b58a7b8b7f3f0115d85bf7c141b6d06f9b16a0e537cf9fce40c784a62accb289436c1dafaed11217e1658b32dd9b7834914aee80642248de07a495328968d5f",
+        "dest": "vcpkg-assets",
+        "dest-filename": "4b58a7b8b7f3f0115d85bf7c141b6d06f9b16a0e537cf9fce40c784a62accb289436c1dafaed11217e1658b32dd9b7834914aee80642248de07a495328968d5f"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/functional/archive/boost-1.86.0.tar.gz",
+        "sha512": "47bd14e4768bc2d71e450d3c82be006bb036526f9de2667aabd81646bc80da144a6f43e21a9e5d2d38272c268fb1aa48644a36fb75dc010ef879f2fbc4dfa633",
+        "dest": "vcpkg-assets",
+        "dest-filename": "47bd14e4768bc2d71e450d3c82be006bb036526f9de2667aabd81646bc80da144a6f43e21a9e5d2d38272c268fb1aa48644a36fb75dc010ef879f2fbc4dfa633"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/fusion/archive/boost-1.86.0.tar.gz",
+        "sha512": "335fdf5f66711cc755e9c44b9bb33b1312c5850e1ff864c71a90d5ff3db92e23286445975a0395b53bfec300c6d5a4619a30baa60956b244e8ece779d3bd0a1d",
+        "dest": "vcpkg-assets",
+        "dest-filename": "335fdf5f66711cc755e9c44b9bb33b1312c5850e1ff864c71a90d5ff3db92e23286445975a0395b53bfec300c6d5a4619a30baa60956b244e8ece779d3bd0a1d"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/gil/archive/boost-1.86.0.tar.gz",
+        "sha512": "97de2f6af8b60f826c330677646ebf9e94832f4e94bbe2be7ec799856956e2f6c809f6bbd00541642e7f6db4817d2f10343ab55babdb6710bb9c1c702c313c6e",
+        "dest": "vcpkg-assets",
+        "dest-filename": "97de2f6af8b60f826c330677646ebf9e94832f4e94bbe2be7ec799856956e2f6c809f6bbd00541642e7f6db4817d2f10343ab55babdb6710bb9c1c702c313c6e"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/headers/archive/boost-1.86.0.tar.gz",
+        "sha512": "4cd0f4c04fe8891789139ba454aa87c97bbaa2de6ee16dd9fa251ce6902c4c7685dfa00295cbf4c1b7e08b013c0eba3fa87404d1ba363fafb2020d2e9e9064dc",
+        "dest": "vcpkg-assets",
+        "dest-filename": "4cd0f4c04fe8891789139ba454aa87c97bbaa2de6ee16dd9fa251ce6902c4c7685dfa00295cbf4c1b7e08b013c0eba3fa87404d1ba363fafb2020d2e9e9064dc"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/integer/archive/boost-1.86.0.tar.gz",
+        "sha512": "9bef2fc320f72c20b0eadef9b2693dc3288e7903650b11496b6cdba55b8a9e7e21cbdf47985b8611612f3a1aeb8354ca7cfdda8cedbf0d0ed7f5e5708628cdeb",
+        "dest": "vcpkg-assets",
+        "dest-filename": "9bef2fc320f72c20b0eadef9b2693dc3288e7903650b11496b6cdba55b8a9e7e21cbdf47985b8611612f3a1aeb8354ca7cfdda8cedbf0d0ed7f5e5708628cdeb"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/io/archive/boost-1.86.0.tar.gz",
+        "sha512": "060e3c5b6e2e1bfc804ef2722f1380683a92466b4f8b41a39d66d1be2f1951973936f60210bec94dcabfb88442170e6467d36c9db8936875ff81d6006fb7601d",
+        "dest": "vcpkg-assets",
+        "dest-filename": "060e3c5b6e2e1bfc804ef2722f1380683a92466b4f8b41a39d66d1be2f1951973936f60210bec94dcabfb88442170e6467d36c9db8936875ff81d6006fb7601d"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/iostreams/archive/boost-1.86.0.tar.gz",
+        "sha512": "4ceafacc4eb5797f3add43e45b7ea6232724abe553b1069d050bfdbcf82a236e9a4e662f88f8a11d6bc760b55fb43b898692bed006455f7753baf2c9a74baf6c",
+        "dest": "vcpkg-assets",
+        "dest-filename": "4ceafacc4eb5797f3add43e45b7ea6232724abe553b1069d050bfdbcf82a236e9a4e662f88f8a11d6bc760b55fb43b898692bed006455f7753baf2c9a74baf6c"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/iterator/archive/boost-1.86.0.tar.gz",
+        "sha512": "1e6adfd1cc1236ccbdb91ec94f041720b5acd867a475f7091e3007adbacdd44c0a154d2044bfa319f4d0f945a268d16dac37d26e3dc478ee576cec3ce1ce868b",
+        "dest": "vcpkg-assets",
+        "dest-filename": "1e6adfd1cc1236ccbdb91ec94f041720b5acd867a475f7091e3007adbacdd44c0a154d2044bfa319f4d0f945a268d16dac37d26e3dc478ee576cec3ce1ce868b"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/move/archive/boost-1.86.0.tar.gz",
+        "sha512": "753ff955f350db2ee4289dde8b21d40905f6b22676935bd8ff4958d6307fbd4fb3fb4038055869a82219ec4988714a4adf2d5784a0a1762f0719b3ccb3b4f80b",
+        "dest": "vcpkg-assets",
+        "dest-filename": "753ff955f350db2ee4289dde8b21d40905f6b22676935bd8ff4958d6307fbd4fb3fb4038055869a82219ec4988714a4adf2d5784a0a1762f0719b3ccb3b4f80b"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/mp11/archive/boost-1.86.0.tar.gz",
+        "sha512": "de2df1ec464785891f457bf6c7aba6ed93a6fa9a7ca5b2eedbce28a4e5e23362c08282931fd639193c4c2e7434aec449ebacdcb3ea9e12655265b52aced8b89a",
+        "dest": "vcpkg-assets",
+        "dest-filename": "de2df1ec464785891f457bf6c7aba6ed93a6fa9a7ca5b2eedbce28a4e5e23362c08282931fd639193c4c2e7434aec449ebacdcb3ea9e12655265b52aced8b89a"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/mpl/archive/boost-1.86.0.tar.gz",
+        "sha512": "a28099eeebb00369f3e1e8b7cfc0a1fbdf8bd6b162da48e2034004cdf1e8732fa2c1fdeffb3c3fc7fd13550b4b1a7da4f51f66842be39d723d3edc755ddf48be",
+        "dest": "vcpkg-assets",
+        "dest-filename": "a28099eeebb00369f3e1e8b7cfc0a1fbdf8bd6b162da48e2034004cdf1e8732fa2c1fdeffb3c3fc7fd13550b4b1a7da4f51f66842be39d723d3edc755ddf48be"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/numeric_conversion/archive/boost-1.86.0.tar.gz",
+        "sha512": "b2f80515df47f92b5db2711c6fee577c1b776b302a712d6105caf7ade6727799cc0e30e09cc251b59f0315fbbb96593cc66b7fa5209ecce87b8476a4652df444",
+        "dest": "vcpkg-assets",
+        "dest-filename": "b2f80515df47f92b5db2711c6fee577c1b776b302a712d6105caf7ade6727799cc0e30e09cc251b59f0315fbbb96593cc66b7fa5209ecce87b8476a4652df444"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/optional/archive/boost-1.86.0.tar.gz",
+        "sha512": "1917bde44b4284c193e89de30f71681a71b414ed3aefebc07dec3df441a94f629fbc34a1175232604d99649979ef99dae0fc7072346eb601d5620775e2388184",
+        "dest": "vcpkg-assets",
+        "dest-filename": "1917bde44b4284c193e89de30f71681a71b414ed3aefebc07dec3df441a94f629fbc34a1175232604d99649979ef99dae0fc7072346eb601d5620775e2388184"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/predef/archive/boost-1.86.0.tar.gz",
+        "sha512": "b908034a88b91c1a35e2933207a09e06862994ee36f5c62d2e58842bbb4d2bcfe10069350bfb330276f6b4e1e0ff213a4f2f7b7f0ac54c12e022c6c397b32ef0",
+        "dest": "vcpkg-assets",
+        "dest-filename": "b908034a88b91c1a35e2933207a09e06862994ee36f5c62d2e58842bbb4d2bcfe10069350bfb330276f6b4e1e0ff213a4f2f7b7f0ac54c12e022c6c397b32ef0"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/preprocessor/archive/boost-1.86.0.tar.gz",
+        "sha512": "f7b4c108c8276da8b441136af2e24dba67842e1461f4f1add56722680c2f8194f87e06610be09ad8c65145e5fd1f74430027fa606599d1b2d2824a0805cfcf01",
+        "dest": "vcpkg-assets",
+        "dest-filename": "f7b4c108c8276da8b441136af2e24dba67842e1461f4f1add56722680c2f8194f87e06610be09ad8c65145e5fd1f74430027fa606599d1b2d2824a0805cfcf01"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/random/archive/boost-1.86.0.tar.gz",
+        "sha512": "eb436d7cec4ff70b4532dc63b8d2f32ab1bc21a8734072dde91424b8beaf76a72c172c00ddea821882509ddd63385a260ea412064a74542cbe537b3e66ef0d89",
+        "dest": "vcpkg-assets",
+        "dest-filename": "eb436d7cec4ff70b4532dc63b8d2f32ab1bc21a8734072dde91424b8beaf76a72c172c00ddea821882509ddd63385a260ea412064a74542cbe537b3e66ef0d89"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/range/archive/boost-1.86.0.tar.gz",
+        "sha512": "1da5bf0546ac612afe9dac522a8207ff27d2714144790729791d9b2b3151691d9f23fdea9a6a16517cf8de88e7717f1b8916c953d0c81fc4444ba2c399bea9d6",
+        "dest": "vcpkg-assets",
+        "dest-filename": "1da5bf0546ac612afe9dac522a8207ff27d2714144790729791d9b2b3151691d9f23fdea9a6a16517cf8de88e7717f1b8916c953d0c81fc4444ba2c399bea9d6"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/regex/archive/boost-1.86.0.tar.gz",
+        "sha512": "4c52620fd8f754e8053b5c70cab7a274e311751356c90546f7f54d2700d744638ffc0db0e974ae80ef15efc4564ce8c81a98c02604f8e6ed0a7cc9b94e0d8aae",
+        "dest": "vcpkg-assets",
+        "dest-filename": "4c52620fd8f754e8053b5c70cab7a274e311751356c90546f7f54d2700d744638ffc0db0e974ae80ef15efc4564ce8c81a98c02604f8e6ed0a7cc9b94e0d8aae"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/smart_ptr/archive/boost-1.86.0.tar.gz",
+        "sha512": "5b56c43298cdf3dd636e68276954075a3bae9a1fd5736039b779935f106a252ea9e979e12362b89903375ad1de0078c9fa5c81779ffb91d8453e4e02d711e17e",
+        "dest": "vcpkg-assets",
+        "dest-filename": "5b56c43298cdf3dd636e68276954075a3bae9a1fd5736039b779935f106a252ea9e979e12362b89903375ad1de0078c9fa5c81779ffb91d8453e4e02d711e17e"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/static_assert/archive/boost-1.86.0.tar.gz",
+        "sha512": "f32baa358fd0314a903bab2f87ed3ed50e4027830c38c544a5507207a2ecd4deaf698bc3cef1a1e1967dadc360a7a355b7d7eddf890d514acea21cbc4994ad0f",
+        "dest": "vcpkg-assets",
+        "dest-filename": "f32baa358fd0314a903bab2f87ed3ed50e4027830c38c544a5507207a2ecd4deaf698bc3cef1a1e1967dadc360a7a355b7d7eddf890d514acea21cbc4994ad0f"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/system/archive/boost-1.86.0.tar.gz",
+        "sha512": "d51ecdaa3e5ab82b725f608516ce973224c383bdee90a681d099599bfc0dd5774f50f421075a691d52bf5209c1d0d85762217ec1425e39000eb7fb366f69757a",
+        "dest": "vcpkg-assets",
+        "dest-filename": "d51ecdaa3e5ab82b725f608516ce973224c383bdee90a681d099599bfc0dd5774f50f421075a691d52bf5209c1d0d85762217ec1425e39000eb7fb366f69757a"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/throw_exception/archive/boost-1.86.0.tar.gz",
+        "sha512": "5474c6bc6dbc2d3dca6ad4baa60be5638fb69863a21cc6e4d2f3b15f23be5f9a89202a806284fac0191532e2411ddaeddfd8f1f5f0feb6348edcd2aa7338ff23",
+        "dest": "vcpkg-assets",
+        "dest-filename": "5474c6bc6dbc2d3dca6ad4baa60be5638fb69863a21cc6e4d2f3b15f23be5f9a89202a806284fac0191532e2411ddaeddfd8f1f5f0feb6348edcd2aa7338ff23"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/tuple/archive/boost-1.86.0.tar.gz",
+        "sha512": "7a2d8bfed1db0f99d6b19c77afa0b0ab55d01a4d5a49605395e65eb3919e24fb75b28c8db999f2c8e8f935d0a2a9f63abda1f2b024bc0b1d51e0ccee71f70e67",
+        "dest": "vcpkg-assets",
+        "dest-filename": "7a2d8bfed1db0f99d6b19c77afa0b0ab55d01a4d5a49605395e65eb3919e24fb75b28c8db999f2c8e8f935d0a2a9f63abda1f2b024bc0b1d51e0ccee71f70e67"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/type_traits/archive/boost-1.86.0.tar.gz",
+        "sha512": "35f59eb0ae7b854ee0a4b0a307cbc25514fb2d47684bfde760d4fbb8f6c6fb1b93ed919feef08d6fb6339dae25b7e1cc1eb0164a762d247a126e282a562cec98",
+        "dest": "vcpkg-assets",
+        "dest-filename": "35f59eb0ae7b854ee0a4b0a307cbc25514fb2d47684bfde760d4fbb8f6c6fb1b93ed919feef08d6fb6339dae25b7e1cc1eb0164a762d247a126e282a562cec98"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/typeof/archive/boost-1.86.0.tar.gz",
+        "sha512": "08194c921a05ba1d5981e21c2515d575b16c42dcb25fda8a06362130583249659d920c78b0020ccf8f1ab447695aa9fae1f61333bfb3ae0c92387ed138e467f5",
+        "dest": "vcpkg-assets",
+        "dest-filename": "08194c921a05ba1d5981e21c2515d575b16c42dcb25fda8a06362130583249659d920c78b0020ccf8f1ab447695aa9fae1f61333bfb3ae0c92387ed138e467f5"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/unordered/archive/boost-1.86.0.tar.gz",
+        "sha512": "65865639d5e3d9f323cfffbdf532224b1f06f2c04a6a25e7f282a4051814101835c71747642bf7a8a704b6fbcde9006b03abac2e5a1e185a205fc88c3b3394e1",
+        "dest": "vcpkg-assets",
+        "dest-filename": "65865639d5e3d9f323cfffbdf532224b1f06f2c04a6a25e7f282a4051814101835c71747642bf7a8a704b6fbcde9006b03abac2e5a1e185a205fc88c3b3394e1"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/utility/archive/boost-1.86.0.tar.gz",
+        "sha512": "ce7e43702f0e5f02448408abd21878002d6148e75ac1cf31fc568169807cafbf8128bea5ba3fca84ef977e62acc09342111c9c59ad152cef39da8d57e3cd6cb5",
+        "dest": "vcpkg-assets",
+        "dest-filename": "ce7e43702f0e5f02448408abd21878002d6148e75ac1cf31fc568169807cafbf8128bea5ba3fca84ef977e62acc09342111c9c59ad152cef39da8d57e3cd6cb5"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/variant2/archive/boost-1.86.0.tar.gz",
+        "sha512": "0b85a5d229ab6e75575ed1379922d28c227c89f6e6e72302ba723b3a32d4ab13740c2c7a09c35714c1713ed426be1bf7bf14ef5d4e05e894ecc6d1fd83f019ac",
+        "dest": "vcpkg-assets",
+        "dest-filename": "0b85a5d229ab6e75575ed1379922d28c227c89f6e6e72302ba723b3a32d4ab13740c2c7a09c35714c1713ed426be1bf7bf14ef5d4e05e894ecc6d1fd83f019ac"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/boostorg/winapi/archive/boost-1.86.0.tar.gz",
+        "sha512": "e03553565112ec318f63bd7af4829f0406c022ce4df5e0d46667971f6b6c7fc5f538644102591bdc864ac71f431efc606592bb457fe40688fdbf911ac064a28c",
+        "dest": "vcpkg-assets",
+        "dest-filename": "e03553565112ec318f63bd7af4829f0406c022ce4df5e0d46667971f6b6c7fc5f538644102591bdc864ac71f431efc606592bb457fe40688fdbf911ac064a28c"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/davea42/libdwarf-code/archive/v0.11.0.tar.gz",
+        "sha512": "5c8e01e3a2c559515af1833c2b7626634e74bd2f3de2e3ff4fc2127ac68885af9ee339608fc274499fae7326bbe7af41bc471ba4d807145c00c6cd0010a4b1aa",
+        "dest": "vcpkg-assets",
+        "dest-filename": "5c8e01e3a2c559515af1833c2b7626634e74bd2f3de2e3ff4fc2127ac68885af9ee339608fc274499fae7326bbe7af41bc471ba4d807145c00c6cd0010a4b1aa"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/facebook/zstd/archive/v1.5.6.tar.gz",
+        "sha512": "ca12dffd86618ca008e1ecc79056c1129cb4e61668bf13a3cd5b2fa5c93bc9c92c80f64c1870c68b9c20009d9b3a834eac70db72242d5106125a1c53cccf8de8",
+        "dest": "vcpkg-assets",
+        "dest-filename": "ca12dffd86618ca008e1ecc79056c1129cb4e61668bf13a3cd5b2fa5c93bc9c92c80f64c1870c68b9c20009d9b3a834eac70db72242d5106125a1c53cccf8de8"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/fmtlib/fmt/archive/11.0.2.tar.gz",
+        "sha512": "47ff6d289dcc22681eea6da465b0348172921e7cafff8fd57a1540d3232cc6b53250a4625c954ee0944c87963b17680ecbc3ea123e43c2c822efe0dc6fa6cef3",
+        "dest": "vcpkg-assets",
+        "dest-filename": "47ff6d289dcc22681eea6da465b0348172921e7cafff8fd57a1540d3232cc6b53250a4625c954ee0944c87963b17680ecbc3ea123e43c2c822efe0dc6fa6cef3"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/gabime/spdlog/archive/v1.15.0.tar.gz",
+        "sha512": "3dd98409f4625ae4d46ef5f59a2fc22a6e151a13dba9d37433363e5d84eab7cca73b379eeb637d8f9b1f0f5a42221c0cc9a2a70414dc2b6af6a162e19fba0647",
+        "dest": "vcpkg-assets",
+        "dest-filename": "3dd98409f4625ae4d46ef5f59a2fc22a6e151a13dba9d37433363e5d84eab7cca73b379eeb637d8f9b1f0f5a42221c0cc9a2a70414dc2b6af6a162e19fba0647"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/google/flatbuffers/archive/v25.2.10.tar.gz",
+        "sha512": "7e6ae36b37c9fd322456312504156c8241852e07a2a23de6805eb2328b61b9f42b839d04b839f9d97623195721308437a1163a25071ca2af0d00a6417da74822",
+        "dest": "vcpkg-assets",
+        "dest-filename": "7e6ae36b37c9fd322456312504156c8241852e07a2a23de6805eb2328b61b9f42b839d04b839f9d97623195721308437a1163a25071ca2af0d00a6417da74822"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/google/googletest/archive/v1.15.2.tar.gz",
+        "sha512": "9046841044a2bf7edfd96854ad9c44ffae4fcb9fb59a075b367507c0762a98eb32cb6968d46663228272e26321e96f4dd287c95baa22c6af9bad902b8b6ede4e",
+        "dest": "vcpkg-assets",
+        "dest-filename": "9046841044a2bf7edfd96854ad9c44ffae4fcb9fb59a075b367507c0762a98eb32cb6968d46663228272e26321e96f4dd287c95baa22c6af9bad902b8b6ede4e"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/jeremy-rifkin/cpptrace/archive/v0.7.3.tar.gz",
+        "sha512": "8e1c4ec3f7bbc717a677f00ee8c56bb082732d779b2682e9cc629ba96e68def786c12e815f10606067e361f0c1d46f9833e454c786aa26688ef1a940a5e6d98b",
+        "dest": "vcpkg-assets",
+        "dest-filename": "8e1c4ec3f7bbc717a677f00ee8c56bb082732d779b2682e9cc629ba96e68def786c12e815f10606067e361f0c1d46f9833e454c786aa26688ef1a940a5e6d98b"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/lz4/lz4/archive/v1.10.0.tar.gz",
+        "sha512": "8c4ceb217e6dc8e7e0beba99adc736aca8963867bcf9f970d621978ba11ce92855912f8b66138037a1d2ae171e8e17beb7be99281fea840106aa60373c455b28",
+        "dest": "vcpkg-assets",
+        "dest-filename": "8c4ceb217e6dc8e7e0beba99adc736aca8963867bcf9f970d621978ba11ce92855912f8b66138037a1d2ae171e8e17beb7be99281fea840106aa60373c455b28"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/madler/zlib/archive/v1.3.1.tar.gz",
+        "sha512": "8c9642495bafd6fad4ab9fb67f09b268c69ff9af0f4f20cf15dfc18852ff1f312bd8ca41de761b3f8d8e90e77d79f2ccacd3d4c5b19e475ecf09d021fdfe9088",
+        "dest": "vcpkg-assets",
+        "dest-filename": "8c9642495bafd6fad4ab9fb67f09b268c69ff9af0f4f20cf15dfc18852ff1f312bd8ca41de761b3f8d8e90e77d79f2ccacd3d4c5b19e475ecf09d021fdfe9088"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/nlohmann/json/archive/v3.11.3.tar.gz",
+        "sha512": "7df19b621de34f08d5d5c0a25e8225975980841ef2e48536abcf22526ed7fb99f88ad954a2cb823115db59ccc88d1dbe74fe6c281b5644b976b33fb78db9d717",
+        "dest": "vcpkg-assets",
+        "dest-filename": "7df19b621de34f08d5d5c0a25e8225975980841ef2e48536abcf22526ed7fb99f88ad954a2cb823115db59ccc88d1dbe74fe6c281b5644b976b33fb78db9d717"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/pboettch/json-schema-validator/archive/2.4.0.tar.gz",
+        "sha512": "67d7ffbee7fe0761171d021d66955c760ee02161a1fb3a3eb89e15cb3f320cb4646f5ae7f9c15ddf50b9ad4312dd03af4eb5c88f7427da9426f0ce4afb67ee59",
+        "dest": "vcpkg-assets",
+        "dest-filename": "67d7ffbee7fe0761171d021d66955c760ee02161a1fb3a3eb89e15cb3f320cb4646f5ae7f9c15ddf50b9ad4312dd03af4eb5c88f7427da9426f0ce4afb67ee59"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/richgel999/miniz/archive/3.0.2.tar.gz",
+        "sha512": "426054403121f84a2ac365f7545b35fb217b41061aebaffce483568d3d374d453ab87987c599a85f1f745e0ec7144a3181ed9b100f354e2823f165ba286b0611",
+        "dest": "vcpkg-assets",
+        "dest-filename": "426054403121f84a2ac365f7545b35fb217b41061aebaffce483568d3d374d453ab87987c599a85f1f745e0ec7144a3181ed9b100f354e2823f165ba286b0611"
+    },
+    {
+        "type": "file",
+        "url": "https://github.com/tukaani-project/xz/archive/v5.6.3.tar.gz",
+        "sha512": "0f814f4282c87cb74a8383199c1e55ec1bf49519daaf07f7b376cb644770b75cc9257c809b661405fcfd6cda28c54d799c67eb9e169665c35b1b87529468085e",
+        "dest": "vcpkg-assets",
+        "dest-filename": "0f814f4282c87cb74a8383199c1e55ec1bf49519daaf07f7b376cb644770b75cc9257c809b661405fcfd6cda28c54d799c67eb9e169665c35b1b87529468085e"
+    },
+    {
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/dotnet/runtime/v8.0.1/src/coreclr/pal/inc/rt/sal.h",
+        "sha512": "0f5a80b97564217db2ba3e4624cc9eb308e19cc9911dae21d983c4ab37003f4756473297ba81b386c498514cedc1ef5a3553d7002edc09aeb6a1335df973095f",
+        "dest": "vcpkg-assets",
+        "dest-filename": "0f5a80b97564217db2ba3e4624cc9eb308e19cc9911dae21d983c4ab37003f4756473297ba81b386c498514cedc1ef5a3553d7002edc09aeb6a1335df973095f"
+    },
+    {
+        "type": "file",
+        "url": "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
+        "sha512": "083f5e675d73f3233c7930ebe20425a533feedeaaa9d8cc86831312a6581cefbe6ed0d08d2fa89be81082f2a5abdabca8b3c080bf97218a1bd59dc118a30b9f3",
+        "dest": "vcpkg-assets",
+        "dest-filename": "083f5e675d73f3233c7930ebe20425a533feedeaaa9d8cc86831312a6581cefbe6ed0d08d2fa89be81082f2a5abdabca8b3c080bf97218a1bd59dc118a30b9f3"
+    }
+]

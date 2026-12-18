@@ -8,7 +8,6 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.PgPatcher;
 using PatchStudio.Resources;
-using PatchStudio.Tools;
 using PatchStudio.ViewModels.Tools;
 
 namespace PatchStudio.ViewModels.PgPatcher;
@@ -20,15 +19,13 @@ namespace PatchStudio.ViewModels.PgPatcher;
 /// <param name="questions">What it asks the user.</param>
 /// <param name="setup">What it runs with.</param>
 /// <param name="outfitsCache">Where runs that build outfits have their folders.</param>
-/// <param name="downloads">Downloads PGPatcher.</param>
 internal sealed class PgPatcherRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
     LayerBuilds builds,
     PgPatcherQuestions questions,
     Func<PgPatcherSetup> setup,
-    Func<string> outfitsCache,
-    Func<ToolDownloads> downloads) : ILayerBuilder
+    Func<string> outfitsCache) : ILayerBuilder
 {
     bool ILayerBuilder.Unattended => true;
 
@@ -67,16 +64,12 @@ internal sealed class PgPatcherRunner(
     /// <param name="fresh">Whether to start from nothing, also when the last run could be updated.</param>
     public async Task BuildAsync(string layer, bool fresh)
     {
-        if (await ProgramAsync().ConfigureAwait(true) is not { } program)
-        {
-            return;
-        }
         var (with, outfits) = (setup(), outfitsCache());
         await builds.RunAsync(
             layer,
             (open, mod, progress, cancel) =>
             {
-                var outcome = new MeshPatcher(open, program, new OutfitBuilder(open, outfits), with.Cache, with.Host)
+                var outcome = new MeshPatcher(open, with.Program, new OutfitBuilder(open, outfits), with.Cache)
                     .Run(layer, mod, fresh, new Stages(progress), cancel);
                 string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.PgPatcherLeftOut, m)), .. outcome.Errors];
                 return new LayerMade(outcome.Step, lines.Length == 0 ? null : new(Strings.ToolNoticeTitle, Formats.Format(Formats.PgPatcherNoticeIntro, outcome.Files), lines));
@@ -116,23 +109,6 @@ internal sealed class PgPatcherRunner(
         }
         var asked = new PgPatcherViewModel(open.Records.Data.Source.Mods.Select(m => m.Name), before) { Saving = saving };
         return await questions.Settings.Handle(asked).ConfigureAwait(true) ? asked.Patching : null;
-    }
-
-    private async Task<PgPatcherProgram?> ProgramAsync()
-    {
-        var known = setup();
-        if (await Task.Run(known.Find).ConfigureAwait(true) is { } found)
-        {
-            return found;
-        }
-        using var asked = new ToolProgramViewModel(
-            "PGPatcher", Strings.PgPatcherPickProgram, PgPatcherProgram.FileName, new("https://github.com/hakasapl/PGPatcher"), ToolDownload.PgPatcher, downloads());
-        if (await questions.Program.Handle(asked).ConfigureAwait(true) is not { } path)
-        {
-            return null;
-        }
-        known.Programs.Keep(path);
-        return new(path);
     }
 
     private sealed class Stages(IProgress<(string, double?)> progress) : IProgress<(PatchStage Stage, double? Share)>

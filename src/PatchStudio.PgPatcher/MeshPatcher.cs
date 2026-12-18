@@ -20,9 +20,7 @@ namespace PatchStudio.PgPatcher;
 /// <param name="program">PGPatcher.</param>
 /// <param name="cache">Where what runs keep between them is, as <see cref="PatcherCache"/> has it.</param>
 /// <param name="outfits">Builds the project's outfits.</param>
-/// <param name="host">As <see cref="PatcherCache"/> takes it.</param>
-public sealed class MeshPatcher(
-    ProjectSession session, PgPatcherProgram program, OutfitBuilder outfits, string cache, Func<string, IWindowsHost> host)
+public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program, OutfitBuilder outfits, string cache)
 {
     /// <summary>What its layers name their generator by.</summary>
     public static string Generator { get; } = ToolGenerator.Of("pgpatcher");
@@ -57,11 +55,7 @@ public sealed class MeshPatcher(
         session.BuiltFolder = mod;
         var key = BuiltPart.KeyOf(layer);
         WholeBuilds.ThrowIfEdited(built, layer);
-        using var kept = new PatcherCache(cache, host);
-        if (!kept.Host.Installed)
-        {
-            throw new PatchFailedException(PatchFailure.NoWine);
-        }
+        using var kept = new PatcherCache(cache);
         var (made, copies) = (LayerFolder.In(session.LayerRoot), LayerFolder.In(session.LayerRoot));
         try
         {
@@ -75,15 +69,13 @@ public sealed class MeshPatcher(
             var order = data.LoadOrder.Active.Select(p => p.ModKey).ToList();
             var plugins = BelowPlugins.Write(below, order, data.Language, kept.Below);
             var last = fresh ? null : Last(built.Parts.GetValueOrDefault(key), kept.State(session.Project.Id, layer));
-            var app = kept.Copied(program, cancel);
 
             Dictionary<string, FolderFile> all;
             PgLog log;
-            using (var display = new HiddenDisplay(kept.Run("home")))
+            // the mounts are let go before what they gave is taken
             {
-                kept.Host.Prepare(ProgramWindows.Drawn, display, cancel);
-                WritePlugins(kept.Host, order.Select(p => p.FileName.String).Concat(plugins));
-                WriteIni(kept.Host, data);
+                WritePlugins(kept.Run("appdata"), order.Select(p => p.FileName.String).Concat(plugins));
+                WriteIni(kept.Run("documents"), data);
                 using var pinned = new LayerPins(session.FilesBelow(layer));
                 var ranks = ModRanks.Of(data, patching.Mods);
                 List<(string Path, FolderFile File)> files =
@@ -94,7 +86,7 @@ public sealed class MeshPatcher(
                 var over = files.Select(f => f.Path).Concat(plugins).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 var theirs = Files(data).Where(f => !over.Contains(f.Path)).ToList();
                 var sources = Path.Combine(kept.Run("settings"), "vortex.deployment.json");
-                PgSettings.WriteSources(kept.Host, sources, kept.Run("staging"), ranks, theirs.Where(f => f.Mod is not null).Select(f => (f.Path, f.Mod)).Concat(files.Select(f => (f.Path, (string?)null))));
+                PgSettings.WriteSources(sources, kept.Run("staging"), ranks, theirs.Where(f => f.Mod is not null).Select(f => (f.Path, f.Mod)).Concat(files.Select(f => (f.Path, (string?)null))));
                 files.AddRange([
                     .. theirs.Select(f => (f.Path, new FolderFile(f.Real))), .. plugins.Select(p => (p, new FolderFile(Path.Combine(kept.Below, p)))),
                     (Path.GetFileName(sources), new FolderFile(sources)),
@@ -102,9 +94,9 @@ public sealed class MeshPatcher(
                 using var game = ModlistFolder.Mount(files, kept.Run("game"), kept.Run("written"));
                 using var output = ModlistFolder.Mount(
                     last?.Files.Select(f => (f.Path, new FolderFile(f.Real, f.Written))) ?? [], kept.Run("output"), copies.Location);
-                PgSettings.Write(kept.Host, Path.Combine(kept.App, "cfg"), patching, ranks, Path.GetDirectoryName(game.Folder)!, output.Folder, data.Language);
+                PgSettings.Write(kept.Run("cfg"), patching, ranks, Path.GetDirectoryName(game.Folder)!, output.Folder, data.Language);
                 progress?.Report((PatchStage.Patching, null));
-                log = Patched(kept, display, app, last is not null, progress, cancel);
+                log = Patched(kept, last is not null, progress, cancel);
                 cancel.ThrowIfCancellationRequested();
                 var changes = output.Changes();
                 var gone = changes.Deleted.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -177,17 +169,13 @@ public sealed class MeshPatcher(
             .Select(p => (Path: p, Real: data.LoosePath(p), Mod: data.TryGet(p, out var file) && file.Source.Value is DataFile { Layer.Mod.Name: var mod } ? mod : null))
             .Where(f => f.Real is not null).Select(f => (f.Path, f.Real!, f.Mod));
 
-    private static void WritePlugins(IWindowsHost host, IEnumerable<string> plugins)
-    {
-        var folder = Directory.CreateDirectory(Path.Combine(host.LocalAppData, "Skyrim Special Edition")).FullName;
+    private static void WritePlugins(string folder, IEnumerable<string> plugins) =>
         File.WriteAllText(Path.Combine(folder, "plugins.txt"), string.Concat(plugins.Select(p => $"*{p}\r\n")));
-    }
 
     // it finds the text of the game's own plugins in the archives the INI names
-    private static void WriteIni(IWindowsHost host, GameData data)
+    private static void WriteIni(string folder, GameData data)
     {
         var ini = BethesdaIni.Load(data.Source.IniFiles);
-        var folder = Directory.CreateDirectory(Path.Combine(host.Documents, "My Games", "Skyrim Special Edition")).FullName;
         File.WriteAllText(Path.Combine(folder, "Skyrim.ini"), "[Archive]\r\n" + string.Concat(
             ArchiveLists.Select(k => $"{k}={string.Join(", ", ini.GetList($"Archive/{k}"))}\r\n")));
     }
@@ -209,31 +197,35 @@ public sealed class MeshPatcher(
         ]);
     }
 
-    private static PgLog Patched(
-        PatcherCache kept, HiddenDisplay display, string app, bool update, IProgress<(PatchStage, double?)>? progress, CancellationToken cancel)
+    private PgLog Patched(PatcherCache kept, bool update, IProgress<(PatchStage, double?)>? progress, CancellationToken cancel)
     {
+        var logs = kept.Run("log");
         var told = (double?)null;
-        // it waits on a dialog once it is done
-        string? Ended(string printed)
+        string? Told(string printed)
         {
-            var now = PgLog.Read(kept.Logs, printed);
+            var now = PgLog.Read(logs, printed);
             if (now.Share != told)
             {
                 told = now.Share;
                 progress?.Report((PatchStage.Patching, told));
             }
-            return now.Critical ?? (now.Finished ? "finished" : null);
+            return null;
         }
+        string[] arguments =
+        [
+            "run", "--cfg", kept.Run("cfg"), "--log", logs, "--appdata", kept.Run("appdata"), "--documents", kept.Run("documents"),
+            .. update ? ["--update"] : Array.Empty<string>(),
+        ];
         var said = "";
         try
         {
-            (_, said) = ToolProcess.Run(display.On(kept.Host.Command(app, [update ? "--autostart-update" : "--autostart"])), Ended, cancel: cancel);
+            (_, said) = ToolProcess.Run(new ToolCommand(program.Path, arguments, program.Folder), Told, cancel: cancel);
         }
         catch (ToolFailedException ended)
         {
             said = ended.Output.Length > 0 ? ended.Output : ended.Message;
         }
-        var log = PgLog.Read(kept.Logs, said);
+        var log = PgLog.Read(logs, said);
         return log.Critical is { } critical ? throw new PatchFailedException(PatchFailure.GaveUp, critical)
             : log.Finished ? log
             : throw new PatchFailedException(PatchFailure.Stopped, said.Split('\n')[^1].Trim());

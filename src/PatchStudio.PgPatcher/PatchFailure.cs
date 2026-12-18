@@ -6,9 +6,6 @@ namespace PatchStudio.PgPatcher;
 /// <summary>Why PGPatcher gave nothing.</summary>
 public enum PatchFailure
 {
-    /// <summary>Wine is not installed.</summary>
-    NoWine,
-
     /// <summary>Another PatchStudio runs it.</summary>
     Running,
 

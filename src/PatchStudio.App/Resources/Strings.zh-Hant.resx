@@ -4977,9 +4977,6 @@
   <data name="PgPatcherModTwice" xml:space="preserve">
     <value>{0} 有多個例外</value>
   </data>
-  <data name="PgPatcherPickProgram" xml:space="preserve">
-    <value>選擇 PGPatcher.exe</value>
-  </data>
   <data name="PgPatcherOutfits" xml:space="preserve">
     <value>正在建置待修補的服裝…</value>
   </data>
@@ -4991,9 +4988,6 @@
   </data>
   <data name="PgPatcherTaking" xml:space="preserve">
     <value>正在將已修補的網格新增到模組…</value>
-  </data>
-  <data name="PgPatcherNoWine" xml:space="preserve">
-    <value>PGPatcher 需要 Wine。請安裝 Flatpak {0}</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
     <value>另一個 PatchStudio 正在執行 PGPatcher</value>

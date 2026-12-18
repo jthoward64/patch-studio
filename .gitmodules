@@ -1,3 +1,7 @@
 [submodule "BodySlide"]
 	path = external/BodySlide
 	url = https://github.com/ousnius/BodySlide-and-Outfit-Studio.git
+[submodule "PGPatcher"]
+	path = external/PGPatcher
+	url = https://github.com/jthoward64/PGPatcher.git
+	branch = linux-build

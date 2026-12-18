@@ -12,10 +12,6 @@ namespace PatchStudio.Tools;
 /// <param name="Program">The name of the file that starts it.</param>
 public sealed record ToolDownload(string Name, string Version, Uri File, long Size, string Sha256, string Program)
 {
-    public static ToolDownload PgPatcher { get; } = new(
-        "PGPatcher", "2.6.0", new("https://github.com/hakasapl/PGPatcher/releases/download/2.6.0/PGPatcher-2.6.0.zip"), 99215574,
-        "8a9d964db4b2358adb4506e51367d71c9ab760aede6a37f64aab20cdbaea8ed3", "PGPatcher.exe");
-
     /// <summary>FasterNGIO for this system.</summary>
     public static ToolDownload FasterNgio { get; } = OperatingSystem.IsWindows()
         ? new(

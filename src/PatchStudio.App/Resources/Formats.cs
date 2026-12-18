@@ -280,7 +280,6 @@ internal static class Formats
     public static readonly CompositeFormat BodySlideDetail = CompositeFormat.Parse(Strings.BodySlideDetail);
     public static readonly CompositeFormat BuiltModIntro = CompositeFormat.Parse(Strings.BuiltModIntro);
     public static readonly CompositeFormat PgPatcherModTwice = CompositeFormat.Parse(Strings.PgPatcherModTwice);
-    public static readonly CompositeFormat PgPatcherNoWine = CompositeFormat.Parse(Strings.PgPatcherNoWine);
     public static readonly CompositeFormat PgPatcherNoticeIntro = CompositeFormat.Parse(Strings.PgPatcherNoticeIntro);
     public static readonly CompositeFormat PgPatcherLeftOut = CompositeFormat.Parse(Strings.PgPatcherLeftOut);
     public static readonly CompositeFormat PgPatcherDetail = CompositeFormat.Parse(Strings.PgPatcherDetail);

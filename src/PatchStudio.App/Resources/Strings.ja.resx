@@ -4977,9 +4977,6 @@
   <data name="PgPatcherModTwice" xml:space="preserve">
     <value>{0} に複数の例外があります</value>
   </data>
-  <data name="PgPatcherPickProgram" xml:space="preserve">
-    <value>PGPatcher.exe を選択</value>
-  </data>
   <data name="PgPatcherOutfits" xml:space="preserve">
     <value>パッチする衣装をビルド中…</value>
   </data>
@@ -4991,9 +4988,6 @@
   </data>
   <data name="PgPatcherTaking" xml:space="preserve">
     <value>パッチしたメッシュを MOD に追加中…</value>
-  </data>
-  <data name="PgPatcherNoWine" xml:space="preserve">
-    <value>PGPatcher には Wine が必要です。Flatpak の {0} をインストールしてください</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
     <value>PGPatcher は別の PatchStudio で実行中です</value>

@@ -42,12 +42,27 @@ modules:
   - name: patchstudio
     buildsystem: simple
     build-options:
+      # PGPatcher's CMake runs dotnet itself
+      append-path: /run/build/patchstudio/dotnet
       env:
         DOTNET_CLI_TELEMETRY_OPTOUT: '1'
         DOTNET_NOLOGO: '1'
         DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
         MSBUILDDISABLENODEREUSE: '1'
+        # PGMutagen's own restore, inside PGPatcher's CMake
+        RestoreSources: /run/build/patchstudio/nuget-sources
+        # PGPatcher's ports, offline: downloads from vcpkg-assets by checksum, registries from the vcpkg checkout
+        VCPKG_ROOT: /run/build/patchstudio/vcpkg
+        X_VCPKG_ASSET_SOURCES: x-azurl,file:///run/build/patchstudio/vcpkg-assets;x-block-origin
+        X_VCPKG_REGISTRIES_CACHE: /run/build/patchstudio/vcpkg-registries
+        VCPKG_BINARY_SOURCES: clear
+        VCPKG_FORCE_SYSTEM_BINARIES: '1'
+        VCPKG_DISABLE_METRICS: '1'
+        GIT_CONFIG_COUNT: '1'
+        GIT_CONFIG_KEY_0: url./run/build/patchstudio/vcpkg.insteadOf
+        GIT_CONFIG_VALUE_0: https://github.com/microsoft/vcpkg
     build-commands:
+      - chmod +x vcpkg/vcpkg && mkdir -p vcpkg-registries
       - DOTNET_CLI_HOME="$PWD/.dotnet-home" ./dotnet/dotnet publish src/PatchStudio.App -c Release -r linux-x64 --self-contained
         -p:PublishTrimmed=false --source "$PWD/nuget-sources" -o /app/lib/patchstudio
       - install -d /app/bin /app/lib/dotnet-sdk
@@ -68,6 +83,7 @@ modules:
         only-arches:
           - x86_64
       - nuget-sources.json
+      - vcpkg-sources.json
       - type: file
         path: dev.jthoward.PatchStudio.desktop
       - type: file

@@ -5037,9 +5037,6 @@
   <data name="PgPatcherModTwice" xml:space="preserve">
     <value>{0} has more than one exception</value>
   </data>
-  <data name="PgPatcherPickProgram" xml:space="preserve">
-    <value>Choose PGPatcher.exe</value>
-  </data>
   <data name="PgPatcherOutfits" xml:space="preserve">
     <value>Building outfits to patch…</value>
   </data>
@@ -5051,9 +5048,6 @@
   </data>
   <data name="PgPatcherTaking" xml:space="preserve">
     <value>Adding the patched meshes to the mod…</value>
-  </data>
-  <data name="PgPatcherNoWine" xml:space="preserve">
-    <value>PGPatcher needs Wine. Install the Flatpak {0}</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
     <value>PGPatcher is already running from another PatchStudio</value>

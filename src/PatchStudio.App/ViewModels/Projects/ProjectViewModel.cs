@@ -121,15 +121,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
         _programs = new CustomPrograms.ProgramRunner(() => Session, ToolLayers, AskPrograms, () => Programs, ShowProblems);
-        AskPgPatcher = new(AskProgram, ShowNotice);
+        AskPgPatcher = new(ShowNotice);
         BuiltMod = new(ShowProblems);
         AskDynDolod = new(AskProgram);
         string[] applications = modlist?.Source is Core.Modlists.Sources.AmethystProfile amethyst ? [System.IO.Path.Combine(amethyst.StagingDirectory, "Applications")] : [];
-        (PgPatcher, DynDolod) = (new(applications), new(applications));
+        DynDolod = new(applications);
         _bodySlide = new BodySlide.BodySlideRunner(
             () => Session, ChangeAsync, _working, ShowProblems, _watch, ShowNotice, BuiltMod, () => BodySlideCache, () => Layers!.Refresh(), ActivateAsync);
         var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, ShowNotice, _watch, BuiltMod, () => Layers!.Refresh());
-        _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => BodySlideCache, () => Downloads);
+        _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => BodySlideCache);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
         _lod = new DynDolod.LodRunners(
             new DynDolod.DynDolodRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
@@ -433,7 +433,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     // the version a layer's program would run at now; null when that cannot be told
     private string? VersionOf(LayerRun run) =>
-        run.Generator == global::PatchStudio.PgPatcher.MeshPatcher.Generator ? PgPatcher.Find()?.Version()
+        run.Generator == global::PatchStudio.PgPatcher.MeshPatcher.Generator ? PgPatcher.Version()
             : run.Generator == global::PatchStudio.DynDolod.LodMaker.Generator ? DynDolod.Find()?.Version()
             : run.Generator == global::PatchStudio.DynDolod.TerrainMaker.Generator ? DynDolod.FindTerrain()?.Version()
             : run.Generator == global::PatchStudio.DynDolod.GrassMaker.Generator ? DynDolod.FindGrass()?.Version()
@@ -497,7 +497,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     public Tools.BuiltModFolder BuiltMod { get; }
 
     /// <summary>What PGPatcher runs with.</summary>
-    internal PgPatcher.PgPatcherSetup PgPatcher { get; set; }
+    internal PgPatcher.PgPatcherSetup PgPatcher { get; set; } = new();
 
     /// <summary>Where runs that build outfits are; for tests to keep their own.</summary>
     internal string BodySlideCache { get; set; } = BodySlide.BodySlideRunner.DefaultCache;

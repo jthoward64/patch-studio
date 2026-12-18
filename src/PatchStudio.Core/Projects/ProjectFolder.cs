@@ -7,7 +7,7 @@ using static PatchStudio.Core.Projects.ProjectXmlNames;
 
 namespace PatchStudio.Core.Projects;
 
-/// <summary>Reads and writes a project as a folder: <c>project.xml</c>, a file per layer in <c>layers/</c>, <c>ids.xml</c>, <c>annotations.xml</c> and <c>dismissals.xml</c>.</summary>
+/// <summary>Reads and writes a project as a folder: <c>project.xml</c>, a file per layer in <c>layers/</c>, <c>ids.xml</c>, <c>annotations.xml</c>, <c>dismissals.xml</c> and <c>acknowledgements.xml</c>.</summary>
 public static class ProjectFolder
 {
     public const string ManifestFile = "project.xml";
@@ -21,6 +21,7 @@ public static class ProjectFolder
     private const string AnnotationsFile = "annotations.xml";
 
     private const string DismissalsFile = "dismissals.xml";
+    private const string AcknowledgementsFile = "acknowledgements.xml";
 
     private static readonly XmlFormat Manifest = Format("project", "project.xsd");
 
@@ -33,6 +34,7 @@ public static class ProjectFolder
     private static readonly XmlFormat Annotations = Format("annotations", "annotations.xsd");
 
     private static readonly XmlFormat Dismissals = Format("dismissals", "dismissals.xsd");
+    private static readonly XmlFormat Acknowledgements = Format("acknowledgements", "acknowledgements.xsd");
 
     /// <summary>Whether the folder holds a project.</summary>
     public static bool IsProject(string folder) => File.Exists(Path.Combine(folder, ManifestFile));
@@ -148,7 +150,19 @@ public static class ProjectFolder
             dismissals = DismissalsXml.FromXml(loaded.Root);
             Kept(dismissed, dismissals, loaded.FromNewerVersion);
         }
-        return Result.Ok(new LoadedProject(project with { Layers = layers, Ids = registry, Flags = flags, Dismissals = dismissals }, newer));
+        IReadOnlyList<Health.Acknowledgement> acknowledged = [];
+        var acknowledgements = Path.Combine(folder, AcknowledgementsFile);
+        if (File.Exists(acknowledgements))
+        {
+            if (!Acknowledgements.Load(acknowledgements).TryGet(out var loaded, out var problem))
+            {
+                return problem;
+            }
+            newer |= loaded.FromNewerVersion;
+            acknowledged = AcknowledgementsXml.FromXml(loaded.Root);
+            Kept(acknowledgements, acknowledged, loaded.FromNewerVersion);
+        }
+        return Result.Ok(new LoadedProject(project with { Layers = layers, Ids = registry, Flags = flags, Dismissals = dismissals, Acknowledged = acknowledged }, newer));
     }
 
     /// <summary>Writes into the project's folder what changed since the project was last read from or written to it in this process, and removes
@@ -210,6 +224,7 @@ public static class ProjectFolder
                 (Path.Combine(folder, IdsFile), project.Ids, () => IdsXml.ToXml(project.Ids)),
                 (Path.Combine(folder, AnnotationsFile), project.Flags, () => AnnotationsXml.ToXml(project.Flags)),
                 (Path.Combine(folder, DismissalsFile), project.Dismissals, () => DismissalsXml.ToXml(project.Dismissals)),
+                (Path.Combine(folder, AcknowledgementsFile), project.Acknowledged, () => AcknowledgementsXml.ToXml(project.Acknowledged)),
             ];
             var changed = parts.Where(p => !SavedFiles.Holds(p.Path, p.Part)).ToList();
             var manifestPath = Path.Combine(folder, ManifestFile);

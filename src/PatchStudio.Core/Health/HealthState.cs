@@ -16,11 +16,11 @@ public sealed record HealthState(IReadOnlyList<CheckState> Checks)
         new([.. (patchers ?? throw new ArgumentNullException(nameof(patchers))).Sessions.SelectMany(s => SessionCheck.Of(s.Patcher, s.Session))
             .Select(c => new CheckState(c, c.Broken is { } broken ? Result.Err<HealthResult>(broken) : null))]);
 
-    /// <summary>The worst level of any check.</summary>
-    public HealthLevel Worst => Checks.Select(c => c.Level).DefaultIfEmpty(HealthLevel.Ok).Max();
+    /// <summary>The worst level of any check, leaving out what the user acknowledged.</summary>
+    public HealthLevel Worst(Acknowledged acknowledged) => Checks.Select(c => c.Level(acknowledged)).DefaultIfEmpty(HealthLevel.Ok).Max();
 
     /// <summary>Whether it is worse than it was: from ok to worth a look, or to wrong.</summary>
-    public bool WorseThan(HealthState before) => Worst > (before ?? throw new ArgumentNullException(nameof(before))).Worst;
+    public bool WorseThan(HealthState before, Acknowledged acknowledged) => Worst(acknowledged) > (before ?? throw new ArgumentNullException(nameof(before))).Worst(acknowledged);
 
     /// <summary>Runs each live check that has not run or whose reads changed; the others stay as they are.</summary>
     /// <param name="modlist">The modlist as installed.</param>

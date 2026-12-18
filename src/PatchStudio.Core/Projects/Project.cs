@@ -37,6 +37,9 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>The suggested Traits the user dismissed, by qualified name, for each record with any; Recipes no longer suggest them there.</summary>
     public IReadOnlyDictionary<FormKey, IReadOnlySet<string>> Dismissals { get; init; } = new Dictionary<FormKey, IReadOnlySet<string>>();
 
+    /// <summary>Health findings the user set aside, each once.</summary>
+    public IReadOnlyList<Health.Acknowledgement> Acknowledged { get; init; } = [];
+
     /// <summary>Where the project's own forms stand in its exported plugins, given on the first export that carries each and kept.</summary>
     public IdRegistry Ids { get; init; } = IdRegistry.Empty;
 
@@ -86,7 +89,8 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         && Same(OutputNames, other.OutputNames)
         && Ids.SameAs(other.Ids)
         && Flags.Count == other.Flags.Count && Flags.All(f => other.Flags.GetValueOrDefault(f.Key) == f.Value)
-        && Dismissals.Count == other.Dismissals.Count && Dismissals.All(d => other.Dismissals.TryGetValue(d.Key, out var traits) && traits.SetEquals(d.Value));
+        && Dismissals.Count == other.Dismissals.Count && Dismissals.All(d => other.Dismissals.TryGetValue(d.Key, out var traits) && traits.SetEquals(d.Value))
+        && Acknowledged.ToHashSet().SetEquals(other.Acknowledged);
 
     private static bool Same(IReadOnlyDictionary<string, string> first, IReadOnlyDictionary<string, string> second) =>
         first.Count == second.Count && first.All(f => second.TryGetValue(f.Key, out var value) && f.Value == value);

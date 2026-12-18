@@ -7,8 +7,8 @@ namespace PatchStudio.Core.Projects;
 
 public static class LayerEdits
 {
-    /// <summary>The project with the actions applied: rules and created records to the layer, masks to the layers they name, flags and
-    /// dismissals to the project.</summary>
+    /// <summary>The project with the actions applied: rules and created records to the layer, masks to the layers they name, flags,
+    /// dismissals and acknowledgements to the project.</summary>
     /// <param name="project">The project.</param>
     /// <param name="layer">The ID of the layer the actions edit.</param>
     /// <param name="actions">Actions with no gestures, in order.</param>
@@ -21,6 +21,7 @@ public static class LayerEdits
         List<CreateRecord>? created = null;
         Dictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind>? flags = null;
         Dictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>>? dismissals = null;
+        List<Health.Acknowledgement>? acknowledged = null;
         Project? masked = null;
         foreach (var action in actions)
         {
@@ -70,6 +71,14 @@ public static class LayerEdits
                         dismissals[record] = new HashSet<string>(dismissals.GetValueOrDefault(record) ?? new HashSet<string>(), StringComparer.Ordinal) { dismiss.Trait };
                     }
                     break;
+                case AcknowledgeFindings acknowledge:
+                    acknowledged ??= [.. project.Acknowledged];
+                    acknowledged.RemoveAll(acknowledge.Items.Contains);
+                    if (!acknowledge.Clear)
+                    {
+                        acknowledged.AddRange(acknowledge.Items.Distinct());
+                    }
+                    break;
                 default:
                     throw new ArgumentException($"{action} is a gesture, resolved to rules before it is applied", nameof(actions));
             }
@@ -82,6 +91,7 @@ public static class LayerEdits
                 : [.. layers.Select(l => l.Id == layer ? l with { Rules = rules?.Rules ?? l.Rules, Created = created ?? l.Created } : l)],
             Flags = flags ?? project.Flags,
             Dismissals = dismissals ?? project.Dismissals,
+            Acknowledged = acknowledged ?? project.Acknowledged,
         };
     }
 

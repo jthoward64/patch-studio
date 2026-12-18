@@ -13,8 +13,16 @@ namespace PatchStudio.Core.Health;
 /// <param name="Inputs">What it read for <paramref name="Result"/>; null when it has not run.</param>
 public sealed record CheckState(SessionCheck Check, Result<HealthResult>? Result = null, CheckInputs? Inputs = null)
 {
-    /// <summary>Its result's level; worth a look when it failed, and ok before it has run.</summary>
-    public HealthLevel Level => Result is null ? HealthLevel.Ok : Result.TryGet(out var result, out _) ? result.Level : HealthLevel.Warning;
+    /// <summary>Its last result's findings; none when it failed or has not run.</summary>
+    public IReadOnlyList<Finding> Findings => Result is not null && Result.TryGet(out var result, out _) ? result.Findings : [];
+
+    /// <summary>The worst level of its findings the user has not acknowledged; worth a look when it failed, and ok before it has run.</summary>
+    public HealthLevel Level(Acknowledged acknowledged)
+    {
+        ArgumentNullException.ThrowIfNull(acknowledged);
+        return Result is { Problem: not null } ? HealthLevel.Warning
+            : Findings.Where(f => !acknowledged.Covers(Check.Name, f)).Select(f => f.Level).DefaultIfEmpty(HealthLevel.Ok).Max();
+    }
 
     /// <summary>Whether something it read changed since it ran, so its result may be out of date.</summary>
     public bool Outdated(ModlistContext modlist, IProjectView? project) => Inputs?.Changed(modlist, project) ?? false;

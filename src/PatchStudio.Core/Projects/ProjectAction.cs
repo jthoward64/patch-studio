@@ -95,3 +95,8 @@ public sealed record MaskEdits(string Layer, IReadOnlyList<MaskEntry> Entries, b
 /// <param name="Flag">The records' flag from now on; <see cref="FlagKind.None"/> clears it.</param>
 /// <param name="Records">The records flagged.</param>
 public sealed record SetFlag(FlagKind Flag, IReadOnlyList<FormKey> Records) : ProjectAction;
+
+/// <summary>Sets health findings aside, or takes them back.</summary>
+/// <param name="Items">The acknowledgements.</param>
+/// <param name="Clear">Whether they are taken back instead.</param>
+public sealed record AcknowledgeFindings(IReadOnlyList<Health.Acknowledgement> Items, bool Clear = false) : ProjectAction;

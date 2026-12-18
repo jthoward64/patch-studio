@@ -55,12 +55,12 @@ public sealed class HealthStateTests
             HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [.. levels.Select((l, i) => new FakeCheck($"c{i}", true, _ => Found(l)))])], modlist)).Refresh(modlist, null);
         var ok = HealthState.Of(PatcherSessions.Open([], modlist));
 
-        ok.Worst.ShouldBe(HealthLevel.Ok);
-        With(HealthLevel.Warning).WorseThan(ok).ShouldBeTrue();
-        With(HealthLevel.Warning, HealthLevel.Problem).Worst.ShouldBe(HealthLevel.Problem);
-        With(HealthLevel.Problem).WorseThan(With(HealthLevel.Warning)).ShouldBeTrue();
-        With(HealthLevel.Warning).WorseThan(With(HealthLevel.Warning)).ShouldBeFalse();
-        With(HealthLevel.Warning).WorseThan(With(HealthLevel.Problem)).ShouldBeFalse();
+        ok.Worst(Acknowledged.None).ShouldBe(HealthLevel.Ok);
+        With(HealthLevel.Warning).WorseThan(ok, Acknowledged.None).ShouldBeTrue();
+        With(HealthLevel.Warning, HealthLevel.Problem).Worst(Acknowledged.None).ShouldBe(HealthLevel.Problem);
+        With(HealthLevel.Problem).WorseThan(With(HealthLevel.Warning), Acknowledged.None).ShouldBeTrue();
+        With(HealthLevel.Warning).WorseThan(With(HealthLevel.Warning), Acknowledged.None).ShouldBeFalse();
+        With(HealthLevel.Warning).WorseThan(With(HealthLevel.Problem), Acknowledged.None).ShouldBeFalse();
     }
 
     [Fact]
@@ -72,8 +72,8 @@ public sealed class HealthStateTests
 
         var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [throws]), new Unreadable()], modlist)).Refresh(modlist, null);
 
-        state.Checks.Select(c => (c.Check.Patcher.Id, c.Level, c.Result!.Problem is not null)).ShouldBe([("p", HealthLevel.Warning, true), ("unreadable", HealthLevel.Warning, true)]);
-        state.Worst.ShouldBe(HealthLevel.Warning);
+        state.Checks.Select(c => (c.Check.Patcher.Id, c.Level(Acknowledged.None), c.Result!.Problem is not null)).ShouldBe([("p", HealthLevel.Warning, true), ("unreadable", HealthLevel.Warning, true)]);
+        state.Worst(Acknowledged.None).ShouldBe(HealthLevel.Warning);
     }
 
     private static Project Ran(TempTree tree) => ToolProjects.Ran(tree, new ToolReads(false, [], ["Meshes"]));

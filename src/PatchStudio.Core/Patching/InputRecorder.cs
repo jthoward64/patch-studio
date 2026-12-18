@@ -17,49 +17,63 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
 
     private int _plugins;
 
+    private int _listed;
+
     public IEnumerable<string> Types => _types.Keys;
 
     /// <summary>Whether anything the plugins give was read: the load order, a record, a keyword, a placement.</summary>
     public bool PluginsRead => Volatile.Read(ref _plugins) != 0;
+
+    /// <summary>Whether the listing of every plugin, enabled or not, was read.</summary>
+    public bool ListedRead => Volatile.Read(ref _listed) != 0;
 
     public FileReads Read { get; } = new();
 
     /// <summary>Counts a type as read, such as that of a record asked about.</summary>
     public void Type(string recordType)
     {
-        Plugins();
+        Given();
         _types.TryAdd(recordType, 0);
     }
 
-    public override IReadOnlyList<ModKey> LoadOrder => Plugins(Inner.LoadOrder);
+    public override IReadOnlyList<ModKey> LoadOrder => Given(Inner.LoadOrder);
 
-    public override IEnumerable<FormKey> Keywords => Plugins(Inner.Keywords);
+    public override IReadOnlyList<ListedPlugin> Plugins
+    {
+        get
+        {
+            Volatile.Write(ref _listed, 1);
+            return Given(Inner.Plugins);
+        }
+    }
 
-    public override IReadOnlySet<ModKey>? GamePlugins => Plugins(Inner.GamePlugins);
+    public override IEnumerable<FormKey> Keywords => Given(Inner.Keywords);
 
-    public override bool IsActive(ModKey plugin) => Plugins(Inner.IsActive(plugin));
+    public override IReadOnlySet<ModKey>? GamePlugins => Given(Inner.GamePlugins);
 
-    public override ModKey? ActivePlugin(string fileName) => Plugins(Inner.ActivePlugin(fileName));
+    public override bool IsActive(ModKey plugin) => Given(Inner.IsActive(plugin));
 
-    public override FormKey? FindKeyword(string editorId) => Plugins(Inner.FindKeyword(editorId));
+    public override ModKey? ActivePlugin(string fileName) => Given(Inner.ActivePlugin(fileName));
 
-    public override string? KeywordEditorId(FormKey keyword) => Plugins(Inner.KeywordEditorId(keyword));
+    public override FormKey? FindKeyword(string editorId) => Given(Inner.FindKeyword(editorId));
 
-    public override string? KeywordType(FormKey keyword) => Plugins(Inner.KeywordType(keyword));
+    public override string? KeywordEditorId(FormKey keyword) => Given(Inner.KeywordEditorId(keyword));
 
-    public override bool? IsRecordType(FormKey form, string recordType) => Plugins(Inner.IsRecordType(form, recordType));
+    public override string? KeywordType(FormKey keyword) => Given(Inner.KeywordType(keyword));
 
-    public override IReadOnlyList<FormKey> FormsNamed(string editorId) => Plugins(Inner.FormsNamed(editorId));
+    public override bool? IsRecordType(FormKey form, string recordType) => Given(Inner.IsRecordType(form, recordType));
 
-    public override IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => Plugins(Inner.LinkValues(recordType, link));
+    public override IReadOnlyList<FormKey> FormsNamed(string editorId) => Given(Inner.FormsNamed(editorId));
 
-    public override int? ObjectModPropertyId(string recordType, string name) => Plugins(Inner.ObjectModPropertyId(recordType, name));
+    public override IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => Given(Inner.LinkValues(recordType, link));
 
-    public override string? ObjectModPropertyName(string recordType, int id) => Plugins(Inner.ObjectModPropertyName(recordType, id));
+    public override int? ObjectModPropertyId(string recordType, string name) => Given(Inner.ObjectModPropertyId(recordType, name));
 
-    public override ReferencePlacement? Placement(FormKey reference) => Plugins(Inner.Placement(reference));
+    public override string? ObjectModPropertyName(string recordType, int id) => Given(Inner.ObjectModPropertyName(recordType, id));
 
-    public override int? TimesPlaced(FormKey baseObject) => Plugins(Inner.TimesPlaced(baseObject));
+    public override ReferencePlacement? Placement(FormKey reference) => Given(Inner.Placement(reference));
+
+    public override int? TimesPlaced(FormKey baseObject) => Given(Inner.TimesPlaced(baseObject));
 
     public override IRecordContext? Record(FormKey form, string recordType)
     {
@@ -115,11 +129,11 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
         return Inner.FilesUnder(folder, nested);
     }
 
-    private void Plugins() => Volatile.Write(ref _plugins, 1);
+    private void Given() => Volatile.Write(ref _plugins, 1);
 
-    private T Plugins<T>(T read)
+    private T Given<T>(T read)
     {
-        Plugins();
+        Given();
         return read;
     }
 }

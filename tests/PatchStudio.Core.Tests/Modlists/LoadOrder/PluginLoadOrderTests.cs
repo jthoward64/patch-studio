@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.LoadOrder;
 using Shouldly;

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Health;
 using PatchStudio.Core.Patching;
@@ -47,6 +48,25 @@ public sealed class CheckInputsTests
         ToolProjects.Plugin(tree, "Base.esm", "Other name");
         Changed(tree, project, record).ShouldBeTrue();
         Changed(tree, project, loadOrder).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ACheckThatReadEveryListedPluginIsChangedByEnablingOneThatCannotLoadAndOneThatReadTheLoadOrderIsNot()
+    {
+        using var tree = new TempTree();
+        var project = Ran(tree);
+        const string PluginsTxt = $"{TestAmethyst.Skyrim}/profiles/P/plugins.txt";
+        tree.File(PluginsTxt, "*Base.esm\nOrphan.esp\n");
+        var listed = Read(tree, project, read => _ = read.Plugins);
+        var loadOrder = Read(tree, project, read => _ = read.LoadOrder);
+
+        tree.File(PluginsTxt, "*Base.esm\n*Orphan.esp\n");
+
+        Changed(tree, project, listed).ShouldBeTrue();
+        Changed(tree, project, loadOrder).ShouldBeFalse();
+        ToolProjects.Open(tree, project).Modlist.Plugins.ShouldBe([
+            new ListedPlugin(Boots.ModKey, true, [], null, null),
+            new ListedPlugin(ModKey.FromFileName("Orphan.esp"), true, [], PluginProblem.Missing, null)]);
     }
 
     [Fact]

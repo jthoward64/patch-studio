@@ -90,4 +90,34 @@
   <data name="NoProject" xml:space="preserve">
     <value>No project is open.</value>
   </data>
+  <data name="CheckPluginsName" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="CheckPluginsDescription" xml:space="preserve">
+    <value>Enabled plugins the game cannot load: not installed, unreadable, or a master not loaded before them</value>
+  </data>
+  <data name="CheckPluginsOk" xml:space="preserve">
+    <value>Every enabled plugin loads.</value>
+  </data>
+  <data name="CheckPluginsFound" xml:space="preserve">
+    <value>Some enabled plugins do not load.</value>
+  </data>
+  <data name="PluginNotInstalled" xml:space="preserve">
+    <value>{0} is enabled but not installed; the game skips it.</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>{0} cannot be read, so it does not load.</value>
+  </data>
+  <data name="PluginMasterNotListed" xml:space="preserve">
+    <value>{0} needs {1}, which is not in the load order.</value>
+  </data>
+  <data name="PluginMasterDisabled" xml:space="preserve">
+    <value>{0} needs {1}, which is disabled.</value>
+  </data>
+  <data name="PluginMasterCannotLoad" xml:space="preserve">
+    <value>{0} needs {1}, which does not load either.</value>
+  </data>
+  <data name="PluginMasterLater" xml:space="preserve">
+    <value>{0} needs {1}, which loads after it. Move {1} above {0}.</value>
+  </data>
 </root>

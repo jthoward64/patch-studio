@@ -90,4 +90,34 @@
   <data name="NoProject" xml:space="preserve">
     <value>Kein Projekt ist geöffnet.</value>
   </data>
+  <data name="CheckPluginsName" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="CheckPluginsDescription" xml:space="preserve">
+    <value>Aktivierte Plugins, die das Spiel nicht laden kann: nicht installiert, unlesbar oder ein Master nicht vorher geladen</value>
+  </data>
+  <data name="CheckPluginsOk" xml:space="preserve">
+    <value>Alle aktivierten Plugins werden geladen.</value>
+  </data>
+  <data name="CheckPluginsFound" xml:space="preserve">
+    <value>Einige aktivierte Plugins werden nicht geladen.</value>
+  </data>
+  <data name="PluginNotInstalled" xml:space="preserve">
+    <value>{0} ist aktiviert, aber nicht installiert; das Spiel überspringt es.</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>{0} kann nicht gelesen werden und wird daher nicht geladen.</value>
+  </data>
+  <data name="PluginMasterNotListed" xml:space="preserve">
+    <value>{0} benötigt {1}, das nicht in der Ladereihenfolge steht.</value>
+  </data>
+  <data name="PluginMasterDisabled" xml:space="preserve">
+    <value>{0} benötigt {1}, das deaktiviert ist.</value>
+  </data>
+  <data name="PluginMasterCannotLoad" xml:space="preserve">
+    <value>{0} benötigt {1}, das ebenfalls nicht geladen wird.</value>
+  </data>
+  <data name="PluginMasterLater" xml:space="preserve">
+    <value>{0} benötigt {1}, das danach geladen wird. Verschieben Sie {1} über {0}.</value>
+  </data>
 </root>

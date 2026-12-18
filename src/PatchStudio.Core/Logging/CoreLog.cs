@@ -96,7 +96,7 @@ internal static partial class CoreLog
     public static partial void DataLoaded(this ILogger logger, Mutagen.Bethesda.GameRelease release, int layers, int mods, int loose, int active, int plugins, int archives, int archived);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Left {Plugin} out of the load order: {Problem}")]
-    public static partial void PluginDropped(this ILogger logger, string plugin, Modlists.LoadOrder.PluginProblem? problem);
+    public static partial void PluginDropped(this ILogger logger, string plugin, Contract.PluginProblem? problem);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not read the archive {Path}")]
     public static partial void ArchiveUnreadable(this ILogger logger, string path);

@@ -90,4 +90,34 @@
   <data name="NoProject" xml:space="preserve">
     <value>Ни один проект не открыт.</value>
   </data>
+  <data name="CheckPluginsName" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="CheckPluginsDescription" xml:space="preserve">
+    <value>Включённые plugins, которые игра не может загрузить: не установлены, не читаются или их master не загружен раньше</value>
+  </data>
+  <data name="CheckPluginsOk" xml:space="preserve">
+    <value>Все включённые plugins загружаются.</value>
+  </data>
+  <data name="CheckPluginsFound" xml:space="preserve">
+    <value>Некоторые включённые plugins не загружаются.</value>
+  </data>
+  <data name="PluginNotInstalled" xml:space="preserve">
+    <value>{0} включён, но не установлен; игра его пропускает.</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>{0} не читается, поэтому не загружается.</value>
+  </data>
+  <data name="PluginMasterNotListed" xml:space="preserve">
+    <value>{0} требует {1}, которого нет в порядке загрузки.</value>
+  </data>
+  <data name="PluginMasterDisabled" xml:space="preserve">
+    <value>{0} требует {1}, который отключён.</value>
+  </data>
+  <data name="PluginMasterCannotLoad" xml:space="preserve">
+    <value>{0} требует {1}, который тоже не загружается.</value>
+  </data>
+  <data name="PluginMasterLater" xml:space="preserve">
+    <value>{0} требует {1}, который загружается позже. Переместите {1} выше {0}.</value>
+  </data>
 </root>

@@ -132,6 +132,8 @@ public sealed class ModlistContext : IModlistContext
 
     public IReadOnlyList<ModKey> LoadOrder { get; }
 
+    public IReadOnlyList<ListedPlugin> Plugins => field ??= [.. Data.LoadOrder.Plugins.Select(p => new ListedPlugin(p.ModKey, p.Enabled, p.Masters, p.Problem, p.Master))];
+
     public string Language { get; }
 
     public bool IsActive(ModKey plugin) => _active.Contains(plugin);

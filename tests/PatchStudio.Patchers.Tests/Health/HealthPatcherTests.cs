@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.Tests.Health;
 public sealed class HealthPatcherTests
 {
     [Fact]
-    public void LoadsAsABuiltPatcherAndOpensForBothGamesWithNothingButItsChecksWhichAreOkWithNoProject()
+    public void LoadsAsABuiltPatcherAndOpensForBothGamesWithNothingButItsChecksWhichAreOkOnAnEmptyModlistWithNoProject()
     {
         BuiltPatchers.Get("health").Manifest.Name.ShouldBe("Health Checks");
 
@@ -26,7 +26,7 @@ public sealed class HealthPatcherTests
         {
             session.Traits.ShouldBeEmpty();
             session.Recipes.ShouldBeEmpty();
-            session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["patchers", "frameworks", "output", "layers", "rules", "records"]);
+            session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["plugins", "patchers", "frameworks", "output", "layers", "rules", "records"]);
             session.HealthChecks.ShouldAllBe(c => c.Live && c.Run(new HealthAsk(modlist, null)).Findings.Count == 0);
         }
     }

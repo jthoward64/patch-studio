@@ -90,4 +90,34 @@
   <data name="NoProject" xml:space="preserve">
     <value>Aucun projet n'est ouvert.</value>
   </data>
+  <data name="CheckPluginsName" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="CheckPluginsDescription" xml:space="preserve">
+    <value>Plugins activés que le jeu ne peut pas charger : absents, illisibles ou dont un master n'est pas chargé avant eux</value>
+  </data>
+  <data name="CheckPluginsOk" xml:space="preserve">
+    <value>Tous les plugins activés se chargent.</value>
+  </data>
+  <data name="CheckPluginsFound" xml:space="preserve">
+    <value>Certains plugins activés ne se chargent pas.</value>
+  </data>
+  <data name="PluginNotInstalled" xml:space="preserve">
+    <value>{0} est activé mais pas installé ; le jeu l'ignore.</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>{0} est illisible, il ne se charge donc pas.</value>
+  </data>
+  <data name="PluginMasterNotListed" xml:space="preserve">
+    <value>{0} nécessite {1}, qui n'est pas dans l'ordre de chargement.</value>
+  </data>
+  <data name="PluginMasterDisabled" xml:space="preserve">
+    <value>{0} nécessite {1}, qui est désactivé.</value>
+  </data>
+  <data name="PluginMasterCannotLoad" xml:space="preserve">
+    <value>{0} nécessite {1}, qui ne se charge pas non plus.</value>
+  </data>
+  <data name="PluginMasterLater" xml:space="preserve">
+    <value>{0} nécessite {1}, qui se charge après lui. Placez {1} au-dessus de {0}.</value>
+  </data>
 </root>

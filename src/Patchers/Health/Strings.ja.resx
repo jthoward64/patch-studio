@@ -90,4 +90,34 @@
   <data name="NoProject" xml:space="preserve">
     <value>プロジェクトが開かれていません。</value>
   </data>
+  <data name="CheckPluginsName" xml:space="preserve">
+    <value>プラグイン</value>
+  </data>
+  <data name="CheckPluginsDescription" xml:space="preserve">
+    <value>ゲームが読み込めない有効なplugin：未インストール、読み取り不可、またはmasterが先に読み込まれていない</value>
+  </data>
+  <data name="CheckPluginsOk" xml:space="preserve">
+    <value>有効なpluginはすべて読み込まれます。</value>
+  </data>
+  <data name="CheckPluginsFound" xml:space="preserve">
+    <value>読み込まれない有効なpluginがあります。</value>
+  </data>
+  <data name="PluginNotInstalled" xml:space="preserve">
+    <value>{0}は有効ですがインストールされていません。ゲームはスキップします。</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>{0}は読み取れないため、読み込まれません。</value>
+  </data>
+  <data name="PluginMasterNotListed" xml:space="preserve">
+    <value>{0}には{1}が必要ですが、ロードオーダーにありません。</value>
+  </data>
+  <data name="PluginMasterDisabled" xml:space="preserve">
+    <value>{0}には{1}が必要ですが、無効になっています。</value>
+  </data>
+  <data name="PluginMasterCannotLoad" xml:space="preserve">
+    <value>{0}には{1}が必要ですが、それも読み込まれません。</value>
+  </data>
+  <data name="PluginMasterLater" xml:space="preserve">
+    <value>{0}には{1}が必要ですが、後に読み込まれます。{1}を{0}より上に移動してください。</value>
+  </data>
 </root>

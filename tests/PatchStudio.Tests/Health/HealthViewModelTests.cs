@@ -112,7 +112,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -128,6 +128,25 @@ public sealed class HealthViewModelTests
         project.Session!.Project.Layers.SelectMany(l => l.Rules).ShouldBeEmpty();
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => Rules().Findings.Count == 1, "the finding back on undo").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AnEnabledPluginLoadedBeforeItsMasterIsAProblemAndOneNotInstalledAWarningEachNamingItsPlugins() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plain = game.Mod("Armory").Armors.AddNew("Plain");
+        game.Mod("Patch").Armors.GetOrAddAsOverride(plain);
+        var modlist = game.Write();
+        game.Tree.File("MO2/profiles/P/plugins.txt", "*Patch.esp\n*Armory.esp\n*Orphan.esp\n");
+        using var project = ProjectSetup.Open(modlist);
+        var health = project.Health;
+        CheckRowViewModel? Plugins() => health.Checks.FirstOrDefault(c => c.Name == "health:plugins");
+        await Ui.Until(() => Plugins()?.Findings.Count == 2, "the plugins' findings", () => health.Message ?? "").ConfigureAwait(true);
+
+        Plugins()!.Glyph.ShouldBe("✕");
+        Plugins()!.Findings.Select(f => (f.Finding.Level, f.Finding.Code, f.Text, f.SubjectList)).ShouldBe([
+            (HealthLevel.Problem, "MasterLater", "Patch.esp needs Armory.esp, which loads after it. Move Armory.esp above Patch.esp.", "Patch.esp\nArmory.esp"),
+            (HealthLevel.Warning, "Missing", "Orphan.esp is enabled but not installed; the game skips it.", "Orphan.esp")]);
     });
 
     [Fact]

@@ -19,6 +19,9 @@ public interface IModlistContext
     /// <summary>The active plugins, in load order.</summary>
     IReadOnlyList<ModKey> LoadOrder { get; }
 
+    /// <summary>Every plugin the load order lists, in its order, enabled or not, each with its masters and why it cannot load if it cannot.</summary>
+    IReadOnlyList<ListedPlugin> Plugins => [];
+
     /// <summary>Whether the plugin is in the active load order.</summary>
     bool IsActive(ModKey plugin);
 

@@ -90,4 +90,34 @@
   <data name="NoProject" xml:space="preserve">
     <value>沒有開啟的專案。</value>
   </data>
+  <data name="CheckPluginsName" xml:space="preserve">
+    <value>外掛</value>
+  </data>
+  <data name="CheckPluginsDescription" xml:space="preserve">
+    <value>遊戲無法載入的已啟用 plugin：未安裝、無法讀取，或其 master 未在之前載入</value>
+  </data>
+  <data name="CheckPluginsOk" xml:space="preserve">
+    <value>所有已啟用的 plugin 均可載入。</value>
+  </data>
+  <data name="CheckPluginsFound" xml:space="preserve">
+    <value>部分已啟用的 plugin 無法載入。</value>
+  </data>
+  <data name="PluginNotInstalled" xml:space="preserve">
+    <value>{0} 已啟用但未安裝；遊戲會略過它。</value>
+  </data>
+  <data name="PluginUnreadable" xml:space="preserve">
+    <value>無法讀取 {0}，因此不會載入。</value>
+  </data>
+  <data name="PluginMasterNotListed" xml:space="preserve">
+    <value>{0} 需要 {1}，但它不在載入順序中。</value>
+  </data>
+  <data name="PluginMasterDisabled" xml:space="preserve">
+    <value>{0} 需要 {1}，但它已停用。</value>
+  </data>
+  <data name="PluginMasterCannotLoad" xml:space="preserve">
+    <value>{0} 需要 {1}，而它也無法載入。</value>
+  </data>
+  <data name="PluginMasterLater" xml:space="preserve">
+    <value>{0} 需要 {1}，但它在其後載入。請將 {1} 移到 {0} 之上。</value>
+  </data>
 </root>

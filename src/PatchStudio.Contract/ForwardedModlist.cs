@@ -24,6 +24,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual IReadOnlyList<ModKey> LoadOrder => modlist.LoadOrder;
 
     /// <inheritdoc/>
+    public virtual IReadOnlyList<ListedPlugin> Plugins => modlist.Plugins;
+
+    /// <inheritdoc/>
     public virtual IEnumerable<FormKey> Keywords => modlist.Keywords;
 
     /// <inheritdoc/>

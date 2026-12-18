@@ -74,6 +74,10 @@ internal static class InputFingerprints
     /// <summary>The same hash of the plugins as the data was read from them, which is what a run on it reads.</summary>
     public static string PluginsRead(GameData data) => Plugins(data, LoadOrderStamp.AsRead(data, 0));
 
+    /// <summary>A hash of every plugin the load order lists, enabled or not, with its masters and why it cannot load.</summary>
+    public static string PluginList(GameData data) =>
+        Hash(string.Join('\n', data.LoadOrder.Plugins.Select(p => $"{p.ModKey.FileName}|{p.Enabled}|{p.Problem}|{p.Master?.FileName}|{string.Join(',', p.Masters.Select(m => m.FileName))}")));
+
     private static string Plugins(GameData data, string? stamp) => Hash(stamp ?? string.Join('\n', data.LoadOrder.Active.Select(p => p.ModKey.FileName)));
 
     /// <summary>Inputs of reading only these files, such as an import's.</summary>

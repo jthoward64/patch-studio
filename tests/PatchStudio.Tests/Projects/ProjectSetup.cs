@@ -25,7 +25,7 @@ internal static class ProjectSetup
     /// <param name="readOnly">Whether the project is open read-only.</param>
     /// <param name="filters">The saved filters; none, in a new file, when null.</param>
     /// <param name="presets">The user's presets; none, in a new file, when null.</param>
-    /// <param name="path">The project file, as though saved; null for a project never saved.</param>
+    /// <param name="path">The project's folder; a new one when null.</param>
     /// <param name="leftOff">Where the user left off in each project; a new folder when null.</param>
     /// <param name="runs">What each type of Recipe run was last run with; none, in a new file, when null.</param>
     /// <param name="project">The project; a new one when null.</param>
@@ -36,7 +36,7 @@ internal static class ProjectSetup
     {
         options ??= SessionOptions.Default;
         var opened = new ProjectViewModel(
-            path, project ?? Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test")), readOnly, modlist, patchers ?? BuiltPatchers.All,
+            path ?? Path.Combine(Path.GetTempPath(), "patchstudio-project-" + Guid.NewGuid().ToString("N")), project ?? Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test")), readOnly, modlist, patchers ?? BuiltPatchers.All,
             options with { Layers = options.Layers ?? Path.Combine(Path.GetTempPath(), "patchstudio-layers-" + Guid.NewGuid().ToString("N")) },
             new LayoutLibrary(layouts ?? Path.Combine(Path.GetTempPath(), "patchstudio-layouts-" + Guid.NewGuid().ToString("N"))),
             filters ?? SavedFilters.Load(Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml")),

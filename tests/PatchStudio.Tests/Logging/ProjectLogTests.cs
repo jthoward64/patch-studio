@@ -46,7 +46,7 @@ public sealed class ProjectLogTests
         main.Project.ShouldBeNull();
         InOrder(log.Text,
             $"info Project: New project on modlist {name}; taking in installed rules: False",
-            $"info Project: Showing project {name} on modlist {name} from (null); read only: False",
+            $"info Project: Showing project Armory on modlist {name} from {file}; read only: False",
             $"info Project: Doing: apply Trait gone:Trait to [{plate.FormKey}]",
             "info Project: The project has 1 problems",
             "dbug Project: Problem: ",

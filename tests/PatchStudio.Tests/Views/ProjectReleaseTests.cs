@@ -33,6 +33,7 @@ public sealed class ProjectReleaseTests
         window.Show();
         await Ui.Until(() => window.IsLoaded, "the window to load").ConfigureAwait(true);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.AskToSave.RegisterHandler(context => context.SetOutput(false));
 
         var first = await Opened(main, window).ConfigureAwait(true);
@@ -59,6 +60,7 @@ public sealed class ProjectReleaseTests
         window.Show();
         await Ui.Until(() => window.IsLoaded, "the window to load").ConfigureAwait(true);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.AskToSave.RegisterHandler(context => context.SetOutput(false));
         var before = await Opened(main, window).ConfigureAwait(true);
         var project = main.Project!;

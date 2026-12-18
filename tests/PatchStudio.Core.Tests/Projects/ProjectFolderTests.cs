@@ -150,6 +150,39 @@ public sealed class ProjectFolderTests
     }
 
     [Fact]
+    public void CreatingMakesTheFolderAndWritesTheProjectInto()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("new/Plate Armor");
+        var project = Project.Of([new AddRule(new Edit(Cuirass, new SetName("Plate")))], "Plate Armor");
+
+        ProjectFolder.Create(path, project);
+
+        ProjectFolder.IsProject(path).ShouldBeTrue();
+        var loaded = ProjectFolder.Load(path).Unwrap().Project;
+        loaded.Name.ShouldBe("Plate Armor");
+        loaded.Layers.ShouldHaveSingleItem().Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("Plate")]);
+    }
+
+    [Fact]
+    public void CreatingInAFolderHoldingAnythingIsRefusedAndWritesNothing()
+    {
+        using var tree = new TempTree();
+        tree.File("busy/notes.txt", "mine");
+        Directory.CreateDirectory(tree.Path("other/empty"));
+        var project = Project.New("Plate Armor", null);
+
+        foreach (var folder in new[] { tree.Path("busy"), tree.Path("other") })
+        {
+            var before = Directory.GetFileSystemEntries(folder, "*", SearchOption.AllDirectories);
+
+            Should.Throw<ProblemException>(() => ProjectFolder.Create(folder, project)).Problem.ShouldBe(new NotEmpty(folder));
+
+            Directory.GetFileSystemEntries(folder, "*", SearchOption.AllDirectories).ShouldBe(before);
+        }
+    }
+
+    [Fact]
     public void ANameWithAControlCharacterIsSavedAsValidXmlAndReadBackExactly()
     {
         using var tree = new TempTree();

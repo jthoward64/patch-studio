@@ -103,6 +103,7 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             {
                 var picked = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
                 {
+                    SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(ProjectsStart()).ConfigureAwait(true),
                     SuggestedFileName = context.Input,
                     FileTypeChoices = [ProjectFolder],
                     SuggestedFileType = ProjectFolder,
@@ -110,6 +111,14 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 context.SetOutput(picked?.TryGetLocalPath());
             }));
         });
+    }
+
+    // Documents/PatchStudio once it exists, else Documents
+    private static string ProjectsStart()
+    {
+        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        var projects = Path.Combine(documents, "PatchStudio");
+        return Directory.Exists(projects) ? projects : documents;
     }
 
     // no patterns, so the portal's own "*" filter cannot come back as an extension on the folder's name

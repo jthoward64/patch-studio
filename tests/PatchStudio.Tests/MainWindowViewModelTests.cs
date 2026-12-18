@@ -39,6 +39,7 @@ public sealed class MainWindowViewModelTests
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         IReadOnlyList<ISettingsPage> pages = [];
         main.ShowSettings.RegisterHandler(context =>
         {
@@ -81,6 +82,7 @@ public sealed class MainWindowViewModelTests
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         PatchersViewModel? shown = null;
         main.ShowSettings.RegisterHandler(context =>
         {
@@ -109,6 +111,7 @@ public sealed class MainWindowViewModelTests
         game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var data = Data(game, game.Write());
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ShowSettings.RegisterHandler(context =>
         {
             context.Input.Selected.ShouldBeOfType<GeneralViewModel>();
@@ -134,6 +137,7 @@ public sealed class MainWindowViewModelTests
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var modlist = game.Write();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         IProblemList? listed = null;
         main.ShowProblems.RegisterHandler(context =>
@@ -154,7 +158,7 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
-    public Task TheTitleNamesTheModlistAndOnceSavedTheProjectBeforeIt() => Headless.Run(async () =>
+    public Task TheTitleNamesTheProjectBeforeItsModlistAndMarksUnsavedChanges() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
@@ -165,13 +169,13 @@ public sealed class MainWindowViewModelTests
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
-        main.Title.ShouldBe($"{ModlistNames.Of(modlist)} - PatchStudio");
+        main.Title.ShouldBe($"Armory ({ModlistNames.Of(modlist)}) - PatchStudio");
         await main.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project.IsDirty, "the change").ConfigureAwait(true);
-        main.Title.ShouldBe($"{ModlistNames.Of(modlist)} * - PatchStudio");
+        main.Title.ShouldBe($"Armory ({ModlistNames.Of(modlist)}) * - PatchStudio");
         await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
 
-        await Ui.Until(() => main.Title == $"Armory ({ModlistNames.Of(modlist)}) - PatchStudio", "the saved project's name", () => main.Title).ConfigureAwait(true);
+        await Ui.Until(() => main.Title == $"Armory ({ModlistNames.Of(modlist)}) - PatchStudio", "the saved title", () => main.Title).ConfigureAwait(true);
         main.Project.Dispose();
     });
 
@@ -221,6 +225,7 @@ public sealed class MainWindowViewModelTests
             : null!;
         ProjectArchive.Export(other, zip);
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         main.PickProjectZipToOpen.RegisterHandler(context => context.SetOutput(zip));
         ImportLayersViewModel? asked = null;
@@ -246,24 +251,69 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
-    public Task SavingIntoAFolderHoldingOtherFilesIsRefusedAndSaysWhy() => Headless.Run(async () =>
+    public Task ANewProjectIsWrittenToTheFolderPickedNamedForItAndOpensUnchanged() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var modlist = game.Write();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        var folder = game.Tree.Path("projects/Plate Armor");
+        string? suggested = null;
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickProjectToSave.RegisterHandler(context =>
+        {
+            suggested = context.Input;
+            context.SetOutput(folder);
+        });
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        using var project = main.Project!;
+
+        suggested.ShouldBe(FileNames.Safe(ModlistNames.Of(modlist)));
+        project.Path.ShouldBe(folder);
+        project.DisplayName.ShouldBe("Plate Armor");
+        project.IsDirty.ShouldBeFalse();
+        main.RecentProjects.ShouldBe([folder]);
+        var written = ProjectFolder.Load(folder).Unwrap().Project;
+        written.Name.ShouldBe("Plate Armor");
+        written.Modlist.ShouldNotBeNull().Names(modlist, Mutagen.Bethesda.GameRelease.SkyrimSE).ShouldBeTrue();
+        written.Layers.ShouldHaveSingleItem().Id.ShouldBe(project.Project.Layers.Single().Id);
+    });
+
+    [Fact]
+    public Task ANewProjectWhoseFolderIsNotPickedIsNotCreated() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(null));
+        var before = Directory.GetFileSystemEntries(game.Tree.Root, "*", SearchOption.AllDirectories).Where(p => !p.Contains("config", StringComparison.Ordinal)).Order().ToList();
+
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+
+        main.Project.ShouldBeNull();
+        main.RecentProjects.ShouldBeEmpty();
+        Directory.GetFileSystemEntries(game.Tree.Root, "*", SearchOption.AllDirectories).Where(p => !p.Contains("config", StringComparison.Ordinal)).Order().ShouldBe(before);
+    });
+
+    [Fact]
+    public Task ANewProjectInAFolderHoldingOtherFilesIsRefusedSaysWhyAndOpensNothing() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
         game.Tree.File("Busy/notes.txt", "mine");
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path("Busy")));
-        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
 
-        ((System.Windows.Input.ICommand)main.SaveProject).Execute(null);
+        ((ICommand)main.NewProject).Execute(null);
         await Ui.Until(() => main.Status is not null, "the refusal to show").ConfigureAwait(true);
 
         main.Status!.Tone.ShouldBe(StatusTone.Error);
         main.Status.Text.ShouldBe(Formats.Format(Formats.ProblemNotEmpty, game.Tree.Path("Busy")));
         Directory.GetFileSystemEntries(game.Tree.Path("Busy")).ShouldBe([game.Tree.Path("Busy/notes.txt")]);
-        main.Project!.Path.ShouldBeNull();
-        main.Project.Dispose();
+        main.Project.ShouldBeNull();
+        main.RecentProjects.ShouldBeEmpty();
     });
 
     [Fact]
@@ -493,6 +543,7 @@ public sealed class MainWindowViewModelTests
     {
         using var game = new SkyrimMo2();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         var asked = false;
         main.AskToSave.RegisterHandler(context =>
@@ -559,6 +610,7 @@ public sealed class MainWindowViewModelTests
         gui.PreviewSex = MaleFemaleGender.Female;
         gui.Save();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
@@ -580,6 +632,7 @@ public sealed class MainWindowViewModelTests
     {
         using var game = Import.RuleImportViewModelTests.Game();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         ViewModels.Import.RuleImportViewModel? shown = null;
         main.ShowRuleImport.RegisterHandler(context =>
@@ -609,6 +662,7 @@ public sealed class MainWindowViewModelTests
         game.Mod("Armory").Armors.AddNew("PlateCuirass");
         var patcher = new FailingOncePatcher();
         var main = new MainWindowViewModel(new PatcherLoadResult([new LoadedPatcher(patcher, "failing-once")], []), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
@@ -626,6 +680,7 @@ public sealed class MainWindowViewModelTests
     {
         using var game = Import.RuleImportViewModelTests.Game();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context =>
         {
             context.Input.ImportFromGame = true;
@@ -656,6 +711,7 @@ public sealed class MainWindowViewModelTests
         using var game = TwoGroupGame();
         game.Files("Tags", "Tags_KID.ini", $"Keyword = VendorItemArmor|Armor|0x{game.Keyword("ArmorLight").ID:X}~Skyrim.esm\n");
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context =>
         {
             context.Input.ImportFromGame = true;
@@ -675,6 +731,7 @@ public sealed class MainWindowViewModelTests
     {
         using var game = TwoGroupGame();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context =>
         {
             context.Input.ImportFromGame = true;
@@ -699,6 +756,7 @@ public sealed class MainWindowViewModelTests
     {
         using var game = TwoGroupGame();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context =>
         {
             context.Input.ImportFromGame = true;
@@ -722,6 +780,7 @@ public sealed class MainWindowViewModelTests
         game.Tree.File("Armor Patch/SKSE/Plugins/SkyPatcher/armor/Patch/vendor.ini",
             $"filterByKeywords=Skyrim.esm|{light.ID:X}:keywordsToAdd=Skyrim.esm|{game.Keyword("VendorItemArmor").ID:X}\nfilterByArmors=Missing.esp|800:keywordsToAdd=Skyrim.esm|{light.ID:X}\n");
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         main.ExplainRuleFolder.RegisterHandler(context => context.SetOutput(true));
         main.PickRuleFolder.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armor Patch")));
@@ -745,6 +804,7 @@ public sealed class MainWindowViewModelTests
         using var game = Import.RuleImportViewModelTests.Game();
         var data = Data(game, game.Write());
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         var answers = new Queue<bool>([false, true]);
         var (explained, picked) = (0, 0);
@@ -779,6 +839,7 @@ public sealed class MainWindowViewModelTests
     {
         using var game = Import.RuleImportViewModelTests.Game();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         var project = main.Project!;
@@ -803,6 +864,7 @@ public sealed class MainWindowViewModelTests
     {
         using var game = TwoGroupGame();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context =>
         {
             context.Input.ImportFromGame = true;
@@ -839,6 +901,7 @@ public sealed class MainWindowViewModelTests
     {
         using var game = Import.RuleImportViewModelTests.Game();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         Directory.Delete(game.Tree.Path("MO2/profiles/P"), recursive: true);
         main.ChooseModlist.RegisterHandler(context =>
         {
@@ -858,11 +921,12 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
-    public Task ANewProjectIsNamedForItsModlistAndBoundToItWithOneActivePluginLayerAndTheInstalledFrameworksRead() => Headless.Run(async () =>
+    public Task ANewProjectIsNamedForItsModlistAsAFileNameAndBoundToItWithOneActivePluginLayerAndTheInstalledFrameworksRead() => Headless.Run(async () =>
     {
         using var game = Import.RuleImportViewModelTests.Game();
         var modlist = game.Write();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
+        NewProjects.CreateUnder(main, game.Tree.Root);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
@@ -870,7 +934,7 @@ public sealed class MainWindowViewModelTests
         using var project = main.Project!;
 
         var saved = project.Project;
-        saved.Name.ShouldBe(project.ModlistName);
+        saved.Name.ShouldBe(FileNames.Safe(project.ModlistName!));
         saved.Modlist.ShouldNotBeNull().Names(modlist, Mutagen.Bethesda.GameRelease.SkyrimSE).ShouldBeTrue();
         var layer = saved.Layers.ShouldHaveSingleItem();
         (layer.Target, project.Session!.ActiveLayer, saved.Stack.ShouldHaveSingleItem()).ShouldBe((Core.Export.EspWriter.Id, layer.Id, new LayerItem(layer.Id)));

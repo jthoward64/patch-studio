@@ -37,6 +37,20 @@ public static class ProjectFolder
     /// <summary>Whether the folder holds a project.</summary>
     public static bool IsProject(string folder) => File.Exists(Path.Combine(folder, ManifestFile));
 
+    /// <summary>Whether a project can be created in the folder: it does not exist or holds nothing.</summary>
+    public static bool Fresh(string folder) => !Directory.Exists(folder) || !Directory.EnumerateFileSystemEntries(folder).Any();
+
+    /// <summary>Writes a new project into the folder, creating it.</summary>
+    /// <exception cref="ProblemException">With <see cref="NotEmpty"/>: the folder holds something already; nothing is written.</exception>
+    public static void Create(string folder, Project project)
+    {
+        if (!Fresh(folder))
+        {
+            throw new ProblemException(new NotEmpty(folder));
+        }
+        Save(folder, project);
+    }
+
     /// <returns>A problem when the folder is not a project this version can read; read-only when a newer version wrote any of its files.</returns>
     public static Result<LoadedProject> Load(string folder) =>
         IsProject(folder) ? Manifest.Load(Path.Combine(folder, ManifestFile)).Then(manifest => Read(folder, manifest)) : new NotAProject(folder);

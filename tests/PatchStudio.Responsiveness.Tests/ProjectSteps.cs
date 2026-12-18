@@ -102,19 +102,17 @@ internal static class ProjectSteps
         panel.IsShown = false;
     }
 
-    /// <summary>A Trait applied to one record and the project saved into a new folder, saved again unchanged, then saved after the Trait is taken off
-    /// again; both undone after.</summary>
-    public static async Task Save(MainWindowViewModel main, ProjectViewModel project, RecordListViewModel records, Steps steps, string folder, string trait)
+    /// <summary>A Trait applied to one record and the project saved, saved again unchanged, then saved after the Trait is taken off again; both undone
+    /// after.</summary>
+    public static async Task Save(MainWindowViewModel main, ProjectViewModel project, RecordListViewModel records, Steps steps, string trait)
     {
-        var path = Path.Combine(folder, "saved");
-        using var picking = main.PickProjectToSave.RegisterHandler(context => context.SetOutput(path));
         Task? saving = null;
         bool Saved() => saving is { IsCompleted: true } && !project.IsDirty && Settled(project, records);
         var undos = project.Session!.Actions.Count;
         var row = records.Rows.First(r => !r.Edited);
         await steps.Run("apply a Trait to 1 to save", () => project.Act.Execute([new ApplyTrait(trait, [row.Record.FormKey])]).Subscribe(),
             () => project.IsDirty && Settled(project, records)).ConfigureAwait(true);
-        await steps.Run("save into a new folder", () => saving = main.SaveProject.Execute().ToTask(), Saved).ConfigureAwait(true);
+        await steps.Run("save after a Trait", () => saving = main.SaveProject.Execute().ToTask(), Saved).ConfigureAwait(true);
         await steps.Run("save again unchanged", () => saving = main.SaveProject.Execute().ToTask(), () => saving is { IsCompleted: true } && Settled(project, records))
             .ConfigureAwait(true);
         await steps.Run("take it off to save", () => project.Act.Execute([new RemoveTrait(trait, [row.Record.FormKey])]).Subscribe(),

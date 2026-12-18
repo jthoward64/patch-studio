@@ -69,7 +69,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly Func<bool>? _syncsOn;
     private readonly LeftOffKeeper _leftOff;
 
-    /// <param name="path">The project file, if saved.</param>
+    /// <param name="path">The project's folder.</param>
     /// <param name="project">The project as loaded.</param>
     /// <param name="readOnly">The file is from a newer version and cannot be saved.</param>
     /// <param name="modlist">The modlist the project is bound to; null opens it read only, its layers shown and nothing else.</param>
@@ -84,7 +84,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="syncsOn">Whether the Outfit view's Sync may turn itself on where women's and men's keywords match, read as each selection is shown; on when null.</param>
     /// <param name="saved">The project as its folder holds it, changes measured against it; <paramref name="project"/> when null.</param>
     public ProjectViewModel(
-        string? path, Project project, bool readOnly, Core.Modlists.Modlist? modlist, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets, RunSettings runs,
+        string path, Project project, bool readOnly, Core.Modlists.Modlist? modlist, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets, RunSettings runs,
         LeftOffFiles leftOff, Func<MaleFemaleGender> previewSex, Func<bool>? syncsOn = null, Project? saved = null)
     {
         _syncsOn = syncsOn;
@@ -238,8 +238,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         private init;
     }
 
-    /// <summary>Where the project was last saved; null until it is.</summary>
-    public string? Path
+    /// <summary>The project's folder.</summary>
+    public string Path
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);

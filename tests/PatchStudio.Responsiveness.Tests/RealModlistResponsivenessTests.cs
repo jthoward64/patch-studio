@@ -99,6 +99,7 @@ public sealed class RealModlistResponsivenessTests
             window.Show();
             await Ui.Until(() => window.IsLoaded, "the main window to load").ConfigureAwait(true);
             main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+            main.PickProjectToSave.RegisterHandler(context => context.SetOutput(Path.Combine(config, "project")));
             main.AskToSave.RegisterHandler(context => context.SetOutput(false));
             var clock = System.Diagnostics.Stopwatch.StartNew();
             main.NewProject.Execute().Subscribe();
@@ -189,6 +190,7 @@ public sealed class RealModlistResponsivenessTests
             // registered after the window's own, which it registers once loaded, so these answer instead of its dialogs
             main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
             main.AskToSave.RegisterHandler(context => context.SetOutput(false));
+            main.PickProjectToSave.RegisterHandler(context => context.SetOutput(Path.Combine(config, "project")));
             main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(copy));
             ExportViewModel? export = null;
             var closeExport = new TaskCompletionSource();
@@ -291,7 +293,7 @@ public sealed class RealModlistResponsivenessTests
             await Recipes(project, records, steps).ConfigureAwait(true);
             await ProjectSteps.EveryRecord(project, records, steps, trait).ConfigureAwait(true);
             await ProjectSteps.LayerPanel(project, records, steps).ConfigureAwait(true);
-            await ProjectSteps.Save(main, project, records, steps, config, trait).ConfigureAwait(true);
+            await ProjectSteps.Save(main, project, records, steps, trait).ConfigureAwait(true);
             await ProjectSteps.Preview(project, records, steps, trait, async () =>
             {
                 (closeExport, shown) = (new TaskCompletionSource(), new TaskCompletionSource<ExportViewModel>());

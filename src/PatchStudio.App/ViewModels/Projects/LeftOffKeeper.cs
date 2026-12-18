@@ -46,7 +46,7 @@ internal sealed class LeftOffKeeper : IDisposable
     {
         try
         {
-            if (_project.Path is { } path && _project.Records is not null && _files.Load(path) is { } state)
+            if (_project.Records is not null && _files.Load(_project.Path) is { } state)
             {
                 await LeftOffRestore.RunAsync(_project, session, state, _subscriptions, _closing.Token).ConfigureAwait(true);
             }
@@ -81,7 +81,7 @@ internal sealed class LeftOffKeeper : IDisposable
     }
 
     private (string Path, LeftOff State)? Kept() =>
-        _restored && _project.Path is { } path && _project.Records is { } list && _project.SelectionTraits is { } selection ? (path, Capture(list, selection, _project)) : null;
+        _restored && _project.Records is { } list && _project.SelectionTraits is { } selection ? (_project.Path, Capture(list, selection, _project)) : null;
 
     // a file that cannot be written keeps what it had
     private void Write(string path, LeftOff state)

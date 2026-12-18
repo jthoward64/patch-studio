@@ -64,7 +64,7 @@ public sealed class ProjectBindingTests
         (picker.Title, picker.Choices.ShouldHaveSingleItem().Modlist.Id).ShouldBe((Strings.BindModlistTitle, modlist.Id));
         var open = unbound.Project.ShouldNotBeNull();
         (open.Session, open.ReadOnly, open.Error).ShouldBe((null, true, Strings.ProjectUnbound));
-        open.Layers.Sections.ShouldHaveSingleItem().Children.OfType<LayerRow>().ShouldHaveSingleItem().Name.ShouldBe(ModlistNames.Of(modlist));
+        open.Layers.Sections.ShouldHaveSingleItem().Children.OfType<LayerRow>().ShouldHaveSingleItem().Name.ShouldBe("Armory");
         open.Layers.Targets.ShouldBeEmpty();
         open.Dispose();
     });

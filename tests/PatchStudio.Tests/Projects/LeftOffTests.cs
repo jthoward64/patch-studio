@@ -147,7 +147,7 @@ public sealed class LeftOffTests
     });
 
     [Fact]
-    public Task EachProjectKeepsAFileOfItsOwnAndAProjectNeverSavedKeepsNone() => Headless.Run(async () =>
+    public Task EachProjectKeepsAFileOfItsOwn() => Headless.Run(async () =>
     {
         using var game = Armory(out _, out _);
         var modlist = game.Write();
@@ -156,19 +156,15 @@ public sealed class LeftOffTests
         files.PathOf(one).ShouldNotBe(files.PathOf(other));
         files.PathOf(one).ShouldBe(files.PathOf(Path.Combine(game.Tree.Path(""), ".", "One.patchstudio")));
 
-        using (var unsaved = ProjectSetup.Open(modlist, leftOff: files))
+        foreach (var (path, search) in new[] { (one, "iron"), (other, "plate") })
         {
-            await Ui.Until(() => unsaved.Session is not null && unsaved.Records!.Rows.Count == 4, "the armors listed").ConfigureAwait(true);
-            unsaved.Records!.Search = "plate";
-        }
-        using (var saved = ProjectSetup.Open(modlist, path: one, leftOff: files))
-        {
-            await Ui.Until(() => saved.Session is not null && saved.Records!.Rows.Count == 4, "the armors listed").ConfigureAwait(true);
-            saved.Records!.Search = "iron";
+            using var project = ProjectSetup.Open(modlist, path: path, leftOff: files);
+            await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 4, "the armors listed").ConfigureAwait(true);
+            project.Records!.Search = search;
         }
 
-        files.Load(one)!.Records.Search.ShouldBe("iron");
-        Directory.GetFiles(Path.GetDirectoryName(files.PathOf(one))!).ShouldBe([files.PathOf(one)]);
+        (files.Load(one)!.Records.Search, files.Load(other)!.Records.Search).ShouldBe(("iron", "plate"));
+        Directory.GetFiles(Path.GetDirectoryName(files.PathOf(one))!).Order().ShouldBe(new[] { files.PathOf(one), files.PathOf(other) }.Order());
     });
 
     private static LeftOffFiles Files() => new(Path.Combine(Path.GetTempPath(), "patchstudio-leftoff-" + Guid.NewGuid().ToString("N")));

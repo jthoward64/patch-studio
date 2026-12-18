@@ -49,7 +49,7 @@ public static class ProjectArchive
     /// <returns>A problem when the zip holds no project this version can read; <see cref="NotEmpty"/> when the folder holds anything.</returns>
     public static Result<LoadedProject> Import(string zip, string folder)
     {
-        if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any())
+        if (!ProjectFolder.Fresh(folder))
         {
             return new NotEmpty(folder);
         }

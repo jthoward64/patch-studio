@@ -349,16 +349,20 @@ internal sealed class MainWindowViewModel : ReactiveObject
         }
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         var picker = new ModlistPickerViewModel(library, _data.Modlists);
-        if (await ChooseModlist.Handle(picker).ConfigureAwait(true) is { } modlist)
+        if (await ChooseModlist.Handle(picker).ConfigureAwait(true) is not { } modlist
+            || await PickProjectToSave.Handle(Core.Export.FileNames.Safe(ModlistNames.Of(modlist))).ConfigureAwait(true) is not { } folder)
         {
-            var name = ModlistNames.Of(modlist);
-            Log.For(ProjectLog.Category).Created(name, picker.ImportFromGame);
-            var identity = modlist.Source.ReadGame() is { } game ? ModlistIdentity.Of(modlist, game, name) : null;
-            var project = Project = ProjectFor(null, Core.Projects.Project.New(name, identity), readOnly: false, modlist);
-            if (picker.ImportFromGame)
-            {
-                await TakeInRulesAsync(project).ConfigureAwait(true);
-            }
+            return;
+        }
+        var modlistName = ModlistNames.Of(modlist);
+        var identity = modlist.Source.ReadGame() is { } game ? ModlistIdentity.Of(modlist, game, modlistName) : null;
+        var created = Core.Projects.Project.New(Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)), identity);
+        await Task.Run(() => ProjectFolder.Create(folder, created)).ConfigureAwait(true);
+        Log.For(ProjectLog.Category).Created(modlistName, picker.ImportFromGame);
+        var project = Show(folder, created, readOnly: false, modlist, saved: created);
+        if (picker.ImportFromGame)
+        {
+            await TakeInRulesAsync(project).ConfigureAwait(true);
         }
     }
 
@@ -409,10 +413,17 @@ internal sealed class MainWindowViewModel : ReactiveObject
             ? kept
             : await ChooseModlist.Handle(new ModlistPickerViewModel(library, _data.Modlists, project.Modlist)).ConfigureAwait(true);
         var bound = modlist is null ? project : project with { Modlist = Identity(modlist) ?? project.Modlist };
-        Project = ProjectFor(path, bound, loaded.ReadOnly, modlist, saved: project);
+        Show(path, bound, loaded.ReadOnly, modlist, saved: project);
+    }
+
+    // opens the project in its folder as the recent one, remembering the modlist it is bound to there
+    private ProjectViewModel Show(string path, Project project, bool readOnly, Modlist? modlist, Project saved)
+    {
+        var shown = Project = ProjectFor(path, project, readOnly, modlist, saved);
         _gui.Bind(path, modlist?.Id);
         _gui.Save();
         this.RaisePropertyChanged(nameof(RecentProjects));
+        return shown;
     }
 
     private async Task RebindAsync()
@@ -425,11 +436,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
             return;
         }
         var rebound = Project = ProjectFor(open.Path, current with { Modlist = Identity(modlist) ?? current.Modlist }, open.NewerVersion, modlist, saved: open.Saved);
-        if (open.Path is { } path)
-        {
-            _gui.Bind(path, modlist.Id);
-            _gui.Save();
-        }
+        _gui.Bind(open.Path, modlist.Id);
+        _gui.Save();
         await rebound.SummarizeRebindAsync().ConfigureAwait(true);
     }
 
@@ -440,15 +448,13 @@ internal sealed class MainWindowViewModel : ReactiveObject
     {
         var project = Project!;
         var name = Core.Export.FileNames.Safe(project.Project.Name);
-        var folder = project.Path is { } saved
-            ? Path.Combine(Path.GetDirectoryName(saved)!, name + " Export")
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PatchStudio", name);
+        var folder = Path.Combine(Path.GetDirectoryName(project.Path)!, name + " Export");
         // beside the built outfits, which are in the mod already
         var export = new ExportViewModel(project.Session!, project.Session!.BuiltFolder ?? folder, name);
         await ShowExport.Handle(export).ConfigureAwait(true);
     }
 
-    private ProjectViewModel ProjectFor(string? path, Project project, bool readOnly, Modlist? modlist, Project? saved = null)
+    private ProjectViewModel ProjectFor(string path, Project project, bool readOnly, Modlist? modlist, Project? saved = null)
     {
         var opened = new ProjectViewModel(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit, Layers = _data.Layers }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved);
         opened.PgPatcher = opened.PgPatcher with { Programs = new(() => _settings.PgPatcher, KeepPgPatcher) };
@@ -589,17 +595,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             return;
         }
-        var path = !saveAs && project.Path is { } existing
-            ? existing
-            : await PickProjectToSave.Handle(project.Project.Name).ConfigureAwait(true);
+        var path = saveAs ? await PickProjectToSave.Handle(project.Project.Name).ConfigureAwait(true) : project.Path;
         if (path is not null)
         {
             Writable(path);
-            // a project never saved takes the name it is first saved under
-            if (project.Path is null && project.Session is { } named)
-            {
-                named.Rename(Path.GetFileName(Path.TrimEndingDirectorySeparator(path)));
-            }
             var saving = project.Project;
             var session = project.Session;
             await project.WorkAsync(Strings.SavingProject, _ => Task.Run(() =>

@@ -18,6 +18,7 @@ namespace PatchStudio.Patchers.Kit;
 public sealed class MeshShapeModel
 {
     private const string Male = "sex:male";
+    private const string Magic = "PSCM";
 
     private static readonly Lazy<MeshShapeModel> Own = new(() => Embedded(typeof(MeshShapeModel).Assembly, "MeshShapeModel.bin.gz")!);
 
@@ -33,9 +34,10 @@ public sealed class MeshShapeModel
     private readonly Network[] _networks;
     private readonly Trees _trees;
 
-    private MeshShapeModel(JsonElement header, Dictionary<string, Array> arrays, string id)
+    private MeshShapeModel(ModelFile file)
     {
-        Id = id;
+        var (header, arrays) = (file.Header, file.Arrays);
+        Id = file.Id;
         _inputs = Strings(header, "inputs");
         _keywords = Strings(header, "keywords");
         _index = _keywords.Index().ToDictionary(k => k.Item, k => k.Index, StringComparer.Ordinal);
@@ -66,55 +68,16 @@ public sealed class MeshShapeModel
     /// <summary>A model embedded gzipped in an assembly; null when it has none by that name.</summary>
     /// <param name="assembly">The assembly.</param>
     /// <param name="name">The resource's logical name.</param>
-    public static MeshShapeModel? Embedded(System.Reflection.Assembly assembly, string name)
-    {
-        using var stream = assembly.GetManifestResourceStream(name);
-        if (stream is null)
-        {
-            return null;
-        }
-        using var plain = new System.IO.Compression.GZipStream(stream, System.IO.Compression.CompressionMode.Decompress);
-        return Read(plain);
-    }
+    public static MeshShapeModel? Embedded(System.Reflection.Assembly assembly, string name) =>
+        ModelFile.Embedded(assembly, name, Magic) is { } file ? new MeshShapeModel(file) : null;
 
     /// <summary>
-    /// Reads a model as the trainer writes it: <c>PSCM</c>, the length of a JSON header, the header, then the arrays the
-    /// header lists one after another, little-endian. The header names the inputs and keywords, each keyword's threshold
-    /// for women and for men, how many networks there are, and how many deviations an input is clamped to.
+    /// Reads a model as the trainer writes it, a <see cref="ModelFile"/> starting <c>PSCM</c>. The header names the inputs and
+    /// keywords, each keyword's threshold for women and for men, how many networks there are, and how many deviations an input
+    /// is clamped to.
     /// </summary>
     /// <param name="model">The model, not compressed.</param>
-    public static MeshShapeModel Read(Stream model)
-    {
-        using var buffer = new MemoryStream();
-        model.CopyTo(buffer);
-        ReadOnlySpan<byte> bytes = buffer.GetBuffer().AsSpan(0, (int)buffer.Length);
-        if (!bytes[..4].SequenceEqual("PSCM"u8))
-        {
-            throw new InvalidDataException("not a mesh shape model");
-        }
-        var length = MemoryMarshal.Read<int>(bytes[4..8]);
-        using var document = JsonDocument.Parse(bytes.Slice(8, length).ToArray());
-        var at = 8 + length;
-        Dictionary<string, Array> arrays = [with(StringComparer.Ordinal)];
-        foreach (var array in document.RootElement.GetProperty("arrays").EnumerateArray())
-        {
-            var type = array.GetProperty("type").GetString();
-            var count = array.GetProperty("shape").EnumerateArray().Aggregate(1, (a, b) => a * b.GetInt32());
-            var wide = type is "float32" or "int32" ? 4 : 2;
-            var raw = bytes.Slice(at, count * wide);
-            // little-endian as written, which is every platform the app runs on
-            arrays[array.GetProperty("name").GetString()!] = type switch
-            {
-                "float32" => MemoryMarshal.Cast<byte, float>(raw).ToArray(),
-                "float16" => Widen(MemoryMarshal.Cast<byte, Half>(raw)),
-                "int16" => MemoryMarshal.Cast<byte, short>(raw).ToArray(),
-                "int32" => MemoryMarshal.Cast<byte, int>(raw).ToArray(),
-                _ => throw new InvalidDataException($"array type {type}"),
-            };
-            at += count * wide;
-        }
-        return new MeshShapeModel(document.RootElement, arrays, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))[..16]);
-    }
+    public static MeshShapeModel Read(Stream model) => new(ModelFile.Read(model, Magic));
 
     /// <summary>The likelihood above which a keyword is taken for a wearer.</summary>
     /// <param name="keyword">The keyword, one of <see cref="Keywords"/>.</param>
@@ -150,16 +113,6 @@ public sealed class MeshShapeModel
     }
 
     private static double Logistic(double margin) => 1 / (1 + Math.Exp(-margin));
-
-    private static float[] Widen(ReadOnlySpan<Half> halves)
-    {
-        var floats = new float[halves.Length];
-        for (var i = 0; i < floats.Length; i++)
-        {
-            floats[i] = (float)halves[i];
-        }
-        return floats;
-    }
 
     private static string[] Strings(JsonElement header, string name) => [.. header.GetProperty(name).EnumerateArray().Select(e => e.GetString()!)];
 

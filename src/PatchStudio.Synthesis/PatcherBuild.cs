@@ -54,7 +54,7 @@ public static class PatcherBuild
         }
         var start = new ProcessStartInfo(sdk)
         {
-            ArgumentList = { "build", Path.Combine(copy, project), "-c", "Release", "-o", output, "-nologo", "-p:TreatWarningsAsErrors=false", "-p:WarningsAsErrors=", "-p:NuGetAudit=false" },
+            ArgumentList = { "build", Path.Combine(copy, project), "-c", "Release", "-o", output, "-nologo", "--disable-build-servers", "-p:TreatWarningsAsErrors=false", "-p:WarningsAsErrors=", "-p:NuGetAudit=false" },
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             WorkingDirectory = copy,

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics;
-using System.Text;
 
 namespace PatchStudio.VirtualFolder;
 
@@ -12,25 +11,36 @@ namespace PatchStudio.VirtualFolder;
 public sealed class MountedFolder : IDisposable
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+    private const int Kept = 50;
 
     private readonly Process _helper;
     private readonly BinaryWriter _to;
     private readonly BinaryReader _from;
-    private readonly StringBuilder _errors = new();
+    // the helper's last lines, which tell why it stopped
+    private readonly Queue<string> _errors = new();
     private readonly Lock _talking = new();
     private bool _disposed;
 
-    private MountedFolder(Process helper, string folder)
+    private MountedFolder(Process helper, string folder, Action<string>? told)
     {
         (_helper, Folder) = (helper, folder);
         _to = Messages.Writer(helper.StandardInput.BaseStream);
         _from = Messages.Reader(helper.StandardOutput.BaseStream);
         helper.ErrorDataReceived += (_, line) =>
         {
+            if (line.Data is not { } said)
+            {
+                return;
+            }
             lock (_errors)
             {
-                _errors.AppendLine(line.Data);
+                _errors.Enqueue(said);
+                if (_errors.Count > Kept)
+                {
+                    _errors.Dequeue();
+                }
             }
+            told?.Invoke(said);
         };
         helper.BeginErrorReadLine();
     }
@@ -45,12 +55,14 @@ public sealed class MountedFolder : IDisposable
     /// <param name="folder">The empty folder to mount on.</param>
     /// <param name="copies">An empty folder, outside that one, for the content of files written to; the caller removes it once done with the changes.</param>
     /// <param name="files">Each file's path in the folder and what is behind it.</param>
+    /// <param name="told">Takes each line the helper tells, such as of a request that took long, from any thread.</param>
     /// <exception cref="MountException">It cannot be mounted.</exception>
-    public static MountedFolder Mount(string helper, string folder, string copies, IReadOnlyCollection<(string Path, FolderFile File)> files)
+    public static MountedFolder Mount(
+        string helper, string folder, string copies, IReadOnlyCollection<(string Path, FolderFile File)> files, Action<string>? told = null)
     {
         ArgumentNullException.ThrowIfNull(helper);
         (folder, copies) = (Path.GetFullPath(folder), Path.GetFullPath(copies));
-        var mounted = new MountedFolder(Start(helper), folder);
+        var mounted = new MountedFolder(Start(helper), folder, told);
         try
         {
             mounted.Talk(to => Messages.WriteMount(to, folder, copies, files), Answer.Ready);
@@ -125,7 +137,7 @@ public sealed class MountedFolder : IDisposable
             Gone();
             lock (_errors)
             {
-                throw new MountException(_errors.Length > 0 ? _errors.ToString().Trim() : "The helper stopped.", ended) { Stopped = true };
+                throw new MountException(_errors.Count > 0 ? string.Join(Environment.NewLine, _errors).Trim() : "The helper stopped.", ended) { Stopped = true };
             }
         }
         if (answer != expected)

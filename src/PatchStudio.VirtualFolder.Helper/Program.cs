@@ -10,9 +10,10 @@ using var from = Messages.Reader(input);
 using var to = Messages.Writer(output);
 var (folder, copies, files) = Messages.ReadMount(from);
 var overlay = new Overlay(files, copies);
+using var slow = new SlowRequests(Console.Error.WriteLine);
 try
 {
-    using var mount = Serving.Start(folder, overlay, copies);
+    using var mount = Serving.Start(folder, overlay, copies, slow);
     to.Write((byte)Answer.Ready);
     to.Flush();
     Answered(from, to, overlay);

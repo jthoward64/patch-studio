@@ -13,19 +13,20 @@ internal static class Serving
     /// <param name="folder">The empty folder to mount on.</param>
     /// <param name="overlay">The virtual folder.</param>
     /// <param name="copies">Where what is written goes.</param>
+    /// <param name="slow">Times each request.</param>
     /// <exception cref="MountException">It cannot be mounted.</exception>
-    public static IDisposable Start(string folder, Overlay overlay, string copies)
+    public static IDisposable Start(string folder, Overlay overlay, string copies, SlowRequests slow)
     {
         if (OperatingSystem.IsWindows())
         {
-            return WinFspMount.On(folder, overlay, copies);
+            return WinFspMount.On(folder, overlay, copies, slow);
         }
         if (!OperatingSystem.IsLinux())
         {
             throw new MountException("Folders are only mounted on Linux and Windows.");
         }
         var mount = FuseMount.On(folder);
-        new FuseServer(overlay, copies, mount.Device).Start();
+        new FuseServer(overlay, copies, mount.Device, slow).Start();
         return mount;
     }
 }

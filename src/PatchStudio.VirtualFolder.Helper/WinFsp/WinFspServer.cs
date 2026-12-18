@@ -13,8 +13,9 @@ namespace PatchStudio.VirtualFolder.Helper.WinFsp;
 /// <see cref="OpenFile"/> it is read and written through; a folder has none.</summary>
 /// <param name="overlay">The virtual folder.</param>
 /// <param name="copies">Where what is written goes, whose free space the folder has.</param>
+/// <param name="slow">Times each request.</param>
 [SupportedOSPlatform("windows")]
-internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemBase
+internal sealed class WinFspServer(Overlay overlay, string copies, SlowRequests slow) : FileSystemBase
 {
     private const ushort Sector = 4096;
     private const uint FolderFlags = (uint)System.IO.FileAttributes.Directory;
@@ -57,6 +58,7 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
 
     public override int GetVolumeInfo(out VolumeInfo VolumeInfo)
     {
+        using var timed = slow.Begin(nameof(GetVolumeInfo), null);
         VolumeInfo = new VolumeInfo { TotalSize = (ulong)_disk.TotalSize, FreeSize = (ulong)_disk.AvailableFreeSpace };
         VolumeInfo.SetVolumeLabel("PatchStudio");
         return STATUS_SUCCESS;
@@ -64,6 +66,7 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
 
     public override int GetSecurityByName(string FileName, out uint FileAttributes, ref byte[] SecurityDescriptor)
     {
+        using var timed = slow.Begin(nameof(GetSecurityByName), FileName);
         FileAttributes = 0;
         if (overlay.LookUp(overlay.Root, FileName) is not { } entry || InfoOf(entry) is not { } info)
         {
@@ -81,6 +84,7 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
         string FileName, uint CreateOptions, uint GrantedAccess, uint FileAttributes, byte[] SecurityDescriptor, ulong AllocationSize, out object FileNode,
         out object FileDesc, out FspInfo FileInfo, out string NormalizedName)
     {
+        using var timed = slow.Begin(nameof(Create), FileName);
         (FileNode, FileDesc, FileInfo, NormalizedName) = (null!, null!, default, null!);
         if (overlay.Find(overlay.Root, Path.GetDirectoryName(FileName) ?? @"\") is not { IsFolder: true })
         {
@@ -100,6 +104,7 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
     public override int Open(
         string FileName, uint CreateOptions, uint GrantedAccess, out object FileNode, out object FileDesc, out FspInfo FileInfo, out string NormalizedName)
     {
+        using var timed = slow.Begin(nameof(Open), FileName);
         (FileNode, FileDesc, FileInfo, NormalizedName) = (null!, null!, default, null!);
         if (overlay.Find(overlay.Root, FileName) is not { } entry)
         {
@@ -111,12 +116,14 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
 
     public override int Overwrite(object FileNode, object FileDesc, uint FileAttributes, bool ReplaceFileAttributes, ulong AllocationSize, out FspInfo FileInfo)
     {
+        using var timed = slow.Begin(nameof(Overwrite), FileNode);
         ((OpenFile)FileDesc).SetLength(0);
         return Answer((Entry)FileNode, out FileInfo);
     }
 
     public override void Cleanup(object FileNode, object FileDesc, string FileName, uint Flags)
     {
+        using var timed = slow.Begin(nameof(Cleanup), FileNode);
         if ((Flags & CleanupDelete) != 0 && FileNode is Entry { Parent: { } folder } entry)
         {
             _ = entry.IsFolder ? overlay.DeleteFolder(folder, entry.Name) : overlay.DeleteFile(folder, entry.Name);
@@ -124,10 +131,15 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
         (FileDesc as OpenFile)?.Release();
     }
 
-    public override void Close(object FileNode, object FileDesc) => (FileDesc as OpenFile)?.Dispose();
+    public override void Close(object FileNode, object FileDesc)
+    {
+        using var timed = slow.Begin(nameof(Close), FileNode);
+        (FileDesc as OpenFile)?.Dispose();
+    }
 
     public override unsafe int Read(object FileNode, object FileDesc, IntPtr Buffer, ulong Offset, uint Length, out uint BytesTransferred)
     {
+        using var timed = slow.Begin(nameof(Read), FileNode);
         BytesTransferred = (uint)((OpenFile)FileDesc).Read(new Span<byte>((void*)Buffer, (int)Length), (long)Offset);
         return BytesTransferred == 0 && Length > 0 ? STATUS_END_OF_FILE : STATUS_SUCCESS;
     }
@@ -136,6 +148,7 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
         object FileNode, object FileDesc, IntPtr Buffer, ulong Offset, uint Length, bool WriteToEndOfFile, bool ConstrainedIo, out uint BytesTransferred,
         out FspInfo FileInfo)
     {
+        using var timed = slow.Begin(nameof(Write), FileNode);
         var (entry, size) = ((Entry)FileNode, (ulong)(((Entry)FileNode).Stamp()?.Size ?? 0));
         if (ConstrainedIo)
         {
@@ -154,13 +167,22 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
         return Answer(entry, out FileInfo);
     }
 
-    public override int Flush(object FileNode, object FileDesc, out FspInfo FileInfo) => FileNode is Entry entry ? Answer(entry, out FileInfo) : NoInfo(out FileInfo);
+    public override int Flush(object FileNode, object FileDesc, out FspInfo FileInfo)
+    {
+        using var timed = slow.Begin(nameof(Flush), FileNode);
+        return FileNode is Entry entry ? Answer(entry, out FileInfo) : NoInfo(out FileInfo);
+    }
 
-    public override int GetFileInfo(object FileNode, object FileDesc, out FspInfo FileInfo) => Answer((Entry)FileNode, out FileInfo);
+    public override int GetFileInfo(object FileNode, object FileDesc, out FspInfo FileInfo)
+    {
+        using var timed = slow.Begin(nameof(GetFileInfo), FileNode);
+        return Answer((Entry)FileNode, out FileInfo);
+    }
 
     public override int SetBasicInfo(
         object FileNode, object FileDesc, uint FileAttributes, ulong CreationTime, ulong LastAccessTime, ulong LastWriteTime, ulong ChangeTime, out FspInfo FileInfo)
     {
+        using var timed = slow.Begin(nameof(SetBasicInfo), FileNode);
         var entry = (Entry)FileNode;
         if (LastWriteTime != 0 && !entry.IsFolder)
         {
@@ -171,6 +193,7 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
 
     public override int SetFileSize(object FileNode, object FileDesc, ulong NewSize, bool SetAllocationSize, out FspInfo FileInfo)
     {
+        using var timed = slow.Begin(nameof(SetFileSize), FileNode);
         var entry = (Entry)FileNode;
         // the room set aside for a file only cuts it when less than what it holds
         if (!SetAllocationSize || NewSize < (ulong)(entry.Stamp()?.Size ?? 0))
@@ -180,14 +203,21 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
         return Answer(entry, out FileInfo);
     }
 
-    public override int CanDelete(object FileNode, object FileDesc, string FileName) =>
-        FileNode is Entry { IsFolder: true } folder && overlay.Holds(folder) ? STATUS_DIRECTORY_NOT_EMPTY : STATUS_SUCCESS;
+    public override int CanDelete(object FileNode, object FileDesc, string FileName)
+    {
+        using var timed = slow.Begin(nameof(CanDelete), FileNode);
+        return FileNode is Entry { IsFolder: true } folder && overlay.Holds(folder) ? STATUS_DIRECTORY_NOT_EMPTY : STATUS_SUCCESS;
+    }
 
-    public override int Rename(object FileNode, object FileDesc, string FileName, string NewFileName, bool ReplaceIfExists) =>
-        StatusOf(overlay.Rename(overlay.Root, FileName, overlay.Root, NewFileName, ReplaceIfExists));
+    public override int Rename(object FileNode, object FileDesc, string FileName, string NewFileName, bool ReplaceIfExists)
+    {
+        using var timed = slow.Begin(nameof(Rename), FileName);
+        return StatusOf(overlay.Rename(overlay.Root, FileName, overlay.Root, NewFileName, ReplaceIfExists));
+    }
 
     public override int GetSecurity(object FileNode, object FileDesc, ref byte[] SecurityDescriptor)
     {
+        using var timed = slow.Begin(nameof(GetSecurity), FileNode);
         SecurityDescriptor = Everyone;
         return STATUS_SUCCESS;
     }
@@ -197,6 +227,7 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
     public override bool ReadDirectoryEntry(
         object FileNode, object FileDesc, string Pattern, string Marker, ref object Context, out string FileName, out FspInfo FileInfo)
     {
+        using var timed = slow.Begin(nameof(ReadDirectoryEntry), FileNode);
         var listing = (IEnumerator<(string Name, Entry Entry)>)(Context ??= Listing((Entry)FileNode, Marker));
         while (listing.MoveNext())
         {
@@ -212,6 +243,7 @@ internal sealed class WinFspServer(Overlay overlay, string copies) : FileSystemB
 
     public override int GetDirInfoByName(object FileNode, object FileDesc, string FileName, out string NormalizedName, out FspInfo FileInfo)
     {
+        using var timed = slow.Begin(nameof(GetDirInfoByName), FileNode);
         NormalizedName = null!;
         if (overlay.LookUp((Entry)FileNode, FileName) is not { } entry)
         {

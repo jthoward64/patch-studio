@@ -16,7 +16,7 @@ internal sealed class WinFspMount : IDisposable
     private WinFspMount(FileSystemHost host) => _host = host;
 
     /// <exception cref="MountException">It cannot be mounted.</exception>
-    public static WinFspMount On(string folder, Overlay overlay, string copies)
+    public static WinFspMount On(string folder, Overlay overlay, string copies, SlowRequests slow)
     {
         if (!Directory.Exists(folder))
         {
@@ -29,7 +29,7 @@ internal sealed class WinFspMount : IDisposable
         FileSystemHost host;
         try
         {
-            host = new FileSystemHost(new WinFspServer(overlay, copies));
+            host = new FileSystemHost(new WinFspServer(overlay, copies, slow));
         }
         catch (TypeInitializationException missing) when (missing.InnerException is DllNotFoundException)
         {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.MemoryMappedFiles;
 using PatchStudio.VirtualFolder;
@@ -308,6 +309,34 @@ public sealed class MountedFolderTests : IDisposable
 
         Directory.EnumerateFileSystemEntries(Mounted.Folder).ShouldBeEmpty();
         File.ReadAllText(changes.Written["Data/new.txt"].Real).ShouldBe("kept");
+    }
+
+    [Fact]
+    public async Task ARequestThatTookLongIsToldOfByTheHelperWithWhatItWasFor()
+    {
+        Assert.SkipUnless(CanMount && OperatingSystem.IsLinux(), "a request is held up by a named pipe, made on Linux");
+        var pipe = _tree.Path("pipe.esp");
+        using (var making = Process.Start("mkfifo", pipe))
+        {
+            await making.WaitForExitAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+        }
+        var told = new ConcurrentQueue<string>();
+        using var mounted = MountedFolder.Mount(Helper, _tree.Dir("held"), _tree.Dir("held-copies"), [("Data/Held.esp", new FolderFile(pipe))], told.Enqueue);
+
+        // the helper's opening of the pipe waits for a writer
+        var reading = Task.Factory.StartNew(
+            () => File.ReadAllBytes(Path.Combine(mounted.Folder, "Data", "Held.esp")), TestContext.Current.CancellationToken, TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
+        await Task.Delay(300, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var writer = new FileStream(pipe, FileMode.Open, FileAccess.Write);
+        await using (writer.ConfigureAwait(true))
+        {
+            writer.WriteByte(1);
+        }
+        await reading.ConfigureAwait(true);
+
+        SpinWait.SpinUntil(() => told.Any(l => l.StartsWith("slow >", StringComparison.Ordinal) && l.Contains(": Open /Data/Held.esp took ", StringComparison.Ordinal)), TimeSpan.FromSeconds(10))
+            .ShouldBeTrue(string.Join('\n', told));
     }
 
     [Fact]

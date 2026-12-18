@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Caching;
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
 using PatchStudio.VirtualFolder;
@@ -62,7 +63,7 @@ public sealed class ModlistFolder : IDisposable
     {
         var mounted = MountedFolder.Mount(
             Path.Combine(AppContext.BaseDirectory, "PatchStudio.VirtualFolder.Helper" + (OperatingSystem.IsWindows() ? ".exe" : "")),
-            Directory.CreateDirectory(Path.Combine(folder, CacheFolder.Mounted)).FullName, copies, files);
+            Directory.CreateDirectory(Path.Combine(folder, CacheFolder.Mounted)).FullName, copies, files, Log.For("VirtualFolder").HelperTold);
         return new ModlistFolder(mounted, real);
     }
 

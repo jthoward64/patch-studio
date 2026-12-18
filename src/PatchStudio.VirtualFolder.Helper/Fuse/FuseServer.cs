@@ -13,7 +13,8 @@ namespace PatchStudio.VirtualFolder.Helper.Fuse;
 /// <param name="overlay">The virtual folder.</param>
 /// <param name="copies">Where what is written goes, whose free space the folder has.</param>
 /// <param name="device">The mount's device.</param>
-internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle device)
+/// <param name="slow">Times each request.</param>
+internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle device, SlowRequests slow)
 {
     private const int Threads = 8;
     private const int Transfer = 1 << 20;
@@ -74,7 +75,11 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
                 continue;
             }
             var body = new Answering(answer.AsSpan(Unsafe.SizeOf<AnswerHeader>()));
-            var error = Handle(header, request.AsSpan(head, length - head), ref body);
+            int error;
+            using (slow.Begin(header.Operation.ToString(), _nodes[header.Node]))
+            {
+                error = Handle(header, request.AsSpan(head, length - head), ref body);
+            }
             Send(answer, -error, header.Unique, error == 0 ? body.Length : 0);
         }
     }

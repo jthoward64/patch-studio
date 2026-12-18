@@ -4902,7 +4902,7 @@
   <data name="PgPatcherNoRoom" xml:space="preserve">
     <value>ドライブの空き容量が足りず、メッシュをパッチできません</value>
   </data>
-  <data name="PgPatcherNoticeTitle" xml:space="preserve">
+  <data name="ToolNoticeTitle" xml:space="preserve">
     <value>一部はパッチされませんでした</value>
   </data>
   <data name="PgPatcherNoticeIntro" xml:space="preserve">
@@ -4914,7 +4914,7 @@
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>{0:g} に実行、{1} 個のファイル、{2} 件のレコード</value>
   </data>
-  <data name="PgPatcherOutOfDate" xml:space="preserve">
+  <data name="ToolOutOfDate" xml:space="preserve">
     <value>要更新</value>
   </data>
   <data name="PgPatcherSettingsChanged" xml:space="preserve">
@@ -4923,10 +4923,10 @@
   <data name="PgPatcherOutfitsChanged" xml:space="preserve">
     <value>その後、下の衣装が変更されました</value>
   </data>
-  <data name="PgPatcherBroken" xml:space="preserve">
+  <data name="ToolBroken" xml:space="preserve">
     <value>一部のパッチ済みファイルが MOD にありません</value>
   </data>
-  <data name="PgPatcherEdited" xml:space="preserve">
+  <data name="ToolEdited" xml:space="preserve">
     <value>ファイル変更あり</value>
   </data>
   <data name="PgPatcherHidden" xml:space="preserve">

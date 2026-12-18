@@ -63,7 +63,7 @@ public sealed class PgPatcherRunnerTests
 
         lighting = false;
         await project.Layers.SetPatching.Execute(Row()).ToTask().ConfigureAwait(true);
-        await Tagged(Strings.PgPatcherOutOfDate).ConfigureAwait(true);
+        await Tagged(Strings.ToolOutOfDate).ConfigureAwait(true);
         Row().Build!.Reasons.ShouldBe(Strings.PgPatcherSettingsChanged);
         game.Tree.File("refuse", "");
         await project.Layers.PatchMeshes.Execute(Row()).ToTask().ConfigureAwait(true);

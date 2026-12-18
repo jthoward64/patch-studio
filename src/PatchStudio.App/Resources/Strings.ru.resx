@@ -4902,7 +4902,7 @@
   <data name="PgPatcherNoRoom" xml:space="preserve">
     <value>На диске слишком мало места для патча мешей</value>
   </data>
-  <data name="PgPatcherNoticeTitle" xml:space="preserve">
+  <data name="ToolNoticeTitle" xml:space="preserve">
     <value>Пропатчено не всё</value>
   </data>
   <data name="PgPatcherNoticeIntro" xml:space="preserve">
@@ -4914,7 +4914,7 @@
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>Запуск {0:g}, файлов: {1}, записей: {2}</value>
   </data>
-  <data name="PgPatcherOutOfDate" xml:space="preserve">
+  <data name="ToolOutOfDate" xml:space="preserve">
     <value>Неактуально</value>
   </data>
   <data name="PgPatcherSettingsChanged" xml:space="preserve">
@@ -4923,10 +4923,10 @@
   <data name="PgPatcherOutfitsChanged" xml:space="preserve">
     <value>Наряды ниже с тех пор изменились</value>
   </data>
-  <data name="PgPatcherBroken" xml:space="preserve">
+  <data name="ToolBroken" xml:space="preserve">
     <value>Некоторых пропатченных файлов больше нет в моде</value>
   </data>
-  <data name="PgPatcherEdited" xml:space="preserve">
+  <data name="ToolEdited" xml:space="preserve">
     <value>Файл изменён</value>
   </data>
   <data name="PgPatcherHidden" xml:space="preserve">

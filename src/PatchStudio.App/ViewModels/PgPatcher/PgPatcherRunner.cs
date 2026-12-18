@@ -68,7 +68,7 @@ internal sealed class PgPatcherRunner(
                 var outcome = new MeshPatcher(open, program, new OutfitBuilder(open, outfits), with.Cache, with.Host)
                     .Run(layer, mod, fresh, new Stages(progress), cancel);
                 string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.PgPatcherLeftOut, m)), .. outcome.Errors];
-                return new LayerMade(outcome.Step, lines.Length == 0 ? null : new(Strings.PgPatcherNoticeTitle, Formats.Format(Formats.PgPatcherNoticeIntro, outcome.Files), lines));
+                return new LayerMade(outcome.Step, lines.Length == 0 ? null : new(Strings.ToolNoticeTitle, Formats.Format(Formats.PgPatcherNoticeIntro, outcome.Files), lines));
             },
             failed => failed switch
             {
@@ -90,10 +90,10 @@ internal sealed class PgPatcherRunner(
         status.Built ? Formats.Format(Formats.PgPatcherDetail, layer.Run!.Ran.LocalDateTime, status.Files, open.ContentOf(layer.Id).Records.Count) : null,
         [
             (!status.Built, Strings.LayerNotBuilt, null),
-            (status.Settings, Strings.PgPatcherOutOfDate, Strings.PgPatcherSettingsChanged),
-            (status.Outfits, Strings.PgPatcherOutOfDate, Strings.PgPatcherOutfitsChanged),
-            (status.Broken, Strings.PgPatcherOutOfDate, Strings.PgPatcherBroken),
-            (status.Edited is not null, Strings.PgPatcherEdited, status.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
+            (status.Settings, Strings.ToolOutOfDate, Strings.PgPatcherSettingsChanged),
+            (status.Outfits, Strings.ToolOutOfDate, Strings.PgPatcherOutfitsChanged),
+            (status.Broken, Strings.ToolOutOfDate, Strings.ToolBroken),
+            (status.Edited is not null, Strings.ToolEdited, status.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
             (status.Hidden, Strings.PgPatcherHidden, Strings.PgPatcherHiddenReason),
         ]);
 

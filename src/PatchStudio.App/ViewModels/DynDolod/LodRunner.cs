@@ -29,10 +29,10 @@ internal static class LodRunner
         status.Built is { } built ? Formats.Format(Formats.PandoraDetail, layer.Run!.Ran.LocalDateTime, built.Files) : null,
         [
             (status.Built is null, Strings.LayerNotBuilt, null),
-            (status.Settings, Strings.PgPatcherOutOfDate, Strings.PgPatcherSettingsChanged),
-            (status.Changed, Strings.PgPatcherOutOfDate, Strings.LodChanged),
-            (status.Built?.Broken ?? false, Strings.PgPatcherOutOfDate, layer.Grass is null ? Strings.LodBroken : Strings.GrassBroken),
-            (status.Built?.Edited is not null, Strings.PgPatcherEdited, status.Built?.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
+            (status.Settings, Strings.ToolOutOfDate, Strings.PgPatcherSettingsChanged),
+            (status.Changed, Strings.ToolOutOfDate, Strings.LodChanged),
+            (status.Built?.Broken ?? false, Strings.ToolOutOfDate, layer.Grass is null ? Strings.LodBroken : Strings.GrassBroken),
+            (status.Built?.Edited is not null, Strings.ToolEdited, status.Built?.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
         ]);
 }
 

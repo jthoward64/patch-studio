@@ -77,7 +77,7 @@ public sealed class LodRunnerTests
         File.Delete(game.Tree.Path("ask"));
         grass = true;
         await project.Layers.SetLod.Execute(Found()!).ToTask().ConfigureAwait(true);
-        await Tagged(Strings.PgPatcherOutOfDate).ConfigureAwait(true);
+        await Tagged(Strings.ToolOutOfDate).ConfigureAwait(true);
         Found()!.Build!.Reasons.ShouldBe(Strings.PgPatcherSettingsChanged);
         Settings().Options["DoGrass"].ShouldBe("1");
 
@@ -85,7 +85,7 @@ public sealed class LodRunnerTests
         game.Tree.File("close", "");
         await project.Layers.SetUpLod.Execute(Found()!).ToTask().ConfigureAwait(true);
         (Settings().Quality, Settings().Options["DoGrass"], string.Join('|', Settings().Worlds!)).ShouldBe(("Low", "0", "Tamriel"));
-        await Tagged(Strings.PgPatcherOutOfDate).ConfigureAwait(true);
+        await Tagged(Strings.ToolOutOfDate).ConfigureAwait(true);
         File.Delete(game.Tree.Path("close"));
         await project.Layers.SetUpLod.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);

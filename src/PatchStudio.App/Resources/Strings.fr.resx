@@ -4902,7 +4902,7 @@
   <data name="PgPatcherNoRoom" xml:space="preserve">
     <value>Le disque est trop plein pour patcher les meshes</value>
   </data>
-  <data name="PgPatcherNoticeTitle" xml:space="preserve">
+  <data name="ToolNoticeTitle" xml:space="preserve">
     <value>Tout n'a pas été patché</value>
   </data>
   <data name="PgPatcherNoticeIntro" xml:space="preserve">
@@ -4914,7 +4914,7 @@
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>Exécuté le {0:g}, {1} fichiers, {2} enregistrements</value>
   </data>
-  <data name="PgPatcherOutOfDate" xml:space="preserve">
+  <data name="ToolOutOfDate" xml:space="preserve">
     <value>Obsolète</value>
   </data>
   <data name="PgPatcherSettingsChanged" xml:space="preserve">
@@ -4923,10 +4923,10 @@
   <data name="PgPatcherOutfitsChanged" xml:space="preserve">
     <value>Les tenues en dessous ont changé depuis</value>
   </data>
-  <data name="PgPatcherBroken" xml:space="preserve">
+  <data name="ToolBroken" xml:space="preserve">
     <value>Des fichiers patchés ont disparu du mod</value>
   </data>
-  <data name="PgPatcherEdited" xml:space="preserve">
+  <data name="ToolEdited" xml:space="preserve">
     <value>Fichier modifié</value>
   </data>
   <data name="PgPatcherHidden" xml:space="preserve">

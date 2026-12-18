@@ -53,7 +53,7 @@ internal sealed class PandoraRunner(
         {
             progress.Report((Strings.PandoraRunning, null));
             var outcome = new BehaviorPatcher(open, cache()).Run(layer, mod, cancel);
-            return new LayerMade(outcome.Step, outcome.Errors.Count == 0 ? null : new(Strings.PgPatcherNoticeTitle, Formats.Format(Formats.PandoraNoticeIntro, outcome.Files), outcome.Errors));
+            return new LayerMade(outcome.Step, outcome.Errors.Count == 0 ? null : new(Strings.ToolNoticeTitle, Formats.Format(Formats.PandoraNoticeIntro, outcome.Files), outcome.Errors));
         },
         failed => failed is not BehaviorFailedException ? null
             : failed.Message.Length > 0 ? Punctuation.Labeled(Strings.PandoraStopped, failed.Message) : Strings.PandoraStopped);
@@ -71,9 +71,9 @@ internal sealed class PandoraRunner(
         status.Built is { } built ? Formats.Format(Formats.PandoraDetail, layer.Run!.Ran.LocalDateTime, built.Files) : null,
         [
             (status.Built is null, Strings.LayerNotBuilt, null),
-            (status.Changed, Strings.PgPatcherOutOfDate, Strings.PandoraChanged),
-            (status.Built?.Broken ?? false, Strings.PgPatcherOutOfDate, Strings.PgPatcherBroken),
-            (status.Built?.Edited is not null, Strings.PgPatcherEdited, status.Built?.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
+            (status.Changed, Strings.ToolOutOfDate, Strings.PandoraChanged),
+            (status.Built?.Broken ?? false, Strings.ToolOutOfDate, Strings.ToolBroken),
+            (status.Built?.Edited is not null, Strings.ToolEdited, status.Built?.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
             (others.Count > 0, Strings.PandoraOtherOutput, others.Count > 0 ? Formats.Format(Formats.PandoraOutputs, Punctuation.List(others)) : null),
         ]);
 

@@ -72,7 +72,7 @@ public sealed class GrassRunnerTests
 
         custom = true;
         await project.Layers.SetLod.Execute(Found()!).ToTask().ConfigureAwait(true);
-        await Tagged(Strings.PgPatcherOutOfDate).ConfigureAwait(true);
+        await Tagged(Strings.ToolOutOfDate).ConfigureAwait(true);
         project.Session!.Project.Layers.Single(l => l.Grass is not null).Grass.ShouldBe(new GrassSettings { Worlds = ["City", "Tamriel"] });
         project.Problems.ShouldBeEmpty();
     });

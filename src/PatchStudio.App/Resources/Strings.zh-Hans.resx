@@ -4902,7 +4902,7 @@
   <data name="PgPatcherNoRoom" xml:space="preserve">
     <value>驱动器空间不足，无法修补网格</value>
   </data>
-  <data name="PgPatcherNoticeTitle" xml:space="preserve">
+  <data name="ToolNoticeTitle" xml:space="preserve">
     <value>部分内容未修补</value>
   </data>
   <data name="PgPatcherNoticeIntro" xml:space="preserve">
@@ -4914,7 +4914,7 @@
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>运行于 {0:g}，{1} 个文件，{2} 条记录</value>
   </data>
-  <data name="PgPatcherOutOfDate" xml:space="preserve">
+  <data name="ToolOutOfDate" xml:space="preserve">
     <value>需要更新</value>
   </data>
   <data name="PgPatcherSettingsChanged" xml:space="preserve">
@@ -4923,10 +4923,10 @@
   <data name="PgPatcherOutfitsChanged" xml:space="preserve">
     <value>其下的服装此后已更改</value>
   </data>
-  <data name="PgPatcherBroken" xml:space="preserve">
+  <data name="ToolBroken" xml:space="preserve">
     <value>模组中缺少部分已修补的文件</value>
   </data>
-  <data name="PgPatcherEdited" xml:space="preserve">
+  <data name="ToolEdited" xml:space="preserve">
     <value>文件已更改</value>
   </data>
   <data name="PgPatcherHidden" xml:space="preserve">

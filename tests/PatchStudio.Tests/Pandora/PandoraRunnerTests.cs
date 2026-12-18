@@ -71,7 +71,7 @@ public sealed class PandoraRunnerTests
             asked.Rows[0].Difference.ShouldBe(Formats.Format(Formats.PandoraOffThere, "Theirs"));
         };
         await project.Layers.SetBehaviors.Execute(Found()!).ToTask().ConfigureAwait(true);
-        await Tagged(Strings.PgPatcherOutOfDate).ConfigureAwait(true);
+        await Tagged(Strings.ToolOutOfDate).ConfigureAwait(true);
         Found()!.Build!.Reasons.ShouldStartWith(Strings.PandoraChanged);
         await project.Layers.ApplyBehaviors.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(Strings.PandoraOtherOutput).ConfigureAwait(true);

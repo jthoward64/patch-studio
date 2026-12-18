@@ -8,4 +8,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <DebugType>none</DebugType>
   </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="UIAutomationClient" />
+    <Reference Include="UIAutomationTypes" />
+  </ItemGroup>
 </Project>

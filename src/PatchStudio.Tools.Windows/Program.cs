@@ -84,17 +84,22 @@ internal static class Program
         var text = new StringBuilder();
         foreach (var window in Native.Windows(process))
         {
-            Append(text, "window", window);
+            Append(text, "window", window, window);
             foreach (var control in Native.Controls(window))
             {
-                Append(text, "control", control);
+                Append(text, "control", control, window);
             }
         }
         return text.ToString();
     }
 
-    private static void Append(StringBuilder to, string kind, IntPtr window) => to.Append(string.Join(
-        "\t", kind, window.ToInt64().ToString(CultureInfo.InvariantCulture), Native.Class(window), Native.IsWindowEnabled(window) ? "1" : "0", Escaped(Native.Class(window).EndsWith("ListBox", StringComparison.Ordinal) ? Native.Items(window) : Native.Text(window)))).Append('\n');
+    // a task dialog's drawn text is found from its own window only
+    private static void Append(StringBuilder to, string kind, IntPtr window, IntPtr top)
+    {
+        var type = Native.Class(window);
+        var text = type.EndsWith("ListBox", StringComparison.Ordinal) ? Native.Items(window) : type == "DirectUIHWND" ? Automation.Text(top) : Native.Text(window);
+        to.Append(string.Join("\t", kind, window.ToInt64().ToString(CultureInfo.InvariantCulture), type, Native.IsWindowEnabled(window) ? "1" : "0", Escaped(text))).Append('\n');
+    }
 
     private static void Listen()
     {

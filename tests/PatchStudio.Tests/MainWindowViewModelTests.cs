@@ -165,7 +165,7 @@ public sealed class MainWindowViewModelTests
         var modlist = game.Write();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armory")));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armory")));
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
@@ -195,7 +195,7 @@ public sealed class MainWindowViewModelTests
             context.SetOutput(zip);
         });
         main.PickProjectZipToOpen.RegisterHandler(context => context.SetOutput(zip));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path(context.Input)));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(game.Tree.Path(context.Input)));
         main.AskToSave.RegisterHandler(context => context.SetOutput(false));
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
@@ -260,7 +260,7 @@ public sealed class MainWindowViewModelTests
         var folder = game.Tree.Path("projects/Plate Armor");
         string? suggested = null;
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context =>
+        main.PickNewProjectFolder.RegisterHandler(context =>
         {
             suggested = context.Input;
             context.SetOutput(folder);
@@ -287,7 +287,7 @@ public sealed class MainWindowViewModelTests
         using var game = new SkyrimMo2();
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(null));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(null));
         var before = Directory.GetFileSystemEntries(game.Tree.Root, "*", SearchOption.AllDirectories).Where(p => !p.Contains("config", StringComparison.Ordinal)).Order().ToList();
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
@@ -304,7 +304,7 @@ public sealed class MainWindowViewModelTests
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
         game.Tree.File("Busy/notes.txt", "mine");
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path("Busy")));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(game.Tree.Path("Busy")));
 
         ((ICommand)main.NewProject).Execute(null);
         await Ui.Until(() => main.Status is not null, "the refusal to show").ConfigureAwait(true);
@@ -325,7 +325,12 @@ public sealed class MainWindowViewModelTests
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, modlist));
         var file = game.Tree.Path("Armory");
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
+        var picked = 0;
+        main.PickNewProjectFolder.RegisterHandler(context =>
+        {
+            picked++;
+            context.SetOutput(file);
+        });
         main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
@@ -336,6 +341,7 @@ public sealed class MainWindowViewModelTests
 
         main.Project.IsDirty.ShouldBeFalse();
         main.Project.Path.ShouldBe(file);
+        picked.ShouldBe(1);
         var saved = main.Project;
         await main.OpenProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !ReferenceEquals(main.Project, saved) && main.Project?.Session is not null, "the saved project to open").ConfigureAwait(true);
@@ -408,7 +414,7 @@ public sealed class MainWindowViewModelTests
         var first = new MainWindowViewModel(patchers, data);
         var file = game.Tree.Path("Armory");
         first.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        first.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
+        first.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(file));
         await first.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => first.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
         await first.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
@@ -441,7 +447,7 @@ public sealed class MainWindowViewModelTests
         var main = new MainWindowViewModel(patchers, data);
         var file = game.Tree.Path("Armory");
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(file));
         bool? answer = null;
         var asked = 0;
         main.AskToSave.RegisterHandler(context =>
@@ -486,7 +492,7 @@ public sealed class MainWindowViewModelTests
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
         var file = game.Tree.Path("Armory");
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(file));
         main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
         var asked = 0;
         main.AskToSave.RegisterHandler(context =>
@@ -519,7 +525,7 @@ public sealed class MainWindowViewModelTests
         plate.Keywords = [new FormLink<IKeywordGetter>(game.Keyword("ArmorHeavy"))];
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game, game.Write()));
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armory")));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armory")));
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
         var project = main.Project!;
@@ -844,7 +850,7 @@ public sealed class MainWindowViewModelTests
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         var project = main.Project!;
         await Ui.Until(() => project.Session is not null && main.ImportSources.Count > 1, "the project to open").ConfigureAwait(true);
-        ICommand[] gated = [main.SaveProject, main.SaveProjectAs, main.Export, main.Import, main.OpenSettings, project.CreateRecord, .. main.ImportSources.Select(s => s.Open)];
+        ICommand[] gated = [main.SaveProject, main.Export, main.Import, main.OpenSettings, project.CreateRecord, .. main.ImportSources.Select(s => s.Open)];
         ICommand[] escapes = [main.NewProject, main.OpenProject, main.CloseProject];
         var release = new TaskCompletionSource();
 

@@ -27,7 +27,7 @@ public sealed class ProjectBindingTests
         var folder = game.Tree.Path("Armory");
         var first = Window(game, modlist);
         first.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        first.PickProjectToSave.RegisterHandler(context => context.SetOutput(folder));
+        first.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(folder));
         await first.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => first.Project?.Session is not null, "the new project").ConfigureAwait(true);
         await first.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
@@ -79,7 +79,7 @@ public sealed class ProjectBindingTests
         var main = Window(game, modlist);
         var answers = new Queue<Modlist?>([modlist, null, modlist]);
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(answers.Dequeue()));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(folder));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(folder));
         main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(folder));
         NoticeList? notice = null;
         using var notices = main.WhenAnyValue(m => m.Project).WhereNotNull()

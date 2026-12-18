@@ -29,7 +29,7 @@ public sealed class ProjectLogTests
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), MainWindowViewModelTests.Data(game, modlist));
         var file = game.Tree.Path("Armory");
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(file));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(file));
         main.AskToSave.RegisterHandler(context => context.SetOutput(false));
         using var log = LogCapture.Start();
         var name = ModlistNames.Of(modlist);

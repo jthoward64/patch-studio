@@ -99,7 +99,7 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 var picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Strings.ImportRuleFolder }).ConfigureAwait(true);
                 context.SetOutput(picked is [var folder, ..] ? folder.TryGetLocalPath() : null);
             }));
-            disposables(ViewModel.PickProjectToSave.RegisterHandler(async context =>
+            disposables(ViewModel.PickNewProjectFolder.RegisterHandler(async context =>
             {
                 var picked = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
                 {

@@ -183,9 +183,6 @@
   <data name="MenuSave" xml:space="preserve">
     <value>_Guardar</value>
   </data>
-  <data name="MenuSaveAs" xml:space="preserve">
-    <value>Guardar _como…</value>
-  </data>
   <data name="MenuCloseProject" xml:space="preserve">
     <value>Ce_rrar proyecto</value>
   </data>

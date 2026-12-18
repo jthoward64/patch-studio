@@ -180,9 +180,6 @@
   <data name="MenuSave" xml:space="preserve">
     <value>_Enregistrer</value>
   </data>
-  <data name="MenuSaveAs" xml:space="preserve">
-    <value>Enregistrer _sous…</value>
-  </data>
   <data name="MenuCloseProject" xml:space="preserve">
     <value>_Fermer le projet</value>
   </data>

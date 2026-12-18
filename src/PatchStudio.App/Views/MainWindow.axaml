@@ -42,7 +42,6 @@ SPDX-License-Identifier: GPL-3.0-only
           </MenuItem.ItemContainerTheme>
         </MenuItem>
         <MenuItem Header="{x:Static res:Strings.MenuSave}" Command="{Binding SaveProject}" InputGesture="Ctrl+S" />
-        <MenuItem Header="{x:Static res:Strings.MenuSaveAs}" Command="{Binding SaveProjectAs}" />
         <MenuItem Header="{x:Static res:Strings.MenuCloseProject}" Command="{Binding CloseProject}" />
         <MenuItem Header="{x:Static res:Strings.MenuRebind}" Command="{Binding Rebind}" />
         <Separator />

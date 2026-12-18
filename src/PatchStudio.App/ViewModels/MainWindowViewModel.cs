@@ -5,9 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Contract;
-using PatchStudio.Core;
 using PatchStudio.Core.Caching;
-using PatchStudio.Core.Documents;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists;
@@ -75,8 +73,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         NewProject = ReactiveCommand.CreateFromTask(NewProjectAsync);
         OpenProject = ReactiveCommand.CreateFromTask(OpenProjectAsync);
         ReopenLast = ReactiveCommand.CreateFromTask(ReopenLastAsync);
-        SaveProject = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: false), canSave);
-        SaveProjectAs = ReactiveCommand.CreateFromTask(() => SaveAsync(saveAs: true), canSave);
+        SaveProject = ReactiveCommand.CreateFromTask(SaveAsync, canSave);
         CloseProject = ReactiveCommand.CreateFromTask(CloseProjectAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null));
         ExportProjectZip = ReactiveCommand.CreateFromTask(ExportProjectZipAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null).CombineLatest(idle, (p, i) => p && i));
         ImportProjectZip = ReactiveCommand.CreateFromTask(ImportProjectZipAsync);
@@ -93,7 +90,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         });
         Observable.Merge(
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, SaveProjectAs.ThrownExceptions, CloseProject.ThrownExceptions, ExportProjectZip.ThrownExceptions, ImportProjectZip.ThrownExceptions, ImportLayersZip.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions, About.ThrownExceptions)
+                SaveProject.ThrownExceptions, CloseProject.ThrownExceptions, ExportProjectZip.ThrownExceptions, ImportProjectZip.ThrownExceptions, ImportLayersZip.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions, About.ThrownExceptions)
             .Subscribe(e => Status = new(ProblemText.Of(e), StatusTone.Error));
         // a finished job's tone lasts until it reads as plain or another status replaces it
         Observable.Switch(this.WhenAnyValue(m => m.Status)
@@ -234,7 +231,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             case true:
                 try
                 {
-                    await SaveAsync(saveAs: false).ConfigureAwait(true);
+                    await SaveAsync().ConfigureAwait(true);
                 }
                 catch (Exception e)
                 {
@@ -253,8 +250,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
     /// <summary>Asks the view for a project folder to open.</summary>
     public Interaction<Unit, string?> PickProjectToOpen { get; } = new();
 
-    /// <summary>Asks the view for the folder to save a project in, suggesting its name; the folder need not exist.</summary>
-    public Interaction<string, string?> PickProjectToSave { get; } = new();
+    /// <summary>Asks the view for the folder of a new project, suggesting its name; the folder need not exist.</summary>
+    public Interaction<string, string?> PickNewProjectFolder { get; } = new();
 
     /// <summary>Asks the view where to write a project's zip, suggesting a file name.</summary>
     public Interaction<string, string?> PickProjectZipToSave { get; } = new();
@@ -317,8 +314,6 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> SaveProject { get; }
 
-    public ReactiveCommand<Unit, Unit> SaveProjectAs { get; }
-
     /// <summary>The project folders opened or saved here, the latest first.</summary>
     public IReadOnlyList<string> RecentProjects => [.. _gui.Projects.Select(p => p.Path)];
 
@@ -350,7 +345,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var library = await LoadLibraryAsync().ConfigureAwait(true);
         var picker = new ModlistPickerViewModel(library, _data.Modlists);
         if (await ChooseModlist.Handle(picker).ConfigureAwait(true) is not { } modlist
-            || await PickProjectToSave.Handle(Core.Export.FileNames.Safe(ModlistNames.Of(modlist))).ConfigureAwait(true) is not { } folder)
+            || await PickNewProjectFolder.Handle(Core.Export.FileNames.Safe(ModlistNames.Of(modlist))).ConfigureAwait(true) is not { } folder)
         {
             return;
         }
@@ -586,39 +581,25 @@ internal sealed class MainWindowViewModel : ReactiveObject
     // the save running or last run; saves go one at a time
     private Task _saving = Task.CompletedTask;
 
-    private Task SaveAsync(bool saveAs) => _saving = SavedAfter(_saving, saveAs);
+    private Task SaveAsync() => _saving = SavedAfter(_saving);
 
-    private async Task SavedAfter(Task before, bool saveAs)
+    private async Task SavedAfter(Task before)
     {
         await before.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         if (Project is not { } project)
         {
             return;
         }
-        var path = saveAs ? await PickProjectToSave.Handle(project.Project.Name).ConfigureAwait(true) : project.Path;
-        if (path is not null)
+        var path = project.Path;
+        var saving = project.Project;
+        var session = project.Session;
+        await project.WorkAsync(Strings.SavingProject, _ => Task.Run(() =>
         {
-            Writable(path);
-            var saving = project.Project;
-            var session = project.Session;
-            await project.WorkAsync(Strings.SavingProject, _ => Task.Run(() =>
-            {
-                ProjectFolder.Save(path, saving);
-                session?.KeepRecordTypes();
-            })).ConfigureAwait(true);
-            project.Path = path;
-            project.MarkSaved(saving);
-            Log.For(ProjectLog.Category).Saved(path);
-        }
-    }
-
-    // a folder a project is saved or unpacked into holds a project already or nothing
-    private static void Writable(string folder)
-    {
-        if (Directory.Exists(folder) && !ProjectFolder.IsProject(folder) && Directory.EnumerateFileSystemEntries(folder).Any())
-        {
-            throw new ProblemException(new NotEmpty(folder));
-        }
+            ProjectFolder.Save(path, saving);
+            session?.KeepRecordTypes();
+        })).ConfigureAwait(true);
+        project.MarkSaved(saving);
+        Log.For(ProjectLog.Category).Saved(path);
     }
 
     private async Task ExportProjectZipAsync()
@@ -662,7 +643,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         }
         var name = Path.GetFileName(zip);
         name = name.EndsWith(ProjectArchive.Extension, StringComparison.OrdinalIgnoreCase) ? name[..^ProjectArchive.Extension.Length] : Path.GetFileNameWithoutExtension(name);
-        if (await PickProjectToSave.Handle(name).ConfigureAwait(true) is not { } folder)
+        if (await PickNewProjectFolder.Handle(name).ConfigureAwait(true) is not { } folder)
         {
             return;
         }

@@ -27,7 +27,7 @@ public sealed class MainWindowCloseTests
         var file = Path.Combine(folder, ProjectFolder.ManifestFile);
         // registered after the window's own, so these answer instead of its dialogs
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
-        main.PickProjectToSave.RegisterHandler(context => context.SetOutput(folder));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(folder));
         var asked = 0;
         main.AskToSave.RegisterHandler(context =>
         {

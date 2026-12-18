@@ -25,6 +25,8 @@ public sealed class MenuBarTests
         var menus = window.GetVisualDescendants().OfType<Menu>().First().Items.OfType<MenuItem>().ToList();
         menus.Select(m => m.Header).ShouldBe([Strings.MenuFile, Strings.MenuEdit, Strings.MenuView, Strings.MenuSettings, Strings.MenuHelp]);
         menus.ShouldAllBe(m => m.Command == null && m.Items.Count > 0);
+        menus[0].Items.OfType<MenuItem>().Take(6).Select(m => m.Header)
+            .ShouldBe([Strings.MenuNewProject, Strings.MenuOpenProject, Strings.MenuOpenRecent, Strings.MenuSave, Strings.MenuCloseProject, Strings.MenuRebind]);
         var configure = menus[3].Items.OfType<MenuItem>().ShouldHaveSingleItem();
         configure.Header.ShouldBe(Strings.MenuConfigure);
         configure.Command.ShouldBeSameAs(main.OpenSettings);

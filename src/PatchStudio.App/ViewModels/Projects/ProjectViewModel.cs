@@ -239,11 +239,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     }
 
     /// <summary>The project's folder.</summary>
-    public string Path
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    public string Path { get; }
 
     public bool ReadOnly { get; }
 

@@ -4401,6 +4401,9 @@
   <data name="SynthesisToolsGetGit" xml:space="preserve">
     <value>Obtenir _Git</value>
   </data>
+  <data name="SynthesisToolsGetWinFsp" xml:space="preserve">
+    <value>Obtenir _WinFsp</value>
+  </data>
   <data name="SynthesisToolsExtension" xml:space="preserve">
     <value>Installez l’extension SDK .NET 11, puis redémarrez PatchStudio.</value>
   </data>
@@ -4542,6 +4545,9 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>Introuvable ; installez le paquet fuse3</value>
   </data>
+  <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
+    <value>Introuvable ; installez WinFsp</value>
+  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0} : non écrit, car la copie de son calque a disparu ; relancez le calque</value>
   </data>
@@ -4613,6 +4619,9 @@
   </data>
   <data name="MountMissing" xml:space="preserve">
     <value>Son dossier Data n’a pas pu être préparé ; installez le paquet fuse3</value>
+  </data>
+  <data name="MountMissingWinFsp" xml:space="preserve">
+    <value>Son dossier Data n’a pas pu être préparé ; installez WinFsp</value>
   </data>
   <data name="MountStopped" xml:space="preserve">
     <value>Le dossier Data qu’il utilisait a cessé de fonctionner ; relancez-le</value>

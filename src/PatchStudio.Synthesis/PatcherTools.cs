@@ -4,14 +4,15 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using PatchStudio.Tools;
+using PatchStudio.VirtualFolder;
 
 namespace PatchStudio.Synthesis;
 
 /// <summary>The programs on the path that fetch, build and run Synthesis patchers.</summary>
 /// <param name="Sdk">The newest .NET SDK's version; null for none.</param>
 /// <param name="Git">Whether there is a git, which only patchers from a repository need.</param>
-/// <param name="Fuse">Whether there is a <c>fusermount3</c>, which on Linux mounts the data folder patchers run on.</param>
-public sealed record PatcherTools(Version? Sdk, bool Git, bool Fuse)
+/// <param name="Mounts">Whether what mounts the data folder patchers run on is installed.</param>
+public sealed record PatcherTools(Version? Sdk, bool Git, bool Mounts)
 {
     /// <summary>The oldest .NET SDK, by major version, that builds patchers.</summary>
     public const int NeededSdk = PatcherFramework.Needed;
@@ -20,7 +21,7 @@ public sealed record PatcherTools(Version? Sdk, bool Git, bool Fuse)
     public bool Builds => Sdk?.Major >= NeededSdk;
 
     /// <summary>Looks on the path, asking the .NET there for its SDKs.</summary>
-    public static PatcherTools Find() => new(PatcherBuild.Sdk() is { } dotnet ? Newest(Listed(dotnet)) : null, ProgramPath.Find("git") is not null, ModlistFolder.CanMount);
+    public static PatcherTools Find() => new(PatcherBuild.Sdk() is { } dotnet ? Newest(Listed(dotnet)) : null, ProgramPath.Find("git") is not null, MountedFolder.CanMount);
 
     /// <summary>The newest version <c>dotnet --list-sdks</c> printed, a preview's without its label; null for none.</summary>
     internal static Version? Newest(string listed) =>

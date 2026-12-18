@@ -65,7 +65,7 @@ internal sealed class SynthesisRunner(
     {
         var found = await Task.Run(tools).ConfigureAwait(true);
         return SynthesisToolsViewModel.Enough(found, git)
-            || await askTools.Handle(new SynthesisToolsViewModel(found, tools, gitNeeded, File.Exists("/.flatpak-info"))).ConfigureAwait(true);
+            || await askTools.Handle(new SynthesisToolsViewModel(found, tools, gitNeeded, File.Exists("/.flatpak-info"), OperatingSystem.IsWindows())).ConfigureAwait(true);
     }
 
     private Task RunAsync(PatcherSource source, string? settings, string? again) =>

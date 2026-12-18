@@ -4401,6 +4401,9 @@
   <data name="SynthesisToolsGetGit" xml:space="preserve">
     <value>Gitを入手(_G)</value>
   </data>
+  <data name="SynthesisToolsGetWinFsp" xml:space="preserve">
+    <value>WinFspを入手(_W)</value>
+  </data>
   <data name="SynthesisToolsExtension" xml:space="preserve">
     <value>.NET 11 SDK拡張機能をインストールしてから、PatchStudioを再起動してください。</value>
   </data>
@@ -4542,6 +4545,9 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>見つかりません。fuse3 パッケージをインストールしてください</value>
   </data>
+  <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
+    <value>見つかりません。WinFsp をインストールしてください</value>
+  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}：レイヤーのコピーがなくなっているため、書き込みませんでした。レイヤーを再実行してください</value>
   </data>
@@ -4613,6 +4619,9 @@
   </data>
   <data name="MountMissing" xml:space="preserve">
     <value>使用する Data フォルダーを準備できませんでした。fuse3 パッケージをインストールしてください</value>
+  </data>
+  <data name="MountMissingWinFsp" xml:space="preserve">
+    <value>使用する Data フォルダーを準備できませんでした。WinFsp をインストールしてください</value>
   </data>
   <data name="MountStopped" xml:space="preserve">
     <value>使用中の Data フォルダーが動作しなくなりました。もう一度実行してください</value>

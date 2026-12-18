@@ -4401,6 +4401,9 @@
   <data name="SynthesisToolsGetGit" xml:space="preserve">
     <value>Obtener _Git</value>
   </data>
+  <data name="SynthesisToolsGetWinFsp" xml:space="preserve">
+    <value>Obtener _WinFsp</value>
+  </data>
   <data name="SynthesisToolsExtension" xml:space="preserve">
     <value>Instale la extensión del SDK de .NET 11 y reinicie PatchStudio.</value>
   </data>
@@ -4542,6 +4545,9 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>No se encuentra; instale el paquete fuse3</value>
   </data>
+  <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
+    <value>No se encuentra; instale WinFsp</value>
+  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}: no se escribió porque falta la copia de su capa; volver a ejecutar la capa</value>
   </data>
@@ -4613,6 +4619,9 @@
   </data>
   <data name="MountMissing" xml:space="preserve">
     <value>No se pudo preparar su carpeta Data; instale el paquete fuse3</value>
+  </data>
+  <data name="MountMissingWinFsp" xml:space="preserve">
+    <value>No se pudo preparar su carpeta Data; instale WinFsp</value>
   </data>
   <data name="MountStopped" xml:space="preserve">
     <value>La carpeta Data que usaba dejó de funcionar; ejecútelo de nuevo</value>

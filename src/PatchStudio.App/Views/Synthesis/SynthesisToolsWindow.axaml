@@ -20,8 +20,9 @@ SPDX-License-Identifier: GPL-3.0-only
       <TextBlock Grid.Row="1" Text="Git" FontWeight="SemiBold" VerticalAlignment="Center" />
       <TextBlock Name="Git" Grid.Row="1" Grid.Column="1" Text="{Binding Git}" TextWrapping="Wrap" VerticalAlignment="Center" />
       <Button Name="GetGit" HorizontalAlignment="Stretch" Grid.Row="1" Grid.Column="2" Content="{x:Static res:Strings.SynthesisToolsGetGit}" Click="OpenGit" IsVisible="{Binding OffersGit}" />
-      <TextBlock Grid.Row="2" Text="FUSE" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{x:Static vm:SynthesisToolsViewModel.UsesFuse}" />
-      <TextBlock Name="Fuse" Grid.Row="2" Grid.Column="1" Text="{Binding Fuse}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{x:Static vm:SynthesisToolsViewModel.UsesFuse}" />
+      <TextBlock Grid.Row="2" Text="{Binding Mounter}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <TextBlock Name="Mounts" Grid.Row="2" Grid.Column="1" Text="{Binding Mounts}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button Name="GetWinFsp" HorizontalAlignment="Stretch" Grid.Row="2" Grid.Column="2" Content="{x:Static res:Strings.SynthesisToolsGetWinFsp}" Click="OpenWinFsp" IsVisible="{Binding OffersWinFsp}" />
     </Grid>
     <StackPanel Name="Extension" Spacing="{StaticResource FormRowSpacing}" IsVisible="{Binding OffersExtension}">
       <TextBlock Text="{x:Static res:Strings.SynthesisToolsExtension}" TextWrapping="Wrap" />

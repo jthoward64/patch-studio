@@ -4452,6 +4452,9 @@
   <data name="SynthesisToolsGetGit" xml:space="preserve">
     <value>Get _Git</value>
   </data>
+  <data name="SynthesisToolsGetWinFsp" xml:space="preserve">
+    <value>Get _WinFsp</value>
+  </data>
   <data name="SynthesisToolsExtension" xml:space="preserve">
     <value>Install the .NET 11 SDK extension, then restart PatchStudio.</value>
   </data>
@@ -4593,6 +4596,9 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>Not found; install the fuse3 package</value>
   </data>
+  <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
+    <value>Not found; install WinFsp</value>
+  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}: not written, its layer's copy is gone; run the layer again</value>
   </data>
@@ -4664,6 +4670,9 @@
   </data>
   <data name="MountMissing" xml:space="preserve">
     <value>its data folder could not be set up; install the fuse3 package</value>
+  </data>
+  <data name="MountMissingWinFsp" xml:space="preserve">
+    <value>its data folder could not be set up; install WinFsp</value>
   </data>
   <data name="MountStopped" xml:space="preserve">
     <value>its data folder stopped working; run it again</value>

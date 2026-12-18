@@ -135,6 +135,11 @@ public sealed class MountedFolder : IDisposable
     }
 
     // the folder it was mounted on is empty again, also where unmounting takes it away
+    /// <summary>Whether what mounts folders here is installed: <c>fusermount3</c> on the path on Linux, WinFsp on Windows.</summary>
+    public static bool CanMount =>
+        OperatingSystem.IsWindows() ? Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\WinFsp", "InstallDir", null) is string
+        : OperatingSystem.IsLinux() && (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Any(f => File.Exists(Path.Combine(f, "fusermount3")));
+
     private void Gone()
     {
         try

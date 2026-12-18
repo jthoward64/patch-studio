@@ -4401,6 +4401,9 @@
   <data name="SynthesisToolsGetGit" xml:space="preserve">
     <value>_Git herunterladen</value>
   </data>
+  <data name="SynthesisToolsGetWinFsp" xml:space="preserve">
+    <value>_WinFsp herunterladen</value>
+  </data>
   <data name="SynthesisToolsExtension" xml:space="preserve">
     <value>Installieren Sie die Erweiterung .NET 11 SDK und starten Sie PatchStudio dann neu.</value>
   </data>
@@ -4542,6 +4545,9 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>Nicht gefunden; installieren Sie das Paket fuse3</value>
   </data>
+  <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
+    <value>Nicht gefunden; installieren Sie WinFsp</value>
+  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}: nicht geschrieben, da die Kopie der Ebene fehlt; führen Sie die Ebene erneut aus</value>
   </data>
@@ -4613,6 +4619,9 @@
   </data>
   <data name="MountMissing" xml:space="preserve">
     <value>Der Data-Ordner dafür konnte nicht eingerichtet werden; installieren Sie das Paket fuse3</value>
+  </data>
+  <data name="MountMissingWinFsp" xml:space="preserve">
+    <value>Der Data-Ordner dafür konnte nicht eingerichtet werden; installieren Sie WinFsp</value>
   </data>
   <data name="MountStopped" xml:space="preserve">
     <value>Der Data-Ordner, mit dem es lief, ist ausgefallen; führen Sie es erneut aus</value>

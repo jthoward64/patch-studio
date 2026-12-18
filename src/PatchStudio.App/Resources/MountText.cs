@@ -13,7 +13,7 @@ internal static class MountText
     /// <returns>What went wrong; logged with its trace.</returns>
     public static string Of(MountException failed)
     {
-        var text = failed.Stopped ? Strings.MountStopped : failed.NotInstalled ? Strings.MountMissing : Formats.Format(Formats.MountFailed, failed.Message);
+        var text = failed.Stopped ? Strings.MountStopped : failed.NotInstalled ? OperatingSystem.IsWindows() ? Strings.MountMissingWinFsp : Strings.MountMissing : Formats.Format(Formats.MountFailed, failed.Message);
         Log.For(FailureLog.Category).Shown(text, failed);
         return text;
     }

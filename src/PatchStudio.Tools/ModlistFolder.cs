@@ -26,9 +26,6 @@ public sealed class ModlistFolder : IDisposable
     /// <summary>The modlist's files on disk.</summary>
     public IReadOnlyList<string> Real { get; }
 
-    /// <summary>Whether the program that mounts it is there, a <c>fusermount3</c> on Linux.</summary>
-    public static bool CanMount => !OperatingSystem.IsLinux() || ProgramPath.Find("fusermount3") is not null;
-
     /// <param name="data">The modlist's data.</param>
     /// <param name="over">Files of layers over the modlist's, lowest first, at their recorded times.</param>
     /// <param name="folder">The run's folder, which holds the mount; the caller removes it.</param>

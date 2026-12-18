@@ -4401,6 +4401,9 @@
   <data name="SynthesisToolsGetGit" xml:space="preserve">
     <value>获取 Git(_G)</value>
   </data>
+  <data name="SynthesisToolsGetWinFsp" xml:space="preserve">
+    <value>获取 WinFsp(_W)</value>
+  </data>
   <data name="SynthesisToolsExtension" xml:space="preserve">
     <value>请安装 .NET 11 SDK 扩展，然后重新启动 PatchStudio。</value>
   </data>
@@ -4542,6 +4545,9 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>未找到；请安装 fuse3 软件包</value>
   </data>
+  <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
+    <value>未找到；请安装 WinFsp</value>
+  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}：未写入，因为其图层的副本已不存在；请重新运行该图层</value>
   </data>
@@ -4613,6 +4619,9 @@
   </data>
   <data name="MountMissing" xml:space="preserve">
     <value>无法准备它所用的 Data 文件夹；请安装 fuse3 软件包</value>
+  </data>
+  <data name="MountMissingWinFsp" xml:space="preserve">
+    <value>无法准备它所用的 Data 文件夹；请安装 WinFsp</value>
   </data>
   <data name="MountStopped" xml:space="preserve">
     <value>它运行时所用的 Data 文件夹已停止工作；请重新运行</value>

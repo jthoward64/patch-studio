@@ -20,7 +20,7 @@ public sealed class SynthesisToolsTests
 {
     private static readonly PatcherTools All = new(new Version(11, 0, 100), true, true);
     private static readonly PatcherTools None = new(null, false, false);
-    private static readonly string[] Buttons = ["GetDotnet", "GetGit", "Again", "Continue"];
+    private static readonly string[] Buttons = ["GetDotnet", "GetGit", "GetWinFsp", "Again", "Continue"];
 
     [Fact]
     public Task AMissingProgramIsAskedAboutBeforeThePickerWhichOpensOnlyOnGoingOn() => Headless.Run(async () =>
@@ -53,7 +53,7 @@ public sealed class SynthesisToolsTests
 
         (await Asked(None, false).ConfigureAwait(true)).ShouldBe("tools");
         (await Asked(All with { Git = false }, true).ConfigureAwait(true)).ShouldBe("tools, picker");
-        (await Asked(All with { Fuse = false }, false).ConfigureAwait(true)).ShouldBe("tools");
+        (await Asked(All with { Mounts = false }, false).ConfigureAwait(true)).ShouldBe("tools");
         (await Asked(All, false).ConfigureAwait(true)).ShouldBe("picker");
     });
 
@@ -62,7 +62,7 @@ public sealed class SynthesisToolsTests
     {
         using var errors = BindingErrors.Capture();
         var found = None;
-        var tools = new SynthesisToolsViewModel(found, () => found, gitNeeded: false, inFlatpak: false);
+        var tools = new SynthesisToolsViewModel(found, () => found, gitNeeded: false, inFlatpak: false, onWindows: false);
         var window = new SynthesisToolsWindow(tools);
         window.Show();
         Shown(window).ShouldBe(["GetDotnet", "GetGit", "Again", "Continue"]);
@@ -76,10 +76,10 @@ public sealed class SynthesisToolsTests
         (Text(window, "Sdk"), Text(window, "Git")).ShouldBe((Formats.Format(Formats.SynthesisToolsOld, "8.0.404", 10), Strings.SynthesisToolsFound));
         window.FindControl<Button>("Continue")!.IsEffectivelyEnabled.ShouldBeFalse();
 
-        found = All with { Fuse = false };
+        found = All with { Mounts = false };
         await tools.CheckAgain.Execute().ToTask().ConfigureAwait(true);
 
-        Text(window, "Fuse").ShouldBe(Strings.SynthesisToolsMissingFuse);
+        Text(window, "Mounts").ShouldBe(Strings.SynthesisToolsMissingFuse);
         window.FindControl<Button>("Continue")!.IsEffectivelyEnabled.ShouldBeFalse();
 
         found = All;
@@ -87,7 +87,7 @@ public sealed class SynthesisToolsTests
 
         Shown(window).ShouldBe(["Again", "Continue"]);
         Text(window, "Sdk").ShouldBe(Formats.Format(Formats.SynthesisToolsFoundVersion, "11.0.100"));
-        Text(window, "Fuse").ShouldBe(Strings.SynthesisToolsFound);
+        Text(window, "Mounts").ShouldBe(Strings.SynthesisToolsFound);
         window.FindControl<Button>("Continue")!.IsEffectivelyEnabled.ShouldBeTrue();
         window.Close();
         errors.Logged.ShouldBeEmpty();
@@ -96,7 +96,7 @@ public sealed class SynthesisToolsTests
     [Fact]
     public Task TheFlatpakOffersItsExtensionInPlaceOfTheDownloads() => Headless.Run(() =>
     {
-        var window = new SynthesisToolsWindow(new SynthesisToolsViewModel(new PatcherTools(null, true, true), () => None, gitNeeded: false, inFlatpak: true));
+        var window = new SynthesisToolsWindow(new SynthesisToolsViewModel(new PatcherTools(null, true, true), () => None, gitNeeded: false, inFlatpak: true, onWindows: false));
         window.Show();
 
         window.FindControl<StackPanel>("Extension")!.IsEffectivelyVisible.ShouldBeTrue();
@@ -106,11 +106,34 @@ public sealed class SynthesisToolsTests
         return Task.CompletedTask;
     });
 
+    [Fact]
+    public Task OnWindowsItAsksForWinFspAndOffersItsPage() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        var found = All with { Mounts = false };
+        var tools = new SynthesisToolsViewModel(found, () => found, gitNeeded: false, inFlatpak: false, onWindows: true);
+        var window = new SynthesisToolsWindow(tools);
+        window.Show();
+
+        window.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ShouldContain("WinFsp");
+        Text(window, "Mounts").ShouldBe(Strings.SynthesisToolsMissingWinFsp);
+        Shown(window).ShouldBe(["GetWinFsp", "Again", "Continue"]);
+        window.FindControl<Button>("Continue")!.IsEffectivelyEnabled.ShouldBeFalse();
+
+        found = All;
+        await tools.CheckAgain.Execute().ToTask().ConfigureAwait(true);
+
+        Text(window, "Mounts").ShouldBe(Strings.SynthesisToolsFound);
+        Shown(window).ShouldBe(["Again", "Continue"]);
+        window.Close();
+        errors.Logged.ShouldBeEmpty();
+    });
+
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]
     public void OnlyAPatcherFromARepositoryNeedsGitToGoOn(bool repository, bool goesOn) =>
-        new SynthesisToolsViewModel(All with { Git = false }, () => All, repository, inFlatpak: false).CanContinue.ShouldBe(goesOn);
+        new SynthesisToolsViewModel(All with { Git = false }, () => All, repository, inFlatpak: false, onWindows: false).CanContinue.ShouldBe(goesOn);
 
     [Fact]
     public void TheExtensionOfferedIsTheOneTheFlatpakTakesAndItsLinkKeepsItsCapitals()

@@ -4401,6 +4401,9 @@
   <data name="SynthesisToolsGetGit" xml:space="preserve">
     <value>Скачать _Git</value>
   </data>
+  <data name="SynthesisToolsGetWinFsp" xml:space="preserve">
+    <value>Скачать _WinFsp</value>
+  </data>
   <data name="SynthesisToolsExtension" xml:space="preserve">
     <value>Установите расширение .NET 11 SDK, затем перезапустите PatchStudio.</value>
   </data>
@@ -4542,6 +4545,9 @@
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
     <value>Не найдено; установите пакет fuse3</value>
   </data>
+  <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
+    <value>Не найдено; установите WinFsp</value>
+  </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
     <value>{0}: не записан, так как копия слоя отсутствует; запустите слой снова</value>
   </data>
@@ -4613,6 +4619,9 @@
   </data>
   <data name="MountMissing" xml:space="preserve">
     <value>не удалось подготовить для него папку Data; установите пакет fuse3</value>
+  </data>
+  <data name="MountMissingWinFsp" xml:space="preserve">
+    <value>не удалось подготовить для него папку Data; установите WinFsp</value>
   </data>
   <data name="MountStopped" xml:space="preserve">
     <value>папка Data, с которой он работал, перестала отвечать; запустите его снова</value>

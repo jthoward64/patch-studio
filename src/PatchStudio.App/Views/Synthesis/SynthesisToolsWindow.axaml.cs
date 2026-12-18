@@ -20,6 +20,8 @@ internal sealed partial class SynthesisToolsWindow : Window
 
     private async void OpenGit(object? sender, RoutedEventArgs e) => await Launcher.LaunchUriAsync(SynthesisToolsViewModel.GitPage).ConfigureAwait(true);
 
+    private async void OpenWinFsp(object? sender, RoutedEventArgs e) => await Launcher.LaunchUriAsync(SynthesisToolsViewModel.WinFspPage).ConfigureAwait(true);
+
     private async void OpenSoftwareCenter(object? sender, RoutedEventArgs e) => await Launcher.LaunchUriAsync(SynthesisToolsViewModel.SoftwareCenterPage).ConfigureAwait(true);
 
     private async void CopyCommand(object? sender, RoutedEventArgs e)

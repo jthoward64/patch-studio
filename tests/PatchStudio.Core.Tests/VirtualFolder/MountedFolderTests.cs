@@ -25,9 +25,8 @@ public sealed class MountedFolderTests : IDisposable
         }
     }
 
-    private static bool CanMount => OperatingSystem.IsWindows()
-        ? Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\WinFsp", "InstallDir", null) is string
-        : File.Exists("/dev/fuse") && Environment.GetEnvironmentVariable("PATH")!.Split(':').Any(f => File.Exists(Path.Combine(f, "fusermount3")));
+    // a container can have fusermount3 and no /dev/fuse
+    private static bool CanMount => MountedFolder.CanMount && (!OperatingSystem.IsLinux() || File.Exists("/dev/fuse"));
 
     private MountedFolder Mounted
     {

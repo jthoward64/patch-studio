@@ -567,7 +567,7 @@ SPDX-License-Identifier: GPL-3.0-only
                       <DataTemplate x:DataType="vm:DistributeSuggestion">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                           <TextBlock Classes="suggested" Text="{Binding Line}" ToolTip.Tip="{Binding Tip}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                          <Button Theme="{DynamicResource BorderlessButton}" Content="{x:Static res:Strings.DistributeSuggestedAdd}" Padding="4,0"
+                          <Button Theme="{DynamicResource BorderlessButton}" Content="{Binding Verb}" Padding="4,0"
                                   Command="{Binding $parent[ItemsControl].((vm:TraitsViewModel)DataContext).Distribute.Suggest}" CommandParameter="{Binding}"
                                   AutomationProperties.Name="{Binding AddName}" ToolTip.Tip="{Binding Tip}" />
                         </StackPanel>

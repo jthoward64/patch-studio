@@ -8,11 +8,13 @@ using System.Reactive.Subjects;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
 using PatchStudio.Settings;
 using PatchStudio.Core.Facts;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
+using PatchStudio.Core.Records.Sets;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Previews;
 using PatchStudio.ViewModels.Traits;
@@ -55,7 +57,7 @@ internal sealed class TraitsTab : IDisposable
     {
         (Title, _session, _act, _plan) = (title, session, act, plan);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
-        _distribute = new DistributeViewModel(DistributeChoicesAsync, SuggestedPlacesAsync, DistributeAsync);
+        _distribute = new DistributeViewModel(DistributeChoicesAsync, SuggestedPlacesAsync, DistributeAsync, JoinOutfitAsync);
         Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(SuggestedFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit, MenWearNothingAsync, SlotPieceAsync));
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets.Select(EditsSource.Of), shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
@@ -312,6 +314,23 @@ internal sealed class TraitsTab : IDisposable
         {
             await _act.Execute(actions);
         }
+    }
+
+    private async Task JoinOutfitAsync(FormKey worn, FormKey outfit)
+    {
+        var session = await _session().ConfigureAwait(true);
+        var actions = await Task.Run(() =>
+            {
+                var (outfits, lists) = (session.Records.Kind("Outfit"), session.Records.Kind("LeveledItem"));
+                IRecordContext? Context(RecordKind kind, FormKey form) => session.Catalog(kind).Find(form) is { } found ? session.Contexts(kind, [found]).SingleOrDefault() : null;
+                WornOutfit Read(FormKey form) =>
+                    Context(outfits, form) is { } context ? new(form, context.EditorId ?? "", [.. (context.Items ?? []).Select(i => i.Item)]) : new(form, "", []);
+                var made = session.Project.Layers.SelectMany(l => l.Created).ToLookup(c => c.EditorId, c => c.Record, StringComparer.Ordinal);
+                return OutfitJoin.Plan(session.Project, session.Modlist.Release, Read(worn), Read(outfit), id => made[id].Cast<FormKey?>().FirstOrDefault(),
+                    form => Context(lists, form)?.Flag(Contract.Edits.RecordFlagKind.UseAll) == true);
+            })
+            .ConfigureAwait(true);
+        await _act.Execute(actions);
     }
 
     private Task<ManualEditStep> ManualAsync(ManualChange change) => ChangeAsync((r, p, _, m, w) => change(r, p, m, w));

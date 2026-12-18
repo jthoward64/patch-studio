@@ -3204,6 +3204,15 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0} (leveled list in {1})</value>
   </data>
+  <data name="DistributeLevels" xml:space="preserve">
+    <value>{0}, levels {1} to {2}</value>
+  </data>
+  <data name="DistributeLevelsFrom" xml:space="preserve">
+    <value>{0}, level {1} and up</value>
+  </data>
+  <data name="DistributeLevelsTo" xml:space="preserve">
+    <value>{0}, up to level {1}</value>
+  </data>
   <data name="DistributeSuggested" xml:space="preserve">
     <value>Suggested</value>
   </data>
@@ -3230,6 +3239,21 @@
   </data>
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>Add to {0}</value>
+  </data>
+  <data name="DistributeSuggestedJoin" xml:space="preserve">
+    <value>Join</value>
+  </data>
+  <data name="DistributeSuggestedJoinNamed" xml:space="preserve">
+    <value>Join {0} as an alternative</value>
+  </data>
+  <data name="DistributeSuggestedWorn" xml:space="preserve">
+    <value>{0} (worn by {1})</value>
+  </data>
+  <data name="DistributeSuggestedJoinTip" xml:space="preserve">
+    <value>Edits {0}: it comes to hold one leveled list picking its own pieces or this outfit's, so its wearers wear either</value>
+  </data>
+  <data name="DistributeSuggestedWearTip" xml:space="preserve">
+    <value>Members wear like outfits: {0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>Add to Loot Lists…</value>

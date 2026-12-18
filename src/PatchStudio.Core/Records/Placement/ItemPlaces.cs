@@ -63,6 +63,17 @@ public sealed class ItemPlaces(RecordResolver records)
         return Median(levels);
     }
 
+    /// <summary>The items of the type most like one, most alike first, each with how alike from 0 to 1; those of its name left out.</summary>
+    /// <param name="kind">The item's type.</param>
+    /// <param name="item">The item.</param>
+    /// <param name="count">How many.</param>
+    public IReadOnlyList<(FormKey Item, double Alike)> Nearest(RecordKind kind, FormKey item, int count)
+    {
+        ArgumentNullException.ThrowIfNull(kind);
+        var (like, index) = _kinds.GetOrAdd(kind.Name, _ => new(() => Items(kind))).Value;
+        return index.TryGetValue(_copies.Value.GetValueOrDefault(item, item), out var at) ? like.Nearest(at, count) : [];
+    }
+
     /// <summary>The places suggested for several items together: those suggested for more of them first, then those ranked higher; each at the middle of its levels.</summary>
     /// <param name="each">Each item's places, best first.</param>
     /// <param name="count">How many.</param>

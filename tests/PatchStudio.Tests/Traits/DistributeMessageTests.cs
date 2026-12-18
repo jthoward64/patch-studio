@@ -25,7 +25,8 @@ public sealed class DistributeMessageTests
                 return choices.Task;
             },
             (_, _) => Task.FromResult<IReadOnlyList<DistributeSuggestion>>([]),
-            _ => Task.CompletedTask);
+            _ => Task.CompletedTask,
+            (_, _) => Task.CompletedTask);
         distribute.Show(new DistributeState("Armor", [armor], [DistributionPlace.LeveledList], [], target => target.ToString()));
         asked.ShouldHaveSingleItem().SetResult([List(0x801, "LItemHelmets")]);
         await Ui.Until(() => distribute.Given.Choices.Count == 1, "the leveled lists").ConfigureAwait(true);

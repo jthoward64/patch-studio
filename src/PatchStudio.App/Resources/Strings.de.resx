@@ -2997,6 +2997,15 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0} (Levelliste in {1})</value>
   </data>
+  <data name="DistributeLevels" xml:space="preserve">
+    <value>{0}, Stufen {1} bis {2}</value>
+  </data>
+  <data name="DistributeLevelsFrom" xml:space="preserve">
+    <value>{0}, ab Stufe {1}</value>
+  </data>
+  <data name="DistributeLevelsTo" xml:space="preserve">
+    <value>{0}, bis Stufe {1}</value>
+  </data>
   <data name="DistributeSuggested" xml:space="preserve">
     <value>Vorgeschlagen</value>
   </data>
@@ -3023,6 +3032,21 @@
   </data>
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>Zu {0} hinzufügen</value>
+  </data>
+  <data name="DistributeSuggestedJoin" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="DistributeSuggestedJoinNamed" xml:space="preserve">
+    <value>{0} als Alternative verbinden</value>
+  </data>
+  <data name="DistributeSuggestedWorn" xml:space="preserve">
+    <value>{0} (getragen von {1})</value>
+  </data>
+  <data name="DistributeSuggestedJoinTip" xml:space="preserve">
+    <value>Bearbeitet {0}: Es enthält dann eine Ausrüstungsliste, die seine eigenen Teile oder die dieses Outfits wählt, sodass seine Träger eines von beiden tragen</value>
+  </data>
+  <data name="DistributeSuggestedWearTip" xml:space="preserve">
+    <value>Mitglieder tragen ähnliche Outfits: {0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>Zu Beutelisten hinzufügen…</value>

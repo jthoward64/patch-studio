@@ -17,6 +17,6 @@ internal sealed record DistributeState(
 {
     public static DistributeState None { get; } = new("", [], [], [], target => target.ToString());
 
-    /// <summary>Whether they join NPCs' factions, perks or spells rather than going in their inventory.</summary>
-    public bool Joins => Distribution.NpcList(RecordType) is not null;
+    /// <summary>Whether they join NPCs' factions, perks or spells, or are worn as their outfit, rather than going in their inventory, so take no count.</summary>
+    public bool Joins => Distribution.NpcList(RecordType) is not null || Distribution.NpcLink(RecordType) is not null;
 }

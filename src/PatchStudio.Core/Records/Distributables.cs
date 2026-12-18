@@ -20,7 +20,7 @@ public static class Distributables
         var holders = Holders(release, kind);
         return
         [
-            .. Distribution.NpcList(kind.Name) is not null || holders.Contains("Npc") ? [DistributionPlace.Npcs] : Array.Empty<DistributionPlace>(),
+            .. Distribution.NpcList(kind.Name) is not null || Distribution.NpcLink(kind.Name) is not null || holders.Contains("Npc") ? [DistributionPlace.Npcs] : Array.Empty<DistributionPlace>(),
             .. Enum.GetValues<DistributionPlace>().Where(p => p != DistributionPlace.Npcs && Targets(holders, p).Any()),
         ];
     }

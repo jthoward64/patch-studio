@@ -3045,6 +3045,15 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0} (lista por nivel en {1})</value>
   </data>
+  <data name="DistributeLevels" xml:space="preserve">
+    <value>{0}, niveles {1} a {2}</value>
+  </data>
+  <data name="DistributeLevelsFrom" xml:space="preserve">
+    <value>{0}, nivel {1} en adelante</value>
+  </data>
+  <data name="DistributeLevelsTo" xml:space="preserve">
+    <value>{0}, hasta nivel {1}</value>
+  </data>
   <data name="DistributeSuggested" xml:space="preserve">
     <value>Sugeridos</value>
   </data>
@@ -3071,6 +3080,21 @@
   </data>
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>Añadir a {0}</value>
+  </data>
+  <data name="DistributeSuggestedJoin" xml:space="preserve">
+    <value>Unir</value>
+  </data>
+  <data name="DistributeSuggestedJoinNamed" xml:space="preserve">
+    <value>Unir a {0} como alternativa</value>
+  </data>
+  <data name="DistributeSuggestedWorn" xml:space="preserve">
+    <value>{0} (lo llevan {1})</value>
+  </data>
+  <data name="DistributeSuggestedJoinTip" xml:space="preserve">
+    <value>Edita {0}: pasa a contener una lista nivelada que elige sus propias piezas o las de este atuendo, así que quienes lo llevan visten uno u otro</value>
+  </data>
+  <data name="DistributeSuggestedWearTip" xml:space="preserve">
+    <value>Sus miembros llevan atuendos parecidos: {0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>Añadir a listas de botín…</value>

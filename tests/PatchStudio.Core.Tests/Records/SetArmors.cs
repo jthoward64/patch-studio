@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Records;
+using PatchStudio.Core.Records.Sets;
 
 namespace PatchStudio.Core.Tests.Records;
 
@@ -26,6 +27,8 @@ internal static class SetArmors
     }
 
     /// <summary>The records of the plugins, each written in a mod named after it, in load order.</summary>
+    public static TakenOutfit Outfit(string editorId, params Armor[] pieces) => new(editorId, [.. pieces.Select(p => TakenRole.Of(p.FormKey))]);
+
     public static RecordResolver Load(TempTree tree, params SkyrimMod[] plugins) => new(Data(tree, plugins), RecordKinds.For(GameRelease.SkyrimSE));
 
     /// <summary>The profile of the plugins, each written in a mod named after it, in load order.</summary>

@@ -45,6 +45,19 @@ public sealed class DistributionTests
     }
 
     [Fact]
+    public void AnOutfitGivenToAGroupIsTheirDefaultOutfitAndALevelRangeNarrowsTheGroupAndReadsBack()
+    {
+        var made = new Distribution(_sword, new(_bandits, null, Levels: new LevelRange(5, null)));
+        made.Rule("Outfit").ShouldBe(new Rule(
+            new AllOf([new RecordTypeIs("Npc"), _bandits.Filter, new InRange(RecordField.Level, 5, null)]),
+            [new SetLink(RecordLink.DefaultOutfit, _sword)]));
+        Distribution.Of(made.Rule("Outfit")).ShouldBe(made);
+        var levelled = new Distribution(_sword, new(_bandits, null, Count: 2, Levels: new LevelRange(3, 18)));
+        Distribution.Of(levelled.Rule("Weapon")).ShouldBe(levelled);
+        Distribution.Of(new Rule(new AllOf([new RecordTypeIs("Npc"), _bandits.Filter, new Chance(50)]), [new DistributeItem(_sword)])).ShouldBeNull();
+    }
+
+    [Fact]
     public void ARuleDoingMoreOrOtherOrReadFromAFileIsNoDistribution()
     {
         var group = new AllOf([new RecordTypeIs("Npc"), _bandits.Filter]);

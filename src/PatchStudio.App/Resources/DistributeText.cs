@@ -72,6 +72,13 @@ internal static class DistributeText
             { Into: { } into } => Punctuation.Qualified(name(into), Holder(type(into))),
             _ => "",
         };
+        label = target.Levels switch
+        {
+            { Min: { } min, Max: { } max } => Formats.Format(Formats.DistributeLevels, label, min, max),
+            { Min: { } min } => Formats.Format(Formats.DistributeLevelsFrom, label, min),
+            { Max: { } max } => Formats.Format(Formats.DistributeLevelsTo, label, max),
+            _ => label,
+        };
         return target.Count > 1 ? Formats.Format(Formats.DistributeTimes, label, target.Count) : label;
     }
 }

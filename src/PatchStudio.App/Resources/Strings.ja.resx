@@ -3048,6 +3048,15 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0}（{1} のレベルリスト）</value>
   </data>
+  <data name="DistributeLevels" xml:space="preserve">
+    <value>{0}、レベル {1}～{2}</value>
+  </data>
+  <data name="DistributeLevelsFrom" xml:space="preserve">
+    <value>{0}、レベル {1} 以上</value>
+  </data>
+  <data name="DistributeLevelsTo" xml:space="preserve">
+    <value>{0}、レベル {1} まで</value>
+  </data>
   <data name="DistributeSuggested" xml:space="preserve">
     <value>候補</value>
   </data>
@@ -3074,6 +3083,21 @@
   </data>
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>{0} に追加</value>
+  </data>
+  <data name="DistributeSuggestedJoin" xml:space="preserve">
+    <value>結合</value>
+  </data>
+  <data name="DistributeSuggestedJoinNamed" xml:space="preserve">
+    <value>{0} に代替として結合</value>
+  </data>
+  <data name="DistributeSuggestedWorn" xml:space="preserve">
+    <value>{0}（着用者 {1}）</value>
+  </data>
+  <data name="DistributeSuggestedJoinTip" xml:space="preserve">
+    <value>{0} を編集します: 自身の装備かこの衣装の装備を選ぶレベルドリストを 1 つ持つようになり、着用者はどちらかを着ます</value>
+  </data>
+  <data name="DistributeSuggestedWearTip" xml:space="preserve">
+    <value>メンバーが似た衣装を着ています: {0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>戦利品リストに追加…</value>

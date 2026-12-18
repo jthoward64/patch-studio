@@ -91,10 +91,17 @@ internal static class Formats
     public static readonly CompositeFormat DistributeTimes = CompositeFormat.Parse(Strings.DistributeTimes);
     public static readonly CompositeFormat DistributeCommon = CompositeFormat.Parse(Strings.DistributeCommon);
     public static readonly CompositeFormat CreateOutfitsNameClash = CompositeFormat.Parse(Strings.CreateOutfitsNameClash);
+    public static readonly CompositeFormat DistributeLevels = CompositeFormat.Parse(Strings.DistributeLevels);
+    public static readonly CompositeFormat DistributeLevelsFrom = CompositeFormat.Parse(Strings.DistributeLevelsFrom);
+    public static readonly CompositeFormat DistributeLevelsTo = CompositeFormat.Parse(Strings.DistributeLevelsTo);
     public static readonly CompositeFormat DistributeWornList = CompositeFormat.Parse(Strings.DistributeWornList);
     public static readonly CompositeFormat DistributeSuggestedAt = CompositeFormat.Parse(Strings.DistributeSuggestedAt);
     public static readonly CompositeFormat DistributeSuggestedIn = CompositeFormat.Parse(Strings.DistributeSuggestedIn);
     public static readonly CompositeFormat DistributeSuggestedTip = CompositeFormat.Parse(Strings.DistributeSuggestedTip);
+    public static readonly CompositeFormat DistributeSuggestedJoinNamed = CompositeFormat.Parse(Strings.DistributeSuggestedJoinNamed);
+    public static readonly CompositeFormat DistributeSuggestedWorn = CompositeFormat.Parse(Strings.DistributeSuggestedWorn);
+    public static readonly CompositeFormat DistributeSuggestedJoinTip = CompositeFormat.Parse(Strings.DistributeSuggestedJoinTip);
+    public static readonly CompositeFormat DistributeSuggestedWearTip = CompositeFormat.Parse(Strings.DistributeSuggestedWearTip);
     public static readonly CompositeFormat DistributeSuggestedAddNamed = CompositeFormat.Parse(Strings.DistributeSuggestedAddNamed);
     public static readonly CompositeFormat DistributeBadNumber = CompositeFormat.Parse(Strings.DistributeBadNumber);
     public static readonly CompositeFormat NewProjectTookIn = CompositeFormat.Parse(Strings.NewProjectTookIn);

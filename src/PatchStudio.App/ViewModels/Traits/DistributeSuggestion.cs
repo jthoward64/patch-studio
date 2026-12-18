@@ -2,17 +2,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 
 namespace PatchStudio.ViewModels.Traits;
 
-/// <summary>A leveled list, vendor or container suggested for the selected items, holding items like them.</summary>
-/// <param name="Holder">The list or container.</param>
-/// <param name="HolderType">Its record type.</param>
-/// <param name="Level">The level like items sit at in it.</param>
-/// <param name="Line">What it is called, with its kind and level.</param>
-/// <param name="Tip">The like items it holds.</param>
-internal sealed record DistributeSuggestion(FormKey Holder, string HolderType, short Level, string Line, string Tip)
+/// <summary>A place suggested for the selected records: a leveled list, vendor or container holding items like them, NPCs wearing outfits like
+/// them, or a worn outfit like them to join as an alternative.</summary>
+/// <param name="Line">What it is called.</param>
+/// <param name="Tip">Why it is suggested and what taking it does.</param>
+/// <param name="Target">Where they are given; null for a join.</param>
+/// <param name="Joins">The worn outfit the selected one joins; null for a place to give it.</param>
+internal sealed record DistributeSuggestion(string Line, string Tip, DistributionTarget? Target, FormKey? Joins = null)
 {
-    public string AddName => Formats.Format(Formats.DistributeSuggestedAddNamed, Line);
+    public string Verb => Joins is null ? Strings.DistributeSuggestedAdd : Strings.DistributeSuggestedJoin;
+
+    public string AddName => Formats.Format(Joins is null ? Formats.DistributeSuggestedAddNamed : Formats.DistributeSuggestedJoinNamed, Line);
 }

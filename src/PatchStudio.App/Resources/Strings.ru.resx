@@ -3027,6 +3027,15 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0} (уровневый список в {1})</value>
   </data>
+  <data name="DistributeLevels" xml:space="preserve">
+    <value>{0}, уровни с {1} по {2}</value>
+  </data>
+  <data name="DistributeLevelsFrom" xml:space="preserve">
+    <value>{0}, с уровня {1}</value>
+  </data>
+  <data name="DistributeLevelsTo" xml:space="preserve">
+    <value>{0}, до уровня {1}</value>
+  </data>
   <data name="DistributeSuggested" xml:space="preserve">
     <value>Предложено</value>
   </data>
@@ -3053,6 +3062,21 @@
   </data>
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>Добавить в {0}</value>
+  </data>
+  <data name="DistributeSuggestedJoin" xml:space="preserve">
+    <value>Объединить</value>
+  </data>
+  <data name="DistributeSuggestedJoinNamed" xml:space="preserve">
+    <value>Объединить с {0} как вариант</value>
+  </data>
+  <data name="DistributeSuggestedWorn" xml:space="preserve">
+    <value>{0} (носят {1})</value>
+  </data>
+  <data name="DistributeSuggestedJoinTip" xml:space="preserve">
+    <value>Изменяет {0}: он будет содержать один уровневый список, выбирающий его собственные вещи или вещи этого комплекта, и его носители наденут одно из двух</value>
+  </data>
+  <data name="DistributeSuggestedWearTip" xml:space="preserve">
+    <value>Участники носят похожие комплекты: {0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>Добавить в списки добычи…</value>

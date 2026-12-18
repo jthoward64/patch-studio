@@ -258,7 +258,72 @@ public sealed class DistributeTests
         await Ui.Until(() => distribute.Given.Chips.Count == 1, "the list given the helm").ConfigureAwait(true);
 
         ProjectReplay.Rules(project.Session!.Project.Actions(TestOrder.Plain)).ShouldBe([Rule.For(new Edit(helmets.FormKey, new DistributeItem(helm.FormKey, 6, 2)))]);
-        distribute.Suggested.ShouldHaveSingleItem().Holder.ShouldBe(vendor.FormKey);
+        distribute.Suggested.ShouldHaveSingleItem().Target!.Into.ShouldBe(vendor.FormKey);
+    });
+
+    [Fact]
+    public Task AnOutfitIsSuggestedTheFactionsWearingLikeOutfitsAtTheirLevelsAndTheWornOutfitsLikeItToJoinWhichEditsThemInOneStep() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var goods = game.Mod("Goods");
+        var light = goods.Keywords.AddNew("ArmorLight");
+        Armor Piece(string editorId, string name)
+        {
+            var armor = goods.Armors.AddNew(editorId);
+            (armor.Name, armor.Keywords) = (name, [light.ToLink()]);
+            return armor;
+        }
+        Outfit Worn(string editorId, params Armor[] parts)
+        {
+            var outfit = goods.Outfits.AddNew(editorId);
+            outfit.Items = [.. parts.Select(p => p.ToLink<IOutfitTargetGetter>())];
+            return outfit;
+        }
+        var (cuirass, boots) = (Piece("ArmorBanditCuirass", "Bandit Armor"), Piece("ArmorBanditBoots", "Bandit Boots"));
+        var studded = Piece("ArmorStuddedCuirass", "Studded Armor");
+        var bandit = Worn("BanditOutfit", cuirass, boots);
+        var made = Worn("StuddedOutfit", studded, boots);
+        var bandits = goods.Factions.AddNew("BanditFaction");
+        foreach (var level in new short[] { 5, 10, 18 })
+        {
+            var npc = goods.Npcs.AddNew($"Bandit{level}");
+            npc.DefaultOutfit.SetTo(bandit);
+            npc.Factions.Add(new RankPlacement { Faction = bandits.ToLink(), Rank = 0 });
+            npc.Configuration.Level = new NpcLevel { Level = level };
+        }
+        using var project = await Opened(game, "Outfit", 2).ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single(r => r.Record.FormKey == made.FormKey));
+        var distribute = project.Traits!.Distribute;
+        await Ui.Until(() => distribute.Suggested.Count == 2, "the bandits and their outfit suggested").ConfigureAwait(true);
+
+        var (group, join) = (distribute.Suggested[0], distribute.Suggested[1]);
+        var wearers = new NpcGroup(NpcGroupKind.Faction, bandits.FormKey);
+        (group.Target, group.Verb).ShouldBe((new DistributionTarget(wearers, null, Levels: new LevelRange(5, 18)), Strings.DistributeSuggestedAdd));
+        group.Line.ShouldEndWith(Formats.Format(Formats.DistributeLevels, "", 5, 18));
+        (join.Target, join.Joins, join.Verb).ShouldBe((null, bandit.FormKey, Strings.DistributeSuggestedJoin));
+        var worn = Formats.Format(Formats.DistributeSuggestedWorn, "", 3);
+        join.Line.ShouldEndWith(worn);
+        join.Tip.ShouldBe(Formats.Format(Formats.DistributeSuggestedJoinTip, join.Line[..^worn.Length]));
+
+        await distribute.Suggest.Execute(group).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => distribute.Given.Chips.Count == 1 && distribute.Suggested.Count == 1, "the bandits given the outfit").ConfigureAwait(true);
+        ProjectReplay.Rules(project.Session!.Project.Actions(TestOrder.Plain)).ShouldBe(
+            [new Rule(new AllOf([new RecordTypeIs("Npc"), wearers.Filter, new InRange(RecordField.Level, 5, 18)]), [new SetLink(RecordLink.DefaultOutfit, made.FormKey)])]);
+
+        await distribute.Suggest.Execute(join).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Active!.Created.Count == 3, "the lists joining the outfits made").ConfigureAwait(true);
+        distribute.Suggested.ShouldBeEmpty();
+        var lists = project.Session!.Active!.Created.ToDictionary(c => c.EditorId, c => c.Record);
+        lists.Keys.ShouldBe(["BanditOutfitAlternatives", "BanditOutfitOwn", "StuddedOutfitAll"], ignoreOrder: true);
+        IEnumerable<Change> Changes(FormKey record) => project.Session.Replay.Edits.Where(e => e.Edit.Target == record).Select(e => e.Edit.Change);
+        Changes(bandit.FormKey).ShouldBe([new ClearItems(), new DistributeItem(lists["BanditOutfitAlternatives"])]);
+        Changes(made.FormKey).ShouldBe([new ClearItems(), new DistributeItem(lists["StuddedOutfitAll"])]);
+        Changes(lists["BanditOutfitAlternatives"]).OfType<DistributeItem>().Select(d => d.Item).ShouldBe([lists["BanditOutfitOwn"], lists["StuddedOutfitAll"]]);
+        Changes(lists["BanditOutfitOwn"]).OfType<DistributeItem>().Select(d => d.Item).ShouldBe([cuirass.FormKey, boots.FormKey]);
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Active!.Created.Count == 0, "undo to take the join away in one step").ConfigureAwait(true);
+        Changes(bandit.FormKey).ShouldBeEmpty();
     });
 
     private static (Armor Helmet, LeveledItem List, Faction Bandits) Goods(SkyrimMo2 game)

@@ -92,6 +92,4 @@ public sealed class OutfitRecordsTests
         Entries("LeatherOutfit2Silk").Select(e => e.Item1).ShouldBe(["SilkBra", "SilkSkirt"], ignoreOrder: true);
         Entries("SteelOutfit").Select(e => e.Item1).ShouldBe(["SteelPlateArmor", "LeatherBoots"], ignoreOrder: true);
     }
-
-    private static TakenOutfit Outfit(string editorId, params Armor[] pieces) => new(editorId, [.. pieces.Select(p => TakenRole.Of(p.FormKey))]);
 }

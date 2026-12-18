@@ -22,6 +22,7 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
     private readonly System.Reactive.Subjects.Subject<(string Type, IReadOnlyList<FormKey> Records)> _placing = new();
     private readonly IDisposable _suggesting;
     private IReadOnlyList<DistributeSuggestion> _suggestions = [];
+    private readonly Func<FormKey, FormKey, Task> _join;
     // the record type the places shown are for
     private string? _shownType;
     private DistributeState _state = DistributeState.None;
@@ -30,12 +31,15 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
     /// <param name="choices">What a place offers to give records of a type to.</param>
     /// <param name="suggested">The places suggested for items of a type.</param>
     /// <param name="change">Makes the actions worked out from the project's own rules as one undo step.</param>
+    /// <param name="join">Joins an outfit to a worn one as an alternative, as one undo step.</param>
     public DistributeViewModel(
         Func<string, DistributionPlace, Task<IReadOnlyList<(DistributePick Pick, string Label)>>> choices,
         Func<string, IReadOnlyList<FormKey>, Task<IReadOnlyList<DistributeSuggestion>>> suggested,
-        Func<Func<IReadOnlyList<Rule>, IReadOnlyList<ProjectAction>>, Task> change)
+        Func<Func<IReadOnlyList<Rule>, IReadOnlyList<ProjectAction>>, Task> change,
+        Func<FormKey, FormKey, Task> join)
     {
         _change = change;
+        _join = join;
         Given = new RecordChips<DistributePick>(Strings.DistributeGiven, Strings.DistributeTakeBackNamed, Strings.DistributeGiveRestNamed, SetAsync);
         _choosing = _wanted
             .Latest((p, _) => p.Place is { } place ? choices(p.Type, place) : Task.FromResult<IReadOnlyList<(DistributePick, string)>>([]))
@@ -66,7 +70,8 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
         Suggest.ThrownExceptions.Subscribe(e => Message = ProblemText.Of(e));
     }
 
-    /// <summary>The lists, vendors and containers holding items like the selected ones, that the project does not give them to yet.</summary>
+    /// <summary>The lists, vendors and containers holding items like the selected ones, or the NPCs and worn outfits suiting a selected outfit,
+    /// that the project does not give them to yet.</summary>
     public IReadOnlyList<DistributeSuggestion> Suggested
     {
         get;
@@ -161,7 +166,8 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
         if (moved || retyped)
         {
             _suggestions = [];
-            _placing.OnNext((state.RecordType, state.Places.Any(p => p is DistributionPlace.LeveledList or DistributionPlace.Container) ? state.Records : []));
+            var suggests = state.Places.Any(p => p is DistributionPlace.LeveledList or DistributionPlace.Container) || Distribution.NpcLink(state.RecordType) is not null;
+            _placing.OnNext((state.RecordType, suggests ? state.Records : []));
         }
         if (retyped)
         {
@@ -188,14 +194,22 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
         Suggest.Dispose();
     }
 
-    private void ShowSuggested() => Suggested = [.. _suggestions.Where(s => !_state.Given.Any(g => g.Target.Into == s.Holder))];
+    private void ShowSuggested() =>
+        Suggested = [.. _suggestions.Where(s => s.Target is not { } target || !_state.Given.Any(g => g.Target.Into == target.Into && g.Target.Group == target.Group))];
 
-    private Task SuggestAsync(DistributeSuggestion suggestion)
+    private async Task SuggestAsync(DistributeSuggestion suggestion)
     {
         var (records, type) = (_state.Records, _state.RecordType);
-        var target = Distributions.Into(suggestion.Holder, suggestion.HolderType, suggestion.Level, Number(Count, Strings.DistributeCount));
         Message = null;
-        return _change(rules => Distributions.Give(target, records, type, rules));
+        if (suggestion.Target is { } target)
+        {
+            var given = target.Into is null ? target : target with { Count = Number(Count, Strings.DistributeCount) };
+            await _change(rules => Distributions.Give(given, records, type, rules)).ConfigureAwait(true);
+            return;
+        }
+        await _join(suggestion.Joins!.Value, records.Single()).ConfigureAwait(true);
+        _suggestions = [.. _suggestions.Where(s => s != suggestion)];
+        ShowSuggested();
     }
 
     private void ShowChips() => Given.Show(

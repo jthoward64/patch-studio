@@ -3048,6 +3048,15 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0}（{1} 中的等級列表）</value>
   </data>
+  <data name="DistributeLevels" xml:space="preserve">
+    <value>{0}，等級 {1} 至 {2}</value>
+  </data>
+  <data name="DistributeLevelsFrom" xml:space="preserve">
+    <value>{0}，等級 {1} 及以上</value>
+  </data>
+  <data name="DistributeLevelsTo" xml:space="preserve">
+    <value>{0}，等級 {1} 及以下</value>
+  </data>
   <data name="DistributeSuggested" xml:space="preserve">
     <value>建議</value>
   </data>
@@ -3074,6 +3083,21 @@
   </data>
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>新增到 {0}</value>
+  </data>
+  <data name="DistributeSuggestedJoin" xml:space="preserve">
+    <value>合併</value>
+  </data>
+  <data name="DistributeSuggestedJoinNamed" xml:space="preserve">
+    <value>作為備選合併到 {0}</value>
+  </data>
+  <data name="DistributeSuggestedWorn" xml:space="preserve">
+    <value>{0}（{1} 人穿著）</value>
+  </data>
+  <data name="DistributeSuggestedJoinTip" xml:space="preserve">
+    <value>編輯 {0}：它將只含一個分級清單，從它自己的部件和此服裝的部件中選一套，穿著者會穿其中之一</value>
+  </data>
+  <data name="DistributeSuggestedWearTip" xml:space="preserve">
+    <value>成員穿著相似的服裝：{0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>新增到戰利品列表…</value>

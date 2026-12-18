@@ -3018,6 +3018,15 @@
   <data name="DistributeWornList" xml:space="preserve">
     <value>{0} (liste à niveaux dans {1})</value>
   </data>
+  <data name="DistributeLevels" xml:space="preserve">
+    <value>{0}, niveaux {1} à {2}</value>
+  </data>
+  <data name="DistributeLevelsFrom" xml:space="preserve">
+    <value>{0}, à partir du niveau {1}</value>
+  </data>
+  <data name="DistributeLevelsTo" xml:space="preserve">
+    <value>{0}, jusqu'au niveau {1}</value>
+  </data>
   <data name="DistributeSuggested" xml:space="preserve">
     <value>Suggérés</value>
   </data>
@@ -3044,6 +3053,21 @@
   </data>
   <data name="DistributeSuggestedAddNamed" xml:space="preserve">
     <value>Ajouter à {0}</value>
+  </data>
+  <data name="DistributeSuggestedJoin" xml:space="preserve">
+    <value>Joindre</value>
+  </data>
+  <data name="DistributeSuggestedJoinNamed" xml:space="preserve">
+    <value>Joindre à {0} comme alternative</value>
+  </data>
+  <data name="DistributeSuggestedWorn" xml:space="preserve">
+    <value>{0} (porté par {1})</value>
+  </data>
+  <data name="DistributeSuggestedJoinTip" xml:space="preserve">
+    <value>Modifie {0} : elle contient alors une liste à niveaux qui choisit ses propres pièces ou celles de cette tenue, et ses porteurs portent l'une ou l'autre</value>
+  </data>
+  <data name="DistributeSuggestedWearTip" xml:space="preserve">
+    <value>Les membres portent des tenues semblables : {0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>Ajouter aux listes de butin…</value>

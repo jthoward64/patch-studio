@@ -23,6 +23,9 @@ internal sealed class AmethystProfileState
 
     public Dictionary<string, int> NexusIds { get; } = [with(StringComparer.Ordinal)];
 
+    /// <summary>The programs added to the profile, as paths on this host.</summary>
+    public IReadOnlyList<string> Executables { get; private init; } = [];
+
     public static AmethystProfileState Load(string path)
     {
         using var document = JsonElements.ParseFile(path);
@@ -39,6 +42,7 @@ internal sealed class AmethystProfileState
             PrefixPathCleared = settings?.Flag("prefix_path_cleared"),
             ProfileSpecificMods = settings?.Flag("profile_specific_mods") ?? false,
             ProfileIniFiles = settings?.Flag("profile_ini_files"),
+            Executables = root.TryGetProperty("custom_exes", out var exes) ? [.. exes.Strings()] : [],
         };
         state.ReadFiles(root, "excluded_mod_files", files => files.Excluded);
         state.ReadFiles(root, "root_mod_files", files => files.Root);

@@ -378,6 +378,8 @@ internal static class Formats
     public static readonly CompositeFormat ProblemEarlierOutputActive = CompositeFormat.Parse(Strings.ProblemEarlierOutputActive);
 
     public static readonly CompositeFormat ProblemSupersededIn = CompositeFormat.Parse(Strings.ProblemSupersededIn);
+
+    public static readonly CompositeFormat ProblemSupersededLacking = CompositeFormat.Parse(Strings.ProblemSupersededLacking);
     public static readonly CompositeFormat ProblemWrittenFilesDiffer = CompositeFormat.Parse(Strings.ProblemWrittenFilesDiffer);
 
     public static readonly CompositeFormat LayerOfferGenerated = CompositeFormat.Parse(Strings.LayerOfferGenerated);

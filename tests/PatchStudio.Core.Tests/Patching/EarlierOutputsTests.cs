@@ -61,7 +61,7 @@ public sealed class EarlierOutputsTests
         Plugin(tree, "Out", "DynDOLOD.esp");
         tree.File($"{Mods}/Out/{ExportedMods.Marker}", ProjectStamp.Description(project.Id) + "\nDynDOLOD.esp\n");
         tree.File($"{Profile}/plugins.txt", "*DynDOLOD.esm\n*DynDOLOD.esp\n");
-        var options = SessionOptions.Default with { Tools = _ => new LayerTool(_ => null, (_, data) => LodMaker.Earlier.In(data)) };
+        var options = SessionOptions.Default with { Tools = _ => new LayerTool(_ => null, (_, data, _) => LodMaker.Earlier.In(data)) };
         var session = ProjectSession.Open(TestAmethyst.Profile(tree, "+Out\n+DynDOLOD Output\n"), project, tree.Path("project"), [], options: options);
         session.LayerProblems.ShouldBeEmpty();
 

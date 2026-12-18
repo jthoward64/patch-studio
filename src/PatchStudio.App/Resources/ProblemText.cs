@@ -134,7 +134,11 @@ internal static class ProblemText
         _ => layer.Items[0].Reason.ToString(),
     };
 
-    private static string Superseded(Superseded item) => item.Mod is { } mod ? Formats.Format(Formats.ProblemSupersededIn, item.Name, mod) : item.Name;
+    private static string Superseded(Superseded item)
+    {
+        var named = item.Mod is { } mod ? Formats.Format(Formats.ProblemSupersededIn, item.Name, mod) : item.Name;
+        return item.Lacking.Count > 0 ? Formats.Format(Formats.ProblemSupersededLacking, named, Punctuation.List(item.Lacking)) : named;
+    }
 
     private static string Split(RuleRecordByRecord rule) => rule.Reason switch
     {

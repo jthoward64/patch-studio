@@ -25,5 +25,5 @@ public sealed class NpcAppearanceGenerator : IGenerator
 
     string? IGenerator.Version(LayerRun run) => Version;
 
-    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data) => [];
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data, IReadOnlyList<LayerRun> runs) => [];
 }

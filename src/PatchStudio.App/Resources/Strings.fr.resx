@@ -4464,6 +4464,9 @@
   <data name="ProblemEarlierOutputActive" xml:space="preserve">
     <value>Calque {0} : la sortie précédente qu'il recrée est encore active. Désactivez-la dans le gestionnaire de mods : {1}</value>
   </data>
+  <data name="ProblemSupersededLacking" xml:space="preserve">
+    <value>{0} (contient aussi {1}, qu'aucun calque du projet n'exécute)</value>
+  </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{0} dans {1}</value>
   </data>

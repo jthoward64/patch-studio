@@ -24,5 +24,6 @@ public interface IGenerator
     /// <param name="run">The layer's run.</param>
     /// <param name="read">The modlist as the frameworks read it.</param>
     /// <param name="data">The modlist's data, the project's own export left out.</param>
-    IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data);
+    /// <param name="runs">The runs of every layer the project has switched on.</param>
+    IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data, IReadOnlyList<LayerRun> runs);
 }

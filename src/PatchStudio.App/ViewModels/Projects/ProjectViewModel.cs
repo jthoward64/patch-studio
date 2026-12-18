@@ -446,13 +446,17 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     // the program that made a layer: the version it would run at now, null when that cannot be told, and its earlier outputs
     private LayerTool ToolOf(LayerRun run) => ToolGenerator.ToolOf(run.Generator) switch
     {
-        Contract.Projects.ToolKind.PgPatcher => new(_ => PgPatcher.Version(), (_, data) => global::PatchStudio.PgPatcher.MeshPatcher.Earlier.In(data)),
-        Contract.Projects.ToolKind.DynDolod => new(_ => DynDolod.Find()?.Version(), (_, data) => global::PatchStudio.DynDolod.LodMaker.Earlier.In(data)),
+        Contract.Projects.ToolKind.PgPatcher => new(_ => PgPatcher.Version(), (_, data, _) => global::PatchStudio.PgPatcher.MeshPatcher.Earlier.In(data)),
+        Contract.Projects.ToolKind.DynDolod => new(_ => DynDolod.Find()?.Version(), (_, data, _) => global::PatchStudio.DynDolod.LodMaker.Earlier.In(data)),
         Contract.Projects.ToolKind.XLodGen => new(_ => DynDolod.FindTerrain()?.Version()),
-        Contract.Projects.ToolKind.GrassCache => new(_ => DynDolod.FindGrass()?.Version(), (_, data) => global::PatchStudio.DynDolod.GrassMaker.Earlier.In(data)),
+        Contract.Projects.ToolKind.GrassCache => new(_ => DynDolod.FindGrass()?.Version(), (_, data, _) => global::PatchStudio.DynDolod.GrassMaker.Earlier.In(data)),
         Contract.Projects.ToolKind.Custom => new(r => Programs.Of(r)?.Version()),
-        Contract.Projects.ToolKind.Pandora => new(_ => global::PatchStudio.Pandora.BehaviorPatcher.Version, (_, data) => global::PatchStudio.Pandora.PandoraOutputs.Earlier.In(data)),
-        _ => new(r => global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(r, SynthesisCache)),
+        Contract.Projects.ToolKind.Pandora => new(_ => global::PatchStudio.Pandora.BehaviorPatcher.Version, (_, data, _) => global::PatchStudio.Pandora.PandoraOutputs.Earlier.In(data)),
+        _ => new(
+            r => global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(r, SynthesisCache),
+            (r, data, runs) => global::PatchStudio.Synthesis.SynthesisPipeline.Find(data.Source.Executables, DynDolod.Applications) is { } synthesis
+                ? global::PatchStudio.Synthesis.SynthesisOutputs.Earlier(r, data, runs, global::PatchStudio.Synthesis.SynthesisPipeline.Groups(synthesis, data.Source.Release))
+                : []),
     };
 
     // read again after each change while shown, so the list follows the layer

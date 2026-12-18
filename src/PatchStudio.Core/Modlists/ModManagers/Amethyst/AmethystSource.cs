@@ -41,6 +41,7 @@ public static class AmethystSource
             new AmethystRules(state, AmethystRouting.Load(gameName, config.Directory), AmethystBlacklist.Load(config.Directory))) with
         {
             EditScripts = EditScriptsFolder.InAmethyst(stagingDirectory, game.Release),
+            Executables = state.Executables,
         };
     }
 

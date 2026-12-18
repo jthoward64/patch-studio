@@ -4515,6 +4515,9 @@
   <data name="ProblemEarlierOutputActive" xml:space="preserve">
     <value>Layer {0}: the earlier output it makes anew is still active. Disable it in the mod manager: {1}</value>
   </data>
+  <data name="ProblemSupersededLacking" xml:space="preserve">
+    <value>{0} (also holds {1}, which no layer of the project runs)</value>
+  </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{0} in {1}</value>
   </data>

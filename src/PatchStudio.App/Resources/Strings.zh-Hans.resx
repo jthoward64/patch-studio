@@ -4464,6 +4464,9 @@
   <data name="ProblemEarlierOutputActive" xml:space="preserve">
     <value>图层 {0}：它重新生成的旧输出仍处于启用状态。请在模组管理器中关闭：{1}</value>
   </data>
+  <data name="ProblemSupersededLacking" xml:space="preserve">
+    <value>{0}（还包含项目中没有图层运行的 {1}）</value>
+  </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{1} 中的 {0}</value>
   </data>

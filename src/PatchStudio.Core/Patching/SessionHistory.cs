@@ -438,10 +438,11 @@ internal sealed class SessionHistory
     {
         var writers = _writers();
         var cannot = Inexpressible(s, writers);
+        LayerRun[] runs = [.. s.Project.Enabled(s.Frameworks.Order).Select(l => l.Run).OfType<LayerRun>()];
         return
         [
             .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run is not null)
-                .Select(l => (Layer: l, Items: Generators.Of(l.Run!.Generator, s.Frameworks.Patchers, _tools).StillActive(l.Run, s.Frameworks.Read, _modlist.Data)))
+                .Select(l => (Layer: l, Items: Generators.Of(l.Run!.Generator, s.Frameworks.Patchers, _tools).StillActive(l.Run, s.Frameworks.Read, _modlist.Data, runs)))
                 .SelectMany(l => l.Items.GroupBy(i => i.Reason).Select(g => new LayerSupersedes(
                     l.Layer.Name,
                     [.. g.Select(i => i.Kind == SupersededKind.Mod ? i : i with { Mod = _modlist.ModOf(i.Name) })],

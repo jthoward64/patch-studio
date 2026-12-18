@@ -22,7 +22,7 @@ public static class Mo2Source
                 Path.Combine(profile, "plugins.txt"),
                 IniDirectory(instance, profile)),
             new Mo2Rules(instance.SkipSuffixes, instance.SkipDirectories));
-        return source with { EditScripts = EditScriptsFolder.Beside(instance.Executables, instance.Game.Release) };
+        return source with { EditScripts = EditScriptsFolder.Beside(instance.Executables, instance.Game.Release), Executables = instance.Executables };
     }
 
     // profile INIs when the profile's settings.ini has LocalSettings, else the user's My Games

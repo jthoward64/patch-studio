@@ -11,4 +11,7 @@ public sealed record Superseded(SupersededKind Kind, string Name, SupersededReas
 {
     /// <summary>The mod installing it, or the archive holding it; null for a mod itself and for what no mod installs.</summary>
     public string? Mod { get; init; }
+
+    /// <summary>Patchers whose output it also holds that the project has no layer for, by name; empty for most.</summary>
+    public IReadOnlyList<string> Lacking { get; init; } = [];
 }

@@ -22,7 +22,7 @@ public sealed class PluginImportGenerator : IGenerator
 
     public string? Version(LayerRun run) => LayerRun.ImporterVersion;
 
-    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data)
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data, IReadOnlyList<LayerRun> runs)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(read);

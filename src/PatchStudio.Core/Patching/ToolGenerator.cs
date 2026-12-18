@@ -50,5 +50,5 @@ public sealed class ToolGenerator(GeneratorKind kind, Func<LayerRun, ILayerTool?
         return tools?.Invoke(run)?.Version(run) ?? run.Version;
     }
 
-    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data) => tools?.Invoke(run)?.Supersedes(run, data) ?? [];
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data, IReadOnlyList<LayerRun> runs) => tools?.Invoke(run)?.Supersedes(run, data, runs) ?? [];
 }

@@ -15,5 +15,6 @@ public interface ILayerTool
     /// <summary>What the modlist still has active of the program's own earlier output, which a layer it made stands in for.</summary>
     /// <param name="run">The layer's run.</param>
     /// <param name="data">The modlist's data, the project's own export left out.</param>
-    IReadOnlyList<Superseded> Supersedes(LayerRun run, GameData data);
+    /// <param name="runs">The runs of every layer the project has switched on.</param>
+    IReadOnlyList<Superseded> Supersedes(LayerRun run, GameData data, IReadOnlyList<LayerRun> runs);
 }

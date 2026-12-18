@@ -89,6 +89,15 @@ public sealed class ProblemTextTests
             .ShouldBe("Layer LOD: the earlier output it makes anew is still active. Disable it in the mod manager: DynDOLOD Output");
 
     [Fact]
+    public void AGroupPluginAlsoHoldingPatchersTheProjectLacksNamesThem() =>
+        ProblemText.Of(new LayerSupersedes(
+                "Sorcerer",
+                [new Superseded(SupersededKind.Plugin, "Synthesis Gameplay.esp", SupersededReason.EarlierOutput) { Mod = "Synthesis Output", Lacking = ["SynWeaponKeywords", "Apothecary"] }],
+                0))
+            .ShouldBe("Layer Sorcerer: the earlier output it makes anew is still active. Disable it in the mod manager: Synthesis Gameplay.esp in Synthesis Output (also holds "
+                + Punctuation.List(["SynWeaponKeywords", "Apothecary"]) + ", which no layer of the project runs)");
+
+    [Fact]
     public void AFileFailingItsSchemaIsNamedWithTheLineAndColumnWhereItFailsWhenKnown()
     {
         ProblemText.Of(new FailsSchema("project.patchstudio", 12, 5, "bad")).ShouldBe(Punctuation.Labeled("project.patchstudio:12:5", "bad"));

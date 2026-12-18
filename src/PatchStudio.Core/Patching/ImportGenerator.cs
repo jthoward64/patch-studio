@@ -34,7 +34,7 @@ public sealed class ImportGenerator : IGenerator
     public string? Version(LayerRun run) => LayerRun.ImporterVersion;
 
     /// <summary>The installed files an import of installed rule files took in that the modlist still has; none for files taken from elsewhere.</summary>
-    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data)
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read, GameData data, IReadOnlyList<LayerRun> runs)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(read);

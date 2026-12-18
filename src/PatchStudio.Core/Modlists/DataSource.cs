@@ -23,6 +23,9 @@ public sealed record DataSource(
     string? ModsDirectory = null,
     string? EditScripts = null)
 {
+    /// <summary>The programs the mod manager runs for the game, as paths on this host; some may not exist.</summary>
+    public IReadOnlyList<string> Executables { get; init; } = [];
+
     /// <summary>The game's install folder, holding its <c>Data</c> folder.</summary>
     public string GameDirectory => Path.GetDirectoryName(Layers[0].Root)!;
 

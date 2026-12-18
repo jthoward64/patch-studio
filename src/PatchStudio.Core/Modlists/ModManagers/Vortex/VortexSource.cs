@@ -31,12 +31,14 @@ public static class VortexSource
                 new ModMetadata(Path.GetFileName(g.Key)),
                 new VortexModMap(g.GroupBy(e => e.LayerPath, StringComparer.OrdinalIgnoreCase)
                     .ToDictionary(f => f.Key, f => f.Last(), StringComparer.OrdinalIgnoreCase)))));
+        List<string> staging = [.. manifests.Select(m => m.StagingDirectory).Distinct(StringComparer.Ordinal)];
         return new DataSource(
             release,
             layers,
             pluginsFile,
-            [.. manifests.Select(m => m.StagingDirectory).Distinct(StringComparer.Ordinal).SelectMany(DeploymentRoots.Of)],
-            GameIniFiles.Find(release, gameDirectory, iniDirectory));
+            [.. staging.SelectMany(DeploymentRoots.Of)],
+            GameIniFiles.Find(release, gameDirectory, iniDirectory),
+            staging is [var only] ? only : null);
     }
 
     // the default mod type's manifests in the data folder, game-root mod types' at the game root

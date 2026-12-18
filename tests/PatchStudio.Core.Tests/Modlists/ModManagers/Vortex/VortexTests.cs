@@ -30,7 +30,8 @@ public sealed class VortexTests
             ("meshes/a.nif", "ModA", null), ("meshes\\shared.nif", "ModB", null), ("b.esp", "ModB", "sub"), ("gone.esp", "ModA", null));
         Manifest(tree, "game/vortex.deployment.dinput.json", ("Data/SKSE/Plugins/x.dll", "ModB", null), ("d3d11.dll", "ModB", null));
 
-        var index = DataFileIndex.Build(VortexSource.FromManifests(GameRelease.SkyrimSE, tree.Path("game"), "plugins.txt"));
+        var source = VortexSource.FromManifests(GameRelease.SkyrimSE, tree.Path("game"), "plugins.txt");
+        var index = DataFileIndex.Build(source);
 
         index.Files.Select(f => (f.Path, f.Layer.Name)).ShouldBe(
         [
@@ -43,6 +44,7 @@ public sealed class VortexTests
         ], ignoreOrder: true);
         index.TryGet("meshes/shared.nif", out var shared).ShouldBeTrue();
         File.ReadAllText(shared.FullPath).ShouldBe("winner");
+        source.ModsDirectory.ShouldBe(tree.Path("staging"));
     }
 
     [Theory]
@@ -80,6 +82,7 @@ public sealed class VortexTests
 
         source.Layers[1].Root.ShouldBe(tree.Path("staging/Mod"));
         source.ManagedRoots.ShouldContain(tree.Path("staging"));
+        source.ModsDirectory.ShouldBe(tree.Path("staging"));
     }
 
     [Fact]
@@ -88,7 +91,10 @@ public sealed class VortexTests
         using var tree = new TempTree();
         tree.File("game/Data/Skyrim.esm");
 
-        VortexSource.FromManifests(GameRelease.SkyrimSE, tree.Path("game"), "plugins.txt").Layers.ShouldHaveSingleItem().Kind.ShouldBe(DataLayerKind.Game);
+        var source = VortexSource.FromManifests(GameRelease.SkyrimSE, tree.Path("game"), "plugins.txt");
+
+        source.Layers.ShouldHaveSingleItem().Kind.ShouldBe(DataLayerKind.Game);
+        source.ModsDirectory.ShouldBeNull();
     }
 
     private static void Manifest(TempTree tree, string path, params (string RelPath, string Source, string? Target)[] files) =>

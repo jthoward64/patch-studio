@@ -53,6 +53,7 @@ public sealed class ModManagerExportTests
         var session = Open(new VortexDeployment(GameRelease.SkyrimSE, tree.Path("game"), tree.File("plugins.txt", "*Armory.esp\n")));
 
         session.Records.Data.Loose.Files.Single(f => f.Path == "Armory.esp").Layer.Name.ShouldBe("Armory");
+        session.Records.Data.Source.ModsDirectory.ShouldBe(tree.Path("staging"));
         Exported(tree, session, master, plate);
     }
 

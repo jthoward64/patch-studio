@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+
+namespace PatchStudio.Contract.Health;
+
+/// <summary>What the host does to fix a finding when the user asks; the check never does it itself.</summary>
+public closed record FindingAction;
+
+/// <param name="Record">The record.</param>
+/// <param name="RecordType">Its type's name, as <see cref="IRecordContext.RecordType"/> gives it.</param>
+public sealed record OpenRecord(FormKey Record, string RecordType) : FindingAction;
+
+/// <param name="Layer">The project's layer, by its ID.</param>
+public sealed record RerunLayer(string Layer) : FindingAction;
+
+/// <param name="Layer">The layer to move, by its ID.</param>
+/// <param name="Other">The layer it goes next to, by its ID.</param>
+/// <param name="Above">Whether it goes above <paramref name="Other"/>, rather than below.</param>
+public sealed record MoveLayer(string Layer, string Other, bool Above) : FindingAction;
+
+/// <param name="Layer">The layer, by its ID.</param>
+/// <param name="Setting">The setting to point out, as the layer's settings name it.</param>
+public sealed record OpenLayerSettings(string Layer, string Setting) : FindingAction;
+
+/// <param name="Tool">The tool's ID, such as <c>dyndolod</c> or <c>pgpatcher</c>.</param>
+public sealed record AddToolLayer(string Tool) : FindingAction;
+
+/// <summary>A Recipe run of a type over only some records, made into a layer of its own.</summary>
+/// <param name="Type">The <see cref="Contract.RecipeType.Id"/>.</param>
+/// <param name="Records">The records it runs over.</param>
+public sealed record RunRecipes(string Type, IReadOnlyList<FormKey> Records) : FindingAction
+{
+    /// <inheritdoc/>
+    public bool Equals(RunRecipes? other) => other is not null && Type == other.Type && Records.SequenceEqual(other.Records);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Type, Records.Count);
+}

@@ -1,0 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Contract.Health;
+
+/// <param name="Modlist">The modlist as installed, before the project's layers.</param>
+public sealed record HealthAsk(IModlistContext Modlist);

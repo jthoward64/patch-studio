@@ -18,6 +18,9 @@ public interface IPatcherSession
     /// <summary>Output formats the patcher contributes.</summary>
     IReadOnlyList<IWriter> Writers => [];
 
+    /// <summary>What the patcher checks the modlist and project for.</summary>
+    IReadOnlyList<Health.IHealthCheck> HealthChecks => [];
+
     /// <summary>What runtime frameworks do to records from the rule files installed.</summary>
     IReadOnlyList<IRuntimeLayer> RuntimeLayers => [];
 

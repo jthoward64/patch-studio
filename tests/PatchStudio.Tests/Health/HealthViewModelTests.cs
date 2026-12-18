@@ -113,7 +113,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:light", "health:links", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:light", "health:links", "health:dirty", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -195,6 +195,26 @@ public sealed class HealthViewModelTests
             (HealthLevel.Problem, "OutOfRange", "Small.esp is light but its new records' form IDs run from 001000 to 001000; a light plugin's must fall between 000 and FFF, so some of its records collide with other plugins'."),
             (HealthLevel.Warning, "CouldBeLight", "Armory.esp could be flagged light to free a full slot. New records: 1, all within a light plugin's form IDs."),
             (HealthLevel.Warning, "CouldBeLight", "Old.esp could be flagged light to free a full slot. New records: 0, all within a light plugin's form IDs.")]);
+    });
+
+    [Fact]
+    public Task TheDirtyEditsCheckRunsWhenAskedAndNamesEachPluginThatDeletesItsMastersRecordsWithThem() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plain = game.Mod("Armory").Armors.AddNew("Plain");
+        game.Mod("Patch").Armors.GetOrAddAsOverride(plain).IsDeleted = true;
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Dirty() => health.Checks.FirstOrDefault(c => c.Name == "health:dirty");
+        await Ui.Until(() => Dirty() is not null, "the dirty edits check", () => health.Message ?? "").ConfigureAwait(true);
+
+        await health.Run.Execute(Dirty()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Dirty()!.Findings.Count == 1, "the plugin's finding", () => health.Message ?? "").ConfigureAwait(true);
+
+        var row = Dirty()!.Findings[0];
+        (Dirty()!.Glyph, row.Finding.Code, row.SubjectList).ShouldBe(("⚠", "DeletedRecords", $"Patch.esp\n{plain.FormKey}"));
+        row.Text.ShouldStartWith("Patch.esp deletes records of its masters (1).", Case.Sensitive);
+        row.Finding.Subjects.ShouldContain(new RecordSubject(plain.FormKey, "Armor"));
     });
 
     [Fact]

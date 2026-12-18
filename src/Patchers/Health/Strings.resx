@@ -165,4 +165,19 @@
   <data name="LightCouldBe" xml:space="preserve">
     <value>{0} could be flagged light to free a full slot. New records: {1}, all within a light plugin's form IDs.</value>
   </data>
+  <data name="CheckDirtyName" xml:space="preserve">
+    <value>Dirty Edits</value>
+  </data>
+  <data name="CheckDirtyDescription" xml:space="preserve">
+    <value>Plugins that delete records of their masters</value>
+  </data>
+  <data name="CheckDirtyOk" xml:space="preserve">
+    <value>No plugin deletes records of its masters.</value>
+  </data>
+  <data name="CheckDirtyFound" xml:space="preserve">
+    <value>Some plugins delete records of their masters.</value>
+  </data>
+  <data name="DirtyDeleted" xml:space="preserve">
+    <value>{0} deletes records of its masters ({1}). A deleted record another plugin still uses can break the game; cleaning the plugin in xEdit undeletes and disables placed ones.</value>
+  </data>
 </root>

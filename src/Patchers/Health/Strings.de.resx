@@ -165,4 +165,19 @@
   <data name="LightCouldBe" xml:space="preserve">
     <value>{0} könnte als leicht markiert werden, um einen vollen Platz frei zu machen. Neue Records: {1}, alle innerhalb der FormIDs eines leichten Plugins.</value>
   </data>
+  <data name="CheckDirtyName" xml:space="preserve">
+    <value>Unsaubere Änderungen</value>
+  </data>
+  <data name="CheckDirtyDescription" xml:space="preserve">
+    <value>Plugins, die Records ihrer Master löschen</value>
+  </data>
+  <data name="CheckDirtyOk" xml:space="preserve">
+    <value>Kein Plugin löscht Records seiner Master.</value>
+  </data>
+  <data name="CheckDirtyFound" xml:space="preserve">
+    <value>Einige Plugins löschen Records ihrer Master.</value>
+  </data>
+  <data name="DirtyDeleted" xml:space="preserve">
+    <value>{0} löscht Records seiner Master ({1}). Ein gelöschter Record, den ein anderes Plugin noch nutzt, kann das Spiel stören; das Bereinigen des Plugins in xEdit stellt platzierte wieder her und deaktiviert sie.</value>
+  </data>
 </root>

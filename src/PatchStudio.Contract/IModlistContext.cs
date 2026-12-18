@@ -29,6 +29,9 @@ public interface IModlistContext
     /// <summary>Each active plugin's new records, in load order; reads every plugin's records, so it is slow the first time on a modlist.</summary>
     IReadOnlyList<NewForms> NewForms() => [];
 
+    /// <summary>The records of their masters that active plugins mark deleted, in load order; read with <see cref="NewForms"/>.</summary>
+    IReadOnlyList<DeletedRecord> DeletedRecords() => [];
+
     /// <summary>Whether the plugin is in the active load order.</summary>
     bool IsActive(ModKey plugin);
 

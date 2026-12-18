@@ -53,6 +53,8 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
 
     public override IReadOnlyList<NewForms> NewForms() => Given(Inner.NewForms());
 
+    public override IReadOnlyList<DeletedRecord> DeletedRecords() => Given(Inner.DeletedRecords());
+
     public override IReadOnlySet<ModKey>? GamePlugins => Given(Inner.GamePlugins);
 
     public override bool IsActive(ModKey plugin) => Given(Inner.IsActive(plugin));

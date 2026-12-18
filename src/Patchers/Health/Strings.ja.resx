@@ -165,4 +165,19 @@
   <data name="LightCouldBe" xml:space="preserve">
     <value>{0}はライトpluginとしてフラグを付ければ通常スロットが1つ空きます。新しいrecord：{1}個、すべてライトpluginのFormIDの範囲内です。</value>
   </data>
+  <data name="CheckDirtyName" xml:space="preserve">
+    <value>ダーティな編集</value>
+  </data>
+  <data name="CheckDirtyDescription" xml:space="preserve">
+    <value>masterのrecordを削除しているplugin</value>
+  </data>
+  <data name="CheckDirtyOk" xml:space="preserve">
+    <value>masterのrecordを削除しているpluginはありません。</value>
+  </data>
+  <data name="CheckDirtyFound" xml:space="preserve">
+    <value>masterのrecordを削除しているpluginがあります。</value>
+  </data>
+  <data name="DirtyDeleted" xml:space="preserve">
+    <value>{0}はmasterのrecordを削除しています：{1}個。他のpluginがまだ使う削除済みrecordはゲームを壊すことがあります。xEditでpluginをクリーニングすると、配置されたものは復元されて無効化されます。</value>
+  </data>
 </root>

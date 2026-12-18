@@ -165,4 +165,19 @@
   <data name="LightCouldBe" xml:space="preserve">
     <value>{0} можно пометить как лёгкий, чтобы освободить полный слот. Новых records: {1}, все в пределах FormID лёгкого plugin.</value>
   </data>
+  <data name="CheckDirtyName" xml:space="preserve">
+    <value>Грязные правки</value>
+  </data>
+  <data name="CheckDirtyDescription" xml:space="preserve">
+    <value>Plugins, удаляющие records своих masters</value>
+  </data>
+  <data name="CheckDirtyOk" xml:space="preserve">
+    <value>Ни один plugin не удаляет records своих masters.</value>
+  </data>
+  <data name="CheckDirtyFound" xml:space="preserve">
+    <value>Некоторые plugins удаляют records своих masters.</value>
+  </data>
+  <data name="DirtyDeleted" xml:space="preserve">
+    <value>{0} удаляет records своих masters ({1}). Удалённый record, который ещё использует другой plugin, может сломать игру; очистка plugin в xEdit восстанавливает и отключает размещённые.</value>
+  </data>
 </root>

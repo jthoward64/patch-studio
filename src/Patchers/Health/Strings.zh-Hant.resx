@@ -165,4 +165,19 @@
   <data name="LightCouldBe" xml:space="preserve">
     <value>{0} 可以標記為輕量以騰出一個完整槽位。新 record：{1} 個，均在輕量 plugin 的 FormID 範圍內。</value>
   </data>
+  <data name="CheckDirtyName" xml:space="preserve">
+    <value>髒編輯</value>
+  </data>
+  <data name="CheckDirtyDescription" xml:space="preserve">
+    <value>刪除其 master 中 record 的 plugin</value>
+  </data>
+  <data name="CheckDirtyOk" xml:space="preserve">
+    <value>沒有 plugin 刪除其 master 中的 record。</value>
+  </data>
+  <data name="CheckDirtyFound" xml:space="preserve">
+    <value>部分 plugin 刪除了其 master 中的 record。</value>
+  </data>
+  <data name="DirtyDeleted" xml:space="preserve">
+    <value>{0} 刪除了其 master 中的 record：{1} 個。仍被其他 plugin 使用的已刪除 record 可能破壞遊戲；在 xEdit 中清理該 plugin 會還原並停用已放置的 record。</value>
+  </data>
 </root>

@@ -165,4 +165,19 @@
   <data name="LightCouldBe" xml:space="preserve">
     <value>{0} podría marcarse como ligero para liberar un espacio completo. Records nuevos: {1}, todos dentro de los FormIDs de un plugin ligero.</value>
   </data>
+  <data name="CheckDirtyName" xml:space="preserve">
+    <value>Ediciones sucias</value>
+  </data>
+  <data name="CheckDirtyDescription" xml:space="preserve">
+    <value>Plugins que eliminan records de sus masters</value>
+  </data>
+  <data name="CheckDirtyOk" xml:space="preserve">
+    <value>Ningún plugin elimina records de sus masters.</value>
+  </data>
+  <data name="CheckDirtyFound" xml:space="preserve">
+    <value>Algunos plugins eliminan records de sus masters.</value>
+  </data>
+  <data name="DirtyDeleted" xml:space="preserve">
+    <value>{0} elimina records de sus masters ({1}). Un record eliminado que otro plugin aún usa puede romper el juego; limpiar el plugin en xEdit restaura y desactiva los colocados.</value>
+  </data>
 </root>
